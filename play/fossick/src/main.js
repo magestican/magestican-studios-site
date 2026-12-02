@@ -24,7 +24,7 @@ import { createRoomNet, canPlayTogether, forgetRoomCode } from './net.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 import { createRoomUi, seatLevel, dugStatus, fakeRoom } from './roomUi.js';
 import { tell, tellFelt, onBack } from './appBridge.js';
-import { PRIZES, goalFor, tallyFor, prizesFrom, newPrizes, nextStreak, tipFor } from './progress.js';
+import { PRIZES, goalFor, tallyFor, prizesFrom, newPrizes, allFreed, nextStreak, tipFor } from './progress.js';
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'fossick.v1';
@@ -305,6 +305,14 @@ function drawBag() {
     bag.append(b);
   }
   drawSticks();
+  bag.onscroll = markBag;
+  requestAnimationFrame(markBag);
+}
+
+
+function markBag() {
+  const bag = $('h-bag');
+  bag.classList.toggle('more', bag.scrollWidth - bag.clientWidth - bag.scrollLeft > 8);
 }
 
 
@@ -714,7 +722,7 @@ function showLabel() {
   $('r-again').textContent = S.again;
   next.textContent = S.next;
   $('r-cabinet').textContent = S.toCabinet;
-  if (won && !nextLevel) $('r-line').textContent = S.complete;
+  if (won && !nextLevel && allFreed(CABINET, save.best)) $('r-line').textContent = S.complete;
   $('hud').classList.add('ended');
   $('result').hidden = false;
   $('r-next').onclick = () => startGame(nextLevel);

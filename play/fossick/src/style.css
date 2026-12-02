@@ -203,7 +203,8 @@ button.cartouche:focus-visible { background-color: #a92713; }
   position: fixed; inset: 0;
   display: flex; flex-direction: column;
   gap: 16px;
-  padding: 16px 21px 21px 16px;
+  
+  padding: 16px 29px 21px 24px;
   overflow: auto;
   max-width: 980px;
   margin: 0 auto;
@@ -334,8 +335,8 @@ button.spec-label:hover { background-color: #f5dc8a; }
 .place-card[data-place='china'] { background: #f2d9bd; }
 .place-card h3 { margin: 0; font-size: 1.5rem; line-height: 1.1; }
 .place-card p { margin: 0; font-size: 1rem; line-height: 1.25; font-style: italic; color: var(--ink-soft); }
-.place-finds { display: flex; flex-wrap: wrap; gap: 8px; }
-.place-finds canvas { width: 44px; height: 44px; image-rendering: pixelated; }
+.place-finds { display: grid; align-self: stretch; grid-template-columns: repeat(6, minmax(0, 44px)); gap: 8px; }
+.place-finds canvas { width: 100%; height: auto; image-rendering: pixelated; }
 .place-card .shop-mark { padding: 8px 0; }
 .place-card .cartouche[aria-disabled='true'] { color: var(--ink-soft); background-color: #e7dcc0; cursor: default; }
 .themes[hidden] { display: none; }
@@ -371,10 +372,14 @@ button.spec-label:hover { background-color: #f5dc8a; }
   .spec-label .st { font-size: .88rem; }
   .spec-stamp { font-size: 1rem; right: 8px; }
   .drawer-face { padding: 12px 20px; min-height: 70px; }
-  .cab-marks { flex-wrap: wrap; justify-content: flex-end; max-width: 660px; }
+  .cab-marks { flex-wrap: wrap; justify-content: flex-end; max-width: 632px; }
   .cab-marks > .cartouche { flex: none; }
   .cab-head > :first-child { flex: 1 0 260px; }
   .cab-marks > .dealer-way { flex: 0 0 auto; gap: 12px; }
+  .place-card { padding: 26px 30px 28px; }
+  .place-card h3 { font-size: 2rem; }
+  .place-card p { font-size: 1.2rem; }
+  .place-finds { grid-template-columns: repeat(6, 72px); }
   .counter { flex-direction: row; align-items: flex-start; gap: 36px; }
   .shelf { flex: 1 1 0; min-width: 0; }
   .shelf[hidden] { display: none; }
@@ -521,6 +526,9 @@ button.spec-label:hover { background-color: #f5dc8a; }
 .has-bag .tools { flex-wrap: wrap; }
 .bag { flex: 1 0 100%; min-width: 0; display: flex; gap: 14px; overflow-x: auto; padding: 1px 6px 6px 0; margin-bottom: -6px; touch-action: pan-x; scrollbar-width: none; }
 .bag[hidden] { display: none; }
+
+.bag .tool[data-tool='dynamite'] { order: -1; }
+.bag.more { mask-image: linear-gradient(to left, transparent, #000 64px); -webkit-mask-image: linear-gradient(to left, transparent, #000 64px); }
 .bag::-webkit-scrollbar { display: none; }
 .bag .tool { flex: none; min-height: 48px; padding: 10px 16px; white-space: nowrap; }
 .bag em { font-style: normal; font-variant-numeric: lining-nums; }
@@ -602,6 +610,8 @@ button.spec-label:hover { background-color: #f5dc8a; }
   .tool i { display: block; }
   .bag { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding: 0; margin: 0; gap: 16px; }
   .bag .tool { min-height: 52px; padding: 8px 10px; white-space: normal; justify-content: center; text-align: center; }
+  .bag .tool[data-tool='dynamite'] { order: 0; }
+  .bag.more { mask-image: none; -webkit-mask-image: none; }
   .bag .tool b { font-size: 1.05rem; }
   .has-bag .tools { flex-wrap: nowrap; }
   .lever { padding: 10px 16px; }
@@ -613,6 +623,8 @@ button.spec-label:hover { background-color: #f5dc8a; }
   .seismo { height: 64px; max-width: 640px; width: 100%; justify-self: center; }
   .caption { font-size: 1.04rem; bottom: 6px; }
   .museum { grid-column: 3; grid-row: 2 / span 2; align-self: end; padding: 20px 20px 22px; }
+  
+  .bench.ended:not(.in-room) .tag { visibility: hidden; }
   .museum h2 { font-size: 2.1rem; padding-right: 0; margin-top: 54px; }
   .m-line { padding-right: 0; font-size: 1.08rem; }
   .m-actions { flex-direction: column; align-items: stretch; }

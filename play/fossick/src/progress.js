@@ -47,6 +47,9 @@ export function prizesFrom(cabinet, best, home = cabinet) {
 }
 
 
+
+export const allFreed = (cabinet, best) => cabinet.flatMap(idsOf).every((id) => best[id]);
+
 export const newPrizes = (before, after) => after.filter((p) => !before.includes(p));
 
 
