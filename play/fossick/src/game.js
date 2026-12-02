@@ -34,6 +34,25 @@ const COLLAPSE_MIN = 14;
 
 const MALLET_POWER = 2.6;
 
+
+
+export const REACH = Object.freeze({
+  chisel: Object.freeze({ power: 1.7, radius: 3.0, tire: 0.05 }),
+  saw: Object.freeze({ power: 1.2, radius: 3.0, tire: 0.06 }),
+  drill: Object.freeze({ power: 1.5, radius: 2.8, tire: 0.06 }),
+  hammer: Object.freeze({ power: 3.4, radius: 4.2, tire: 0.12 }),
+});
+const SAW_REACH = 2;  
+const DRILL_DEPTH = 4;
+
+
+
+export const FUSE = 3;
+const BLAST_DEPTH = 2;      
+const BLAST_RADIUS = 2.2;
+const BLAST_CRACK = 1.01;   
+const SIDES = Object.freeze([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]);
+
 export class Game {
   
   constructor(RAPIER, level, opts = {}) {
@@ -72,6 +91,7 @@ export class Game {
     this.lastPoseFree = true;
     this.accum = 0;
     this.tremor = 0;
+    this.fuse = null;
     this.block.flood();
     this.loose.syncStructure(this.block);
     this.loose.setPose(this.q);
@@ -123,6 +143,7 @@ export class Game {
         this.takeLoose(wm);
         this.loadFalls += held - b.rockLeft;
       }
+      if (this.fuse) this.burn();
       this.tremor += (Math.min(1.3, b.maxUtil) - this.tremor) * Math.min(1, DT * 9);
     }
     b.shiver(DT, gL, wL, aL, 1 / GRAVITY);
@@ -292,11 +313,175 @@ export class Game {
   }
 
   
+  faceOf(normal) {
+    const n = rotate(conj(this.q), normal);
+    const axis = [0, 1, 2].reduce((a, c) => (Math.abs(n[c]) > Math.abs(n[a]) ? c : a), 0);
+    return { axis, dir: n[axis] < 0 ? -1 : 1 };
+  }
+
+  
+  
+  reach(i, tool, normal) {
+    const b = this.block, out = { rock: [], treasure: [] };
+    if (!REACH[tool] || b.kind[i] !== ROCK || !normal) return out;
+    const { axis, dir } = this.faceOf(normal);
+    const at = b.xyz(i);
+    const cell = (du, dv, deep = 0) => {
+      const c = at.slice();
+      c[(axis + 1) % 3] += du; c[(axis + 2) % 3] += dv; c[axis] -= dir * deep;
+      return c;
+    };
+    const add = (into, c) => {
+      const kind = b.at(...c);
+      if (kind === ROCK) into.rock.push(b.idx(...c));
+      else if (kind === TREASURE) into.treasure.push(b.idx(...c));
+      return kind;
+    };
+    
+    const flat = (into, c) => { const over = c.slice(); over[axis] += dir; if (!b.at(...over)) add(into, c); };
+    if (tool === 'chisel') {
+      
+      
+      let best = null;
+      for (const u of [1, -1]) for (const v of [1, -1]) {
+        const o = { rock: [], treasure: [] };
+        for (const [du, dv] of [[0, 0], [u, 0], [0, v], [u, v]]) flat(o, cell(du, dv));
+        if (!best || o.rock.length - o.treasure.length * 5 > best.rock.length - best.treasure.length * 5) best = o;
+      }
+      return best;
+    }
+    if (tool === 'hammer') {
+      for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) flat(out, cell(u, v));
+      return out;
+    }
+    if (tool === 'saw') {
+      
+      const along = [0, 0, 0];
+      along[(axis + 1) % 3] = 1;
+      const other = [0, 0, 0];
+      other[(axis + 2) % 3] = 1;
+      const level = Math.abs(rotate(this.q, along)[0]) >= Math.abs(rotate(this.q, other)[0]);
+      for (let k = -SAW_REACH; k <= SAW_REACH; k++) flat(out, level ? cell(k, 0) : cell(0, k));
+      return out;
+    }
+    
+    for (let d = 0; d < DRILL_DEPTH; d++) {
+      const c = cell(0, 0, d);
+      if (b.at(...c) === TREASURE) break;
+      add(out, c);
+    }
+    return out;
+  }
+
+  strikeWide(i, tool, normal) {
+    const b = this.block, set = this.reach(i, tool, normal), how = REACH[tool];
+    if (!set.rock.length) return null;
+    this.pokes++;
+    for (const t of set.treasure) this.crack(t, tool);
+    if (this.state !== 'play') return 'treasure';
+    const shock = MATERIALS[b.mat[i]].shock * how.power;
+    const take = set.rock.filter((c) => b.hp[c] <= 1);
+    for (const c of set.rock) {
+      if (b.hp[c] <= 1) continue;
+      b.hp[c]--;
+      const p = this.worldOf(c);
+      this.events.push({ type: 'chip', x: p[0], y: p[1], z: p[2], mat: b.mat[c], hp: b.hp[c] });
+    }
+    b.shock(i, shock, how.radius, how.tire);
+    this.knockOut(take, normal, tool === 'hammer');
+    return take.length ? 'dig' : 'chip';
+  }
+
+  
+  knockOut(take, normal, hard, force = 1) {
+    const b = this.block;
+    for (const c of take) {
+      const p = this.worldOf(c);
+      const out = normal || p;
+      const len = Math.hypot(out[0], out[1], out[2]) || 1;
+      const speed = (2.6 + Math.random() * 1.6) * force;
+      this.spawnChunk([c], [(out[0] / len) * speed + (Math.random() - 0.5) * 1.2, (out[1] / len) * speed + 1.6, (out[2] / len) * speed + (Math.random() - 0.5) * 1.2]);
+      b.release(c);
+      this.events.push({ type: 'dig', x: p[0], y: p[1], z: p[2], mat: this.originalMat[c], mallet: hard });
+    }
+    b.changed = true;
+    this.takeLoose(0);
+  }
+
+  
+  blastAt(i, normal) {
+    const b = this.block;
+    if (b.kind[i] !== ROCK || !normal) return null;
+    const { axis, dir } = this.faceOf(normal);
+    const centre = b.xyz(i);
+    centre[axis] -= dir * BLAST_DEPTH;
+    const out = { rock: [], cracks: [], centre };
+    const r = Math.ceil(BLAST_RADIUS);
+    for (let dz = -r; dz <= r; dz++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const far = Math.hypot(dx, dy, dz);
+      if (far > BLAST_RADIUS) continue;
+      const c = [centre[0] + dx, centre[1] + dy, centre[2] + dz];
+      const kind = b.at(...c);
+      if (kind === TREASURE) { if (far <= BLAST_CRACK) out.cracks.push(b.idx(...c)); continue; }
+      if (kind !== ROCK) continue;
+      if (SIDES.some(([x, y, z]) => b.at(c[0] + x, c[1] + y, c[2] + z) === TREASURE)) continue;
+      out.rock.push(b.idx(...c));
+    }
+    return out;
+  }
+
+  
+  light(i, normal) {
+    if (this.state !== 'play' || this.fuse) return false;
+    const plan = this.blastAt(i, normal);
+    if (!plan || !plan.rock.length) return false;
+    const { axis, dir } = this.faceOf(normal);
+    this.fuse = { i, axis, dir, left: FUSE };
+    const p = this.worldOf(i);
+    this.events.push({ type: 'fuse', i, x: p[0], y: p[1], z: p[2] });
+    return true;
+  }
+
+  
+  snuff() {
+    if (!this.fuse) return false;
+    this.fuse = null;
+    this.events.push({ type: 'snuff' });
+    return true;
+  }
+
+  fuseNormal() {
+    const n = [0, 0, 0];
+    n[this.fuse.axis] = this.fuse.dir;
+    return rotate(this.q, n);
+  }
+
+  burn() {
+    const f = this.fuse;
+    
+    if (this.block.kind[f.i] !== ROCK) { this.fuse = null; this.events.push({ type: 'snuff', lost: true }); return; }
+    f.left -= DT;
+    if (f.left > 0) return;
+    const normal = this.fuseNormal();
+    const plan = this.blastAt(f.i, normal);
+    this.fuse = null;
+    this.pokes++;
+    const p = this.worldOf(f.i);
+    this.events.push({ type: 'blast', x: p[0], y: p[1], z: p[2], n: plan.rock.length });
+    
+    if (plan.cracks.length) { this.lastCrackAt = -1; this.crack(plan.cracks[0], 'blast'); }
+    if (this.state !== 'play') return;
+    this.block.shock(f.i, 3.2, 5.5, 0.16);
+    this.knockOut(plan.rock, normal, true, 2.2);
+  }
+
+  
   strike(i, tool, normal) {
     if (this.state !== 'play') return null;
     const b = this.block;
     const kind = b.kind[i];
     if (kind === EMPTY) return null;
+    if (REACH[tool] && kind === ROCK) return this.strikeWide(i, tool, normal);
     this.pokes++;
     if (kind === TREASURE) {
       this.lastCrackAt = -1;
@@ -326,17 +511,7 @@ export class Game {
     }
     if (this.state !== 'play') return 'treasure';
     b.shock(i, shock, mallet ? 3.6 : 2.6, mallet ? 0.09 : 0.03);
-    for (const c of take) {
-      const p = this.worldOf(c);
-      const out = normal || [p[0], p[1], p[2]];
-      const len = Math.hypot(out[0], out[1], out[2]) || 1;
-      const speed = 2.6 + Math.random() * 1.6;
-      this.spawnChunk([c], [(out[0] / len) * speed + (Math.random() - 0.5) * 1.2, (out[1] / len) * speed + 1.6, (out[2] / len) * speed + (Math.random() - 0.5) * 1.2]);
-      b.release(c);
-      this.events.push({ type: 'dig', x: p[0], y: p[1], z: p[2], mat: this.originalMat[c], mallet });
-    }
-    b.changed = true;
-    this.takeLoose(0);
+    this.knockOut(take, normal, mallet);
     return mallet ? 'mallet' : 'dig';
   }
 

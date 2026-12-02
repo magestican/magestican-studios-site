@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { TREASURE, ROCK, MATERIALS, FATIGUE_FROM } from './structure.js';
+import { rotate } from './physics.js';
 
 const PAPER = '#efe4c8';
 const INK = '#2b1c10';
@@ -17,6 +18,7 @@ const FOV = 26;
 const TILT = 0.26;        
 const MAX_DUST = 420;
 const CHIPS = 56;         
+const UP = new THREE.Vector3(0, 1, 0);
 const STILL = matchMedia('(prefers-reduced-motion: reduce)');
 const STRESS_HZ = 7;      
 
@@ -82,8 +84,8 @@ const CUBE_VERT = `
   attribute vec3 aClue;
   attribute vec3 aStress;
   attribute vec2 aFlags;
+  attribute float aMark;
   uniform mat4 uShadowMat;
-  uniform int uHover;
   varying vec3 vLocal, vNormalO, vBlock, vWorld, vNormalW, vClue, vStress;
   varying vec4 vShadow;
   varying float vKind, vTone, vMat, vFox, vLoose, vReveal, vHover;
@@ -96,7 +98,7 @@ const CUBE_VERT = `
     vShadow = uShadowMat * w;
     vKind = aKind; vMat = aMat; vFox = aFox; vClue = aClue; vStress = aStress;
     vLoose = aFlags.x; vReveal = aFlags.y;
-    vHover = gl_InstanceID == uHover ? 1.0 : 0.0;
+    vHover = aMark;
     gl_Position = projectionMatrix * viewMatrix * w;
   }
 `;
@@ -247,10 +249,15 @@ const CUBE_FRAG = `
     float line = 1.0 - smoothstep(w, w + aa * 1.2, edge + wob);
     col = mix(col, uInk, line * 0.92);
 
-    if (vHover > 0.5) {
+    // Marked to be blasted: the wash over the whole face and a thick red edge, so it never reads as the tool's own mark.
+    if (vHover > 1.5) {
+      float w3 = max(0.07, aa * 1.8);
+      float l3 = 1.0 - smoothstep(w3, w3 + aa * 1.2, edge);
+      col = mix(mix(col, vec3(0.95, 0.45, 0.16), vKind > 0.5 ? 0.0 : 0.5), vec3(0.69, 0.09, 0.06), l3);
+    } else if (vHover > 0.5) {
       float w2 = max(0.05, aa * 1.5);
       float l2 = 1.0 - smoothstep(w2, w2 + aa * 1.2, edge);
-      col = vKind > 0.5 ? mix(col, vec3(0.72, 0.09, 0.07), l2) : mix(mix(col, vec3(0.99, 0.96, 0.86), 0.28), uInk, l2);
+      col = vKind > 0.5 ? mix(col, vec3(0.72, 0.09, 0.07), l2) : mix(mix(col, vec3(1.0, 0.94, 0.66), 0.55), uInk, l2);
     }
     gl_FragColor = vec4(col, 1.0);
   }
@@ -270,21 +277,30 @@ const OUTLINE_FRAG = `
 
 const GHOST_VERT = `
   attribute float aKind;
+  attribute float aMark;
   varying vec3 vLocal, vNormalO;
+  varying float vBlast;
   void main() {
     vLocal = position; vNormalO = normal;
-    gl_Position = aKind > 0.5 ? projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+    vBlast = aMark > 1.5 ? 1.0 + step(0.5, aKind) : 0.0;
+    gl_Position = aKind > 0.5 || vBlast > 0.5 ? projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
   }
 `;
 const GHOST_FRAG = `
   uniform vec3 uPigment;
   uniform float uStrength;
   varying vec3 vLocal, vNormalO;
+  varying float vBlast;
   void main() {
     vec3 an = abs(vNormalO);
     vec2 f = an.x > 0.5 ? vLocal.zy : (an.y > 0.5 ? vLocal.xz : vLocal.xy);
     float edge = 0.5 - max(abs(f.x), abs(f.y));
-    float a = 0.1 + 0.3 * (1.0 - smoothstep(0.02, 0.07, edge));
+    float line = 1.0 - smoothstep(0.02, 0.07, edge);
+    // The rock a stick would take, deep in the block: what the player is asked to light is seen before it is lit.
+    if (vBlast > 0.5 && vBlast < 1.5) { gl_FragColor = vec4(0.69, 0.09, 0.06, 0.08 + 0.5 * line); return; }
+    float a = 0.1 + 0.3 * line;
+    // Treasure the charge would crack.
+    if (vBlast > 1.5 && uStrength > 0.0) { gl_FragColor = vec4(0.72, 0.09, 0.07, 0.5 + 0.4 * line); return; }
     gl_FragColor = vec4(uPigment, a * uStrength);
   }
 `;
@@ -543,6 +559,9 @@ export class PlateView {
     this.flags = inst(new Float32Array(n * 2), 2).setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('aStress', this.stress);
     geo.setAttribute('aFlags', this.flags);
+    this.mark = inst(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('aMark', this.mark);
+    this.marked = '|';
     this.occData = new Uint8Array(n);
     this.occ = new THREE.Data3DTexture(this.occData, b.nx, b.ny, b.nz);
     this.occ.format = THREE.RedFormat; this.occ.type = THREE.UnsignedByteType;
@@ -559,7 +578,6 @@ export class PlateView {
       uAccent: { value: rgb(game.level.accent || game.level.pigment) },
       uEye: { value: rgb(game.level.eye || game.level.pigment) },
       uSurvey: { value: survey ? 1 : 0 },
-      uHover: { value: -1 },
     };
     const material = new THREE.ShaderMaterial({ vertexShader: CUBE_VERT, fragmentShader: CUBE_FRAG, uniforms: this.uniforms });
     this.cubes = new THREE.InstancedMesh(geo, material, n);
@@ -585,6 +603,7 @@ export class PlateView {
     this.spill = this.spillGoal = 0;
     this.makeBench();
     this.makeGlory();
+    this.makeStick();
     this.makeCradle();
     this.exposedCache = new Uint8Array(n);
     this.looseMark = new Uint8Array(n);
@@ -604,6 +623,7 @@ export class PlateView {
     this.occ.dispose();
     this.scene.remove(this.bench); this.bench.geometry.dispose(); this.bench.material.dispose();
     for (const m of [this.glory, this.chips, this.chipEdge]) { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose?.(); }
+    for (const o of [this.stick, this.boom]) { this.scene.remove(o); o.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); }); }
     this.scene.remove(this.cradle);
     this.cradle.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     this.game = null;
@@ -675,6 +695,75 @@ export class PlateView {
     }
     this.chips.visible = this.chipEdge.visible = true;
     this.puff(0, 0, 0, 90, R * 1.5, 0.16);
+  }
+
+  
+  makeStick() {
+    const flat = (c, side) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).convertLinearToSRGB(), side: side || THREE.FrontSide, toneMapped: false });
+    const g = this.stick = new THREE.Group();
+    const put = (geo, colour, y, grow = 1.16) => {
+      const m = new THREE.Mesh(geo, flat(colour)), o = new THREE.Mesh(geo, flat(INK, THREE.BackSide));
+      o.scale.set(grow, 1 + (grow - 1) * 0.5, grow);
+      m.add(o);
+      m.position.y = y;
+      g.add(m);
+      return m;
+    };
+    put(new THREE.CylinderGeometry(0.27, 0.27, 1.15, 14), '#c8321d', 0.45);
+    for (const y of [0.12, 0.78]) put(new THREE.CylinderGeometry(0.285, 0.285, 0.13, 14), '#fbf6e6', y, 1.02);
+    this.wick = put(new THREE.CylinderGeometry(0.05, 0.05, 1, 6).translate(0, 0.5, 0), '#8c6a3a', 1.02, 1.7);
+    this.spark = put(new THREE.OctahedronGeometry(0.2), '#f2bd1d', 1.6, 1.35);
+    g.visible = false;
+    this.scene.add(g);
+    this.boom = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffe9b0').convertLinearToSRGB(), transparent: true, depthWrite: false, toneMapped: false }));
+    this.boom.visible = false;
+    this.boom.renderOrder = 6;
+    this.scene.add(this.boom);
+    this.boomAt = 0;
+    this.sparkAt = 0;
+  }
+
+  
+  setStick(at, left = null) {
+    const g = this.stick;
+    if (!g) return;
+    g.visible = !!at;
+    if (!at) return;
+    const n = [0, 0, 0];
+    n[at.axis] = at.dir;
+    const [x, y, z] = rotate(this.game.q, n), p = this.game.worldOf(at.i);
+    g.position.set(p[0] + x * 0.42, p[1] + y * 0.42, p[2] + z * 0.42);
+    g.quaternion.setFromUnitVectors(UP, (this.stickN ||= new THREE.Vector3()).set(x, y, z));
+    const long = 0.06 + 0.55 * (left ?? 1);
+    this.wick.scale.y = long;
+    this.spark.visible = left != null;
+    if (left == null) return;
+    this.spark.position.y = 1.04 + long;
+    if (STILL.matches) return;
+    this.spark.rotation.y = this.time * 5;
+    this.spark.scale.setScalar(1 + 0.22 * Math.sin(this.time * 11));
+    if (this.time - this.sparkAt > 0.09) {
+      this.sparkAt = this.time;
+      const h = 1.04 + long + 0.42;
+      this.puff(p[0] + x * h, p[1] + y * h, p[2] + z * h, 2, 1.1, 0.07);
+    }
+  }
+
+  blast(e) {
+    this.puff(e.x, e.y, e.z, 130, 8, 0.24);
+    if (STILL.matches) return;   
+    this.knock = Math.max(this.knock, 1.6);
+    this.boom.position.set(e.x, e.y, e.z);
+    this.boom.visible = true;
+    this.boomAt = this.time;
+  }
+
+  stepBlast() {
+    if (!this.boom.visible) return;
+    const t = (this.time - this.boomAt) / 0.38;
+    if (t >= 1) { this.boom.visible = false; return; }
+    this.boom.scale.setScalar(1 + 2.4 * (1 - (1 - t) ** 3));
+    this.boom.material.opacity = 0.85 * (1 - t) ** 1.5;
   }
 
   stepWin(dt) {
@@ -860,9 +949,10 @@ export class PlateView {
     const r10 = 2 * (xy + wz), r11 = 1 - 2 * (xx + zz), r12 = 2 * (yz - wx);
     const r20 = 2 * (xz - wy), r21 = 2 * (yz + wx), r22 = 1 - 2 * (xx + yy);
     const { u, p, n, nx, ny, cx, cy, cz, kind } = b;
-    const show = this.exposedCache;
+    
+    const show = this.exposedCache, mark = this.mark.array, inner = this.ghost.visible;
     for (let i = 0, m = 0; i < n; i++, m += 16) {
-      if (!kind[i] || !show[i]) { a[m] = a[m + 1] = a[m + 2] = a[m + 4] = a[m + 5] = a[m + 6] = a[m + 8] = a[m + 9] = a[m + 10] = 0; a[m + 15] = 1; continue; }
+      if (!kind[i] || !(show[i] || (inner && mark[i] > 1.5))) { a[m] = a[m + 1] = a[m + 2] = a[m + 4] = a[m + 5] = a[m + 6] = a[m + 8] = a[m + 9] = a[m + 10] = 0; a[m + 15] = 1; continue; }
       const z = (i / (nx * ny)) | 0, rest = i - z * nx * ny, y = (rest / nx) | 0, x = rest - y * nx;
       const ux = u[i * 3], uy = u[i * 3 + 1], uz = u[i * 3 + 2];
       const X = x - cx + ux + p[i * 3], Y = y - cy + uy + p[i * 3 + 1], Z = z - cz + uz + p[i * 3 + 2];
@@ -952,7 +1042,19 @@ export class PlateView {
     const { origin, dir } = this.ray(clientX, clientY);
     return this.game.pick(origin, dir);
   }
-  setHover(i) { if (this.uniforms) this.uniforms.uHover.value = i == null ? -1 : i; }
+  
+  
+  setMarks(rock = [], blast = []) {
+    if (!this.game) return;
+    const key = `${rock.join()}|${blast.join()}`;
+    if (key === this.marked) return;
+    this.marked = key;
+    const a = this.mark.array;
+    a.fill(0);
+    for (const i of rock) a[i] = 1;
+    for (const i of blast) a[i] = 2;
+    this.mark.needsUpdate = true;
+  }
 
   
   axes() {
@@ -984,6 +1086,8 @@ export class PlateView {
       else if (e.type === 'knock') { if (e.strength > 0.2) this.puff(e.x, e.y, e.z, 4, 2.2, 0.12); }
       else if (e.type === 'crack') { this.puff(e.x, e.y, e.z, 26, 5, 0.18); this.knock = Math.max(this.knock, 0.9); }
       else if (e.type === 'snap') { this.knock = Math.max(this.knock, 0.28); }
+      else if (e.type === 'blast') this.blast(e);
+      else if (e.type === 'snuff') { const p = this.stick.position; this.puff(p.x, p.y, p.z, 8, 1, 0.1); }
       else if (e.type === 'creak') { this.puff(e.x, e.y, e.z, 5, 0.9, 0.1); this.knock = Math.max(this.knock, 0.08); }
       else if (e.type === 'collapse') { this.knock = Math.max(this.knock, 1.5); this.spillGoal = 1; }
       else if (e.type === 'freed') { this.win(); this.knock = Math.max(this.knock, 0.5); }
@@ -1023,11 +1127,14 @@ export class PlateView {
     this.syncCradle();
     this.stepDust(dt);
     this.stepWin(dt);
+    this.stepBlast();
 
     const r = this.renderer;
     
     this.outline.visible = this.bench.visible = this.dustPoints.visible = false;
     const ghostOn = this.ghost.visible;
+    const boomOn = this.boom.visible;
+    this.boom.visible = false;
     const gloryOn = this.glory.visible, chipsOn = this.chips.visible;
     this.ghost.visible = this.glory.visible = this.chipEdge.visible = false;
     this.scene.overrideMaterial = this.depthMaterial;
@@ -1038,6 +1145,7 @@ export class PlateView {
     this.scene.overrideMaterial = null;
     this.outline.visible = this.bench.visible = this.dustPoints.visible = true;
     this.ghost.visible = ghostOn;
+    this.boom.visible = boomOn;
     this.glory.visible = gloryOn; this.chipEdge.visible = chipsOn;
     r.render(this.scene, this.camera);
   }

@@ -106,6 +106,22 @@ export const T = Object.freeze({
     fossils: 'Every fossil', allMint: 'A Mint cabinet',
   },
 
+  
+  shop: {
+    title: 'The dealer', finds: 'Your finds', shelf: 'Tools',
+    sub: 'Every treasure you free is yours to keep or sell.', none: 'Nothing to sell yet. Free a treasure and it comes here.',
+    sell: 'Sell for {n}', buy: 'Buy for {n}', held: ['{n} kept', '{n} kept'], coins: ['{n} coin', '{n} coins'],
+    owned: 'Yours', left: '{n} of {total}', sure: 'Press again to sell your only one.',
+    full: 'You can carry no more sticks.', hintStick: 'Tap again to blast the marked cubes.',
+    hintFuse: 'Press Dynamite to put the fuse out.', kept: '{name} joins your finds',
+    hintNear: 'Too close to the treasure for a stick. Use the pick.',
+  },
+  tools: { chisel: 'Wide chisel', saw: 'Stone saw', drill: 'Core drill', hammer: 'Quarry hammer', dynamite: 'Dynamite' },
+  toolNotes: {
+    chisel: 'Four cubes in a square', saw: 'Five cubes in a line', drill: 'Four deep, stops at treasure',
+    hammer: 'Nine cubes, jars the block', dynamite: 'Clears rock deep inside',
+  },
+
   collections: { favourites: 'Favourites', fossils: 'Fossils' },
   drawers: { chalk: 'Soft rock', limestone: 'Hard rock', slate: 'Brittle rock', survey: 'Hidden treasure' },
   names: {

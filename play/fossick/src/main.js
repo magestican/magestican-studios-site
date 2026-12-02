@@ -2,7 +2,10 @@
 
 
 import RAPIER from '../../../web-engine/vendor/rapier-0.14.0/rapier.es.js';
-import { Game, DT, mul, conj, normalize } from './game.js';
+import { Game, DT, REACH, FUSE, mul, conj, normalize } from './game.js';
+import { rotate } from './physics.js';
+import { purseOf, addFind, sell, buyTool, buyStick, useStick, MAX_STICKS } from './economy.js';
+import { benchTools, nextTool, TOOL_KEYS, counterRows, shelfRows, cheatPurse } from './bag.js';
 import { COLLECTIONS, LEVELS, levelsOf, buildSpec } from './levels.js';
 import { TREASURE, ROCK, FATIGUE_FROM } from './structure.js';
 import { PlateView } from './view.js';
@@ -46,6 +49,7 @@ const cheats = {
   win: params.has('win'),
   lose: params.has('lose'),
   drawer: params.get('drawer'),
+  dealer: params.has('dealer'),   
   rivals: params.has('rivals') ? Number(params.get('rivals')) : null, 
 };
 
@@ -55,6 +59,8 @@ const loadSave = () => {
 };
 const save = loadSave();
 const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {  } };
+
+save.purse = cheatPurse(purseOf(save), params);
 const GRADE_RANK = { worn: 1, fine: 2, mint: 3 };
 
 
@@ -72,6 +78,7 @@ let game = null;
 let screen = 'title';
 let steadyLever = false;
 let tool = 'pick';
+let armed = null;              
 let endedAt = 0;
 let labelShown = false;
 let turnedShow = 0;
@@ -144,11 +151,12 @@ const show = (name) => {
   screen = name;
   $('title').hidden = name !== 'title';
   $('cabinet').hidden = name !== 'cabinet';
+  $('dealer').hidden = name !== 'dealer';
   $('lobby').hidden = name !== 'lobby';
   $('hud').hidden = name !== 'bench';
-  $('plate').classList.toggle('off', name === 'cabinet' || name === 'lobby');
+  $('plate').classList.toggle('off', name !== 'title' && name !== 'bench');
   $('plate').style.pointerEvents = name === 'bench' ? 'auto' : 'none';
-  if (name === 'cabinet' || name === 'lobby') endGame();
+  if (name !== 'title' && name !== 'bench') endGame();
   closeMenu(false);
   hideAim();
   requestAnimationFrame(reframe);
@@ -170,6 +178,7 @@ function endGame() {
 
 const startGame = (level, opts = {}) => {
   endGame();
+  armed = null;
   game = new Game(RAPIER, level, { mobile: view.coarse });
   view.onTitle = !!opts.title;
   view.setGame(game);
@@ -257,15 +266,80 @@ function fillHud() {
     b.addEventListener('click', () => pickTool(id));
     roll.append(b);
   }
+  drawBag();
   drawSeals();
   seismo.settle = 45;
 }
 
+const toolsNow = () => benchTools(save.purse, { mallet: !!game?.level.mallet, room: inRoom });
+
 function pickTool(id) {
-  if (id === 'mallet' && !game?.level.mallet) return;
+  
+  if (id === 'dynamite' && game?.fuse) { game.snuff(); return; }
+  if (!toolsNow().includes(id)) return;
   tool = id;
-  for (const b of $('h-roll').children) b.setAttribute('aria-checked', String(b.dataset.tool === id));
+  armed = null;
+  for (const b of [...$('h-roll').children, ...$('h-bag').children]) b.setAttribute('aria-checked', String(b.dataset.tool === id));
+  refreshHover();
 }
+
+
+function drawBag() {
+  const bag = $('h-bag'), mine = toolsNow().filter((id) => id !== 'pick' && id !== 'mallet');
+  bag.hidden = !mine.length;
+  $('hud').classList.toggle('has-bag', !!mine.length);
+  bag.setAttribute('aria-label', S.shop.shelf);
+  bag.innerHTML = '';
+  for (const id of mine) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tool';
+    b.dataset.tool = id;
+    b.title = S.toolNotes[id];
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(tool === id));
+    b.innerHTML = `<span><b>${S.tools[id]}</b>${id === 'dynamite' ? ' <em id="h-sticks"></em>' : ''}</span>`;
+    b.addEventListener('click', () => pickTool(id));
+    bag.append(b);
+  }
+  drawSticks();
+}
+
+
+function drawSticks() {
+  const el = $('h-sticks');
+  if (!el) return;
+  const lit = game?.fuse && game.state === 'play';
+  const text = lit ? String(Math.ceil(game.fuse.left)) : fill(S.shop.left, { n: save.purse.sticks, total: MAX_STICKS });
+  if (el.textContent !== text) el.textContent = text;
+  el.classList.toggle('lit', !!lit);
+}
+
+
+
+function placeStick(hit) {
+  if (game.fuse) return null;
+  if (armed && (armed.i === hit.i || armedPlan()?.rock.includes(hit.i))) {
+    const ok = game.light(armed.i, armedNormal());
+    armed = null;
+    if (ok) setHint(S.shop.hintFuse, FUSE * 1000);
+    return ok ? 'lit' : null;
+  }
+  const plan = game.blastAt(hit.i, hit.normal);
+  if (!plan?.rock.length) { if (plan) setHint(S.shop.hintNear, 5000); return null; }
+  armed = { i: hit.i, ...game.faceOf(hit.normal) };
+  ui.play('tap');
+  setHint(S.shop.hintStick, 6000);
+  return 'armed';
+}
+function armedNormal() {
+  const n = [0, 0, 0];
+  n[armed.axis] = armed.dir;
+  return rotate(game.q, n);
+}
+const armedPlan = () => (armed ? game.blastAt(armed.i, armedNormal()) : null);
+
+const keepPurse = (next) => { save.purse = next; writeSave(); };
 
 function drawSeals() {
   const el = $('h-seals');
@@ -328,6 +402,8 @@ function buildCabinet(openId) {
   const root = $('drawers');
   root.innerHTML = '';
   buildThemes();
+  $('c-dealer-name').textContent = S.shop.title;
+  $('c-coins').textContent = count(S.shop.coins, save.purse.coins);
   for (const d of drawersNow()) {
     const opened = d.levels.some((l) => isOpen(LEVELS.find((L) => L.id === l.id)));
     const done = d.levels.filter((l) => save.best[l.id]).length;
@@ -437,6 +513,85 @@ function openCabinet(openId) {
 }
 
 
+let sureOf = null;      
+
+function openDealer() {
+  sureOf = null;
+  drawDealer();
+  show('dealer');
+}
+
+function shopRow({ key, picture, name, note, stamp, label, disabled, press }) {
+  const row = document.createElement('div');
+  row.className = 'shop-row';
+  row.dataset.row = key;
+  if (picture) row.append(picture);
+  const words = document.createElement('div');
+  words.className = 'shop-words';
+  words.innerHTML = `<b>${name}</b>${stamp || ''}<i>${note}</i>`;
+  row.append(words);
+  if (!press) { row.insertAdjacentHTML('beforeend', `<span class="shop-mark">${label}</span>`); return row; }
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'cartouche quiet';
+  b.textContent = label;
+  b.setAttribute('aria-disabled', String(!!disabled));
+  b.setAttribute('aria-label', `${name}, ${label}`);
+  b.addEventListener('click', () => {
+    if (disabled) { ui.play('error'); return; }
+    const at = [...document.querySelectorAll('#dealer .shop-row button')].indexOf(b);
+    press();
+    drawDealer();
+    
+    const list = [...document.querySelectorAll('#dealer .shop-row button')];
+    if (wantsFocus()) focusEl(document.querySelector(`[data-row="${key}"] button`) || list[Math.min(at, list.length - 1)] || $('d-back'));
+  });
+  row.append(b);
+  return row;
+}
+
+function drawDealer() {
+  const p = save.purse, rows = counterRows(p, LEVELS);
+  $('d-title').textContent = S.shop.title;
+  $('d-sub').textContent = rows.length ? S.shop.sub : S.shop.none;
+  $('d-coins').textContent = count(S.shop.coins, p.coins);
+  $('d-finds').textContent = S.shop.finds;
+  $('d-shelf').textContent = S.shop.shelf;
+  $('d-back').textContent = S.toCabinet;
+  $('d-finds').parentElement.hidden = !rows.length;
+  $('d-rows').replaceChildren(...rows.map((r) => shopRow({
+    key: r.key, picture: silhouette(r.level, true), name: S.names[r.level.id],
+    stamp: `<span class="spec-stamp ${r.grade}">${S.grades[r.grade]}</span>`,
+    note: sureOf === r.key ? S.shop.sure : count(S.shop.held, r.n),
+    label: fill(S.shop.sell, { n: r.price }),
+    press() {
+      if (r.only && sureOf !== r.key) { sureOf = r.key; ui.play('tap'); return; }
+      sureOf = null;
+      keepPurse(sell(save.purse, r.level, r.grade));
+      sound.play('coin');
+      tell('sell', { level: r.level.id, grade: r.grade, price: r.price, coins: save.purse.coins });
+    },
+  })));
+  $('d-tools').replaceChildren(...shelfRows(p).map((r) => {
+    const sticks = r.id === 'dynamite' ? ` (${fill(S.shop.left, { n: p.sticks, total: MAX_STICKS })})` : '';
+    const owned = r.state === 'owned';
+    return shopRow({
+      key: r.id, name: S.tools[r.id],
+      note: (r.state === 'full' ? S.shop.full : S.toolNotes[r.id]) + sticks,
+      label: owned ? S.shop.owned : fill(S.shop.buy, { n: r.price }), disabled: r.state !== 'open',
+      press: owned ? null : () => {
+        sureOf = null;
+        const next = r.id === 'dynamite' ? buyStick(save.purse) : buyTool(save.purse, r.id);
+        if (!next) return;
+        keepPurse(next);
+        sound.play('coin');
+        tell('buy', { item: r.id, price: r.price, coins: save.purse.coins });
+      },
+    });
+  }));
+}
+
+
 function showLabel() {
   labelShown = true;
   const level = game.level, won = game.result === 'won';
@@ -462,6 +617,9 @@ function showLabel() {
     const had = save.best[level.id];
     if (!had || GRADE_RANK[grade] > GRADE_RANK[had]) { save.best[level.id] = grade; writeSave(); }
   }
+  
+  if (won && !inRoom) { keepPurse(addFind(save.purse, level.id, grade)); $('r-kept').textContent = fill(S.shop.kept, { name: S.names[level.id] }); }
+  $('r-kept').hidden = !won || inRoom;
   
   
   const result = won ? 'won' : game.reason === 'broken' ? 'broken' : 'fallen';
@@ -734,6 +892,8 @@ function canvasDown(e) {
   }
   press = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false };
   levelling = false;
+  
+  if (view.coarse && REACH[tool]) markUnder(e.clientX, e.clientY);
 }
 
 function canvasMove(e) {
@@ -752,7 +912,7 @@ function canvasMove(e) {
   if (!press || press.id !== e.pointerId) { refreshHover(); return; }
   if (!press.moved && Math.hypot(e.clientX - press.x0, e.clientY - press.y0) > TAP_SLOP_PX) {
     press.moved = true;
-    view.setHover(null);
+    markArmed();
     $('plate').style.cursor = 'grabbing';
   }
   if (press.moved) {
@@ -786,18 +946,39 @@ function strikeAt(x, y, byMark = false) {
   const hit = view.pickAt(x, y);
   
   if (!hit) { if (byMark) ui.play('error'); return; }
-  const r = game.strike(hit.i, tool, hit.normal);
+  const r = tool === 'dynamite' ? placeStick(hit) : game.strike(hit.i, tool, hit.normal);
+  if (tool === 'dynamite') { if (!r) ui.play('error'); refreshHover(); return; }
   if (!r) { if (byMark) ui.play('error'); return; }
   if (!told.strike) { told.strike = true; if (told.drag) toldBasics(); }
   if (r === 'treasure' && !told.treasure) { told.treasure = true; setHint(S.hintTreasure, 6000); }
 }
 
+
+function markArmed() {
+  if (!game || game.state !== 'play') { view.setMarks(); return; }
+  const plan = game.fuse ? game.blastAt(game.fuse.i, game.fuseNormal()) : armedPlan();
+  view.setMarks([], plan ? [...plan.rock, ...plan.cracks] : []);
+}
+function markUnder(x, y) {
+  const hit = view.pickAt(x, y);
+  if (game.fuse || armed) { markArmed(); return hit; }
+  if (!hit) view.setMarks();
+  else if (tool === 'dynamite') {
+    const plan = game.blastAt(hit.i, hit.normal);
+    view.setMarks([], plan ? [...plan.rock, ...plan.cracks] : []);
+  } else {
+    const set = REACH[tool] ? game.reach(hit.i, tool, hit.normal) : null;
+    view.setMarks(set?.rock.length ? [...set.rock, ...set.treasure] : [hit.i]);
+  }
+  return hit;
+}
+
 function refreshHover() {
+  if (!view) return;
   const at = aimOn ? aim : lastPointer;
-  if (!game || screen !== 'bench' || !at || press?.moved || game.state !== 'play') { if (view) view.setHover(null); return; }
-  if (view.coarse && !aimOn) return;
-  const hit = view.pickAt(at.x, at.y);
-  view.setHover(hit ? hit.i : null);
+  if (!game || screen !== 'bench' || !at || press?.moved || game.state !== 'play') { if (game) markArmed(); return; }
+  if (view.coarse && !aimOn) { markArmed(); return; }
+  const hit = markUnder(at.x, at.y);
   view.hoverHit = hit;
   const plate = $('plate');
   if (!hit) { plate.style.cursor = 'grab'; return; }
@@ -846,9 +1027,8 @@ addEventListener('keydown', (e) => {
       setHint(S.hintAim, 7000);
     }
   }
-  if (k === '1') pickTool('pick');
-  if (k === '2') pickTool('mallet');
-  if (k === 'x') { const was = tool; pickTool(tool === 'pick' ? 'mallet' : 'pick'); ui.play(tool !== was ? 'tap' : 'error'); }
+  if (TOOL_KEYS[k]) pickTool(TOOL_KEYS[k]);
+  if (k === 'x') { const was = tool; pickTool(nextTool(toolsNow(), tool)); ui.play(tool !== was ? 'tap' : 'error'); }
   if (k === 'r') levelling = true;
 });
 addEventListener('keyup', (e) => held.delete(normKey(e)));
@@ -897,7 +1077,8 @@ function focusPrimary() {
   if (screen === 'title') focusEl($('t-open'));
   else if (screen === 'cabinet') {
     focusEl(document.querySelector('#drawers .drawer.open .drawer-face') || [...document.querySelectorAll('#drawers .drawer-face')].find((b) => !b.disabled) || $('c-to-title'));
-  } else if (screen === 'lobby') focusEl([$('l-start'), $('l-share'), $('l-leave')].find(visible));
+  } else if (screen === 'dealer') focusEl(document.querySelector('#dealer .shop-row button[aria-disabled="false"]') || $('d-back'));
+  else if (screen === 'lobby') focusEl([$('l-start'), $('l-share'), $('l-leave')].find(visible));
   else if (screen === 'bench' && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 }
 
@@ -944,6 +1125,8 @@ function closeMenu(restore = true) {
 const toTitle = () => { if (inRoom) leaveRoom(); else startGame(LEVELS[0], { title: true }); };
 
 $('t-layers').addEventListener('click', () => { ui.play(menuCue('t-layers')); openCabinet(); });
+$('c-dealer').addEventListener('click', () => { ui.play(menuCue('c-dealer')); openDealer(); });
+$('d-back').addEventListener('click', () => { ui.play(menuCue('d-back')); openCabinet(); });
 $('c-to-title').addEventListener('click', () => { ui.play(menuCue('c-to-title')); toTitle(); });
 $('m-resume').addEventListener('click', () => { ui.play(menuCue('m-resume')); closeMenu(); });
 $('m-layers').addEventListener('click', () => {
@@ -965,7 +1148,7 @@ function navList() {
   if (menuOpen()) return MENU_BUTTONS.map($).filter(visible);
   if (screen === 'title') return TITLE_BUTTONS.map($).filter(visible);
   if (screen === 'bench') return onResult(document.activeElement) ? [...$('result').querySelectorAll('button')].filter(visible) : null;
-  const root = screen === 'cabinet' ? $('cabinet') : $('lobby');
+  const root = $(screen);
   return [...root.querySelectorAll('button, a[href], input, summary')].filter((b) => visible(b) && b.tabIndex >= 0);
 }
 
@@ -981,6 +1164,7 @@ addEventListener('keydown', (ev) => {
     if (act === 'menu') openMenu();
     else if (act === 'resume') { ui.play('back'); closeMenu(); }
     else if (act === 'title') { ui.play('back'); toTitle(); }
+    else if (act === 'cabinet') { ui.play('back'); openCabinet(); }
     else if (act === 'leave') $('l-leave').click();
     return;
   }
@@ -1038,7 +1222,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  if (screen === 'cabinet' || screen === 'lobby' || !game) return;
+  if ((screen !== 'title' && screen !== 'bench') || !game) return;
   
   
   if (paused) return;
@@ -1068,8 +1252,21 @@ function frame(now) {
     for (const e of ev) {
       if (e.type === 'crack') drawSeals();
       
+      if (e.type === 'blast' || (e.type === 'snuff' && e.lost)) {
+        keepPurse(useStick(save.purse) || save.purse);
+        if (e.type === 'blast') tell('blast', { level: game.level.id, cubes: e.n });
+        if (!save.purse.sticks && tool === 'dynamite') pickTool('pick');
+        drawBag();
+      }
+      if (e.type === 'snuff') setHint('');
+      
       if (e.type === 'creak' && !told.creak && game.state === 'play') { told.creak = true; setHint(S.hintCreak, 6000); }
     }
+    if (armed && game.block.kind[armed.i] !== ROCK) armed = null;
+    const lit = game.state === 'play' ? game.fuse : null;
+    if (lit) sound.play('fuse');
+    view.setStick(lit || (game.state === 'play' ? armed : null), lit ? lit.left / FUSE : null);
+    drawSticks();
     $('h-left').textContent = count(S.rockLeft, game.block.rockLeft);
     seismo.push(game.state === 'play' ? game.tremor + Math.min(0.05, Math.hypot(...game.w) * 0.02) * Math.sin(now * 0.09) : 0);
     seismo.draw();
@@ -1080,7 +1277,7 @@ function frame(now) {
     if ((game.state === 'freed' || game.state === 'done' || game.state === 'fallen') && !endedAt) {
       endedAt = now;
       view.setGhost(0);
-      view.setHover(null);
+      view.setMarks();
       if (inRoom) net.report(); 
     }
     if (game.state === 'done' && !labelShown) {
@@ -1146,6 +1343,7 @@ async function boot() {
   onBack(() => {
     if (screen === 'bench') { $('h-back').click(); return true; }
     if (screen === 'lobby') { leaveRoom(); return true; }
+    if (screen === 'dealer') { openCabinet(); return true; }
     if (screen === 'cabinet') { startGame(LEVELS[0], { title: true }); return true; }
     return false;
   });
@@ -1170,7 +1368,8 @@ async function boot() {
     roomUi.drawBox(fakeRoom(cheats.rivals), 0, false);
   }
   if (params.has('collection')) save.collection = params.get('collection');
-  if (cheats.drawer && drawersNow().some((d) => d.id === cheats.drawer)) openCabinet(cheats.drawer);
+  if (cheats.dealer) openDealer();
+  else if (cheats.drawer && drawersNow().some((d) => d.id === cheats.drawer)) openCabinet(cheats.drawer);
   else if (cheats.level || cheats.win || cheats.lose || cheats.dug != null) {
     startGame(LEVELS.find((l) => l.id === cheats.level) || LEVELS[0]);
   } else startGame(LEVELS[0], { title: true });

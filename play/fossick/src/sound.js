@@ -12,6 +12,7 @@ export const TAKES = Object.freeze({
   dig_chalk: 3, dig_limestone: 3, dig_flint: 3, dig_slate: 3,
   chip: 4, clack: 4, knock: 4, snap: 4, crack: 3, creak: 3,
   collapse: 2, freed: 2, stamp: 2, drawer: 3,
+  fuse: 3, blast: 2, snuff: 2, coin: 3,
 });
 
 const DIG = Object.freeze({ [CHALK]: 'dig_chalk', [LIMESTONE]: 'dig_limestone', [FLINT]: 'dig_flint', [SLATE]: 'dig_slate' });
@@ -22,7 +23,9 @@ export const TOUCH_FROM = 0.12;
 
 
 
-export const MIN_GAP_MS = Object.freeze({ clack: 70, knock: 70, snap: 60, chip: 40, creak: 1400 });
+
+
+export const MIN_GAP_MS = Object.freeze({ clack: 70, knock: 70, snap: 60, chip: 40, creak: 1400, fuse: 680 });
 
 
 export function soundFor(e) {
@@ -30,7 +33,8 @@ export function soundFor(e) {
     case 'dig': return DIG[e.mat] ?? 'dig_limestone';
     case 'clack': case 'knock': return e.strength >= TOUCH_FROM ? e.type : null;
     case 'burst': return 'knock';
-    case 'chip': case 'snap': case 'crack': case 'creak': case 'collapse': case 'freed': return e.type;
+    case 'chip': case 'snap': case 'crack': case 'creak': case 'collapse': case 'freed':
+    case 'fuse': case 'blast': case 'snuff': return e.type;
     default: return null;
   }
 }

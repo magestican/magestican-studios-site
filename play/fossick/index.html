@@ -42,7 +42,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <title>Fossick - free a treasure from the rock, one cube at a time</title>
   <meta name="description" content="Fossick is a careful excavation game: turn a block of rock on a brass cradle and tap a little treasure free, without bringing it all down.">
-  <meta name="build" content="fdf1b743-20261202T120811Z">
+  <meta name="build" content="57a6ace1-20261202T130345Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/fossick/">
   <link rel="icon" href="./assets/icons/heart-icon/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/icons/heart-icon/favicon-32.png" type="image/png" sizes="32x32">
@@ -50,7 +50,7 @@
   <script type="importmap">
   {"imports":{"three":"../../web-engine/vendor/three-0.161.0/three.module.js"}}
   </script>
-  <link rel="stylesheet" href="./src/style.css?v=fdf1b743-20261202T120811Z">
+  <link rel="stylesheet" href="./src/style.css?v=57a6ace1-20261202T130345Z">
 </head>
 <body>
   
@@ -113,11 +113,36 @@
       </div>
       <div class="cab-marks" id="c-sound">
         <a class="home-mark" id="c-home" href="/"></a>
+        <button class="cartouche dealer-way" id="c-dealer" type="button"><b id="c-dealer-name"></b> <span class="coin-count" id="c-coins"></span></button>
         <button class="cartouche quiet" id="c-to-title" type="button"></button>
       </div>
     </header>
     <div class="themes" id="c-themes" role="radiogroup"></div>
     <div class="cabinet" id="drawers"></div>
+  </section>
+
+  
+  <section class="cabinet-room dealer" id="dealer" hidden>
+    <header class="cab-head">
+      <div>
+        <h2 id="d-title"></h2>
+        <p id="d-sub"></p>
+        <p class="goal-line coin-count" id="d-coins" aria-live="polite"></p>
+      </div>
+      <div class="cab-marks">
+        <button class="cartouche quiet" id="d-back" type="button"></button>
+      </div>
+    </header>
+    <div class="counter">
+      <section class="shelf">
+        <h3 id="d-finds"></h3>
+        <div id="d-rows"></div>
+      </section>
+      <section class="shelf">
+        <h3 id="d-shelf"></h3>
+        <div id="d-tools"></div>
+      </section>
+    </div>
   </section>
 
   
@@ -148,6 +173,8 @@
         <span class="lever-slot" aria-hidden="true"><span class="lever-arm"></span></span>
         <span class="lever-text"><b id="h-lever-name"></b><i id="h-lever-note"></i></span>
       </button>
+      
+      <div class="bag" role="radiogroup" id="h-bag" hidden></div>
     </div>
 
     <div class="seismo" id="h-seismo">
@@ -163,6 +190,7 @@
       <p class="m-line" id="r-line"></p>
       <p class="m-stats" id="r-stats"></p>
       <p class="m-stats" id="r-wait" hidden></p>
+      <p class="m-prize kept" id="r-kept" hidden></p>
       <p class="m-help" id="r-help" hidden></p>
       <p class="m-prize" id="r-prize" hidden></p>
       <div class="m-actions">
@@ -183,8 +211,8 @@
     </div>
   </div>
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=fdf1b743-20261202T120811Z"></script>
-  <script type="module" src="./src/main.js?v=fdf1b743-20261202T120811Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=fdf1b743-20261202T120811Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=57a6ace1-20261202T130345Z"></script>
+  <script type="module" src="./src/main.js?v=57a6ace1-20261202T130345Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=57a6ace1-20261202T130345Z"></script>
 </body>
 </html>
