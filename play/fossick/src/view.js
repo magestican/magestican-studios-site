@@ -166,7 +166,7 @@ const CUBE_FRAG = `
       float pat = 0.0;
       // Where shading hatch starts. Chalk must stay pale in the light: at 0.86 for every rock, its lit face carried
       // as much line as slate, and the pattern that tells the rocks apart was lost under the shading.
-      float shadeFrom = vMat < 0.5 ? 0.6 : (vMat < 1.5 ? 0.68 : (vMat < 2.5 ? 0.72 : 0.64));
+      float shadeFrom = vMat < 0.5 ? 0.6 : (vMat < 1.5 ? 0.68 : (vMat < 2.5 ? 0.72 : (vMat < 3.5 ? 0.64 : 0.62)));
       if (vMat < 0.5) {            // chalk: sparse stipple
         base = vec3(0.955, 0.925, 0.84);
         vec2 p = uv * 5.5, g = floor(p);
@@ -188,6 +188,18 @@ const CUBE_FRAG = `
         float e = cellEdge(uv * 3.6 + 9.0);
         float blob = smoothstep(0.1, 0.34, e + (vnoise(uv * 9.0) - 0.5) * 0.14);
         pat = blob * 0.82;
+      } else if (vMat > 3.5) {     // paper shale: leaves on its sides, a faint ripple on the flat a sheet lifts by
+        base = vec3(0.89, 0.84, 0.74);
+        if (isY) {
+          float c = (uv.x * 0.5 + uv.y) * 1.2 + (vnoise(uv * 0.9 + 4.0) - 0.5) * 2.4;
+          float aa = fwidth(c) * 1.2;
+          pat = (1.0 - smoothstep(0.03, 0.03 + aa + 0.03, abs(fract(c) - 0.5))) * 0.4;
+        } else {
+          float y = vBlock.y * 6.0 + (vnoise(vec2((isX ? vBlock.z : vBlock.x) * 0.8, vBlock.y * 2.0)) - 0.5) * 0.35;
+          float aa = fwidth(y) * 1.2;
+          float leaf = 0.22 + 0.4 * step(0.6, hash21(vec2(floor(y), 3.0)));
+          pat = (1.0 - smoothstep(0.03, 0.03 + aa + 0.02, abs(fract(y) - 0.5))) * leaf;
+        }
       } else {                     // slate: diagonal cleavage
         base = vec3(0.64, 0.68, 0.70);
         float c = (vBlock.x + vBlock.y * 1.6 + vBlock.z * 0.7) * 3.6 + (vnoise(uv * 2.2) - 0.5) * 0.5;

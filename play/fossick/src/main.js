@@ -4,9 +4,9 @@
 import RAPIER from '../../../web-engine/vendor/rapier-0.14.0/rapier.es.js';
 import { Game, DT, REACH, FUSE, mul, conj, normalize } from './game.js';
 import { rotate } from './physics.js';
-import { purseOf, addFind, sell, buyTool, buyStick, useStick, MAX_STICKS } from './economy.js';
+import { purseOf, addFind, sell, buyTool, buyStick, useStick, buyTicket, canDig, PLACES, MAX_STICKS } from './economy.js';
 import { benchTools, nextTool, TOOL_KEYS, counterRows, shelfRows, cheatPurse } from './bag.js';
-import { COLLECTIONS, LEVELS, levelsOf, buildSpec } from './levels.js';
+import { COLLECTIONS, ABROAD, LEVELS, levelsOf, buildSpec } from './levels.js';
 import { TREASURE, ROCK, FATIGUE_FROM } from './structure.js';
 import { PlateView } from './view.js';
 import { stringsFor, fill, count } from './strings.js';
@@ -152,6 +152,8 @@ const show = (name) => {
   $('title').hidden = name !== 'title';
   $('cabinet').hidden = name !== 'cabinet';
   $('dealer').hidden = name !== 'dealer';
+  $('travel').hidden = name !== 'travel';
+  document.documentElement.dataset.place = placeOf(name === 'bench' && game ? game.level.collection : collectionNow());
   $('lobby').hidden = name !== 'lobby';
   $('hud').hidden = name !== 'bench';
   $('plate').classList.toggle('off', name !== 'title' && name !== 'bench');
@@ -198,7 +200,7 @@ const startGame = (level, opts = {}) => {
   view.fit = { ...view.fitGoal };
   applyCheats();
   tell('level_start', { level: level.id, collection: level.collection, survey: !!level.survey, room: inRoom });
-  setHint(game.level.survey ? S.drawerNotes.survey : levelsOf(level.collection)[0].id === level.id || !told.drag ? S.hintStart : '');
+  setHint(game.level.survey || placeOf(level.collection) !== 'home' ? S.drawerNotes[level.drawer] : levelsOf(level.collection)[0].id === level.id || !told.drag ? S.hintStart : '');
 };
 
 
@@ -373,12 +375,18 @@ function silhouette(level, solved) {
 }
 
 
-const collectionNow = () => (COLLECTIONS.some((c) => c.id === save.collection) ? save.collection : COLLECTIONS[0].id);
-const drawersNow = () => COLLECTIONS.find((c) => c.id === collectionNow()).drawers;
+const CABINET = [...COLLECTIONS, ...ABROAD];
+const placeOf = (collection) => (ABROAD.some((c) => c.id === collection) ? collection : 'home');
+function collectionNow() {
+  const at = save.collection;
+  return CABINET.some((c) => c.id === at) && (unlockAll || canDig(save.purse, at)) ? at : COLLECTIONS[0].id;
+}
+const drawersNow = () => CABINET.find((c) => c.id === collectionNow()).drawers;
 
 function buildThemes() {
   const host = $('c-themes');
   host.innerHTML = '';
+  host.hidden = placeOf(collectionNow()) !== 'home';
   for (const c of COLLECTIONS) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -404,6 +412,10 @@ function buildCabinet(openId) {
   buildThemes();
   $('c-dealer-name').textContent = S.shop.title;
   $('c-coins').textContent = count(S.shop.coins, save.purse.coins);
+  const place = placeOf(collectionNow());
+  document.documentElement.dataset.place = place;
+  $('c-travel-name').textContent = S.travel.title;
+  $('c-place').textContent = S.travel.places[place];
   for (const d of drawersNow()) {
     const opened = d.levels.some((l) => isOpen(LEVELS.find((L) => L.id === l.id)));
     const done = d.levels.filter((l) => save.best[l.id]).length;
@@ -460,23 +472,23 @@ function buildCabinet(openId) {
 
 
 function nextToDig() {
-  return levelById(goalFor(COLLECTIONS, save.best, collectionNow()).id);
+  return levelById(goalFor(CABINET, save.best, collectionNow()).id);
 }
 
 
 function drawGoal() {
-  const goal = goalFor(COLLECTIONS, save.best, collectionNow());
+  const goal = goalFor(CABINET, save.best, collectionNow());
   const name = S.names[goal.id];
   const line = goal.kind === 'free' ? fill(S.goalNext, { name }) : goal.kind === 'mint' ? fill(S.goalMint, { name }) : S.goalDone;
   $('t-goal').textContent = joinCode ? '' : line;
   $('c-goal').textContent = line;
-  const t = tallyFor(COLLECTIONS, save.best, collectionNow());
+  const t = tallyFor(CABINET, save.best, collectionNow());
   $('c-tally').textContent = fill(S.tally, { n: t.freed, total: t.total, m: t.mint });
 }
 
 
 function prizeRow() {
-  const earned = prizesFrom(COLLECTIONS, save.best);
+  const earned = prizesFrom(CABINET, save.best, COLLECTIONS);
   const el = document.createElement('section');
   el.className = 'prize-row';
   el.dataset.earned = String(earned.length);
@@ -592,6 +604,66 @@ function drawDealer() {
 }
 
 
+function openTravel() {
+  drawTravel();
+  show('travel');
+}
+
+function goTo(place) {
+  if (placeOf(collectionNow()) === 'home') save.homeSet = collectionNow();
+  const home = COLLECTIONS.some((c) => c.id === save.homeSet) ? save.homeSet : COLLECTIONS[0].id;
+  save.collection = place === 'home' ? home : place;
+  writeSave();
+  tell('travel', { place });
+  openCabinet();
+}
+
+function buyPlace(p) {
+  const next = buyTicket(save.purse, p.id);
+  if (!next) { ui.play('error'); return; }
+  keepPurse(next);
+  sound.play('coin');
+  tell('buy', { item: `ticket_${p.id}`, price: p.ticket, coins: save.purse.coins });
+  goTo(p.id);
+}
+
+function placeCard(p) {
+  const card = document.createElement('section');
+  card.className = 'place-card';
+  card.dataset.place = p.id;
+  card.innerHTML = `<h3>${S.travel.places[p.id]}</h3><p>${S.travel.placeNotes[p.id]}</p>`;
+  const list = p.id === 'home' ? COLLECTIONS.flatMap((c) => levelsOf(c.id)) : levelsOf(p.id);
+  const row = document.createElement('div');
+  row.className = 'place-finds';
+  row.setAttribute('aria-hidden', 'true');
+  row.append(...list.slice(0, 6).map((l) => silhouette(l, !!save.best[l.id])));
+  card.append(row);
+  if (p.id === placeOf(collectionNow())) { card.insertAdjacentHTML('beforeend', `<span class="shop-mark">${S.travel.here}</span>`); return card; }
+  const open = canDig(save.purse, p.id), dear = !open && save.purse.coins < p.ticket;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = open || dear ? 'cartouche quiet' : 'cartouche';
+  b.textContent = open ? S.travel.go : fill(S.travel.buy, { n: p.ticket });
+  b.setAttribute('aria-disabled', String(dear));
+  b.setAttribute('aria-label', `${S.travel.places[p.id]}, ${b.textContent}`);
+  b.addEventListener('click', () => {
+    if (!open) { buyPlace(p); return; }
+    ui.play('open');
+    goTo(p.id);
+  });
+  card.append(b);
+  return card;
+}
+
+function drawTravel() {
+  $('v-title').textContent = S.travel.title;
+  $('v-sub').textContent = S.travel.sub;
+  $('v-coins').textContent = count(S.shop.coins, save.purse.coins);
+  $('v-back').textContent = S.toCabinet;
+  $('v-places').replaceChildren(...PLACES.map(placeCard));
+}
+
+
 function showLabel() {
   labelShown = true;
   const level = game.level, won = game.result === 'won';
@@ -612,7 +684,7 @@ function showLabel() {
   $('r-name').textContent = S.names[level.id];
   $('r-line').textContent = won ? fill(S.labelWon, { name: S.names[level.id] }) : game.reason === 'broken' ? S.labelBroken : S.labelCollapse;
   $('r-stats').textContent = [count(S.statBlows, game.pokes), count(S.statCracks, game.cracks), count(S.statFell, game.largestFall)].join(' \u00b7 ');
-  const before = prizesFrom(COLLECTIONS, save.best);
+  const before = prizesFrom(CABINET, save.best, COLLECTIONS);
   if (won) {
     const had = save.best[level.id];
     if (!had || GRADE_RANK[grade] > GRADE_RANK[had]) { save.best[level.id] = grade; writeSave(); }
@@ -629,7 +701,7 @@ function showLabel() {
   $('r-help').textContent = help;
   $('r-help').hidden = !help;
   
-  const fresh = newPrizes(before, prizesFrom(COLLECTIONS, save.best));
+  const fresh = newPrizes(before, prizesFrom(CABINET, save.best, COLLECTIONS));
   $('r-prize').textContent = fresh.map((p) => fill(S.prizeNew, { prize: S.prizes[p] })).join(' · ');
   $('r-prize').hidden = !fresh.length;
   if (fresh.length) tell('prize', { prizes: fresh.join(',') });
@@ -968,7 +1040,7 @@ function markUnder(x, y) {
     view.setMarks([], plan ? [...plan.rock, ...plan.cracks] : []);
   } else {
     const set = REACH[tool] ? game.reach(hit.i, tool, hit.normal) : null;
-    view.setMarks(set?.rock.length ? [...set.rock, ...set.treasure] : [hit.i]);
+    view.setMarks(set?.rock.length ? [...set.rock, ...set.treasure] : tool === 'pick' ? game.sheet(hit.i, hit.normal) : [hit.i]);
   }
   return hit;
 }
@@ -1077,7 +1149,8 @@ function focusPrimary() {
   if (screen === 'title') focusEl($('t-open'));
   else if (screen === 'cabinet') {
     focusEl(document.querySelector('#drawers .drawer.open .drawer-face') || [...document.querySelectorAll('#drawers .drawer-face')].find((b) => !b.disabled) || $('c-to-title'));
-  } else if (screen === 'dealer') focusEl(document.querySelector('#dealer .shop-row button[aria-disabled="false"]') || $('d-back'));
+  } else if (screen === 'travel') focusEl(document.querySelector('#travel .place-card button[aria-disabled="false"]') || $('v-back'));
+  else if (screen === 'dealer') focusEl(document.querySelector('#dealer .shop-row button[aria-disabled="false"]') || $('d-back'));
   else if (screen === 'lobby') focusEl([$('l-start'), $('l-share'), $('l-leave')].find(visible));
   else if (screen === 'bench' && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 }
@@ -1126,6 +1199,8 @@ const toTitle = () => { if (inRoom) leaveRoom(); else startGame(LEVELS[0], { tit
 
 $('t-layers').addEventListener('click', () => { ui.play(menuCue('t-layers')); openCabinet(); });
 $('c-dealer').addEventListener('click', () => { ui.play(menuCue('c-dealer')); openDealer(); });
+$('c-travel').addEventListener('click', () => { ui.play(menuCue('c-travel')); openTravel(); });
+$('v-back').addEventListener('click', () => { ui.play(menuCue('v-back')); openCabinet(); });
 $('d-back').addEventListener('click', () => { ui.play(menuCue('d-back')); openCabinet(); });
 $('c-to-title').addEventListener('click', () => { ui.play(menuCue('c-to-title')); toTitle(); });
 $('m-resume').addEventListener('click', () => { ui.play(menuCue('m-resume')); closeMenu(); });
@@ -1343,7 +1418,7 @@ async function boot() {
   onBack(() => {
     if (screen === 'bench') { $('h-back').click(); return true; }
     if (screen === 'lobby') { leaveRoom(); return true; }
-    if (screen === 'dealer') { openCabinet(); return true; }
+    if (screen === 'dealer' || screen === 'travel') { openCabinet(); return true; }
     if (screen === 'cabinet') { startGame(LEVELS[0], { title: true }); return true; }
     return false;
   });
@@ -1369,6 +1444,7 @@ async function boot() {
   }
   if (params.has('collection')) save.collection = params.get('collection');
   if (cheats.dealer) openDealer();
+  else if (params.has('travel')) openTravel();
   else if (cheats.drawer && drawersNow().some((d) => d.id === cheats.drawer)) openCabinet(cheats.drawer);
   else if (cheats.level || cheats.win || cheats.lose || cheats.dug != null) {
     startGame(LEVELS.find((l) => l.id === cheats.level) || LEVELS[0]);

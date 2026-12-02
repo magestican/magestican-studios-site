@@ -5,7 +5,7 @@
 
 
 
-import { ROCK, TREASURE, CHALK, LIMESTONE, FLINT, SLATE } from './structure.js';
+import { ROCK, TREASURE, CHALK, LIMESTONE, FLINT, SLATE, SHALE } from './structure.js';
 
 class Shape {
   constructor(nx, ny, nz) { this.size = [nx, ny, nz]; this.cells = new Set(); this.tones = new Map(); }
@@ -72,6 +72,7 @@ const knots = (seed) => (x, y, z) => {
   return LIMESTONE;
 };
 const slate = () => SLATE;
+const shale = () => SHALE;
 
 
 
@@ -402,6 +403,70 @@ const panda = () => picture([11, 11, 11], 3, [
 ]);
 
 
+const carp = () => picture([11, 9, 5], 1, [
+  '...###...',
+  '#.######.',
+  '##o##o#x#',
+  '#########',
+  '##o##o##.',
+  '#.#####..',
+  '...##....',
+]);
+const lotus = () => picture([11, 9, 7], 1, [
+  '....#....',
+  '.#.###.#.',
+  '##.###.##',
+  '####o####',
+  '.##ooo##.',
+  '..#####..',
+  'xxxxxxxxx',
+]);
+const earlybird = () => picture([11, 11, 5], 1, [
+  '.......##.',
+  '......#x#o',
+  '#.....###.',
+  '##...###..',
+  '#########.',
+  '.########.',
+  '..######..',
+  '....##....',
+  '....oo....',
+  '...oooo...',
+]);
+
+const longneck = () => {
+  const s = new Shape(11, 11, 7);
+  s.ball(4, 4, 3, 2.4, 1.6, 1.4);
+  s.path([[6, 5, 3], [8, 6, 3], [9, 8, 3], [8, 9, 3], [6, 9, 3]]);
+  s.path([[2, 4, 3], [1, 3, 3], [1, 1, 3], [3, 1, 3]]);
+  s.path([[3, 3, 2], [3, 2, 1]]);
+  s.path([[5, 3, 4], [5, 2, 5]]);
+  return s;
+};
+const plumed = () => picture([11, 11, 7], 1, [
+  '......###.',
+  '......#x##',
+  'o.....###.',
+  'oo...###..',
+  '.oo######.',
+  '..o######.',
+  '...######.',
+  '...##.#...',
+  '...#..#...',
+  '..##.##...',
+]);
+
+const dragon = () => picture([11, 11, 9], 1, [
+  '..####.',
+  '.######',
+  '##..x##',
+  '##...oo',
+  '##.....',
+  '###..##',
+  '.#####.',
+]);
+
+
 
 const EYE = '#2b1c10';
 const PINK = '#ec6f9c';
@@ -418,6 +483,8 @@ const VERDIGRIS = '#118a76';
 const MADDER = '#b81f58';
 const OCHRE = '#d98a0b';
 const VIOLET = '#6a35b5';
+const JADE = '#1f8f5f';
+const RUST = '#b4541f';
 
 
 
@@ -493,12 +560,39 @@ const FOSSIL_DRAWERS = Object.freeze([
   }),
 ]);
 
+
+
+const CHINA_SHEETS = Object.freeze({ axis: 1, every: 1 });
+const CHINA_DRAWERS = Object.freeze([
+  Object.freeze({
+    id: 'shale',
+    levels: Object.freeze([
+      { id: 'carp', shape: carp, mat: shale, pigment: VERMILION, accent: YELLOW, eye: EYE, mallet: true, seams: CHINA_SHEETS, pad: 0 },
+      { id: 'lotus', shape: lotus, mat: shale, pigment: PINK, accent: YELLOW, eye: LEAF, mallet: true, seams: CHINA_SHEETS, pad: 0 },
+      { id: 'earlybird', shape: earlybird, mat: shale, pigment: COBALT, accent: OCHRE, eye: EYE, mallet: true, seams: CHINA_SHEETS, pad: 0 },
+    ]),
+  }),
+  Object.freeze({
+    id: 'deep',
+    levels: Object.freeze([
+      { id: 'longneck', shape: longneck, mat: shale, pigment: VERDIGRIS, mallet: true, seams: CHINA_SHEETS, pad: 0 },
+      { id: 'plumed', shape: plumed, mat: shale, pigment: RUST, accent: YELLOW, eye: EYE, mallet: true, seams: CHINA_SHEETS, pad: 0 },
+      { id: 'dragon', shape: dragon, mat: shale, shell: FLINT, pigment: JADE, accent: YELLOW, eye: EYE, mallet: true, seams: CHINA_SHEETS, pad: 0 },
+    ]),
+  }),
+]);
+
 export const COLLECTIONS = Object.freeze([
   Object.freeze({ id: 'favourites', drawers: DRAWERS }),
   Object.freeze({ id: 'fossils', drawers: FOSSIL_DRAWERS }),
 ]);
 
-export const LEVELS = Object.freeze(COLLECTIONS.flatMap((c) => c.drawers.flatMap((d) => d.levels.map((l) => Object.freeze({ ...l, drawer: d.id, collection: c.id })))));
+
+export const ABROAD = Object.freeze([
+  Object.freeze({ id: 'china', drawers: CHINA_DRAWERS }),
+]);
+
+export const LEVELS = Object.freeze([...COLLECTIONS, ...ABROAD].flatMap((c) => c.drawers.flatMap((d) => d.levels.map((l) => Object.freeze({ ...l, drawer: d.id, collection: c.id })))));
 
 
 export const levelsOf = (collection) => LEVELS.filter((l) => l.collection === collection);
@@ -507,7 +601,11 @@ export const levelsOf = (collection) => LEVELS.filter((l) => l.collection === co
 export function buildSpec(level) {
   const shape = level.shape();
   const [nx, ny, nz] = shape.size;
-  const cells = (x, y, z) => (shape.has(x, y, z) ? { kind: TREASURE, tone: shape.tone(x, y, z) } : { kind: ROCK, mat: level.mat(x, y, z) });
+  const beside = (x, y, z) => [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].some(([a, b, c]) => {
+    const X = x + a, Y = y + b, Z = z + c;
+    return X >= 0 && Y >= 0 && Z >= 0 && X < nx && Y < ny && Z < nz && shape.has(X, Y, Z);
+  });
+  const cells = (x, y, z) => (shape.has(x, y, z) ? { kind: TREASURE, tone: shape.tone(x, y, z) } : { kind: ROCK, mat: level.shell !== undefined && beside(x, y, z) ? level.shell : level.mat(x, y, z) });
 
   
   let sx = 0, sy = 0, sz = 0, count = 0;

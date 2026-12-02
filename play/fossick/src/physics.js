@@ -120,7 +120,18 @@ export class LooseBodies {
   }
 
   
+  
+  passThrough(chunk, ticks) {
+    chunk.passing = ticks;
+    for (const c of chunk.cells) c.collider.setCollisionGroups(0x00010000);
+  }
+
+  
   step() {
+    for (const chunk of this.order) {
+      if (!chunk.passing || --chunk.passing) continue;
+      for (const c of chunk.cells) c.collider.setCollisionGroups(0xffffffff);
+    }
     this.world.step(this.queue);
     const blows = [];
     this.queue.drainContactForceEvents((e) => {

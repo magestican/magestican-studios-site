@@ -2,7 +2,7 @@
 
 
 
-import { Block, ROCK, TREASURE, MATERIALS, EMPTY, STILL_SPEED } from './structure.js';
+import { Block, ROCK, TREASURE, MATERIALS, SHALE, EMPTY, STILL_SPEED } from './structure.js';
 import { buildSpec } from './levels.js';
 import { LooseBodies, rotate, GRAVITY } from './physics.js';
 
@@ -52,6 +52,11 @@ const BLAST_DEPTH = 2;
 const BLAST_RADIUS = 2.2;
 const BLAST_CRACK = 1.01;   
 const SIDES = Object.freeze([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]);
+
+
+const SLAB_THROW = 22;
+
+const SLAB_CLEAR = 28;
 
 export class Game {
   
@@ -373,6 +378,52 @@ export class Game {
     return out;
   }
 
+  
+  
+  sheet(i, normal) {
+    const b = this.block;
+    if (b.mat[i] !== SHALE || b.kind[i] !== ROCK || !normal || !this.level.seams) return [i];
+    const { axis, dir } = this.faceOf(normal);
+    if (axis !== this.level.seams.axis) return [i];
+    const lifts = (j) => {
+      if (b.kind[j] !== ROCK || b.mat[j] !== SHALE) return false;
+      const at = b.xyz(j), over = at.slice();
+      over[axis] += dir;
+      return !b.at(...over) && !SIDES.some(([x, y, z]) => b.at(at[0] + x, at[1] + y, at[2] + z) === TREASURE);
+    };
+    if (!lifts(i)) return [i];
+    const out = [i], seen = new Set(out);
+    for (let h = 0; h < out.length; h++) {
+      const at = b.xyz(out[h]);
+      for (const step of SIDES) {
+        if (step[axis]) continue;
+        const c = at.map((v, k) => v + step[k]);
+        if (!b.at(...c)) continue;
+        const j = b.idx(...c);
+        if (!seen.has(j) && lifts(j)) { seen.add(j); out.push(j); }
+      }
+    }
+    return out;
+  }
+
+  
+  liftSheet(i, cells, normal) {
+    const b = this.block;
+    b.shock(i, MATERIALS[SHALE].shock, 2.6, 0.03);
+    const p = this.worldOf(i);
+    
+    
+    const up = Math.max(0, normal[1]), away = (p[0] < 0 ? -1 : 1) * SLAB_THROW * up;
+    const slab = this.spawnChunk(cells, [normal[0] * 3.4 + away, normal[1] * (3.4 + 4 * up) + 0.8, normal[2] * 3.4]);
+    this.loose.passThrough(slab, SLAB_CLEAR);
+    for (const c of cells) b.release(c);
+    this.events.push({ type: 'dig', x: p[0], y: p[1], z: p[2], mat: SHALE, mallet: false });
+    this.events.push({ type: 'sheet', x: p[0], y: p[1], z: p[2], n: cells.length });
+    b.changed = true;
+    this.takeLoose(0);
+    return 'dig';
+  }
+
   strikeWide(i, tool, normal) {
     const b = this.block, set = this.reach(i, tool, normal), how = REACH[tool];
     if (!set.rock.length) return null;
@@ -498,6 +549,8 @@ export class Game {
       this.events.push({ type: 'chip', x: p[0], y: p[1], z: p[2], mat: b.mat[i], hp: b.hp[i] });
       return 'chip';
     }
+    const slab = mallet ? [i] : this.sheet(i, normal);
+    if (slab.length > 1) return this.liftSheet(i, slab, normal);
     const take = [i];
     if (mallet) {
       const [x, y, z] = b.xyz(i);

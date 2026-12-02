@@ -6,6 +6,7 @@
 
 import { PROGRESS_WORDS } from './progressWords.js';
 import { EXPEDITION_WORDS } from './expeditionWords.js';
+import { TRAVEL_WORDS } from './travelWords.js';
 
 const BASE = Object.freeze({
   es: {
@@ -655,4 +656,6 @@ const BASE = Object.freeze({
 });
 
 
-export const TRANSLATIONS = Object.freeze(Object.fromEntries(Object.entries(BASE).map(([code, table]) => [code, Object.freeze({ ...table, ...PROGRESS_WORDS[code], ...EXPEDITION_WORDS[code] })])));
+
+const joined = (table, more) => Object.freeze({ ...table, ...Object.fromEntries(Object.entries(more).map(([k, v]) => [k, Object.freeze({ ...table[k], ...v })])) });
+export const TRANSLATIONS = Object.freeze(Object.fromEntries(Object.entries(BASE).map(([code, table]) => [code, joined({ ...table, ...PROGRESS_WORDS[code], ...EXPEDITION_WORDS[code] }, TRAVEL_WORDS[code])])));

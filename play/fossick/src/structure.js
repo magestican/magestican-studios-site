@@ -26,6 +26,7 @@ export const CHALK = 0;
 export const LIMESTONE = 1;
 export const FLINT = 2;
 export const SLATE = 3;
+export const SHALE = 4;
 
 
 export const MATERIALS = Object.freeze([
@@ -33,6 +34,7 @@ export const MATERIALS = Object.freeze([
   Object.freeze({ tension: 38, shear: 28, mu: 0.8, hp: 2, shock: 1.0 }),  
   Object.freeze({ tension: 50, shear: 38, mu: 0.8, hp: 3, shock: 1.5 }),  
   Object.freeze({ tension: 34, shear: 15, mu: 0.5, hp: 1, shock: 1.1 }),  
+  Object.freeze({ tension: 32, shear: 20, mu: 0.6, hp: 1, shock: 0.9 }),  
 ]);
 
 const TREASURE_TENSION = 400;

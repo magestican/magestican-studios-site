@@ -9,6 +9,7 @@
 
 :root {
   --paper: #efe4c8;
+  --sheet: rgba(239, 228, 200, .5);   
   --chalk: #fbf6e6;
   --ink: #2b1c10;
   --ink-soft: #5b4731;
@@ -38,7 +39,7 @@ body {
   background-image:
     radial-gradient(ellipse at 50% 42%, rgba(255, 250, 232, .55), rgba(255, 250, 232, 0) 62%),
     radial-gradient(ellipse at 50% 50%, rgba(120, 88, 40, 0) 60%, rgba(120, 88, 40, .2) 100%),
-    linear-gradient(rgba(239, 228, 200, .5), rgba(239, 228, 200, .5)),
+    linear-gradient(var(--sheet), var(--sheet)),
     url("../assets/paper/texture.webp");
   background-size: auto, auto, auto, 512px 512px;
   overflow: hidden;
@@ -327,6 +328,19 @@ button.spec-label:hover { background-color: #f5dc8a; }
 .shop-mark { flex: none; padding: 8px 12px; font-weight: 700; color: #145c47; }
 
 
+:root[data-place='china'] { --paper: #f2d0b0; --sheet: rgba(243, 205, 170, .62); }
+.places { display: flex; flex-direction: column; gap: 20px; flex: none; padding-bottom: 8px; }
+.place-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 20px 20px; background: #efe4c8; border: var(--edge) solid var(--ink); }
+.place-card[data-place='china'] { background: #f2d9bd; }
+.place-card h3 { margin: 0; font-size: 1.5rem; line-height: 1.1; }
+.place-card p { margin: 0; font-size: 1rem; line-height: 1.25; font-style: italic; color: var(--ink-soft); }
+.place-finds { display: flex; flex-wrap: wrap; gap: 8px; }
+.place-finds canvas { width: 44px; height: 44px; image-rendering: pixelated; }
+.place-card .shop-mark { padding: 8px 0; }
+.place-card .cartouche[aria-disabled='true'] { color: var(--ink-soft); background-color: #e7dcc0; cursor: default; }
+.themes[hidden] { display: none; }
+
+
 
 .goal-line { font-weight: 700; font-size: 1rem; line-height: 1.2; color: var(--ink); margin-top: 12px; }
 .cab-head .goal-line { font-style: normal; color: var(--ink); margin-top: 8px; }
@@ -357,7 +371,9 @@ button.spec-label:hover { background-color: #f5dc8a; }
   .spec-label .st { font-size: .88rem; }
   .spec-stamp { font-size: 1rem; right: 8px; }
   .drawer-face { padding: 12px 20px; min-height: 70px; }
-  .cab-marks { flex-wrap: nowrap; }
+  .cab-marks { flex-wrap: wrap; justify-content: flex-end; max-width: 660px; }
+  .cab-marks > .cartouche { flex: none; }
+  .cab-head > :first-child { flex: 1 0 260px; }
   .cab-marks > .dealer-way { flex: 0 0 auto; gap: 12px; }
   .counter { flex-direction: row; align-items: flex-start; gap: 36px; }
   .shelf { flex: 1 1 0; min-width: 0; }

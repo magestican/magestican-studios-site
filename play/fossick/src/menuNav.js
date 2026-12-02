@@ -41,7 +41,7 @@ export const STEP = Object.freeze({ up: -1, left: -1, down: 1, right: 1 });
 export function backAction(screen, menuOpen = false) {
   if (screen === 'bench') return menuOpen ? 'resume' : 'menu';
   if (screen === 'cabinet') return 'title';
-  if (screen === 'dealer') return 'cabinet';
+  if (screen === 'dealer' || screen === 'travel') return 'cabinet';
   if (screen === 'lobby') return 'leave';
   return null;
 }
@@ -142,8 +142,8 @@ export const MENU_GAINS = Object.freeze({ tap: 0.4, back: 0.4, toggleOn: 0.42, t
 
 
 export function menuCue(id) {
-  if (id === 'm-resume' || id === 'm-title' || id === 'c-to-title' || id === 'h-back' || id === 'd-back' || id === 'l-leave') return 'back';
-  if (id === 't-layers' || id === 'c-dealer' || id === 'm-layers' || id === 'r-cabinet') return 'open';
+  if (id === 'm-resume' || id === 'm-title' || id === 'c-to-title' || id === 'h-back' || id === 'd-back' || id === 'v-back' || id === 'l-leave') return 'back';
+  if (id === 't-layers' || id === 'c-dealer' || id === 'c-travel' || id === 'm-layers' || id === 'r-cabinet') return 'open';
   return 'tap';
 }
 

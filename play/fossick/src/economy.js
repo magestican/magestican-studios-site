@@ -6,7 +6,7 @@
 
 
 export const GRADES = Object.freeze(['mint', 'fine', 'worn']);
-export const LAYER_BASE = Object.freeze({ chalk: 20, limestone: 35, slate: 55, survey: 80 });
+export const LAYER_BASE = Object.freeze({ chalk: 20, limestone: 35, slate: 55, survey: 80, shale: 60, deep: 100 });
 export const GRADE_FACTOR = Object.freeze({ worn: 1, fine: 1.5, mint: 2.5 });
 
 
@@ -24,6 +24,12 @@ export const TOOLS = Object.freeze([
 export const STICK_PRICE = 25;
 export const MAX_STICKS = 5;
 
+
+export const PLACES = Object.freeze([
+  Object.freeze({ id: 'home', ticket: 0 }),
+  Object.freeze({ id: 'china', ticket: 150 }),
+]);
+
 const num = (v, fallback = 0) => (Number.isFinite(v) ? v : fallback);
 const whole = (v) => Math.max(0, Math.floor(num(v)));
 
@@ -33,7 +39,7 @@ export function purseOf(save) {
   if (!p || typeof p !== 'object') {
     const finds = {};
     for (const [id, grade] of Object.entries(save.best || {})) if (GRADES.includes(grade)) finds[id] = { mint: 0, fine: 0, worn: 0, [grade]: 1 };
-    return { coins: 0, finds, fall: {}, tools: [], sticks: 0 };
+    return { coins: 0, finds, fall: {}, tools: [], sticks: 0, tickets: [] };
   }
   const finds = {};
   for (const [id, f] of Object.entries(p.finds || {})) {
@@ -46,6 +52,7 @@ export function purseOf(save) {
     coins: whole(p.coins), finds, fall,
     tools: TOOLS.map((t) => t.id).filter((id) => Array.isArray(p.tools) && p.tools.includes(id)),
     sticks: Math.min(MAX_STICKS, whole(p.sticks)),
+    tickets: PLACES.filter((x) => x.ticket && Array.isArray(p.tickets) && p.tickets.includes(x.id)).map((x) => x.id),
   };
 }
 
@@ -86,6 +93,16 @@ export function buyTool(purse, id) {
   const t = TOOLS.find((x) => x.id === id);
   if (!t || purse.tools.includes(id) || purse.coins < t.price) return null;
   return { ...purse, coins: purse.coins - t.price, tools: [...purse.tools, id] };
+}
+
+
+export const canDig = (purse, setId) => !PLACES.some((x) => x.id === setId && x.ticket) || purse.tickets.includes(setId);
+
+
+export function buyTicket(purse, id) {
+  const place = PLACES.find((x) => x.id === id && x.ticket);
+  if (!place || canDig(purse, id) || purse.coins < place.ticket) return null;
+  return { ...purse, coins: purse.coins - place.ticket, tickets: [...purse.tickets, id] };
 }
 
 

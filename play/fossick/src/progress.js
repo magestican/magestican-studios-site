@@ -4,7 +4,7 @@
 
 
 
-export const PRIZES = Object.freeze(['first', 'mint', 'chalk', 'limestone', 'slate', 'survey', 'favourites', 'fossils', 'allMint']);
+export const PRIZES = Object.freeze(['first', 'mint', 'chalk', 'limestone', 'slate', 'survey', 'favourites', 'fossils', 'allMint', 'china']);
 
 const setOf = (cabinet, id) => cabinet.find((c) => c.id === id) || cabinet[0];
 const idsOf = (set) => set.drawers.flatMap((d) => d.levels.map((l) => l.id));
@@ -29,12 +29,15 @@ export function tallyFor(cabinet, best, setId) {
 }
 
 
-export function prizesFrom(cabinet, best) {
-  const every = cabinet.flatMap(idsOf);
+
+
+
+export function prizesFrom(cabinet, best, home = cabinet) {
+  const every = cabinet.flatMap(idsOf), kept = home.flatMap(idsOf);
   const has = {
     first: every.some((id) => best[id]),
     mint: every.some((id) => best[id] === 'mint'),
-    allMint: every.length > 0 && every.every((id) => best[id] === 'mint'),
+    allMint: kept.length > 0 && kept.every((id) => best[id] === 'mint'),
   };
   for (const layer of ['chalk', 'limestone', 'slate', 'survey']) {
     has[layer] = cabinet.some((c) => c.drawers.some((d) => d.id === layer && d.levels.every((l) => best[l.id])));
