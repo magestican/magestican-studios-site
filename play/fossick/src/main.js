@@ -171,6 +171,7 @@ function endGame() {
 const startGame = (level, opts = {}) => {
   endGame();
   game = new Game(RAPIER, level, { mobile: view.coarse });
+  view.onTitle = !!opts.title;
   view.setGame(game);
   turnedShow = 0;
   endedAt = 0;

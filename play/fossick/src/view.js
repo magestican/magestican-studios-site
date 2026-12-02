@@ -16,6 +16,8 @@ const OUTLINE = 0.055;
 const FOV = 26;
 const TILT = 0.26;        
 const MAX_DUST = 420;
+const CHIPS = 56;         
+const STILL = matchMedia('(prefers-reduced-motion: reduce)');
 const STRESS_HZ = 7;      
 
 const rgb = (hex) => {
@@ -298,6 +300,8 @@ const DEPTH_VERT = `
 `;
 
 
+
+
 const BENCH_VERT = `
   uniform mat4 uShadowMat;
   varying vec3 vWorld;
@@ -311,21 +315,68 @@ const BENCH_VERT = `
 const BENCH_FRAG = `
   precision highp float;
   uniform vec3 uInk;
-  uniform float uReach;
+  uniform float uR, uBack, uStrength, uFront, uFade;
   varying vec3 vWorld;
   varying vec4 vShadow;
   ${NOISE}
   ${SHADOW_FN}
   void main() {
+    vec2 p = vWorld.xz;
     float s = 1.0 - shadowAt(vShadow, 0.002);
-    float r = length(vWorld.xz) / uReach;
-    float fade = 1.0 - smoothstep(0.55, 1.0, r);
-    float pool = (1.0 - smoothstep(0.0, 0.62, r)) * 0.07;
+    float back = p.y + uBack;                       // how far this side of the far edge
+    float side = 1.0 - smoothstep(0.72, 1.0, abs(p.x) / (uR * 6.2));
+    float near = mix(uFront, 1.0, 1.0 - smoothstep(uR * uFade, uR * (uFade + 2.5), p.y));
+    // Boards run away from the eye, so the seams converge and the sheet gets a ground. Ends are staggered.
+    float w = uR * 0.82, u = p.x / w + 0.5, board = floor(u), fu = fract(u);
+    float aa = fwidth(u);
+    float seam = 1.0 - smoothstep(0.012, 0.012 + aa * 1.4, min(fu, 1.0 - fu));
+    float run = p.y / (uR * 4.6) + hash21(vec2(board, 3.0)), fr = fract(run), ra = fwidth(run);
+    float butt = 1.0 - smoothstep(0.004, 0.004 + ra * 1.4, min(fr, 1.0 - fr));
+    float tint = hash21(vec2(board, floor(run)));
+    // Grain: long lines that swell and break, never a solid tone.
+    vec2 g = vec2(p.x * (9.0 / uR) + (vnoise(vec2(p.x * 2.0, p.y * 0.35) + board * 7.0) - 0.5) * 1.6, p.y * 0.4);
+    float grain = hatch(g, 0.0, 1.6, 0.1 + 0.26 * vnoise(vec2(g.x * 0.8 + board * 5.0, p.y * 1.1 / uR)), 0.5);
+    float edgeA = fwidth(back);
+    float lip = 1.0 - smoothstep(uR * 0.03, uR * 0.03 + edgeA * 1.2, back);
+    float far = smoothstep(0.0, uR * 1.6, back);
+    float ink = max(max(seam, butt) * 0.5, grain * (0.16 + 0.1 * tint) * far);
     // Fine and nearly straight: at 2.4 lines a unit with a wobble of 0.9 the shadow read as cobbles, not as hatching.
-    float h = hatch(vWorld.xz, 0.7, 5.0, 0.42, 0.22);
-    float h2 = hatch(vWorld.xz, -0.7, 5.0, 0.24, 0.22);
-    float a = max(max(h, h2) * s * 0.58, s * 0.14 + pool) * fade;
-    gl_FragColor = vec4(uInk, a);
+    float h = hatch(p, 0.7, 5.0, 0.42, 0.22);
+    float h2 = hatch(p, -0.7, 5.0, 0.24, 0.22);
+    ink = max(ink, max(h, h2) * s * 0.55);
+    ink = max(ink, s * 0.2);
+    ink = max(ink * uStrength, lip * 0.8 * max(uStrength, 0.6));
+    float wash = (0.16 + 0.12 * tint) * uStrength;
+    float a = ink + wash * (1.0 - ink);
+    vec3 col = mix(vec3(0.63, 0.43, 0.18), uInk, ink / max(a, 0.001));
+    gl_FragColor = vec4(col, a * side * near);
+  }
+`;
+
+
+const GLORY_VERT = `
+  varying vec2 vP;
+  void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+`;
+const GLORY_FRAG = `
+  precision highp float;
+  uniform vec3 uInk;
+  uniform float uGrow, uSpin;
+  varying vec2 vP;
+  void main() {
+    float r = length(vP), a = atan(vP.y, vP.x) / 6.2831853 + uSpin;
+    float n = a * 24.0, id = floor(n), f = abs(fract(n) - 0.5) * 2.0;
+    float odd = mod(id, 2.0);
+    float reach = mix(0.74, 1.0, odd) * uGrow;
+    float t = clamp(r / max(reach, 0.001), 0.0, 1.0);
+    float wide = mix(0.4, 0.62, odd) * (1.0 - t * 0.55);
+    float aa = fwidth(r) * 24.0 / (6.2831853 * max(r, 0.02)) * 2.0;
+    float ray = (1.0 - smoothstep(wide - aa, wide + aa, f)) * (1.0 - smoothstep(0.55, 1.0, t));
+    float rim = (1.0 - smoothstep(0.02, 0.02 + aa * 1.4, abs(f - wide))) * (1.0 - smoothstep(0.5, 0.9, t));
+    float glow = (1.0 - smoothstep(0.0, 0.85, r)) * 0.4 * uGrow;
+    vec3 gold = vec3(0.96, 0.71, 0.13);
+    float alpha = max(max(ray * 0.62, glow), rim * 0.5);
+    gl_FragColor = vec4(mix(gold, uInk, rim * 0.55), alpha);
   }
 `;
 
@@ -406,6 +457,8 @@ export class PlateView {
     this.zoom = 1;
     this.zoomGoal = 1;
     this.knock = 0;
+    this.spill = this.spillGoal = 0;
+    this.onTitle = false;
     this.fit = null;    
     this.fitGoal = { x: 0, y: 0, w: 1, h: 1 };
     this.shadowSize = this.coarse ? 1024 : 2048;
@@ -529,7 +582,9 @@ export class PlateView {
     this.ghost.visible = !survey;
     this.scene.add(this.ghost);
 
+    this.spill = this.spillGoal = 0;
     this.makeBench();
+    this.makeGlory();
     this.makeCradle();
     this.exposedCache = new Uint8Array(n);
     this.looseMark = new Uint8Array(n);
@@ -548,6 +603,7 @@ export class PlateView {
     this.cubes.dispose();
     this.occ.dispose();
     this.scene.remove(this.bench); this.bench.geometry.dispose(); this.bench.material.dispose();
+    for (const m of [this.glory, this.chips, this.chipEdge]) { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose?.(); }
     this.scene.remove(this.cradle);
     this.cradle.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     this.game = null;
@@ -574,18 +630,79 @@ export class PlateView {
   }
 
   makeBench() {
-    const R = this.game.radius;
-    const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    const reach = R * 3.4;
-    g.scale(reach * 2.2, 1, reach * 2.2);
+    const R = this.game.radius, back = R * (this.onTitle ? 3.4 : 6), front = R * 6;
+    const g = new THREE.PlaneGeometry(R * 12.4, back + front).rotateX(-Math.PI / 2).translate(0, 0, (front - back) / 2);
     const m = new THREE.ShaderMaterial({
       vertexShader: BENCH_VERT, fragmentShader: BENCH_FRAG, transparent: true, depthWrite: false,
-      uniforms: { ...this.shared, uReach: { value: reach } },
+      uniforms: { ...this.shared, uR: { value: R }, uBack: { value: back }, uStrength: { value: this.onTitle ? 0.75 : 1 }, uFront: { value: this.onTitle ? 0.1 : 0.45 }, uFade: { value: this.onTitle ? 0.1 : 1.5 } },
     });
     this.bench = new THREE.Mesh(g, m);
-    this.bench.position.y = this.game.benchY;
-    this.bench.renderOrder = -1;
+    
+    this.bench.position.y = this.onTitle ? this.game.benchY : this.game.floorY;
+    this.bench.renderOrder = -2;
     this.scene.add(this.bench);
+  }
+
+  
+  makeGlory() {
+    const R = this.game.radius;
+    this.glory = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      vertexShader: GLORY_VERT, fragmentShader: GLORY_FRAG, transparent: true, depthWrite: false,
+      uniforms: { uInk: this.shared.uInk, uGrow: { value: 0 }, uSpin: { value: 0 } },
+    }));
+    this.glory.scale.setScalar(R * 2.1);
+    this.glory.renderOrder = -1;
+    this.glory.visible = false;
+    this.scene.add(this.glory);
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    this.chips = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ toneMapped: false }), CHIPS);
+    this.chipEdge = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide }), CHIPS);
+    const colours = [this.game.level.pigment, '#f2bd1d', '#ec6f9c', '#6fa8e6', '#7cc06f'];
+    for (let i = 0; i < CHIPS; i++) this.chips.setColorAt(i, new THREE.Color(colours[i % colours.length]).convertLinearToSRGB());
+    for (const m of [this.chips, this.chipEdge]) { m.frustumCulled = false; m.visible = false; this.scene.add(m); }
+    this.won = 0;
+  }
+
+  win() {
+    const R = this.game.radius;
+    this.won = 1e-6;
+    this.glory.visible = true;
+    if (STILL.matches) return;
+    this.chipAt = [];
+    for (let i = 0; i < CHIPS; i++) {
+      const a = Math.random() * 6.283, up = 0.35 + Math.random() * 0.9, v = R * (1.1 + Math.random() * 1.5);
+      this.chipAt.push({ x: 0, y: 0, z: 0, vx: Math.cos(a) * v, vy: up * R * 2.2, vz: Math.sin(a) * v * 0.6, s: R * (0.045 + Math.random() * 0.06), w: 2 + Math.random() * 6, ax: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize() });
+    }
+    this.chips.visible = this.chipEdge.visible = true;
+    this.puff(0, 0, 0, 90, R * 1.5, 0.16);
+  }
+
+  stepWin(dt) {
+    if (!this.won) return;
+    this.won += dt;
+    const t = STILL.matches ? 1 : Math.min(1, this.won / 0.7), u = this.glory.material.uniforms;
+    u.uGrow.value = 1 - (1 - t) ** 3;
+    if (!STILL.matches) u.uSpin.value += dt * 0.006;
+    
+    const d = this.camera.getWorldDirection(this.glory.position);
+    d.multiplyScalar(this.game.radius * 1.6);
+    this.glory.quaternion.copy(this.camera.quaternion);
+    if (!this.chips.visible) return;
+    const m = (this.chipM ||= new THREE.Matrix4()), q = (this.chipQ ||= new THREE.Quaternion());
+    const pos = (this.chipP ||= new THREE.Vector3()), sc = (this.chipS ||= new THREE.Vector3());
+    const R = this.game.radius, floor = this.game.floorY;
+    this.chipAt.forEach((c, i) => {
+      c.vy -= R * 2.6 * dt;
+      c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt;
+      
+      if (c.y < floor + c.s / 2) { c.y = floor + c.s / 2; c.vx = c.vz = c.vy = 0; c.w = 0; c.turn = Math.round((c.turn || 0) / 1.5708) * 1.5708; c.ax.set(0, 1, 0); }
+      c.turn = (c.turn || 0) + c.w * dt;
+      q.setFromAxisAngle(c.ax, c.turn);
+      pos.set(c.x, c.y, c.z);
+      this.chips.setMatrixAt(i, m.compose(pos, q, sc.setScalar(c.s)));
+      this.chipEdge.setMatrixAt(i, m.compose(pos, q, sc.setScalar(c.s * 1.22)));
+    });
+    this.chips.instanceMatrix.needsUpdate = this.chipEdge.instanceMatrix.needsUpdate = true;
   }
 
   
@@ -627,6 +744,16 @@ export class PlateView {
     const foot = new THREE.Mesh(new THREE.CylinderGeometry(R0 * 0.34, R0 * 0.4, tube * 1.6, 28), dark);
     foot.position.y = yFoot + tube * 0.8;
     this.cradle.add(foot);
+    
+    if (!this.onTitle) {
+      const post = rod(v(0, game.floorY, 0), v(0, yFoot, 0), tube * 1.5), uv = post.geometry.attributes.uv;
+      
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i));
+      this.cradle.add(post);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(R0 * 0.3, R0 * 0.46, tube * 2, 28), dark);
+      base.position.y = game.floorY + tube;
+      this.cradle.add(base);
+    }
     const arc = new THREE.Mesh(new THREE.TorusGeometry(Ra, tube * 0.8, 8, 80, Math.PI).rotateZ(-Math.PI / 2).rotateY(Math.PI / 2), dark);
     this.cradle.add(arc);
     this.cradle.add(rod(v(0, R2, 0), v(0, Ra, 0)), stud(0, Ra, 0), stud(0, -Ra, 0));
@@ -791,8 +918,10 @@ export class PlateView {
   applyCamera() {
     if (!this.game || !this.fit) return;
     const { W, H, fit } = this, cam = this.camera;
-    const worldW = (this.frameX + 0.2) * 2;
-    const top = this.frameTop + 0.2, bottom = this.game.benchY - 0.3;
+    
+    const worldW = (this.frameX + 0.2) * 2 * (1 + 0.12 * this.spill);
+    const top = this.frameTop + 0.2;
+    const bottom = this.game.benchY - 0.3 + (this.game.floorY - this.game.radius * 0.9 - this.game.benchY) * this.spill;
     const worldH = top - bottom;
     const mid = (top + bottom) / 2;
     const px = Math.min(fit.w / worldW, fit.h / worldH) * this.zoom;
@@ -856,7 +985,8 @@ export class PlateView {
       else if (e.type === 'crack') { this.puff(e.x, e.y, e.z, 26, 5, 0.18); this.knock = Math.max(this.knock, 0.9); }
       else if (e.type === 'snap') { this.knock = Math.max(this.knock, 0.28); }
       else if (e.type === 'creak') { this.puff(e.x, e.y, e.z, 5, 0.9, 0.1); this.knock = Math.max(this.knock, 0.08); }
-      else if (e.type === 'collapse') { this.knock = Math.max(this.knock, 1.5); }
+      else if (e.type === 'collapse') { this.knock = Math.max(this.knock, 1.5); this.spillGoal = 1; }
+      else if (e.type === 'freed') { this.win(); this.knock = Math.max(this.knock, 0.5); }
     }
   }
 
@@ -881,6 +1011,7 @@ export class PlateView {
     this.zoom += (this.zoomGoal - this.zoom) * k;
     const f = this.fit, g = this.fitGoal;
     for (const c of ['x', 'y', 'w', 'h']) f[c] += (g[c] - f[c]) * Math.min(1, dt * 5);
+    this.spill += (this.spillGoal - this.spill) * Math.min(1, dt * 3);
     this.knock *= Math.exp(-dt * 11);
     if (this.knock < 0.002) this.knock = 0;
     this.applyCamera();
@@ -891,12 +1022,14 @@ export class PlateView {
     this.syncCubes();
     this.syncCradle();
     this.stepDust(dt);
+    this.stepWin(dt);
 
     const r = this.renderer;
     
     this.outline.visible = this.bench.visible = this.dustPoints.visible = false;
     const ghostOn = this.ghost.visible;
-    this.ghost.visible = false;
+    const gloryOn = this.glory.visible, chipsOn = this.chips.visible;
+    this.ghost.visible = this.glory.visible = this.chipEdge.visible = false;
     this.scene.overrideMaterial = this.depthMaterial;
     r.setRenderTarget(this.shadowTarget);
     r.clear();
@@ -905,6 +1038,7 @@ export class PlateView {
     this.scene.overrideMaterial = null;
     this.outline.visible = this.bench.visible = this.dustPoints.visible = true;
     this.ghost.visible = ghostOn;
+    this.glory.visible = gloryOn; this.chipEdge.visible = chipsOn;
     r.render(this.scene, this.camera);
   }
 
