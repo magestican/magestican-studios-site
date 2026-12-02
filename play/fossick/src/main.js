@@ -11,6 +11,7 @@ import { TREASURE, ROCK, FATIGUE_FROM } from './structure.js';
 import { PlateView } from './view.js';
 import { stringsFor, fill, count } from './strings.js';
 import { createBenchSound } from './sound.js';
+import { createLife, placeFor } from './life.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import {
   TITLE_BUTTONS, MENU_BUTTONS, navKey, stepFocus, STEP, backAction, AIM_KEYS, aimStart, aimMove,
@@ -76,6 +77,10 @@ const isOpen = (level) => {
 let view;
 let game = null;
 let screen = 'title';
+const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const life = createLife($('life'), { still: () => lessMotion.matches });
+
+addEventListener('pointerdown', (e) => { if (!e.target.closest?.('button, a, input, summary') && e.target !== $('plate')) life.stir(1); });
 let steadyLever = false;
 let tool = 'pick';
 let armed = null;              
@@ -154,6 +159,7 @@ const show = (name) => {
   $('dealer').hidden = name !== 'dealer';
   $('travel').hidden = name !== 'travel';
   document.documentElement.dataset.place = placeOf(name === 'bench' && game ? game.level.collection : collectionNow());
+  life.set(placeFor(name, document.documentElement.dataset.place));
   $('lobby').hidden = name !== 'lobby';
   $('hud').hidden = name !== 'bench';
   $('plate').classList.toggle('off', name !== 'title' && name !== 'bench');
@@ -407,7 +413,7 @@ function buildThemes() {
       if (c.id === collectionNow()) return;
       save.collection = c.id;
       writeSave();
-      sound.play('drawer');
+      sound.play('drawer'); life.stir(1);
       buildCabinet();
     });
     host.append(b);
@@ -522,7 +528,7 @@ function currentDrawer() {
 
 function toggleDrawer(el) {
   const was = el.classList.contains('open');
-  sound.play('drawer');
+  sound.play('drawer'); life.stir(1);
   for (const d of $('drawers').children) { d.classList.remove('open'); d.firstChild.setAttribute('aria-expanded', 'false'); }
   if (!was) { el.classList.add('open'); el.firstChild.setAttribute('aria-expanded', 'true'); }
 }
@@ -588,7 +594,7 @@ function drawDealer() {
       if (r.only && sureOf !== r.key) { sureOf = r.key; ui.play('tap'); return; }
       sureOf = null;
       keepPurse(sell(save.purse, r.level, r.grade));
-      sound.play('coin');
+      sound.play('coin'); life.stir(1);
       tell('sell', { level: r.level.id, grade: r.grade, price: r.price, coins: save.purse.coins });
     },
   })));
@@ -604,7 +610,7 @@ function drawDealer() {
         const next = r.id === 'dynamite' ? buyStick(save.purse) : buyTool(save.purse, r.id);
         if (!next) return;
         keepPurse(next);
-        sound.play('coin');
+        sound.play('coin'); life.stir(1);
         tell('buy', { item: r.id, price: r.price, coins: save.purse.coins });
       },
     });
@@ -630,7 +636,7 @@ function buyPlace(p) {
   const next = buyTicket(save.purse, p.id);
   if (!next) { ui.play('error'); return; }
   keepPurse(next);
-  sound.play('coin');
+  sound.play('coin'); life.stir(1);
   tell('buy', { item: `ticket_${p.id}`, price: p.ticket, coins: save.purse.coins });
   goTo(p.id);
 }
@@ -791,6 +797,7 @@ function drawLobby() {
     $('l-you').replaceChildren(roomUi.seatIcon(you), words);
   }
   roomUi.drawSeats($('l-seats'), room?.rows ?? []);
+  life.seats(room?.rows?.length ?? 0);
 }
 
 function enterLobby(line) {
@@ -1305,6 +1312,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
+  if (!paused) life.frame(now);
   if ((screen !== 'title' && screen !== 'bench') || !game) return;
   
   
@@ -1328,6 +1336,7 @@ function frame(now) {
 
   const ev = game.drain();
   view.handle(ev);
+  for (const e of ev) if (e.type === 'dig') life.stir(0.35); else if (e.type === 'sheet' || e.type === 'freed') life.stir(0.7); else if (e.type === 'collapse' || e.type === 'blast') life.stir(1);
 
   if (screen === 'bench') {
     sound.events(ev);
