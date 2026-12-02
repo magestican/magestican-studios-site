@@ -14,6 +14,8 @@ export const TAKES = Object.freeze({
   collapse: 2, freed: 2, stamp: 2, drawer: 3,
   fuse: 3, blast: 2, snuff: 2, coin: 3,
   dig_shale: 3, sheet: 3,
+  
+  leaves: 1, sash: 2, moth: 2, bamboo: 2, frog: 3, clock: 1, purse: 2, chair: 2, harbour: 1, embers: 1, ember_log: 2,
 });
 
 const DIG = Object.freeze({ [CHALK]: 'dig_chalk', [LIMESTONE]: 'dig_limestone', [FLINT]: 'dig_flint', [SLATE]: 'dig_slate', [SHALE]: 'dig_shale' });

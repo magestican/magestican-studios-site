@@ -211,7 +211,9 @@ const PLACES = {
   lobby({ t, W, H, M, kick, guests }, g) {
     const b = breath(t), lean = sin(t * 0.5) * 0.04;
     wash(g, W, H, 0.12);
-    glow(g, -M * 0.05, H * (0.8 + lean), M * (1.15 + 0.04 * b), '255,178,92', 0.72 + 0.05 * b);
+    
+    glow(g, -M * 0.05, H * (0.8 + lean), max(M * 1.15, W * 0.95) * (1 + 0.035 * b), '255,178,92', 0.72 + 0.05 * b);
+    glow(g, W * (0.72 + lean), H * 0.2, max(M * 0.5, W * 0.34), '255,206,140', 0.22 + 0.1 * sin(t * 0.7), 0.6);
     for (let k = 0; k < 4; k++) {
       const hx = W * (0.3 + 0.2 * k), nod = max(0, sin(t * 0.4 + k * 1.8)) * M * 0.016, hy = H * 0.93 - (k % 2) * M * 0.04;
       glow(g, hx, hy + nod, M * 0.085, SHADE, 0.34);
@@ -225,6 +227,27 @@ const PLACES = {
   },
 };
 
+
+
+
+
+export const CUES = Object.freeze({
+  title: [['leaves', 23, 12], ['sash', 61, 40]],
+  bench: [['moth', 26, 0]],
+  china: [['bamboo', 29, 13], ['frog', 43, 22]],
+  cabinet: [['clock', 13, 9]],
+  dealer: [['purse', 31, 11], ['chair', 47, 25]],
+  travel: [['harbour', 11, 9]],
+  lobby: [['embers', 9, 9], ['ember_log', 37, 20]],
+});
+
+export const HUSH = 0.25;
+
+
+export function cuesBetween(place, from, to) {
+  return (CUES[place] ?? []).filter(([, every, at]) => Math.floor((to - at) / every) > Math.floor((from - at) / every)).map(([name]) => name);
+}
+
 export const LIFE_PLACES = Object.freeze(Object.keys(PLACES));
 
 
@@ -233,7 +256,7 @@ export function drawLife(place, s, g) {
   PLACES[place]?.({ kick: 0, guests: 0, ...s, M: min(s.W, s.H) }, g);
 }
 
-export function createLife(canvas, { still = () => false } = {}) {
+export function createLife(canvas, { still = () => false, cue = () => {} } = {}) {
   const g = canvas.getContext('2d');
   let place = 'title', t = STILL_T, last = 0, kick = 0, guests = 0, drawnStill = '';
   const size = () => {
@@ -248,17 +271,22 @@ export function createLife(canvas, { still = () => false } = {}) {
     seats(n) { if (n > guests) this.stir(1); guests = n; },
     frame(now) {
       size();
+      const due = now - last >= FRAME_MS - 2;
+      if (due) {
+        const from = t, dt = min(0.1, (now - last) / 1000);
+        last = now;
+        t += dt;
+        kick *= Math.exp(-dt * 1.6);
+        
+        if (kick < HUSH) for (const name of cuesBetween(place, from, t)) cue(name);
+      }
       if (still()) {
         const key = `${place}|${guests}`;
         if (key !== drawnStill) { drawnStill = key; drawLife(place, { t: STILL_T, W: canvas.width, H: canvas.height, guests }, g); }
         return;
       }
       drawnStill = '';
-      if (now - last < FRAME_MS - 2) return;
-      const dt = min(0.1, (now - last) / 1000);
-      last = now;
-      t += dt;
-      kick *= Math.exp(-dt * 1.6);
+      if (!due) return;
       drawLife(place, { t, W: canvas.width, H: canvas.height, kick, guests }, g);
     },
   };

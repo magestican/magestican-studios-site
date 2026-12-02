@@ -78,7 +78,11 @@ let view;
 let game = null;
 let screen = 'title';
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const life = createLife($('life'), { still: () => lessMotion.matches });
+const life = createLife($('life'), {
+  still: () => lessMotion.matches,
+  
+  cue: (name) => { if (navigator.userActivation?.hasBeenActive !== false) sound.play(name); },
+});
 
 addEventListener('pointerdown', (e) => { if (!e.target.closest?.('button, a, input, summary') && e.target !== $('plate')) life.stir(1); });
 let steadyLever = false;
