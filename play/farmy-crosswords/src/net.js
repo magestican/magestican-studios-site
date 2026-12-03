@@ -25,10 +25,12 @@
 
 
 import { PeerMesh } from '../../../web-engine/net/peerMesh.js';
+import { RECONNECT_GRACE_MS } from '../../../web-engine/net/peerMesh.js';
+import { roomSeat, seatRecord, resumeMesh, awayWords } from '../../../web-engine/net/roomSeat.js';
 import { stickyRoomCode } from '../../../web-engine/net/stickyRoomCode.js';
 import { exchangeCards } from '../../../web-engine/progress/peerCards.js';
 import {
-  MSG, mergeMoves, puzzleKey, roomCode, normaliseCode, sayingText, gameOfCode, codeGameName,
+  MSG, mergeMoves, puzzleKey, roomCode, normaliseCode, sayingText, gameOfCode, codeGameName, rowOf,
 } from '../../../web-engine/words/coop.js';
 
 
@@ -49,6 +51,12 @@ const sticky = stickyRoomCode('fcx-');
 
 export const forgetRoomCode = () => sticky.forget();
 
+const seat = roomSeat('fcx-');
+export const savedSeat = () => seat.saved();
+
+
+
+
 
 
 
@@ -68,6 +76,7 @@ export const forgetRoomCode = () => sticky.forget();
 export function createNet({
   snapshot, onMoves, onPeers, onPuzzle, onStatus,
   onPresence = () => {}, onSay = () => {}, onStart = () => {}, onResume = () => {},
+  onSession = () => {}, onMode = () => {}, save = () => null,
 }) {
   let mesh = null;
   let myId = null;
@@ -84,8 +93,26 @@ export function createNet({
 
   const presence = new Map();
 
+  
+  let resuming = null;
+  
+  let hostKey = null;
+
   const peers = () => (mesh ? [...mesh._peers] : []);
   const announce = (s) => { try { onStatus(s); } catch {  } };
+
+  const fromHost = (from) => !hosting && !!mesh && from === mesh.hostId;
+
+  function track() {
+    seat.track(() => {
+      const kept = save();
+      return seatRecord(mesh, {
+        hosting,
+        watch: false,
+        game: kept && { ...kept, state: { ...kept.state, net: { joinedAt, hostKey, rows: [...presence.values()] } } },
+      });
+    });
+  }
 
   function wire() {
     
@@ -95,7 +122,7 @@ export function createNet({
     mesh.addEventListener('open', (e) => {
       myId = e.detail.id;
       onPeers(peers(), myId);
-      announce(hosting ? 'Room open. Share the link.' : 'Connecting...');
+      announce(resuming ? 'You are back in the room.' : hosting ? 'Room open. Share the link.' : 'Connecting...');
     });
 
     mesh.addEventListener('peer-joined', (e) => {
@@ -106,9 +133,10 @@ export function createNet({
       
       
       sendHello();
-      announce('Somebody joined.');
-      void e;
+      announce(e.detail?.back ? 'Everybody is connected.' : 'Somebody joined.');
     });
+
+    mesh.addEventListener('peer-away', () => announce(awayWords('en')));
 
     mesh.addEventListener('peer-left', (e) => {
       const gone = e.detail?.peerId ?? e.detail?.id;
@@ -119,11 +147,11 @@ export function createNet({
     });
 
     mesh.addEventListener('message', (e) => {
-      const { message } = e.detail;
+      const { message, from } = e.detail;
       if (!message || typeof message !== 'object') return;
 
       if (message.t === MSG.HELLO) {
-        if (message.where?.by) { presence.set(message.where.by, message.where); onPresence(everyone()); }
+        if (message.where) { presence.set(from, rowOf(message.where, from)); onPresence(everyone()); }
         
         
         
@@ -131,7 +159,14 @@ export function createNet({
         
         
         
-        if (!hosting && message.game) onPuzzle(message.game, message.index, message.mode);
+        
+        if (fromHost(from) && message.game) {
+          const key = puzzleKey(message.game, message.index);
+          if (key !== hostKey) { hostKey = key; onPuzzle(message.game, message.index, message.mode); }
+          if (message.mode) onMode(message.mode);
+          if (message.session) onSession(message.session);
+        }
+        if (message.ask) mesh.send(from, hello());
         mergeIn(message.moves, message.game, message.index);
         onPeers(peers(), myId);
         return;
@@ -141,19 +176,20 @@ export function createNet({
         mergeIn([message.move], now.game, now.index);
         return;
       }
-      if (message.t === MSG.WHERE && message.where?.by) {
-        presence.set(message.where.by, message.where);
+      if (message.t === MSG.WHERE && message.where) {
+        presence.set(from, rowOf(message.where, from));
         onPresence(everyone());
         return;
       }
-      if (message.t === MSG.START && !hosting) {
+      if (message.t === MSG.START && fromHost(from)) {
         
         
         
+        hostKey = puzzleKey(message.start?.game, message.start?.index);
         onStart(message.start);
         return;
       }
-      if (message.t === MSG.RESUME && !hosting) { onResume(); return; }
+      if (message.t === MSG.RESUME && fromHost(from)) { onResume(); return; }
       if (message.t === MSG.SAY) {
         
         
@@ -171,9 +207,13 @@ export function createNet({
       hosting = !!e.detail.iAmHost;
       announce(hosting ? 'You are hosting the room now.' : 'The room has a new host.');
       onPeers(peers(), myId);
+      
+      if (!hosting && e.detail.reason === 'redirect') mesh.tellHost({ ...hello(), ask: true });
     });
 
     mesh.addEventListener('join-failed', (e) => {
+      
+      if (resuming) { drop(); announce(e.detail?.reason ?? 'The room has closed.'); return; }
       announce(`Could not join: ${e.detail?.reason ?? 'no answer'}. The link may have expired.`);
     });
 
@@ -195,13 +235,30 @@ export function createNet({
     onMoves(mergeMoves(now.moves, incoming ?? [], key));
   }
 
-  function sendHello() {
-    if (!mesh) return;
+  function hello() {
     const now = snapshot();
-    mesh.broadcast({
+    return {
       t: MSG.HELLO, game: now.game, index: now.index, moves: now.moves,
-      where: mine(now), mode: now.mode,
-    });
+      where: mine(now), mode: now.mode, session: hosting ? now.session ?? null : null,
+    };
+  }
+  
+  function sendHello({ ask = false } = {}) {
+    mesh?.broadcast(ask ? { ...hello(), ask: true } : hello());
+  }
+
+  function drop() {
+    sticky.cancel();
+    resuming?.cancel();
+    resuming = null;
+    seat.clear();
+    try { mesh?.destroy(); } catch {  }
+    mesh = null;
+    myId = null;
+    hosting = false;
+    hostKey = null;
+    presence.clear();
+    onPeers([], null);
   }
 
   
@@ -211,12 +268,12 @@ export function createNet({
   
   
   
-  const joinedAt = Date.now();
+  let joinedAt = Date.now();
 
   function mine(now = snapshot()) {
     return {
       by: myId, game: now.game, index: now.index, done: now.done ?? 0, total: now.total ?? 0,
-      joinedAt,
+      joinedAt, name: now.name ?? null, solved: now.solved ?? {},
     };
   }
 
@@ -229,11 +286,13 @@ export function createNet({
     return rows;
   }
 
+  track();
   return {
     get id() { return myId; },
     get hosting() { return hosting; },
     get active() { return !!mesh; },
     peers,
+    track,
 
     
 
@@ -244,7 +303,7 @@ export function createNet({
     host(attempt = 0) {
       if (mesh) return;
       const hint = sticky.hint(attempt, () => roomCode(), CODE_TRIES);
-      const mine = new PeerMesh(hint ? { hostIdHint: hint } : {});
+      const mine = new PeerMesh({ ...(hint && { hostIdHint: hint }), graceMs: RECONNECT_GRACE_MS });
       mesh = mine;
       hosting = true;
       wire();
@@ -278,7 +337,7 @@ export function createNet({
         };
       }
       if (mesh) return;
-      mesh = new PeerMesh({});
+      mesh = new PeerMesh({ graceMs: RECONNECT_GRACE_MS });
       hosting = false;
       wire();
       mesh.addEventListener('open', () => {
@@ -286,8 +345,25 @@ export function createNet({
         
         
         
-        setTimeout(sendHello, 400);
+        setTimeout(() => sendHello(), 400);
       }, { once: true });
+      announce('Joining...');
+    },
+
+    
+    rejoin(rec) {
+      if (mesh) return;
+      const kept = rec.state?.net ?? {};
+      hosting = rec.hosting === true;
+      myId = rec.id;
+      
+      if (Number.isFinite(kept.joinedAt)) joinedAt = kept.joinedAt;
+      hostKey = kept.hostKey ?? null;
+      for (const row of kept.rows ?? []) if (row?.by && row.by !== myId) presence.set(row.by, row);
+      resuming = resumeMesh(rec, {
+        onMesh: (tried) => { mesh = tried; wire(); },
+        onTaken: () => { drop(); announce('Could not get back into the room.'); },
+      });
       announce('Joining...');
     },
 
@@ -334,12 +410,7 @@ export function createNet({
     },
 
     leave() {
-      sticky.cancel();
-      try { mesh?.destroy(); } catch {  }
-      mesh = null;
-      myId = null;
-      hosting = false;
-      onPeers([], null);
+      drop();
       announce('You left the room.');
     },
   };

@@ -17,6 +17,7 @@ import { IDLE } from './sim/input.js';
 import { botInput } from './sim/bot.js';
 import { WINDOWS, ACTS } from './sim/windows.js';
 import { Painter } from './render.js';
+import { Governor, readTier, writeTier } from './quality.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { createLobbyMusic } from '../../../web-engine/audio/lobbyMusic.js';
@@ -48,7 +49,17 @@ const autoPlay = (() => { try { return new URLSearchParams(location.search).has(
 const reduceMotion = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
 let settings = readSettings(store || memStore, reduceMotion);
 
-const painter = new Painter($('c'));
+
+const governor = new Governor(readTier(store || memStore, Date.now()), devicePixelRatio || 1);
+const painter = new Painter($('c'), governor.tier);
+
+function judgeRate(ms, playing) {
+  if (!playing || document.hidden) { governor.reset(); return; }
+  const t = governor.frame(ms);
+  if (t === null) return;
+  painter.setTier(t);
+  writeTier(store || memStore, t, Date.now());
+}
 const feed = new EventFeed();
 const controls = new Controls();
 
@@ -91,12 +102,15 @@ function layout() {
   Object.assign(f.style, { left: `${fit.x}px`, top: `${fit.y}px`, width: `${fit.w}px`, height: `${fit.h}px` });
   document.documentElement.style.setProperty('--fs', String(fit.fs));
   
-  document.documentElement.style.setProperty('--hudlift', `${fit.top}px`);
   
-  const bar = tintBar(fit.fs);
-  for (const [k, v] of Object.entries({ tintdrop: fit.bottom, tintgap: bar.gap, tintsize: bar.size, tintpad: bar.pad })) {
+  f.dataset.layout = fit.layout;
+  f.toggleAttribute('data-narrow', fit.w < 300);
+  const bar = tintBar(fit.cs);
+  for (const [k, v] of Object.entries({ hudlift: fit.top, abovef: fit.y, belowf: H - fit.y - fit.h, sidel: fit.x, sider: W - fit.x - fit.w,
+    tintgap: bar.gap, tintsize: bar.size, tintpad: bar.pad })) {
     document.documentElement.style.setProperty(`--${k}`, `${v}px`);
   }
+  document.documentElement.style.setProperty('--cs', String(fit.cs));
 }
 addEventListener('resize', layout);
 
@@ -768,6 +782,7 @@ function syncMusic(s) {
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000);
+  judgeRate(now - last, screen === SCR_PLAY && !paused);
   last = now;
   pollPad(now);
   if (net) { coopFrame(now, dt); return; }

@@ -16,6 +16,7 @@ import { COLS, MAX_ROWS, WINDOWS, ACTS } from './sim/windows.js';
 import { FP } from './sim/fixed.js';
 import { BACK_FRAG, BACK_VERT, GLASS_FRAG, GLASS_VERT, SHAPE_FRAG, SHAPE_VERT } from './shaders.js';
 import { CELL_KIND, crackStage, emberRgb, tintRgb } from './view.js';
+import { TIERS } from './quality.js';
 import { BACKDROP_DIM, BACKDROP_FADE_S, backdropPath } from './backdrops.js';
 
 const NCELL = COLS * MAX_ROWS;
@@ -76,10 +77,11 @@ class ShapeBatch {
 }
 
 export class Painter {
-  constructor(canvas) {
+  constructor(canvas, tier = 0) {
     this.canvas = canvas;
-    const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    
+    
+    const r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.setClearColor(0x05040a, 1);
     this.renderer = r;
     this.scene = new THREE.Scene();
@@ -136,7 +138,35 @@ export class Painter {
     this.composer = new EffectComposer(r);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.55, 0.62);
+    
+    
+    const bloomSize = this.bloom.setSize.bind(this.bloom);
+    this.bloom.setSize = (w, h) => bloomSize(Math.max(64, Math.round(w * this.bloomShare)), Math.max(64, Math.round(h * this.bloomShare)));
+    this.bloomShare = 1;
+    
+    
+    
+    const bloomRender = this.bloom.render.bind(this.bloom);
+    this.bloom.render = (r2, write, read, dt, mask) => {
+      if (this.bloomOn) { bloomRender(r2, write, read, dt, mask); return; }
+      this.bloom.basic.map = read.texture;
+      this.bloom.fsQuad.material = this.bloom.basic;
+      r2.setRenderTarget(null);
+      this.bloom.fsQuad.render(r2);
+    };
     this.composer.addPass(this.bloom);
+    this.setTier(tier);
+  }
+
+  
+  setTier(i) {
+    const t = TIERS[i] || TIERS[0];
+    const ratio = Math.min(t.ratio, window.devicePixelRatio || 1);
+    this.bloomOn = t.bloom > 0;
+    
+    this.bloomShare = t.bloom || 0.01;
+    this.renderer.setPixelRatio(ratio);
+    this.composer.setPixelRatio(ratio);
   }
 
   

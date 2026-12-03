@@ -100,7 +100,11 @@ export function fitField(w, h, top = 0, bottom = 0) {
 }
 
 
-export const HUD_BAND = 100;
+export function hudRow(cs) { return 24 + Math.max(44, Math.round(40 * cs)); }
+
+export const HUD_COL = 104;
+
+export const FOOT_MIN_W = 360;
 
 
 
@@ -116,17 +120,41 @@ export function tintBar(fs) {
   const border = 1; 
   return { gap, size, pad, border, below, band: gap + size + 2 * pad + 2 * border + below };
 }
+const fsOf = (f) => Math.max(0.8, Math.min(1.6, f.w / 390));
 
-export const TINT_BAND = tintBar(1).band;
-export function fitWithHud(w, h) {
-  const fsOf = (f) => Math.max(0.8, Math.min(1.6, f.w / 390));
-  let f = fitField(w, h, HUD_BAND, TINT_BAND);
-  let fs = fsOf(f);
-  f = fitField(w, h, Math.round(HUD_BAND * fs), tintBar(fs).band);
+function fitClear(w, h, left, top, right, bottom) {
+  const f = fitField(Math.max(1, w - left - right), h, top, bottom);
+  const x = Math.max(left, Math.min(Math.floor((w - f.w) / 2), w - right - f.w));
+  return { ...f, x, fs: fsOf(f) };
+}
+
+
+
+
+
+
+
+
+
+export function fitLayouts(w, h) {
+  const col = (cs) => Math.round(HUD_COL * cs) + 24;
+  const out = [];
   
-  fs = fsOf(f);
-  f = fitField(w, h, Math.round(HUD_BAND * fs), tintBar(fs).band);
-  return { ...f, fs };
+  const add = (layout, at) => {
+    const small = { ...at(1), cs: 1, layout };
+    const cs = Math.max(1, small.fs);
+    const big = { ...at(cs), cs, layout };
+    out.push(big.scale >= small.scale ? big : small);
+  };
+  add('bands', (cs) => fitClear(w, h, 0, hudRow(cs), 0, tintBar(cs).band));
+  add('sides', (cs) => fitClear(w, h, col(cs), 0, tintBar(cs).band, 0));
+  add('rail', (cs) => fitClear(w, h, 0, 0, Math.max(col(cs), tintBar(cs).band), 0));
+  if (w >= FOOT_MIN_W) out.push({ ...fitClear(w, h, 0, 0, 0, tintBar(1).band), cs: 1, layout: 'foot' });
+  return out;
+}
+
+export function fitWithHud(w, h) {
+  return fitLayouts(w, h).reduce((a, b) => (b.scale > a.scale * 1.005 ? b : a));
 }
 
 

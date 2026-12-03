@@ -46,11 +46,18 @@ void main() {
   vec2 p = vW;
   float inField = step(0.0, p.x) * step(p.x, 720.0) * step(-1280.0, p.y) * step(p.y, 0.0);
   float h = clamp(-p.y / 1280.0, 0.0, 1.0); // 0 top, 1 bottom
+  float onA = uArtOnA * (1.0 - uArtMix), onB = uArtOnB * uArtMix;
+  float on = clamp(onA + onB, 0.0, 1.0);
+  vec3 col = vec3(0.0);
+  // G-35, older devices: each block below runs only where its result shows.
+  // Once the act picture is fully on, it covers the procedural sky and city everywhere; the 18-read blur is for
+  // outside the field only. The picture is the same; the backdrop was a quarter of a weak GPU's frame.
+  if (on < 1.0) {
   // the sky at dusk: violet night above, a last ember-orange band low over the roofs
   vec3 night = vec3(0.012, 0.01, 0.03);
   vec3 dusk = vec3(0.12, 0.04, 0.07);
   vec3 ember = vec3(0.7, 0.26, 0.08);
-  vec3 col = mix(night, dusk, smoothstep(0.35, 0.95, h));
+  col = mix(night, dusk, smoothstep(0.35, 0.95, h));
   col = mix(col, ember, smoothstep(0.86, 1.0, h) * 0.45);
   // stars, thin, only in the dark top
   vec2 sp = floor(p / 3.0);
@@ -70,18 +77,18 @@ void main() {
   float lit = step(0.82, hash(wp)) * step(p.y, roof - 14.0) * step(0.5, fract(p.x / 7.0)) * step(0.45, fract(p.y / 11.0));
   cityCol += lit * vec3(1.0, 0.68, 0.3) * (0.3 + 0.5 * uLight);
   col = mix(col, cityCol, city);
+  }
   // THE ACT'S PICTURE over the field (G-03): sky and city replaced by the act's Artist backdrop, dimmed, with the
   // freed-light pulse brightening it a little. Outside the field the procedural frame stays.
   vec2 auv = vec2(p.x / 720.0, 1.0 + p.y / 1280.0);
   vec3 artA = texture2D(uArtA, auv).rgb, artB = texture2D(uArtB, auv).rgb;
-  float onA = uArtOnA * (1.0 - uArtMix), onB = uArtOnB * uArtMix;
-  float on = clamp(onA + onB, 0.0, 1.0);
   vec3 art = (artA * onA + artB * onB) / max(on, 0.001);
   col = mix(col, art * uArtDim * (1.0 + 0.35 * uLight), on * inField);
   // G-20 (AAA audit 2026-11-24, GD-353): on a wide screen ~70 % of the view was this procedural pixel skyline, a
   // different look from the act's cel-toon picture in the field. Outside the field the SAME picture now runs on,
   // scaled up OUTSIDE_ZOOM times about the field's centre (so only its broad colour and light remain), and the frame
   // darkening below keeps the field the brightest thing. The procedural city still shows while no picture is loaded.
+  if (inField < 0.5 && on > 0.0) {
   vec2 ouv = clamp(vec2(0.5 + (p.x - 360.0) / (720.0 * ${OUTSIDE_ZOOM.toFixed(1)}),
     0.5 + (p.y + 640.0) / (1280.0 * ${OUTSIDE_ZOOM.toFixed(1)})), 0.001, 0.999);
   // a soft 9-tap blur (the pictures have no mipmaps): broad colour and light only, no detail to compete with play
@@ -97,8 +104,9 @@ void main() {
   float away = clamp((abs(p.x - 360.0) - 360.0) / 900.0, 0.0, 1.0);
   outArt *= 1.0 - 0.6 * away;
   col = mix(col, outArt * ${OUTSIDE_LEVEL.toFixed(2)} * (1.0 + 0.25 * uLight), on * (1.0 - inField));
+  }
   // THE DUSK: a cold violet darkness from the top of the field down to the glass, thicker as the mass comes down
-  if (uMass < 0.0) {
+  if (uMass < 0.0 && inField > 0.5) {
     float above = smoothstep(uMass - 40.0, 0.0, p.y);
     float fog = fbm(vec2(p.x / 140.0, p.y / 90.0 + uTime * 0.05));
     float dark = above * (0.3 + 0.5 * uDanger) * (0.5 + 0.9 * fog);

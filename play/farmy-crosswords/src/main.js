@@ -33,6 +33,7 @@ import { scoreIn, isSolved, levelOf } from '../../../web-engine/words/scoring.js
 import {
   COUNT_MS, countAt, beatShare, counting as isCounting, freshPuzzle, freshScores,
   sessionButton, remainingMs, sessionOver, clockText, clockUrgent, SESSION_MINUTES,
+  sessionOut, sessionIn, sessionAfter,
 } from '../../../web-engine/words/match.js';
 import { rectAt } from '../../../web-engine/words/layout.js';
 import { progress, lift, DURATION } from '../../../web-engine/words/motion.js';
@@ -49,12 +50,13 @@ import {
   length as lengthPanel, nameEditor as namePanel,
 } from './rooms.js';
 import { createNet, canPlayTogether } from './net.js';
-import { forgetRoomCode } from './net.js';
+import { forgetRoomCode, savedSeat } from './net.js';
+import { openBook, closeBook, bookRecord, restoreBook } from '../../../web-engine/words/roomBook.js';
 import {
   puzzleKey, mergeMoves, movesFromState, stateFromMoves, nextSeq,
   nameFor, colourFor, describeRoom, joinIdFrom, shareLinkFor, puzzleFrom, PUBLIC_GAME,
   creditFor, creditForGroup, describeFind, describeSaying, sayingText,
-  scoreboard, winnerOf, GAME_NAMES, MODES, movesForBoard, displayName, cleanName, chipsFor,
+  scoreboard, winnerOf, GAME_NAMES, MODES, movesForBoard, displayName, cleanName, namesAfter, solvedBy, chipsFor,
   seating, isObserver, watchingText, MAX_PLAYERS,
 } from '../../../web-engine/words/coop.js';
 import * as sfx from './sfx.js';
@@ -116,6 +118,8 @@ const MODULES = { wordle, bee, connections, strands };
 
 
 const NAME_KEY = 'farmy-crosswords:v2:name';
+
+const solvedCache = new Map();
 const BAR = 60;
 
 
@@ -241,6 +245,7 @@ const roomState = {
   status: '',
   copied: false,
   key: null,        
+  logs: {},         
   seededKey: null,  
   
   
@@ -277,6 +282,7 @@ const match = {
   pausedMs: 0,       
   pausedAt: null,    
   scores: {},        
+  late: false,       
 };
 
 
@@ -893,7 +899,7 @@ function applyMoves(moves) {
   
   const arrived = moves.filter((m) => !before.has(m.id) && m.by !== roomState.me);
   const news = arrived
-    .map((m) => describeFind({ by: m.by, value: Array.isArray(m.value) ? m.value.join(', ') : m.value, me: roomState.me }))
+    .map((m) => describeFind({ by: m.by, value: Array.isArray(m.value) ? m.value.join(', ') : m.value, me: roomState.me, names: roomState.names }))
     .filter(Boolean);
   if (news.length) {
     app.message = news[news.length - 1];
@@ -902,6 +908,7 @@ function applyMoves(moves) {
   if (current === HOME) return;
   const derived = stateFromMoves(current, movesForBoard(moves, { mode: roomState.mode, me: roomState.me }));
   writeJson(saveKey(current, indexFor[current]), derived);
+  solvedCache.delete(current);
   screen?.reload?.(derived);
   relayout();
   invalidate();
@@ -925,6 +932,7 @@ function applyMoves(moves) {
 function contributeLocal() {
   if (!inRoom() || current === HOME) return;
   const key = puzzleKey(current, indexFor[current]);
+  openBook(roomState, key); 
   if (roomState.seededKey === key) return;
   roomState.seededKey = key;
   const saved = readJson(saveKey(current, indexFor[current]));
@@ -955,7 +963,7 @@ const matchArgs = () => ({
 });
 
 
-const matchLive = () => match.startedAt !== null && match.pausedAt === null
+const matchLive = () => match.startedAt !== null && match.pausedAt === null && app.now() >= match.startedAt
   && !sessionOver(matchArgs());
 
 
@@ -1039,12 +1047,14 @@ function openPrizes() {
 
 
 function solvedIn(game) {
+  if (solvedCache.has(game)) return solvedCache.get(game);
   const out = [];
   const n = MODULES[game].count();
   for (let i = 0; i < n; i += 1) {
     const saved = readJson(saveKey(game, i));
     if (saved && isSolved(game, puzzleOf(game, i), saved)) out.push(i);
   }
+  solvedCache.set(game, out);
   return out;
 }
 
@@ -1080,7 +1090,7 @@ function creditOf(kind, value) {
     ? creditForGroup(roomState.moves, value)
     : creditFor(roomState.moves, kind, value);
   if (!by || by === roomState.me) return null;
-  return { by, name: nameFor(by), colour: colourFor(by, roomState.peers) };
+  return { by, name: nameOf(by), colour: colourFor(by, roomState.peers) };
 }
 
 
@@ -1154,7 +1164,7 @@ function roomWho() {
   
   return roomState.peers.map((id) => ({
     by: id,
-    name: nameFor(id),
+    name: nameOf(id),
     colour: colourFor(id, roomState.peers),
     you: id === roomState.me,
     where: 'Just arrived',
@@ -1185,21 +1195,91 @@ const presence = roomPresence({
   ids: () => [roomState.me, ...roomState.peers].filter(Boolean),
 });
 
+
+function roomPuzzle() {
+  if (current !== HOME) return { game: current, index: indexFor[current] };
+  const [game, index] = (roomState.key ?? `${GAMES[0].id}:0`).split(':');
+  return { game, index: Number(index) };
+}
+
+
+function clearMatch() {
+  Object.assign(match, { startedAt: null, pausedAt: null, pausedMs: 0, late: false });
+  countAtMs = -1;
+}
+
+
+function adoptSession(wire) {
+  const now = app.now();
+  const next = sessionIn(wire, match, now);
+  if (!next) return;
+  Object.assign(match, next);
+  if (next.startedAt > now && countAtMs < 0) countAtMs = next.startedAt - COUNT_MS;
+  layoutBar();
+  invalidate();
+}
+
+
+const roomRecord = () => ({
+  over: false,
+  state: {
+    game: current === HOME ? null : current,
+    index: current === HOME ? null : indexFor[current],
+    book: bookRecord(roomState),
+    session: sessionOut(match, app.now()),
+    late: match.late,
+    at: Date.now(),
+    mode: roomState.mode,
+    names: roomState.names,
+    shownResult: roomState.shownResult,
+  },
+});
+
+
+function resumeRoom(rec) {
+  const kept = rec.state ?? {};
+  restoreBook(roomState, kept.book);
+  Object.assign(roomState, {
+    active: true,
+    me: rec.id,
+    peers: [rec.id, ...rec.peers],
+    mode: kept.mode === MODES.RACE ? MODES.RACE : MODES.TOGETHER,
+    names: kept.names ?? {},
+    shownResult: kept.shownResult ?? null,
+  });
+  adoptSession(sessionAfter(kept.session, Date.now() - kept.at));
+  match.late = !!kept.late;
+  if (MODULES[kept.game]) {
+    if (Number.isInteger(kept.index) && kept.index >= 0 && kept.index < MODULES[kept.game].count()) indexFor[kept.game] = kept.index;
+    openGame(kept.game);
+  } else goHome();
+  startNet().rejoin(rec);
+}
+
 function startNet() {
   if (net) return net;
   net = createNet({
     snapshot: () => ({
-      game: current === HOME ? GAMES[0].id : current,
-      index: current === HOME ? 0 : indexFor[current],
+      ...roomPuzzle(),
+      session: sessionOut(match, app.now()),
       moves: roomState.moves,
       mode: roomState.mode,
       
       
-      solved: current === HOME ? [] : solvedIn(current),
+      
+      solved: Object.fromEntries(Object.keys(MODULES).map((id) => [id, solvedIn(id)])),
       name: myName(),
       ...myProgress(),
     }),
     onMoves: applyMoves,
+    save: roomRecord,
+    onSession: adoptSession,
+    onMode: (mode) => {
+      if (mode === roomState.mode) return;
+      roomState.mode = mode;
+      if (screen && current !== HOME) screen.reload?.(app.load() ?? {});
+      invalidate();
+    },
     onPeers: (peers, me) => {
       
       
@@ -1218,7 +1298,7 @@ function startNet() {
       
       presence.sync();
       if (me) roomState.me = me;
-      if (!me && !peers.length) { roomState.me = null; roomState.active = false; }
+      if (!me && !peers.length) { roomState.me = null; roomState.active = false; closeBook(roomState); clearMatch(); }
       else roomState.active = true;
       contributeLocal();
       relayout();
@@ -1243,7 +1323,7 @@ function startNet() {
     },
     onPresence: (where) => {
       roomState.where = where;
-      for (const w of where) if (w?.by && w.name) roomState.names[w.by] = w.name;
+      roomState.names = namesAfter(roomState.names, where);
       relayout();
       invalidate();
     },
@@ -1257,7 +1337,7 @@ function startNet() {
       invalidate();
     },
     onSay: ({ say, by }) => {
-      const line = describeSaying({ by, id: say, me: roomState.me });
+      const line = describeSaying({ by, id: say, me: roomState.me, names: roomState.names });
       if (!line) return;
       roomState.said = { by, id: say };
       app.message = line;
@@ -1281,12 +1361,8 @@ function openGame(id, firstLetter) {
   const index = indexFor[id];
   
   
-  
-  if (roomState.active && (changed || puzzleKey(id, index) !== roomState.key)) {
-    roomState.moves = [];
-    roomState.key = puzzleKey(id, index);
-    roomState.seededKey = null;
-    setTimeout(() => net?.resync(), 0);
+  if (roomState.active && (openBook(roomState, puzzleKey(id, index)) || changed)) {
+    setTimeout(() => net?.resync({ ask: true }), 0);
   }
   
   
@@ -1297,6 +1373,7 @@ function openGame(id, firstLetter) {
     const key = saveKey(id, index);
     const before = readJson(key) ?? {};
     writeJson(key, state);
+    solvedCache.delete(id);
     lifetime = null;   
     if (!inRoom()) return;
     const made = movesFromState(id, before, state, {
@@ -1678,8 +1755,7 @@ function openRoom() {
       roomState.active = false;
       roomState.me = null;
       roomState.peers = [];
-      roomState.moves = [];
-      roomState.seededKey = null;
+      closeBook(roomState);
       closeOverlay();
     },
     onCopy: () => {
@@ -1699,7 +1775,7 @@ function openRoom() {
           } else if (res?.via === 'manual') {
             announce(`Copy this: ${res.url}`);
           }
-          overlay?.refresh();
+          overlay?.refresh?.();
           invalidate();
         }, () => announce(`Copy this: ${link}`));
       relayout();
@@ -1799,8 +1875,7 @@ function openStart() {
 function beginMatch(minutes) {
   const game = current === HOME ? GAMES[0].id : current;
   const mine = solvedIn(game);
-  const theirs = roomState.where.map((w) => w.solved ?? []);
-  const index = freshPuzzle(MODULES[game].count(), [mine, ...theirs]);
+  const index = freshPuzzle(MODULES[game].count(), [mine, ...solvedBy(roomState.where, game)]);
   const at = app.now();
   applyStart({ game, index: index ?? indexFor[game], minutes, at });
   net?.start({ game, index: index ?? indexFor[game], minutes });
@@ -1809,9 +1884,12 @@ function beginMatch(minutes) {
 
 function applyStart({ game, index, minutes, at }) {
   match.minutes = minutes;
-  match.startedAt = null;
+  
+  
+  match.startedAt = at + COUNT_MS;
   match.pausedMs = 0;
   match.pausedAt = null;
+  match.late = false;
   match.scores = freshScores(roomState.peers);
   countAtMs = at;
   roomState.shownResult = null;
@@ -1820,10 +1898,7 @@ function applyStart({ game, index, minutes, at }) {
     openGame(game);
   }
   announce('Starting together. Three, two, one.');
-  
-  
   setTimeout(() => {
-    match.startedAt = app.now();
     layoutBar();
     invalidate();
   }, COUNT_MS);
@@ -1874,7 +1949,7 @@ function endMatch() {
   
   
   const sessionArg = sessionMatch({ minutes: match.minutes, watching: watching() });
-  if (sessionArg) reportMatch(sessionArg);
+  if (sessionArg && !match.late) reportMatch(sessionArg);
   party.start();
   app.sound('win');
   announce('Time. Here is how everybody did.');
@@ -2252,9 +2327,18 @@ globalThis.__fc = {
       me: roomState.me,
       peers: roomState.peers,
       moves: roomState.moves.length,
+      log: roomState.moves.map((m) => [m.id, m.value]),
       code: net?.id ?? null,
       hosting: !!net?.hosting,
       status: roomState.status,
+      key: roomState.key,
+      mode: roomState.mode,
+      
+      named: roomState.peers.map(nameOf).sort(),
+      solved: roomState.where.map((w) => [w.by, w.solved ?? null]),
+      
+      leftMs: match.startedAt === null ? null : remainingMs(matchArgs()),
+      paused: match.pausedAt !== null,
     };
   },
   
@@ -2328,7 +2412,8 @@ const linkRoom = joinIdFrom(globalThis.location.href);
 
 
 
-let atTitle = !linkPuzzle.game && !linkRoom && !new URLSearchParams(globalThis.location.search).has('go');
+const seatBefore = canPlayTogether() ? savedSeat() : null;
+let atTitle = !seatBefore && !linkPuzzle.game && !linkRoom && !new URLSearchParams(globalThis.location.search).has('go');
 if (!atTitle) document.body.classList.remove('at-title');
 function leaveTitle() {
   if (!atTitle) return;
@@ -2422,7 +2507,8 @@ $seeOptions.addEventListener('click', () => { leaveTitle(); goHome(); });
   if ($fill) $fill.style.width = `${Math.round(fill.share * 100)}%`;
   if ($count) $count.textContent = fill.text;
 }
-if (linkPuzzle.game && MODULES[linkPuzzle.game]) {
+if (seatBefore) resumeRoom(seatBefore);
+else if (linkPuzzle.game && MODULES[linkPuzzle.game]) {
   if (Number.isInteger(linkPuzzle.index) && linkPuzzle.index < MODULES[linkPuzzle.game].count()) {
     indexFor[linkPuzzle.game] = linkPuzzle.index;
   }
@@ -2456,7 +2542,7 @@ if (linkPuzzle.game && MODULES[linkPuzzle.game]) {
 } else {
   goHome();
 }
-if (linkRoom && canPlayTogether()) {
+if (linkRoom && !seatBefore && canPlayTogether()) {
   roomState.active = true;
   startNet().join(linkRoom);
 }

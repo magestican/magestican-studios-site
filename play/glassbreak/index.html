@@ -55,7 +55,7 @@
   }
   </script>
   <style>
-    :root { --fs: 1; --ink: #f6efe4; --brass: #f0c470; --panel: rgba(14, 10, 22, 0.78); --rose: #ff4f7b; --moss: #5fd36a;
+    :root { --fs: 1; --cs: 1; --ink: #f6efe4; --brass: #f0c470; --panel: rgba(14, 10, 22, 0.78); --rose: #ff4f7b; --moss: #5fd36a;
       --cobalt: #3f8cff; }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -74,13 +74,15 @@
     
 
     #field { position: fixed; pointer-events: none; }
-    .hud { position: absolute; left: calc(16px * var(--fs)); right: calc(16px * var(--fs)); display: flex;
+    
+    .hud, .ctlbar { --fs: var(--cs); }
+    .hud { position: absolute; left: calc(16px - var(--sidel, 0px)); right: calc(16px - var(--sider, 0px)); display: flex;
       justify-content: space-between; align-items: flex-start; gap: calc(12px * var(--fs)); }
-    .hud.top { top: calc(16px * var(--fs) - var(--hudlift, 0px)); }
+    .hud.top { top: calc(12px - var(--hudlift, 0px)); }
     .chip { background: var(--panel); border: 1px solid rgba(240, 196, 112, 0.25); border-radius: calc(10px * var(--fs));
       padding: calc(6px * var(--fs)) calc(12px * var(--fs)); font-size: calc(13px * var(--fs)); white-space: nowrap; }
     .light { font-size: calc(18px * var(--fs)); font-weight: 700; color: var(--brass); font-variant-numeric: tabular-nums; }
-    .where { display: flex; flex-direction: column; gap: calc(6px * var(--fs)); align-items: flex-start; min-width: 0; }
+    .where { display: flex; gap: calc(8px * var(--fs)); align-items: center; min-width: 0; }
     .where .chip { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .right { display: flex; gap: calc(8px * var(--fs)); align-items: flex-start; }
     #lanterns { letter-spacing: 0.12em; color: #ffcf6e; }
@@ -94,7 +96,7 @@
     
 
 
-    .ctlbar { position: absolute; left: calc(16px * var(--fs)); right: calc(16px * var(--fs));
+    .ctlbar { position: absolute; left: calc(16px - var(--sidel, 0px)); right: calc(16px - var(--sider, 0px));
       top: calc(100% + var(--tintgap, 12px)); display: flex; align-items: center; justify-content: space-between;
       gap: 12px; pointer-events: none; }
     .tints { flex: none; display: flex;
@@ -117,6 +119,35 @@
     .hint[hidden] { display: none; }
     .hint .touch { display: none; }
     @media (pointer: coarse) { .hint .touch { display: inline; } .hint .keys { display: none; } }
+    
+
+    
+    [data-layout="sides"] .hud, [data-layout="rail"] .hud { flex-direction: column; gap: calc(8px * var(--fs)); top: calc(12px - var(--abovef, 0px));
+      width: calc(104px * var(--fs)); }
+    :is([data-layout="sides"], [data-layout="rail"]) :is(.where, .right) { flex-direction: column; align-items: inherit; width: 100%; }
+    :is([data-layout="sides"], [data-layout="rail"]) .chip { white-space: normal; max-width: 100%; }
+    [data-layout="sides"] .hud { left: auto; right: calc(100% + 12px); align-items: flex-end; text-align: right; }
+    [data-layout="rail"] .hud { left: calc(100% + 12px); right: auto; align-items: flex-start; }
+    :is([data-layout="sides"], [data-layout="rail"]) .ctlbar { flex-direction: column-reverse; align-items: flex-start;
+      justify-content: flex-start; left: calc(100% + var(--tintgap, 12px)); right: auto; top: auto; bottom: calc(12px - var(--belowf, 0px));
+      width: min(160px, calc(var(--sider, 82px) - var(--tintgap, 12px) - 12px)); }
+    :is([data-layout="sides"], [data-layout="rail"]) .tints { flex-direction: column; padding: calc(10px * var(--fs)) var(--tintpad, 6px); }
+    :is([data-layout="sides"], [data-layout="rail"]) .hint { margin: 0; text-align: left; }
+    
+    [data-narrow] .screen { position: fixed; overflow-y: auto; justify-content: safe center; }
+    [data-narrow] .screen > * { flex: none; }
+    
+    [data-layout="foot"] .hud { top: calc(100% + 12px); left: auto; height: 58px; gap: 8px; align-items: center; }
+    [data-layout="foot"] .where { display: contents; }
+    [data-layout="foot"] .hud.top { display: grid; grid-template: "light pause" 1fr "lant pause" 1fr / auto 44px; gap: 4px 8px;
+      justify-items: end; }
+    [data-layout="foot"] .right { display: contents; }
+    [data-layout="foot"] #where { display: none; }
+    [data-layout="foot"] .chip { padding: 2px 8px; line-height: 1.15; }
+    [data-layout="foot"] #light { grid-area: light; }
+    [data-layout="foot"] #lanterns { grid-area: lant; }
+    [data-layout="foot"] #pauseBtn { grid-area: pause; }
+    [data-layout="foot"] .hint { position: absolute; left: 0; right: 0; bottom: calc(100% + 100px); text-align: center; }
     #banner { position: absolute; left: 0; right: 0; top: 38%; text-align: center; pointer-events: none;
       transition: opacity 0.6s; opacity: 0; padding: 0 calc(16px * var(--fs)); }
     #banner.on { opacity: 1; }
@@ -462,7 +493,7 @@
       <button class="big g-amber" id="endTitle">Title</button>
     </section>
   </div>
-  <script type="module" src="src/game.js?v=778a1a22-20261203T111436Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=778a1a22-20261203T111436Z"></script>
+  <script type="module" src="src/game.js?v=ed792340-20261203T121450Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=ed792340-20261203T121450Z"></script>
 </body>
 </html>

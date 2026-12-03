@@ -311,7 +311,8 @@ function layoutInput() {
   
   const useBubbles = narrow && mode !== 'rain' && mode !== 'match' && mode !== 'tower' && mode !== 'puzzle' && mode !== 'hunt';
   
-  const noKeys = mode === 'puzzle' || mode === 'hunt';
+  
+  const noKeys = mode === 'puzzle' || mode === 'hunt' || mode === 'tower';
   $('bubbles').hidden = !useBubbles || !mode;
   $('kb').hidden = narrow || !mode || noKeys;
   $('kb-toggle').hidden = narrow || !mode || noKeys;

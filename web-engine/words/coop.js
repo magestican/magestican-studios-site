@@ -661,16 +661,16 @@ export function sayingText(id) {
 }
 
 
-export function describeSaying({ by, id, me } = {}) {
+export function describeSaying({ by, id, me, names } = {}) {
   const text = sayingText(id);
   if (!text) return null;
-  return `${by === me ? t('You') : nameFor(by)}: ${text}`;
+  return `${by === me ? t('You') : displayName(by, names)}: ${text}`;
 }
 
 
-export function describeFind({ by, value, me } = {}) {
+export function describeFind({ by, value, me, names } = {}) {
   if (!by || by === me) return null;
-  return t('{name} found {value}.', { name: nameFor(by), value });
+  return t('{name} found {value}.', { name: displayName(by, names), value });
 }
 
 
@@ -858,6 +858,40 @@ export function cleanName(text) {
     .slice(0, NAME_MAX);
   return name.length >= 2 ? name : null;
 }
+
+
+
+
+
+
+
+
+export function rowOf(where, by) {
+  const row = { by };
+  if (typeof where?.game === 'string') row.game = where.game;
+  for (const k of ['index', 'done', 'total', 'joinedAt']) if (Number.isFinite(where?.[k])) row[k] = where[k];
+  if (where && 'name' in where) row.name = cleanName(where.name);
+  if (where?.solved && typeof where.solved === 'object') {
+    row.solved = {};
+    for (const game of Object.keys(GAME_NAMES)) {
+      const list = where.solved[game];
+      if (Array.isArray(list)) row.solved[game] = list.slice(0, SOLVED_MAX).filter((i) => Number.isInteger(i) && i >= 0);
+    }
+  }
+  return row;
+}
+
+const SOLVED_MAX = 5000;
+
+
+export function namesAfter(names = {}, rows = []) {
+  const out = { ...names };
+  for (const w of rows) if (w?.by && 'name' in w) out[w.by] = w.name;
+  return out;
+}
+
+
+export const solvedBy = (rows = [], game) => rows.map((w) => w?.solved?.[game] ?? []);
 
 
 export function displayName(peerId, names = {}) {

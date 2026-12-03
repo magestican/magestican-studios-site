@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "778a1a22-20261203T111436Z",
+ "buildId": "ed792340-20261203T121450Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -196,7 +196,7 @@
    "ageNote": null,
    "order": 5,
    "addedAt": "2026-09-04",
-   "bytes": 321828
+   "bytes": 327048
   },
   {
    "id": "farmy-chess",
@@ -930,7 +930,7 @@
    "ageNote": null,
    "order": 30,
    "addedAt": "2026-11-10",
-   "bytes": 24646052
+   "bytes": 24646075
   },
   {
    "id": "flipwake",
@@ -1090,7 +1090,7 @@
    "ageNote": null,
    "order": 35,
    "addedAt": "2026-11-24",
-   "bytes": 8549317
+   "bytes": 8556527
   },
   {
    "id": "farmy-five",
@@ -1122,7 +1122,7 @@
    "ageNote": null,
    "order": 37,
    "addedAt": "2026-09-21",
-   "bytes": 321828
+   "bytes": 327048
   },
   {
    "id": "farmy-hive",
@@ -1154,7 +1154,7 @@
    "ageNote": null,
    "order": 38,
    "addedAt": "2026-09-21",
-   "bytes": 321828
+   "bytes": 327048
   },
   {
    "id": "farmy-herds",
@@ -1186,7 +1186,7 @@
    "ageNote": null,
    "order": 39,
    "addedAt": "2026-09-21",
-   "bytes": 321828
+   "bytes": 327048
   },
   {
    "id": "farmy-furrows",
@@ -1218,7 +1218,7 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-09-21",
-   "bytes": 321828
+   "bytes": 327048
   }
  ]
 }

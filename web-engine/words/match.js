@@ -218,3 +218,48 @@ export function sessionButton({
     ? { id: 'start', label: 'Start', enabled: true }
     : { id: 'start', label: 'Host will start', enabled: false };
 }
+
+
+
+
+
+
+
+
+
+export const SESSION_DRIFT_MS = 1500;
+
+export const SESSION_LATE_MS = 30000;
+
+
+export function sessionOut({ startedAt = null, minutes, pausedMs = 0, pausedAt = null } = {}, now = 0) {
+  if (startedAt === null) return null;
+  return { minutes, spent: Math.round((pausedAt ?? now) - startedAt - pausedMs), paused: pausedAt !== null };
+}
+
+
+
+
+
+
+export function sessionIn(wire, mine, now = 0) {
+  if (!wire || !SESSION_MINUTES.includes(wire.minutes) || !Number.isFinite(wire.spent) || wire.spent < -COUNT_MS) return null;
+  
+  if (wire.minutes * 60000 - wire.spent < 2000) return null;
+  const paused = wire.paused === true;
+  const own = sessionOut(mine, now);
+  if (own && own.paused === paused && own.minutes === wire.minutes && Math.abs(own.spent - wire.spent) < SESSION_DRIFT_MS) return null;
+  return {
+    startedAt: now - wire.spent,
+    minutes: wire.minutes,
+    pausedMs: 0,
+    pausedAt: paused ? now : null,
+    late: own ? !!mine.late : wire.spent > SESSION_LATE_MS,
+  };
+}
+
+
+export function sessionAfter(wire, awayMs = 0) {
+  if (!wire || wire.paused) return wire ?? null;
+  return { ...wire, spent: wire.spent + Math.max(0, awayMs) };
+}
