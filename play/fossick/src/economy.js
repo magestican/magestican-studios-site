@@ -6,7 +6,7 @@
 
 
 export const GRADES = Object.freeze(['mint', 'fine', 'worn']);
-export const LAYER_BASE = Object.freeze({ chalk: 20, limestone: 35, slate: 55, survey: 80, shale: 60, deep: 100, sand: 90, tomb: 140, opal: 160, boulder: 220 });
+export const LAYER_BASE = Object.freeze({ chalk: 20, limestone: 35, slate: 55, survey: 80, shale: 60, deep: 100, sand: 90, tomb: 140, opal: 160, boulder: 220, ice: 240, moraine: 320 });
 export const GRADE_FACTOR = Object.freeze({ worn: 1, fine: 1.5, mint: 2.5 });
 
 
@@ -32,6 +32,7 @@ export const PLACES = Object.freeze([
   Object.freeze({ id: 'china', ticket: 150 }),
   Object.freeze({ id: 'egypt', ticket: 300 }),
   Object.freeze({ id: 'australia', ticket: 500 }),
+  Object.freeze({ id: 'antarctica', ticket: 800 }),
 ]);
 
 const num = (v, fallback = 0) => (Number.isFinite(v) ? v : fallback);

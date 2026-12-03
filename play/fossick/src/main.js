@@ -106,7 +106,7 @@ let aimOn = false;
 let padAxes = [0, 0];          
 let menuReturn = null;         
 const stats = { tickMs: 0, tickWorst: 0, frameMs: 0, ticks: 0, frames: 0, drawn: 0 };
-const told = { drag: false, strike: false, strain: false, treasure: false, creak: false };
+const told = { drag: false, strike: false, strain: false, treasure: false, creak: false, thaw: false };
 
 const toldBasics = () => { if (matchMedia('(hover: hover)').matches) setHint(S.hintKeys, 9000); else setHint(''); };
 
@@ -1344,7 +1344,7 @@ function frame(now) {
 
   const ev = game.drain();
   view.handle(ev);
-  for (const e of ev) if (e.type === 'dig') life.stir(0.35); else if (e.type === 'sheet' || e.type === 'pour' || e.type === 'opal' || e.type === 'freed') life.stir(0.7); else if (e.type === 'collapse' || e.type === 'blast') life.stir(1);
+  for (const e of ev) if (e.type === 'dig') life.stir(0.35); else if (e.type === 'sheet' || e.type === 'pour' || e.type === 'opal' || e.type === 'freed') life.stir(0.7); else if (e.type === 'melt') life.stir(0.2); else if (e.type === 'collapse' || e.type === 'blast') life.stir(1);
 
   if (screen === 'bench') {
     sound.events(ev);
@@ -1361,6 +1361,7 @@ function frame(now) {
       if (e.type === 'snuff') setHint('');
       
       if (e.type === 'creak' && !told.creak && game.state === 'play') { told.creak = true; setHint(S.hintCreak, 6000); }
+      if (e.type === 'thaw' && !told.thaw && game.state === 'play') { told.thaw = true; setHint(S.travel.thaw, 6000); }
     }
     if (armed && game.block.kind[armed.i] !== ROCK) armed = null;
     const lit = game.state === 'play' ? game.fuse : null;

@@ -7,12 +7,14 @@
 
 import * as THREE from 'three';
 import { TREASURE, ROCK, MATERIALS, FATIGUE_FROM } from './structure.js';
+import { SUN } from './game.js';
 import { rotate } from './physics.js';
 import { Packer, perCube } from './pack.js';
 
 const PAPER = '#efe4c8';
 const INK = '#2b1c10';
-const LIGHT = new THREE.Vector3(-0.55, 0.82, 0.5).normalize();
+
+const LIGHT = new THREE.Vector3(...SUN);
 const SCALE = 0.985;      
 const OUTLINE = 0.055;    
 const FOV = 26;
@@ -169,6 +171,7 @@ const CUBE_FRAG = `
       // ROCK as a geologic map pattern, in block coordinates, so the strata run on across cubes and hardness
       // reads with no colour at all (GD-007, GD-074).
       float pat = 0.0;
+      float vWet = clamp(vStress.z - 2.0, 0.0, 1.0);
       // Where shading hatch starts. Chalk must stay pale in the light: at 0.86 for every rock, its lit face carried
       // as much line as slate, and the pattern that tells the rocks apart was lost under the shading.
       float shadeFrom = vMat < 0.5 ? 0.6 : (vMat < 1.5 ? 0.68 : (vMat < 2.5 ? 0.72 : (vMat < 3.5 ? 0.64 : 0.62)));
@@ -193,6 +196,18 @@ const CUBE_FRAG = `
         float e = cellEdge(uv * 3.6 + 9.0);
         float blob = smoothstep(0.1, 0.34, e + (vnoise(uv * 9.0) - 0.5) * 0.14);
         pat = blob * 0.82;
+      } else if (vMat > 7.5) {     // blue ice: long soft fractures and caught air, gold where the sun has it, wet as it goes
+        base = mix(vec3(0.74, 0.87, 0.94), vec3(0.86, 0.94, 0.97), vnoise(uv * 0.8 + 2.0));
+        float c = uv.x * 0.8 + uv.y * 0.35 + (vnoise(uv * 0.6 + 7.0) - 0.5) * 2.2;
+        float aa = fwidth(c) * 1.2;
+        pat = (1.0 - smoothstep(0.02, 0.02 + aa + 0.02, abs(fract(c) - 0.5))) * 0.34;
+        vec2 p = uv * 4.0, g = floor(p);
+        float d = length(fract(p) - 0.25 - hash22(g) * 0.5);
+        float ab = fwidth(p.x) * 1.2;
+        if (hash21(g + 2.7) > 0.74) pat = max(pat, (1.0 - smoothstep(0.03, 0.03 + ab, abs(d - 0.14))) * 0.4);
+        float sun = smoothstep(0.83, 0.9, dot(N, uLight)) * shade * (1.0 - step(0.5, vLoose));
+        base = mix(base, vec3(1.0, 0.90, 0.58), sun * 0.62);
+        base = mix(base, vec3(0.45, 0.72, 0.86), vWet * (0.35 + 0.4 * smoothstep(0.45, 0.55, vnoise(uv * 3.0 + 11.0))));
       } else if (vMat > 6.5) {     // opal: milk white, broken into small pale flecks of colour that shift as the block turns
         base = vec3(0.94, 0.93, 0.89);
         vec2 p = uv * 4.2, g = floor(p);
@@ -271,7 +286,7 @@ const CUBE_FRAG = `
       ink = max(ink, (1.0 - smoothstep(0.015, 0.04 + aa, e)) * reach);
     }
     // A chipped cube carries the marks of the blows it has already taken.
-    if (vStress.z > 0.02) {
+    if (vStress.z > 0.02 && vStress.z < 1.5) {
       float e = cellEdge(f * 6.0 + 3.0);
       float near = 1.0 - smoothstep(0.1, 0.13 + 0.26 * vStress.z, length(f));
       ink = max(ink, (1.0 - smoothstep(0.04, 0.16, e)) * near);
@@ -1030,6 +1045,8 @@ export class PlateView {
       s[i * 3 + 1] = red;
       const full = MATERIALS[game.originalMat[i]].hp;
       s[i * 3 + 2] = full > 1 ? 1 - b.hp[i] / full : 0;
+      
+      if (game.warmth[i] > 0.04) s[i * 3 + 2] = 2 + game.warmth[i];
       sum += d + red + s[i * 3 + 2];
     }
     this.worstRed = worstRed;
@@ -1192,6 +1209,8 @@ export class PlateView {
       else if (e.type === 'trickle') this.puff(e.x, e.y, e.z, 5, 0.5, 0.1);
       else if (e.type === 'pour') this.puff(e.x, e.y, e.z, 9, 1.4, 0.12);
       else if (e.type === 'opal') this.puff(e.x, e.y, e.z, 16, 3, 0.1);
+      else if (e.type === 'melt') this.puff(e.x, e.y, e.z, 5, 0.8, 0.09);
+      else if (e.type === 'thaw') this.puff(e.x, e.y, e.z, 7, 1.2, 0.1);
       else if (e.type === 'chip') { this.puff(e.x, e.y, e.z, 6, 2.4, 0.12); this.knock = Math.max(this.knock, 0.1); }
       else if (e.type === 'burst') { this.puff(e.x, e.y, e.z, 34, 6.5, 0.2); this.knock = Math.max(this.knock, 0.6 * e.strength); }
       else if (e.type === 'clack') { if (e.strength > 0.14) this.puff(e.x, this.game.floorY + 0.2, e.z, 3 + (e.strength * 10) | 0, 2, 0.13); this.knock = Math.max(this.knock, e.strength * e.size > 2 ? 0.34 : 0); }

@@ -2,8 +2,8 @@
 
 
 
-import { Block, ROCK, TREASURE, MATERIALS, SHALE, SANDSTONE, OPAL, EMPTY, STILL_SPEED } from './structure.js';
-import { buildSpec } from './levels.js';
+import { Block, ROCK, TREASURE, MATERIALS, SHALE, SANDSTONE, OPAL, ICE, EMPTY, STILL_SPEED } from './structure.js';
+import { buildSpec, hash } from './levels.js';
 import { LooseBodies, rotate, GRAVITY } from './physics.js';
 
 export const DT = 1 / 60;
@@ -64,6 +64,16 @@ export const POUR_WAIT = 1.2;
 
 export const POUR_NEXT = 0.5;
 
+
+
+export const SUN = Object.freeze(normalize3([-0.55, 0.82, 0.5]));
+export const SUNWARD = 0.87;  
+export const MELT = 5;        
+export const THAW = 5;        
+const SUN_TICK = 0.1;
+
+function normalize3(v) { const l = Math.hypot(...v); return v.map((c) => c / l); }
+
 export class Game {
   
   constructor(RAPIER, level, opts = {}) {
@@ -107,6 +117,10 @@ export class Game {
     this.sand = this.block.mat.some((m, i) => m === SANDSTONE && this.block.kind[i] === ROCK);
     this.trickle = new Map(); 
     this.run = new Map(); 
+    this.ice = this.block.mat.some((m, i) => m === ICE && this.block.kind[i] === ROCK);
+    this.warmth = new Float32Array(this.ice ? this.block.n : 0); 
+    this.bare = 0; 
+    this.sunAt = 0;
     this.block.flood();
     this.loose.syncStructure(this.block);
     this.loose.setPose(this.q);
@@ -159,6 +173,7 @@ export class Game {
         this.loadFalls += held - b.rockLeft;
       }
       if (this.sand) this.pour(gL);
+      if (this.ice) this.thaw();
       if (this.fuse) this.burn();
       this.tremor += (Math.min(1.3, b.maxUtil) - this.tremor) * Math.min(1, DT * 9);
     }
@@ -356,6 +371,40 @@ export class Game {
     this.fallLog.push({ t: this.time, n: go.length });
     b.changed = true;
     this.takeLoose(0);
+  }
+
+  
+  thaw() {
+    if (this.time < this.sunAt) return;
+    this.sunAt = this.time + SUN_TICK;
+    const b = this.block, w = this.warmth, lit = b.lit(rotate(conj(this.q), SUN), SUNWARD);
+    const on = new Set(lit);
+    for (let i = 0; i < w.length; i++) if (w[i] > 0 && !on.has(i)) w[i] = Math.max(0, w[i] - SUN_TICK / MELT);
+    let bare = -1, water = -1;
+    for (const i of lit) {
+      if (b.kind[i] === TREASURE) { bare = i; continue; }
+      if (b.mat[i] !== ICE) continue;
+      const [x, y, z] = b.xyz(i);
+      w[i] += SUN_TICK / (MELT * (0.7 + 0.6 * hash(x, y, z, 5)));
+      if (w[i] < 1) continue;
+      w[i] = 0;
+      water = i;
+      b.release(i);
+    }
+    if (water >= 0) {
+      const p = this.worldOf(water);
+      this.events.push({ type: 'melt', x: p[0], y: p[1], z: p[2] });
+      b.changed = true;
+      this.takeLoose(0);
+    }
+    if (bare < 0) { this.bare = Math.max(0, this.bare - SUN_TICK); return; }
+    const was = Math.ceil(this.bare);
+    this.bare += SUN_TICK;
+    if (this.bare >= THAW) { this.bare = 0; this.lastCrackAt = -1; this.crack(bare, 'thaw'); return; }
+    if (Math.ceil(this.bare) !== was) {
+      const p = this.worldOf(bare);
+      this.events.push({ type: 'thaw', x: p[0], y: p[1], z: p[2] });
+    }
   }
 
   

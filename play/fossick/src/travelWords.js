@@ -87,14 +87,33 @@ const AUSTRALIA = {
     { koala: 'Gấu túi koala', kangaroo: 'Chuột túi', sealizard: 'Thằn lằn biển opal', platypus: 'Thú mỏ vịt', thornylizard: 'Thằn lằn gai', wombat: 'Gấu túi wombat' }),
 };
 
+
+const antarctica = (place, note, ice, moraine, iceNote, moraineNote, prize, thaw, names) => ({ place, note, ice, moraine, iceNote, moraineNote, prize, thaw, names });
+const ANTARCTICA = {
+  es: antarctica('Antártida', 'Hielo duro que el sol bajo derrite por ti.', 'Hielo azul', 'Hielo con piedras', 'Pon una cara de frente al sol y su hielo se derrite.', 'Las piedras del hielo no se derriten y dan sombra a lo que tienen debajo.', 'Todos los hallazgos de la Antártida', 'El tesoro descubierto está al sol. Gíralo antes de que se agriete.',
+    { seal: 'Foca', penguin: 'Pingüino', snowflake: 'Copo de nieve', tongueleaf: 'Hoja lengua helada', newt: 'Tritón gigante', combdino: 'Dinosaurio de cresta' }),
+  pt: antarctica('Antártida', 'Gelo duro que o sol baixo derrete para você.', 'Gelo azul', 'Gelo com pedras', 'Vire uma face de frente para o sol e o gelo dela derrete.', 'As pedras no gelo não derretem e fazem sombra no que está embaixo.', 'Todos os achados da Antártida', 'O tesouro descoberto está ao sol. Vire-o antes que rache.',
+    { seal: 'Foca', penguin: 'Pinguim', snowflake: 'Floco de neve', tongueleaf: 'Folha-língua congelada', newt: 'Tritão gigante', combdino: 'Dinossauro de crista' }),
+  tl: antarctica('Antarctica', 'Matigas na yelo na tinutunaw ng mababang araw para sa iyo.', 'Asul na yelo', 'Mabatong yelo', 'Iharap sa araw ang isang mukha at matutunaw ang yelo nito.', 'Hindi natutunaw ang mga bato sa yelo, at nililiman nila ang nasa ilalim.', 'Lahat ng tuklas sa Antarctica', 'Nasa araw ang nakalitaw na kayamanan. Ilayo ito bago mabitak.',
+    { seal: 'Poka', penguin: 'Penguin', snowflake: 'Snowflake', tongueleaf: 'Nagyelong dahong-dila', newt: 'Higanteng newt', combdino: 'Dinosaurong may palong' }),
+  ja: antarctica('南極', '低い太陽がとかしてくれる、かたい氷。', '青い氷', '石まじりの氷', '面をまっすぐ太陽に向けると、その氷がとけます。', '氷の中の石はとけず、下の氷をかげにします。', '南極の発見ぜんぶ', 'むき出しの宝に日が当たっています。ひびが入る前に向きを変えて。',
+    { seal: 'アザラシ', penguin: 'ペンギン', snowflake: '雪の結晶', tongueleaf: '凍った舌の葉', newt: '大イモリ', combdino: 'とさか恐竜' }),
+  ko: antarctica('남극', '낮은 해가 대신 녹여 주는 단단한 얼음이에요.', '푸른 얼음', '돌 섞인 얼음', '한 면을 해 쪽으로 똑바로 돌리면 그 얼음이 녹아요.', '얼음 속 돌은 녹지 않고, 그 아래에 그늘을 만들어요.', '남극의 모든 발견', '드러난 보물이 햇볕을 받고 있어요. 금이 가기 전에 돌려 주세요.',
+    { seal: '물범', penguin: '펭귄', snowflake: '눈송이', tongueleaf: '얼어붙은 혀잎', newt: '거대 도롱뇽', combdino: '볏 공룡' }),
+  id: antarctica('Antarktika', 'Es keras yang dicairkan matahari rendah untukmu.', 'Es biru', 'Es berbatu', 'Hadapkan satu sisi lurus ke matahari dan esnya mencair.', 'Batu di dalam es tidak mencair, dan menaungi yang di bawahnya.', 'Semua temuan di Antarktika', 'Harta yang terbuka terkena matahari. Putar sebelum retak.',
+    { seal: 'Anjing laut', penguin: 'Penguin', snowflake: 'Kepingan salju', tongueleaf: 'Daun lidah beku', newt: 'Kadal air raksasa', combdino: 'Dinosaurus berjambul' }),
+  vi: antarctica('Nam Cực', 'Băng cứng được mặt trời thấp làm tan giúp bạn.', 'Băng xanh', 'Băng lẫn đá', 'Xoay một mặt thẳng về phía mặt trời thì băng ở đó tan ra.', 'Đá trong băng không tan, và che bóng cho phần bên dưới.', 'Mọi phát hiện ở Nam Cực', 'Kho báu lộ ra đang bị nắng chiếu. Hãy xoay đi trước khi nó nứt.',
+    { seal: 'Hải cẩu', penguin: 'Chim cánh cụt', snowflake: 'Bông tuyết', tongueleaf: 'Lá lưỡi đóng băng', newt: 'Sa giông khổng lồ', combdino: 'Khủng long có mào' }),
+};
+
 export const TRAVEL_WORDS = Object.freeze(Object.fromEntries(Object.entries(FIRST).map(([code, t]) => {
-  const e = EGYPT[code], a = AUSTRALIA[code];
+  const e = EGYPT[code], a = AUSTRALIA[code], s = ANTARCTICA[code];
   return [code, Object.freeze({
-    travel: Object.freeze({ ...t.travel, chips: a.chips, places: Object.freeze({ ...t.travel.places, egypt: e.place, australia: a.place }), placeNotes: Object.freeze({ ...t.travel.placeNotes, egypt: e.note, australia: a.note }) }),
-    drawerNotes: Object.freeze({ ...t.drawerNotes, sand: e.sandNote, tomb: e.tombNote, opal: a.opalNote, boulder: a.boulderNote }),
-    drawers: Object.freeze({ ...t.drawers, sand: e.sand, tomb: e.tomb, opal: a.opal, boulder: a.boulder }),
-    prizes: Object.freeze({ ...t.prizes, egypt: e.prize, australia: a.prize }),
-    collections: Object.freeze({ ...t.collections, egypt: e.place, australia: a.place }),
-    names: Object.freeze({ ...t.names, ...e.names, ...a.names }),
+    travel: Object.freeze({ ...t.travel, chips: a.chips, thaw: s.thaw, places: Object.freeze({ ...t.travel.places, egypt: e.place, australia: a.place, antarctica: s.place }), placeNotes: Object.freeze({ ...t.travel.placeNotes, egypt: e.note, australia: a.note, antarctica: s.note }) }),
+    drawerNotes: Object.freeze({ ...t.drawerNotes, sand: e.sandNote, tomb: e.tombNote, opal: a.opalNote, boulder: a.boulderNote, ice: s.iceNote, moraine: s.moraineNote }),
+    drawers: Object.freeze({ ...t.drawers, sand: e.sand, tomb: e.tomb, opal: a.opal, boulder: a.boulder, ice: s.ice, moraine: s.moraine }),
+    prizes: Object.freeze({ ...t.prizes, egypt: e.prize, australia: a.prize, antarctica: s.prize }),
+    collections: Object.freeze({ ...t.collections, egypt: e.place, australia: a.place, antarctica: s.place }),
+    names: Object.freeze({ ...t.names, ...e.names, ...a.names, ...s.names }),
   })];
 })));

@@ -30,6 +30,7 @@ export const SHALE = 4;
 export const SANDSTONE = 5;
 export const REDROCK = 6;
 export const OPAL = 7;
+export const ICE = 8;
 
 
 export const MATERIALS = Object.freeze([
@@ -41,6 +42,7 @@ export const MATERIALS = Object.freeze([
   Object.freeze({ tension: 30, shear: 22, mu: 0.8, hp: 1, shock: 0.6 }),  
   Object.freeze({ tension: 32, shear: 24, mu: 0.8, hp: 1, shock: 0.8 }),  
   Object.freeze({ tension: 28, shear: 20, mu: 0.7, hp: 1, shock: 0.8 }),  
+  Object.freeze({ tension: 36, shear: 26, mu: 0.6, hp: 2, shock: 0.9 }),  
 ]);
 
 const TREASURE_TENSION = 400;
@@ -445,6 +447,22 @@ export class Block {
       const [x, y, z] = this.xyz(i);
       const under = this.neighbour(x, y, z, axis, dir);
       if (under >= 0 && this.was[under] && !this.kind[under]) out.push(i);
+    }
+    return out;
+  }
+
+  
+  
+  lit(toSun, square = 0.87) {
+    const axis = [0, 1, 2].reduce((a, c) => (Math.abs(toSun[c]) > Math.abs(toSun[a]) ? c : a), 0);
+    const out = [];
+    if (Math.abs(toSun[axis]) < square) return out;
+    const dir = toSun[axis] < 0 ? -1 : 1, size = [this.nx, this.ny, this.nz], u = (axis + 1) % 3, v = (axis + 2) % 3, at = [0, 0, 0];
+    for (at[u] = 0; at[u] < size[u]; at[u]++) for (at[v] = 0; at[v] < size[v]; at[v]++) {
+      for (at[axis] = dir > 0 ? size[axis] - 1 : 0; at[axis] >= 0 && at[axis] < size[axis]; at[axis] -= dir) {
+        const i = this.idx(at[0], at[1], at[2]);
+        if (this.kind[i]) { out.push(i); break; }
+      }
     }
     return out;
   }

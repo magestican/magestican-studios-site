@@ -5,7 +5,7 @@
 
 
 
-import { ROCK, TREASURE, CHALK, LIMESTONE, FLINT, SLATE, SHALE, SANDSTONE, REDROCK, OPAL } from './structure.js';
+import { ROCK, TREASURE, CHALK, LIMESTONE, FLINT, SLATE, SHALE, SANDSTONE, REDROCK, OPAL, ICE } from './structure.js';
 
 class Shape {
   constructor(nx, ny, nz) { this.size = [nx, ny, nz]; this.cells = new Set(); this.tones = new Map(); }
@@ -85,6 +85,9 @@ const vein = (lean, at, seed, base) => (x, y, z) => {
 const redrock = () => REDROCK;
 
 const boulders = (seed) => (x, y, z) => (hash(x >> 1, y >> 1, z >> 1, seed) > 0.84 ? FLINT : REDROCK);
+const ice = () => ICE;
+
+const moraine = (seed) => (x, y, z) => (hash(x >> 1, y >> 1, z >> 1, seed) > 0.88 ? FLINT : ICE);
 
 
 
@@ -601,6 +604,69 @@ const wombat = () => picture([11, 9, 7], 2, [
 ]);
 
 
+const seal = () => picture([11, 9, 7], 2, [
+  '.###...o.',
+  '#x##..oo.',
+  '#######oo',
+  '.#######.',
+  '..oo.oo..',
+]);
+const penguin = () => picture([9, 11, 7], 2, [
+  '..###..',
+  '.#####.',
+  '.#x#x#.',
+  '.##o##.',
+  '##ooo##',
+  '##ooo##',
+  '##ooo##',
+  '.#ooo#.',
+  '.oo.oo.',
+]);
+const snowflake = () => picture([11, 11, 5], 0, [
+  '...###...',
+  '.#..#..#.',
+  '.##.#.##.',
+  '#.##o##.#',
+  '####o####',
+  '#.##o##.#',
+  '.##.#.##.',
+  '.#..#..#.',
+  '...###...',
+]);
+
+const tongueleaf = () => picture([9, 11, 5], 1, [
+  '...#...',
+  '..#o#..',
+  '.##o##.',
+  '.##o##.',
+  '.##o##.',
+  '.##o##.',
+  '..#o#..',
+  '...o...',
+  '..oo...',
+]);
+const newt = () => picture([11, 9, 7], 1, [
+  '.###....#',
+  '#x##...##',
+  '#########',
+  '########.',
+  '.oo..oo..',
+  '.o....o..',
+]);
+
+const combdino = () => picture([11, 11, 7], 1, [
+  '.oo......',
+  '.ooo.....',
+  '###x.....',
+  '####....#',
+  '..##...##',
+  '..######.',
+  '..o####..',
+  '...#.##..',
+  '..##.##..',
+]);
+
+
 
 const EYE = '#2b1c10';
 const PINK = '#ec6f9c';
@@ -762,6 +828,27 @@ const AUSTRALIA_DRAWERS = Object.freeze([
   }),
 ]);
 
+
+
+const ANTARCTICA_DRAWERS = Object.freeze([
+  Object.freeze({
+    id: 'ice',
+    levels: Object.freeze([
+      { id: 'seal', shape: seal, mat: ice, pigment: '#7f93a8', accent: LAPIS, eye: EYE, mallet: true, pad: 0 },
+      { id: 'penguin', shape: penguin, mat: ice, pigment: LAPIS, accent: YELLOW, eye: PANDA, mallet: true, pad: 0 },
+      { id: 'snowflake', shape: snowflake, mat: ice, pigment: COBALT, accent: PINK, mallet: true, pad: 0 },
+    ]),
+  }),
+  Object.freeze({
+    id: 'moraine',
+    levels: Object.freeze([
+      { id: 'tongueleaf', shape: tongueleaf, mat: moraine(13), pigment: LEAF, accent: OCHRE, mallet: true, pad: 0 },
+      { id: 'newt', shape: newt, mat: moraine(27), pigment: VERMILION, accent: YELLOW, eye: EYE, mallet: true, pad: 0 },
+      { id: 'combdino', shape: combdino, mat: moraine(41), pigment: VIOLET, accent: VERMILION, eye: YELLOW, mallet: true, pad: 0 },
+    ]),
+  }),
+]);
+
 export const COLLECTIONS = Object.freeze([
   Object.freeze({ id: 'favourites', drawers: DRAWERS }),
   Object.freeze({ id: 'fossils', drawers: FOSSIL_DRAWERS }),
@@ -772,6 +859,7 @@ export const ABROAD = Object.freeze([
   Object.freeze({ id: 'china', drawers: CHINA_DRAWERS }),
   Object.freeze({ id: 'egypt', drawers: EGYPT_DRAWERS }),
   Object.freeze({ id: 'australia', drawers: AUSTRALIA_DRAWERS }),
+  Object.freeze({ id: 'antarctica', drawers: ANTARCTICA_DRAWERS }),
 ]);
 
 export const LEVELS = Object.freeze([...COLLECTIONS, ...ABROAD].flatMap((c) => c.drawers.flatMap((d) => d.levels.map((l) => Object.freeze({ ...l, drawer: d.id, collection: c.id })))));

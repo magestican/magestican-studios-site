@@ -20,7 +20,7 @@ const TAU = Math.PI * 2;
 const SHADE = '58,38,20';
 const { sin, cos, min, max, abs } = Math;
 
-const ABROAD_BENCHES = ['china', 'egypt', 'australia'];
+const ABROAD_BENCHES = ['china', 'egypt', 'australia', 'antarctica'];
 
 export function placeFor(screen, country) {
   if (screen === 'bench') return ABROAD_BENCHES.includes(country) ? country : 'bench';
@@ -221,6 +221,43 @@ const PLACES = {
   },
 
   
+  
+  antarctica({ t, W, H, M, kick }, g) {
+    g.fillStyle = 'rgba(40,72,104,.07)';
+    g.fillRect(0, 0, W, H);
+    const sx = W * (0.15 + 0.03 * sin(t * 0.07)), sy = H * 0.15, ring = M * 0.3;
+    glow(g, sx, sy, M * 0.85, '255,238,196', 0.66);
+    g.strokeStyle = `rgba(255,252,236,${0.4 + 0.1 * sin(t * 0.3)})`;
+    g.lineWidth = M * 0.018;
+    g.beginPath();
+    g.arc(sx, sy, ring, 0, TAU);
+    g.stroke();
+    for (const side of [-1, 1]) glow(g, sx + side * ring, sy, M * 0.07, side < 0 ? '255,214,160' : '214,236,255', 0.5 + 0.12 * sin(t * 0.4 + side), 1.5);
+    for (let k = 0; k < 18; k++) {
+      const x = ((hash(k + 61) + t * (0.004 + 0.004 * hash(k))) % 1.1 - 0.05) * W, fall = (hash(k + 83) + t * 0.011 + kick * 0.05 * hash(k + 9)) % 1;
+      glow(g, x + sin(t * 0.7 + k) * M * 0.02, fall * H, M * (0.008 + 0.01 * hash(k + 5)), '255,255,255', 0.55 + 0.35 * sin(t * 0.9 + k * 2.1));
+    }
+    for (let k = 0; k < 10; k++) {
+      const x = ((k / 10 + t * 0.06 + 0.04 * hash(k + 17)) % 1.3 - 0.15) * W, lift = M * (0.03 + 0.2 * kick * hash(k + 3));
+      glow(g, x, H * 0.985 - lift, M * 0.17, '252,254,255', 0.5, 0.3);
+    }
+    
+    const pass = (t % 37) / 22;
+    if (pass < 1) {
+      const going = pass < 0.45 ? pass : pass < 0.6 ? 0.45 : pass - 0.15;
+      const halted = going === 0.45, x = W * (-0.06 + 1.3 * going), s = M * 0.09;
+      g.save();
+      g.translate(x, H * 0.93);
+      g.rotate(halted ? 0.05 * sin(t * 0.8) : 0.16 * sin(t * 5));
+      leaf(g, 0, s * 0.8, -TAU / 4, s * 2.1, s * 0.62, 0.3);
+      leaf(g, -s * 0.05, -s * 0.75, halted ? -2.4 : -0.35, s * 0.6, s * 0.2, 0.3);
+      leaf(g, s * 0.1, -s * 0.2, 1.1 + 0.5 * kick, s * 0.9, s * 0.15, 0.28);
+      leaf(g, -s * 0.1, -s * 0.2, 2.05 - 0.5 * kick, s * 0.9, s * 0.15, 0.28);
+      g.restore();
+    }
+  },
+
+  
   cabinet({ t, W, H, M, kick }, g) {
     wash(g, W, H, 0.07);
     const w = M * (0.26 + 0.05 * sin(t * 0.37) + 0.16 * kick), x = W * 0.56;
@@ -326,6 +363,7 @@ export const CUES = Object.freeze({
   china: [['bamboo', 29, 13], ['frog', 43, 22]],
   egypt: [['rigging', 37, 17], ['dune', 53, 31]],
   australia: [['windpump', 33, 15], ['tinroof', 49, 27]],
+  antarctica: [['floe', 41, 19], ['hutbeam', 57, 34]],
   cabinet: [['clock', 13, 9]],
   dealer: [['purse', 31, 11], ['chair', 47, 25]],
   travel: [['harbour', 11, 9]],
