@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "11f2f707-20261203T072248Z",
+ "buildId": "a59bee91-20261203T075200Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -323,7 +323,7 @@
    "ageNote": null,
    "order": 9,
    "addedAt": "2026-10-15",
-   "bytes": 5198999
+   "bytes": 5201484
   },
   {
    "id": "gomoku",
@@ -355,7 +355,7 @@
    "ageNote": null,
    "order": 10,
    "addedAt": "2026-10-15",
-   "bytes": 6076873
+   "bytes": 6078898
   },
   {
    "id": "word-chain",
@@ -387,7 +387,7 @@
    "ageNote": null,
    "order": 11,
    "addedAt": "2026-10-15",
-   "bytes": 4998118
+   "bytes": 5000214
   },
   {
    "id": "truco",
@@ -451,7 +451,7 @@
    "ageNote": null,
    "order": 13,
    "addedAt": "2026-10-15",
-   "bytes": 5693746
+   "bytes": 5696081
   },
   {
    "id": "conga",
@@ -483,7 +483,7 @@
    "ageNote": null,
    "order": 14,
    "addedAt": "2026-10-22",
-   "bytes": 8880245
+   "bytes": 8882580
   },
   {
    "id": "koikoi",
@@ -515,7 +515,7 @@
    "ageNote": null,
    "order": 15,
    "addedAt": "2026-10-28",
-   "bytes": 8071837
+   "bytes": 8074180
   },
   {
    "id": "shogi",
@@ -547,7 +547,7 @@
    "ageNote": null,
    "order": 16,
    "addedAt": "2026-10-29",
-   "bytes": 1411595
+   "bytes": 1414283
   },
   {
    "id": "xiangqi",
@@ -611,7 +611,7 @@
    "ageNote": null,
    "order": 18,
    "addedAt": "2026-10-30",
-   "bytes": 1154314
+   "bytes": 1156860
   },
   {
    "id": "farmy-moon-life",

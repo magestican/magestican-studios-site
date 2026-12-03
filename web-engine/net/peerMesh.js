@@ -48,6 +48,23 @@ const BYE = '__bye';
 const BYE_FLUSH_MS = 150;
 
 
+const HOST_IS = '__host';
+
+
+
+
+
+
+
+export const RECONNECT_GRACE_MS = 12000;
+
+export const RESUME_MS = 15000;
+
+export const TELL_HOST_MS = 7500;
+
+const REDIAL_MS = 5000;
+
+
 
 
 
@@ -126,10 +143,17 @@ export class PeerMesh extends EventTarget {
 
 
 
-  constructor({ hostIdHint, star = false } = {}) {
+
+
+  constructor({ hostIdHint, star = false, graceMs = 0 } = {}) {
     super();
     if (!IS_PEER_AVAILABLE()) throw new Error('window.Peer (PeerJS) not loaded');
     this.star = star;
+    this.graceMs = graceMs;
+    
+    this._away = new Map();
+    
+    this._resume = null;
     this.peer = new window.Peer(hostIdHint || undefined, {
       
       
@@ -146,6 +170,8 @@ export class PeerMesh extends EventTarget {
     this.isHost = false;
     
     this.hostId = null;
+    
+    this._forHost = null;
     this._peers = new Set();  
     
     this._watch = null;
@@ -160,6 +186,11 @@ export class PeerMesh extends EventTarget {
       this._dispatch('open', { id });
     });
     this.peer.on('error', (err) => {
+      
+      if (this._resume && err?.type === 'peer-unavailable') {
+        for (const [id, tried] of this._resume.tries) if (!err.message || err.message.endsWith(id)) tried.failed = true;
+        return;
+      }
       this._dispatch('error', { message: String(err.type || err) });
     });
     this.peer.on('connection', (conn) => this._onIncoming(conn));
@@ -172,7 +203,8 @@ export class PeerMesh extends EventTarget {
       }
     });
     
-    this._onPageHide = () => this.broadcast({ t: BYE });
+    
+    this._onPageHide = () => this.broadcast({ t: BYE, soft: true });
     globalThis.addEventListener?.('pagehide', this._onPageHide);
   }
 
@@ -229,6 +261,55 @@ export class PeerMesh extends EventTarget {
   }
 
   
+
+
+
+
+  resume({ hostId, hosting, peers = [] }) {
+    const now = this._now();
+    const ids = [...new Set([hostId, ...peers])].filter((id) => id && id !== this.myId);
+    this.isHost = !!hosting;
+    this.hostId = this.isHost ? this.myId : hostId;
+    this._watch.hostId = this.hostId;
+    for (const id of ids) {
+      this._peers.add(id);
+      this._watch.addPeer(id, now);
+      this._away.set(id, now + RESUME_MS);
+    }
+    this._dispatch('role', { role: this.isHost ? 'host' : 'joiner' });
+    if (!ids.length) return;
+    this._resume = { ids, until: now + RESUME_MS, tries: new Map() };
+    this._redial();
+  }
+
+  
+  _redial() {
+    const r = this._resume;
+    if (!r) return;
+    const now = this._now();
+    if (now >= r.until) {
+      this._resume = null;
+      
+      if (!this.connections.size && !this.isHost) {
+        this._away.clear();
+        this._watch.hostId = null;
+        this._dispatch('join-failed', { hostId: this.hostId, stage: 'resume', reason: 'The room has closed.' });
+      }
+      return;
+    }
+    for (const id of r.ids) {
+      if (this.connections.has(id) || !this._away.has(id)) continue;
+      const tried = r.tries.get(id);
+      if (tried && !tried.failed && now - tried.at < REDIAL_MS) continue;
+      const conn = this.peer.connect(id, { reliable: true });
+      if (!conn) continue; 
+      r.tries.set(id, { conn, at: now, failed: false });
+      this._wireConnection(conn);
+      if (tried) try { tried.conn.close(); } catch {  }
+    }
+  }
+
+  
   
   
   _onIncoming(conn) {
@@ -236,13 +317,30 @@ export class PeerMesh extends EventTarget {
   }
 
   _wireConnection(conn) {
+    let opened = false;
+    
+    
+    const stale = () => {
+      const now = this.connections.get(conn.peer);
+      return now ? now !== conn : (opened || this._away.has(conn.peer));
+    };
     conn.on('open', () => {
+      opened = true;
+      const back = this.connections.has(conn.peer) || this._away.has(conn.peer);
+      this._away.delete(conn.peer);
       
       if (this._joinTimer) { clearTimeout(this._joinTimer); this._joinTimer = null; }
       this.connections.set(conn.peer, conn);
       this._peers.add(conn.peer);
       this._watch?.addPeer(conn.peer, this._now());
-      this._dispatch('peer-joined', { id: conn.peer });
+      this._dispatch('peer-joined', { id: conn.peer, back });
+      if (this.graceMs && this.hostId) conn.send({ t: HOST_IS, id: this.hostId });
+      
+      if (this._forHost && conn.peer === this.hostId) {
+        const { msg, until } = this._forHost;
+        this._forHost = null;
+        if (this._now() < until) conn.send(msg);
+      }
       
       
       if (this.isHost && !this.star) {
@@ -251,8 +349,9 @@ export class PeerMesh extends EventTarget {
       }
     });
     conn.on('data', (msg) => this._onData(conn.peer, msg));
-    conn.on('close', () => this._onConnectionGone(conn.peer, 'closed'));
+    conn.on('close', () => this._onConnectionGone(conn.peer, 'closed', stale));
     conn.on('error', (err) => {
+      if (stale()) return;
       this._dispatch('error', { message: `conn ${conn.peer}: ${err}` });
       
       
@@ -260,14 +359,50 @@ export class PeerMesh extends EventTarget {
       
       
       
-      this._onConnectionGone(conn.peer, 'error');
+      this._onConnectionGone(conn.peer, 'error', stale);
     });
+  }
+
+  
+  _holdPlace(id) {
+    if (!this.graceMs || !this.connections.has(id)) return false;
+    this.connections.delete(id);
+    this._away.set(id, this._now() + this.graceMs);
+    this._dispatch('peer-away', { id });
+    return true;
+  }
+
+  
+  
+  _tendAway() {
+    this._redial();
+    for (const [id, until] of [...this._away]) {
+      if (this._now() < until) this._watch?.see(id, this._now());
+      else this._onConnectionGone(id, 'timeout');
+    }
+  }
+
+  
+  _followHost(fromId, id) {
+    if (!this.graceMs || typeof id !== 'string' || !id || id === this.hostId) return;
+    if (id === this.myId || (fromId !== this.hostId && !this._resume)) return;
+    const previousHost = this.hostId;
+    this._peers.add(id);
+    this._watch.hostId = id;
+    this._watch.addPeer(id, this._now());
+    this._applyHostChange({ hostId: id, iAmHost: false, previousHost, reason: 'redirect' });
+    if (!this.connections.has(id) && !this._resume?.ids.includes(id)) {
+      this._wireConnection(this.peer.connect(id, { reliable: true }));
+    }
   }
 
   
   
   
-  _onConnectionGone(id, reason) {
+  
+  
+  _onConnectionGone(id, reason, stale = null) {
+    if (stale && (stale() || this._holdPlace(id))) return;
     this._forget(id);
     
     
@@ -279,6 +414,7 @@ export class PeerMesh extends EventTarget {
 
   
   _forget(id) {
+    this._away.delete(id);
     const known = this.connections.has(id) || this._peers.has(id);
     this.connections.delete(id);
     this._peers.delete(id);
@@ -291,7 +427,9 @@ export class PeerMesh extends EventTarget {
     
     this._watch?.see(fromId, this._now());
     if (msg && msg.t === HEARTBEAT) return;
+    if (msg && msg.t === HOST_IS) { this._followHost(fromId, msg.id); return; }
     if (msg && msg.t === BYE) {
+      if (msg.soft && this._holdPlace(fromId)) return;
       this._onConnectionGone(fromId, 'left');
       return;
     }
@@ -321,6 +459,20 @@ export class PeerMesh extends EventTarget {
     }
   }
 
+  
+
+
+
+
+  tellHost(msg) {
+    this._forHost = null;
+    if (this.graceMs && !this.isHost && !this.connections.has(this.hostId)) {
+      this._forHost = { msg, until: this._now() + TELL_HOST_MS };
+      return;
+    }
+    this.broadcast(msg);
+  }
+
   send(peerId, msg) {
     const c = this.connections.get(peerId);
     if (c) try { c.send(msg); } catch {  }
@@ -346,6 +498,7 @@ export class PeerMesh extends EventTarget {
       this.broadcast({ t: HEARTBEAT });
     }, HOST_HEARTBEAT_MS);
     this._pollTimer = setInterval(() => {
+      this._tendAway();
       const change = this._watch?.poll(this._now());
       if (change) {
         
@@ -364,6 +517,7 @@ export class PeerMesh extends EventTarget {
   }
 
   _applyHostChange(change) {
+    this._forHost = null;
     this.hostId = change.hostId;
     this.isHost = !!change.iAmHost;
     this._dispatch('host-changed', {

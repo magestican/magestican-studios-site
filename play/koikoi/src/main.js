@@ -58,7 +58,8 @@ import {
   progressWords, nextGoal, goalFill, prizeLines, newPrizes, recordAfter, helpLines, cleanRecord, scoredBright,
 } from './progress.js';
 import { createNet, canPlayTogether } from './net.js';
-import { forgetRoomCode } from './net.js';
+import { forgetRoomCode, savedSeat } from './net.js';
+import { awayWords } from '../../../web-engine/net/roomSeat.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 
 const GAME_ID = 'koikoi';
@@ -993,6 +994,8 @@ function startNet() {
   net = createNet({
     viewFor: (peer) => (match ? viewForPeer(match, peer) : null),
     onView,
+    
+    save: () => ({ state: { match, view: confirmedView ?? view, startedAt }, over: !!view?.matchOver }),
     onProposal,
     onPeers: (peers, id) => {
       room.peers = peers;
@@ -1009,6 +1012,8 @@ function startNet() {
     },
     onArrival: (who) => {
       if (!match) return;
+      
+      if (match.seats.includes(who)) { net?.publish(); return; }
       if (freshMatch(match) || match.seats.includes('')) {
         const seats = seatsWith(match.seats, who, false);
         if (seats !== match.seats) { restartRoom(seats); return; }
@@ -1039,6 +1044,9 @@ function startNet() {
       if (kindName === 'open') flash(T.waiting, 4000);
       else if (kindName === 'joined' && !room.watching) flash(T.joined);
       else if (kindName === 'failed') flash(T.badCode, 4000);
+      else if (kindName === 'away') flash(awayWords(lang), 6000);
+      
+      else if (kindName === 'host' && detail && !detail.iAmHost && match) { match = null; stopTimers(); }
       else if (kindName === 'host' && detail?.iAmHost && view && !match) {
         
         
@@ -1075,6 +1083,33 @@ function joinRoom(code, { watch = false } = {}) {
   match = null;
   view = null;
   draw();
+  return true;
+}
+
+
+function resumeRoom(rec) {
+  const saved = rec.state;
+  if (!canPlayTogether() || !saved || (rec.hosting && !saved.match)) return false;
+  stopTimers();
+  settings.mode = 'room';
+  room.active = true;
+  room.me = rec.id;
+  room.watching = rec.watch === true;
+  room.code = codeOf(rec.hosting ? rec.id : rec.hostId);
+  
+  const done = rec.over ? gameRound + 1 : null;
+  if (done !== null) finishedRound = done;
+  startNet().resume(rec);
+  if (rec.hosting) {
+    begin(saved.match);
+  } else {
+    match = null;
+    view = saved.view;
+    gameRound += 1;
+    if (view) reportGate.begin(view.seats);
+    draw();
+  }
+  startedAt = saved.startedAt ?? startedAt;
   return true;
 }
 
@@ -1310,7 +1345,8 @@ function fillTitleFan() {
 setupFold = foldSetup();
 mountLevelChip(document.querySelector('.studio-bar'), { share: 'Hanawise' });
 const linkRoom = roomFromHref(location.href);
-afterBoot(() => countPlay(GAME_ID, { isHost: !linkRoom }));
+const seatBefore = savedSeat();
+afterBoot(() => countPlay(GAME_ID, { isHost: !linkRoom && !seatBefore }));
 
 const atlasReady = loadAtlas(DECK_URL).then((a) => { atlas = a; draw(); fillTitleFan(); }).catch(() => {  });
 Promise.race([atlasReady, new Promise((r) => { setTimeout(r, 4000); })]).then(() => { fit.refit({ grow: true }); bootDone(); });
@@ -1320,8 +1356,9 @@ function boot() {
   
   
   const framed = document.documentElement.classList.contains('framed');
-  if (showsTitle(params, { linkRoom: !!linkRoom, framed })) showTitle();
+  if (showsTitle(params, { linkRoom: !!linkRoom || !!seatBefore, framed })) showTitle();
   else { document.body.classList.remove('at-title'); titleEl.hidden = true; }
+  if (seatBefore && resumeRoom(seatBefore)) return;
   if (linkRoom) {
     settings.mode = 'room';
     if (!joinRoom(linkRoom.code, { watch: linkRoom.role === ROLE.WATCH })) { settings.mode = 'bot'; newMatch({ keepHand: true }); }

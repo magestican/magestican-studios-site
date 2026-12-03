@@ -99,8 +99,9 @@ const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]
 
 
 
-export function createSender({ cells, round, type = 'fms-prog' }) {
-  let seq = 0;
+export function createSender({ cells, round, type = 'fms-prog', after = 0 }) {
+  
+  let seq = after;
   let sentOpened = new Set();
   let sentFlags = [];
   let sentSt = null;

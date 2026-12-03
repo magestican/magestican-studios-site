@@ -19,13 +19,15 @@ import {
 import {
   RACE_LEVELS, COUNTDOWN_MS, RESULT_GRACE_MS, ST, raceLayout, raceBoard, openedCanon, flagsCanon, safeCells,
   seatsWith, decideRace, createRoom, startRace, canStart, raceRunning, acceptProgress, isRealSeat,
+  boardRecord, restoreBoard, sanitiseRoom,
 } from '../../../web-engine/mines/raceRules.js';
 import { createSender, createReceiver, createThrottle } from '../../../web-engine/mines/raceWire.js';
 import { shareLink } from '../../../web-engine/share/shareInvite.js';
 import { shareLinkFor } from '../../../web-engine/words/coop.js';
 import { ROLE, roomFromHref, watchLinkFor, watchingLabel } from '../../../web-engine/net/watchers.js';
 import { createNet, canPlayTogether } from './net.js';
-import { forgetRoomCode } from './net.js';
+import { forgetRoomCode, savedSeat } from './net.js';
+import { awayWords } from '../../../web-engine/net/roomSeat.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 import { roomPresence } from '../../shared/net/roomPresence.js';
 import { applyGameName, gameLang } from '../../../web-engine/i18n/gameNames.js';
@@ -503,7 +505,7 @@ function pickRaceLevel(l) {
 }
 
 
-function beginRound(rc, { decided = false } = {}) {
+function beginRound(rc, { decided = false, mine = null } = {}) {
   clearInterval(race.countdown);
   clearTimeout(race.refTimer);
   race.throttle?.cancel();
@@ -516,7 +518,7 @@ function beginRound(rc, { decided = false } = {}) {
   race.counts = L.mine.map((_, i) => neighbours(L, Math.floor(i / L.cols), i % L.cols).filter((n) => L.mine[n]).length);
   for (const id of rs.seats.filter(isRealSeat)) race.rx.set(id, createReceiver({ cells: L.rows * L.cols, round: rc.round }));
   blankBoard(rc.level);
-  if (decided) { go(); return; }
+  if (decided) { go(mine); return; }
   let n = Math.round(COUNTDOWN_MS / 1000);
   say(fill(T.countdown, { n }));
   race.countdown = setInterval(() => {
@@ -529,19 +531,21 @@ function beginRound(rc, { decided = false } = {}) {
   drawRace();
 }
 
-function go() {
+
+function go(mine = null) {
   race.live = true;
-  race.goAt = Date.now();
+  race.goAt = mine?.goAt ?? Date.now();
   if (seated() && !room.watching) {
     const spec = PRESETS[race.layout.level];
     const shaped = shapeFor(spec);
     const b = raceBoard(race.layout, { transpose: shaped.rows !== spec.rows });
     g = b.g;
     race.map = b.map;
+    if (mine) restoreBoard(g, b.map, mine);
     focusIndex = race.map.toLocal(race.layout.start);
     build();
     sizeCells();
-    race.sender = createSender({ cells: race.layout.rows * race.layout.cols, round: race.round });
+    race.sender = createSender({ cells: race.layout.rows * race.layout.cols, round: race.round, after: mine?.seq ?? 0 });
     race.throttle = createThrottle({ flush: sendProgress });
     sendProgress();
     let tick = 0;
@@ -549,8 +553,10 @@ function go() {
       clockEl.textContent = pad3(secs(elapsed(g)));
       if (++tick % 2 === 0) drawRace(); 
     }, 250);
-    say(T.go, 1200);
-    sfx.play('cascade');
+    if (!mine) {
+      say(T.go, 1200);
+      sfx.play('cascade');
+    }
   } else {
     ticker = setInterval(() => drawRace(), 500);
     say(T.watching);
@@ -884,6 +890,14 @@ function startNet() {
   if (net) return net;
   net = createNet({
     snapshot: () => rs,
+    save: () => ({
+      state: {
+        rs,
+        msg: msgEl.textContent,
+        mine: race.sender && race.map ? { ...boardRecord(g, race.map), seq: race.sender.seq, goAt: race.goAt } : null,
+      },
+      over: !!resultFor(race.round),
+    }),
     onMatch: adopt,
     onProposal,
     onProgress,
@@ -933,6 +947,7 @@ function startNet() {
       if (kind === 'open') say(T.waiting);
       else if (kind === 'joined' && !room.watching) say(net?.hosting ? T.joined : T.waitHost);
       else if (kind === 'failed') say(T.badCode, 4000);
+      else if (kind === 'away') say(awayWords(lang), 6000);
       drawRoom();
     },
   });
@@ -964,6 +979,34 @@ function joinRoom(code, { watch = false } = {}) {
   room.code = codeOf(code);
   rs = createRoom({ seats: [GUEST, GUEST] });
   drawRoom();
+  return true;
+}
+
+
+function resumeRoom(rec) {
+  if (!canPlayTogether() || !rec.state?.rs) return false;
+  enterRace();
+  room.active = true;
+  room.me = rec.id;
+  room.watching = rec.watch === true;
+  room.code = codeOf(rec.hosting ? rec.id : rec.hostId);
+  rs = sanitiseRoom(rec.state.rs);
+  startNet().resume(rec);
+  if (rs.race) {
+    const { mine } = rec.state;
+    
+    if (rec.over) race.shownResult = rs.race.round;
+    beginRound(rs.race, { decided: !!mine || rec.over === true, mine });
+    if (rec.over) {
+      race.live = false;
+      clearInterval(ticker);
+      ticker = null;
+      msgEl.textContent = String(rec.state.msg ?? '');
+      draw();
+    }
+  } else blankBoard(rs.level);
+  drawRoom();
+  drawRace();
   return true;
 }
 
@@ -1226,22 +1269,25 @@ mountLevelChip(document.querySelector('.studio-bar'), { share: 'Sweepwise' });
 
 
 const linkRoom = roomFromHref(location.href);
+const seatBefore = savedSeat();
 
 
-afterBoot(() => countPlay('minesweeper', { isHost: !linkRoom }));
+afterBoot(() => countPlay('minesweeper', { isHost: !linkRoom && !seatBefore }));
 fit = fitScreen({
   last: () => [document.querySelector('.sw-wrap'), document.querySelector('.sw-foot')],
   apply: (s) => { cellScale = s; sizeCells(); },
   min: 0.3,
 });
 start();
-if (linkRoom) {
+if (seatBefore && resumeRoom(seatBefore)) {
+  
+} else if (linkRoom) {
   enterRace();
   if (!joinRoom(linkRoom.code, { watch: linkRoom.role === ROLE.WATCH })) drawRoom();
 } else drawRoom();
 {
   const framed = document.documentElement.classList.contains('framed');
-  if (showsTitle(params, { linkRoom: !!linkRoom, framed })) showTitle();
+  if (showsTitle(params, { linkRoom: !!linkRoom || room.active, framed })) showTitle();
   else { document.body.classList.remove('at-title'); titleEl.hidden = true; }
 }
 

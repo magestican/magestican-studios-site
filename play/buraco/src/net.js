@@ -21,7 +21,8 @@
 
 
 
-import { PeerMesh } from '../../../web-engine/net/peerMesh.js';
+import { PeerMesh, RECONNECT_GRACE_MS } from '../../../web-engine/net/peerMesh.js';
+import { roomSeat, resumeMesh, seatRecord } from '../../../web-engine/net/roomSeat.js';
 import { stickyRoomCode } from '../../../web-engine/net/stickyRoomCode.js';
 import { roomCode, normaliseCode, GAME_PREFIX } from '../../../web-engine/words/coop.js';
 import { BMSG, sanitiseView, sanitiseAction } from '../../../web-engine/buraco/buracoMatch.js';
@@ -38,6 +39,11 @@ const CODE_TRIES = 5;
 const sticky = stickyRoomCode(MY_PREFIX);
 
 export const forgetRoomCode = () => sticky.forget();
+
+const seat = roomSeat(MY_PREFIX);
+export const savedSeat = () => seat.saved();
+
+
 
 
 
@@ -57,13 +63,15 @@ export const forgetRoomCode = () => sticky.forget();
 
 export function createNet({
   viewFor, onView, onProposal, onPeers, onStatus,
-  onArrival = () => {}, onUnseat = () => {}, onDeparture = () => {},
+  onArrival = () => {}, onUnseat = () => {}, onDeparture = () => {}, save = () => null,
 }) {
   let mesh = null;
   let myId = null;
   let hosting = false;
   
   let myRole = ROLE.PLAY;
+  
+  let resuming = null;
 
   const peers = () => (mesh ? [...mesh._peers] : []);
   const say = (kind, detail) => { try { onStatus(kind, detail); } catch {  } };
@@ -109,16 +117,20 @@ export function createNet({
     mesh.send(peer, { t: BMSG.VIEW, ...body, nack: true });
   }
 
+  seat.track(() => seatRecord(mesh, { hosting, watch: myRole === ROLE.WATCH, game: save() }));
+
   function wire() {
     exchangeCards(mesh, 'buraco');
     mesh.addEventListener('open', (e) => {
       myId = e.detail.id;
       onPeers(peers(), myId);
-      say(hosting ? 'open' : 'joining');
+      say(resuming ? 'back' : hosting ? 'open' : 'joining');
     });
     mesh.addEventListener('peer-joined', (e) => {
       const who = e.detail?.peerId ?? e.detail?.id;
       onPeers(peers(), myId);
+      
+      if (!hosting && e.detail?.back) inbox.reset();
       
       
       if (hosting && who) { outbox.forget(who); book.arrived(who); }
@@ -129,6 +141,7 @@ export function createNet({
       if (hosting) sendViews();
       else say('joined');
     });
+    mesh.addEventListener('peer-away', () => { onPeers(peers(), myId); say('away'); });
     mesh.addEventListener('peer-left', (e) => {
       const who = e.detail?.peerId ?? e.detail?.id;
       if (who) { book.left(who); outbox.forget(who); }
@@ -197,7 +210,7 @@ export function createNet({
     host(attempt = 0) {
       if (mesh) return;
       const hint = sticky.hint(attempt, () => roomCode(Math.random, MY_PREFIX), CODE_TRIES);
-      const mine = new PeerMesh(hint ? { hostIdHint: hint } : {});
+      const mine = new PeerMesh({ ...(hint && { hostIdHint: hint }), graceMs: RECONNECT_GRACE_MS });
       mesh = mine;
       hosting = true;
       myRole = ROLE.PLAY;
@@ -221,7 +234,7 @@ export function createNet({
       const hostId = normaliseCode(typed, MY_PREFIX);
       if (!hostId) return { error: 'code' };
       if (mesh) return {};
-      mesh = new PeerMesh({});
+      mesh = new PeerMesh({ graceMs: RECONNECT_GRACE_MS });
       hosting = false;
       myRole = watch ? ROLE.WATCH : ROLE.PLAY;
       wire();
@@ -235,10 +248,26 @@ export function createNet({
     },
 
     
+    resume(rec) {
+      if (mesh) return;
+      hosting = rec.hosting === true;
+      myRole = rec.watch ? ROLE.WATCH : ROLE.PLAY;
+      resuming = resumeMesh(rec, {
+        onMesh: (tried) => {
+          mesh = tried;
+          if (myRole === ROLE.WATCH) tried.addEventListener('open', () => book.hello(myId, ROLE.WATCH), { once: true });
+          wire();
+        },
+        onTaken: () => { mesh = null; resuming = null; say('failed'); },
+      });
+      say('joining');
+    },
+
+    
     propose(action) {
       if (!mesh || myRole === ROLE.WATCH) return;
-      if (action && action.type === 'rematch') mesh.broadcast({ t: BMSG.ACT, rematch: true });
-      else mesh.broadcast({ t: BMSG.ACT, action });
+      if (action && action.type === 'rematch') mesh.tellHost({ t: BMSG.ACT, rematch: true });
+      else mesh.tellHost({ t: BMSG.ACT, action });
     },
 
     
@@ -248,8 +277,10 @@ export function createNet({
     refuse,
 
     leave() {
-
       sticky.cancel();
+      resuming?.cancel();
+      resuming = null;
+      seat.clear();
       try { mesh?.destroy(); } catch {  }
       mesh = null;
       myId = null;

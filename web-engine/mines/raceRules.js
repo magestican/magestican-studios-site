@@ -121,6 +121,30 @@ export function flagsCanon(g, map) {
 }
 
 
+export const boardRecord = (g, map) => ({
+  opened: openedCanon(g, map),
+  flags: flagsCanon(g, map),
+  startedAt: g.startedAt,
+  endedAt: g.endedAt,
+  exploded: Number.isInteger(g.exploded) ? map.toCanon(g.exploded) : null,
+});
+
+
+export function restoreBoard(g, map, { opened = [], flags = [], startedAt = null, endedAt = null, exploded = null }) {
+  const at = (i) => g.cells[map.toLocal(i)];
+  for (const i of opened) { const c = at(i); if (c && !c.mine && !c.open) { c.open = true; g.opened += 1; } }
+  for (const i of flags) { const c = at(i); if (c && !c.open) c.flag = true; }
+  if (Number.isFinite(startedAt)) g.startedAt = startedAt;
+  if (Number.isInteger(exploded) && at(exploded)?.mine) {
+    at(exploded).open = true;
+    g.exploded = map.toLocal(exploded);
+    g.state = 'lost';
+  } else if (g.opened === g.rows * g.cols - g.mines) g.state = 'won';
+  g.endedAt = g.state === 'playing' ? null : (endedAt ?? g.startedAt);
+  return g;
+}
+
+
 export function seatsWith(seats, id, started) {
   if (!id || seats.includes(id) || started) return seats;
   if (seats.length >= SEATS) {

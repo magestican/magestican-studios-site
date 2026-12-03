@@ -24,7 +24,7 @@
 
 
 import {
-  createMatch, act, actorId, viewForPeer, echoView, seatsWith, isBot, botLevel, COLORS, matchOf, replay, seatToMove,
+  createMatch, act, actorId, viewForPeer, echoView, seatsWith, isBot, botLevel, COLORS, matchOf, replay, seatToMove, sanitiseView,
 } from '../../../web-engine/go/goMatch.js';
 import {
   BLACK, WHITE, PASS, SIZES, RULES, toSgf, fromSgf, label, score, play as playPos,
@@ -55,7 +55,8 @@ import {
   progressWords, nextGoal, goalFill, prizeLines, newPrizes, recordAfter, helpLines, cleanRecord,
 } from './progress.js';
 import { createNet, canPlayTogether } from './net.js';
-import { forgetRoomCode } from './net.js';
+import { forgetRoomCode, savedSeat } from './net.js';
+import { awayWords } from '../../../web-engine/net/roomSeat.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 import {
   showsTitle, TITLE_BUTTONS, MENU_BUTTONS, navKey, stepFocus, STEP, gridStep, startPoint, padHeld, padPresses, PAD_KEY,
@@ -894,6 +895,8 @@ function startNet() {
   net = createNet({
     viewFor: (peer) => (match ? viewForPeer(match, peer) : null),
     onView: (raw, meta) => onView(raw, meta),
+    
+    save: () => ({ state: { view: confirmedView ?? view, startedAt }, over: !!view?.result }),
     onProposal,
     onPeers: (peers, id) => {
       room.peers = peers;
@@ -910,6 +913,8 @@ function startNet() {
     },
     onArrival: (who) => {
       if (!match) return;
+      
+      if (match.seats.includes(who)) { net?.publish(); return; }
       if (freshMatch(match) || match.seats.includes('')) {
         const seats = seatsWith(match.seats, who, false);
         if (seats !== match.seats) { restartRoom(seats); return; }
@@ -942,6 +947,9 @@ function startNet() {
       if (kindName === 'open') flash(T.waiting, 4000);
       else if (kindName === 'joined' && !room.watching) flash(T.joined);
       else if (kindName === 'failed') flash(T.badCode, 4000);
+      else if (kindName === 'away') flash(awayWords(lang), 6000);
+      
+      else if (kindName === 'host' && detail && !detail.iAmHost && match) { match = null; botGen += 1; }
       else if (kindName === 'host' && detail?.iAmHost && view && !match) {
         
         
@@ -983,6 +991,39 @@ function joinRoom(code, { watch = false } = {}) {
   live = null;
   liveKey = '';
   draw();
+  return true;
+}
+
+
+function resumeRoom(rec) {
+  const saved = rec.state;
+  if (!canPlayTogether() || !saved || (rec.hosting && !saved.view)) return false;
+  botGen += 1;
+  settings.mode = 'room';
+  room.active = true;
+  room.me = rec.id;
+  room.watching = rec.watch === true;
+  room.code = codeOf(rec.hosting ? rec.id : rec.hostId);
+  
+  const done = rec.over ? gameNo + 1 : null;
+  if (done !== null) finishedGame = done;
+  startNet().resume(rec);
+  if (rec.hosting) {
+    const v = sanitiseView(saved.view);
+    if (!v) { leaveRoom(); return false; }
+    const m = matchOf(v);
+    m.result ??= v.result; 
+    begin(m);
+  } else {
+    match = null;
+    view = sanitiseView(saved.view);
+    gameNo += 1;
+    if (view) reportGate.begin(view.seats);
+    live = null;
+    liveKey = '';
+    if (view) show(null); else draw();
+  }
+  startedAt = saved.startedAt ?? startedAt;
   return true;
 }
 
@@ -1190,17 +1231,20 @@ globalThis.addEventListener('gamepadconnected', () => { if (!padLoop) padLoop = 
 setupFold = foldSetup();
 mountLevelChip(document.querySelector('.studio-bar'), { share: 'Weiqiwise' });
 const linkRoom = roomFromHref(location.href);
-afterBoot(() => countPlay(GAME_ID, { isHost: !linkRoom }));
+const seatBefore = savedSeat();
+afterBoot(() => countPlay(GAME_ID, { isHost: !linkRoom && !seatBefore }));
 
 function boot() {
-  if (linkRoom) {
+  if (seatBefore && resumeRoom(seatBefore)) {
+    
+  } else if (linkRoom) {
     settings.mode = 'room';
     if (!joinRoom(linkRoom.code, { watch: linkRoom.role === ROLE.WATCH })) { settings.mode = 'bot'; newMatch(); }
   } else newMatch();
   
   
   const framed = document.documentElement.classList.contains('framed');
-  if (showsTitle(params, { linkRoom: !!linkRoom, framed })) showTitle();
+  if (showsTitle(params, { linkRoom: !!linkRoom || !!seatBefore, framed })) showTitle();
   else { document.body.classList.remove('at-title'); titleEl.hidden = true; }
   requestAnimationFrame(() => { fit.refit({ grow: true }); bootDone(); });
 }

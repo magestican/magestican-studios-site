@@ -47,7 +47,8 @@ import { mountLevelChip } from '../../../web-engine/progress/levelChip.js';
 import { countPlay } from '../../../web-engine/stats/firebaseLeaderboard.js';
 import { stringsFor, fill, EXAMPLES, LANG_NAMES } from './strings.js';
 import { createNet, canPlayTogether } from './net.js';
-import { forgetRoomCode } from './net.js';
+import { forgetRoomCode, savedSeat } from './net.js';
+import { awayWords } from '../../../web-engine/net/roomSeat.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 import {
   progressWords, nextGoal, goalFill, prizeLines, newPrizes, recordAfter, helpLines, cleanRecord, earnedPrizes, PRIZES,
@@ -827,6 +828,7 @@ function startNet() {
   if (net) return net;
   net = createNet({
     snapshot: () => match,
+    save: () => ({ state: { match, startedAt }, over: !!state?.game.over }),
     onMatch: (m, meta) => adopt(sanitiseMatch(m), meta),
     onProposal,
     onPeers: (peers, id) => {
@@ -865,6 +867,7 @@ function startNet() {
       if (kind === 'open') flash(T.waiting);
       else if (kind === 'joined' && !room.watching) flash(T.joined);
       else if (kind === 'failed') flash(T.badCode, 4000);
+      else if (kind === 'away') flash(awayWords(lang), 6000);
       
       else if (kind === 'host' && net?.hosting && echo && state) {
         const was = echo;
@@ -895,6 +898,28 @@ async function joinRoom(code, { watch = false } = {}) {
   room.watching = watch;
   room.code = codeOf(code);
   await begin(createMatch({ seats: [GUEST, GUEST], lang: settings.wordLang, link: settings.link, timer: settings.timer }));
+  afterChange();
+  return true;
+}
+
+
+async function resumeRoom(rec) {
+  if (!canPlayTogether() || !rec.state?.match) return false;
+  const saved = sanitiseMatch(rec.state.match);
+  if (saved.seats.length !== 2) return false;
+  settings.mode = 'room';
+  room.active = true;
+  room.me = rec.id;
+  room.watching = rec.watch === true;
+  room.code = codeOf(rec.hosting ? rec.id : rec.hostId);
+  settings.wordLang = saved.lang;
+  settings.link = saved.link;
+  settings.timer = saved.timer;
+  await begin(saved);
+  startedAt = rec.state.startedAt ?? startedAt;
+  
+  if (rec.over) reportGate.settle();
+  startNet().resume(rec);
   afterChange();
   return true;
 }
@@ -1115,7 +1140,8 @@ mountLevelChip(document.querySelector('.studio-bar'), { share: 'Relaywise' });
 
 
 
-afterBoot(() => countPlay('word-chain', { isHost: !roomFromHref(location.href) }));
+const seatBefore = savedSeat();
+afterBoot(() => countPlay('word-chain', { isHost: !roomFromHref(location.href) && !seatBefore }));
 
 
 
@@ -1130,6 +1156,7 @@ fit = fitScreen({
 keepInputInView();
 
 async function boot() {
+  if (seatBefore && await resumeRoom(seatBefore)) return;
   const linkRoom = roomFromHref(location.href);
   if (linkRoom) {
     settings.mode = 'room';
@@ -1152,7 +1179,7 @@ async function boot() {
 
 
 
-if (showsTitle(params, { linkRoom: !!roomFromHref(location.href), framed: document.documentElement.classList.contains('framed') })) showTitle();
+if (showsTitle(params, { linkRoom: !!roomFromHref(location.href) || !!seatBefore, framed: document.documentElement.classList.contains('framed') })) showTitle();
 
 
 afterBoot(() => {

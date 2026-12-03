@@ -18,7 +18,7 @@ import { SIZE, BLACK, WHITE, EMPTY, RULES, toCoord, fromCoord } from '../../../w
 import { chooseMove, LEVELS, seededRng } from '../../../web-engine/gomoku/gomokuBot.js';
 import {
   SOLO, createMatch, replayMatch, applyAction, withMove, undoPlies, undoMatch, seatsWith,
-  rematch, winnerSeat, isMyTurn, seatOf, colourOfSeat, seatOfColour,
+  rematch, winnerSeat, isMyTurn, seatOf, colourOfSeat, seatOfColour, sanitiseMatch,
 } from '../../../web-engine/gomoku/gomokuMatch.js';
 import { applyGameName, gameLang, localGameName } from '../../../web-engine/i18n/gameNames.js';
 import { initAnalytics, trackEvent } from '../../../web-engine/visits/visits.js';
@@ -45,7 +45,8 @@ import {
   progressWords, nextGoal, goalFill, prizeLines, newPrizes, recordAfter, helpLines, cleanRecord,
 } from './progress.js';
 import { createNet, canPlayTogether } from './net.js';
-import { forgetRoomCode } from './net.js';
+import { forgetRoomCode, savedSeat } from './net.js';
+import { awayWords } from '../../../web-engine/net/roomSeat.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 import {
   showsTitle, TITLE_BUTTONS, MENU_BUTTONS, navKey, stepFocus, STEP, padHeld, padPresses, PAD_KEY,
@@ -689,6 +690,7 @@ function startNet() {
   if (net) return net;
   net = createNet({
     snapshot: () => match,
+    save: () => ({ state: { match, startedAt }, over: state.game.over }),
     onMatch: adopt,
     onProposal,
     onPeers: (peers, id) => {
@@ -727,6 +729,7 @@ function startNet() {
       if (kind === 'open') say(T.waiting);
       else if (kind === 'joined' && !room.watching) say(T.joined);
       else if (kind === 'failed') { say(T.badCode, 4000); }
+      else if (kind === 'away') say(awayWords(lang), 6000);
       
       else if (kind === 'host' && net?.hosting && echo) { clearEcho(); net.publish(); }
       draw();
@@ -751,6 +754,26 @@ function joinRoom(code, { watch = false } = {}) {
   room.watching = watch;
   room.code = codeOf(code);
   begin(createMatch({ seats: [GUEST, GUEST], rules: settings.rules }));
+  afterChange();
+  return true;
+}
+
+
+function resumeRoom(rec) {
+  if (!canPlayTogether() || !rec.state?.match) return false;
+  const saved = sanitiseMatch(rec.state.match);
+  if (saved.seats.length !== 2) return false;
+  settings.mode = 'room';
+  room.active = true;
+  room.me = rec.id;
+  room.watching = rec.watch === true;
+  room.code = codeOf(rec.hosting ? rec.id : rec.hostId);
+  settings.rules = saved.rules;
+  begin(saved);
+  startedAt = rec.state.startedAt ?? startedAt;
+  
+  if (rec.over) reportGate.settle();
+  startNet().resume(rec);
   afterChange();
   return true;
 }
@@ -945,9 +968,10 @@ mountLevelChip(document.querySelector('.studio-bar'), { share: 'Gomowise' });
 
 
 const linkRoom = roomFromHref(location.href);
+const seatBefore = savedSeat();
 
 
-afterBoot(() => countPlay('gomoku', { isHost: !linkRoom }));
+afterBoot(() => countPlay('gomoku', { isHost: !linkRoom && !seatBefore }));
 
 
 
@@ -959,7 +983,9 @@ fit = fitScreen({
   min: 0.4,
 });
 
-if (linkRoom) {
+if (seatBefore && resumeRoom(seatBefore)) {
+  
+} else if (linkRoom) {
   settings.mode = 'room';
   newMatch();
   if (!joinRoom(linkRoom.code, { watch: linkRoom.role === ROLE.WATCH })) draw();
@@ -979,7 +1005,7 @@ if (linkRoom) {
 
 
 const framed = document.documentElement.classList.contains('framed');
-if (showsTitle(params, { linkRoom: !!linkRoom, framed })) showTitle();
+if (showsTitle(params, { linkRoom: !!linkRoom || room.active, framed })) showTitle();
 else { document.body.classList.remove('at-title'); titleEl.hidden = true; }
 
 fit.refit({ grow: true });
