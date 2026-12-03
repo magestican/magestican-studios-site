@@ -25,17 +25,17 @@ export const SPEAKS = Object.freeze({
 export const pace = (hush) => 1 - 0.6 * Math.min(1, Math.max(0, hush));
 
 
-export function npcFrame(art, { ms, talking, still }) {
-  const sh = SHEETS[art];
+export function npcFrame(art, { ms, talking, still }, sheets = SHEETS) {
+  const sh = sheets[art];
   if (still || !sh) return null;
-  const clip = talking ? 'talk' : 'idle';
+  const clip = talking && sh.clips.talk ? 'talk' : 'idle'; 
   const c = sh.clips[clip];
   return { clip, frame: Math.floor((ms / 1000) * c.fps) % c.frames };
 }
 
 
-export function npcBox(n) {
-  const sh = SHEETS[n.art];
+export function npcBox(n, sheets = SHEETS) {
+  const sh = sheets[n.art];
   const [left, top] = [n.x - n.w / 2, n.foot - n.h];
   if (!sh) return { left, top, w: n.w, h: n.h };
   const [x, y, w, h] = sh.figure;
@@ -49,12 +49,14 @@ const pct = (v) => `${v * 100}%`;
 
 
 export class NpcSprite {
-  constructor(n, src, doc, stageW, stageH) {
+  constructor(n, src, doc, stageW, stageH, { sheets = SHEETS, url = npcSheet } = {}) {
     this.n = n;
+    this.sheets = sheets;
+    this.url = url;
     this.ms = [...n.art].reduce((a, c) => a + c.charCodeAt(0) * 37, 0); 
     this.ready = {};
     this.layers = {};
-    const b = npcBox(n);
+    const b = npcBox(n, sheets);
     const el = doc.createElement('div');
     el.className = n.fade ? 'mb-npc mb-npc-fade' : 'mb-npc';
     const at = (st, box, w, h) => {
@@ -80,12 +82,12 @@ export class NpcSprite {
 
   
   async load() {
-    const sh = SHEETS[this.n.art];
+    const sh = this.sheets[this.n.art];
     if (!sh || this.asked) return;
     this.asked = true;
     for (const [clip, c] of Object.entries(sh.clips)) {
       const pic = new Image();
-      pic.src = npcSheet(this.n.art, clip);
+      pic.src = this.url(this.n.art, clip);
       try { await pic.decode(); } catch { continue; }
       const d = this.doc.createElement('div');
       d.className = 'mb-hero-clip';
@@ -100,7 +102,7 @@ export class NpcSprite {
   draw(dt, { talking, still, hush }) {
     if (!still) this.load();
     this.ms += dt * pace(hush);
-    const f = npcFrame(this.n.art, { ms: this.ms, talking, still });
+    const f = npcFrame(this.n.art, { ms: this.ms, talking, still }, this.sheets);
     const clip = f && this.layers[f.clip] ? f.clip : f && this.layers.idle ? 'idle' : 'still';
     if (clip !== this.shown) {
       (this.layers[this.shown] ?? this.img).style.opacity = '0';
@@ -108,7 +110,7 @@ export class NpcSprite {
       this.shown = clip;
     }
     if (clip === 'still') return;
-    const c = SHEETS[this.n.art].clips[clip];
+    const c = this.sheets[this.n.art].clips[clip];
     const i = clip === f.clip ? f.frame : f.frame % c.frames;
     const rows = Math.ceil(c.frames / c.cols);
     this.layers[clip].style.backgroundPosition = `${((i % c.cols) / (c.cols - 1)) * 100}% ${(Math.floor(i / c.cols) / (rows - 1)) * 100}%`;

@@ -20,6 +20,9 @@ export const ITEM_ART = {
 export const MEMORY_ART = {
   pie: 'assets/memories/memory-pie.webp',
   laugh: 'assets/memories/memory-laugh.webp',
+  snow: 'assets/memories/memory-snow.webp',
+  lullaby: 'assets/memories/lullaby/candidate_3.webp',
+  name: 'assets/memories/memory-name.webp',
 };
 
 export const memoryArtUrl = (id) => (MEMORY_ART[id] ? `./${MEMORY_ART[id]}` : null);

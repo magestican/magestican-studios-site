@@ -5,6 +5,7 @@
 import { RoomLife, Pieces } from './life.js';
 import { NPCS, STAGE_W, STAGE_H, npcSrc } from './rooms.js';
 import { NpcSprite } from './npcs.js';
+import { Fauna } from './creatures.js';
 
 export const WALKED = Object.freeze(['burrow', 'hollow', 'wood', 'bridge', 'mire', 'hall', 'edge', 'spire']);
 export const SLIDE_MS = 7500;
@@ -22,7 +23,7 @@ export const hushLeft = (ms) => 0.85 * (1 - Math.min(1, Math.max(0, ms / (SWEEP_
 
 export class Ending {
   constructor($, doc, { isStill, isOn, playBed }) {
-    Object.assign(this, { $, doc, isStill, isOn, playBed, people: [], rooms: WALKED, i: -1, began: 0, run: 0 });
+    Object.assign(this, { $, doc, isStill, isOn, playBed, people: [], fauna: null, rooms: WALKED, i: -1, began: 0, run: 0 });
   }
 
   
@@ -58,6 +59,7 @@ export class Ending {
     this.pieces.draw(at.room, now, look);
     const dt = Math.min(100, now - (this.before ?? now));
     this.before = now;
+    this.fauna?.draw(dt, { still, hush: look.hush });
     for (const sp of this.people) sp.draw(dt, { talking: false, still, hush: look.hush });
   }
 
@@ -72,7 +74,8 @@ export class Ending {
     $('end-grey').src = src;
     this.life.enter(room, paint);
     this.people = (NPCS[room] ?? []).map((n) => new NpcSprite(n, npcSrc(n.art), this.doc, STAGE_W, STAGE_H));
-    $('end-npcs').replaceChildren(...this.people.map((p) => p.el));
+    this.fauna = new Fauna(room, this.doc);
+    $('end-npcs').replaceChildren(...this.fauna.fliers.map((f) => f.el), ...this.fauna.standing.map((p) => p.el), ...this.people.map((p) => p.el));
     if (!still) {
       $('end-colour').animate?.([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: SWEEP_MS, delay: 500, easing: 'ease-in-out', fill: 'backwards' });
     }
@@ -86,5 +89,6 @@ export class Ending {
     const now = performance.now();
     for (const dx of [-160, 0, 160]) this.life.touch(x + dx, y, now);
     this.pieces.touch(this.rooms[this.i], x, y, now);
+    this.fauna?.touch(x, y);
   }
 }

@@ -14,6 +14,7 @@ import { playBed, bedFor } from './ambience.js';
 import { TEXT } from './menuText.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
+import { Fauna } from './creatures.js';
 import { drawProps } from './props.js';
 import { HeroSprite, heroFrame, heroBox, walkX, walkMs, HEIGHT, camTarget, camStep } from './hero.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
@@ -197,6 +198,7 @@ function wake(x, y) {
   if (still) return; 
   life.touch(x, y, now);
   pieces.touch(s.room, x, y, now);
+  fauna?.touch(x, y);
 }
 
 
@@ -324,11 +326,13 @@ function startTicking() {
 }
 
 let npcSprites = [];
+let fauna = null;
 function drawNpcs() {
   npcSprites = (NPCS[s.room] ?? []).map((n) => new NpcSprite(n, npcSrc(n.art), document, STAGE_W, STAGE_H));
-  $('npcs').replaceChildren(...npcSprites.flatMap(({ n, el }) => {
+  fauna = new Fauna(s.room, document);
+  $('npcs').replaceChildren(...fauna.fliers.map((f) => f.el), ...[...fauna.standing, ...npcSprites].flatMap(({ n, el }) => {
     
-    if (n.fade) return [el];
+    if (n.fade || n.foot < 200) return [el]; 
     const shade = document.createElement('div');
     shade.className = 'mb-shade';
     shade.style.left = `${((n.x - n.w * 0.4) / STAGE_W) * 100}%`;
@@ -343,6 +347,7 @@ function moveNpcs(now, look) {
   const dt = npcAt === null ? 0 : Math.min(100, now - npcAt); 
   npcAt = now;
   const who = $('say').hidden ? null : $('who').dataset.who;
+  fauna?.draw(dt, look);
   for (const sp of npcSprites) sp.draw(dt, { ...look, talking: SPEAKS[sp.n.art] === who });
 }
 

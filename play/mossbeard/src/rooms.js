@@ -43,7 +43,7 @@ export const ROOMS_LAYOUT = Object.freeze({
       well: rect(610, 415, 118, 85), 
       'spire-view': rect(365, 0, 170, 130),
       children: rect(573, 318, 85, 84),
-      emberwing: rect(615, 140, 110, 165),
+      emberwing: rect(624, 38, 96, 132), 
     },
     exits: {
       burrow: rect(0, 300, 85, 200),
@@ -126,6 +126,14 @@ export const NPCS = Object.freeze({
   hall: [npc('queen', 'moth_queen', 640, 659, 650, 440, 310)],
 });
 
+
+export const CREATURES = Object.freeze({
+  hollow: [npc('emberwing', 'emberwing', 440, 829, 672, 164, 118)],
+  mire: [npc('lumen', 'lumen', 640, 634, 200, 470, 165)],
+  edge: [npc('silverbough', 'silverbough', 640, 918, 905, 480, 190)],
+  spire: [npc(null, 'spire_owl', 320, 449, 946, 120, 66)],
+});
+
 const HALF = 58; 
 const clamp = (w, x) => Math.max(w.x0, Math.min(w.x1, x));
 
@@ -135,7 +143,7 @@ export const MIST = Object.freeze({ 'spire:hush': { x: 752, w: 130, foot: 460 } 
 
 export function standX(room, hotspot, from, heroH) {
   const { walk, hotspots } = ROOMS_LAYOUT[room];
-  const n = (NPCS[room] ?? []).find((q) => q.hotspot === hotspot) ?? MIST[`${room}:${hotspot}`];
+  const n = [...(NPCS[room] ?? []), ...(CREATURES[room] ?? [])].find((q) => q.hotspot === hotspot) ?? MIST[`${room}:${hotspot}`];
   if (!n || walk.y - heroH > n.foot - 40) return clamp(walk, centre(hotspots[hotspot])[0]);
   const sides = [n.x - n.w / 2 - HALF, n.x + n.w / 2 + HALF].filter((x) => x >= walk.x0 && x <= walk.x1);
   if (!sides.length) return clamp(walk, n.x < (walk.x0 + walk.x1) / 2 ? n.x + n.w / 2 + HALF : n.x - n.w / 2 - HALF);
