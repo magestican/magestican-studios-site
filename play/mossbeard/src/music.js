@@ -25,7 +25,11 @@ export function cueFor(screen, room, flags = []) {
 export function musicUrl(cue, ext) { return `./assets/music/${cue}.${ext}`; }
 
 const VOLUME = 0.45; 
+const DUCKED = 0.28; 
+const DUCK_MS = 250;
 const FADE_MS = 1200;
+let ducked = false;
+export const bedLevel = () => (ducked ? DUCKED : VOLUME);
 let ext = null;
 let current = null; 
 
@@ -35,10 +39,15 @@ function pickExt() {
   return ext;
 }
 
+
+const fades = new WeakMap();
 function fade(a, to, ms, done) {
+  const me = {};
+  fades.set(a, me);
   const from = a.volume;
   const t0 = performance.now();
   const step = () => {
+    if (fades.get(a) !== me) return;
     const k = Math.min(1, (performance.now() - t0) / ms);
     a.volume = from + (to - from) * k;
     if (k < 1) requestAnimationFrame(step); else done?.();
@@ -59,9 +68,15 @@ export function playCue(cue) {
     a.volume = 0;
     current = { cue, audio: a };
     if (isMuted()) return a;
-    a.play().then(() => fade(a, VOLUME, FADE_MS)).catch(() => {  });
+    a.play().then(() => fade(a, bedLevel(), FADE_MS)).catch(() => {  });
     return a;
   } catch { return null; }
+}
+
+export function duckMusic(on) {
+  if (ducked === on) return;
+  ducked = on;
+  if (current && !isMuted() && !current.audio.paused) fade(current.audio, bedLevel(), DUCK_MS);
 }
 
 onMute((m) => {
@@ -69,6 +84,6 @@ onMute((m) => {
   const a = current.audio;
   try {
     if (m) a.pause();
-    else { a.volume = VOLUME; a.play().catch(() => {  }); }
+    else { a.volume = bedLevel(); a.play().catch(() => {  }); }
   } catch {  }
 });

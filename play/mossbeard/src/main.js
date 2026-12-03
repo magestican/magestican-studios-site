@@ -9,7 +9,9 @@ import { itemArtUrl, memoryArtUrl } from './items.js';
 import { parseCheat, isDev } from './cheats.js';
 import { loadSave, writeSave, clearSave } from './save.js';
 import { playSfx, playMenu, isMuted, setMuted, loadMuted, onMute } from './sfx.js';
-import { playCue, cueFor } from './music.js';
+import { playCue, cueFor, duckMusic } from './music.js';
+import { Voice, loadVoices } from './voice.js';
+import { Help, loadHelp } from './help.js';
 import { playBed, bedFor } from './ambience.js';
 import { TEXT } from './menuText.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES } from './menus.js';
@@ -63,13 +65,7 @@ let still = loadStill(store, globalThis.matchMedia?.('(prefers-reduced-motion: r
 const ending = new Ending($, document, { isStill: () => still, isOn: () => screen === 'end', playBed: (room) => playBed(bedFor('play', room)) });
 
 
-let voice = null;
-function playVoice(id, n) {
-  if (isMuted()) return;
-  try { voice?.pause(); } catch {  }
-  voice = new Audio(`./assets/voice/${id}-${n}.m4a`);
-  voice.play().catch(() => {  });
-}
+const voice = new Voice({ on: loadVoices(store), isMuted, duck: duckMusic });
 
 function say(id) {
   const ex = LINES[id];
@@ -80,13 +76,14 @@ function say(id) {
 
 function next() {
   const l = queue.shift();
-  if (!l) { $('say').hidden = true; try { voice?.pause(); } catch {  } return; }
+  if (!l) { $('say').hidden = true; voice.stop(); return; }
   $('who').textContent = NAMES[l.who] || '';
   $('who').dataset.who = l.who;
   $('words').textContent = l.text;
   $('say').hidden = false;
   showSpeaker(l.who);
-  if (l.who === 'mossbeard' || l.who === 'hush') playVoice(l.id, l.n);
+  if (l.who === 'mossbeard' || l.who === 'hush') voice.play(l.id, l.n);
+  else voice.stop();
 }
 
 function showSpeaker(who) {
@@ -98,10 +95,25 @@ function showSpeaker(who) {
 $('say').addEventListener('click', next);
 
 
+const help = new Help(loadHelp(store));
+let helpShown = '';
+function drawHelp({ step, note }) {
+  const key = `${step}:${note}`;
+  if (key === helpShown) return;
+  helpShown = key;
+  $('helpnote').hidden = !note;
+  if (note) $('helpnote').textContent = note > 1 ? TEXT.helpLights : TEXT.helpJournal;
+  $('btn-journal').classList.toggle('mb-tool-lit', note > 0);
+  $('spots').classList.toggle('mb-spots-lit', step > 1);
+}
+
+
+
 function doAct(a) {
   const had = s.inv.length;
   const r = act(s, a);
   s = r.state;
+  if (!r.ok) help.refused();
   if (r.sfx) playSfx(r.sfx);
   else if (!r.ok) playMenu('nothing'); 
   if (s.inv.length > had) playMenu('found');
@@ -318,6 +330,7 @@ function tick() {
     const lit = { ...look, taps: life.tapsAt(now), speaking: saying === 'hush', gone: s.flags.includes('restored') };
     pieces.draw(s.room, now, look, (ctx, k) => lights.draw(ctx, k, s.room, now / 1000, lit));
     moveNpcs(now, look);
+    drawHelp(help.tick(now, s, !panelKind && $('say').hidden && $('ring').hidden && !walk));
   }
   requestAnimationFrame(tick);
 }
@@ -507,14 +520,14 @@ function showJournal(turn) {
     return row(text, [[TEXT.hint, t < 3 ? () => { hintTier[g] = t + 1; showJournal(true); } : null]]);
   }), turn);
 }
-$('btn-journal').addEventListener('click', () => showJournal(false));
+$('btn-journal').addEventListener('click', () => { help.asked(); showJournal(false); });
 
 
 function drawMute(m) {
   const b = $('mute');
   b.textContent = m ? TEXT.soundOff : TEXT.soundOn;
   b.setAttribute('aria-pressed', String(m));
-  if (m) { try { voice?.pause(); } catch {  } }
+  if (m) voice.stop();
 }
 drawMute(loadMuted(store));
 onMute(drawMute);
@@ -528,9 +541,20 @@ function showSettings(again) {
   const at = again ? navItems().indexOf(document.activeElement) : 0;
   panel('settings', TEXT.settings, [
     row(TEXT.sound, [[isMuted() ? TEXT.turnOn : TEXT.turnOff, () => { $('mute').click(); showSettings(true); }]]),
+    row(TEXT.voices, [[voice.on ? TEXT.turnOff : TEXT.turnOn, () => {
+      voice.set(!voice.on, store);
+      playMenu('tap');
+      showSettings(true);
+    }]]),
     row(TEXT.motion, [[still ? TEXT.turnOn : TEXT.turnOff, () => {
       still = setStill(!still, store);
       drawStill();
+      playMenu('tap');
+      showSettings(true);
+    }]]),
+    row(TEXT.help, [[help.on ? TEXT.turnOff : TEXT.turnOn, () => {
+      help.set(!help.on, store);
+      drawHelp(help.now());
       playMenu('tap');
       showSettings(true);
     }]]),
@@ -554,7 +578,7 @@ function resetStory() {
   setHeld(null);
   queue.length = 0;
   $('say').hidden = true;
-  try { voice?.pause(); } catch {  }
+  voice.stop();
   for (const k of Object.keys(hintTier)) delete hintTier[k];
   if (walk) clearTimeout(walk.timer);
   walk = null;

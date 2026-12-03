@@ -81,7 +81,7 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 }
 
 
-.mb-play { display: flex; flex-direction: column; gap: 12px; }
+.mb-play { position: relative; display: flex; flex-direction: column; gap: 12px; }
 .mb-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 150px); margin: 0 auto;
   overflow: hidden; border-radius: 4px; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--tint, #333) 80%, white 8%), #0b0a08 90%);
   filter: saturate(calc(1 - var(--hush, 0))); transition: filter 2.5s ease; touch-action: manipulation; user-select: none; }
@@ -112,6 +112,16 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-spot:focus-visible, .mb-keys .mb-spot:focus { outline-offset: -4px; box-shadow: inset 0 0 0 6px rgba(20, 17, 13, 0.7); z-index: 2; }
 .mb-spot:focus-visible::after, .mb-keys .mb-spot:focus::after { content: attr(data-name); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   padding: 6px 12px; border-radius: 3px; background: var(--parch); color: var(--ink); font-size: 17px; white-space: nowrap; }
+
+
+.mb-helpnote { position: absolute; z-index: 3; top: 56px; left: 16px; right: 16px; width: fit-content; margin: 0 auto; padding: 8px 16px; border-radius: 3px; background: rgba(20, 17, 13, 0.78); text-align: center; font-size: 17px; color: var(--cream); pointer-events: none; animation: mb-fade 1.2s both; }
+.mb-play:has(> .mb-say:not([hidden])) > .mb-helpnote { display: none; }
+.mb-tool-lit { animation: mb-lit 3.2s ease-in-out infinite alternate; }
+.mb-spots-lit .mb-spot::before { content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle 17px, rgba(255, 236, 180, 0.95), rgba(255, 205, 120, 0.4) 45%, transparent); animation: mb-breathe 3.6s ease-in-out infinite; }
+@keyframes mb-lit { from { box-shadow: 0 0 2px rgba(255, 205, 120, 0.3); } to { box-shadow: 0 0 16px 5px rgba(255, 205, 120, 0.8); } }
+.mb-still .mb-tool-lit, .mb-still .mb-spots-lit .mb-spot::before, .mb-still .mb-helpnote { animation: none; }
+.mb-still .mb-tool-lit { box-shadow: 0 0 12px 4px rgba(255, 205, 120, 0.7); }
 
 
 .mb-prop { position: absolute; filter: sepia(0.5) saturate(1.25) brightness(0.8) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
