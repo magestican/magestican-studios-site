@@ -142,6 +142,7 @@ export function createState({ mode = 'dive', depth = 0, seed = 1, gentle = false
     prevSnake: null,
     frame: null, 
     dir: 'right', queue: [], grow: 0,
+    hands: null, 
     motes: [], jellies: [], nextId: 1,
     score: 0, eatenInDepth: 0, eatenTotal: 0, bitesSinceShoal: 0, bestChain: 0,
     phase: 'play', tick: 0, events: [], shoalsSeen: 0,
@@ -172,6 +173,30 @@ export function enqueue(state, dir) {
 }
 
 
+
+
+
+export function turnBack(state) {
+  if (state.queue.length) return false; 
+  const B = boardOf(state);
+  const head = state.snake[0];
+  const back = OPPOSITE[state.dir];
+  const { regionOf, sizes } = regions(state);
+  let best = null, bestSize = -1;
+  for (const dir of Object.keys(DIRS)) {
+    if (dir === state.dir || dir === back || hazard(state, head, dir)) continue;
+    const mv = B.next(head, state.frame, dir);
+    if (hazard(state, mv.cell, back, mv.frame)) continue;
+    const r = regionOf[B.key(mv.cell)];
+    const size = r >= 0 ? sizes[r] : 1;
+    if (size > bestSize) { best = dir; bestSize = size; }
+  }
+  if (!best) return false;
+  state.queue.push(best, back);
+  return true;
+}
+
+
 export function tickMs(state) {
   const d = state.depth;
   const ms = Math.max(d.minTickMs, d.tickMs - d.rampMs * state.eatenInDepth);
@@ -198,6 +223,7 @@ export function step(state) {
   state.prevSnake = state.snake.map((c) => ({ ...c }));
   const wasDir = state.dir;
   const head = state.snake[0];
+  if (!state.queue.length) avoidHand(state, head); 
   
   
   
@@ -276,6 +302,32 @@ function hazard(state, from, dir, frame = state.frame) {
   if (bodySet(state, state.grow <= 0).has(B.key(next))) return { cause: 'body', ...next };
   if (state.jellies.some((j) => sameCell(j, next))) return { cause: 'jelly', ...next };
   return null;
+}
+
+
+
+
+
+
+function avoidHand(state, head) {
+  const B = boardOf(state);
+  if (!state.hands?.size || state.hands.has(B.key(head))) return;
+  const ahead = B.next(head, state.frame, state.dir);
+  if (!ahead || !state.hands.has(B.key(ahead.cell))) return;
+  const { regionOf, sizes } = regions(state);
+  let best = null, bestSize = -1, bestFood = Infinity;
+  for (const dir of Object.keys(DIRS)) {
+    if (dir === state.dir || dir === OPPOSITE[state.dir] || hazard(state, head, dir)) continue;
+    const c = B.next(head, state.frame, dir).cell;
+    if (state.hands.has(B.key(c))) continue;
+    const r = regionOf[B.key(c)];
+    const size = r >= 0 ? sizes[r] : 1;
+    const food = Math.min(Infinity, ...state.motes.map(B.distFrom(c)));
+    if (size > bestSize || (size === bestSize && food < bestFood)) { best = dir; bestSize = size; bestFood = food; }
+  }
+  if (!best) return;
+  state.dir = best;
+  state.events.push({ type: 'handTurn', dir: best });
 }
 
 

@@ -1,0 +1,100 @@
+
+
+
+
+
+
+
+
+export const SWIPE_PX = 22;
+export const TAP_MS = 300;
+export const HOLD_MS = 350;
+export const PALM_PX = 56; 
+export const HAND_TOUCHES = 3;
+export const UNDO_MS = 250; 
+export const LINGER_MS = 900; 
+const PALM_PAD = 1.1;
+
+const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
+const horizontal = (d) => d === 'left' || d === 'right';
+
+
+
+
+
+
+export function chooseTurn(heading, dx, dy, slack = Infinity) {
+  const h = dx > 0 ? 'right' : 'left', v = dy > 0 ? 'down' : 'up';
+  const main = Math.abs(dx) > Math.abs(dy) ? h : v;
+  if (horizontal(main) !== horizontal(heading)) return main;
+  const side = horizontal(heading) ? v : h;
+  const across = Math.abs(horizontal(heading) ? dy : dx);
+  if (across >= slack) return side;
+  return main === OPPOSITE[heading] ? main : null;
+}
+
+export function createTouch({ onSteer = () => {}, onUndo = () => {} } = {}) {
+  const touches = new Map();
+  let lingering = [];
+  let lastSteer = -Infinity;
+
+  const size = (e) => Math.max(e.width || 0, e.height || 0);
+  function makeHand(t, now) {
+    if (t.hand) return;
+    t.hand = true;
+    if (t.steered && now - lastSteer < UNDO_MS) onUndo();
+  }
+  function classify(now) {
+    
+    const live = [...touches.values()];
+    if (live.filter((t) => t.touch).length >= HAND_TOUCHES) for (const t of live) if (t.touch) makeHand(t, now);
+    for (const t of live) if (t.touch && t.size >= PALM_PX) makeHand(t, now);
+  }
+
+  return {
+    down(e, now) {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, at: now, size: size(e),
+        touch: e.pointerType !== 'mouse', hand: false, steered: false });
+      classify(now);
+    },
+    move(e, now) {
+      const t = touches.get(e.pointerId);
+      if (!t) return;
+      t.x = e.clientX; t.y = e.clientY;
+      t.size = Math.max(t.size, size(e));
+      classify(now);
+      if (t.hand) return; 
+      const dx = t.x - t.ax, dy = t.y - t.ay;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return;
+      const first = !t.steered;
+      t.ax = t.x; t.ay = t.y; t.steered = true; 
+      lastSteer = now;
+      onSteer({ kind: 'swipe', dx, dy, x: t.x, y: t.y, first });
+    },
+    up(e, now) {
+      const t = touches.get(e.pointerId);
+      if (!t) return;
+      touches.delete(e.pointerId);
+      if (t.hand || t.steered || now - t.at > TAP_MS) return;
+      onSteer({ kind: 'tap', dx: 0, dy: 0, x: t.x, y: t.y, first: true });
+    },
+    cancel(e, now) {
+      const t = touches.get(e.pointerId);
+      if (!t) return;
+      touches.delete(e.pointerId);
+      
+      if (t.hand) lingering.push({ x: t.x, y: t.y, size: t.size, until: now + LINGER_MS });
+    },
+    clear() { touches.clear(); lingering = []; },
+    
+    hands(now, minR) {
+      lingering = lingering.filter((l) => l.until > now);
+      for (const t of touches.values()) {
+        
+        if (t.touch && !t.hand && !t.steered && now - t.at >= HOLD_MS) t.hand = true;
+      }
+      return [...[...touches.values()].filter((t) => t.hand), ...lingering]
+        .map((t) => ({ x: t.x, y: t.y, r: Math.max(minR, (t.size / 2) * PALM_PAD) }));
+    },
+  };
+}

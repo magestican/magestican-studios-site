@@ -1192,6 +1192,20 @@ export function createRenderer(canvas, { search = '' } = {}) {
     for (const J of jellies) J.seen = false;
   }
 
+  
+  const pickP = new THREE.Vector3(), pickN = new THREE.Vector3(), pickE = new THREE.Vector3();
+  function screenOf(state, c) {
+    if (onCube(state)) {
+      const s = Cube.surfacePoint(c), n = Cube.normalOf(c);
+      pickP.set(s.x, s.y, s.z).applyQuaternion(world.quaternion).add(world.position);
+      pickN.set(n.x, n.y, n.z).applyQuaternion(world.quaternion);
+      if (pickN.dot(pickE.copy(camera.position).sub(pickP).normalize()) < 0.2) return null;
+    } else pickP.set(cellX(c.x), 0, cellZ(c.y));
+    pickP.project(camera);
+    const box = canvas.getBoundingClientRect();
+    return { x: box.left + (pickP.x + 1) / 2 * box.width, y: box.top + (1 - pickP.y) / 2 * box.height };
+  }
+
   resize();
-  return { frame, onEvents, setDepth, resize, measure, reset, showGhostLoop, renderer };
+  return { screenOf, frame, onEvents, setDepth, resize, measure, reset, showGhostLoop, renderer };
 }

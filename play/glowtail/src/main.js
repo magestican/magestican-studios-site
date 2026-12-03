@@ -9,7 +9,8 @@
 
 import './lang.js'; 
 import { t, tv } from '../../../web-engine/i18n/tr.js';
-import { createState, enqueue, step, tickMs, enterNextDepth } from './sim.js';
+import { createState, enqueue, turnBack, boardOf, DIRS, step, tickMs, enterNextDepth } from './sim.js';
+import { createTouch, chooseTurn } from './touch.js';
 import { DEPTHS } from './depths.js';
 import { dateKey, seedFor, bestKey } from './daily.js';
 import { titleRecord, deeperOf } from './titleRecord.js';
@@ -92,20 +93,79 @@ addEventListener('keydown', (e) => {
 });
 
 
-let touch = null;
-const SWIPE_PX = 22;
-canvas.addEventListener('pointerdown', (e) => { touch = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
-canvas.addEventListener('pointermove', (e) => {
-  if (!touch || e.pointerId !== touch.id || !running || paused) return;
-  const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return;
-  const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-  enqueue(state, dir);
-  touch.x = e.clientX; touch.y = e.clientY;
+
+const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
+const ARROW_DEG = { up: 0, right: 90, down: 180, left: 270 };
+const TAP_SLACK_CELLS = 1.5; 
+function chevron(x, y, dir) { 
+  const el = document.createElement('div');
+  el.className = 'turnMark';
+  el.style.cssText = `left:${x}px;top:${y}px;--deg:${ARROW_DEG[dir]}deg`;
+  document.body.append(el);
+  setTimeout(() => el.remove(), 450);
+}
+
+function cellPx() {
+  const head = state.snake[0];
+  const p = view.screenOf(state, head);
+  let px = Infinity; 
+  for (const dir of p ? Object.keys(DIRS) : []) {
+    const n = boardOf(state).next(head, state.frame, dir);
+    const q = n && !n.crossed && view.screenOf(state, n.cell);
+    const d = q ? Math.hypot(q.x - p.x, q.y - p.y) : 0;
+    if (d > 4) px = Math.min(px, d);
+  }
+  return Number.isFinite(px) ? px : 22;
+}
+const touch = createTouch({
+  onSteer(g) {
+    if (!running || paused || state.phase !== 'play') return;
+    const heading = state.queue.length ? state.queue[state.queue.length - 1] : state.dir;
+    let { dx, dy } = g, slack;
+    if (g.kind === 'tap') {
+      const head = view.screenOf(state, state.snake[0]);
+      if (!head) return;
+      dx = g.x - head.x; dy = g.y - head.y;
+      const cell = cellPx();
+      if (Math.hypot(dx, dy) < cell * 0.7) return; 
+      slack = cell * TAP_SLACK_CELLS;
+    } else slack = g.first ? Math.max(14, Math.max(Math.abs(dx), Math.abs(dy)) * 0.5) : Infinity;
+    const dir = chooseTurn(heading, dx, dy, slack);
+    if (dir && (dir === OPPOSITE[heading] ? turnBack(state) : enqueue(state, dir))) chevron(g.x, g.y, dir);
+  },
+  onUndo() { state.queue.length = 0; },
 });
-const endTouch = () => { touch = null; };
-canvas.addEventListener('pointerup', endTouch);
-canvas.addEventListener('pointercancel', endTouch);
+canvas.addEventListener('pointerdown', (e) => { if (running && !paused) touch.down(e, performance.now()); });
+canvas.addEventListener('pointermove', (e) => { if (running && !paused) touch.move(e, performance.now()); });
+canvas.addEventListener('pointerup', (e) => touch.up(e, performance.now()));
+canvas.addEventListener('pointercancel', (e) => touch.cancel(e, performance.now()));
+canvas.addEventListener('contextmenu', (e) => e.preventDefault()); 
+
+
+const handMarks = [];
+function syncHands(now) {
+  const hands = running && !paused ? touch.hands(now, cellPx() * 1.2) : [];
+  while (handMarks.length < hands.length) {
+    const el = document.createElement('div');
+    el.className = 'handMark';
+    document.body.append(el);
+    handMarks.push(el);
+  }
+  handMarks.forEach((el, i) => {
+    const h = hands[i];
+    el.hidden = !h;
+    if (h) el.style.cssText = `left:${h.x}px;top:${h.y}px;--r:${h.r}px`;
+  });
+  state.hands = null;
+  if (!hands.length) return;
+  state.hands = new Map();
+  const B = boardOf(state);
+  for (let k = 0; k < B.size; k++) {
+    const c = B.cell(k);
+    const p = view.screenOf(state, c);
+    if (p && hands.some((h) => Math.hypot(p.x - h.x, p.y - h.y) <= h.r)) state.hands.set(k, c);
+  }
+}
 
 
 let padLast = '';
@@ -290,6 +350,7 @@ function start() {
   view.setDepth(state.depth, true);
   acc = 0; timeScale = 1; descendAt = 0;
   running = true; paused = false;
+  touch.clear();
   show(null);
   if (mode === 'daily') banner(t('Today\'s dive'), ghost ? t('{date} - race your ghost', { date: dateKey(runDay) }) : dateKey(runDay));
   else banner(state.mode === 'classic' ? t('Classic') : tv(state.depth.name), state.mode === 'classic' ? t('Wrap board - eat, grow, circle') : t('Depth {n} of {total}', { n: state.depthIndex + 1, total: DEPTHS.length }));
@@ -300,6 +361,7 @@ function start() {
 function togglePause() {
   if (!running) return;
   paused = !paused;
+  touch.clear();
   ui.play(paused ? 'pause' : 'resume');
   show(paused ? 'pause' : null);
 }
@@ -352,6 +414,7 @@ function handle(events) {
       if (timeScale >= 1) { timeScale = 0.55; slowUntil = performance.now() + 220; } 
       vibrate(8);
     }
+    if (e.type === 'handTurn') vibrate(6);
     if (e.type === 'flinch') vibrate(6); 
     if (e.type === 'encircle') {
       popup(e.count > 1 ? t('CIRCLED x{n}  +{points}', { n: e.count, points: e.points.toLocaleString() }) : t('CIRCLED  +{points}', { points: e.points }), 'big');
@@ -426,6 +489,7 @@ function loop(now) {
   const dtReal = Math.min(0.05, (now - last) / 1000);
   last = now;
   pollPad();
+  syncHands(now);
   if (timeScale < 1 && now > slowUntil) timeScale = Math.min(1, timeScale + 0.08);
   const dt = dtReal * timeScale;
   if (running && !paused) {
