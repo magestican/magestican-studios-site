@@ -120,6 +120,14 @@ export class Block {
     this.depth = new Int32Array(n);
     this.queue = new Int32Array(n);
     this.queued = 0;
+    this.linkAt = new Int32Array(n + 1);          
+    this.linkTo = new Int32Array(n * 6);
+    this.linkBond = new Int32Array(n * 6);
+    this.linkWay = new Uint8Array(n * 6);         
+    this.linkEpoch = -1;
+    this.floodEpoch = -1;
+    this.floodRoots = -1;
+    this.parents = new Uint8Array(n);             
     this.bondCount = new Uint8Array(n);
     this.f = new Float32Array(n * 3);
     this.m = new Float32Array(n * 3);
@@ -213,6 +221,21 @@ export class Block {
     if (z > 0 && this.bond[(i - nxy) * 3 + 2] >= 0) fn(i - nxy, (i - nxy) * 3 + 2, 2, -1);
   }
 
+  
+  
+  
+  links() {
+    if (this.linkEpoch === this.bondEpoch) return;
+    const { linkAt, linkTo, linkBond, linkWay, n } = this;
+    let at = 0;
+    for (let i = 0; i < n; i++) {
+      linkAt[i] = at;
+      this.eachBond(i, (j, k, axis, dir) => { linkTo[at] = j; linkBond[at] = k; linkWay[at] = axis * 2 + (dir > 0 ? 1 : 0); at++; });
+    }
+    linkAt[n] = at;
+    this.linkEpoch = this.bondEpoch;
+  }
+
   exposed(i) {
     const [x, y, z] = this.xyz(i);
     return !this.at(x + 1, y, z) || !this.at(x - 1, y, z) || !this.at(x, y + 1, z)
@@ -244,7 +267,8 @@ export class Block {
 
   
   flood() {
-    const { depth, queue, n } = this;
+    this.links();
+    const { depth, queue, n, linkAt, linkTo, parents, bondCount } = this;
     depth.fill(-1);
     let head = 0, tail = 0;
     
@@ -254,19 +278,28 @@ export class Block {
     while (head < tail) {
       const i = queue[head++];
       const d = depth[i] + 1;
-      let bonds = 0;
-      this.eachBond(i, (j) => { bonds++; if (depth[j] < 0) { depth[j] = d; queue[tail++] = j; } });
-      this.bondCount[i] = bonds;
+      for (let e = linkAt[i]; e < linkAt[i + 1]; e++) { const j = linkTo[e]; if (depth[j] < 0) { depth[j] = d; queue[tail++] = j; } }
+      bondCount[i] = linkAt[i + 1] - linkAt[i];
     }
     this.queued = tail;
+    for (let q = 0; q < tail; q++) {
+      const i = queue[q];
+      let up = 0;
+      for (let e = linkAt[i]; e < linkAt[i + 1]; e++) if (depth[linkTo[e]] === depth[i] - 1) up++;
+      parents[i] = up;
+    }
+    this.floodEpoch = this.bondEpoch;
+    this.floodRoots = this.roots();
   }
+
+  roots() { let t = 0; for (let i = 0; i < this.n; i++) if (this.kind[i] === TREASURE) t++; return t; }
 
   
   
   
   loads(gL, wL, aL, toGravities = 1 / 30) {
-    this.flood();
-    const { f, m, depth, queue, kind } = this;
+    if (this.floodEpoch !== this.bondEpoch || this.floodRoots !== this.roots()) this.flood();
+    const { f, m, depth, queue, kind, parents, linkAt, linkTo, linkBond, linkWay, util, tension, shear: shears, mu } = this;
     f.fill(0); m.fill(0);
     this.util.fill(0);
     let maxU = 0;
@@ -287,14 +320,14 @@ export class Block {
       const d = depth[i];
       if (d === 0) continue; 
 
-      let parents = 0;
-      this.eachBond(i, (j) => { if (depth[j] === d - 1) parents++; });
-      const share = 1 / parents;
+      const share = 1 / parents[i];
       const sFx = Fx * share, sFy = Fy * share, sFz = Fz * share;
       const passed = bendPassed(this.bondCount[i]);
       const sMx = Mx * share * passed, sMy = My * share * passed, sMz = Mz * share * passed;
-      this.eachBond(i, (j, k, axis, dir) => {
-        if (depth[j] !== d - 1) return;
+      for (let e = linkAt[i]; e < linkAt[i + 1]; e++) {
+        const j = linkTo[e];
+        if (depth[j] !== d - 1) continue;
+        const k = linkBond[e], axis = linkWay[e] >> 1, dir = linkWay[e] & 1 ? 1 : -1;
         const dx = axis === 0 ? dir : 0, dy = axis === 1 ? dir : 0, dz = axis === 2 ? dir : 0;
         
         const Fn = sFx * dx + sFy * dy + sFz * dz;
@@ -308,14 +341,14 @@ export class Block {
         const pull = Math.max(0, bend - Fn);
         const compress = Math.max(0, Fn);
         const width = this.widthOf(dir > 0 ? i : j, axis, k);
-        const u = Math.max(pull / (this.tension[k] * width), shear / (this.shear[k] * width + this.mu[k] * compress));
-        this.util[k] = u;
+        const u = Math.max(pull / (tension[k] * width), shear / (shears[k] * width + mu[k] * compress));
+        util[k] = u;
         if (u > maxU && kind[i] + kind[j] > 0) maxU = u;
         f[j * 3] += sFx; f[j * 3 + 1] += sFy; f[j * 3 + 2] += sFz;
         m[j * 3] += sMx + (-dy * sFz + dz * sFy);
         m[j * 3 + 1] += sMy + (-dz * sFx + dx * sFz);
         m[j * 3 + 2] += sMz + (-dx * sFy + dy * sFx);
-      });
+      }
     }
     this.maxUtil = maxU;
     return maxU;
@@ -329,7 +362,8 @@ export class Block {
   
   fatigue(dt, turning = true) {
     let broke = 0;
-    const { bond, util, over, depth } = this;
+    this.links();
+    const { bond, util, over, depth, linkAt, linkTo, linkBond } = this;
     this.ring = Math.max(0, this.ring - dt);
     
     
@@ -339,8 +373,9 @@ export class Block {
       const i = this.queue[q];
       const d = depth[i];
       if (d === 0) continue;
-      this.eachBond(i, (j, k) => {
-        if (depth[j] !== d - 1) return;
+      for (let e = linkAt[i]; e < linkAt[i + 1]; e++) {
+        const j = linkTo[e], k = linkBond[e];
+        if (depth[j] !== d - 1) continue;
         const u = util[k];
         if (u > FATIGUE_FROM && (turning || this.ring > 0 || u > 1)) {
           const inc = (u - FATIGUE_FROM) * FATIGUE_RATE * dt;
@@ -359,7 +394,7 @@ export class Block {
         const due = over[k] >= OVERLOAD_GRACE || bond[k] >= 1;
         const rank = bond[k] >= 1 ? Math.max(u, 1) : u;
         if (due && rank > worstU) { worstU = rank; worstK = k; worstI = i; worstJ = j; }
-      });
+      }
     }
     if (worstK >= 0) {
       bond[worstK] = -1; over[worstK] = 0; util[worstK] = 0;
@@ -450,7 +485,8 @@ export class Block {
     for (let c = 0; c < 3; c++) this.gRest[c] += (gL[c] - this.gRest[c]) * blend;
     const dgx = gL[0] - this.gRest[0], dgy = gL[1] - this.gRest[1], dgz = gL[2] - this.gRest[2];
     const wx = wL[0], wy = wL[1], wz = wL[2], ax = aL[0], ay = aL[1], az = aL[2];
-    const { u, v, kind, frozen, n } = this;
+    this.links();
+    const { u, v, kind, frozen, n, linkAt, linkTo } = this;
     const nx = this.nx, nxy = nx * this.ny;
     let moved = 0;
     for (let i = 0; i < n; i++) {
@@ -471,8 +507,9 @@ export class Block {
       const atRest = drive === 0 && frozen[i];
       if (atRest) continue;
 
-      let bonds = 0, sx = 0, sy = 0, sz = 0;
-      this.eachBond(i, (j) => { bonds++; sx += u[j * 3] - u[i3]; sy += u[j * 3 + 1] - u[i3 + 1]; sz += u[j * 3 + 2] - u[i3 + 2]; });
+      const bonds = linkAt[i + 1] - linkAt[i];
+      let sx = 0, sy = 0, sz = 0;
+      for (let e = linkAt[i]; e < linkAt[i + 1]; e++) { const j = linkTo[e] * 3; sx += u[j] - u[i3]; sy += u[j + 1] - u[i3 + 1]; sz += u[j + 2] - u[i3 + 2]; }
       
       const loose = 0.08 + (6 - bonds) / 6;
       const kick = drive > 0 ? mag * drive : 0;

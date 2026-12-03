@@ -12,6 +12,7 @@ import { PlateView } from './view.js';
 import { stringsFor, fill, count } from './strings.js';
 import { createBenchSound } from './sound.js';
 import { createLife, placeFor } from './life.js';
+import { createGovernor } from './quality.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import {
   TITLE_BUTTONS, MENU_BUTTONS, navKey, stepFocus, STEP, backAction, AIM_KEYS, aimStart, aimMove,
@@ -74,7 +75,7 @@ const isOpen = (level) => {
 };
 
 
-let view;
+let view, governor, drewLast = false;
 let game = null;
 let screen = 'title';
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -104,7 +105,7 @@ let aim = null;
 let aimOn = false;             
 let padAxes = [0, 0];          
 let menuReturn = null;         
-const stats = { tickMs: 0, tickWorst: 0, frameMs: 0, ticks: 0, frames: 0 };
+const stats = { tickMs: 0, tickWorst: 0, frameMs: 0, ticks: 0, frames: 0, drawn: 0 };
 const told = { drag: false, strike: false, strain: false, treasure: false, creak: false };
 
 const toldBasics = () => { if (matchMedia('(hover: hover)').matches) setHint(S.hintKeys, 9000); else setHint(''); };
@@ -1314,7 +1315,7 @@ addEventListener('gamepadconnected', () => { if (!padLoop) padLoop = requestAnim
 
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.1, (now - last) / 1000);
+  const gap = now - last, dt = Math.min(0.1, gap / 1000);
   last = now;
   if (!paused) life.frame(now);
   if ((screen !== 'title' && screen !== 'bench') || !game) return;
@@ -1387,8 +1388,12 @@ function frame(now) {
       turnedShow += a;
     }
   }
-  view.frame(dt);
+  const drew = view.frame(dt);
   const spent = performance.now() - t0;
+  
+  if (drewLast) governor.frame(gap, spent);
+  drewLast = drew;
+  stats.drawn += drew ? 1 : 0;
   stats.frameMs += (spent - stats.frameMs) * 0.05;
   stats.frames++;
 }
@@ -1398,6 +1403,7 @@ async function boot() {
   
   try { await document.fonts.load('52px "IM Fell English"'); } catch {  }
   view = new PlateView($('plate'));
+  governor = createGovernor({ deviceRatio: devicePixelRatio || 1, apply: (level) => view.setQuality(level) });
   seismo.canvas = $('seismo');
   seismo.g = seismo.canvas.getContext('2d');
 

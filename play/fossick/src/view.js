@@ -20,6 +20,10 @@ const MAX_DUST = 420;
 const CHIPS = 56;         
 const UP = new THREE.Vector3(0, 1, 0);
 const STILL = matchMedia('(prefers-reduced-motion: reduce)');
+
+
+const REDRAW_S = 0.25;
+const SAME = 5e-4;        
 const STRESS_HZ = 7;      
 
 const rgb = (hex) => {
@@ -518,6 +522,10 @@ export class PlateView {
     this.makeDust();
     this.lastStress = 0;
     this.time = 0;
+    this.idle = 0;
+    this.dirty = true;
+    this.maxPx = 2;
+    this.eye = new Float32Array(32);
     this.game = null;
     addEventListener('resize', () => this.resize());
     this.resize();
@@ -633,8 +641,47 @@ export class PlateView {
     this.refreshStructure();
     this.refreshStress();
     this.fitShadow();
+    this.drawn = new Float32Array(n * 16 + 4).fill(NaN);   
+    this.stressWas = NaN;
+    this.dirty = true;
     this.resize();
     this.syncCubes();
+  }
+
+  
+  setQuality({ px, shadow }) {
+    this.maxPx = px;
+    const base = this.coarse ? 1024 : 2048, size = Math.round(base * shadow);
+    if (size !== this.shadowSize) {
+      this.shadowSize = size;
+      this.shadowTarget.setSize(size, size);
+      this.shared.uShadowTexel.value = 1 / size;
+    }
+    this.resize();
+  }
+
+  
+  
+  moved() {
+    const a = this.cubes.instanceMatrix.array, was = this.drawn, q = this.game.q;
+    let turned = false;
+    for (let i = 0; i < a.length; i++) if (!(Math.abs(a[i] - was[i]) < SAME)) { turned = true; break; }
+    for (let c = 0; c < 4; c++) if (!(Math.abs(q[c] - was[a.length + c]) < SAME)) turned = true;
+    this.cast = turned || this.dirty || this.won > 0 || this.stick.visible;
+    if (this.cast || this.boom.visible || this.dustAlive) return true;
+    const P = this.camera.projectionMatrix.elements, W = this.camera.matrixWorld.elements;
+    for (let i = 0; i < 16; i++) if (Math.abs(P[i] - this.eye[i]) > 1e-5 || Math.abs(W[i] - this.eye[16 + i]) > 1e-4) return true;
+    return false;
+  }
+
+  remember() {
+    const a = this.cubes.instanceMatrix.array;
+    this.drawn.set(a);
+    this.drawn.set(this.game.q, a.length);
+    this.eye.set(this.camera.projectionMatrix.elements);
+    this.eye.set(this.camera.matrixWorld.elements, 16);
+    this.dirty = false;
+    this.idle = 0;
   }
 
   clearGame() {
@@ -749,6 +796,7 @@ export class PlateView {
   setStick(at, left = null) {
     const g = this.stick;
     if (!g) return;
+    if (g.visible !== !!at) this.dirty = true;
     g.visible = !!at;
     if (!at) return;
     const n = [0, 0, 0];
@@ -923,6 +971,7 @@ export class PlateView {
       this.exposedCache[i] = b.kind[i] && (b.kind[i] === TREASURE || b.exposed(i)) ? 1 : 0;
     }
     this.occ.needsUpdate = true;
+    this.dirty = true;
     this.lastRock = b.rockLeft;
     this.lastTreasure = this.countTreasure();
     const fl = this.flags.array;
@@ -937,13 +986,14 @@ export class PlateView {
     const { game } = this, b = game.block;
     b.refreshDamage();
     const s = this.stress.array;
-    let worstRed = 0;
+    let worstRed = 0, sum = 0;
     for (let i = 0; i < b.n; i++) {
       if (!b.kind[i]) continue;
       if (b.kind[i] === TREASURE) {
         s[i * 3] = b.cracks[i] / 2;
         s[i * 3 + 1] = 0;
         s[i * 3 + 2] = 0;
+        sum += s[i * 3];
         continue;
       }
       let u = 0;
@@ -956,8 +1006,12 @@ export class PlateView {
       s[i * 3 + 1] = red;
       const full = MATERIALS[game.originalMat[i]].hp;
       s[i * 3 + 2] = full > 1 ? 1 - b.hp[i] / full : 0;
+      sum += d + red + s[i * 3 + 2];
     }
     this.worstRed = worstRed;
+    if (Math.abs(sum - this.stressWas) < 1e-3) return;
+    this.stressWas = sum;
+    this.dirty = true;
     this.stress.needsUpdate = true;
   }
 
@@ -999,7 +1053,7 @@ export class PlateView {
       a[m + 12] = px; a[m + 13] = py; a[m + 14] = pz; a[m + 15] = 1;
       if (!fl[i * 2]) { fl[i * 2] = 1; fl[i * 2 + 1] = 1; flagsChanged = true; }
     });
-    if (flagsChanged) this.flags.needsUpdate = true;
+    if (flagsChanged) { this.flags.needsUpdate = true; this.dirty = true; }
     this.cubes.instanceMatrix.needsUpdate = true;
   }
 
@@ -1019,9 +1073,10 @@ export class PlateView {
   resize() {
     const W = innerWidth, H = innerHeight;
     this.W = W; this.H = H;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.coarse ? 2 : 2));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.maxPx));
     this.renderer.setSize(W, H, false);
     this.dustPoints.material.uniforms.uPx.value = H * this.renderer.getPixelRatio() * 2;
+    this.dirty = true;
     this.applyCamera();
   }
 
@@ -1076,6 +1131,7 @@ export class PlateView {
     for (const i of rock) a[i] = 1;
     for (const i of blast) a[i] = 2;
     this.mark.needsUpdate = true;
+    this.dirty = true;
   }
 
   
@@ -1120,20 +1176,25 @@ export class PlateView {
 
   stepDust(dt) {
     const D = this.dust;
+    const was = this.dustAlive;
+    this.dustAlive = false;
     for (let i = 0; i < MAX_DUST; i++) {
       if (D.life[i] <= 0) continue;
       D.life[i] -= dt;
+      this.dustAlive = true;
       D.vel[i * 3 + 1] -= 9 * dt;
       D.pos[i * 3] += D.vel[i * 3] * dt; D.pos[i * 3 + 1] += D.vel[i * 3 + 1] * dt; D.pos[i * 3 + 2] += D.vel[i * 3 + 2] * dt;
       if (D.life[i] < 0) D.life[i] = 0;
     }
+    if (!was && !this.dustAlive) return;
     const g = this.dustPoints.geometry;
     g.attributes.position.needsUpdate = true; g.attributes.aLife.needsUpdate = true; g.attributes.aSize.needsUpdate = true;
   }
 
+  
   frame(dt) {
     const { game } = this;
-    if (!game) return;
+    if (!game) return false;
     this.time += dt;
     const k = Math.min(1, dt * 7);
     this.zoom += (this.zoomGoal - this.zoom) * k;
@@ -1144,6 +1205,7 @@ export class PlateView {
     if (this.knock < 0.002) this.knock = 0;
     this.applyCamera();
 
+    this.idle += dt;
     if (game.block.rockLeft !== this.lastRock || this.countTreasure() !== this.lastTreasure) this.refreshStructure();
     this.lastStress += dt;
     if (this.lastStress > 1 / STRESS_HZ) { this.lastStress = 0; this.refreshStress(); }
@@ -1153,8 +1215,16 @@ export class PlateView {
     this.stepWin(dt);
     this.stepBlast();
 
+    if (!this.moved() && this.idle < REDRAW_S) return false;
     const r = this.renderer;
     
+    if (this.cast) this.drawShadows(r);
+    r.render(this.scene, this.camera);
+    this.remember();
+    return true;
+  }
+
+  drawShadows(r) {
     this.outline.visible = this.bench.visible = this.dustPoints.visible = false;
     const ghostOn = this.ghost.visible;
     const boomOn = this.boom.visible;
@@ -1171,11 +1241,10 @@ export class PlateView {
     this.ghost.visible = ghostOn;
     this.boom.visible = boomOn;
     this.glory.visible = gloryOn; this.chipEdge.visible = chipsOn;
-    r.render(this.scene, this.camera);
   }
 
   
-  setGhost(strength) { if (this.ghostUniforms) this.ghostUniforms.uStrength.value = strength; }
+  setGhost(strength) { if (this.ghostUniforms) { this.ghostUniforms.uStrength.value = strength; this.dirty = true; } }
 }
 
 export const PAPER_COLOUR = PAPER;
