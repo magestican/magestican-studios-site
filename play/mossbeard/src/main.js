@@ -14,6 +14,7 @@ import { playBed, bedFor } from './ambience.js';
 import { TEXT } from './menuText.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
+import { drawProps } from './props.js';
 import { HeroSprite, heroFrame, heroBox, walkX, walkMs, HEIGHT, camTarget, camStep } from './hero.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
 import { Lights } from './lights.js';
@@ -226,10 +227,6 @@ function openRing(target, at) {
   ring.replaceChildren();
   ring.append(ringButton(TEXT.look, () => doAct({ verb: 'look', target })));
   ring.append(ringButton(TEXT.use, () => {
-    if (s.room === 'burrow' && target === 'door' && exitsFrom(s).find((e) => e.to === 'hollow')?.open) {
-      walkToSpot(target, () => go('hollow'));
-      return;
-    }
     walkToSpot(target, () => doAct({ verb: 'use', target }));
   }));
   if (s.flags.includes('have-hat')) {
@@ -368,6 +365,11 @@ function render() {
     drawNpcs();
     drawSpots();
     if (!still) paint.animate?.([{ opacity: 0 }, { opacity: 1 }], 220);
+  }
+  const things = `${s.room}:${s.flags.join()}`;
+  if ($('props').dataset.now !== things) {
+    $('props').dataset.now = things;
+    $('props').replaceChildren(...drawProps(s.room, s.flags, document, STAGE_W, STAGE_H));
   }
   $('stage').style.setProperty('--tint', art.tint);
   $('roomname').textContent = art.name;

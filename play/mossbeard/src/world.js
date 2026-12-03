@@ -23,8 +23,8 @@ export const SPELLS = Object.freeze(['glim', 'grow', 'mend']);
 
 
 export const EXITS = Object.freeze([
-  { from: 'burrow', to: 'hollow', needs: 'door-open', sfx: 'door_creak' },
-  { from: 'hollow', to: 'burrow', needs: null, sfx: 'door_creak' },
+  { from: 'burrow', to: 'hollow', needs: 'door-open', sfx: null },
+  { from: 'hollow', to: 'burrow', needs: null, sfx: null },
   { from: 'hollow', to: 'wood', needs: null },
   { from: 'wood', to: 'hollow', needs: null },
   { from: 'hollow', to: 'bridge', needs: null },
@@ -60,6 +60,7 @@ export const HOTSPOTS = Object.freeze({
 
 const ON_TOUCH = (sound) => Object.freeze({ look: sound, use: sound, talk: sound });
 export const TOUCH_SFX = Object.freeze({
+  'burrow:door': ON_TOUCH('door_creak'),
   'bridge:grimbold': ON_TOUCH('armour_creak'),
   'spire:bell': ON_TOUCH('bell_cracked'),
   'edge:stones': Object.freeze({ look: 'stone_hum' }),

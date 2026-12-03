@@ -1,0 +1,76 @@
+
+
+
+
+
+
+const prop = (hotspot, art, wide, tall, x, foot, w, more = {}) =>
+  Object.freeze({ hotspot, art, wide, tall, x, foot, w, h: (w * tall) / wide, ...more });
+
+const stone = (x, foot, w, flag, more = {}) =>
+  prop('stones', 'stones', 420, 651, x, foot, w, { look: [flag, 'mb-prop-woken'], dull: true, ground: true, ...more });
+
+export const PROPS = Object.freeze({
+  burrow: [
+    prop('hook', 'hat', 400, 457, 858, 232, 66, { not: 'have-hat', turn: 8 }),
+    prop('stool', 'stool', 400, 439, 812, 334, 56, { not: 'stool-moved', ground: true }),
+    prop('stool', 'stool', 400, 439, 866, 318, 54, { has: 'stool-moved', ground: true }),
+  ],
+  wood: [prop('stump', 'glowcaps', 400, 392, 744, 452, 106, { glow: true })],
+  bridge: [prop('shield', 'shield', 400, 449, 718, 440, 104, { ground: true, look: ['note-iron', 'mb-prop-shines'] })],
+  edge: [
+    stone(318, 374, 40, 'stone-root'),
+    stone(378, 388, 48, 'stone-iron', { flip: true }),
+    stone(438, 378, 43, 'stone-night'),
+    prop('vine', 'vine', 560, 582, 668, 509, 200, { flip: true, root: true, look: ['vine', 'mb-prop-green'] }),
+  ],
+  spire: [
+    prop('bell', 'bell', 320, 647, 224, 196, 74, { look: ['bell-rung', 'mb-prop-shines'], hang: true }),
+    prop('book', 'book', 400, 513, 702, 520, 56, { flat: true }),
+  ],
+});
+
+export const propSrc = (art) => `./assets/props/${art}/${art}.webp`;
+
+
+export const propsIn = (room, flags) =>
+  (PROPS[room] ?? []).filter((p) => (!p.has || flags.includes(p.has)) && (!p.not || !flags.includes(p.not)));
+
+
+export function propClasses(p, flags) {
+  const c = ['mb-prop'];
+  if (p.dull) c.push('mb-prop-asleep');
+  if (p.hang) c.push('mb-prop-hang');
+  if (p.root) c.push('mb-prop-root');
+  if (p.glow) c.push('mb-prop-lit');
+  if (p.flat) c.push('mb-prop-flat');
+  if (p.look && flags.includes(p.look[0])) c.push(p.look[1]);
+  return c;
+}
+
+
+export function drawProps(room, flags, doc, stageW, stageH) {
+  const pct = (v, of) => `${(v / of) * 100}%`;
+  const box = (el, left, top, w, h) => {
+    Object.assign(el.style, { left: pct(left, stageW), top: pct(top, stageH), width: pct(w, stageW), height: pct(h, stageH) });
+    return el;
+  };
+  return propsIn(room, flags).flatMap((p) => {
+    const out = [];
+    const extra = (cls, ...b) => {
+      const d = doc.createElement('div');
+      d.className = cls;
+      out.push(box(d, ...b));
+    };
+    if (p.ground) extra('mb-shade', p.x - p.w * 0.55, p.foot - 8, p.w * 1.1, 13);
+    if (p.glow) extra('mb-prop-glow', p.x - p.w * 0.7, p.foot - p.h * 1.25, p.w * 1.4, p.h * 0.9);
+    const img = doc.createElement('img');
+    img.alt = '';
+    img.src = propSrc(p.art);
+    img.onerror = () => img.remove();
+    img.className = propClasses(p, flags).join(' ');
+    if (p.flip || p.turn) img.style.transform = `${p.turn ? `rotate(${p.turn}deg)` : ''}${p.flip ? ' scaleX(-1)' : ''}`.trim();
+    out.push(box(img, p.x - p.w / 2, p.foot - p.h, p.w, p.h));
+    return out;
+  });
+}

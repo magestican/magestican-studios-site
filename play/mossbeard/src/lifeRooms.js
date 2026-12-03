@@ -35,7 +35,7 @@ export const LIFE = Object.freeze({
     ],
     unlit: [{ until: 'door-open', at: [[461, 247, 62, 52]] }], 
     pieces: [
-      from('smoke', [726, 52, 12, 4], { every: 1.3, life: 8, size: [26, 96], vx: -9, vy: -13, alpha: 0.5 }),
+      from('smoke', [726, 52, 12, 4], { every: 1, life: 8, size: [26, 110], vx: -5, vy: -7, alpha: 0.4 }),
       from('glow', [150, 350, 330, 130], { every: 1.1, life: 9, size: [10, 14], vx: 4, vy: -5, alpha: 0.9, wander: 26, blink: true }),
       from('glow', [632, 278, 50, 26], { every: 4.6, life: 9, size: [11, 15], vx: 1, vy: -2, alpha: 0.9, wander: 18, blink: true }), 
       from('mist', [90, 250, 120, 30], { every: 5, life: 16, size: [170, 240], vx: 8, vy: 0, alpha: 0.28 }),
@@ -57,10 +57,10 @@ export const LIFE = Object.freeze({
       at('fog', [560, 180, 70, 110], 0.8), at('fog', [300, 130, 70, 90], 0.7), at('fog', [300, 50, 110, 60], 0.5),
     ],
     pieces: [
-      from('smoke', [106, 34, 12, 3], { every: 1.1, life: 8, size: [20, 80], vx: 11, vy: -14, alpha: 0.5 }),
-      from('smoke', [393, 90, 8, 3], { every: 1.8, life: 7, size: [12, 52], vx: 9, vy: -11, alpha: 0.42 }),
-      from('smoke', [631, 172, 8, 3], { every: 1.5, life: 8, size: [14, 60], vx: 10, vy: -12, alpha: 0.46 }),
-      from('smoke', [848, 162, 8, 3], { every: 1.2, life: 8, size: [16, 66], vx: 10, vy: -13, alpha: 0.5 }),
+      from('smoke', [106, 34, 12, 3], { every: 0.9, life: 8, size: [24, 92], vx: 6, vy: -7, alpha: 0.5 }),
+      from('smoke', [393, 90, 8, 3], { every: 1.2, life: 7, size: [14, 60], vx: 4.5, vy: -5.5, alpha: 0.42 }),
+      from('smoke', [631, 172, 8, 3], { every: 1.1, life: 8, size: [18, 72], vx: 5, vy: -6, alpha: 0.46 }),
+      from('smoke', [848, 162, 8, 3], { every: 1, life: 8, size: [18, 76], vx: 5, vy: -6.5, alpha: 0.5 }),
       from('mist', [280, 130, 200, 30], { every: 6, life: 20, size: [150, 210], vx: 7, vy: 0, alpha: 0.2 }),
     ],
   },
@@ -119,8 +119,22 @@ export const LIFE = Object.freeze({
       from('glow', [490, 300, 190, 60], { every: 0.7, life: 8, size: [9, 13], vx: 1, vy: -5, alpha: 0.95, wander: 24, blink: true, if: 'ferry' }), 
     ],
   },
-  
-  hall: { wind: 0.3, drift: [0, 0.4], fields: [], pieces: [] },
+  hall: {
+    wind: 0.3,
+    drift: [0, 0.4],
+    fields: [
+      at('flame', [424, 319, 10, 15], 0.8), at('light', [424, 320, 62, 78], 1, 1), at('light', [440, 440, 70, 40], 0.4, 1), 
+      at('light', [846, 345, 60, 100], 0.35, 5), at('light', [695, 338, 34, 60], 0.3, 6), 
+      at('beam', [700, 40, 120, 120], 0.8, 3),
+      at('hang', [772, 235, 16, 60], 1.2), at('hang', [684, 230, 14, 40], 1), at('hang', [600, 215, 16, 34], 0.9), at('hang', [880, 70, 34, 76], 1.1), at('hang', [655, 60, 50, 60], 0.7),
+      at('sway', [140, 245, 46, 60], 0.5), at('sway', [215, 345, 24, 18], 0.8), at('sway', [270, 375, 60, 24], 0.6), at('sway', [855, 440, 50, 20], 0.8),
+      at('fog', [620, 345, 130, 90], 0.9), at('fog', [880, 250, 110, 120], 0.7), at('fog', [60, 180, 60, 120], 0.6),
+    ],
+    pieces: [
+      from('mist', [520, 400, 240, 30], { every: 3.6, life: 19, size: [180, 260], vx: 8, vy: -0.5, alpha: 0.28 }),
+      from('glow', [560, 180, 220, 200], { every: 1.4, life: 9, size: [8, 12], vx: 1, vy: -3, alpha: 0.85, wander: 30, blink: true }), 
+    ],
+  },
   edge: {
     wind: 1.2,
     drift: [1.2, -0.1],

@@ -4,7 +4,7 @@ export const LINES = Object.freeze({
  "look-burrow-hook": [
   {
    "who": "mossbeard",
-   "text": "My hat. Up there. Who hangs a wizard's hat that high? Ah. I do."
+   "text": "My spell hat, up on its hook. The one I have on only keeps the rain off."
   }
  ],
  "use-burrow-hook": [
@@ -22,7 +22,7 @@ export const LINES = Object.freeze({
  "hat-on": [
   {
    "who": "mossbeard",
-   "text": "There. Hat on, head sensible. Now I can do a bit of magic."
+   "text": "There. Spell hat on, rain hat underneath. Now I can do a bit of magic."
   }
  ],
  "look-burrow-stool": [
@@ -82,7 +82,7 @@ export const LINES = Object.freeze({
  "look-burrow-candle": [
   {
    "who": "mossbeard",
-   "text": "A candle with no flame. The door will not open in the dark. Old burrow rule."
+   "text": "A candle with no flame. No light, no path. Old burrow rule."
   }
  ],
  "use-burrow-candle": [
@@ -100,19 +100,19 @@ export const LINES = Object.freeze({
  "look-burrow-door": [
   {
    "who": "mossbeard",
-   "text": "My round door. It sticks shut until the candle burns."
+   "text": "My round door, left ajar again. The draught keeps the kettle company."
   }
  ],
  "use-burrow-door": [
   {
    "who": "mossbeard",
-   "text": "It will not budge. A burrow door only opens for a lit candle."
+   "text": "I only just came out. The path is the other way, under all that mist."
   }
  ],
  "blocked-burrow-hollow": [
   {
    "who": "mossbeard",
-   "text": "The door is shut. It wants the candle lit first."
+   "text": "The mist has eaten the path. It wants the candle lit first."
   }
  ],
  "look-hollow-burdock": [
@@ -930,7 +930,7 @@ export const LINES = Object.freeze({
  "no-hat": [
   {
    "who": "mossbeard",
-   "text": "Not without my hat. A wizard without a hat is just a short man with a beard."
+   "text": "Not in my rain hat. I need the spell hat, or I am just a short man with a beard."
   }
  ],
  "unknown-spell": [
@@ -966,7 +966,7 @@ export const LINES = Object.freeze({
  "hint-hat-1": [
   {
    "who": "mossbeard",
-   "text": "My hat is up on its hook. No hat, no magic."
+   "text": "My spell hat is up on its hook. No spell hat, no magic."
   }
  ],
  "hint-hat-2": [
@@ -978,13 +978,13 @@ export const LINES = Object.freeze({
  "hint-hat-3": [
   {
    "who": "mossbeard",
-   "text": "Push the stool under the hook, then take the hat."
+   "text": "Push the stool under the hook, then take the spell hat."
   }
  ],
  "hint-door-1": [
   {
    "who": "mossbeard",
-   "text": "The burrow door wants a light before it opens."
+   "text": "The mist will not give up the path without a light."
   }
  ],
  "hint-door-2": [

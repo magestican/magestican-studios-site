@@ -30,7 +30,7 @@ export const ROOMS_LAYOUT = Object.freeze({
       shelf: rect(645, 235, 57, 62), 
       oven: rect(703, 198, 94, 92), 
       hook: rect(810, 140, 90, 105), 
-      stool: rect(800, 300, 110, 70), 
+      stool: rect(800, 258, 103, 88), 
     },
     exits: { hollow: rect(110, 170, 160, 160) },
   },
@@ -83,30 +83,30 @@ export const ROOMS_LAYOUT = Object.freeze({
     exits: { hollow: rect(0, 120, 70, 300), hall: rect(860, 150, 140, 280) },
   },
   hall: {
-    walk: { y: 500, x0: 80, x1: 900 },
+    walk: { y: 525, x0: 80, x1: 780 },
     hotspots: {
-      queen: rect(360, 40, 300, 230),
-      threads: rect(300, 280, 420, 120),
-      'note-night': rect(740, 130, 150, 150),
+      queen: rect(530, 130, 240, 190),
+      threads: rect(530, 322, 240, 118), 
+      'note-night': rect(785, 205, 110, 130), 
     },
     exits: { mire: rect(0, 150, 70, 350) },
   },
   edge: {
     walk: { y: 520, x0: 80, x1: 600 },
     hotspots: {
-      stones: rect(290, 325, 180, 130), 
+      stones: rect(290, 300, 180, 95), 
       silverbough: rect(830, 280, 150, 200),
       chasm: rect(490, 320, 160, 175),
-      vine: rect(690, 70, 115, 250), 
+      vine: rect(655, 290, 118, 212), 
     },
     exits: { hollow: rect(0, 380, 70, 182), spire: rect(690, 0, 310, 60) },
   },
   spire: {
     walk: { y: 520, x0: 120, x1: 880 },
     hotspots: {
-      bell: rect(495, 95, 112, 155), 
+      bell: rect(175, 48, 98, 155), 
       hush: rect(650, 180, 220, 230), 
-      book: rect(640, 465, 115, 70), 
+      book: rect(640, 455, 115, 80), 
     },
     exits: {},
   },
@@ -123,7 +123,7 @@ export const NPCS = Object.freeze({
   wood: [npc('hound', 'bramble_hound', 640, 695, 540, 434, 300, true)],
   bridge: [npc('grimbold', 'grimbold', 640, 696, 520, 440, 310, true)],
   mire: [npc('gulp', 'old_gulp', 640, 664, 737, 446, 225, true)],
-  hall: [npc('queen', 'moth_queen', 640, 659, 510, 372, 340)],
+  hall: [npc('queen', 'moth_queen', 640, 659, 650, 440, 310)],
 });
 
 const HALF = 58; 

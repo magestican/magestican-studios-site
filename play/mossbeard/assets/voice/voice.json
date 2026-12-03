@@ -7,8 +7,8 @@
  "lines": {
   "look-burrow-hook-1": {
    "file": "look-burrow-hook-1.m4a",
-   "ms": 8703,
-   "text": "My hat. Up there. Who hangs a wizard's hat that high? Ah. I do."
+   "ms": 6308,
+   "text": "My spell hat, up on its hook. The one I have on only keeps the rain off."
   },
   "use-burrow-hook-1": {
    "file": "use-burrow-hook-1.m4a",
@@ -22,8 +22,8 @@
   },
   "hat-on-1": {
    "file": "hat-on-1.m4a",
-   "ms": 6448,
-   "text": "There. Hat on, head sensible. Now I can do a bit of magic."
+   "ms": 7285,
+   "text": "There. Spell hat on, rain hat underneath. Now I can do a bit of magic."
   },
   "look-burrow-stool-1": {
    "file": "look-burrow-stool-1.m4a",
@@ -72,8 +72,8 @@
   },
   "look-burrow-candle-1": {
    "file": "look-burrow-candle-1.m4a",
-   "ms": 7629,
-   "text": "A candle with no flame. The door will not open in the dark. Old burrow rule."
+   "ms": 6183,
+   "text": "A candle with no flame. No light, no path. Old burrow rule."
   },
   "use-burrow-candle-1": {
    "file": "use-burrow-candle-1.m4a",
@@ -87,18 +87,18 @@
   },
   "look-burrow-door-1": {
    "file": "look-burrow-door-1.m4a",
-   "ms": 5030,
-   "text": "My round door. It sticks shut until the candle burns."
+   "ms": 6174,
+   "text": "My round door, left ajar again. The draught keeps the kettle company."
   },
   "use-burrow-door-1": {
    "file": "use-burrow-door-1.m4a",
-   "ms": 5625,
-   "text": "It will not budge. A burrow door only opens for a lit candle."
+   "ms": 6041,
+   "text": "I only just came out. The path is the other way, under all that mist."
   },
   "blocked-burrow-hollow-1": {
    "file": "blocked-burrow-hollow-1.m4a",
-   "ms": 4835,
-   "text": "The door is shut. It wants the candle lit first."
+   "ms": 5471,
+   "text": "The mist has eaten the path. It wants the candle lit first."
   },
   "look-hollow-burdock-1": {
    "file": "look-hollow-burdock-1.m4a",
@@ -677,8 +677,8 @@
   },
   "no-hat-1": {
    "file": "no-hat-1.m4a",
-   "ms": 6711,
-   "text": "Not without my hat. A wizard without a hat is just a short man with a beard."
+   "ms": 7217,
+   "text": "Not in my rain hat. I need the spell hat, or I am just a short man with a beard."
   },
   "unknown-spell-1": {
    "file": "unknown-spell-1.m4a",
@@ -707,8 +707,8 @@
   },
   "hint-hat-1-1": {
    "file": "hint-hat-1-1.m4a",
-   "ms": 5172,
-   "text": "My hat is up on its hook. No hat, no magic."
+   "ms": 6031,
+   "text": "My spell hat is up on its hook. No spell hat, no magic."
   },
   "hint-hat-2-1": {
    "file": "hint-hat-2-1.m4a",
@@ -717,13 +717,13 @@
   },
   "hint-hat-3-1": {
    "file": "hint-hat-3-1.m4a",
-   "ms": 3648,
-   "text": "Push the stool under the hook, then take the hat."
+   "ms": 4045,
+   "text": "Push the stool under the hook, then take the spell hat."
   },
   "hint-door-1-1": {
    "file": "hint-door-1-1.m4a",
-   "ms": 3775,
-   "text": "The burrow door wants a light before it opens."
+   "ms": 3722,
+   "text": "The mist will not give up the path without a light."
   },
   "hint-door-2-1": {
    "file": "hint-door-2-1.m4a",

@@ -117,13 +117,13 @@ export function pieceAt(e, r, age, wind = 1) {
   if (e.piece === 'mist') turn = 0;
   if (e.floor && y > e.floor) y = e.floor;
   const size = e.size[0] + (e.size[1] - e.size[0]) * Math.sqrt(u);
-  const fade = Math.min(1, u / 0.18) * Math.min(1, (1 - u) / 0.45);
+  const fade = Math.min(1, u / (e.piece === 'smoke' ? 0.05 : 0.18)) * Math.min(1, (1 - u) / 0.45);
   const blink = e.blink ? 0.55 + 0.45 * Math.sin(age * 1.6 + r * 6.3) : 1;
   return { piece: e.piece, x, y, size, turn, alpha: Math.max(0, e.alpha * fade * blink) };
 }
 
 
-export const PIECES = Object.freeze({ smoke: 'light', mist: 'light', glow: 'light', sparks: 'light', leaf: 'cut', fleck: 'dot', rust: 'dot' });
+export const PIECES = Object.freeze({ smoke: 'cut', mist: 'cut', glow: 'cut', sparks: 'cut', leaf: 'cut', fleck: 'dot', rust: 'dot' });
 
 export function inShape(shape, x, y) {
   if (!Array.isArray(shape[0])) return ((x - shape[0]) / shape[2]) ** 2 + ((y - shape[1]) / shape[3]) ** 2 <= 1;
@@ -150,16 +150,7 @@ export function answerOf(room, x, y, kinds) {
 
 const DOTS = Object.freeze({ glow: ['255,214,110', 0.4], fleck: ['92,96,102', 0.8], rust: ['150,84,40', 0.85] });
 
-
-export function lightToAlpha(d) {
-  for (let i = 0; i < d.length; i += 4) {
-    const a = Math.max(d[i], d[i + 1], d[i + 2]);
-    for (let c = 0; c < 3; c++) d[i + c] = a ? Math.min(255, Math.round((d[i + c] * 255) / a)) : 0;
-    d[i + 3] = a;
-  }
-  return d;
-}
-export const pieceUrl = (p) => `./assets/life/${p}.webp`;
+export const pieceUrl = (p) => `./assets/life/${p}/${p}.webp`;
 
 
 const VERT = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }';
@@ -371,21 +362,9 @@ export class Pieces {
     for (const p of Object.keys(PIECES)) {
       if (PIECES[p] === 'dot') continue;
       const im = newImage();
-      im.onload = () => { this.art[p] = PIECES[p] === 'light' ? this.seeThrough(im, doc) : im; };
+      im.onload = () => { this.art[p] = im; };
       im.src = pieceUrl(p);
     }
-  }
-
-  seeThrough(im, doc) {
-    const c = doc.createElement('canvas');
-    c.width = im.naturalWidth;
-    c.height = im.naturalHeight;
-    const x = c.getContext('2d');
-    x.drawImage(im, 0, 0);
-    const d = x.getImageData(0, 0, c.width, c.height);
-    lightToAlpha(d.data);
-    x.putImageData(d, 0, 0);
-    return c;
   }
 
   
