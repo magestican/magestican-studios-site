@@ -6,7 +6,7 @@
 
 
 export const GRADES = Object.freeze(['mint', 'fine', 'worn']);
-export const LAYER_BASE = Object.freeze({ chalk: 20, limestone: 35, slate: 55, survey: 80, shale: 60, deep: 100, sand: 90, tomb: 140 });
+export const LAYER_BASE = Object.freeze({ chalk: 20, limestone: 35, slate: 55, survey: 80, shale: 60, deep: 100, sand: 90, tomb: 140, opal: 160, boulder: 220 });
 export const GRADE_FACTOR = Object.freeze({ worn: 1, fine: 1.5, mint: 2.5 });
 
 
@@ -21,6 +21,8 @@ export const TOOLS = Object.freeze([
   Object.freeze({ id: 'drill', price: 220 }),
   Object.freeze({ id: 'hammer', price: 400 }),
 ]);
+
+export const CHIP_COINS = 2;
 export const STICK_PRICE = 25;
 export const MAX_STICKS = 5;
 
@@ -29,6 +31,7 @@ export const PLACES = Object.freeze([
   Object.freeze({ id: 'home', ticket: 0 }),
   Object.freeze({ id: 'china', ticket: 150 }),
   Object.freeze({ id: 'egypt', ticket: 300 }),
+  Object.freeze({ id: 'australia', ticket: 500 }),
 ]);
 
 const num = (v, fallback = 0) => (Number.isFinite(v) ? v : fallback);
@@ -67,6 +70,9 @@ export function addFind(purse, id, grade) {
   row[grade]++;
   return { ...purse, finds: { ...purse.finds, [id]: row } };
 }
+
+
+export const addChips = (purse, n) => (whole(n) ? { ...purse, coins: purse.coins + whole(n) * CHIP_COINS } : purse);
 
 
 export function priceOf(purse, level, grade) {

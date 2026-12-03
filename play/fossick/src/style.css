@@ -332,10 +332,12 @@ button.spec-label:hover { background-color: #f5dc8a; }
 
 :root[data-place='china'] { --paper: #f2d0b0; --sheet: rgba(243, 205, 170, .62); }
 :root[data-place='egypt'] { --paper: #f0d790; --sheet: rgba(241, 216, 146, .62); }
+:root[data-place='australia'] { --paper: #efc3a6; --sheet: rgba(240, 196, 166, .62); }
 .places { display: flex; flex-direction: column; gap: 20px; flex: none; padding-bottom: 8px; }
 .place-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 20px 20px; background: #efe4c8; border: var(--edge) solid var(--ink); }
 .place-card[data-place='china'] { background: #f2d9bd; }
 .place-card[data-place='egypt'] { background: #f1dda0; }
+.place-card[data-place='australia'] { background: #f0cdb4; }
 .place-card h3 { margin: 0; font-size: 1.5rem; line-height: 1.1; }
 .place-card p { margin: 0; font-size: 1rem; line-height: 1.25; font-style: italic; color: var(--ink-soft); }
 .place-finds { display: grid; align-self: stretch; grid-template-columns: repeat(6, minmax(0, 44px)); gap: 8px; }

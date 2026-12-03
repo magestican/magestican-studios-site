@@ -61,14 +61,40 @@ const EGYPT = {
     { ankh: 'Ankh', scarab: 'Bọ hung', walkingwhale: 'Cá voi biết đi', seacow: 'Bò biển', sphinx: 'Mèo nhân sư', crocodile: 'Cá sấu' }),
 };
 
+
+const australia = (place, note, opal, boulder, opalNote, boulderNote, prize, chips, names) => ({ place, note, opal, boulder, opalNote, boulderNote, prize, chips: Object.freeze(chips), names });
+const AUSTRALIA = {
+  es: australia('Australia', 'Roca roja con vetas de ópalo que puedes vender.', 'Campo de ópalo', 'Ópalo en roca', 'El ópalo que sale entero con el pico es una esquirla. Lo más pesado lo rompe.', 'Nudos duros en la roca roja, con ópalo entre ellos.', 'Todos los hallazgos de Australia',
+    ['{n} esquirla de ópalo vendida por {m} monedas', '{n} esquirlas de ópalo vendidas por {m} monedas'],
+    { koala: 'Koala', kangaroo: 'Canguro', sealizard: 'Lagarto marino de ópalo', platypus: 'Ornitorrinco', thornylizard: 'Lagarto espinoso', wombat: 'Uómbat' }),
+  pt: australia('Austrália', 'Rocha vermelha com veios de opala que você pode vender.', 'Campo de opala', 'Opala na rocha', 'A opala que sai inteira com a picareta é uma lasca. Algo mais pesado a quebra.', 'Nós duros na rocha vermelha, com opala entre eles.', 'Todos os achados da Austrália',
+    ['{n} lasca de opala vendida por {m} moedas', '{n} lascas de opala vendidas por {m} moedas'],
+    { koala: 'Coala', kangaroo: 'Canguru', sealizard: 'Lagarto marinho de opala', platypus: 'Ornitorrinco', thornylizard: 'Lagarto espinhoso', wombat: 'Vombate' }),
+  tl: australia('Australia', 'Pulang bato na may mga ugat ng opal na maibebenta mo.', 'Bukid ng opal', 'Opal sa bato', 'Ang opal na buong nakuha ng piko ay isang tipak. Nababasag ito ng mas mabigat.', 'Matitigas na buko sa pulang bato, may opal sa pagitan.', 'Lahat ng tuklas sa Australia',
+    ['{n} tipak ng opal, naibenta sa {m} barya', '{n} tipak ng opal, naibenta sa {m} barya'],
+    { koala: 'Koala', kangaroo: 'Kanggaro', sealizard: 'Opal na butiking-dagat', platypus: 'Platipus', thornylizard: 'Matinik na butiki', wombat: 'Wombat' }),
+  ja: australia('オーストラリア', '売れるオパールの筋が走る、赤い岩。', 'オパールの原', '岩の中のオパール', 'つるはしで丸ごと取れたオパールは、かけらになります。重い道具では割れます。', '赤い岩のかたいこぶと、その間のオパール。', 'オーストラリアの発見ぜんぶ',
+    ['オパールのかけら{n}個が{m}コインで売れました', 'オパールのかけら{n}個が{m}コインで売れました'],
+    { koala: 'コアラ', kangaroo: 'カンガルー', sealizard: 'オパールの海トカゲ', platypus: 'カモノハシ', thornylizard: 'トゲトカゲ', wombat: 'ウォンバット' }),
+  ko: australia('호주', '팔 수 있는 오팔 줄기가 지나는 붉은 바위예요.', '오팔 벌판', '바위 속 오팔', '곡괭이로 온전히 캔 오팔은 조각이 돼요. 무거운 도구는 깨뜨려요.', '붉은 바위의 단단한 덩이와 그 사이의 오팔이에요.', '호주의 모든 발견',
+    ['오팔 조각 {n}개를 {m}코인에 팔았어요', '오팔 조각 {n}개를 {m}코인에 팔았어요'],
+    { koala: '코알라', kangaroo: '캥거루', sealizard: '오팔 바다도마뱀', platypus: '오리너구리', thornylizard: '가시도마뱀', wombat: '웜뱃' }),
+  id: australia('Australia', 'Batu merah dengan urat opal yang bisa kamu jual.', 'Ladang opal', 'Opal dalam batu', 'Opal yang terambil utuh dengan beliung menjadi kepingan. Alat berat memecahkannya.', 'Simpul keras di batu merah, dengan opal di antaranya.', 'Semua temuan di Australia',
+    ['{n} keping opal terjual seharga {m} koin', '{n} keping opal terjual seharga {m} koin'],
+    { koala: 'Koala', kangaroo: 'Kanguru', sealizard: 'Kadal laut opal', platypus: 'Platipus', thornylizard: 'Kadal berduri', wombat: 'Wombat' }),
+  vi: australia('Úc', 'Đá đỏ có những mạch opal mà bạn có thể bán.', 'Cánh đồng opal', 'Opal trong đá', 'Opal lấy nguyên khối bằng cuốc là một mảnh. Dụng cụ nặng làm nó vỡ.', 'Những cục cứng trong đá đỏ, xen giữa là opal.', 'Mọi phát hiện ở Úc',
+    ['{n} mảnh opal bán được {m} xu', '{n} mảnh opal bán được {m} xu'],
+    { koala: 'Gấu túi koala', kangaroo: 'Chuột túi', sealizard: 'Thằn lằn biển opal', platypus: 'Thú mỏ vịt', thornylizard: 'Thằn lằn gai', wombat: 'Gấu túi wombat' }),
+};
+
 export const TRAVEL_WORDS = Object.freeze(Object.fromEntries(Object.entries(FIRST).map(([code, t]) => {
-  const e = EGYPT[code];
+  const e = EGYPT[code], a = AUSTRALIA[code];
   return [code, Object.freeze({
-    travel: Object.freeze({ ...t.travel, places: Object.freeze({ ...t.travel.places, egypt: e.place }), placeNotes: Object.freeze({ ...t.travel.placeNotes, egypt: e.note }) }),
-    drawerNotes: Object.freeze({ ...t.drawerNotes, sand: e.sandNote, tomb: e.tombNote }),
-    drawers: Object.freeze({ ...t.drawers, sand: e.sand, tomb: e.tomb }),
-    prizes: Object.freeze({ ...t.prizes, egypt: e.prize }),
-    collections: Object.freeze({ ...t.collections, egypt: e.place }),
-    names: Object.freeze({ ...t.names, ...e.names }),
+    travel: Object.freeze({ ...t.travel, chips: a.chips, places: Object.freeze({ ...t.travel.places, egypt: e.place, australia: a.place }), placeNotes: Object.freeze({ ...t.travel.placeNotes, egypt: e.note, australia: a.note }) }),
+    drawerNotes: Object.freeze({ ...t.drawerNotes, sand: e.sandNote, tomb: e.tombNote, opal: a.opalNote, boulder: a.boulderNote }),
+    drawers: Object.freeze({ ...t.drawers, sand: e.sand, tomb: e.tomb, opal: a.opal, boulder: a.boulder }),
+    prizes: Object.freeze({ ...t.prizes, egypt: e.prize, australia: a.prize }),
+    collections: Object.freeze({ ...t.collections, egypt: e.place, australia: a.place }),
+    names: Object.freeze({ ...t.names, ...e.names, ...a.names }),
   })];
 })));

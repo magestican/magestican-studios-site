@@ -28,6 +28,8 @@ export const FLINT = 2;
 export const SLATE = 3;
 export const SHALE = 4;
 export const SANDSTONE = 5;
+export const REDROCK = 6;
+export const OPAL = 7;
 
 
 export const MATERIALS = Object.freeze([
@@ -37,6 +39,8 @@ export const MATERIALS = Object.freeze([
   Object.freeze({ tension: 34, shear: 15, mu: 0.5, hp: 1, shock: 1.1 }),  
   Object.freeze({ tension: 32, shear: 20, mu: 0.6, hp: 1, shock: 0.9 }),  
   Object.freeze({ tension: 30, shear: 22, mu: 0.8, hp: 1, shock: 0.6 }),  
+  Object.freeze({ tension: 32, shear: 24, mu: 0.8, hp: 1, shock: 0.8 }),  
+  Object.freeze({ tension: 28, shear: 20, mu: 0.7, hp: 1, shock: 0.8 }),  
 ]);
 
 const TREASURE_TENSION = 400;

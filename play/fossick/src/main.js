@@ -4,7 +4,7 @@
 import RAPIER from '../../../web-engine/vendor/rapier-0.14.0/rapier.es.js';
 import { Game, DT, REACH, FUSE, mul, conj, normalize } from './game.js';
 import { rotate } from './physics.js';
-import { purseOf, addFind, sell, buyTool, buyStick, useStick, buyTicket, canDig, PLACES, MAX_STICKS } from './economy.js';
+import { purseOf, addFind, addChips, CHIP_COINS, sell, buyTool, buyStick, useStick, buyTicket, canDig, PLACES, MAX_STICKS } from './economy.js';
 import { benchTools, nextTool, TOOL_KEYS, counterRows, shelfRows, cheatPurse } from './bag.js';
 import { COLLECTIONS, ABROAD, LEVELS, levelsOf, buildSpec } from './levels.js';
 import { TREASURE, ROCK, FATIGUE_FROM } from './structure.js';
@@ -709,7 +709,10 @@ function showLabel() {
     if (!had || GRADE_RANK[grade] > GRADE_RANK[had]) { save.best[level.id] = grade; writeSave(); }
   }
   
-  if (won && !inRoom) { keepPurse(addFind(save.purse, level.id, grade)); $('r-kept').textContent = fill(S.shop.kept, { name: S.names[level.id] }); }
+  if (won && !inRoom) { 
+    keepPurse(addChips(addFind(save.purse, level.id, grade), game.chips));
+    $('r-kept').textContent = [fill(S.shop.kept, { name: S.names[level.id] }), ...(game.chips ? [fill(S.travel.chips[game.chips === 1 ? 0 : 1], { n: game.chips, m: game.chips * CHIP_COINS })] : [])].join(' \u00b7 ');
+  }
   $('r-kept').hidden = !won || inRoom;
   
   
@@ -1341,7 +1344,7 @@ function frame(now) {
 
   const ev = game.drain();
   view.handle(ev);
-  for (const e of ev) if (e.type === 'dig') life.stir(0.35); else if (e.type === 'sheet' || e.type === 'pour' || e.type === 'freed') life.stir(0.7); else if (e.type === 'collapse' || e.type === 'blast') life.stir(1);
+  for (const e of ev) if (e.type === 'dig') life.stir(0.35); else if (e.type === 'sheet' || e.type === 'pour' || e.type === 'opal' || e.type === 'freed') life.stir(0.7); else if (e.type === 'collapse' || e.type === 'blast') life.stir(1);
 
   if (screen === 'bench') {
     sound.events(ev);

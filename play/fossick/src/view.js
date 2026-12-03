@@ -193,6 +193,22 @@ const CUBE_FRAG = `
         float e = cellEdge(uv * 3.6 + 9.0);
         float blob = smoothstep(0.1, 0.34, e + (vnoise(uv * 9.0) - 0.5) * 0.14);
         pat = blob * 0.82;
+      } else if (vMat > 6.5) {     // opal: milk white, broken into small pale flecks of colour that shift as the block turns
+        base = vec3(0.94, 0.93, 0.89);
+        vec2 p = uv * 4.2, g = floor(p);
+        float r = hash21(g + 5.7);
+        float lit = 0.5 + 0.5 * sin(r * 40.0 + vLocal.x * 0.6 + dot(N, vec3(5.0, 7.0, 3.0)));
+        vec3 play = r < 0.34 ? vec3(0.36, 0.74, 0.66) : r < 0.67 ? vec3(0.48, 0.60, 0.88) : vec3(0.90, 0.56, 0.62);
+        base = mix(base, play, 0.22 + 0.5 * lit * step(0.3, hash21(g + 1.9)));
+        float e = cellEdge(uv * 2.6 + 4.0);
+        pat = (1.0 - smoothstep(0.02, 0.02 + fwidth(uv.x) * 3.0 + 0.03, e)) * 0.34;
+      } else if (vMat > 5.5) {     // red desert rock: short broken dashes in wandering beds
+        base = vec3(0.86, 0.56, 0.40);
+        float along = isX ? vBlock.z : vBlock.x;
+        float y = (isY ? uv.y * 1.6 + uv.x * 0.3 : vBlock.y * 2.6) + (vnoise(vec2(along * 0.7, vBlock.y)) - 0.5) * 0.9;
+        float aa = fwidth(y) * 1.2;
+        float dash = step(0.42, hash21(vec2(floor(along * 1.7 + floor(y) * 0.37), floor(y))));
+        pat = (1.0 - smoothstep(0.04, 0.04 + aa + 0.03, abs(fract(y) - 0.5))) * dash * 0.55;
       } else if (vMat > 4.5) {     // dry sandstone: grains, and cross-beds that lean one way and then the other
         base = vec3(0.95, 0.82, 0.55);
         float along = (isX ? vBlock.z : vBlock.x), bedOf = floor((vBlock.y + 0.5) / 2.0);
@@ -1175,6 +1191,7 @@ export class PlateView {
       if (e.type === 'dig') { this.puff(e.x, e.y, e.z, e.mallet ? 22 : 12, 3.4, 0.16); this.knock = Math.max(this.knock, e.mallet ? 0.5 : 0.14); }
       else if (e.type === 'trickle') this.puff(e.x, e.y, e.z, 5, 0.5, 0.1);
       else if (e.type === 'pour') this.puff(e.x, e.y, e.z, 9, 1.4, 0.12);
+      else if (e.type === 'opal') this.puff(e.x, e.y, e.z, 16, 3, 0.1);
       else if (e.type === 'chip') { this.puff(e.x, e.y, e.z, 6, 2.4, 0.12); this.knock = Math.max(this.knock, 0.1); }
       else if (e.type === 'burst') { this.puff(e.x, e.y, e.z, 34, 6.5, 0.2); this.knock = Math.max(this.knock, 0.6 * e.strength); }
       else if (e.type === 'clack') { if (e.strength > 0.14) this.puff(e.x, this.game.floorY + 0.2, e.z, 3 + (e.strength * 10) | 0, 2, 0.13); this.knock = Math.max(this.knock, e.strength * e.size > 2 ? 0.34 : 0); }

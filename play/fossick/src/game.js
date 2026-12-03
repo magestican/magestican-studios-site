@@ -2,7 +2,7 @@
 
 
 
-import { Block, ROCK, TREASURE, MATERIALS, SHALE, SANDSTONE, EMPTY, STILL_SPEED } from './structure.js';
+import { Block, ROCK, TREASURE, MATERIALS, SHALE, SANDSTONE, OPAL, EMPTY, STILL_SPEED } from './structure.js';
 import { buildSpec } from './levels.js';
 import { LooseBodies, rotate, GRAVITY } from './physics.js';
 
@@ -103,6 +103,7 @@ export class Game {
     this.accum = 0;
     this.tremor = 0;
     this.fuse = null;
+    this.chips = 0; 
     this.sand = this.block.mat.some((m, i) => m === SANDSTONE && this.block.kind[i] === ROCK);
     this.trickle = new Map(); 
     this.run = new Map(); 
@@ -617,6 +618,12 @@ export class Game {
     }
     if (this.state !== 'play') return 'treasure';
     b.shock(i, shock, mallet ? 3.6 : 2.6, mallet ? 0.09 : 0.03);
+    
+    if (!mallet && b.mat[i] === OPAL) {
+      this.chips++;
+      const p = this.worldOf(i);
+      this.events.push({ type: 'opal', x: p[0], y: p[1], z: p[2], n: this.chips });
+    }
     this.knockOut(take, normal, mallet);
     return mallet ? 'mallet' : 'dig';
   }

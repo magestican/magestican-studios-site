@@ -15,6 +15,8 @@ export const T = Object.freeze({
   titleBlurb: 'A little treasure waits in every block of rock. Tap it free a cube at a time, and turn the block gently, because its weight shifts as you dig.',
   imprint: 'Made for careful hands.',
   drawerNotes: {
+    opal: 'Opal the pick takes whole is a chip. Heavier tools break it.',
+    boulder: 'Hard knots in the red rock, and opal between them.',
     chalk: 'Soft rock. Tap, turn and mind the weight.',
     limestone: 'Harder beds, and a mallet for those in a hurry.',
     slate: 'Brittle seams and long overhangs.',
@@ -107,7 +109,7 @@ export const T = Object.freeze({
   prizes: {
     first: 'First find', mint: 'Mint condition', chalk: 'Soft rock cleared', limestone: 'Hard rock cleared',
     slate: 'Brittle rock cleared', survey: 'Hidden treasure cleared', favourites: 'Every favourite',
-    fossils: 'Every fossil', allMint: 'A Mint cabinet', china: 'Every find in China', egypt: 'Every find in Egypt',
+    fossils: 'Every fossil', allMint: 'A Mint cabinet', china: 'Every find in China', egypt: 'Every find in Egypt', australia: 'Every find in Australia',
   },
 
   
@@ -130,12 +132,13 @@ export const T = Object.freeze({
   travel: {
     title: 'Travel', sub: 'Every place has its own rock and its own treasures.',
     buy: 'Ticket for {n}', go: 'Go there', here: 'You are here',
-    places: { home: 'England', china: 'China', egypt: 'Egypt' },
-    placeNotes: { home: 'Chalk, limestone and slate, where every digger starts.', china: 'Paper shale that lifts in whole sheets.', egypt: 'Dry sandstone that pours away with nothing under it.' },
+    places: { home: 'England', china: 'China', egypt: 'Egypt', australia: 'Australia' },
+    chips: ['{n} opal chip sold for {m} coins', '{n} opal chips sold for {m} coins'],
+    placeNotes: { home: 'Chalk, limestone and slate, where every digger starts.', china: 'Paper shale that lifts in whole sheets.', egypt: 'Dry sandstone that pours away with nothing under it.', australia: 'Red rock with veins of opal you can sell.' },
   },
 
-  collections: { favourites: 'Favourites', fossils: 'Fossils', china: 'China', egypt: 'Egypt' },
-  drawers: { chalk: 'Soft rock', limestone: 'Hard rock', slate: 'Brittle rock', survey: 'Hidden treasure', shale: 'Paper shale', deep: 'Deep shale', sand: 'Dry sandstone', tomb: 'Tomb courses' },
+  collections: { favourites: 'Favourites', fossils: 'Fossils', china: 'China', egypt: 'Egypt', australia: 'Australia' },
+  drawers: { chalk: 'Soft rock', limestone: 'Hard rock', slate: 'Brittle rock', survey: 'Hidden treasure', shale: 'Paper shale', deep: 'Deep shale', sand: 'Dry sandstone', tomb: 'Tomb courses', opal: 'Opal field', boulder: 'Boulder opal' },
   names: {
     heart: 'Heart', duck: 'Rubber duck', icecream: 'Ice cream',
     cat: 'Cat', cupcake: 'Cupcake', teddy: 'Teddy bear',
@@ -149,6 +152,8 @@ export const T = Object.freeze({
     longneck: 'Long-necked lizard', plumed: 'Feathered dinosaur', dragon: 'Jade dragon',
     ankh: 'Ankh', scarab: 'Scarab', walkingwhale: 'Walking whale',
     seacow: 'Sea cow', sphinx: 'Sphinx cat', crocodile: 'Crocodile',
+    koala: 'Koala', kangaroo: 'Kangaroo', sealizard: 'Opal sea lizard',
+    platypus: 'Platypus', thornylizard: 'Thorny lizard', wombat: 'Wombat',
   },
 });
 
