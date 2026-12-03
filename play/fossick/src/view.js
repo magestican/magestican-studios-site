@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { TREASURE, ROCK, MATERIALS, FATIGUE_FROM } from './structure.js';
 import { rotate } from './physics.js';
+import { Packer, perCube } from './pack.js';
 
 const PAPER = '#efe4c8';
 const INK = '#2b1c10';
@@ -578,19 +579,24 @@ export class PlateView {
       fox[i] = survey || kind[i] ? 0 : near[i] === 1 ? 0.8 : near[i] === 2 ? 0.28 : 0;
       if (survey) { clue[i * 3] = b.countAlong(x, y, z, 0); clue[i * 3 + 1] = b.countAlong(x, y, z, 1); clue[i * 3 + 2] = b.countAlong(x, y, z, 2); }
     }
-    const inst = (a, k) => new THREE.InstancedBufferAttribute(a, k);
-    geo.setAttribute('aCell', inst(cell, 3));
-    geo.setAttribute('aKind', inst(kind, 1));
-    geo.setAttribute('aTone', inst(tones, 1));
-    geo.setAttribute('aMat', inst(mat, 1));
-    geo.setAttribute('aFox', inst(fox, 1));
-    geo.setAttribute('aClue', inst(clue, 3));
-    this.stress = inst(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
-    this.flags = inst(new Float32Array(n * 2), 2).setUsage(THREE.DynamicDrawUsage);
-    geo.setAttribute('aStress', this.stress);
-    geo.setAttribute('aFlags', this.flags);
-    this.mark = inst(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage);
-    geo.setAttribute('aMark', this.mark);
+    this.values = [];
+    const inst = (name, array, size, usage) => {
+      const v = perCube(array, size);
+      v.attribute = new THREE.InstancedBufferAttribute(v.out, size);
+      if (usage) v.attribute.setUsage(usage);
+      geo.setAttribute(name, v.attribute);
+      this.values.push(v);
+      return v;
+    };
+    inst('aCell', cell, 3);
+    inst('aKind', kind, 1);
+    inst('aTone', tones, 1);
+    inst('aMat', mat, 1);
+    inst('aFox', fox, 1);
+    inst('aClue', clue, 3);
+    this.stress = inst('aStress', new Float32Array(n * 3), 3, THREE.DynamicDrawUsage);
+    this.flags = inst('aFlags', new Float32Array(n * 2), 2, THREE.DynamicDrawUsage);
+    this.mark = inst('aMark', new Float32Array(n), 1, THREE.DynamicDrawUsage);
     this.marked = '|';
     this.occData = new Uint8Array(n);
     this.occ = new THREE.Data3DTexture(this.occData, b.nx, b.ny, b.nz);
@@ -610,6 +616,8 @@ export class PlateView {
       uSurvey: { value: survey ? 1 : 0 },
     };
     const material = new THREE.ShaderMaterial({ vertexShader: CUBE_VERT, fragmentShader: CUBE_FRAG, uniforms: this.uniforms });
+    this.packer = new Packer(n);
+    this.places = new Float32Array(n * 16);   
     this.cubes = new THREE.InstancedMesh(geo, material, n);
     this.cubes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.cubes.frustumCulled = false;
@@ -663,7 +671,7 @@ export class PlateView {
   
   
   moved() {
-    const a = this.cubes.instanceMatrix.array, was = this.drawn, q = this.game.q;
+    const a = this.places, was = this.drawn, q = this.game.q;
     let turned = false;
     for (let i = 0; i < a.length; i++) if (!(Math.abs(a[i] - was[i]) < SAME)) { turned = true; break; }
     for (let c = 0; c < 4; c++) if (!(Math.abs(q[c] - was[a.length + c]) < SAME)) turned = true;
@@ -675,7 +683,7 @@ export class PlateView {
   }
 
   remember() {
-    const a = this.cubes.instanceMatrix.array;
+    const a = this.places;
     this.drawn.set(a);
     this.drawn.set(this.game.q, a.length);
     this.eye.set(this.camera.projectionMatrix.elements);
@@ -1018,7 +1026,7 @@ export class PlateView {
   
   syncCubes() {
     const { game } = this, b = game.block;
-    const a = this.cubes.instanceMatrix.array;
+    const a = this.places;
     const [qx, qy, qz, qw] = game.q;
     const xx = qx * qx, yy = qy * qy, zz = qz * qz, xy = qx * qy, xz = qx * qz, yz = qy * qz, wx = qw * qx, wy = qw * qy, wz = qw * qz;
     const r00 = 1 - 2 * (yy + zz), r01 = 2 * (xy - wz), r02 = 2 * (xz + wy);
@@ -1054,7 +1062,14 @@ export class PlateView {
       if (!fl[i * 2]) { fl[i * 2] = 1; fl[i * 2 + 1] = 1; flagsChanged = true; }
     });
     if (flagsChanged) { this.flags.needsUpdate = true; this.dirty = true; }
-    this.cubes.instanceMatrix.needsUpdate = true;
+  }
+
+  
+  packCubes() {
+    const placed = this.cubes.instanceMatrix;
+    for (const v of this.packer.pack(this.places, placed.array, this.values)) v.attribute.needsUpdate = true;
+    placed.needsUpdate = true;
+    this.cubes.count = this.outline.count = this.ghost.count = this.packer.count;
   }
 
   syncCradle() {
@@ -1216,6 +1231,7 @@ export class PlateView {
     this.stepBlast();
 
     if (!this.moved() && this.idle < REDRAW_S) return false;
+    this.packCubes();
     const r = this.renderer;
     
     if (this.cast) this.drawShadows(r);
