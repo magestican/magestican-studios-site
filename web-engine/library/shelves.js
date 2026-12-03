@@ -16,7 +16,8 @@ export function matches(tile, query, chip, favSet) {
   if (chip && chip !== 'all' && chip !== 'fav' && !tile.chips.includes(chip)) return false;
   const q = fold(query);
   if (!q) return true;
-  return fold(`${tile.text} ${tile.alt}`).includes(q);
+  const hay = fold(`${tile.text} ${tile.alt}`);
+  return q.split(/\s+/).every((w) => hay.includes(w));
 }
 
 

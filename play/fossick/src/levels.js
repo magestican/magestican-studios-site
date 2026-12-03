@@ -5,7 +5,7 @@
 
 
 
-import { ROCK, TREASURE, CHALK, LIMESTONE, FLINT, SLATE, SHALE } from './structure.js';
+import { ROCK, TREASURE, CHALK, LIMESTONE, FLINT, SLATE, SHALE, SANDSTONE } from './structure.js';
 
 class Shape {
   constructor(nx, ny, nz) { this.size = [nx, ny, nz]; this.cells = new Set(); this.tones = new Map(); }
@@ -73,6 +73,9 @@ const knots = (seed) => (x, y, z) => {
 };
 const slate = () => SLATE;
 const shale = () => SHALE;
+const sandstone = () => SANDSTONE;
+
+const courses = (x, y) => (y % 3 === 2 ? LIMESTONE : SANDSTONE);
 
 
 
@@ -467,6 +470,66 @@ const dragon = () => picture([11, 11, 9], 1, [
 ]);
 
 
+const scarab = () => picture([11, 9, 5], 1, [
+  '.o.....o.',
+  '.o#####o.',
+  '..##x##..',
+  'o###x###o',
+  '.o##x##o.',
+  'o###x###o',
+  '.o.###.o.',
+]);
+const ankh = () => picture([7, 11, 5], 0, [
+  '.###.',
+  '.#.#.',
+  '.#.#.',
+  '.###.',
+  'ooooo',
+  '..#..',
+  '..#..',
+  '..#..',
+]);
+const sphinx = () => picture([11, 11, 7], 1, [
+  '.#..#.....',
+  '.####.....',
+  'o#x##o....',
+  'o####o....',
+  'oo##oo....',
+  '.######.o.',
+  '.#######oo',
+  '.########o',
+  '##########',
+  '####.#####',
+]);
+
+const walkingwhale = () => picture([11, 9, 7], 1, [
+  '..........#',
+  '...#####.##',
+  '.#x########',
+  '##########.',
+  '.#oo#####..',
+  '...#..#.#..',
+  '..##.##.##.',
+]);
+const seacow = () => picture([11, 9, 7], 2, [
+  '...####....',
+  '.########..',
+  '#x########.',
+  '###########',
+  '.oo#####.##',
+  '..oo..o....',
+]);
+
+const crocodile = () => picture([11, 9, 7], 1, [
+  '..o.o.o....',
+  '.x#######..',
+  '###########',
+  'o.o########',
+  '###.####.##',
+  '...##..##..',
+]);
+
+
 
 const EYE = '#2b1c10';
 const PINK = '#ec6f9c';
@@ -485,6 +548,10 @@ const OCHRE = '#d98a0b';
 const VIOLET = '#6a35b5';
 const JADE = '#1f8f5f';
 const RUST = '#b4541f';
+const LAPIS = '#1c4fa8';
+const FAIENCE = '#12949c';
+const GOLD = '#d9a017';
+const NILE = '#4d7d34';
 
 
 
@@ -582,6 +649,27 @@ const CHINA_DRAWERS = Object.freeze([
   }),
 ]);
 
+
+
+const EGYPT_DRAWERS = Object.freeze([
+  Object.freeze({
+    id: 'sand',
+    levels: Object.freeze([
+      { id: 'ankh', shape: ankh, mat: sandstone, pigment: LAPIS, accent: GOLD, mallet: true, pad: 0 },
+      { id: 'scarab', shape: scarab, mat: sandstone, pigment: FAIENCE, accent: LAPIS, eye: GOLD, mallet: true, pad: 0 },
+      { id: 'walkingwhale', shape: walkingwhale, mat: sandstone, pigment: COBALT, accent: PANDA, eye: EYE, mallet: true, pad: 0 },
+    ]),
+  }),
+  Object.freeze({
+    id: 'tomb',
+    levels: Object.freeze([
+      { id: 'seacow', shape: seacow, mat: courses, pigment: MADDER, accent: LILAC, eye: EYE, mallet: true, pad: 0 },
+      { id: 'sphinx', shape: sphinx, mat: courses, pigment: GOLD, accent: LAPIS, eye: EYE, mallet: true, pad: 0 },
+      { id: 'crocodile', shape: crocodile, mat: courses, pigment: NILE, accent: YELLOW, eye: EYE, mallet: true, pad: 0 },
+    ]),
+  }),
+]);
+
 export const COLLECTIONS = Object.freeze([
   Object.freeze({ id: 'favourites', drawers: DRAWERS }),
   Object.freeze({ id: 'fossils', drawers: FOSSIL_DRAWERS }),
@@ -590,6 +678,7 @@ export const COLLECTIONS = Object.freeze([
 
 export const ABROAD = Object.freeze([
   Object.freeze({ id: 'china', drawers: CHINA_DRAWERS }),
+  Object.freeze({ id: 'egypt', drawers: EGYPT_DRAWERS }),
 ]);
 
 export const LEVELS = Object.freeze([...COLLECTIONS, ...ABROAD].flatMap((c) => c.drawers.flatMap((d) => d.levels.map((l) => Object.freeze({ ...l, drawer: d.id, collection: c.id })))));

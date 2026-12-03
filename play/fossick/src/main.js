@@ -1059,7 +1059,7 @@ function markUnder(x, y) {
     view.setMarks([], plan ? [...plan.rock, ...plan.cracks] : []);
   } else {
     const set = REACH[tool] ? game.reach(hit.i, tool, hit.normal) : null;
-    view.setMarks(set?.rock.length ? [...set.rock, ...set.treasure] : tool === 'pick' ? game.sheet(hit.i, hit.normal) : [hit.i]);
+    view.setMarks(set?.rock.length ? [...set.rock, ...set.treasure] : tool === 'pick' ? game.marks(hit.i, hit.normal) : [hit.i]);
   }
   return hit;
 }
@@ -1340,7 +1340,7 @@ function frame(now) {
 
   const ev = game.drain();
   view.handle(ev);
-  for (const e of ev) if (e.type === 'dig') life.stir(0.35); else if (e.type === 'sheet' || e.type === 'freed') life.stir(0.7); else if (e.type === 'collapse' || e.type === 'blast') life.stir(1);
+  for (const e of ev) if (e.type === 'dig') life.stir(0.35); else if (e.type === 'sheet' || e.type === 'pour' || e.type === 'freed') life.stir(0.7); else if (e.type === 'collapse' || e.type === 'blast') life.stir(1);
 
   if (screen === 'bench') {
     sound.events(ev);

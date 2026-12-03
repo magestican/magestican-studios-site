@@ -21,6 +21,8 @@ export const T = Object.freeze({
     survey: 'No colour to guide you. Each face counts what lies behind it.',
     shale: 'Strike a sheet flat on, and it lifts whole.',
     deep: 'Lift sheets to go deep. Flint guards the dragon.',
+    sand: 'Rock with nothing under it pours away. Dig from the top.',
+    tomb: 'Limestone courses hold up the sand above them.',
   },
 
   open: 'Start digging',
@@ -105,7 +107,7 @@ export const T = Object.freeze({
   prizes: {
     first: 'First find', mint: 'Mint condition', chalk: 'Soft rock cleared', limestone: 'Hard rock cleared',
     slate: 'Brittle rock cleared', survey: 'Hidden treasure cleared', favourites: 'Every favourite',
-    fossils: 'Every fossil', allMint: 'A Mint cabinet', china: 'Every find in China',
+    fossils: 'Every fossil', allMint: 'A Mint cabinet', china: 'Every find in China', egypt: 'Every find in Egypt',
   },
 
   
@@ -128,12 +130,12 @@ export const T = Object.freeze({
   travel: {
     title: 'Travel', sub: 'Every place has its own rock and its own treasures.',
     buy: 'Ticket for {n}', go: 'Go there', here: 'You are here',
-    places: { home: 'England', china: 'China' },
-    placeNotes: { home: 'Chalk, limestone and slate, where every digger starts.', china: 'Paper shale that lifts in whole sheets.' },
+    places: { home: 'England', china: 'China', egypt: 'Egypt' },
+    placeNotes: { home: 'Chalk, limestone and slate, where every digger starts.', china: 'Paper shale that lifts in whole sheets.', egypt: 'Dry sandstone that pours away with nothing under it.' },
   },
 
-  collections: { favourites: 'Favourites', fossils: 'Fossils', china: 'China' },
-  drawers: { chalk: 'Soft rock', limestone: 'Hard rock', slate: 'Brittle rock', survey: 'Hidden treasure', shale: 'Paper shale', deep: 'Deep shale' },
+  collections: { favourites: 'Favourites', fossils: 'Fossils', china: 'China', egypt: 'Egypt' },
+  drawers: { chalk: 'Soft rock', limestone: 'Hard rock', slate: 'Brittle rock', survey: 'Hidden treasure', shale: 'Paper shale', deep: 'Deep shale', sand: 'Dry sandstone', tomb: 'Tomb courses' },
   names: {
     heart: 'Heart', duck: 'Rubber duck', icecream: 'Ice cream',
     cat: 'Cat', cupcake: 'Cupcake', teddy: 'Teddy bear',
@@ -145,6 +147,8 @@ export const T = Object.freeze({
     starfish: 'Starfish', whelk: 'Whelk', serpent: 'Serpent',
     carp: 'Carp', lotus: 'Lotus', earlybird: 'Early bird',
     longneck: 'Long-necked lizard', plumed: 'Feathered dinosaur', dragon: 'Jade dragon',
+    ankh: 'Ankh', scarab: 'Scarab', walkingwhale: 'Walking whale',
+    seacow: 'Sea cow', sphinx: 'Sphinx cat', crocodile: 'Crocodile',
   },
 });
 

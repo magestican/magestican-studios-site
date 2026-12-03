@@ -4,7 +4,7 @@
 
 
 
-export const PRIZES = Object.freeze(['first', 'mint', 'chalk', 'limestone', 'slate', 'survey', 'favourites', 'fossils', 'allMint', 'china']);
+export const PRIZES = Object.freeze(['first', 'mint', 'chalk', 'limestone', 'slate', 'survey', 'favourites', 'fossils', 'allMint', 'china', 'egypt']);
 
 const setOf = (cabinet, id) => cabinet.find((c) => c.id === id) || cabinet[0];
 const idsOf = (set) => set.drawers.flatMap((d) => d.levels.map((l) => l.id));

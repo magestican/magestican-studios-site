@@ -11,7 +11,7 @@ const words = (title, sub, buy, go, here, home, china, homeNote, chinaNote, shal
   names: Object.freeze(names),
 });
 
-export const TRAVEL_WORDS = Object.freeze({
+const FIRST = Object.freeze({
   es: words('Viajar', 'Cada lugar tiene su propia roca y sus propios tesoros.', 'Billete por {n}', 'Ir allí', 'Estás aquí', 'Inglaterra', 'China',
     'Creta, caliza y pizarra, donde todos empiezan a cavar.', 'Esquisto de papel que se levanta en láminas enteras.', 'Golpea una lámina de plano y se levanta entera.', 'Levanta láminas para llegar al fondo. El sílex protege al dragón.',
     'Esquisto de papel', 'Esquisto profundo', 'Todos los hallazgos de China',
@@ -41,3 +41,34 @@ export const TRAVEL_WORDS = Object.freeze({
     'Đá phiến giấy', 'Đá phiến sâu', 'Mọi phát hiện ở Trung Quốc',
     { carp: 'Cá chép', lotus: 'Hoa sen', earlybird: 'Chim cổ', longneck: 'Thằn lằn cổ dài', plumed: 'Khủng long lông vũ', dragon: 'Rồng ngọc' }),
 });
+
+
+const egypt = (place, note, sand, tomb, sandNote, tombNote, prize, names) => ({ place, note, sand, tomb, sandNote, tombNote, prize, names });
+const EGYPT = {
+  es: egypt('Egipto', 'Arenisca seca que se escurre si no tiene nada debajo.', 'Arenisca seca', 'Hiladas de tumba', 'La roca sin nada debajo se escurre. Cava desde arriba.', 'Las hiladas de caliza sostienen la arena de encima.', 'Todos los hallazgos de Egipto',
+    { ankh: 'Anj', scarab: 'Escarabeo', walkingwhale: 'Ballena caminante', seacow: 'Vaca marina', sphinx: 'Gato esfinge', crocodile: 'Cocodrilo' }),
+  pt: egypt('Egito', 'Arenito seco que escorre quando não há nada embaixo.', 'Arenito seco', 'Fiadas da tumba', 'Rocha sem nada embaixo escorre. Cave de cima para baixo.', 'As fiadas de calcário seguram a areia de cima.', 'Todos os achados do Egito',
+    { ankh: 'Ankh', scarab: 'Escaravelho', walkingwhale: 'Baleia andante', seacow: 'Peixe-boi', sphinx: 'Gato esfinge', crocodile: 'Crocodilo' }),
+  tl: egypt('Ehipto', 'Tuyong batong-buhangin na bumubuhos kapag walang nasa ilalim.', 'Tuyong batong-buhangin', 'Mga patong ng libingan', 'Bumubuhos ang batong walang nasa ilalim. Maghukay mula sa itaas.', 'Hawak ng mga patong na apog ang buhangin sa itaas nila.', 'Lahat ng tuklas sa Ehipto',
+    { ankh: 'Ankh', scarab: 'Iskarabe', walkingwhale: 'Balyenang lumalakad', seacow: 'Dugong', sphinx: 'Pusang espinghe', crocodile: 'Buwaya' }),
+  ja: egypt('エジプト', '下に何もなくなると流れ落ちる、乾いた砂岩。', '乾いた砂岩', '墓の石積み', '下に何もない岩は流れ落ちます。上から掘りましょう。', '石灰岩の段が、上の砂を支えています。', 'エジプトの発見ぜんぶ',
+    { ankh: 'アンク', scarab: 'スカラベ', walkingwhale: '歩くクジラ', seacow: 'カイギュウ', sphinx: 'スフィンクスの猫', crocodile: 'ワニ' }),
+  ko: egypt('이집트', '아래가 비면 쏟아져 내리는 마른 사암이에요.', '마른 사암', '무덤 돌층', '아래가 빈 바위는 쏟아져요. 위에서부터 파세요.', '석회암 층이 위의 모래를 받쳐요.', '이집트의 모든 발견',
+    { ankh: '앙크', scarab: '스카라베', walkingwhale: '걷는 고래', seacow: '바다소', sphinx: '스핑크스 고양이', crocodile: '악어' }),
+  id: egypt('Mesir', 'Batu pasir kering yang tercurah bila di bawahnya kosong.', 'Batu pasir kering', 'Lapis makam', 'Batu tanpa penyangga di bawahnya akan tercurah. Gali dari atas.', 'Lapis gamping menahan pasir di atasnya.', 'Semua temuan di Mesir',
+    { ankh: 'Ankh', scarab: 'Skarab', walkingwhale: 'Paus berjalan', seacow: 'Sapi laut', sphinx: 'Kucing sfinks', crocodile: 'Buaya' }),
+  vi: egypt('Ai Cập', 'Sa thạch khô, hễ bên dưới trống là chảy xuống.', 'Sa thạch khô', 'Lớp đá lăng mộ', 'Đá không có gì bên dưới sẽ chảy đi. Hãy đào từ trên xuống.', 'Các lớp đá vôi đỡ phần cát phía trên.', 'Mọi phát hiện ở Ai Cập',
+    { ankh: 'Ankh', scarab: 'Bọ hung', walkingwhale: 'Cá voi biết đi', seacow: 'Bò biển', sphinx: 'Mèo nhân sư', crocodile: 'Cá sấu' }),
+};
+
+export const TRAVEL_WORDS = Object.freeze(Object.fromEntries(Object.entries(FIRST).map(([code, t]) => {
+  const e = EGYPT[code];
+  return [code, Object.freeze({
+    travel: Object.freeze({ ...t.travel, places: Object.freeze({ ...t.travel.places, egypt: e.place }), placeNotes: Object.freeze({ ...t.travel.placeNotes, egypt: e.note }) }),
+    drawerNotes: Object.freeze({ ...t.drawerNotes, sand: e.sandNote, tomb: e.tombNote }),
+    drawers: Object.freeze({ ...t.drawers, sand: e.sand, tomb: e.tomb }),
+    prizes: Object.freeze({ ...t.prizes, egypt: e.prize }),
+    collections: Object.freeze({ ...t.collections, egypt: e.place }),
+    names: Object.freeze({ ...t.names, ...e.names }),
+  })];
+})));

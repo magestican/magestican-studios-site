@@ -2,7 +2,7 @@
 
 
 
-import { Block, ROCK, TREASURE, MATERIALS, SHALE, EMPTY, STILL_SPEED } from './structure.js';
+import { Block, ROCK, TREASURE, MATERIALS, SHALE, SANDSTONE, EMPTY, STILL_SPEED } from './structure.js';
 import { buildSpec } from './levels.js';
 import { LooseBodies, rotate, GRAVITY } from './physics.js';
 
@@ -58,6 +58,12 @@ const SLAB_THROW = 22;
 
 const SLAB_CLEAR = 28;
 
+
+
+export const POUR_WAIT = 1.2;
+
+export const POUR_NEXT = 0.5;
+
 export class Game {
   
   constructor(RAPIER, level, opts = {}) {
@@ -97,6 +103,9 @@ export class Game {
     this.accum = 0;
     this.tremor = 0;
     this.fuse = null;
+    this.sand = this.block.mat.some((m, i) => m === SANDSTONE && this.block.kind[i] === ROCK);
+    this.trickle = new Map(); 
+    this.run = new Map(); 
     this.block.flood();
     this.loose.syncStructure(this.block);
     this.loose.setPose(this.q);
@@ -148,6 +157,7 @@ export class Game {
         this.takeLoose(wm);
         this.loadFalls += held - b.rockLeft;
       }
+      if (this.sand) this.pour(gL);
       if (this.fuse) this.burn();
       this.tremor += (Math.min(1.3, b.maxUtil) - this.tremor) * Math.min(1, DT * 9);
     }
@@ -315,6 +325,49 @@ export class Game {
     if (this.cracks === 0 && this.largestFall <= 6) return 'mint';
     if (this.cracks <= 1) return 'fine';
     return 'worn';
+  }
+
+  pour(gL) {
+    const b = this.block, loose = b.unsupported(gL);
+    for (const i of this.trickle.keys()) if (!loose.includes(i)) { this.trickle.delete(i); this.run.delete(i); }
+    const go = [];
+    const { axis, dir } = this.faceOf([0, 1, 0]);
+    for (const i of loose) {
+      if (!this.trickle.has(i)) {
+        this.trickle.set(i, this.time + (this.run.has(i) ? POUR_NEXT : POUR_WAIT));
+        const p = this.worldOf(i);
+        this.events.push({ type: 'trickle', i, x: p[0], y: p[1] - 0.5, z: p[2] });
+      } else if (this.time >= this.trickle.get(i)) go.push(i);
+    }
+    if (!go.length) return;
+    for (const i of go) {
+      const p = this.worldOf(i);
+      this.spawnChunk([i], [(Math.random() - 0.5) * 0.8, -1, (Math.random() - 0.5) * 0.8]);
+      b.release(i);
+      this.trickle.delete(i);
+      const at = b.xyz(i);
+      at[axis] += dir;
+      const n = (this.run.get(i) || 0) + 1;
+      this.largestFall = Math.max(this.largestFall, n);
+      if (b.at(...at)) this.run.set(b.idx(...at), n);
+      this.events.push({ type: 'pour', i, x: p[0], y: p[1], z: p[2] });
+    }
+    this.fallLog.push({ t: this.time, n: go.length });
+    b.changed = true;
+    this.takeLoose(0);
+  }
+
+  
+  
+  marks(i, normal) {
+    const out = this.sheet(i, normal), b = this.block;
+    if (!this.sand || b.kind[i] !== ROCK || b.hp[i] > 1) return out;
+    const gL = this.gravityLocal();
+    const { axis, dir } = this.faceOf([0, 1, 0]);
+    if (!b.standsSquare(gL)) return out;
+    const at = b.xyz(i);
+    for (at[axis] += dir; b.at(...at) === ROCK && b.mat[b.idx(...at)] === SANDSTONE; at[axis] += dir) out.push(b.idx(...at));
+    return out;
   }
 
   

@@ -27,6 +27,7 @@ export const LIMESTONE = 1;
 export const FLINT = 2;
 export const SLATE = 3;
 export const SHALE = 4;
+export const SANDSTONE = 5;
 
 
 export const MATERIALS = Object.freeze([
@@ -35,6 +36,7 @@ export const MATERIALS = Object.freeze([
   Object.freeze({ tension: 50, shear: 38, mu: 0.8, hp: 3, shock: 1.5 }),  
   Object.freeze({ tension: 34, shear: 15, mu: 0.5, hp: 1, shock: 1.1 }),  
   Object.freeze({ tension: 32, shear: 20, mu: 0.6, hp: 1, shock: 0.9 }),  
+  Object.freeze({ tension: 30, shear: 22, mu: 0.8, hp: 1, shock: 0.6 }),  
 ]);
 
 const TREASURE_TENSION = 400;
@@ -71,6 +73,9 @@ const DRIVE_GAIN = 16;
 const MAX_OFFSET = 0.16;
 const MAX_PLASTIC = 0.11;
 const FREEZE_SPEED = 0.004;
+
+
+const SLANT = 0.82;
 
 
 
@@ -162,6 +167,7 @@ export class Block {
         }
       }
     }
+    this.was = this.kind.slice();
     for (const [x, y, z] of spec.pins || []) this.isPin[this.idx(x, y, z)] = 1;
   }
 
@@ -383,6 +389,25 @@ export class Block {
     for (const g of groups) for (const i of g) this.release(i);
     if (groups.length) this.flood();
     return groups;
+  }
+
+  
+  
+  
+  standsSquare(gL) { return Math.max(...gL.map(Math.abs)) >= SLANT; }
+
+  unsupported(gL) {
+    const axis = [0, 1, 2].reduce((a, c) => (Math.abs(gL[c]) > Math.abs(gL[a]) ? c : a), 0);
+    const out = [];
+    if (!this.standsSquare(gL)) return out;
+    const dir = gL[axis] < 0 ? -1 : 1;
+    for (let i = 0; i < this.n; i++) {
+      if (this.kind[i] !== ROCK || this.mat[i] !== SANDSTONE) continue;
+      const [x, y, z] = this.xyz(i);
+      const under = this.neighbour(x, y, z, axis, dir);
+      if (under >= 0 && this.was[under] && !this.kind[under]) out.push(i);
+    }
+    return out;
   }
 
   

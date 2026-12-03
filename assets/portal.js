@@ -86,7 +86,9 @@ function applyFilter() {
   let shown = 0;
   for (const t of tiles) {
     const ok = matches({
-      id: t.dataset.game, alt: t.dataset.name ?? '', text: t.textContent ?? '',
+      id: t.dataset.game, alt: `${t.dataset.name ?? ''} ${t.dataset.search ?? ''}`,
+      
+      text: $$('h3, .t-genre', t).map((e) => e.textContent).join(' '),
       chips: (t.dataset.chips ?? '').split(' '),
     }, q, chip, f);
     t.hidden = !ok;
@@ -117,7 +119,12 @@ function wireChips() {
   const s = $('#game-search');
   if (s) {
     s.hidden = false;
-    s.addEventListener('input', applyFilter);
+    s.addEventListener('input', () => {
+      applyFilter();
+      
+      const games = $('#games');
+      if (s.value.trim() !== '' && games?.getBoundingClientRect().top < 0) games.scrollIntoView({ block: 'start' });
+    });
   }
 }
 

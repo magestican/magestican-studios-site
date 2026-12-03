@@ -21,7 +21,7 @@ const SHADE = '58,38,20';
 const { sin, cos, min, max, abs } = Math;
 
 export function placeFor(screen, country) {
-  if (screen === 'bench') return country === 'china' ? 'china' : 'bench';
+  if (screen === 'bench') return country === 'china' || country === 'egypt' ? country : 'bench';
   return screen;
 }
 
@@ -132,6 +132,52 @@ const PLACES = {
   },
 
   
+  egypt({ t, W, H, M, kick }, g) {
+    wash(g, W, H, 0.09);
+    glow(g, W * 1.02, H * 0.16, max(M * 1.25, W * 0.7), '255,214,120', 0.6 + 0.05 * sin(t * 0.23));
+    const hang = sin(t * 0.55) * 0.03 + sin(t * 6.2) * 0.06 * kick, slat = M * 0.085;
+    const slide = (t * 0.006 * M + sin(t * 0.8) * M * 0.012 + sin(t * 7) * M * 0.03 * kick) % slat;
+    g.save();
+    g.transform(1, 0.34 + hang, 0, 1, 0, -W * 0.3);
+    for (let y = -slat, k = 0; y < H + W * 0.6; y += slat, k++) {
+      g.fillStyle = `rgba(255,240,180,${0.2 + 0.1 * sin(t * 0.4 + k * 1.3)})`;
+      g.fillRect(0, y + slide, W, slat * (0.34 + 0.1 * hash(k % 7)));
+    }
+    g.restore();
+    const lift = 0.05 * kick;
+    for (let k = 0; k < 6; k++) {
+      const x = ((hash(k + 11) + t * (0.03 + 0.02 * hash(k))) % 1.5 - 0.25) * W;
+      glow(g, x, H * (0.985 - 0.035 * (k % 3) - lift * (1 + k % 2)), M * 0.46, '226,176,104', 0.34 + 0.2 * kick, 0.13);
+    }
+    for (let k = 0; k < 22; k++) {
+      const u = (hash(k + 2) + t * (0.07 + 0.06 * hash(k + 8))) % 1;
+      glow(g, (u * 1.1 - 0.05) * W, H * (0.95 - 0.1 * hash(k + 4) - lift * 2 * hash(k + 6)) + sin(t * 2 + k) * M * 0.006, M * 0.007, '168,112,48', 0.8 * sin(u * Math.PI));
+    }
+    
+    const lap = (t % 24) / 24, go = [0, 0.16, 0.3, 0.58, 0.74, 1.15], leg = min(4, Math.floor(lap * 5)), part = min(1, (lap * 5 - leg) * 5);
+    const up = go[leg] + (go[leg + 1] - go[leg]) * part, run = part < 1 ? 1 : 0, wag = sin(t * 14) * run;
+    const lx = W * 0.045 - M * 0.16 * min(1, kick * 2), ly = H * (1.04 - up), body = M * 0.06;
+    g.save();
+    g.translate(lx, ly);
+    g.strokeStyle = `rgba(${SHADE},.3)`;
+    g.lineCap = 'round';
+    g.lineWidth = body * 0.12;
+    g.beginPath();
+    for (const s of [-1, 1]) for (const y of [-0.35, 0.4]) {
+      g.moveTo(0, y * body);
+      g.lineTo(s * body * 0.62, y * body - body * 0.1 + wag * s * (y < 0 ? 1 : -1) * body * 0.25);
+    }
+    const tail = run ? wag : sin(t * 0.9) * 0.5;
+    g.moveTo(0, body * 0.7);
+    g.bezierCurveTo(body * 0.3 * tail, body * 1.3, -body * 0.4 * tail, body * 1.7, body * 0.25 * tail, body * 2.2);
+    g.stroke();
+    leaf(g, 0, body, -Math.PI / 2, body * 1.9, body * 0.56, 0.3);
+    g.rotate(run ? 0 : sin(t * 1.1) * 0.5);
+    leaf(g, 0, -body * 0.4, -Math.PI / 2, body * 0.75, body * 0.4, 0.3);
+    g.restore();
+  },
+
+  
   cabinet({ t, W, H, M, kick }, g) {
     wash(g, W, H, 0.07);
     const w = M * (0.26 + 0.05 * sin(t * 0.37) + 0.16 * kick), x = W * 0.56;
@@ -235,6 +281,7 @@ export const CUES = Object.freeze({
   title: [['leaves', 23, 12], ['sash', 61, 40]],
   bench: [['moth', 26, 0]],
   china: [['bamboo', 29, 13], ['frog', 43, 22]],
+  egypt: [['rigging', 37, 17], ['dune', 53, 31]],
   cabinet: [['clock', 13, 9]],
   dealer: [['purse', 31, 11], ['chair', 47, 25]],
   travel: [['harbour', 11, 9]],

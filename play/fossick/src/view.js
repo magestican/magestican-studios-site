@@ -188,6 +188,16 @@ const CUBE_FRAG = `
         float e = cellEdge(uv * 3.6 + 9.0);
         float blob = smoothstep(0.1, 0.34, e + (vnoise(uv * 9.0) - 0.5) * 0.14);
         pat = blob * 0.82;
+      } else if (vMat > 4.5) {     // dry sandstone: grains, and cross-beds that lean one way and then the other
+        base = vec3(0.95, 0.82, 0.55);
+        float along = (isX ? vBlock.z : vBlock.x), bedOf = floor((vBlock.y + 0.5) / 2.0);
+        float lean = mod(bedOf, 2.0) < 0.5 ? 0.55 : -0.55;
+        float c = isY ? uv.x * 0.6 + uv.y * 1.1 + sin(uv.x * 0.9) * 0.5 : vBlock.y * 2.0 + along * lean + (vnoise(vec2(along, bedOf) * 0.7) - 0.5) * 0.6;
+        float aa = fwidth(c) * 1.2;
+        pat = (1.0 - smoothstep(0.03, 0.03 + aa + 0.03, abs(fract(c) - 0.5))) * 0.42;
+        vec2 p = uv * 9.0, g = floor(p);
+        float d = length(fract(p) - 0.25 - hash22(g) * 0.5);
+        pat = max(pat, hash21(g + 8.1) > 0.7 ? (1.0 - smoothstep(0.1, 0.1 + fwidth(p.x) * 1.2, d)) * 0.5 : 0.0);
       } else if (vMat > 3.5) {     // paper shale: leaves on its sides, a faint ripple on the flat a sheet lifts by
         base = vec3(0.89, 0.84, 0.74);
         if (isY) {
@@ -1092,6 +1102,8 @@ export class PlateView {
   handle(events) {
     for (const e of events) {
       if (e.type === 'dig') { this.puff(e.x, e.y, e.z, e.mallet ? 22 : 12, 3.4, 0.16); this.knock = Math.max(this.knock, e.mallet ? 0.5 : 0.14); }
+      else if (e.type === 'trickle') this.puff(e.x, e.y, e.z, 5, 0.5, 0.1);
+      else if (e.type === 'pour') this.puff(e.x, e.y, e.z, 9, 1.4, 0.12);
       else if (e.type === 'chip') { this.puff(e.x, e.y, e.z, 6, 2.4, 0.12); this.knock = Math.max(this.knock, 0.1); }
       else if (e.type === 'burst') { this.puff(e.x, e.y, e.z, 34, 6.5, 0.2); this.knock = Math.max(this.knock, 0.6 * e.strength); }
       else if (e.type === 'clack') { if (e.strength > 0.14) this.puff(e.x, this.game.floorY + 0.2, e.z, 3 + (e.strength * 10) | 0, 2, 0.13); this.knock = Math.max(this.knock, e.strength * e.size > 2 ? 0.34 : 0); }

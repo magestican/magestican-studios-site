@@ -13,6 +13,9 @@ const SEATS = [...levelsOf('favourites'), ...levelsOf('fossils').slice(0, 3)];
 export const seatLevel = (seat) => SEATS[seat];
 
 
+export const seatsShown = (rows) => (rows.length > 1 ? rows.map((r) => r.seat).sort((a, b) => a - b) : []);
+
+
 export const rowFill = (row) => (row.state === 'dig' && row.total > 0 ? Math.round(((row.total - row.left) / row.total) * 100) : 0);
 
 
@@ -134,7 +137,7 @@ export function createRoomUi({ S, silhouette, box }) {
 
   
   function drawSeats(host, rows) {
-    const want = rows.map((r) => r.seat).sort((a, b) => a - b).join();
+    const want = seatsShown(rows).join();
     if (host.dataset.seats === want) return;
     host.dataset.seats = want;
     host.replaceChildren(...want.split(',').filter(Boolean).map((s) => {
