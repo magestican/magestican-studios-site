@@ -1,0 +1,1236 @@
+
+
+export const LINES = Object.freeze({
+ "look-burrow-hook": [
+  {
+   "who": "mossbeard",
+   "text": "My hat. Up there. Who hangs a wizard's hat that high? Ah. I do."
+  }
+ ],
+ "use-burrow-hook": [
+  {
+   "who": "mossbeard",
+   "text": "I can see it fine from here. I just cannot reach it."
+  }
+ ],
+ "hook-too-high": [
+  {
+   "who": "mossbeard",
+   "text": "Too high. My arms were longer once. No, they were not."
+  }
+ ],
+ "hat-on": [
+  {
+   "who": "mossbeard",
+   "text": "There. Hat on, head sensible. Now I can do a bit of magic."
+  }
+ ],
+ "look-burrow-stool": [
+  {
+   "who": "mossbeard",
+   "text": "My stool. Three legs, one wobble, many years of sitting."
+  }
+ ],
+ "stool-push": [
+  {
+   "who": "mossbeard",
+   "text": "Shove. Shove. There, right under the hook. Clever old gnome."
+  }
+ ],
+ "use-burrow-stool": [
+  {
+   "who": "mossbeard",
+   "text": "The stool is where I want it. Leave it be."
+  }
+ ],
+ "look-burrow-shelf": [
+  {
+   "who": "mossbeard",
+   "text": "A shelf of jars, and Burdock's spectacles. He left them here again."
+  }
+ ],
+ "take-spectacles": [
+  {
+   "who": "mossbeard",
+   "text": "Burdock's spectacles. He will be squinting at his own feet without these."
+  }
+ ],
+ "use-burrow-shelf": [
+  {
+   "who": "mossbeard",
+   "text": "Just jars of dried thyme now. Nothing I need."
+  }
+ ],
+ "look-burrow-oven": [
+  {
+   "who": "mossbeard",
+   "text": "The oven is still warm. Something round and lovely sits inside."
+  }
+ ],
+ "take-pie": [
+  {
+   "who": "mossbeard",
+   "text": "A plum pie, wrapped in a cloth. It smells like every good morning I remember."
+  }
+ ],
+ "use-burrow-oven": [
+  {
+   "who": "mossbeard",
+   "text": "The oven is empty. It looks a little sad about it."
+  }
+ ],
+ "look-burrow-candle": [
+  {
+   "who": "mossbeard",
+   "text": "A candle with no flame. The door will not open in the dark. Old burrow rule."
+  }
+ ],
+ "use-burrow-candle": [
+  {
+   "who": "mossbeard",
+   "text": "I have no matches. I am a wizard, but a forgetful one."
+  }
+ ],
+ "glim-candle": [
+  {
+   "who": "mossbeard",
+   "text": "Glim. There, a little light. And something slipped away as it lit."
+  }
+ ],
+ "look-burrow-door": [
+  {
+   "who": "mossbeard",
+   "text": "My round door. It sticks shut until the candle burns."
+  }
+ ],
+ "use-burrow-door": [
+  {
+   "who": "mossbeard",
+   "text": "It will not budge. A burrow door only opens for a lit candle."
+  }
+ ],
+ "blocked-burrow-hollow": [
+  {
+   "who": "mossbeard",
+   "text": "The door is shut. It wants the candle lit first."
+  }
+ ],
+ "look-hollow-burdock": [
+  {
+   "who": "mossbeard",
+   "text": "Elder Burdock, my oldest friend. He is squinting at a beetle and calling it Margaret."
+  }
+ ],
+ "burdock-bell": [
+  {
+   "who": "burdock",
+   "text": "Mossbeard? Is that you, or a talking hedge? The bell has gone quiet, old friend."
+  },
+  {
+   "who": "burdock",
+   "text": "No ring last night. And the grey is creeping in at the edges. The Hush."
+  },
+  {
+   "who": "mossbeard",
+   "text": "Then the bell needs a wizard. A small one will have to do."
+  },
+  {
+   "who": "burdock",
+   "text": "Go and look at the Edge, past the standing stones. And find my spectacles, would you?"
+  }
+ ],
+ "use-hollow-burdock": [
+  {
+   "who": "burdock",
+   "text": "I would help more if I could see more. Spectacles, Mossbeard. Spectacles."
+  }
+ ],
+ "burdock-grow": [
+  {
+   "who": "burdock",
+   "text": "My spectacles! Now I can see you are getting old. Here, a gift for that."
+  },
+  {
+   "who": "burdock",
+   "text": "Grow. Say it to anything dry and thirsty. It costs, mind. All the old spells cost."
+  },
+  {
+   "who": "burdock",
+   "text": "And a hint from an old gnome. The hounds of the wood would sell their tails for baking."
+  },
+  {
+   "who": "mossbeard",
+   "text": "Grow. I know it now. I will try not to waste it."
+  }
+ ],
+ "look-hollow-stall": [
+  {
+   "who": "mossbeard",
+   "text": "Mrs Thistledown's stall. The sign says Shiny Things Wanted. Mended While You Wait."
+  }
+ ],
+ "use-hollow-stall": [
+  {
+   "who": "mossbeard",
+   "text": "I should talk to the lady, not poke her stall. She bites."
+  }
+ ],
+ "look-hollow-thistledown": [
+  {
+   "who": "mossbeard",
+   "text": "Mrs Thistledown. She can sew a cloud to a hilltop, and she trades like a magpie."
+  }
+ ],
+ "thistle-mend": [
+  {
+   "who": "thistledown",
+   "text": "Mending, is it? Everything breaks, wizard. I fix it before it knows."
+  },
+  {
+   "who": "thistledown",
+   "text": "Mend is the word. Press it into a crack like a stitch. Off you go."
+  },
+  {
+   "who": "mossbeard",
+   "text": "Mend. Got it. That one is free?"
+  },
+  {
+   "who": "thistledown",
+   "text": "The word is free. The spell will charge you. They always do."
+  }
+ ],
+ "thistle-scissors": [
+  {
+   "who": "thistledown",
+   "text": "You know Mend now, so take these. Silver scissors. They cut what ought not be tied."
+  },
+  {
+   "who": "mossbeard",
+   "text": "Silver scissors. Very sharp. I will keep them away from my beard."
+  }
+ ],
+ "thistle-oil": [
+  {
+   "who": "thistledown",
+   "text": "A silver spur! Lovely. Fair trade, then. Have my oil can."
+  },
+  {
+   "who": "mossbeard",
+   "text": "An oil can. For squeaky doors and squeakier knights, I expect."
+  }
+ ],
+ "use-hollow-thistledown": [
+  {
+   "who": "thistledown",
+   "text": "Bring me something shiny and we will talk business."
+  }
+ ],
+ "look-hollow-well": [
+  {
+   "who": "mossbeard",
+   "text": "The village well. Dry as a biscuit. Not a drop, not a root."
+  }
+ ],
+ "use-hollow-well": [
+  {
+   "who": "mossbeard",
+   "text": "I drop a pebble. Clack. Nothing down there but dust."
+  }
+ ],
+ "well-glowcap": [
+  {
+   "who": "mossbeard",
+   "text": "In you go, glowcap. Light the dark down there. Good."
+  }
+ ],
+ "grow-well-dry": [
+  {
+   "who": "mossbeard",
+   "text": "Grow wants something to grow from. This well has nothing to feed on."
+  }
+ ],
+ "grow-well": [
+  {
+   "who": "mossbeard",
+   "text": "Grow! The roots wake up and climb. In them sits a note, low and warm. The Root note."
+  }
+ ],
+ "look-hollow-spire-view": [
+  {
+   "who": "mossbeard",
+   "text": "The Cloud Spire. The bell hangs up there, grey and quiet."
+  }
+ ],
+ "use-hollow-spire-view": [
+  {
+   "who": "mossbeard",
+   "text": "It is a long way up. Feet first, wizard."
+  }
+ ],
+ "look-hollow-children": [
+  {
+   "who": "mossbeard",
+   "text": "Two gnome children playing catch with a toad. The toad looks bored."
+  }
+ ],
+ "use-hollow-children": [
+  {
+   "who": "mossbeard",
+   "text": "They are busy. Grown-up wizards are very boring to children."
+  }
+ ],
+ "look-hollow-emberwing": [
+  {
+   "who": "mossbeard",
+   "text": "An emberwing, all the way from the summer lands. Her tail is brighter than my best candle."
+  }
+ ],
+ "use-hollow-emberwing": [
+  {
+   "who": "mossbeard",
+   "text": "Too high for me. She tilts her head, and the whole lane turns gold."
+  }
+ ],
+ "blocked-hollow-edge": [
+  {
+   "who": "mossbeard",
+   "text": "I should talk to Burdock before I go wandering off to the Edge."
+  }
+ ],
+ "look-wood-hound": [
+  {
+   "who": "mossbeard",
+   "text": "The Bramble Hound. Big as a haystack, eye like a lantern. He is eyeing my satchel."
+  }
+ ],
+ "use-wood-hound": [
+  {
+   "who": "mossbeard",
+   "text": "Nice hound. Large hound. I will keep my hands to myself."
+  }
+ ],
+ "hound-pie": [
+  {
+   "who": "mossbeard",
+   "text": "Here. Plum pie. Gulp, gone, dish licked. He wags his whole back end."
+  }
+ ],
+ "look-wood-stump": [
+  {
+   "who": "mossbeard",
+   "text": "A stump covered in glowcaps. The hound is sitting on it like a hen."
+  }
+ ],
+ "hound-growl": [
+  {
+   "who": "mossbeard",
+   "text": "He growls like thunder in a barrel. Not today, then."
+  }
+ ],
+ "take-glowcap": [
+  {
+   "who": "mossbeard",
+   "text": "One glowcap. It shines like a little green moon. Thank you, hound."
+  }
+ ],
+ "use-wood-stump": [
+  {
+   "who": "mossbeard",
+   "text": "I have one glowcap. Greedy wizards end up as hound supper."
+  }
+ ],
+ "look-wood-leaves": [
+  {
+   "who": "mossbeard",
+   "text": "Dead leaves, and something bright under them. Metal, I think."
+  }
+ ],
+ "take-spur": [
+  {
+   "who": "mossbeard",
+   "text": "A silver spur. A knight lost this. Shiny enough for a magpie."
+  }
+ ],
+ "use-wood-leaves": [
+  {
+   "who": "mossbeard",
+   "text": "Just leaves now. I kick them anyway. It helps me think."
+  }
+ ],
+ "look-wood-trees": [
+  {
+   "who": "mossbeard",
+   "text": "The trees whistle when the wind goes through. Today it sounds like a warning."
+  }
+ ],
+ "use-wood-trees": [
+  {
+   "who": "mossbeard",
+   "text": "I hug a tree. It does not hug back. Most trees are like that."
+  }
+ ],
+ "look-bridge-grimbold": [
+  {
+   "who": "mossbeard",
+   "text": "Sir Grimbold the Rusted, stuck in a salute. He has been saluting for a hundred years."
+  }
+ ],
+ "use-bridge-grimbold": [
+  {
+   "who": "grimbold",
+   "text": "I... swore... something. Cannot... move... to remember."
+  }
+ ],
+ "oil-knight": [
+  {
+   "who": "grimbold",
+   "text": "Ahh. My elbows. My knees. I can bend! I can almost remember why I am here."
+  },
+  {
+   "who": "grimbold",
+   "text": "My shield bears my oath, wizard. But it is cracked, and the words fell out."
+  }
+ ],
+ "look-bridge-shield": [
+  {
+   "who": "mossbeard",
+   "text": "His oath-shield, green with moss. A crack runs right through the words."
+  }
+ ],
+ "use-bridge-shield": [
+  {
+   "who": "mossbeard",
+   "text": "I try to pull the moss off. The crack only grows."
+  }
+ ],
+ "mend-shield-stiff": [
+  {
+   "who": "mossbeard",
+   "text": "The shield is fused to his arm with rust. Mend cannot get in."
+  }
+ ],
+ "mend-shield": [
+  {
+   "who": "mossbeard",
+   "text": "Mend. The crack closes, and the oath shines. And out falls a note, hard and bright."
+  },
+  {
+   "who": "grimbold",
+   "text": "I swore to keep the bridge until the bell rang. I remember now. Take the Iron note."
+  }
+ ],
+ "look-bridge-gorge": [
+  {
+   "who": "mossbeard",
+   "text": "A long, long way down. The river sounds like someone whispering."
+  }
+ ],
+ "use-bridge-gorge": [
+  {
+   "who": "mossbeard",
+   "text": "I am not jumping. I may be old, but I am not daft."
+  }
+ ],
+ "look-mire-lantern": [
+  {
+   "who": "mossbeard",
+   "text": "A lantern on a post, cold and dead. Old Gulp will not sail without it."
+  }
+ ],
+ "use-mire-lantern": [
+  {
+   "who": "mossbeard",
+   "text": "I tap it. Tink. Still dark. It wants magic, not knuckles."
+  }
+ ],
+ "glim-lantern": [
+  {
+   "who": "mossbeard",
+   "text": "Glim. The lantern blooms gold. Something soft slips out of me as it does."
+  },
+  {
+   "who": "gulp",
+   "text": "Hrrm. Light. Now we go. Sit still. Do not touch the water."
+  }
+ ],
+ "look-mire-gulp": [
+  {
+   "who": "mossbeard",
+   "text": "Old Gulp, the ferryman. A frog the size of a cottage. He only crosses in the light."
+  }
+ ],
+ "use-mire-gulp": [
+  {
+   "who": "gulp",
+   "text": "Hrrm. No light, no crossing. The mire eats the careless."
+  }
+ ],
+ "look-mire-water": [
+  {
+   "who": "mossbeard",
+   "text": "Black water, still as glass. Something under there blinked."
+  }
+ ],
+ "use-mire-water": [
+  {
+   "who": "mossbeard",
+   "text": "I am keeping my fingers. Thank you."
+  }
+ ],
+ "look-mire-lumen": [
+  {
+   "who": "mossbeard",
+   "text": "A swan with wings like an open water lily. I forgot to breathe just then."
+  }
+ ],
+ "use-mire-lumen": [
+  {
+   "who": "mossbeard",
+   "text": "She bows to me. I bow back. My hat falls off."
+  }
+ ],
+ "blocked-mire-hall": [
+  {
+   "who": "mossbeard",
+   "text": "The far side is too far. I need Gulp and his raft, and Gulp wants a light."
+  }
+ ],
+ "look-hall-queen": [
+  {
+   "who": "mossbeard",
+   "text": "The Moth Queen. Wings like moonlit lace. She is tangled in grey threads."
+  }
+ ],
+ "use-hall-queen": [
+  {
+   "who": "queen",
+   "text": "Little wizard. The Hush binds me with silence. Cut what binds, and I will sing for you."
+  }
+ ],
+ "look-hall-threads": [
+  {
+   "who": "mossbeard",
+   "text": "Grey threads, cold and sticky. They hum with nothing at all."
+  }
+ ],
+ "use-hall-threads": [
+  {
+   "who": "mossbeard",
+   "text": "I pull. They stretch and hold. I need something sharp. Something silver."
+  }
+ ],
+ "cut-threads": [
+  {
+   "who": "mossbeard",
+   "text": "Snip. Snip. The grey threads fall like ash. She opens her wings."
+  },
+  {
+   "who": "queen",
+   "text": "Free. Take the Night note, little wizard. It was the last song I had."
+  }
+ ],
+ "look-hall-note-night": [
+  {
+   "who": "mossbeard",
+   "text": "A note made of dark, with stars in it. It hangs in the web."
+  }
+ ],
+ "use-hall-note-night": [
+  {
+   "who": "mossbeard",
+   "text": "It is caught in the threads. I cannot reach it through them."
+  }
+ ],
+ "take-night": [
+  {
+   "who": "mossbeard",
+   "text": "The Night note. Cool as a pond at midnight. Three notes. Three stones, Burdock said."
+  }
+ ],
+ "look-edge-stones": [
+  {
+   "who": "mossbeard",
+   "text": "Three standing stones, each with an empty socket. One low, one hard, one dark."
+  }
+ ],
+ "use-edge-stones": [
+  {
+   "who": "mossbeard",
+   "text": "The sockets are empty. They want the bell's three notes."
+  }
+ ],
+ "stone-root": [
+  {
+   "who": "mossbeard",
+   "text": "The Root note sinks into the stone. It hums, low and warm."
+  }
+ ],
+ "stone-iron": [
+  {
+   "who": "mossbeard",
+   "text": "The Iron note clicks home. The stone rings like a struck anvil."
+  }
+ ],
+ "stone-night": [
+  {
+   "who": "mossbeard",
+   "text": "The Night note settles in. The stone fills with stars."
+  }
+ ],
+ "look-edge-chasm": [
+  {
+   "who": "mossbeard",
+   "text": "The grey chasm. Fog with no bottom and no sound. The Hush lives here."
+  }
+ ],
+ "use-edge-chasm": [
+  {
+   "who": "mossbeard",
+   "text": "No. I will not touch it. It is hungry."
+  }
+ ],
+ "look-edge-vine": [
+  {
+   "who": "mossbeard",
+   "text": "A dead vine, grey from tip to root. It once climbed all the way to the Spire."
+  }
+ ],
+ "use-edge-vine": [
+  {
+   "who": "mossbeard",
+   "text": "It crumbles in my hand. It needs more than a gnome's pull."
+  }
+ ],
+ "look-edge-silverbough": [
+  {
+   "who": "mossbeard",
+   "text": "A white deer with blossom on her antlers. She carries her own spring about."
+  }
+ ],
+ "use-edge-silverbough": [
+  {
+   "who": "mossbeard",
+   "text": "Her nose is warm. One petal lands in my beard, and I leave it there."
+  }
+ ],
+ "grow-vine-hush": [
+  {
+   "who": "mossbeard",
+   "text": "The Hush drinks the spell before it lands. The stones are not all singing yet."
+  }
+ ],
+ "grow-vine": [
+  {
+   "who": "mossbeard",
+   "text": "Grow! The vine shoots green into the fog, up and up. My last spare memory goes with it."
+  }
+ ],
+ "blocked-edge-spire": [
+  {
+   "who": "mossbeard",
+   "text": "Up there is the Spire. No way up without a vine."
+  }
+ ],
+ "look-spire-bell": [
+  {
+   "who": "mossbeard",
+   "text": "The Lullaby Bell. Cracked down the middle, silent as a stone."
+  }
+ ],
+ "use-spire-bell": [
+  {
+   "who": "mossbeard",
+   "text": "I knock on it. Not a sound. It is waiting for something."
+  }
+ ],
+ "look-spire-hush": [
+  {
+   "who": "mossbeard",
+   "text": "The Hush. A grey shape that is not there. When it speaks, it uses my voice."
+  }
+ ],
+ "hush-speaks": [
+  {
+   "who": "hush",
+   "text": "You gave me Burdock's laugh. You gave me your mother's lullaby."
+  },
+  {
+   "who": "hush",
+   "text": "You gave me your hat day. You gave me the snow. You gave me the pie."
+  },
+  {
+   "who": "hush",
+   "text": "Soon you will give me your name. Then nobody will remember the bell."
+  },
+  {
+   "who": "mossbeard",
+   "text": "Then I will take them back. In order. First thing first."
+  }
+ ],
+ "use-spire-hush": [
+  {
+   "who": "hush",
+   "text": "I am still here. I am always here when it is quiet."
+  }
+ ],
+ "look-spire-book": [
+  {
+   "who": "mossbeard",
+   "text": "My Memory Book. The paintings are grey, one after another, top to bottom."
+  }
+ ],
+ "use-spire-book": [
+  {
+   "who": "mossbeard",
+   "text": "I read it in the order I spent them. Top to bottom. That is the way back."
+  }
+ ],
+ "restore-not-now": [
+  {
+   "who": "mossbeard",
+   "text": "Not yet. I need to face whatever took them first."
+  }
+ ],
+ "restore-wrong": [
+  {
+   "who": "mossbeard",
+   "text": "No. That came later. Start at the first one I lost."
+  }
+ ],
+ "restore-pie": [
+  {
+   "who": "mossbeard",
+   "text": "Plum pie! Warm and round and important. I remember."
+  }
+ ],
+ "restore-snow": [
+  {
+   "who": "mossbeard",
+   "text": "Snow. My first snowfall. Cold on my nose. Mine again."
+  }
+ ],
+ "restore-hat": [
+  {
+   "who": "mossbeard",
+   "text": "The day I got my hat. I was so proud I slept in it."
+  }
+ ],
+ "restore-lullaby": [
+  {
+   "who": "mossbeard",
+   "text": "Mother's lullaby. I can hum it. Listen. There."
+  }
+ ],
+ "restore-done": [
+  {
+   "who": "mossbeard",
+   "text": "Burdock's laugh, like a cart full of pots. All of it back. Now the last thing."
+  }
+ ],
+ "bell-rings": [
+  {
+   "who": "mossbeard",
+   "text": "My name. Take it, bell. Ring for everyone. I will still know who I am."
+  },
+  {
+   "who": "hush",
+   "text": "No. No. Noooo."
+  },
+  {
+   "who": "mossbeard",
+   "text": "Listen to that. The whole land remembers. And look, colour. Everywhere."
+  }
+ ],
+ "cast-glim-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "No. I will not spend a memory on that."
+  }
+ ],
+ "cast-grow-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "Grow? On that? It would only grow sulky."
+  }
+ ],
+ "cast-mend-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "Nothing here is broken. Except my patience."
+  }
+ ],
+ "use-spectacles-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "These are Burdock's spectacles. Burdock should have them."
+  }
+ ],
+ "use-pie-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "I would eat it myself, but someone hungrier may need it."
+  }
+ ],
+ "use-spur-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "A spur wants a horse, or someone who likes shiny things."
+  }
+ ],
+ "use-oil-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "Nothing here squeaks. Not yet."
+  }
+ ],
+ "use-glowcap-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "It wants somewhere dark and deep to shine."
+  }
+ ],
+ "use-scissors-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "I am not cutting that. Scissors are for things that should not be tied."
+  }
+ ],
+ "use-root-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "The Root note wants a stone of its own."
+  }
+ ],
+ "use-iron-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "The Iron note wants a stone of its own."
+  }
+ ],
+ "use-night-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "The Night note wants a stone of its own."
+  }
+ ],
+ "use-name-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "My name is not for that. It is for the bell."
+  }
+ ],
+ "item-spectacles": [
+  {
+   "who": "mossbeard",
+   "text": "Burdock's spectacles. Thick as jam-jar bottoms."
+  }
+ ],
+ "item-pie": [
+  {
+   "who": "mossbeard",
+   "text": "Plum pie. The hound in the wood would love this."
+  }
+ ],
+ "item-spur": [
+  {
+   "who": "mossbeard",
+   "text": "A silver spur. Shiny. Thistledown loves shiny things."
+  }
+ ],
+ "item-oil": [
+  {
+   "who": "mossbeard",
+   "text": "An oil can. One good squirt left."
+  }
+ ],
+ "item-glowcap": [
+  {
+   "who": "mossbeard",
+   "text": "A glowcap. It wants to be somewhere dark and deep."
+  }
+ ],
+ "item-scissors": [
+  {
+   "who": "mossbeard",
+   "text": "Silver scissors. They cut what ought not be tied."
+  }
+ ],
+ "item-root": [
+  {
+   "who": "mossbeard",
+   "text": "The Root note. Low and warm."
+  }
+ ],
+ "item-iron": [
+  {
+   "who": "mossbeard",
+   "text": "The Iron note. Hard and bright."
+  }
+ ],
+ "item-night": [
+  {
+   "who": "mossbeard",
+   "text": "The Night note. Dark with stars in it."
+  }
+ ],
+ "item-name": [
+  {
+   "who": "mossbeard",
+   "text": "My name. I am holding on very tight."
+  }
+ ],
+ "spell-glim": [
+  {
+   "who": "mossbeard",
+   "text": "Glim makes a light. Each light costs me a memory."
+  }
+ ],
+ "spell-grow": [
+  {
+   "who": "mossbeard",
+   "text": "Grow wakes things that sleep in the ground. It costs a memory too."
+  }
+ ],
+ "spell-mend": [
+  {
+   "who": "mossbeard",
+   "text": "Mend closes cracks. It charges a memory, like the others."
+  }
+ ],
+ "spent-pie": [
+  {
+   "who": "mossbeard",
+   "text": "There goes the taste of plum pie. Odd. I cannot think what plums are."
+  }
+ ],
+ "spent-snow": [
+  {
+   "who": "mossbeard",
+   "text": "That memory is spent. My first snowfall, gone. I know it was cold, and that is all."
+  }
+ ],
+ "spent-hat": [
+  {
+   "who": "mossbeard",
+   "text": "The day I got my hat. Gone. I still like the hat. Funny."
+  }
+ ],
+ "spent-lullaby": [
+  {
+   "who": "mossbeard",
+   "text": "Mother's lullaby. I open my mouth. No tune comes out."
+  }
+ ],
+ "spent-laugh": [
+  {
+   "who": "mossbeard",
+   "text": "Someone's laugh. Someone dear. I cannot hear it anymore."
+  }
+ ],
+ "no-hat": [
+  {
+   "who": "mossbeard",
+   "text": "Not without my hat. A wizard without a hat is just a short man with a beard."
+  }
+ ],
+ "unknown-spell": [
+  {
+   "who": "mossbeard",
+   "text": "I do not know that spell yet. Someone must teach me."
+  }
+ ],
+ "not-holding": [
+  {
+   "who": "mossbeard",
+   "text": "I am not holding that."
+  }
+ ],
+ "no-memories": [
+  {
+   "who": "mossbeard",
+   "text": "I have nothing left to pay with, except my name."
+  }
+ ],
+ "no-way": [
+  {
+   "who": "mossbeard",
+   "text": "There is no path that way."
+  }
+ ],
+ "no-such-thing": [
+  {
+   "who": "mossbeard",
+   "text": "Hmm? There is nothing there."
+  }
+ ],
+ "hint-hat-1": [
+  {
+   "who": "mossbeard",
+   "text": "My hat is up on its hook. No hat, no magic."
+  }
+ ],
+ "hint-hat-2": [
+  {
+   "who": "mossbeard",
+   "text": "The hook is too high for me. My stool could help."
+  }
+ ],
+ "hint-hat-3": [
+  {
+   "who": "mossbeard",
+   "text": "Push the stool under the hook, then take the hat."
+  }
+ ],
+ "hint-door-1": [
+  {
+   "who": "mossbeard",
+   "text": "The burrow door wants a light before it opens."
+  }
+ ],
+ "hint-door-2": [
+  {
+   "who": "mossbeard",
+   "text": "The candle by the door is dark, and I know Glim."
+  }
+ ],
+ "hint-door-3": [
+  {
+   "who": "mossbeard",
+   "text": "Cast Glim on the candle."
+  }
+ ],
+ "hint-burdock-1": [
+  {
+   "who": "mossbeard",
+   "text": "Burdock will know what is wrong with the night."
+  }
+ ],
+ "hint-burdock-2": [
+  {
+   "who": "mossbeard",
+   "text": "He sits on his bench in Gnome Hollow, under the oak."
+  }
+ ],
+ "hint-burdock-3": [
+  {
+   "who": "mossbeard",
+   "text": "Talk to Burdock in the Hollow."
+  }
+ ],
+ "hint-spectacles-1": [
+  {
+   "who": "mossbeard",
+   "text": "Poor Burdock cannot see a thing."
+  }
+ ],
+ "hint-spectacles-2": [
+  {
+   "who": "mossbeard",
+   "text": "His spectacles were on the shelf in my burrow."
+  }
+ ],
+ "hint-spectacles-3": [
+  {
+   "who": "mossbeard",
+   "text": "Take the spectacles from my shelf and give them to Burdock."
+  }
+ ],
+ "hint-glowcap-1": [
+  {
+   "who": "mossbeard",
+   "text": "The dry well needs something to light it from inside."
+  }
+ ],
+ "hint-glowcap-2": [
+  {
+   "who": "mossbeard",
+   "text": "The Bramble Hound in the Whistling Wood sits on glowcaps. He loves baking."
+  }
+ ],
+ "hint-glowcap-3": [
+  {
+   "who": "mossbeard",
+   "text": "Give my plum pie to the hound, take a glowcap and drop it in the well."
+  }
+ ],
+ "hint-grow-well-1": [
+  {
+   "who": "mossbeard",
+   "text": "The well is lit and ready to wake."
+  }
+ ],
+ "hint-grow-well-2": [
+  {
+   "who": "mossbeard",
+   "text": "Burdock teaches Grow, once he can see again."
+  }
+ ],
+ "hint-grow-well-3": [
+  {
+   "who": "mossbeard",
+   "text": "Cast Grow on the well."
+  }
+ ],
+ "hint-oil-1": [
+  {
+   "who": "mossbeard",
+   "text": "Sir Grimbold is rusted stiff on Rustgate Bridge."
+  }
+ ],
+ "hint-oil-2": [
+  {
+   "who": "mossbeard",
+   "text": "Thistledown trades oil for shiny things. Something shiny lies in the wood."
+  }
+ ],
+ "hint-oil-3": [
+  {
+   "who": "mossbeard",
+   "text": "Take the spur from the leaves, give it to Thistledown, and oil the knight."
+  }
+ ],
+ "hint-mend-1": [
+  {
+   "who": "mossbeard",
+   "text": "The knight's shield is cracked right through his oath."
+  }
+ ],
+ "hint-mend-2": [
+  {
+   "who": "mossbeard",
+   "text": "Thistledown teaches Mend to anyone who asks."
+  }
+ ],
+ "hint-mend-3": [
+  {
+   "who": "mossbeard",
+   "text": "Talk to Thistledown, then cast Mend on the shield."
+  }
+ ],
+ "hint-ferry-1": [
+  {
+   "who": "mossbeard",
+   "text": "Old Gulp will not cross the mire in the dark."
+  }
+ ],
+ "hint-ferry-2": [
+  {
+   "who": "mossbeard",
+   "text": "The lantern on the mire post is cold and dead."
+  }
+ ],
+ "hint-ferry-3": [
+  {
+   "who": "mossbeard",
+   "text": "Cast Glim on the mire lantern."
+  }
+ ],
+ "hint-threads-1": [
+  {
+   "who": "mossbeard",
+   "text": "The Moth Queen is bound in grey threads."
+  }
+ ],
+ "hint-threads-2": [
+  {
+   "who": "mossbeard",
+   "text": "Thistledown keeps silver scissors for those who know Mend."
+  }
+ ],
+ "hint-threads-3": [
+  {
+   "who": "mossbeard",
+   "text": "Cut the threads with the scissors, then take the Night note."
+  }
+ ],
+ "hint-stones-1": [
+  {
+   "who": "mossbeard",
+   "text": "The notes belong in the three standing stones."
+  }
+ ],
+ "hint-stones-2": [
+  {
+   "who": "mossbeard",
+   "text": "The stones stand at the Hush Edge, past the Hollow."
+  }
+ ],
+ "hint-stones-3": [
+  {
+   "who": "mossbeard",
+   "text": "Use each note on the stones."
+  }
+ ],
+ "hint-vine-1": [
+  {
+   "who": "mossbeard",
+   "text": "A dead vine once climbed to the Spire."
+  }
+ ],
+ "hint-vine-2": [
+  {
+   "who": "mossbeard",
+   "text": "It lies at the Hush Edge, waiting for all three stones to sing."
+  }
+ ],
+ "hint-vine-3": [
+  {
+   "who": "mossbeard",
+   "text": "Cast Grow on the vine."
+  }
+ ],
+ "hint-hush-1": [
+  {
+   "who": "mossbeard",
+   "text": "Climb to the Cloud Spire."
+  }
+ ],
+ "hint-hush-2": [
+  {
+   "who": "mossbeard",
+   "text": "The Hush waits by the bell."
+  }
+ ],
+ "hint-hush-3": [
+  {
+   "who": "mossbeard",
+   "text": "Talk to the Hush."
+  }
+ ],
+ "hint-restore-1": [
+  {
+   "who": "mossbeard",
+   "text": "Take back everything I spent."
+  }
+ ],
+ "hint-restore-2": [
+  {
+   "who": "mossbeard",
+   "text": "My Memory Book shows them in the order I spent them, top first."
+  }
+ ],
+ "hint-restore-3": [
+  {
+   "who": "mossbeard",
+   "text": "Open the book and give them back from the top down."
+  }
+ ],
+ "hint-name-1": [
+  {
+   "who": "mossbeard",
+   "text": "One thing left to give."
+  }
+ ],
+ "hint-name-2": [
+  {
+   "who": "mossbeard",
+   "text": "The bell wants the last thing in my hat."
+  }
+ ],
+ "hint-name-3": [
+  {
+   "who": "mossbeard",
+   "text": "Give my name to the bell."
+  }
+ ]
+});

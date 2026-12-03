@@ -1,0 +1,65 @@
+{
+ "theme": {
+  "title": "MOSSBEARD (THEME)",
+  "dj_id": "mossbeard-bgm-storybook-waltz-1",
+  "seed": 978858542,
+  "loop": false,
+  "loopSeconds": 150.0,
+  "lufs": -13.2,
+  "rank": 1
+ },
+ "explore": {
+  "title": "THE WHISTLING WOOD (EXPLORE)",
+  "dj_id": "mossbeard-bgm-dungeon-synth-1",
+  "seed": 1778532244,
+  "loop": true,
+  "loopSeconds": 105.0,
+  "lufs": -14.4,
+  "rank": 1
+ },
+ "hush": {
+  "title": "THE HUSH EDGE",
+  "dj_id": "mossbeard-bgm-dungeon-synth-1",
+  "seed": 1375209524,
+  "loop": true,
+  "loopSeconds": 32.0,
+  "lufs": -14.7,
+  "rank": 1
+ },
+ "finale": {
+  "title": "THE BELL RINGS (FINALE)",
+  "dj_id": "mossbeard-bgm-storybook-waltz-1",
+  "seed": 1571592688,
+  "loop": false,
+  "loopSeconds": 90.0,
+  "lufs": -12.4,
+  "rank": 1
+ },
+ "burrow": {
+  "title": "THE BURROW",
+  "dj_id": "mossbeard-bgm-dungeon-synth-1",
+  "seed": 311491738,
+  "loop": true,
+  "loopSeconds": 93.333333,
+  "lufs": -17.7,
+  "rank": 1
+ },
+ "hollow": {
+  "title": "GNOME HOLLOW",
+  "dj_id": "mossbeard-bgm-dungeon-synth-1",
+  "seed": 1768181755,
+  "loop": true,
+  "loopSeconds": 75.789479,
+  "lufs": -15.1,
+  "rank": 1
+ },
+ "hall": {
+  "title": "THE MOTH QUEEN'S HALL",
+  "dj_id": "mossbeard-bgm-dungeon-synth-1",
+  "seed": 786257717,
+  "loop": true,
+  "loopSeconds": 80.0,
+  "lufs": -14.5,
+  "rank": 1
+ }
+}

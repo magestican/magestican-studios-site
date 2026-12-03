@@ -1,0 +1,134 @@
+{
+ "burrow": {
+  "lufs": -26,
+  "short_term_max_over": 2.13,
+  "momentary_max_over": 5.11,
+  "true_peak_db": -3.3,
+  "air_db": -32.2,
+  "seam_jump_db": 1.5,
+  "natural_step_db": 2.35,
+  "errors": [],
+  "name": "burrow",
+  "minutes": 0.8,
+  "layers_lu": {
+   "hearth": -0.9,
+   "pops": -14.9,
+   "far wood by the open door": -8.3
+  },
+  "seed": 8200,
+  "wav_sha256": "46d8cae640e5feef0d860825746e53b819ac6a805d2c1e90ee1e07e457c59ad0"
+ },
+ "hollow": {
+  "lufs": -26,
+  "short_term_max_over": 0.89,
+  "momentary_max_over": 3.31,
+  "true_peak_db": -8.35,
+  "air_db": -36.7,
+  "seam_jump_db": 0.48,
+  "natural_step_db": 1.55,
+  "errors": [],
+  "name": "hollow",
+  "minutes": 0.8,
+  "layers_lu": {
+   "stream": -3.8,
+   "birds over the dell": -2.4
+  },
+  "seed": 8301,
+  "wav_sha256": "1603e09af9129235db33afd4c336b49a5746e786f6a9fcc1ca7a36a1e1707642"
+ },
+ "wood": {
+  "lufs": -26,
+  "short_term_max_over": 2.29,
+  "momentary_max_over": 3.19,
+  "true_peak_db": -7.23,
+  "air_db": -59.8,
+  "seam_jump_db": 0.48,
+  "natural_step_db": 1.16,
+  "errors": [],
+  "name": "wood",
+  "minutes": 0.8,
+  "layers_lu": {
+   "wind in the crowns": -0.7,
+   "wind in hollow trunks": -8.3,
+   "twigs settling": -26.4
+  },
+  "seed": 8202,
+  "wav_sha256": "010a747ef51d0bffcfa8f323c261618a4bfa2e86d286307fb77171428f0fd5d0"
+ },
+ "bridge": {
+  "lufs": -26,
+  "short_term_max_over": 2.64,
+  "momentary_max_over": 4.78,
+  "true_peak_db": -6.18,
+  "air_db": -36.1,
+  "seam_jump_db": 1.54,
+  "natural_step_db": 2.24,
+  "errors": [],
+  "name": "bridge",
+  "minutes": 0.8,
+  "layers_lu": {
+   "gorge wind": -2.4,
+   "torches": -3.9,
+   "drips from the keystone": -16.8,
+   "armour ticking": -23.2
+  },
+  "seed": 8203,
+  "wav_sha256": "1226ee1392ee2d42f90beb9697fa41a2525f1dcb4c16ad812106e2a459a77d35"
+ },
+ "mire": {
+  "lufs": -26,
+  "short_term_max_over": 1.47,
+  "momentary_max_over": 3.41,
+  "true_peak_db": -9.31,
+  "air_db": -19.2,
+  "seam_jump_db": 1.05,
+  "natural_step_db": 1.96,
+  "errors": [],
+  "name": "mire",
+  "minutes": 0.8,
+  "layers_lu": {
+   "marsh night": -0.6,
+   "water under wood": -9.9,
+   "frogs taking turns": -16.1
+  },
+  "seed": 8204,
+  "wav_sha256": "9d380462a5261699394bacc3e327ad0b8fc37e5d384864a499ba719dcca3f616"
+ },
+ "hall": {
+  "lufs": -26,
+  "short_term_max_over": 2.35,
+  "momentary_max_over": 3.78,
+  "true_peak_db": -13.13,
+  "air_db": -67.4,
+  "seam_jump_db": 1.07,
+  "natural_step_db": 1.34,
+  "errors": [],
+  "name": "hall",
+  "minutes": 0.8,
+  "layers_lu": {
+   "thread hum": -0.3,
+   "an enormous room": -12.2,
+   "wings": -25.6
+  },
+  "seed": 8205,
+  "wav_sha256": "56a74839583f14a85a6d3ecf7a0766393750c9347520e92de7ca4d108da7e4e3"
+ },
+ "edge": {
+  "lufs": -26,
+  "short_term_max_over": 3.26,
+  "momentary_max_over": 5.42,
+  "true_peak_db": -9.17,
+  "air_db": -75.8,
+  "seam_jump_db": 0.9,
+  "natural_step_db": 2.07,
+  "errors": [],
+  "name": "edge",
+  "minutes": 0.8,
+  "layers_lu": {
+   "wind off a height": -3.2,
+   "held low tone": -2.8
+  },
+  "seed": 8206,
+  "wav_sha256": "838675698a4b17654baf35bf3461b318c641278e4384590797d1f8d8bd6fd7bf"
+ }
+}
