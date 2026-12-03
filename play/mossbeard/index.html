@@ -35,7 +35,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <title>Play Mossbeard - a gnome wizard's point-and-click adventure, free online</title>
   <meta name="description" content="Mossbeard is a point-and-click adventure: an old gnome wizard spends his memories on magic to ring the Lullaby Bell before the Hush eats the world. Free, no download.">
-  <meta name="build" content="de0d852a-20261203T205844Z">
+  <meta name="build" content="ddf601fa-20261203T212821Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/mossbeard/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Mossbeard - a gnome wizard's adventure">
@@ -46,7 +46,7 @@
   <meta name="twitter:description" content="Every spell costs a memory. Ring the Lullaby Bell before the Hush eats the world.">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
-  <link rel="stylesheet" href="./src/style.css?v=de0d852a-20261203T205844Z">
+  <link rel="stylesheet" href="./src/style.css?v=ddf601fa-20261203T212821Z">
 </head>
 <body>
   <div class="studio-bar">
@@ -63,6 +63,7 @@
         <img class="mb-picture-img" id="title-paint" src="./assets/rooms/burrow.webp" alt="">
         <canvas class="mb-life" id="title-life"></canvas>
         <canvas class="mb-life" id="title-lights"></canvas>
+        <div class="mb-hero" id="title-hero"></div>
         <span class="mb-glow mb-glow-window"></span>
         <span class="mb-glow mb-glow-candle"></span>
         <div class="mb-motes" id="motes"></div>
@@ -122,7 +123,7 @@
 
     <div class="mb-panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
       <div class="mb-panel-wrap">
-      <div class="mb-page mb-panel-body">
+      <div class="mb-page mb-panel-body" id="panel-body">
         <h2 id="panel-title"></h2>
         <div id="panel-list"></div>
         <button class="mb-btn" id="panel-close" type="button">Close</button>
@@ -130,7 +131,7 @@
       </div>
     </div>
   </main>
-  <script type="module" src="./src/main.js?v=de0d852a-20261203T205844Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=de0d852a-20261203T205844Z"></script>
+  <script type="module" src="./src/main.js?v=ddf601fa-20261203T212821Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=ddf601fa-20261203T212821Z"></script>
 </body>
 </html>

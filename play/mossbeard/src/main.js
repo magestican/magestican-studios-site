@@ -45,6 +45,8 @@ let heroDir = 'right';
 let walk = null; 
 let castAt = null;
 const sprite = new HeroSprite($('hero'), document);
+const titleHero = new HeroSprite($('title-hero'), document); 
+const TITLE_HERO_X = 560; 
 const life = new RoomLife($('life'));
 const titleLife = new RoomLife($('title-life'));
 const pieces = new Pieces($('pieces'), () => document.createElement('img'), document);
@@ -426,6 +428,7 @@ function panel(kind, title, rows, turn = false) {
   if (turn) playMenu('page'); 
   else if (!panelKind) playMenu('open');
   if (!panelKind) opener = document.activeElement;
+  const fresh = panelKind !== kind; 
   panelKind = kind;
   clearTimeout(panelLeave);
   $('panel').classList.remove('mb-leaving');
@@ -433,7 +436,9 @@ function panel(kind, title, rows, turn = false) {
   $('panel-close').hidden = kind === 'confirm'; 
   for (const id of ['title', 'play', 'end']) $(id).inert = true;
   [...rows].forEach((r, i) => r.style.setProperty('--i', String(i)));
-  navItems()[0]?.focus();
+  
+  navItems()[0]?.focus({ preventScroll: true });
+  if (fresh) $('panel-body').scrollTop = 0;
 }
 function closePanel() {
   if (!panelKind) return;
@@ -620,6 +625,7 @@ function titleTick(hush) {
     if (!document.hidden) {
       const now = performance.now();
       titleLife.draw(now, { hush, still });
+      titleHero.draw(heroFrame({ walk: null, castAt: null, talking: false, still }, now), heroBox(TITLE_HERO_X, ROOMS_LAYOUT.burrow.walk.y, 'right'), STAGE_W, STAGE_H);
       titlePieces.draw('title', now, { hush, still }, (ctx, k) => lights.draw(ctx, k, 'title', now / 1000, { still }));
     }
     requestAnimationFrame(step);
