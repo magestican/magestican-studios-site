@@ -21,6 +21,7 @@ export const MEMORY_ART = {
   pie: 'assets/memories/memory-pie.webp',
   laugh: 'assets/memories/memory-laugh.webp',
   snow: 'assets/memories/memory-snow.webp',
+  hat: 'assets/memories/memory-hat.webp',
   lullaby: 'assets/memories/lullaby/candidate_3.webp',
   name: 'assets/memories/memory-name.webp',
 };

@@ -40,7 +40,7 @@ export const ROOMS_LAYOUT = Object.freeze({
       burdock: rect(90, 260, 160, 200),
       stall: rect(812, 340, 100, 85),
       thistledown: rect(728, 255, 82, 185),
-      well: rect(610, 415, 118, 85), 
+      well: rect(634, 402, 94, 86), 
       'spire-view': rect(365, 0, 170, 130),
       children: rect(573, 318, 85, 84),
       emberwing: rect(624, 38, 96, 132), 

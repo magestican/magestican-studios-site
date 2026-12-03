@@ -15,7 +15,10 @@ export const PROPS = Object.freeze({
     prop('hook', 'hat', 400, 457, 858, 232, 66, { not: 'have-hat', turn: 8 }),
     prop('stool', 'stool', 400, 439, 812, 334, 56, { not: 'stool-moved', ground: true }),
     prop('stool', 'stool', 400, 439, 866, 318, 54, { has: 'stool-moved', ground: true }),
+    prop('shelf', 'clay-pot', 200, 209, 662, 291, 24),
+    prop('shelf', 'amber-jar', 120, 231, 684, 291, 14),
   ],
+  hollow: [prop('well', 'village-well', 560, 642, 684, 482, 92, { ground: true, look: ['well-fed', 'mb-prop-woken'] })],
   wood: [prop('stump', 'glowcaps', 400, 392, 744, 452, 106, { glow: true })],
   bridge: [prop('shield', 'shield', 400, 449, 718, 440, 104, { ground: true, look: ['note-iron', 'mb-prop-shines'] })],
   edge: [
