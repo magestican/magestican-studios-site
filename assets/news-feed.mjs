@@ -17,6 +17,7 @@ export const MAX_NEWS = 12;
 export const MAX_TITLE = 90;
 
 export const NEWS = Object.freeze([
+  { at: '2026-12-04', game: 'mossbeard', page: 'lullabough.html', title: 'Lullabough is here, an adventure where a gnome wizard pays for spells with memories' },
   { at: '2026-11-24', game: 'ringtitans', page: 'ringtitans.html', title: 'Ringtitans is here, a giant robot brawl for up to eight friends on one screen' },
   { at: '2026-11-24', game: 'glimmercoil', page: 'glimmercoil.html', title: 'Glimmercoil is here, a glowing eel snake that circles whole shoals' },
   { at: '2026-11-24', game: 'glassbreak', page: 'emberpane.html', title: 'Emberpane is here, where you keep an ember in the air and break stained glass' },

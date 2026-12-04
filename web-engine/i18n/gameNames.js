@@ -107,6 +107,9 @@ export const GAME_NAMES = Object.freeze({
   glimmercoil: { en: 'Glimmercoil', es: 'Glimmercoil: Juego de la serpiente', pt: 'Glimmercoil: Jogo da cobrinha', tl: 'Glimmercoil: Laro ng Ahas', ja: 'Glimmercoil スネークゲーム', ko: 'Glimmercoil 뱀 게임', id: 'Glimmercoil: Game Ular', vi: 'Glimmercoil: Trò chơi rắn săn mồi' },
   
   
+  
+  
+  mossbeard: { en: 'Lullabough', es: 'Lullabough: Aventura gráfica', pt: 'Lullabough: Aventura point-and-click', tl: 'Lullabough: Point-and-click na Pakikipagsapalaran', ja: 'Lullabough ポイント＆クリックアドベンチャー', ko: 'Lullabough 포인트 앤 클릭 어드벤처', id: 'Lullabough: Petualangan Point-and-Click', vi: 'Lullabough: Phiêu lưu trỏ và nhấp' },
   glassbreak: { en: 'Emberpane', es: 'Emberpane: Rompe ladrillos', pt: 'Emberpane: Quebra-tijolos', tl: 'Emberpane: Laro ng Pagbasag ng Laryo', ja: 'Emberpane ブロック崩し', ko: 'Emberpane 벽돌깨기', id: 'Emberpane: Game Pemecah Bata', vi: 'Emberpane: Trò chơi phá gạch' },
   'tiny-throttle': { en: 'Tiny Throttle', es: 'Tiny Throttle: Carreras de coches RC', pt: 'Tiny Throttle: Corrida de carrinhos RC', tl: 'Tiny Throttle: Karera ng RC na Kotse', ja: 'Tiny Throttle ラジコンレース', ko: 'Tiny Throttle RC카 레이싱', id: 'Tiny Throttle: Balap Mobil RC', vi: 'Tiny Throttle: Đua xe điều khiển' },
   

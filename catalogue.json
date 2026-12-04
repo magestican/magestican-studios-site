@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "f0738f82-20261204T003449Z",
+ "buildId": "e487e65c-20261204T071115Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1093,6 +1093,39 @@
    "bytes": 8556527
   },
   {
+   "id": "mossbeard",
+   "statsId": "mossbeard",
+   "title": "Lullabough",
+   "tagline": "You are an old gnome wizard, and every spell you cast costs you one of your own memories.",
+   "description": "A point-and-click adventure that runs in your browser: you are Mossbeard, a very old and very small gnome wizard, and every spell you cast costs you one of your own memories. Walk him through eight painted rooms and work out how to make a broken bell ring again.",
+   "dir": "play/mossbeard",
+   "path": "play/mossbeard/index.html",
+   "query": "",
+   "webUrl": "https://magesticanstudios.com/lullabough.html",
+   "orientation": "any",
+   "players": "1",
+   "online": false,
+   "offline": false,
+   "cover": "assets/covers/mossbeard-16x9.webp",
+   "focus": [
+    0.5,
+    0.55
+   ],
+   "shots": [
+    "assets/shots/mossbeard/0.webp",
+    "assets/shots/mossbeard/1.webp",
+    "assets/shots/mossbeard/2.webp"
+   ],
+   "accent": "#8fb56a",
+   "glyph": "mossbeard",
+   "pack": "mature",
+   "age": 10,
+   "ageNote": null,
+   "order": 36,
+   "addedAt": "2026-12-04",
+   "bytes": 68350275
+  },
+  {
    "id": "farmy-five",
    "statsId": "farmy-five",
    "title": "Guesswise",
@@ -1120,7 +1153,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 37,
+   "order": 38,
    "addedAt": "2026-09-21",
    "bytes": 327048
   },
@@ -1152,7 +1185,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 38,
+   "order": 39,
    "addedAt": "2026-09-21",
    "bytes": 327048
   },
@@ -1184,7 +1217,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 39,
+   "order": 40,
    "addedAt": "2026-09-21",
    "bytes": 327048
   },
@@ -1216,7 +1249,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 40,
+   "order": 41,
    "addedAt": "2026-09-21",
    "bytes": 327048
   }
