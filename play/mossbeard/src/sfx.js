@@ -8,6 +8,7 @@ export const SFX_TAKES = Object.freeze({
   armour_creak: 3, bell_cracked: 2, bell_ring: 2, candle_catch: 3, door_creak: 3, oil_squirt: 3,
   raft_water: 3, scissors_snip: 3, stone_iron: 2, stone_night: 2, stone_root: 2, stool_scrape: 3,
   water_ring: 3, torch_flare: 3, moss_swish: 3, leaves_rustle: 3, chimney_puff: 3, stone_hum: 2, page_flutter: 3,
+  jackdaw_wings: 3, bat_wings: 3, moth_flutter: 3, gull_cry: 3, owl_hoot: 3, hind_breath: 3, firebird_wings: 3, swan_ripple: 3,
 });
 
 export function sfxUrl(name, take, ext) {

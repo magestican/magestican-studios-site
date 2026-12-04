@@ -17,23 +17,15 @@ export const CLIPS = Object.freeze({
 export const HERO = Object.freeze({ CELL, ANCHOR, FIGURE_H, PAINTED_FACING });
 
 export const HEIGHT = 178; 
-export const SPEED = 190; 
 const K = HEIGHT / FIGURE_H; 
 
 export const castMs = () => (CLIPS.cast.frames / CLIPS.cast.fps) * 1000;
-export const walkMs = (dist) => (Math.abs(dist) / SPEED) * 1000;
-
-
-export function walkX(w, now) {
-  const t = Math.min(1, Math.max(0, (now - w.at) / Math.max(1, walkMs(w.to - w.from))));
-  return w.from + (w.to - w.from) * t;
-}
 
 
 export function heroFrame(a, now) {
   if (a.still) return { clip: 'idle', frame: 0 };
-  if (a.walk) {
-    const gone = Math.abs(walkX(a.walk, now) - a.walk.from) / K;
+  if (a.step && !a.step.ride) { 
+    const gone = a.step.gone / K;
     return { clip: 'walk', frame: Math.floor((gone / CLIPS.walk.stride) * CLIPS.walk.frames) % CLIPS.walk.frames };
   }
   if (a.castAt != null && now - a.castAt < castMs()) {
@@ -44,8 +36,9 @@ export function heroFrame(a, now) {
 }
 
 
-export function heroBox(x, y, dir) {
-  return { left: x - ANCHOR[0] * K, top: y - ANCHOR[1] * K, w: CELL[0] * K, h: CELL[1] * K, flip: dir !== PAINTED_FACING };
+export function heroBox(x, y, dir, k = 1) {
+  const q = K * k;
+  return { left: x - ANCHOR[0] * q, top: y - ANCHOR[1] * q, w: CELL[0] * q, h: CELL[1] * q, flip: dir !== PAINTED_FACING };
 }
 
 

@@ -23,7 +23,6 @@ export const ROOM_ART = Object.freeze({
 
 export const ROOMS_LAYOUT = Object.freeze({
   burrow: {
-    walk: { y: 500, x0: 220, x1: 820 },
     hotspots: {
       candle: rect(410, 195, 90, 75),
       door: rect(520, 172, 115, 128),
@@ -35,7 +34,6 @@ export const ROOMS_LAYOUT = Object.freeze({
     exits: { hollow: rect(110, 170, 160, 160) },
   },
   hollow: {
-    walk: { y: 525, x0: 60, x1: 620 },
     hotspots: {
       burdock: rect(90, 260, 160, 200),
       stall: rect(812, 340, 100, 85),
@@ -54,7 +52,6 @@ export const ROOMS_LAYOUT = Object.freeze({
     },
   },
   wood: {
-    walk: { y: 520, x0: 80, x1: 880 },
     hotspots: {
       hound: rect(410, 132, 260, 298),
       stump: rect(688, 370, 112, 80), 
@@ -64,7 +61,6 @@ export const ROOMS_LAYOUT = Object.freeze({
     exits: { hollow: rect(900, 330, 100, 232) },
   },
   bridge: {
-    walk: { y: 510, x0: 120, x1: 800 },
     hotspots: {
       grimbold: rect(430, 120, 225, 320),
       shield: rect(665, 330, 110, 110), 
@@ -73,7 +69,6 @@ export const ROOMS_LAYOUT = Object.freeze({
     exits: { hollow: rect(0, 150, 70, 350) },
   },
   mire: {
-    walk: { y: 545, x0: 60, x1: 620 },
     hotspots: {
       lantern: rect(513, 240, 115, 75),
       gulp: rect(640, 235, 195, 205),
@@ -83,16 +78,14 @@ export const ROOMS_LAYOUT = Object.freeze({
     exits: { hollow: rect(0, 120, 70, 300), hall: rect(860, 150, 140, 280) },
   },
   hall: {
-    walk: { y: 525, x0: 80, x1: 780 },
     hotspots: {
       queen: rect(530, 130, 240, 190),
-      threads: rect(530, 322, 240, 118), 
+      threads: rect(530, 322, 240, 118),
       'note-night': rect(785, 205, 110, 130), 
     },
     exits: { mire: rect(0, 150, 70, 350) },
   },
   edge: {
-    walk: { y: 520, x0: 80, x1: 600 },
     hotspots: {
       stones: rect(290, 300, 180, 95), 
       silverbough: rect(830, 280, 150, 200),
@@ -102,7 +95,6 @@ export const ROOMS_LAYOUT = Object.freeze({
     exits: { hollow: rect(0, 380, 70, 182), spire: rect(690, 0, 310, 60) },
   },
   spire: {
-    walk: { y: 520, x0: 120, x1: 880 },
     hotspots: {
       bell: rect(175, 48, 98, 155), 
       hush: rect(650, 180, 220, 230), 
@@ -134,31 +126,8 @@ export const CREATURES = Object.freeze({
   spire: [npc(null, 'spire_owl', 320, 449, 946, 120, 66)],
 });
 
-const HALF = 58; 
-const clamp = (w, x) => Math.max(w.x0, Math.min(w.x1, x));
-
 
 export const MIST = Object.freeze({ 'spire:hush': { x: 752, w: 130, foot: 460 } });
-
-
-export function standX(room, hotspot, from, heroH) {
-  const { walk, hotspots } = ROOMS_LAYOUT[room];
-  const n = [...(NPCS[room] ?? []), ...(CREATURES[room] ?? [])].find((q) => q.hotspot === hotspot) ?? MIST[`${room}:${hotspot}`];
-  if (!n || walk.y - heroH > n.foot - 40) return clamp(walk, centre(hotspots[hotspot])[0]);
-  const sides = [n.x - n.w / 2 - HALF, n.x + n.w / 2 + HALF].filter((x) => x >= walk.x0 && x <= walk.x1);
-  if (!sides.length) return clamp(walk, n.x < (walk.x0 + walk.x1) / 2 ? n.x + n.w / 2 + HALF : n.x - n.w / 2 - HALF);
-  return sides.sort((a, b) => Math.abs(a - from) - Math.abs(b - from))[0];
-}
-
-
-export function enterX(room, from, heroH) {
-  const { walk, exits } = ROOMS_LAYOUT[room];
-  let x = clamp(walk, exits[from] ? centre(exits[from])[0] : (walk.x0 + walk.x1) / 2);
-  for (const n of NPCS[room] ?? []) {
-    if (walk.y - heroH <= n.foot - 40 && Math.abs(x - n.x) < n.w / 2 + HALF) x = standX(room, n.hotspot, x, heroH);
-  }
-  return x;
-}
 
 export const npcSrc = (art) => `./assets/npcs/${art}.webp`;
 

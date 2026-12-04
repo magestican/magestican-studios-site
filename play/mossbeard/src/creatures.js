@@ -77,12 +77,32 @@ export function mothAt(t, i, since = -1) {
 
 
 
+
 export const FLIERS = Object.freeze({
-  hollow: { art: 'jackdaw', n: 2, w: 40, every: 46, takes: 13, near: [190, 50, 60], at: (c, i) => jackdawAt(c.p, i, c.n % 2 === 1), rest: { frame: 2, p: 0.4 } },
-  bridge: { art: 'bridge_bat', n: 1, w: 48, every: 27, takes: 8, near: [800, 110, 90], at: (c) => batAt(c.p), rest: { frame: 0, p: 0.45 } },
-  edge: { art: 'edge_gull', n: 2, w: 34, at: (c, i) => gullAt(c.t, i), rest: { frame: 0, t: 3 } },
-  hall: { art: 'lamp_moth', n: 12, w: 24, near: [...LANTERN, 90], at: (c, i) => mothAt(c.t, i, c.since), rest: { frame: 0, t: 0 } },
+  hollow: { art: 'jackdaw', sound: 'jackdaw_wings', n: 2, w: 40, every: 46, takes: 13, near: [190, 50, 60], at: (c, i) => jackdawAt(c.p, i, c.n % 2 === 1), rest: { frame: 2, p: 0.4 } },
+  bridge: { art: 'bridge_bat', sound: 'bat_wings', n: 1, w: 48, every: 27, takes: 8, near: [800, 110, 90], at: (c) => batAt(c.p), rest: { frame: 0, p: 0.45 } },
+  edge: { art: 'edge_gull', sound: 'gull_cry', n: 2, w: 34, near: [598, 195, 90], at: (c, i) => gullAt(c.t, i), rest: { frame: 0, t: 3 } },
+  hall: { art: 'lamp_moth', sound: 'moth_flutter', n: 12, w: 24, near: [...LANTERN, 90], at: (c, i) => mothAt(c.t, i, c.since), rest: { frame: 0, t: 0 } },
 });
+
+
+export const SITTERS = Object.freeze({ spire: { art: 'spire_owl', sound: 'owl_hoot', box: [904, 20, 84, 110] } });
+
+
+export function soundAt(room, x, y) {
+  const f = FLIERS[room];
+  if (f?.sound && f.near && Math.hypot(x - f.near[0], y - f.near[1]) <= f.near[2]) return f.sound;
+  const q = SITTERS[room];
+  if (q && x >= q.box[0] && x <= q.box[0] + q.box[2] && y >= q.box[1] && y <= q.box[1] + q.box[3]) return q.sound;
+  return null;
+}
+
+
+export const CREATURE_SFX = Object.freeze([...Object.values(FLIERS), ...Object.values(SITTERS)].map((c) => c.sound));
+
+
+export const CROSSING_VOLUME = 0.25;
+export const crossingHeard = ({ still, page, speech, hidden }) => !still && !page && !speech && !hidden;
 
 const FIRST = 5; 
 
@@ -90,9 +110,12 @@ const FIRST = 5;
 export class Clock {
   constructor(f) { Object.assign(this, { f, t: 0, n: 0, began: f.every ? FIRST : 0, fright: -Infinity }); }
 
+  
   step(dt, hush) {
+    const was = this.t;
     this.t += (dt / 1000) * pace(hush);
     if (this.f.every && this.t - this.began >= this.f.every) { this.began += this.f.every; this.n += 1; }
+    return Boolean(this.f.every) && was < this.began && this.t >= this.began;
   }
 
   touch(x, y) {
@@ -162,12 +185,14 @@ export class Fauna {
     this.fliers = f ? Array.from({ length: f.n }, (_, i) => new Flier(f, i, doc)) : [];
   }
 
+  
   draw(dt, { still, hush }) {
     for (const sp of this.standing) sp.draw(dt, { talking: false, still, hush });
-    if (!this.clock) return;
-    if (!still) this.clock.step(dt, hush);
+    if (!this.clock) return null;
+    const began = !still && this.clock.step(dt, hush);
     const c = this.clock.now(still);
     for (const f of this.fliers) f.draw(dt, c, still, hush);
+    return began ? this.clock.f.sound : null;
   }
 
   touch(x, y) { return this.clock?.touch(x, y) ?? false; }

@@ -2,7 +2,7 @@
 
 import { newState, act, exitsFrom } from './state.js';
 import { MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
-import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre, standX, enterX } from './rooms.js';
+import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre } from './rooms.js';
 import { LINES } from './lines.js';
 import { openGoals, hintId } from './journal.js';
 import { itemArtUrl, memoryArtUrl } from './items.js';
@@ -16,9 +16,10 @@ import { playBed, bedFor } from './ambience.js';
 import { TEXT } from './menuText.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
-import { Fauna } from './creatures.js';
-import { drawProps } from './props.js';
-import { HeroSprite, heroFrame, heroBox, walkX, walkMs, HEIGHT, camTarget, camStep } from './hero.js';
+import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
+import { PROPS, drawProps } from './props.js';
+import { HeroSprite, heroFrame, heroBox, camTarget, camStep } from './hero.js';
+import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
 import { Lights } from './lights.js';
 import { Ending } from './ending.js';
@@ -42,12 +43,14 @@ const SPELL_NAMES = { glim: 'Glim', grow: 'Grow', mend: 'Mend' };
 
 let s = cheat || loadSave(store) || newState();
 let held = null; 
-let heroX = enterX(s.room, null, HEIGHT); 
+let here = entry(s.room, null).into; 
 let heroDir = 'right';
 let walk = null; 
+let raftAt = null; 
 let castAt = null;
 const sprite = new HeroSprite($('hero'), document);
 const titleHero = new HeroSprite($('title-hero'), document); 
+const TITLE_HERO_Y = 500;
 const TITLE_HERO_X = 560; 
 const life = new RoomLife($('life'));
 const titleLife = new RoomLife($('title-life'));
@@ -89,7 +92,7 @@ function next() {
 function showSpeaker(who) {
   const other = who === 'hush' && s.room === 'spire' ? MIST['spire:hush'] : (NPCS[s.room] ?? []).find((n) => SPEAKS[n.art] === who);
   if (!other) return;
-  aim = (other.x + heroX) / 2;
+  aim = (other.x + herePos().x) / 2;
   cam ??= $('view').scrollLeft || 0;
 }
 $('say').addEventListener('click', next);
@@ -112,7 +115,9 @@ function drawHelp({ step, note }) {
 function doAct(a) {
   const had = s.inv.length;
   const r = act(s, a);
+  const before = s.room;
   s = r.state;
+  if (s.room !== before) comeIn(before);
   if (!r.ok) help.refused();
   if (r.sfx) playSfx(r.sfx);
   else if (!r.ok) playMenu('nothing'); 
@@ -134,32 +139,37 @@ function doAct(a) {
 
 function walkToSpot(target, then) {
   const [cx] = centre(ROOMS_LAYOUT[s.room].hotspots[target]);
-  walkTo(standX(s.room, target, walk ? walkX(walk, performance.now()) : heroX, HEIGHT), () => {
-    if (Math.abs(cx - heroX) > 20) heroDir = cx < heroX ? 'left' : 'right';
+  walkTo(spotFor(s.room, target, placeNow(), s.flags), () => {
+    const { x } = herePos();
+    if (Math.abs(cx - x) > 20) heroDir = cx < x ? 'left' : 'right';
     placeHero();
     then();
   });
 }
 
-function walkTo(x, then) {
-  const w = ROOMS_LAYOUT[s.room].walk;
-  const to = Math.max(w.x0, Math.min(w.x1, x));
-  const from = walk ? walkX(walk, performance.now()) : heroX;
-  if (walk) clearTimeout(walk.timer);
-  if (Math.abs(to - from) > 1) heroDir = to < from ? 'left' : 'right';
-  heroX = to;
+function herePos() { return where(s.room, here); }
+function stepNow() { return walk ? along(s.room, walk.path, performance.now() - walk.at) : null; }
+function placeNow() { return stepNow()?.place ?? here; }
+
+function walkTo(to, then) {
+  const from = placeNow();
+  const path = route(s.room, from, to, s.flags);
+  if (walk) { clearTimeout(walk.timer); leaveRaft(); }
+  here = path ? to : from;
   aim = null;
   
-  walk = { from: still ? to : from, to, at: performance.now(), then };
-  walk.timer = setTimeout(arrive, walkMs(walk.to - walk.from));
+  walk = { path: { legs: [], steps: 0, ms: 0, ...path, ...(still && { ms: 0 }) }, at: performance.now(), then };
+  walk.timer = setTimeout(arrive, walk.path.ms);
   cam ??= $('view').scrollLeft || 0;
   placeHero();
 }
 
 function arrive() {
   if (!walk) return;
-  const { then, timer } = walk;
+  const { then, timer, path } = walk;
   clearTimeout(timer);
+  heroDir = along(s.room, path, Infinity)?.dir ?? heroDir;
+  raftAt = raftAfter(s.room, path, Infinity) ?? raftAt;
   walk = null;
   placeHero();
   then?.();
@@ -173,15 +183,19 @@ function hurry() {
 }
 
 function go(to) {
-  const e = exitsFrom(s).find((x) => x.to === to);
   const before = s.room;
   doAct({ verb: 'go', to });
-  if (e?.open && s.room !== before) {
-    heroX = enterX(s.room, before, HEIGHT);
-    heroDir = heroX < STAGE_W / 2 ? 'right' : 'left';
-    openOnHim();
-    placeHero();
-  }
+  if (s.room === before) return;
+  
+  walkTo(entry(s.room, before, s.flags).into);
+  openOnHim();
+}
+
+
+function comeIn(before) {
+  here = entry(s.room, before, s.flags).at;
+  raftAt = s.room === 'mire' && before === 'hall' ? here : null;
+  heroDir = herePos().x < STAGE_W / 2 ? 'right' : 'left';
 }
 
 
@@ -197,7 +211,7 @@ $('stage').addEventListener('click', (ev) => {
   const p = stagePoint(ev);
   wake(p.x, p.y);
   const hit = hitTest(s.room, p.x, p.y, (22 * STAGE_W) / p.px);
-  if (!hit) { walkTo(p.x); return; }
+  if (!hit) { walkTo(nearest(s.room, p.x, p.y, s.flags)); return; }
   const poly = hit.kind === 'exit' ? ROOMS_LAYOUT[s.room].exits[hit.id] : ROOMS_LAYOUT[s.room].hotspots[hit.id];
   const [cx] = centre(poly);
   touch(hit.kind, hit.id, cx, { x: ev.clientX, y: ev.clientY });
@@ -207,7 +221,7 @@ $('stage').addEventListener('click', (ev) => {
 let answeredAt = -Infinity;
 function wake(x, y) {
   const now = performance.now();
-  const sound = now - answeredAt > 350 ? answerOf(s.room, x, y, WORLD_SFX) : null;
+  const sound = now - answeredAt > 350 ? soundAt(s.room, x, y) ?? answerOf(s.room, x, y, WORLD_SFX) : null;
   if (sound) { answeredAt = now; playSfx(sound, Math.random, 0.4); } 
   if (still) return; 
   life.touch(x, y, now);
@@ -218,7 +232,7 @@ function wake(x, y) {
 
 function touch(kind, id, cx, at) {
   if (hurry()) return;
-  if (kind === 'exit') { walkTo(cx, () => go(id)); return; }
+  if (kind === 'exit') { walkTo(exitFor(s.room, id, s.flags), () => go(id)); return; }
   if (held) {
     const item = held;
     setHeld(null);
@@ -290,9 +304,39 @@ function drawSpots() {
 
 function placeHero() {
   const now = performance.now();
-  const a = { walk, castAt, talking: !$('say').hidden && $('who').dataset.who === 'mossbeard', still };
-  const x = walk ? walkX(walk, now) : heroX;
-  sprite.draw(heroFrame(a, now), heroBox(x, ROOMS_LAYOUT[s.room].walk.y, heroDir), STAGE_W, STAGE_H);
+  const step = stepNow();
+  const a = { step, castAt, talking: !$('say').hidden && $('who').dataset.who === 'mossbeard', still };
+  const at = step ?? herePos();
+  if (step?.dir) heroDir = step.dir;
+  sprite.draw(heroFrame(a, now), heroBox(at.x, at.y, heroDir, at.k), STAGE_W, STAGE_H);
+  
+  $('hero-behind').style.zIndex = String(Math.round(at.y));
+  const clip = coverClip(coversAt(s.room, at.y), STAGE_W, STAGE_H);
+  if (clip !== clipNow) { clipNow = clip; $('hero-behind').style.clipPath = clip; }
+  drawRaft();
+}
+let clipNow = null;
+
+
+function leaveRaft() {
+  const step = stepNow();
+  raftAt = step?.ride ? step.place : raftAfter(s.room, walk.path, step?.gone ?? 0) ?? raftAt;
+}
+let raft = null; 
+function drawRaft() {
+  if (!raft) return;
+  if (walk) leaveRaft();
+  const p = where('mire', raftAt ?? atPoint('raft'));
+  const { n, el } = raft;
+  const size = p.k / WALKS.mire.pts.raft[2];
+  const foot = p.y + (n.foot - WALKS.mire.pts.raft[1]) * size;
+  Object.assign(el.style, {
+    left: `${((p.x - (n.w * size) / 2) / STAGE_W) * 100}%`,
+    top: `${((foot - n.h * size) / STAGE_H) * 100}%`,
+    width: `${((n.w * size) / STAGE_W) * 100}%`,
+    height: `${((n.h * size) / STAGE_H) * 100}%`,
+    zIndex: String(Math.round(p.y) - 1), 
+  });
 }
 
 
@@ -302,7 +346,7 @@ let cam = null;
 function follow() {
   const v = $('view');
   if (cam === null || !(v.scrollWidth > v.clientWidth)) return;
-  const to = camTarget(walk ? walkX(walk, performance.now()) : aim ?? heroX, STAGE_W, v.scrollWidth, v.clientWidth);
+  const to = camTarget(stepNow()?.x ?? aim ?? herePos().x, STAGE_W, v.scrollWidth, v.clientWidth);
   cam = still ? to : camStep(cam, to);
   v.scrollLeft = cam;
   if (cam === to && !walk) cam = null;
@@ -311,7 +355,7 @@ function follow() {
 function openOnHim() {
   aim = null;
   const v = $('view');
-  cam = camTarget(heroX, STAGE_W, v.scrollWidth || 0, v.clientWidth || 0);
+  cam = camTarget(herePos().x, STAGE_W, v.scrollWidth || 0, v.clientWidth || 0);
 }
 $('view').addEventListener('touchmove', () => { cam = null; }, { passive: true });
 $('view').addEventListener('wheel', () => { cam = null; }, { passive: true });
@@ -346,9 +390,11 @@ function drawNpcs() {
   npcSprites = (NPCS[s.room] ?? []).map((n) => new NpcSprite(n, npcSrc(n.art), document, STAGE_W, STAGE_H));
   fauna = new Fauna(s.room, document);
   $('npcs').replaceChildren(...fauna.fliers.map((f) => f.el), ...[...fauna.standing, ...npcSprites].flatMap(({ n, el }) => {
+    el.style.zIndex = String(Math.round(n.foot));
     
     if (n.fade || n.foot < 200) return [el]; 
     const shade = document.createElement('div');
+    shade.style.zIndex = String(Math.round(n.foot));
     shade.className = 'mb-shade';
     shade.style.left = `${((n.x - n.w * 0.4) / STAGE_W) * 100}%`;
     shade.style.top = `${((n.foot - 13) / STAGE_H) * 100}%`;
@@ -362,7 +408,8 @@ function moveNpcs(now, look) {
   const dt = npcAt === null ? 0 : Math.min(100, now - npcAt); 
   npcAt = now;
   const who = $('say').hidden ? null : $('who').dataset.who;
-  fauna?.draw(dt, look);
+  const crossing = fauna?.draw(dt, look);
+  if (crossing && crossingHeard({ still, page: Boolean(panelKind) || !$('ring').hidden, speech: who !== null, hidden: document.hidden })) playSfx(crossing, Math.random, CROSSING_VOLUME);
   for (const sp of npcSprites) sp.draw(dt, { ...look, talking: SPEAKS[sp.n.art] === who });
 }
 
@@ -390,6 +437,9 @@ function render() {
   if ($('props').dataset.now !== things) {
     $('props').dataset.now = things;
     $('props').replaceChildren(...drawProps(s.room, s.flags, document, STAGE_W, STAGE_H));
+    $('props-front').replaceChildren(...drawProps(s.room, s.flags, document, STAGE_W, STAGE_H, true));
+    const img = $('props').querySelector?.('.mb-prop-float');
+    raft = img ? { el: img, n: PROPS.mire.find((p) => p.float) } : null;
   }
   $('stage').style.setProperty('--tint', art.tint);
   $('roomname').textContent = art.name;
@@ -420,11 +470,14 @@ function drawDev() {
   };
   for (const [id, p] of Object.entries(r.hotspots)) zone(id, p, 'mb-dev-hot');
   for (const [id, p] of Object.entries(r.exits)) zone(`to ${id}`, p, 'mb-dev-exit');
-  const line = document.createElementNS(ns, 'line');
-  line.setAttribute('x1', r.walk.x0); line.setAttribute('x2', r.walk.x1);
-  line.setAttribute('y1', r.walk.y); line.setAttribute('y2', r.walk.y);
-  line.setAttribute('class', 'mb-dev-walk');
-  svg.append(line);
+  const { pts, ways, covers } = WALKS[s.room];
+  for (const c of covers) zone('cover', c.poly, 'mb-dev-hot');
+  for (const [a, b] of ways) {
+    const line = document.createElementNS(ns, 'line');
+    for (const [k, v] of Object.entries({ x1: pts[a][0], y1: pts[a][1], x2: pts[b][0], y2: pts[b][1] })) line.setAttribute(k, v);
+    line.setAttribute('class', 'mb-dev-walk');
+    svg.append(line);
+  }
 }
 
 
@@ -584,7 +637,8 @@ function resetStory() {
   walk = null;
   castAt = null;
   heroDir = 'right';
-  heroX = enterX(s.room, null, HEIGHT);
+  raftAt = null;
+  here = entry(s.room, null).into;
 }
 
 function startOver() {
@@ -649,7 +703,7 @@ function titleTick(hush) {
     if (!document.hidden) {
       const now = performance.now();
       titleLife.draw(now, { hush, still });
-      titleHero.draw(heroFrame({ walk: null, castAt: null, talking: false, still }, now), heroBox(TITLE_HERO_X, ROOMS_LAYOUT.burrow.walk.y, 'right'), STAGE_W, STAGE_H);
+      titleHero.draw(heroFrame({ step: null, castAt: null, talking: false, still }, now), heroBox(TITLE_HERO_X, TITLE_HERO_Y, 'right'), STAGE_W, STAGE_H);
       titlePieces.draw('title', now, { hush, still }, (ctx, k) => lights.draw(ctx, k, 'title', now / 1000, { still }));
     }
     requestAnimationFrame(step);

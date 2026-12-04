@@ -4,6 +4,7 @@
 
 
 
+
 const prop = (hotspot, art, wide, tall, x, foot, w, more = {}) =>
   Object.freeze({ hotspot, art, wide, tall, x, foot, w, h: (w * tall) / wide, ...more });
 
@@ -21,6 +22,8 @@ export const PROPS = Object.freeze({
   hollow: [prop('well', 'village-well', 560, 642, 684, 482, 92, { ground: true, look: ['well-fed', 'mb-prop-woken'] })],
   wood: [prop('stump', 'glowcaps', 400, 392, 744, 452, 106, { glow: true })],
   bridge: [prop('shield', 'shield', 400, 449, 718, 440, 104, { ground: true, look: ['note-iron', 'mb-prop-shines'] })],
+  mire: [prop('water', 'raft', 480, 358, 535, 506, 150, { float: true })],
+  hall: [prop('threads', 'queen-cobweb-threads', 512, 512, 650, 480, 300, { not: 'queen-free', front: true, thin: true })],
   edge: [
     stone(318, 374, 40, 'stone-root'),
     stone(378, 388, 48, 'stone-iron', { flip: true }),
@@ -36,8 +39,8 @@ export const PROPS = Object.freeze({
 export const propSrc = (art) => `./assets/props/${art}/${art}.webp`;
 
 
-export const propsIn = (room, flags) =>
-  (PROPS[room] ?? []).filter((p) => (!p.has || flags.includes(p.has)) && (!p.not || !flags.includes(p.not)));
+export const propsIn = (room, flags, front = null) =>
+  (PROPS[room] ?? []).filter((p) => (front === null || !!p.front === front) && (!p.has || flags.includes(p.has)) && (!p.not || !flags.includes(p.not)));
 
 
 export function propClasses(p, flags) {
@@ -47,19 +50,23 @@ export function propClasses(p, flags) {
   if (p.root) c.push('mb-prop-root');
   if (p.glow) c.push('mb-prop-lit');
   if (p.flat) c.push('mb-prop-flat');
+  if (p.float) c.push('mb-prop-float');
+  if (p.thin) c.push('mb-prop-thin');
   if (p.look && flags.includes(p.look[0])) c.push(p.look[1]);
   return c;
 }
 
 
-export function drawProps(room, flags, doc, stageW, stageH) {
+export function drawProps(room, flags, doc, stageW, stageH, front = false) {
+  let z = 0; 
   const pct = (v, of) => `${(v / of) * 100}%`;
   const box = (el, left, top, w, h) => {
-    Object.assign(el.style, { left: pct(left, stageW), top: pct(top, stageH), width: pct(w, stageW), height: pct(h, stageH) });
+    Object.assign(el.style, { left: pct(left, stageW), top: pct(top, stageH), width: pct(w, stageW), height: pct(h, stageH), zIndex: String(z) });
     return el;
   };
-  return propsIn(room, flags).flatMap((p) => {
+  return propsIn(room, flags, front).flatMap((p) => {
     const out = [];
+    z = Math.round(p.foot);
     const extra = (cls, ...b) => {
       const d = doc.createElement('div');
       d.className = cls;

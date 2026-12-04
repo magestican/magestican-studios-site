@@ -64,6 +64,9 @@ export const TOUCH_SFX = Object.freeze({
   'bridge:grimbold': ON_TOUCH('armour_creak'),
   'spire:bell': ON_TOUCH('bell_cracked'),
   'edge:stones': Object.freeze({ look: 'stone_hum' }),
+  'hollow:emberwing': Object.freeze({ look: 'firebird_wings' }),
+  'mire:lumen': Object.freeze({ look: 'swan_ripple' }),
+  'edge:silverbough': Object.freeze({ look: 'hind_breath' }),
   'spire:book': Object.freeze({ look: 'page_flutter' }),
 });
 
