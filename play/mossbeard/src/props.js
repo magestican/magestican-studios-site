@@ -18,6 +18,10 @@ export const PROPS = Object.freeze({
     prop('stool', 'stool', 400, 439, 866, 318, 54, { has: 'stool-moved', ground: true }),
     prop('shelf', 'clay-pot', 200, 209, 662, 291, 24),
     prop('shelf', 'amber-jar', 120, 231, 684, 291, 14),
+    
+    
+    prop('candle', 'candle-dark', 214, 270, 461, 261, 30, { not: 'door-open', dark: true }),
+    prop('candle', 'candle-lit', 214, 312, 461, 261, 30, { has: 'door-open', flame: [15.6, 3.6, 6] }),
   ],
   hollow: [prop('well', 'village-well', 560, 642, 684, 482, 92, { ground: true, look: ['well-fed', 'mb-prop-woken'] })],
   wood: [prop('stump', 'glowcaps', 400, 392, 744, 452, 106, { glow: true })],
@@ -52,6 +56,8 @@ export function propClasses(p, flags) {
   if (p.flat) c.push('mb-prop-flat');
   if (p.float) c.push('mb-prop-float');
   if (p.thin) c.push('mb-prop-thin');
+  if (p.flame) c.push('mb-prop-candle');
+  if (p.dark) c.push('mb-prop-candle-dark');
   if (p.look && flags.includes(p.look[0])) c.push(p.look[1]);
   return c;
 }
@@ -81,6 +87,10 @@ export function drawProps(room, flags, doc, stageW, stageH, front = false) {
     img.className = propClasses(p, flags).join(' ');
     if (p.flip || p.turn) img.style.transform = `${p.turn ? `rotate(${p.turn}deg)` : ''}${p.flip ? ' scaleX(-1)' : ''}`.trim();
     out.push(box(img, p.x - p.w / 2, p.foot - p.h, p.w, p.h));
+    if (p.flame) { 
+      const [fx, fy, r] = p.flame;
+      extra('mb-prop-flame', p.x - p.w / 2 + fx - r, p.foot - p.h + fy - r, r * 2, r * 2);
+    }
     return out;
   });
 }
