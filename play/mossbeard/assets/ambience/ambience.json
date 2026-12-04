@@ -1,22 +1,22 @@
 {
  "burrow": {
-  "lufs": -26,
-  "short_term_max_over": 2.13,
-  "momentary_max_over": 5.11,
-  "true_peak_db": -3.3,
-  "air_db": -32.2,
-  "seam_jump_db": 1.5,
-  "natural_step_db": 2.35,
+  "lufs": -30,
+  "short_term_max_over": 1.56,
+  "momentary_max_over": 3.79,
+  "true_peak_db": -10.04,
+  "air_db": -45.8,
+  "seam_jump_db": 1.44,
+  "natural_step_db": 2.12,
   "errors": [],
   "name": "burrow",
   "minutes": 0.8,
   "layers_lu": {
-   "hearth": -0.9,
-   "pops": -14.9,
-   "far wood by the open door": -8.3
+   "hearth": -0.8,
+   "pops": -30.8,
+   "far wood by the open door": -7.7
   },
   "seed": 8200,
-  "wav_sha256": "46d8cae640e5feef0d860825746e53b819ac6a805d2c1e90ee1e07e457c59ad0"
+  "wav_sha256": "a4d802da7bd3a0d13bc5bad02f541f9028ecd3bca2eadfb6109a64b9944bec6f"
  },
  "hollow": {
   "lufs": -26,
@@ -57,23 +57,23 @@
  },
  "bridge": {
   "lufs": -26,
-  "short_term_max_over": 2.64,
-  "momentary_max_over": 4.78,
-  "true_peak_db": -6.18,
-  "air_db": -36.1,
-  "seam_jump_db": 1.54,
-  "natural_step_db": 2.24,
+  "short_term_max_over": 2.81,
+  "momentary_max_over": 5.52,
+  "true_peak_db": -5.31,
+  "air_db": -35.5,
+  "seam_jump_db": 2.3,
+  "natural_step_db": 2.58,
   "errors": [],
   "name": "bridge",
   "minutes": 0.8,
   "layers_lu": {
-   "gorge wind": -2.4,
-   "torches": -3.9,
-   "drips from the keystone": -16.8,
-   "armour ticking": -23.2
+   "gorge wind": -1.4,
+   "torches": -6,
+   "drips from the keystone": -15.8,
+   "armour ticking": -22.2
   },
   "seed": 8203,
-  "wav_sha256": "1226ee1392ee2d42f90beb9697fa41a2525f1dcb4c16ad812106e2a459a77d35"
+  "wav_sha256": "f5e20eacefc93a94e77c3f50f18fc4c9f18b45a5ad3c6cd97e9a063965a3cbb5"
  },
  "mire": {
   "lufs": -26,
