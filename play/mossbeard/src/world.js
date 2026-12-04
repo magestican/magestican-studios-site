@@ -54,6 +54,20 @@ export const HOTSPOTS = Object.freeze({
 
 
 
+export const HAND = Object.freeze({
+  burrow: { hook: 'take', stool: 'push', shelf: 'take', oven: 'take', candle: 'light', door: 'open' },
+  hollow: { burdock: 'talkTo', stall: 'poke', thistledown: 'talkTo', well: 'dropPebble', 'spire-view': 'climb', children: 'talkTo', emberwing: 'reachFor' },
+  wood: { hound: 'pat', stump: 'take', leaves: 'take', trees: 'hug' },
+  bridge: { grimbold: 'talkTo', shield: 'pull', gorge: 'jump' },
+  mire: { lantern: 'tap', gulp: 'talkTo', lumen: 'bowTo', water: 'touch' },
+  hall: { queen: 'talkTo', threads: 'pull', 'note-night': 'take' },
+  edge: { stones: 'touch', silverbough: 'stroke', chasm: 'touch', vine: 'pull' },
+  spire: { bell: 'knockOn', hush: 'talkTo', book: 'read' },
+});
+
+
+
+
 
 
 

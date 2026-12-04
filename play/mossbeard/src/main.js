@@ -1,7 +1,7 @@
 
 
 import { newState, act, exitsFrom } from './state.js';
-import { MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
+import { HAND, MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
 import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre } from './rooms.js';
 import { LINES } from './lines.js';
 import { openGoals, hintId } from './journal.js';
@@ -256,7 +256,8 @@ function openRing(target, at) {
   ringFrom = document.activeElement;
   ring.replaceChildren();
   ring.append(ringButton(TEXT.look, () => doAct({ verb: 'look', target })));
-  ring.append(ringButton(TEXT.use, () => {
+  
+  ring.append(ringButton(TEXT[HAND[s.room][target]], () => {
     walkToSpot(target, () => doAct({ verb: 'use', target }));
   }));
   if (s.flags.includes('have-hat')) {
