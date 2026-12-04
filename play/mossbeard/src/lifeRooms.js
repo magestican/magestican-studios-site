@@ -35,7 +35,9 @@ export const LIFE = Object.freeze({
     ],
     unlit: [{ until: 'door-open', at: [[461, 247, 62, 52]] }], 
     pieces: [
-      from('smoke', [726, 52, 12, 4], { every: 1, life: 8, size: [26, 110], vx: -5, vy: -7, alpha: 0.4 }),
+      
+      
+      from('smoke', [730, 214, 36, 5], { every: 0.8, life: 4.5, size: [10, 46], vx: -3, vy: -10, alpha: 0.32 }),
       from('glow', [150, 350, 330, 130], { every: 1.1, life: 9, size: [10, 14], vx: 4, vy: -5, alpha: 0.9, wander: 26, blink: true }),
       from('glow', [632, 278, 50, 26], { every: 4.6, life: 9, size: [11, 15], vx: 1, vy: -2, alpha: 0.9, wander: 18, blink: true }), 
       from('mist', [90, 250, 120, 30], { every: 5, life: 16, size: [170, 240], vx: 8, vy: 0, alpha: 0.28 }),

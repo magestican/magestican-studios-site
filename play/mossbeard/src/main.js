@@ -14,7 +14,7 @@ import { Voice, loadVoices } from './voice.js';
 import { Help, loadHelp } from './help.js';
 import { playBed, bedFor } from './ambience.js';
 import { TEXT } from './menuText.js';
-import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES } from './menus.js';
+import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES, ringPlace } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
 import { PROPS, drawProps } from './props.js';
@@ -79,7 +79,7 @@ function say(id) {
 
 function next() {
   const l = queue.shift();
-  if (!l) { $('say').hidden = true; voice.stop(); return; }
+  if (!l) { $('say').hidden = true; voice.stop(); endGlance(); return; }
   $('who').textContent = NAMES[l.who] || '';
   $('who').dataset.who = l.who;
   $('words').textContent = l.text;
@@ -264,9 +264,10 @@ function openRing(target, at) {
   }
   ring.hidden = false;
   
-  const fit = (v, size, max) => Math.max(16, Math.min(max - size - 16, v - size / 2));
-  ring.style.left = `${fit(at.x, ring.offsetWidth, innerWidth)}px`;
-  ring.style.top = `${fit(at.y, ring.offsetHeight, innerHeight)}px`;
+  
+  const p = ringPlace(at.x, at.y, ring.offsetWidth, ring.offsetHeight, innerWidth, innerHeight);
+  ring.style.left = `${p.left}px`;
+  ring.style.top = `${p.top}px`;
   ring.querySelector('button').focus();
 }
 let ringFrom = null;
@@ -356,6 +357,20 @@ function openOnHim() {
   aim = null;
   const v = $('view');
   cam = camTarget(herePos().x, STAGE_W, v.scrollWidth || 0, v.clientWidth || 0);
+}
+
+
+let glancing = false;
+function glanceAt(target) {
+  aim = centre(ROOMS_LAYOUT[s.room].hotspots[target])[0];
+  glancing = true;
+  cam ??= $('view').scrollLeft || 0;
+}
+function endGlance() {
+  if (!glancing) return;
+  glancing = false;
+  aim = null;
+  cam ??= $('view').scrollLeft || 0;
 }
 $('view').addEventListener('touchmove', () => { cam = null; }, { passive: true });
 $('view').addEventListener('wheel', () => { cam = null; }, { passive: true });
@@ -661,7 +676,7 @@ function startPlay() {
   render();
   startTicking();
   openOnHim();
-  if (s.room === 'burrow' && !s.flags.includes('have-hat') && !s.flags.includes('stool-moved')) say('look-burrow-hook');
+  if (s.room === 'burrow' && !s.flags.includes('have-hat') && !s.flags.includes('stool-moved')) { say('look-burrow-hook'); glanceAt('hook'); }
 }
 
 function showEnd() {

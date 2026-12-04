@@ -53,6 +53,17 @@ export function padPresses(before, now) {
   return PAD.filter(([i]) => now?.buttons[i]?.pressed && !before?.buttons[i]?.pressed).map(([, a]) => a);
 }
 
+
+
+
+export function ringPlace(x, y, w, h, winW, winH, gap = 28, edge = 16) {
+  const keep = (v, size, max) => Math.max(edge, Math.min(max - size - edge, v));
+  if (x + gap + w <= winW - edge) return { left: x + gap, top: keep(y - h / 2, h, winH) };
+  if (x - gap - w >= edge) return { left: x - gap - w, top: keep(y - h / 2, h, winH) };
+  const left = keep(x - w / 2, w, winW);
+  return { left, top: y - gap - h >= edge ? y - gap - h : keep(y + gap, h, winH) };
+}
+
 export const STILL_KEY = 'mossbeard-still';
 export function loadStill(store, system) {
   try {
