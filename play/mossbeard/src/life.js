@@ -71,6 +71,11 @@ export function masks(fields) {
 }
 
 
+
+
+
+
+export const FLAME_HOT = Object.freeze([0.72, 0.88]);
 export const FLICKER = Object.freeze({ a: 1.3, b: 3.7, c: 8.2, wa: 0.14, wb: 0.08, wc: 0.06 }); 
 export function flicker(n, t) {
   const p = n * 43;
@@ -190,8 +195,12 @@ void main() {
   q.x += a.g * live * (.0030 * band + .0024 * sin(v.y * 88. + t * 1.1));
   q.y += a.g * (live * .0022 * sin(v.x * 60. - t * .9) + ring * .006);
   // A flame leans and licks: the higher in the flame, the later.
+  // Only the fire's own bright paint licks. The flame ellipse also covers the lit stone round it, and bending every
+  // pixel in it made the hearth's stone face swim like a heat haze.
+  vec3 c0 = at(v);
+  float hot = smoothstep(${g(FLAME_HOT[0])}, ${g(FLAME_HOT[1])}, dot(c0, vec3(.3, .59, .11))) * smoothstep(.1, .3, c0.r - c0.b);
   float lick = sin(v.y * 160. + t * 6.1 + n * 20.) + .6 * sin(v.y * 90. + t * 3.7);
-  q += a.b * push * vec2(.0026 * lick, .0052 * sin(t * 4.3 + v.x * 220.));
+  q += a.b * hot * push * vec2(.0026 * lick, .0052 * sin(t * 4.3 + v.x * 220.));
   vec3 c = at(q);
   // Fog: the painting slides along the drift in two turns that cross-fade, so it flows and never jumps back.
   float f = min(1., a.a);
