@@ -20,8 +20,9 @@ export const PROPS = Object.freeze({
     prop('shelf', 'amber-jar', 120, 231, 684, 291, 14),
     
     
-    prop('candle', 'candle-dark', 214, 270, 461, 261, 30, { not: 'door-open', dark: true }),
-    prop('candle', 'candle-lit', 214, 312, 461, 261, 30, { has: 'door-open', flame: [15.6, 3.6, 6] }),
+    
+    prop('candle', 'candle-dark', 66, 255, 461, 261, 14, { not: 'door-open', dark: true }),
+    prop('candle', 'candle-lit', 66, 438, 461, 261, 14, { has: 'door-open', flame: [8.1, 31, 6] }),
   ],
   hollow: [prop('well', 'village-well', 560, 642, 684, 482, 92, { ground: true, look: ['well-fed', 'mb-prop-woken'] })],
   wood: [prop('stump', 'glowcaps', 400, 392, 744, 452, 106, { glow: true })],
