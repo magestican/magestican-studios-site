@@ -1,1014 +1,964 @@
 {
  "name": "mossbeard-voice",
- "voice": "bm_george",
+ "voice": "mossbeard-s909",
  "lang": "en-gb",
- "speed": 0.85,
- "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_george read; target = ABC Jam Wizard sample F clip; tempo 1.0; post clear, Hush lines hush-clear, -3 dB)",
+ "speed": 1,
+ "engine": "chatterbox-0.1.4 acted (designed ref mossbeard-s909.wav = A5 r3 take 09, picked 2026-12-05; seed 909, speed 1.0, direction per line (pause retakes: use-hollow-stall-1 seed 910, hint-grow-well-3-1 seed 911); tempo 1.0; post warm-air, Hush lines hush-cold; hat-on-1 = the picked take itself)",
  "lines": {
   "look-burrow-hook-1": {
    "file": "look-burrow-hook-1.m4a",
-   "ms": 6259,
+   "ms": 5729,
    "text": "My spell hat, up on its hook. The one I have on only keeps the rain off."
   },
   "use-burrow-hook-1": {
    "file": "use-burrow-hook-1.m4a",
-   "ms": 4538,
+   "ms": 3629,
    "text": "I can see it fine from here. I just cannot reach it."
   },
   "hook-too-high-1": {
    "file": "hook-too-high-1.m4a",
-   "ms": 5926,
+   "ms": 5866,
    "text": "Too high. My arms were longer once. No, they were not."
   },
   "hat-on-1": {
    "file": "hat-on-1.m4a",
-   "ms": 7224,
+   "ms": 5619,
    "text": "There. Spell hat on, rain hat underneath. Now I can do a bit of magic."
   },
   "look-burrow-stool-1": {
    "file": "look-burrow-stool-1.m4a",
-   "ms": 5189,
+   "ms": 4712,
    "text": "My stool. Three legs, one wobble, many years of sitting."
   },
   "stool-push-1": {
    "file": "stool-push-1.m4a",
-   "ms": 6708,
+   "ms": 6550,
    "text": "Shove. Shove. There, right under the hook. Clever old gnome."
   },
   "use-burrow-stool-1": {
    "file": "use-burrow-stool-1.m4a",
-   "ms": 3841,
+   "ms": 3414,
    "text": "The stool is where I want it. Leave it be."
   },
   "look-burrow-shelf-1": {
    "file": "look-burrow-shelf-1.m4a",
-   "ms": 6018,
+   "ms": 5604,
    "text": "A shelf of jars, and Burdock's spectacles. He left them here again."
   },
   "take-spectacles-1": {
    "file": "take-spectacles-1.m4a",
-   "ms": 5126,
+   "ms": 5442,
    "text": "Burdock's spectacles. He will be squinting at his own feet without these."
   },
   "use-burrow-shelf-1": {
    "file": "use-burrow-shelf-1.m4a",
-   "ms": 4692,
+   "ms": 4161,
    "text": "Just jars of dried thyme now. Nothing I need."
   },
   "look-burrow-oven-1": {
    "file": "look-burrow-oven-1.m4a",
-   "ms": 6146,
+   "ms": 4941,
    "text": "The oven is still warm. Something round and lovely sits inside."
   },
   "take-pie-1": {
    "file": "take-pie-1.m4a",
-   "ms": 6807,
+   "ms": 6201,
    "text": "A plum pie, wrapped in a cloth. It smells like every good morning I remember."
   },
   "use-burrow-oven-1": {
    "file": "use-burrow-oven-1.m4a",
-   "ms": 4620,
+   "ms": 3236,
    "text": "The oven is empty. It looks a little sad about it."
   },
   "look-burrow-candle-1": {
    "file": "look-burrow-candle-1.m4a",
-   "ms": 6157,
+   "ms": 7332,
    "text": "A candle with no flame. No light, no path. Old burrow rule."
   },
   "use-burrow-candle-1": {
    "file": "use-burrow-candle-1.m4a",
-   "ms": 5134,
+   "ms": 5035,
    "text": "I have no matches. I am a wizard, but a forgetful one."
   },
   "glim-candle-1": {
    "file": "glim-candle-1.m4a",
-   "ms": 6390,
+   "ms": 5323,
    "text": "Glim. There, a little light. And something slipped away as it lit."
   },
   "look-burrow-door-1": {
    "file": "look-burrow-door-1.m4a",
-   "ms": 5957,
+   "ms": 5992,
    "text": "My round door, left ajar again. The draught keeps the kettle company."
   },
   "use-burrow-door-1": {
    "file": "use-burrow-door-1.m4a",
-   "ms": 5940,
+   "ms": 4986,
    "text": "I only just came out. The path is the other way, under all that mist."
   },
   "blocked-burrow-hollow-1": {
    "file": "blocked-burrow-hollow-1.m4a",
-   "ms": 5406,
+   "ms": 4698,
    "text": "The mist has eaten the path. It wants the candle lit first."
   },
   "look-hollow-burdock-1": {
    "file": "look-hollow-burdock-1.m4a",
-   "ms": 6961,
+   "ms": 6097,
    "text": "Elder Burdock, my oldest friend. He is squinting at a beetle and calling it Margaret."
   },
   "burdock-bell-3": {
    "file": "burdock-bell-3.m4a",
-   "ms": 5412,
+   "ms": 3575,
    "text": "Then the bell needs a wizard. A small one will have to do."
   },
   "burdock-grow-4": {
    "file": "burdock-grow-4.m4a",
-   "ms": 5470,
+   "ms": 5106,
    "text": "Grow. I know it now. I will try not to waste it."
   },
   "look-hollow-stall-1": {
    "file": "look-hollow-stall-1.m4a",
-   "ms": 8185,
+   "ms": 7266,
    "text": "Mrs Thistledown's stall. The sign says Shiny Things Wanted. Mended While You Wait."
   },
   "use-hollow-stall-1": {
    "file": "use-hollow-stall-1.m4a",
-   "ms": 4402,
+   "ms": 4392,
    "text": "I should talk to the lady, not poke her stall. She bites."
   },
   "look-hollow-thistledown-1": {
    "file": "look-hollow-thistledown-1.m4a",
-   "ms": 6951,
+   "ms": 5877,
    "text": "Mrs Thistledown. She can sew a cloud to a hilltop, and she trades like a magpie."
   },
   "thistle-mend-3": {
    "file": "thistle-mend-3.m4a",
-   "ms": 4257,
+   "ms": 3208,
    "text": "Mend. Got it. That one is free?"
   },
   "thistle-scissors-2": {
    "file": "thistle-scissors-2.m4a",
-   "ms": 5517,
+   "ms": 5345,
    "text": "Silver scissors. Very sharp. I will keep them away from my beard."
   },
   "thistle-oil-2": {
    "file": "thistle-oil-2.m4a",
-   "ms": 4976,
+   "ms": 4869,
    "text": "An oil can. For squeaky doors and squeakier knights, I expect."
   },
   "look-hollow-well-1": {
    "file": "look-hollow-well-1.m4a",
-   "ms": 6294,
+   "ms": 5634,
    "text": "The village well. Dry as a biscuit. Not a drop, not a root."
   },
   "use-hollow-well-1": {
    "file": "use-hollow-well-1.m4a",
-   "ms": 5308,
+   "ms": 4525,
    "text": "I drop a pebble. Clack. Nothing down there but dust."
   },
   "well-glowcap-1": {
    "file": "well-glowcap-1.m4a",
-   "ms": 5364,
+   "ms": 4156,
    "text": "In you go, glowcap. Light the dark down there. Good."
   },
   "grow-well-dry-1": {
    "file": "grow-well-dry-1.m4a",
-   "ms": 6036,
+   "ms": 5192,
    "text": "Grow wants something to grow from. This well has nothing to feed on."
   },
   "grow-well-1": {
    "file": "grow-well-1.m4a",
-   "ms": 9128,
+   "ms": 7569,
    "text": "Grow! The roots wake up and climb. In them sits a note, low and warm. The Root note."
   },
   "look-hollow-spire-view-1": {
    "file": "look-hollow-spire-view-1.m4a",
-   "ms": 4989,
+   "ms": 5260,
    "text": "The Cloud Spire. The bell hangs up there, grey and quiet."
   },
   "use-hollow-spire-view-1": {
    "file": "use-hollow-spire-view-1.m4a",
-   "ms": 3674,
+   "ms": 3646,
    "text": "It is a long way up. Feet first, wizard."
   },
   "look-hollow-children-1": {
    "file": "look-hollow-children-1.m4a",
-   "ms": 5896,
+   "ms": 4992,
    "text": "Two gnome children playing catch with a toad. The toad looks bored."
   },
   "use-hollow-children-1": {
    "file": "use-hollow-children-1.m4a",
-   "ms": 5302,
+   "ms": 4606,
    "text": "They are busy. Grown-up wizards are very boring to children."
-  },
-  "blocked-hollow-edge-1": {
-   "file": "blocked-hollow-edge-1.m4a",
-   "ms": 4254,
-   "text": "I should talk to Burdock before I go wandering off to the Edge."
-  },
-  "look-wood-hound-1": {
-   "file": "look-wood-hound-1.m4a",
-   "ms": 7755,
-   "text": "The Bramble Hound. Big as a haystack, eye like a lantern. He is eyeing my satchel."
-  },
-  "use-wood-hound-1": {
-   "file": "use-wood-hound-1.m4a",
-   "ms": 6060,
-   "text": "Nice hound. Large hound. I will keep my hands to myself."
-  },
-  "hound-pie-1": {
-   "file": "hound-pie-1.m4a",
-   "ms": 7195,
-   "text": "Here. Plum pie. Gulp, gone, dish licked. He wags his whole back end."
-  },
-  "look-wood-stump-1": {
-   "file": "look-wood-stump-1.m4a",
-   "ms": 5531,
-   "text": "A stump covered in glowcaps. The hound is sitting on it like a hen."
-  },
-  "hound-growl-1": {
-   "file": "hound-growl-1.m4a",
-   "ms": 4397,
-   "text": "He growls like thunder in a barrel. Not today, then."
-  },
-  "take-glowcap-1": {
-   "file": "take-glowcap-1.m4a",
-   "ms": 6488,
-   "text": "One glowcap. It shines like a little green moon. Thank you, hound."
-  },
-  "use-wood-stump-1": {
-   "file": "use-wood-stump-1.m4a",
-   "ms": 5563,
-   "text": "I have one glowcap. Greedy wizards end up as hound supper."
-  },
-  "look-wood-leaves-1": {
-   "file": "look-wood-leaves-1.m4a",
-   "ms": 4771,
-   "text": "Dead leaves, and something bright under them. Metal, I think."
-  },
-  "take-spur-1": {
-   "file": "take-spur-1.m4a",
-   "ms": 6453,
-   "text": "A silver spur. A knight lost this. Shiny enough for a magpie."
-  },
-  "use-wood-leaves-1": {
-   "file": "use-wood-leaves-1.m4a",
-   "ms": 5791,
-   "text": "Just leaves now. I kick them anyway. It helps me think."
-  },
-  "look-wood-trees-1": {
-   "file": "look-wood-trees-1.m4a",
-   "ms": 6579,
-   "text": "The trees whistle when the wind goes through. Today it sounds like a warning."
-  },
-  "use-wood-trees-1": {
-   "file": "use-wood-trees-1.m4a",
-   "ms": 6600,
-   "text": "I hug a tree. It does not hug back. Most trees are like that."
-  },
-  "look-bridge-grimbold-1": {
-   "file": "look-bridge-grimbold-1.m4a",
-   "ms": 7017,
-   "text": "Sir Grimbold the Rusted, stuck in a salute. He has been saluting for a hundred years."
-  },
-  "look-bridge-shield-1": {
-   "file": "look-bridge-shield-1.m4a",
-   "ms": 5946,
-   "text": "His oath-shield, green with moss. A crack runs right through the words."
-  },
-  "use-bridge-shield-1": {
-   "file": "use-bridge-shield-1.m4a",
-   "ms": 4670,
-   "text": "I try to pull the moss off. The crack only grows."
-  },
-  "mend-shield-stiff-1": {
-   "file": "mend-shield-stiff-1.m4a",
-   "ms": 5390,
-   "text": "The shield is fused to his arm with rust. Mend cannot get in."
-  },
-  "mend-shield-1": {
-   "file": "mend-shield-1.m4a",
-   "ms": 8015,
-   "text": "Mend. The crack closes, and the oath shines. And out falls a note, hard and bright."
-  },
-  "look-bridge-gorge-1": {
-   "file": "look-bridge-gorge-1.m4a",
-   "ms": 5990,
-   "text": "A long, long way down. The river sounds like someone whispering."
-  },
-  "use-bridge-gorge-1": {
-   "file": "use-bridge-gorge-1.m4a",
-   "ms": 5343,
-   "text": "I am not jumping. I may be old, but I am not daft."
-  },
-  "look-mire-lantern-1": {
-   "file": "look-mire-lantern-1.m4a",
-   "ms": 6358,
-   "text": "A lantern on a post, cold and dead. Old Gulp will not sail without it."
-  },
-  "use-mire-lantern-1": {
-   "file": "use-mire-lantern-1.m4a",
-   "ms": 6459,
-   "text": "I tap it. Tink. Still dark. It wants magic, not knuckles."
-  },
-  "glim-lantern-1": {
-   "file": "glim-lantern-1.m4a",
-   "ms": 7621,
-   "text": "Glim. The lantern blooms gold. Something soft slips out of me as it does."
-  },
-  "look-mire-gulp-1": {
-   "file": "look-mire-gulp-1.m4a",
-   "ms": 7555,
-   "text": "Old Gulp, the ferryman. A frog the size of a cottage. He only crosses in the light."
-  },
-  "look-mire-water-1": {
-   "file": "look-mire-water-1.m4a",
-   "ms": 5106,
-   "text": "Black water, still as glass. Something under there blinked."
-  },
-  "use-mire-water-1": {
-   "file": "use-mire-water-1.m4a",
-   "ms": 3683,
-   "text": "I am keeping my fingers. Thank you."
-  },
-  "blocked-mire-hall-1": {
-   "file": "blocked-mire-hall-1.m4a",
-   "ms": 6691,
-   "text": "The far side is too far. I need Gulp and his raft, and Gulp wants a light."
-  },
-  "look-hall-queen-1": {
-   "file": "look-hall-queen-1.m4a",
-   "ms": 7137,
-   "text": "The Moth Queen. Wings like moonlit lace. She is tangled in grey threads."
-  },
-  "look-hall-threads-1": {
-   "file": "look-hall-threads-1.m4a",
-   "ms": 5634,
-   "text": "Grey threads, cold and sticky. They hum with nothing at all."
-  },
-  "use-hall-threads-1": {
-   "file": "use-hall-threads-1.m4a",
-   "ms": 7793,
-   "text": "I pull. They stretch and hold. I need something sharp. Something silver."
-  },
-  "cut-threads-1": {
-   "file": "cut-threads-1.m4a",
-   "ms": 7381,
-   "text": "Snip. Snip. The grey threads fall like ash. She opens her wings."
-  },
-  "look-hall-note-night-1": {
-   "file": "look-hall-note-night-1.m4a",
-   "ms": 5632,
-   "text": "A note made of dark, with stars in it. It hangs in the web."
-  },
-  "use-hall-note-night-1": {
-   "file": "use-hall-note-night-1.m4a",
-   "ms": 4766,
-   "text": "It is caught in the threads. I cannot reach it through them."
-  },
-  "take-night-1": {
-   "file": "take-night-1.m4a",
-   "ms": 8680,
-   "text": "The Night note. Cool as a pond at midnight. Three notes. Three stones, Burdock said."
-  },
-  "look-edge-stones-1": {
-   "file": "look-edge-stones-1.m4a",
-   "ms": 7203,
-   "text": "Three standing stones, each with an empty socket. One low, one hard, one dark."
-  },
-  "use-edge-stones-1": {
-   "file": "use-edge-stones-1.m4a",
-   "ms": 4543,
-   "text": "The sockets are empty. They want the bell's three notes."
-  },
-  "stone-root-1": {
-   "file": "stone-root-1.m4a",
-   "ms": 5743,
-   "text": "The Root note sinks into the stone. It hums, low and warm."
-  },
-  "stone-iron-1": {
-   "file": "stone-iron-1.m4a",
-   "ms": 6145,
-   "text": "The Iron note clicks home. The stone rings like a struck anvil."
-  },
-  "stone-night-1": {
-   "file": "stone-night-1.m4a",
-   "ms": 4970,
-   "text": "The Night note settles in. The stone fills with stars."
-  },
-  "look-edge-chasm-1": {
-   "file": "look-edge-chasm-1.m4a",
-   "ms": 7372,
-   "text": "The grey chasm. Fog with no bottom and no sound. The Hush lives here."
-  },
-  "use-edge-chasm-1": {
-   "file": "use-edge-chasm-1.m4a",
-   "ms": 4749,
-   "text": "No. I will not touch it. It is hungry."
-  },
-  "look-edge-vine-1": {
-   "file": "look-edge-vine-1.m4a",
-   "ms": 6531,
-   "text": "A dead vine, grey from tip to root. It once climbed all the way to the Spire."
-  },
-  "use-edge-vine-1": {
-   "file": "use-edge-vine-1.m4a",
-   "ms": 5717,
-   "text": "It crumbles in my hand. It needs more than a gnome's pull."
-  },
-  "grow-vine-hush-1": {
-   "file": "grow-vine-hush-1.m4a",
-   "ms": 6484,
-   "text": "The Hush drinks the spell before it lands. The stones are not all singing yet."
-  },
-  "grow-vine-1": {
-   "file": "grow-vine-1.m4a",
-   "ms": 8091,
-   "text": "Grow! The vine shoots green into the fog, up and up. My last spare memory goes with it."
-  },
-  "blocked-edge-spire-1": {
-   "file": "blocked-edge-spire-1.m4a",
-   "ms": 4584,
-   "text": "Up there is the Spire. No way up without a vine."
-  },
-  "look-spire-bell-1": {
-   "file": "look-spire-bell-1.m4a",
-   "ms": 4930,
-   "text": "The Lullaby Bell. Cracked down the middle, silent as a stone."
-  },
-  "use-spire-bell-1": {
-   "file": "use-spire-bell-1.m4a",
-   "ms": 5845,
-   "text": "I knock on it. Not a sound. It is waiting for something."
-  },
-  "look-spire-hush-1": {
-   "file": "look-spire-hush-1.m4a",
-   "ms": 7437,
-   "text": "The Hush. A grey shape that is not there. When it speaks, it uses my voice."
-  },
-  "hush-speaks-1": {
-   "file": "hush-speaks-1.m4a",
-   "ms": 5842,
-   "text": "You gave me Burdock's laugh. You gave me your mother's lullaby."
-  },
-  "hush-speaks-2": {
-   "file": "hush-speaks-2.m4a",
-   "ms": 7299,
-   "text": "You gave me your hat day. You gave me the snow. You gave me the pie."
-  },
-  "hush-speaks-3": {
-   "file": "hush-speaks-3.m4a",
-   "ms": 5823,
-   "text": "Soon you will give me your name. Then nobody will remember the bell."
-  },
-  "hush-speaks-4": {
-   "file": "hush-speaks-4.m4a",
-   "ms": 5403,
-   "text": "Then I will take them back. In order. First thing first."
-  },
-  "use-spire-hush-1": {
-   "file": "use-spire-hush-1.m4a",
-   "ms": 5513,
-   "text": "I am still here. I am always here when it is quiet."
-  },
-  "look-spire-book-1": {
-   "file": "look-spire-book-1.m4a",
-   "ms": 6214,
-   "text": "My Memory Book. The paintings are grey, one after another, top to bottom."
-  },
-  "use-spire-book-1": {
-   "file": "use-spire-book-1.m4a",
-   "ms": 7128,
-   "text": "I read it in the order I spent them. Top to bottom. That is the way back."
-  },
-  "restore-not-now-1": {
-   "file": "restore-not-now-1.m4a",
-   "ms": 4747,
-   "text": "Not yet. I need to face whatever took them first."
-  },
-  "restore-wrong-1": {
-   "file": "restore-wrong-1.m4a",
-   "ms": 5008,
-   "text": "No. That came later. Start at the first one I lost."
-  },
-  "restore-pie-1": {
-   "file": "restore-pie-1.m4a",
-   "ms": 5954,
-   "text": "Plum pie! Warm and round and important. I remember."
-  },
-  "restore-snow-1": {
-   "file": "restore-snow-1.m4a",
-   "ms": 7194,
-   "text": "Snow. My first snowfall. Cold on my nose. Mine again."
-  },
-  "restore-hat-1": {
-   "file": "restore-hat-1.m4a",
-   "ms": 5583,
-   "text": "The day I got my hat. I was so proud I slept in it."
-  },
-  "restore-lullaby-1": {
-   "file": "restore-lullaby-1.m4a",
-   "ms": 5867,
-   "text": "Mother's lullaby. I can hum it. Listen. There."
-  },
-  "restore-done-1": {
-   "file": "restore-done-1.m4a",
-   "ms": 7168,
-   "text": "Burdock's laugh, like a cart full of pots. All of it back. Now the last thing."
-  },
-  "bell-rings-1": {
-   "file": "bell-rings-1.m4a",
-   "ms": 7629,
-   "text": "My name. Take it, bell. Ring for everyone. I will still know who I am."
-  },
-  "bell-rings-2": {
-   "file": "bell-rings-2.m4a",
-   "ms": 3915,
-   "text": "No. No. Noooo."
-  },
-  "bell-rings-3": {
-   "file": "bell-rings-3.m4a",
-   "ms": 7486,
-   "text": "Listen to that. The whole land remembers. And look, colour. Everywhere."
-  },
-  "cast-glim-nothing-1": {
-   "file": "cast-glim-nothing-1.m4a",
-   "ms": 3788,
-   "text": "No. I will not spend a memory on that."
-  },
-  "cast-grow-nothing-1": {
-   "file": "cast-grow-nothing-1.m4a",
-   "ms": 4918,
-   "text": "Grow? On that? It would only grow sulky."
-  },
-  "cast-mend-nothing-1": {
-   "file": "cast-mend-nothing-1.m4a",
-   "ms": 4462,
-   "text": "Nothing here is broken. Except my patience."
-  },
-  "use-spectacles-nothing-1": {
-   "file": "use-spectacles-nothing-1.m4a",
-   "ms": 3970,
-   "text": "These are Burdock's spectacles. Burdock should have them."
-  },
-  "use-pie-nothing-1": {
-   "file": "use-pie-nothing-1.m4a",
-   "ms": 4072,
-   "text": "I would eat it myself, but someone hungrier may need it."
-  },
-  "use-spur-nothing-1": {
-   "file": "use-spur-nothing-1.m4a",
-   "ms": 4064,
-   "text": "A spur wants a horse, or someone who likes shiny things."
-  },
-  "use-oil-nothing-1": {
-   "file": "use-oil-nothing-1.m4a",
-   "ms": 2971,
-   "text": "Nothing here squeaks. Not yet."
-  },
-  "use-glowcap-nothing-1": {
-   "file": "use-glowcap-nothing-1.m4a",
-   "ms": 3099,
-   "text": "It wants somewhere dark and deep to shine."
-  },
-  "use-scissors-nothing-1": {
-   "file": "use-scissors-nothing-1.m4a",
-   "ms": 5944,
-   "text": "I am not cutting that. Scissors are for things that should not be tied."
-  },
-  "use-root-nothing-1": {
-   "file": "use-root-nothing-1.m4a",
-   "ms": 3218,
-   "text": "The Root note wants a stone of its own."
-  },
-  "use-iron-nothing-1": {
-   "file": "use-iron-nothing-1.m4a",
-   "ms": 3518,
-   "text": "The Iron note wants a stone of its own."
-  },
-  "use-night-nothing-1": {
-   "file": "use-night-nothing-1.m4a",
-   "ms": 3147,
-   "text": "The Night note wants a stone of its own."
-  },
-  "use-name-nothing-1": {
-   "file": "use-name-nothing-1.m4a",
-   "ms": 4365,
-   "text": "My name is not for that. It is for the bell."
-  },
-  "item-spectacles-1": {
-   "file": "item-spectacles-1.m4a",
-   "ms": 4584,
-   "text": "Burdock's spectacles. Thick as jam-jar bottoms."
-  },
-  "item-pie-1": {
-   "file": "item-pie-1.m4a",
-   "ms": 4052,
-   "text": "Plum pie. The hound in the wood would love this."
-  },
-  "item-spur-1": {
-   "file": "item-spur-1.m4a",
-   "ms": 6354,
-   "text": "A silver spur. Shiny. Thistledown loves shiny things."
-  },
-  "item-oil-1": {
-   "file": "item-oil-1.m4a",
-   "ms": 3701,
-   "text": "An oil can. One good squirt left."
-  },
-  "item-glowcap-1": {
-   "file": "item-glowcap-1.m4a",
-   "ms": 4497,
-   "text": "A glowcap. It wants to be somewhere dark and deep."
-  },
-  "item-scissors-1": {
-   "file": "item-scissors-1.m4a",
-   "ms": 4241,
-   "text": "Silver scissors. They cut what ought not be tied."
-  },
-  "item-root-1": {
-   "file": "item-root-1.m4a",
-   "ms": 2960,
-   "text": "The Root note. Low and warm."
-  },
-  "item-iron-1": {
-   "file": "item-iron-1.m4a",
-   "ms": 3072,
-   "text": "The Iron note. Hard and bright."
-  },
-  "item-night-1": {
-   "file": "item-night-1.m4a",
-   "ms": 3520,
-   "text": "The Night note. Dark with stars in it."
-  },
-  "item-name-1": {
-   "file": "item-name-1.m4a",
-   "ms": 4176,
-   "text": "My name. I am holding on very tight."
-  },
-  "spell-glim-1": {
-   "file": "spell-glim-1.m4a",
-   "ms": 4388,
-   "text": "Glim makes a light. Each light costs me a memory."
-  },
-  "spell-grow-1": {
-   "file": "spell-grow-1.m4a",
-   "ms": 5976,
-   "text": "Grow wakes things that sleep in the ground. It costs a memory too."
-  },
-  "spell-mend-1": {
-   "file": "spell-mend-1.m4a",
-   "ms": 5074,
-   "text": "Mend closes cracks. It charges a memory, like the others."
-  },
-  "spent-pie-1": {
-   "file": "spent-pie-1.m4a",
-   "ms": 7110,
-   "text": "There goes the taste of plum pie. Odd. I cannot think what plums are."
-  },
-  "spent-snow-1": {
-   "file": "spent-snow-1.m4a",
-   "ms": 8106,
-   "text": "That memory is spent. My first snowfall, gone. I know it was cold, and that is all."
-  },
-  "spent-hat-1": {
-   "file": "spent-hat-1.m4a",
-   "ms": 6122,
-   "text": "The day I got my hat. Gone. I still like the hat. Funny."
-  },
-  "spent-lullaby-1": {
-   "file": "spent-lullaby-1.m4a",
-   "ms": 6285,
-   "text": "Mother's lullaby. I open my mouth. No tune comes out."
-  },
-  "spent-laugh-1": {
-   "file": "spent-laugh-1.m4a",
-   "ms": 5730,
-   "text": "Someone's laugh. Someone dear. I cannot hear it anymore."
-  },
-  "no-hat-1": {
-   "file": "no-hat-1.m4a",
-   "ms": 7138,
-   "text": "Not in my rain hat. I need the spell hat, or I am just a short man with a beard."
-  },
-  "unknown-spell-1": {
-   "file": "unknown-spell-1.m4a",
-   "ms": 4512,
-   "text": "I do not know that spell yet. Someone must teach me."
-  },
-  "not-holding-1": {
-   "file": "not-holding-1.m4a",
-   "ms": 1812,
-   "text": "I am not holding that."
-  },
-  "no-memories-1": {
-   "file": "no-memories-1.m4a",
-   "ms": 3572,
-   "text": "I have nothing left to pay with, except my name."
-  },
-  "no-way-1": {
-   "file": "no-way-1.m4a",
-   "ms": 2316,
-   "text": "There is no path that way."
-  },
-  "no-such-thing-1": {
-   "file": "no-such-thing-1.m4a",
-   "ms": 2985,
-   "text": "Hmm? There is nothing there."
-  },
-  "hint-hat-1-1": {
-   "file": "hint-hat-1-1.m4a",
-   "ms": 5900,
-   "text": "My spell hat is up on its hook. No spell hat, no magic."
-  },
-  "hint-hat-2-1": {
-   "file": "hint-hat-2-1.m4a",
-   "ms": 4441,
-   "text": "The hook is too high for me. My stool could help."
-  },
-  "hint-hat-3-1": {
-   "file": "hint-hat-3-1.m4a",
-   "ms": 3842,
-   "text": "Push the stool under the hook, then take the spell hat."
-  },
-  "hint-door-1-1": {
-   "file": "hint-door-1-1.m4a",
-   "ms": 3634,
-   "text": "The mist will not give up the path without a light."
-  },
-  "hint-door-2-1": {
-   "file": "hint-door-2-1.m4a",
-   "ms": 3737,
-   "text": "The candle by the door is dark, and I know Glim."
-  },
-  "hint-door-3-1": {
-   "file": "hint-door-3-1.m4a",
-   "ms": 2227,
-   "text": "Cast Glim on the candle."
-  },
-  "hint-burdock-1-1": {
-   "file": "hint-burdock-1-1.m4a",
-   "ms": 3347,
-   "text": "Burdock will know what is wrong with the night."
-  },
-  "hint-burdock-2-1": {
-   "file": "hint-burdock-2-1.m4a",
-   "ms": 3906,
-   "text": "He sits on his bench in Gnome Hollow, under the oak."
-  },
-  "hint-burdock-3-1": {
-   "file": "hint-burdock-3-1.m4a",
-   "ms": 2383,
-   "text": "Talk to Burdock in the Hollow."
-  },
-  "hint-spectacles-1-1": {
-   "file": "hint-spectacles-1-1.m4a",
-   "ms": 2534,
-   "text": "Poor Burdock cannot see a thing."
-  },
-  "hint-spectacles-2-1": {
-   "file": "hint-spectacles-2-1.m4a",
-   "ms": 3592,
-   "text": "His spectacles were on the shelf in my burrow."
-  },
-  "hint-spectacles-3-1": {
-   "file": "hint-spectacles-3-1.m4a",
-   "ms": 4224,
-   "text": "Take the spectacles from my shelf and give them to Burdock."
-  },
-  "hint-glowcap-1-1": {
-   "file": "hint-glowcap-1-1.m4a",
-   "ms": 4054,
-   "text": "The dry well needs something to light it from inside."
-  },
-  "hint-glowcap-2-1": {
-   "file": "hint-glowcap-2-1.m4a",
-   "ms": 6015,
-   "text": "The Bramble Hound in the Whistling Wood sits on glowcaps. He loves baking."
-  },
-  "hint-glowcap-3-1": {
-   "file": "hint-glowcap-3-1.m4a",
-   "ms": 5023,
-   "text": "Give my plum pie to the hound, take a glowcap and drop it in the well."
-  },
-  "hint-grow-well-1-1": {
-   "file": "hint-grow-well-1-1.m4a",
-   "ms": 2803,
-   "text": "The well is lit and ready to wake."
-  },
-  "hint-grow-well-2-1": {
-   "file": "hint-grow-well-2-1.m4a",
-   "ms": 3550,
-   "text": "Burdock teaches Grow, once he can see again."
-  },
-  "hint-grow-well-3-1": {
-   "file": "hint-grow-well-3-1.m4a",
-   "ms": 2105,
-   "text": "Cast Grow on the well."
-  },
-  "hint-oil-1-1": {
-   "file": "hint-oil-1-1.m4a",
-   "ms": 4054,
-   "text": "Sir Grimbold is rusted stiff on Rustgate Bridge."
-  },
-  "hint-oil-2-1": {
-   "file": "hint-oil-2-1.m4a",
-   "ms": 6781,
-   "text": "Thistledown trades oil for shiny things. Something shiny lies in the wood."
-  },
-  "hint-oil-3-1": {
-   "file": "hint-oil-3-1.m4a",
-   "ms": 5104,
-   "text": "Take the spur from the leaves, give it to Thistledown, and oil the knight."
-  },
-  "hint-mend-1-1": {
-   "file": "hint-mend-1-1.m4a",
-   "ms": 3436,
-   "text": "The knight's shield is cracked right through his oath."
-  },
-  "hint-mend-2-1": {
-   "file": "hint-mend-2-1.m4a",
-   "ms": 3834,
-   "text": "Thistledown teaches Mend to anyone who asks."
-  },
-  "hint-mend-3-1": {
-   "file": "hint-mend-3-1.m4a",
-   "ms": 3980,
-   "text": "Talk to Thistledown, then cast Mend on the shield."
-  },
-  "hint-ferry-1-1": {
-   "file": "hint-ferry-1-1.m4a",
-   "ms": 3212,
-   "text": "Old Gulp will not cross the mire in the dark."
-  },
-  "hint-ferry-2-1": {
-   "file": "hint-ferry-2-1.m4a",
-   "ms": 3938,
-   "text": "The lantern on the mire post is cold and dead."
-  },
-  "hint-ferry-3-1": {
-   "file": "hint-ferry-3-1.m4a",
-   "ms": 2441,
-   "text": "Cast Glim on the mire lantern."
-  },
-  "hint-threads-1-1": {
-   "file": "hint-threads-1-1.m4a",
-   "ms": 3252,
-   "text": "The Moth Queen is bound in grey threads."
-  },
-  "hint-threads-2-1": {
-   "file": "hint-threads-2-1.m4a",
-   "ms": 4258,
-   "text": "Thistledown keeps silver scissors for those who know Mend."
-  },
-  "hint-threads-3-1": {
-   "file": "hint-threads-3-1.m4a",
-   "ms": 3840,
-   "text": "Cut the threads with the scissors, then take the Night note."
-  },
-  "hint-stones-1-1": {
-   "file": "hint-stones-1-1.m4a",
-   "ms": 3337,
-   "text": "The notes belong in the three standing stones."
-  },
-  "hint-stones-2-1": {
-   "file": "hint-stones-2-1.m4a",
-   "ms": 3603,
-   "text": "The stones stand at the Hush Edge, past the Hollow."
-  },
-  "hint-stones-3-1": {
-   "file": "hint-stones-3-1.m4a",
-   "ms": 2709,
-   "text": "Use each note on the stones."
-  },
-  "hint-vine-1-1": {
-   "file": "hint-vine-1-1.m4a",
-   "ms": 3268,
-   "text": "A dead vine once climbed to the Spire."
-  },
-  "hint-vine-2-1": {
-   "file": "hint-vine-2-1.m4a",
-   "ms": 4389,
-   "text": "It lies at the Hush Edge, waiting for all three stones to sing."
-  },
-  "hint-vine-3-1": {
-   "file": "hint-vine-3-1.m4a",
-   "ms": 1982,
-   "text": "Cast Grow on the vine."
-  },
-  "hint-hush-1-1": {
-   "file": "hint-hush-1-1.m4a",
-   "ms": 2206,
-   "text": "Climb to the Cloud Spire."
-  },
-  "hint-hush-2-1": {
-   "file": "hint-hush-2-1.m4a",
-   "ms": 2429,
-   "text": "The Hush waits by the bell."
-  },
-  "hint-hush-3-1": {
-   "file": "hint-hush-3-1.m4a",
-   "ms": 1496,
-   "text": "Talk to the Hush."
-  },
-  "hint-restore-1-1": {
-   "file": "hint-restore-1-1.m4a",
-   "ms": 2390,
-   "text": "Take back everything I spent."
-  },
-  "hint-restore-2-1": {
-   "file": "hint-restore-2-1.m4a",
-   "ms": 4509,
-   "text": "My Memory Book shows them in the order I spent them, top first."
-  },
-  "hint-restore-3-1": {
-   "file": "hint-restore-3-1.m4a",
-   "ms": 3525,
-   "text": "Open the book and give them back from the top down."
-  },
-  "hint-name-1-1": {
-   "file": "hint-name-1-1.m4a",
-   "ms": 2009,
-   "text": "One thing left to give."
-  },
-  "hint-name-2-1": {
-   "file": "hint-name-2-1.m4a",
-   "ms": 2944,
-   "text": "The bell wants the last thing in my hat."
-  },
-  "hint-name-3-1": {
-   "file": "hint-name-3-1.m4a",
-   "ms": 2028,
-   "text": "Give my name to the bell."
   },
   "look-hollow-emberwing-1": {
    "file": "look-hollow-emberwing-1.m4a",
-   "ms": 7290,
+   "ms": 6236,
    "text": "An emberwing, all the way from the summer lands. Her tail is brighter than my best candle."
   },
   "use-hollow-emberwing-1": {
    "file": "use-hollow-emberwing-1.m4a",
-   "ms": 5817,
+   "ms": 5629,
    "text": "Too high for me. She tilts her head, and the whole lane turns gold."
+  },
+  "blocked-hollow-edge-1": {
+   "file": "blocked-hollow-edge-1.m4a",
+   "ms": 3461,
+   "text": "I should talk to Burdock before I go wandering off to the Edge."
+  },
+  "look-wood-hound-1": {
+   "file": "look-wood-hound-1.m4a",
+   "ms": 6948,
+   "text": "The Bramble Hound. Big as a haystack, eye like a lantern. He is eyeing my satchel."
+  },
+  "use-wood-hound-1": {
+   "file": "use-wood-hound-1.m4a",
+   "ms": 6176,
+   "text": "Nice hound. Large hound. I will keep my hands to myself."
+  },
+  "hound-pie-1": {
+   "file": "hound-pie-1.m4a",
+   "ms": 7194,
+   "text": "Here. Plum pie. Gulp, gone, dish licked. He wags his whole back end."
+  },
+  "look-wood-stump-1": {
+   "file": "look-wood-stump-1.m4a",
+   "ms": 4846,
+   "text": "A stump covered in glowcaps. The hound is sitting on it like a hen."
+  },
+  "hound-growl-1": {
+   "file": "hound-growl-1.m4a",
+   "ms": 3731,
+   "text": "He growls like thunder in a barrel. Not today, then."
+  },
+  "take-glowcap-1": {
+   "file": "take-glowcap-1.m4a",
+   "ms": 5471,
+   "text": "One glowcap. It shines like a little green moon. Thank you, hound."
+  },
+  "use-wood-stump-1": {
+   "file": "use-wood-stump-1.m4a",
+   "ms": 4903,
+   "text": "I have one glowcap. Greedy wizards end up as hound supper."
+  },
+  "look-wood-leaves-1": {
+   "file": "look-wood-leaves-1.m4a",
+   "ms": 4570,
+   "text": "Dead leaves, and something bright under them. Metal, I think."
+  },
+  "take-spur-1": {
+   "file": "take-spur-1.m4a",
+   "ms": 5687,
+   "text": "A silver spur. A knight lost this. Shiny enough for a magpie."
+  },
+  "use-wood-leaves-1": {
+   "file": "use-wood-leaves-1.m4a",
+   "ms": 4841,
+   "text": "Just leaves now. I kick them anyway. It helps me think."
+  },
+  "look-wood-trees-1": {
+   "file": "look-wood-trees-1.m4a",
+   "ms": 5043,
+   "text": "The trees whistle when the wind goes through. Today it sounds like a warning."
+  },
+  "use-wood-trees-1": {
+   "file": "use-wood-trees-1.m4a",
+   "ms": 5251,
+   "text": "I hug a tree. It does not hug back. Most trees are like that."
+  },
+  "look-bridge-grimbold-1": {
+   "file": "look-bridge-grimbold-1.m4a",
+   "ms": 6627,
+   "text": "Sir Grimbold the Rusted, stuck in a salute. He has been saluting for a hundred years."
+  },
+  "look-bridge-shield-1": {
+   "file": "look-bridge-shield-1.m4a",
+   "ms": 5833,
+   "text": "His oath-shield, green with moss. A crack runs right through the words."
+  },
+  "use-bridge-shield-1": {
+   "file": "use-bridge-shield-1.m4a",
+   "ms": 3878,
+   "text": "I try to pull the moss off. The crack only grows."
+  },
+  "mend-shield-stiff-1": {
+   "file": "mend-shield-stiff-1.m4a",
+   "ms": 4787,
+   "text": "The shield is fused to his arm with rust. Mend cannot get in."
+  },
+  "mend-shield-1": {
+   "file": "mend-shield-1.m4a",
+   "ms": 6679,
+   "text": "Mend. The crack closes, and the oath shines. And out falls a note, hard and bright."
+  },
+  "look-bridge-gorge-1": {
+   "file": "look-bridge-gorge-1.m4a",
+   "ms": 4537,
+   "text": "A long, long way down. The river sounds like someone whispering."
+  },
+  "use-bridge-gorge-1": {
+   "file": "use-bridge-gorge-1.m4a",
+   "ms": 5012,
+   "text": "I am not jumping. I may be old, but I am not daft."
+  },
+  "look-mire-lantern-1": {
+   "file": "look-mire-lantern-1.m4a",
+   "ms": 6477,
+   "text": "A lantern on a post, cold and dead. Old Gulp will not sail without it."
+  },
+  "use-mire-lantern-1": {
+   "file": "use-mire-lantern-1.m4a",
+   "ms": 6290,
+   "text": "I tap it. Tink. Still dark. It wants magic, not knuckles."
+  },
+  "glim-lantern-1": {
+   "file": "glim-lantern-1.m4a",
+   "ms": 5582,
+   "text": "Glim. The lantern blooms gold. Something soft slips out of me as it does."
+  },
+  "look-mire-gulp-1": {
+   "file": "look-mire-gulp-1.m4a",
+   "ms": 7849,
+   "text": "Old Gulp, the ferryman. A frog the size of a cottage. He only crosses in the light."
+  },
+  "look-mire-water-1": {
+   "file": "look-mire-water-1.m4a",
+   "ms": 4114,
+   "text": "Black water, still as glass. Something under there blinked."
+  },
+  "use-mire-water-1": {
+   "file": "use-mire-water-1.m4a",
+   "ms": 2867,
+   "text": "I am keeping my fingers. Thank you."
   },
   "look-mire-lumen-1": {
    "file": "look-mire-lumen-1.m4a",
-   "ms": 6632,
+   "ms": 5389,
    "text": "A swan with wings like an open water lily. I forgot to breathe just then."
   },
   "use-mire-lumen-1": {
    "file": "use-mire-lumen-1.m4a",
-   "ms": 5538,
+   "ms": 4295,
    "text": "She bows to me. I bow back. My hat falls off."
+  },
+  "blocked-mire-hall-1": {
+   "file": "blocked-mire-hall-1.m4a",
+   "ms": 5635,
+   "text": "The far side is too far. I need Gulp and his raft, and Gulp wants a light."
+  },
+  "look-hall-queen-1": {
+   "file": "look-hall-queen-1.m4a",
+   "ms": 6056,
+   "text": "The Moth Queen. Wings like moonlit lace. She is tangled in grey threads."
+  },
+  "look-hall-threads-1": {
+   "file": "look-hall-threads-1.m4a",
+   "ms": 4708,
+   "text": "Grey threads, cold and sticky. They hum with nothing at all."
+  },
+  "use-hall-threads-1": {
+   "file": "use-hall-threads-1.m4a",
+   "ms": 6367,
+   "text": "I pull. They stretch and hold. I need something sharp. Something silver."
+  },
+  "cut-threads-1": {
+   "file": "cut-threads-1.m4a",
+   "ms": 6282,
+   "text": "Snip. Snip. The grey threads fall like ash. She opens her wings."
+  },
+  "look-hall-note-night-1": {
+   "file": "look-hall-note-night-1.m4a",
+   "ms": 4188,
+   "text": "A note made of dark, with stars in it. It hangs in the web."
+  },
+  "use-hall-note-night-1": {
+   "file": "use-hall-note-night-1.m4a",
+   "ms": 3867,
+   "text": "It is caught in the threads. I cannot reach it through them."
+  },
+  "take-night-1": {
+   "file": "take-night-1.m4a",
+   "ms": 7440,
+   "text": "The Night note. Cool as a pond at midnight. Three notes. Three stones, Burdock said."
+  },
+  "look-edge-stones-1": {
+   "file": "look-edge-stones-1.m4a",
+   "ms": 7086,
+   "text": "Three standing stones, each with an empty socket. One low, one hard, one dark."
+  },
+  "use-edge-stones-1": {
+   "file": "use-edge-stones-1.m4a",
+   "ms": 4177,
+   "text": "The sockets are empty. They want the bell's three notes."
+  },
+  "stone-root-1": {
+   "file": "stone-root-1.m4a",
+   "ms": 4979,
+   "text": "The Root note sinks into the stone. It hums, low and warm."
+  },
+  "stone-iron-1": {
+   "file": "stone-iron-1.m4a",
+   "ms": 4477,
+   "text": "The Iron note clicks home. The stone rings like a struck anvil."
+  },
+  "stone-night-1": {
+   "file": "stone-night-1.m4a",
+   "ms": 4373,
+   "text": "The Night note settles in. The stone fills with stars."
+  },
+  "look-edge-chasm-1": {
+   "file": "look-edge-chasm-1.m4a",
+   "ms": 7005,
+   "text": "The grey chasm. Fog with no bottom and no sound. The Hush lives here."
+  },
+  "use-edge-chasm-1": {
+   "file": "use-edge-chasm-1.m4a",
+   "ms": 4321,
+   "text": "No. I will not touch it. It is hungry."
+  },
+  "look-edge-vine-1": {
+   "file": "look-edge-vine-1.m4a",
+   "ms": 6109,
+   "text": "A dead vine, grey from tip to root. It once climbed all the way to the Spire."
+  },
+  "use-edge-vine-1": {
+   "file": "use-edge-vine-1.m4a",
+   "ms": 4622,
+   "text": "It crumbles in my hand. It needs more than a gnome's pull."
   },
   "look-edge-silverbough-1": {
    "file": "look-edge-silverbough-1.m4a",
-   "ms": 6219,
+   "ms": 5213,
    "text": "A white deer with blossom on her antlers. She carries her own spring about."
   },
   "use-edge-silverbough-1": {
    "file": "use-edge-silverbough-1.m4a",
-   "ms": 6408,
+   "ms": 4884,
    "text": "Her nose is warm. One petal lands in my beard, and I leave it there."
+  },
+  "grow-vine-hush-1": {
+   "file": "grow-vine-hush-1.m4a",
+   "ms": 5659,
+   "text": "The Hush drinks the spell before it lands. The stones are not all singing yet."
+  },
+  "grow-vine-1": {
+   "file": "grow-vine-1.m4a",
+   "ms": 9418,
+   "text": "Grow! The vine shoots green into the fog, up and up. My last spare memory goes with it."
+  },
+  "blocked-edge-spire-1": {
+   "file": "blocked-edge-spire-1.m4a",
+   "ms": 4447,
+   "text": "Up there is the Spire. No way up without a vine."
+  },
+  "look-spire-bell-1": {
+   "file": "look-spire-bell-1.m4a",
+   "ms": 4910,
+   "text": "The Lullaby Bell. Cracked down the middle, silent as a stone."
+  },
+  "use-spire-bell-1": {
+   "file": "use-spire-bell-1.m4a",
+   "ms": 4195,
+   "text": "I knock on it. Not a sound. It is waiting for something."
+  },
+  "look-spire-hush-1": {
+   "file": "look-spire-hush-1.m4a",
+   "ms": 6158,
+   "text": "The Hush. A grey shape that is not there. When it speaks, it uses my voice."
+  },
+  "hush-speaks-1": {
+   "file": "hush-speaks-1.m4a",
+   "ms": 8189,
+   "text": "You gave me Burdock's laugh. You gave me your mother's lullaby."
+  },
+  "hush-speaks-2": {
+   "file": "hush-speaks-2.m4a",
+   "ms": 9149,
+   "text": "You gave me your hat day. You gave me the snow. You gave me the pie."
+  },
+  "hush-speaks-3": {
+   "file": "hush-speaks-3.m4a",
+   "ms": 6738,
+   "text": "Soon you will give me your name. Then nobody will remember the bell."
+  },
+  "hush-speaks-4": {
+   "file": "hush-speaks-4.m4a",
+   "ms": 5060,
+   "text": "Then I will take them back. In order. First thing first."
+  },
+  "use-spire-hush-1": {
+   "file": "use-spire-hush-1.m4a",
+   "ms": 6047,
+   "text": "I am still here. I am always here when it is quiet."
+  },
+  "look-spire-book-1": {
+   "file": "look-spire-book-1.m4a",
+   "ms": 6489,
+   "text": "My Memory Book. The paintings are grey, one after another, top to bottom."
+  },
+  "use-spire-book-1": {
+   "file": "use-spire-book-1.m4a",
+   "ms": 5894,
+   "text": "I read it in the order I spent them. Top to bottom. That is the way back."
+  },
+  "restore-not-now-1": {
+   "file": "restore-not-now-1.m4a",
+   "ms": 3773,
+   "text": "Not yet. I need to face whatever took them first."
+  },
+  "restore-wrong-1": {
+   "file": "restore-wrong-1.m4a",
+   "ms": 4416,
+   "text": "No. That came later. Start at the first one I lost."
+  },
+  "restore-pie-1": {
+   "file": "restore-pie-1.m4a",
+   "ms": 5386,
+   "text": "Plum pie! Warm and round and important. I remember."
+  },
+  "restore-snow-1": {
+   "file": "restore-snow-1.m4a",
+   "ms": 6846,
+   "text": "Snow. My first snowfall. Cold on my nose. Mine again."
+  },
+  "restore-hat-1": {
+   "file": "restore-hat-1.m4a",
+   "ms": 4240,
+   "text": "The day I got my hat. I was so proud I slept in it."
+  },
+  "restore-lullaby-1": {
+   "file": "restore-lullaby-1.m4a",
+   "ms": 5213,
+   "text": "Mother's lullaby. I can hum it. Listen. There."
+  },
+  "restore-done-1": {
+   "file": "restore-done-1.m4a",
+   "ms": 7127,
+   "text": "Burdock's laugh, like a cart full of pots. All of it back. Now the last thing."
+  },
+  "bell-rings-1": {
+   "file": "bell-rings-1.m4a",
+   "ms": 6702,
+   "text": "My name. Take it, bell. Ring for everyone. I will still know who I am."
+  },
+  "bell-rings-2": {
+   "file": "bell-rings-2.m4a",
+   "ms": 6223,
+   "text": "No. No. Noooo."
+  },
+  "bell-rings-3": {
+   "file": "bell-rings-3.m4a",
+   "ms": 7159,
+   "text": "Listen to that. The whole land remembers. And look, colour. Everywhere."
+  },
+  "cast-glim-nothing-1": {
+   "file": "cast-glim-nothing-1.m4a",
+   "ms": 3195,
+   "text": "No. I will not spend a memory on that."
+  },
+  "cast-grow-nothing-1": {
+   "file": "cast-grow-nothing-1.m4a",
+   "ms": 4285,
+   "text": "Grow? On that? It would only grow sulky."
+  },
+  "cast-mend-nothing-1": {
+   "file": "cast-mend-nothing-1.m4a",
+   "ms": 3389,
+   "text": "Nothing here is broken. Except my patience."
+  },
+  "use-spectacles-nothing-1": {
+   "file": "use-spectacles-nothing-1.m4a",
+   "ms": 4429,
+   "text": "These are Burdock's spectacles. Burdock should have them."
+  },
+  "use-pie-nothing-1": {
+   "file": "use-pie-nothing-1.m4a",
+   "ms": 3323,
+   "text": "I would eat it myself, but someone hungrier may need it."
+  },
+  "use-spur-nothing-1": {
+   "file": "use-spur-nothing-1.m4a",
+   "ms": 3910,
+   "text": "A spur wants a horse, or someone who likes shiny things."
+  },
+  "use-oil-nothing-1": {
+   "file": "use-oil-nothing-1.m4a",
+   "ms": 2484,
+   "text": "Nothing here squeaks. Not yet."
+  },
+  "use-glowcap-nothing-1": {
+   "file": "use-glowcap-nothing-1.m4a",
+   "ms": 2738,
+   "text": "It wants somewhere dark and deep to shine."
+  },
+  "use-scissors-nothing-1": {
+   "file": "use-scissors-nothing-1.m4a",
+   "ms": 4940,
+   "text": "I am not cutting that. Scissors are for things that should not be tied."
+  },
+  "use-root-nothing-1": {
+   "file": "use-root-nothing-1.m4a",
+   "ms": 2800,
+   "text": "The Root note wants a stone of its own."
+  },
+  "use-iron-nothing-1": {
+   "file": "use-iron-nothing-1.m4a",
+   "ms": 3369,
+   "text": "The Iron note wants a stone of its own."
+  },
+  "use-night-nothing-1": {
+   "file": "use-night-nothing-1.m4a",
+   "ms": 2887,
+   "text": "The Night note wants a stone of its own."
+  },
+  "use-name-nothing-1": {
+   "file": "use-name-nothing-1.m4a",
+   "ms": 4293,
+   "text": "My name is not for that. It is for the bell."
+  },
+  "item-spectacles-1": {
+   "file": "item-spectacles-1.m4a",
+   "ms": 4138,
+   "text": "Burdock's spectacles. Thick as jam-jar bottoms."
+  },
+  "item-pie-1": {
+   "file": "item-pie-1.m4a",
+   "ms": 3628,
+   "text": "Plum pie. The hound in the wood would love this."
+  },
+  "item-spur-1": {
+   "file": "item-spur-1.m4a",
+   "ms": 6068,
+   "text": "A silver spur. Shiny. Thistledown loves shiny things."
+  },
+  "item-oil-1": {
+   "file": "item-oil-1.m4a",
+   "ms": 3533,
+   "text": "An oil can. One good squirt left."
+  },
+  "item-glowcap-1": {
+   "file": "item-glowcap-1.m4a",
+   "ms": 4200,
+   "text": "A glowcap. It wants to be somewhere dark and deep."
+  },
+  "item-scissors-1": {
+   "file": "item-scissors-1.m4a",
+   "ms": 3993,
+   "text": "Silver scissors. They cut what ought not be tied."
+  },
+  "item-root-1": {
+   "file": "item-root-1.m4a",
+   "ms": 3599,
+   "text": "The Root note. Low and warm."
+  },
+  "item-iron-1": {
+   "file": "item-iron-1.m4a",
+   "ms": 3570,
+   "text": "The Iron note. Hard and bright."
+  },
+  "item-night-1": {
+   "file": "item-night-1.m4a",
+   "ms": 3064,
+   "text": "The Night note. Dark with stars in it."
+  },
+  "item-name-1": {
+   "file": "item-name-1.m4a",
+   "ms": 3179,
+   "text": "My name. I am holding on very tight."
+  },
+  "spell-glim-1": {
+   "file": "spell-glim-1.m4a",
+   "ms": 4199,
+   "text": "Glim makes a light. Each light costs me a memory."
+  },
+  "spell-grow-1": {
+   "file": "spell-grow-1.m4a",
+   "ms": 4815,
+   "text": "Grow wakes things that sleep in the ground. It costs a memory too."
+  },
+  "spell-mend-1": {
+   "file": "spell-mend-1.m4a",
+   "ms": 4982,
+   "text": "Mend closes cracks. It charges a memory, like the others."
+  },
+  "spent-pie-1": {
+   "file": "spent-pie-1.m4a",
+   "ms": 5503,
+   "text": "There goes the taste of plum pie. Odd. I cannot think what plums are."
+  },
+  "spent-snow-1": {
+   "file": "spent-snow-1.m4a",
+   "ms": 8203,
+   "text": "That memory is spent. My first snowfall, gone. I know it was cold, and that is all."
+  },
+  "spent-hat-1": {
+   "file": "spent-hat-1.m4a",
+   "ms": 5249,
+   "text": "The day I got my hat. Gone. I still like the hat. Funny."
+  },
+  "spent-lullaby-1": {
+   "file": "spent-lullaby-1.m4a",
+   "ms": 5033,
+   "text": "Mother's lullaby. I open my mouth. No tune comes out."
+  },
+  "spent-laugh-1": {
+   "file": "spent-laugh-1.m4a",
+   "ms": 5253,
+   "text": "Someone's laugh. Someone dear. I cannot hear it anymore."
+  },
+  "no-hat-1": {
+   "file": "no-hat-1.m4a",
+   "ms": 5868,
+   "text": "Not in my rain hat. I need the spell hat, or I am just a short man with a beard."
+  },
+  "unknown-spell-1": {
+   "file": "unknown-spell-1.m4a",
+   "ms": 4486,
+   "text": "I do not know that spell yet. Someone must teach me."
+  },
+  "not-holding-1": {
+   "file": "not-holding-1.m4a",
+   "ms": 1787,
+   "text": "I am not holding that."
+  },
+  "no-memories-1": {
+   "file": "no-memories-1.m4a",
+   "ms": 3316,
+   "text": "I have nothing left to pay with, except my name."
+  },
+  "no-way-1": {
+   "file": "no-way-1.m4a",
+   "ms": 1845,
+   "text": "There is no path that way."
+  },
+  "no-such-thing-1": {
+   "file": "no-such-thing-1.m4a",
+   "ms": 2618,
+   "text": "Hmm? There is nothing there."
+  },
+  "hint-hat-1-1": {
+   "file": "hint-hat-1-1.m4a",
+   "ms": 5622,
+   "text": "My spell hat is up on its hook. No spell hat, no magic."
+  },
+  "hint-hat-2-1": {
+   "file": "hint-hat-2-1.m4a",
+   "ms": 3708,
+   "text": "The hook is too high for me. My stool could help."
+  },
+  "hint-hat-3-1": {
+   "file": "hint-hat-3-1.m4a",
+   "ms": 3757,
+   "text": "Push the stool under the hook, then take the spell hat."
+  },
+  "hint-door-1-1": {
+   "file": "hint-door-1-1.m4a",
+   "ms": 3318,
+   "text": "The mist will not give up the path without a light."
+  },
+  "hint-door-2-1": {
+   "file": "hint-door-2-1.m4a",
+   "ms": 3242,
+   "text": "The candle by the door is dark, and I know Glim."
+  },
+  "hint-door-3-1": {
+   "file": "hint-door-3-1.m4a",
+   "ms": 1720,
+   "text": "Cast Glim on the candle."
+  },
+  "hint-burdock-1-1": {
+   "file": "hint-burdock-1-1.m4a",
+   "ms": 3287,
+   "text": "Burdock will know what is wrong with the night."
+  },
+  "hint-burdock-2-1": {
+   "file": "hint-burdock-2-1.m4a",
+   "ms": 3703,
+   "text": "He sits on his bench in Gnome Hollow, under the oak."
+  },
+  "hint-burdock-3-1": {
+   "file": "hint-burdock-3-1.m4a",
+   "ms": 2020,
+   "text": "Talk to Burdock in the Hollow."
+  },
+  "hint-spectacles-1-1": {
+   "file": "hint-spectacles-1-1.m4a",
+   "ms": 3381,
+   "text": "Poor Burdock cannot see a thing."
+  },
+  "hint-spectacles-2-1": {
+   "file": "hint-spectacles-2-1.m4a",
+   "ms": 3623,
+   "text": "His spectacles were on the shelf in my burrow."
+  },
+  "hint-spectacles-3-1": {
+   "file": "hint-spectacles-3-1.m4a",
+   "ms": 3632,
+   "text": "Take the spectacles from my shelf and give them to Burdock."
+  },
+  "hint-glowcap-1-1": {
+   "file": "hint-glowcap-1-1.m4a",
+   "ms": 3510,
+   "text": "The dry well needs something to light it from inside."
+  },
+  "hint-glowcap-2-1": {
+   "file": "hint-glowcap-2-1.m4a",
+   "ms": 6254,
+   "text": "The Bramble Hound in the Whistling Wood sits on glowcaps. He loves baking."
+  },
+  "hint-glowcap-3-1": {
+   "file": "hint-glowcap-3-1.m4a",
+   "ms": 4706,
+   "text": "Give my plum pie to the hound, take a glowcap and drop it in the well."
+  },
+  "hint-grow-well-1-1": {
+   "file": "hint-grow-well-1-1.m4a",
+   "ms": 2485,
+   "text": "The well is lit and ready to wake."
+  },
+  "hint-grow-well-2-1": {
+   "file": "hint-grow-well-2-1.m4a",
+   "ms": 4402,
+   "text": "Burdock teaches Grow, once he can see again."
+  },
+  "hint-grow-well-3-1": {
+   "file": "hint-grow-well-3-1.m4a",
+   "ms": 3244,
+   "text": "Cast Grow on the well."
+  },
+  "hint-oil-1-1": {
+   "file": "hint-oil-1-1.m4a",
+   "ms": 3910,
+   "text": "Sir Grimbold is rusted stiff on Rustgate Bridge."
+  },
+  "hint-oil-2-1": {
+   "file": "hint-oil-2-1.m4a",
+   "ms": 4732,
+   "text": "Thistledown trades oil for shiny things. Something shiny lies in the wood."
+  },
+  "hint-oil-3-1": {
+   "file": "hint-oil-3-1.m4a",
+   "ms": 4380,
+   "text": "Take the spur from the leaves, give it to Thistledown, and oil the knight."
+  },
+  "hint-mend-1-1": {
+   "file": "hint-mend-1-1.m4a",
+   "ms": 3118,
+   "text": "The knight's shield is cracked right through his oath."
+  },
+  "hint-mend-2-1": {
+   "file": "hint-mend-2-1.m4a",
+   "ms": 3086,
+   "text": "Thistledown teaches Mend to anyone who asks."
+  },
+  "hint-mend-3-1": {
+   "file": "hint-mend-3-1.m4a",
+   "ms": 4340,
+   "text": "Talk to Thistledown, then cast Mend on the shield."
+  },
+  "hint-ferry-1-1": {
+   "file": "hint-ferry-1-1.m4a",
+   "ms": 2839,
+   "text": "Old Gulp will not cross the mire in the dark."
+  },
+  "hint-ferry-2-1": {
+   "file": "hint-ferry-2-1.m4a",
+   "ms": 3413,
+   "text": "The lantern on the mire post is cold and dead."
+  },
+  "hint-ferry-3-1": {
+   "file": "hint-ferry-3-1.m4a",
+   "ms": 2160,
+   "text": "Cast Glim on the mire lantern."
+  },
+  "hint-threads-1-1": {
+   "file": "hint-threads-1-1.m4a",
+   "ms": 2505,
+   "text": "The Moth Queen is bound in grey threads."
+  },
+  "hint-threads-2-1": {
+   "file": "hint-threads-2-1.m4a",
+   "ms": 3630,
+   "text": "Thistledown keeps silver scissors for those who know Mend."
+  },
+  "hint-threads-3-1": {
+   "file": "hint-threads-3-1.m4a",
+   "ms": 3837,
+   "text": "Cut the threads with the scissors, then take the Night note."
+  },
+  "hint-stones-1-1": {
+   "file": "hint-stones-1-1.m4a",
+   "ms": 2803,
+   "text": "The notes belong in the three standing stones."
+  },
+  "hint-stones-2-1": {
+   "file": "hint-stones-2-1.m4a",
+   "ms": 3329,
+   "text": "The stones stand at the Hush Edge, past the Hollow."
+  },
+  "hint-stones-3-1": {
+   "file": "hint-stones-3-1.m4a",
+   "ms": 2246,
+   "text": "Use each note on the stones."
+  },
+  "hint-vine-1-1": {
+   "file": "hint-vine-1-1.m4a",
+   "ms": 2856,
+   "text": "A dead vine once climbed to the Spire."
+  },
+  "hint-vine-2-1": {
+   "file": "hint-vine-2-1.m4a",
+   "ms": 4534,
+   "text": "It lies at the Hush Edge, waiting for all three stones to sing."
+  },
+  "hint-vine-3-1": {
+   "file": "hint-vine-3-1.m4a",
+   "ms": 2729,
+   "text": "Cast Grow on the vine."
+  },
+  "hint-hush-1-1": {
+   "file": "hint-hush-1-1.m4a",
+   "ms": 2025,
+   "text": "Climb to the Cloud Spire."
+  },
+  "hint-hush-2-1": {
+   "file": "hint-hush-2-1.m4a",
+   "ms": 1858,
+   "text": "The Hush waits by the bell."
+  },
+  "hint-hush-3-1": {
+   "file": "hint-hush-3-1.m4a",
+   "ms": 1423,
+   "text": "Talk to the Hush."
+  },
+  "hint-restore-1-1": {
+   "file": "hint-restore-1-1.m4a",
+   "ms": 2543,
+   "text": "Take back everything I spent."
+  },
+  "hint-restore-2-1": {
+   "file": "hint-restore-2-1.m4a",
+   "ms": 4692,
+   "text": "My Memory Book shows them in the order I spent them, top first."
+  },
+  "hint-restore-3-1": {
+   "file": "hint-restore-3-1.m4a",
+   "ms": 3362,
+   "text": "Open the book and give them back from the top down."
+  },
+  "hint-name-1-1": {
+   "file": "hint-name-1-1.m4a",
+   "ms": 1852,
+   "text": "One thing left to give."
+  },
+  "hint-name-2-1": {
+   "file": "hint-name-2-1.m4a",
+   "ms": 3086,
+   "text": "The bell wants the last thing in my hat."
+  },
+  "hint-name-3-1": {
+   "file": "hint-name-3-1.m4a",
+   "ms": 1956,
+   "text": "Give my name to the bell."
   }
- },
- "takes": [
-  {
-   "dir": "bm_george-tA",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_george read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  },
-  {
-   "dir": "bm_george-tC",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_george read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  },
-  {
-   "dir": "bm_george-tD",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_george read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  },
-  {
-   "dir": "bm_lewis-tA",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_lewis read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  },
-  {
-   "dir": "bm_lewis-tC",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_lewis read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  },
-  {
-   "dir": "bm_lewis-tD",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_lewis read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  },
-  {
-   "dir": "beauties-bm_george-tA",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_george read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  },
-  {
-   "dir": "beauties-bm_george-tC",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_george read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  },
-  {
-   "dir": "beauties-bm_george-tD",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_george read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  },
-  {
-   "dir": "beauties-bm_lewis-tA",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_lewis read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  },
-  {
-   "dir": "beauties-bm_lewis-tC",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_lewis read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  },
-  {
-   "dir": "beauties-bm_lewis-tD",
-   "engine": "chatterbox-vc-0.1.4 (source Kokoro bm_lewis read; target = ABC Jam Wizard sample F clip; tempo 1.0; post warm-air, Hush lines hush-cold)"
-  }
- ]
+ }
 }

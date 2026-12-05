@@ -1,8 +1,8 @@
 {
   "$comment": "Read by the Magestican Studios iOS apps to update their bundled games without an App Store release. See multi-game-madness/app/lib/services/game_updater.dart.",
-  "buildId": "2466f8cb-20261204T162229Z",
-  "builtAt": "2026-12-04T16:22:29Z",
-  "fileCount": 10806,
+  "buildId": "1f578966-20261205T003722Z",
+  "builtAt": "2026-12-05T00:37:22Z",
+  "fileCount": 10997,
   "files": {
     "assets/apple-touch-icon.png": {
       "bytes": 10629,
@@ -1450,7 +1450,7 @@
     },
     "play/farmyshoot/index.html": {
       "bytes": 71984,
-      "sha256": "706877f78a47ad9baa287b3895d65050e25e594a369cbf2c9ed0e80bc98fcf4a"
+      "sha256": "a753081dfad21e2c3990337e3acce5ef6d738127ad669ee3e0ab5de65ace7298"
     },
     "play/farmyshoot/src/audio/announcerVoice.js": {
       "bytes": 8781,
@@ -2050,7 +2050,7 @@
     },
     "play/farmykart/index.html": {
       "bytes": 83548,
-      "sha256": "d70b1705de68dab5097b34b0d222f7197f6e81175f8b4da4f1da01c48e70d3f3"
+      "sha256": "493cf20f687c386e7143941b8294e5cb17557f039e6bd76a4856c3df42bfe348"
     },
     "play/farmykart/src/audio/music.js": {
       "bytes": 13073,
@@ -2310,7 +2310,7 @@
     },
     "play/farmy-evil-hills/index.html": {
       "bytes": 43618,
-      "sha256": "0e788fd37253137dfb8810ff7d7f09e4501438ce669797653209255250bfbcb1"
+      "sha256": "45b6fc4c175b0f2aaf1a0373bb0610b2ec0968a30c9006fbaa8bd441e14a4844"
     },
     "play/farmy-evil-hills/src/audio/mumble.js": {
       "bytes": 4922,
@@ -2550,7 +2550,7 @@
     },
     "play/farmy-uprising/index.html": {
       "bytes": 63917,
-      "sha256": "7eca03f7caac1614ef0aa2023c66634d42b92b0461aadf6a3bed832bf902ddd4"
+      "sha256": "4164c3ecd665085e79cbc323cc93faba75c710272cb5409dcaa0c18f55d87aec"
     },
     "play/farmy-uprising/src/animSprites.js": {
       "bytes": 1143,
@@ -3790,7 +3790,7 @@
     },
     "play/zelakas/index.html": {
       "bytes": 22716,
-      "sha256": "6045ff4e3f4bec2f84318871ad344fce17731ec44aec1cf24ee175c413a6c7ab"
+      "sha256": "f0ad0ec73704bc06e712e3a2abbf420f841b3e642eecb829a22340ea48d50023"
     },
     "play/zelakas/shell.js": {
       "bytes": 2948,
@@ -3858,7 +3858,7 @@
     },
     "play/2d-fighter-ex/index.html": {
       "bytes": 14862,
-      "sha256": "3debdcacb40eb884179c331d4bfa269ef0c55c5432c852c1019bbcf2cf15f90d"
+      "sha256": "98b572f95a59d4897d34423be5d83438f556e8b32006eb4207b611e3dc27e40b"
     },
     "play/2d-fighter-ex/src/animeRig.mjs": {
       "bytes": 60,
@@ -3998,7 +3998,7 @@
     },
     "play/farmy-crosswords/index.html": {
       "bytes": 8594,
-      "sha256": "2071c754b0f7ffff47dd335d261146a562257e947bfc36538145be5abbe03dd5"
+      "sha256": "398786a50033e985ea099776dd70f5feb2a3116ed256166a05bbbbfa0600022a"
     },
     "play/farmy-crosswords/src/a11y.js": {
       "bytes": 1510,
@@ -4126,7 +4126,7 @@
     },
     "play/farmy-tiles/index.html": {
       "bytes": 8218,
-      "sha256": "ccaefdb46933a5a3251eef57649ac40abcb550a4a28deefa12b30242de5b5fd3"
+      "sha256": "2c20275192620b09e4a816d5b2bc59bea63d266eebeecc7a9264c35815f67cc3"
     },
     "play/farmy-tiles/src/a11y.js": {
       "bytes": 1514,
@@ -4234,7 +4234,7 @@
     },
     "play/farmy-ludo/index.html": {
       "bytes": 8013,
-      "sha256": "771a1c8816aadd73dac7f529c69e77cea3438ab225d48056ad4143dba2767e56"
+      "sha256": "6844a2ec443962bb7d670fcd7d74cd865b75846a0ea4ea9bb16c2778ab59b833"
     },
     "play/farmy-ludo/src/a11y.js": {
       "bytes": 1510,
@@ -4330,7 +4330,7 @@
     },
     "play/farmy-chess/index.html": {
       "bytes": 8219,
-      "sha256": "7c1110e0cefd52c902f9d00f3ab54e4a6c4860c6c52c82a2cabd8e086aa9a3b4"
+      "sha256": "4fc7b31ba8992ed7578e85d5bf503401cb50f02dbf46f1b4a51b97d093e77e45"
     },
     "play/farmy-chess/src/a11y.js": {
       "bytes": 1563,
@@ -4434,7 +4434,7 @@
     },
     "play/farmy-checkers/index.html": {
       "bytes": 8197,
-      "sha256": "8c26f36eedd2c0f906502a335ef6917a7ffbe757e4d8580d3a0e5866046635c1"
+      "sha256": "41fe7e69feda69c7b0f89498bd9439c6be3c2ad697feda918601356f27141c53"
     },
     "play/farmy-checkers/src/a11y.js": {
       "bytes": 1531,
@@ -4618,7 +4618,7 @@
     },
     "play/minesweeper/index.html": {
       "bytes": 15821,
-      "sha256": "bbc6603ffc8697edd7e6499868d2c56b66aef4f32100f2fb20e2e4b5ea01b01c"
+      "sha256": "41d111bcfedc6453aa9c74b75819f5f47b3bbae00e336560bcc55e24988df0e7"
     },
     "play/minesweeper/src/main.js": {
       "bytes": 45009,
@@ -4866,7 +4866,7 @@
     },
     "play/lamplighters/index.html": {
       "bytes": 9648,
-      "sha256": "760e55791f2785453d3633702aaf4e2debfa4cc42419fb10cd3070667387369c"
+      "sha256": "63ce1c7b956e88f6e046721595051efcb710bc7b6bc3735ffe94dd589239dca0"
     },
     "play/lamplighters/src/blockScene.js": {
       "bytes": 32492,
@@ -5758,7 +5758,7 @@
     },
     "play/fossick/index.html": {
       "bytes": 10878,
-      "sha256": "00b17c45f66280a6ae99f63840e56cb66da5f413e760deb8db96aa43ba80f02a"
+      "sha256": "226541baf46fa7428b3e1ff7e76e06e111504e59b06c00931ecb98919d44480f"
     },
     "play/fossick/src/appBridge.js": {
       "bytes": 698,
@@ -6110,7 +6110,7 @@
     },
     "play/clashwell/index.html": {
       "bytes": 8461,
-      "sha256": "34e3184867ae3e95b0521f435942d93bb945f3b1232c3e1fb721fab76e2e813e"
+      "sha256": "84fbb17c787a23b965b41fcd6b35439f2b5b53881878822c18de588a481cf2aa"
     },
     "play/clashwell/src/art.js": {
       "bytes": 1355,
@@ -9906,7 +9906,7 @@
     },
     "play/abc-jam/index.html": {
       "bytes": 12532,
-      "sha256": "94aec95f777da4e4e4a65f6fe263797d51b4e1671d216f2471b065a1eeb203ae"
+      "sha256": "f067fb82a2ebe9c411032553fcdf663084dae5aad0aee5f16adc271cd8e79dd4"
     },
     "play/abc-jam/src/content.js": {
       "bytes": 4134,
@@ -11106,7 +11106,7 @@
     },
     "play/polarity-shmup/index.html": {
       "bytes": 41026,
-      "sha256": "bf50d33cf62d58b15abf9df2ed2e4261e2c6851e49ec29e0ea57321434120b25"
+      "sha256": "daa42c61bcc9f68d14f2f145146522b83d66ef44be52d6a07dd83e6f833c6b14"
     },
     "play/polarity-shmup/src/attract.js": {
       "bytes": 1649,
@@ -12054,7 +12054,7 @@
     },
     "play/tiny-throttle/index.html": {
       "bytes": 19664,
-      "sha256": "5151838965cda0a0fbfcfbbf67d5ff756c1edbcb32f7036c6911825fd1fb6140"
+      "sha256": "e28b41f281d91fe252dc6cff23124cdd2ea4e5d1ae182de8797fac7644851b3e"
     },
     "play/tiny-throttle/src/botBrain.js": {
       "bytes": 4193,
@@ -12506,7 +12506,7 @@
     },
     "play/glassbreak/index.html": {
       "bytes": 35907,
-      "sha256": "e9957b5b0c0bc25fb9c4389708273a5be4b785f78756637b3244393a72c85875"
+      "sha256": "2120a8a251eae3cdc89d9a6e439c108c62870e7c88907c07e9fb037f68f8b0bb"
     },
     "play/glassbreak/src/backdrops.js": {
       "bytes": 447,
@@ -12806,7 +12806,7 @@
     },
     "play/glowtail/index.html": {
       "bytes": 17510,
-      "sha256": "4a251b22e591f4edf9cd286c3fd09dbbbdb970fab1b2a591e0ff45fc0512abcb"
+      "sha256": "763904ae9d32d16990af42fb759f0ae07d466f4b22bc41cd5d8b559091c12bc8"
     },
     "play/glowtail/src/cube.js": {
       "bytes": 5969,
@@ -13110,7 +13110,7 @@
     },
     "play/titan-bash/index.html": {
       "bytes": 13700,
-      "sha256": "14935959a97a96366ed7f79f3a7784e465e94c7504b2c0ac2c3438c3579d478f"
+      "sha256": "967d9bfdbc8291d9f2645eace5cb40af6620118c9e2ffcbb940a641855f0ac5f"
     },
     "play/titan-bash/src/camera.js": {
       "bytes": 5392,
@@ -14653,776 +14653,1540 @@
       "sha256": "d8434681280e2e2e85d7a737324f1af4d02a2d0e494968b1e19e207bf5fb790a"
     },
     "play/mossbeard/assets/voice/bell-rings-1.m4a": {
-      "bytes": 95055,
-      "sha256": "74f8c80e1aa3efb18d1635cf4655d9d7486385e44b3043a0850b6ba3c51bc62e"
+      "bytes": 50491,
+      "sha256": "9df54d3706e22c08121fe46e3b76f522ca29faab34108c98719e973e8d69d6d1"
+    },
+    "play/mossbeard/assets/voice/bell-rings-1.m4a.engineer.json": {
+      "bytes": 181,
+      "sha256": "859ccae18117015b2cd7f4f6291a895ef77316227eb3329dee11e16a55dd427f"
     },
     "play/mossbeard/assets/voice/bell-rings-2.m4a": {
-      "bytes": 49108,
-      "sha256": "681a647b1727dbd1685e8f16e4d43b8ab7f33d166dbb955a3d75a1aa8b7ab478"
+      "bytes": 46253,
+      "sha256": "b54188be27b9fe0674e5054d0fa42b1be62c062a91786d47b4fc2a13d79edfe1"
+    },
+    "play/mossbeard/assets/voice/bell-rings-2.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "78ec30e914830ed17caeff81219e0f3f795d158528f222a26becdac0ef2855e7"
     },
     "play/mossbeard/assets/voice/bell-rings-3.m4a": {
-      "bytes": 94355,
-      "sha256": "4e00d01744d411de20c5052a01c10b8dcb1d052b0ba50cd8bea74691115e618a"
+      "bytes": 54087,
+      "sha256": "5759e3c28a04b64f4f49746cde0cc655bb6c26efdb421323877cae6e352ac460"
+    },
+    "play/mossbeard/assets/voice/bell-rings-3.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "9a7986dcfb8661905b8299be04bc403742772a14572597b7cededf3d66877d81"
     },
     "play/mossbeard/assets/voice/blocked-burrow-hollow-1.m4a": {
-      "bytes": 67374,
-      "sha256": "1ce90048bde5ef925b2d4e0e9110b929f6980fc3fc9df53ddadcfd73defe5c42"
+      "bytes": 36428,
+      "sha256": "0d59aa41a336443efa948787d2724fd7a57d8e9ab14d8c53def8352356e1db94"
+    },
+    "play/mossbeard/assets/voice/blocked-burrow-hollow-1.m4a.engineer.json": {
+      "bytes": 192,
+      "sha256": "b52e83cf32c90d377ab8e56ab9615430e702838fed88fa6496e8d2fa8b12133f"
     },
     "play/mossbeard/assets/voice/blocked-edge-spire-1.m4a": {
-      "bytes": 59369,
-      "sha256": "eaad3999adba693d2f16aaaacade72aa347b8994fb3d4eb55d0a2c201ba148e6"
+      "bytes": 35490,
+      "sha256": "b9e2aaf11d213fd7138c3391b31d35438facf957d078fc7937c54834832fce25"
+    },
+    "play/mossbeard/assets/voice/blocked-edge-spire-1.m4a.engineer.json": {
+      "bytes": 190,
+      "sha256": "f5f6d61c9e42568afd7c98d38eb9eddd200b9fc63042bfd56b3bac2853b38825"
     },
     "play/mossbeard/assets/voice/blocked-hollow-edge-1.m4a": {
-      "bytes": 54429,
-      "sha256": "cd5d6186dc3b3646798bfd881cd8c7137ea46fc778c9218557b361646df6a443"
+      "bytes": 28891,
+      "sha256": "6293978f4820d3764629ef17db3d49ee03035a75fc12a7b7fc3205b449591c63"
+    },
+    "play/mossbeard/assets/voice/blocked-hollow-edge-1.m4a.engineer.json": {
+      "bytes": 191,
+      "sha256": "78ab679c874fab2d8f2e67d18194452cf9dfee84aaa9814c5b0f0cf6a5979e6a"
     },
     "play/mossbeard/assets/voice/blocked-mire-hall-1.m4a": {
-      "bytes": 85493,
-      "sha256": "ddcbf925ff7f6b73b98bb97dd0a733e9ed7b351677ed22779b8a14cd3803e9fe"
+      "bytes": 44792,
+      "sha256": "13d3adc7f1db30616e8b92ee79dd23850e53a5032ba271ce9080a7d8c8caf0d3"
+    },
+    "play/mossbeard/assets/voice/blocked-mire-hall-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "8d415737ef2a8907d8cae992e7fb4a7303cb0705d9a95d1d52926230ab31739c"
     },
     "play/mossbeard/assets/voice/burdock-bell-3.m4a": {
-      "bytes": 67996,
-      "sha256": "bb33d6c08898e65167e7492155fbb57b043b48acd680a7ab9341a371ce2203da"
+      "bytes": 27870,
+      "sha256": "0bc5d1e42340d0553b5cc16f9f9f47d913dd1d96d05d89e647e741a6cc10df5e"
+    },
+    "play/mossbeard/assets/voice/burdock-bell-3.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "6a90be748c9fc4ed5426e187d732c17238cbb919d406667de1f4ff6dc3a8bbb4"
     },
     "play/mossbeard/assets/voice/burdock-grow-4.m4a": {
-      "bytes": 68186,
-      "sha256": "2e6b4131e843b186c049f3e75a2ad1510f52d02144d58c8587e85e0fc6a4da76"
+      "bytes": 38845,
+      "sha256": "1049369c5897f5cdc2bc9a04769a22d1ce455f99411e0f7d24bd34f896da8ab3"
+    },
+    "play/mossbeard/assets/voice/burdock-grow-4.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "f1e12a73ef11dd9132d4b11c6a78083cad5e8956a29dcf44198df5a91ff86868"
     },
     "play/mossbeard/assets/voice/cast-glim-nothing-1.m4a": {
-      "bytes": 47741,
-      "sha256": "bce1e268d2e9e0f3cb852c3f97763b8031ccb3a8fd69fff7bcd917546ede06c9"
+      "bytes": 23777,
+      "sha256": "98b3468a5c7b26209a6e8ed385b374dfd820c645886e987ab6952a98c3bc7353"
+    },
+    "play/mossbeard/assets/voice/cast-glim-nothing-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "70edfdd35d85d18a1b6588b8e382f3004734ca0e52b11606d096fab3dbf84156"
     },
     "play/mossbeard/assets/voice/cast-grow-nothing-1.m4a": {
-      "bytes": 63093,
-      "sha256": "9433f1a850f48de7fa014116e08e157c8ffdd388b8baca1ef438363b7742ecd6"
+      "bytes": 31634,
+      "sha256": "d1a7b8549b13d30a18a847833d01ff9eb761702df2a95eb0ff1563e976e93af3"
+    },
+    "play/mossbeard/assets/voice/cast-grow-nothing-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "4d487b50024e63f2ecdcb8b0f2dc7fbe62ba6ffdd78cd1eaeb72c15ae77bb331"
     },
     "play/mossbeard/assets/voice/cast-mend-nothing-1.m4a": {
-      "bytes": 56525,
-      "sha256": "1d8944f6b15b931bfb4d7d49d6e1bedd1a1a762fdb1b684d7d562eee8c53cee7"
+      "bytes": 26163,
+      "sha256": "eb83e974bb3239e2ad12b08e444ac803bc9226bef569bc13a6023980252d08a5"
+    },
+    "play/mossbeard/assets/voice/cast-mend-nothing-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "9a2d5048c3be4e9474d4a161842a2f40f16511b5ff068139e9994be18cbf5d0a"
     },
     "play/mossbeard/assets/voice/cut-threads-1.m4a": {
-      "bytes": 93045,
-      "sha256": "73ca8779c0a1a39564c9ad86718793250805cbe30d97805015023ce8f9b0ffe3"
+      "bytes": 45351,
+      "sha256": "40facc6f52723528a7ced08a3407c276900faf459799a4e8d9b6a31c32c32635"
+    },
+    "play/mossbeard/assets/voice/cut-threads-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "003952409ecdad7648baf569d09c8b9fe0d6b49f4c4c7ec4dd335a9da7de709a"
     },
     "play/mossbeard/assets/voice/glim-candle-1.m4a": {
-      "bytes": 81054,
-      "sha256": "55e4dbed0359d764cc8b8a04c260b9cd11a46af4e79138b9d152d9465cfb2a5c"
+      "bytes": 40124,
+      "sha256": "cec21d8d361f08510e5630def5e32573acc59205c63e34e7f68369f41c0c9684"
+    },
+    "play/mossbeard/assets/voice/glim-candle-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "a73c9e651fbeeb49811c01cde24a75314bd2577e08bf9e3d3e528a6502b2d913"
     },
     "play/mossbeard/assets/voice/glim-lantern-1.m4a": {
-      "bytes": 95669,
-      "sha256": "d46edd7f397a6162921db8d6ce838298d309a452b4aac82666ac47ccb043d601"
+      "bytes": 42614,
+      "sha256": "695f2eb7806c0aee80705f951ae1f81553791be29f54fac4acabef38b5374c15"
+    },
+    "play/mossbeard/assets/voice/glim-lantern-1.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "a8c04ead126d58d3642fe78cab3ab3d364231a156a89b6babb9601308587b2c6"
     },
     "play/mossbeard/assets/voice/grow-vine-1.m4a": {
-      "bytes": 97027,
-      "sha256": "1bc0851f1b6e7a5021c11fb79f2f99512d7f468664640679a5f87af16b6ac0a2"
+      "bytes": 73318,
+      "sha256": "238ae55a68f85173075ef3c7739e580c1bf60c4ffd348011a377add15624be73"
+    },
+    "play/mossbeard/assets/voice/grow-vine-1.m4a.engineer.json": {
+      "bytes": 181,
+      "sha256": "7a8e93827de9bb7e3bdfd57909f0b1b0ff14021dcfe9144a51b9375a3f41e870"
     },
     "play/mossbeard/assets/voice/grow-vine-hush-1.m4a": {
-      "bytes": 80329,
-      "sha256": "01fd3ef89f595e02ccd36b15b1cd38921dcddda2709f0394b7a97a18a338b295"
+      "bytes": 44799,
+      "sha256": "6c7fde2a43c1a8f7db96da0d18b2078bf07177290117d1f6fe6ff700204770be"
+    },
+    "play/mossbeard/assets/voice/grow-vine-hush-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "ea8e32a8357cc17301ed7ddf44f7bc0d2fdf808c22794128ef6fdfa05872c8e8"
     },
     "play/mossbeard/assets/voice/grow-well-1.m4a": {
-      "bytes": 111335,
-      "sha256": "248ed1760b88b981756ed9b1e4f4caa1791309a735117e176a316e891430d394"
+      "bytes": 55103,
+      "sha256": "d3d9f817921860c5cf75f676bdab9dd5eb1d5619a36eaba5d21460a79020510e"
+    },
+    "play/mossbeard/assets/voice/grow-well-1.m4a.engineer.json": {
+      "bytes": 181,
+      "sha256": "3542980eba852fb2df15ae2d745ac9798f97c0c434f6d95fcb1ee264e920ad18"
     },
     "play/mossbeard/assets/voice/grow-well-dry-1.m4a": {
-      "bytes": 74898,
-      "sha256": "b1bf5e938e3ff0b9f89507b33ba67349d348d012074a436f1575816722d193b9"
+      "bytes": 40520,
+      "sha256": "552b2045ff99ecbdc8fcd35af9595abb6bdaa1adc3f5269fa65c846c18c51b61"
+    },
+    "play/mossbeard/assets/voice/grow-well-dry-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "11a22d3f3f73a4bd40930e97e1855a77a335ca939c906c7d51b03ff21e5f90a0"
     },
     "play/mossbeard/assets/voice/hat-on-1.m4a": {
-      "bytes": 88877,
-      "sha256": "203c5fb390b6ef30594b03f3afd88cf60872ee9b8c80f22efd777fd961f51970"
+      "bytes": 43238,
+      "sha256": "cff226df5401fd461ece242ace36eaa06cf8029e702ff049ec585a05817dc47f"
+    },
+    "play/mossbeard/assets/voice/hat-on-1.m4a.engineer.json": {
+      "bytes": 179,
+      "sha256": "8ed46ef6a028fe89456db9c1f9030103ba7e529e7b3ebe8c46dc0664f19838e9"
     },
     "play/mossbeard/assets/voice/hint-burdock-1-1.m4a": {
-      "bytes": 42068,
-      "sha256": "83aa28cd7a22b5d3fe7699bad9d14381b936885d4127c17c94d436f4d2ed36c1"
+      "bytes": 27304,
+      "sha256": "aea587f2354dd7efe106b26f3f27bf0553876f5a96f7ff512c98c7ab8d283bc5"
+    },
+    "play/mossbeard/assets/voice/hint-burdock-1-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "835936c085a8bd618c52bd25ac613dd8a5c7877086b66698e94094cff08ed04f"
     },
     "play/mossbeard/assets/voice/hint-burdock-2-1.m4a": {
-      "bytes": 49110,
-      "sha256": "180090b64c57f06f474b11c19fa1cd530a29f4edeefcb78862d513ce2e7004bb"
+      "bytes": 30849,
+      "sha256": "2cbc482f3e85b1a2d2c4140cbfa47c32a220fa50be948a7593c45da6db7c8d5d"
+    },
+    "play/mossbeard/assets/voice/hint-burdock-2-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "d5a7be4d8a4d44f66a1815bb155651e668c4057070a8f624f441c01e26fc895a"
     },
     "play/mossbeard/assets/voice/hint-burdock-3-1.m4a": {
-      "bytes": 30363,
-      "sha256": "047c70abb192bfa054a4b71be42a457c0302e744bbb19de6af8aab30e4069878"
+      "bytes": 17681,
+      "sha256": "0c87b9f583ee45f5b2572b0aa7c4accd682584d99be293b47200f4a318fa70e2"
+    },
+    "play/mossbeard/assets/voice/hint-burdock-3-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "d3aaeaac2add10794a85bf0a68607c088ffeb797683d37650d2c94a1bbc6a090"
     },
     "play/mossbeard/assets/voice/hint-door-1-1.m4a": {
-      "bytes": 46231,
-      "sha256": "a610f99ec68285789bdfece6b9afe8ac145b0cc974e5cf6c9fb074b37edc155d"
+      "bytes": 27416,
+      "sha256": "43a03261969724093886053f611e05af89beee1bdf2782d0d507fe87f8a67437"
+    },
+    "play/mossbeard/assets/voice/hint-door-1-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "b8ca148715c79e562dd92adcb579b91172d50a8b823b3f1ced53884e6a956abf"
     },
     "play/mossbeard/assets/voice/hint-door-2-1.m4a": {
-      "bytes": 47016,
-      "sha256": "28ad85a775dbb4c4f867c4acc9e0dcab5bb3e72bb89f8f2fd4027548c770e41c"
+      "bytes": 27566,
+      "sha256": "9503f2e359f297bcc60da35093232bd4d22c66a8a7471545c111707aacb777a6"
+    },
+    "play/mossbeard/assets/voice/hint-door-2-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "085713c8576bc38fa53b00c2b1207da81f14b40616131d614d43ce21d25f9611"
     },
     "play/mossbeard/assets/voice/hint-door-3-1.m4a": {
-      "bytes": 28529,
-      "sha256": "4c2b8037bd58c43bad4efc4d91b966cfe11cad91ea0a574a467b2fd5e2044fc3"
+      "bytes": 15281,
+      "sha256": "d6ea448feb1e8f72f79757c9b5c762ffc04e5f71575562e25c5b3e8f7337b242"
+    },
+    "play/mossbeard/assets/voice/hint-door-3-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "2797088ae8d1b6fc9397ca1e7c53f0ad4b0e392486b3e3c8d2c459687bd410bc"
     },
     "play/mossbeard/assets/voice/hint-ferry-1-1.m4a": {
-      "bytes": 41620,
-      "sha256": "b1c7cd23ae1d78cbf985d863335e0d670ce81030a98bfe664f6cb03f534a8e05"
+      "bytes": 23556,
+      "sha256": "e9f05223c36be7165de4a5346dafbfe6fd7b951c99a6dfaf8d57bb80e24e2f21"
+    },
+    "play/mossbeard/assets/voice/hint-ferry-1-1.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "5b06c006d683bc70ab23a09b1677257921e6aa476bed8e3eed85b79ab284cb03"
     },
     "play/mossbeard/assets/voice/hint-ferry-2-1.m4a": {
-      "bytes": 49536,
-      "sha256": "d7b3b83bb7242f6e722540f20d444f0df877ae8f7949abbc15fcdf2e9e875567"
+      "bytes": 28688,
+      "sha256": "a0467fcf50442db1b1beb9e77535c1c637d5ed9fc6bfbc37cb2be0cb11093ee7"
+    },
+    "play/mossbeard/assets/voice/hint-ferry-2-1.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "79d7daf940c38593459b5456f6e234089f2f372f7f4c70512a5fd574e9440ffd"
     },
     "play/mossbeard/assets/voice/hint-ferry-3-1.m4a": {
-      "bytes": 31982,
-      "sha256": "0eb461ca262d9a9f88a32ff4d61988085ce70e9017aa8aa576c53a97651f7cbe"
+      "bytes": 18119,
+      "sha256": "cfaf22706299c8705e7539c7b09af9bf259cd64957912df374ec1bd948df9242"
+    },
+    "play/mossbeard/assets/voice/hint-ferry-3-1.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "8deaf94ff9924c0436e436cff75265e8892a675e3d4e0f75830f8a9052be6420"
     },
     "play/mossbeard/assets/voice/hint-glowcap-1-1.m4a": {
-      "bytes": 50862,
-      "sha256": "f708ceccc4a6cea0eabd3929cbfdc7571c183a430b72f712befb9b70b6e476f2"
+      "bytes": 29477,
+      "sha256": "8467b410b715a7b23dedbb79559b6397dee01b7bc974efc3c6d6856756425e76"
+    },
+    "play/mossbeard/assets/voice/hint-glowcap-1-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "c91984ede35e540cfd644ccd0f458df3fac29b6f9a1695558dc418a8f657a516"
     },
     "play/mossbeard/assets/voice/hint-glowcap-2-1.m4a": {
-      "bytes": 76899,
-      "sha256": "47d57efaa03398296dc84473c49876b2a93394b53db14f3ebc87c59680a7edd1"
+      "bytes": 49684,
+      "sha256": "131c7979e71140701bdefb04457e0f9c31c73672226ffb9796a0983e97419e3c"
+    },
+    "play/mossbeard/assets/voice/hint-glowcap-2-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "805c900ed125c4250172271acdd6e028e50a3b00e0f92bee19f88f71f0095b72"
     },
     "play/mossbeard/assets/voice/hint-glowcap-3-1.m4a": {
-      "bytes": 64845,
-      "sha256": "557493deafb6ae017d0b665cc44af19c496f8ac0224f4f8ad414ec216143e2f0"
+      "bytes": 39633,
+      "sha256": "22cad320073035b71352364138e7740614d85156a1b4374fd6afec5c1b28a2a8"
+    },
+    "play/mossbeard/assets/voice/hint-glowcap-3-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "be6cae95982613a0e4619b725bdd2da2f8d2533f220fc1641b4efbe250d08c0c"
     },
     "play/mossbeard/assets/voice/hint-grow-well-1-1.m4a": {
-      "bytes": 35483,
-      "sha256": "feb5c918bd3b0c0cc1dac29b4ba4e88e590a6ac430b7dd14c58a8f4fd2728815"
+      "bytes": 21027,
+      "sha256": "ec42ed57977db7d7368b88e2b5e4448d163a5818fca1fe4436f954a918cf4425"
+    },
+    "play/mossbeard/assets/voice/hint-grow-well-1-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "fb58b40d0c4f38371b7ffbf52c6f9d3b8a938dc63e575c46c9b2551ebd25b427"
     },
     "play/mossbeard/assets/voice/hint-grow-well-2-1.m4a": {
-      "bytes": 44705,
-      "sha256": "2102739e4264d38e2d1a0dda4b6bba348ca427088fb555ce27e7b4f327b98c4b"
+      "bytes": 36795,
+      "sha256": "2effa62ba5d0518b730ca357964f2a54d930cb1de027b784ab5ff3fb2681974a"
+    },
+    "play/mossbeard/assets/voice/hint-grow-well-2-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "d7fbb7065a4c7dca69db98853a71d6572784da55e7c36f291ced96c54c65484d"
     },
     "play/mossbeard/assets/voice/hint-grow-well-3-1.m4a": {
-      "bytes": 26964,
-      "sha256": "a877a71592190f8bc824649c0aebd64962baf4038bcc0cb0065814170f992900"
+      "bytes": 27094,
+      "sha256": "b381013f39df4b56709a430d4bcf7efd80e83130d90b9cb39562ebae28e86fa2"
+    },
+    "play/mossbeard/assets/voice/hint-grow-well-3-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "ca618cb3b6a3dc7688a4ef8d856d25cb183dc36bf88a9b826873d2831c8edaa8"
     },
     "play/mossbeard/assets/voice/hint-hat-1-1.m4a": {
-      "bytes": 72821,
-      "sha256": "cb4bdadf13c199f23b3784309888feb520850fa423432541e4194874ccac0b1c"
+      "bytes": 45099,
+      "sha256": "a91395173316553e95c5eef4fc7f275ce4ef040078effa4fba6efa8e47428cf8"
+    },
+    "play/mossbeard/assets/voice/hint-hat-1-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "0ba595fcf1350462a502788b0e9d81195ca5f911c42f5ab6868f405d487d6509"
     },
     "play/mossbeard/assets/voice/hint-hat-2-1.m4a": {
-      "bytes": 56391,
-      "sha256": "b77026654dadc4731be245a51030c85a1d17e41bc2f279c288813fcd435671c3"
+      "bytes": 28423,
+      "sha256": "cf0e9f06ca1c23836077b3ec4b6a220c38bde5631a89d9970f855837f047a830"
+    },
+    "play/mossbeard/assets/voice/hint-hat-2-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "36a0a380ac3d9118f9c765523e47d9e0dedb252316258afddbf7675fd6092bef"
     },
     "play/mossbeard/assets/voice/hint-hat-3-1.m4a": {
-      "bytes": 49375,
-      "sha256": "6c9a15a116b8c2fc71d60bd5cfc130ed7813a0a8752ee182df597725eecc11b3"
+      "bytes": 31394,
+      "sha256": "aa98c52ce694e79dda9f1dd6310b1633d5d32b32b7013c781fa140b57753288f"
+    },
+    "play/mossbeard/assets/voice/hint-hat-3-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "20329d89a0ee8db83910701a98596fbc43e51705467305292e7174d65df0f5ac"
     },
     "play/mossbeard/assets/voice/hint-hush-1-1.m4a": {
-      "bytes": 28600,
-      "sha256": "0b76aecd4b758cfc149ff5456f35fc97634ccb932d192912993fa55f31f8707c"
+      "bytes": 17772,
+      "sha256": "d54de7bfeefc5c112ffde7c31c6e9eabb7c41e7befedd7a754430d6654284d8c"
+    },
+    "play/mossbeard/assets/voice/hint-hush-1-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "aa014d09c8187a9a7393e1c8d8c305c781f111907b6f55d7876e13dceae5561b"
     },
     "play/mossbeard/assets/voice/hint-hush-2-1.m4a": {
-      "bytes": 30875,
-      "sha256": "cc5668df061ae0cfc8f8d71454e76412c40ef186c2a6075c06c77eeb88073f8b"
+      "bytes": 15524,
+      "sha256": "eec7a597489d222d3ab2b65a32735250931056511390dbb5f93260909413a9c0"
+    },
+    "play/mossbeard/assets/voice/hint-hush-2-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "b3d8a6190d4df00e67c78e77187fac4fba43b5215a22548289e4a67181ab16c8"
     },
     "play/mossbeard/assets/voice/hint-hush-3-1.m4a": {
-      "bytes": 19641,
-      "sha256": "c6538f67382ad03ee43462d9272858927057216b88a0ba4db616ae75b27f1be1"
+      "bytes": 12793,
+      "sha256": "819329f807d726dc99ef367520b61473922c055e3a7f8deab5310ac5e9b13348"
+    },
+    "play/mossbeard/assets/voice/hint-hush-3-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "d82cd6b2083e8dc0a90d566107857d67c7fd3d59931b55ba5c63f48226a7a5bc"
     },
     "play/mossbeard/assets/voice/hint-mend-1-1.m4a": {
-      "bytes": 43360,
-      "sha256": "f34dee9e95409182fe24f6a8aee52f347c087c78d913bc960af8d87cb5949d65"
+      "bytes": 26035,
+      "sha256": "cf39a93fba52783cf544333c945893cc7b1859c7eb8e0da9f05d967fa3e31171"
+    },
+    "play/mossbeard/assets/voice/hint-mend-1-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "8868fbd07064c98a158fde4a41f3a31f2d134933a1263bc0d2b9f39167b8e2c9"
     },
     "play/mossbeard/assets/voice/hint-mend-2-1.m4a": {
-      "bytes": 50464,
-      "sha256": "f0193e639f2f3f1a430baea2046690789a01f94fbf5efeeeae4f37725d53c37c"
+      "bytes": 25921,
+      "sha256": "d8aed4668f6ceee743a7fcdc568ad05be87e0ffb83a596b97b91b06e43e0de69"
+    },
+    "play/mossbeard/assets/voice/hint-mend-2-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "3bc6aee1c950fd5821624c8fef84a5227f78e7d3b076a28d553b130153e1c11e"
     },
     "play/mossbeard/assets/voice/hint-mend-3-1.m4a": {
-      "bytes": 50311,
-      "sha256": "179bbe439d32be270cde06eb36a44edc2e664d7468086f7625bce4e4c16954b8"
+      "bytes": 36294,
+      "sha256": "68963afc7ee29b8c7ddb16d8aa21eb61081135f41c8df301a64fbb598ae05f46"
+    },
+    "play/mossbeard/assets/voice/hint-mend-3-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "1818ab1521bf2ef1cc3a0a87807ce7c6de5834dbd90c0ec6191caa19e4ccaf87"
     },
     "play/mossbeard/assets/voice/hint-name-1-1.m4a": {
-      "bytes": 25860,
-      "sha256": "cb5b07fa02c1ee31f55a03d80f2b19a376f1943e2813aade17b7a4aa06e0e8d2"
+      "bytes": 15390,
+      "sha256": "fcad3b7ea1d08958a8d0334c8ca0bec9e84084d18c3a1d2a55471b24443b0953"
+    },
+    "play/mossbeard/assets/voice/hint-name-1-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "17bf87e25b71c95487655c55b8f87bd1fa2ec4fa39b877fb789d89c7b62c6cd4"
     },
     "play/mossbeard/assets/voice/hint-name-2-1.m4a": {
-      "bytes": 37155,
-      "sha256": "f4cd2733071b70a85a8e164c3da23716d63380462fe242418ac7eaad9c766930"
+      "bytes": 25993,
+      "sha256": "cdfd8aaa2edb319dabea9cbb10bd08d4278aff57f628107ef9f92e9bb8a16a09"
+    },
+    "play/mossbeard/assets/voice/hint-name-2-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "cd662318ecd3fee2478b80ca2ed5188da94a21ccb67826315d817bc3354cfe04"
     },
     "play/mossbeard/assets/voice/hint-name-3-1.m4a": {
-      "bytes": 26219,
-      "sha256": "7b431ed5a47bde159f8c5fbdac613ab5587bd056e745b38dfc23d0ad44fb5eae"
+      "bytes": 16607,
+      "sha256": "dffd7969277d9b8d76660cdfc116c671b96ca800b1f5252f5822e6607b0eb6fb"
+    },
+    "play/mossbeard/assets/voice/hint-name-3-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "ce9bfb9f6bf302c147cfc8bca952ed0ff3c9110890aa03b6719868d81a152e91"
     },
     "play/mossbeard/assets/voice/hint-oil-1-1.m4a": {
-      "bytes": 51461,
-      "sha256": "beaca336a02e4f1d52b2e2fb75136c2722d809bbf020f8b2c1d9cac915179e78"
+      "bytes": 32357,
+      "sha256": "a27d486de92b0fd8af6a19c8921d26230da92cb615edb1e73e8f2f260fb7bbf6"
+    },
+    "play/mossbeard/assets/voice/hint-oil-1-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "ad3d10f4a182596d4db55ac01b257e5e839d4188385b4522cf0d324999ef49fe"
     },
     "play/mossbeard/assets/voice/hint-oil-2-1.m4a": {
-      "bytes": 84117,
-      "sha256": "cfb0a2c3aeb91af0d84ea3782b337ec9158ff5860b31a325177d9cca07d94e37"
+      "bytes": 36900,
+      "sha256": "d2fdf1d16d4bfee7ce0230f577a0a1fe3ee719769861cec44ca24b4c4a50efb2"
+    },
+    "play/mossbeard/assets/voice/hint-oil-2-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "2dbe5101024a21c721cfdc0e530d49e515a006c97dc6c9f5ba438898f3704041"
     },
     "play/mossbeard/assets/voice/hint-oil-3-1.m4a": {
-      "bytes": 65540,
-      "sha256": "cd49a2a874cef2eb4acf694f6f577b60238cd1f5be13080dfdcb2ea93fa7b09d"
+      "bytes": 37101,
+      "sha256": "f19837a0e55b6596517fe0312a387ef04811b618d2a13fae5aecd3f6f5874565"
+    },
+    "play/mossbeard/assets/voice/hint-oil-3-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "a44b36cd1421541d310a22deb5799a532c10d2c6d6b84518c4a67aff3190f719"
     },
     "play/mossbeard/assets/voice/hint-restore-1-1.m4a": {
-      "bytes": 30497,
-      "sha256": "8cd1a154176b8b4be0c4c723df3edaf0ef66cabf93fb7b97224de4dfa4d65b51"
+      "bytes": 22101,
+      "sha256": "2d73cd0dec3caa8219e93d19f399bc9c04ca12cc03c89571eeb2aceae6cb9575"
+    },
+    "play/mossbeard/assets/voice/hint-restore-1-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "81f81497f12934dab703c5c3cd507ab0e1ff86c8cdc345c9570e37a8528f499d"
     },
     "play/mossbeard/assets/voice/hint-restore-2-1.m4a": {
-      "bytes": 56820,
-      "sha256": "71142727ebe774a2fca26ee2c315cbe3a786bdf6755face9e44953cbb3debbad"
+      "bytes": 39093,
+      "sha256": "36947ba991d8afc409255f9288c17681b8f81065079c53961b3f86d82d3c91b1"
+    },
+    "play/mossbeard/assets/voice/hint-restore-2-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "89131e97a76a84162cf2b5ad1aebf8fcef907b53f2d02eae150eda817d4f7474"
     },
     "play/mossbeard/assets/voice/hint-restore-3-1.m4a": {
-      "bytes": 46001,
-      "sha256": "69617a4a3ac820959e2179419c8aed1e61cfc3ad3d96dcfd12532a4c071f33cd"
+      "bytes": 28404,
+      "sha256": "63ec24ebee28ed306d78cc26595e01a112224df9d1e59668689b8cc6b388595a"
+    },
+    "play/mossbeard/assets/voice/hint-restore-3-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "d45b7e2a255de650642a38f620b0bfd8bdd47ff399c2c6f8402fa8c1f32b0166"
     },
     "play/mossbeard/assets/voice/hint-spectacles-1-1.m4a": {
-      "bytes": 32247,
-      "sha256": "82aee04ff3cbe2dbdb27034c9cf21a1fa771874945e0e9f11a3467883c5981d0"
+      "bytes": 28413,
+      "sha256": "e632c8b869ecc446f595434773bce0366603e6d86a33fec49bff9c94717e9aba"
+    },
+    "play/mossbeard/assets/voice/hint-spectacles-1-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "969c6d6d20bc1be6548b199a64ca8a3920b6a794a27132798653db1afa9d5655"
     },
     "play/mossbeard/assets/voice/hint-spectacles-2-1.m4a": {
-      "bytes": 45248,
-      "sha256": "51d1cf29cb76f60581d1417df244c0771d3f4743647c8c4cd3728d91eccff74c"
+      "bytes": 30287,
+      "sha256": "b20810d1c2fd162d6a5a6b8ac10b3fe4053c4413be94394bf98d42ed15f99e84"
+    },
+    "play/mossbeard/assets/voice/hint-spectacles-2-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "f8ab8043d36e56a07b9a218411fdfcb67f304c50f12131897bfae49d3aab8cc9"
     },
     "play/mossbeard/assets/voice/hint-spectacles-3-1.m4a": {
-      "bytes": 52849,
-      "sha256": "e7cb28b4b0c4ad6a223439ee8d0786ca1f8213ab61df7cd289555b07bcc64d80"
+      "bytes": 30133,
+      "sha256": "8d9bdc0394d33e07f81c8e10a16c8ad3c0cecd33d8199bbf107f8ed45883afe2"
+    },
+    "play/mossbeard/assets/voice/hint-spectacles-3-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "2eacd17ebf1fd676eff7ee805f90953caf7a597ec97fddd05b18354e6a512895"
     },
     "play/mossbeard/assets/voice/hint-stones-1-1.m4a": {
-      "bytes": 42515,
-      "sha256": "41f8503e17b0d292159d1dffe9950f50431deedb2fe9370f5aae6c3f05e2ac68"
+      "bytes": 23358,
+      "sha256": "305a50f4a053d4e9d907fe5428b4d357fa969e701e52ce59527e8a7e9d5f6d4a"
+    },
+    "play/mossbeard/assets/voice/hint-stones-1-1.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "56b554276f90cf5ec48157b87e69350973f0337277cbdaa5d353c2aef1110918"
     },
     "play/mossbeard/assets/voice/hint-stones-2-1.m4a": {
-      "bytes": 45233,
-      "sha256": "995f593acbe6d5f36a30a2a84da3776f6174cbffc4400a45c397eab3d2465461"
+      "bytes": 27783,
+      "sha256": "637d29c8e6d9e67c296091034cc58f13ed12fcba33516ce6740da98232fafecf"
+    },
+    "play/mossbeard/assets/voice/hint-stones-2-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "5df3a424a463c8cd8e760c8955d2fe4c6a5bfe325c0a8705ff9ff799c9e01929"
     },
     "play/mossbeard/assets/voice/hint-stones-3-1.m4a": {
-      "bytes": 34282,
-      "sha256": "6071133a46c1f58aa8eea9811391b87de2a18f1b6d3849da90145035948a58bf"
+      "bytes": 18654,
+      "sha256": "5a4df5a4d967f0b9cfa869cae6e13619b8bc7ce09cf061289a20b79b837ab746"
+    },
+    "play/mossbeard/assets/voice/hint-stones-3-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "335a966e3ec8e640f24d03a690c3d756e37b7f6366dcb25449e50f12205b8af8"
     },
     "play/mossbeard/assets/voice/hint-threads-1-1.m4a": {
-      "bytes": 41110,
-      "sha256": "37f52a6065d7a7ab75ddeb547b3609a79d570542d8a59dfbd681ef2dfb3e018d"
+      "bytes": 20857,
+      "sha256": "0f8475edc25b13ef4334a14e140a41cf16e6531788b25140b6cdcf885c52184a"
+    },
+    "play/mossbeard/assets/voice/hint-threads-1-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "c89ef8ad49fecca8370b2c90f66c10767487ce399e29520d73467fd8e12fb62d"
     },
     "play/mossbeard/assets/voice/hint-threads-2-1.m4a": {
-      "bytes": 53496,
-      "sha256": "37941be588303a38de46a484581c2c38cd6d18b276c4c3cc97f46cda4297299c"
+      "bytes": 30455,
+      "sha256": "6252bcbf3e4414c2f4bd2e8bbda7dd07e7a3ddcba48baaf32576e66450d05266"
+    },
+    "play/mossbeard/assets/voice/hint-threads-2-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "6a43dc972032c47919849f23a45d434faad9fbfef07050a640215a3590de0789"
     },
     "play/mossbeard/assets/voice/hint-threads-3-1.m4a": {
-      "bytes": 49270,
-      "sha256": "ad0b827202c6a09fb20b9aadc32803e17457bc4a6f6e25ee5928373e99335fba"
+      "bytes": 32226,
+      "sha256": "64727be01d79dd54a1651d466b2312b515a161097efda1bc7666159e80e67173"
+    },
+    "play/mossbeard/assets/voice/hint-threads-3-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "97fef2035ce768919d115dc185144a211f629f410e939a502169ebaf169d4247"
     },
     "play/mossbeard/assets/voice/hint-vine-1-1.m4a": {
-      "bytes": 42824,
-      "sha256": "a1250205905c8c572dbdfd75d8161faa428f25d876e15c65443aeea0774e44a6"
+      "bytes": 23882,
+      "sha256": "68d62ae5d0b06747f0a66c461e7c4b0f8f164c20100d1fc492acede6b959a66a"
+    },
+    "play/mossbeard/assets/voice/hint-vine-1-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "cf70008a2b8523432703afa12a0f4116a23bddf3a840da2acd955a3a2a806b81"
     },
     "play/mossbeard/assets/voice/hint-vine-2-1.m4a": {
-      "bytes": 55204,
-      "sha256": "7a5b5e2cbadfecd5d6ee552fc302a4a2b3c44d37a3c9245868f45d078c385b0c"
+      "bytes": 37964,
+      "sha256": "4319eb4fcbca3581e1551d3946c2679e562d9879449fd8f94f16c2ce4dc96721"
+    },
+    "play/mossbeard/assets/voice/hint-vine-2-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "d114a0577f15b41aa7523c60bd3c3ce29524b97282df5f463024e9d36555284b"
     },
     "play/mossbeard/assets/voice/hint-vine-3-1.m4a": {
-      "bytes": 25426,
-      "sha256": "2feef57028c553fcd3bf7e572d3ece3b0e4adfde7440e8292aea8503f51c936a"
+      "bytes": 23428,
+      "sha256": "6868990e9c0abbed5f974527ea1024dd148fedeb6d311d63b6ae3b1485771ac5"
+    },
+    "play/mossbeard/assets/voice/hint-vine-3-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "3779559e3d4c0a2bdfe8fb612fe5dc8856bcf6ace180e3691bb4b2a4976cf3d9"
     },
     "play/mossbeard/assets/voice/hook-too-high-1.m4a": {
-      "bytes": 73012,
-      "sha256": "335eff235e4a824316187e9d87f9a92a6674e264a9e992d14c38b2e2e085c151"
+      "bytes": 46710,
+      "sha256": "c6c731f7ba31b7a242ad9b262179f02f799d53f07e7bcc5f211b18050ae3bac5"
+    },
+    "play/mossbeard/assets/voice/hook-too-high-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "89435806313cde1871120d007e340546786aefced51f4d23c3e03bd1d73ef0a0"
     },
     "play/mossbeard/assets/voice/hound-growl-1.m4a": {
-      "bytes": 56786,
-      "sha256": "7028689222baf1fd91f7f97909dd5e1e41624f71fd5b5bc4a904d774e520ed79"
+      "bytes": 28894,
+      "sha256": "8bc25830afaefcd8896315c6a1c1765ab1fc4a53e84222fa0f81ae0373c4806e"
+    },
+    "play/mossbeard/assets/voice/hound-growl-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "da084f7bab4c606e1132d0ccce8e4a9d7f0aea3f2df17f76d19a3584ed4225a0"
     },
     "play/mossbeard/assets/voice/hound-pie-1.m4a": {
-      "bytes": 87888,
-      "sha256": "a5b6785684995d24700161f2d5022a71d7cb5797ab62124e76d48e94cd9c616c"
+      "bytes": 52960,
+      "sha256": "2c956a97a478053e8c28f51fb86b5062082369dddef05149ffb3b20df0e6d727"
+    },
+    "play/mossbeard/assets/voice/hound-pie-1.m4a.engineer.json": {
+      "bytes": 181,
+      "sha256": "a7e6fe250bd20801ba049af6063ad96abf29f430cd540e9e4e0eeff533fccc39"
     },
     "play/mossbeard/assets/voice/hush-speaks-1.m4a": {
-      "bytes": 72913,
-      "sha256": "6189ed2f32b4d3168b293fcfa357490455c87d21a74f69267d458bc81e391c36"
+      "bytes": 65507,
+      "sha256": "1c1a6d90e7f43057e035e44d87594b184b367134e0550533b98b46ac863b28ce"
+    },
+    "play/mossbeard/assets/voice/hush-speaks-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "80fd4f1af4524c356d7f5071508b65791dec9e12f5e8bcdcbf13cee598b8cc0e"
     },
     "play/mossbeard/assets/voice/hush-speaks-2.m4a": {
-      "bytes": 90492,
-      "sha256": "afd769c7d8a921f07b1d7fea58278308641d57dcad992fd886f822ab93faca23"
+      "bytes": 70468,
+      "sha256": "89a7d4d322d8c0f9e0adb065775feee90349adb53f9075c6c7eb8883bf308c10"
+    },
+    "play/mossbeard/assets/voice/hush-speaks-2.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "0a0107e196007cd21833be044f60b35762a2d0962fe488e39438f8dbab4b1494"
     },
     "play/mossbeard/assets/voice/hush-speaks-3.m4a": {
-      "bytes": 72746,
-      "sha256": "42d03076341b9cc80f06dac0334821bfc4c6f425de5514b490839c33c1a01d70"
+      "bytes": 53027,
+      "sha256": "d2bff927a01c98befc8cc83defa6dbc65adf092f10446abe995739e1f0d5f36b"
+    },
+    "play/mossbeard/assets/voice/hush-speaks-3.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "c21f632cf04387d89bc2ea51e3fcddce7abb2d62b478d82a35af07c56b4b0c78"
     },
     "play/mossbeard/assets/voice/hush-speaks-4.m4a": {
-      "bytes": 65810,
-      "sha256": "efffca26d7397ab87b1fb33919fc1f1ff19fd7d9a79547cc8f1b2a1b5c02aa7b"
+      "bytes": 37394,
+      "sha256": "cec5e4dd66429cb8d30aaf38cb36a101b9c357f2634ca6c1cd1ca5a5eac69f55"
+    },
+    "play/mossbeard/assets/voice/hush-speaks-4.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "9f9223ceb3e9be6555971d20b87ff07bc835f2c66e25ea44890033f7c205ed13"
     },
     "play/mossbeard/assets/voice/item-glowcap-1.m4a": {
-      "bytes": 56383,
-      "sha256": "f386e200de67d4a59ca66e5f33e53748ae520dc4f641f5bf0c4d697aef4e6ef9"
+      "bytes": 32544,
+      "sha256": "1bcc7c6bbe790b73544f35d0337488b6e85209d99a7a09704d0a84b75bf66408"
+    },
+    "play/mossbeard/assets/voice/item-glowcap-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "e73d2f18118ae8b2f0de411764b768ace5a7018ce1fdd16d6508aec199af0582"
     },
     "play/mossbeard/assets/voice/item-iron-1.m4a": {
-      "bytes": 38738,
-      "sha256": "01b7680f6ad1d6235a96fd983a9ed2435883fb165dec3876ec64ec7c4ac1b3fd"
+      "bytes": 27724,
+      "sha256": "e2bf5a774864d093573a727a37c8a98c3ef41eb55ef30e0ed6557d6e635004ff"
+    },
+    "play/mossbeard/assets/voice/item-iron-1.m4a.engineer.json": {
+      "bytes": 181,
+      "sha256": "8f7f8ca4b302ac48326c1ecd3b27775a79eae3acb4d5d3d6aad3a0972d926ca5"
     },
     "play/mossbeard/assets/voice/item-name-1.m4a": {
-      "bytes": 52520,
-      "sha256": "da7b6571d526b3ad49219bd4104900076a6bdb0e7fb28381ab97b6d97f9f7a96"
+      "bytes": 23670,
+      "sha256": "903b013ff4608cdd736ef067be01875f6a38b850f17c631a329aa89ce9d42531"
+    },
+    "play/mossbeard/assets/voice/item-name-1.m4a.engineer.json": {
+      "bytes": 181,
+      "sha256": "477f31ecf23ce0a90c2012e3388bba0f14c0bd48bc9f948d8e61dca4fa984100"
     },
     "play/mossbeard/assets/voice/item-night-1.m4a": {
-      "bytes": 44159,
-      "sha256": "bda98fa8869c34f0f34012c85c38e81e79855d08e096f5394b6d5a8489882076"
+      "bytes": 23838,
+      "sha256": "2c7c6ac63d487b38ddd1f8cbe4689276fe9bc757b2bb88dae2b288fbeec52e6d"
+    },
+    "play/mossbeard/assets/voice/item-night-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "7fddc984c93f1aaf43c2ee280addf422e5ad29e615c9b93e5f49602a0fdef0b0"
     },
     "play/mossbeard/assets/voice/item-oil-1.m4a": {
-      "bytes": 46754,
-      "sha256": "14937b5f587cbfe33f1565482bae61b046b5430b83a8c95aa4da58cd44b8fd0b"
+      "bytes": 26867,
+      "sha256": "9b6c2b94b2f14472c7b6943c24007be5a2704115be88bfef3a78a00669cb1657"
+    },
+    "play/mossbeard/assets/voice/item-oil-1.m4a.engineer.json": {
+      "bytes": 180,
+      "sha256": "4fd6e951039cd24306897cb89911884d818268569011cf66bb3feb5262a2c5ff"
     },
     "play/mossbeard/assets/voice/item-pie-1.m4a": {
-      "bytes": 51096,
-      "sha256": "2101df01902b2b3b5a9353ff25962a8daf679e01a57fd5f40924c5f2bbd7fc20"
+      "bytes": 28064,
+      "sha256": "a6b62c8be9aeafcdbc7542e7784d50cb78a67e54735bbda44b0c0a82e936508e"
+    },
+    "play/mossbeard/assets/voice/item-pie-1.m4a.engineer.json": {
+      "bytes": 180,
+      "sha256": "12999fe2bd881641d3057b79847afa987d7cee82b19d61b289435bf17e41c2c3"
     },
     "play/mossbeard/assets/voice/item-root-1.m4a": {
-      "bytes": 37939,
-      "sha256": "b5bb0090b4f0dc7e8f16fdf9254a76b48836fcf709cd26187a3c34033c5406fc"
+      "bytes": 27211,
+      "sha256": "a2ed15c69e97daaf0ea5dca878b96e15ce060ed1efd3a1260fb57426b08e72f0"
+    },
+    "play/mossbeard/assets/voice/item-root-1.m4a.engineer.json": {
+      "bytes": 180,
+      "sha256": "c8585f058a5c9680f13c1a2922551054e48fb85cdf4cc1d525eafe9df810d9be"
     },
     "play/mossbeard/assets/voice/item-scissors-1.m4a": {
-      "bytes": 53102,
-      "sha256": "141d095110407607d953ad66e4c5ea12831eee1ff0474bca108e36a0044d1ea2"
+      "bytes": 31178,
+      "sha256": "74691243af48884a2e22505b605f799e703b425a57eab503e01026f8f0532aba"
+    },
+    "play/mossbeard/assets/voice/item-scissors-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "38692bbc94bee8c7d45c141067af8503879e05824238490627d9f02f1571f83a"
     },
     "play/mossbeard/assets/voice/item-spectacles-1.m4a": {
-      "bytes": 57213,
-      "sha256": "89c7ea0641a1b2da1b78a62ce22539916450a8727526a8b2b2ef554c846b0cb6"
+      "bytes": 32076,
+      "sha256": "5d46693fe1f62a55da0df7729c0e6606ec380d4a0c8f662d11ee92f91dcb3486"
+    },
+    "play/mossbeard/assets/voice/item-spectacles-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "7d06fc04fc8fa19d3bbb7152e7e91af83186cefff6d28c4b0707302fbbd1af92"
     },
     "play/mossbeard/assets/voice/item-spur-1.m4a": {
-      "bytes": 79277,
-      "sha256": "5a7ecba48a3a4cd1d767aecb4cb7fb11c1a711dcc71b394b7ac8d121b2b99ecd"
+      "bytes": 44700,
+      "sha256": "465ed7de0781adc15de65fb337ec3eba5aad526ac2cdd1a434c4a4119d78edfe"
+    },
+    "play/mossbeard/assets/voice/item-spur-1.m4a.engineer.json": {
+      "bytes": 181,
+      "sha256": "573244bf9be3062525e23c1ede8b06b5b4d3abd9f23c225a8b7b9155c344f8c1"
     },
     "play/mossbeard/assets/voice/look-bridge-gorge-1.m4a": {
-      "bytes": 75694,
-      "sha256": "7c922b5fec567e71e2d0cf08b3f458b73bb0760733028f9c8a463197bda61462"
+      "bytes": 35703,
+      "sha256": "f156e6105e265b122220c154e67f0122b5ea115d66695e388ba6891d65e52a91"
+    },
+    "play/mossbeard/assets/voice/look-bridge-gorge-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "ade28b725a301db8b7c78adfe21ce79d7a03aea23adaefd481e99734b7b7c662"
     },
     "play/mossbeard/assets/voice/look-bridge-grimbold-1.m4a": {
-      "bytes": 88008,
-      "sha256": "71bff55b75894fb87770bebc5c23bf394438eeab9191cbb72d85873a47560cdf"
+      "bytes": 53008,
+      "sha256": "82b56803d04ba09aaf45c7a5e09ccebfd79e7d2c719cd26f05508fcee0a6cbe4"
+    },
+    "play/mossbeard/assets/voice/look-bridge-grimbold-1.m4a.engineer.json": {
+      "bytes": 192,
+      "sha256": "06579afb0eb88ef5cca3fbfd0727030d47de422be2a7459470cdf845e37b0a31"
     },
     "play/mossbeard/assets/voice/look-bridge-shield-1.m4a": {
-      "bytes": 73381,
-      "sha256": "de399a1650738edbeff6e7d28e97dcfacb733245bf8793393d5378748e7d8eb8"
+      "bytes": 46495,
+      "sha256": "2e9327e06100847d47361bb7df9033584f87f8650851e9d78ee312a3288f9c01"
+    },
+    "play/mossbeard/assets/voice/look-bridge-shield-1.m4a.engineer.json": {
+      "bytes": 190,
+      "sha256": "dbf47320ea21d13755c4412e159266a3e792aa06f6338b07d1c11b46f4d11b98"
     },
     "play/mossbeard/assets/voice/look-burrow-candle-1.m4a": {
-      "bytes": 75325,
-      "sha256": "52af223c234b5149b75bb7b4588d26b5a7b28afb23376cdc83ea56ffa4590c5b"
+      "bytes": 56434,
+      "sha256": "fe2156f107e17f7e540c9385926eff6f0c5208f9a1c9ca3277622fd40f4607dd"
+    },
+    "play/mossbeard/assets/voice/look-burrow-candle-1.m4a.engineer.json": {
+      "bytes": 190,
+      "sha256": "52c19f2f9214cb5524abfafb9e7a9ee467079b280355d7df20bbc0e326ca6379"
     },
     "play/mossbeard/assets/voice/look-burrow-door-1.m4a": {
-      "bytes": 76805,
-      "sha256": "61f42404354d4de7b47cfb8e0707a10f2f41868bb6cf86fff6a64e2343129f15"
+      "bytes": 48468,
+      "sha256": "f7ed355350155457c281f7a82b5e1ef599c831581e0a195b63cc5626c51ef810"
+    },
+    "play/mossbeard/assets/voice/look-burrow-door-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "ae2395bd4072b7b6af55713ad09cb27196f374ae46f7e57ffedddf0d02c417f8"
     },
     "play/mossbeard/assets/voice/look-burrow-hook-1.m4a": {
-      "bytes": 77466,
-      "sha256": "71f9f655ccfffcf5f665bc4bf9d5fa2b7d7693055361a8ff21976c8152cac166"
+      "bytes": 45466,
+      "sha256": "01a6ca00256ae17c2d81f2c023ea151163cc31dab1a3f77702f0d1d541810e35"
+    },
+    "play/mossbeard/assets/voice/look-burrow-hook-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "e33bfd87582d1a825444186d5443c7b3f0f5dc433656e16c9de432bbc8624e1c"
     },
     "play/mossbeard/assets/voice/look-burrow-oven-1.m4a": {
-      "bytes": 76299,
-      "sha256": "79372c4e6f3cefa37a63c4178e044c61cf24b2b4305d5bbbb95397aec898ae48"
+      "bytes": 38822,
+      "sha256": "e9848aace3cbc4992e18833a5f0b96dae35949cde1cfafc7f11bdf70765378d7"
+    },
+    "play/mossbeard/assets/voice/look-burrow-oven-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "6e41242e945ace756712e99adc7c7543f1828696eb64833125d07585032dd5df"
     },
     "play/mossbeard/assets/voice/look-burrow-shelf-1.m4a": {
-      "bytes": 74816,
-      "sha256": "5b0743acb0995060d67d46cad2fca20ea9b06abdcc0dbe44177d38bd8d5b1c36"
+      "bytes": 43959,
+      "sha256": "fd2ae9914bd90c77ec21528bc237550c595df2d57688a60c4df92a3be82e8461"
+    },
+    "play/mossbeard/assets/voice/look-burrow-shelf-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "bee3dea216e194a336d22818e12077df49a3cf9ef983fa0901e8e53f1695e5cd"
     },
     "play/mossbeard/assets/voice/look-burrow-stool-1.m4a": {
-      "bytes": 65555,
-      "sha256": "860485b238bc9fb791ea66b8bd206ad181d032be46f14bda9a0af3b8dad83a56"
+      "bytes": 36322,
+      "sha256": "489d63af30e2bcf4d8e871825a54889abd315532ce27f1823220e3f16bddcd25"
+    },
+    "play/mossbeard/assets/voice/look-burrow-stool-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "e2bddd0c3a91d70ff658b07893e0527623af86db992a0cb2f9cf1fc08ba80ee1"
     },
     "play/mossbeard/assets/voice/look-edge-chasm-1.m4a": {
-      "bytes": 91194,
-      "sha256": "540440f06d2c869e89f896d49405ee5c11a6350fdc3bffbe071cbd0da65768ea"
+      "bytes": 54196,
+      "sha256": "d03f736fa98a2c647f6d04a04864b342bb5a4f180d3750d1175ee257f12eec96"
+    },
+    "play/mossbeard/assets/voice/look-edge-chasm-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "18d529115b10d05dad21060efb26da4770745197e7c802e360520fba143f9b5c"
     },
     "play/mossbeard/assets/voice/look-edge-silverbough-1.m4a": {
-      "bytes": 77448,
-      "sha256": "d20833e4a72033667ee4551e73d2e88c3adef320958a12368c43e6ec303d9f65"
+      "bytes": 41342,
+      "sha256": "a80e1cc624a6638c5542c18200c00d61c37601bb8e1aa88381a9a19020bf0614"
+    },
+    "play/mossbeard/assets/voice/look-edge-silverbough-1.m4a.engineer.json": {
+      "bytes": 193,
+      "sha256": "37557c29eba07481a1ae3621c43b5773a35d655abba7a89b57711fbb07310682"
     },
     "play/mossbeard/assets/voice/look-edge-stones-1.m4a": {
-      "bytes": 90428,
-      "sha256": "c4bc821927f0052bfd9d5622b997f6502222d25a8046d2438f882c70e02b98ee"
+      "bytes": 56568,
+      "sha256": "9ddee1d278e28fdfc8474bc5ecd6f2fe70f5133f60182c652f3bb48386dfd047"
+    },
+    "play/mossbeard/assets/voice/look-edge-stones-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "b57f3e5690e464f84411cbe9b0734892b422809845c988eac4945454f1e8099a"
     },
     "play/mossbeard/assets/voice/look-edge-vine-1.m4a": {
-      "bytes": 83961,
-      "sha256": "ff84f6092533b03eea34c0870f9c76907e9b2f9ca84a155460ca5ae95e9209e6"
+      "bytes": 47920,
+      "sha256": "c4fab85fbb8d34f6528806496d2b14f50fd8226c64f7283e05a5b6dca2d1953c"
+    },
+    "play/mossbeard/assets/voice/look-edge-vine-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "eae267bfda4f30fe08d8e17a845cf4aea2ac061522d6250ec09f6e86297ed84b"
     },
     "play/mossbeard/assets/voice/look-hall-note-night-1.m4a": {
-      "bytes": 70458,
-      "sha256": "001a2fcc1e6e1fb65dc6a42f8668222cfdd709e24e72dcb7c3249b4976bd4015"
+      "bytes": 33139,
+      "sha256": "de3b90bbd5c18ffd3388b86c7650a9dbd7d01918503f99d85b99e9127f4ce271"
+    },
+    "play/mossbeard/assets/voice/look-hall-note-night-1.m4a.engineer.json": {
+      "bytes": 192,
+      "sha256": "7ae94440c060a919ce0b0b36918594cf6cbd21cbe0996c4cb2fe2cd3128138c7"
     },
     "play/mossbeard/assets/voice/look-hall-queen-1.m4a": {
-      "bytes": 85432,
-      "sha256": "b4da2e218009c5ac532923219b6b2476e93bdd35a2941881788ae0db8eee524b"
+      "bytes": 45181,
+      "sha256": "5ba6af7753f3befb369942eb57a5946ec88948025824a4d003590f899bad9020"
+    },
+    "play/mossbeard/assets/voice/look-hall-queen-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "10ec77a4df167e2cd68af72c0c8f9eae6eb477891dec5d48c095a5e40befcbde"
     },
     "play/mossbeard/assets/voice/look-hall-threads-1.m4a": {
-      "bytes": 71041,
-      "sha256": "2e42053bd261271af45440f9caa79a94559e858e2b56f818bb6cf1613197a445"
+      "bytes": 37033,
+      "sha256": "e6e6a3da041d99e04612d345c777c8e26bc17b0c7e267dce68f51718e74d95af"
+    },
+    "play/mossbeard/assets/voice/look-hall-threads-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "f2349dd8cdf23e604c1e0cf47ce405dde652750f6a46988cfb684f748bdd2318"
     },
     "play/mossbeard/assets/voice/look-hollow-burdock-1.m4a": {
-      "bytes": 87033,
-      "sha256": "63aaf0959c92199945398660f6ec83772de6f4e74724f2c3574803bfcfa9b1bd"
+      "bytes": 48352,
+      "sha256": "9584f8887130c7b2edd3a93de62f6ce6b691e9bf530466f6409452913bdf861b"
+    },
+    "play/mossbeard/assets/voice/look-hollow-burdock-1.m4a.engineer.json": {
+      "bytes": 190,
+      "sha256": "f862a3607b10202e4948108b777b756350ea67c5e86b72397c0f7fb31985a387"
     },
     "play/mossbeard/assets/voice/look-hollow-children-1.m4a": {
-      "bytes": 74658,
-      "sha256": "a71592599540c92695aac8b6b70793e42c99b873f03689b0db5d2eebf5864243"
+      "bytes": 40654,
+      "sha256": "b778cbf6f76383508c35653438843a597cd0755681715d939ea9e68dc3cf1186"
+    },
+    "play/mossbeard/assets/voice/look-hollow-children-1.m4a.engineer.json": {
+      "bytes": 192,
+      "sha256": "54ea21d31daf11ccc661ec8baa3c3c984199e4af44ce83466467e36c0893187e"
     },
     "play/mossbeard/assets/voice/look-hollow-emberwing-1.m4a": {
-      "bytes": 91657,
-      "sha256": "5fc52eb5861bfeff02fe30b0cdc1b3776620c727db42a4a7b840f1f23c1b86c9"
+      "bytes": 49812,
+      "sha256": "6bb2da01642ffaf227a08fda7cf108c804afeb19d13590e594c4ee5911c475e3"
+    },
+    "play/mossbeard/assets/voice/look-hollow-emberwing-1.m4a.engineer.json": {
+      "bytes": 193,
+      "sha256": "76ea1f2cc256ee8296e8582b66cbacfc0e99f0c7222b71e7fdb0340310e3f7fa"
     },
     "play/mossbeard/assets/voice/look-hollow-spire-view-1.m4a": {
-      "bytes": 62169,
-      "sha256": "65984b28b1ee4244074320ec7d59c30969e7f86308718ec5eeffe041f6009c38"
+      "bytes": 41773,
+      "sha256": "a2228b87dafd4923072d5579ab6da9104b2c9846822c02d563dba2562c3746b1"
+    },
+    "play/mossbeard/assets/voice/look-hollow-spire-view-1.m4a.engineer.json": {
+      "bytes": 194,
+      "sha256": "8e6ec81c7845420e1df68d4feaee1bbdf92e88b182969c5bf17aba24e9e7e753"
     },
     "play/mossbeard/assets/voice/look-hollow-stall-1.m4a": {
-      "bytes": 102856,
-      "sha256": "d2452d402037d93e014cb4408b409a4cf1e7efdb1e1180befd10e5357ea30fe2"
+      "bytes": 55768,
+      "sha256": "9eb2d931787d538ab08795b5ad53b88c010f4ecc9505fe1dbfa383186d882d07"
+    },
+    "play/mossbeard/assets/voice/look-hollow-stall-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "7b91d281bc3a9633eed00f3f1b5c8ff83c6d08e166a49c439e84f505bb86b5e7"
     },
     "play/mossbeard/assets/voice/look-hollow-thistledown-1.m4a": {
-      "bytes": 87932,
-      "sha256": "c3c291c9e6a320ca9c3b942f34fc3f1b942385afc9c17911b2de105e21be78ad"
+      "bytes": 46196,
+      "sha256": "1398ca0cbf633fef332159460f4fb7e5ad7273ff58a6b92f14aa628a3de3104a"
+    },
+    "play/mossbeard/assets/voice/look-hollow-thistledown-1.m4a.engineer.json": {
+      "bytes": 195,
+      "sha256": "f9252fe154037542b6f5afd1a08218baa53a230570810a7797071bb1ed4a00fb"
     },
     "play/mossbeard/assets/voice/look-hollow-well-1.m4a": {
-      "bytes": 75292,
-      "sha256": "edf2af267d8795c34778d12191f91e5e33ffe4f2bd7209944c39a168e5b146bc"
+      "bytes": 43435,
+      "sha256": "f587b01510fda41ea608053c2d9d654aa621147a63cbdc304a44e9e54a274611"
+    },
+    "play/mossbeard/assets/voice/look-hollow-well-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "817f55d076747c9f4d6003722c1962a43455540dde9e0142ead044a80faec33d"
     },
     "play/mossbeard/assets/voice/look-mire-gulp-1.m4a": {
-      "bytes": 97823,
-      "sha256": "73d8a9b4f12744f0678dd39a97d88bf8a3f1f006142498a472dc6012c45c56b7"
+      "bytes": 60925,
+      "sha256": "b2dc5cf1d6da98b3b4c20ec1b35810bd472013f93cfd10854c778fb7c0e544eb"
+    },
+    "play/mossbeard/assets/voice/look-mire-gulp-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "bcc50f40246989b00534181318e3e34f130b264766306c43fc0a00f92f235e6e"
     },
     "play/mossbeard/assets/voice/look-mire-lantern-1.m4a": {
-      "bytes": 78862,
-      "sha256": "88f057cacc1a142042397c09809b84b5ade750f068fe50bdc83769e5721174e9"
+      "bytes": 51356,
+      "sha256": "fc07fe643bf39d4eb4d81b7bdb6b76e4165eb21dcbd5d7540ced1556be708b1e"
+    },
+    "play/mossbeard/assets/voice/look-mire-lantern-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "ea70341b622f0cea201fa700baf86a7f6fb8f8ffa9588daebaa1dca8435211d2"
     },
     "play/mossbeard/assets/voice/look-mire-lumen-1.m4a": {
-      "bytes": 82683,
-      "sha256": "f22c1e531f286deb98ad7baed199bfd66d66ba275308025ab182adcf5bdac391"
+      "bytes": 42556,
+      "sha256": "fd34bda6801333af2fec9a60992489f4bf700b2f66fe97766acccfb76fd40301"
+    },
+    "play/mossbeard/assets/voice/look-mire-lumen-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "f8c51f7df8625d6504d042197210c8bac2c93cb2a8ea1d5ca8062345246e344e"
     },
     "play/mossbeard/assets/voice/look-mire-water-1.m4a": {
-      "bytes": 62099,
-      "sha256": "c4f635737e35e83448da92e26ad4aaa31429f05e1940cae9a1feb71ac9c64965"
+      "bytes": 33057,
+      "sha256": "50af9a77677b76ad08d25ebc5d04ce263f0a4c56a64c28304a3b26d55989e51b"
+    },
+    "play/mossbeard/assets/voice/look-mire-water-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "779b091e0b65874ca73e40e88326221a96581fb9f5d1c8606a95a5eedff19ae6"
     },
     "play/mossbeard/assets/voice/look-spire-bell-1.m4a": {
-      "bytes": 62282,
-      "sha256": "e508de508326782f842ff227b855e143fdc9d76cc9e97a35a8529b5e5d0f1d59"
+      "bytes": 38827,
+      "sha256": "2a500db282c14b8f8895ad278ef231ecfbfe2a351b8d3d90bfeb1bcc4162e3bf"
+    },
+    "play/mossbeard/assets/voice/look-spire-bell-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "774b4f9ffb52f5f51d09447fe4b59347645073b9cf91d7f1bfdc1e4969697c0f"
     },
     "play/mossbeard/assets/voice/look-spire-book-1.m4a": {
-      "bytes": 77828,
-      "sha256": "d3ba509e98c6b8d5953d4a06b473bb603f678f9973b43fc823815480e3eab465"
+      "bytes": 51791,
+      "sha256": "e4199cfa0fc1f47778bb60d0ab38fd9999d8232c32b54fec00094633bf1236e8"
+    },
+    "play/mossbeard/assets/voice/look-spire-book-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "4144ea680cb6abff0d6a22c4f7ac56514bb45989406531b27c11205f2249cc49"
     },
     "play/mossbeard/assets/voice/look-spire-hush-1.m4a": {
-      "bytes": 92713,
-      "sha256": "73da9ab0dedd22a90e2d025d8d16b7b8696226adceb1d046a216e592a6835f57"
+      "bytes": 47453,
+      "sha256": "e12270d35ca4bc5ce0b831e297afb40cb8d9d120489ada02b35e0edcfe1cabf8"
+    },
+    "play/mossbeard/assets/voice/look-spire-hush-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "5d71868e64fd54eb3efafbe855192c0ae0f929a3b1a68c4e58658afeca6fe444"
     },
     "play/mossbeard/assets/voice/look-wood-hound-1.m4a": {
-      "bytes": 96682,
-      "sha256": "c9cbfba365eac7c51901e740272120774cc83233296572c53204feeaec885e2a"
+      "bytes": 53450,
+      "sha256": "361048e7b8d4c8496a7109e881ae25538dfd88e15ff65102d7d62bb2719e1099"
+    },
+    "play/mossbeard/assets/voice/look-wood-hound-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "a4558194d1b1cc27d2344e2c3380aac28b80f24a51b59d1d5bcf22723a1c5492"
     },
     "play/mossbeard/assets/voice/look-wood-leaves-1.m4a": {
-      "bytes": 60217,
-      "sha256": "4d8094a0ab4d0c993d5dba7bc95d54bc9546dcc7a2a615f1d8845e5318fa4bd9"
+      "bytes": 36386,
+      "sha256": "a563bd8578e29b90a18c02ee6fd644869dfb8a52d8438e935ef41d53a1d1ceac"
+    },
+    "play/mossbeard/assets/voice/look-wood-leaves-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "a5698b91b5932f2fb702952f137bb4cf88e32def1fc1c382a4487f262587fa88"
     },
     "play/mossbeard/assets/voice/look-wood-stump-1.m4a": {
-      "bytes": 71996,
-      "sha256": "586b385d38a65464f2d4a96136aed32950b6538efd1b96f5f2e0170b9831c824"
+      "bytes": 38105,
+      "sha256": "83e8499844f4b6b20d826d3b7bbefce849cbce9e7a7f3365c68971d4736a7eee"
+    },
+    "play/mossbeard/assets/voice/look-wood-stump-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "90e3b79341d554f48c558acac44ab49427e2ac6832e6f8f5975fc64c78d7cf90"
     },
     "play/mossbeard/assets/voice/look-wood-trees-1.m4a": {
-      "bytes": 83769,
-      "sha256": "1ff9fff80bc129e2281b41c0327eb8659699132cc2e08b2d74a60d5585448f57"
+      "bytes": 39344,
+      "sha256": "657028e1dc6c1a2a6bef9c66ad4c2caa7ee915b4ea6ab810e9920b65b1417c54"
+    },
+    "play/mossbeard/assets/voice/look-wood-trees-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "256aa8dbf017c8bae922562eded67a9168ff1757643e8836e53b19ecfc232bc7"
     },
     "play/mossbeard/assets/voice/mend-shield-1.m4a": {
-      "bytes": 100556,
-      "sha256": "1569cc098740bd37f4c768aac5916a68efad706b5a15613cda33d88aca255be7"
+      "bytes": 51750,
+      "sha256": "b65c35a5c67126fcbb608181ba3ddbcbc3c93b24832c279ecd1f56e3c9386f0d"
+    },
+    "play/mossbeard/assets/voice/mend-shield-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "4c5bbeffe4bb5dc5fa6978b5af3aa22e937187c910f98b407f2a8036375bf2a7"
     },
     "play/mossbeard/assets/voice/mend-shield-stiff-1.m4a": {
-      "bytes": 67146,
-      "sha256": "9ff1021a69ce7fbfa1bb82d709e96e95f09163d5b169df9d67c1846acd31fecc"
+      "bytes": 37685,
+      "sha256": "f35d050dc64cfd2cced320873f92e934598c45e4c5597c69587ebe00ba689d6e"
+    },
+    "play/mossbeard/assets/voice/mend-shield-stiff-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "51bf07309207a2d69246dab9a27c86eb9dee1fc79f4d5c008e6a35da213783a1"
     },
     "play/mossbeard/assets/voice/no-hat-1.m4a": {
-      "bytes": 90241,
-      "sha256": "df7092ac5a0f7c3d422d1f3cb63d02a21b48f8b463c68a1fdcdca86136e30881"
+      "bytes": 47033,
+      "sha256": "2f7436a73402d70e6caa1690b4e393f06d3cae6c1a1f7b16cfa10db593e9450c"
+    },
+    "play/mossbeard/assets/voice/no-hat-1.m4a.engineer.json": {
+      "bytes": 178,
+      "sha256": "0c6d70c5b72f6d2847b2669c72da49896d49fa0925c94c7ce4db6ba082b5980a"
     },
     "play/mossbeard/assets/voice/no-memories-1.m4a": {
-      "bytes": 45177,
-      "sha256": "4ec56301e74295cc77ffdcc1309e87c9666e6c95bf4dae861f3c1872f2e6ddad"
+      "bytes": 28031,
+      "sha256": "c9f705a80f465c57477e3fcfe0c63a8eaac3ffcb5ddf5bc8037ccfafdec76e97"
+    },
+    "play/mossbeard/assets/voice/no-memories-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "f8fb61040e648a05b57d19a43278b4dac10779180027460e27a3b6cf6acbf35f"
     },
     "play/mossbeard/assets/voice/no-such-thing-1.m4a": {
-      "bytes": 37557,
-      "sha256": "da4e776bd62271c84dd18b2432b4637928ad2045cc5760365d4bd4b2927c47d8"
+      "bytes": 20684,
+      "sha256": "23fbe0a01aa1217913cd7880af3265744eff1430b260569252aa0e9f3c84bc44"
+    },
+    "play/mossbeard/assets/voice/no-such-thing-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "26c1e0426e249f6017555a79e53d9664460342a59fc1836ceb5a8283bcfe923a"
     },
     "play/mossbeard/assets/voice/no-way-1.m4a": {
-      "bytes": 29992,
-      "sha256": "3d05cc77658ce7e52f734167156dcb3510fdcdd2612e90d8720e83693105d724"
+      "bytes": 15610,
+      "sha256": "b14d4a85c34470ae8cd11e372614b977b4d3d74456e70dc38e7bd749bdb45675"
+    },
+    "play/mossbeard/assets/voice/no-way-1.m4a.engineer.json": {
+      "bytes": 178,
+      "sha256": "43bfa6f81bfb3928d9696adfad96ac4794b25ec18485cc3709fda1a600704da7"
     },
     "play/mossbeard/assets/voice/not-holding-1.m4a": {
-      "bytes": 23283,
-      "sha256": "90d337a7d715d990f2d82c29c433d6c26bff4041a67547a651224d7b4b0ae3f0"
+      "bytes": 15159,
+      "sha256": "74dcb03f731469094f760f9c586595d226e7fbb16d9f84fcbece5bb5a5155beb"
+    },
+    "play/mossbeard/assets/voice/not-holding-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "8444c6a79c231d5438ccfccec77a0258492b398f3ef1f89a645aaec990183db3"
     },
     "play/mossbeard/assets/voice/restore-done-1.m4a": {
-      "bytes": 91324,
-      "sha256": "d0c1ffd00a733916906b7fe0eac99d50baa16f0a4c669c29e8052bb4e16b9106"
+      "bytes": 55293,
+      "sha256": "854c0f8467caf0aaa78d591ff589ac7856c241c17fd6dd6a87ae52883e19287a"
+    },
+    "play/mossbeard/assets/voice/restore-done-1.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "3794b2531d4876561745866fef90b11e3ddf21a970fc2dc1ac18d315dfe44f40"
     },
     "play/mossbeard/assets/voice/restore-hat-1.m4a": {
-      "bytes": 70811,
-      "sha256": "f946c18fbd408a2e15abab9e12663123398fcc6e06b3c6a2698663f5c25ae373"
+      "bytes": 35012,
+      "sha256": "e9ae31dd12f69a6e74c9b98de8e161005f24d8315687a459f9d005764d60052c"
+    },
+    "play/mossbeard/assets/voice/restore-hat-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "7aaee83b158253020660c91fae16e5c2e6456fdda26a6c02c9bf2330074ebf3c"
     },
     "play/mossbeard/assets/voice/restore-lullaby-1.m4a": {
-      "bytes": 72836,
-      "sha256": "219c7ac2ab04988062aa8e6d151f42391d16bfe60c3cd9af494fa76cb4cea444"
+      "bytes": 36290,
+      "sha256": "576e40828e7799eb9d6a7ef381beab84e57325e297ea3bd7ebc4a96a9260a310"
+    },
+    "play/mossbeard/assets/voice/restore-lullaby-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "85bc36a9c57fa9295403a49fa9781948cebed2b64914a30de8414e8a0db92f13"
     },
     "play/mossbeard/assets/voice/restore-not-now-1.m4a": {
-      "bytes": 59479,
-      "sha256": "236c606aa8d78f7f866bc700459d74dcc17863eb761ca938e1009ffb38df0f57"
+      "bytes": 29618,
+      "sha256": "1a742c1a8748da78b6a4066406b09ddc089fc9d81eaebf1530f982a82906a429"
+    },
+    "play/mossbeard/assets/voice/restore-not-now-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "991e99f06a49569d8ce4913d7e63b020c93b51a84041d97f760b19543a768934"
     },
     "play/mossbeard/assets/voice/restore-pie-1.m4a": {
-      "bytes": 74598,
-      "sha256": "0a714e9c4b96f88ebaf6eb74e1645156afd67b2152b442bcae46c4bb68b3525f"
+      "bytes": 40471,
+      "sha256": "b5e1976f3f29a95e5a70ae20e1aabd95f1f527b3af83083713ed794ec01e6550"
+    },
+    "play/mossbeard/assets/voice/restore-pie-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "028a4d1cba53f83c185ef8c94fd029776140711d49ea4157d93f50b1cddcba7b"
     },
     "play/mossbeard/assets/voice/restore-snow-1.m4a": {
-      "bytes": 84249,
-      "sha256": "2efe6b09314dd63daa32be827e0bde867bf3273e3d991c1739d138f292996a07"
+      "bytes": 50714,
+      "sha256": "1bafc96d0a95e5ae73a70f9a0de9c5672ffcc2370c5b76a99f983aa9c0c6dfb7"
+    },
+    "play/mossbeard/assets/voice/restore-snow-1.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "216dc03989d7892bbd5e7b6bab477fda93abaae44bda8cbbbb57438d61754567"
     },
     "play/mossbeard/assets/voice/restore-wrong-1.m4a": {
-      "bytes": 61774,
-      "sha256": "05f607b2c9ac2282adabd7b7b82d3d672da59096021c5d34eb20ba3f69959aca"
+      "bytes": 32712,
+      "sha256": "1b8d0c8de8a2e69dca7c4618259f8a3b438ea21a77e788f3f04151d2610b1bf0"
+    },
+    "play/mossbeard/assets/voice/restore-wrong-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "106e2627a7822d62711c37f7c1cbb04d1e5f60b3ca1c629bc9c881f7501b4752"
     },
     "play/mossbeard/assets/voice/spell-glim-1.m4a": {
-      "bytes": 54847,
-      "sha256": "a39041684f787c0f0fbf811ce1abfc9d5f75f7b594f6260041dbed23cbed1e2d"
+      "bytes": 33352,
+      "sha256": "db9186a3f79ea7094ea699e109ffda55f1481bc5419160a45d59833524caa3ae"
+    },
+    "play/mossbeard/assets/voice/spell-glim-1.m4a.engineer.json": {
+      "bytes": 181,
+      "sha256": "06a8515bb051d640863b99816c2575a20edc176384bd78bd8990c4831663d637"
     },
     "play/mossbeard/assets/voice/spell-grow-1.m4a": {
-      "bytes": 75314,
-      "sha256": "e5a6e09c87bedb8eee0910f1d6536055bf0865552120470cceae046f6a12f7c8"
+      "bytes": 38128,
+      "sha256": "e54173e392ad95df80aee1da61a3f31189f885ae5c4b2c600728728192945c40"
+    },
+    "play/mossbeard/assets/voice/spell-grow-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "947ce75258bfb5f39d0f8b13c7dd6afe46b472941ad7ddac3e67de1efd4f59a9"
     },
     "play/mossbeard/assets/voice/spell-mend-1.m4a": {
-      "bytes": 64610,
-      "sha256": "6f36263febbaed4c2ee010230b670a70f9357f073949d9adf5d00a10b2ba8595"
+      "bytes": 38945,
+      "sha256": "dbe7eff6d1b5a6f43622ab330c1cc1d6c609f1a32bc8cabd77da8fed779d9a73"
+    },
+    "play/mossbeard/assets/voice/spell-mend-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "87f3e0d5fcd7b0089915e626cb70099fcaab3e265e7e49620c7ad5e16f71481f"
     },
     "play/mossbeard/assets/voice/spent-hat-1.m4a": {
-      "bytes": 74208,
-      "sha256": "263924e79bdf75b2d15033f2a9b655214f114179be3fc71cdc6ac8ed3102dc27"
+      "bytes": 38333,
+      "sha256": "dfdafc845669198bc312681d9193bc2f0c43ed3e96cee3aa24f694335cfb0e4e"
+    },
+    "play/mossbeard/assets/voice/spent-hat-1.m4a.engineer.json": {
+      "bytes": 181,
+      "sha256": "8b2088c5afd3e1702005405b5265458583b7a041141906e63f773c6a1121715e"
     },
     "play/mossbeard/assets/voice/spent-laugh-1.m4a": {
-      "bytes": 71920,
-      "sha256": "a0e6634f83f64632e0b2f33f75bb9356b6e650b5db0fe8519ee241628cdedaf6"
+      "bytes": 39255,
+      "sha256": "5c33c41656c33e39f7bd519fc01dc56708b3f7e50ae0e3c6e5bb585a8f6327f1"
+    },
+    "play/mossbeard/assets/voice/spent-laugh-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "80e28f364274f07dd9cf225e8298ba23e0c6c13d559fa916a9da8f7adc28d2f1"
     },
     "play/mossbeard/assets/voice/spent-lullaby-1.m4a": {
-      "bytes": 79261,
-      "sha256": "cfdef9c12823f0dcf070fdb14c79f27164f4c29cb4689fa5f7f9d86e0c1b5249"
+      "bytes": 37923,
+      "sha256": "3377ccbccb88526065b58d245ac92f2cb6fc0cd446ca2a6b866c44d2d6e7b1bc"
+    },
+    "play/mossbeard/assets/voice/spent-lullaby-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "de95cf2ff57a79cd04e73f12761e5143b92610ab96d3be0cb4dbb0c6215994f3"
     },
     "play/mossbeard/assets/voice/spent-pie-1.m4a": {
-      "bytes": 87281,
-      "sha256": "b6874d97cd24901c1435592930ae8f74a0769ad390a251d2199e747b1b2edd54"
+      "bytes": 42756,
+      "sha256": "d97c160c3e78c86dbd2108646d9330367629b5fcbea9b3de8505ed67a810d821"
+    },
+    "play/mossbeard/assets/voice/spent-pie-1.m4a.engineer.json": {
+      "bytes": 180,
+      "sha256": "6e46209d78a490157c73fabc4b63a176757c4361c43847633f30065dfb4dd8b2"
     },
     "play/mossbeard/assets/voice/spent-snow-1.m4a": {
-      "bytes": 100060,
-      "sha256": "bb5fe2d1a0786e683babf0acab4ab0f4b1b8f648085a4c78f6da0ba1460377a8"
+      "bytes": 64376,
+      "sha256": "51d75d42a1471564fcb795528d5d574b5d0b5e4341b282ca9018146c1aa78791"
+    },
+    "play/mossbeard/assets/voice/spent-snow-1.m4a.engineer.json": {
+      "bytes": 181,
+      "sha256": "f5874308dd4990098dd79a588824c9f510105e1018b2295a5c917dced4bcda7e"
     },
     "play/mossbeard/assets/voice/stone-iron-1.m4a": {
-      "bytes": 78725,
-      "sha256": "62d7e1bd7d61a7c7bec4dcc59b1caf4037a9d7383efc8453a1a9271180a6d792"
+      "bytes": 34821,
+      "sha256": "dbe1af62b7b547370b059e600cec58c76b0cb220808ebf73211a007d86d1dc4e"
+    },
+    "play/mossbeard/assets/voice/stone-iron-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "82b865380a77f4ceae69696cbe29bb92f04cd7e68c2bca550dcebfd03336ee66"
     },
     "play/mossbeard/assets/voice/stone-night-1.m4a": {
-      "bytes": 61959,
-      "sha256": "bc1f4ec3b3198f54787c2e75600364c484ec401dc289536f94d09e0dec7a22df"
+      "bytes": 34205,
+      "sha256": "477770427de53323335be4861a7d67c9b4bb3917c5c9fb16cb6a8d3e2d9848e4"
+    },
+    "play/mossbeard/assets/voice/stone-night-1.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "c2082e989a14f2a2d360c6762e6517c843b8a8dd9b5bf5e5a39370ae2db5a231"
     },
     "play/mossbeard/assets/voice/stone-root-1.m4a": {
-      "bytes": 72206,
-      "sha256": "be464bc29fa93aa96abd512b6e29e53975d0fecc1644c0d595d8d5c7a67696b1"
+      "bytes": 39887,
+      "sha256": "cafa5c225c0504be108416948b5f1a00999642396a4385c579fc4570bc3aad5a"
+    },
+    "play/mossbeard/assets/voice/stone-root-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "97db78f05fa4d727ae478c04fddd0acc348564db0b5ff8b73aa7e32bda32de3c"
     },
     "play/mossbeard/assets/voice/stool-push-1.m4a": {
-      "bytes": 84647,
-      "sha256": "99d3874cc97fc66fba6fc396bdee54c9d296db2d0f7cc93b585d765384c77989"
+      "bytes": 47395,
+      "sha256": "9c0d917d8deab10ea8e091f6744bece1d8d2b464c3eae4699faec2b0d1376cbd"
+    },
+    "play/mossbeard/assets/voice/stool-push-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "42b6248855369e227d7477266c016339572ad81330e3236961829f9791a3bdd8"
     },
     "play/mossbeard/assets/voice/take-glowcap-1.m4a": {
-      "bytes": 81633,
-      "sha256": "c1e7684d987242c066c07587d045a078004c590970b3fa6ab72b1e27f22bb343"
+      "bytes": 41663,
+      "sha256": "c67f4dbc39ae5a83120d9ffbc9936dd31458ec3824444dfa3fe9d6fa6fcf3f42"
+    },
+    "play/mossbeard/assets/voice/take-glowcap-1.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "abfcbef192657f0ac2725e5a148374e36f0522f4be8fa84b635ff7e3827ff4ca"
     },
     "play/mossbeard/assets/voice/take-night-1.m4a": {
-      "bytes": 109413,
-      "sha256": "cd27ec31636ed23c93bb63e75b2906fca387c180404af2bfe6dbcf41f3f030f1"
+      "bytes": 55332,
+      "sha256": "4559c5de0a3ee4114e77aa450deeb6ac1460c8ac21611295ed45bf8e3c2b77db"
+    },
+    "play/mossbeard/assets/voice/take-night-1.m4a.engineer.json": {
+      "bytes": 182,
+      "sha256": "a62417db0809651f79a2fe2c4b800be3681aab350019f7ccc7e3b2c383cabd3e"
     },
     "play/mossbeard/assets/voice/take-pie-1.m4a": {
-      "bytes": 85696,
-      "sha256": "161c84004cbad151692298232fa70dfed75884dbc43017a4641bf1a9e810cd63"
+      "bytes": 49702,
+      "sha256": "ff50d21c3840c5b034e8dcc603539f1b6e7db65a948dbb3ddc94ce26c98b464a"
+    },
+    "play/mossbeard/assets/voice/take-pie-1.m4a.engineer.json": {
+      "bytes": 179,
+      "sha256": "95aa5625a333ba4dcc635a26936312bc3996cde8dee186b95ab54946cee6a16d"
     },
     "play/mossbeard/assets/voice/take-spectacles-1.m4a": {
-      "bytes": 63515,
-      "sha256": "e313da860343eeefcc8813baf43c6d0a2d28156c79ff1efc44503a1a2015bcdc"
+      "bytes": 42863,
+      "sha256": "8e80def9a0f120bfc75ee5b01943c682a3678ade32f5807ff1f15a4dc4e971e2"
+    },
+    "play/mossbeard/assets/voice/take-spectacles-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "f1205587dfdbc8f2c4fbf7c29c4d791365791627cbe56e0c408495bc80dad3d7"
     },
     "play/mossbeard/assets/voice/take-spur-1.m4a": {
-      "bytes": 81311,
-      "sha256": "6559a2be614ec67c9e75fc0ca7206b40f05a13739df7c2dc7abe8c1d51153893"
+      "bytes": 41943,
+      "sha256": "10a894a59ce1d92c9ca9fae5bd56746ecd45fcdace44db3a57b906be14c5dc38"
+    },
+    "play/mossbeard/assets/voice/take-spur-1.m4a.engineer.json": {
+      "bytes": 181,
+      "sha256": "0e5e51ff1d2ee55419be046c38cea9a7bef336cb4f2afec2c718651e18f38a99"
     },
     "play/mossbeard/assets/voice/thistle-mend-3.m4a": {
-      "bytes": 53299,
-      "sha256": "1f790d065049183fbd769f17a0870a807b3b59f8bd088cd475db86fc43092bd0"
+      "bytes": 23534,
+      "sha256": "6c4022b667e4edd7801fdb73a1ffd1c8fd3741c550aaf76a3d050b9273f388c6"
+    },
+    "play/mossbeard/assets/voice/thistle-mend-3.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "9951de76ac41a11f64b61764d8667d5ebb9f00f7368d726015c6a7a6301aeada"
     },
     "play/mossbeard/assets/voice/thistle-oil-2.m4a": {
-      "bytes": 64238,
-      "sha256": "8e39ca4e6be6ef05b9e98d90d1ff7788a5ec42006bf2b68116274f4784fc5de5"
+      "bytes": 37829,
+      "sha256": "c3dbbda9f9818ef6cc32f4ed5a023484fcc75445407bb78b2600f8f9089ddf49"
+    },
+    "play/mossbeard/assets/voice/thistle-oil-2.m4a.engineer.json": {
+      "bytes": 183,
+      "sha256": "bd0fd5dff83c91904750cd78b3a9a4b609f3d4c6758abddd37bc2c87e244ef24"
     },
     "play/mossbeard/assets/voice/thistle-scissors-2.m4a": {
-      "bytes": 67534,
-      "sha256": "cd260f47885f9df7049f57ad652177e05f8b03e18e626d9eec62b8a22e2af751"
+      "bytes": 39371,
+      "sha256": "420b3eb35a4fcf9a04bd1b38a3ccb9fdfa9f44fd6d6ee011bfd78872d9514cd1"
+    },
+    "play/mossbeard/assets/voice/thistle-scissors-2.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "5bee1f518bb25850cd90c73aae786384c17926f61d830e6640332f0f37242bc1"
     },
     "play/mossbeard/assets/voice/unknown-spell-1.m4a": {
-      "bytes": 56453,
-      "sha256": "3af47fdff14a82d266a7b1526bb4ee4f4026f8f5b4975100737fac70cfe303be"
+      "bytes": 34729,
+      "sha256": "d8404560614a69c262ec0a8de67f31d51c8ab9a4bdf247eabc3a5cbc0e204007"
+    },
+    "play/mossbeard/assets/voice/unknown-spell-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "29c02e07dd9f07fb31ea490462c68487b86983f86b76db29b05e4f916e516bc2"
     },
     "play/mossbeard/assets/voice/use-bridge-gorge-1.m4a": {
-      "bytes": 68007,
-      "sha256": "aab7582796999751e3ee1369f1b934e9716348a581e120ed83ecd40a3ad4d169"
+      "bytes": 39178,
+      "sha256": "9c92538b81a0df6d9142fc7c0359a96e1ee710e4674af5288e7914c9cd95efb4"
+    },
+    "play/mossbeard/assets/voice/use-bridge-gorge-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "785264ada655f41c298d6d6d49faf6a6e1295895f5f86a498edb922b88dfb1bf"
     },
     "play/mossbeard/assets/voice/use-bridge-shield-1.m4a": {
-      "bytes": 58145,
-      "sha256": "2a27f6b8ec476ab22575d0205857641aadf8d805e1c461c8c734597695d2dd73"
+      "bytes": 31381,
+      "sha256": "ce9ef6124d20d90985d4bc6ff30caae0ec742a2e71dc18610135f3f3316a00e0"
+    },
+    "play/mossbeard/assets/voice/use-bridge-shield-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "566c0b5c9d5c32493d1d5874e5dca3b99eedded3077f9603dbb47f46c827c6e0"
     },
     "play/mossbeard/assets/voice/use-burrow-candle-1.m4a": {
-      "bytes": 64785,
-      "sha256": "9693f1df7eccc439260194f90d52a4d263458cc10331c3ba24f43667762a52e3"
+      "bytes": 39813,
+      "sha256": "23ab4d39f5bccd16e4b919834e825e76e325833645f92b96ba4881075dd4cc78"
+    },
+    "play/mossbeard/assets/voice/use-burrow-candle-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "aa02ed5e0848c16b800fc38cd6456a8e8b29e95837292ecb132ecdf0f34fa889"
     },
     "play/mossbeard/assets/voice/use-burrow-door-1.m4a": {
-      "bytes": 74757,
-      "sha256": "1b5bda838a22f0e3f58137e6937d1a14d1bc8b9ff5504ba1c7550667458f3381"
+      "bytes": 40870,
+      "sha256": "3e9684ea761277bf35eed1c218f3e8b7c02ab317ac09565f63f66605e3ba6d22"
+    },
+    "play/mossbeard/assets/voice/use-burrow-door-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "ccb44946f36bb2e1dd3f0042d63084161432f005b72a94f76dc250ac92b4dd5f"
     },
     "play/mossbeard/assets/voice/use-burrow-hook-1.m4a": {
-      "bytes": 57501,
-      "sha256": "2c4f00cc067eb5c3b5db4fe759fe873784d17579dd4cbbbebc4f760fba7e53ea"
+      "bytes": 28653,
+      "sha256": "97a011576c559b1a602de8cb3c63fb6da36e7925b084b40e29e2d8a85a0d978e"
+    },
+    "play/mossbeard/assets/voice/use-burrow-hook-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "5623eaa9112c93714f3eb778519b16625655c43ec35e5ff12f51902291fd5e2a"
     },
     "play/mossbeard/assets/voice/use-burrow-oven-1.m4a": {
-      "bytes": 57698,
-      "sha256": "905190c26ee2513feb631cb050d5218cf332a8010aa8b6c9da8ec7539b19d846"
+      "bytes": 24479,
+      "sha256": "553a937f3fd7d4f089530d03d6e735759a8b462b46075ee81877362359bb1eb0"
+    },
+    "play/mossbeard/assets/voice/use-burrow-oven-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "df56a2749ab80348b9c22efdd6f243f8acc92c0ba3f5071a4203c0bc0b228de8"
     },
     "play/mossbeard/assets/voice/use-burrow-shelf-1.m4a": {
-      "bytes": 58439,
-      "sha256": "c4038a4827e5c400ce65a8e7d990650d4d8ebbff91045d4cef16492278a8aebd"
+      "bytes": 32376,
+      "sha256": "258846dcd83dd568c4b4097f46ebe899717c00de20a5e02832d5cb4f4302216e"
+    },
+    "play/mossbeard/assets/voice/use-burrow-shelf-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "5b1de790e812968a26d50c5977e25172964d78327c84914d20b55743c222dd9a"
     },
     "play/mossbeard/assets/voice/use-burrow-stool-1.m4a": {
-      "bytes": 48795,
-      "sha256": "fefa67773a6ddc7138dc3b003af51e24c52b5b40fb87c83bca66ababcc7b44c9"
+      "bytes": 27565,
+      "sha256": "70d384b264d7be54c0b1c2d0b9e80ee0a6ef8203699583bdc764e470c7f92922"
+    },
+    "play/mossbeard/assets/voice/use-burrow-stool-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "9a0ebcb40f09a9752ffe313410fa83bd1e4e720baf8fce2d7ef670e2352aa280"
     },
     "play/mossbeard/assets/voice/use-edge-chasm-1.m4a": {
-      "bytes": 60465,
-      "sha256": "a419511f8c0fc747492d600a47481b164f9416f2c1c5a5e84a2d5a7c2f96cad9"
+      "bytes": 30718,
+      "sha256": "9a733af57228f4eb496b372945dad2f91a81ee718564c36e3d64a852c02bd0b1"
+    },
+    "play/mossbeard/assets/voice/use-edge-chasm-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "3253a1f657af950a5b876a7ba6e334a20a8353ca83fb2763180b7b4ce1bae2c8"
     },
     "play/mossbeard/assets/voice/use-edge-silverbough-1.m4a": {
-      "bytes": 80302,
-      "sha256": "d0cf5127c04dda6167044ba68f317a7bb3dc112b3f56dec3977eb1e5f03b534e"
+      "bytes": 37829,
+      "sha256": "4563ca50240b93e6506e5d986b9e919d3cef644638c9bbcdd609c45a74308013"
+    },
+    "play/mossbeard/assets/voice/use-edge-silverbough-1.m4a.engineer.json": {
+      "bytes": 192,
+      "sha256": "4c6a58266db003bd257a4ce130ab1b80747823b661cb15cc918274be75d71768"
     },
     "play/mossbeard/assets/voice/use-edge-stones-1.m4a": {
-      "bytes": 57123,
-      "sha256": "5469ff107ecc5b7c6955ac6eee5b05e5be6eabe00f0bba6d0fe4f19a05b072ad"
+      "bytes": 32779,
+      "sha256": "38668e3d328e389de974b7b163633374e18a7ccf54fe7733ecc36d094277c82d"
+    },
+    "play/mossbeard/assets/voice/use-edge-stones-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "d43a496b527fffcf63dfbd38bfac58c54019e09e399a903ed3677e1f725b2e61"
     },
     "play/mossbeard/assets/voice/use-edge-vine-1.m4a": {
-      "bytes": 71991,
-      "sha256": "66e8a7a68fd4c1d5daf6e5c8a641e78f757af377a2b81419d6aa511a1c38db14"
+      "bytes": 36572,
+      "sha256": "e3ba80b0a0cc9b8779cf7605016f71444788063199b0c89808e6b7bbe64ecd3e"
+    },
+    "play/mossbeard/assets/voice/use-edge-vine-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "1aa56fad5f3249076ed0563e1d0c403c2874303cd102bb019fd4fc202ae97af3"
     },
     "play/mossbeard/assets/voice/use-glowcap-nothing-1.m4a": {
-      "bytes": 39210,
-      "sha256": "19fe47a6e159b678eb3c735f43259b34e20819fb5b74337f01d19c42c89525e7"
+      "bytes": 22783,
+      "sha256": "c6e7b8e5b08a1de52bf3296bf93bce71da75b49e267649e7974357952638e42d"
+    },
+    "play/mossbeard/assets/voice/use-glowcap-nothing-1.m4a.engineer.json": {
+      "bytes": 191,
+      "sha256": "e7c8a6ae2a0aa6d3195f805ab8bcd978e9c9440182f52fcfe834f5dbe129b2ba"
     },
     "play/mossbeard/assets/voice/use-hall-note-night-1.m4a": {
-      "bytes": 59493,
-      "sha256": "ffd8608aae4e0151ab7c278b6e3dc9b49e2998f64f07396c25c6e191c28c17cc"
+      "bytes": 29975,
+      "sha256": "8db42e06953be78e7f56a3cde1a7384cbc9881659197e28debe240ababc663d1"
+    },
+    "play/mossbeard/assets/voice/use-hall-note-night-1.m4a.engineer.json": {
+      "bytes": 191,
+      "sha256": "000602a7a6ab8a724bd8322153ce0370f7c0825dd51234c27eddc01daae61918"
     },
     "play/mossbeard/assets/voice/use-hall-threads-1.m4a": {
-      "bytes": 90566,
-      "sha256": "63703dcf4814f1f60ad6b746f2423827881f4b56a4298015afd3c75b60385440"
+      "bytes": 48277,
+      "sha256": "347cd70f98823240eb7d219acd8cc65562a43d641a040b98e282c0a952d3cab8"
+    },
+    "play/mossbeard/assets/voice/use-hall-threads-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "9272ac8369128c1e3c8465c611001495536133b7c2a7c81d4c7b5cb1332e0f6b"
     },
     "play/mossbeard/assets/voice/use-hollow-children-1.m4a": {
-      "bytes": 66770,
-      "sha256": "b05771d601a560e1bd038cfac52ab6add6a6597234ee369a3ef6bc9fc8497882"
+      "bytes": 36193,
+      "sha256": "9c2780a5999cd6a23aad6cb2ae9d6ba78610449cca672a3f920b93036741f2de"
+    },
+    "play/mossbeard/assets/voice/use-hollow-children-1.m4a.engineer.json": {
+      "bytes": 191,
+      "sha256": "7945794a0f4c09508906c1093acb90b2aaa5a7dba1008db0a37d014555a5146d"
     },
     "play/mossbeard/assets/voice/use-hollow-emberwing-1.m4a": {
-      "bytes": 72858,
-      "sha256": "2883b0e28cb0ede7e9068abc9a156f48ebbcd49885390680b361729bd641aa32"
+      "bytes": 44262,
+      "sha256": "82013c4ded03c8188ce2bb61c64060a2d8c777a0a308a6c52218dd6544f54463"
+    },
+    "play/mossbeard/assets/voice/use-hollow-emberwing-1.m4a.engineer.json": {
+      "bytes": 192,
+      "sha256": "34beb8232fc3062531d8aac3590ec33d869444ce303093a20b584ec2ef422625"
     },
     "play/mossbeard/assets/voice/use-hollow-spire-view-1.m4a": {
-      "bytes": 46373,
-      "sha256": "a4137fd62b971e89bb1bd5975973a1eccdf02f0c992823b746d738b99a604968"
+      "bytes": 28064,
+      "sha256": "777099a725fbc0111ae930651bcdfd27dc61d8234fa6e5813a09f1d5b4569ac3"
+    },
+    "play/mossbeard/assets/voice/use-hollow-spire-view-1.m4a.engineer.json": {
+      "bytes": 193,
+      "sha256": "bb9c94f004d21f4a557b750e99cddc2116b56dd5a8f30e17f573dec126c5a711"
     },
     "play/mossbeard/assets/voice/use-hollow-stall-1.m4a": {
-      "bytes": 56471,
-      "sha256": "4958ece4a618f0627136c6c457502c8f316733272abc8485234e20b77cacd061"
+      "bytes": 35767,
+      "sha256": "8caa34ef3c1f1ed55c020b791e6e60b9875335f45ad016a19aa0c387ab6f6770"
+    },
+    "play/mossbeard/assets/voice/use-hollow-stall-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "76e41c394c78db0bf4b4d30dbe70d88567a3ffe3678a98cb2e3a7007cd785b29"
     },
     "play/mossbeard/assets/voice/use-hollow-well-1.m4a": {
-      "bytes": 64948,
-      "sha256": "3aeba51036e9cb959e39e6506a3cb055a23f38992d05cda139e046f7f6e54610"
+      "bytes": 33360,
+      "sha256": "683b269f8a1182c4c1e0efd80a11c142a2307a3a813ea0dc1480f0add98cb753"
+    },
+    "play/mossbeard/assets/voice/use-hollow-well-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "b6ec34cf49ee2eb7fa5bb32825566b282c2df10f86e1ddb87d6544f05ef7d28f"
     },
     "play/mossbeard/assets/voice/use-iron-nothing-1.m4a": {
-      "bytes": 44203,
-      "sha256": "188ab539840074d94e0d2a03f13d89d01b0edb06eb4bd63a842b1fb8c9e6a736"
+      "bytes": 28247,
+      "sha256": "8379daaf968bb0d363a02a4583db046c4cacf9be524236cb6778bcffd1dec290"
+    },
+    "play/mossbeard/assets/voice/use-iron-nothing-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "d393d3d5338e28772ed99bda52bf39488e3e779ca8c75f96f775662490164679"
     },
     "play/mossbeard/assets/voice/use-mire-lantern-1.m4a": {
-      "bytes": 78264,
-      "sha256": "3a2e4bf3f2a2298aa77233a6b195164fee60cce115337fc666c73b5bb0628ac8"
+      "bytes": 45723,
+      "sha256": "3475fc95b861188102fd43d81085e7f151bd5bac53d3858accc90430882dae9d"
+    },
+    "play/mossbeard/assets/voice/use-mire-lantern-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "961cdc3965a940e3829259e5aec6ddcd4cf850fb58afb7a3c38a9335fde283c2"
     },
     "play/mossbeard/assets/voice/use-mire-lumen-1.m4a": {
-      "bytes": 70046,
-      "sha256": "efd857be648de4c89acdcf72560d1202d8ed03d12bfc82e82e891006a634a72c"
+      "bytes": 31084,
+      "sha256": "15fd00aed0f56bebb96b0863e7adf97efd0edb7bbbc6b51c65785a8cd36c6de7"
+    },
+    "play/mossbeard/assets/voice/use-mire-lumen-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "8daa859138c538252705b6e5b2075d9efb877ad03ff659d1fc03a51e6d10c215"
     },
     "play/mossbeard/assets/voice/use-mire-water-1.m4a": {
-      "bytes": 46884,
-      "sha256": "f1687a380e7ae93abcd394838256642f36d7aadbe8951386ba7bc35ecd287225"
+      "bytes": 22230,
+      "sha256": "37c94391362a8f26332887240dd4461044a9863bcf8466b63f6923336e8813ea"
+    },
+    "play/mossbeard/assets/voice/use-mire-water-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "a208f9be06b197a29e90d98da3ca3b637264cf8ba5a5c82045c582560016c025"
     },
     "play/mossbeard/assets/voice/use-name-nothing-1.m4a": {
-      "bytes": 54715,
-      "sha256": "3b6f479c9ded7173f6c1cf8bd9c2f9f0864adc1d4b3a18825d9cce43777463da"
+      "bytes": 33551,
+      "sha256": "7612f1deb5c5a1e98f825cef7fcd3011dac8dea7a388e8288b2851280787619c"
+    },
+    "play/mossbeard/assets/voice/use-name-nothing-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "207e893c3f90fef4774a554c48d851c8c77ce55eebfb2f1507658c3879347b19"
     },
     "play/mossbeard/assets/voice/use-night-nothing-1.m4a": {
-      "bytes": 39683,
-      "sha256": "3643cab1f386140ca6ca81976dc022def894dabae00d7ffa367c9b75ab2373fd"
+      "bytes": 23857,
+      "sha256": "0ad25c7621c1eff5c73ec95fdb8d99222e19cf19aa76755b106fe8336bb482ba"
+    },
+    "play/mossbeard/assets/voice/use-night-nothing-1.m4a.engineer.json": {
+      "bytes": 189,
+      "sha256": "9a093b0d1d2e07639e1d22707fcef03d7fbf27260c16223cf1af30375603bb64"
     },
     "play/mossbeard/assets/voice/use-oil-nothing-1.m4a": {
-      "bytes": 37810,
-      "sha256": "2c464d87106f0f81677a82d40f210763a2b1e269bc90afbdaddd9bdab2c72dcd"
+      "bytes": 18964,
+      "sha256": "7b163ef8594b92ed2e7db696cc166f1134eeed37b27ec276f0113e61e686cd76"
+    },
+    "play/mossbeard/assets/voice/use-oil-nothing-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "b02116c357a5571e77966312d48ec88f20d52fc6b81b19bd4626b316a014f657"
     },
     "play/mossbeard/assets/voice/use-pie-nothing-1.m4a": {
-      "bytes": 51490,
-      "sha256": "43366326b182a73b6592f78cf87278b0085e093a92497faf0b3c4d3ada9d21da"
+      "bytes": 27624,
+      "sha256": "04517d495fc97b76b455e21c9945f9a04e476f8dc57488b2022da6794eb5c64f"
+    },
+    "play/mossbeard/assets/voice/use-pie-nothing-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "b037c618026d903aa1d629134799f654b3f9b355c7437dc7443278c53307676c"
     },
     "play/mossbeard/assets/voice/use-root-nothing-1.m4a": {
-      "bytes": 41033,
-      "sha256": "07760a831b3abfb0326c18300cc12366c6887b957eae04d76c24f17566ec939c"
+      "bytes": 23159,
+      "sha256": "792247d7a197acdd09f7ff24e11d5a420aca882348436b100543606ebac9ba83"
+    },
+    "play/mossbeard/assets/voice/use-root-nothing-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "36c3c789f4315ca26b2857e0bfa9d79c62c28b7f236cb21692c269b079cf908d"
     },
     "play/mossbeard/assets/voice/use-scissors-nothing-1.m4a": {
-      "bytes": 74771,
-      "sha256": "a9c0f361ecd07574b217ab299925f60403890feb6c7e0342770db6d60c399360"
+      "bytes": 39064,
+      "sha256": "c96afd9d996c677b4d79a6a616fe23afdbb1bc32b8be710632dc779075fd255a"
+    },
+    "play/mossbeard/assets/voice/use-scissors-nothing-1.m4a.engineer.json": {
+      "bytes": 192,
+      "sha256": "96539af18e58bf86f4e0f0e875d5323cf2b79af45e19fdcad9686da6ff1703e2"
     },
     "play/mossbeard/assets/voice/use-spectacles-nothing-1.m4a": {
-      "bytes": 49003,
-      "sha256": "978055071c7c722fc05b87229d29649d812dfb18e3ed278dfba839dcf8c5c106"
+      "bytes": 34485,
+      "sha256": "146f99de79efcc29821ff71291afe4c5729baf4bf848bc14ead8657d92c4ccf1"
+    },
+    "play/mossbeard/assets/voice/use-spectacles-nothing-1.m4a.engineer.json": {
+      "bytes": 194,
+      "sha256": "1e91af79f646ab1cce86818584114778447f23c7818e5076efd700b32ce96b86"
     },
     "play/mossbeard/assets/voice/use-spire-bell-1.m4a": {
-      "bytes": 72573,
-      "sha256": "a1335d56fcff189df57df4a4259c809095d29d17339ca6f7c2a8401083ab58ec"
+      "bytes": 31192,
+      "sha256": "1b90731f6b4ee2b4fa40e66a601c97e616376f8f2c3f83531d3f26ad8c04dd8c"
+    },
+    "play/mossbeard/assets/voice/use-spire-bell-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "827822a5840a6e64b731ba5a8abd0f5b44e5a1e252e073ac2bd80fb2a83d0be1"
     },
     "play/mossbeard/assets/voice/use-spire-book-1.m4a": {
-      "bytes": 90367,
-      "sha256": "2d2547fef332371b0ec39ef7536e06962ca9ab0b041a04363bc9ca9568642b01"
+      "bytes": 45729,
+      "sha256": "e878f2d486038fb1569de79b1a7b3f65b948fee8c3a218ce34f2257e6e36bde9"
+    },
+    "play/mossbeard/assets/voice/use-spire-book-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "44cc424a3aba3c2a90a1ad80ebb31e7cbcbcc6e5ac9c5ccf26f0ba1f66e1d266"
     },
     "play/mossbeard/assets/voice/use-spire-hush-1.m4a": {
-      "bytes": 68633,
-      "sha256": "fc409c098243841f240e756494d4928a5ca1b0eea89b76d227c5570453d9fb45"
+      "bytes": 48434,
+      "sha256": "8bece0ec69f5b1ce950f6fe12f005a5885bcdfe5e07a77c415fb22fc26a77fa8"
+    },
+    "play/mossbeard/assets/voice/use-spire-hush-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "474a98938f874c104e443651c44ffdb2b8a0cbf9f53de8f0b00c16f1f76aa6d1"
     },
     "play/mossbeard/assets/voice/use-spur-nothing-1.m4a": {
-      "bytes": 51016,
-      "sha256": "0fe1126d0db17e9b0373a71b6d0eae064aa6ca6384e5b411597af8c47a2c820c"
+      "bytes": 32425,
+      "sha256": "483b5effb354fd9370eb410552b753afb609d95f2d87a618a05dc1f035e34e2d"
+    },
+    "play/mossbeard/assets/voice/use-spur-nothing-1.m4a.engineer.json": {
+      "bytes": 188,
+      "sha256": "a298b1869bafc293455ed77d9cd68fb8c265635032aefef27df31aff9a9ec0fe"
     },
     "play/mossbeard/assets/voice/use-wood-hound-1.m4a": {
-      "bytes": 76069,
-      "sha256": "41cbf7b458a65a34e16dc02a8518439b3f37205594c8954a2601c9d6545cc0b2"
+      "bytes": 49346,
+      "sha256": "23a8e46e6c7efcb0e8110441e8f631fa68c9bf929838cb46144727d5e5987628"
+    },
+    "play/mossbeard/assets/voice/use-wood-hound-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "79157a5c51c8868ccdcdb04517b7f3fdeb83697f0397feafa70fb3655a8ab174"
     },
     "play/mossbeard/assets/voice/use-wood-leaves-1.m4a": {
-      "bytes": 72550,
-      "sha256": "304a2595c23e9ff16b277cc12e7edbd5fa0b2e5c35141e211d1c6e1fa6d51b4a"
+      "bytes": 36201,
+      "sha256": "f3e11fece9c753211e398dde500d4a05b28fbd251f7b1caf49987d40e861161d"
+    },
+    "play/mossbeard/assets/voice/use-wood-leaves-1.m4a.engineer.json": {
+      "bytes": 187,
+      "sha256": "5ccb5713d01eb8254ebf63eafd255f910b09930eb505a9758ee1f631c9e2b0d5"
     },
     "play/mossbeard/assets/voice/use-wood-stump-1.m4a": {
-      "bytes": 69293,
-      "sha256": "9b57bb61dca48c974f55dbe4dfe57d77c42b7940c38c779cf9adba3c628e3dea"
+      "bytes": 39437,
+      "sha256": "6a93c456692a5bcd97220232f2e60eef7efab373741bdc033a810167510c93ec"
+    },
+    "play/mossbeard/assets/voice/use-wood-stump-1.m4a.engineer.json": {
+      "bytes": 185,
+      "sha256": "b92c2ebc070d4c3251bd6b19853e98c8a806a3fcfe2921b5c70b1ee4e287967e"
     },
     "play/mossbeard/assets/voice/use-wood-trees-1.m4a": {
-      "bytes": 80263,
-      "sha256": "f4c6c5d352dce5e0c2639ed369aa0a9d4d984fc05df12d935587d11092d4a7d3"
+      "bytes": 39198,
+      "sha256": "ec4bd6361a8c6f21497570bbb85b5d996fbf03cd3c7b96cd5d5a488fea609a89"
+    },
+    "play/mossbeard/assets/voice/use-wood-trees-1.m4a.engineer.json": {
+      "bytes": 186,
+      "sha256": "5535a50ff3e14588fee2c7fb1166f31c40072d4675ff5fb17ce30e8765ca3727"
     },
     "play/mossbeard/assets/voice/voice.json": {
-      "bytes": 30841,
-      "sha256": "2952efd406d76b0f0bea78cc302c7c440bbe56baad34a27dc9ce71c13572cbd1"
+      "bytes": 28677,
+      "sha256": "2512fe1455eaaa8e3aec3bbaf8de122713374b2b2978451512e38c535b85062d"
     },
     "play/mossbeard/assets/voice/well-glowcap-1.m4a": {
-      "bytes": 66917,
-      "sha256": "1f60736fe461c41054703f41d45e1a407b69a7512f4d4e95804909918c518581"
+      "bytes": 31154,
+      "sha256": "7d2da9b5db5e404ef7f198510c21844d1726143d1866d584946a8feefcf167be"
+    },
+    "play/mossbeard/assets/voice/well-glowcap-1.m4a.engineer.json": {
+      "bytes": 184,
+      "sha256": "33f64cf5187b3eede52d8116113ccb136543525de00ae166d3fcfce2cfe79bc1"
     },
     "play/mossbeard/index.html": {
       "bytes": 7842,
-      "sha256": "9878113d764208c8e731ca39b009f8c6a380819b18357a2db4ad59a09603678a"
+      "sha256": "6b9e2b36ce1ed72e321a2b7d0a7e26e09bda4310a4d3ffcf9ff14d6cbb5f2d0b"
     },
     "play/mossbeard/src/ambience.js": {
       "bytes": 2716,
@@ -15654,7 +16418,7 @@
     },
     "play/gomoku/index.html": {
       "bytes": 14401,
-      "sha256": "4d584b09d3fa1060ddb7a29d3f9c4d2c7483371068490cfd0a0f3c480ad7fca3"
+      "sha256": "e5337a002eb896f77ac17d9437780f5c39f09d34152be13cfb949930bf7d2a82"
     },
     "play/gomoku/src/main.js": {
       "bytes": 34495,
@@ -15806,7 +16570,7 @@
     },
     "play/word-chain/index.html": {
       "bytes": 15098,
-      "sha256": "b0ba61234e669db175e2bb0d8bf5c8dea6102e5abf495cefc7f74ff32a2306e7"
+      "sha256": "fb2ad54dcdcc0869ca2611afc8053f136987ad124cfec34a7220d0331723d3db"
     },
     "play/word-chain/src/main.js": {
       "bytes": 39608,
@@ -15982,7 +16746,7 @@
     },
     "play/truco/index.html": {
       "bytes": 14421,
-      "sha256": "266dd4b9979ec58b51a9cd2f948f579af93621fd1c897921d3fa3352f28bf73f"
+      "sha256": "f9824bde35a79aa0a120e2343dbd257c25b7716f81f0da81244aedbf025035c6"
     },
     "play/truco/src/main.js": {
       "bytes": 47725,
@@ -16178,7 +16942,7 @@
     },
     "play/buraco/index.html": {
       "bytes": 15656,
-      "sha256": "9b3a8b9967456863713786d9401db285be9db5bc9fea068c87710be6f0ac67bf"
+      "sha256": "14b6937cb7e5d6b2ed9408e69d050c7bbddb518eb6764cf501ba95c7e91c4335"
     },
     "play/buraco/src/main.js": {
       "bytes": 53511,
@@ -16366,7 +17130,7 @@
     },
     "play/conga/index.html": {
       "bytes": 14182,
-      "sha256": "9d1c7f197a945fb64699d0a22c29436a86a0cae3d442237853ffe01d3e39b1f0"
+      "sha256": "3e3d9ea4745d68bbfc851726e507e32f31e3249d0387fa220d2f897dbe79899f"
     },
     "play/conga/src/main.js": {
       "bytes": 53087,
@@ -16602,7 +17366,7 @@
     },
     "play/koikoi/index.html": {
       "bytes": 14014,
-      "sha256": "27bb60a7b7ef04628a5c9fc3b27326afc6047b3e31ea50e6c5eebfeafa3de03b"
+      "sha256": "00837d5ae1942fbaf2bf3ffcbe56346720db928c98c70c0d7c77f4812370ea58"
     },
     "play/koikoi/src/main.js": {
       "bytes": 49329,
@@ -16730,7 +17494,7 @@
     },
     "play/shogi/index.html": {
       "bytes": 15072,
-      "sha256": "c5a93f596791e4aabe67ca2bf7a5e57fdbf19fc9f243e0056c5115275269bee4"
+      "sha256": "ed5206ac3df5b1f164ffddee438fd6da32aa5b7a70ae3f454a5afea5d45a04fd"
     },
     "play/shogi/src/main.js": {
       "bytes": 44005,
@@ -16850,7 +17614,7 @@
     },
     "play/xiangqi/index.html": {
       "bytes": 15226,
-      "sha256": "2c5c817dddc0a6a1c26837acb00465bd80eac1557a89a82a552f328b50b3a5b9"
+      "sha256": "063d4ecc22c06ce404722ddde1518e7f3a2aa98fa2e438f279ce4ce651fa7af0"
     },
     "play/xiangqi/src/guide.js": {
       "bytes": 878,
@@ -16978,7 +17742,7 @@
     },
     "play/go/index.html": {
       "bytes": 17049,
-      "sha256": "acde558c437495293127e7918ee9eed9867f07a498aa80333ddd46b5b491a994"
+      "sha256": "2779bc67cd428898c42da012db7cce62ee54bb742bb780d9abfb0974a2df03cc"
     },
     "play/go/src/confirm.js": {
       "bytes": 162,
@@ -17014,7 +17778,7 @@
     },
     "play/silk-and-seam/index.html": {
       "bytes": 6463,
-      "sha256": "b505fb2ce068960800d7c1e348bcb8eb873ee109aae271c9f5e7e17dc1462073"
+      "sha256": "e4ef842b2fb57f6ff3a6b69ed35dfe56189b8a63d86e1aa2e37a6f7376fa9561"
     },
     "play/silk-and-seam/css/scene-frames.css": {
       "bytes": 3171,
@@ -17394,7 +18158,7 @@
     },
     "play/dachis/index.html": {
       "bytes": 23995,
-      "sha256": "f57999046a05de6a84a2fe080ee8565451e36f080850cf6b5e2723319646d863"
+      "sha256": "c4b316482b448e5d2fa35349b894a8b8b0efbd232a72ebb83cfc2b78428ace94"
     },
     "play/dachis/css/game.css": {
       "bytes": 65322,
@@ -19430,7 +20194,7 @@
     },
     "play/space-95/index.html": {
       "bytes": 25502,
-      "sha256": "ec2a030e62cfce2fdeb1dcbe8ea7858254288af7f7af563800bef4de8332a57f"
+      "sha256": "d05c4282316b3814e3d85dc00990b3b60dc4920e648cfc7079f52468b523bf8b"
     },
     "play/space-95/css/bolt.css": {
       "bytes": 842,
@@ -34774,7 +35538,7 @@
     },
     "play/magic-mirror-moves/index.html": {
       "bytes": 13204,
-      "sha256": "6c8e678125c64e0e0b00b038308de1757967ec19aefd78bd5c1198874f2fbd38"
+      "sha256": "3be9fca34d16603376700857b32a5b64bbf708e0ad516299e478e67b6f93686a"
     },
     "play/magic-mirror-moves/css/game.css": {
       "bytes": 14570,
@@ -36138,7 +36902,7 @@
     },
     "play/rex-rampage/index.html": {
       "bytes": 4248,
-      "sha256": "b3d10590f0bd65c64f193cf827f844be50bce22c8482b244875098dbe37c1fef"
+      "sha256": "b900a1b931bc81aa29f152d224967ac2d44babf96654347cd1f887c9b5d80fdb"
     },
     "play/rex-rampage/css/game.css": {
       "bytes": 9979,
@@ -39278,7 +40042,7 @@
     },
     "web-engine/progress/probe.html": {
       "bytes": 485,
-      "sha256": "2a4c7f2ea4a11997b461c65015e0ca8e1ebbada06c8fabaa8280c0eb939cc663"
+      "sha256": "1ee65c9b2fcb5d5746effe310b46d0060e347882798d0da520ec8715eee623c5"
     },
     "web-engine/progress/ranks.js": {
       "bytes": 681,
@@ -40138,7 +40902,7 @@
     },
     "play/farmy-moon-life/index.html": {
       "bytes": 72628,
-      "sha256": "0380118103772f5ef33636da1e9724d9df103e8ceaed795667f3ff51ee1559f8"
+      "sha256": "ee7057032408abb8875800ba878d46341574d08207c3743ad45be3b00bae1c29"
     },
     "play/farmy-moon-life/src/install/icon-192.png": {
       "bytes": 1839,
@@ -41762,91 +42526,91 @@
     },
     "play/farmyshoot/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/farmykart/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/farmy-evil-hills/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/zelakas/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/2d-fighter-ex/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/farmy-crosswords/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/farmy-tiles/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/farmy-ludo/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/farmy-chess/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/minesweeper/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/lamplighters/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/fossick/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/gomoku/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/word-chain/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/truco/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/buraco/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/conga/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/koikoi/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/shogi/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/xiangqi/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/go/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "play/farmy-checkers/version.json": {
       "bytes": 72,
-      "sha256": "b47d3a8bef1fd6e0acbb6f55cabf3d44e34c557e6920951ffb64394f96602ffc"
+      "sha256": "fbaf790b6544b5428f08d8c882fb34bfeced186cd1376e2d31956432088ef096"
     },
     "assets/badges/first-steps.svg": {
       "bytes": 764,
@@ -43226,7 +43990,7 @@
     },
     "catalogue.json": {
       "bytes": 37782,
-      "sha256": "4ef53bd2bd9fc797cc14327cf3feb8b99bda3a389932f9c083c9329363c6f604"
+      "sha256": "7920733b7b726159caad2122e6cdd96956886a9eed004eb093c6613b3c9df9ec"
     }
   }
 }
