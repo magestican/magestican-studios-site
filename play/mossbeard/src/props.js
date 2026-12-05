@@ -33,7 +33,13 @@ export const PROPS = Object.freeze({
   ],
   
   
-  hollow: [prop('well', 'village-well', 560, 642, 684, 482, 92, { ground: true, inner: ['well-fed', 32, 62, 64, 78] })],
+  hollow: [
+    prop('well', 'village-well', 560, 642, 684, 482, 92, { ground: true, inner: ['well-fed', 32, 62, 64, 78] }),
+    
+    
+    
+    prop('stall', 'spur', 160, 79, 850, 341, 34, { has: 'note:extra-spur', hang: true, glint: true }),
+  ],
   wood: [
     prop('stump', 'glowcaps', 400, 392, 744, 452, 106, { glow: true }),
     
@@ -61,6 +67,9 @@ export const PROPS = Object.freeze({
     prop('book', 'book', 400, 513, 702, 520, 56, { flat: true }),
   ],
 });
+
+
+export const seenBy = (s) => [...s.flags, ...s.inv.map((i) => `inv:${i}`), ...(s.notes || []).map((n) => `note:${n}`)];
 
 export const propSrc = (art) => `./assets/props/${art}/${art}.webp`;
 

@@ -36,7 +36,7 @@ export const ROOMS_LAYOUT = Object.freeze({
   hollow: {
     hotspots: {
       burdock: rect(90, 260, 160, 200),
-      stall: rect(812, 340, 100, 85),
+      stall: rect(812, 318, 100, 107), 
       thistledown: rect(728, 255, 82, 185),
       well: rect(634, 402, 94, 86), 
       'spire-view': rect(365, 0, 170, 130),

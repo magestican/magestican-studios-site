@@ -18,6 +18,7 @@ import { Fauna } from './creatures.js';
 import { HeroSprite, heroFrame, heroBox } from './hero.js';
 import { pageMs } from './story.js';
 import { LINES } from './lines.js';
+import { deeds } from './journal.js';
 
 
 export const SLIDES = Object.freeze([
@@ -190,6 +191,14 @@ export class Ending {
 
 export function journeyText(TEXT, k, n) {
   return (n === 1 && TEXT[`${k}1`] ? TEXT[`${k}1`] : TEXT[k]).replace('{n}', String(n));
+}
+
+
+export function journeyRows(s, playedMs, TEXT) {
+  const rows = journey(s, playedMs).map(([k, n]) => ({ text: journeyText(TEXT, k, n), cls: '' }));
+  const done = deeds(s).map((k) => TEXT[k]).filter(Boolean);
+  if (done.length) rows.push({ text: TEXT.deeds, cls: 'mb-journey-head' }, ...done.map((text) => ({ text, cls: 'mb-journey-deed' })));
+  return rows;
 }
 
 export function journey(s, playedMs) {

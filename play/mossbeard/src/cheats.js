@@ -2,7 +2,7 @@
 
 
 
-import { ROOMS, ITEMS, SPELLS, MEMORIES, SPENDABLE } from './world.js';
+import { ROOMS, ITEMS, SPELLS, MEMORIES, SPENDABLE, RULES } from './world.js';
 import { newState } from './state.js';
 
 const TEACH = { 'have-hat': 'glim', 'gave-spectacles': 'grow', 'knows-mend': 'mend' };
@@ -22,6 +22,9 @@ export function parseCheat(search) {
   s.spells = q.has('spells')
     ? list(q.get('spells')).filter((k) => SPELLS.includes(k))
     : Object.entries(TEACH).filter(([fl]) => s.flags.includes(fl)).map(([, k]) => k);
+  
+  const real = new Set(RULES.flatMap((r) => r.fx.note || []));
+  s.notes = [...new Set(list(q.get('notes')).filter((k) => real.has(k)))];
   const n = Math.max(0, Math.min(SPENDABLE, Number.parseInt(q.get('spent') || '0', 10) || 0));
   s.spent = MEMORIES.slice(0, n);
   return s;

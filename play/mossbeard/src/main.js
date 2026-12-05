@@ -17,7 +17,7 @@ import { TEXT } from './menuText.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES, ringPlace } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
-import { PROPS, drawProps } from './props.js';
+import { PROPS, drawProps, seenBy } from './props.js';
 import { drawCues } from './exitCues.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
@@ -25,7 +25,7 @@ import { HeroSprite, heroFrame, heroBox, camTarget, camStep } from './hero.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
 import { Lights } from './lights.js';
-import { Ending, journey, journeyText } from './ending.js';
+import { Ending, journeyRows } from './ending.js';
 import { Prologue, PAGES } from './story.js';
 import { initAnalytics } from '../../../web-engine/visits/visits.js';
 
@@ -547,7 +547,7 @@ function render() {
     drawSpots();
     if (!still) paint.animate?.([{ opacity: 0 }, { opacity: 1 }], 220);
   }
-  const seen = [...s.flags, ...s.inv.map((i) => `inv:${i}`)]; 
+  const seen = seenBy(s); 
   if (guideTo() !== shownGuide) { shownGuide = guideTo(); drawSpots(); }
   const things = `${s.room}:${seen.join()}:${shownGuide}`; 
   if ($('props').dataset.now !== things) {
@@ -849,9 +849,10 @@ function endFinale() {
   requestAnimationFrame(step);
 }
 function drawJourney() {
-  $('journey').replaceChildren(...journey(s, played).map(([k, n]) => {
+  $('journey').replaceChildren(...journeyRows(s, played, TEXT).map(({ text, cls }) => {
     const li = document.createElement('li');
-    li.textContent = journeyText(TEXT, k, n);
+    li.textContent = text;
+    if (cls) li.className = cls;
     return li;
   }));
 }
