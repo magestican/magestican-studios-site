@@ -31,7 +31,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <title>Play Lullabough - a gnome wizard's point-and-click adventure, free online</title>
   <meta name="description" content="Lullabough is a point-and-click adventure: an old gnome wizard spends his memories on magic to ring the Lullaby Bell before the Hush eats the world. Free, no download.">
-  <meta name="build" content="8bfdfe24-20261205T105504Z">
+  <meta name="build" content="297a76c4-20261205T135257Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/mossbeard/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Lullabough - a gnome wizard's adventure">
@@ -48,7 +48,7 @@
   <meta name="twitter:description" content="Every spell costs a memory. Ring the Lullaby Bell before the Hush eats the world.">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
-  <link rel="stylesheet" href="./src/style.css?v=8bfdfe24-20261205T105504Z">
+  <link rel="stylesheet" href="./src/style.css?v=297a76c4-20261205T135257Z">
 </head>
 <body>
   <div class="studio-bar">
@@ -74,6 +74,23 @@
         <h1>Lullabough</h1>
         <p class="mb-pitch">Every spell costs a memory.</p>
         <div class="mb-menu" id="title-menu"></div>
+      </div>
+    </section>
+
+    <section class="mb-intro" id="intro" hidden>
+      <div class="mb-picture mb-intro-picture" id="intro-picture">
+        <div class="mb-intro-cam" id="intro-cam">
+          <img class="mb-picture-img mb-sweep-grey" id="intro-grey" alt="">
+          <div class="mb-intro-colour" id="intro-colour">
+            <img class="mb-picture-img" id="intro-paint" alt="">
+            <canvas class="mb-life" id="intro-life" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <div class="mb-intro-vignette" aria-hidden="true"></div>
+        <button class="mb-btn mb-skip" id="intro-skip" type="button">Skip</button>
+      </div>
+      <div class="mb-page mb-intro-page" id="intro-page" aria-live="polite">
+        <p class="mb-intro-words" id="intro-words"></p>
       </div>
     </section>
 
@@ -116,13 +133,26 @@
           <canvas class="mb-life" id="end-life"></canvas>
           <canvas class="mb-life" id="end-pieces"></canvas>
           <div class="mb-npcs" id="end-npcs"></div>
+          <div class="mb-hero" id="end-hero" hidden></div>
         </div>
+        <div class="mb-intro-vignette" aria-hidden="true"></div>
+        <button class="mb-btn mb-skip" id="end-skip" type="button">Skip</button>
       </div>
-      <div class="mb-page mb-end-page">
-        <h2>The bell rings</h2>
-        <p id="ending"></p>
-        <p class="mb-credits" id="credits"></p>
-        <button class="mb-go" id="again" type="button"></button>
+      <div class="mb-page mb-end-page" id="end-page" data-phase="sweep" aria-live="polite">
+        <div class="mb-end-say" id="end-say">
+          <p class="mb-who" id="end-who"></p>
+          <p class="mb-end-words" id="end-words"></p>
+        </div>
+        <div class="mb-end-fin" id="end-fin">
+          <h2 id="end-title">The End</h2>
+          <p id="ending"></p>
+          <ul class="mb-journey" id="journey"></ul>
+          <div class="mb-roll" id="roll" tabindex="0"><div class="mb-roll-in" id="credits"></div></div>
+          <div class="mb-end-buttons">
+            <button class="mb-go" id="again-play" type="button"></button>
+            <button class="mb-btn" id="again" type="button"></button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -136,7 +166,7 @@
       </div>
     </div>
   </main>
-  <script type="module" src="./src/main.js?v=8bfdfe24-20261205T105504Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=8bfdfe24-20261205T105504Z"></script>
+  <script type="module" src="./src/main.js?v=297a76c4-20261205T135257Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=297a76c4-20261205T135257Z"></script>
 </body>
 </html>

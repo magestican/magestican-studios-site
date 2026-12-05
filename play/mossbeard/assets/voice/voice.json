@@ -3,8 +3,33 @@
  "voice": "mossbeard-s909",
  "lang": "en-gb",
  "speed": 1,
- "engine": "chatterbox-0.1.4 acted (designed ref mossbeard-s909.wav = A5 r3 take 09, picked 2026-12-05; seed 909, speed 1.0, direction per line (A23 fuller hints spoken later with the same brief; pause retakes: use-hollow-stall-1 seed 910, hint-grow-well-3-1 seed 911, hint-hush-4-1 seed 910); tempo 1.0; post warm-air, Hush lines hush-cold; hat-on-1 = the picked take itself). Other speakers (A10): chatterbox-0.1.4 acted, each its own voice designed from its own description (Burdock s1101, Thistledown s1201, Grimbold s1301, Gulp s1401, Queen s1502), speed 1.0, tempo 1.0, direction per line",
+ "engine": "chatterbox-0.1.4 acted (designed ref mossbeard-s909.wav = A5 r3 take 09, picked 2026-12-05; seed 909, speed 1.0, direction per line (A23 fuller hints spoken later with the same brief; pause retakes: use-hollow-stall-1 seed 910, hint-grow-well-3-1 seed 911, hint-hush-4-1 seed 910); tempo 1.0; post warm-air, Hush lines hush-cold; hat-on-1 = the picked take itself). Other speakers (A10): chatterbox-0.1.4 acted, each its own voice designed from its own description (Burdock s1101, Thistledown s1201, Grimbold s1301, Gulp s1401, Queen s1502), speed 1.0, tempo 1.0, direction per line. Prologue and ending (I1, E1): Mossbeard in the same picked brief (intro-4-1 seed 910); the five folk in their picked designs (retakes: Queen acting seed 1511, Grimbold acting seed 1326)",
  "lines": {
+  "intro-1-1": {
+   "file": "intro-1-1.m4a",
+   "ms": 4988,
+   "text": "Every night of my long life, the Lullaby Bell rang out from the Cloud Spire."
+  },
+  "intro-2-1": {
+   "file": "intro-2-1.m4a",
+   "ms": 6662,
+   "text": "One note, and all of Underbough remembered. Every name, every song, every plum pie."
+  },
+  "intro-3-1": {
+   "file": "intro-3-1.m4a",
+   "ms": 6928,
+   "text": "Then one night it did not ring. And the grey came creeping in from the edges. The Hush."
+  },
+  "intro-4-1": {
+   "file": "intro-4-1.m4a",
+   "ms": 6363,
+   "text": "Where the Hush goes, folk forget. Their names. Their way home. Each other."
+  },
+  "intro-5-1": {
+   "file": "intro-5-1.m4a",
+   "ms": 6574,
+   "text": "And me? Mossbeard, the oldest wizard in the valley. I slept right through it."
+  },
   "look-burrow-hook-1": {
    "file": "look-burrow-hook-1.m4a",
    "ms": 5729,
@@ -654,6 +679,36 @@
    "file": "bell-rings-3.m4a",
    "ms": 7159,
    "text": "Listen to that. The whole land remembers. And look, colour. Everywhere."
+  },
+  "end-hollow-1": {
+   "file": "end-hollow-1.m4a",
+   "ms": 6900,
+   "text": "Mossbeard! I heard your name in the bell, plain as day. We all did. We will keep it safe for you."
+  },
+  "end-wood-1": {
+   "file": "end-wood-1.m4a",
+   "ms": 5083,
+   "text": "Mossbeard, the hound brought me a stick and wagged at your name. Even dogs remember now."
+  },
+  "end-bridge-1": {
+   "file": "end-bridge-1.m4a",
+   "ms": 7856,
+   "text": "The bell has rung, and my watch is over. Mossbeard. That name I will not forget."
+  },
+  "end-mire-1": {
+   "file": "end-mire-1.m4a",
+   "ms": 7095,
+   "text": "Hrrm. Mossbeard. Mossbeard. Best word I ever croaked."
+  },
+  "end-hall-1": {
+   "file": "end-hall-1.m4a",
+   "ms": 6179,
+   "text": "Mossbeard. A small name for so bright a light. The night will sing it."
+  },
+  "end-home-1": {
+   "file": "end-home-1.m4a",
+   "ms": 8690,
+   "text": "Home. Hat on its hook, kettle on. And I still know my name. Mossbeard. It has a nice ring to it."
   },
   "cast-glim-nothing-1": {
    "file": "cast-glim-nothing-1.m4a",

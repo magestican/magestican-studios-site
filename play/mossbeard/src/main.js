@@ -25,7 +25,8 @@ import { HeroSprite, heroFrame, heroBox, camTarget, camStep } from './hero.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
 import { Lights } from './lights.js';
-import { Ending } from './ending.js';
+import { Ending, journey, journeyText } from './ending.js';
+import { Prologue, PAGES } from './story.js';
 import { initAnalytics } from '../../../web-engine/visits/visits.js';
 
 try { initAnalytics({ page: 'mossbeard' }); } catch {  }
@@ -73,7 +74,12 @@ let panelLeave = 0;
 let opener = null; 
 let still = loadStill(store, globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-const ending = new Ending($, document, { isStill: () => still, isOn: () => screen === 'end', playBed: (room) => playBed(bedFor('play', room)) });
+const lineText = (id) => LINES[id]?.[0]?.text ?? '';
+const ending = new Ending($, document, { isStill: () => still, isOn: () => screen === 'end', playBed: (room) => playBed(bedFor('play', room)),
+  say: endSay, finale: endFinale, text: lineText });
+
+const prologue = new Prologue($, document, { text: lineText, say: introSay, playBed: (room) => playBed(bedFor('play', room)),
+  isStill: () => still, isOn: () => screen === 'intro' });
 
 
 const voice = new Voice({ on: loadVoices(store), isMuted, duck: duckMusic });
@@ -456,13 +462,25 @@ $('view').addEventListener('touchmove', () => { cam = null; }, { passive: true }
 $('view').addEventListener('wheel', () => { cam = null; }, { passive: true });
 
 
+const PLAYED_KEY = 'mossbeard-played';
+let played = (() => { try { return Number(store?.getItem(PLAYED_KEY)) || 0; } catch { return 0; } })();
+let playedAt = 0;
+let playedSaved = 0;
+function countPlayed(now) {
+  if (playedAt && now - playedAt < 1000) played += now - playedAt; 
+  playedAt = now;
+  if (!cheat && played - playedSaved > 10000) { playedSaved = played; try { store?.setItem(PLAYED_KEY, String(Math.round(played))); } catch {  } }
+}
+function forgetPlayed() { played = 0; playedSaved = 0; playedAt = 0; try { store?.removeItem(PLAYED_KEY); } catch {  } }
+
 let ticking = false;
 function tick() {
-  if (screen !== 'play') { ticking = false; return; }
+  if (screen !== 'play') { ticking = false; playedAt = 0; return; }
   placeHero();
   follow();
   if (!document.hidden) {
     const now = performance.now();
+    countPlayed(now);
     const look = { hush: greyNow(), still, flags: s.flags };
     life.draw(now, look);
     const saying = $('say').hidden ? null : $('who').dataset.who;
@@ -599,7 +617,7 @@ function panel(kind, title, rows, turn = false) {
   $('panel').classList.remove('mb-leaving');
   $('panel').hidden = false;
   $('panel-close').hidden = kind === 'confirm'; 
-  for (const id of ['title', 'play', 'end']) $(id).inert = true;
+  for (const id of ['title', 'intro', 'play', 'end']) $(id).inert = true;
   [...rows].forEach((r, i) => r.style.setProperty('--i', String(i)));
   
   navItems()[0]?.focus({ preventScroll: true });
@@ -608,7 +626,7 @@ function panel(kind, title, rows, turn = false) {
 function closePanel() {
   if (!panelKind) return;
   panelKind = null;
-  for (const id of ['title', 'play', 'end']) $(id).inert = false;
+  for (const id of ['title', 'intro', 'play', 'end']) $(id).inert = false;
   $('panel').classList.add('mb-leaving');
   panelLeave = setTimeout(() => { $('panel').hidden = true; }, still ? 120 : 160);
   if (opener?.isConnected) opener.focus();
@@ -773,16 +791,81 @@ function resetStory() {
 
 function startOver() {
   clearSave(store);
+  forgetPlayed();
   resetStory();
   closePanel();
-  startPlay();
+  playIntro();
+}
+
+
+function playIntro(then = startPlay) {
+  showScreen('intro');
+  playCue(cueFor('title'));
+  for (const p of PAGES) voice.prefetch(`${p.line}`, 1);
+  prologue.start(() => { voice.stop(); $('intro-words').textContent = ''; then(); });
+  $('intro-skip').focus({ preventScroll: true });
+}
+function introSay(id) {
+  const w = $('intro-words');
+  w.textContent = lineText(id);
+  w.style.animation = 'none';
+  void w.offsetWidth; 
+  w.style.animation = '';
+  voice.play(id, 1);
+}
+
+
+function endSay(id) {
+  const ex = id && LINES[id]?.[0];
+  $('end-page').classList.toggle('mb-quiet', !ex);
+  if (!ex) return;
+  $('end-who').textContent = NAMES[ex.who] || '';
+  $('end-words').textContent = ex.text;
+  if (VOICED.has(ex.who)) voice.play(id, 1);
+}
+let rollRun = 0;
+function endFinale() {
+  $('end-page').classList.remove('mb-quiet');
+  $('end-page').dataset.phase = 'fin';
+  $('again-play').focus({ preventScroll: true });
+  const roll = $('roll');
+  roll.scrollTop = 0;
+  if (still) return;
+  
+  const run = ++rollRun;
+  let y = 0;
+  let before = performance.now() + 2500; 
+  const step = (now) => {
+    if (run !== rollRun || screen !== 'end') return;
+    if (now > before) { y += (now - before) * 0.028; roll.scrollTop = y; }
+    before = Math.max(before, now);
+    if (y < roll.scrollHeight - roll.clientHeight) requestAnimationFrame(step);
+  };
+  for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) roll.addEventListener(e, () => { rollRun++; }, { once: true });
+  requestAnimationFrame(step);
+}
+function drawJourney() {
+  $('journey').replaceChildren(...journey(s, played).map(([k, n]) => {
+    const li = document.createElement('li');
+    li.textContent = journeyText(TEXT, k, n);
+    return li;
+  }));
+}
+function drawCredits() {
+  const el = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+  const cast = ['mossbeard', 'hush', 'burdock', 'thistledown', 'grimbold', 'gulp', 'queen'];
+  $('credits').replaceChildren(
+    el('h3', 'Lullabough'), el('p', TEXT.crStudio),
+    el('h3', TEXT.voicesHead), ...cast.flatMap((w) => [el('p', NAMES[w], 'mb-roll-name'), el('p', TEXT.voicedBy)]),
+    el('h3', TEXT.makersHead), ...['crArt', 'crMotion', 'crSound', 'crWords', 'crDesign'].map((k) => el('p', TEXT[k])),
+    el('p', TEXT.thanks, 'mb-roll-thanks'));
 }
 
 
 function showScreen(id) {
   screen = id;
   closeRing();
-  for (const x of ['title', 'play', 'end']) $(x).hidden = x !== id;
+  for (const x of ['title', 'intro', 'play', 'end']) $(x).hidden = x !== id;
   scrollTo(0, 0);
 }
 
@@ -795,19 +878,24 @@ function startPlay() {
 }
 
 function showEnd() {
-  if (!cheat) clearSave(store);
+  drawJourney(); 
+  if (!cheat) { clearSave(store); forgetPlayed(); }
   closePanel();
   showScreen('end');
-  playCue(cueFor('end'));
+  $('end-page').dataset.phase = 'sweep';
+  $('end-page').classList.add('mb-quiet');
+  const finale = playCue(cueFor('end'));
+  
+  finale?.addEventListener?.('ended', () => { if (screen === 'end') playCue(cueFor('title')); }, { once: true });
   ending.start();
-  $('again').focus();
+  $('end-skip').focus({ preventScroll: true });
 }
 
 function showTitle() {
   const saved = cheat ? null : loadSave(store);
   const hush = titleGrey(saved);
   $('title-picture').style.setProperty('--hush', String(hush));
-  const does = { start: startPlay, continue: startPlay, startAgain: () => confirmStartOver(false), openSettings: () => showSettings() };
+  const does = { start: () => playIntro(), continue: startPlay, prologue: () => playIntro(), startAgain: () => confirmStartOver(false), openSettings: () => showSettings() };
   $('title-menu').replaceChildren(...titleMenu(Boolean(saved)).map((k, i) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -848,9 +936,15 @@ $('motes').replaceChildren(...MOTES.map(([x, y, sec], i) => {
   return m;
 }));
 $('ending').textContent = TEXT.ending;
-$('credits').textContent = TEXT.credits;
+$('end-title').textContent = TEXT.theEnd;
+drawCredits();
 $('again').textContent = TEXT.title;
 $('again').addEventListener('click', () => { playMenu('back'); resetStory(); showTitle(); });
+$('again-play').textContent = TEXT.playAgain;
+$('again-play').addEventListener('click', () => { playMenu('open'); resetStory(); playIntro(); });
+$('intro-skip').textContent = TEXT.skip;
+$('end-skip').textContent = TEXT.skip;
+$('end-skip').addEventListener('click', (ev) => { ev.stopPropagation(); playMenu('page'); voice.stop(); ending.skip(); });
 if (cheat) startPlay(); else showTitle();
 
 
@@ -866,6 +960,8 @@ function move(d) {
 }
 
 function back() {
+  if (screen === 'intro' && !panelKind) { prologue.finish(); return; }
+  if (screen === 'end' && !panelKind && $('end-page').dataset.phase === 'sweep') { voice.stop(); ending.skip(); return; }
   const t = backTarget({ ring: !$('ring').hidden, panel: panelKind, held: Boolean(held), screen });
   if (t === 'settings') { showSettings(); return; }
   if (t === 'confirm') { confirmBack(); return; }
@@ -887,6 +983,8 @@ addEventListener('keydown', (ev) => {
   else if (ev.key === 'Escape') back();
   else if ((ev.key === 'Enter' || ev.key === ' ') && speaking() && !document.activeElement?.closest('.studio-bar')) {
     if (!ev.repeat) next();
+  } else if ((ev.key === 'Enter' || ev.key === ' ') && screen === 'intro' && document.activeElement?.id !== 'intro-skip') {
+    if (!ev.repeat) prologue.turn();
   } else return;
   ev.preventDefault();
 });

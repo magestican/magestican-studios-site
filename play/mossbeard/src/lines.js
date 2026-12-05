@@ -1,6 +1,36 @@
 
 
 export const LINES = Object.freeze({
+ "intro-1": [
+  {
+   "who": "mossbeard",
+   "text": "Every night of my long life, the Lullaby Bell rang out from the Cloud Spire."
+  }
+ ],
+ "intro-2": [
+  {
+   "who": "mossbeard",
+   "text": "One note, and all of Underbough remembered. Every name, every song, every plum pie."
+  }
+ ],
+ "intro-3": [
+  {
+   "who": "mossbeard",
+   "text": "Then one night it did not ring. And the grey came creeping in from the edges. The Hush."
+  }
+ ],
+ "intro-4": [
+  {
+   "who": "mossbeard",
+   "text": "Where the Hush goes, folk forget. Their names. Their way home. Each other."
+  }
+ ],
+ "intro-5": [
+  {
+   "who": "mossbeard",
+   "text": "And me? Mossbeard, the oldest wizard in the valley. I slept right through it."
+  }
+ ],
  "look-burrow-hook": [
   {
    "who": "mossbeard",
@@ -739,6 +769,42 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "Listen to that. The whole land remembers. And look, colour. Everywhere."
+  }
+ ],
+ "end-hollow": [
+  {
+   "who": "burdock",
+   "text": "Mossbeard! I heard your name in the bell, plain as day. We all did. We will keep it safe for you."
+  }
+ ],
+ "end-wood": [
+  {
+   "who": "thistledown",
+   "text": "Mossbeard, the hound brought me a stick and wagged at your name. Even dogs remember now."
+  }
+ ],
+ "end-bridge": [
+  {
+   "who": "grimbold",
+   "text": "The bell has rung, and my watch is over. Mossbeard. That name I will not forget."
+  }
+ ],
+ "end-mire": [
+  {
+   "who": "gulp",
+   "text": "Hrrm. Mossbeard. Mossbeard. Best word I ever croaked."
+  }
+ ],
+ "end-hall": [
+  {
+   "who": "queen",
+   "text": "Mossbeard. A small name for so bright a light. The night will sing it."
+  }
+ ],
+ "end-home": [
+  {
+   "who": "mossbeard",
+   "text": "Home. Hat on its hook, kettle on. And I still know my name. Mossbeard. It has a nice ring to it."
   }
  ],
  "cast-glim-nothing": [

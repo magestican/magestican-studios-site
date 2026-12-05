@@ -5,7 +5,7 @@ import { ROOMS_LAYOUT, ROOM_ART, centre } from './rooms.js';
 import { TEXT } from './menuText.js';
 
 export function titleMenu(hasSave) {
-  return hasSave ? ['continue', 'startAgain', 'openSettings'] : ['start', 'openSettings'];
+  return hasSave ? ['continue', 'prologue', 'startAgain', 'openSettings'] : ['start', 'openSettings'];
 }
 
 
