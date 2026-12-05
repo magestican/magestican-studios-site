@@ -14,7 +14,7 @@ export const GOALS = Object.freeze([
   { id: 'spectacles', meet: [], rooms: ['burrow', 'hollow'], open: (s) => f(s, 'door-open') && !f(s, 'gave-spectacles') },
   { id: 'glowcap', meet: ['wood'], rooms: ['wood', 'hollow'], open: (s) => f(s, 'met-burdock') && !f(s, 'well-fed') && !f(s, 'note-root') },
   { id: 'grow-well', meet: ['hollow'], rooms: ['hollow'], open: (s) => f(s, 'well-fed') && !f(s, 'note-root') },
-  { id: 'oil', meet: ['bridge'], rooms: ['hollow', 'bridge'], open: (s) => f(s, 'met-burdock') && !f(s, 'oiled') },
+  { id: 'oil', meet: ['bridge'], rooms: ['hollow', 'bridge'], lies: (s) => (f(s, 'got-spur') ? [] : ['wood']), open: (s) => f(s, 'met-burdock') && !f(s, 'oiled') },
   { id: 'mend', meet: ['bridge'], rooms: ['bridge'], open: (s) => f(s, 'oiled') && !f(s, 'note-iron') },
   { id: 'ferry', meet: ['mire'], rooms: ['mire'], open: (s) => f(s, 'met-burdock') && !f(s, 'ferry') },
   { id: 'threads', meet: ['hall'], rooms: ['hall'], open: (s) => f(s, 'ferry') && !f(s, 'note-night') },
@@ -35,13 +35,16 @@ export function openGoals(s) {
 
 
 
+
+
 const seenBy = (s) => s.seen || [s.room];
 export function journalPages(s) {
   const been = seenBy(s);
   const open = GOALS.filter((g) => g.open(s));
   const met = open.filter((g) => g.meet.every((r) => been.includes(r)));
   const unseen = [...new Set(open.filter((g) => !met.includes(g)).flatMap((g) => g.meet.filter((r) => !been.includes(r))))];
-  return { here: met.filter((g) => g.rooms.includes(s.room)).map((g) => g.id), other: met.filter((g) => !g.rooms.includes(s.room)).map((g) => g.id), unseen };
+  const at = (g) => g.rooms.includes(s.room) || (g.lies?.(s) ?? []).includes(s.room);
+  return { here: met.filter(at).map((g) => g.id), other: met.filter((g) => !at(g)).map((g) => g.id), unseen };
 }
 
 export const hintId = (goal, tier) => `hint-${goal}-${tier}`;
