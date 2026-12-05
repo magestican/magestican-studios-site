@@ -16,7 +16,7 @@ export function sfxUrl(name, take, ext) {
 }
 
 let ext = null;
-function pickExt() {
+export function pickExt() {
   if (ext) return ext;
   try { ext = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'm4a'; } catch { ext = 'm4a'; }
   return ext;

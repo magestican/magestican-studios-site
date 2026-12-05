@@ -2,13 +2,61 @@
 
 
 
-import { isMuted, onMute } from './sfx.js';
+import { isMuted, onMute, SFX_TAKES, sfxUrl } from './sfx.js';
 
 
 
 
 
 export const ENV_TRIM = 0.75;
+
+
+
+
+
+
+export class EnvSfx {
+  constructor({ context, load, isMuted: muted, element, ext }) {
+    Object.assign(this, { context, load, muted, element, ext, takes: new Map() });
+  }
+
+  take(ctx, url) {
+    let p = this.takes.get(url);
+    if (!p) {
+      p = Promise.resolve(this.load(url)).then((buf) => new Promise((ok, bad) => {
+        const r = ctx.decodeAudioData(buf, ok, bad); 
+        r?.then?.(ok, bad);
+      }));
+      p.catch(() => this.takes.delete(url));
+      this.takes.set(url, p);
+    }
+    return p;
+  }
+
+  play(name, volume, rand = Math.random) {
+    const n = SFX_TAKES[name];
+    if (!n || this.muted()) return;
+    const ctx = this.context();
+    if (!ctx || ctx.state !== 'running') { this.element(name, rand, volume); return; }
+    const url = sfxUrl(name, 1 + Math.floor(rand() * n), this.ext());
+    this.take(ctx, url).then((buf) => {
+      if (this.muted()) return;
+      const gain = ctx.createGain();
+      gain.gain.value = volume;
+      gain.connect(ctx.destination);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(gain);
+      src.start(0);
+    }).catch(() => this.element(name, rand, volume));
+  }
+}
+
+export async function fetchBuffer(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${r.status} ${url}`);
+  return r.arrayBuffer();
+}
 
 export const BEDS = Object.freeze(['burrow', 'hollow', 'wood', 'bridge', 'mire', 'hall', 'edge']);
 

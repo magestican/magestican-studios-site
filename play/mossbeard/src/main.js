@@ -8,11 +8,11 @@ import { journalPages, hintId, liveTiers, openGoals, goalRoom, wayTo, FULL_TIER 
 import { itemArtUrl, memoryArtUrl } from './items.js';
 import { parseCheat, isDev } from './cheats.js';
 import { loadSave, writeSave, clearSave } from './save.js';
-import { playSfx, playMenu, isMuted, setMuted, loadMuted, onMute } from './sfx.js';
+import { playSfx, pickExt, playMenu, isMuted, setMuted, loadMuted, onMute } from './sfx.js';
 import { playCue, cueFor, duckMusic } from './music.js';
 import { Voice, VOICED, loadVoices } from './voice.js';
 import { Help, loadHelp, FULL_MS } from './help.js';
-import { playBed, bedFor, ENV_TRIM } from './ambience.js';
+import { playBed, bedFor, ENV_TRIM, EnvSfx, fetchBuffer } from './ambience.js';
 import { TEXT } from './menuText.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES, ringPlace } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
@@ -77,6 +77,8 @@ const ending = new Ending($, document, { isStill: () => still, isOn: () => scree
 
 
 const voice = new Voice({ on: loadVoices(store), isMuted, duck: duckMusic });
+
+const env = new EnvSfx({ context: () => voice.ctx, load: fetchBuffer, isMuted, element: playSfx, ext: pickExt });
 
 function say(id) {
   const ex = LINES[id];
@@ -256,7 +258,7 @@ let answeredAt = -Infinity;
 function wake(x, y) {
   const now = performance.now();
   const sound = now - answeredAt > 350 ? soundAt(s.room, x, y) ?? answerOf(s.room, x, y, WORLD_SFX) : null;
-  if (sound) { answeredAt = now; playSfx(sound, Math.random, 0.4 * ENV_TRIM); } 
+  if (sound) { answeredAt = now; env.play(sound, 0.4 * ENV_TRIM); } 
   if (still) return; 
   life.touch(x, y, now);
   pieces.touch(s.room, x, y, now);
@@ -503,7 +505,7 @@ function moveNpcs(now, look) {
   npcAt = now;
   const who = $('say').hidden ? null : $('who').dataset.who;
   const crossing = fauna?.draw(dt, look);
-  if (crossing && crossingHeard({ still, page: Boolean(panelKind) || !$('ring').hidden, speech: who !== null, hidden: document.hidden })) playSfx(crossing, Math.random, CROSSING_VOLUME);
+  if (crossing && crossingHeard({ still, page: Boolean(panelKind) || !$('ring').hidden, speech: who !== null, hidden: document.hidden })) env.play(crossing, CROSSING_VOLUME);
   for (const sp of npcSprites) sp.draw(dt, { ...look, talking: SPEAKS[sp.n.art] === who });
 }
 
