@@ -370,6 +370,24 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 
 
+.mb-row-map { display: block; padding: 4px 0 16px; }
+.mb-map { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.mb-map-road { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; opacity: 0.75; }
+.mb-map-road.mb-map-shut { stroke-dasharray: 1 8; opacity: 0.55; }
+
+.mb-map-disc { fill: #bfa678; }
+.mb-map-rim { fill: none; stroke: var(--ink); stroke-width: 2; }
+.mb-map-place:not(.mb-map-been) .mb-map-rim { stroke-dasharray: 3 4; opacity: 0.6; }
+.mb-map-ring { fill: none; stroke: var(--oxblood); stroke-width: 3; }
+.mb-map-mark { fill: #e0a93a; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+
+.mb-map-name { font-size: 14px; text-anchor: middle; fill: var(--ink); stroke: #e9d3a0; stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
+.mb-map-place:not(.mb-map-been) .mb-map-name { opacity: 0.6; font-style: italic; }
+.mb-map-here .mb-map-name { font-weight: 700; fill: var(--oxblood); }
+.mb-row p.mb-map-key { margin: 12px 0 0; font-size: 15px; font-style: italic; text-align: center; }
+
+
+
 .mb-panel-body { background: radial-gradient(60% 50% at 50% 50%, rgba(255, 206, 120, 0.5), transparent) 0 0 / 220% 180%,
   linear-gradient(160deg, var(--parch), var(--parch-dark)); animation: mb-enter 0.22s ease-out, mb-candle 13s ease-in-out infinite; }
 @keyframes mb-candle { 0%, 100% { background-position: 10% 25%, 0 0; } 35% { background-position: 46% 60%, 0 0; } 60% { background-position: 85% 40%, 0 0; } 80% { background-position: 55% 12%, 0 0; } }

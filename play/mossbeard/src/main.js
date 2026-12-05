@@ -14,6 +14,7 @@ import { Voice, VOICED, loadVoices } from './voice.js';
 import { Help, loadHelp, FULL_MS } from './help.js';
 import { playBed, bedFor, ENV_TRIM, EnvSfx, fetchBuffer } from './ambience.js';
 import { TEXT } from './menuText.js';
+import { mapOf, twoLines, MAP_BOX, MEDAL_R } from './mapPage.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES, ringPlace } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
@@ -690,6 +691,51 @@ $('btn-book').addEventListener('click', () => {
   panel('book', TEXT.book, rows);
 });
 
+
+
+
+
+const SVG = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, ...kids) {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  e.append(...kids);
+  return e;
+}
+function mapRow() {
+  const m = mapOf(s);
+  const at = Object.fromEntries(m.places.map((p) => [p.id, p]));
+  const here = m.places.find((p) => p.here);
+  const root = svg('svg', { viewBox: `0 0 ${MAP_BOX.w} ${MAP_BOX.h}`, class: 'mb-map', role: 'img',
+    'aria-label': `${TEXT.mapLabel}. ${TEXT.mapHere.replace('{name}', ROOM_ART[here.id].name)}` });
+  for (const r of m.roads) {
+    root.append(svg('line', { x1: at[r.a].px, y1: at[r.a].py, x2: at[r.b].px, y2: at[r.b].py, class: `mb-map-road ${r.open ? '' : 'mb-map-shut'}`, 'data-road': `${r.a}-${r.b}` }));
+  }
+  for (const p of m.places) {
+    const g = svg('g', { class: `mb-map-place ${p.been ? 'mb-map-been' : ''} ${p.here ? 'mb-map-here' : ''} ${p.todo ? 'mb-map-todo' : ''}`, 'data-place': p.id });
+    g.append(svg('circle', { cx: p.px, cy: p.py, r: MEDAL_R, class: 'mb-map-disc' }));
+    if (p.been) {
+      g.append(svg('clipPath', { id: `mb-map-clip-${p.id}` }, svg('circle', { cx: p.px, cy: p.py, r: MEDAL_R - 2 })));
+      g.append(svg('image', { href: `./assets/rooms/${p.id}.webp`, x: p.px - MEDAL_R * 1.78, y: p.py - MEDAL_R, width: MEDAL_R * 3.56, height: MEDAL_R * 2,
+        preserveAspectRatio: 'xMidYMid slice', 'clip-path': `url(#mb-map-clip-${p.id})` }));
+    }
+    g.append(svg('circle', { cx: p.px, cy: p.py, r: MEDAL_R, class: 'mb-map-rim' }));
+    if (p.here) g.append(svg('circle', { cx: p.px, cy: p.py, r: MEDAL_R + 5, class: 'mb-map-ring' }));
+    if (p.todo) g.append(svg('path', { d: `M${p.px + MEDAL_R - 6} ${p.py - MEDAL_R - 5} l7 9 l-7 9 l-7 -9 z`, class: 'mb-map-mark' }));
+    const name = svg('text', { x: p.px, y: p.py + MEDAL_R + 15, class: 'mb-map-name' });
+    twoLines(ROOM_ART[p.id].name).forEach((line, i) => { const t = svg('tspan', { x: p.px, dy: i ? 16 : 0 }); t.textContent = line; name.append(t); });
+    g.append(name);
+    root.append(g);
+  }
+  const d = document.createElement('div');
+  d.className = 'mb-row mb-row-map';
+  const key = document.createElement('p');
+  key.className = 'mb-map-key';
+  key.textContent = TEXT.mapKey;
+  d.append(root, key);
+  return d;
+}
+
 function showJournal(turn) {
   
   
@@ -705,7 +751,8 @@ function showJournal(turn) {
     const more = () => { hintTier[g] = t + 1; showJournal(true); voice.play(hintId(g, live[t]), 1); };
     return row(texts, [[TEXT.hint, t < live.length ? more : null]], 'mb-row-hint');
   };
-  const rows = here.length ? here.map(hintRow) : [row(TEXT.nothingHere, [], 'mb-row-quiet')];
+  
+  const rows = [...(here.length ? here.map(hintRow) : [row(TEXT.nothingHere, [], 'mb-row-quiet')]), mapRow()];
   if (other.length || unseen.length) rows.push(row(TEXT.otherPlaces, [], 'mb-row-head'), ...other.map(hintRow));
   if (unseen.length) {
     const names = unseen.map((r) => ROOM_ART[r].name);
