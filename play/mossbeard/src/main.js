@@ -18,6 +18,7 @@ import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, 
 import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
 import { PROPS, drawProps } from './props.js';
+import { greyOf } from './hush.js';
 import { HeroSprite, heroFrame, heroBox, camTarget, camStep } from './hero.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
@@ -471,8 +472,7 @@ function moveNpcs(now, look) {
 
 
 function greyNow() {
-  if (s.flags.includes('bell-rung')) return 0;
-  return Math.min(0.75, s.spent.length * 0.11 + (s.room === 'edge' || s.room === 'spire' ? 0.2 : 0));
+  return greyOf(s); 
 }
 
 function render() {
