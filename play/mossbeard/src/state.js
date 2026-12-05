@@ -8,7 +8,7 @@
 import { RULES, EXITS, HOTSPOTS, MEMORIES, SPENDABLE, START_ROOM, TOUCH_SFX } from './world.js';
 
 export function newState() {
-  return { room: START_ROOM, inv: [], flags: [], spells: [], spent: [], restored: 0 };
+  return { room: START_ROOM, inv: [], flags: [], spells: [], spent: [], restored: 0, seen: [START_ROOM] };
 }
 
 const has = (s, item) => s.inv.includes(item);
@@ -30,7 +30,7 @@ function condHolds(s, c = {}) {
 }
 
 function clone(s) {
-  return { room: s.room, inv: [...s.inv], flags: [...s.flags], spells: [...s.spells], spent: [...s.spent], restored: s.restored };
+  return { room: s.room, inv: [...s.inv], flags: [...s.flags], spells: [...s.spells], spent: [...s.spent], restored: s.restored, seen: [...(s.seen || [s.room])] };
 }
 
 function apply(s, fx) {
@@ -72,6 +72,7 @@ function decide(s, a) {
     if (!e.open) return { state: s, line: `blocked-${s.room}-${a.to}`, ok: false };
     const n = clone(s);
     n.room = a.to;
+    if (!n.seen.includes(a.to)) n.seen.push(a.to); 
     return { state: n, line: null, ok: true, sfx: EXITS.find((x) => x.from === s.room && x.to === a.to)?.sfx };
   }
   if (a.verb === 'restore') return restore(s, a.memory);
@@ -134,6 +135,7 @@ export function deserialize(text) {
   try {
     const o = JSON.parse(text);
     if (!o || typeof o.room !== 'string' || !Array.isArray(o.inv)) return null;
-    return { room: o.room, inv: o.inv, flags: o.flags || [], spells: o.spells || [], spent: o.spent || [], restored: o.restored || 0 };
+    return { room: o.room, inv: o.inv, flags: o.flags || [], spells: o.spells || [], spent: o.spent || [], restored: o.restored || 0,
+      seen: Array.isArray(o.seen) ? o.seen : [...new Set([START_ROOM, o.room])] }; 
   } catch { return null; }
 }

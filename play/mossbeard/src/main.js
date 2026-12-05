@@ -565,9 +565,11 @@ function row(label, actions, cls = '', img = null) {
     pic.height = 64;
     d.append(pic);
   }
-  const p = document.createElement('p');
-  p.textContent = label;
-  d.append(p);
+  for (const words of [].concat(label)) { 
+    const p = document.createElement('p');
+    p.textContent = words;
+    d.append(p);
+  }
   for (const [text, fn] of actions) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -604,14 +606,20 @@ $('btn-book').addEventListener('click', () => {
 
 function showJournal(turn) {
   
-  const { here, other } = journalPages(s);
+  
+  const { here, other, unseen } = journalPages(s);
   const hintRow = (g) => {
     const t = hintTier[g] || 1;
-    const text = LINES[hintId(g, t)]?.[0]?.text || '';
-    return row(text, [[TEXT.hint, t < 3 ? () => { hintTier[g] = t + 1; showJournal(true); } : null]]);
+    const texts = [1, 2, 3].slice(0, t).map((n) => LINES[hintId(g, n)]?.[0]?.text || '');
+    return row(texts, [[TEXT.hint, t < 3 ? () => { hintTier[g] = t + 1; showJournal(true); } : null]], 'mb-row-hint');
   };
   const rows = here.length ? here.map(hintRow) : [row(TEXT.nothingHere, [], 'mb-row-quiet')];
-  if (other.length) rows.push(row(TEXT.otherPlaces, [], 'mb-row-head'), ...other.map(hintRow));
+  if (other.length || unseen.length) rows.push(row(TEXT.otherPlaces, [], 'mb-row-head'), ...other.map(hintRow));
+  if (unseen.length) {
+    const names = unseen.map((r) => ROOM_ART[r].name);
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+    rows.push(row(TEXT.notBeen.replace('{places}', list), [], 'mb-row-quiet'));
+  }
   panel('journal', TEXT.journal, rows, turn);
 }
 $('btn-journal').addEventListener('click', () => { help.asked(); showJournal(false); });

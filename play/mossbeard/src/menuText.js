@@ -60,6 +60,7 @@ export const TEXT = Object.freeze({
   helpLights: "The small lights show what you can touch. The Journal has a hint.",
   emptyHat: "Nothing in it yet.",
   nothingHere: "Nothing left to do here.",
+  notBeen: "I have not been to {places} yet.",
   memoriesLeft: "You can still spend {n} of your memories.",
   ending: "Underbough remembers itself. And Mossbeard still knows who he is.",
   credits: "A Magestican Studios game. Art by Magestican Artist, music and voice by Magestican Records.",
