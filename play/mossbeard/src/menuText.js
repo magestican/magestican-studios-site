@@ -58,6 +58,7 @@ export const TEXT = Object.freeze({
   wipeWarning: "Your story so far will be forgotten, and cannot be fetched back.",
   helpJournal: "Not sure what to do? The Journal has a hint.",
   helpLights: "The small lights show what you can touch. The Journal has a hint.",
+  helpFuller: "Still stuck? The Journal now says who and where to go.",
   emptyHat: "Nothing in it yet.",
   nothingHere: "Nothing left to do here.",
   notBeen: "I have not been to {places} yet.",

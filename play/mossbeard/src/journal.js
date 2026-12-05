@@ -54,14 +54,66 @@ export const hintId = (goal, tier) => `hint-${goal}-${tier}`;
 
 export const STALE = Object.freeze({
   'hat-2': ['stool-moved'],
+  'hat-4': ['stool-moved'],
   'glowcap-2': ['fed-hound'],
   'glowcap-3': ['got-glowcap'],
+  'glowcap-4': ['fed-hound'],
   'grow-well-2': ['gave-spectacles'],
+  'grow-well-4': ['gave-spectacles'],
   'oil-2': ['got-spur'],
+  'oil-4': ['got-spur'],
   'mend-2': ['knows-mend'],
+  'mend-4': ['knows-mend'],
   'threads-2': ['got-scissors'],
+  'threads-4': ['got-scissors'],
   'vine-2': ['stone-root', 'stone-iron', 'stone-night'],
 });
 
 
-export const liveTiers = (s, goal) => [1, 2, 3].filter((t) => !(STALE[`${goal}-${t}`] ?? [null]).every((x) => x !== null && f(s, x)));
+
+
+
+export const FULL_TIER = 4;
+
+
+export const liveTiers = (s, goal, full = false) => [1, 2, 3, ...(full ? [FULL_TIER] : [])]
+  .filter((t) => !(STALE[`${goal}-${t}`] ?? [null]).every((x) => x !== null && f(s, x)));
+
+
+
+export function goalRoom(s, goal) {
+  switch (goal) {
+    case 'hat': case 'door': return 'burrow';
+    case 'burdock': return 'hollow';
+    case 'spectacles': return h(s, 'spectacles') ? 'hollow' : 'burrow';
+    case 'glowcap': return h(s, 'glowcap') ? 'hollow' : f(s, 'fed-hound') || h(s, 'pie') ? 'wood' : 'burrow';
+    case 'grow-well': return f(s, 'gave-spectacles') || h(s, 'spectacles') ? 'hollow' : 'burrow';
+    case 'oil': return h(s, 'oil') ? 'bridge' : h(s, 'spur') ? 'hollow' : 'wood';
+    case 'mend': return f(s, 'knows-mend') ? 'bridge' : 'hollow';
+    case 'ferry': return 'mire';
+    case 'threads': return h(s, 'scissors') || f(s, 'queen-free') ? 'hall' : 'hollow';
+    case 'stones': case 'vine': return 'edge';
+    default: return 'spire';
+  }
+}
+
+
+export function wayTo(from, to, layout) {
+  if (from === to) return null;
+  const back = { [from]: null };
+  const q = [from];
+  while (q.length) {
+    const r = q.shift();
+    for (const n of Object.keys(layout[r]?.exits ?? {})) {
+      if (n in back) continue;
+      back[n] = r;
+      if (n === to) {
+        let step = n;
+        while (back[step] !== from) step = back[step];
+        return step;
+      }
+      q.push(n);
+    }
+  }
+  return null;
+}

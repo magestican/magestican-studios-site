@@ -58,9 +58,11 @@ export const CUES = Object.freeze({
 export const cueSrc = (art) => `./assets/exits/${art}/${art}.webp`;
 
 
-export function drawCues(room, doc, stageW, stageH) {
+
+
+export function drawCues(room, doc, stageW, stageH, guide = null) {
   const pct = (v, of) => `${(v / of) * 100}%`;
-  return Object.values(CUES[room] ?? {}).map((c) => {
+  return Object.entries(CUES[room] ?? {}).flatMap(([to, c]) => {
     const img = doc.createElement('img');
     img.alt = '';
     img.src = cueSrc(c.art);
@@ -68,6 +70,14 @@ export function drawCues(room, doc, stageW, stageH) {
     img.className = `mb-cue mb-cue-${c.life}${c.top ? ' mb-cue-top' : ''}`;
     Object.assign(img.style, { left: pct(c.x - c.w / 2, stageW), top: pct(c.foot - c.h, stageH), width: pct(c.w, stageW),
       height: pct(c.h, stageH), zIndex: String(Math.round(c.foot)) });
-    return img;
+    img.dataset.to = to;
+    if (to !== guide) return [img];
+    const glow = doc.createElement('div');
+    glow.className = 'mb-cue-guide';
+    glow.dataset.to = to;
+    const pad = Math.max(c.w * 1.6, 110); 
+    Object.assign(glow.style, { left: pct(c.x - c.w / 2 - pad / 2, stageW), top: pct(c.foot - c.h - pad / 2, stageH),
+      width: pct(c.w + pad, stageW), height: pct(c.h + pad, stageH), zIndex: String(Math.round(c.foot) - 1) });
+    return [glow, img];
   });
 }

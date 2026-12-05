@@ -4,14 +4,14 @@ import { newState, act, exitsFrom } from './state.js';
 import { HAND, MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
 import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre, exitDir } from './rooms.js';
 import { LINES } from './lines.js';
-import { journalPages, hintId, liveTiers } from './journal.js';
+import { journalPages, hintId, liveTiers, openGoals, goalRoom, wayTo, FULL_TIER } from './journal.js';
 import { itemArtUrl, memoryArtUrl } from './items.js';
 import { parseCheat, isDev } from './cheats.js';
 import { loadSave, writeSave, clearSave } from './save.js';
 import { playSfx, playMenu, isMuted, setMuted, loadMuted, onMute } from './sfx.js';
 import { playCue, cueFor, duckMusic } from './music.js';
 import { Voice, loadVoices } from './voice.js';
-import { Help, loadHelp } from './help.js';
+import { Help, loadHelp, FULL_MS } from './help.js';
 import { playBed, bedFor, ENV_TRIM } from './ambience.js';
 import { TEXT } from './menuText.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES, ringPlace } from './menus.js';
@@ -19,7 +19,6 @@ import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
 import { PROPS, drawProps } from './props.js';
 import { greyOf } from './hush.js';
-import { drawCues } from './exitCues.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { HeroSprite, heroFrame, heroBox, camTarget, camStep } from './hero.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
@@ -61,6 +60,11 @@ const pieces = new Pieces($('pieces'), () => document.createElement('img'), docu
 const titlePieces = new Pieces($('title-lights'), () => document.createElement('img'), document);
 const lights = new Lights(document);
 const hintTier = {};
+
+
+
+const fuller = new Set();
+const guided = new Set();
 const queue = [];
 let screen = 'title'; 
 let panelKind = null; 
@@ -104,13 +108,15 @@ $('say').addEventListener('click', next);
 
 
 const help = new Help(loadHelp(store));
+
+if (cheat && new URLSearchParams(search).get('stuck') === '1') help.stuckFor(FULL_MS, s);
 let helpShown = '';
 function drawHelp({ step, note }) {
   const key = `${step}:${note}`;
   if (key === helpShown) return;
   helpShown = key;
   $('helpnote').hidden = !note;
-  if (note) $('helpnote').textContent = note > 1 ? TEXT.helpLights : TEXT.helpJournal;
+  if (note) $('helpnote').textContent = note > 2 ? TEXT.helpFuller : note > 1 ? TEXT.helpLights : TEXT.helpJournal;
   $('btn-journal').classList.toggle('mb-tool-lit', note > 0);
   $('spots').classList.toggle('mb-spots-lit', step > 1);
 }
@@ -325,6 +331,7 @@ function closeRing() {
 }
 
 
+let shownGuide = null;
 function drawSpots() {
   const had = $('spots').contains(document.activeElement);
   $('spots').replaceChildren(...targetsInOrder(s.room).map(({ kind, id, poly, x }) => {
@@ -343,8 +350,25 @@ function drawSpots() {
     if (kind === 'exit') {
       
       
+      
       b.classList.add('mb-spot-exit');
       b.dataset.dir = exitDir(poly);
+      b.dataset.to = id;
+      if (id === shownGuide) b.classList.add('mb-exit-guided'); 
+      const tag = document.createElement('span');
+      tag.classList.add('mb-exit-tag');
+      tag.textContent = ROOM_ART[id].name.replace(/^The /, ''); 
+      const [cx, cy] = centre(poly);
+      const x1 = Math.max(...xs);
+      const w = x1 - x0;
+      const h = Math.max(...ys) - y0;
+      
+      const align = cx < STAGE_W / 3 ? 'start' : cx > (STAGE_W * 2) / 3 ? 'end' : 'mid';
+      tag.dataset.align = align;
+      const ax = align === 'start' ? Math.max(x0, 12) : align === 'end' ? Math.min(x1, STAGE_W - 12) : cx;
+      tag.style.left = `${((ax - x0) / w) * 100}%`;
+      tag.style.top = `${((Math.min(Math.max(cy, 24), STAGE_H - 24) - y0) / h) * 100}%`;
+      b.append(tag);
     }
     b.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -443,6 +467,7 @@ function tick() {
     pieces.draw(s.room, now, look, (ctx, k) => lights.draw(ctx, k, s.room, now / 1000, lit));
     moveNpcs(now, look);
     drawHelp(help.tick(now, s, !panelKind && $('say').hidden && $('ring').hidden && !walk));
+    if (help.full()) for (const g of openGoals(s)) fuller.add(g);
   }
   requestAnimationFrame(tick);
 }
@@ -497,14 +522,16 @@ function render() {
     paint.src = src;
     life.enter(s.room, paint);
     drawNpcs();
+    shownGuide = guideTo();
     drawSpots();
     if (!still) paint.animate?.([{ opacity: 0 }, { opacity: 1 }], 220);
   }
   const seen = [...s.flags, ...s.inv.map((i) => `inv:${i}`)]; 
+  if (guideTo() !== shownGuide) { shownGuide = guideTo(); drawSpots(); }
   const things = `${s.room}:${seen.join()}`;
   if ($('props').dataset.now !== things) {
     $('props').dataset.now = things;
-    $('props').replaceChildren(...drawProps(s.room, seen, document, STAGE_W, STAGE_H), ...drawCues(s.room, document, STAGE_W, STAGE_H));
+    $('props').replaceChildren(...drawProps(s.room, seen, document, STAGE_W, STAGE_H)); 
     $('props-front').replaceChildren(...drawProps(s.room, seen, document, STAGE_W, STAGE_H, true));
     const img = $('props').querySelector?.('.mb-prop-float');
     raft = img ? { el: img, n: PROPS.mire.find((p) => p.float) } : null;
@@ -641,10 +668,14 @@ function showJournal(turn) {
   const { here, other, unseen } = journalPages(s);
   const hintRow = (g) => {
     
-    const live = liveTiers(s, g);
+    
+    const live = liveTiers(s, g, fuller.has(g));
     const t = Math.min(hintTier[g] || 1, live.length);
+    if (live.slice(0, t).includes(FULL_TIER)) guided.add(g);
     const texts = live.slice(0, t).map((n) => LINES[hintId(g, n)]?.[0]?.text || '');
-    return row(texts, [[TEXT.hint, t < live.length ? () => { hintTier[g] = t + 1; showJournal(true); } : null]], 'mb-row-hint');
+    
+    const more = () => { hintTier[g] = t + 1; showJournal(true); voice.play(hintId(g, live[t]), 1); };
+    return row(texts, [[TEXT.hint, t < live.length ? more : null]], 'mb-row-hint');
   };
   const rows = here.length ? here.map(hintRow) : [row(TEXT.nothingHere, [], 'mb-row-quiet')];
   if (other.length || unseen.length) rows.push(row(TEXT.otherPlaces, [], 'mb-row-head'), ...other.map(hintRow));
@@ -654,6 +685,17 @@ function showJournal(turn) {
     rows.push(row(TEXT.notBeen.replace('{places}', list), [], 'mb-row-quiet'));
   }
   panel('journal', TEXT.journal, rows, turn);
+  render();
+}
+
+function guideTo() {
+  const open = openGoals(s);
+  for (const g of guided) {
+    if (!open.includes(g)) continue;
+    const to = wayTo(s.room, goalRoom(s, g), ROOMS_LAYOUT);
+    if (to) return to;
+  }
+  return null;
 }
 $('btn-journal').addEventListener('click', () => { help.asked(); showJournal(false); });
 
@@ -715,6 +757,8 @@ function resetStory() {
   $('say').hidden = true;
   voice.stop();
   for (const k of Object.keys(hintTier)) delete hintTier[k];
+  fuller.clear();
+  guided.clear();
   if (walk) clearTimeout(walk.timer);
   walk = null;
   castAt = null;

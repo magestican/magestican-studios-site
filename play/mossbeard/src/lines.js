@@ -981,6 +981,12 @@ export const LINES = Object.freeze({
    "text": "Push the stool under the hook, then take the spell hat."
   }
  ],
+ "hint-hat-4": [
+  {
+   "who": "mossbeard",
+   "text": "Push my stool across the floor until it stands under the hook. Then climb up and take my spell hat."
+  }
+ ],
  "hint-door-1": [
   {
    "who": "mossbeard",
@@ -997,6 +1003,12 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "Cast Glim on the candle."
+  }
+ ],
+ "hint-door-4": [
+  {
+   "who": "mossbeard",
+   "text": "The candle stands by my round door. Open my Book and cast Glim on it."
   }
  ],
  "hint-burdock-1": [
@@ -1017,6 +1029,12 @@ export const LINES = Object.freeze({
    "text": "Talk to Burdock in the Hollow."
   }
  ],
+ "hint-burdock-4": [
+  {
+   "who": "mossbeard",
+   "text": "Walk out of my round door into Gnome Hollow. Burdock is the old gnome on the bench under the oak."
+  }
+ ],
  "hint-spectacles-1": [
   {
    "who": "mossbeard",
@@ -1033,6 +1051,12 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "Take the spectacles from my shelf and give them to Burdock."
+  }
+ ],
+ "hint-spectacles-4": [
+  {
+   "who": "mossbeard",
+   "text": "His spectacles sit on the shelf in my burrow, back past the milestone. Take them and give them to Burdock."
   }
  ],
  "hint-glowcap-1": [
@@ -1053,6 +1077,12 @@ export const LINES = Object.freeze({
    "text": "Give my plum pie to the hound, take a glowcap and drop it in the well."
   }
  ],
+ "hint-glowcap-4": [
+  {
+   "who": "mossbeard",
+   "text": "The Bramble Hound waits in the Whistling Wood, through the two bent saplings. Bring him the plum pie from my oven, then drop a glowcap in the well."
+  }
+ ],
  "hint-grow-well-1": [
   {
    "who": "mossbeard",
@@ -1069,6 +1099,12 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "Cast Grow on the well."
+  }
+ ],
+ "hint-grow-well-4": [
+  {
+   "who": "mossbeard",
+   "text": "Give Burdock his spectacles from my shelf, and he will teach me Grow. Then cast Grow on the well in the Hollow."
   }
  ],
  "hint-oil-1": [
@@ -1089,6 +1125,12 @@ export const LINES = Object.freeze({
    "text": "Take the spur from the leaves, give it to Thistledown, and oil the knight."
   }
  ],
+ "hint-oil-4": [
+  {
+   "who": "mossbeard",
+   "text": "The silver spur lies in the leaves of the Whistling Wood. Trade it to Thistledown in the Hollow, then oil the knight past the signpost."
+  }
+ ],
  "hint-mend-1": [
   {
    "who": "mossbeard",
@@ -1105,6 +1147,12 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "Talk to Thistledown, then cast Mend on the shield."
+  }
+ ],
+ "hint-mend-4": [
+  {
+   "who": "mossbeard",
+   "text": "Ask Thistledown in the Hollow to teach me Mend. Then go back past the signpost and mend Sir Grimbold's shield."
   }
  ],
  "hint-ferry-1": [
@@ -1125,6 +1173,12 @@ export const LINES = Object.freeze({
    "text": "Cast Glim on the mire lantern."
   }
  ],
+ "hint-ferry-4": [
+  {
+   "who": "mossbeard",
+   "text": "Old Gulp is the frog in Lantern Mire, down past the lantern on its stake. Cast Glim on the cold lantern on the mire post."
+  }
+ ],
  "hint-threads-1": [
   {
    "who": "mossbeard",
@@ -1141,6 +1195,12 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "Cut the threads with the scissors, then take the Night note."
+  }
+ ],
+ "hint-threads-4": [
+  {
+   "who": "mossbeard",
+   "text": "Thistledown in the Hollow gives silver scissors once I know Mend. The Moth Queen is in her Hall, through the mossy arch across the Mire."
   }
  ],
  "hint-stones-1": [
@@ -1161,6 +1221,12 @@ export const LINES = Object.freeze({
    "text": "Use each note on the stones."
   }
  ],
+ "hint-stones-4": [
+  {
+   "who": "mossbeard",
+   "text": "Climb the mossy steps from the Hollow up to the Hush Edge. Use each note from my hat on the standing stones."
+  }
+ ],
  "hint-vine-1": [
   {
    "who": "mossbeard",
@@ -1177,6 +1243,12 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "Cast Grow on the vine."
+  }
+ ],
+ "hint-vine-4": [
+  {
+   "who": "mossbeard",
+   "text": "Root comes from the well, Iron from the shield, Night from the Moth Queen. When all three stones sing, cast Grow on the vine."
   }
  ],
  "hint-hush-1": [
@@ -1197,6 +1269,12 @@ export const LINES = Object.freeze({
    "text": "Talk to the Hush."
   }
  ],
+ "hint-hush-4": [
+  {
+   "who": "mossbeard",
+   "text": "Climb up from the top of the Hush Edge to the Cloud Spire. Talk to the Hush, the grey shape in the mist."
+  }
+ ],
  "hint-restore-1": [
   {
    "who": "mossbeard",
@@ -1215,6 +1293,12 @@ export const LINES = Object.freeze({
    "text": "Open the book and give them back from the top down."
   }
  ],
+ "hint-restore-4": [
+  {
+   "who": "mossbeard",
+   "text": "Open my Memory Book here at the Spire. Take back each memory from the top, one at a time."
+  }
+ ],
  "hint-name-1": [
   {
    "who": "mossbeard",
@@ -1231,6 +1315,12 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "Give my name to the bell."
+  }
+ ],
+ "hint-name-4": [
+  {
+   "who": "mossbeard",
+   "text": "My name is the last thing in my hat. Give it to the bell on the Cloud Spire."
   }
  ]
 });
