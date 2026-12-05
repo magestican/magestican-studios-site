@@ -74,6 +74,8 @@ function say(id) {
   const ex = LINES[id];
   if (!ex) return;
   ex.forEach((l, i) => queue.push({ ...l, id, n: i + 1 }));
+  
+  for (const l of queue) if (l.who === 'mossbeard' || l.who === 'hush') voice.prefetch(l.id, l.n);
   if ($('say').hidden) next();
 }
 
@@ -796,6 +798,10 @@ function pollPad() {
   if (now) requestAnimationFrame(pollPad);
 }
 addEventListener('gamepadconnected', () => { if (!padBefore) pollPad(); });
+
+
+
+for (const e of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(e, () => voice.unlock(), { capture: true, passive: true });
 
 
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (screen === 'title') { playCue(cueFor('title')); playBed(bedFor('title')); } }, { once: true });
