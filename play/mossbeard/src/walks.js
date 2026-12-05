@@ -47,7 +47,7 @@ export const WALKS = Object.freeze({
       ['road', 'behind'], ['behind', 'square'], ['square', 'back'], ['back', 'street'], ['street', 'away']],
     spots: {
       burdock: ['west'], stall: ['road'], thistledown: ['road', 'square'], well: ['square'], 'spire-view': ['front', 'street'],
-      children: ['back'], emberwing: ['square'],
+      children: ['back'], emberwing: ['square'], pots: ['west'],
     },
     exits: {
       burrow: { at: 'hut', into: 'west' }, wood: { at: 'woods', into: 'road' }, bridge: { at: 'out', into: 'step2' },

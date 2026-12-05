@@ -249,6 +249,86 @@ export const LINES = Object.freeze({
    "text": "An oil can. For squeaky doors and squeakier knights, I expect."
   }
  ],
+ "thistle-oil-button": [
+  {
+   "who": "thistledown",
+   "text": "A button? Brass, and polished by a bird. It will do. Have my oil can."
+  },
+  {
+   "who": "mossbeard",
+   "text": "An oil can for a button. Some squeaky knight will thank that jackdaw."
+  }
+ ],
+ "thistle-oil-scissors": [
+  {
+   "who": "thistledown",
+   "text": "My own scissors back? Cheek. Still, silver is silver. Have the oil can."
+  },
+  {
+   "who": "mossbeard",
+   "text": "An oil can. Now, what else do I own that is sharp?"
+  }
+ ],
+ "thistle-spectacles-no": [
+  {
+   "who": "thistledown",
+   "text": "Those are Burdock's, and he is blind as a mole without them. Take them to him."
+  }
+ ],
+ "thistle-extra-spur": [
+  {
+   "who": "thistledown",
+   "text": "Another shiny thing? A spur! I shall hang it over the stall for luck."
+  },
+  {
+   "who": "mossbeard",
+   "text": "It looks better up there than in my hat."
+  }
+ ],
+ "thistle-extra-button": [
+  {
+   "who": "thistledown",
+   "text": "A button too? It goes on my best coat. You may have a smile for it."
+  },
+  {
+   "who": "mossbeard",
+   "text": "A smile from Thistledown. I have known her sixty years and seen two."
+  }
+ ],
+ "thistle-extra-scissors": [
+  {
+   "who": "thistledown",
+   "text": "My scissors, home again, and no blood on them. Well cut, wizard."
+  },
+  {
+   "who": "mossbeard",
+   "text": "She very nearly said thank you."
+  }
+ ],
+ "oil-stall": [
+  {
+   "who": "mossbeard",
+   "text": "One drop on her squeaking sign. It hushes, and she pretends not to notice."
+  }
+ ],
+ "look-hollow-pots": [
+  {
+   "who": "mossbeard",
+   "text": "Cracked pots, waiting for Thistledown to mend them. Something winks in the bottom one."
+  }
+ ],
+ "take-button": [
+  {
+   "who": "mossbeard",
+   "text": "A brass button, bright as a new penny. Some jackdaw hid it here and forgot."
+  }
+ ],
+ "use-hollow-pots": [
+  {
+   "who": "mossbeard",
+   "text": "Only cracks and cobwebs now. The jackdaw has nothing more to hide."
+  }
+ ],
  "use-hollow-thistledown": [
   {
    "who": "thistledown",
@@ -265,6 +345,12 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "I drop a pebble. Clack. Nothing down there but dust."
+  }
+ ],
+ "button-well": [
+  {
+   "who": "mossbeard",
+   "text": "I drop the button in and make a wish. Plink. I am not telling what I wished."
   }
  ],
  "well-glowcap": [
@@ -309,6 +395,12 @@ export const LINES = Object.freeze({
    "text": "They are busy. Grown-up wizards are very boring to children."
   }
  ],
+ "pie-children": [
+  {
+   "who": "mossbeard",
+   "text": "One slice each, and the toad gets the crumbs. Now I am the best wizard alive."
+  }
+ ],
  "look-hollow-emberwing": [
   {
    "who": "mossbeard",
@@ -337,6 +429,18 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "Nice hound. Large hound. I will keep my hands to myself."
+  }
+ ],
+ "scissors-hound": [
+  {
+   "who": "mossbeard",
+   "text": "Snip. One briar out of his ear. He thumps his tail and the whole wood shakes."
+  }
+ ],
+ "scissors-hound-growl": [
+  {
+   "who": "mossbeard",
+   "text": "He growls at the scissors. Feed a hound first and barber him after."
   }
  ],
  "hound-pie": [
@@ -449,6 +553,22 @@ export const LINES = Object.freeze({
    "text": "I swore to keep the bridge until the bell rang. I remember now. Take the Iron note."
   }
  ],
+ "spectacles-shield": [
+  {
+   "who": "mossbeard",
+   "text": "Through Burdock's spectacles the moss has letters. 'Until the bell rings', and then only crack."
+  }
+ ],
+ "spur-grimbold": [
+  {
+   "who": "mossbeard",
+   "text": "Your spur, Sir Grimbold. It was lying in the leaves of the wood."
+  },
+  {
+   "who": "grimbold",
+   "text": "My spur! I lost it the night the bell stopped. Now I am a whole knight again."
+  }
+ ],
  "look-bridge-gorge": [
   {
    "who": "mossbeard",
@@ -507,6 +627,12 @@ export const LINES = Object.freeze({
    "text": "I am keeping my fingers. Thank you."
   }
  ],
+ "glowcap-water": [
+  {
+   "who": "mossbeard",
+   "text": "I hold the glowcap over the water. A hundred pale eyes look up, then politely away."
+  }
+ ],
  "look-mire-lumen": [
   {
    "who": "mossbeard",
@@ -557,6 +683,16 @@ export const LINES = Object.freeze({
   {
    "who": "queen",
    "text": "Free. Take the Night note, little wizard. It was the last song I had."
+  }
+ ],
+ "cut-threads-spur": [
+  {
+   "who": "mossbeard",
+   "text": "No scissors, so I saw with the spur. The threads part, and the spur snaps."
+  },
+  {
+   "who": "queen",
+   "text": "Free, and by a knight's spur. Take the Night note, little wizard. It was my last song."
   }
  ],
  "look-hall-note-night": [
@@ -861,6 +997,12 @@ export const LINES = Object.freeze({
    "text": "I am not cutting that. Scissors are for things that should not be tied."
   }
  ],
+ "use-button-nothing": [
+  {
+   "who": "mossbeard",
+   "text": "It is only a button. It wants a magpie, or a wishing well."
+  }
+ ],
  "use-root-nothing": [
   {
    "who": "mossbeard",
@@ -900,7 +1042,7 @@ export const LINES = Object.freeze({
  "item-spur": [
   {
    "who": "mossbeard",
-   "text": "A silver spur. Shiny. Thistledown loves shiny things."
+   "text": "A silver spur, shiny, with a wheel of sharp points. Thistledown loves shiny things."
   }
  ],
  "item-oil": [
@@ -919,6 +1061,12 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "Silver scissors. They cut what ought not be tied."
+  }
+ ],
+ "item-button": [
+  {
+   "who": "mossbeard",
+   "text": "A jackdaw's button. Shiny, and good for little else."
   }
  ],
  "item-root": [
@@ -991,6 +1139,12 @@ export const LINES = Object.freeze({
   {
    "who": "mossbeard",
    "text": "Someone's laugh. Someone dear. I cannot hear it anymore."
+  }
+ ],
+ "keep-it": [
+  {
+   "who": "mossbeard",
+   "text": "Not this one. I shall want it yet."
   }
  ],
  "no-hat": [
@@ -1188,13 +1342,13 @@ export const LINES = Object.freeze({
  "hint-oil-3": [
   {
    "who": "mossbeard",
-   "text": "Take the spur from the leaves, give it to Thistledown, and oil the knight."
+   "text": "Give Thistledown one shiny thing for her oil can, then oil the knight."
   }
  ],
  "hint-oil-4": [
   {
    "who": "mossbeard",
-   "text": "The silver spur lies in the leaves of the Whistling Wood. Trade it to Thistledown in the Hollow, then oil the knight past the signpost."
+   "text": "A silver spur lies in the leaves of the Whistling Wood, and a button winks among the pots in the Hollow. Trade one to Thistledown, then oil the knight past the signpost."
   }
  ],
  "hint-mend-1": [
@@ -1260,7 +1414,7 @@ export const LINES = Object.freeze({
  "hint-threads-3": [
   {
    "who": "mossbeard",
-   "text": "Cut the threads with the scissors, then take the Night note."
+   "text": "Cut the threads with something sharp, then take the Night note."
   }
  ],
  "hint-threads-4": [

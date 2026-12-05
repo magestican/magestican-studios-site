@@ -40,9 +40,37 @@ export const EXITS = Object.freeze([
 
 
 
+
+
+
+
+export const SIDES = Object.freeze(['west', 'east', 'north', 'north-left', 'north-right', 'south', 'up', 'down']);
+export const WAY_KINDS = Object.freeze(['door', 'road', 'path', 'lane', 'steps', 'raft', 'landing', 'vine', 'stair']);
+const OPPOSITE = Object.freeze({ west: 'east', east: 'west', north: 'south', south: 'north', up: 'down', down: 'up' });
+
+export const oppositeSide = (side) => OPPOSITE[side.replace(/-(left|right)$/, '')];
+
+export const WAYS = Object.freeze([
+  { from: 'burrow', to: 'hollow', side: 'east', kind: 'door' },
+  { from: 'hollow', to: 'burrow', side: 'west', kind: 'door' },
+  { from: 'hollow', to: 'wood', side: 'north-left', kind: 'path' },
+  { from: 'wood', to: 'hollow', side: 'south', kind: 'path' },
+  { from: 'hollow', to: 'bridge', side: 'north-right', kind: 'lane' },
+  { from: 'bridge', to: 'hollow', side: 'south', kind: 'lane' },
+  { from: 'hollow', to: 'mire', side: 'south', kind: 'steps' },
+  { from: 'mire', to: 'hollow', side: 'north', kind: 'steps' },
+  { from: 'mire', to: 'hall', side: 'east', kind: 'raft' },
+  { from: 'hall', to: 'mire', side: 'west', kind: 'landing' },
+  { from: 'hollow', to: 'edge', side: 'east', kind: 'road' },
+  { from: 'edge', to: 'hollow', side: 'west', kind: 'road' },
+  { from: 'edge', to: 'spire', side: 'up', kind: 'vine' },
+]);
+
+
+
 export const HOTSPOTS = Object.freeze({
   burrow: ['hook', 'stool', 'shelf', 'oven', 'candle', 'door'],
-  hollow: ['burdock', 'stall', 'thistledown', 'well', 'spire-view', 'children', 'emberwing'],
+  hollow: ['burdock', 'stall', 'thistledown', 'well', 'spire-view', 'children', 'emberwing', 'pots'],
   wood: ['hound', 'stump', 'leaves', 'trees'],
   bridge: ['grimbold', 'shield', 'gorge'],
   mire: ['lantern', 'gulp', 'lumen', 'water'],
@@ -56,7 +84,7 @@ export const HOTSPOTS = Object.freeze({
 
 export const HAND = Object.freeze({
   burrow: { hook: 'take', stool: 'push', shelf: 'take', oven: 'take', candle: 'light', door: 'open' },
-  hollow: { burdock: 'talkTo', stall: 'poke', thistledown: 'talkTo', well: 'dropPebble', 'spire-view': 'climb', children: 'talkTo', emberwing: 'reachFor' },
+  hollow: { burdock: 'talkTo', stall: 'poke', thistledown: 'talkTo', well: 'dropPebble', 'spire-view': 'climb', children: 'talkTo', emberwing: 'reachFor', pots: 'take' },
   wood: { hound: 'pat', stump: 'take', leaves: 'take', trees: 'hug' },
   bridge: { grimbold: 'talkTo', shield: 'pull', gorge: 'jump' },
   mire: { lantern: 'tap', gulp: 'talkTo', lumen: 'bowTo', water: 'touch' },
@@ -101,28 +129,51 @@ export const RULES = Object.freeze([
 
   
   { room: 'hollow', verb: 'talk', target: 'burdock', cond: { not: ['met-burdock'] }, fx: { set: ['met-burdock'], line: 'burdock-bell' } },
-  { room: 'hollow', verb: 'give', target: 'burdock', item: 'spectacles', cond: {}, fx: { take: ['spectacles'], set: ['gave-spectacles', 'met-burdock'], learn: ['grow'], line: 'burdock-grow' } },
+  { room: 'hollow', verb: 'give', target: 'burdock', item: 'spectacles', lock: 'burdock', cond: {}, fx: { take: ['spectacles'], set: ['gave-spectacles', 'met-burdock'], learn: ['grow'], line: 'burdock-grow' } },
   { room: 'hollow', verb: 'talk', target: 'thistledown', cond: { not: ['knows-mend'] }, fx: { set: ['knows-mend'], learn: ['mend'], line: 'thistle-mend' } },
   { room: 'hollow', verb: 'talk', target: 'thistledown', cond: { flags: ['knows-mend'], not: ['got-scissors'] }, fx: { set: ['got-scissors'], give: ['scissors'], line: 'thistle-scissors' } },
-  { room: 'hollow', verb: 'give', target: 'thistledown', item: 'spur', cond: {}, fx: { take: ['spur'], give: ['oil'], line: 'thistle-oil' } },
-  { room: 'hollow', verb: 'use', target: 'well', item: 'glowcap', cond: {}, fx: { take: ['glowcap'], set: ['well-fed'], line: 'well-glowcap' } },
+  
+  
+  { room: 'hollow', verb: 'give', target: 'thistledown', item: 'spur', lock: 'oil-trade', cond: { not: ['oil-paid'] }, fx: { take: ['spur'], give: ['oil'], set: ['oil-paid'], note: ['paid-with-spur'], line: 'thistle-oil' } },
+  { room: 'hollow', verb: 'give', target: 'thistledown', item: 'button', lock: 'oil-trade', cond: { not: ['oil-paid'] }, fx: { take: ['button'], give: ['oil'], set: ['oil-paid'], note: ['paid-with-button'], line: 'thistle-oil-button' } },
+  { room: 'hollow', verb: 'give', target: 'thistledown', item: 'scissors', lock: 'oil-trade', cond: { not: ['oil-paid'] }, fx: { take: ['scissors'], give: ['oil'], set: ['oil-paid'], note: ['paid-with-scissors'], line: 'thistle-oil-scissors' } },
+  { room: 'hollow', verb: 'give', target: 'thistledown', item: 'spectacles', cond: {}, fx: { line: 'thistle-spectacles-no' } },
+  
+  
+  { room: 'hollow', verb: 'give', target: 'thistledown', item: 'spur', cond: { flags: ['oil-paid'] }, fx: { take: ['spur'], note: ['extra-spur'], line: 'thistle-extra-spur' } },
+  { room: 'hollow', verb: 'give', target: 'thistledown', item: 'button', cond: { flags: ['oil-paid'] }, fx: { take: ['button'], note: ['extra-button'], line: 'thistle-extra-button' } },
+  { room: 'hollow', verb: 'give', target: 'thistledown', item: 'scissors', cond: { flags: ['oil-paid'] }, fx: { take: ['scissors'], note: ['extra-scissors'], line: 'thistle-extra-scissors' } },
+  
+  { room: 'hollow', verb: 'take', target: 'pots', cond: { not: ['got-button'] }, fx: { set: ['got-button'], give: ['button'], line: 'take-button' } },
+  
+  { room: 'hollow', verb: 'give', target: 'children', item: 'pie', cond: {}, fx: { note: ['shared-pie'], line: 'pie-children' } },
+  { room: 'hollow', verb: 'use', target: 'stall', item: 'oil', cond: {}, fx: { note: ['sign-oiled'], line: 'oil-stall', sfx: 'oil_squirt' } },
+  { room: 'hollow', verb: 'use', target: 'well', item: 'button', cond: {}, fx: { take: ['button'], note: ['wished'], line: 'button-well' } },
+  { room: 'bridge', verb: 'use', target: 'shield', item: 'spectacles', cond: {}, fx: { note: ['read-motto'], line: 'spectacles-shield' } },
+  { room: 'bridge', verb: 'give', target: 'grimbold', item: 'spur', cond: { flags: ['oiled'] }, fx: { take: ['spur'], note: ['spur-returned'], line: 'spur-grimbold' } },
+  { room: 'mire', verb: 'use', target: 'water', item: 'glowcap', cond: {}, fx: { note: ['glowcap-water'], line: 'glowcap-water' } },
+  { room: 'wood', verb: 'use', target: 'hound', item: 'scissors', cond: { flags: ['fed-hound'] }, fx: { note: ['trimmed-hound'], line: 'scissors-hound' } },
+  { room: 'wood', verb: 'use', target: 'hound', item: 'scissors', cond: { not: ['fed-hound'] }, fx: { line: 'scissors-hound-growl' } },
+  { room: 'hollow', verb: 'use', target: 'well', item: 'glowcap', lock: 'well', cond: {}, fx: { take: ['glowcap'], set: ['well-fed'], line: 'well-glowcap' } },
   { room: 'hollow', verb: 'cast', target: 'well', spell: 'grow', cond: { flags: ['well-fed'], not: ['note-root'] }, fx: { spend: true, set: ['note-root'], give: ['root'], line: 'grow-well' } },
   { room: 'hollow', verb: 'cast', target: 'well', spell: 'grow', cond: { not: ['well-fed'] }, fx: { line: 'grow-well-dry' } },
 
   
   { room: 'wood', verb: 'take', target: 'leaves', cond: { not: ['got-spur'] }, fx: { set: ['got-spur'], give: ['spur'], line: 'take-spur' } },
-  { room: 'wood', verb: 'give', target: 'hound', item: 'pie', cond: {}, fx: { take: ['pie'], set: ['fed-hound'], line: 'hound-pie' } },
+  { room: 'wood', verb: 'give', target: 'hound', item: 'pie', lock: 'hound', cond: {}, fx: { take: ['pie'], set: ['fed-hound'], line: 'hound-pie' } },
   { room: 'wood', verb: 'take', target: 'stump', cond: { not: ['fed-hound'] }, fx: { line: 'hound-growl' } },
   { room: 'wood', verb: 'take', target: 'stump', cond: { flags: ['fed-hound'], not: ['got-glowcap'] }, fx: { set: ['got-glowcap'], give: ['glowcap'], line: 'take-glowcap' } },
 
   
-  { room: 'bridge', verb: 'use', target: 'grimbold', item: 'oil', cond: {}, fx: { take: ['oil'], set: ['oiled'], line: 'oil-knight', sfx: 'oil_squirt' } },
+  { room: 'bridge', verb: 'use', target: 'grimbold', item: 'oil', lock: 'knight', cond: { not: ['oiled'] }, fx: { take: ['oil'], set: ['oiled'], line: 'oil-knight', sfx: 'oil_squirt' } },
   { room: 'bridge', verb: 'cast', target: 'shield', spell: 'mend', cond: { flags: ['oiled'], not: ['note-iron'] }, fx: { spend: true, set: ['note-iron'], give: ['iron'], line: 'mend-shield', sfx: 'armour_creak' } },
   { room: 'bridge', verb: 'cast', target: 'shield', spell: 'mend', cond: { not: ['oiled'] }, fx: { line: 'mend-shield-stiff' } },
 
   
   { room: 'mire', verb: 'cast', target: 'lantern', spell: 'glim', cond: { not: ['ferry'] }, fx: { spend: true, set: ['ferry'], line: 'glim-lantern' } },
-  { room: 'hall', verb: 'use', target: 'threads', item: 'scissors', cond: {}, fx: { take: ['scissors'], set: ['queen-free'], line: 'cut-threads', sfx: 'scissors_snip' } },
+  
+  { room: 'hall', verb: 'use', target: 'threads', item: 'scissors', lock: 'threads', cond: { not: ['queen-free'] }, fx: { set: ['queen-free'], note: ['cut-with-scissors'], line: 'cut-threads', sfx: 'scissors_snip' } },
+  { room: 'hall', verb: 'use', target: 'threads', item: 'spur', lock: 'threads', cond: { not: ['queen-free'] }, fx: { take: ['spur'], set: ['queen-free'], note: ['cut-with-spur'], line: 'cut-threads-spur', sfx: 'scissors_snip' } },
   { room: 'hall', verb: 'take', target: 'note-night', cond: { flags: ['queen-free'], not: ['note-night'] }, fx: { set: ['note-night'], give: ['night'], line: 'take-night' } },
 
   
@@ -139,4 +190,33 @@ export const RULES = Object.freeze([
 ]);
 
 
-export const ITEMS = Object.freeze(['spectacles', 'pie', 'spur', 'oil', 'glowcap', 'scissors', 'root', 'iron', 'night', 'name']);
+export const ITEMS = Object.freeze(['spectacles', 'pie', 'spur', 'oil', 'glowcap', 'scissors', 'button', 'root', 'iron', 'night', 'name']);
+
+
+
+
+
+export const QUALITIES = Object.freeze({
+  spectacles: ['shiny', 'old'],
+  pie: ['sweet', 'warm'],
+  spur: ['shiny', 'sharp'],
+  oil: ['old', 'heavy'],
+  glowcap: ['bright', 'green'],
+  scissors: ['shiny', 'sharp'],
+  button: ['shiny'],
+});
+
+export const STORY_KEYS = Object.freeze(['root', 'iron', 'night', 'name']);
+
+
+
+
+export const LOCKS = Object.freeze({
+  'oil-trade': { wants: 'shiny', done: 'oil-paid', required: true },
+  threads: { wants: 'sharp', done: 'queen-free', required: true },
+  burdock: { item: 'spectacles', done: 'gave-spectacles', required: true },
+  hound: { item: 'pie', done: 'fed-hound', required: true },
+  knight: { item: 'oil', done: 'oiled', required: true },
+  well: { item: 'glowcap', done: 'well-fed', required: true },
+});
+export const answersOf = (lockId) => RULES.filter((r) => r.lock === lockId).map((r) => r.item);

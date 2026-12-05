@@ -14,7 +14,7 @@ export const GOALS = Object.freeze([
   { id: 'spectacles', meet: [], rooms: ['burrow', 'hollow'], open: (s) => f(s, 'door-open') && !f(s, 'gave-spectacles') },
   { id: 'glowcap', meet: ['wood'], rooms: ['wood', 'hollow'], open: (s) => f(s, 'met-burdock') && !f(s, 'well-fed') && !f(s, 'note-root') },
   { id: 'grow-well', meet: ['hollow'], rooms: ['hollow'], open: (s) => f(s, 'well-fed') && !f(s, 'note-root') },
-  { id: 'oil', meet: ['bridge'], rooms: ['hollow', 'bridge'], lies: (s) => (f(s, 'got-spur') ? [] : ['wood']), open: (s) => f(s, 'met-burdock') && !f(s, 'oiled') },
+  { id: 'oil', meet: ['bridge'], rooms: ['hollow', 'bridge'], lies: (s) => (f(s, 'got-spur') || f(s, 'oil-paid') ? [] : ['wood']), open: (s) => f(s, 'met-burdock') && !f(s, 'oiled') },
   { id: 'mend', meet: ['bridge'], rooms: ['bridge'], open: (s) => f(s, 'oiled') && !f(s, 'note-iron') },
   { id: 'ferry', meet: ['mire'], rooms: ['mire'], open: (s) => f(s, 'met-burdock') && !f(s, 'ferry') },
   { id: 'threads', meet: ['hall'], rooms: ['hall'], open: (s) => f(s, 'ferry') && !f(s, 'note-night') },
@@ -88,10 +88,13 @@ export function goalRoom(s, goal) {
     case 'spectacles': return h(s, 'spectacles') ? 'hollow' : 'burrow';
     case 'glowcap': return h(s, 'glowcap') ? 'hollow' : f(s, 'fed-hound') || h(s, 'pie') ? 'wood' : 'burrow';
     case 'grow-well': return f(s, 'gave-spectacles') || h(s, 'spectacles') ? 'hollow' : 'burrow';
-    case 'oil': return h(s, 'oil') ? 'bridge' : h(s, 'spur') ? 'hollow' : 'wood';
+    
+    
+    case 'oil': return h(s, 'oil') ? 'bridge' : h(s, 'spur') || h(s, 'button') || h(s, 'scissors') || f(s, 'got-spur') ? 'hollow' : 'wood';
     case 'mend': return f(s, 'knows-mend') ? 'bridge' : 'hollow';
     case 'ferry': return 'mire';
-    case 'threads': return h(s, 'scissors') || f(s, 'queen-free') ? 'hall' : 'hollow';
+    
+    case 'threads': return h(s, 'scissors') || h(s, 'spur') || f(s, 'queen-free') ? 'hall' : f(s, 'gone-scissors') ? 'wood' : 'hollow';
     case 'stones': case 'vine': return 'edge';
     default: return 'spire';
   }

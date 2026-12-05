@@ -40,7 +40,7 @@ const dev = isDev(search);
 const NAMES = { mossbeard: 'Mossbeard', hush: 'The Hush', burdock: 'Elder Burdock', thistledown: 'Mrs Thistledown',
   grimbold: 'Sir Grimbold', gulp: 'Old Gulp', queen: 'The Moth Queen' };
 const ITEM_NAMES = { spectacles: 'Spectacles', pie: 'Plum pie', spur: 'Silver spur', oil: 'Oil can', glowcap: 'Glowcap',
-  scissors: 'Silver scissors', root: 'Root note', iron: 'Iron note', night: 'Night note', name: 'My name' };
+  scissors: 'Silver scissors', button: "Jackdaw's button", root: 'Root note', iron: 'Iron note', night: 'Night note', name: 'My name' };
 const MEMORY_NAMES = { pie: 'The taste of plum pie', snow: 'My first snowfall', hat: 'The day I got my hat',
   lullaby: "Mother's lullaby", laugh: "Burdock's laugh", name: 'My name' };
 const SPELL_NAMES = { glim: 'Glim', grow: 'Grow', mend: 'Mend' };
@@ -606,6 +606,7 @@ function setHeld(item) {
 $('held').addEventListener('click', () => { playMenu('back'); setHeld(null); }); 
 
 function panel(kind, title, rows, turn = false) {
+  closeRing(); 
   $('panel-title').textContent = title;
   $('panel-list').replaceChildren(...rows);
   if (turn) playMenu('page'); 
