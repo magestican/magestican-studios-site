@@ -177,14 +177,15 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-npcs { position: absolute; inset: 0; pointer-events: none; } 
 .mb-stage { isolation: isolate; }
 .mb-stage .mb-roomname, .mb-stage .mb-spots, .mb-stage .mb-dev { z-index: 700; }
-.mb-npc { position: absolute; filter: brightness(0.86) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)); }
+
+.mb-npc { position: absolute; filter: brightness(var(--fig-lit, 0.86)) var(--fig-air, sepia(0)) drop-shadow(var(--rim-x, 0px) -0.5px 0.6px var(--rim, transparent)) drop-shadow(var(--cast-x, 0px) 4px 6px rgba(0, 0, 0, 0.55)); }
 
 .mb-flier { position: absolute; background-repeat: no-repeat; will-change: transform; filter: brightness(0.8); }
 .mb-flier-jackdaw { filter: brightness(0.75) contrast(0.75); }
 .mb-flier-lamp_moth { filter: brightness(0.95) sepia(0.2); }
 .mb-npc-still { position: absolute; }
 
-.mb-npc-fade { filter: brightness(0.86); -webkit-mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); }
+.mb-npc-fade { filter: brightness(var(--fig-lit, 0.86)) var(--fig-air, sepia(0)); -webkit-mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); }
 .mb-roomname { position: absolute; left: 16px; top: 12px; margin: 0; font-size: 17px; color: var(--cream); opacity: 0.85;
   text-shadow: 0 1px 6px #000; pointer-events: none; }
 .mb-spots { position: absolute; inset: 0; pointer-events: none; }
@@ -307,11 +308,11 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-still .mb-prop-shiny { animation: none; }
 
 
-.mb-hero { position: absolute; pointer-events: none; filter: brightness(0.88) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); }
+.mb-hero { position: absolute; pointer-events: none; filter: brightness(calc(var(--fig-lit, 0.86) + 0.02)) var(--fig-air, sepia(0)) drop-shadow(calc(var(--rim-x, 0px) * var(--flip, 1)) -0.5px 0.6px var(--rim, transparent)) drop-shadow(calc(var(--cast-x, 0px) * var(--flip, 1)) 2px 2px rgba(0, 0, 0, 0.45)); }
 
-.mb-hero::before { content: ''; position: absolute; left: 22%; width: 68%; top: 94.5%; height: 6%; }
-.mb-hero::before, .mb-shade { border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent); }
-.mb-shade { position: absolute; }
+.mb-hero::before { content: ''; position: absolute; left: 22%; width: 68%; top: 94.5%; height: 6%; transform: translateX(calc(var(--lean, 0%) * var(--flip, 1))) scaleX(var(--long, 1)); }
+.mb-hero::before, .mb-shade { border-radius: 50%; background: radial-gradient(closest-side, var(--shade, rgba(0, 0, 0, 0.6)), var(--shade-mid, rgba(0, 0, 0, 0.3)) 50%, transparent); }
+.mb-shade { position: absolute; transform: translateX(var(--lean, 0%)) scaleX(var(--long, 1)); }
 .mb-hero-clip { position: absolute; inset: 0; background-repeat: no-repeat; }
 
 .mb-ring { position: fixed; display: flex; flex-direction: column; gap: 12px; padding: 16px; z-index: 15; border-radius: 4px;

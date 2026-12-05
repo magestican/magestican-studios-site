@@ -24,6 +24,7 @@ import { markOf, markHit } from './wayMarks.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { HeroSprite, heroFrame, heroBox, camTarget, camStep } from './hero.js';
+import { blendVars, flipVar } from './blend.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
 import { Lights } from './lights.js';
@@ -399,7 +400,9 @@ function placeHero() {
   const a = { step, castAt, talking: !$('say').hidden && $('who').dataset.who === 'mossbeard', still };
   const at = step ?? herePos();
   if (step?.dir) heroDir = step.dir;
-  sprite.draw(heroFrame(a, now), heroBox(at.x, at.y, heroDir, at.k), STAGE_W, STAGE_H);
+  const box = heroBox(at.x, at.y, heroDir, at.k);
+  sprite.draw(heroFrame(a, now), box, STAGE_W, STAGE_H);
+  $('hero').style.setProperty('--flip', flipVar(box.flip)); 
   
   $('hero-behind').style.zIndex = String(Math.round(at.y));
   const clip = coverClip(coversAt(s.room, at.y), STAGE_W, STAGE_H);
@@ -546,6 +549,7 @@ function render() {
     paint.onerror = () => { paint.hidden = true; };
     paint.src = src;
     life.enter(s.room, paint);
+    for (const [k, v] of Object.entries(blendVars(s.room))) $('stage').style.setProperty(k, v); 
     drawNpcs();
     shownGuide = guideTo();
     drawSpots();
