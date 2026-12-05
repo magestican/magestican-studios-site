@@ -10,6 +10,7 @@ export const ITEM_ART = {
   spur: 'assets/items/spur/preview.webp',
   oil: 'assets/items/oil/preview.webp',
   glowcap: 'assets/items/glowcap/preview.webp',
+  button: 'assets/items/button/preview.webp', 
   root: 'assets/items/root/preview.webp',
   iron: 'assets/items/iron/preview.webp',
   night: 'assets/items/night/preview.webp',

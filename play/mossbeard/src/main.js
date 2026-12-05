@@ -4,7 +4,7 @@ import { newState, act, exitsFrom } from './state.js';
 import { HAND, MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
 import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre, exitDir } from './rooms.js';
 import { LINES } from './lines.js';
-import { journalPages, hintId, liveTiers, openGoals, goalRoom, wayTo, FULL_TIER } from './journal.js';
+import { journalPages, hintId, liveTiers, openGoals, goalRoom, wayTo, FULL_TIER, deeds } from './journal.js';
 import { itemArtUrl, memoryArtUrl } from './items.js';
 import { parseCheat, isDev } from './cheats.js';
 import { loadSave, writeSave, clearSave } from './save.js';
@@ -707,6 +707,9 @@ function showJournal(turn) {
     const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
     rows.push(row(TEXT.notBeen.replace('{places}', list), [], 'mb-row-quiet'));
   }
+  
+  const done = deeds(s).map((k) => TEXT[k]).filter(Boolean);
+  if (done.length) rows.push(row(TEXT.deeds, [], 'mb-row-head'), ...done.map((t) => row(t, [], 'mb-row-quiet')));
   panel('journal', TEXT.journal, rows, turn);
   render();
 }

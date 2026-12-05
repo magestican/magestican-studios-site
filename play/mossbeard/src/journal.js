@@ -47,7 +47,13 @@ export function journalPages(s) {
   return { here: met.filter(at).map((g) => g.id), other: met.filter((g) => !at(g)).map((g) => g.id), unseen };
 }
 
-export const hintId = (goal, tier) => `hint-${goal}-${tier}`;
+
+
+
+export const deedKey = (note) => `deed${note.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase())}`;
+export const deeds = (s) => (s.notes || []).map(deedKey);
+
+export const hintId =(goal, tier) => `hint-${goal}-${tier}`;
 
 
 
