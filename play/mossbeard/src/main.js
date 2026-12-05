@@ -23,7 +23,8 @@ import { drawCues } from './exitCues.js';
 import { markOf, markHit } from './wayMarks.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
-import { HeroSprite, heroFrame, heroBox, camTarget, camStep } from './hero.js';
+import { HeroSprite, heroFrame, heroBox, camTarget, camStep, bowMs, beatsBetween } from './hero.js';
+import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
@@ -55,6 +56,12 @@ let heroDir = 'right';
 let walk = null; 
 let raftAt = null; 
 let castAt = null;
+
+let bowAt = null;
+let bowHeard = 0;
+let greeted = loadGreeted(store);
+const BOW_SFX = {}; 
+const stopBow = () => { bowAt = null; };
 const sprite = new HeroSprite($('hero'), document);
 const titleHero = new HeroSprite($('title-hero'), document); 
 const TITLE_HERO_Y = 500;
@@ -116,7 +123,7 @@ function showSpeaker(who) {
   aim = (other.x + herePos().x) / 2;
   cam ??= $('view').scrollLeft || 0;
 }
-$('say').addEventListener('click', next);
+$('say').addEventListener('click', () => { stopBow(); next(); });
 
 
 const help = new Help(loadHelp(store));
@@ -138,7 +145,15 @@ function drawHelp({ step, note }) {
 function doAct(a) {
   const had = s.inv.length;
   const held = [...s.inv];
+  const was = s;
   const r = act(s, a);
+  stopBow(); 
+  const bowTo = bowsTo(was, a, r, greeted);
+  if (bowTo) {
+    bowAt = performance.now();
+    bowHeard = -1;
+    greeted = greet(cheat ? undefined : store, greeted, was.room, bowTo);
+  }
   const before = s.room;
   s = r.state;
   if (s.room !== before) comeIn(before);
@@ -251,6 +266,7 @@ function stagePoint(ev) {
 
 $('stage').addEventListener('click', (ev) => {
   closeRing();
+  stopBow(); 
   if (!$('say').hidden) { next(); return; }
   if (hurry()) return;
   const p = stagePoint(ev);
@@ -397,7 +413,13 @@ function drawSpots() {
 function placeHero() {
   const now = performance.now();
   const step = stepNow();
-  const a = { step, castAt, talking: !$('say').hidden && $('who').dataset.who === 'mossbeard', still };
+  if (bowAt != null) {
+    const into = now - bowAt;
+    if (!still) for (const beat of beatsBetween(bowHeard, into)) if (BOW_SFX[beat]) playSfx(BOW_SFX[beat]);
+    bowHeard = into;
+    if (step || into >= bowMs()) stopBow(); 
+  }
+  const a = { step, castAt, bowAt, talking: !$('say').hidden && $('who').dataset.who === 'mossbeard', still };
   const at = step ?? herePos();
   if (step?.dir) heroDir = step.dir;
   const box = heroBox(at.x, at.y, heroDir, at.k);
@@ -844,6 +866,7 @@ function resetStory() {
   if (walk) clearTimeout(walk.timer);
   walk = null;
   castAt = null;
+  stopBow();
   heroDir = 'right';
   raftAt = null;
   here = entry(s.room, null).into;
@@ -853,6 +876,8 @@ function startOver() {
   clearSave(store);
   forgetPlayed();
   resetStory();
+  forgetGreeted(store); 
+  greeted = [];
   closePanel();
   playIntro();
 }
@@ -940,7 +965,7 @@ function startPlay() {
 
 function showEnd() {
   drawJourney(); 
-  if (!cheat) { clearSave(store); forgetPlayed(); }
+  if (!cheat) { clearSave(store); forgetGreeted(store); greeted = []; forgetPlayed(); }
   closePanel();
   showScreen('end');
   $('end-page').dataset.phase = 'sweep';
