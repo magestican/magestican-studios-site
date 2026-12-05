@@ -230,6 +230,81 @@
    "ms": 4869,
    "text": "An oil can. For squeaky doors and squeakier knights, I expect."
   },
+  "thistle-oil-button-1": {
+   "file": "thistle-oil-button-1.m4a",
+   "ms": 6260,
+   "text": "A button? Brass, and polished by a bird. It will do. Have my oil can."
+  },
+  "thistle-oil-button-2": {
+   "file": "thistle-oil-button-2.m4a",
+   "ms": 5318,
+   "text": "An oil can for a button. Some squeaky knight will thank that jackdaw."
+  },
+  "thistle-oil-scissors-1": {
+   "file": "thistle-oil-scissors-1.m4a",
+   "ms": 6400,
+   "text": "My own scissors back? Cheek. Still, silver is silver. Have the oil can."
+  },
+  "thistle-oil-scissors-2": {
+   "file": "thistle-oil-scissors-2.m4a",
+   "ms": 5288,
+   "text": "An oil can. Now, what else do I own that is sharp?"
+  },
+  "thistle-spectacles-no-1": {
+   "file": "thistle-spectacles-no-1.m4a",
+   "ms": 4724,
+   "text": "Those are Burdock's, and he is blind as a mole without them. Take them to him."
+  },
+  "thistle-extra-spur-1": {
+   "file": "thistle-extra-spur-1.m4a",
+   "ms": 5259,
+   "text": "Another shiny thing? A spur! I shall hang it over the stall for luck."
+  },
+  "thistle-extra-spur-2": {
+   "file": "thistle-extra-spur-2.m4a",
+   "ms": 2360,
+   "text": "It looks better up there than in my hat."
+  },
+  "thistle-extra-button-1": {
+   "file": "thistle-extra-button-1.m4a",
+   "ms": 5576,
+   "text": "A button too? It goes on my best coat. You may have a smile for it."
+  },
+  "thistle-extra-button-2": {
+   "file": "thistle-extra-button-2.m4a",
+   "ms": 5564,
+   "text": "A smile from Thistledown. I have known her sixty years and seen two."
+  },
+  "thistle-extra-scissors-1": {
+   "file": "thistle-extra-scissors-1.m4a",
+   "ms": 4581,
+   "text": "My scissors, home again, and no blood on them. Well cut, wizard."
+  },
+  "thistle-extra-scissors-2": {
+   "file": "thistle-extra-scissors-2.m4a",
+   "ms": 2411,
+   "text": "She very nearly said thank you."
+  },
+  "oil-stall-1": {
+   "file": "oil-stall-1.m4a",
+   "ms": 5174,
+   "text": "One drop on her squeaking sign. It hushes, and she pretends not to notice."
+  },
+  "look-hollow-pots-1": {
+   "file": "look-hollow-pots-1.m4a",
+   "ms": 5895,
+   "text": "Cracked pots, waiting for Thistledown to mend them. Something winks in the bottom one."
+  },
+  "take-button-1": {
+   "file": "take-button-1.m4a",
+   "ms": 5536,
+   "text": "A brass button, bright as a new penny. Some jackdaw hid it here and forgot."
+  },
+  "use-hollow-pots-1": {
+   "file": "use-hollow-pots-1.m4a",
+   "ms": 5719,
+   "text": "Only cracks and cobwebs now. The jackdaw has nothing more to hide."
+  },
   "use-hollow-thistledown-1": {
    "file": "use-hollow-thistledown-1.m4a",
    "ms": 2751,
@@ -244,6 +319,11 @@
    "file": "use-hollow-well-1.m4a",
    "ms": 4525,
    "text": "I drop a pebble. Clack. Nothing down there but dust."
+  },
+  "button-well-1": {
+   "file": "button-well-1.m4a",
+   "ms": 5635,
+   "text": "I drop the button in and make a wish. Plink. I am not telling what I wished."
   },
   "well-glowcap-1": {
    "file": "well-glowcap-1.m4a",
@@ -280,6 +360,11 @@
    "ms": 4606,
    "text": "They are busy. Grown-up wizards are very boring to children."
   },
+  "pie-children-1": {
+   "file": "pie-children-1.m4a",
+   "ms": 6192,
+   "text": "One slice each, and the toad gets the crumbs. Now I am the best wizard alive."
+  },
   "look-hollow-emberwing-1": {
    "file": "look-hollow-emberwing-1.m4a",
    "ms": 6236,
@@ -304,6 +389,16 @@
    "file": "use-wood-hound-1.m4a",
    "ms": 6176,
    "text": "Nice hound. Large hound. I will keep my hands to myself."
+  },
+  "scissors-hound-1": {
+   "file": "scissors-hound-1.m4a",
+   "ms": 6583,
+   "text": "Snip. One briar out of his ear. He thumps his tail and the whole wood shakes."
+  },
+  "scissors-hound-growl-1": {
+   "file": "scissors-hound-growl-1.m4a",
+   "ms": 5405,
+   "text": "He growls at the scissors. Feed a hound first and barber him after."
   },
   "hound-pie-1": {
    "file": "hound-pie-1.m4a",
@@ -400,6 +495,21 @@
    "ms": 6428,
    "text": "I swore to keep the bridge until the bell rang. I remember now. Take the Iron note."
   },
+  "spectacles-shield-1": {
+   "file": "spectacles-shield-1.m4a",
+   "ms": 7367,
+   "text": "Through Burdock's spectacles the moss has letters. 'Until the bell rings', and then only crack."
+  },
+  "spur-grimbold-1": {
+   "file": "spur-grimbold-1.m4a",
+   "ms": 5008,
+   "text": "Your spur, Sir Grimbold. It was lying in the leaves of the wood."
+  },
+  "spur-grimbold-2": {
+   "file": "spur-grimbold-2.m4a",
+   "ms": 7639,
+   "text": "My spur! I lost it the night the bell stopped. Now I am a whole knight again."
+  },
   "look-bridge-gorge-1": {
    "file": "look-bridge-gorge-1.m4a",
    "ms": 4537,
@@ -450,6 +560,11 @@
    "ms": 2867,
    "text": "I am keeping my fingers. Thank you."
   },
+  "glowcap-water-1": {
+   "file": "glowcap-water-1.m4a",
+   "ms": 5821,
+   "text": "I hold the glowcap over the water. A hundred pale eyes look up, then politely away."
+  },
   "look-mire-lumen-1": {
    "file": "look-mire-lumen-1.m4a",
    "ms": 5389,
@@ -494,6 +609,16 @@
    "file": "cut-threads-2.m4a",
    "ms": 6530,
    "text": "Free. Take the Night note, little wizard. It was the last song I had."
+  },
+  "cut-threads-spur-1": {
+   "file": "cut-threads-spur-1.m4a",
+   "ms": 5630,
+   "text": "No scissors, so I saw with the spur. The threads part, and the spur snaps."
+  },
+  "cut-threads-spur-2": {
+   "file": "cut-threads-spur-2.m4a",
+   "ms": 7792,
+   "text": "Free, and by a knight's spur. Take the Night note, little wizard. It was my last song."
   },
   "look-hall-note-night-1": {
    "file": "look-hall-note-night-1.m4a",
@@ -755,6 +880,11 @@
    "ms": 4940,
    "text": "I am not cutting that. Scissors are for things that should not be tied."
   },
+  "use-button-nothing-1": {
+   "file": "use-button-nothing-1.m4a",
+   "ms": 4752,
+   "text": "It is only a button. It wants a magpie, or a wishing well."
+  },
   "use-root-nothing-1": {
    "file": "use-root-nothing-1.m4a",
    "ms": 2800,
@@ -787,8 +917,8 @@
   },
   "item-spur-1": {
    "file": "item-spur-1.m4a",
-   "ms": 6068,
-   "text": "A silver spur. Shiny. Thistledown loves shiny things."
+   "ms": 6825,
+   "text": "A silver spur, shiny, with a wheel of sharp points. Thistledown loves shiny things."
   },
   "item-oil-1": {
    "file": "item-oil-1.m4a",
@@ -804,6 +934,11 @@
    "file": "item-scissors-1.m4a",
    "ms": 3993,
    "text": "Silver scissors. They cut what ought not be tied."
+  },
+  "item-button-1": {
+   "file": "item-button-1.m4a",
+   "ms": 4620,
+   "text": "A jackdaw's button. Shiny, and good for little else."
   },
   "item-root-1": {
    "file": "item-root-1.m4a",
@@ -864,6 +999,11 @@
    "file": "spent-laugh-1.m4a",
    "ms": 5253,
    "text": "Someone's laugh. Someone dear. I cannot hear it anymore."
+  },
+  "keep-it-1": {
+   "file": "keep-it-1.m4a",
+   "ms": 3246,
+   "text": "Not this one. I shall want it yet."
   },
   "no-hat-1": {
    "file": "no-hat-1.m4a",
@@ -1027,13 +1167,13 @@
   },
   "hint-oil-3-1": {
    "file": "hint-oil-3-1.m4a",
-   "ms": 4380,
-   "text": "Take the spur from the leaves, give it to Thistledown, and oil the knight."
+   "ms": 5974,
+   "text": "Give Thistledown one shiny thing for her oil can, then oil the knight."
   },
   "hint-oil-4-1": {
    "file": "hint-oil-4-1.m4a",
-   "ms": 8515,
-   "text": "The silver spur lies in the leaves of the Whistling Wood. Trade it to Thistledown in the Hollow, then oil the knight past the signpost."
+   "ms": 9943,
+   "text": "A silver spur lies in the leaves of the Whistling Wood, and a button winks among the pots in the Hollow. Trade one to Thistledown, then oil the knight past the signpost."
   },
   "hint-mend-1-1": {
    "file": "hint-mend-1-1.m4a",
@@ -1087,8 +1227,8 @@
   },
   "hint-threads-3-1": {
    "file": "hint-threads-3-1.m4a",
-   "ms": 3837,
-   "text": "Cut the threads with the scissors, then take the Night note."
+   "ms": 3619,
+   "text": "Cut the threads with something sharp, then take the Night note."
   },
   "hint-threads-4-1": {
    "file": "hint-threads-4-1.m4a",
