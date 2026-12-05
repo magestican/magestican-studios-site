@@ -82,7 +82,11 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 
 .mb-play { position: relative; display: flex; flex-direction: column; gap: 12px; }
-.mb-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 150px); margin: 0 auto;
+
+
+
+
+.mb-stage { position: relative; width: min(100%, calc((100vh - 150px) * 16 / 9)); aspect-ratio: 16 / 9; max-height: calc(100vh - 150px); margin: 0 auto;
   overflow: hidden; border-radius: 4px; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--tint, #333) 80%, white 8%), #0b0a08 90%);
   filter: saturate(calc(1 - var(--hush, 0))); transition: filter 2.5s ease; touch-action: manipulation; user-select: none; }
 
@@ -191,6 +195,10 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 #panel-list { width: 100%; }
 .mb-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .mb-row .mb-btn { background: none; }
+
+.mb-row-head { padding-top: 20px; }
+.mb-row-head p { margin: 0; font-weight: 700; color: var(--oxblood); }
+.mb-row-quiet p { font-style: italic; }
 .mb-row .mb-btn:hover, .mb-row .mb-btn:focus-visible { background: #f0e3c2; }
 .mb-item-pic { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 4px; border: 1px solid var(--line); }
 .mb-row .mb-item-pic + p { flex-basis: 120px; }

@@ -4,7 +4,7 @@ import { newState, act, exitsFrom } from './state.js';
 import { HAND, MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
 import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre } from './rooms.js';
 import { LINES } from './lines.js';
-import { openGoals, hintId } from './journal.js';
+import { journalPages, hintId } from './journal.js';
 import { itemArtUrl, memoryArtUrl } from './items.js';
 import { parseCheat, isDev } from './cheats.js';
 import { loadSave, writeSave, clearSave } from './save.js';
@@ -262,9 +262,28 @@ function openRing(target, at) {
   ring.append(ringButton(TEXT[HAND[s.room][target]], () => {
     walkToSpot(target, () => doAct({ verb: 'use', target }));
   }));
-  if (s.flags.includes('have-hat')) {
-    for (const sp of s.spells) ring.append(ringButton(TEXT.cast.replace('{name}', SPELL_NAMES[sp]), () => walkToSpot(target, () => doAct({ verb: 'cast', target, spell: sp }))));
+  
+  
+  if (s.flags.includes('have-hat') && s.spells.length) {
+    ring.append(ringStep(TEXT.castSpell, () => {
+      ring.replaceChildren(...s.spells.map((sp) => ringButton(SPELL_NAMES[sp], () => walkToSpot(target, () => doAct({ verb: 'cast', target, spell: sp })))),
+        ringStep(TEXT.back, () => { const from = ringFrom; openRing(target, at); ringFrom = from; }));
+      placeRing(at);
+    }));
   }
+  placeRing(at);
+}
+
+function ringStep(label, fn) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'mb-verb mb-verb-step';
+  b.textContent = label;
+  b.addEventListener('click', (ev) => { ev.stopPropagation(); playMenu('tap'); fn(); });
+  return b;
+}
+function placeRing(at) {
+  const ring = $('ring');
   ring.hidden = false;
   
   
@@ -584,12 +603,16 @@ $('btn-book').addEventListener('click', () => {
 });
 
 function showJournal(turn) {
-  const goals = openGoals(s);
-  panel('journal', TEXT.journal, goals.map((g) => {
+  
+  const { here, other } = journalPages(s);
+  const hintRow = (g) => {
     const t = hintTier[g] || 1;
     const text = LINES[hintId(g, t)]?.[0]?.text || '';
     return row(text, [[TEXT.hint, t < 3 ? () => { hintTier[g] = t + 1; showJournal(true); } : null]]);
-  }), turn);
+  };
+  const rows = here.length ? here.map(hintRow) : [row(TEXT.nothingHere, [], 'mb-row-quiet')];
+  if (other.length) rows.push(row(TEXT.otherPlaces, [], 'mb-row-head'), ...other.map(hintRow));
+  panel('journal', TEXT.journal, rows, turn);
 }
 $('btn-journal').addEventListener('click', () => { help.asked(); showJournal(false); });
 

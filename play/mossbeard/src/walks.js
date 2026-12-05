@@ -7,6 +7,10 @@
 
 
 
+
+
+
+export const FLOOR_LINE = 532;
 const far = (x, y, k) => Object.freeze([x, y, k]);
 
 export const WALKS = Object.freeze({
@@ -29,8 +33,8 @@ export const WALKS = Object.freeze({
   hollow: {
     start: 'front',
     pts: {
-      hut: far(38, 482, 0.86), lane: far(70, 530, 1), west: far(328, 535, 1), front: far(390, 530, 1), quay: far(560, 528, 1),
-      tip: far(630, 552, 1.04), ford: far(700, 592, 1.1), ford2: far(850, 590, 1.1), foot: far(905, 550, 1.02), out: far(912, 575, 1.06),
+      hut: far(38, 482, 0.86), lane: far(70, 530, 1), west: far(328, 532, 1), front: far(390, 530, 1), quay: far(560, 528, 1),
+      tip: far(630, 532, 1.04), ford: far(700, 592, 1.1), ford2: far(850, 590, 1.1), foot: far(905, 532, 1.02), out: far(912, 575, 1.06),
       step1: far(886, 510, 0.96), step2: far(866, 478, 0.9), road: far(850, 448, 0.84), lanes: far(935, 432, 0.8), woods: far(985, 420, 0.74),
       square: far(674, 428, 0.76), bank: far(628, 458, 0.84), back: far(610, 404, 0.52), street: far(560, 388, 0.42), away: far(536, 374, 0.3),
       behind: far(730, 404, 0.54),
@@ -51,7 +55,7 @@ export const WALKS = Object.freeze({
   wood: {
     start: 'path',
     pts: {
-      west: far(330, 535, 1), front: far(500, 528, 1), east: far(700, 530, 1), path: far(850, 522, 0.98), out: far(985, 520, 0.97),
+      west: far(330, 532, 1), front: far(500, 528, 1), east: far(700, 530, 1), path: far(850, 522, 0.98), out: far(985, 520, 0.97),
       leaves: far(560, 492, 0.92), stump: far(822, 480, 0.88), rise: far(400, 490, 0.9), hound: far(338, 462, 0.8), glade: far(338, 418, 0.58),
       mist: far(318, 392, 0.4),
     },
@@ -65,8 +69,8 @@ export const WALKS = Object.freeze({
     start: 'east',
     pts: {
       out: far(38, 432, 0.72), ledge: far(100, 446, 0.77), steps: far(190, 466, 0.84), cave: far(150, 426, 0.58), behind: far(330, 472, 0.86),
-      down: far(258, 500, 0.92), west: far(290, 545, 1.02), front: far(560, 545, 1.02), path: far(680, 520, 0.98), shield: far(745, 492, 0.93),
-      east: far(775, 545, 1.02), wall: far(700, 466, 0.82), arch: far(668, 432, 0.58), through: far(664, 406, 0.42),
+      down: far(258, 500, 0.92), west: far(290, 532, 1.02), front: far(560, 532, 1.02), path: far(680, 520, 0.98), shield: far(745, 492, 0.93),
+      east: far(775, 532, 1.02), wall: far(700, 466, 0.82), arch: far(668, 432, 0.58), through: far(664, 406, 0.42),
     },
     ways: [['path', 'wall'], ['wall', 'arch', { needs: 'note-iron' }], ['arch', 'through', { needs: 'note-iron' }], ['out', 'ledge'], ['ledge', 'steps'], ['ledge', 'cave'], ['steps', 'behind'], ['steps', 'down'], ['down', 'west'], ['west', 'front'],
       ['front', 'path'], ['path', 'shield'], ['path', 'east']],
@@ -80,8 +84,8 @@ export const WALKS = Object.freeze({
   mire: {
     start: 'front',
     pts: {
-      out: far(30, 352, 0.5), hump: far(72, 392, 0.64), slope: far(95, 452, 0.82), bank: far(85, 515, 0.96), front: far(300, 545, 1),
-      quay: far(470, 552, 1.02), east: far(566, 556, 1.03), raft: far(532, 492, 0.94), over: far(905, 492, 0.92),
+      out: far(30, 352, 0.5), hump: far(72, 392, 0.64), slope: far(95, 452, 0.82), bank: far(85, 515, 0.96), front: far(300, 532, 1),
+      quay: far(470, 532, 1.02), east: far(566, 532, 1.03), raft: far(532, 492, 0.94), over: far(905, 492, 0.92),
       land: far(470, 408, 0.66), grass: far(520, 378, 0.56), stair: far(570, 350, 0.48), hut: far(562, 318, 0.42), wide: far(400, 378, 0.56),
     },
     ways: [['out', 'hump'], ['hump', 'slope'], ['slope', 'bank'], ['bank', 'front'], ['front', 'quay'], ['quay', 'east'],
@@ -96,7 +100,7 @@ export const WALKS = Object.freeze({
     start: 'root',
     pts: {
       out: far(62, 402, 0.56), moss: far(120, 440, 0.7), west: far(170, 484, 0.86), root: far(310, 498, 0.9), turn: far(500, 478, 0.87),
-      stairfoot: far(545, 515, 0.97), front: far(570, 538, 1.02), east: far(720, 528, 1), stair: far(452, 446, 0.74), porch: far(428, 406, 0.58),
+      stairfoot: far(545, 515, 0.97), front: far(570, 532, 1.02), east: far(720, 528, 1), stair: far(452, 446, 0.74), porch: far(428, 406, 0.58),
       path: far(800, 486, 0.86), arch: far(856, 446, 0.64), light: far(850, 428, 0.5),
     },
     ways: [['out', 'moss'], ['moss', 'west'], ['west', 'root'], ['root', 'turn'], ['turn', 'stairfoot'], ['stairfoot', 'front'], ['front', 'east'],
@@ -111,7 +115,7 @@ export const WALKS = Object.freeze({
   edge: {
     start: 'front',
     pts: {
-      out: far(42, 500, 0.9), gap: far(120, 512, 0.94), front: far(230, 520, 1), mid: far(340, 535, 1.02), ledge: far(430, 540, 1.02), brow: far(520, 528, 0.97),
+      out: far(42, 500, 0.9), gap: far(120, 512, 0.94), front: far(230, 520, 1), mid: far(340, 532, 1.02), ledge: far(430, 532, 1.02), brow: far(520, 528, 0.97),
       lip: far(602, 516, 0.95), foot: far(220, 458, 0.84), step1: far(203, 428, 0.74), step2: far(196, 396, 0.65), step3: far(188, 366, 0.56),
       top: far(222, 340, 0.49), door: far(242, 318, 0.42), slab: far(268, 358, 0.53),
       bank: far(716, 510, 0.92), moss: far(770, 500, 0.86), slope: far(850, 440, 0.66), climb: far(905, 360, 0.46), away: far(965, 240, 0.28),

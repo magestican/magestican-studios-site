@@ -21,12 +21,16 @@ export const PROPS = Object.freeze({
     
     
     
-    prop('candle', 'candle-dark', 66, 255, 461, 261, 14, { not: 'door-open', dark: true }),
-    prop('candle', 'candle-lit', 66, 438, 461, 261, 14, { has: 'door-open', flame: [8.1, 31, 6] }),
+    
+    
+    prop('candle', 'candle-dark', 66, 255, 461, 261, 6, { not: 'door-open', dark: true }),
+    prop('candle', 'candle-lit', 66, 438, 461, 261, 6, { has: 'door-open', flame: [3.5, 13.3, 4] }),
   ],
   hollow: [prop('well', 'village-well', 560, 642, 684, 482, 92, { ground: true, look: ['well-fed', 'mb-prop-woken'] })],
   wood: [prop('stump', 'glowcaps', 400, 392, 744, 452, 106, { glow: true })],
-  bridge: [prop('shield', 'shield', 400, 449, 718, 440, 104, { ground: true, look: ['note-iron', 'mb-prop-shines'] })],
+  
+  
+  bridge: [prop('shield', 'shield', 400, 449, 618, 368, 90, { front: true, over: 441, look: ['note-iron', 'mb-prop-shines'] })],
   mire: [prop('water', 'raft', 480, 358, 535, 506, 150, { float: true })],
   hall: [prop('threads', 'queen-cobweb-threads', 512, 512, 650, 480, 300, { not: 'queen-free', front: true, thin: true })],
   edge: [
@@ -73,7 +77,7 @@ export function drawProps(room, flags, doc, stageW, stageH, front = false) {
   };
   return propsIn(room, flags, front).flatMap((p) => {
     const out = [];
-    z = Math.round(p.foot);
+    z = Math.round(p.over ?? p.foot); 
     const extra = (cls, ...b) => {
       const d = doc.createElement('div');
       d.className = cls;

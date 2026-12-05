@@ -62,8 +62,8 @@ export const ROOMS_LAYOUT = Object.freeze({
   },
   bridge: {
     hotspots: {
-      grimbold: rect(430, 120, 225, 320),
-      shield: rect(665, 330, 110, 110), 
+      shield: rect(573, 266, 90, 102), 
+      grimbold: rect(430, 120, 143, 320), 
       gorge: rect(362, 240, 66, 140), 
     },
     exits: { hollow: rect(0, 150, 70, 350) },
