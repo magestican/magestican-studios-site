@@ -5,6 +5,7 @@
 
 
 
+
 const prop = (hotspot, art, wide, tall, x, foot, w, more = {}) =>
   Object.freeze({ hotspot, art, wide, tall, x, foot, w, h: (w * tall) / wide, ...more });
 
@@ -13,6 +14,10 @@ const stone = (x, foot, w, flag, more = {}) =>
 
 export const PROPS = Object.freeze({
   burrow: [
+    
+    
+    prop('shelf', 'spectacles', 160, 77, 690, 296, 24, { gone: ['inv:spectacles', 'gave-spectacles'] }),
+    prop('oven', 'pie', 160, 114, 750, 274, 42, { gone: ['inv:pie', 'fed-hound'] }),
     prop('hook', 'hat', 400, 457, 858, 232, 66, { not: 'have-hat', turn: 8 }),
     prop('stool', 'stool', 400, 439, 812, 334, 56, { not: 'stool-moved', ground: true }),
     prop('stool', 'stool', 400, 439, 866, 318, 54, { has: 'stool-moved', ground: true }),
@@ -29,12 +34,22 @@ export const PROPS = Object.freeze({
   
   
   hollow: [prop('well', 'village-well', 560, 642, 684, 482, 92, { ground: true, inner: ['well-fed', 32, 62, 64, 78] })],
-  wood: [prop('stump', 'glowcaps', 400, 392, 744, 452, 106, { glow: true })],
+  wood: [
+    prop('stump', 'glowcaps', 400, 392, 744, 452, 106, { glow: true }),
+    
+    
+    prop('leaves', 'spur', 160, 79, 560, 522, 36, { not: 'got-spur', glint: true }),
+  ],
   
   
   bridge: [prop('shield', 'shield', 400, 449, 618, 368, 90, { front: true, over: 441, look: ['note-iron', 'mb-prop-shines'] })],
   mire: [prop('water', 'raft', 480, 358, 535, 506, 150, { float: true })],
-  hall: [prop('threads', 'queen-cobweb-threads', 512, 512, 650, 480, 300, { not: 'queen-free', front: true, thin: true })],
+  hall: [
+    prop('threads', 'queen-cobweb-threads', 512, 512, 650, 480, 300, { not: 'queen-free', front: true, thin: true }),
+    
+    
+    prop('note-night', 'night-note', 160, 250, 840, 300, 46, { has: 'queen-free', not: 'note-night', hang: true, note: true }),
+  ],
   edge: [
     stone(318, 374, 40, 'stone-root'),
     stone(378, 388, 48, 'stone-iron', { flip: true }),
@@ -51,7 +66,7 @@ export const propSrc = (art) => `./assets/props/${art}/${art}.webp`;
 
 
 export const propsIn = (room, flags, front = null) =>
-  (PROPS[room] ?? []).filter((p) => (front === null || !!p.front === front) && (!p.has || flags.includes(p.has)) && (!p.not || !flags.includes(p.not)));
+  (PROPS[room] ?? []).filter((p) => (front === null || !!p.front === front) && (!p.has || flags.includes(p.has)) && (!p.not || !flags.includes(p.not)) && !(p.gone ?? []).some((g) => flags.includes(g)));
 
 
 export function propClasses(p, flags) {
@@ -63,6 +78,8 @@ export function propClasses(p, flags) {
   if (p.flat) c.push('mb-prop-flat');
   if (p.float) c.push('mb-prop-float');
   if (p.thin) c.push('mb-prop-thin');
+  if (p.glint) c.push('mb-prop-shiny');
+  if (p.note) c.push('mb-prop-note');
   if (p.flame) c.push('mb-prop-candle');
   if (p.dark) c.push('mb-prop-candle-dark');
   if (p.look && flags.includes(p.look[0])) c.push(p.look[1]);

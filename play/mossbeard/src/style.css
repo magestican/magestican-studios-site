@@ -136,19 +136,22 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
   padding: 6px 12px; border-radius: 3px; background: var(--parch); color: var(--ink); font-size: 17px; white-space: nowrap; }
 
 
-.mb-exit-tag { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px;
-  border-radius: 999px; background: rgba(20, 17, 13, 0.72); border: 1px solid rgba(255, 220, 150, 0.55); color: #f3e6c4; font-size: 14px;
-  line-height: 1.2; white-space: nowrap; pointer-events: none; box-shadow: 0 0 10px 2px rgba(255, 205, 120, 0.35); animation: mb-exit-breathe 4s ease-in-out infinite; }
-.mb-exit-tag::before { font-size: 18px; line-height: 1; color: #ffd98a; }
-.mb-spot-exit[data-dir='left'] .mb-exit-tag::before { content: '\2190'; }
-.mb-spot-exit[data-dir='right'] .mb-exit-tag::before { content: '\2192'; }
-.mb-spot-exit[data-dir='up'] .mb-exit-tag::before { content: '\2191'; }
-.mb-spot-exit[data-dir='down'] .mb-exit-tag::before { content: '\2193'; }
-.mb-exit-tag[data-align='start'] { transform: translate(0, -50%); }
-.mb-exit-tag[data-align='end'] { transform: translate(-100%, -50%); }
-@keyframes mb-exit-breathe { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
-@media (max-width: 600px), (max-height: 500px) { .mb-exit-tag { font-size: 12px; gap: 4px; padding: 2px 7px 2px 5px; } .mb-exit-tag::before { font-size: 14px; } }
-.mb-still .mb-exit-tag { animation: none; opacity: 1; }
+
+
+
+.mb-cue { position: absolute; pointer-events: none; transform-origin: 50% 100%;
+  filter: sepia(0.35) saturate(1.2) brightness(0.92) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 6px rgba(255, 215, 140, 0.35)); }
+.mb-cue-top { transform-origin: 50% 0; }
+.mb-cue-sway { animation: mb-cue-sway 5.6s ease-in-out infinite alternate; }
+.mb-cue-creak { animation: mb-cue-creak 4.4s ease-in-out infinite; }
+.mb-cue-settle { animation: mb-cue-settle 5.6s ease-in-out infinite alternate; }
+.mb-cue-flicker { animation: mb-cue-flicker 2.4s ease-in-out infinite; }
+@keyframes mb-cue-sway { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+@keyframes mb-cue-creak { 0%, 60%, 100% { transform: rotate(0deg); } 70% { transform: rotate(-1.4deg); } 82% { transform: rotate(0.9deg); } 92% { transform: rotate(-0.3deg); } }
+@keyframes mb-cue-settle { from { filter: sepia(0.35) brightness(0.86) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)); }
+  to { filter: sepia(0.35) brightness(1.02) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 8px rgba(255, 215, 140, 0.5)); } }
+@keyframes mb-cue-flicker { 0% { opacity: 0.88; } 20% { opacity: 0.74; } 35% { opacity: 0.97; } 55% { opacity: 0.8; } 75% { opacity: 1; } 90% { opacity: 0.82; } 100% { opacity: 0.88; } }
+.mb-still .mb-cue, .mb-still .mb-cue-sway, .mb-still .mb-cue-creak, .mb-still .mb-cue-settle, .mb-still .mb-cue-flicker { animation: none; }
 
 
 .mb-helpnote { position: absolute; z-index: 3; top: 56px; left: 16px; right: 16px; width: fit-content; margin: 0 auto; padding: 8px 16px; border-radius: 3px; background: rgba(20, 17, 13, 0.78); text-align: center; font-size: 17px; color: var(--cream); pointer-events: none; animation: mb-fade 1.2s both; }
@@ -193,6 +196,16 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
   animation: mb-prop-flicker 2.4s ease-in-out infinite; }
 @keyframes mb-prop-flicker { 0% { opacity: 0.8; } 20% { opacity: 0.62; } 35% { opacity: 0.92; } 55% { opacity: 0.7; } 75% { opacity: 1; } 90% { opacity: 0.74; } 100% { opacity: 0.8; } }
 .mb-still .mb-prop-flame { animation: none; }
+
+
+.mb-prop-shiny { animation: mb-prop-shiny 3.6s ease-in-out infinite; }
+@keyframes mb-prop-shiny { 0%, 70%, 100% { filter: brightness(0.95) drop-shadow(0 0 2px rgba(255, 240, 200, 0.4)); }
+  82% { filter: brightness(1.45) drop-shadow(0 0 7px rgba(255, 245, 210, 0.95)); } }
+.mb-prop-note { filter: brightness(1.1) drop-shadow(0 0 6px rgba(150, 180, 255, 0.85)) drop-shadow(0 0 14px rgba(110, 140, 255, 0.5)); }
+.mb-flights { z-index: 900; }
+.mb-note-fly { position: absolute; pointer-events: none; transform: translate(-50%, -50%);
+  filter: brightness(1.15) drop-shadow(0 0 8px rgba(255, 230, 160, 0.9)) drop-shadow(0 0 18px rgba(255, 210, 120, 0.5)); }
+.mb-still .mb-prop-shiny { animation: none; }
 
 
 .mb-hero { position: absolute; pointer-events: none; filter: brightness(0.88) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); }

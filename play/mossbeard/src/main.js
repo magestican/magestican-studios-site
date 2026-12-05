@@ -19,6 +19,8 @@ import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
 import { PROPS, drawProps } from './props.js';
 import { greyOf } from './hush.js';
+import { drawCues } from './exitCues.js';
+import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { HeroSprite, heroFrame, heroBox, camTarget, camStep } from './hero.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
@@ -117,6 +119,7 @@ function drawHelp({ step, note }) {
 
 function doAct(a) {
   const had = s.inv.length;
+  const held = [...s.inv];
   const r = act(s, a);
   const before = s.room;
   s = r.state;
@@ -136,7 +139,28 @@ function doAct(a) {
   if (r.spentMemory) say(`spent-${r.spentMemory}`);
   if (r.ok && !cheat) writeSave(store, s);
   render();
+  for (const n of newNotes(held, s.inv)) flyNote(n, a.target);
   if (r.ended) setTimeout(showEnd, 2600);
+}
+
+
+function flyNote(item, target) {
+  const zone = ROOMS_LAYOUT[s.room].hotspots[target];
+  if (!zone) return;
+  const img = document.createElement('img');
+  img.alt = '';
+  img.src = noteSrc(NOTE_ART[item]);
+  img.className = 'mb-note-fly';
+  img.style.width = `${(FLIGHT.w / STAGE_W) * 100}%`;
+  const st = $('stage').getBoundingClientRect();
+  const bag = $('btn-hat').getBoundingClientRect();
+  const bx = ((bag.left + bag.width / 2 - st.left) / st.width) * 100;
+  const by = ((bag.top + bag.height / 2 - st.top) / st.height) * 100;
+  const [x, y] = centre(zone);
+  const { frames, total } = flightFrames(x, y, bx, by, STAGE_W, STAGE_H);
+  $('flights').append(img);
+  if (still || !img.animate) { Object.assign(img.style, frames[1]); setTimeout(() => img.remove(), 1600); return; }
+  img.animate(frames, { duration: total, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => img.remove(), () => img.remove());
 }
 
 
@@ -318,22 +342,9 @@ function drawSpots() {
     b.style.height = `${((Math.max(...ys) - y0) / STAGE_H) * 100}%`;
     if (kind === 'exit') {
       
+      
       b.classList.add('mb-spot-exit');
       b.dataset.dir = exitDir(poly);
-      const tag = document.createElement('span');
-      tag.classList.add('mb-exit-tag');
-      tag.textContent = ROOM_ART[id].name.replace(/^The /, ''); 
-      const [cx, cy] = centre(poly);
-      const x1 = Math.max(...xs);
-      const w = x1 - x0;
-      const h = Math.max(...ys) - y0;
-      
-      const align = cx < STAGE_W / 3 ? 'start' : cx > (STAGE_W * 2) / 3 ? 'end' : 'mid';
-      tag.dataset.align = align;
-      const ax = align === 'start' ? Math.max(x0, 12) : align === 'end' ? Math.min(x1, STAGE_W - 12) : cx;
-      tag.style.left = `${((ax - x0) / w) * 100}%`;
-      tag.style.top = `${((Math.min(Math.max(cy, 24), STAGE_H - 24) - y0) / h) * 100}%`;
-      b.append(tag);
     }
     b.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -489,11 +500,12 @@ function render() {
     drawSpots();
     if (!still) paint.animate?.([{ opacity: 0 }, { opacity: 1 }], 220);
   }
-  const things = `${s.room}:${s.flags.join()}`;
+  const seen = [...s.flags, ...s.inv.map((i) => `inv:${i}`)]; 
+  const things = `${s.room}:${seen.join()}`;
   if ($('props').dataset.now !== things) {
     $('props').dataset.now = things;
-    $('props').replaceChildren(...drawProps(s.room, s.flags, document, STAGE_W, STAGE_H));
-    $('props-front').replaceChildren(...drawProps(s.room, s.flags, document, STAGE_W, STAGE_H, true));
+    $('props').replaceChildren(...drawProps(s.room, seen, document, STAGE_W, STAGE_H), ...drawCues(s.room, document, STAGE_W, STAGE_H));
+    $('props-front').replaceChildren(...drawProps(s.room, seen, document, STAGE_W, STAGE_H, true));
     const img = $('props').querySelector?.('.mb-prop-float');
     raft = img ? { el: img, n: PROPS.mire.find((p) => p.float) } : null;
   }
