@@ -1210,7 +1210,7 @@ export const LINES = Object.freeze({
  "hint-door-1": [
   {
    "who": "mossbeard",
-   "text": "The mist will not give up the path without a light."
+   "text": "The mist at my door will not give up the path without a light."
   }
  ],
  "hint-door-2": [
@@ -1444,7 +1444,7 @@ export const LINES = Object.freeze({
  "hint-stones-4": [
   {
    "who": "mossbeard",
-   "text": "Climb the mossy steps from the Hollow up to the Hush Edge. Use each note from my hat on the standing stones."
+   "text": "Climb the mossy steps from the Hollow up to the Hush Edge. Use each note from my bag on the standing stones."
   }
  ],
  "hint-vine-1": [
@@ -1498,7 +1498,7 @@ export const LINES = Object.freeze({
  "hint-restore-1": [
   {
    "who": "mossbeard",
-   "text": "Take back everything I spent."
+   "text": "The bell wants back everything I spent."
   }
  ],
  "hint-restore-2": [
@@ -1522,13 +1522,13 @@ export const LINES = Object.freeze({
  "hint-name-1": [
   {
    "who": "mossbeard",
-   "text": "One thing left to give."
+   "text": "One gift left, and the bell is waiting."
   }
  ],
  "hint-name-2": [
   {
    "who": "mossbeard",
-   "text": "The bell wants the last thing in my hat."
+   "text": "The bell wants the last thing in my bag."
   }
  ],
  "hint-name-3": [
@@ -1540,7 +1540,7 @@ export const LINES = Object.freeze({
  "hint-name-4": [
   {
    "who": "mossbeard",
-   "text": "My name is the last thing in my hat. Give it to the bell on the Cloud Spire."
+   "text": "My name is the last thing in my bag. Give it to the bell on the Cloud Spire."
   }
  ]
 });

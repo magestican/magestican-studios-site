@@ -1057,8 +1057,8 @@
   },
   "hint-door-1-1": {
    "file": "hint-door-1-1.m4a",
-   "ms": 3318,
-   "text": "The mist will not give up the path without a light."
+   "ms": 3692,
+   "text": "The mist at my door will not give up the path without a light."
   },
   "hint-door-2-1": {
    "file": "hint-door-2-1.m4a",
@@ -1252,8 +1252,8 @@
   },
   "hint-stones-4-1": {
    "file": "hint-stones-4-1.m4a",
-   "ms": 8001,
-   "text": "Climb the mossy steps from the Hollow up to the Hush Edge. Use each note from my hat on the standing stones."
+   "ms": 7539,
+   "text": "Climb the mossy steps from the Hollow up to the Hush Edge. Use each note from my bag on the standing stones."
   },
   "hint-vine-1-1": {
    "file": "hint-vine-1-1.m4a",
@@ -1297,8 +1297,8 @@
   },
   "hint-restore-1-1": {
    "file": "hint-restore-1-1.m4a",
-   "ms": 2543,
-   "text": "Take back everything I spent."
+   "ms": 2809,
+   "text": "The bell wants back everything I spent."
   },
   "hint-restore-2-1": {
    "file": "hint-restore-2-1.m4a",
@@ -1317,13 +1317,13 @@
   },
   "hint-name-1-1": {
    "file": "hint-name-1-1.m4a",
-   "ms": 1852,
-   "text": "One thing left to give."
+   "ms": 2366,
+   "text": "One gift left, and the bell is waiting."
   },
   "hint-name-2-1": {
    "file": "hint-name-2-1.m4a",
-   "ms": 3086,
-   "text": "The bell wants the last thing in my hat."
+   "ms": 3094,
+   "text": "The bell wants the last thing in my bag."
   },
   "hint-name-3-1": {
    "file": "hint-name-3-1.m4a",
@@ -1332,8 +1332,8 @@
   },
   "hint-name-4-1": {
    "file": "hint-name-4-1.m4a",
-   "ms": 5657,
-   "text": "My name is the last thing in my hat. Give it to the bell on the Cloud Spire."
+   "ms": 5797,
+   "text": "My name is the last thing in my bag. Give it to the bell on the Cloud Spire."
   }
  }
 }
