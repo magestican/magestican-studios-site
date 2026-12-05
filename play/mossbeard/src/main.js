@@ -4,7 +4,7 @@ import { newState, act, exitsFrom } from './state.js';
 import { HAND, MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
 import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre, exitDir } from './rooms.js';
 import { LINES } from './lines.js';
-import { journalPages, hintId } from './journal.js';
+import { journalPages, hintId, liveTiers } from './journal.js';
 import { itemArtUrl, memoryArtUrl } from './items.js';
 import { parseCheat, isDev } from './cheats.js';
 import { loadSave, writeSave, clearSave } from './save.js';
@@ -628,9 +628,11 @@ function showJournal(turn) {
   
   const { here, other, unseen } = journalPages(s);
   const hintRow = (g) => {
-    const t = hintTier[g] || 1;
-    const texts = [1, 2, 3].slice(0, t).map((n) => LINES[hintId(g, n)]?.[0]?.text || '');
-    return row(texts, [[TEXT.hint, t < 3 ? () => { hintTier[g] = t + 1; showJournal(true); } : null]], 'mb-row-hint');
+    
+    const live = liveTiers(s, g);
+    const t = Math.min(hintTier[g] || 1, live.length);
+    const texts = live.slice(0, t).map((n) => LINES[hintId(g, n)]?.[0]?.text || '');
+    return row(texts, [[TEXT.hint, t < live.length ? () => { hintTier[g] = t + 1; showJournal(true); } : null]], 'mb-row-hint');
   };
   const rows = here.length ? here.map(hintRow) : [row(TEXT.nothingHere, [], 'mb-row-quiet')];
   if (other.length || unseen.length) rows.push(row(TEXT.otherPlaces, [], 'mb-row-head'), ...other.map(hintRow));

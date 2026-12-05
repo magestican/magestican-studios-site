@@ -45,3 +45,20 @@ export function journalPages(s) {
 }
 
 export const hintId = (goal, tier) => `hint-${goal}-${tier}`;
+
+
+
+
+export const STALE = Object.freeze({
+  'hat-2': ['stool-moved'],
+  'glowcap-2': ['fed-hound'],
+  'glowcap-3': ['got-glowcap'],
+  'grow-well-2': ['gave-spectacles'],
+  'oil-2': ['got-spur'],
+  'mend-2': ['knows-mend'],
+  'threads-2': ['got-scissors'],
+  'vine-2': ['stone-root', 'stone-iron', 'stone-night'],
+});
+
+
+export const liveTiers = (s, goal) => [1, 2, 3].filter((t) => !(STALE[`${goal}-${t}`] ?? [null]).every((x) => x !== null && f(s, x)));
