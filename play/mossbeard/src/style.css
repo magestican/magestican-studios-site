@@ -14,7 +14,11 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; background: var(--bg); color: var(--cream); font-family: Georgia, 'Times New Roman', serif; }
-body { min-height: 100vh; }
+
+
+
+body { min-height: 100svh; }
+html:has(#play:not([hidden])), html:has(#play:not([hidden])) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 
 .studio-bar { display: flex; align-items: center; gap: 16px; padding: 8px 16px 12px; }
@@ -86,7 +90,8 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 
 
-.mb-stage { position: relative; width: min(100%, calc((100vh - 150px) * 16 / 9)); aspect-ratio: 16 / 9; max-height: calc(100vh - 150px); margin: 0 auto;
+
+.mb-stage { position: relative; width: min(100%, calc((100svh - 152px) * 16 / 9)); aspect-ratio: 16 / 9; max-height: calc(100svh - 152px); margin: 0 auto;
   overflow: hidden; border-radius: 4px; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--tint, #333) 80%, white 8%), #0b0a08 90%);
   filter: saturate(calc(1 - var(--hush, 0))); transition: filter 2.5s ease; touch-action: manipulation; user-select: none; }
 
@@ -95,7 +100,7 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
   .mb-view::-webkit-scrollbar { display: none; }
   
 
-  .mb-stage { width: auto; height: min(max(66vh, calc(100svh - 250px)), 640px); max-height: none; margin: 0; overflow: clip; }
+  .mb-stage { width: auto; height: min(max(66svh, calc(100svh - 250px)), 640px); max-height: none; margin: 0; overflow: clip; }
   .mb-stage .mb-roomname { position: sticky; width: max-content; padding-top: 12px; }
   .mb-tools .mb-tool { padding: 8px 11px; }
   .mb-tools .mb-tool::before { display: none; }
