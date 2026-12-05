@@ -2,7 +2,7 @@
 
 import { newState, act, exitsFrom } from './state.js';
 import { HAND, MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
-import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre } from './rooms.js';
+import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre, exitDir } from './rooms.js';
 import { LINES } from './lines.js';
 import { journalPages, hintId } from './journal.js';
 import { itemArtUrl, memoryArtUrl } from './items.js';
@@ -315,6 +315,25 @@ function drawSpots() {
     b.style.top = `${(y0 / STAGE_H) * 100}%`;
     b.style.width = `${((Math.max(...xs) - x0) / STAGE_W) * 100}%`;
     b.style.height = `${((Math.max(...ys) - y0) / STAGE_H) * 100}%`;
+    if (kind === 'exit') {
+      
+      b.classList.add('mb-spot-exit');
+      b.dataset.dir = exitDir(poly);
+      const tag = document.createElement('span');
+      tag.classList.add('mb-exit-tag');
+      tag.textContent = ROOM_ART[id].name.replace(/^The /, ''); 
+      const [cx, cy] = centre(poly);
+      const x1 = Math.max(...xs);
+      const w = x1 - x0;
+      const h = Math.max(...ys) - y0;
+      
+      const align = cx < STAGE_W / 3 ? 'start' : cx > (STAGE_W * 2) / 3 ? 'end' : 'mid';
+      tag.dataset.align = align;
+      const ax = align === 'start' ? Math.max(x0, 12) : align === 'end' ? Math.min(x1, STAGE_W - 12) : cx;
+      tag.style.left = `${((ax - x0) / w) * 100}%`;
+      tag.style.top = `${((Math.min(Math.max(cy, 24), STAGE_H - 24) - y0) / h) * 100}%`;
+      b.append(tag);
+    }
     b.addEventListener('click', (ev) => {
       ev.stopPropagation();
       const r = b.getBoundingClientRect();

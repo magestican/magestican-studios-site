@@ -178,3 +178,10 @@ export function centre(poly) {
   const ys = poly.map((p) => p[1]);
   return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
 }
+
+
+export function exitDir(poly) {
+  const [cx, cy] = centre(poly);
+  const d = { left: cx, right: STAGE_W - cx, up: cy, down: STAGE_H - cy };
+  return Object.keys(d).reduce((a, b) => (d[b] < d[a] ? b : a));
+}
