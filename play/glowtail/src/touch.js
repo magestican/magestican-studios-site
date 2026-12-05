@@ -6,9 +6,14 @@
 
 
 
+
+
+
 export const SWIPE_PX = 22;
 export const TAP_MS = 300;
-export const HOLD_MS = 350;
+export const LEAD_MS = TAP_MS; 
+export const LEAD_SLACK_CELLS = 0.5; 
+export const LEAD_REACHED_CELLS = 0.7; 
 export const PALM_PX = 56; 
 export const HAND_TOUCHES = 3;
 export const UNDO_MS = 250; 
@@ -17,6 +22,14 @@ const PALM_PAD = 1.1;
 
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const horizontal = (d) => d === 'left' || d === 'right';
+
+
+
+
+export function leadTurn(heading, dx, dy, cell) {
+  if (Math.hypot(dx, dy) < cell * LEAD_REACHED_CELLS) return null;
+  return chooseTurn(heading, dx, dy, cell * LEAD_SLACK_CELLS);
+}
 
 
 
@@ -54,7 +67,7 @@ export function createTouch({ onSteer = () => {}, onUndo = () => {} } = {}) {
   return {
     down(e, now) {
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, at: now, size: size(e),
-        touch: e.pointerType !== 'mouse', hand: false, steered: false });
+        touch: e.pointerType !== 'mouse', hand: false, steered: false, lead: false });
       classify(now);
     },
     move(e, now) {
@@ -63,7 +76,7 @@ export function createTouch({ onSteer = () => {}, onUndo = () => {} } = {}) {
       t.x = e.clientX; t.y = e.clientY;
       t.size = Math.max(t.size, size(e));
       classify(now);
-      if (t.hand) return; 
+      if (t.hand || t.lead) return; 
       const dx = t.x - t.ax, dy = t.y - t.ay;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return;
       const first = !t.steered;
@@ -75,7 +88,7 @@ export function createTouch({ onSteer = () => {}, onUndo = () => {} } = {}) {
       const t = touches.get(e.pointerId);
       if (!t) return;
       touches.delete(e.pointerId);
-      if (t.hand || t.steered || now - t.at > TAP_MS) return;
+      if (t.hand || t.lead || t.steered || now - t.at > TAP_MS) return;
       onSteer({ kind: 'tap', dx: 0, dy: 0, x: t.x, y: t.y, first: true });
     },
     cancel(e, now) {
@@ -85,14 +98,19 @@ export function createTouch({ onSteer = () => {}, onUndo = () => {} } = {}) {
       
       if (t.hand) lingering.push({ x: t.x, y: t.y, size: t.size, until: now + LINGER_MS });
     },
+    
+    lead(now) {
+      let best = null;
+      for (const t of touches.values()) {
+        if (!t.hand && !t.steered && now - t.at >= LEAD_MS) t.lead = true;
+        if (t.lead && !t.hand && (!best || t.at >= best.at)) best = t;
+      }
+      return best && { x: best.x, y: best.y };
+    },
     clear() { touches.clear(); lingering = []; },
     
     hands(now, minR) {
       lingering = lingering.filter((l) => l.until > now);
-      for (const t of touches.values()) {
-        
-        if (t.touch && !t.hand && !t.steered && now - t.at >= HOLD_MS) t.hand = true;
-      }
       return [...[...touches.values()].filter((t) => t.hand), ...lingering]
         .map((t) => ({ x: t.x, y: t.y, r: Math.max(minR, (t.size / 2) * PALM_PAD) }));
     },

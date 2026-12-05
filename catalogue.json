@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "0dfc9c44-20261205T223447Z",
+ "buildId": "32bf2d02-20261205T234018Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1026,7 +1026,7 @@
    "ageNote": null,
    "order": 33,
    "addedAt": "2026-11-24",
-   "bytes": 12324948
+   "bytes": 12325860
   },
   {
    "id": "ringtitans",

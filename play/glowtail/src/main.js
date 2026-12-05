@@ -10,7 +10,7 @@
 import './lang.js'; 
 import { t, tv } from '../../../web-engine/i18n/tr.js';
 import { createState, enqueue, turnBack, boardOf, DIRS, step, tickMs, enterNextDepth } from './sim.js';
-import { createTouch, chooseTurn } from './touch.js';
+import { createTouch, chooseTurn, leadTurn } from './touch.js';
 import { DEPTHS } from './depths.js';
 import { dateKey, seedFor, bestKey } from './daily.js';
 import { titleRecord, deeperOf } from './titleRecord.js';
@@ -135,6 +135,19 @@ const touch = createTouch({
   },
   onUndo() { state.queue.length = 0; },
 });
+
+
+
+
+
+function followLead(now) {
+  const lead = running && !paused && state.phase === 'play' ? touch.lead(now) : null;
+  if (!lead || state.queue.length) return;
+  const head = view.screenOf(state, state.snake[0]);
+  if (!head) return;
+  const dir = leadTurn(state.dir, lead.x - head.x, lead.y - head.y, cellPx());
+  if (dir && (dir === OPPOSITE[state.dir] ? turnBack(state) : enqueue(state, dir))) chevron(lead.x, lead.y, dir);
+}
 canvas.addEventListener('pointerdown', (e) => { if (running && !paused) touch.down(e, performance.now()); });
 canvas.addEventListener('pointermove', (e) => { if (running && !paused) touch.move(e, performance.now()); });
 canvas.addEventListener('pointerup', (e) => touch.up(e, performance.now()));
@@ -490,6 +503,7 @@ function loop(now) {
   last = now;
   pollPad();
   syncHands(now);
+  followLead(now);
   if (timeScale < 1 && now > slowUntil) timeScale = Math.min(1, timeScale + 0.08);
   const dt = dtReal * timeScale;
   if (running && !paused) {
