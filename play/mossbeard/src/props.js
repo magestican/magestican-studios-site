@@ -26,7 +26,9 @@ export const PROPS = Object.freeze({
     prop('candle', 'candle-dark', 66, 255, 461, 261, 6, { not: 'door-open', dark: true }),
     prop('candle', 'candle-lit', 66, 438, 461, 261, 6, { has: 'door-open', flame: [3.5, 13.3, 4] }),
   ],
-  hollow: [prop('well', 'village-well', 560, 642, 684, 482, 92, { ground: true, look: ['well-fed', 'mb-prop-woken'] })],
+  
+  
+  hollow: [prop('well', 'village-well', 560, 642, 684, 482, 92, { ground: true, inner: ['well-fed', 32, 62, 64, 78] })],
   wood: [prop('stump', 'glowcaps', 400, 392, 744, 452, 106, { glow: true })],
   
   
@@ -92,6 +94,12 @@ export function drawProps(room, flags, doc, stageW, stageH, front = false) {
     img.className = propClasses(p, flags).join(' ');
     if (p.flip || p.turn) img.style.transform = `${p.turn ? `rotate(${p.turn}deg)` : ''}${p.flip ? ' scaleX(-1)' : ''}`.trim();
     out.push(box(img, p.x - p.w / 2, p.foot - p.h, p.w, p.h));
+    
+    if (p.glow) extra('mb-prop-glint', p.x - p.w * 0.55, p.foot - p.h * 1.05, p.w * 1.1, p.h * 0.6);
+    if (p.inner && flags.includes(p.inner[0])) {
+      const [, ix, iy, iw, ih] = p.inner;
+      extra('mb-prop-inner', p.x - p.w / 2 + ix - iw / 2, p.foot - p.h + iy - ih, iw, ih);
+    }
     if (p.flame) { 
       const [fx, fy, r] = p.flame;
       extra('mb-prop-flame', p.x - p.w / 2 + fx - r, p.foot - p.h + fy - r, r * 2, r * 2);

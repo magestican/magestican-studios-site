@@ -59,12 +59,14 @@ export const WALKS = Object.freeze({
     start: 'path',
     pts: {
       west: far(330, 532, 1), front: far(500, 528, 1), east: far(700, 530, 1), path: far(850, 522, 0.98), out: far(985, 520, 0.97),
-      leaves: far(560, 492, 0.92), stump: far(822, 480, 0.88), rise: far(400, 490, 0.9), hound: far(338, 462, 0.8), glade: far(338, 418, 0.58),
+      leaves: far(560, 492, 0.92), stump: far(822, 480, 0.88), guard: far(872, 506, 0.94), rise: far(400, 490, 0.9), hound: far(338, 462, 0.8), glade: far(338, 418, 0.58),
       mist: far(318, 392, 0.4),
     },
-    ways: [['west', 'front'], ['front', 'east'], ['east', 'path'], ['path', 'out'], ['path', 'stump'], ['front', 'leaves'], ['front', 'rise'],
+    ways: [['west', 'front'], ['front', 'east'], ['east', 'path'], ['path', 'out'], ['path', 'stump', { needs: 'fed-hound' }], ['path', 'guard'], ['front', 'leaves'], ['front', 'rise'],
       ['rise', 'hound'], ['hound', 'glade'], ['glade', 'mist']],
-    spots: { hound: ['hound', 'stump'], stump: ['stump'], leaves: ['east', 'west'], trees: ['mist'] },
+    spots: { hound: ['hound', 'stump', '~guard'], stump: ['stump', '~guard'], leaves: ['east', 'west'], trees: ['mist'] },
+    
+    
     exits: { hollow: { at: 'out', into: 'path' } },
     covers: [{ y: 470, poly: [[60, 470], [100, 448], [145, 432], [190, 424], [225, 430], [248, 448], [270, 464], [300, 478], [300, 520], [60, 520]] }],
   },
@@ -274,9 +276,14 @@ export function raftAfter(room, r, gone) {
 export function spotFor(room, hotspot, from, flags = []) {
   let best = null;
   let bd = Infinity;
-  for (const id of WALKS[room].spots[hotspot]) {
-    const r = route(room, from, atPoint(id), flags);
-    if (r && r.steps < bd) { bd = r.steps; best = atPoint(id); }
+  const all = WALKS[room].spots[hotspot];
+  
+  for (const pass of [all.filter((i) => !i.startsWith('~')), all.filter((i) => i.startsWith('~')).map((i) => i.slice(1))]) {
+    for (const id of pass) {
+      const r = route(room, from, atPoint(id), flags);
+      if (r && r.steps < bd) { bd = r.steps; best = atPoint(id); }
+    }
+    if (best) return best;
   }
   return best;
 }

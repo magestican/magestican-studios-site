@@ -152,17 +152,24 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-prop-woken { filter: brightness(1.05) saturate(1.2) drop-shadow(0 0 7px rgba(255, 170, 50, 0.55)); }
 .mb-prop-shines { filter: brightness(1.05) drop-shadow(0 0 8px rgba(255, 205, 120, 0.5)); }
 .mb-prop-green { filter: brightness(1.5) sepia(1) hue-rotate(52deg) saturate(2.2) brightness(0.7); }
-.mb-prop-lit { filter: brightness(1.05); }
+.mb-prop-lit { filter: brightness(1.12) drop-shadow(0 0 4px rgba(150, 255, 140, 0.9)) drop-shadow(0 0 12px rgba(120, 240, 120, 0.6)); }
+
+.mb-prop-glint { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(170, 255, 160, 0.75), rgba(110, 230, 120, 0.25) 60%, transparent);
+  animation: mb-prop-glow 3.8s ease-in-out infinite alternate; }
+.mb-prop-inner { position: absolute; pointer-events: none; mix-blend-mode: screen; border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(185, 255, 170, 0.95), rgba(110, 235, 130, 0.45) 45%, transparent 80%);
+  animation: mb-prop-glow 5s ease-in-out infinite alternate; }
 .mb-prop-root { -webkit-mask-image: linear-gradient(to bottom, #000 92%, transparent); mask-image: linear-gradient(to bottom, #000 92%, transparent); }
 .mb-prop-flat { transform: perspective(220px) rotateX(52deg) rotateZ(-14deg); }
-.mb-prop-glow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(130, 235, 130, 0.5), transparent); mix-blend-mode: screen; animation: mb-prop-glow 4.6s ease-in-out infinite alternate; }
+.mb-prop-glow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(130, 235, 130, 0.75), transparent); mix-blend-mode: screen; animation: mb-prop-glow 4.6s ease-in-out infinite alternate; }
 .mb-prop-hang { transform-origin: 50% 0; animation: mb-prop-hang 5.2s ease-in-out infinite alternate; }
 .mb-prop-float { animation: mb-prop-float 6.4s ease-in-out infinite alternate; }
 .mb-prop-thin { filter: none; opacity: 0.92; }
 @keyframes mb-prop-float { from { transform: translateY(0) rotate(-0.6deg); } to { transform: translateY(3%) rotate(0.8deg); } }
 @keyframes mb-prop-glow { from { opacity: 0.45; } to { opacity: 0.9; } }
 @keyframes mb-prop-hang { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
-.mb-still .mb-prop-glow, .mb-still .mb-prop-hang, .mb-still .mb-prop-float { animation: none; }
+.mb-still .mb-prop-glow, .mb-still .mb-prop-glint, .mb-still .mb-prop-inner, .mb-still .mb-prop-hang, .mb-still .mb-prop-float { animation: none; }
 
 
 .mb-prop-candle { filter: sepia(0.3) brightness(0.95) drop-shadow(0 0 5px rgba(255, 180, 80, 0.6)); }
