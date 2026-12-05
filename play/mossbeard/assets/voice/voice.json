@@ -3,7 +3,7 @@
  "voice": "mossbeard-s909",
  "lang": "en-gb",
  "speed": 1,
- "engine": "chatterbox-0.1.4 acted (designed ref mossbeard-s909.wav = A5 r3 take 09, picked 2026-12-05; seed 909, speed 1.0, direction per line (A23 fuller hints spoken later with the same brief; pause retakes: use-hollow-stall-1 seed 910, hint-grow-well-3-1 seed 911, hint-hush-4-1 seed 910); tempo 1.0; post warm-air, Hush lines hush-cold; hat-on-1 = the picked take itself)",
+ "engine": "chatterbox-0.1.4 acted (designed ref mossbeard-s909.wav = A5 r3 take 09, picked 2026-12-05; seed 909, speed 1.0, direction per line (A23 fuller hints spoken later with the same brief; pause retakes: use-hollow-stall-1 seed 910, hint-grow-well-3-1 seed 911, hint-hush-4-1 seed 910); tempo 1.0; post warm-air, Hush lines hush-cold; hat-on-1 = the picked take itself). Other speakers (A10): chatterbox-0.1.4 acted, each its own voice designed from its own description (Burdock s1101, Thistledown s1201, Grimbold s1301, Gulp s1401, Queen s1502), speed 1.0, tempo 1.0, direction per line",
  "lines": {
   "look-burrow-hook-1": {
    "file": "look-burrow-hook-1.m4a",
@@ -105,10 +105,45 @@
    "ms": 6097,
    "text": "Elder Burdock, my oldest friend. He is squinting at a beetle and calling it Margaret."
   },
+  "burdock-bell-1": {
+   "file": "burdock-bell-1.m4a",
+   "ms": 5589,
+   "text": "Mossbeard? Is that you, or a talking hedge? The bell has gone quiet, old friend."
+  },
+  "burdock-bell-2": {
+   "file": "burdock-bell-2.m4a",
+   "ms": 5390,
+   "text": "No ring last night. And the grey is creeping in at the edges. The Hush."
+  },
   "burdock-bell-3": {
    "file": "burdock-bell-3.m4a",
    "ms": 3575,
    "text": "Then the bell needs a wizard. A small one will have to do."
+  },
+  "burdock-bell-4": {
+   "file": "burdock-bell-4.m4a",
+   "ms": 5338,
+   "text": "Go and look at the Edge, past the standing stones. And find my spectacles, would you?"
+  },
+  "use-hollow-burdock-1": {
+   "file": "use-hollow-burdock-1.m4a",
+   "ms": 5517,
+   "text": "I would help more if I could see more. Spectacles, Mossbeard. Spectacles."
+  },
+  "burdock-grow-1": {
+   "file": "burdock-grow-1.m4a",
+   "ms": 5335,
+   "text": "My spectacles! Now I can see you are getting old. Here, a gift for that."
+  },
+  "burdock-grow-2": {
+   "file": "burdock-grow-2.m4a",
+   "ms": 7050,
+   "text": "Grow. Say it to anything dry and thirsty. It costs, mind. All the old spells cost."
+  },
+  "burdock-grow-3": {
+   "file": "burdock-grow-3.m4a",
+   "ms": 5077,
+   "text": "And a hint from an old gnome. The hounds of the wood would sell their tails for baking."
   },
   "burdock-grow-4": {
    "file": "burdock-grow-4.m4a",
@@ -130,20 +165,50 @@
    "ms": 5877,
    "text": "Mrs Thistledown. She can sew a cloud to a hilltop, and she trades like a magpie."
   },
+  "thistle-mend-1": {
+   "file": "thistle-mend-1.m4a",
+   "ms": 5914,
+   "text": "Mending, is it? Everything breaks, wizard. I fix it before it knows."
+  },
+  "thistle-mend-2": {
+   "file": "thistle-mend-2.m4a",
+   "ms": 5716,
+   "text": "Mend is the word. Press it into a crack like a stitch. Off you go."
+  },
   "thistle-mend-3": {
    "file": "thistle-mend-3.m4a",
    "ms": 3208,
    "text": "Mend. Got it. That one is free?"
+  },
+  "thistle-mend-4": {
+   "file": "thistle-mend-4.m4a",
+   "ms": 4923,
+   "text": "The word is free. The spell will charge you. They always do."
+  },
+  "thistle-scissors-1": {
+   "file": "thistle-scissors-1.m4a",
+   "ms": 6264,
+   "text": "You know Mend now, so take these. Silver scissors. They cut what ought not be tied."
   },
   "thistle-scissors-2": {
    "file": "thistle-scissors-2.m4a",
    "ms": 5345,
    "text": "Silver scissors. Very sharp. I will keep them away from my beard."
   },
+  "thistle-oil-1": {
+   "file": "thistle-oil-1.m4a",
+   "ms": 6293,
+   "text": "A silver spur! Lovely. Fair trade, then. Have my oil can."
+  },
   "thistle-oil-2": {
    "file": "thistle-oil-2.m4a",
    "ms": 4869,
    "text": "An oil can. For squeaky doors and squeakier knights, I expect."
+  },
+  "use-hollow-thistledown-1": {
+   "file": "use-hollow-thistledown-1.m4a",
+   "ms": 2751,
+   "text": "Bring me something shiny and we will talk business."
   },
   "look-hollow-well-1": {
    "file": "look-hollow-well-1.m4a",
@@ -270,6 +335,21 @@
    "ms": 6627,
    "text": "Sir Grimbold the Rusted, stuck in a salute. He has been saluting for a hundred years."
   },
+  "use-bridge-grimbold-1": {
+   "file": "use-bridge-grimbold-1.m4a",
+   "ms": 9758,
+   "text": "I... swore... something. Cannot... move... to remember."
+  },
+  "oil-knight-1": {
+   "file": "oil-knight-1.m4a",
+   "ms": 10972,
+   "text": "Ahh. My elbows. My knees. I can bend! I can almost remember why I am here."
+  },
+  "oil-knight-2": {
+   "file": "oil-knight-2.m4a",
+   "ms": 6306,
+   "text": "My shield bears my oath, wizard. But it is cracked, and the words fell out."
+  },
   "look-bridge-shield-1": {
    "file": "look-bridge-shield-1.m4a",
    "ms": 5833,
@@ -289,6 +369,11 @@
    "file": "mend-shield-1.m4a",
    "ms": 6679,
    "text": "Mend. The crack closes, and the oath shines. And out falls a note, hard and bright."
+  },
+  "mend-shield-2": {
+   "file": "mend-shield-2.m4a",
+   "ms": 6428,
+   "text": "I swore to keep the bridge until the bell rang. I remember now. Take the Iron note."
   },
   "look-bridge-gorge-1": {
    "file": "look-bridge-gorge-1.m4a",
@@ -315,10 +400,20 @@
    "ms": 5582,
    "text": "Glim. The lantern blooms gold. Something soft slips out of me as it does."
   },
+  "glim-lantern-2": {
+   "file": "glim-lantern-2.m4a",
+   "ms": 7559,
+   "text": "Hrrm. Light. Now we go. Sit still. Do not touch the water."
+  },
   "look-mire-gulp-1": {
    "file": "look-mire-gulp-1.m4a",
    "ms": 7849,
    "text": "Old Gulp, the ferryman. A frog the size of a cottage. He only crosses in the light."
+  },
+  "use-mire-gulp-1": {
+   "file": "use-mire-gulp-1.m4a",
+   "ms": 5797,
+   "text": "Hrrm. No light, no crossing. The mire eats the careless."
   },
   "look-mire-water-1": {
    "file": "look-mire-water-1.m4a",
@@ -350,6 +445,11 @@
    "ms": 6056,
    "text": "The Moth Queen. Wings like moonlit lace. She is tangled in grey threads."
   },
+  "use-hall-queen-1": {
+   "file": "use-hall-queen-1.m4a",
+   "ms": 9078,
+   "text": "Little wizard. The Hush binds me with silence. Cut what binds, and I will sing for you."
+  },
   "look-hall-threads-1": {
    "file": "look-hall-threads-1.m4a",
    "ms": 4708,
@@ -364,6 +464,11 @@
    "file": "cut-threads-1.m4a",
    "ms": 6282,
    "text": "Snip. Snip. The grey threads fall like ash. She opens her wings."
+  },
+  "cut-threads-2": {
+   "file": "cut-threads-2.m4a",
+   "ms": 6530,
+   "text": "Free. Take the Night note, little wizard. It was the last song I had."
   },
   "look-hall-note-night-1": {
    "file": "look-hall-note-night-1.m4a",

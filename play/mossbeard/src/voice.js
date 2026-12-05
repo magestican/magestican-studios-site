@@ -18,6 +18,12 @@
 
 
 
+
+
+
+
+
+export const VOICED = Object.freeze(new Set(['mossbeard', 'hush', 'burdock', 'thistledown', 'grimbold', 'gulp', 'queen']));
 export const VOICE_KEY = 'mossbeard-voices';
 export const VOICE_VOLUME = 1.25;
 export const KNEE = 0.85; 

@@ -10,7 +10,7 @@ import { parseCheat, isDev } from './cheats.js';
 import { loadSave, writeSave, clearSave } from './save.js';
 import { playSfx, playMenu, isMuted, setMuted, loadMuted, onMute } from './sfx.js';
 import { playCue, cueFor, duckMusic } from './music.js';
-import { Voice, loadVoices } from './voice.js';
+import { Voice, VOICED, loadVoices } from './voice.js';
 import { Help, loadHelp, FULL_MS } from './help.js';
 import { playBed, bedFor, ENV_TRIM } from './ambience.js';
 import { TEXT } from './menuText.js';
@@ -82,7 +82,7 @@ function say(id) {
   if (!ex) return;
   ex.forEach((l, i) => queue.push({ ...l, id, n: i + 1 }));
   
-  for (const l of queue) if (l.who === 'mossbeard' || l.who === 'hush') voice.prefetch(l.id, l.n);
+  for (const l of queue) if (VOICED.has(l.who)) voice.prefetch(l.id, l.n);
   if ($('say').hidden) next();
 }
 
@@ -94,7 +94,7 @@ function next() {
   $('words').textContent = l.text;
   $('say').hidden = false;
   showSpeaker(l.who);
-  if (l.who === 'mossbeard' || l.who === 'hush') voice.play(l.id, l.n);
+  if (VOICED.has(l.who)) voice.play(l.id, l.n);
   else voice.stop();
 }
 
