@@ -19,6 +19,7 @@ import { supportY } from './support.js';
 import { KINDS } from '../../../web-engine/rc/props.js';
 import { buildItems } from './renderItems.js';
 import { qualityFor, createScaler } from './quality.js';
+import { mergeStatic } from './staticMerge.js';
 import { createSuspension, stepSuspension, bodyScale, createShake, addShake, stepShake } from './carFeel.js';
 import { createAttitude, stepAttitude, createSparks, emitSparks, stepSparks, SPARKS } from './carAttitude.js';
 
@@ -85,6 +86,9 @@ export function createView(canvas, race, models, { quality = qualityFor({ coarse
   const scaler = createScaler(quality);
   let lastNow = 0;
   renderer.shadowMap.enabled = true;
+  
+  renderer.shadowMap.autoUpdate = (quality.shadowEvery ?? 1) <= 1;
+  let frameNo = 0;
   renderer.shadowMap.type = quality.softShadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -108,14 +112,21 @@ export function createView(canvas, race, models, { quality = qualityFor({ coarse
   sun.shadow.bias = -0.0004;
   scene.add(sun, sun.target);
 
-  buildRoom(scene, race.track.def);
-  buildLanes(scene, race.track);
-  buildConnector(scene, race.track, models);
-  buildProps(scene, race.track.def, models);
-  buildStart(scene, race.track, models);
+  
+  const still = new THREE.Group();
+  still.name = 'still';
+  scene.add(still);
+  buildRoom(still, race.track.def);
+  buildLanes(still, race.track);
+  buildConnector(still, race.track, models);
+  buildProps(still, race.track.def, models);
+  buildStart(still, race.track, models);
   
   
-  if (!quality.propShadows) scene.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+  if (!quality.propShadows) still.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+  
+  
+  const merged = /[?&]merge=off/.test(globalThis.location?.search ?? '') ? null : mergeStatic(THREE, still);
   const cars = buildCars(scene, race, models);
   const loose = buildLoose(scene, race, models);
   const items = buildItems(scene, race, models);
@@ -208,10 +219,12 @@ export function createView(canvas, race, models, { quality = qualityFor({ coarse
       if (r !== renderer.getPixelRatio()) renderer.setPixelRatio(r);
     }
     lastNow = now;
+    frameNo += 1;
+    if (!renderer.shadowMap.autoUpdate && frameNo % quality.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
   }
 
-  return { renderer, scene, camera, resize, draw, cars, quality, scaler, shake: (amount) => addShake(shake, amount) };
+  return { renderer, scene, camera, resize, draw, cars, quality, scaler, merged, shake: (amount) => addShake(shake, amount) };
 }
 
 

@@ -38,6 +38,8 @@ const opts = {
   auto: q.get('auto') === '1',
   
   render: q.get('render') !== 'off',
+  
+  fps: q.get('fps') === '1',
 };
 function clampInt(v, lo, hi, dflt) {
   const n = Number.parseInt(v ?? '', 10);
@@ -45,6 +47,21 @@ function clampInt(v, lo, hi, dflt) {
 }
 
 const $ = (id) => document.getElementById(id);
+
+
+
+
+const wrote = new WeakMap();
+function put(el, prop, value) {
+  if (!el) return;
+  let m = wrote.get(el);
+  if (!m) wrote.set(el, (m = {}));
+  if (m[prop] === value) return;
+  m[prop] = value;
+  el[prop] = value;
+}
+const vp = { w: innerWidth, h: innerHeight };
+addEventListener('resize', () => { vp.w = innerWidth; vp.h = innerHeight; });
 
 
 
@@ -152,8 +169,10 @@ function loopAudio(name) {
 }
 function setLoop(name, volume, rate) {
   const a = loopAudio(name);
-  a.volume = Math.max(0, Math.min(1, volume));
-  a.playbackRate = rate;
+  const v = Math.max(0, Math.min(1, volume));
+  
+  if (Math.abs(a.volume - v) > 0.005) a.volume = v;
+  if (Math.abs(a.playbackRate - rate) > 0.005) a.playbackRate = rate;
   if (volume > 0 && a.paused) a.play().catch(() => {});
   else if (volume <= 0 && !a.paused) a.pause();
 }
@@ -252,7 +271,7 @@ fitSteerRange();
 addEventListener('resize', fitSteerRange);
 function showSteer() {
   const driving = isTouch && running && !paused && screen === 'race' && $('pads').classList.contains('on');
-  const z = steerZone({ width: innerWidth, height: innerHeight, range: steerRange, driving, steer: steerTouch, y: steerY });
+  const z = steerZone({ width: vp.w, height: vp.h, range: steerRange, driving, steer: steerTouch, y: steerY });
   const key = `${z.show}|${z.idle}|${z.cx}|${z.cy}|${z.knob.toFixed(1)}`;
   if (key === steerKey) return; 
   steerKey = key;
@@ -516,6 +535,22 @@ function setMusic() {
   } catch {  }
 }
 
+let fpsEl = null; let fpsN = 0; let fpsT0 = 0;
+function fpsMeter(now) {
+  if (!fpsEl) {
+    fpsEl = document.createElement('div');
+    fpsEl.style.cssText = 'position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:99;padding:4px 10px;'
+      + 'font:700 13px system-ui;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;pointer-events:none';
+    document.body.append(fpsEl);
+    fpsT0 = now;
+  }
+  fpsN += 1;
+  if (now - fpsT0 < 1000) return;
+  const ms = view?.scaler?.frameMs ?? 0;
+  fpsEl.textContent = `${Math.round((fpsN * 1000) / (now - fpsT0))} fps, ${ms.toFixed(0)} ms, scale ${view?.renderer?.getPixelRatio?.() ?? '-'}`;
+  fpsN = 0; fpsT0 = now;
+}
+
 function frame(now) {
   const dt = Math.min(0.1, last ? (now - last) / 1000 : 0);
   last = now;
@@ -557,6 +592,7 @@ function frame(now) {
   if (running) hud();
   showSteer();
   carSound(dt, focus);
+  if (opts.fps) fpsMeter(now);
   requestAnimationFrame(frame);
 }
 
@@ -644,8 +680,8 @@ function hud() {
   const table = race.netTable ?? standings(race.progress);
   const hudId = me ?? spectateFocus();
   const watching = $('watching');
-  watching.hidden = !net?.watchers;
-  if (net?.watchers) watching.textContent = `${net.watchers} watching`;
+  put(watching, 'hidden', !net?.watchers);
+  if (net?.watchers) put(watching, 'textContent', `${net.watchers} watching`);
   if (net && !me) $('specName').textContent = `Watching ${carName(hudId)}`;
   const mine = table.find((t) => t.id === hudId);
   if (!mine) return;
@@ -661,21 +697,21 @@ function hudRow(table, me, hudId, driving) {
     const mine = ahead(race.racers.find((r) => r.id === hudId));
     place = 1 + race.racers.filter((r) => r.id !== hudId && ahead(r) > mine).length;
   }
-  $('pos').innerHTML = `${ordinal(place)}<small>/${table.length}</small>`;
+  put($('pos'), 'innerHTML', `${ordinal(place)}<small>/${table.length}</small>`);
   const lap = Math.min(race.laps, (me.lapTimes?.length ?? 0) + 1);
-  $('lap').textContent = `Lap ${lap}/${race.laps}`;
+  put($('lap'), 'textContent', `Lap ${lap}/${race.laps}`);
   
   const t = me.finished ? me.finishTime : (race.flow.phase === PHASE.COUNTDOWN ? 0 : race.flow.time);
-  $('time').textContent = formatTime(t);
+  put($('time'), 'textContent', formatTime(t));
   
   const held = race.pickups.held.get(hudId);
   const slot = $('slot');
   slot.classList.toggle('has', !!held);
-  $('slotName').textContent = held ? PICKUPS[held].name : 'No pickup';
+  put($('slotName'), 'textContent', held ? PICKUPS[held].name : 'No pickup');
   const icon = $('slotIcon');
-  icon.hidden = !held;
+  put(icon, 'hidden', !held);
   if (held && icon.dataset.id !== held) { icon.dataset.id = held; icon.src = `./assets/pickups/pickup_icons/svg/slot/${held}.svg`; }
-  $('slotHint').textContent = held && driving ? (isTouch ? 'Tap Use' : 'E to use') : '';
+  put($('slotHint'), 'textContent', held && driving ? (isTouch ? 'Tap Use' : 'E to use') : '');
   document.querySelector('.pad.use')?.classList.toggle('empty', !held);
   if (mapModel) drawMinimap(mapCtx, mapModel, race, hudId, mapTints, wetRuns(mapModel, race));
 }
@@ -970,7 +1006,7 @@ function leaveOnline() {
   $('resultsWait').hidden = true;
   $('resultsTitle').textContent = 'Pick a track';
   $('spectate').hidden = true;
-  $('watching').hidden = true;
+  put($('watching'), 'hidden', true);
   screen = 'results'; 
   toTitle();
 }
@@ -986,6 +1022,6 @@ $('copyWatch').addEventListener('click', (e) => { const c = net?.link?.code ?? n
 if (!canLink()) $('online').hidden = true;
 
 
-window.__tinyThrottle = { get race() { return race; }, opts, get net() { return net; }, get me() { return me; } };
+window.__tinyThrottle = { get race() { return race; }, opts, get net() { return net; }, get me() { return me; }, get view() { return view; } };
 
 boot();

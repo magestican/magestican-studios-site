@@ -12,13 +12,17 @@
 
 
 
+
+
+
+
 export function qualityFor({ coarse = false, dpr = 1 } = {}) {
   if (coarse) {
     return { tier: 'phone', pixelRatio: Math.min(dpr, 1), maxPixelRatio: Math.min(dpr, 1.5), minPixelRatio: 0.5,
-      antialias: false, shadowMap: 1024, softShadows: false, propShadows: false };
+      antialias: false, shadowMap: 1024, softShadows: false, propShadows: false, shadowEvery: 2 };
   }
   return { tier: 'desktop', pixelRatio: Math.min(dpr, 2), maxPixelRatio: Math.min(dpr, 2), minPixelRatio: 0.75,
-    antialias: true, shadowMap: 2048, softShadows: true, propShadows: true };
+    antialias: true, shadowMap: 2048, softShadows: true, propShadows: true, shadowEvery: 1 };
 }
 
 
