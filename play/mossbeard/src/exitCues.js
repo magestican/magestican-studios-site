@@ -9,50 +9,74 @@
 
 
 
+
+import { WALKS } from './walks.js';
+import { HEIGHT } from './hero.js';
+
+
 export const SIZES = Object.freeze({
-  'cue-wood': [256, 234],
-  'cue-edge': [256, 284],
-  'cue-bridge': [256, 308],
-  'cue-mire': [256, 859],
-  'cue-burrow': [256, 292],
-  'cue-wood-out': [256, 276],
-  'cue-bridge-out': [256, 489],
-  'cue-mire-out': [256, 327],
-  'cue-hall': [256, 373],
-  'cue-hall-out': [256, 969],
-  'cue-edge-out': [256, 485],
-  'cue-spire': [256, 365],
-  'cue-burrow-out': [256, 317],
+  'way-bridge-hollow': [256, 248],
+  'way-burrow-hollow': [256, 294],
+  'way-edge-hollow': [256, 190],
+  'way-edge-spire': [256, 243],
+  'way-hall-mire': [256, 239],
+  'way-hollow-bridge': [256, 263],
+  'way-hollow-burrow': [256, 245],
+  'way-hollow-edge': [256, 197],
+  'way-hollow-mire': [256, 345],
+  'way-hollow-wood': [256, 187],
+  'way-mire-hall': [256, 211],
+  'way-mire-hollow': [256, 295],
+  'way-wood-hollow': [256, 251],
 });
 
-const cue = (art, x, foot, w, life, more = {}) => {
-  const [wide, tall] = SIZES[art];
-  const h = (w * tall) / wide;
-  return Object.freeze({ art, wide, tall, x, foot: more.top ? h : foot, w, h, life, ...more });
-};
 
-export const CUES = Object.freeze({
-  
-  burrow: { hollow: cue('cue-burrow-out', 190, 330, 64, 'creak') },
+export const CUE_SHARE = 0.35;
+
+export const PLACES = Object.freeze({
+  burrow: { hollow: { art: 'way-burrow-hollow', on: ['gate', 'dell', 0.35], side: -46, life: 'flicker' } }, 
   hollow: {
-    burrow: cue('cue-burrow', 44, 492, 58, 'settle'), 
-    wood: cue('cue-wood', 860, 158, 76, 'sway'), 
-    bridge: cue('cue-bridge', 900, 556, 58, 'creak'), 
-    mire: cue('cue-mire', 724, 560, 34, 'flicker'), 
-    edge: cue('cue-edge', 578, 196, 60, 'settle'), 
+    burrow: { art: 'way-hollow-burrow', on: ['hut', 'lane', 0.55], side: 46, life: 'settle' }, 
+    wood: { art: 'way-hollow-wood', on: ['road', 'lanes', 0.55], side: 10, life: 'settle' }, 
+    bridge: { art: 'way-hollow-bridge', on: ['foot', 'step1', 0.1], side: 46, life: 'flicker' }, 
+    mire: { art: 'way-hollow-mire', on: ['tip', 'ford', 0.15], side: 40, life: 'flicker' }, 
+    edge: { art: 'way-hollow-edge', on: ['street', 'away', 0.45], side: 22, life: 'flicker' }, 
   },
-  wood: { hollow: cue('cue-wood-out', 948, 556, 66, 'creak') }, 
-  bridge: { hollow: cue('cue-bridge-out', 38, 484, 50, 'creak') }, 
+  wood: { hollow: { art: 'way-wood-hollow', on: ['path', 'out', 0.5], side: 20, life: 'flicker' } }, 
+  bridge: { hollow: { art: 'way-bridge-hollow', on: ['out', 'ledge', 0.55], side: 0, life: 'flicker' } }, 
   mire: {
-    hollow: cue('cue-mire-out', 36, 414, 48, 'sway'), 
-    hall: cue('cue-hall', 932, 424, 84, 'sway'), 
+    hollow: { art: 'way-mire-hollow', on: ['hump', 'slope', 0.3], side: 30, life: 'flicker' }, 
+    
+    hall: { art: 'way-mire-hall', on: ['raft', 'over', 1], bank: [935, 412, 0.66], side: 0, life: 'settle' }, 
   },
-  hall: { mire: cue('cue-hall-out', 38, 484, 36, 'flicker') }, 
+  hall: { mire: { art: 'way-hall-mire', on: ['out', 'moss', 0.5], side: 26, life: 'settle' } }, 
   edge: {
-    hollow: cue('cue-edge-out', 38, 556, 46, 'settle'), 
-    spire: cue('cue-spire', 846, 0, 48, 'sway', { top: true }), 
+    hollow: { art: 'way-edge-hollow', on: ['gap', 'front', 0.5], side: 0, life: 'settle' }, 
+    spire: { art: 'way-edge-spire', on: ['moss', 'slope', 0.3], side: -20, life: 'settle' }, 
   },
 });
+
+const MARGIN_X = 40;
+const MAX_FOOT = 545;
+
+
+export function place(room, p, sizes = SIZES) {
+  const pts = WALKS[room].pts;
+  const [a, b, t] = p.on;
+  const [ax, ay, ak] = pts[a];
+  const [bx, by, bk] = pts[b];
+  const k = p.bank ? p.bank[2] : ak + (bk - ak) * t;
+  const h = CUE_SHARE * HEIGHT * k;
+  const [wide, tall] = sizes[p.art] ?? [1, 1];
+  const w = (h * wide) / tall;
+  const [px, py] = p.bank ?? [ax + (bx - ax) * t, ay + (by - ay) * t];
+  const x = Math.min(Math.max(px + p.side * k, MARGIN_X + w / 2), 1000 - MARGIN_X - w / 2);
+  const foot = Math.min(py, MAX_FOOT);
+  return Object.freeze({ art: p.art, life: p.life, wide, tall, x, foot, w, h, k });
+}
+
+export const CUES = Object.freeze(Object.fromEntries(Object.entries(PLACES).map(([room, cues]) =>
+  [room, Object.freeze(Object.fromEntries(Object.entries(cues).map(([to, p]) => [to, place(room, p)])))])));
 
 
 export const cueSrc = (art) => `./assets/exits/${art}/${art}.webp`;
@@ -63,21 +87,28 @@ export const cueSrc = (art) => `./assets/exits/${art}/${art}.webp`;
 export function drawCues(room, doc, stageW, stageH, guide = null) {
   const pct = (v, of) => `${(v / of) * 100}%`;
   return Object.entries(CUES[room] ?? {}).flatMap(([to, c]) => {
+    const z = String(Math.round(c.foot));
+    const shadow = doc.createElement('div');
+    shadow.className = 'mb-cue-shadow';
+    const sw = c.w * 1.15;
+    const sh = Math.max(c.h * 0.16, 4);
+    Object.assign(shadow.style, { left: pct(c.x - sw / 2, stageW), top: pct(c.foot - sh * 0.6, stageH), width: pct(sw, stageW),
+      height: pct(sh, stageH), zIndex: z });
     const img = doc.createElement('img');
     img.alt = '';
     img.src = cueSrc(c.art);
-    img.onerror = () => img.remove();
-    img.className = `mb-cue mb-cue-${c.life}${c.top ? ' mb-cue-top' : ''}`;
+    img.onerror = () => { img.remove(); shadow.remove(); };
+    img.className = `mb-cue mb-cue-${c.life}`;
     Object.assign(img.style, { left: pct(c.x - c.w / 2, stageW), top: pct(c.foot - c.h, stageH), width: pct(c.w, stageW),
-      height: pct(c.h, stageH), zIndex: String(Math.round(c.foot)) });
+      height: pct(c.h, stageH), zIndex: z });
     img.dataset.to = to;
-    if (to !== guide) return [img];
+    if (to !== guide) return [shadow, img];
     const glow = doc.createElement('div');
     glow.className = 'mb-cue-guide';
     glow.dataset.to = to;
-    const pad = Math.max(c.w * 1.6, 110); 
+    const pad = Math.max(c.w * 1.6, 90); 
     Object.assign(glow.style, { left: pct(c.x - c.w / 2 - pad / 2, stageW), top: pct(c.foot - c.h - pad / 2, stageH),
       width: pct(c.w + pad, stageW), height: pct(c.h + pad, stageH), zIndex: String(Math.round(c.foot) - 1) });
-    return [glow, img];
+    return [glow, shadow, img];
   });
 }

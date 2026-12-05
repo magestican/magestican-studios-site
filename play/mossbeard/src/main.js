@@ -18,6 +18,7 @@ import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, 
 import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
 import { PROPS, drawProps } from './props.js';
+import { drawCues } from './exitCues.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { HeroSprite, heroFrame, heroBox, camTarget, camStep } from './hero.js';
@@ -528,10 +529,11 @@ function render() {
   }
   const seen = [...s.flags, ...s.inv.map((i) => `inv:${i}`)]; 
   if (guideTo() !== shownGuide) { shownGuide = guideTo(); drawSpots(); }
-  const things = `${s.room}:${seen.join()}`;
+  const things = `${s.room}:${seen.join()}:${shownGuide}`; 
   if ($('props').dataset.now !== things) {
     $('props').dataset.now = things;
-    $('props').replaceChildren(...drawProps(s.room, seen, document, STAGE_W, STAGE_H)); 
+    
+    $('props').replaceChildren(...drawCues(s.room, document, STAGE_W, STAGE_H, shownGuide), ...drawProps(s.room, seen, document, STAGE_W, STAGE_H));
     $('props-front').replaceChildren(...drawProps(s.room, seen, document, STAGE_W, STAGE_H, true));
     const img = $('props').querySelector?.('.mb-prop-float');
     raft = img ? { el: img, n: PROPS.mire.find((p) => p.float) } : null;
