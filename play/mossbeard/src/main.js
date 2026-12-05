@@ -2,7 +2,7 @@
 
 import { newState, act, exitsFrom } from './state.js';
 import { HAND, MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
-import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre, exitDir } from './rooms.js';
+import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre } from './rooms.js';
 import { LINES } from './lines.js';
 import { journalPages, hintId, liveTiers, openGoals, goalRoom, wayTo, FULL_TIER, deeds } from './journal.js';
 import { itemArtUrl, memoryArtUrl } from './items.js';
@@ -19,6 +19,7 @@ import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
 import { PROPS, drawProps, seenBy } from './props.js';
 import { drawCues } from './exitCues.js';
+import { markOf, markHit } from './wayMarks.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { HeroSprite, heroFrame, heroBox, camTarget, camStep } from './hero.js';
@@ -252,7 +253,8 @@ $('stage').addEventListener('click', (ev) => {
   if (hurry()) return;
   const p = stagePoint(ev);
   wake(p.x, p.y);
-  const hit = hitTest(s.room, p.x, p.y, (22 * STAGE_W) / p.px);
+  
+  const hit = hitTest(s.room, p.x, p.y, (22 * STAGE_W) / p.px) ?? way(markHit(s.room, p.x, p.y));
   if (!hit) { walkTo(nearest(s.room, p.x, p.y, s.flags)); return; }
   const poly = hit.kind === 'exit' ? ROOMS_LAYOUT[s.room].exits[hit.id] : ROOMS_LAYOUT[s.room].hotspots[hit.id];
   const [cx] = centre(poly);
@@ -339,6 +341,10 @@ function closeRing() {
   if (ringFrom?.isConnected) ringFrom.focus();
 }
 
+const way = (to) => (to ? { kind: 'exit', id: to } : null);
+
+const shutWays = () => exitsFrom(s).filter((e) => !e.open).map((e) => e.to);
+
 
 let shownGuide = null;
 function drawSpots() {
@@ -361,22 +367,19 @@ function drawSpots() {
       
       
       b.classList.add('mb-spot-exit');
-      b.dataset.dir = exitDir(poly);
+      
+      const m = markOf(s.room, id);
+      b.dataset.dir = m.dir;
+      b.dataset.kind = m.kind;
+      b.classList.toggle('mb-exit-shut', shutWays().includes(id));
       b.dataset.to = id;
       if (id === shownGuide) b.classList.add('mb-exit-guided'); 
       const tag = document.createElement('span');
       tag.classList.add('mb-exit-tag');
       tag.textContent = ROOM_ART[id].name.replace(/^The /, ''); 
-      const [cx, cy] = centre(poly);
-      const x1 = Math.max(...xs);
-      const w = x1 - x0;
-      const h = Math.max(...ys) - y0;
-      
-      const align = cx < STAGE_W / 3 ? 'start' : cx > (STAGE_W * 2) / 3 ? 'end' : 'mid';
-      tag.dataset.align = align;
-      const ax = align === 'start' ? Math.max(x0, 12) : align === 'end' ? Math.min(x1, STAGE_W - 12) : cx;
-      tag.style.left = `${((ax - x0) / w) * 100}%`;
-      tag.style.top = `${((Math.min(Math.max(cy, 24), STAGE_H - 24) - y0) / h) * 100}%`;
+      tag.dataset.align = m.align;
+      tag.style.left = `${((m.x - x0) / (Math.max(...xs) - x0)) * 100}%`;
+      tag.style.top = `${((m.y - y0) / (Math.max(...ys) - y0)) * 100}%`;
       b.append(tag);
     }
     b.addEventListener('click', (ev) => {
@@ -549,11 +552,13 @@ function render() {
   }
   const seen = seenBy(s); 
   if (guideTo() !== shownGuide) { shownGuide = guideTo(); drawSpots(); }
-  const things = `${s.room}:${seen.join()}:${shownGuide}`; 
+  const shut = shutWays();
+  if ($('spots').dataset.shut !== `${s.room}:${shut.join()}`) { $('spots').dataset.shut = `${s.room}:${shut.join()}`; drawSpots(); }
+  const things = `${s.room}:${seen.join()}:${shownGuide}:${shut.join()}`; 
   if ($('props').dataset.now !== things) {
     $('props').dataset.now = things;
     
-    $('props').replaceChildren(...drawCues(s.room, document, STAGE_W, STAGE_H, shownGuide), ...drawProps(s.room, seen, document, STAGE_W, STAGE_H));
+    $('props').replaceChildren(...drawCues(s.room, document, STAGE_W, STAGE_H, shownGuide, shutWays()), ...drawProps(s.room, seen, document, STAGE_W, STAGE_H));
     $('props-front').replaceChildren(...drawProps(s.room, seen, document, STAGE_W, STAGE_H, true));
     const img = $('props').querySelector?.('.mb-prop-float');
     raft = img ? { el: img, n: PROPS.mire.find((p) => p.float) } : null;

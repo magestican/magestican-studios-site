@@ -58,7 +58,7 @@ export const WALKS = Object.freeze({
   wood: {
     start: 'path',
     pts: {
-      west: far(330, 532, 1), front: far(500, 528, 1), east: far(700, 530, 1), path: far(850, 522, 0.98), out: far(985, 520, 0.97),
+      west: far(330, 532, 1), front: far(500, 528, 1), east: far(700, 530, 1), path: far(850, 522, 0.98), out: far(770, 590, 1.06),
       leaves: far(560, 492, 0.92), stump: far(822, 480, 0.88), guard: far(872, 506, 0.94), rise: far(400, 490, 0.9), hound: far(338, 462, 0.8), glade: far(338, 418, 0.58),
       mist: far(318, 392, 0.4),
     },
@@ -75,12 +75,13 @@ export const WALKS = Object.freeze({
     pts: {
       out: far(38, 432, 0.72), ledge: far(100, 446, 0.77), steps: far(190, 466, 0.84), cave: far(150, 426, 0.58), behind: far(330, 472, 0.86),
       down: far(258, 500, 0.92), west: far(290, 532, 1.02), front: far(560, 532, 1.02), path: far(680, 520, 0.98), shield: far(745, 492, 0.93),
-      east: far(775, 532, 1.02), wall: far(700, 466, 0.82), arch: far(668, 432, 0.58), through: far(664, 406, 0.42),
+      east: far(775, 532, 1.02), south: far(650, 592, 1.08), wall: far(700, 466, 0.82), arch: far(668, 432, 0.58), through: far(664, 406, 0.42),
     },
     ways: [['path', 'wall'], ['wall', 'arch', { needs: 'note-iron' }], ['arch', 'through', { needs: 'note-iron' }], ['out', 'ledge'], ['ledge', 'steps'], ['ledge', 'cave'], ['steps', 'behind'], ['steps', 'down'], ['down', 'west'], ['west', 'front'],
-      ['front', 'path'], ['path', 'shield'], ['path', 'east']],
+      ['front', 'path'], ['path', 'shield'], ['path', 'east'], ['path', 'south']],
     spots: { grimbold: ['behind', 'shield'], shield: ['shield'], gorge: ['behind'] },
-    exits: { hollow: { at: 'out', into: 'down' } },
+    
+    exits: { hollow: { at: 'south', into: 'east' } },
     covers: [
       { y: 500, poly: [[298, 500], [306, 480], [322, 468], [342, 464], [362, 468], [376, 480], [386, 498], [380, 514], [300, 514]] },
       { y: 536, poly: [[382, 498], [400, 472], [420, 460], [448, 457], [478, 464], [500, 480], [514, 500], [506, 540], [402, 540]] },
@@ -130,7 +131,8 @@ export const WALKS = Object.freeze({
       ['lip', 'bank', { needs: 'vine', leap: true }], ['bank', 'moss', { needs: 'vine' }], ['moss', 'slope', { needs: 'vine' }],
       ['slope', 'climb', { needs: 'vine' }], ['climb', 'away', { needs: 'vine' }]],
     spots: { stones: ['slab'], silverbough: ['lip', 'bank'], chasm: ['brow'], vine: ['lip'] },
-    exits: { hollow: { at: 'out', into: 'front' }, spire: { at: 'away', into: 'lip' } },
+    
+    exits: { hollow: { at: 'out', into: 'mid' }, spire: { at: 'away', into: 'lip' } },
     covers: [{ y: 516, poly: [[0, 410], [28, 420], [52, 440], [66, 466], [92, 480], [112, 498], [124, 514], [116, 526], [0, 540]] }],
   },
   spire: {

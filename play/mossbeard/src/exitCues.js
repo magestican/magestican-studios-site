@@ -37,13 +37,13 @@ export const PLACES = Object.freeze({
   burrow: { hollow: { art: 'way-burrow-hollow', on: ['gate', 'dell', 0.35], side: -46, life: 'flicker' } }, 
   hollow: {
     burrow: { art: 'way-hollow-burrow', on: ['hut', 'lane', 0.55], side: 46, life: 'settle' }, 
-    wood: { art: 'way-hollow-wood', on: ['road', 'lanes', 0.55], side: 10, life: 'settle' }, 
-    bridge: { art: 'way-hollow-bridge', on: ['foot', 'step1', 0.1], side: 46, life: 'flicker' }, 
+    wood: { art: 'way-hollow-wood', on: ['lanes', 'woods', 1], side: 10, life: 'settle' }, 
+    bridge: { art: 'way-hollow-bridge', on: ['foot', 'out', 0.8], side: 46, life: 'flicker' }, 
     mire: { art: 'way-hollow-mire', on: ['tip', 'ford', 0.15], side: 40, life: 'flicker' }, 
     edge: { art: 'way-hollow-edge', on: ['street', 'away', 0.45], side: 22, life: 'flicker' }, 
   },
-  wood: { hollow: { art: 'way-wood-hollow', on: ['path', 'out', 0.5], side: 20, life: 'flicker' } }, 
-  bridge: { hollow: { art: 'way-bridge-hollow', on: ['out', 'ledge', 0.55], side: 0, life: 'flicker' } }, 
+  wood: { hollow: { art: 'way-wood-hollow', on: ['path', 'out', 0.5], side: -40, life: 'flicker' } }, 
+  bridge: { hollow: { art: 'way-bridge-hollow', on: ['path', 'south', 0.25], side: -52, life: 'flicker' } }, 
   mire: {
     hollow: { art: 'way-mire-hollow', on: ['hump', 'slope', 0.3], side: 30, life: 'flicker' }, 
     
@@ -84,7 +84,10 @@ export const cueSrc = (art) => `./assets/exits/${art}/${art}.webp`;
 
 
 
-export function drawCues(room, doc, stageW, stageH, guide = null) {
+
+
+
+export function drawCues(room, doc, stageW, stageH, guide = null, shut = []) {
   const pct = (v, of) => `${(v / of) * 100}%`;
   return Object.entries(CUES[room] ?? {}).flatMap(([to, c]) => {
     const z = String(Math.round(c.foot));
@@ -98,17 +101,29 @@ export function drawCues(room, doc, stageW, stageH, guide = null) {
     img.alt = '';
     img.src = cueSrc(c.art);
     img.onerror = () => { img.remove(); shadow.remove(); };
-    img.className = `mb-cue mb-cue-${c.life}`;
+    const closed = shut.includes(to);
+    img.className = closed ? 'mb-cue mb-cue-shut' : `mb-cue mb-cue-${c.life}`;
     Object.assign(img.style, { left: pct(c.x - c.w / 2, stageW), top: pct(c.foot - c.h, stageH), width: pct(c.w, stageW),
       height: pct(c.h, stageH), zIndex: z });
     img.dataset.to = to;
-    if (to !== guide) return [shadow, img];
+    const own = [shadow, img];
+    if (!closed) {
+      const pool = doc.createElement('div');
+      pool.className = 'mb-way-pool';
+      pool.dataset.to = to;
+      const pw = Math.max(c.w * 2.8, 64);
+      const ph = pw * 0.3;
+      Object.assign(pool.style, { left: pct(c.x - pw / 2, stageW), top: pct(c.foot - ph / 2, stageH), width: pct(pw, stageW),
+        height: pct(ph, stageH), zIndex: String(Math.round(c.foot) - 1) });
+      own.unshift(pool);
+    }
+    if (to !== guide) return own;
     const glow = doc.createElement('div');
     glow.className = 'mb-cue-guide';
     glow.dataset.to = to;
     const pad = Math.max(c.w * 1.6, 90); 
     Object.assign(glow.style, { left: pct(c.x - c.w / 2 - pad / 2, stageW), top: pct(c.foot - c.h - pad / 2, stageH),
       width: pct(c.w + pad, stageW), height: pct(c.h + pad, stageH), zIndex: String(Math.round(c.foot) - 1) });
-    return [glow, shadow, img];
+    return [glow, ...own];
   });
 }

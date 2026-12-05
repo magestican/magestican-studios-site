@@ -59,7 +59,8 @@ export const ROOMS_LAYOUT = Object.freeze({
       leaves: rect(450, 456, 220, 100),
       trees: rect(205, 30, 185, 310),
     },
-    exits: { hollow: rect(900, 330, 100, 232) },
+    
+    exits: { hollow: rect(680, 496, 180, 66) },
   },
   bridge: {
     hotspots: {
@@ -67,7 +68,8 @@ export const ROOMS_LAYOUT = Object.freeze({
       grimbold: rect(430, 120, 143, 320), 
       gorge: rect(362, 240, 66, 140), 
     },
-    exits: { hollow: rect(0, 150, 70, 350) },
+    
+    exits: { hollow: rect(560, 500, 180, 62) },
   },
   mire: {
     hotspots: {
@@ -93,7 +95,7 @@ export const ROOMS_LAYOUT = Object.freeze({
       chasm: rect(490, 320, 160, 175),
       vine: rect(655, 290, 118, 212), 
     },
-    exits: { hollow: rect(0, 380, 70, 182), spire: rect(690, 0, 310, 60) },
+    exits: { hollow: rect(0, 380, 70, 182), spire: rect(880, 150, 120, 125) } 
   },
   spire: {
     hotspots: {
