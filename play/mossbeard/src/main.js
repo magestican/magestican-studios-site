@@ -12,7 +12,7 @@ import { playSfx, playMenu, isMuted, setMuted, loadMuted, onMute } from './sfx.j
 import { playCue, cueFor, duckMusic } from './music.js';
 import { Voice, loadVoices } from './voice.js';
 import { Help, loadHelp } from './help.js';
-import { playBed, bedFor } from './ambience.js';
+import { playBed, bedFor, ENV_TRIM } from './ambience.js';
 import { TEXT } from './menuText.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES, ringPlace } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
@@ -224,7 +224,7 @@ let answeredAt = -Infinity;
 function wake(x, y) {
   const now = performance.now();
   const sound = now - answeredAt > 350 ? soundAt(s.room, x, y) ?? answerOf(s.room, x, y, WORLD_SFX) : null;
-  if (sound) { answeredAt = now; playSfx(sound, Math.random, 0.4); } 
+  if (sound) { answeredAt = now; playSfx(sound, Math.random, 0.4 * ENV_TRIM); } 
   if (still) return; 
   life.touch(x, y, now);
   pieces.touch(s.room, x, y, now);

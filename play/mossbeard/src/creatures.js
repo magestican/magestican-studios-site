@@ -101,7 +101,7 @@ export function soundAt(room, x, y) {
 export const CREATURE_SFX = Object.freeze([...Object.values(FLIERS), ...Object.values(SITTERS)].map((c) => c.sound));
 
 
-export const CROSSING_VOLUME = 0.25;
+export const CROSSING_VOLUME = 0.25 * 0.75; 
 export const crossingHeard = ({ still, page, speech, hidden }) => !still && !page && !speech && !hidden;
 
 const FIRST = 5; 

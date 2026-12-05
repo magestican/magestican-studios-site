@@ -4,6 +4,12 @@
 
 import { isMuted, onMute } from './sfx.js';
 
+
+
+
+
+export const ENV_TRIM = 0.75;
+
 export const BEDS = Object.freeze(['burrow', 'hollow', 'wood', 'bridge', 'mire', 'hall', 'edge']);
 
 export function bedFor(screen, room, flags = []) {
