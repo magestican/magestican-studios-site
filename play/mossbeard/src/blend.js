@@ -12,6 +12,28 @@ export const ROOM_LIGHT = Object.freeze({
   
   hollow: { side: 'left', key: [255, 228, 150], rim: 0.55, lit: 0.9, air: { sepia: 0.2, turn: 10, sat: 0.95 },
     cast: 5, lean: 16, long: 1.3, shade: [4, 10, 4] },
+  
+  burrow: { side: 'right', key: [255, 190, 110], rim: 0.5, lit: 0.92, air: { sepia: 0.22, turn: -4, sat: 1 },
+    cast: 5, lean: 14, long: 1.25, shade: [10, 7, 2] },
+  
+  wood: { side: 'left', key: [240, 235, 170], rim: 0.5, lit: 0.9, air: { sepia: 0.12, turn: 6, sat: 0.95 },
+    cast: 4, lean: 12, long: 1.2, shade: [6, 12, 6] },
+  
+  bridge: { side: 'right', key: [250, 225, 140], rim: 0.5, lit: 0.88, air: { sepia: 0.18, turn: 8, sat: 0.95 },
+    cast: 4, lean: 14, long: 1.25, shade: [5, 9, 3] },
+  
+  mire: { side: 'left', key: [215, 235, 190], rim: 0.45, lit: 0.84, air: { sepia: 0.16, turn: 10, sat: 0.88 },
+    cast: 4, lean: 12, long: 1.2, shade: [3, 9, 8] },
+  
+  hall: { side: 'right', key: [235, 235, 200], rim: 0.5, lit: 0.88, air: { sepia: 0.12, turn: -8, sat: 0.9 },
+    cast: 4, lean: 12, long: 1.2, shade: [8, 5, 12] },
+  
+  
+  edge: { side: 'right', key: [255, 200, 120], rim: 0.35, lit: 0.9, air: { sepia: 0.24, turn: -6, sat: 1 },
+    cast: 2, lean: 6, long: 1.3, shade: [8, 8, 4] },
+  
+  spire: { side: 'right', key: [255, 205, 120], rim: 0.5, lit: 0.87, air: { sepia: 0.15, turn: 10, sat: 0.9 },
+    cast: 5, lean: 14, long: 1.3, shade: [3, 8, 8] },
 });
 
 export const BLEND_KEYS = Object.freeze(['--fig-lit', '--fig-air', '--rim-x', '--rim', '--cast-x', '--lean', '--long', '--shade', '--shade-mid']);
