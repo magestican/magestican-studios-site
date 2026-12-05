@@ -112,7 +112,7 @@ const npc = (hotspot, art, wide, tall, x, foot, h, fade = false) =>
 
 export const NPCS = Object.freeze({
   hollow: [npc('burdock', 'burdock', 480, 527, 170, 510, 215), npc('thistledown', 'thistledown', 320, 763, 769, 442, 190)],
-  wood: [npc('hound', 'bramble_hound', 640, 695, 540, 434, 300, true)],
+  wood: [npc('hound', 'bramble_hound', 640, 697, 540, 434, 300, true)],
   bridge: [npc('grimbold', 'grimbold', 640, 696, 520, 440, 310, true)],
   mire: [npc('gulp', 'old_gulp', 640, 664, 737, 446, 225, true)],
   hall: [npc('queen', 'moth_queen', 640, 659, 650, 440, 310)],
