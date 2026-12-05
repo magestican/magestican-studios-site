@@ -628,7 +628,7 @@ function panel(kind, title, rows, turn = false) {
   [...rows].forEach((r, i) => r.style.setProperty('--i', String(i)));
   
   navItems()[0]?.focus({ preventScroll: true });
-  if (fresh) $('panel-body').scrollTop = 0;
+  if (fresh) $('panel-list').scrollTop = 0; 
 }
 function closePanel() {
   if (!panelKind) return;
@@ -795,25 +795,25 @@ drawStill();
 function showSettings(again) {
   const at = again ? navItems().indexOf(document.activeElement) : 0;
   panel('settings', TEXT.settings, [
-    row(TEXT.sound, [[isMuted() ? TEXT.turnOn : TEXT.turnOff, () => { $('mute').click(); showSettings(true); }]]),
+    row(TEXT.sound, [[isMuted() ? TEXT.turnOn : TEXT.turnOff, () => { $('mute').click(); showSettings(true); }]], 'mb-row-switch'),
     row(TEXT.voices, [[voice.on ? TEXT.turnOff : TEXT.turnOn, () => {
       voice.set(!voice.on, store);
       playMenu('tap');
       showSettings(true);
-    }]]),
+    }]], 'mb-row-switch'),
     row(TEXT.motion, [[still ? TEXT.turnOn : TEXT.turnOff, () => {
       still = setStill(!still, store);
       drawStill();
       playMenu('tap');
       showSettings(true);
-    }]]),
+    }]], 'mb-row-switch'),
     row(TEXT.help, [[help.on ? TEXT.turnOff : TEXT.turnOn, () => {
       help.set(!help.on, store);
       drawHelp(help.now());
       playMenu('tap');
       showSettings(true);
-    }]]),
-    ...(screen === 'play' ? [row(TEXT.confirm, [[TEXT.startAgain, () => confirmStartOver(true)]])] : []),
+    }]], 'mb-row-switch'),
+    ...(screen === 'play' ? [row(TEXT.confirm, [[TEXT.startAgain, () => confirmStartOver(true)]], 'mb-row-switch')] : []),
   ]);
   navItems()[Math.max(0, at)]?.focus();
 }
