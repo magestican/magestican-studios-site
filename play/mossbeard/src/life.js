@@ -400,7 +400,7 @@ export class Pieces {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    if (still) return;
+    if (still) { over?.(ctx, w / STAGE_W); return; } 
     const k = w / STAGE_W;
     over?.(ctx, k);
     if (!L) return;

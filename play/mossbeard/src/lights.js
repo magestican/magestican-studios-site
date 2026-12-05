@@ -12,7 +12,8 @@ const at = (kind, x, y, o) => Object.freeze({ kind, x, y, ...o });
 export const LIGHTS = Object.freeze({
   wood: [at('eyes', 736, 411, { gap: 9, shy: 110 })],
   mire: [at('wisp', 905, 196, { reach: 54, shy: 150, near: [840, 110, 985, 250] })],
-  spire: [at('hush', 752, 300, { rx: 88, ry: 120 })],
+  
+  spire: [at('hush', 752, 300, { rx: 88, ry: 120, foot: 460, h: 236, wide: 480, tall: 821 })],
   title: [at('lamp', 928, 246, { path: [[926, 246], [942, 240], [958, 243], [967, 238], [977, 239]], secs: 46, rest: 20 })],
 });
 
@@ -82,11 +83,48 @@ export function hushAt(e, t, lean = 0) {
 }
 
 
-export function hushFace(e, t, lean = 0) {
-  const [hood] = hushAt(e, t, lean);
-  return { x: hood.x - 4 - lean * 3, y: hood.y + hood.ry * 0.16, rx: hood.rx * 0.5, ry: hood.ry * 0.62, a: 0.26 + 0.2 * lean };
+
+
+
+export const HUSH_ART = './assets/npcs/hush.webp';
+export const HUSH_SWAY_S = 8;
+
+export function hushPose(e, t, lean = 0, still = false) {
+  const sway = still ? 0 : Math.sin((t * TAU) / HUSH_SWAY_S);
+  return {
+    x: e.x + sway * 4 - lean * 18,
+    foot: e.foot,
+    h: e.h,
+    w: (e.h * e.wide) / e.tall,
+    tilt: sway * 0.012 - lean * 0.05,
+    a: 0.74 + 0.14 * lean,
+  };
 }
 
+
+export const HUSH_HEM = 0.38;
+export const hemAlpha = (up) => ease(up / HUSH_HEM);
+
+
+
+
+
+export function hemFaded(doc, im) {
+  if (!im?.complete || !im.naturalWidth) return null;
+  const c = doc.createElement('canvas');
+  c.width = im.naturalWidth;
+  c.height = im.naturalHeight;
+  const x = c.getContext?.('2d');
+  if (!x) return null;
+  x.drawImage(im, 0, 0);
+  x.globalCompositeOperation = 'destination-in';
+  const g = x.createLinearGradient(0, c.height, 0, 0);
+  for (let i = 0; i <= 8; i++) g.addColorStop((i / 8) * HUSH_HEM, `rgba(0,0,0,${hemAlpha((i / 8) * HUSH_HEM)})`);
+  g.addColorStop(1, 'rgba(0,0,0,1)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
 
 
 export function softDot(doc, rgb, mid = 0.35) {
@@ -108,11 +146,44 @@ export class Lights {
     this.lean = 0;
     const dot = (...a) => softDot(doc, ...a);
     this.dots = { amber: dot('255,196,92'), pale: dot('206,255,214'), warm: dot('255,206,120'), grey: dot('74,78,84', 0.75), dark: dot('22,26,34', 0.8) };
+    this.doc = doc;
+    this.hushFaded = null;
+    this.hush = doc.createElement?.('img') ?? null;
+    if (this.hush) {
+      this.hush.decoding = 'async';
+      this.hush.src = HUSH_ART;
+    }
+  }
+
+  
+  drawHush(ctx, k, e, t, look) {
+    if (look.gone) return;
+    const im = (this.hushFaded ??= hemFaded(this.doc, this.hush));
+    if (!im) return;
+    if (!look.still) {
+      this.lean += ((look.speaking ? 1 : 0) - this.lean) * 0.03;
+      
+      for (const p of hushAt(e, t, this.lean).slice(-3)) {
+        ctx.setTransform(k, 0, 0, k, p.x * k, p.y * k);
+        ctx.globalAlpha = Math.min(1, p.a * 0.7);
+        ctx.drawImage(this.dots.grey, -p.rx, -p.ry, p.rx * 2, p.ry * 2);
+      }
+    }
+    const p = hushPose(e, t, look.still ? 0 : this.lean, look.still);
+    ctx.setTransform(k, 0, 0, k, p.x * k, p.foot * k);
+    ctx.rotate(p.tilt);
+    ctx.globalAlpha = p.a;
+    ctx.drawImage(im, -p.w / 2, -p.h, p.w, p.h);
   }
 
   
   draw(ctx, k, place, t, look) {
-    if (!this.dots.amber || look.still) return;
+    if (!this.dots.amber) return;
+    if (look.still) {
+      for (const e of LIGHTS[place] ?? []) if (e.kind === 'hush') this.drawHush(ctx, k, e, t, look);
+      ctx.globalAlpha = 1;
+      return;
+    }
     const put = (im, x, y, rx, ry, a) => {
       if (a <= 0.004) return;
       ctx.setTransform(k, 0, 0, k, x * k, y * k);
@@ -136,11 +207,8 @@ export class Lights {
         if (!l) continue;
         put(D.warm, l.x, l.y, 13, 13, l.a * 0.5);
         put(D.warm, l.x, l.y, 4, 4, l.a);
-      } else if (e.kind === 'hush' && !look.gone) {
-        this.lean += ((look.speaking ? 1 : 0) - this.lean) * 0.03;
-        for (const p of hushAt(e, t, this.lean)) put(D.grey, p.x, p.y, p.rx, p.ry, p.a);
-        const f = hushFace(e, t, this.lean);
-        put(D.dark, f.x, f.y, f.rx, f.ry, f.a);
+      } else if (e.kind === 'hush') {
+        this.drawHush(ctx, k, e, t, look);
       }
     }
     ctx.globalAlpha = 1;
