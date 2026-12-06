@@ -18,7 +18,8 @@ export const PROPS = Object.freeze({
     
     prop('shelf', 'spectacles', 160, 77, 690, 296, 24, { gone: ['inv:spectacles', 'gave-spectacles'] }),
     prop('oven', 'pie', 160, 114, 750, 274, 42, { gone: ['inv:pie', 'fed-hound'] }),
-    prop('hook', 'hat', 400, 457, 858, 232, 66, { not: 'have-hat', turn: 8 }),
+    
+    prop('hook', 'hat', 230, 265, 858, 232, 66, { not: 'have-hat', turn: 8 }),
     prop('stool', 'stool', 400, 439, 812, 334, 56, { not: 'stool-moved', ground: true }),
     prop('stool', 'stool', 400, 439, 866, 318, 54, { has: 'stool-moved', ground: true }),
     prop('shelf', 'clay-pot', 200, 209, 662, 291, 24),

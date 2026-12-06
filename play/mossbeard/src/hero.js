@@ -14,7 +14,28 @@ export const CLIPS = Object.freeze({
   talk: { frames: 24, fps: 12, cols: 8, loop: true },
   cast: { frames: 20, fps: 16, cols: 8, loop: false },
   bow: { frames: 42, fps: 12, cols: 8, loop: false },
+  
+  
+  
+  
+  'walk-hood': { frames: 20, fps: 24, cols: 8, loop: true, stride: 95.612 },
+  'idle-hood': { frames: 32, fps: 10, cols: 8, loop: true },
+  'talk-hood': { frames: 24, fps: 12, cols: 8, loop: true },
+  'hat-on': { frames: 31, fps: 12, cols: 8, loop: false },
 });
+
+
+export const DELIVERED = Object.freeze({
+  walk: ['anim', 'walk'], idle: ['anim', 'idle'], talk: ['anim', 'talk'], cast: ['anim', 'cast'], bow: ['anim', 'bow'],
+  'walk-hood': ['anim-hood', 'walk'], 'idle-hood': ['anim-hood', 'idle'], 'talk-hood': ['anim-hood', 'talk'],
+  'hat-on': ['anim-haton', 'hat_on'],
+});
+
+export const HAT_ON_BEATS = Object.freeze({ held: 0.5, lifts: 1.4, on: 2.1 });
+
+export const wearsHood = (flags) => !flags.includes('have-hat');
+
+export const tookHat = (before, after) => !before.includes('have-hat') && after.includes('have-hat');
 
 
 export const BOW_BEATS = Object.freeze({ falls: 0.29, lands: 0.888, hops: 1.845, taken: 2.084, on: 3.109 });
@@ -25,16 +46,27 @@ const K = HEIGHT / FIGURE_H;
 
 export const castMs = () => (CLIPS.cast.frames / CLIPS.cast.fps) * 1000;
 export const bowMs = () => (CLIPS.bow.frames / CLIPS.bow.fps) * 1000;
+export const hatOnMs = () => (CLIPS['hat-on'].frames / CLIPS['hat-on'].fps) * 1000;
 
 
 export const beatsBetween = (from, to) => Object.entries(BOW_BEATS).filter(([, at]) => at * 1000 > from && at * 1000 <= to).map(([id]) => id);
 
 
 export function heroFrame(a, now) {
-  if (a.still) return { clip: 'idle', frame: 0 };
+  const worn = a.hood ? '-hood' : ''; 
+  if (a.still) return { clip: `idle${worn}`, frame: 0 };
   if (a.step && !a.step.ride) { 
     const gone = a.step.gone / K;
-    return { clip: 'walk', frame: Math.floor((gone / CLIPS.walk.stride) * CLIPS.walk.frames) % CLIPS.walk.frames };
+    return { clip: `walk${worn}`, frame: Math.floor((gone / CLIPS.walk.stride) * CLIPS.walk.frames) % CLIPS.walk.frames };
+  }
+  if (a.hood) { 
+    const clip = a.talking ? 'talk-hood' : 'idle-hood';
+    return { clip, frame: Math.floor((now / 1000) * CLIPS[clip].fps) % CLIPS[clip].frames };
+  }
+  
+  
+  if (a.hatOnAt != null && now >= a.hatOnAt && now - a.hatOnAt < hatOnMs()) {
+    return { clip: 'hat-on', frame: Math.min(CLIPS['hat-on'].frames - 1, Math.floor(((now - a.hatOnAt) / 1000) * CLIPS['hat-on'].fps)) };
   }
   
   

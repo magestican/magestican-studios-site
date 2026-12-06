@@ -23,7 +23,7 @@ import { drawCues } from './exitCues.js';
 import { markOf, markHit } from './wayMarks.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
-import { HeroSprite, heroFrame, heroBox, camTarget, camStep, bowMs, beatsBetween } from './hero.js';
+import { HeroSprite, heroFrame, heroBox, camTarget, camStep, bowMs, beatsBetween, hatOnMs, wearsHood, tookHat } from './hero.js';
 import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
@@ -61,7 +61,8 @@ let bowAt = null;
 let bowHeard = 0;
 let greeted = loadGreeted(store);
 const BOW_SFX = {}; 
-const stopBow = () => { bowAt = null; };
+let hatOnAt = null; 
+const stopBow = () => { bowAt = null; hatOnAt = null; };
 const sprite = new HeroSprite($('hero'), document);
 const titleHero = new HeroSprite($('title-hero'), document); 
 const TITLE_HERO_Y = 500;
@@ -156,6 +157,7 @@ function doAct(a) {
   }
   const before = s.room;
   s = r.state;
+  if (tookHat(was.flags, s.flags)) hatOnAt = performance.now();
   if (s.room !== before) comeIn(before);
   if (!r.ok) help.refused();
   if (r.sfx) playSfx(r.sfx);
@@ -419,7 +421,8 @@ function placeHero() {
     bowHeard = into;
     if (step || into >= bowMs()) stopBow(); 
   }
-  const a = { step, castAt, bowAt, talking: !$('say').hidden && $('who').dataset.who === 'mossbeard', still };
+  if (hatOnAt != null && (step || now - hatOnAt >= hatOnMs())) hatOnAt = null;
+  const a = { step, castAt, bowAt, hatOnAt, hood: wearsHood(s.flags), talking: !$('say').hidden && $('who').dataset.who === 'mossbeard', still };
   const at = step ?? herePos();
   if (step?.dir) heroDir = step.dir;
   const box = heroBox(at.x, at.y, heroDir, at.k);
