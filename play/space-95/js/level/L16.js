@@ -196,6 +196,11 @@ export function buildL16() {
   L.putAt('guard', 36, 60, { dozing: true, facing: 1, wakeWhen: { x: 58, dir: -1 } });
   L.putAt('guard', 74, 60, { dozing: true, facing: -1, wakeWhen: { x: 44, dir: -1 } });
   dirt(30, 34, 44, 60); 
+  
+  
+  dirt(62, 66, 52, 60);
+  L.carve(30, 66, 48, 52); 
+  L.landmarkAt('The under-tunnel', 50, 50, 'back');
   L.carve(26, 40, 40, 44); 
   L.beaconAt(34, 40); 
   L.lampAt(46, 87).lampAt(52, 63).lampAt(34, 43);

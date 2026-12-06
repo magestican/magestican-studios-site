@@ -167,6 +167,13 @@ export function buildL04() {
   L.carve(356, 376, 14, 17);
   dirt(370, 374, 13, 14);
   L.cameraHint(340, 380, { dy: -5 });
+  
+  
+  L.carve(352, 356, 26, 29).bark(352, 356, 26, 29);
+  L.landmarkAt('tree-b-taproot', 354, 26);
+  L.carve(352, 388, 22, 26);
+  dirt(382, 386, 21, 22);
+  L.carve(382, 386, 18, 21);
 
   
   L.carve(340, 380, 8.5, 13);

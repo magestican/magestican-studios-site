@@ -117,6 +117,11 @@ export function buildL15() {
   });
   L.landmarkAt('Moonflower', 8, 36, 'back');
   L.landmarkAt('Catch net', 32, 14, 'back');
+  
+  
+  
+  L.ledge(57.5, 60, 11);
+  L.landmarkAt('Dew floor', 32, 8, 'back');
 
   
   L.ledge(52, 60, 22.5);

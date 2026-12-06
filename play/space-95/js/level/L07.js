@@ -181,6 +181,14 @@ export function buildL07() {
   L.wall(176, 200, 4.5, 5.5);
 
   
+  
+  
+  for (const x of [270, 257.5, 245, 232.5, 220, 207.5]) L.ledge(x, x + 10, 8.5);
+  L.ledge(197, 205, 8.5); 
+  for (const x of [164.5, 152, 139.5, 127, 114.5]) L.ledge(x, x + 10, 7.5);
+  L.landmarkAt('Apple branches', 240, 8.5, 'mid');
+
+  
   L.wall(65.5, 137, 0, 2);
 
   
