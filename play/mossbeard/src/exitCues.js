@@ -49,14 +49,14 @@ export const PLACES = Object.freeze({
   wood: { hollow: { art: 'way-wood-hollow', on: ['path', 'out', 0.5], side: -70, life: 'flicker' } }, 
   bridge: { hollow: { art: 'way-bridge-hollow', on: ['path', 'south', 0.35], side: -52, life: 'flicker' } }, 
   mire: {
-    hollow: { art: 'way-mire-hollow', on: ['slope', 'bank', 0.3], side: 14, life: 'flicker', under: 8 }, 
+    hollow: { art: 'way-mire-hollow', on: ['stair', 'foot', 0.35], side: 46, life: 'flicker', under: 8 }, 
     
-    hall: { art: 'way-mire-hall', on: ['raft', 'over', 1], bank: [935, 438, 0.7], side: 0, life: 'settle', under: 16 }, 
+    hall: { art: 'way-mire-hall', on: ['raft', 'over', 1], bank: [945, 468, 0.72], side: 0, life: 'settle', under: 16 }, 
   },
   hall: { mire: { art: 'way-hall-mire', on: ['out', 'moss', 0.5], side: 26, life: 'settle' } }, 
   edge: {
     hollow: { art: 'way-edge-hollow', on: ['gap', 'front', 0.5], side: 0, life: 'settle' }, 
-    spire: { art: 'way-edge-spire', on: ['moss', 'slope', 0.3], side: -20, life: 'settle' }, 
+    spire: { art: 'way-edge-spire', on: ['climb', 'away', 0.3], side: -18, life: 'settle' }, 
   },
 });
 

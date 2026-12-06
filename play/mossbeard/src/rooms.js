@@ -79,12 +79,15 @@ export const ROOMS_LAYOUT = Object.freeze({
   },
   mire: {
     hotspots: {
-      lantern: rect(513, 240, 115, 75),
-      gulp: rect(640, 235, 195, 205),
-      lumen: rect(120, 305, 160, 165),
-      water: rect(300, 405, 320, 115),
+      
+      
+      
+      lantern: rect(258, 155, 80, 128),
+      gulp: rect(575, 268, 130, 137), 
+      lumen: rect(630, 410, 150, 135), 
+      water: rect(440, 440, 185, 122),
     },
-    exits: { hollow: rect(0, 120, 70, 300), hall: rect(860, 150, 140, 280) },
+    exits: { hollow: rect(225, 286, 150, 40), hall: rect(865, 440, 135, 90) }, 
   },
   hall: {
     hotspots: {
@@ -96,12 +99,15 @@ export const ROOMS_LAYOUT = Object.freeze({
   },
   edge: {
     hotspots: {
-      stones: rect(290, 300, 180, 95), 
-      silverbough: rect(830, 280, 150, 200),
-      chasm: rect(490, 320, 160, 175),
-      vine: rect(655, 290, 118, 212), 
+      
+      
+      
+      stones: rect(255, 290, 210, 125), 
+      silverbough: rect(858, 262, 95, 130), 
+      chasm: rect(645, 476, 170, 86), 
+      vine: rect(660, 262, 192, 208), 
     },
-    exits: { hollow: rect(0, 380, 70, 182), spire: rect(880, 150, 120, 125) } 
+    exits: { hollow: rect(60, 420, 120, 142), spire: rect(930, 140, 70, 110) } 
   },
   spire: {
     hotspots: {
@@ -124,7 +130,7 @@ export const NPCS = Object.freeze({
   hollow: [npc('burdock', 'burdock', 480, 527, 170, 517, 172), npc('thistledown', 'thistledown', 320, 763, 860, 512, 157)],
   wood: [npc('hound', 'bramble_hound', 640, 697, 780, 446, 300, true)],
   bridge: [npc('grimbold', 'grimbold', 640, 696, 520, 436, 310, true)],
-  mire: [npc('gulp', 'old_gulp', 640, 664, 737, 446, 225, true)],
+  mire: [npc('gulp', 'old_gulp', 640, 664, 640, 405, 136, true)],
   hall: [npc('queen', 'moth_queen', 640, 659, 650, 440, 310)],
 });
 
@@ -146,8 +152,8 @@ export const RULER = Object.freeze({
 
 export const CREATURES = Object.freeze({
   hollow: [npc('emberwing', 'emberwing', 440, 829, 836, 100, 96)],
-  mire: [npc('lumen', 'lumen', 640, 634, 200, 470, 165)],
-  edge: [npc('silverbough', 'silverbough', 640, 918, 905, 480, 190)],
+  mire: [npc('lumen', 'lumen', 640, 634, 705, 542, 145)],
+  edge: [npc('silverbough', 'silverbough', 640, 918, 905, 392, 130)],
   spire: [npc(null, 'spire_owl', 320, 449, 846, 276, 66)], 
 });
 

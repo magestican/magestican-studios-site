@@ -99,16 +99,17 @@ export const WALKS = Object.freeze({
   mire: {
     start: 'front',
     pts: {
-      out: far(30, 352, 0.5), hump: far(72, 392, 0.64), slope: far(95, 452, 0.82), bank: far(85, 515, 0.96), front: far(300, 532, 1),
-      quay: far(470, 532, 1.02), east: far(566, 532, 1.03), raft: far(532, 492, 0.94), over: far(905, 492, 0.92),
-      land: far(470, 408, 0.66), grass: far(520, 378, 0.56), stair: far(570, 350, 0.48), hut: far(562, 318, 0.42), wide: far(400, 378, 0.56),
+      
+      
+      top: far(300, 312, 0.42), out: far(320, 300, 0.4), stair: far(330, 362, 0.55), foot: far(372, 448, 0.76),
+      front: far(300, 532, 1), bank: far(150, 522, 0.97), quay: far(440, 505, 0.95),
+      ledge: far(455, 382, 0.6), east: far(510, 390, 0.62), raft: far(540, 505, 0.95), over: far(905, 485, 0.86), shore: far(950, 474, 0.83),
     },
-    ways: [['out', 'hump'], ['hump', 'slope'], ['slope', 'bank'], ['bank', 'front'], ['front', 'quay'], ['quay', 'east'],
-      ['quay', 'raft', { needs: 'ferry' }], ['raft', 'over', { needs: 'ferry', ride: true }], ['raft', 'land', { needs: 'ferry', ride: true }],
-      ['land', 'grass', { needs: 'ferry' }], ['grass', 'stair', { needs: 'ferry' }], ['stair', 'hut', { needs: 'ferry' }],
-      ['grass', 'wide', { needs: 'ferry' }]],
-    spots: { lantern: ['stair', 'quay'], gulp: ['east'], lumen: ['front'], water: ['quay'] },
-    exits: { hollow: { at: 'out', into: 'front' }, hall: { at: 'over', into: 'quay' } },
+    ways: [['out', 'top'], ['top', 'stair'], ['stair', 'foot'], ['foot', 'quay'], ['foot', 'front'], ['front', 'bank'], ['front', 'quay'],
+      ['stair', 'ledge'], ['ledge', 'east'],
+      ['quay', 'raft', { needs: 'ferry' }], ['raft', 'over', { needs: 'ferry', ride: true }], ['over', 'shore', { needs: 'ferry' }]], 
+    spots: { lantern: ['top', 'stair'], gulp: ['east'], lumen: ['quay'], water: ['quay'] },
+    exits: { hollow: { at: 'out', into: 'stair' }, hall: { at: 'over', into: 'quay' } },
     covers: [],
   },
   hall: {
@@ -129,20 +130,21 @@ export const WALKS = Object.freeze({
   },
   edge: {
     start: 'front',
+    
+    
     pts: {
-      out: far(42, 500, 0.9), gap: far(120, 512, 0.94), front: far(230, 520, 1), mid: far(340, 532, 1.02), ledge: far(430, 532, 1.02), brow: far(520, 528, 0.97),
-      lip: far(602, 516, 0.95), foot: far(220, 458, 0.84), step1: far(203, 428, 0.74), step2: far(196, 396, 0.65), step3: far(188, 366, 0.56),
-      top: far(222, 340, 0.49), door: far(242, 318, 0.42), slab: far(268, 358, 0.53),
-      bank: far(716, 510, 0.92), moss: far(770, 500, 0.86), slope: far(850, 440, 0.66), climb: far(905, 360, 0.46), away: far(965, 240, 0.28),
+      out: far(115, 530, 1), gap: far(195, 530, 1), front: far(285, 528, 1), mid: far(380, 515, 0.97), ledge: far(460, 500, 0.93),
+      brow: far(530, 488, 0.9), lip: far(600, 478, 0.88), rise: far(290, 458, 0.8), path: far(272, 425, 0.7), slab: far(250, 408, 0.65),
+      bank: far(835, 408, 0.67), moss: far(960, 396, 0.63), slope: far(975, 330, 0.52), climb: far(975, 272, 0.42), away: far(972, 228, 0.34),
     },
-    ways: [['out', 'gap'], ['gap', 'front'], ['front', 'mid'], ['mid', 'ledge'], ['ledge', 'brow'], ['brow', 'lip'], ['front', 'foot'],
-      ['foot', 'step1'], ['step1', 'step2'], ['step2', 'step3'], ['step3', 'top'], ['top', 'door'], ['top', 'slab'],
+    ways: [['out', 'gap'], ['gap', 'front'], ['front', 'mid'], ['mid', 'ledge'], ['ledge', 'brow'], ['brow', 'lip'], ['front', 'rise'],
+      ['rise', 'path'], ['path', 'slab'],
       ['lip', 'bank', { needs: 'vine', leap: true }], ['bank', 'moss', { needs: 'vine' }], ['moss', 'slope', { needs: 'vine' }],
       ['slope', 'climb', { needs: 'vine' }], ['climb', 'away', { needs: 'vine' }]],
     spots: { stones: ['slab'], silverbough: ['lip', 'bank'], chasm: ['brow'], vine: ['lip'] },
     
     exits: { hollow: { at: 'out', into: 'mid' }, spire: { at: 'away', into: 'lip' } },
-    covers: [{ y: 516, poly: [[0, 410], [28, 420], [52, 440], [66, 466], [92, 480], [112, 498], [124, 514], [116, 526], [0, 540]] }],
+    covers: [],
   },
   spire: {
     start: 'front',

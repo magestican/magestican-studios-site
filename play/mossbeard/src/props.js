@@ -87,7 +87,7 @@ export const PROPS = Object.freeze({
     
     
   ],
-  mire: [prop('water', 'raft', 480, 358, 535, 506, 150, { float: true })],
+  mire: [prop('water', 'raft', 480, 358, 540, 512, 150, { float: true })],
   hall: [
     prop('threads', 'queen-cobweb-threads', 512, 512, 650, 480, 300, { not: 'queen-free', front: true, thin: true }),
     
@@ -95,14 +95,15 @@ export const PROPS = Object.freeze({
     prop('note-night', 'night-note', 160, 250, 840, 300, 46, { has: 'queen-free', not: 'note-night', hang: true, note: true }),
   ],
   edge: [
-    stone(318, 374, 40, 'stone-root'),
-    stone(378, 388, 48, 'stone-iron', { flip: true }),
-    stone(438, 378, 43, 'stone-night'),
+    
+    stone(305, 400, 40, 'stone-root'),
+    stone(372, 386, 46, 'stone-iron', { flip: true }),
+    stone(425, 406, 42, 'stone-night'),
     
     
     
     
-    prop('vine', 'vine', 560, 582, 668, 509, 200, { flip: true, root: true, leads: 'spire', look: ['vine', 'mb-prop-green'] }),
+    prop('vine', 'vine', 560, 582, 760, 470, 200, { flip: true, root: true, leads: 'spire', look: ['vine', 'mb-prop-green'] }),
   ],
   spire: [
     
@@ -118,7 +119,7 @@ export const PROPS = Object.freeze({
 
 export const EFFECTS = Object.freeze({
   hollow: [Object.freeze({ id: 'wish', cls: 'mb-fx-wish', has: 'note:wished', box: [608, 436, 32, 14], z: 493 })],
-  mire: [Object.freeze({ id: 'green-water', cls: 'mb-fx-green-water', has: 'note:glowcap-water', box: [330, 418, 270, 92], z: 1 })],
+  mire: [Object.freeze({ id: 'green-water', cls: 'mb-fx-green-water', has: 'note:glowcap-water', box: [470, 468, 320, 86], z: 1 })],
 });
 
 
