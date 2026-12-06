@@ -283,6 +283,14 @@ export function buildL14() {
   
   L.jetpackAt(411, 29);
 
+  
+  
+  
+  
+  L.carve(2, 4, 18.5, 20.5);
+  L.putAt('seed', 2.75, 19.2);
+  L.putAt('seed', 3.5, 19.2);
+
   const level = L.build();
   level.waypoints = route(ids);
   level.flockTags = ids;

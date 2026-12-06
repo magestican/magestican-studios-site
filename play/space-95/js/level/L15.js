@@ -251,6 +251,15 @@ export function buildL15() {
   L.putAt('finish', 44, TOP, { axis: 'y', name: 'The orchard rim' });
   L.landmarkAt('Orchard rim', 48, TOP, 'back');
 
+  
+  
+  
+  
+  
+  L.ledge(9, 11.5, 42.5);
+  L.putAt('seed', 9.5, 43.4);
+  L.putAt('seed', 10.25, 43.4);
+
   const level = L.build();
   level.waypoints = route(ids);
   level.slingTags = ids;

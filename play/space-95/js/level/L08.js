@@ -259,6 +259,14 @@ export function buildL08() {
   
   L.putAt('finish', 15, Y(250), { axis: 'y', alive: false, bossGate: BOSS, name: 'Camp lamp' });
 
+  
+  
+  
+  
+  L.ledge(26.5, 29, 10.5);
+  L.putAt('seed', 28.25, 11.4);
+  L.putAt('seed', 27.25, 11.4);
+
   const level = L.build();
   level.waypoints = ROUTE;
   return level;

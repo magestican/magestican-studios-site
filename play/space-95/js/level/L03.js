@@ -149,5 +149,16 @@ export function buildL03() {
   L.put('antPorter', -24, { facing: 1 });
   L.put('finish', -8);
   L.landmark('Grand Anthill', -20, 'back');
+
+  
+  
+  
+  
+  
+  L.platform(8 - L.x, 4.5, 7, 'one-way'); 
+  at('ladybot', 13, { dozing: true, hop: false, facing: -1 }, 4.5);
+  L.platform(12 - L.x, 8.5, 3, 'one-way'); 
+  at('seed', 13.75, {}, 9.4);
+  at('seed', 14.5, {}, 9.4);
   return L.build();
 }

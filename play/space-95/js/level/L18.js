@@ -230,6 +230,17 @@ export function buildL18() {
   L.putAt('finish', 424, 84.5, { alive: false, gate: 'freezer', axis: 'y', name: 'The freezer drawer' });
   line(6, 346, 352, 75.5, 77.5);
 
+  
+  
+  
+  
+  
+  
+  L.carve(166, 174, 32, 33.5);
+  L.putAt('weevil', 170.5, 32, { patrol: [168.5, 172.5], charge: true, wake: 12 });
+  L.putAt('seed', 166.75, 32.5);
+  L.putAt('seed', 167.5, 32.5);
+
   const level = L.build();
   level.waypoints = ROUTE;
   return level;

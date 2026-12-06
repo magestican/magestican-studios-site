@@ -401,6 +401,16 @@ export function buildL12() {
   
   L.putAt('finish', 23, 2, { alive: false, bossGate: 'L12-boss-1', axis: 'y', delay: 1.5, name: 'Flight recorder' });
 
+  
+  
+  
+  
+  
+  L.carve(26, 37, 43, 44.5);
+  L.putAt('dustmite', 31, 43, { crew: true, lead: false, patrol: [29, 33] });
+  L.putAt('seed', 35.5, 43.5);
+  L.putAt('seed', 36.5, 43.5);
+
   const level = L.build();
   level.waypoints = route(ids);
   level.plugTags = ids;
