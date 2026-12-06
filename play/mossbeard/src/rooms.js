@@ -127,6 +127,13 @@ export const NPCS = Object.freeze({
 
 export const RULER = Object.freeze({
   hollow: { burdock: ['west', 1], thistledown: ['road', 1] },
+  
+  
+  
+  wood: { hound: ['hound', 2.1] }, 
+  bridge: { grimbold: ['shield', 1.87] }, 
+  mire: { gulp: ['east', 1.23] }, 
+  hall: { queen: ['stair', 2.35] }, 
 });
 
 
