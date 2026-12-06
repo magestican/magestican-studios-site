@@ -56,13 +56,16 @@ export const ROOMS_LAYOUT = Object.freeze({
   },
   wood: {
     hotspots: {
-      hound: rect(410, 132, 260, 298),
-      stump: rect(688, 370, 112, 80), 
-      leaves: rect(450, 456, 220, 100),
-      trees: rect(205, 30, 185, 310),
+      
+      
+      
+      hound: rect(660, 150, 245, 296),
+      stump: rect(430, 368, 100, 88), 
+      leaves: rect(660, 470, 190, 88), 
+      trees: rect(285, 40, 165, 290), 
     },
     
-    exits: { hollow: rect(680, 496, 180, 66) },
+    exits: { hollow: rect(470, 500, 175, 62) },
   },
   bridge: {
     hotspots: {
@@ -118,7 +121,7 @@ const npc = (hotspot, art, wide, tall, x, foot, h, fade = false) =>
 
 export const NPCS = Object.freeze({
   hollow: [npc('burdock', 'burdock', 480, 527, 170, 510, 172), npc('thistledown', 'thistledown', 320, 763, 769, 442, 150)],
-  wood: [npc('hound', 'bramble_hound', 640, 697, 540, 434, 300, true)],
+  wood: [npc('hound', 'bramble_hound', 640, 697, 780, 446, 300, true)],
   bridge: [npc('grimbold', 'grimbold', 640, 696, 520, 440, 310, true)],
   mire: [npc('gulp', 'old_gulp', 640, 664, 737, 446, 225, true)],
   hall: [npc('queen', 'moth_queen', 640, 659, 650, 440, 310)],

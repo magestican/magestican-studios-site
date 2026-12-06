@@ -10,7 +10,7 @@ const at = (kind, x, y, o) => Object.freeze({ kind, x, y, ...o });
 
 
 export const LIGHTS = Object.freeze({
-  wood: [at('eyes', 736, 411, { gap: 9, shy: 110 })],
+  wood: [at('eyes', 431, 240, { gap: 8, shy: 110 })], 
   mire: [at('wisp', 905, 196, { reach: 54, shy: 150, near: [840, 110, 985, 250] })],
   
   spire: [at('hush', 392, 292, { rx: 88, ry: 120, foot: 452, h: 236, wide: 480, tall: 821 })],

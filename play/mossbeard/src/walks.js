@@ -59,17 +59,20 @@ export const WALKS = Object.freeze({
   wood: {
     start: 'path',
     pts: {
-      west: far(330, 532, 1), front: far(500, 528, 1), east: far(700, 530, 1), path: far(850, 522, 0.98), out: far(770, 590, 1.06),
-      leaves: far(560, 492, 0.92), stump: far(822, 480, 0.88), guard: far(872, 506, 0.94), rise: far(400, 490, 0.9), hound: far(338, 462, 0.8), glade: far(338, 418, 0.58),
-      mist: far(318, 392, 0.4),
+      
+      
+      
+      
+      west: far(468, 528, 1), path: far(598, 522, 0.98), east: far(738, 530, 1), bank: far(850, 524, 0.99), out: far(560, 590, 1.06),
+      guard: far(608, 494, 0.9), stump: far(538, 472, 0.81), hound: far(604, 468, 0.8), mist: far(612, 438, 0.5),
     },
-    ways: [['west', 'front'], ['front', 'east'], ['east', 'path'], ['path', 'out'], ['path', 'stump', { needs: 'fed-hound' }], ['path', 'guard'], ['front', 'leaves'], ['front', 'rise'],
-      ['rise', 'hound'], ['hound', 'glade'], ['glade', 'mist']],
-    spots: { hound: ['hound', 'stump', '~guard'], stump: ['stump', '~guard'], leaves: ['east', 'west'], trees: ['mist'] },
+    ways: [['west', 'path'], ['path', 'east'], ['east', 'bank'], ['path', 'out'], ['path', 'stump', { needs: 'fed-hound' }], ['path', 'guard'],
+      ['guard', 'hound'], ['hound', 'mist']],
+    spots: { hound: ['hound'], stump: ['stump', '~guard'], leaves: ['east'], trees: ['west'] },
     
     
     exits: { hollow: { at: 'out', into: 'path' } },
-    covers: [{ y: 470, poly: [[60, 470], [100, 448], [145, 432], [190, 424], [225, 430], [248, 448], [270, 464], [300, 478], [300, 520], [60, 520]] }],
+    covers: [], 
   },
   bridge: {
     start: 'east',
