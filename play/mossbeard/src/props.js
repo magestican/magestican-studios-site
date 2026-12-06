@@ -83,7 +83,7 @@ export const PROPS = Object.freeze({
   
   
   bridge: [
-    prop('shield', 'shield', 400, 449, 618, 368, 90, { front: true, over: 441, look: ['note-iron', 'mb-prop-shines'] }),
+    prop('shield', 'shield', 400, 449, 618, 364, 90, { front: true, over: 437, look: ['note-iron', 'mb-prop-shines'] }),
     
     
   ],

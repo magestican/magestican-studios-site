@@ -47,11 +47,11 @@ export const PLACES = Object.freeze({
     edge: { art: 'way-hollow-edge', on: ['street', 'away', 0.5], side: 30, life: 'flicker' }, 
   },
   wood: { hollow: { art: 'way-wood-hollow', on: ['path', 'out', 0.5], side: -70, life: 'flicker' } }, 
-  bridge: { hollow: { art: 'way-bridge-hollow', on: ['path', 'south', 0.25], side: -52, life: 'flicker' } }, 
+  bridge: { hollow: { art: 'way-bridge-hollow', on: ['path', 'south', 0.35], side: -52, life: 'flicker' } }, 
   mire: {
-    hollow: { art: 'way-mire-hollow', on: ['hump', 'slope', 0.3], side: 30, life: 'flicker' }, 
+    hollow: { art: 'way-mire-hollow', on: ['slope', 'bank', 0.3], side: 14, life: 'flicker', under: 8 }, 
     
-    hall: { art: 'way-mire-hall', on: ['raft', 'over', 1], bank: [935, 412, 0.66], side: 0, life: 'settle' }, 
+    hall: { art: 'way-mire-hall', on: ['raft', 'over', 1], bank: [935, 438, 0.7], side: 0, life: 'settle', under: 16 }, 
   },
   hall: { mire: { art: 'way-hall-mire', on: ['out', 'moss', 0.5], side: 26, life: 'settle' } }, 
   edge: {

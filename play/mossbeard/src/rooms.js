@@ -70,8 +70,8 @@ export const ROOMS_LAYOUT = Object.freeze({
   },
   bridge: {
     hotspots: {
-      shield: rect(573, 266, 90, 102), 
-      grimbold: rect(430, 120, 143, 320), 
+      shield: rect(573, 262, 90, 102), 
+      grimbold: rect(430, 116, 143, 320), 
       gorge: rect(362, 240, 66, 140), 
     },
     
@@ -123,7 +123,7 @@ const npc = (hotspot, art, wide, tall, x, foot, h, fade = false) =>
 export const NPCS = Object.freeze({
   hollow: [npc('burdock', 'burdock', 480, 527, 170, 517, 172), npc('thistledown', 'thistledown', 320, 763, 860, 512, 157)],
   wood: [npc('hound', 'bramble_hound', 640, 697, 780, 446, 300, true)],
-  bridge: [npc('grimbold', 'grimbold', 640, 696, 520, 440, 310, true)],
+  bridge: [npc('grimbold', 'grimbold', 640, 696, 520, 436, 310, true)],
   mire: [npc('gulp', 'old_gulp', 640, 664, 737, 446, 225, true)],
   hall: [npc('queen', 'moth_queen', 640, 659, 650, 440, 310)],
 });
