@@ -27,6 +27,7 @@ import { HeroSprite, heroFrame, heroBox, camTarget, camStep, bowMs, beatsBetween
 import { staffLight } from './staffLight.js';
 import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
+import { airAt } from './depth.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
 import { Lights } from './lights.js';
@@ -429,7 +430,7 @@ function placeHero() {
   const at = step ?? herePos();
   if (step?.dir) heroDir = step.dir;
   const box = heroBox(at.x, at.y, heroDir, at.k);
-  sprite.draw(heroFrame(a, now), box, STAGE_W, STAGE_H, staffLight(s));
+  sprite.draw(heroFrame(a, now), box, STAGE_W, STAGE_H, staffLight(s), airAt(s.room, at.k)); 
   $('hero').style.setProperty('--flip', flipVar(box.flip)); 
   
   $('hero-behind').style.zIndex = String(Math.round(at.y));

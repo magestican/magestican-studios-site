@@ -5,6 +5,7 @@
 import { flameAt } from './staffLight.js';
 
 const FULL_LIGHT = Object.freeze({ warm: 1, ember: 0, cold: 0 });
+const NO_AIR = Object.freeze({ a: 0, rgb: [0, 0, 0] }); 
 const CELL = [285, 440];
 const ANCHOR = [159.76, 432.23]; 
 const FIGURE_H = 395.09;
@@ -116,13 +117,17 @@ export class HeroSprite {
     this.glow.className = 'mb-staff-glow';
     this.ember = doc.createElement('div');
     this.ember.className = 'mb-staff-ember';
-    el.replaceChildren(this.glow, ...Object.values(this.layers), this.ember);
+    
+    this.air = doc.createElement('div');
+    this.air.className = 'mb-hero-air';
+    this.air.style.opacity = '0';
+    el.replaceChildren(this.glow, ...Object.values(this.layers), this.ember, this.air);
     el.style.transformOrigin = `${(ANCHOR[0] / CELL[0]) * 100}% ${(ANCHOR[1] / CELL[1]) * 100}%`;
     this.shown = 'idle';
   }
 
   
-  draw({ clip, frame }, box, stageW, stageH, light = FULL_LIGHT) {
+  draw({ clip, frame }, box, stageW, stageH, light = FULL_LIGHT, air = NO_AIR) {
     const c = CLIPS[clip];
     const rows = Math.ceil(c.frames / c.cols);
     if (this.shown !== clip) {
@@ -137,9 +142,13 @@ export class HeroSprite {
     this.glow.style.top = `${fy}%`;
     this.glow.style.setProperty('--lit', String(light.warm));
     const em = this.ember.style;
-    em.maskImage = em.webkitMaskImage = this.layers[clip].style.backgroundImage;
-    em.maskSize = em.webkitMaskSize = this.layers[clip].style.backgroundSize;
-    em.maskPosition = em.webkitMaskPosition = this.layers[clip].style.backgroundPosition;
+    for (const cut of [em, this.air.style]) { 
+      cut.maskImage = cut.webkitMaskImage = this.layers[clip].style.backgroundImage;
+      cut.maskSize = cut.webkitMaskSize = this.layers[clip].style.backgroundSize;
+      cut.maskPosition = cut.webkitMaskPosition = this.layers[clip].style.backgroundPosition;
+    }
+    this.air.style.opacity = String(air.a);
+    this.air.style.backgroundColor = `rgb(${air.rgb.join(', ')})`;
     em.setProperty('--fx', `${fx}%`);
     em.setProperty('--fy', `${fy}%`);
     em.setProperty('--ember', String(light.ember));

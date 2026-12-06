@@ -10,6 +10,8 @@
 
 
 
+
+
 export const FLOOR_LINE = 532;
 const far = (x, y, k) => Object.freeze([x, y, k]);
 
@@ -21,6 +23,9 @@ export const WALKS = Object.freeze({
       
       left: far(110, 520, 1), front: far(215, 515, 0.98), mid: far(470, 520, 0.98), right: far(650, 525, 1),
       yard: far(520, 448, 0.86), door: far(520, 396, 0.78), 
+      
+      
+      
       candle: far(356, 412, 0.8), 
       post: far(640, 414, 0.8), 
       shelf: far(800, 486, 0.93), 
@@ -146,11 +151,16 @@ export const WALKS = Object.freeze({
       west: far(120, 520, 0.98), front: far(300, 522, 0.98), mid: far(480, 528, 1), east: far(712, 524, 0.99),
       hush: far(524, 482, 0.87), bell: far(660, 498, 0.92), deep: far(250, 470, 0.84), fog: far(560, 452, 0.76),
       rim: far(704, 412, 0.48), 
+      
+      stairhead: far(150, 596, 1.08),
     },
     ways: [['west', 'front'], ['front', 'mid'], ['mid', 'east'], ['mid', 'hush'], ['hush', 'bell'], ['bell', 'east'], ['mid', 'bell'],
-      ['west', 'deep'], ['front', 'deep'], ['hush', 'fog'], ['bell', 'fog'], ['bell', 'rim']],
+      ['west', 'deep'], ['front', 'deep'], ['hush', 'fog'], ['bell', 'fog'], ['bell', 'rim'],
+      ['stairhead', 'front', { walkIn: true }]],
     spots: { bell: ['bell'], hush: ['hush'], book: ['east'] },
     exits: {},
+    
+    arrivals: { edge: { at: 'stairhead', into: 'front' } },
     
     covers: [{ y: 556, poly: [[757, 372], [822, 368], [826, 330], [838, 300], [836, 275], [856, 275], [854, 300], [866, 330], [870, 368], [935, 372], [935, 396],
       [915, 402], [915, 540], [935, 560], [765, 560], [782, 540], [782, 402], [757, 396]] }],
@@ -181,7 +191,7 @@ export function nearest(room, x, y, flags = []) {
   let best = null;
   let bd = Infinity;
   for (const w of waysNow(room, flags)) {
-    if (w[2]?.ride || w[2]?.leap) continue;
+    if (w[2]?.ride || w[2]?.leap || w[2]?.walkIn) continue;
     const [A, B] = [WALKS[room].pts[w[0]], WALKS[room].pts[w[1]]];
     const [dx, dy] = [B[0] - A[0], B[1] - A[1]];
     const t = Math.max(0, Math.min(1, ((x - A[0]) * dx + (y - A[1]) * dy) / (dx * dx + dy * dy)));
@@ -307,7 +317,7 @@ export function exitFor(room, to, flags = []) {
 
 
 export function entry(room, from, flags = []) {
-  const e = WALKS[room].exits[from];
+  const e = WALKS[room].exits[from] ?? WALKS[room].arrivals?.[from];
   const start = atPoint(WALKS[room].start);
   if (!e) return { at: start, into: start };
   const [at, into] = [atPoint(e.at), atPoint(e.into)];

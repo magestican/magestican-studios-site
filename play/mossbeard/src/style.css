@@ -355,6 +355,8 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 @keyframes mb-staff-breath { from { filter: brightness(0.82); } to { filter: brightness(1.08); } }
 .mb-still .mb-staff-glow { animation: none; }
 
+.mb-hero-air { position: absolute; inset: 0; pointer-events: none; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+
 .mb-staff-ember { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--ember, 0) * 0.86);
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
   background: radial-gradient(ellipse 8.5% 6.5% at var(--fx, 22%) var(--fy, 25%),
