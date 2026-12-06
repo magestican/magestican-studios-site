@@ -60,7 +60,7 @@ export const ROOMS_LAYOUT = Object.freeze({
       
       
       hound: rect(660, 150, 245, 296),
-      stump: rect(430, 352, 100, 88), 
+      stump: rect(450, 352, 100, 88), 
       leaves: rect(660, 470, 190, 88), 
       trees: rect(285, 40, 165, 290), 
     },

@@ -64,7 +64,7 @@ export const WALKS = Object.freeze({
       
       
       west: far(468, 528, 1), path: far(598, 522, 0.98), east: far(738, 530, 1), bank: far(850, 524, 0.99), out: far(560, 590, 1.06),
-      guard: far(608, 494, 0.9), stump: far(538, 472, 0.81), hound: far(604, 468, 0.8), mist: far(612, 438, 0.5),
+      guard: far(608, 494, 0.9), stump: far(558, 472, 0.81), hound: far(604, 468, 0.8), mist: far(612, 438, 0.5),
     },
     ways: [['west', 'path'], ['path', 'east'], ['east', 'bank'], ['path', 'out'], ['path', 'stump', { needs: 'fed-hound' }], ['path', 'guard'],
       ['guard', 'hound'], ['hound', 'mist']],

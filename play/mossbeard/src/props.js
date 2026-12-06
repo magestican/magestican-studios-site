@@ -53,7 +53,10 @@ export const PROPS = Object.freeze({
     
     
     
-    prop('stump', 'glowcaps', 400, 392, 480, 438, 84, { glow: true }),
+    
+    
+    
+    prop('stump', 'glowcaps', 400, 392, 500, 438, 84, { glow: true }),
     
     
     prop('leaves', 'spur', 160, 79, 742, 526, 36, { not: 'got-spur', glint: true }),
@@ -72,7 +75,11 @@ export const PROPS = Object.freeze({
     stone(318, 374, 40, 'stone-root'),
     stone(378, 388, 48, 'stone-iron', { flip: true }),
     stone(438, 378, 43, 'stone-night'),
-    prop('vine', 'vine', 560, 582, 668, 509, 200, { flip: true, root: true, look: ['vine', 'mb-prop-green'] }),
+    
+    
+    
+    
+    prop('vine', 'vine', 560, 582, 668, 509, 200, { flip: true, root: true, leads: 'spire', look: ['vine', 'mb-prop-green'] }),
   ],
   spire: [
     
