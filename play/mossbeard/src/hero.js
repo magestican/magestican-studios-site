@@ -2,6 +2,9 @@
 
 
 
+import { flameAt } from './staffLight.js';
+
+const FULL_LIGHT = Object.freeze({ warm: 1, ember: 0, cold: 0 });
 const CELL = [285, 440];
 const ANCHOR = [159.76, 432.23]; 
 const FIGURE_H = 395.09;
@@ -107,12 +110,19 @@ export class HeroSprite {
       d.style.opacity = id === 'idle' ? '1' : '0'; 
       return [id, d];
     }));
-    el.replaceChildren(...Object.values(this.layers));
+    
+    
+    this.glow = doc.createElement('div');
+    this.glow.className = 'mb-staff-glow';
+    this.ember = doc.createElement('div');
+    this.ember.className = 'mb-staff-ember';
+    el.replaceChildren(this.glow, ...Object.values(this.layers), this.ember);
     el.style.transformOrigin = `${(ANCHOR[0] / CELL[0]) * 100}% ${(ANCHOR[1] / CELL[1]) * 100}%`;
     this.shown = 'idle';
   }
 
-  draw({ clip, frame }, box, stageW, stageH) {
+  
+  draw({ clip, frame }, box, stageW, stageH, light = FULL_LIGHT) {
     const c = CLIPS[clip];
     const rows = Math.ceil(c.frames / c.cols);
     if (this.shown !== clip) {
@@ -122,6 +132,18 @@ export class HeroSprite {
     }
     this.layers[clip].style.backgroundPosition =
       `${((frame % c.cols) / (c.cols - 1)) * 100}% ${(Math.floor(frame / c.cols) / (rows - 1)) * 100}%`;
+    const [fx, fy] = flameAt(clip, frame);
+    this.glow.style.left = `${fx}%`;
+    this.glow.style.top = `${fy}%`;
+    this.glow.style.setProperty('--lit', String(light.warm));
+    const em = this.ember.style;
+    em.maskImage = em.webkitMaskImage = this.layers[clip].style.backgroundImage;
+    em.maskSize = em.webkitMaskSize = this.layers[clip].style.backgroundSize;
+    em.maskPosition = em.webkitMaskPosition = this.layers[clip].style.backgroundPosition;
+    em.setProperty('--fx', `${fx}%`);
+    em.setProperty('--fy', `${fy}%`);
+    em.setProperty('--ember', String(light.ember));
+    em.setProperty('--cold', String(light.cold));
     const st = this.el.style;
     st.left = `${(box.left / stageW) * 100}%`;
     st.top = `${(box.top / stageH) * 100}%`;

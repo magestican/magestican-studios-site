@@ -24,6 +24,7 @@ import { markOf, markHit } from './wayMarks.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { HeroSprite, heroFrame, heroBox, camTarget, camStep, bowMs, beatsBetween, hatOnMs, wearsHood, tookHat } from './hero.js';
+import { staffLight } from './staffLight.js';
 import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
@@ -428,7 +429,7 @@ function placeHero() {
   const at = step ?? herePos();
   if (step?.dir) heroDir = step.dir;
   const box = heroBox(at.x, at.y, heroDir, at.k);
-  sprite.draw(heroFrame(a, now), box, STAGE_W, STAGE_H);
+  sprite.draw(heroFrame(a, now), box, STAGE_W, STAGE_H, staffLight(s));
   $('hero').style.setProperty('--flip', flipVar(box.flip)); 
   
   $('hero-behind').style.zIndex = String(Math.round(at.y));

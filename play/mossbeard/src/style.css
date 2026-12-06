@@ -347,6 +347,19 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-shade { position: absolute; transform: translateX(var(--lean, 0%)) scaleX(var(--long, 1)); }
 .mb-hero-clip { position: absolute; inset: 0; background-repeat: no-repeat; }
 
+
+.mb-staff-glow { position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  transform: translate(-50%, -50%) scale(calc(0.55 + 0.45 * var(--lit, 1))); opacity: calc(var(--lit, 1) * 0.85);
+  background: radial-gradient(closest-side, rgba(255, 226, 140, 0.62), rgba(255, 196, 96, 0.26) 45%, transparent);
+  animation: mb-staff-breath 5.2s ease-in-out infinite alternate; }
+@keyframes mb-staff-breath { from { filter: brightness(0.82); } to { filter: brightness(1.08); } }
+.mb-still .mb-staff-glow { animation: none; }
+
+.mb-staff-ember { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--ember, 0) * 0.86);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  background: radial-gradient(ellipse 8.5% 6.5% at var(--fx, 22%) var(--fy, 25%),
+    color-mix(in srgb, rgb(96, 78, 62), rgb(92, 104, 126) calc(var(--cold, 0) * 100%)) 55%, transparent 100%); }
+
 .mb-ring { position: fixed; display: flex; flex-direction: column; gap: 12px; padding: 16px; z-index: 15; border-radius: 4px;
   background: linear-gradient(160deg, var(--parch), var(--parch-dark)); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6); }
 .mb-verb { min-width: 120px; background: none; }
