@@ -16,21 +16,29 @@ export const PROPS = Object.freeze({
   burrow: [
     
     
-    prop('shelf', 'spectacles', 160, 77, 690, 296, 24, { gone: ['inv:spectacles', 'gave-spectacles'] }),
-    prop('oven', 'pie', 160, 114, 750, 274, 42, { gone: ['inv:pie', 'fed-hound'] }),
-    
-    prop('hook', 'hat', 230, 265, 858, 232, 66, { not: 'have-hat', turn: 8 }),
-    prop('stool', 'stool', 400, 439, 812, 334, 56, { not: 'stool-moved', ground: true }),
-    prop('stool', 'stool', 400, 439, 866, 318, 54, { has: 'stool-moved', ground: true }),
-    prop('shelf', 'clay-pot', 200, 209, 662, 291, 24),
-    prop('shelf', 'amber-jar', 120, 231, 684, 291, 14),
     
     
     
+    prop(null, 'burrow-round-door', 512, 483, 520, 378, 270, { exit: 'hollow', way: 'door-open' }),
+    
+    prop('shelf', 'spectacles', 160, 77, 845, 207, 34, { gone: ['inv:spectacles', 'gave-spectacles'] }),
+    
+    prop('oven', 'pie', 160, 114, 302, 386, 30, { gone: ['inv:pie', 'fed-hound'] }),
     
     
-    prop('candle', 'candle-dark', 66, 255, 461, 261, 6, { not: 'door-open', dark: true }),
-    prop('candle', 'candle-lit', 66, 438, 461, 261, 6, { has: 'door-open', flame: [3.5, 13.3, 4] }),
+    prop('hook', 'hat', 230, 265, 690, 215, 54, { not: 'have-hat', turn: 8 }),
+    prop('stool', 'stool', 400, 439, 742, 456, 54, { not: 'stool-moved', ground: true }),
+    prop('stool', 'stool', 400, 439, 692, 406, 44, { has: 'stool-moved', ground: true }),
+    prop('shelf', 'clay-pot', 200, 209, 884, 207, 34),
+    prop('shelf', 'amber-jar', 120, 231, 914, 207, 20),
+    
+    
+    
+    
+    
+    
+    prop('candle', 'candle-dark', 66, 255, 315, 208, 8, { not: 'door-open', dark: true }),
+    prop('candle', 'candle-lit', 66, 438, 315, 208, 8, { has: 'door-open', flame: [4.7, 17.7, 5.3] }),
   ],
   
   
@@ -95,6 +103,8 @@ export function propClasses(p, flags) {
   if (p.flame) c.push('mb-prop-candle');
   if (p.dark) c.push('mb-prop-candle-dark');
   if (p.look && flags.includes(p.look[0])) c.push(p.look[1]);
+  
+  if (p.way) c.push(flags.includes(p.way) ? 'mb-prop-way' : 'mb-prop-way-shut');
   return c;
 }
 

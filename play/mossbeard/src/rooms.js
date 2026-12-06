@@ -24,14 +24,16 @@ export const ROOM_ART = Object.freeze({
 export const ROOMS_LAYOUT = Object.freeze({
   burrow: {
     hotspots: {
-      candle: rect(410, 195, 90, 75),
-      door: rect(520, 172, 115, 128),
-      shelf: rect(645, 235, 57, 62), 
-      oven: rect(703, 198, 94, 92), 
-      hook: rect(810, 140, 90, 105), 
-      stool: rect(800, 258, 103, 88), 
+      
+      candle: rect(284, 146, 60, 66), 
+      shelf: rect(822, 150, 112, 60), 
+      oven: rect(274, 270, 60, 124), 
+      hook: rect(658, 146, 64, 74), 
+      stool: rect(666, 354, 108, 106), 
     },
-    exits: { hollow: rect(110, 170, 160, 160) },
+    
+    
+    exits: { hollow: rect(410, 130, 220, 250) },
   },
   hollow: {
     hotspots: {

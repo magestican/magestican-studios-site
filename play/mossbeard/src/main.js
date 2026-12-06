@@ -1002,7 +1002,7 @@ function showTitle() {
     return b;
   }));
   showScreen('title');
-  titleLife.enter('burrow', $('title-paint'));
+  titleLife.enter('burrow-outside', $('title-paint')); 
   titleTick(hush);
   playCue(cueFor('title'));
   playBed(bedFor('title'));

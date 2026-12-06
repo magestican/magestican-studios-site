@@ -29,7 +29,7 @@ export const SLIDES = Object.freeze([
   { room: 'hall', line: 'end-hall' },
   { room: 'edge' },
   { room: 'spire' },
-  { room: 'burrow', line: 'end-home', home: true },
+  { room: 'burrow', art: 'burrow-outside', line: 'end-home', home: true }, 
 ]);
 export const WALKED = Object.freeze(SLIDES.map((s) => s.room));
 export const SLIDE_MS = 7500;
@@ -148,7 +148,8 @@ export class Ending {
     this.i = i;
     const slide = this.slides[i];
     const { room } = slide;
-    const src = `./assets/rooms/${room}.webp`;
+    const art = slide.art ?? room;
+    const src = `./assets/rooms/${art}.webp`;
     const paint = $('end-paint');
     
     paint.onerror = () => {
@@ -162,7 +163,7 @@ export class Ending {
     $('end-grey').src = src;
     
     $('end-picture').style.setProperty('--cam-left', `${(-windowLeft(focusX(slide, LINES)) / PHONE_SHOWS) * 100}%`);
-    this.life.enter(room, paint);
+    this.life.enter(art, paint);
     this.people = (NPCS[room] ?? []).map((n) => new NpcSprite(n, npcSrc(n.art), this.doc, STAGE_W, STAGE_H));
     this.fauna = new Fauna(room, this.doc);
     $('end-npcs').replaceChildren(...this.fauna.fliers.map((f) => f.el), ...this.fauna.standing.map((p) => p.el), ...this.people.map((p) => p.el));

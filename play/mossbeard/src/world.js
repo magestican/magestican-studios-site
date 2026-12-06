@@ -23,7 +23,7 @@ export const SPELLS = Object.freeze(['glim', 'grow', 'mend']);
 
 
 export const EXITS = Object.freeze([
-  { from: 'burrow', to: 'hollow', needs: 'door-open', sfx: null },
+  { from: 'burrow', to: 'hollow', needs: 'door-open', sfx: 'door_creak' }, 
   { from: 'hollow', to: 'burrow', needs: null, sfx: null },
   { from: 'hollow', to: 'wood', needs: null },
   { from: 'wood', to: 'hollow', needs: null },
@@ -69,7 +69,7 @@ export const WAYS = Object.freeze([
 
 
 export const HOTSPOTS = Object.freeze({
-  burrow: ['hook', 'stool', 'shelf', 'oven', 'candle', 'door'],
+  burrow: ['hook', 'stool', 'shelf', 'oven', 'candle'], 
   hollow: ['burdock', 'stall', 'thistledown', 'well', 'spire-view', 'children', 'emberwing', 'pots'],
   wood: ['hound', 'stump', 'leaves', 'trees'],
   bridge: ['grimbold', 'shield', 'gorge'],
@@ -83,7 +83,7 @@ export const HOTSPOTS = Object.freeze({
 
 
 export const HAND = Object.freeze({
-  burrow: { hook: 'take', stool: 'push', shelf: 'take', oven: 'take', candle: 'light', door: 'open' },
+  burrow: { hook: 'take', stool: 'push', shelf: 'take', oven: 'take', candle: 'light' },
   hollow: { burdock: 'talkTo', stall: 'poke', thistledown: 'talkTo', well: 'dropPebble', 'spire-view': 'climb', children: 'talkTo', emberwing: 'reachFor', pots: 'take' },
   wood: { hound: 'pat', stump: 'take', leaves: 'take', trees: 'hug' },
   bridge: { grimbold: 'talkTo', shield: 'pull', gorge: 'jump' },
@@ -102,7 +102,6 @@ export const HAND = Object.freeze({
 
 const ON_TOUCH = (sound) => Object.freeze({ look: sound, use: sound, talk: sound });
 export const TOUCH_SFX = Object.freeze({
-  'burrow:door': ON_TOUCH('door_creak'),
   'bridge:grimbold': ON_TOUCH('armour_creak'),
   'spire:bell': ON_TOUCH('bell_cracked'),
   'edge:stones': Object.freeze({ look: 'stone_hum' }),

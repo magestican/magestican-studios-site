@@ -20,7 +20,7 @@ export const PAGES = Object.freeze([
   { room: 'hollow', line: 'intro-2', hush: 0, from: [28, 62, 1.06], to: [52, 52, 1.24] },
   { room: 'edge', line: 'intro-3', hush: 'creep', from: [50, 50, 1.22], to: [50, 50, 1.04] },
   { room: 'mire', line: 'intro-4', hush: 0.8, from: [64, 48, 1.02], to: [40, 56, 1.2] },
-  { room: 'burrow', line: 'intro-5', hush: 0.2, from: [50, 46, 1.0], to: [54, 44, 1.32] },
+  { room: 'burrow', art: 'burrow-outside', line: 'intro-5', hush: 0.2, from: [50, 46, 1.0], to: [54, 44, 1.32] },
 ]);
 
 export const MIN_PAGE_MS = 6500;
@@ -130,11 +130,12 @@ export class Prologue {
   show(i) {
     this.i = i;
     const page = PAGES[i];
-    const src = `./assets/rooms/${page.room}.webp`;
+    const art = page.art ?? page.room; 
+    const src = `./assets/rooms/${art}.webp`;
     const paint = this.$('intro-paint');
     paint.src = src;
     this.$('intro-grey').src = src;
-    this.life.enter(page.room, paint);
+    this.life.enter(art, paint);
     this.$('intro-page').dataset.page = String(i + 1);
     this.say(page.line);
     this.playBed(page.hush === 'creep' || page.hush > 0.5 ? 'edge' : page.room);

@@ -17,18 +17,19 @@ export const WALKS = Object.freeze({
   burrow: {
     start: 'front',
     pts: {
-      left: far(225, 525, 1), front: far(310, 515, 0.98), mid: far(470, 520, 0.98), right: far(650, 525, 1),
-      bend: far(330, 458, 0.82), gate: far(262, 388, 0.6), dell: far(228, 338, 0.42), away: far(205, 292, 0.3), 
-      step1: far(432, 432, 0.76), step2: far(462, 405, 0.69), step3: far(505, 385, 0.63), top: far(548, 348, 0.56),
-      yard: far(590, 320, 0.5), door: far(585, 296, 0.45),
-      candle: far(480, 316, 0.5), oven: far(716, 318, 0.5), post: far(768, 324, 0.52), shelf: far(664, 318, 0.5),
+      
+      
+      left: far(150, 520, 1), front: far(310, 515, 0.98), mid: far(470, 520, 0.98), right: far(650, 525, 1),
+      yard: far(520, 448, 0.86), door: far(520, 396, 0.78), 
+      candle: far(356, 412, 0.8), 
+      post: far(640, 414, 0.8), 
+      shelf: far(800, 486, 0.93), 
     },
-    ways: [['left', 'front'], ['front', 'mid'], ['mid', 'right'], ['front', 'bend'], ['bend', 'gate'], ['gate', 'dell'], ['dell', 'away'],
-      ['bend', 'step1'], ['step1', 'step2'], ['step2', 'step3'], ['step3', 'top'], ['top', 'yard'], ['yard', 'door'],
-      ['yard', 'candle'], ['yard', 'shelf'], ['shelf', 'oven'], ['oven', 'post']],
-    spots: { candle: ['candle'], door: ['door'], shelf: ['shelf'], oven: ['oven'], hook: ['post'], stool: ['post'] },
-    exits: { hollow: { at: 'away', into: 'front' } },
-    covers: [{ y: 400, poly: [[0, 0], [108, 0], [108, 150], [142, 190], [142, 228], [112, 248], [112, 266], [132, 300], [152, 348], [172, 388], [215, 406], [0, 420]] }],
+    ways: [['left', 'front'], ['front', 'mid'], ['mid', 'right'], ['mid', 'yard'], ['yard', 'door'], ['front', 'candle'], ['candle', 'yard'],
+      ['yard', 'post'], ['right', 'post'], ['right', 'shelf']],
+    spots: { candle: ['candle'], shelf: ['shelf'], oven: ['candle'], hook: ['post'], stool: ['post'] },
+    exits: { hollow: { at: 'door', into: 'yard' } },
+    covers: [],
   },
   hollow: {
     start: 'front',

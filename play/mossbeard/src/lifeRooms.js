@@ -20,8 +20,35 @@ const from = (piece, box, o) => Object.freeze({ piece, box, ...o });
 
 export const MAX_PIECES = 40;
 
+
+export const SCENES = Object.freeze(['burrow-outside']);
+
 export const LIFE = Object.freeze({
+  
+  
+  
   burrow: {
+    wind: 0.3,
+    drift: [0.5, -0.15],
+    fields: [
+      at('light', [884, 398, 112, 84], 1, 4), at('flame', [878, 392, 30, 40], 1),
+      at('light', [820, 500, 150, 44], 0.35, 4), 
+      at('light', [315, 180, 40, 40], 0.8, 1), at('flame', [315, 163, 6, 10], 0.6),
+      at('beam', [290, 436, 136, 14], 1), at('beam', [222, 150, 40, 72], 0.5),
+      at('fog', [228, 262, 66, 128], 0.5), at('fog', [300, 404, 128, 36], 0.4), 
+      at('sway', [880, 306, 62, 40], 0.4), 
+    ],
+    unlit: [{ until: 'door-open', at: [[315, 180, 40, 40]] }], 
+    pieces: [
+      
+      from('smoke', [862, 332, 36, 5], { every: 1.2, life: 3, size: [10, 34], vx: 1, vy: -10, alpha: 0.22 }),
+      
+      from('glow', [170, 320, 260, 118], { every: 1.3, life: 9, size: [4, 7], vx: 3, vy: -2, alpha: 0.5, wander: 22, blink: true }),
+    ],
+  },
+  
+  
+  'burrow-outside': {
     wind: 0.7,
     drift: [0.6, -0.1],
     fields: [
