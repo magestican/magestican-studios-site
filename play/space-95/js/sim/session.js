@@ -10,6 +10,7 @@ import { attachBlooms, createBlooms, stepBlooms } from './bloom.js';
 import { INVULN_TIME } from './combat.js';
 import { STEP } from './constants.js';
 import { stepDig } from './dig.js';
+import { createEasy, easyInput } from './easy.js';
 import { resetAces, stepAerodrome } from './enemies/ace.js';
 import { stepSnares } from './enemies/aunt.js';
 import { spawnEntities, stepEntities } from './entities.js';
@@ -53,7 +54,8 @@ const START_LIVES = 5;
 
 
 
-export function createSession(level, startCheckpoint = 0, abilities = new Set()) {
+
+export function createSession(level, startCheckpoint = 0, abilities = new Set(), opts = {}) {
   const start = level.checkpoints.find((c) => c.id === startCheckpoint) ?? level.spawn;
   const dir = level.dir ?? 1; 
   const player = createPlayer(start.x, start.y, dir);
@@ -145,6 +147,8 @@ export function createSession(level, startCheckpoint = 0, abilities = new Set())
     snares: [],
     snags: 0, 
     boxes: 0, 
+    
+    easy: opts.easy ? createEasy(level.dir ?? 1) : null,
   };
   if (level.mode === 'train') startTrain(s, start);
   
@@ -236,7 +240,7 @@ function sessionWorld(level) {
 
 
 export function stepSession(s, input) {
-  stepWorld(s, input);
+  stepWorld(s, s.easy ? easyInput(s.easy, s, input) : input);
   stepStamps(s); 
   return s;
 }
@@ -356,7 +360,7 @@ function stepWorld(s, input) {
   if (s.level.water) {
     trackSafe(s);
     if (checkDunk(s)) return s; 
-  } else if (s.level.pitReturn === 'ground') trackSafe(s); 
+  } else if (s.level.pitReturn === 'ground' || s.easy) trackSafe(s); 
   if (s.level.fallReturn && !s.train) {
     
     
@@ -364,7 +368,7 @@ function stepWorld(s, input) {
     if (!p.grounded && p.y < s.safe.y - s.level.fallReturn) {
       s.events.push({ type: 'snag', x: p.x, y: p.y, signals: ['visual:paperclip', 'audio:tether-snag'] });
       s.snags += 1;
-      const cost = s.level.pitCost ?? 'none';
+      const cost = s.easy ? 'none' : (s.level.pitCost ?? 'none');
       if (cost === 'heart') s.hearts -= 1;
       if (cost === 'life') s.hearts = 0;
       if (s.hearts > 0) {
@@ -387,11 +391,11 @@ function stepWorld(s, input) {
           : { type: 'pinZap', x: p.x, y: p.y, signals: ['visual:pink-zap', 'audio:pin-zap'] }
         : { type: 'pit' },
     );
-    const cost = s.level.pitCost ?? 'none';
+    const cost = s.easy ? 'none' : (s.level.pitCost ?? 'none'); 
     if (cost === 'heart') s.hearts -= 1;
     if (cost === 'life') s.hearts = 0;
     
-    if (s.level.pitReturn === 'ground' && s.hearts > 0) {
+    if ((s.level.pitReturn === 'ground' || s.easy) && s.hearts > 0) {
       s.pitFall = STEP;
       s.pitReturns += 1;
       return s;
@@ -481,6 +485,7 @@ function respawn(s) {
   s.beamTo = null;
   const at = beam ?? s.respawnAt;
   s.player = createPlayer(at.x, at.y, s.level.dir ?? 1);
+  if (s.easy) s.easy = createEasy(s.level.dir ?? 1); 
   s.player.abilities = s.abilities;
   if (s.train) {
     

@@ -24,6 +24,7 @@ import { joSpriteLoaded } from './render/joSprite.js';
 import { openView } from './render/scene.js';
 import { parseAbilities } from './sim/abilities.js';
 import { STEP } from './sim/constants.js';
+import { createEasy } from './sim/easy.js';
 import { endingTier } from './sim/intel.js';
 import { placePlane } from './sim/plane.js';
 import { createSession, stepSession } from './sim/session.js';
@@ -57,7 +58,10 @@ document.documentElement.dataset.variant = urlVariant ? cheats.variant : readPro
 const { level, labels, title } = await loadLevelRecovering(() => loadLevel(cheats.level));
 
 const abilities = parseAbilities(cheats.abilities || (level.id ? '' : 'all'));
-let session = createSession(level, cheats.checkpoint, abilities);
+
+let easyOn = cheats.easy ?? readSettings().mode === 'easy';
+document.body.classList.toggle('is-easy', easyOn);
+let session = createSession(level, cheats.checkpoint, abilities, { easy: easyOn });
 const train = level.mode === 'train';
 
 if (train && (cheats.rail !== null || cheats.x !== null || cheats.points)) {
@@ -186,7 +190,7 @@ if (SHIFT_IDS.includes(level.id)) {
     .catch(() => {});
 }
 const restart = () => {
-  session = createSession(level, 0, abilities);
+  session = createSession(level, 0, abilities, { easy: easyOn });
 };
 
 
@@ -200,7 +204,7 @@ document.getElementById('pause-btn')?.addEventListener('click', openPause);
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape' || e.code === 'KeyP') openPause();
   if (paused) return;
-  if (e.code === 'KeyR') session = createSession(level, session.checkpoint, abilities);
+  if (e.code === 'KeyR') session = createSession(level, session.checkpoint, abilities, { easy: easyOn });
   if (e.code === 'Backquote') hud.toggle();
   if (e.code === 'KeyM') audio.toggleMute();
 });
@@ -216,6 +220,7 @@ let paused =
 const seat = level.id && SHIFT_IDS.includes(level.id) ? coopFromUrl(location.search) : null;
 
 const settings = readSettings();
+if (cheats.easy !== null) settings.mode = easyOn ? 'easy' : 'normal'; 
 for (const k of SLIDERS) if (k in settings) audio.setLevel(k, settings[k]);
 const prefersCalm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const calm = typeof settings.reduceMotion === 'boolean' ? settings.reduceMotion : prefersCalm;
@@ -261,16 +266,22 @@ const menu = createMenuShell( (document.getElementById('menu')), {
     } else if (o.setting) {
       if (SLIDERS.includes(o.setting)) audio.setLevel(o.setting, o.value);
       if (o.setting === 'reduceMotion') document.documentElement.dataset.reduceMotion = String(o.value);
+      if (o.setting === 'mode') {
+        
+        easyOn = o.value === 'easy';
+        document.body.classList.toggle('is-easy', easyOn);
+        session.easy = easyOn ? createEasy(level.dir ?? 1) : null;
+      }
       saveSettings({ ...st.ctx.settings, reduceMotion: st.ctx.reduceMotion });
     }
-    if (o.restart === 'beacon') session = createSession(level, session.checkpoint, abilities);
-    if (o.restart === 'shift') session = createSession(level, 0, abilities);
+    if (o.restart === 'beacon') session = createSession(level, session.checkpoint, abilities, { easy: easyOn });
+    if (o.restart === 'shift') session = createSession(level, 0, abilities, { easy: easyOn });
     if (o.go === 'quit') {
       paused = true;
       quit = true;
     }
     if (o.go === 'play' || o.go === 'resume') {
-      if (o.go === 'play' && quit) session = createSession(level, 0, abilities);
+      if (o.go === 'play' && quit) session = createSession(level, 0, abilities, { easy: easyOn });
       quit = false;
       startPlay();
     }
@@ -297,7 +308,7 @@ const coop = seat
       },
       onSeated: (e) => {
         
-        if (e.checkpoint > 0) session = createSession(level, e.checkpoint, abilities);
+        if (e.checkpoint > 0) session = createSession(level, e.checkpoint, abilities, { easy: easyOn });
         for (const id of e.intel) {
           session.found.add(String(id));
           const ent = session.entities.find((x) => String(x.id) === String(id));

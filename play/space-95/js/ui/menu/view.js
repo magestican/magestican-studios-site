@@ -46,9 +46,10 @@ const COPY = {
     ambience: 'World sounds',
     reduceMotion: 'Reduce motion',
     brightness: 'Night brightness',
+    mode: 'Play mode',
     controls: 'Controls',
     done: 'Done',
-    values: { on: 'On', off: 'Off' },
+    values: { on: 'On', off: 'Off', normal: 'Normal', easy: 'Easy: auto-run, tap to jump' },
   },
   timesheet: {
     kicker: 'Timesheet',
@@ -144,6 +145,7 @@ function label(screen, item, ctx, d) {
       }
       return { label: COPY.title[item.id] };
     case 'clockin':
+      if (item.id === 'mode') return { label: o.mode, kind: 'cycle', detail: o.values[ctx.settings.mode] ?? o.values.normal };
       return { label: COPY.clockin.start };
     case 'pause':
       return {
@@ -218,7 +220,7 @@ export function viewOf(state, d) {
         { label: COPY.clockin.intel, value: `${intelOf(d.save, n)} of ${PER_SHIFT}` },
         { label: COPY.clockin.par, value: d.pars[n - 1] ? `${Math.round(d.pars[n - 1])} s` : '-' },
       ];
-      v.countdown = Math.max(0, Math.ceil((CLOCKIN_MS - ctx.clockMs) / 1000));
+      if (!ctx.clockHeld) v.countdown = Math.max(0, Math.ceil((CLOCKIN_MS - ctx.clockMs) / 1000));
       break;
     }
     case 'options': {

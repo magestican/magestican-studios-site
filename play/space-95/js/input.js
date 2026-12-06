@@ -112,6 +112,13 @@ export function mountTouchControls(root, touch) {
       touch.tether = on;
     });
   }
+  
+  const tap = root.querySelector('[data-touch="tap"]');
+  if (tap) {
+    holdButton(tap, (on) => {
+      touch.jump = on;
+    });
+  }
 }
 
 

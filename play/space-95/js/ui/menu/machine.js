@@ -33,7 +33,8 @@ const nextShift = ( cleared) => {
   return SHIFTS;
 };
 
-const OPTIONS = ['music', 'sfx', 'ambience', 'brightness', 'reduceMotion', 'controls'];
+
+const OPTIONS = ['mode', 'music', 'sfx', 'ambience', 'brightness', 'reduceMotion', 'controls'];
 
 
 export const SLIDERS = ['music', 'sfx', 'ambience'];
@@ -41,8 +42,9 @@ const LEVEL_MAX = 10;
 
 export const CYCLES =  ({
   brightness: [100, 130, 160],
+  mode: ['normal', 'easy'],
 });
-export const DEFAULT_SETTINGS = Object.freeze({ music: 8, sfx: 8, ambience: 8, brightness: 100 });
+export const DEFAULT_SETTINGS = Object.freeze({ music: 8, sfx: 8, ambience: 8, brightness: 100, mode: 'normal' });
 
 
 function cleanSettings( raw = {}) {
@@ -98,7 +100,8 @@ export const SCREENS = {
     back: 'title',
     primary: (ctx) => nextShift(ctx.save.cleared) - 1,
   },
-  clockin: { items: () => [{ id: 'start' }], back: 'map' },
+  
+  clockin: { items: () => [{ id: 'start' }, { id: 'mode' }], back: 'map' },
   play: { items: () => [], back: 'pause' },
   pause: {
     items: () => [
@@ -160,7 +163,7 @@ const itemsOf = (s) => SCREENS[s.screen].items(s.ctx);
 
 
 function enter(s, screen, out, ctx = {}) {
-  const nctx = { ...s.ctx, ...ctx, save: { cleared: [...(ctx.save ?? s.ctx.save).cleared] }, clockMs: 0 };
+  const nctx = { ...s.ctx, ...ctx, save: { cleared: [...(ctx.save ?? s.ctx.save).cleared] }, clockMs: 0, clockHeld: false };
   let stack = s.stack;
   if (OVERLAYS.has(screen) && !OVERLAYS.has(s.screen)) stack = [...stack, s.screen];
   else if (!OVERLAYS.has(screen)) stack = [];
@@ -210,6 +213,7 @@ function choose(s, item, out) {
       }
       break;
     case 'clockin':
+      if (item.id === 'mode') return holdClock(adjust(s, 'mode', 1, out));
       
       out.push({ cue: 'ui.shiftStart' }, { go: 'play', shift: ctx.shift });
       return enter(s, 'play', out);
@@ -295,6 +299,9 @@ function adjust( s,  id,  d,  out) {
 }
 
 
+const holdClock = ( s) => ({ ...s, ctx: { ...s.ctx, clockHeld: true } });
+
+
 function finishOverlay( s,  ctx,  out, cue = 'ui.confirm') {
   if (cue !== 'ui.confirm') out.push({ cue });
   const to = s.stack[s.stack.length - 1] ?? ROOT;
@@ -322,6 +329,7 @@ export function step(s, a) {
       const id = it[s.focus]?.id;
       const sideways = a.dir === 'left' || a.dir === 'right';
       if (s.screen === 'options' && sideways && id && (SLIDERS.includes(id) || CYCLES[id])) return { state: adjust(s, id, d, out), out };
+      if (s.screen === 'clockin' && sideways && id === 'mode') return { state: holdClock(adjust(s, id, d, out)), out };
       out.push({ cue: 'ui.move' });
       return { state: { ...s, focus: (s.focus + d + it.length) % it.length }, out };
     }
@@ -339,7 +347,8 @@ export function step(s, a) {
       if (s.screen === 'play' || s.screen === 'pause') return { state: goBack(s, out), out };
       return { state: s, out };
     case 'tick': {
-      if (s.screen !== 'clockin') return { state: s, out };
+      
+      if (s.screen !== 'clockin' || s.ctx.clockHeld) return { state: s, out };
       const clockMs = s.ctx.clockMs + (a.ms ?? 0);
       if (clockMs < CLOCKIN_MS) return { state: { ...s, ctx: { ...s.ctx, clockMs } }, out };
       

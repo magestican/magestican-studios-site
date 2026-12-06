@@ -205,6 +205,26 @@ kbd {
     display: none;
   }
 }
+
+
+.touch-tap {
+  display: none;
+}
+.is-easy .touch-tap {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+.is-easy .touch-stick {
+  display: none;
+}
+.is-easy .touch-jump,
+.is-easy .touch-dash,
+.is-easy .touch-tether,
+.is-easy .pause-btn {
+  z-index: 2;
+}
 .touch-stick {
   position: fixed;
   left: max(var(--gutter), env(safe-area-inset-left));
