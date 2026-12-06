@@ -67,6 +67,10 @@ const LINES = {
   dawn: ["Is that... the sun? We're on overtime."],
   
   drillGrant: ['Company property now. Hold ACTION and push.'],
+  
+  stakeGrant: ['Jump, then fire a stake at a wall. Instant step!'],
+  stakeStick: ['Hop on! The stake holds for six seconds.'],
+  pin: ['Walk past the pinned bug, or stand on it.'],
   drillRefuse: ["Grey's bedrock. Brown's dirt."],
   drillDown: ["That's what the pound's for."],
   towerTopple: ['Pull the bottom one and the whole stack goes. Like the quarterly budget.'],
@@ -273,6 +277,9 @@ export function createBoltVoice(shift = 0) {
       else if (e.type === 'dewBounce' && e.bounces === 1) kind = 'dewBounce';
       else if (e.type === 'ability' && e.grant === 'glide') kind = 'glide';
       else if (e.type === 'ability' && e.grant === 'drill') kind = 'drillGrant';
+      else if (e.type === 'ability' && e.grant === 'stake') kind = 'stakeGrant';
+      else if ((e.type === 'stakeStick' && !e.post) || e.type === 'pin')
+        kind = (used[e.type] ?? 0) < 1 ? e.type : null; 
       else if (e.type === 'surge') kind = (used.surge ?? 0) < 2 ? 'surge' : null;
       else if (e.type === 'tetherAttach' || e.type === 'slickSlide' || e.type === 'keystroke')
         kind = (used[e.type] ?? 0) < 1 ? e.type : null; 

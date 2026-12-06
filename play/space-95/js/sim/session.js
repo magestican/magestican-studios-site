@@ -32,6 +32,7 @@ import { createRipple, stepRipple } from './ripple.js';
 import { stepSecretSignals } from './secrets.js';
 import { stepShield } from './shield.js';
 import { createShoe, resetShoe, stepShoe } from './shoe.js';
+import { clearStakes, stakeShift, stepStakes } from './stake.js';
 import { stepStamps } from './stamps.js';
 import { stepSurge } from './surge.js';
 import { stepTemperature } from './temperature.js';
@@ -73,6 +74,8 @@ export function createSession(level, startCheckpoint = 0, abilities = new Set(),
   
   
   for (const d of level.entities ?? []) if (d.kind === 'ability' && TOOL_DEBUT[d.grant] < level.id) abilities.add(d.grant);
+  
+  if (stakeShift(level) && level.id > TOOL_DEBUT.stake) abilities.add('stake');
   player.abilities = abilities;
   
   const [startBoss, startPhase] = start.phase ? start.phase.split(':') : [];
@@ -217,7 +220,8 @@ function sessionWorld(level) {
     level.spins?.length ||
     level.blooms?.length ||
     level.webs?.length ||
-    level.colds?.length;
+    level.colds?.length ||
+    stakeShift(level); 
   const w = changes ? level.world.clone() : level.world;
   if ((level.entities ?? []).some((d) => d.kind === 'typeKey')) w.mutable = true; 
   if (level.colds?.length) w.mutable = true; 
@@ -299,6 +303,7 @@ function stepWorld(s, input) {
     stepPlough(s); 
     const walking = stepDoors(s, input); 
     stepPlayer(s.player, s.cleared || s.calm || walking ? NO_INPUT : input, s.world); 
+    stepStakes(s, s.cleared || s.calm || walking ? NO_INPUT : input); 
     if (s.webs) stepWebs(s); 
     if (s.webs) stepDawn(s); 
   }
@@ -439,6 +444,7 @@ function die(s) {
 }
 
 function respawn(s) {
+  clearStakes(s); 
   if (s.lives <= 0) {
     
     s.lives = START_LIVES;

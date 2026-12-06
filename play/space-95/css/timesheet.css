@@ -136,7 +136,7 @@
 }
 
 
-body:has(.timesheet:not([hidden])) :is(.touch-stick, .touch-jump, .touch-dash, .touch-tether) {
+body:has(.timesheet:not([hidden])) :is(.touch-stick, .touch-jump, .touch-dash, .touch-tether, .touch-stake) {
   visibility: hidden;
 }
 .sheet {

@@ -6,6 +6,7 @@ import { CHALLENGES, gymWorld } from './gym.js';
 import { buildChillGym } from './gymChill.js';
 import { buildDrillGym } from './gymDrill.js';
 import { buildPlaneGym } from './gymPlane.js';
+import { buildStakeGym } from './gymStake.js';
 import { buildTrainGym } from './gymTrain.js';
 import { buildWebGym } from './gymWebs.js';
 import { buildL01 } from './L01.js';
@@ -63,6 +64,7 @@ export const GYMS = {
   'gym-drill': buildDrillGym,
   'gym-chill': buildChillGym,
   'gym-plane': buildPlaneGym,
+  'gym-stake': buildStakeGym,
 };
 
 

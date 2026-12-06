@@ -130,6 +130,8 @@ if (level.mode === 'plane') {
 }
 if (abilities.has('dash')) for (const el of document.querySelectorAll('.touch-dash, .help-dash')) el.hidden = false;
 if (abilities.has('tether')) for (const el of document.querySelectorAll('.touch-tether, .help-tether')) el.hidden = false;
+if (abilities.has('stake') && !train && level.mode !== 'plane')
+  for (const el of document.querySelectorAll('.touch-stake, .help-stake')) el.hidden = false;
 const input = createInput();
 mountTouchControls(document.body, input.touch);
 const view = await openView(document.getElementById('stage'), level, labels);
@@ -379,7 +381,7 @@ function frame(now) {
       }
       
       
-      if (e.type === 'ability' && (e.grant === 'dash' || e.grant === 'tether'))
+      if (e.type === 'ability' && (e.grant === 'dash' || e.grant === 'tether' || e.grant === 'stake'))
         for (const el of document.querySelectorAll(`.touch-${e.grant}, .help-${e.grant}`)) el.hidden = false;
       
       if (e.type === 'bossIntro') audio.musicFirst(['boss-mini', ...levelMusic]);

@@ -222,6 +222,7 @@ kbd {
 .is-easy .touch-jump,
 .is-easy .touch-dash,
 .is-easy .touch-tether,
+.is-easy .touch-stake,
 .is-easy .pause-btn {
   z-index: 2;
 }
@@ -325,7 +326,7 @@ kbd {
   height: 84px;
   border-radius: 50%;
   border: none;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--touch-face);
   color: var(--ink);
   font-weight: 700;
   font-size: 16px;
@@ -342,7 +343,7 @@ kbd {
   height: 84px;
   border-radius: 50%;
   border: none;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--touch-face);
   color: var(--ink);
   font-weight: 700;
   font-size: 16px;
@@ -358,6 +359,28 @@ kbd {
   transform: translateY(4px);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 }
+
+
+.touch-stake {
+  position: fixed;
+  right: calc(max(var(--gutter), env(safe-area-inset-right)) + var(--stake-right));
+  bottom: calc(max(var(--gutter), env(safe-area-inset-bottom)) + var(--stake-up));
+  width: var(--stake-size);
+  height: var(--stake-size);
+  border-radius: 50%;
+  border: none;
+  background: var(--touch-face);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--text-s);
+  box-shadow: var(--press-shadow);
+}
+.touch-stake.is-down {
+  transform: translateY(var(--lift));
+  box-shadow: var(--press-shadow-down);
+}
+.touch-stake[hidden],
+.help-stake[hidden],
 .touch-tether[hidden],
 .help-tether[hidden],
 .touch-dash[hidden],

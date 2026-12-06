@@ -15,6 +15,7 @@
 
 
 
+import { STAKE_EVENTS, stakeShift } from '../sim/stake.js';
 import { CUE_VARIANTS, cueFor, signalSounds } from './cues.js';
 import { MUSIC_TRACKS } from './musicManifest.js';
 import { SFX } from './sfxManifest.js';
@@ -129,6 +130,8 @@ export function shiftSounds(level) {
   const kinds = (level.entities ?? []).flatMap(( e) => KIND_EVENTS[e.kind] ?? []);
   
   if (level.doors?.length) kinds.push('doorIn', 'door');
+  
+  if (stakeShift(level)) kinds.push(...STAKE_EVENTS);
   for (const type of [...ALWAYS_EVENTS, ...(SHIFT_EVENTS[level.id ?? 0] ?? []), ...new Set(kinds)]) {
     const n = cueFor({ type }, delivered);
     if (n) names.add(n);

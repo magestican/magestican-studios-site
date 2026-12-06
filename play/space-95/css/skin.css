@@ -316,7 +316,8 @@ kbd {
 }
 .touch-jump,
 .touch-dash,
-.touch-tether {
+.touch-tether,
+.touch-stake {
   font-family: var(--display);
   font-weight: 400;
   letter-spacing: 0.5px;

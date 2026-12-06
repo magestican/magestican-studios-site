@@ -8,11 +8,21 @@ const KEYS_UP = ['ArrowUp', 'KeyW'];
 const KEYS_JUMP = ['Space', 'KeyJ', 'KeyZ'];
 const KEYS_DASH = ['ShiftLeft', 'ShiftRight', 'KeyL', 'KeyX'];
 const KEYS_TETHER = ['KeyK', 'KeyC']; 
-const GAME_KEYS = new Set([...KEYS_LEFT, ...KEYS_RIGHT, ...KEYS_DOWN, ...KEYS_UP, ...KEYS_JUMP, ...KEYS_DASH, ...KEYS_TETHER]);
+const KEYS_STAKE = ['KeyE', 'KeyV']; 
+const GAME_KEYS = new Set([
+  ...KEYS_LEFT,
+  ...KEYS_RIGHT,
+  ...KEYS_DOWN,
+  ...KEYS_UP,
+  ...KEYS_JUMP,
+  ...KEYS_DASH,
+  ...KEYS_TETHER,
+  ...KEYS_STAKE,
+]);
 
 export function createInput(target = window) {
   const down = new Set();
-  const touch = { x: 0, down: false, up: false, jump: false, dash: false, tether: false };
+  const touch = { x: 0, down: false, up: false, jump: false, dash: false, tether: false, stake: false };
   target.addEventListener('keydown', (e) => {
     if (GAME_KEYS.has(e.code)) e.preventDefault();
     down.add(e.code);
@@ -31,6 +41,7 @@ export function createInput(target = window) {
       let jump = any(KEYS_JUMP);
       let dash = any(KEYS_DASH);
       let tether = any(KEYS_TETHER);
+      let stake = any(KEYS_STAKE);
       for (const pad of navigator.getGamepads?.() ?? []) {
         if (!pad) continue;
         const ax = pad.axes[0] ?? 0;
@@ -43,6 +54,7 @@ export function createInput(target = window) {
         if (pad.buttons[0]?.pressed || pad.buttons[1]?.pressed) jump = true;
         if (pad.buttons[2]?.pressed || pad.buttons[5]?.pressed || pad.buttons[7]?.pressed) dash = true;
         if (pad.buttons[3]?.pressed) tether = true; 
+        if (pad.buttons[4]?.pressed || pad.buttons[6]?.pressed) stake = true; 
       }
       if (touch.x !== 0) x = touch.x;
       if (touch.down) dn = true;
@@ -50,7 +62,8 @@ export function createInput(target = window) {
       if (touch.jump) jump = true;
       if (touch.dash) dash = true;
       if (touch.tether) tether = true;
-      return { x, down: dn, up, jump, dash, tether };
+      if (touch.stake) stake = true;
+      return { x, down: dn, up, jump, dash, tether, stake };
     },
   };
 }
@@ -110,6 +123,13 @@ export function mountTouchControls(root, touch) {
   if (tether) {
     holdButton(tether, (on) => {
       touch.tether = on;
+    });
+  }
+  
+  const stake = root.querySelector('[data-touch="stake"]');
+  if (stake) {
+    holdButton(stake, (on) => {
+      touch.stake = on;
     });
   }
   

@@ -31,6 +31,13 @@
   --loading-w: 320px; 
   --loading-bar: 12px;
   --lift: 4px; 
+  
+  --stake-size: 72px;
+  --stake-right: 124px; 
+  --stake-up: 20px; 
+  --press-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+  --press-shadow-down: 0 1px 0 rgba(0, 0, 0, 0.25);
+  --touch-face: rgba(255, 255, 255, 0.92); 
 
   
   --radius: 14px;

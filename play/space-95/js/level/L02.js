@@ -25,6 +25,14 @@ export function buildL02() {
   L.landmarkAt('ribbon-bow-low', 25, 4, 'bg');
 
   
+  
+  
+  
+  L.putAt('ability', 4.5, 2, { grant: 'stake', name: 'Survey stake' });
+  L.wall(1, 2, 2, 8);
+  seeds([2.5, 8.9], [1.5, 9]); 
+
+  
   L.bark(8, 10, 2, 6).ledge(8, 17, 6);
   seeds([9, 3.5], [9, 5]);
 

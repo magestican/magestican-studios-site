@@ -44,6 +44,7 @@ import { createRoomView } from './roomView.js';
 import { createSilk, silkEntityView } from './silkView.js';
 import { createSky, skyEntityView } from './skyView.js';
 import { sovereignEntityView } from './sovereignView.js';
+import { createStakeView } from './stakeView.js';
 import { CONTACT, contactShadow, groundBelow, setShiftGrade } from './unify.js';
 
 const CAM_DIST = 20;
@@ -221,6 +222,7 @@ export function createView(canvas, level, labels) {
   
   const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const doorView = createDoorView(scene, level); 
+  const stakeView = createStakeView(scene, level); 
   createRoomView(scene, level, track); 
   const ambient = createAmbient(scene, camera, level, { reduceMotion }); 
   const kick = (a) => {
@@ -357,6 +359,7 @@ export function createView(canvas, level, labels) {
       const myVisible = (session.dead === 0 || Math.floor(session.dead * 20) % 2 === 0) && !blink;
       if (fig.jo?.mine) {
         doorView?.update(p, session.time, reduceMotion);
+        stakeView?.update(session, session.time, reduceMotion);
         const dw = doorWalkPose(p.door, DOOR.WALK); 
         jo.group.position.set(x, y, 0.35 + dw.z);
         jo.body.scale.set(sx * p.facing * dw.s, sy * dw.s, 1);

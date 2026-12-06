@@ -36,6 +36,7 @@ const GYMS = {
   'gym-drill': () => import('./gymDrill.js').then((m) => m.buildDrillGym),
   'gym-chill': () => import('./gymChill.js').then((m) => m.buildChillGym),
   'gym-plane': () => import('./gymPlane.js').then((m) => m.buildPlaneGym),
+  'gym-stake': () => import('./gymStake.js').then((m) => m.buildStakeGym),
 };
 
 
