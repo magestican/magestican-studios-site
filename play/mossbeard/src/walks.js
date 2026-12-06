@@ -80,21 +80,21 @@ export const WALKS = Object.freeze({
     covers: [], 
   },
   bridge: {
-    start: 'east',
-    pts: {
-      out: far(38, 432, 0.72), ledge: far(100, 446, 0.77), steps: far(190, 466, 0.84), cave: far(150, 426, 0.58), behind: far(330, 472, 0.86),
-      down: far(258, 500, 0.92), west: far(290, 532, 1.02), front: far(560, 532, 1.02), path: far(680, 520, 0.98), shield: far(745, 492, 0.93),
-      east: far(775, 532, 1.02), south: far(650, 592, 1.08), wall: far(700, 466, 0.82), arch: far(668, 432, 0.58), through: far(664, 406, 0.42),
-    },
-    ways: [['path', 'wall'], ['wall', 'arch', { needs: 'note-iron' }], ['arch', 'through', { needs: 'note-iron' }], ['out', 'ledge'], ['ledge', 'steps'], ['ledge', 'cave'], ['steps', 'behind'], ['steps', 'down'], ['down', 'west'], ['west', 'front'],
-      ['front', 'path'], ['path', 'shield'], ['path', 'east'], ['path', 'south']],
-    spots: { grimbold: ['behind', 'shield'], shield: ['shield'], gorge: ['behind'] },
+    start: 'front', 
     
-    exits: { hollow: { at: 'south', into: 'east' } },
-    covers: [
-      { y: 500, poly: [[298, 500], [306, 480], [322, 468], [342, 464], [362, 468], [376, 480], [386, 498], [380, 514], [300, 514]] },
-      { y: 536, poly: [[382, 498], [400, 472], [420, 460], [448, 457], [478, 464], [500, 480], [514, 500], [506, 540], [402, 540]] },
-    ],
+    
+    
+    pts: {
+      south: far(470, 592, 1.08), front: far(470, 530, 1), west: far(370, 530, 1), rail: far(425, 500, 0.81),
+      path: far(540, 500, 0.81), east: far(655, 520, 0.94), shield: far(522, 468, 0.6), 
+      gate: far(530, 450, 0.5),
+    },
+    ways: [['south', 'front'], ['front', 'west'], ['front', 'path'], ['west', 'rail'], ['rail', 'path'], ['path', 'east'],
+      ['path', 'shield'], ['shield', 'gate', { needs: 'note-iron' }]],
+    spots: { grimbold: ['shield'], shield: ['shield'], gorge: ['rail'] },
+    
+    exits: { hollow: { at: 'south', into: 'front' } },
+    covers: [],
   },
   mire: {
     start: 'front',
@@ -129,7 +129,7 @@ export const WALKS = Object.freeze({
     ],
   },
   edge: {
-    start: 'front',
+    start: 'mid', 
     
     
     pts: {
