@@ -18,7 +18,7 @@ import { mapOf, twoLines, MAP_BOX, MEDAL_R } from './mapPage.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES, ringPlace } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
-import { PROPS, drawProps, seenBy } from './props.js';
+import { PROPS, drawProps, drawEffects, seenBy } from './props.js';
 import { drawCues } from './exitCues.js';
 import { markOf, markHit } from './wayMarks.js';
 import { greyOf } from './hush.js';
@@ -595,7 +595,7 @@ function render() {
   if ($('props').dataset.now !== things) {
     $('props').dataset.now = things;
     
-    $('props').replaceChildren(...drawCues(s.room, document, STAGE_W, STAGE_H, shownGuide, shutWays()), ...drawProps(s.room, seen, document, STAGE_W, STAGE_H));
+    $('props').replaceChildren(...drawCues(s.room, document, STAGE_W, STAGE_H, shownGuide, shutWays()), ...drawProps(s.room, seen, document, STAGE_W, STAGE_H), ...drawEffects(s.room, seen, document, STAGE_W, STAGE_H));
     $('props-front').replaceChildren(...drawProps(s.room, seen, document, STAGE_W, STAGE_H, true));
     const img = $('props').querySelector?.('.mb-prop-float');
     raft = img ? { el: img, n: PROPS.mire.find((p) => p.float) } : null;

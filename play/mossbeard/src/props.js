@@ -48,6 +48,25 @@ export const PROPS = Object.freeze({
     
     
     prop('stall', 'spur', 160, 79, 950, 428, 30, { has: 'note:extra-spur', hang: true, glint: true }), 
+    
+    
+    
+    
+    
+    
+    prop('burdock', 'spectacles', 160, 77, 178, 429, 22, { has: 'gave-spectacles', front: true, over: 523, worn: true }),
+    
+    prop('stall', 'stall-scissors', 120, 230, 930, 392, 13, { not: 'got-scissors', hang: true }),
+    prop('stall', 'stall-scissors', 120, 230, 930, 392, 13, { has: 'note:extra-scissors', hang: true }),
+    
+    
+    prop('stall', 'oil-can', 160, 201, 952, 398, 20, { not: 'oil-paid', hang: true }),
+    prop('stall', 'spur', 160, 79, 952, 396, 26, { has: 'note:paid-with-spur', glint: true }),
+    prop('stall', 'pots-button', 120, 117, 952, 396, 11, { has: 'note:paid-with-button', glint: true }),
+    prop('stall', 'stall-scissors', 120, 230, 952, 398, 13, { has: 'note:paid-with-scissors', hang: true }),
+    prop('stall', 'pots-button', 120, 117, 972, 378, 10, { has: 'note:extra-button', glint: true }),
+    
+    prop('pots', 'pots-button', 120, 117, 304, 494, 10, { not: 'got-button', glint: true }),
   ],
   wood: [
     
@@ -63,7 +82,11 @@ export const PROPS = Object.freeze({
   ],
   
   
-  bridge: [prop('shield', 'shield', 400, 449, 618, 368, 90, { front: true, over: 441, look: ['note-iron', 'mb-prop-shines'] })],
+  bridge: [
+    prop('shield', 'shield', 400, 449, 618, 368, 90, { front: true, over: 441, look: ['note-iron', 'mb-prop-shines'] }),
+    
+    
+  ],
   mire: [prop('water', 'raft', 480, 358, 535, 506, 150, { float: true })],
   hall: [
     prop('threads', 'queen-cobweb-threads', 512, 512, 650, 480, 300, { not: 'queen-free', front: true, thin: true }),
@@ -88,6 +111,26 @@ export const PROPS = Object.freeze({
     prop('book', 'book', 400, 513, 806, 384, 52),
   ],
 });
+
+
+
+
+
+export const EFFECTS = Object.freeze({
+  hollow: [Object.freeze({ id: 'wish', cls: 'mb-fx-wish', has: 'note:wished', box: [608, 436, 32, 14], z: 493 })],
+  mire: [Object.freeze({ id: 'green-water', cls: 'mb-fx-green-water', has: 'note:glowcap-water', box: [330, 418, 270, 92], z: 1 })],
+});
+
+
+export function drawEffects(room, flags, doc, stageW, stageH) {
+  return (EFFECTS[room] ?? []).filter((e) => flags.includes(e.has)).map((e) => {
+    const d = doc.createElement('div');
+    d.className = `mb-fx ${e.cls}`;
+    const [l, t, w, h] = e.box;
+    Object.assign(d.style, { left: `${(l / stageW) * 100}%`, top: `${(t / stageH) * 100}%`, width: `${(w / stageW) * 100}%`, height: `${(h / stageH) * 100}%`, zIndex: String(e.z) });
+    return d;
+  });
+}
 
 
 export const seenBy = (s) => [...s.flags, ...s.inv.map((i) => `inv:${i}`), ...(s.notes || []).map((n) => `note:${n}`)];
