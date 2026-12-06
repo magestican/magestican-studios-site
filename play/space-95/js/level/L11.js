@@ -244,7 +244,9 @@ export function buildL11() {
   
   
   
-  L.door('stand', 280 - L.x, 'stand-out');
+  
+  
+  L.door('stand', 280 - L.x, 'stand-out', 'play', 16);
   L.carve(STAND.x0, STAND.x1, STAND.y, STAND.top);
   L.door('stand-out', STAND.x0 + 2 - L.x, 'stand', 'back', STAND.y);
   for (const x of [276, 278, 280, 282, 284, 286, 288]) L.putAt('seed', x, STAND.y + 0.5);
