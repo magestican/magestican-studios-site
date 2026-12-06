@@ -2,7 +2,7 @@
 
 
 
-import { LETTERS, WORD_STEPS, DINOS, DINO } from './content.js';
+import { LETTERS, WORD_STEPS, DINOS, DINO, SOUNDS } from './content.js';
 import { PUZZLES, PUZZLE, FIRST_PUZZLES } from './puzzle.js';
 import { PAGES as HUNT_PAGES, startPage } from './seek.js';
 
@@ -101,8 +101,24 @@ export function pickRound(stepId, rand = Math.random, count = ROUND_WORDS) {
     const j = Math.floor(rand() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  return pool.slice(0, Math.min(count, pool.length)).map(([word, pic]) => ({ word, pic }));
+  return pool.slice(0, Math.min(count, pool.length)).map(([word, pic, g]) => ({ word, pic, g }));
 }
+
+
+export function graphemeAt(word, g = [...word]) {
+  const out = [];
+  g.forEach((x, gi) => { for (let k = 0; k < x.length; k++) out.push({ gi, first: k === 0, last: k === x.length - 1 }); });
+  return out;
+}
+
+
+export function soundAt(item, pos) {
+  const g = item.g || [...item.word];
+  const x = g[graphemeAt(item.word, g)[pos].gi];
+  return SOUNDS[x]?.key ?? null;
+}
+
+
 
 export function createSpeller(words) {
   const list = words.slice();
@@ -116,17 +132,20 @@ export function createSpeller(words) {
     get total() { return list.length; },
     current() { return list[w]; },
     want() { return list[w] ? list[w].word[pos].toUpperCase() : null; },
+    wantSound() { return list[w] ? soundAt(list[w], pos) : null; },
     press(ch) {
       if (w >= list.length || !isLetter(ch)) return { kind: 'ignored' };
       const want = list[w].word[pos].toUpperCase();
       if (norm(ch) !== want) {
         misses += 1;
-        return { kind: 'wrong', want, hint: hintFor(misses) };
+        return { kind: 'wrong', want, sound: soundAt(list[w], pos), hint: hintFor(misses) };
       }
       misses = 0;
       const note = tune()[pos];
+      const at = graphemeAt(list[w].word, list[w].g)[pos];
+      const sound = at.last ? soundAt(list[w], pos) : null;
       pos += 1;
-      const r = { kind: 'right', letter: want, note, slot: pos - 1 };
+      const r = { kind: 'right', letter: want, note, slot: pos - 1, grapheme: at.gi, sound };
       if (pos >= list[w].word.length) {
         r.wordDone = list[w].word;
         r.sticker = list[w].word;
@@ -327,7 +346,9 @@ export function createResetConfirm({ windowMs = 4000, now = () => Date.now() } =
 const stepFull = (p, step) => step.words.every(([w]) => p.words.includes(w));
 const ALL_LETTERS = LETTERS.length;
 const ALL_STICKERS = LETTERS.length + WORD_STEPS.reduce((n, s) => n + s.words.length, 0) + DINOS.length + PUZZLES.length + 1; 
-const stickersOf = (p) => p.letters.length + p.words.length + p.dinos.length + (p.puzzles?.length || 0) + (p.huntDone ? 1 : 0);
+
+const WORD_SET = new Set(WORD_STEPS.flatMap((s) => s.words.map(([w]) => w)));
+const stickersOf = (p) => p.letters.length + p.words.filter((w) => WORD_SET.has(w)).length + p.dinos.length + (p.puzzles?.length || 0) + (p.huntDone ? 1 : 0);
 
 export const FOUND_PRIZE = DINOS.length * 3;
 const BALLOON_PRIZES = [25, 50, 100];
@@ -335,7 +356,7 @@ const BALLOON_PRIZES = [25, 50, 100];
 
 export const PRIZES = Object.freeze([
   { id: 'alphabet', pic: 'trophy', done: (p) => p.letters.length >= ALL_LETTERS },
-  ...WORD_STEPS.map((s, i) => ({ id: `words-${s.id}`, pic: ['star', 'rainbow', 'sun'][i] || 'star', size: s.size, done: (p) => stepFull(p, s) })),
+  ...WORD_STEPS.map((s, i) => ({ id: `words-${s.id}`, pic: ['star', 'rainbow', 'sun'][i] || 'star', step: s.label, done: (p) => stepFull(p, s) })),
   ...BALLOON_PRIZES.map((n, i) => ({ id: `balloons-${n}`, pic: ['balloon', 'kite', 'sparkle'][i], n, done: (p) => p.pops >= n })),
   { id: 'dinos', pic: 'dino_egg', done: (p) => p.dinos.length >= DINOS.length },
   { id: 'dinos-found', pic: 't_rex', n: FOUND_PRIZE, done: (p) => p.found >= FOUND_PRIZE },

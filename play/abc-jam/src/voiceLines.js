@@ -11,10 +11,11 @@
 
 
 
-import { LETTERS, LETTER, WORD_STEPS, DINOS } from './content.js';
+import { LETTERS, LETTER, WORD_STEPS, DINOS, SOUNDS, SOUND_KEYS, SOUND_IPA } from './content.js';
 import { T, fill, count } from './strings.js';
 
 const L = (ch) => `{letter:${ch}}`;
+const P = (ipa) => `{ipa:${ipa}}`;
 
 export const WORDS = Object.freeze(WORD_STEPS.flatMap((s) => s.words.map(([w]) => w)));
 
@@ -26,7 +27,8 @@ export const id = Object.freeze({
   find: (ch) => `find-${String(ch).toLowerCase()}`,
   party: (ch) => `party-${String(ch).toLowerCase()}`,
   spell: (w) => `spell-${w}`,
-  spelled: (w) => `spelled-${w}`,
+  sound: (k) => `sound-${k}`,
+  sounded: (w) => `sounded-${w}`,
   word: (w) => `word-${w}`,
   count: (n) => `count-${n}`,
   
@@ -63,11 +65,17 @@ function build() {
     out.push({ id: id.find(l.ch), text: fill(T.find, { letter: L(l.ch) }) });
     out.push({ id: id.party(l.ch), text: fill(T.letterParty, { letter: L(l.ch) }) });
   }
-  for (const w of WORDS) {
-    out.push({ id: id.spell(w), text: fill(T.spell, { word: w }) });
-    
-    out.push({ id: id.spelled(w), text: `${[...w].map((c) => L(c.toUpperCase())).join(', ')}. ${cap(w)}!` });
-    out.push({ id: id.word(w), text: `${cap(w)}.` });
+  
+  
+  
+  for (const k of SOUND_KEYS) out.push({ id: id.sound(k), text: `${P(SOUND_IPA[k])}.` });
+  for (const s of WORD_STEPS) {
+    for (const [w, , g] of s.words) {
+      out.push({ id: id.spell(w), text: fill(T.spell, { word: w }) });
+      
+      out.push({ id: id.sounded(w), text: `${g.map((x) => P(SOUNDS[x].ipa)).join(', ')}. ${cap(w)}!` });
+      out.push({ id: id.word(w), text: `${cap(w)}.` });
+    }
   }
   for (const d of DINOS) {
     

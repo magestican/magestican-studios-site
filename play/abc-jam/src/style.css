@@ -193,11 +193,13 @@ button:focus-visible { outline: 4px solid #1d4e89; outline-offset: 3px; }
 }
 .aj-slot.is-now { border: 4px solid var(--sun); color: rgba(43, 27, 74, .55); background: #fff; animation: aj-breathe 1.4s ease-in-out infinite; }
 .aj-slot.is-done { background: var(--c); border: 4px solid transparent; color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, .18); }
-.aj-wave .aj-slot { animation: aj-jump .5s ease both; }
-.aj-wave .aj-slot:nth-child(2) { animation-delay: .1s; }
-.aj-wave .aj-slot:nth-child(3) { animation-delay: .2s; }
-.aj-wave .aj-slot:nth-child(4) { animation-delay: .3s; }
-.aj-wave .aj-slot:nth-child(5) { animation-delay: .4s; }
+
+
+.aj-gr { display: flex; gap: 10px; }
+.aj-gr.aj-pair { gap: 3px; padding: 5px; border-radius: 26px; border: 4px solid rgba(43, 27, 74, .18); background: rgba(255, 255, 255, .45); }
+.aj-gr.aj-pair.is-said { border-color: var(--sun); }
+.aj-gr.aj-pair .aj-slot { width: clamp(46px, 12vw, 84px); }
+.aj-wave .aj-slot { animation: aj-jump .5s ease both; animation-delay: var(--d, 0s); }
 
 
 .aj-stage-jam { overflow: hidden; border-radius: 32px; background: rgba(255, 255, 255, .45); }

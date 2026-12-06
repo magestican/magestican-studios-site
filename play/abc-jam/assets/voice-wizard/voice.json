@@ -3,7 +3,7 @@
  "voice": "wizard-ref",
  "lang": "en-gb",
  "speed": 1,
- "engine": "chatterbox-0.1.4 (exaggeration 0.65, cfg_weight 0.3, best of 9 takes per line; 27 short lines by chatterbox-vc-0.1.4 of the Teacher lines into the same ref; tempo 1.0, post warm-air, ref wizard-ref.wav)",
+ "engine": "chatterbox-0.1.4 (exaggeration 0.65, cfg_weight 0.3, best of 9 takes per line; 27 short lines by chatterbox-vc-0.1.4 of the Teacher lines into the same ref; 57 phonics lines by chatterbox-vc-0.1.4 of kokoro-v1.0 bf_emma IPA reads into the same ref; tempo 1.0, post warm-air, ref wizard-ref.wav)",
  "lines": {
   "name-a": {
    "file": "name-a.m4a",
@@ -1929,6 +1929,291 @@
    "file": "puzzle-made-kite.m4a",
    "ms": 1795,
    "text": "You made the kite!"
+  },
+  "sound-k": {
+   "file": "sound-k.m4a",
+   "ms": 378,
+   "text": "/k/."
+  },
+  "sound-a": {
+   "file": "sound-a.m4a",
+   "ms": 450,
+   "text": "/æ/."
+  },
+  "sound-t": {
+   "file": "sound-t.m4a",
+   "ms": 419,
+   "text": "/t/."
+  },
+  "sound-d": {
+   "file": "sound-d.m4a",
+   "ms": 417,
+   "text": "/d/."
+  },
+  "sound-o": {
+   "file": "sound-o.m4a",
+   "ms": 494,
+   "text": "/ɒ/."
+  },
+  "sound-g": {
+   "file": "sound-g.m4a",
+   "ms": 416,
+   "text": "/ɡ/."
+  },
+  "sound-s": {
+   "file": "sound-s.m4a",
+   "ms": 582,
+   "text": "/s/."
+  },
+  "sound-u": {
+   "file": "sound-u.m4a",
+   "ms": 425,
+   "text": "/ʌ/."
+  },
+  "sound-n": {
+   "file": "sound-n.m4a",
+   "ms": 673,
+   "text": "/n/."
+  },
+  "sound-b": {
+   "file": "sound-b.m4a",
+   "ms": 402,
+   "text": "/b/."
+  },
+  "sound-p": {
+   "file": "sound-p.m4a",
+   "ms": 397,
+   "text": "/p/."
+  },
+  "sound-i": {
+   "file": "sound-i.m4a",
+   "ms": 442,
+   "text": "/ɪ/."
+  },
+  "sound-h": {
+   "file": "sound-h.m4a",
+   "ms": 380,
+   "text": "/h/."
+  },
+  "sound-e": {
+   "file": "sound-e.m4a",
+   "ms": 473,
+   "text": "/e/."
+  },
+  "sound-f": {
+   "file": "sound-f.m4a",
+   "ms": 517,
+   "text": "/f/."
+  },
+  "sound-ks": {
+   "file": "sound-ks.m4a",
+   "ms": 448,
+   "text": "/ks/."
+  },
+  "sound-m": {
+   "file": "sound-m.m4a",
+   "ms": 548,
+   "text": "/m/."
+  },
+  "sound-sh": {
+   "file": "sound-sh.m4a",
+   "ms": 528,
+   "text": "/ʃ/."
+  },
+  "sound-ee": {
+   "file": "sound-ee.m4a",
+   "ms": 604,
+   "text": "/iː/."
+  },
+  "sound-r": {
+   "file": "sound-r.m4a",
+   "ms": 381,
+   "text": "/ɹ/."
+  },
+  "sound-oo": {
+   "file": "sound-oo.m4a",
+   "ms": 507,
+   "text": "/uː/."
+  },
+  "sound-l": {
+   "file": "sound-l.m4a",
+   "ms": 722,
+   "text": "/l/."
+  },
+  "sound-ar": {
+   "file": "sound-ar.m4a",
+   "ms": 521,
+   "text": "/ɑː/."
+  },
+  "sound-or": {
+   "file": "sound-or.m4a",
+   "ms": 494,
+   "text": "/ɔː/."
+  },
+  "sound-oa": {
+   "file": "sound-oa.m4a",
+   "ms": 620,
+   "text": "/əʊ/."
+  },
+  "sound-ai": {
+   "file": "sound-ai.m4a",
+   "ms": 634,
+   "text": "/eɪ/."
+  },
+  "sound-ir": {
+   "file": "sound-ir.m4a",
+   "ms": 569,
+   "text": "/ɜː/."
+  },
+  "sound-ow": {
+   "file": "sound-ow.m4a",
+   "ms": 582,
+   "text": "/aʊ/."
+  },
+  "sounded-cat": {
+   "file": "sounded-cat.m4a",
+   "ms": 2011,
+   "text": "/k/, /æ/, /t/. Cat!"
+  },
+  "sounded-dog": {
+   "file": "sounded-dog.m4a",
+   "ms": 2194,
+   "text": "/d/, /ɒ/, /ɡ/. Dog!"
+  },
+  "sounded-sun": {
+   "file": "sounded-sun.m4a",
+   "ms": 2080,
+   "text": "/s/, /ʌ/, /n/. Sun!"
+  },
+  "sounded-bus": {
+   "file": "sounded-bus.m4a",
+   "ms": 2423,
+   "text": "/b/, /ʌ/, /s/. Bus!"
+  },
+  "sounded-pig": {
+   "file": "sounded-pig.m4a",
+   "ms": 2125,
+   "text": "/p/, /ɪ/, /ɡ/. Pig!"
+  },
+  "sounded-hat": {
+   "file": "sounded-hat.m4a",
+   "ms": 1920,
+   "text": "/h/, /æ/, /t/. Hat!"
+  },
+  "sounded-cup": {
+   "file": "sounded-cup.m4a",
+   "ms": 1747,
+   "text": "/k/, /ʌ/, /p/. Cup!"
+  },
+  "sounded-bed": {
+   "file": "sounded-bed.m4a",
+   "ms": 1870,
+   "text": "/b/, /e/, /d/. Bed!"
+  },
+  "sounded-fox": {
+   "file": "sounded-fox.m4a",
+   "ms": 2501,
+   "text": "/f/, /ɒ/, /ks/. Fox!"
+  },
+  "sounded-ant": {
+   "file": "sounded-ant.m4a",
+   "ms": 2127,
+   "text": "/æ/, /n/, /t/. Ant!"
+  },
+  "sounded-map": {
+   "file": "sounded-map.m4a",
+   "ms": 2066,
+   "text": "/m/, /æ/, /p/. Map!"
+  },
+  "sounded-egg": {
+   "file": "sounded-egg.m4a",
+   "ms": 1726,
+   "text": "/e/, /ɡ/. Egg!"
+  },
+  "sounded-fish": {
+   "file": "sounded-fish.m4a",
+   "ms": 2273,
+   "text": "/f/, /ɪ/, /ʃ/. Fish!"
+  },
+  "sounded-duck": {
+   "file": "sounded-duck.m4a",
+   "ms": 2376,
+   "text": "/d/, /ʌ/, /k/. Duck!"
+  },
+  "sounded-sheep": {
+   "file": "sounded-sheep.m4a",
+   "ms": 1897,
+   "text": "/ʃ/, /iː/, /p/. Sheep!"
+  },
+  "sounded-bee": {
+   "file": "sounded-bee.m4a",
+   "ms": 1877,
+   "text": "/b/, /iː/. Bee!"
+  },
+  "sounded-tree": {
+   "file": "sounded-tree.m4a",
+   "ms": 2175,
+   "text": "/t/, /ɹ/, /iː/. Tree!"
+  },
+  "sounded-moon": {
+   "file": "sounded-moon.m4a",
+   "ms": 2191,
+   "text": "/m/, /uː/, /n/. Moon!"
+  },
+  "sounded-clock": {
+   "file": "sounded-clock.m4a",
+   "ms": 2321,
+   "text": "/k/, /l/, /ɒ/, /k/. Clock!"
+  },
+  "sounded-frog": {
+   "file": "sounded-frog.m4a",
+   "ms": 2276,
+   "text": "/f/, /ɹ/, /ɒ/, /ɡ/. Frog!"
+  },
+  "sounded-milk": {
+   "file": "sounded-milk.m4a",
+   "ms": 2303,
+   "text": "/m/, /ɪ/, /l/, /k/. Milk!"
+  },
+  "sounded-star": {
+   "file": "sounded-star.m4a",
+   "ms": 1922,
+   "text": "/s/, /t/, /ɑː/. Star!"
+  },
+  "sounded-car": {
+   "file": "sounded-car.m4a",
+   "ms": 1887,
+   "text": "/k/, /ɑː/. Car!"
+  },
+  "sounded-corn": {
+   "file": "sounded-corn.m4a",
+   "ms": 2153,
+   "text": "/k/, /ɔː/, /n/. Corn!"
+  },
+  "sounded-boat": {
+   "file": "sounded-boat.m4a",
+   "ms": 2024,
+   "text": "/b/, /əʊ/, /t/. Boat!"
+  },
+  "sounded-train": {
+   "file": "sounded-train.m4a",
+   "ms": 2463,
+   "text": "/t/, /ɹ/, /eɪ/, /n/. Train!"
+  },
+  "sounded-bird": {
+   "file": "sounded-bird.m4a",
+   "ms": 2045,
+   "text": "/b/, /ɜː/, /d/. Bird!"
+  },
+  "sounded-owl": {
+   "file": "sounded-owl.m4a",
+   "ms": 1856,
+   "text": "/aʊ/, /l/. Owl!"
+  },
+  "sounded-cow": {
+   "file": "sounded-cow.m4a",
+   "ms": 1906,
+   "text": "/k/, /aʊ/. Cow!"
   }
  },
  "takes": [

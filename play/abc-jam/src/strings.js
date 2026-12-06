@@ -41,7 +41,10 @@ export const T = Object.freeze({
 
   kbToAbcSpoken: 'Keys in ABC order',
   kbToKeysSpoken: 'Keys like a keyboard',
-  stepWords: '{n} letter words',
+  
+  stepShort: 'Short sounds',
+  stepPairs: 'Letter pairs',
+  stepMore: 'More pairs',
   balloon: 'Balloon {letter}',
   letterNotYet: '{letter}, not yet',
   wordNotYet: 'Not yet',

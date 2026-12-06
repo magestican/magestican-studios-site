@@ -53,29 +53,54 @@ export function letterPhrase(ch) {
 
 
 
+
+
+
+
+
+
+
+
+
+
+export const SOUNDS = Object.freeze({
+  a: { key: 'a', ipa: 'æ' }, b: { key: 'b', ipa: 'b' }, c: { key: 'k', ipa: 'k' }, d: { key: 'd', ipa: 'd' },
+  e: { key: 'e', ipa: 'e' }, f: { key: 'f', ipa: 'f' }, g: { key: 'g', ipa: 'ɡ' }, h: { key: 'h', ipa: 'h' },
+  i: { key: 'i', ipa: 'ɪ' }, k: { key: 'k', ipa: 'k' }, l: { key: 'l', ipa: 'l' }, m: { key: 'm', ipa: 'm' },
+  n: { key: 'n', ipa: 'n' }, o: { key: 'o', ipa: 'ɒ' }, p: { key: 'p', ipa: 'p' }, r: { key: 'r', ipa: 'ɹ' },
+  s: { key: 's', ipa: 's' }, t: { key: 't', ipa: 't' }, u: { key: 'u', ipa: 'ʌ' }, x: { key: 'ks', ipa: 'ks' },
+  gg: { key: 'g', ipa: 'ɡ' }, ck: { key: 'k', ipa: 'k' }, sh: { key: 'sh', ipa: 'ʃ' }, ee: { key: 'ee', ipa: 'iː' },
+  oo: { key: 'oo', ipa: 'uː' }, ar: { key: 'ar', ipa: 'ɑː' }, or: { key: 'or', ipa: 'ɔː' }, oa: { key: 'oa', ipa: 'əʊ' },
+  ai: { key: 'ai', ipa: 'eɪ' }, ir: { key: 'ir', ipa: 'ɜː' }, ow: { key: 'ow', ipa: 'aʊ' },
+});
+
+const W = (g, pic) => Object.freeze([g.replace(/ /g, ''), pic, Object.freeze(g.split(' '))]);
+
+
 export const WORD_STEPS = Object.freeze([
   {
-    id: 'three', size: 3, words: Object.freeze([
-      ['cat', 'cat'], ['dog', 'dog'], ['sun', 'sun'], ['bus', 'bus'], ['pig', 'pig'], ['hat', 'hat'],
-      ['cup', 'cup'], ['bee', 'bee'], ['cow', 'cow'], ['egg', 'egg'], ['owl', 'owl'], ['car', 'car'],
-      ['bed', 'bed'], ['fox', 'fox'], ['ant', 'ant'], ['map', 'map'],
+    id: 'short', label: 'stepShort', words: Object.freeze([
+      W('c a t', 'cat'), W('d o g', 'dog'), W('s u n', 'sun'), W('b u s', 'bus'), W('p i g', 'pig'), W('h a t', 'hat'),
+      W('c u p', 'cup'), W('b e d', 'bed'), W('f o x', 'fox'), W('a n t', 'ant'), W('m a p', 'map'), W('e gg', 'egg'),
     ]),
   },
   {
-    id: 'four', size: 4, words: Object.freeze([
-      ['fish', 'fish'], ['frog', 'frog'], ['star', 'star'], ['cake', 'cake'], ['duck', 'duck'], ['moon', 'moon'],
-      ['ball', 'ball'], ['bear', 'bear'], ['boat', 'boat'], ['tree', 'tree'], ['lion', 'lion'], ['milk', 'milk'],
-      ['kite', 'kite'], ['shoe', 'shoe'], ['corn', 'corn'], ['bird', 'bird'],
+    id: 'pairs', label: 'stepPairs', words: Object.freeze([
+      W('f i sh', 'fish'), W('d u ck', 'duck'), W('sh ee p', 'sheep'), W('b ee', 'bee'), W('t r ee', 'tree'),
+      W('m oo n', 'moon'), W('c l o ck', 'clock'), W('f r o g', 'frog'), W('m i l k', 'milk'),
     ]),
   },
   {
-    id: 'five', size: 5, words: Object.freeze([
-      ['apple', 'apple'], ['horse', 'horse'], ['tiger', 'tiger'], ['zebra', 'zebra'], ['train', 'train'], ['house', 'house'],
-      ['pizza', 'pizza'], ['panda', 'panda'], ['robot', 'robot'], ['snake', 'snake'], ['whale', 'whale'], ['sheep', 'sheep'],
-      ['piano', 'piano'], ['clock', 'clock'], ['heart', 'heart'], ['mouse', 'mouse'],
+    id: 'more', label: 'stepMore', words: Object.freeze([
+      W('s t ar', 'star'), W('c ar', 'car'), W('c or n', 'corn'), W('b oa t', 'boat'), W('t r ai n', 'train'),
+      W('b ir d', 'bird'), W('ow l', 'owl'), W('c ow', 'cow'),
     ]),
   },
-]);
+].map(Object.freeze));
+
+
+export const SOUND_KEYS = Object.freeze([...new Set(WORD_STEPS.flatMap((s) => s.words.flatMap(([, , g]) => g.map((x) => SOUNDS[x].key))))]);
+export const SOUND_IPA = Object.freeze(Object.fromEntries(Object.values(SOUNDS).map((s) => [s.key, s.ipa])));
 
 
 

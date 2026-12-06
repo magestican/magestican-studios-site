@@ -460,7 +460,9 @@ function onWrong(r) {
   showHint(r.hint, r.want);
   bump(document.querySelector('.aj-card, .aj-slots'), 'aj-wobble'); 
   if (r.hint === 'bounce' || r.hint === 'point') {
-    later(() => { play('hint'); say(vid.find(r.want)); }, 250);
+    
+    const lineId = mode === 'words' && r.sound ? vid.sound(r.sound) : vid.find(r.want);
+    later(() => { play('hint'); say(lineId); }, 250);
   }
 }
 
@@ -521,7 +523,7 @@ function jamPressed(c) {
 
 
 let speller = null;
-let stepId = 'three';
+let stepId = 'short';
 
 function showSteps() {
   leaveMode();
@@ -529,9 +531,8 @@ function showSteps() {
   const list = $('step-list');
   list.innerHTML = '';
   const goal = nextGoal(progress);
-  const sample = { three: ['cat', 'cat'], four: ['fish', 'fish'], five: ['apple', 'apple'] };
   WORD_STEPS.forEach((s, i) => {
-    const [w, pic] = sample[s.id] || s.words[0];
+    const [w, pic, g] = s.words[0];
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'aj-step';
@@ -540,10 +541,11 @@ function showSteps() {
     b.innerHTML = '<span class="aj-step-pic" aria-hidden="true"></span><span class="aj-step-word"></span>'
       + '<span class="aj-step-dots" aria-hidden="true"></span><span class="aj-step-count"></span>';
     setPic(b.querySelector('.aj-step-pic'), pic);
-    b.querySelector('.aj-step-word').textContent = w.toUpperCase();
-    b.querySelector('.aj-step-dots').textContent = '●'.repeat(s.size);
+    
+    b.querySelector('.aj-step-word').textContent = g.map((x) => x.toUpperCase()).join('·');
+    b.querySelector('.aj-step-dots').textContent = '●'.repeat(g.length);
     b.querySelector('.aj-step-count').innerHTML = `${iconHtml('star')} ${done} / ${s.words.length}`;
-    b.setAttribute('aria-label', fill(T.stepWords, { n: s.size }));
+    b.setAttribute('aria-label', T[s.label]);
     if (goal.go === 'words' && goal.step === s.id) b.classList.add('aj-next');
     b.addEventListener('click', () => { play('tap'); startWords(s.id); });
     list.appendChild(b);
@@ -570,12 +572,22 @@ function showWord() {
   st.innerHTML = '<div class="aj-pic aj-word-pic aj-enter" aria-hidden="true"></div><div class="aj-slots"></div>';
   setPic(st.querySelector('.aj-word-pic'), cur.pic);
   const slots = st.querySelector('.aj-slots');
-  [...cur.word.toUpperCase()].forEach((c, i) => {
-    const s = document.createElement('span');
-    s.className = 'aj-slot' + (i === 0 ? ' is-now' : '');
-    s.textContent = c;
-    s.dataset.c = colourFor(c);
-    slots.appendChild(s);
+  
+  
+  let i = 0;
+  (cur.g || [...cur.word]).forEach((x) => {
+    const gr = document.createElement('span');
+    gr.className = 'aj-gr' + (x.length > 1 ? ' aj-pair' : '');
+    for (const c of x.toUpperCase()) {
+      const s = document.createElement('span');
+      s.className = 'aj-slot' + (i === 0 ? ' is-now' : '');
+      s.textContent = c;
+      s.dataset.c = colourFor(c);
+      s.style.setProperty('--d', `${i * 0.1}s`);
+      gr.appendChild(s);
+      i += 1;
+    }
+    slots.appendChild(gr);
   });
   renderProgress(Array.from({ length: speller.total }, (_, i) => (i < speller.wordIndex ? { icon: 'star' } : '•')), speller.wordIndex);
   play('whoosh');
@@ -593,8 +605,11 @@ function wordPress(c) {
   const s = slots[r.slot];
   if (s) { s.classList.remove('is-now'); s.classList.add('is-done'); s.style.setProperty('--c', s.dataset.c); bump(s, 'aj-jump'); }
   slots[r.slot + 1]?.classList.add('is-now');
+  
+  
+  if (r.sound) s?.closest('.aj-gr')?.classList.add('is-said');
   if (!r.wordDone) {
-    say(vid.name(r.letter));
+    if (r.sound) say(vid.sound(r.sound));
     prompt(speller.want());
     return;
   }
@@ -608,7 +623,7 @@ function wordPress(c) {
     document.querySelector('.aj-word-pic')?.classList.add('aj-dance');
     confetti(60);
     stars(10, document.querySelector('.aj-word-pic'));
-    say(vid.spelled(r.wordDone));
+    say(vid.sounded(r.wordDone));
   }, 350);
   if (addSticker(progress, 'word', r.sticker)) { save(); later(() => { play('star'); stickerToast(r.wordDone.toUpperCase()); }, 1200); }
   if (r.roundDone) {
@@ -1959,7 +1974,7 @@ function prizeLabel(z) {
   if (z.id === 'puzzles-all') return T.prizePuzzlesAll;
   if (z.id === 'hunt') return T.prizeHunt;
   if (z.id === 'dinos-found') return fill(T.prizeFound, { n: z.n });
-  if (z.size) return fill(T.stepWords, { n: z.size });
+  if (z.step) return T[z.step];
   return fill(T.prizeBalloons, { n: z.n });
 }
 

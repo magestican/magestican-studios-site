@@ -3,7 +3,7 @@
  "voice": "bf_emma",
  "lang": "en-gb",
  "speed": 1,
- "engine": "chatterbox-0.1.4 (ref kokoro-v1.0 bf_emma, exaggeration 0.6, cfg_weight 0.15, seed 1234, tempo 1.0, post warm-air, ref_speed 0.8)",
+ "engine": "chatterbox-0.1.4 (ref kokoro-v1.0 bf_emma, exaggeration 0.6, cfg_weight 0.15, seed 1234, tempo 1.0, post warm-air, ref_speed 0.8, 57 phonics lines by chatterbox-vc-0.1.4 of kokoro-v1.0 bf_emma IPA reads into its ref clip)",
  "lines": {
   "name-a": {
    "file": "name-a.m4a",
@@ -1929,6 +1929,291 @@
    "file": "puzzle-made-kite.m4a",
    "ms": 1650,
    "text": "You made the kite!"
+  },
+  "sound-k": {
+   "file": "sound-k.m4a",
+   "ms": 431,
+   "text": "/k/."
+  },
+  "sound-a": {
+   "file": "sound-a.m4a",
+   "ms": 525,
+   "text": "/æ/."
+  },
+  "sound-t": {
+   "file": "sound-t.m4a",
+   "ms": 444,
+   "text": "/t/."
+  },
+  "sound-d": {
+   "file": "sound-d.m4a",
+   "ms": 455,
+   "text": "/d/."
+  },
+  "sound-o": {
+   "file": "sound-o.m4a",
+   "ms": 567,
+   "text": "/ɒ/."
+  },
+  "sound-g": {
+   "file": "sound-g.m4a",
+   "ms": 431,
+   "text": "/ɡ/."
+  },
+  "sound-s": {
+   "file": "sound-s.m4a",
+   "ms": 646,
+   "text": "/s/."
+  },
+  "sound-u": {
+   "file": "sound-u.m4a",
+   "ms": 472,
+   "text": "/ʌ/."
+  },
+  "sound-n": {
+   "file": "sound-n.m4a",
+   "ms": 757,
+   "text": "/n/."
+  },
+  "sound-b": {
+   "file": "sound-b.m4a",
+   "ms": 423,
+   "text": "/b/."
+  },
+  "sound-p": {
+   "file": "sound-p.m4a",
+   "ms": 443,
+   "text": "/p/."
+  },
+  "sound-i": {
+   "file": "sound-i.m4a",
+   "ms": 483,
+   "text": "/ɪ/."
+  },
+  "sound-h": {
+   "file": "sound-h.m4a",
+   "ms": 403,
+   "text": "/h/."
+  },
+  "sound-e": {
+   "file": "sound-e.m4a",
+   "ms": 519,
+   "text": "/e/."
+  },
+  "sound-f": {
+   "file": "sound-f.m4a",
+   "ms": 559,
+   "text": "/f/."
+  },
+  "sound-ks": {
+   "file": "sound-ks.m4a",
+   "ms": 485,
+   "text": "/ks/."
+  },
+  "sound-m": {
+   "file": "sound-m.m4a",
+   "ms": 640,
+   "text": "/m/."
+  },
+  "sound-sh": {
+   "file": "sound-sh.m4a",
+   "ms": 560,
+   "text": "/ʃ/."
+  },
+  "sound-ee": {
+   "file": "sound-ee.m4a",
+   "ms": 614,
+   "text": "/iː/."
+  },
+  "sound-r": {
+   "file": "sound-r.m4a",
+   "ms": 478,
+   "text": "/ɹ/."
+  },
+  "sound-oo": {
+   "file": "sound-oo.m4a",
+   "ms": 541,
+   "text": "/uː/."
+  },
+  "sound-l": {
+   "file": "sound-l.m4a",
+   "ms": 716,
+   "text": "/l/."
+  },
+  "sound-ar": {
+   "file": "sound-ar.m4a",
+   "ms": 625,
+   "text": "/ɑː/."
+  },
+  "sound-or": {
+   "file": "sound-or.m4a",
+   "ms": 559,
+   "text": "/ɔː/."
+  },
+  "sound-oa": {
+   "file": "sound-oa.m4a",
+   "ms": 630,
+   "text": "/əʊ/."
+  },
+  "sound-ai": {
+   "file": "sound-ai.m4a",
+   "ms": 670,
+   "text": "/eɪ/."
+  },
+  "sound-ir": {
+   "file": "sound-ir.m4a",
+   "ms": 599,
+   "text": "/ɜː/."
+  },
+  "sound-ow": {
+   "file": "sound-ow.m4a",
+   "ms": 609,
+   "text": "/aʊ/."
+  },
+  "sounded-cat": {
+   "file": "sounded-cat.m4a",
+   "ms": 1798,
+   "text": "/k/, /æ/, /t/. Cat!"
+  },
+  "sounded-dog": {
+   "file": "sounded-dog.m4a",
+   "ms": 1984,
+   "text": "/d/, /ɒ/, /ɡ/. Dog!"
+  },
+  "sounded-sun": {
+   "file": "sounded-sun.m4a",
+   "ms": 2075,
+   "text": "/s/, /ʌ/, /n/. Sun!"
+  },
+  "sounded-bus": {
+   "file": "sounded-bus.m4a",
+   "ms": 2430,
+   "text": "/b/, /ʌ/, /s/. Bus!"
+  },
+  "sounded-pig": {
+   "file": "sounded-pig.m4a",
+   "ms": 2141,
+   "text": "/p/, /ɪ/, /ɡ/. Pig!"
+  },
+  "sounded-hat": {
+   "file": "sounded-hat.m4a",
+   "ms": 1914,
+   "text": "/h/, /æ/, /t/. Hat!"
+  },
+  "sounded-cup": {
+   "file": "sounded-cup.m4a",
+   "ms": 1749,
+   "text": "/k/, /ʌ/, /p/. Cup!"
+  },
+  "sounded-bed": {
+   "file": "sounded-bed.m4a",
+   "ms": 2076,
+   "text": "/b/, /e/, /d/. Bed!"
+  },
+  "sounded-fox": {
+   "file": "sounded-fox.m4a",
+   "ms": 2652,
+   "text": "/f/, /ɒ/, /ks/. Fox!"
+  },
+  "sounded-ant": {
+   "file": "sounded-ant.m4a",
+   "ms": 2108,
+   "text": "/æ/, /n/, /t/. Ant!"
+  },
+  "sounded-map": {
+   "file": "sounded-map.m4a",
+   "ms": 2119,
+   "text": "/m/, /æ/, /p/. Map!"
+  },
+  "sounded-egg": {
+   "file": "sounded-egg.m4a",
+   "ms": 1719,
+   "text": "/e/, /ɡ/. Egg!"
+  },
+  "sounded-fish": {
+   "file": "sounded-fish.m4a",
+   "ms": 2086,
+   "text": "/f/, /ɪ/, /ʃ/. Fish!"
+  },
+  "sounded-duck": {
+   "file": "sounded-duck.m4a",
+   "ms": 2132,
+   "text": "/d/, /ʌ/, /k/. Duck!"
+  },
+  "sounded-sheep": {
+   "file": "sounded-sheep.m4a",
+   "ms": 1929,
+   "text": "/ʃ/, /iː/, /p/. Sheep!"
+  },
+  "sounded-bee": {
+   "file": "sounded-bee.m4a",
+   "ms": 1978,
+   "text": "/b/, /iː/. Bee!"
+  },
+  "sounded-tree": {
+   "file": "sounded-tree.m4a",
+   "ms": 1979,
+   "text": "/t/, /ɹ/, /iː/. Tree!"
+  },
+  "sounded-moon": {
+   "file": "sounded-moon.m4a",
+   "ms": 2202,
+   "text": "/m/, /uː/, /n/. Moon!"
+  },
+  "sounded-clock": {
+   "file": "sounded-clock.m4a",
+   "ms": 2348,
+   "text": "/k/, /l/, /ɒ/, /k/. Clock!"
+  },
+  "sounded-frog": {
+   "file": "sounded-frog.m4a",
+   "ms": 2298,
+   "text": "/f/, /ɹ/, /ɒ/, /ɡ/. Frog!"
+  },
+  "sounded-milk": {
+   "file": "sounded-milk.m4a",
+   "ms": 2329,
+   "text": "/m/, /ɪ/, /l/, /k/. Milk!"
+  },
+  "sounded-star": {
+   "file": "sounded-star.m4a",
+   "ms": 1963,
+   "text": "/s/, /t/, /ɑː/. Star!"
+  },
+  "sounded-car": {
+   "file": "sounded-car.m4a",
+   "ms": 1890,
+   "text": "/k/, /ɑː/. Car!"
+  },
+  "sounded-corn": {
+   "file": "sounded-corn.m4a",
+   "ms": 2159,
+   "text": "/k/, /ɔː/, /n/. Corn!"
+  },
+  "sounded-boat": {
+   "file": "sounded-boat.m4a",
+   "ms": 2027,
+   "text": "/b/, /əʊ/, /t/. Boat!"
+  },
+  "sounded-train": {
+   "file": "sounded-train.m4a",
+   "ms": 2453,
+   "text": "/t/, /ɹ/, /eɪ/, /n/. Train!"
+  },
+  "sounded-bird": {
+   "file": "sounded-bird.m4a",
+   "ms": 2105,
+   "text": "/b/, /ɜː/, /d/. Bird!"
+  },
+  "sounded-owl": {
+   "file": "sounded-owl.m4a",
+   "ms": 1852,
+   "text": "/aʊ/, /l/. Owl!"
+  },
+  "sounded-cow": {
+   "file": "sounded-cow.m4a",
+   "ms": 2058,
+   "text": "/k/, /aʊ/. Cow!"
   }
  },
  "takes": [
