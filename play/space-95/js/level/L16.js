@@ -164,13 +164,23 @@ export function buildL16() {
   L.carve(56, 108, 132, 160); 
   L.wall(90, 108, 132, 146).wall(78, 90, 132, 143).wall(66, 78, 132, 140).wall(56, 66, 132, 138); 
   dirt(56, 64, 142, 148); 
-  L.carve(59, 61, 143, 145); 
-  L.putAt('intel', 60, 143, {
+  
+  
+  
+  
+  L.carve(42, 52, 138, 150); 
+  dirt(52, 56, 138, 142); 
+  L.tower(55.5, 139, 4, { id: 'TR', lean: 1, foot: [55, 56, 138, 139], use: 'door', door: true });
+  dirt(44, 52, 142, 148); 
+  L.carve(47, 49, 143, 145); 
+  L.putAt('intel', 48, 143, {
     secret: 'cache',
     name: "A Vast kid's time capsule",
     signals: ['visual:gold-glint', 'audio:music-box'],
-    seenFrom: "the horn's high end, 40 u east",
+    seenFrom: 'CK3, 16 u west: a glint in the rock behind the leaning tower',
   });
+  L.lampAt(44, 140);
+  L.landmarkAt('The sealed room', 47, 146, 'back');
   L.lampAt(100, 156).lampAt(84, 154).lampAt(70, 150);
   L.beaconAt(64, 138); 
   L.landmarkAt('The singing horn', 82, 150, 'back');
