@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "f24b8507-20261206T061816Z",
+ "buildId": "d97e7354-20261206T070215Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -738,7 +738,7 @@
    "ageNote": null,
    "order": 24,
    "addedAt": "2026-10-23",
-   "bytes": 337507689
+   "bytes": 337679815
   },
   {
    "id": "magic-mirror-moves",

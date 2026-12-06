@@ -127,6 +127,8 @@ export function shiftSounds(level) {
   const surface = SURFACE[level.id ?? 0] ?? 'dirt';
   names.add(`footstep_${surface}_walk`).add(`footstep_${surface}_run`);
   const kinds = (level.entities ?? []).flatMap(( e) => KIND_EVENTS[e.kind] ?? []);
+  
+  if (level.doors?.length) kinds.push('doorIn', 'door');
   for (const type of [...ALWAYS_EVENTS, ...(SHIFT_EVENTS[level.id ?? 0] ?? []), ...new Set(kinds)]) {
     const n = cueFor({ type }, delivered);
     if (n) names.add(n);

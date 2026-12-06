@@ -357,6 +357,8 @@ export const SFX = {
   harp_pluck_3: { files: ['harp_pluck_3_01', 'harp_pluck_3_02', 'harp_pluck_3_03', 'harp_pluck_3_04'], lengthMs: 1100 },
   harp_twang: { files: ['harp_twang_01', 'harp_twang_02', 'harp_twang_03', 'harp_twang_04'], lengthMs: 1100 },
   hatch_clunk: { files: ['hatch_clunk_01', 'hatch_clunk_02', 'hatch_clunk_03', 'hatch_clunk_04'], lengthMs: 900 },
+  hatch_creak: { files: ['hatch_creak_01', 'hatch_creak_02', 'hatch_creak_03', 'hatch_creak_04'], lengthMs: 620 },
+  hatch_thunk: { files: ['hatch_thunk_01', 'hatch_thunk_02', 'hatch_thunk_03', 'hatch_thunk_04'], lengthMs: 480 },
   heave_ho: { files: ['heave_ho_01', 'heave_ho_02', 'heave_ho_03', 'heave_ho_04'], lengthMs: 760 },
   helmet_bonk: { files: ['helmet_bonk_01', 'helmet_bonk_02', 'helmet_bonk_03', 'helmet_bonk_04'], lengthMs: 340 },
   hob_sizzle: { files: ['hob_sizzle_01', 'hob_sizzle_02', 'hob_sizzle_03', 'hob_sizzle_04'], lengthMs: 1000 },

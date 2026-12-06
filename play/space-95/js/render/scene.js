@@ -40,6 +40,7 @@ import { propBillboard } from './propArt.js';
 import { createProps } from './propLayer.js';
 import { restartPosts } from './restartPosts.js';
 import { createRide, rideEntityView } from './rideView.js';
+import { createRoomView } from './roomView.js';
 import { createSilk, silkEntityView } from './silkView.js';
 import { createSky, skyEntityView } from './skyView.js';
 import { sovereignEntityView } from './sovereignView.js';
@@ -220,6 +221,7 @@ export function createView(canvas, level, labels) {
   
   const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const doorView = createDoorView(scene, level); 
+  createRoomView(scene, level, track); 
   const ambient = createAmbient(scene, camera, level, { reduceMotion }); 
   const kick = (a) => {
     shake = Math.min(0.15, Math.max(shake, a));
