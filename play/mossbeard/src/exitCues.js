@@ -36,11 +36,12 @@ export const CUE_SHARE = 0.35;
 export const PLACES = Object.freeze({
   burrow: { hollow: { art: 'way-burrow-hollow', on: ['yard', 'door', 0.7], side: 62, life: 'flicker' } }, 
   hollow: {
-    burrow: { art: 'way-hollow-burrow', on: ['hut', 'lane', 0.55], side: 46, life: 'settle' }, 
-    wood: { art: 'way-hollow-wood', on: ['lanes', 'woods', 1], side: 10, life: 'settle' }, 
-    bridge: { art: 'way-hollow-bridge', on: ['foot', 'out', 0.8], side: 46, life: 'flicker' }, 
-    mire: { art: 'way-hollow-mire', on: ['tip', 'ford', 0.15], side: 40, life: 'flicker' }, 
-    edge: { art: 'way-hollow-edge', on: ['street', 'away', 0.45], side: 22, life: 'flicker' }, 
+    
+    burrow: { art: 'way-hollow-burrow', on: ['hut', 'west', 0.25], side: -30, life: 'settle' }, 
+    wood: { art: 'way-hollow-wood', on: ['east', 'woods', 0.75], side: -36, life: 'settle' }, 
+    bridge: { art: 'way-hollow-bridge', on: ['west', 'out', 0.45], side: 40, life: 'flicker' }, 
+    mire: { art: 'way-hollow-mire', on: ['tip', 'ford', 0.45], side: 56, life: 'flicker' }, 
+    edge: { art: 'way-hollow-edge', on: ['street', 'away', 0.5], side: 30, life: 'flicker' }, 
   },
   wood: { hollow: { art: 'way-wood-hollow', on: ['path', 'out', 0.5], side: -70, life: 'flicker' } }, 
   bridge: { hollow: { art: 'way-bridge-hollow', on: ['path', 'south', 0.25], side: -52, life: 'flicker' } }, 

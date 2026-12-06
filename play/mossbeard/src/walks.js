@@ -32,29 +32,29 @@ export const WALKS = Object.freeze({
     covers: [],
   },
   hollow: {
+    
+    
+    
+    
     start: 'front',
     pts: {
-      hut: far(38, 482, 0.86), lane: far(70, 530, 1), west: far(328, 532, 1), front: far(390, 530, 1), quay: far(560, 528, 1),
-      tip: far(630, 532, 1.04), ford: far(700, 592, 1.1), ford2: far(850, 590, 1.1), foot: far(905, 532, 1.02), out: far(912, 575, 1.06),
-      step1: far(886, 510, 0.96), step2: far(866, 478, 0.9), road: far(850, 448, 0.84), lanes: far(935, 432, 0.8), woods: far(985, 420, 0.74),
-      
-      
-      
-      square: far(705, 416, 0.58), back: far(610, 404, 0.52), street: far(560, 388, 0.42), away: far(536, 374, 0.3),
-      behind: far(730, 404, 0.54),
+      hut: far(22, 516, 0.95), west: far(300, 528, 1), front: far(440, 526, 1), quay: far(610, 526, 1),
+      tip: far(750, 524, 0.98), out: far(360, 592, 1.08), ford: far(790, 592, 1.08),
+      road: far(545, 500, 0.85), square: far(470, 468, 0.55), street: far(424, 440, 0.38), away: far(400, 414, 0.26),
+      east: far(800, 508, 0.88), woods: far(985, 496, 0.84),
     },
-    ways: [['hut', 'lane'], ['lane', 'west'], ['west', 'front'], ['front', 'quay'], ['quay', 'tip'], ['tip', 'ford'], ['ford', 'ford2'],
-      ['ford2', 'out'], ['out', 'foot'], ['foot', 'step1'], ['step1', 'step2'], ['step2', 'road'], ['road', 'lanes'], ['lanes', 'woods'],
-      ['road', 'behind'], ['behind', 'square'], ['square', 'back'], ['back', 'street'], ['street', 'away']],
+    ways: [['hut', 'west'], ['west', 'front'], ['front', 'quay'], ['quay', 'tip'], ['west', 'out'], ['tip', 'ford'],
+      ['front', 'road'], ['quay', 'road'], ['road', 'square'], ['square', 'street'], ['street', 'away'],
+      ['tip', 'east'], ['east', 'woods']],
     spots: {
-      burdock: ['west'], stall: ['road'], thistledown: ['road', 'square'], well: ['square'], 'spire-view': ['front', 'street'],
-      children: ['back'], emberwing: ['square'], pots: ['west'],
+      burdock: ['west'], stall: ['east'], thistledown: ['east'], well: ['road'], 'spire-view': ['front', 'street'],
+      children: ['square'], emberwing: ['east'], pots: ['west'],
     },
     exits: {
-      burrow: { at: 'hut', into: 'west' }, wood: { at: 'woods', into: 'road' }, bridge: { at: 'out', into: 'step2' },
-      mire: { at: 'ford', into: 'quay' }, edge: { at: 'away', into: 'square' },
+      burrow: { at: 'hut', into: 'west' }, wood: { at: 'woods', into: 'east' }, bridge: { at: 'out', into: 'west' },
+      mire: { at: 'ford', into: 'tip' }, edge: { at: 'away', into: 'street' },
     },
-    covers: [{ y: 495, poly: [[55, 424], [72, 418], [118, 418], [134, 426], [124, 494], [64, 494]] }],
+    covers: [],
   },
   wood: {
     start: 'path',

@@ -43,11 +43,11 @@ export const PROPS = Object.freeze({
   
   
   hollow: [
-    prop('well', 'village-well', 560, 642, 684, 482, 92, { ground: true, inner: ['well-fed', 32, 62, 64, 78] }),
+    prop('well', 'village-well', 560, 642, 640, 492, 104, { ground: true, inner: ['well-fed', 36, 70, 72, 88] }), 
     
     
     
-    prop('stall', 'spur', 160, 79, 850, 341, 34, { has: 'note:extra-spur', hang: true, glint: true }),
+    prop('stall', 'spur', 160, 79, 950, 428, 30, { has: 'note:extra-spur', hang: true, glint: true }), 
   ],
   wood: [
     

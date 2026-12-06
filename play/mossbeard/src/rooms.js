@@ -36,22 +36,23 @@ export const ROOMS_LAYOUT = Object.freeze({
     exits: { hollow: rect(410, 130, 220, 250) },
   },
   hollow: {
+    
     hotspots: {
-      burdock: rect(92, 338, 156, 172), 
-      stall: rect(812, 318, 100, 107), 
-      thistledown: rect(732, 292, 74, 150),
-      well: rect(634, 402, 94, 86), 
-      'spire-view': rect(365, 0, 170, 130),
-      children: rect(573, 318, 85, 84),
-      emberwing: rect(624, 38, 96, 132), 
-      pots: rect(252, 382, 58, 82), 
+      burdock: rect(92, 350, 157, 172), 
+      stall: rect(905, 404, 95, 80), 
+      thistledown: rect(827, 355, 66, 157), 
+      well: rect(588, 373, 104, 119), 
+      'spire-view': rect(440, 160, 140, 100), 
+      children: rect(470, 385, 70, 60), 
+      emberwing: rect(800, 0, 75, 104), 
+      pots: rect(300, 430, 72, 70), 
     },
     exits: {
-      burrow: rect(0, 300, 85, 200),
-      wood: rect(770, 30, 180, 130),
-      bridge: rect(820, 435, 130, 127),
-      mire: rect(640, 508, 170, 54),
-      edge: rect(543, 20, 70, 180),
+      burrow: rect(0, 380, 60, 160),
+      wood: rect(940, 488, 60, 60), 
+      bridge: rect(250, 534, 200, 28),
+      mire: rect(690, 534, 200, 28),
+      edge: rect(372, 120, 62, 310), 
     },
   },
   wood: {
@@ -120,7 +121,7 @@ const npc = (hotspot, art, wide, tall, x, foot, h, fade = false) =>
   Object.freeze({ hotspot, art, x, foot, h, w: (h * wide) / tall, wide, tall, fade });
 
 export const NPCS = Object.freeze({
-  hollow: [npc('burdock', 'burdock', 480, 527, 170, 510, 172), npc('thistledown', 'thistledown', 320, 763, 769, 442, 150)],
+  hollow: [npc('burdock', 'burdock', 480, 527, 170, 522, 172), npc('thistledown', 'thistledown', 320, 763, 860, 512, 157)],
   wood: [npc('hound', 'bramble_hound', 640, 697, 780, 446, 300, true)],
   bridge: [npc('grimbold', 'grimbold', 640, 696, 520, 440, 310, true)],
   mire: [npc('gulp', 'old_gulp', 640, 664, 737, 446, 225, true)],
@@ -132,7 +133,7 @@ export const NPCS = Object.freeze({
 
 
 export const RULER = Object.freeze({
-  hollow: { burdock: ['west', 1], thistledown: ['road', 1] },
+  hollow: { burdock: ['west', 1], thistledown: ['east', 1] },
   
   
   
@@ -144,7 +145,7 @@ export const RULER = Object.freeze({
 
 
 export const CREATURES = Object.freeze({
-  hollow: [npc('emberwing', 'emberwing', 440, 829, 672, 164, 118)],
+  hollow: [npc('emberwing', 'emberwing', 440, 829, 836, 100, 96)],
   mire: [npc('lumen', 'lumen', 640, 634, 200, 470, 165)],
   edge: [npc('silverbough', 'silverbough', 640, 918, 905, 480, 190)],
   spire: [npc(null, 'spire_owl', 320, 449, 846, 276, 66)], 
