@@ -169,8 +169,28 @@ export function buildL05() {
   L.step(1.5, 30);
   L.put('finish', -8.5);
   L.landmark('ear', -20);
+
+  
+  
+  
+  
+  
+  const ax = ( x) => x - L.x;
+  L.door('thicket', ax(96), 'thicket-out', 'play', 6); 
+  L.wall(THICKET.x0, THICKET.x0 + 1, THICKET.y - 1, THICKET.top + 1) 
+    .wall(THICKET.x1 - 1, THICKET.x1, THICKET.y - 1, THICKET.top + 1) 
+    .wall(THICKET.x0, THICKET.x1, THICKET.y - 1, THICKET.y) 
+    .wall(THICKET.x0, THICKET.x1, THICKET.top, THICKET.top + 1) 
+    .wall(103, 106, THICKET.y, THICKET.y + 1.5); 
+  L.door('thicket-out', ax(THICKET.x0 + 3), 'thicket', 'back', THICKET.y);
+  for (const x of [96.5, 98.5, 100.5]) L.putAt('seed', x, THICKET.y + 0.5);
+  for (const x of [103.5, 105.5]) L.putAt('seed', x, THICKET.y + 2);
+  for (const x of [108.5, 110.5, 112.5, 114.5]) L.putAt('seed', x, THICKET.y + 0.5);
   return L.build();
 }
+
+
+export const THICKET = Object.freeze({ x0: 90, x1: 118, y: 22, top: 28 });
 
 
 

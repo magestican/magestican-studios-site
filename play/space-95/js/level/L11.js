@@ -41,6 +41,8 @@ import { levelBuilder } from './dsl.js';
 
 const RISER = 20; 
 
+export const STAND = Object.freeze({ x0: 272, x1: 290, y: 30, top: 34 });
+
 const HOLE1 = 316;
 const ARMED = { motif: 'keystroke' };
 const KEY = (letter, use, extra = {}) => ({ letter, w: 3, rise: 1, mode: 'one', reach: 16, ...ARMED, use, ...extra });
@@ -236,6 +238,16 @@ export function buildL11() {
 
   
   L.jetpackAt(671, 21);
+
+  
+  
+  
+  
+  
+  L.door('stand', 280 - L.x, 'stand-out');
+  L.carve(STAND.x0, STAND.x1, STAND.y, STAND.top);
+  L.door('stand-out', STAND.x0 + 2 - L.x, 'stand', 'back', STAND.y);
+  for (const x of [276, 278, 280, 282, 284, 286, 288]) L.putAt('seed', x, STAND.y + 0.5);
 
   const level = L.build();
   level.waypoints = route(hooks);
