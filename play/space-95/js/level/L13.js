@@ -9,40 +9,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import { kitchenTiles, officeCarpet } from '../render/floorPaint.js';
 import { levelBuilder } from './dsl.js';
 

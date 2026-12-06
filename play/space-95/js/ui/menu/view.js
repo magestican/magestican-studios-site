@@ -36,6 +36,16 @@ const COPY = {
     restartBeacon: 'Restart from beacon',
     restartShift: 'Restart shift',
     map: 'Survey map',
+    shiftMap: 'Shift map',
+  },
+  shiftmap: {
+    kicker: 'Field notes',
+    heading: 'Shift map',
+    done: 'Back to the break room',
+    lit: 'Beacons clocked in',
+    left: 'Intel secrets left',
+    locked: 'Counted once the shift is cleared',
+    hint: 'Drag to turn it. Pinch or scroll to zoom.',
   },
   confirmRestart: { kicker: 'Break room', heading: 'Restart the shift?', no: 'No, keep going', yes: 'Yes, start over' },
   options: {
@@ -156,6 +166,8 @@ function label(screen, item, ctx, d) {
               ? COPY.title.options
               : COPY.pause[item.id],
       };
+    case 'shiftmap':
+      return { label: COPY.shiftmap.done };
     case 'confirmRestart':
       return { label: COPY.confirmRestart[item.id] };
     case 'options': {
@@ -240,6 +252,21 @@ export function viewOf(state, d) {
           { label: t.intel, value: `${r.found} of ${r.total}` },
         ];
         v.stamp = r.par && r.time <= r.par ? t.stampPar : t.stampOk;
+      }
+      break;
+    }
+    case 'shiftmap': {
+      
+      const m = d.shiftMap?.();
+      const c2 = COPY.shiftmap;
+      v.sub = d.names[d.levelId] ?? '';
+      v.lede = c2.hint;
+      if (m) {
+        v.map = m;
+        v.rows = [
+          { label: c2.lit, value: `${m.beacons.filter((b) => b.lit).length} of ${m.beacons.length}` },
+          { label: c2.left, value: m.secretsLeft === null ? c2.locked : String(m.secretsLeft) },
+        ];
       }
       break;
     }

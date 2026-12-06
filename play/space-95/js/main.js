@@ -26,6 +26,7 @@ import { parseAbilities } from './sim/abilities.js';
 import { STEP } from './sim/constants.js';
 import { createEasy } from './sim/easy.js';
 import { endingTier } from './sim/intel.js';
+import { mapModel, shiftProgress } from './sim/mapModel.js';
 import { placePlane } from './sim/plane.js';
 import { createSession, stepSession } from './sim/session.js';
 import { fullResume } from './sim/stamps.js';
@@ -40,7 +41,7 @@ import { KEY_ICON, LEVER_ICON } from './ui/icons.js';
 import { drawPortrait } from './ui/joPortrait.js';
 import { createLoadingCard } from './ui/loadingCard.js';
 import { createMenuShell } from './ui/menu/dom.js';
-import { createMenu, SLIDERS } from './ui/menu/machine.js';
+import { createMenu, SCREENS, SLIDERS } from './ui/menu/machine.js';
 import { readSettings, saveSettings } from './ui/menu/settingsStore.js';
 import { clearedIds, pageFor, startFromUrl } from './ui/menu/view.js';
 import { createRescuePrompt } from './ui/rescue.js';
@@ -215,7 +216,12 @@ const MAX_STEPS = 12;
 
 
 let paused =
-  !!level.id && cheats.checkpoint === 0 && cheats.x === null && cheats.rail === null && !new URLSearchParams(location.search).has('skip');
+  !!level.id &&
+  cheats.checkpoint === 0 &&
+  cheats.x === null &&
+  cheats.rail === null &&
+  !cheats.map &&
+  !new URLSearchParams(location.search).has('skip');
 
 const seat = level.id && SHIFT_IDS.includes(level.id) ? coopFromUrl(location.search) : null;
 
@@ -249,7 +255,18 @@ const menu = createMenuShell( (document.getElementById('menu')), {
   }),
   data: () => {
     const save = readProgress();
-    return { names: SHIFT_NAMES, levelId: level.id, save, pars: PARS, goal: nextGoal(save, SHIFT_NAMES), prizes: prizes(save), coop: true };
+    
+    const shiftMap = () => (SHIFT_IDS.includes(level.id) ? mapModel(level, shiftProgress(level, save, session)) : null);
+    return {
+      names: SHIFT_NAMES,
+      levelId: level.id,
+      save,
+      pars: PARS,
+      goal: nextGoal(save, SHIFT_NAMES),
+      prizes: prizes(save),
+      coop: true,
+      shiftMap,
+    };
   },
   join: (text) => {
     const code = coopHooks.parse(text);
@@ -292,6 +309,10 @@ const menu = createMenuShell( (document.getElementById('menu')), {
 });
 if (menuOn) document.body.classList.add('is-title');
 menu.dispatch({ type: 'loaded' });
+if (cheats.map && SHIFT_IDS.includes(level.id)) {
+  openPause();
+  menu.dispatch({ type: 'tap', index: SCREENS.pause.items().findIndex((i) => i.id === 'shiftMap') });
+}
 
 
 const coop = seat

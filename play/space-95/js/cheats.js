@@ -21,6 +21,7 @@
 
 
 
+
 export function readCheats(search) {
   const q = new URLSearchParams(search);
   const num = (k, d) => {
@@ -44,6 +45,7 @@ export function readCheats(search) {
     slow: Math.min(1, Math.max(0.05, num('slow', 1))),
     hud: q.get('hud') !== '0',
     god: q.get('god') === '1',
+    map: q.get('map') === '1', 
     easy: q.get('easy') === '1' ? true : q.get('easy') === '0' ? false : null,
     abilities: q.get('abilities') ?? '',
     bossPhase: q.has('boss_phase') ? Math.max(0, Math.floor(num('boss_phase', 0))) : null,

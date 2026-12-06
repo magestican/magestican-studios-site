@@ -106,6 +106,7 @@ export const SCREENS = {
   pause: {
     items: () => [
       { id: 'resume' },
+      { id: 'shiftMap', to: 'shiftmap' }, 
       { id: 'options', to: 'options' },
       { id: 'explorer', to: 'profile' },
       { id: 'restartBeacon' },
@@ -114,6 +115,7 @@ export const SCREENS = {
     ],
     back: 'play',
   },
+  shiftmap: { items: () => [{ id: 'done' }], back: 'pause' },
   confirmRestart: { items: () => [{ id: 'no' }, { id: 'yes' }], back: 'pause' },
   
   options: {
@@ -231,6 +233,8 @@ function choose(s, item, out) {
         return enter(s, 'map', out);
       }
       break;
+    case 'shiftmap':
+      return goBack(s, out);
     case 'confirmRestart':
       if (item.id === 'yes') {
         out.push({ cue: 'ui.confirm' }, { restart: 'shift' });
@@ -324,7 +328,8 @@ export function step(s, a) {
     case 'loaded':
       return { state: s.screen === 'boot' ? enter(s, s.ctx.start ?? ROOT, out) : s, out };
     case 'move': {
-      if (it.length === 0) return { state: s, out };
+      
+      if (it.length === 0 || s.screen === 'shiftmap') return { state: s, out };
       const d = a.dir === 'up' || a.dir === 'left' ? -1 : 1;
       const id = it[s.focus]?.id;
       const sideways = a.dir === 'left' || a.dir === 'right';
@@ -344,7 +349,7 @@ export function step(s, a) {
     case 'back':
       return { state: goBack(s, out), out };
     case 'pause':
-      if (s.screen === 'play' || s.screen === 'pause') return { state: goBack(s, out), out };
+      if (s.screen === 'play' || s.screen === 'pause' || s.screen === 'shiftmap') return { state: goBack(s, out), out };
       return { state: s, out };
     case 'tick': {
       

@@ -44,8 +44,20 @@ body.is-menu .help {
   clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
   font-family: "S95 Text", system-ui, sans-serif;
 }
-.m-paper.m-map {
+.m-paper.m-map,
+.m-paper.m-shiftmap {
   width: min(100%, 60rem);
+}
+
+.m-smap {
+  display: block;
+  width: 100%;
+  height: clamp(calc(var(--touch-min) * 5), 40dvh, calc(var(--touch-min) * 10));
+  border: var(--outline-w) solid var(--plum);
+  border-radius: var(--radius);
+  background: var(--ink);
+  touch-action: none;
+  cursor: grab;
 }
 
 .m-clip {
