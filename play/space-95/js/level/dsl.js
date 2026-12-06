@@ -28,6 +28,7 @@ export function levelBuilder(meta) {
   const cameraHints = [];
   const heaves = [];
   const updrafts = [];
+  const doors = []; 
   const gusts = [];
   const shoeRuns = [];
   const shoeBeats = [];
@@ -484,6 +485,14 @@ export function levelBuilder(meta) {
       return api;
     },
     
+
+
+
+    door(id, dx, to, lane = 'play', y = ground) {
+      doors.push({ id, x: x + dx, y, to, lane });
+      return api;
+    },
+    
     beacon(dx = 1) {
       checkpoints.push({ id: checkpoints.length + 1, x: x + dx, y: ground });
       return api;
@@ -614,6 +623,7 @@ export function levelBuilder(meta) {
         heaves,
         updrafts,
         gusts,
+        ...(doors.length ? { doors } : {}),
         ...(shoeRuns.length || shoeBeats.length ? { shoe: { runs: shoeRuns, beats: shoeBeats } } : {}),
         ...(honey.length ? { honey } : {}),
         ...(water.length ? { water } : {}),

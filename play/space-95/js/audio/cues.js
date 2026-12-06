@@ -143,6 +143,8 @@ const CUES = {
   uncurl: ['pillbug_uncurl'],
   hop: ['ladybot_hop'],
   checkpoint: ['checkpoint_clockin'],
+  doorIn: ['hatch_creak', 'mantle'], 
+  door: ['hatch_thunk', 'land_soft'], 
   secret: ['intel_found'],
   clear: ['sting_shift_clear', 'shift_clear'], 
   bossCelebrate: ['sting_boss_clear'], 

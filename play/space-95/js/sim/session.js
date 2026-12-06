@@ -10,6 +10,7 @@ import { attachBlooms, createBlooms, stepBlooms } from './bloom.js';
 import { INVULN_TIME } from './combat.js';
 import { STEP } from './constants.js';
 import { stepDig } from './dig.js';
+import { stepDoors } from './doors.js';
 import { createEasy, easyInput } from './easy.js';
 import { resetAces, stepAerodrome } from './enemies/ace.js';
 import { stepSnares } from './enemies/aunt.js';
@@ -296,7 +297,8 @@ function stepWorld(s, input) {
   else {
     stepRafts(s);
     stepPlough(s); 
-    stepPlayer(s.player, s.cleared || s.calm ? NO_INPUT : input, s.world); 
+    const walking = stepDoors(s, input); 
+    stepPlayer(s.player, s.cleared || s.calm || walking ? NO_INPUT : input, s.world); 
     if (s.webs) stepWebs(s); 
     if (s.webs) stepDawn(s); 
   }

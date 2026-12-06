@@ -15,7 +15,10 @@ export function stepSecretSignals(s) {
   const p = s.player;
   for (const e of s.entities) {
     if (!e.alive || !e.signals) continue;
-    const d = Math.hypot(e.x - p.x, e.y - p.y);
+    
+    
+    const [ox, oy] = e.signalFrom ?? [e.x, e.y];
+    const d = Math.hypot(ox - p.x, oy - p.y);
     const range = e.signalRange ?? SIGNAL_RANGE; 
     if (e.sigArmed === false && d > range + REARM_RANGE - SIGNAL_RANGE) e.sigArmed = true;
     if (d <= range && e.sigArmed !== false) {
@@ -25,8 +28,8 @@ export function stepSecretSignals(s) {
         type: 'signal',
         id: e.id,
         signals: e.signals,
-        x: e.x,
-        y: e.y,
+        x: ox,
+        y: oy,
         ...(e.hidden !== undefined ? { hidden: e.hidden } : {}),
       });
     } else if (d <= range) {
@@ -34,7 +37,7 @@ export function stepSecretSignals(s) {
       if (e.sigPulse >= VISUAL_PULSE) {
         e.sigPulse = 0;
         const visual = e.signals.filter((x) => x.startsWith('visual:'));
-        if (visual.length) s.events.push({ type: 'signal', id: e.id, signals: visual, x: e.x, y: e.y, repeat: true });
+        if (visual.length) s.events.push({ type: 'signal', id: e.id, signals: visual, x: ox, y: oy, repeat: true });
       }
     }
   }

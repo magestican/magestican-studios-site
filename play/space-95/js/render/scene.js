@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { followJo } from '../game/bolt.js';
 import { BODY_H, BODY_W, RUN_SPEED } from '../sim/constants.js';
+import { DOOR } from '../sim/doors.js';
 import { bladeAt } from '../sim/fan.js';
 import { heaveAt } from '../sim/heave.js';
 import { sparkState } from '../sim/pins.js';
@@ -27,6 +28,8 @@ import {
 } from './cameraRig.js';
 import { coopFigures } from './coopFigures.js';
 import { attachCritterSprite, hasCritterSprite, updateCritterSprite } from './critterSprite.js';
+import { createDoorView } from './doorView.js';
+import { doorWalkPose } from './doorWalk.js';
 import { createJoSprite } from './joSprite.js';
 import { juiceFor, shakeOffset } from './juice.js';
 import { createKitchen, kitchenEntityView } from './kitchenView.js';
@@ -216,6 +219,7 @@ export function createView(canvas, level, labels) {
   let bossHold = null; 
   
   const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const doorView = createDoorView(scene, level); 
   const ambient = createAmbient(scene, camera, level, { reduceMotion }); 
   const kick = (a) => {
     shake = Math.min(0.15, Math.max(shake, a));
@@ -350,8 +354,10 @@ export function createView(canvas, level, labels) {
       const blink = session.invuln > 0 && Math.floor(session.invuln * 16) % 2 === 0;
       const myVisible = (session.dead === 0 || Math.floor(session.dead * 20) % 2 === 0) && !blink;
       if (fig.jo?.mine) {
-        jo.group.position.set(x, y, 0.35);
-        jo.body.scale.set(sx * p.facing, sy, 1);
+        doorView?.update(p, session.time, reduceMotion);
+        const dw = doorWalkPose(p.door, DOOR.WALK); 
+        jo.group.position.set(x, y, 0.35 + dw.z);
+        jo.body.scale.set(sx * p.facing * dw.s, sy * dw.s, 1);
         joSprite.update(dt, p, pendingEvents, { punt: session.punt > 0 });
         jo.group.visible = myVisible;
         const gy = groundBelow(session.world, x, y);
