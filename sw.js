@@ -28,7 +28,7 @@
 
 
 
-const BUILD = '5ad2a527-20261206T121236Z';
+const BUILD = 'de812d9d-20261206T122157Z';
 const CACHE = `magestican-${BUILD}`;
 
 
@@ -230,7 +230,16 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(request);
-    const network = fetch(request).then((fresh) => {
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    const network = fetch(request, code ? { cache: 'no-cache' } : undefined).then((fresh) => {
       
       
       if (fresh && fresh.status === 200 && fresh.type === 'basic') cache.put(request, fresh.clone());
