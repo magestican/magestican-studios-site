@@ -64,8 +64,10 @@ export const PROPS = Object.freeze({
     prop('vine', 'vine', 560, 582, 668, 509, 200, { flip: true, root: true, look: ['vine', 'mb-prop-green'] }),
   ],
   spire: [
-    prop('bell', 'bell', 320, 647, 224, 196, 74, { look: ['bell-rung', 'mb-prop-shines'], hang: true }),
-    prop('book', 'book', 400, 513, 702, 520, 56, { flat: true }),
+    
+    
+    prop('bell', 'spire-bronze-bell', 300, 324, 714, 138, 112, { look: ['bell-rung', 'mb-prop-shines'], hang: true }),
+    prop('book', 'book', 400, 513, 806, 384, 52),
   ],
 });
 

@@ -13,7 +13,7 @@ export const LIGHTS = Object.freeze({
   wood: [at('eyes', 736, 411, { gap: 9, shy: 110 })],
   mire: [at('wisp', 905, 196, { reach: 54, shy: 150, near: [840, 110, 985, 250] })],
   
-  spire: [at('hush', 752, 300, { rx: 88, ry: 120, foot: 460, h: 236, wide: 480, tall: 821 })],
+  spire: [at('hush', 392, 292, { rx: 88, ry: 120, foot: 452, h: 236, wide: 480, tall: 821 })],
   title: [at('lamp', 928, 246, { path: [[926, 246], [942, 240], [958, 243], [967, 238], [977, 239]], secs: 46, rest: 20 })],
 });
 

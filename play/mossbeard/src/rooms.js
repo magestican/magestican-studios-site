@@ -99,9 +99,10 @@ export const ROOMS_LAYOUT = Object.freeze({
   },
   spire: {
     hotspots: {
-      bell: rect(175, 48, 98, 155), 
-      hush: rect(650, 180, 220, 230), 
-      book: rect(640, 455, 115, 80), 
+      
+      bell: rect(652, 10, 124, 134), 
+      hush: rect(330, 220, 124, 232), 
+      book: rect(776, 312, 60, 76), 
     },
     exits: {},
   },
@@ -141,11 +142,11 @@ export const CREATURES = Object.freeze({
   hollow: [npc('emberwing', 'emberwing', 440, 829, 672, 164, 118)],
   mire: [npc('lumen', 'lumen', 640, 634, 200, 470, 165)],
   edge: [npc('silverbough', 'silverbough', 640, 918, 905, 480, 190)],
-  spire: [npc(null, 'spire_owl', 320, 449, 946, 120, 66)],
+  spire: [npc(null, 'spire_owl', 320, 449, 846, 276, 66)], 
 });
 
 
-export const MIST = Object.freeze({ 'spire:hush': { x: 752, w: 130, foot: 460 } });
+export const MIST = Object.freeze({ 'spire:hush': { x: 392, w: 130, foot: 452 } });
 
 export const npcSrc = (art) => `./assets/npcs/${art}.webp`;
 

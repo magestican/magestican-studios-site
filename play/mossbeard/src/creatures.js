@@ -86,7 +86,7 @@ export const FLIERS = Object.freeze({
 });
 
 
-export const SITTERS = Object.freeze({ spire: { art: 'spire_owl', sound: 'owl_hoot', box: [904, 20, 84, 110] } });
+export const SITTERS = Object.freeze({ spire: { art: 'spire_owl', sound: 'owl_hoot', box: [814, 204, 64, 78] } });
 
 
 export function soundAt(room, x, y) {

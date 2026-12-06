@@ -138,15 +138,18 @@ export const WALKS = Object.freeze({
   spire: {
     start: 'front',
     pts: {
-      west: far(160, 512, 0.98), bell: far(215, 500, 0.96), front: far(330, 512, 0.98), mid: far(470, 528, 1), east: far(600, 528, 1), right: far(860, 512, 0.98),
-      path: far(390, 478, 0.86), bend: far(352, 446, 0.72), turn: far(385, 412, 0.55), far: far(410, 394, 0.42), door: far(500, 398, 0.44),
-      hush: far(630, 490, 0.9), hush2: far(892, 490, 0.9), mist: far(372, 382, 0.3),
+      
+      west: far(120, 520, 0.98), front: far(300, 522, 0.98), mid: far(480, 528, 1), east: far(712, 524, 0.99),
+      hush: far(524, 482, 0.87), bell: far(660, 498, 0.92), deep: far(250, 470, 0.84), fog: far(560, 452, 0.76),
+      rim: far(704, 412, 0.48), 
     },
-    ways: [['west', 'bell'], ['bell', 'front'], ['front', 'mid'], ['mid', 'east'], ['east', 'right'], ['east', 'hush'], ['right', 'hush2'],
-      ['front', 'path'], ['path', 'bend'], ['bend', 'turn'], ['turn', 'far'], ['far', 'door'], ['far', 'mist']],
-    spots: { bell: ['bell'], hush: ['hush', 'hush2'], book: ['east'] },
+    ways: [['west', 'front'], ['front', 'mid'], ['mid', 'east'], ['mid', 'hush'], ['hush', 'bell'], ['bell', 'east'], ['mid', 'bell'],
+      ['west', 'deep'], ['front', 'deep'], ['hush', 'fog'], ['bell', 'fog'], ['bell', 'rim']],
+    spots: { bell: ['bell'], hush: ['hush'], book: ['east'] },
     exits: {},
-    covers: [{ y: 545, poly: [[416, 538], [432, 518], [456, 511], [480, 516], [492, 524], [505, 520], [520, 534], [512, 548], [420, 548]] }],
+    
+    covers: [{ y: 556, poly: [[757, 372], [822, 368], [826, 330], [838, 300], [836, 275], [856, 275], [854, 300], [866, 330], [870, 368], [935, 372], [935, 396],
+      [915, 402], [915, 540], [935, 560], [765, 560], [782, 540], [782, 402], [757, 396]] }],
   },
 });
 
