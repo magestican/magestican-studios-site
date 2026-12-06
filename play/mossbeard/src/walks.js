@@ -19,7 +19,7 @@ export const WALKS = Object.freeze({
     pts: {
       
       
-      left: far(150, 520, 1), front: far(310, 515, 0.98), mid: far(470, 520, 0.98), right: far(650, 525, 1),
+      left: far(110, 520, 1), front: far(215, 515, 0.98), mid: far(470, 520, 0.98), right: far(650, 525, 1),
       yard: far(520, 448, 0.86), door: far(520, 396, 0.78), 
       candle: far(356, 412, 0.8), 
       post: far(640, 414, 0.8), 
