@@ -82,6 +82,8 @@ const queue = [];
 let screen = 'title'; 
 let panelKind = null; 
 let panelLeave = 0;
+const ROOM_NAME_MS = 2000; 
+let nameLeave = 0;
 let opener = null; 
 let still = loadStill(store, globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
@@ -579,6 +581,10 @@ function render() {
     shownGuide = guideTo();
     drawSpots();
     if (!still) paint.animate?.([{ opacity: 0 }, { opacity: 1 }], 220);
+    
+    $('roomname').classList.remove('mb-roomname-gone');
+    clearTimeout(nameLeave);
+    nameLeave = setTimeout(() => $('roomname').classList.add('mb-roomname-gone'), ROOM_NAME_MS);
   }
   const seen = seenBy(s); 
   if (guideTo() !== shownGuide) { shownGuide = guideTo(); drawSpots(); }

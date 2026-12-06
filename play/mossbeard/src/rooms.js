@@ -35,9 +35,9 @@ export const ROOMS_LAYOUT = Object.freeze({
   },
   hollow: {
     hotspots: {
-      burdock: rect(90, 260, 160, 200),
+      burdock: rect(92, 338, 156, 172), 
       stall: rect(812, 318, 100, 107), 
-      thistledown: rect(728, 255, 82, 185),
+      thistledown: rect(732, 292, 74, 150),
       well: rect(634, 402, 94, 86), 
       'spire-view': rect(365, 0, 170, 130),
       children: rect(573, 318, 85, 84),
@@ -114,11 +114,19 @@ const npc = (hotspot, art, wide, tall, x, foot, h, fade = false) =>
   Object.freeze({ hotspot, art, x, foot, h, w: (h * wide) / tall, wide, tall, fade });
 
 export const NPCS = Object.freeze({
-  hollow: [npc('burdock', 'burdock', 480, 527, 170, 510, 215), npc('thistledown', 'thistledown', 320, 763, 769, 442, 190)],
+  hollow: [npc('burdock', 'burdock', 480, 527, 170, 510, 172), npc('thistledown', 'thistledown', 320, 763, 769, 442, 150)],
   wood: [npc('hound', 'bramble_hound', 640, 697, 540, 434, 300, true)],
   bridge: [npc('grimbold', 'grimbold', 640, 696, 520, 440, 310, true)],
   mire: [npc('gulp', 'old_gulp', 640, 664, 737, 446, 225, true)],
   hall: [npc('queen', 'moth_queen', 640, 659, 650, 440, 310)],
+});
+
+
+
+
+
+export const RULER = Object.freeze({
+  hollow: { burdock: ['west', 1], thistledown: ['road', 1] },
 });
 
 

@@ -160,7 +160,20 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
   .mb-view::-webkit-scrollbar { display: none; }
   
 
-  .mb-stage { width: auto; height: min(max(66svh, calc(100svh - 250px)), 640px); max-height: none; margin: 0; overflow: clip; }
+  
+
+
+  .mb-stage { width: auto; height: min(calc(100svh - 128px), 640px); max-height: none; margin: 0; overflow: clip; }
+  html:has(#play:not([hidden])) .studio-bar { padding: 6px 16px; }
+  html:has(#play:not([hidden])) .mb { padding: 0; }
+  .mb-play { gap: 8px; }
+  .mb-view { border-radius: 0; }
+  .mb-play > .mb-tools { min-height: 44px; padding: 0 16px 8px; gap: 8px; flex-wrap: nowrap; }
+  .mb-tools .mb-tool, .mb-tools .mb-held { min-height: 44px; white-space: nowrap; }
+  
+  .mb-say { bottom: 8px; width: calc(100vw - 16px); box-sizing: border-box; padding: 10px 14px; }
+  .mb-say .mb-who { font-size: 15px; margin-bottom: 2px; }
+  .mb-say .mb-words { font-size: 16px; line-height: 1.3; }
   .mb-stage .mb-roomname { position: sticky; width: max-content; padding-top: 12px; }
   .mb-tools .mb-tool { padding: 8px 11px; }
   .mb-tools .mb-tool::before { display: none; }
@@ -187,7 +200,9 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 .mb-npc-fade { filter: brightness(var(--fig-lit, 0.86)) var(--fig-air, sepia(0)); -webkit-mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); }
 .mb-roomname { position: absolute; left: 16px; top: 12px; margin: 0; font-size: 17px; color: var(--cream); opacity: 0.85;
-  text-shadow: 0 1px 6px #000; pointer-events: none; }
+  text-shadow: 0 1px 6px #000; pointer-events: none; transition: opacity 0.6s ease; }
+.mb-roomname-gone { opacity: 0; }
+.mb-still .mb-roomname { transition: none; }
 .mb-spots { position: absolute; inset: 0; pointer-events: none; }
 .mb-spot { position: absolute; padding: 0; border: none; background: none; pointer-events: none; border-radius: 6px; }
 .mb-spot:focus-visible, .mb-keys .mb-spot:focus { outline-offset: -4px; box-shadow: inset 0 0 0 6px rgba(20, 17, 13, 0.7); z-index: 2; }
