@@ -8,7 +8,7 @@
 
 
 import { WAYS } from './world.js';
-import { ROOMS_LAYOUT, STAGE_W, STAGE_H, exitDir } from './rooms.js';
+import { ROOMS_LAYOUT, ROOM_ART, STAGE_W, STAGE_H, exitDir } from './rooms.js';
 import { CUES } from './exitCues.js';
 
 
@@ -42,7 +42,9 @@ export function zoneOnSide(poly, side) {
 function mark(w) {
   const poly = ROOMS_LAYOUT[w.from].exits[w.to];
   const c = CUES[w.from][w.to];
-  const y = Math.min(Math.max(c.foot - c.h - GAP - TAG_BOX.h / 2, 24), STAGE_H - 24);
+  
+  const y = c.under === null ? Math.min(Math.max(c.foot - c.h - GAP - TAG_BOX.h / 2, 24), STAGE_H - 24)
+    : Math.min(c.foot + c.under + TAG_BOX.h / 2, STAGE_H - 24);
   
   
   const align = c.x < STAGE_W / 3 ? 'start' : c.x > (STAGE_W * 2) / 3 ? 'end' : 'mid';
@@ -58,9 +60,16 @@ export const markOf = (room, to) => MARKS[`${room}>${to}`] ?? null;
 
 export const marksOf = (room) => WAYS.filter((w) => w.from === room).map((w) => MARKS[`${w.from}>${w.to}`]);
 
-function tagBox(m) {
-  const l = m.align === 'start' ? m.x : m.align === 'end' ? m.x - TAG_BOX.w : m.x - TAG_BOX.w / 2;
-  return [l, m.y - TAG_BOX.h / 2, l + TAG_BOX.w, m.y + TAG_BOX.h / 2];
+
+
+export const tagW = (to) => (ROOM_ART[to].name.replace(/^The /, '').length * 7.5 + 41) / 1.248;
+
+
+
+export function tagBox(m) {
+  const w = tagW(m.to);
+  const l = m.align === 'start' ? m.x : m.align === 'end' ? m.x - w : m.x - w / 2;
+  return [l, m.y - TAG_BOX.h / 2, l + w, m.y + TAG_BOX.h / 2];
 }
 
 

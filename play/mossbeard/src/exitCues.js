@@ -37,10 +37,13 @@ export const PLACES = Object.freeze({
   burrow: { hollow: { art: 'way-burrow-hollow', on: ['yard', 'door', 0.7], side: 62, life: 'flicker' } }, 
   hollow: {
     
-    burrow: { art: 'way-hollow-burrow', on: ['hut', 'west', 0.25], side: -30, life: 'settle' }, 
-    wood: { art: 'way-hollow-wood', on: ['east', 'woods', 0.75], side: -36, life: 'settle' }, 
+    
+    
+    
+    burrow: { art: 'way-hollow-burrow', on: ['hut', 'west', 0.25], side: -30, life: 'settle', under: 8 }, 
+    wood: { art: 'way-hollow-wood', on: ['east', 'woods', 0.75], side: -36, life: 'settle', under: 21 }, 
     bridge: { art: 'way-hollow-bridge', on: ['west', 'out', 0.45], side: 40, life: 'flicker' }, 
-    mire: { art: 'way-hollow-mire', on: ['tip', 'ford', 0.45], side: 56, life: 'flicker' }, 
+    mire: { art: 'way-hollow-mire', on: ['tip', 'ford', 0.45], side: 22, life: 'flicker' }, 
     edge: { art: 'way-hollow-edge', on: ['street', 'away', 0.5], side: 30, life: 'flicker' }, 
   },
   wood: { hollow: { art: 'way-wood-hollow', on: ['path', 'out', 0.5], side: -70, life: 'flicker' } }, 
@@ -73,7 +76,7 @@ export function place(room, p, sizes = SIZES) {
   const [px, py] = p.bank ?? [ax + (bx - ax) * t, ay + (by - ay) * t];
   const x = Math.min(Math.max(px + p.side * k, MARGIN_X + w / 2), 1000 - MARGIN_X - w / 2);
   const foot = Math.min(py, MAX_FOOT);
-  return Object.freeze({ art: p.art, life: p.life, wide, tall, x, foot, w, h, k });
+  return Object.freeze({ art: p.art, life: p.life, wide, tall, x, foot, w, h, k, under: p.under ?? null });
 }
 
 export const CUES = Object.freeze(Object.fromEntries(Object.entries(PLACES).map(([room, cues]) =>

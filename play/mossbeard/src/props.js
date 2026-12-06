@@ -54,7 +54,7 @@ export const PROPS = Object.freeze({
     
     
     
-    prop('burdock', 'spectacles', 160, 77, 178, 429, 22, { has: 'gave-spectacles', front: true, over: 523, worn: true }),
+    prop('burdock', 'spectacles', 160, 77, 178, 424, 22, { has: 'gave-spectacles', front: true, over: 518, worn: true }),
     
     prop('stall', 'stall-scissors', 120, 230, 930, 392, 13, { not: 'got-scissors', hang: true }),
     prop('stall', 'stall-scissors', 120, 230, 930, 392, 13, { has: 'note:extra-scissors', hang: true }),
