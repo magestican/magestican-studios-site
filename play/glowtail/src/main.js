@@ -11,6 +11,7 @@ import './lang.js';
 import { t, tv } from '../../../web-engine/i18n/tr.js';
 import { createState, enqueue, turnBack, boardOf, DIRS, step, tickMs, enterNextDepth } from './sim.js';
 import { createTouch, chooseTurn, leadTurn } from './touch.js';
+import { resumeDepth } from './resume.js';
 import { DEPTHS } from './depths.js';
 import { dateKey, seedFor, bestKey } from './daily.js';
 import { titleRecord, deeperOf } from './titleRecord.js';
@@ -52,6 +53,7 @@ function loadGhost() {
   } catch { return null; }
 }
 function saveGhost() {
+  if (resumed) return; 
   if (!keeps(ghost, state.score)) return;
   try { localStorage.setItem(GHOST_KEY(mode), JSON.stringify({ ...pack(recorder, state.score), slot: bestKey(mode, runDay, hard) })); } catch {  }
 }
@@ -66,7 +68,8 @@ let acc = 0;
 let timeScale = 1, slowUntil = 0;
 let descendAt = 0;
 
-function newState() {
+function newState(from = null) {
+  if (from !== null) return createState({ mode, depth: from, seed: Math.floor(Math.random() * 1e9), gentle, hard }); 
   const depth = Math.max(0, Math.min(DEPTHS.length - 1, (parseInt(params.get('depth'), 10) || 1) - 1));
   if (mode === 'daily') return createState({ mode: 'dive', depth: 0, seed: seedFor(dateKey(runDay)), gentle, hard });
   const seed = parseInt(params.get('seed'), 10) || Math.floor(Math.random() * 1e9);
@@ -87,7 +90,7 @@ addEventListener('keydown', (e) => {
   
   
   if ((e.code === 'Space' || e.code === 'Enter') && !e.target.closest?.('button, a')) {
-    if (!$('title').hidden) { e.preventDefault(); start(); } else if (!$('over').hidden) { e.preventDefault(); start(); }
+    if (!$('title').hidden) { e.preventDefault(); start(); } else if (!$('over').hidden) { e.preventDefault(); start(resumeFrom); }
   }
   if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
 });
@@ -353,10 +356,12 @@ drawSound();
 syncMusic();
 for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, () => syncMusic(), { once: true, capture: true });
 
-function start() {
+let resumeFrom = null, resumed = false; 
+function start(from = null) {
   ui.play('start');
   runDay = new Date();
-  state = newState();
+  state = newState(from);
+  resumed = from !== null;
   ghost = loadGhost();
   recorder = createRecorder();
   view.reset();
@@ -465,6 +470,9 @@ function finish(won) {
   $('overDepth').textContent = state.mode === 'classic'
     ? t('Length {n}', { n: state.snake.length })
     : t('Reached {name} (depth {n} of {total})', { name: tv(state.depth.name), n: state.depthIndex + 1, total: DEPTHS.length });
+  resumeFrom = resumeDepth({ mode, won, depthIndex: state.depthIndex });
+  $('again').textContent = resumeFrom === null ? t('Dive again') : t('Keep going from {name}', { name: tv(state.depth.name) });
+  $('restart').hidden = resumeFrom === null;
   $('overChain').textContent = state.bestChain > 1 ? t('Biggest circle: {n} at once', { n: state.bestChain }) : t('Tip: circle a shoal with your body to catch it all at once');
   setTimeout(() => { show('over'); countUp($('overScore'), state.score); syncMusic(); }, won ? 2600 : 0);
   hud();
@@ -474,7 +482,8 @@ function finish(won) {
 for (const b of document.querySelectorAll('[data-mode]')) {
   b.addEventListener('click', () => { mode = b.dataset.mode; start(); });
 }
-$('again').addEventListener('click', start);
+$('again').addEventListener('click', () => start(resumeFrom));
+$('restart').addEventListener('click', () => start());
 function toTitle() { ui.play('back'); running = false; paused = false; show('title'); syncGentle(); syncHard(); syncMusic(); hud(); }
 $('menu').addEventListener('click', toTitle);
 

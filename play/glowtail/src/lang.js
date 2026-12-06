@@ -25,6 +25,7 @@ const STATIC = [
   ['#resume', t('Resume')],
   ['#quit', t('Quit to menu (ends this run)')],
   ['#again', t('Dive again')],
+  ['#restart', t('Start over')],
   ['#menu', t('Menu')],
 ];
 

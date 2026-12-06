@@ -59,8 +59,9 @@
       "genre": "underwater-game-ambient",
       "file": "glowtail-trench.webm",
       "loopSamples": 3840000,
-      "seed": 1166445129,
-      "lufs": -14.6
+      "seed": 1860186866,
+      "lufs": -14,
+      "g14": "2026-12-06 re-render, candidate 2: hiss wash gone (5 kHz+ band mean -61 dB vs -52)"
     }
   ]
 }
