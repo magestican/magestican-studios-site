@@ -164,6 +164,10 @@ export function buildL18() {
   L.wall(304, 312, 40, 44); 
   L.wall(314, 320, 40, 48); 
   L.beaconAt(326, 40); 
+  
+  
+  L.carve(188, 298, 32, 38).carve(298, 302, 32, 40).ledge(292, 298, 35.5).ledge(298, 302, 40);
+  for (const [i, x0] of [232, 246, 260, 274].entries()) L.hob(x0, x0 + 10, 32, { period: 7, on: 2, at: i, skin: 'toaster' });
   L.landmarkAt('The hob', 257, 44, 'mid');
   line(4, 226, 230, 39, 41);
 

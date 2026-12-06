@@ -120,6 +120,12 @@ export function buildL11() {
   L.wall(264, 350, RISER, 21.5).slick(264, 350, RISER, 21.5);
   L.wall(270, 350, 21.5, 48).slick(270, 350, 21.5, 48);
   L.beaconAt(294, 16);
+  
+  
+  L.carve(172, 292, 10, 14).carve(289, 291, 14, 16).soil(289, 291, 15, 16);
+  L.wall(214, 217, 10, 11.5).wall(240, 246, 10, 12); 
+  L.carve(172, 178, 14, 16).carve(172, 175, 16, 17).ledge(175, 178, 12.5).ledge(172, 175, 17);
+  L.landmarkAt('Desk drawer', 230, 10, 'back');
 
   
   

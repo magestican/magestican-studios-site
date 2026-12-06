@@ -174,6 +174,9 @@ export function buildL12() {
   tag('P2', L.putAt('plug', 37, 196.5, { tag: 'P2', circuit: 'fan-hub', name: 'Fan hub plug', ...SURGE, use: 'M2' }));
   for (const x of [30, 24, 18]) L.putAt('dustmite', x, 192, CREW('fan-hub', 'M2', { facing: 1 }));
   L.landmarkAt('Break room', 10, 192, 'back');
+  
+  
+  L.carve(5, 41, 206, 210).carve(30, 33, 210, 222).carve(5, 8, 198, 206).slick(40, 41, 210, 222).slick(4, 5, 198, 206);
 
   
   L.wall(1, 5, 174, 178);
