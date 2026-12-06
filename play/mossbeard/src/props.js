@@ -50,7 +50,10 @@ export const PROPS = Object.freeze({
     prop('stall', 'spur', 160, 79, 850, 341, 34, { has: 'note:extra-spur', hang: true, glint: true }),
   ],
   wood: [
-    prop('stump', 'glowcaps', 400, 392, 480, 454, 84, { glow: true }), 
+    
+    
+    
+    prop('stump', 'glowcaps', 400, 392, 480, 438, 84, { glow: true }),
     
     
     prop('leaves', 'spur', 160, 79, 742, 526, 36, { not: 'got-spur', glint: true }),

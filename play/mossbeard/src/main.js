@@ -2,7 +2,7 @@
 
 import { newState, act, exitsFrom } from './state.js';
 import { HAND, MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
-import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre } from './rooms.js';
+import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre, viewX } from './rooms.js';
 import { LINES } from './lines.js';
 import { journalPages, hintId, liveTiers, openGoals, goalRoom, wayTo, FULL_TIER, deeds } from './journal.js';
 import { itemArtUrl, memoryArtUrl } from './items.js';
@@ -467,7 +467,8 @@ let cam = null;
 function follow() {
   const v = $('view');
   if (cam === null || !(v.scrollWidth > v.clientWidth)) return;
-  const to = camTarget(stepNow()?.x ?? aim ?? herePos().x, STAGE_W, v.scrollWidth, v.clientWidth);
+  const step = stepNow();
+  const to = camTarget(step ? viewX(s.room, step.x) : aim ?? viewX(s.room, herePos().x), STAGE_W, v.scrollWidth, v.clientWidth);
   cam = still ? to : camStep(cam, to);
   v.scrollLeft = cam;
   if (cam === to && !walk) cam = null;
@@ -476,7 +477,7 @@ function follow() {
 function openOnHim() {
   aim = null;
   const v = $('view');
-  cam = camTarget(herePos().x, STAGE_W, v.scrollWidth || 0, v.clientWidth || 0);
+  cam = camTarget(viewX(s.room, herePos().x), STAGE_W, v.scrollWidth || 0, v.clientWidth || 0);
 }
 
 

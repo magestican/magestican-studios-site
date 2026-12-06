@@ -60,7 +60,7 @@ export const ROOMS_LAYOUT = Object.freeze({
       
       
       hound: rect(660, 150, 245, 296),
-      stump: rect(430, 368, 100, 88), 
+      stump: rect(430, 352, 100, 88), 
       leaves: rect(660, 470, 190, 88), 
       trees: rect(285, 40, 165, 290), 
     },
@@ -209,3 +209,12 @@ export function exitDir(poly) {
   const d = { left: cx, right: STAGE_W - cx, up: cy, down: STAGE_H - cy };
   return Object.keys(d).reduce((a, b) => (d[b] < d[a] ? b : a));
 }
+
+
+
+
+
+
+export const VIEW_LEAD = Object.freeze({ wood: 20 });
+
+export const viewX = (room, x) => x + (VIEW_LEAD[room] ?? 0);
