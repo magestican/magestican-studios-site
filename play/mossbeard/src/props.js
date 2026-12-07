@@ -114,7 +114,13 @@ export const PROPS = Object.freeze({
     
     
     
-    prop('vine', 'vine', 560, 582, 760, 470, 200, { flip: true, root: true, leads: 'spire', look: ['vine', 'mb-prop-green'] }),
+    
+    
+    
+    
+    
+    prop('vine', 'edge-vine-bare', 146, 258, 818, 470, 69.5, { flip: true, root: true, leads: 'spire', not: 'vine', file: 'preview' }),
+    prop('vine', 'edge-vine-grown', 420, 388, 762, 470, 200, { flip: true, root: true, leads: 'spire', has: 'vine', file: 'preview' }),
   ],
   spire: [
     

@@ -292,7 +292,6 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 @keyframes mb-prop-way { from { filter: brightness(1) drop-shadow(0 0 5px rgba(255, 214, 140, 0.35)); }
   to { filter: brightness(1.12) drop-shadow(0 0 16px rgba(255, 214, 140, 0.8)); } }
 .mb-still .mb-prop-way { animation: none; filter: brightness(1.06) drop-shadow(0 0 10px rgba(255, 214, 140, 0.6)); }
-.mb-prop-green { filter: brightness(1.5) sepia(1) hue-rotate(52deg) saturate(2.2) brightness(0.7); }
 .mb-prop-lit { filter: brightness(1.12) drop-shadow(0 0 4px rgba(150, 255, 140, 0.9)) drop-shadow(0 0 12px rgba(120, 240, 120, 0.6)); }
 
 .mb-prop-glint { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
