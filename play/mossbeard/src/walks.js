@@ -17,11 +17,14 @@ const far = (x, y, k) => Object.freeze([x, y, k]);
 
 export const WALKS = Object.freeze({
   burrow: {
-    start: 'front',
+    
+    
+    
+    start: 'rug',
     pts: {
       
       
-      left: far(110, 520, 1), front: far(215, 515, 0.98), mid: far(470, 520, 0.98), right: far(650, 525, 1),
+      left: far(110, 520, 1), front: far(215, 515, 0.98), rug: far(446, 519, 0.98), mid: far(470, 520, 0.98), right: far(650, 525, 1),
       yard: far(520, 448, 0.86), door: far(520, 396, 0.78), 
       
       
@@ -30,7 +33,7 @@ export const WALKS = Object.freeze({
       post: far(640, 414, 0.8), 
       shelf: far(800, 486, 0.93), 
     },
-    ways: [['left', 'front'], ['front', 'mid'], ['mid', 'right'], ['mid', 'yard'], ['yard', 'door'], ['front', 'candle'], ['candle', 'yard'],
+    ways: [['left', 'front'], ['front', 'rug'], ['rug', 'mid'], ['mid', 'right'], ['mid', 'yard'], ['yard', 'door'], ['front', 'candle'], ['candle', 'yard'],
       ['yard', 'post'], ['right', 'post'], ['right', 'shelf']],
     spots: { candle: ['candle'], shelf: ['shelf'], oven: ['candle'], hook: ['post'], stool: ['post'] },
     exits: { hollow: { at: 'door', into: 'yard' } },
@@ -62,16 +65,18 @@ export const WALKS = Object.freeze({
     covers: [],
   },
   wood: {
-    start: 'path',
+    
+    
+    start: 'trail',
     pts: {
       
       
       
       
-      west: far(468, 528, 1), path: far(598, 522, 0.98), east: far(738, 530, 1), bank: far(850, 524, 0.99), out: far(560, 590, 1.06),
+      west: far(468, 528, 1), path: far(598, 522, 0.98), trail: far(600, 505, 0.93), east: far(738, 530, 1), bank: far(850, 524, 0.99), out: far(560, 590, 1.06),
       guard: far(608, 494, 0.9), stump: far(558, 472, 0.81), hound: far(604, 468, 0.8), mist: far(612, 438, 0.5),
     },
-    ways: [['west', 'path'], ['path', 'east'], ['east', 'bank'], ['path', 'out'], ['path', 'stump', { needs: 'fed-hound' }], ['path', 'guard'],
+    ways: [['west', 'path'], ['path', 'east'], ['east', 'bank'], ['path', 'out'], ['path', 'stump', { needs: 'fed-hound' }], ['path', 'trail'], ['trail', 'guard'],
       ['guard', 'hound'], ['hound', 'mist']],
     spots: { hound: ['hound'], stump: ['stump', '~guard'], leaves: ['east'], trees: ['west'] },
     
