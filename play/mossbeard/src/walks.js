@@ -113,7 +113,7 @@ export const WALKS = Object.freeze({
     covers: [],
   },
   hall: {
-    start: 'front',
+    start: 'west', 
     
     
     
