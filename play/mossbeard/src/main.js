@@ -23,6 +23,7 @@ import { drawCues } from './exitCues.js';
 import { markOf, markHit } from './wayMarks.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
+import { MOTTO, readsMotto, mottoCard } from './motto.js';
 import { HeroSprite, heroFrame, heroBox, camTarget, camStep, bowMs, beatsBetween, hatOnMs, wearsHood, tookHat } from './hero.js';
 import { staffLight } from './staffLight.js';
 import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
@@ -179,7 +180,15 @@ function doAct(a) {
   if (r.ok && !cheat) writeSave(store, s);
   render();
   for (const n of newNotes(held, s.inv)) flyNote(n, a.target);
+  if (readsMotto(was.notes, s.notes)) showMotto();
   if (r.ended) setTimeout(showEnd, 2600);
+}
+
+
+function showMotto() {
+  const { card, end } = mottoCard(document);
+  $('stage').append(card);
+  setTimeout(end, MOTTO.ms);
 }
 
 

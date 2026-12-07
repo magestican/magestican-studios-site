@@ -21,6 +21,9 @@ export const PROPS = Object.freeze({
     
     prop(null, 'burrow-round-door', 512, 483, 520, 378, 270, { exit: 'hollow', way: 'door-open' }),
     
+    
+    
+    
     prop('shelf', 'spectacles', 160, 77, 845, 207, 34, { gone: ['inv:spectacles', 'gave-spectacles'] }),
     
     prop('oven', 'pie', 160, 114, 302, 386, 30, { gone: ['inv:pie', 'fed-hound'] }),
@@ -44,6 +47,14 @@ export const PROPS = Object.freeze({
   
   hollow: [
     prop('well', 'village-well', 560, 642, 640, 492, 104, { ground: true, inner: ['well-fed', 36, 70, 72, 88] }), 
+    
+    
+    
+    prop('well', 'well-root', 140, 230, 624, 448, 38, { has: 'note-root', over: 493, file: 'preview' }),
+    
+    
+    prop('stall', 'stall-sign', 140, 160, 958, 372, 34, { not: 'note:sign-oiled', squeak: true, file: 'preview' }),
+    prop('stall', 'stall-sign', 140, 160, 958, 372, 34, { has: 'note:sign-oiled', hang: true, file: 'preview' }),
     
     
     
@@ -136,7 +147,8 @@ export function drawEffects(room, flags, doc, stageW, stageH) {
 
 export const seenBy = (s) => [...s.flags, ...s.inv.map((i) => `inv:${i}`), ...(s.notes || []).map((n) => `note:${n}`)];
 
-export const propSrc = (art) => `./assets/props/${art}/${art}.webp`;
+
+export const propSrc = (art, file = art) => `./assets/props/${art}/${file}.webp`;
 
 
 export const propsIn = (room, flags, front = null) =>
@@ -147,6 +159,7 @@ export function propClasses(p, flags) {
   const c = ['mb-prop'];
   if (p.dull) c.push('mb-prop-asleep');
   if (p.hang) c.push('mb-prop-hang');
+  if (p.squeak) c.push('mb-prop-squeak');
   if (p.root) c.push('mb-prop-root');
   if (p.glow) c.push('mb-prop-lit');
   if (p.flat) c.push('mb-prop-flat');
@@ -182,7 +195,7 @@ export function drawProps(room, flags, doc, stageW, stageH, front = false) {
     if (p.glow) extra('mb-prop-glow', p.x - p.w * 0.7, p.foot - p.h * 1.25, p.w * 1.4, p.h * 0.9);
     const img = doc.createElement('img');
     img.alt = '';
-    img.src = propSrc(p.art);
+    img.src = propSrc(p.art, p.file);
     img.onerror = () => img.remove();
     img.className = propClasses(p, flags).join(' ');
     if (p.flip || p.turn) img.style.transform = `${p.turn ? `rotate(${p.turn}deg)` : ''}${p.flip ? ' scaleX(-1)' : ''}`.trim();
