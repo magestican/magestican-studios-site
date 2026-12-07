@@ -53,7 +53,7 @@ export const PLACES = Object.freeze({
     
     hall: { art: 'way-mire-hall', on: ['raft', 'over', 1], bank: [945, 468, 0.72], side: 0, life: 'settle', under: 16 }, 
   },
-  hall: { mire: { art: 'way-hall-mire', on: ['out', 'moss', 0.5], side: 26, life: 'settle' } }, 
+  hall: { mire: { art: 'way-hall-mire', on: ['out', 'west', 0.5], side: -40, life: 'settle' } }, 
   edge: {
     hollow: { art: 'way-edge-hollow', on: ['gap', 'front', 0.5], side: 0, life: 'settle' }, 
     spire: { art: 'way-edge-spire', on: ['climb', 'away', 0.3], side: -18, life: 'settle' }, 

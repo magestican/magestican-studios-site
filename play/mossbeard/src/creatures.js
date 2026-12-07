@@ -60,7 +60,7 @@ export function gullAt(t, i) {
   return { x: r.x + r.rx * Math.cos(a), y: r.y + r.ry * Math.sin(a), dir, size: 0.85 + 0.15 * Math.sin(a), turn: -8 * go * Math.cos(a), alpha: 0.9 };
 }
 
-export const LANTERN = Object.freeze([424, 320]);
+export const LANTERN = Object.freeze([250, 190]); 
 
 export const flight = (since) => (since < 0 ? 0 : soft(since / 0.9) * (1 - soft((since - 1.6) / 4)));
 export function mothAt(t, i, since = -1) {

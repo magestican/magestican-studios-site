@@ -89,10 +89,10 @@ export const PROPS = Object.freeze({
   ],
   mire: [prop('water', 'raft', 480, 358, 540, 512, 150, { float: true })],
   hall: [
-    prop('threads', 'queen-cobweb-threads', 512, 512, 650, 480, 300, { not: 'queen-free', front: true, thin: true }),
+    prop('threads', 'queen-cobweb-threads', 512, 512, 575, 440, 250, { not: 'queen-free', front: true, thin: true }), 
     
     
-    prop('note-night', 'night-note', 160, 250, 840, 300, 46, { has: 'queen-free', not: 'note-night', hang: true, note: true }),
+    prop('note-night', 'night-note', 160, 250, 760, 335, 46, { has: 'queen-free', not: 'note-night', hang: true, note: true }), 
   ],
   edge: [
     

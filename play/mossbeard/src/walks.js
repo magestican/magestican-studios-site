@@ -113,20 +113,18 @@ export const WALKS = Object.freeze({
     covers: [],
   },
   hall: {
-    start: 'root',
+    start: 'front',
+    
+    
+    
     pts: {
-      out: far(62, 402, 0.56), moss: far(120, 440, 0.7), west: far(170, 484, 0.86), root: far(310, 498, 0.9), turn: far(500, 478, 0.87),
-      stairfoot: far(545, 515, 0.97), front: far(570, 532, 1.02), east: far(720, 528, 1), stair: far(452, 446, 0.74), porch: far(428, 406, 0.58),
-      path: far(800, 486, 0.86), arch: far(856, 446, 0.64), light: far(850, 428, 0.5),
+      out: far(70, 530, 1), west: far(220, 524, 0.97), front: far(380, 530, 1), foot: far(470, 506, 0.9), east: far(700, 526, 0.97),
+      stair: far(415, 462, 0.62), porch: far(415, 426, 0.5),
     },
-    ways: [['out', 'moss'], ['moss', 'west'], ['west', 'root'], ['root', 'turn'], ['turn', 'stairfoot'], ['stairfoot', 'front'], ['front', 'east'],
-      ['turn', 'stair'], ['stair', 'porch'], ['east', 'path'], ['path', 'arch'], ['arch', 'light']],
-    spots: { queen: ['stair', 'arch'], threads: ['stair', 'arch'], 'note-night': ['arch'] },
-    exits: { mire: { at: 'out', into: 'root' } },
-    covers: [
-      { y: 540, poly: [[248, 562], [300, 528], [340, 508], [390, 486], [430, 470], [470, 464], [486, 474], [484, 486], [440, 494], [400, 508], [360, 535], [330, 562]] },
-      { y: 520, poly: [[0, 440], [40, 436], [95, 446], [128, 466], [148, 490], [158, 520], [150, 562], [0, 562]] },
-    ],
+    ways: [['out', 'west'], ['west', 'front'], ['front', 'foot'], ['foot', 'east'], ['front', 'east'], ['foot', 'stair'], ['stair', 'porch']],
+    spots: { queen: ['stair'], threads: ['stair'], 'note-night': ['east'] },
+    exits: { mire: { at: 'out', into: 'west' } },
+    covers: [],
   },
   edge: {
     start: 'mid', 

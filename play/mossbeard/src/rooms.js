@@ -94,11 +94,14 @@ export const ROOMS_LAYOUT = Object.freeze({
   },
   hall: {
     hotspots: {
-      queen: rect(530, 130, 240, 190),
-      threads: rect(530, 322, 240, 118),
-      'note-night': rect(785, 205, 110, 130), 
+      
+      
+      
+      queen: rect(455, 160, 240, 145),
+      threads: rect(455, 305, 240, 125), 
+      'note-night': rect(715, 255, 90, 110), 
     },
-    exits: { mire: rect(0, 150, 70, 350) },
+    exits: { mire: rect(0, 420, 90, 142) }, 
   },
   edge: {
     hotspots: {
@@ -134,7 +137,7 @@ export const NPCS = Object.freeze({
   wood: [npc('hound', 'bramble_hound', 640, 697, 780, 446, 300, true)],
   bridge: [npc('grimbold', 'grimbold', 640, 696, 640, 458, 200, true)], 
   mire: [npc('gulp', 'old_gulp', 640, 664, 640, 405, 136, true)],
-  hall: [npc('queen', 'moth_queen', 640, 659, 650, 440, 310)],
+  hall: [npc('queen', 'moth_queen', 640, 659, 575, 424, 259)], 
 });
 
 
