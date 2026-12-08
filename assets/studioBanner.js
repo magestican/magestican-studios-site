@@ -224,6 +224,9 @@ export async function mountStudioBanner(doc = globalThis.document) {
 
 
 if (typeof document !== 'undefined') {
+  
+  
+  import('./overlayHistory.js').then((m) => m.installOverlayHistory()).catch(() => {});
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => { mountStudioBanner(); });
   } else {
