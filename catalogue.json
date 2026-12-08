@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "92b5930b-20261207T094848Z",
+ "buildId": "7ed4ffe2-20261208T102845Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1026,7 +1026,7 @@
    "ageNote": null,
    "order": 33,
    "addedAt": "2026-11-24",
-   "bytes": 12287837
+   "bytes": 12288456
   },
   {
    "id": "ringtitans",
@@ -1123,7 +1123,7 @@
    "ageNote": null,
    "order": 36,
    "addedAt": "2026-12-04",
-   "bytes": 69694702
+   "bytes": 69841060
   },
   {
    "id": "farmy-five",

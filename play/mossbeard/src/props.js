@@ -50,6 +50,10 @@ export const PROPS = Object.freeze({
     
     
     
+    prop('signpost', 'fork-signpost', 240, 372, 536, 494, 78, { ground: true, file: 'preview' }),
+    
+    
+    
     prop('well', 'well-root', 140, 230, 624, 448, 38, { has: 'note-root', over: 493, file: 'preview' }),
     
     

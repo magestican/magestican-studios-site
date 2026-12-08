@@ -70,7 +70,7 @@ export const WAYS = Object.freeze([
 
 export const HOTSPOTS = Object.freeze({
   burrow: ['hook', 'stool', 'shelf', 'oven', 'candle'], 
-  hollow: ['burdock', 'stall', 'thistledown', 'well', 'spire-view', 'children', 'emberwing', 'pots'],
+  hollow: ['burdock', 'stall', 'thistledown', 'well', 'signpost', 'spire-view', 'children', 'emberwing', 'pots'],
   wood: ['hound', 'stump', 'leaves', 'trees'],
   bridge: ['grimbold', 'shield', 'gorge'],
   mire: ['lantern', 'gulp', 'lumen', 'water'],
@@ -84,7 +84,7 @@ export const HOTSPOTS = Object.freeze({
 
 export const HAND = Object.freeze({
   burrow: { hook: 'take', stool: 'push', shelf: 'take', oven: 'take', candle: 'light' },
-  hollow: { burdock: 'talkTo', stall: 'poke', thistledown: 'talkTo', well: 'dropPebble', 'spire-view': 'climb', children: 'talkTo', emberwing: 'reachFor', pots: 'take' },
+  hollow: { burdock: 'talkTo', stall: 'poke', thistledown: 'talkTo', well: 'dropPebble', signpost: 'pat', 'spire-view': 'climb', children: 'talkTo', emberwing: 'reachFor', pots: 'take' },
   wood: { hound: 'pat', stump: 'take', leaves: 'take', trees: 'hug' },
   bridge: { grimbold: 'talkTo', shield: 'pull', gorge: 'jump' },
   mire: { lantern: 'tap', gulp: 'talkTo', lumen: 'bowTo', water: 'touch' },

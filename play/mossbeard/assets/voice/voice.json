@@ -320,6 +320,16 @@
    "ms": 4525,
    "text": "I drop a pebble. Clack. Nothing down there but dust."
   },
+  "look-hollow-signpost-1": {
+   "file": "look-hollow-signpost-1.m4a",
+   "ms": 11660,
+   "text": "The signpost. West, my Burrow. East, the Wood. Up the street, the Edge. Down the steps, the Bridge and the Mire."
+  },
+  "use-hollow-signpost-1": {
+   "file": "use-hollow-signpost-1.m4a",
+   "ms": 5787,
+   "text": "I pat the old signpost. It has pointed the right way since before my beard went grey."
+  },
   "button-well-1": {
    "file": "button-well-1.m4a",
    "ms": 5635,

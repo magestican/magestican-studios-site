@@ -347,6 +347,18 @@ export const LINES = Object.freeze({
    "text": "I drop a pebble. Clack. Nothing down there but dust."
   }
  ],
+ "look-hollow-signpost": [
+  {
+   "who": "mossbeard",
+   "text": "The signpost. West, my Burrow. East, the Wood. Up the street, the Edge. Down the steps, the Bridge and the Mire."
+  }
+ ],
+ "use-hollow-signpost": [
+  {
+   "who": "mossbeard",
+   "text": "I pat the old signpost. It has pointed the right way since before my beard went grey."
+  }
+ ],
  "button-well": [
   {
    "who": "mossbeard",

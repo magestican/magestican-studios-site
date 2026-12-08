@@ -55,7 +55,7 @@ export const WALKS = Object.freeze({
       ['front', 'road'], ['quay', 'road'], ['road', 'square'], ['square', 'street'], ['street', 'away'],
       ['tip', 'east'], ['east', 'woods']],
     spots: {
-      burdock: ['west'], stall: ['east'], thistledown: ['east'], well: ['road'], 'spire-view': ['front', 'street'],
+      burdock: ['west'], stall: ['east'], thistledown: ['east'], well: ['road'], signpost: ['front', 'road'], 'spire-view': ['front', 'street'],
       children: ['square'], emberwing: ['east'], pots: ['west'],
     },
     exits: {
