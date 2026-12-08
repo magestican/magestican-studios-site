@@ -10,6 +10,8 @@ import { musicFor } from './music.js';
 import { createRace, stepRace, standings, PHASE, surfaceFor } from './race.js';
 import { createTyres, stepTyres, TYRE_LOOPS } from './surfaceFeel.js';
 import { loadModels, createView, LIVERIES } from './render.js';
+import { disposeModels } from './sceneDispose.js';
+import { createSound } from './sound.js';
 import { minimapModel, drawMinimap, wetRuns } from './minimap.js';
 import { minimapSize } from '../../../web-engine/kart/minimap.js';
 import { PICKUPS } from '../../../web-engine/rc/pickups.js';
@@ -145,46 +147,44 @@ host.appendChild(canvas);
 
 
 
-const SFX = {};
+
+
+
+const sound = createSound();
 let muted = settings.muted;
 function sfx(name, volume = 0.7, dir = 'sfx') {
   if (muted) return;
-  try {
-    const a = (SFX[`${dir}/${name}`] ??= new Audio(`./assets/${dir}/${name}.wav`)).cloneNode();
-    a.volume = volume;
-    a.play().catch(() => {});
-  } catch {  }
+  sound.play(`${dir}/${name}`, volume);
+}
+
+
+for (const p of [...TYRE_LOOPS, 'motor', 'skid', 'skidRug', 'skidLawn', 'skidSand', 'bump', 'hop', 'fall', 'countdown',
+  'go', 'lap', 'finalLap', 'finish', 'pickup', 'pickup_2'].map((n) => `sfx/${n}`)
+  .concat(['tap', 'open', 'back', 'toggleOn', 'toggleOff'].map((n) => `ui/${n}`))) sound.load(p);
+
+for (const ev of ['pointerdown', 'touchend', 'keydown']) {
+  addEventListener(ev, () => { if (sound.context?.state !== 'running') sound.unlock(); }, { capture: true, passive: true });
 }
 
 
 
 
 
-const LOOPS = {};
 const TYRE_VOL = 0.5;
 const MOTOR_VOL = 0.2;
 const tyres = createTyres();
-function loopAudio(name) {
-  return (LOOPS[name] ??= Object.assign(new Audio(`./assets/sfx/${name}.wav`), { loop: true, volume: 0, preservesPitch: false }));
-}
-function setLoop(name, volume, rate) {
-  const a = loopAudio(name);
-  const v = Math.max(0, Math.min(1, volume));
-  
-  if (Math.abs(a.volume - v) > 0.005) a.volume = v;
-  if (Math.abs(a.playbackRate - rate) > 0.005) a.playbackRate = rate;
-  if (volume > 0 && a.paused) a.play().catch(() => {});
-  else if (volume <= 0 && !a.paused) a.pause();
-}
+let loopsOn = false;
 function carSound(dt, focusId) {
   const r = running && !paused && !muted && screen === 'race' ? race.racers.find((x) => x.id === focusId) : null;
   try {
-    if (!r) { for (const a of Object.values(LOOPS)) if (!a.paused) a.pause(); return; }
+    if (!r) { if (loopsOn) { sound.stopLoops(); loopsOn = false; } return; }
+    loopsOn = true;
     const surf = surfaceFor(race.track, r.kart);
     const air = surf.gap || r.kart.y - surf.groundY > toSim(0.015);
     const mix = stepTyres(tyres, { surface: surf.name, kart: r.kart, air, dt });
-    for (const name of TYRE_LOOPS) setLoop(name, mix.gains[name] * TYRE_VOL, mix.rate);
-    setLoop('motor', MOTOR_VOL, mix.motorRate);
+    
+    for (const name of TYRE_LOOPS) sound.loop(name, mix.gains[name] * TYRE_VOL, mix.rate);
+    sound.loop('motor', MOTOR_VOL, mix.motorRate);
     if (mix.skid) sfx(mix.skid, 0.45);
   } catch {  }
 }
@@ -309,6 +309,7 @@ function readInput() {
 
 
 let models = null;
+let oldModels = null; 
 let race = null;
 let view = null;
 let running = false;
@@ -401,8 +402,13 @@ function newRace({ attract = false, cars = null, laps = opts.laps, seed } = {}) 
   race.me = me;
   const old = view;
   
-  view = createView(canvas, race, models, old ? { quality: { ...old.quality, pixelRatio: old.scaler.ratio } } : {});
-  if (old) old.renderer.dispose();
+  
+  
+  
+  view = createView(canvas, race, models, old ? { quality: { ...old.quality, pixelRatio: old.scaler.ratio }, renderer: old.renderer } : {});
+  if (old) old.dispose();
+  if (oldModels && oldModels !== models) { disposeModels(oldModels); }
+  oldModels = models;
   resize();
   lastBeat = null;
   acc = 0;

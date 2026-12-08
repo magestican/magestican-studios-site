@@ -20,6 +20,8 @@ import { KINDS } from '../../../web-engine/rc/props.js';
 import { buildItems } from './renderItems.js';
 import { qualityFor, createScaler } from './quality.js';
 import { mergeStatic } from './staticMerge.js';
+import { disposeScene, sharedOf } from './sceneDispose.js';
+import { liteMaterials, blobShadow, BLOB } from './phoneLook.js';
 import { createSuspension, stepSuspension, bodyScale, createShake, addShake, stepShake } from './carFeel.js';
 import { createAttitude, stepAttitude, createSparks, emitSparks, stepSparks, SPARKS } from './carAttitude.js';
 
@@ -80,12 +82,15 @@ const coarsePointer = () => typeof matchMedia === 'function' && matchMedia('(poi
 
 
 
-export function createView(canvas, race, models, { quality = qualityFor({ coarse: coarsePointer(), dpr: window.devicePixelRatio || 1 }) } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality.antialias, powerPreference: 'high-performance' });
+
+
+export function createView(canvas, race, models, { quality = qualityFor({ coarse: coarsePointer(), dpr: window.devicePixelRatio || 1 }), renderer: reuse = null } = {}) {
+  const renderer = reuse ?? new THREE.WebGLRenderer({ canvas, antialias: quality.antialias, powerPreference: 'high-performance' });
   renderer.setPixelRatio(quality.pixelRatio);
   const scaler = createScaler(quality);
   let lastNow = 0;
-  renderer.shadowMap.enabled = true;
+  
+  renderer.shadowMap.enabled = quality.shadows !== false;
   
   renderer.shadowMap.autoUpdate = (quality.shadowEvery ?? 1) <= 1;
   let frameNo = 0;
@@ -105,7 +110,7 @@ export function createView(canvas, race, models, { quality = qualityFor({ coarse
 
   scene.add(new THREE.HemisphereLight(0xfff6e8, 0xb59a7a, 1.4));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-  sun.castShadow = true;
+  sun.castShadow = quality.shadows !== false;
   sun.shadow.mapSize.set(quality.shadowMap, quality.shadowMap);
   const sc = sun.shadow.camera;
   sc.left = -3; sc.right = 3; sc.top = 3; sc.bottom = -3; sc.near = 0.1; sc.far = 12;
@@ -125,12 +130,27 @@ export function createView(canvas, race, models, { quality = qualityFor({ coarse
   
   if (!quality.propShadows) still.traverse((o) => { if (o.isMesh) o.castShadow = false; });
   
+  const lite = quality.lite ? new Map() : null;
+  if (lite) liteMaterials(THREE, still, lite);
+  
   
   const merged = /[?&]merge=off/.test(globalThis.location?.search ?? '') ? null : mergeStatic(THREE, still);
   const cars = buildCars(scene, race, models);
   const loose = buildLoose(scene, race, models);
   const items = buildItems(scene, race, models);
   const sparks = buildSparks(scene);
+  
+  const blobs = [];
+  if (lite) {
+    liteMaterials(THREE, scene, lite);
+    const geo = new THREE.CircleGeometry(1, 20);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: BLOB.opacity, depthWrite: false });
+    for (const c of cars) {
+      const b = blobShadow(THREE, geo, mat, models.get(`car_${c.body}`).box);
+      scene.add(b.mesh);
+      blobs.push(b);
+    }
+  }
   
   const warm = items.warm();
   renderer.compile(scene, camera);
@@ -174,6 +194,7 @@ export function createView(canvas, race, models, { quality = qualityFor({ coarse
       
       if (c.susp.landed) emitSparks(sparks.pool, { x: m(k.x), y: m(k.y), z: m(k.z), heading: k.heading, impact: c.susp.landed });
     }
+    for (let i = 0; i < blobs.length; i += 1) blobs[i].place(cars[i].obj);
     sparks.draw(dt);
     drawLoose(loose, race);
     items.draw(race.clock);
@@ -224,7 +245,15 @@ export function createView(canvas, race, models, { quality = qualityFor({ coarse
     renderer.render(scene, camera);
   }
 
-  return { renderer, scene, camera, resize, draw, cars, quality, scaler, merged, shake: (amount) => addShake(shake, amount) };
+  
+  
+  function dispose() {
+    const freed = disposeScene(scene, sharedOf(models));
+    renderer.renderLists.dispose();
+    return freed;
+  }
+
+  return { renderer, scene, camera, resize, draw, dispose, cars, quality, scaler, merged, shake: (amount) => addShake(shake, amount) };
 }
 
 

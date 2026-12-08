@@ -19,10 +19,12 @@
 export function qualityFor({ coarse = false, dpr = 1 } = {}) {
   if (coarse) {
     return { tier: 'phone', pixelRatio: Math.min(dpr, 1), maxPixelRatio: Math.min(dpr, 1.5), minPixelRatio: 0.5,
-      antialias: false, shadowMap: 1024, softShadows: false, propShadows: false, shadowEvery: 2 };
+      antialias: false, shadowMap: 1024, softShadows: false, propShadows: false, shadowEvery: 2,
+      
+      lite: true, shadows: false };
   }
   return { tier: 'desktop', pixelRatio: Math.min(dpr, 2), maxPixelRatio: Math.min(dpr, 2), minPixelRatio: 0.75,
-    antialias: true, shadowMap: 2048, softShadows: true, propShadows: true, shadowEvery: 1 };
+    antialias: true, shadowMap: 2048, softShadows: true, propShadows: true, shadowEvery: 1, lite: false, shadows: true };
 }
 
 

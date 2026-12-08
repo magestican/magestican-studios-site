@@ -11,7 +11,9 @@
 
 export const SWIPE_PX = 22;
 export const TAP_MS = 300;
-export const LEAD_MS = TAP_MS; 
+
+
+export const LEAD_MS = 500;
 
 
 

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "7ed4ffe2-20261208T102845Z",
+ "buildId": "b6d99ca1-20261208T105132Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -994,7 +994,7 @@
    "ageNote": null,
    "order": 32,
    "addedAt": "2026-11-19",
-   "bytes": 9174966
+   "bytes": 9182523
   },
   {
    "id": "glimmercoil",
@@ -1026,7 +1026,7 @@
    "ageNote": null,
    "order": 33,
    "addedAt": "2026-11-24",
-   "bytes": 12288456
+   "bytes": 12288454
   },
   {
    "id": "ringtitans",
