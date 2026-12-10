@@ -91,26 +91,15 @@ export const cueSrc = (art) => `./assets/exits/${art}/${art}.webp`;
 
 
 
+
+
+
+
 export function drawCues(room, doc, stageW, stageH, guide = null, shut = []) {
   const pct = (v, of) => `${(v / of) * 100}%`;
   return Object.entries(CUES[room] ?? {}).flatMap(([to, c]) => {
-    const z = String(Math.round(c.foot));
-    const shadow = doc.createElement('div');
-    shadow.className = 'mb-cue-shadow';
-    const sw = c.w * 1.15;
-    const sh = Math.max(c.h * 0.16, 4);
-    Object.assign(shadow.style, { left: pct(c.x - sw / 2, stageW), top: pct(c.foot - sh * 0.6, stageH), width: pct(sw, stageW),
-      height: pct(sh, stageH), zIndex: z });
-    const img = doc.createElement('img');
-    img.alt = '';
-    img.src = cueSrc(c.art);
-    img.onerror = () => { img.remove(); shadow.remove(); };
     const closed = shut.includes(to);
-    img.className = closed ? 'mb-cue mb-cue-shut' : `mb-cue mb-cue-${c.life}`;
-    Object.assign(img.style, { left: pct(c.x - c.w / 2, stageW), top: pct(c.foot - c.h, stageH), width: pct(c.w, stageW),
-      height: pct(c.h, stageH), zIndex: z });
-    img.dataset.to = to;
-    const own = [shadow, img];
+    const own = [];
     if (!closed) {
       const pool = doc.createElement('div');
       pool.className = 'mb-way-pool';
