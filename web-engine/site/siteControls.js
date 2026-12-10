@@ -277,6 +277,16 @@ const CSS = `
   .mg-screen[data-side="right"] .mg-screen-menu { right: 36px; }
 }
 @media print { .mg-screen { display: none; } }
+/* DOCKED in a page header ([data-mg-dock], the studio site's header row): an ordinary header icon button whose menu
+   drops down under it. magestican-ux UX-07: on the studio pages the floating tab sat over the banner and the cards. */
+.mg-screen[data-docked="1"] { position: relative; left: auto; right: auto; top: auto; z-index: 50; }
+.mg-screen[data-docked="1"] .mg-screen-tab,
+.mg-screen[data-docked="1"][data-open="1"] .mg-screen-tab {
+  width: 40px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: currentColor; opacity: 1;
+}
+.mg-screen[data-docked="1"] .mg-screen-tab:hover { background: rgba(127,127,127,0.16); }
+.mg-screen[data-docked="1"] .mg-screen-tab svg { width: 20px; height: 20px; }
+.mg-screen[data-docked="1"] .mg-screen-menu { left: auto; right: 0; top: calc(100% + 8px); bottom: auto; }
 `;
 
 const ICONS = {
@@ -310,6 +320,22 @@ export function applyCss(doc, win, css) {
   style.textContent = css;
   doc.head.appendChild(style);
   return 'style';
+}
+
+
+
+
+
+
+export function placeHost(doc, host) {
+  const dock = doc.querySelector('[data-mg-dock]');
+  if (dock) {
+    host.dataset.docked = '1';
+    dock.insertBefore(host, dock.firstChild);
+    return 'docked';
+  }
+  doc.body.appendChild(host);
+  return 'floating';
 }
 
 
@@ -432,7 +458,9 @@ export function mountSiteControls({ doc = document, win = window } = {}) {
     if (host.dataset.open === '1') render();
   });
 
-  doc.body.appendChild(host);
+  
+  
+  placeHost(doc, host);
 
   
   
@@ -458,7 +486,7 @@ export function mountSiteControls({ doc = document, win = window } = {}) {
   const gutter = () => Number(doc.documentElement.dataset.mgGutter) || 0;
   let slot = null;
   const place = (force) => {
-    if (host.dataset.open === '1') return;
+    if (host.dataset.open === '1' || host.dataset.docked === '1') return;
     const obs = obstacles();
     if (!force && slot && pickSlot([slot], obs).area === 0) return;   
     const g = gutter();

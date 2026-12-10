@@ -40,6 +40,8 @@
 
 
 
+import { headerTools } from './headerDock.js';
+
 const MUSIC_SRC = '/play/shared/audio/lofi.js';
 const MUSIC_BTN_SRC = '/play/shared/ui/musicButton.js';
 const LIVE_SRC = '/play/shared/ui/liveBadge.js';
@@ -94,6 +96,13 @@ const CSS = `
      44 px left - the only layout shift on the home page (CLS 0.001, 2026-10-16). */
   min-width: 48px; min-height: 44px;
 }
+/* THE DOCK ORDER (headerDock.js): what's new, the leaderboard flag, the screen menu, then music and the live badge. */
+.site-header .studio-tools > .mg-news-btn { order: 1; }
+.site-header .studio-tools > .tblb-btn { order: 2; }
+.site-header .studio-tools > .mg-screen { order: 3; }
+.site-header .studio-tools > .device-qr-summon { order: 3; }
+.site-header .studio-tools > .studio-music { order: 4; }
+.site-header .studio-tools > .studio-live { order: 5; }
 .site-header .studio-music {
   display: inline-flex; align-items: center; justify-content: center;
   width: 48px; height: 44px; padding: 0;
@@ -146,6 +155,14 @@ const CSS = `
   .site-header .studio-music { width: 40px; }
   .site-header .studio-tools { min-width: 40px; }
 }
+/* THE DOCK ON NARROW PHONES (2026-12-10): brand, language, bell, flag, screen and music fit 320 px with 20 px to
+   spare (measured), but not with the live badge too. While somebody is live, under 400 px, the docked buttons
+   narrow to 36 px and the leaderboard flag steps out (it is Splatbarn's board, one tap away on Splatbarn's page). */
+@media (max-width: 400px) {
+  .site-header .studio-tools > .mg-news-btn, .site-header .studio-tools > .mg-screen .mg-screen-tab,
+  .site-header .studio-tools > .tblb-btn { width: 36px; min-width: 36px; }
+  .site-header .studio-tools:has(> .studio-live[data-live="1"]) > .tblb-btn { display: none; }
+}
 `;
 
 const NOTE_SVG = `
@@ -170,19 +187,19 @@ const NOTE_SVG = `
 export async function mountStudioBanner(doc = globalThis.document) {
   const header = doc?.querySelector?.('.site-header');
   if (!header) return null;
-  if (header.querySelector('.studio-tools')) return null;   
+  if (header.querySelector('#music-btn') || doc.getElementById('studio-banner-css')) return null;   
 
   const style = doc.createElement('style');
   style.id = 'studio-banner-css';
   style.textContent = CSS;
   doc.head.appendChild(style);
 
-  const tools = doc.createElement('div');
-  tools.className = 'studio-tools';
   
   
   
-  header.appendChild(tools);
+  
+  
+  const tools = headerTools(doc);
 
   
   

@@ -184,14 +184,22 @@ function startReveal() {
     for (const el of targets) el.classList.add('is-in');
     return;
   }
+  
+  
+  
+  
+  const firstScreen = window.innerHeight;
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       entry.target.classList.add('is-in');
       io.unobserve(entry.target);
     }
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-  for (const el of targets) io.observe(el);
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+  for (const el of targets) {
+    if (el.getBoundingClientRect().top < firstScreen) el.classList.add('is-in');
+    else io.observe(el);
+  }
 }
 
 

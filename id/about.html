@@ -66,7 +66,7 @@
   }
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=3c5e4d87-20261209T232547Z">
+  <link rel="stylesheet" href="/styles.css?v=3bf28d84-20261210T050051Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -168,16 +168,17 @@
     <nav class="mg-network" aria-label="Situs Magestican Studios"><a href="/sites.html">Semua situs kami</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=3c5e4d87-20261209T232547Z"></script>
-  <script type="module" src="/assets/contact-form.js?v=3c5e4d87-20261209T232547Z"></script>
+  <script type="module" src="/assets/site.js?v=3bf28d84-20261210T050051Z"></script>
+  <script type="module" src="/assets/contact-form.js?v=3bf28d84-20261210T050051Z"></script>
 
 
   <script type="module">
     import { startVersionChecker } from '/web-engine/updater/versionChecker.js';
     import { mountDeviceQr } from '/web-engine/ui/deviceQr.js';
+    import { headerTools } from '/assets/headerDock.js';
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     startVersionChecker();
-    mountDeviceQr({ label: 'Open this page on your phone' });
+    mountDeviceQr({ label: 'Open this page on your phone', host: headerTools(document) });
     initAnalytics({ page: 'id-about' });
     trackPlayClicks();
   </script>
@@ -193,6 +194,6 @@
     }
   </script>
   <p class="lang-note">Halaman ini berbahasa Indonesia. Gimnya sendiri berbahasa Inggris; catur, dam, dan ludo hampir tidak memiliki teks.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=3c5e4d87-20261209T232547Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=3bf28d84-20261210T050051Z"></script>
 </body>
 </html>

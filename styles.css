@@ -1333,6 +1333,23 @@ body .device-qr-summon {
 
 
 
+@media (max-width: 560px) {
+  .hero-band .breadcrumb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px; }
+  
+  .hero h1 { font-size: clamp(24px, 6.6vw, 28px); line-height: 1.15; margin-bottom: 12px; padding-right: 0; max-width: none; }
+  .hero-band .lede { margin-bottom: 14px; }
+  .hero-facts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)) 12px 0;
+    padding: 0 var(--gutter) 2px 0; }
+  .hero-facts::-webkit-scrollbar { display: none; }
+  .hero-facts li { flex: 0 0 auto; white-space: nowrap; }
+  .hero-inner { padding-bottom: 44px; }
+}
+
+
+
+
+
+
 
 
 

@@ -16,8 +16,15 @@
 
 
 import { NEWS } from './news-feed.mjs';
+import { headerTools } from './headerDock.js';
 
 const SEEN_KEY = 'magestican.news.seen.v1';
+
+
+
+const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+  + 'stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/>'
+  + '<path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 
 
 
@@ -77,6 +84,17 @@ body .device-qr-card,body .device-qr-summon{bottom:calc(max(16px,env(safe-area-i
 .mg-news-list a,.mg-news-list span{font:400 15px/1.45 var(--sans,system-ui,sans-serif);color:inherit}
 .mg-news-list a{text-decoration:underline;text-decoration-color:var(--gold-deep,#d9a92f);text-underline-offset:3px}
 .mg-news-spacer{height:76px}
+.mg-news-btn.is-docked{position:relative;right:auto;bottom:auto;z-index:auto;min-height:44px;padding:0 12px;gap:6px;
+  background:transparent;color:inherit;border:1px solid rgba(127,127,127,.42);box-shadow:none;font-size:15px}
+.mg-news-btn.is-docked:hover{background:rgba(127,127,127,.16)}
+.mg-news-btn.is-docked svg{display:none;width:20px;height:20px}
+.mg-news-panel.is-docked{bottom:auto;top:72px}
+@media (max-width:560px){
+  .mg-news-btn.is-docked{width:44px;padding:0;justify-content:center;border-color:transparent}
+  .mg-news-btn.is-docked .mg-news-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .mg-news-btn.is-docked svg{display:block}
+  .mg-news-btn.is-docked .mg-news-dot{position:absolute;top:8px;right:6px}
+}
 `;
 
 function day(at) {
@@ -105,9 +123,17 @@ export function mountNews(doc = document, news = NEWS) {
   const btn = el('button', { type: 'button', class: 'mg-news-btn', 'aria-expanded': 'false', 'aria-controls': 'mg-news-panel' });
   const dot = el('span', { class: 'mg-news-dot', 'aria-hidden': 'true' });
   dot.hidden = seen === stamp;
-  btn.append(dot, el('span', {}, open));
+  btn.append(dot, el('span', { class: 'mg-news-label' }, open));
+  
+  
+  const tools = headerTools(doc);
+  if (tools) {
+    btn.classList.add('is-docked');
+    btn.setAttribute('aria-label', open);
+    btn.insertAdjacentHTML('afterbegin', BELL);
+  }
 
-  const panel = el('section', { id: 'mg-news-panel', class: 'mg-news-panel', 'aria-label': open, lang: 'en', tabindex: '-1' });
+  const panel = el('section', { id: 'mg-news-panel', class: tools ? 'mg-news-panel is-docked' : 'mg-news-panel','aria-label': open, lang: 'en', tabindex: '-1' });
   panel.hidden = true;
   const head = el('div', { class: 'mg-news-head' });
   const h = el('h2', {}, open);
@@ -131,6 +157,11 @@ export function mountNews(doc = document, news = NEWS) {
   }
 
   const setOpen = (on) => {
+    if (on && tools) {
+      
+      const hdr = tools.closest('.site-header');
+      if (hdr) panel.style.top = `${Math.round(hdr.getBoundingClientRect().bottom) + 8}px`;
+    }
     panel.hidden = !on;
     btn.setAttribute('aria-expanded', String(on));
     if (on) {
@@ -150,7 +181,12 @@ export function mountNews(doc = document, news = NEWS) {
     if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) setOpen(false);
   });
 
-  doc.body.append(spacer, panel, btn);
+  if (tools) {
+    tools.append(btn);
+    doc.body.append(panel);
+  } else {
+    doc.body.append(spacer, panel, btn);
+  }
   return { btn, panel, setOpen };
 }
 

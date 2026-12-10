@@ -116,6 +116,24 @@ export const FLAG_GLYPH = '\u{1F6A9}';
 
 
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+export function flagIcon(doc) {
+  const svg = doc.createElementNS(SVG_NS, 'svg');
+  const attrs = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2',
+    'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' };
+  for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);
+  const pole = doc.createElementNS(SVG_NS, 'path');
+  pole.setAttribute('d', 'M5 21V4');
+  const cloth = doc.createElementNS(SVG_NS, 'path');
+  cloth.setAttribute('d', 'M5 4h12l-2.5 4L17 12H5');
+  cloth.setAttribute('fill', '#c8402e');
+  svg.appendChild(pole);
+  svg.appendChild(cloth);
+  return svg;
+}
+
+
+
 
 
 
@@ -478,6 +496,14 @@ export const LEADERBOARD_STYLES = `
   left: max(10px, env(safe-area-inset-left));
   top: calc(max(10px, env(safe-area-inset-top)) + 52px);
 }
+/* Docked in a header row (btnHost): an ordinary header icon button. */
+.tblb-btn.tblb-btn-dock {
+  position: relative; z-index: auto;
+  width: 40px; height: 44px; min-width: 40px; min-height: 44px;
+  border: 0; border-radius: 8px; background: transparent; color: inherit; box-shadow: none;
+}
+.tblb-btn.tblb-btn-dock:hover { background: rgba(127,127,127,0.16); }
+.tblb-btn.tblb-btn-dock svg { width: 20px; height: 20px; display: block; }
 /* The studio site has no HUD to dodge, so the button sits bottom-right where a
    help bubble normally lives and nothing else is anchored. */
 .tblb-btn-site {
@@ -513,7 +539,7 @@ export const LEADERBOARD_STYLES = `
 }
 .tblb-chip-site { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 60px); }
 .tblb-chip-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.tblb-chip-title { font: 800 11px/1 system-ui, sans-serif; letter-spacing: 0.14em; color: #f4c95d; }
+.tblb-chip-title { font: 800 12px/1 system-ui, sans-serif; letter-spacing: 0.12em; color: #f4c95d; }
 .tblb-badge {
   font: 800 9px/1 system-ui, sans-serif; letter-spacing: 0.12em;
   color: #0f1420; background: #9fb2c8; border-radius: 999px; padding: 3px 7px;
@@ -655,6 +681,8 @@ export function mountLeaderboard({
   
   
   mountInto = null,
+  
+  btnHost = null,
   doc = (typeof document !== 'undefined' ? document : null),
   place = 'site',
   showChip = true,
@@ -675,11 +703,19 @@ export function mountLeaderboard({
 
   const btn = doc.createElement('button');
   btn.setAttribute('type', 'button');
-  btn.setAttribute('class', `tblb-btn tblb-btn-${place === 'game' ? 'game' : 'site'}`);
   btn.setAttribute('aria-label', 'Open the all-time leaderboard');
   btn.setAttribute('title', 'All-time leaderboard');
-  btn.textContent = FLAG_GLYPH;
-  doc.body.appendChild(btn);
+  if (btnHost) {
+    
+    
+    btn.setAttribute('class', 'tblb-btn tblb-btn-dock');
+    btn.appendChild(flagIcon(doc));
+    btnHost.appendChild(btn);
+  } else {
+    btn.setAttribute('class', `tblb-btn tblb-btn-${place === 'game' ? 'game' : 'site'}`);
+    btn.textContent = FLAG_GLYPH;
+    doc.body.appendChild(btn);
+  }
 
   const chipHost = doc.createElement('div');
   chipHost.setAttribute('class', 'tblb-chip-host');

@@ -1175,7 +1175,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=3c5e4d87-20261209T232547Z">
+  <link rel="stylesheet" href="/styles.css?v=3bf28d84-20261210T050051Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   
 
@@ -1621,14 +1621,15 @@
     
   </footer>
 
-  <script type="module" src="/assets/site.js?v=3c5e4d87-20261209T232547Z"></script>
-  <script type="module" src="/assets/portal.js?v=3c5e4d87-20261209T232547Z"></script>
+  <script type="module" src="/assets/site.js?v=3bf28d84-20261210T050051Z"></script>
+  <script type="module" src="/assets/portal.js?v=3bf28d84-20261210T050051Z"></script>
 
   
 
   <script type="module">
     import { startVersionChecker } from '/web-engine/updater/versionChecker.js';
     import { mountDeviceQr } from '/web-engine/ui/deviceQr.js';
+    import { headerTools } from '/assets/headerDock.js';
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     import { mountSupportLink } from '/web-engine/support/support.js';
     import { mountLeaderboard } from '/web-engine/ui/leaderboardPanel.js';
@@ -1637,7 +1638,7 @@
     mountLiveStrip({ host: document.getElementById('live-now') });
     mountOfflinePack(document.getElementById('offline-pack'));
     startVersionChecker();
-    mountDeviceQr({ label: 'Open on your phone' });
+    mountDeviceQr({ label: 'Open on your phone', host: headerTools(document) });
     
     
     mountSupportLink(document.getElementById('support-slot'));
@@ -1651,7 +1652,7 @@
     
     
     
-    mountLeaderboard({ place: 'site', showChip: false });
+    mountLeaderboard({ place: 'site', showChip: false, btnHost: headerTools(document) });
   </script>
   <script>
     
@@ -1665,6 +1666,6 @@
     }
   </script>
   <p class="lang-note">Trang này bằng tiếng Việt. Bản thân các trò chơi bằng tiếng Anh; cờ vua, cờ đam và cờ cá ngựa hầu như không có chữ.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=3c5e4d87-20261209T232547Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=3bf28d84-20261210T050051Z"></script>
 </body>
 </html>

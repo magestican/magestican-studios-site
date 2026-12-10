@@ -11,6 +11,11 @@
 
 const DESKTOP_MIN_WIDTH = 900;   
 
+
+const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+  + 'stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2"/>'
+  + '<path d="M11 18.5h2"/></svg>';
+
 export async function mountDeviceQr(opts = {}) {
   const isTouch = ('ontouchstart' in window)
     || (navigator.maxTouchPoints > 0)
@@ -31,7 +36,11 @@ export async function mountDeviceQr(opts = {}) {
   
   
   
-  const collapsed = !!opts.collapsed;
+  
+  
+  
+  const host = opts.host || null;
+  const collapsed = !!opts.collapsed || !!host;
 
   injectStyles();
 
@@ -48,20 +57,39 @@ export async function mountDeviceQr(opts = {}) {
   
   const btn = document.createElement('button');
   btn.className = 'device-qr-summon';
-  btn.textContent = '📱 QR';
   btn.title = 'Show phone QR code';
-  btn.style.display = collapsed ? 'block' : 'none';
   if (collapsed) el.style.display = 'none';
-  document.body.appendChild(btn);
-
-  el.querySelector('.device-qr-close').addEventListener('click', () => {
-    el.style.display = 'none';
-    btn.style.display = 'block';
-  });
-  btn.addEventListener('click', () => {
-    el.style.display = '';
-    btn.style.display = 'none';
-  });
+  if (host) {
+    btn.classList.add('is-docked');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = PHONE_SVG;
+    el.classList.add('is-docked');
+    host.appendChild(btn);
+    const setOpen = (on) => {
+      if (on) {
+        const hdr = host.closest ? host.closest('.site-header') : null;
+        if (hdr) el.style.top = `${Math.round(hdr.getBoundingClientRect().bottom) + 8}px`;
+      }
+      el.style.display = on ? '' : 'none';
+      btn.setAttribute('aria-expanded', String(on));
+    };
+    el.querySelector('.device-qr-close').addEventListener('click', () => setOpen(false));
+    btn.addEventListener('click', () => setOpen(el.style.display === 'none'));
+  } else {
+    btn.textContent = '📱 QR';
+    btn.style.display = collapsed ? 'block' : 'none';
+    document.body.appendChild(btn);
+    el.querySelector('.device-qr-close').addEventListener('click', () => {
+      el.style.display = 'none';
+      btn.style.display = 'block';
+    });
+    btn.addEventListener('click', () => {
+      el.style.display = '';
+      btn.style.display = 'none';
+    });
+  }
 
   try {
     const QRCode = (await import('https://esm.sh/qrcode@1.5.4')).default;
@@ -131,6 +159,15 @@ function injectStyles() {
       -webkit-tap-highlight-color: transparent;
     }
     .device-qr-summon:hover { background: #26221c; }
+    .device-qr-summon.is-docked {
+      position: relative; z-index: auto; right: auto; bottom: auto;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 40px; height: 44px; padding: 0; border: 0; border-radius: 8px;
+      background: transparent; color: inherit; box-shadow: none;
+    }
+    .device-qr-summon.is-docked:hover { background: rgba(127,127,127,0.16); }
+    .device-qr-summon.is-docked svg { width: 20px; height: 20px; display: block; }
+    .device-qr-card.is-docked { bottom: auto; top: 72px; }
   `;
   document.head.appendChild(s);
 }
