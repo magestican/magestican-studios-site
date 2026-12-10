@@ -33,7 +33,7 @@ export const PROPS = Object.freeze({
     prop('stool', 'stool', 400, 439, 742, 456, 54, { not: 'stool-moved', ground: true }),
     prop('stool', 'stool', 400, 439, 692, 406, 44, { has: 'stool-moved', ground: true }),
     prop('shelf', 'clay-pot', 200, 209, 884, 207, 34),
-    prop('shelf', 'amber-jar', 120, 231, 914, 207, 20),
+    prop('shelf', 'amber-jar', 120, 243, 914, 207, 20),
     
     
     
