@@ -130,7 +130,7 @@ export const PROPS = Object.freeze({
     
     
     prop('bell', 'spire-bronze-bell', 300, 324, 714, 138, 112, { look: ['bell-rung', 'mb-prop-shines'], hang: true }),
-    prop('book', 'book', 400, 513, 806, 384, 52),
+    prop('book', 'book', 400, 517, 806, 384, 52),
   ],
 });
 
