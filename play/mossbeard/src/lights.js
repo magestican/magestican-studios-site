@@ -10,7 +10,20 @@ const at = (kind, x, y, o) => Object.freeze({ kind, x, y, ...o });
 
 
 export const LIGHTS = Object.freeze({
-  wood: [at('eyes', 431, 240, { gap: 8, shy: 110 })], 
+  wood: [
+    at('eyes', 431, 240, { gap: 8, shy: 110 }), 
+    
+    
+    
+    at('caps', 494, 409, { r: 1.1, taken: true }),
+    at('caps', 488, 414, { r: 0.9 }),
+    at('caps', 501, 415, { r: 1 }),
+    at('caps', 507, 411, { r: 0.8 }),
+    at('caps', 497, 420, { r: 0.75 }),
+    at('caps', 513, 419, { r: 0.85 }),
+    at('caps', 471, 397, { r: 0.7 }),
+    at('caps', 527, 427, { r: 0.65 }),
+  ],
   mire: [at('wisp', 905, 196, { reach: 54, shy: 150, near: [840, 110, 985, 250] })],
   
   spire: [at('hush', 392, 292, { rx: 88, ry: 120, foot: 452, h: 236, wide: 480, tall: 821 })],
@@ -43,6 +56,13 @@ export function wokenAt(e, flags, t, still = false) {
   return still ? 0.85 : 0.82 + 0.14 * Math.sin(t * TAU * WOKEN_RATE + e.x);
 }
 const WOKEN_RATE = 1 / 6;
+
+
+export function capAt(e, flags, t, still = false) {
+  if (e.taken && flags?.includes('got-glowcap')) return 0;
+  return still ? 0.85 : 0.8 + 0.18 * Math.sin(t * TAU * CAP_RATE + e.x * 0.7 + e.y);
+}
+const CAP_RATE = 1 / 5;
 
 
 export const frightened = (e, taps, secs) => taps.some((q) => q.age < secs && Math.hypot(q.x - e.x, q.y - e.y) < e.shy);
@@ -159,7 +179,7 @@ export class Lights {
   constructor(doc) {
     this.lean = 0;
     const dot = (...a) => softDot(doc, ...a);
-    this.dots = { amber: dot('255,196,92'), pale: dot('206,255,214'), warm: dot('255,206,120'), grey: dot('74,78,84', 0.75), dark: dot('22,26,34', 0.8) };
+    this.dots = { amber: dot('255,196,92'), pale: dot('206,255,214'), warm: dot('255,206,120'), green: dot('150,255,120'), grey: dot('74,78,84', 0.75), dark: dot('22,26,34', 0.8) };
     this.doc = doc;
     this.hushFaded = null;
     this.hush = doc.createElement?.('img') ?? null;
@@ -208,6 +228,15 @@ export class Lights {
       put(D.warm, e.x, e.y - e.ry * 0.2, e.rx * 1.3, e.ry * 0.9, a * 0.55);
       put(D.amber, e.x, e.y - e.ry * 0.25, e.rx * 0.7, e.rx * 0.7, a);
     }
+    
+    for (const e of LIGHTS[place] ?? []) {
+      if (e.kind !== 'caps') continue;
+      const a = capAt(e, look.flags, t, look.still);
+      
+      put(D.green, e.x, e.y, 26 * e.r, 17 * e.r, a * 0.5);
+      put(D.green, e.x, e.y, 10 * e.r, 7 * e.r, a * 0.95);
+      put(D.pale, e.x, e.y - 0.8, 4 * e.r, 3 * e.r, a);
+    }
     if (look.still) {
       for (const e of LIGHTS[place] ?? []) if (e.kind === 'hush') this.drawHush(ctx, k, e, t, look);
       ctx.globalAlpha = 1;
@@ -237,4 +266,4 @@ export class Lights {
   }
 }
 
-export const RATES = Object.freeze({ lampBob: 2.6 / Math.PI, wisp: 2.3 / TAU, woken: WOKEN_RATE }); 
+export const RATES = Object.freeze({ lampBob: 2.6 / Math.PI, wisp: 2.3 / TAU, woken: WOKEN_RATE, caps: CAP_RATE }); 

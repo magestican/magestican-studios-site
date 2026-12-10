@@ -87,7 +87,8 @@ export const PROPS = Object.freeze({
     
     
     
-    prop('stump', 'glowcaps', 400, 392, 500, 438, 84, { glow: true }),
+    
+    
     
     
     prop('leaves', 'spur', 160, 79, 742, 526, 36, { not: 'got-spur', glint: true }),
