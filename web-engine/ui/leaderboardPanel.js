@@ -541,7 +541,7 @@ export const LEADERBOARD_STYLES = `
 .tblb-chip-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .tblb-chip-title { font: 800 12px/1 system-ui, sans-serif; letter-spacing: 0.12em; color: #f4c95d; }
 .tblb-badge {
-  font: 800 9px/1 system-ui, sans-serif; letter-spacing: 0.12em;
+  font: 800 12px/1 system-ui, sans-serif; letter-spacing: 0.12em;
   color: #0f1420; background: #9fb2c8; border-radius: 999px; padding: 3px 7px;
   white-space: nowrap;
 }
@@ -554,13 +554,13 @@ export const LEADERBOARD_STYLES = `
 }
 .tblb-stat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tblb-glyph { font-size: 18px; line-height: 1; flex: 0 0 auto; }
-.tblb-stat-sub { font: 700 10px/1.3 system-ui, sans-serif; color: #b9c8da; margin-top: 2px; }
+.tblb-stat-sub { font: 700 12px/1.3 system-ui, sans-serif; color: #b9c8da; margin-top: 2px; }
 .tblb-stat-label {
-  font: 600 10px/1.3 system-ui, sans-serif; color: #8fa2b8; margin-top: 2px;
+  font: 600 12px/1.3 system-ui, sans-serif; color: #8fa2b8; margin-top: 2px;
 }
 .tblb-chip-hint {
   margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.10);
-  font: 700 10px/1 system-ui, sans-serif; letter-spacing: 0.08em; color: #f4c95d;
+  font: 700 12px/1 system-ui, sans-serif; letter-spacing: 0.08em; color: #f4c95d;
 }
 
 .tblb-overlay {
@@ -615,7 +615,7 @@ export const LEADERBOARD_STYLES = `
 .tblb-table th, .tblb-table td { padding: 6px 8px; font-size: 13px; }
 .tblb-labels th {
   position: sticky; top: 0; background: #121824; z-index: 1;
-  color: #8fa2b8; font: 700 10px/1.6 system-ui, sans-serif; letter-spacing: 0.1em;
+  color: #8fa2b8; font: 700 12px/1.6 system-ui, sans-serif; letter-spacing: 0.1em;
   text-align: right;
 }
 .tblb-labels th.tblb-rank, .tblb-labels th.tblb-char, .tblb-labels th.tblb-name { text-align: left; }
@@ -630,9 +630,9 @@ td.tblb-num { text-align: right; color: #b9c8da; font-variant-numeric: tabular-n
 .tblb-me td.tblb-name, .tblb-me td.tblb-num { color: #f4c95d; }
 .tblb-empty { color: #7f8798; font-style: italic; padding: 14px 10px; text-align: center; }
 .tblb-foot { flex: 0 0 auto; border-top: 1px solid rgba(255,255,255,0.10); padding: 8px 12px 10px; }
-.tblb-limit { margin: 0 0 3px; font: 700 10px/1.3 system-ui, sans-serif;
+.tblb-limit { margin: 0 0 3px; font: 700 12px/1.3 system-ui, sans-serif;
   letter-spacing: 0.1em; color: #9fb2c8; }
-.tblb-note { margin: 0; font: 400 11px/1.45 system-ui, sans-serif; color: #7f8798; }
+.tblb-note { margin: 0; font: 400 12px/1.45 system-ui, sans-serif; color: #7f8798; }
 
 @media (max-width: 480px) {
   /* 375px: the chip is a full-width bar rather than a 300px card wedged into
