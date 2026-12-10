@@ -109,7 +109,7 @@ export const ROOMS_LAYOUT = Object.freeze({
       
       
       
-      stones: rect(255, 290, 210, 125), 
+      stones: rect(255, 220, 135, 150), 
       silverbough: rect(858, 262, 95, 130), 
       chasm: rect(645, 476, 170, 86), 
       vine: rect(660, 262, 192, 208), 

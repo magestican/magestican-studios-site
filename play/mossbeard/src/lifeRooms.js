@@ -187,9 +187,10 @@ export const LIFE = Object.freeze({
     ],
     pieces: [
       
-      from('fleck', [280, 380, 50, 40], { every: 0.8, life: 7, size: [3, 5], vx: 3, vy: -22, alpha: 0.75, wander: 8, unless: 'stone-root' }),
-      from('fleck', [348, 366, 50, 40], { every: 0.8, life: 7, size: [3, 5], vx: 4, vy: -24, alpha: 0.75, wander: 8, unless: 'stone-iron' }),
-      from('fleck', [400, 384, 50, 40], { every: 0.8, life: 8, size: [3, 6], vx: 3, vy: -26, alpha: 0.75, wander: 10, unless: 'stone-night' }),
+      
+      from('fleck', [262, 340, 38, 22], { every: 0.8, life: 7, size: [3, 5], vx: 3, vy: -22, alpha: 0.75, wander: 8, unless: 'stone-root' }),
+      from('fleck', [318, 330, 22, 22], { every: 0.8, life: 7, size: [3, 5], vx: 4, vy: -24, alpha: 0.75, wander: 8, unless: 'stone-iron' }),
+      from('fleck', [340, 326, 36, 22], { every: 0.8, life: 8, size: [3, 6], vx: 3, vy: -26, alpha: 0.75, wander: 10, unless: 'stone-night' }),
       from('mist', [620, 480, 160, 50], { every: 2.8, life: 14, size: [110, 190], vx: 4, vy: -14, alpha: 0.34 }),
       from('mist', [640, 330, 180, 40], { every: 4.5, life: 18, size: [150, 220], vx: 9, vy: -2, alpha: 0.24 }),
     ],

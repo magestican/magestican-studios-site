@@ -14,6 +14,13 @@ export const LIGHTS = Object.freeze({
   mire: [at('wisp', 905, 196, { reach: 54, shy: 150, near: [840, 110, 985, 250] })],
   
   spire: [at('hush', 392, 292, { rx: 88, ry: 120, foot: 452, h: 236, wide: 480, tall: 821 })],
+  
+  
+  edge: [
+    at('woken', 281, 334, { flag: 'stone-root', rx: 24, ry: 34 }),
+    at('woken', 328, 314, { flag: 'stone-iron', rx: 15, ry: 32 }),
+    at('woken', 356, 288, { flag: 'stone-night', rx: 24, ry: 56 }),
+  ],
   title: [at('lamp', 928, 246, { path: [[926, 246], [942, 240], [958, 243], [967, 238], [977, 239]], secs: 46, rest: 20 })],
 });
 
@@ -29,6 +36,13 @@ export function eyesAt(e, t, taps = []) {
   open *= 1 - ease(1 - Math.abs(u - blink) / 0.16);
   return frightened(e, taps, 9) ? 0 : open;
 }
+
+
+export function wokenAt(e, flags, t, still = false) {
+  if (!flags?.includes(e.flag)) return 0;
+  return still ? 0.85 : 0.82 + 0.14 * Math.sin(t * TAU * WOKEN_RATE + e.x);
+}
+const WOKEN_RATE = 1 / 6;
 
 
 export const frightened = (e, taps, secs) => taps.some((q) => q.age < secs && Math.hypot(q.x - e.x, q.y - e.y) < e.shy);
@@ -179,11 +193,6 @@ export class Lights {
   
   draw(ctx, k, place, t, look) {
     if (!this.dots.amber) return;
-    if (look.still) {
-      for (const e of LIGHTS[place] ?? []) if (e.kind === 'hush') this.drawHush(ctx, k, e, t, look);
-      ctx.globalAlpha = 1;
-      return;
-    }
     const put = (im, x, y, rx, ry, a) => {
       if (a <= 0.004) return;
       ctx.setTransform(k, 0, 0, k, x * k, y * k);
@@ -191,6 +200,19 @@ export class Lights {
       ctx.drawImage(im, -rx, -ry, rx * 2, ry * 2);
     };
     const D = this.dots;
+    
+    for (const e of LIGHTS[place] ?? []) {
+      if (e.kind !== 'woken') continue;
+      const a = wokenAt(e, look.flags, t, look.still);
+      put(D.warm, e.x, e.y, e.rx * 2.4, e.ry * 1.5, a * 0.5);
+      put(D.warm, e.x, e.y - e.ry * 0.2, e.rx * 1.3, e.ry * 0.9, a * 0.55);
+      put(D.amber, e.x, e.y - e.ry * 0.25, e.rx * 0.7, e.rx * 0.7, a);
+    }
+    if (look.still) {
+      for (const e of LIGHTS[place] ?? []) if (e.kind === 'hush') this.drawHush(ctx, k, e, t, look);
+      ctx.globalAlpha = 1;
+      return;
+    }
     for (const e of LIGHTS[place] ?? []) {
       if (e.kind === 'eyes') {
         const o = eyesAt(e, t, look.taps);
@@ -215,4 +237,4 @@ export class Lights {
   }
 }
 
-export const RATES = Object.freeze({ lampBob: 2.6 / Math.PI, wisp: 2.3 / TAU }); 
+export const RATES = Object.freeze({ lampBob: 2.6 / Math.PI, wisp: 2.3 / TAU, woken: WOKEN_RATE }); 

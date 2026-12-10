@@ -9,9 +9,6 @@
 const prop = (hotspot, art, wide, tall, x, foot, w, more = {}) =>
   Object.freeze({ hotspot, art, wide, tall, x, foot, w, h: (w * tall) / wide, ...more });
 
-const stone = (x, foot, w, flag, more = {}) =>
-  prop('stones', 'stones', 420, 651, x, foot, w, { look: [flag, 'mb-prop-woken'], dull: true, ground: true, ...more });
-
 export const PROPS = Object.freeze({
   burrow: [
     
@@ -111,9 +108,8 @@ export const PROPS = Object.freeze({
   ],
   edge: [
     
-    stone(305, 400, 40, 'stone-root'),
-    stone(372, 386, 46, 'stone-iron', { flip: true }),
-    stone(425, 406, 42, 'stone-night'),
+    
+    
     
     
     
