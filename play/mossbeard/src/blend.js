@@ -10,6 +10,8 @@
 
 
 
+
+
 export const ROOM_LIGHT = Object.freeze({
   
   
@@ -24,18 +26,18 @@ export const ROOM_LIGHT = Object.freeze({
   
   
   
-  wood: { side: 'left', key: [240, 235, 170], rim: 0.5, lit: 0.9, air: { sepia: 0.12, turn: 6, sat: 0.95 },
+  wood: { side: 'left', key: [240, 235, 170], rim: 0.5, lit: 0.74, air: { contrast: 0.88, sepia: 0.12, turn: 6, sat: 0.95 },
     cast: 4, lean: 12, long: 1.2, shade: [6, 12, 6], paint: { contrast: 1.1, sat: 0.78, sepia: 0.22, bright: 0.9 },
     glow: { at: [20, 30], size: [110, 80], stops: [[255, 250, 235, 0], [225, 215, 190, 55], [150, 140, 120, 100]] } },
   
   bridge: { side: 'right', key: [250, 225, 140], rim: 0.5, lit: 0.88, air: { sepia: 0.18, turn: 8, sat: 0.95 },
     cast: 4, lean: 14, long: 1.25, shade: [5, 9, 3] },
   
-  mire: { side: 'left', key: [215, 235, 190], rim: 0.45, lit: 0.84, air: { sepia: 0.16, turn: 10, sat: 0.88 },
+  mire: { side: 'left', key: [215, 235, 190], rim: 0.45, lit: 0.68, air: { contrast: 0.86, sepia: 0.16, turn: 10, sat: 0.88 },
     cast: 4, lean: 12, long: 1.2, shade: [3, 9, 8] },
   
   
-  hall: { side: 'right', key: [235, 235, 200], rim: 0.5, lit: 0.88, air: { sepia: 0.12, turn: -8, sat: 0.9 },
+  hall: { side: 'right', key: [235, 235, 200], rim: 0.5, lit: 0.72, air: { contrast: 0.88, sepia: 0.12, turn: -8, sat: 0.9 },
     cast: 4, lean: 12, long: 1.2, shade: [8, 5, 12], paint: { sat: 0.72, sepia: 0.18, bright: 0.96 } },
   
   
@@ -58,7 +60,7 @@ export function blendVars(room) {
   const away = l.side === 'left' ? 1 : -1; 
   return {
     '--fig-lit': String(l.lit),
-    '--fig-air': `sepia(${l.air.sepia}) hue-rotate(${l.air.turn}deg) saturate(${l.air.sat})`,
+    '--fig-air': `${l.air.contrast ? `contrast(${l.air.contrast}) ` : ''}sepia(${l.air.sepia}) hue-rotate(${l.air.turn}deg) saturate(${l.air.sat})`,
     '--cast-x': `${away * l.cast}px`,
     '--lean': `${away * l.lean}%`,
     '--long': String(l.long),
