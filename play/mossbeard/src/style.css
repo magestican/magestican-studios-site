@@ -516,7 +516,9 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
   align-items: flex-start; gap: 16px; }
 #panel-title, #panel-close { flex: none; margin-left: 20px; margin-right: 20px; }
 #panel-list { width: 100%; box-sizing: border-box; flex: 1 1 auto; min-height: 0; border-bottom: 1px solid var(--line); padding-top: 4px; padding-bottom: 4px; padding-left: 20px; padding-right: 20px;
-  overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: rgba(43, 29, 18, 0.45) transparent; }
+  overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+
+#panel-list::-webkit-scrollbar { display: none; }
 
 
 @media (max-width: 600px) {
