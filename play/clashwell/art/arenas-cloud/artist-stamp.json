@@ -1,0 +1,90 @@
+{
+ "stamp": 1,
+ "request": "2026-12-12-clashwell-arena-cloud-built-1",
+ "assets": [
+  {
+   "name": "arena_cloud",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "594ce4daa0d01cf443d3668082591e815393ed8270c2bef0293774355a077ee2"
+   },
+   "stream": {
+    "stream": "code",
+    "models": []
+   }
+  }
+ ],
+ "engine": {
+  "artist_commit": "3e706fa50c5267c6f9f564e689c0e1f6b242f723",
+  "engine": "artist-engine 0.2.0-phaseB"
+ },
+ "gates": {
+  "AT": [
+   "AT-01",
+   "AT-02",
+   "AT-03",
+   "AT-04",
+   "AT-05",
+   "AT-06"
+  ],
+  "CD": [
+   "CD-00",
+   "CD-01",
+   "CD-02",
+   "CD-03",
+   "CD-04",
+   "CD-05",
+   "CD-07",
+   "CD-08",
+   "CD-09",
+   "CD-10"
+  ],
+  "RQ": [
+   "RQ-01",
+   "RQ-02",
+   "RQ-03",
+   "RQ-04",
+   "RQ-05",
+   "RQ-06",
+   "RQ-07",
+   "RQ-08",
+   "RQ-09",
+   "RQ-10",
+   "RQ-11",
+   "RQ-12"
+  ],
+  "SG": [
+   "SG-00",
+   "SG-01",
+   "SG-02",
+   "SG-03",
+   "SG-04",
+   "SG-05",
+   "SG-06",
+   "SG-07",
+   "SG-08",
+   "SG-09",
+   "SG-10",
+   "SG-11",
+   "SG-12",
+   "SG-13",
+   "SG-14"
+  ]
+ },
+ "files": {
+  "arena_cloud/arena_cloud.png": "a39a2358f2278f36e6a7d68bb841239ad40e5c521445410d74256ac747e48c41",
+  "arena_cloud/arena_cloud.webp": "0280bb5205c0882c6a350015148f6da121709b63b258ffe4535dd829489f5ca3",
+  "arena_cloud/candidate_0.png": "a39a2358f2278f36e6a7d68bb841239ad40e5c521445410d74256ac747e48c41",
+  "arena_cloud/sheet.png": "5397b8cda9466fcee1072b5b1f396d2f87c4bfda479d98f27fe40e4df9a4d73a",
+  "concepts.png": "5397b8cda9466fcee1072b5b1f396d2f87c4bfda479d98f27fe40e4df9a4d73a",
+  "contact-sheet.png": "0cffa63419c57b31eb269a2999874f5b89913b845108de2d5aa195c6e78f310c",
+  "versus.png": "35e2bf8747e0092568f889f93f0a52332454a30e91d8abe3dcab32c5fa4de575"
+ },
+ "baseline": {
+  "arena_cloud": "0288d2716b60a748e674cbffe19b8419aca8d1342335c0f99c8394595b62188f"
+ }
+}

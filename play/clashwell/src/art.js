@@ -38,7 +38,10 @@ export const MEGA_NAMES = Object.keys(MEGA_ART);
 
 
 
+
+
 export const ARENA_ART = Object.freeze({
+  cloud: 'arenas-cloud/arena_cloud',
   harbour: 'arenas/arena_harbour',
   grove: 'arenas/arena_grove',
   globe: 'arenas/arena_globe',

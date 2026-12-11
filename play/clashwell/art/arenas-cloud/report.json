@@ -1,0 +1,75 @@
+{
+ "project": "clashwell",
+ "look": "pixel-16bit",
+ "style": "default",
+ "seconds": 12.3,
+ "ok": true,
+ "contact_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas-cloud\\contact-sheet.png",
+ "assets": [
+  {
+   "name": "arena_cloud",
+   "kind": "concept",
+   "ok": true,
+   "painted": false,
+   "notes": [
+    "built: the layout drawn at 4x and scaled to 640x1024, nothing painted (FG-19b)",
+    "arena_cloud.webp: 640x1024, 19 KB at quality 80"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas-cloud\\arena_cloud\\candidate_0.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas-cloud\\arena_cloud\\sheet.png",
+    "scene_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas-cloud\\arena_cloud\\arena_cloud.webp"
+   },
+   "checks": [
+    {
+     "name": "built",
+     "ok": true,
+     "detail": "23 outlined shape(s) on the ground"
+    },
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "1 of 1"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.267"
+    },
+    {
+     "name": "budget:arena_cloud.webp",
+     "ok": true,
+     "detail": "19 KB, budget 200 KB"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.74 on the whole image (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 4.76 on the whole image (min 3.0)"
+    },
+    {
+     "name": "scene_web CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.74 on the whole image (wanted 0.3-0.95)"
+    },
+    {
+     "name": "scene_web CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 4.72 on the whole image (min 3.0)"
+    }
+   ]
+  }
+ ],
+ "concepts_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas-cloud\\concepts.png",
+ "versus_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas-cloud\\versus.png",
+ "baseline": {
+  "arena_cloud": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\cute-sky\\stage\\stage.webp"
+ },
+ "poorer_than_baseline": {
+  "arena_cloud": null
+ }
+}
