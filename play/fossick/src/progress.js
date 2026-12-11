@@ -23,6 +23,16 @@ export function goalFor(cabinet, best, setId) {
 }
 
 
+
+
+
+
+
+export function againFor(cabinet, best, setId, max) {
+  return idsOf(setOf(cabinet, setId)).filter((id) => best[id]).slice(0, max);
+}
+
+
 export function tallyFor(cabinet, best, setId) {
   const ids = idsOf(setOf(cabinet, setId));
   return { freed: ids.filter((id) => best[id]).length, mint: ids.filter((id) => best[id] === 'mint').length, total: ids.length };

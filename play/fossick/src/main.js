@@ -26,7 +26,7 @@ import { createRoomNet, canPlayTogether, forgetRoomCode } from './net.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 import { createRoomUi, seatLevel, dugStatus, fakeRoom } from './roomUi.js';
 import { tell, tellFelt, onBack } from './appBridge.js';
-import { PRIZES, goalFor, tallyFor, prizesFrom, newPrizes, allFreed, nextStreak, tipFor } from './progress.js';
+import { PRIZES, goalFor, againFor, tallyFor, prizesFrom, newPrizes, allFreed, nextStreak, tipFor } from './progress.js';
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = 'fossick.v1';
@@ -201,9 +201,9 @@ const startGame = (level, opts = {}) => {
   levelling = false;
   view.zoomGoal = view.zoom = 1;
   view.fit = null;
-  if (opts.title) { show('title'); reframe(); view.fit = { ...view.fitGoal }; return; }
+  if (opts.title) { drawAgain(); show('title'); reframe(); view.fit = { ...view.fitGoal }; return; }
   tool = 'pick';
-  $('hud').classList.remove('ended');
+  $('hud').classList.remove('ended', 'lost');
   $('result').hidden = true;
   show('bench');
   fillHud();
@@ -738,6 +738,11 @@ function showLabel() {
   $('r-cabinet').textContent = S.toCabinet;
   if (won && !nextLevel && allFreed(CABINET, save.best)) $('r-line').textContent = S.complete;
   $('hud').classList.add('ended');
+  
+  
+  const lost = !won && !inRoom;
+  $('hud').classList.toggle('lost', lost);
+  $('r-again').classList.toggle('quiet', !lost);
   $('result').hidden = false;
   $('r-next').onclick = () => startGame(nextLevel);
   $('r-again').onclick = () => startGame(level);
@@ -746,7 +751,7 @@ function showLabel() {
   requestAnimationFrame(reframe);
   
   hideAim();
-  if (wantsFocus()) focusEl([next, $('r-again'), $('r-cabinet')].find((b) => !b.hidden));
+  if (wantsFocus()) focusEl((lost ? [$('r-again'), next, $('r-cabinet')] : [next, $('r-again'), $('r-cabinet')]).find((b) => !b.hidden));
 }
 
 
@@ -772,6 +777,27 @@ function drawTitleButtons() {
   $('t-room').textContent = S.roomOpen;
   $('t-room').hidden = !can || !!joinCode;
   drawGoal();
+}
+
+
+
+
+const AGAIN_MAX = 3;
+function drawAgain() {
+  const row = $('t-again');
+  const ids = joinCode ? [] : againFor(CABINET, save.best, collectionNow(), AGAIN_MAX);
+  row.replaceChildren(...ids.map((id) => {
+    const level = levelById(id);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'spec-label';
+    b.dataset.level = id;
+    b.append(silhouette(level, true));
+    b.insertAdjacentHTML('beforeend', `<span class="nm">${S.names[id]}</span>`);
+    b.addEventListener('click', () => startGame(level));
+    return b;
+  }));
+  row.hidden = !ids.length;
 }
 
 

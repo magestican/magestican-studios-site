@@ -158,6 +158,10 @@ button.cartouche:focus-visible { --face: #a92713; }
 
 
 .title-block #t-open { align-self: stretch; margin: 8px var(--lift) 10px 0; min-height: 96px; padding: 16px; font-size: 2.2rem; line-height: 1.05; }
+
+.t-again { align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-right: var(--lift); }
+.t-again[hidden] { display: none; }
+.t-again .spec-label { width: 100%; }
 .imprint { font-size: .8rem; font-style: italic; color: var(--ink-soft); }
 
 
@@ -591,6 +595,12 @@ button.spec-label:hover { --face: #f5dc8a; }
 
 .bench.ended .tools, .bench.ended .seismo, .bench.ended .caption { display: none; }
 .bench.ended { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+
+
+.bench.ended.lost .museum { grid-area: stage; align-self: center; justify-self: center; width: min(100%, 520px); z-index: 2; }
+.bench.ended.lost .museum h2 { margin-top: 0; }
+.bench.ended.lost .m-actions { flex-direction: column; align-items: stretch; }
+.bench.ended.lost #r-again { order: -1; min-height: 96px; padding: 16px; font-size: 2.2rem; line-height: 1.05; }
 
 
 @media (min-width: 900px) {

@@ -10,6 +10,7 @@ import { TREASURE, ROCK, MATERIALS, FATIGUE_FROM } from './structure.js';
 import { SUN } from './game.js';
 import { rotate } from './physics.js';
 import { Packer, perCube } from './pack.js';
+import { hiddenFaces } from './hidden.js';
 
 const PAPER = '#efe4c8';
 const INK = '#2b1c10';
@@ -97,13 +98,21 @@ const CUBE_VERT = `
   varying vec4 vShadow;
   varying float vKind, vTone, vMat, vFox, vLoose, vReveal, vHover;
   void main() {
+    // FA7: a face flush against a still neighbour (hidden.js) is sent outside the clip box, so it is never shaded.
+    // Bit order is BoxGeometry's face order: +x, -x, +y, -y, +z, -z.
+    vec3 an = abs(normal);
+    float face = an.x > 0.5 ? (normal.x > 0.0 ? 0.0 : 1.0) : an.y > 0.5 ? (normal.y > 0.0 ? 2.0 : 3.0) : (normal.z > 0.0 ? 4.0 : 5.0);
+    // The mask rides in aFox's whole part (WebGL allows 16 attributes and the cubes already used them all; a 17th,
+    // aHide, failed to link and drew no cubes at all). The fraction is the foxing, always under 1.
+    float hide = floor(aFox);
+    if (mod(floor(hide / exp2(face) + 0.001), 2.0) > 0.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
     vTone = aTone;
     vLocal = position; vNormalO = normal; vBlock = aCell + position;
     vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0);
     vWorld = w.xyz;
     vNormalW = mat3(instanceMatrix) * normal;
     vShadow = uShadowMat * w;
-    vKind = aKind; vMat = aMat; vFox = aFox; vClue = aClue; vStress = aStress;
+    vKind = aKind; vMat = aMat; vFox = fract(aFox); vClue = aClue; vStress = aStress;
     vLoose = aFlags.x; vReveal = aFlags.y;
     vHover = aMark;
     gl_Position = projectionMatrix * viewMatrix * w;
@@ -623,11 +632,13 @@ export class PlateView {
     inst('aKind', kind, 1);
     inst('aTone', tones, 1);
     inst('aMat', mat, 1);
-    inst('aFox', fox, 1);
+    this.foxHide = inst('aFox', new Float32Array(fox), 1, THREE.DynamicDrawUsage);
+    this.fox = fox;
     inst('aClue', clue, 3);
     this.stress = inst('aStress', new Float32Array(n * 3), 3, THREE.DynamicDrawUsage);
     this.flags = inst('aFlags', new Float32Array(n * 2), 2, THREE.DynamicDrawUsage);
     this.mark = inst('aMark', new Float32Array(n), 1, THREE.DynamicDrawUsage);
+    this.calm = new Uint8Array(n);
     this.marked = '|';
     this.occData = new Uint8Array(n);
     this.occ = new THREE.Data3DTexture(this.occData, b.nx, b.ny, b.nz);
@@ -1099,6 +1110,7 @@ export class PlateView {
 
   
   packCubes() {
+    if (hiddenFaces(this.game.block, this.foxHide.array, this.calm, this.fox)) this.foxHide.needsUpdate = true;
     const placed = this.cubes.instanceMatrix;
     for (const v of this.packer.pack(this.places, placed.array, this.values)) v.attribute.needsUpdate = true;
     placed.needsUpdate = true;
