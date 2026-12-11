@@ -107,6 +107,19 @@ export function glanceAim([tl, tr], [hl, hr], seen, pad) {
   return (hl + hr) / 2 < (tl + tr) / 2 ? tr + pad - seen / 2 : tl - pad + seen / 2;
 }
 
+
+
+
+
+export function glanceSpan(boxes, [hl, hr], seen, pad) {
+  let [l, r] = boxes[0];
+  for (const [bl, br] of boxes.slice(1)) {
+    const nl = Math.min(l, bl), nr = Math.max(r, br);
+    if (Math.max(nr, hr) - Math.min(nl, hl) + 2 * pad <= seen) [l, r] = [nl, nr];
+  }
+  return [l, r];
+}
+
 export const camStep = (cam, target) => (Math.abs(target - cam) <= 1 ? target : cam + (target - cam) * 0.1);
 
 export const sheetUrl = (clip) => `./assets/hero/${clip}.webp`;

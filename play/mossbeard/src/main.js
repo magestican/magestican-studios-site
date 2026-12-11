@@ -24,7 +24,7 @@ import { markOf, markHit, stepAside, figureBox, keepInView } from './wayMarks.js
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { MOTTO, readsMotto, mottoCard } from './motto.js';
-import { HeroSprite, heroFrame, heroBox, camTarget, camStep, glanceAim, HEIGHT, bowMs, beatsBetween, hatOnMs, wearsHood, tookHat } from './hero.js';
+import { HeroSprite, heroFrame, heroBox, camTarget, camStep, glanceAim, glanceSpan, HEIGHT, bowMs, beatsBetween, hatOnMs, wearsHood, tookHat } from './hero.js';
 import { staffLight } from './staffLight.js';
 import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
@@ -539,12 +539,15 @@ function openOnHim() {
 let glancing = false;
 function glanceAt(target) {
   
-  const xs = ROOMS_LAYOUT[s.room].hotspots[target].map((p) => p[0]);
+  
+  const boxes = [target].flat().map((t) => { const xs = ROOMS_LAYOUT[s.room].hotspots[t].map((q) => q[0]); return [Math.min(...xs), Math.max(...xs)]; });
   const v = $('view');
   const p = herePos();
   const half = (HEIGHT * p.k * 0.65) / 2;
   const seen = v.scrollWidth > 0 ? (v.clientWidth / v.scrollWidth) * STAGE_W : STAGE_W;
-  aim = glanceAim([Math.min(...xs), Math.max(...xs)], [viewX(s.room, p.x) - half, viewX(s.room, p.x) + half], seen, (12 / (v.scrollWidth || STAGE_W)) * STAGE_W);
+  const him = [viewX(s.room, p.x) - half, viewX(s.room, p.x) + half];
+  const pad = (12 / (v.scrollWidth || STAGE_W)) * STAGE_W;
+  aim = glanceAim(glanceSpan(boxes, him, seen, pad), him, seen, pad);
   glancing = true;
   cam ??= $('view').scrollLeft || 0;
 }
@@ -1039,7 +1042,7 @@ function startPlay() {
   render();
   startTicking();
   openOnHim();
-  if (s.room === 'burrow' && !s.flags.includes('have-hat') && !s.flags.includes('stool-moved')) { say('look-burrow-hook'); glanceAt('hook'); }
+  if (s.room === 'burrow' && !s.flags.includes('have-hat') && !s.flags.includes('stool-moved')) { say('look-burrow-hook'); glanceAt(['hook', 'stool']); }
 }
 
 function showEnd() {
