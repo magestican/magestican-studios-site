@@ -105,6 +105,46 @@ export function dodge(tags, him, clear, top = clear, bottom = STAGE_H - clear) {
 }
 
 
+
+
+
+
+
+export function stepAside(tags, him, clear, top = clear, bottom = STAGE_H - clear, left = clear, right = STAGE_W - clear) {
+  const [hl, ht, hr, hb] = him;
+  const mid = (ht + hb) / 2;
+  const onHim = ([l, t, r, b]) => !(l >= hr + clear || r <= hl - clear || t >= hb + clear || b <= ht - clear);
+  const meets = (a, b) => !(a[0] >= b[2] || b[0] >= a[2] || a[1] >= b[3] || b[1] >= a[3]);
+  const out = tags.map(([, t, , b]) => [0, (t + b) / 2]);
+  const placed = tags.filter((tag) => !onHim(tag));
+  let up = ht - clear;
+  let down = hb + clear;
+  const order = tags.map((_, i) => i).sort((i, j) => Math.abs(out[i][1] - mid) - Math.abs(out[j][1] - mid)).reverse();
+  for (const i of order) {
+    const [l, t, r, b] = tags[i];
+    if (!onHim(tags[i])) continue;
+    const h = b - t;
+    const y = (t + b) / 2;
+    const ways = [
+      { dx: hl - clear - r, dy: 0 },
+      { dx: hr + clear - l, dy: 0 },
+      { dx: 0, dy: up - h / 2 - y, stack: 'up' },
+      { dx: 0, dy: down + h / 2 - y, stack: 'down' },
+    ].map((w) => ({ ...w, box: [l + w.dx, t + w.dy, r + w.dx, b + w.dy] }))
+      .filter(({ box }) => box[0] >= left && box[2] <= right && box[1] >= top && box[3] <= bottom && !placed.some((p) => meets(box, p)))
+      .sort((a, c) => Math.abs(a.dx) + Math.abs(a.dy) - (Math.abs(c.dx) + Math.abs(c.dy)));
+    const vertical = up - h < top || (y > mid && down + h <= bottom) ? 'down' : 'up'; 
+    const go = ways[0] ?? { dx: 0, dy: (vertical === 'down' ? down + h / 2 : up - h / 2) - y, stack: vertical };
+    go.box ??= [l, t + go.dy, r, b + go.dy];
+    if (go.stack === 'up') up -= h + clear;
+    if (go.stack === 'down') down += h + clear;
+    out[i] = [go.dx, y + go.dy];
+    placed.push(go.box);
+  }
+  return out;
+}
+
+
 export const figureBox = (x, y, k, height) => [x - (height * k * 0.65) / 2, y - height * k, x + (height * k * 0.65) / 2, y];
 
 

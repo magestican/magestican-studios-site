@@ -232,7 +232,7 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-still .mb-exit-tag { animation: none; opacity: 1; }
 .mb-still .mb-spot-exit .mb-exit-tag { transition: none; }
 
-.mb-spot-exit .mb-exit-tag { transition: top 0.25s ease-out; }
+.mb-spot-exit .mb-exit-tag { transition: top 0.25s ease-out, left 0.25s ease-out; }
 
 .mb-exit-guided .mb-exit-tag { background: rgba(60, 40, 12, 0.85); border-color: #ffd98a; color: #fff3d0; box-shadow: 0 0 18px 6px rgba(255, 210, 120, 0.7); }
 

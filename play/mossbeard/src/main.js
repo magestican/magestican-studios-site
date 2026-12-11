@@ -20,7 +20,7 @@ import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
 import { PROPS, drawProps, drawEffects, seenBy, waterBox } from './props.js';
 import { drawCues } from './exitCues.js';
-import { markOf, markHit, dodge, figureBox } from './wayMarks.js';
+import { markOf, markHit, stepAside, figureBox } from './wayMarks.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { MOTTO, readsMotto, mottoCard } from './motto.js';
@@ -413,7 +413,7 @@ function drawSpots() {
       tag.dataset.align = m.align;
       tag.style.left = `${((m.x - x0) / (Math.max(...xs) - x0)) * 100}%`;
       tag.style.top = `${((m.y - y0) / (Math.max(...ys) - y0)) * 100}%`;
-      Object.assign(tag.dataset, { x: m.x, y: m.y, y0, span: Math.max(...ys) - y0 }); 
+      Object.assign(tag.dataset, { x: m.x, y: m.y, x0, y0, xspan: Math.max(...xs) - x0, span: Math.max(...ys) - y0 }); 
       b.append(tag);
     }
     b.addEventListener('click', (ev) => {
@@ -470,8 +470,13 @@ function dodgeNames(at) {
     const l = t.dataset.align === 'start' ? x : t.dataset.align === 'end' ? x - w : x - w / 2;
     return [l, Number(t.dataset.y) - h / 2, l + w, Number(t.dataset.y) + h / 2];
   });
-  const ys = dodge(boxes, figureBox(at.x, at.y, at.k, HEIGHT), 12 / unit);
-  tags.forEach((t, i) => { t.style.top = `${((ys[i] - Number(t.dataset.y0)) / Number(t.dataset.span)) * 100}%`; });
+  
+  const to = stepAside(boxes, figureBox(at.x, at.y, at.k, HEIGHT), 12 / unit);
+  tags.forEach((t, i) => {
+    const { x, x0, xspan, y0, span } = t.dataset;
+    t.style.left = `${((Number(x) + to[i][0] - Number(x0)) / Number(xspan)) * 100}%`;
+    t.style.top = `${((to[i][1] - Number(y0)) / Number(span)) * 100}%`;
+  });
 }
 
 
