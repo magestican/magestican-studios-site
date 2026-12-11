@@ -192,6 +192,9 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 
 .mb-life { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: var(--paint-grade, none); }
+
+
+.mb-light { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: var(--paint-light, none); }
 .mb-npcs { position: absolute; inset: 0; pointer-events: none; } 
 .mb-stage { isolation: isolate; }
 .mb-stage .mb-roomname, .mb-stage .mb-spots, .mb-stage .mb-dev { z-index: 700; }

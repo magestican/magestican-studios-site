@@ -16,8 +16,11 @@ export const ROOM_LIGHT = Object.freeze({
   hollow: { side: 'left', key: [255, 228, 150], rim: 0.55, lit: 0.9, air: { sepia: 0.2, turn: 10, sat: 0.95 },
     cast: 5, lean: 16, long: 1.3, shade: [4, 10, 4], paint: { contrast: 1.26, sat: 1.08, sepia: 0, bright: 0.8 } },
   
+  
+  
   burrow: { side: 'right', key: [255, 190, 110], rim: 0.5, lit: 0.92, air: { sepia: 0.22, turn: -4, sat: 1 },
-    cast: 5, lean: 14, long: 1.25, shade: [10, 7, 2] },
+    cast: 5, lean: 14, long: 1.25, shade: [10, 7, 2],
+    glow: { at: [85, 45], size: [90, 70], stops: [[255, 190, 120, 0], [220, 150, 90, 45], [120, 80, 50, 100]] } },
   
   wood: { side: 'left', key: [240, 235, 170], rim: 0.5, lit: 0.9, air: { sepia: 0.12, turn: 6, sat: 0.95 },
     cast: 4, lean: 12, long: 1.2, shade: [6, 12, 6] },
@@ -41,7 +44,7 @@ export const ROOM_LIGHT = Object.freeze({
     cast: 5, lean: 14, long: 1.3, shade: [3, 8, 8] },
 });
 
-export const BLEND_KEYS = Object.freeze(['--fig-lit', '--fig-air', '--cast-x', '--lean', '--long', '--shade', '--shade-mid', '--paint-grade']);
+export const BLEND_KEYS = Object.freeze(['--fig-lit', '--fig-air', '--cast-x', '--lean', '--long', '--shade', '--shade-mid', '--paint-grade', '--paint-light']);
 
 
 export function blendVars(room) {
@@ -58,6 +61,10 @@ export function blendVars(room) {
     '--shade-mid': `rgba(${l.shade.join(', ')}, 0.42)`,
     '--paint-grade': l.paint
       ? `${l.paint.contrast ? `contrast(${l.paint.contrast}) ` : ''}saturate(${l.paint.sat}) sepia(${l.paint.sepia}) brightness(${l.paint.bright})`
+      : '',
+    '--paint-light': l.glow
+      ? `radial-gradient(ellipse ${l.glow.size[0]}% ${l.glow.size[1]}% at ${l.glow.at[0]}% ${l.glow.at[1]}%, ${l.glow.stops
+        .map(([r, g, b, at]) => `rgb(${r}, ${g}, ${b}) ${at}%`).join(', ')})`
       : '',
   };
 }
