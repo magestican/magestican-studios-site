@@ -176,7 +176,6 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
   .mb-play > .mb-tools { min-height: 44px; padding: 0 16px 8px; gap: 8px; flex-wrap: nowrap; }
   .mb-tools .mb-tool, .mb-tools .mb-held { min-height: 44px; white-space: nowrap; }
   
-  .mb-say { left: 0; transform: none; bottom: 0; width: 100%; box-sizing: border-box; padding: 34px 16px calc(14px + env(safe-area-inset-bottom)); }
   .mb-say .mb-who { font-size: 15px; margin-bottom: 2px; }
   .mb-say .mb-words { font-size: 16px; line-height: 1.3; }
   .mb-stage .mb-roomname { position: sticky; width: max-content; padding-top: 12px; }
@@ -467,6 +466,11 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 
 
+
+
+@media (orientation: portrait) and (max-width: 700px) {
+  .mb-say { left: 0; transform: none; bottom: 0; width: 100%; box-sizing: border-box; padding: 34px 16px calc(14px + env(safe-area-inset-bottom)); }
+}
 
 
 
