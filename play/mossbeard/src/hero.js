@@ -95,6 +95,18 @@ export function camTarget(x, stageW, wide, seen) {
   return Math.max(0, Math.min(wide - seen, (x / stageW) * wide - seen / 2));
 }
 
+
+
+
+
+
+export function glanceAim([tl, tr], [hl, hr], seen, pad) {
+  const lo = Math.max(tr, hr) + pad - seen;
+  const hi = Math.min(tl, hl) - pad;
+  if (lo <= hi) return (lo + hi) / 2 + seen / 2;
+  return (hl + hr) / 2 < (tl + tr) / 2 ? tr + pad - seen / 2 : tl - pad + seen / 2;
+}
+
 export const camStep = (cam, target) => (Math.abs(target - cam) <= 1 ? target : cam + (target - cam) * 0.1);
 
 export const sheetUrl = (clip) => `./assets/hero/${clip}.webp`;

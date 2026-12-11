@@ -24,7 +24,7 @@ import { markOf, markHit } from './wayMarks.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { MOTTO, readsMotto, mottoCard } from './motto.js';
-import { HeroSprite, heroFrame, heroBox, camTarget, camStep, bowMs, beatsBetween, hatOnMs, wearsHood, tookHat } from './hero.js';
+import { HeroSprite, heroFrame, heroBox, camTarget, camStep, glanceAim, HEIGHT, bowMs, beatsBetween, hatOnMs, wearsHood, tookHat } from './hero.js';
 import { staffLight } from './staffLight.js';
 import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
@@ -500,7 +500,13 @@ function openOnHim() {
 
 let glancing = false;
 function glanceAt(target) {
-  aim = centre(ROOMS_LAYOUT[s.room].hotspots[target])[0];
+  
+  const xs = ROOMS_LAYOUT[s.room].hotspots[target].map((p) => p[0]);
+  const v = $('view');
+  const p = herePos();
+  const half = (HEIGHT * p.k * 0.65) / 2;
+  const seen = v.scrollWidth > 0 ? (v.clientWidth / v.scrollWidth) * STAGE_W : STAGE_W;
+  aim = glanceAim([Math.min(...xs), Math.max(...xs)], [viewX(s.room, p.x) - half, viewX(s.room, p.x) + half], seen, (12 / (v.scrollWidth || STAGE_W)) * STAGE_W);
   glancing = true;
   cam ??= $('view').scrollLeft || 0;
 }
