@@ -2,7 +2,7 @@
 
 
 
-import { FIG_MIST, FIG_VEIL, veilCss } from './blend.js';
+import { FIG_MIST, FIG_VEIL, FIG_AIR, veilCss } from './blend.js';
 
 const sheet = (cell, figure, idle, talk) => Object.freeze({
   cell, figure, clips: { idle: { frames: idle[0], fps: idle[1], cols: 8 }, talk: { frames: talk[0], fps: talk[1], cols: 8 } },
@@ -77,6 +77,21 @@ export class NpcSprite {
     el.style.setProperty('--fade0', pct((inner.top + inner.h * 0.84) / b.h));
     el.style.setProperty('--fade1', pct((inner.top + inner.h) / b.h));
     el.append(img);
+    
+    
+    this.cuts = [];
+    const form = doc.createElement('div');
+    form.className = 'mb-npc-form';
+    el.append(form);
+    this.cuts.push(form);
+    if (FIG_AIR[n.art]) {
+      const air = doc.createElement('div');
+      air.className = 'mb-npc-air';
+      air.style.background = `rgb(${FIG_AIR[n.art].rgb.join(', ')})`;
+      air.style.opacity = String(FIG_AIR[n.art].a);
+      el.append(air);
+      this.cuts.push(air);
+    }
     if (FIG_VEIL[n.art]) { 
       const veil = doc.createElement('div');
       veil.className = 'mb-npc-veil';
@@ -118,10 +133,23 @@ export class NpcSprite {
       (this.layers[clip] ?? this.img).style.opacity = '1';
       this.shown = clip;
     }
-    if (clip === 'still') return;
+    if (clip === 'still') { this.cut(this.img.style, `url("${this.img.src}")`, '100% 100%', '0% 0%'); return; }
     const c = this.sheets[this.n.art].clips[clip];
     const i = clip === f.clip ? f.frame : f.frame % c.frames;
     const rows = Math.ceil(c.frames / c.cols);
-    this.layers[clip].style.backgroundPosition = `${((i % c.cols) / (c.cols - 1)) * 100}% ${(Math.floor(i / c.cols) / (rows - 1)) * 100}%`;
+    const L = this.layers[clip].style;
+    L.backgroundPosition = `${((i % c.cols) / (c.cols - 1)) * 100}% ${(Math.floor(i / c.cols) / (rows - 1)) * 100}%`;
+    this.cut({ left: '0%', top: '0%', width: '100%', height: '100%' }, L.backgroundImage, L.backgroundSize, L.backgroundPosition);
+  }
+
+  
+  cut(box, image, size, position) {
+    for (const d of this.cuts) {
+      const st = d.style;
+      for (const k of ['left', 'top', 'width', 'height']) st[k] = box[k];
+      st.maskImage = st.webkitMaskImage = image;
+      st.maskSize = st.webkitMaskSize = size;
+      st.maskPosition = st.webkitMaskPosition = position;
+    }
   }
 }
