@@ -199,7 +199,7 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-stage { isolation: isolate; }
 .mb-stage .mb-roomname, .mb-stage .mb-spots, .mb-stage .mb-dev { z-index: 700; }
 
-.mb-npc { position: absolute; filter: brightness(var(--fig-lit, 0.86)) var(--fig-air, sepia(0)) var(--fig-mist, sepia(0)) drop-shadow(var(--cast-x, 0px) 4px 6px rgba(0, 0, 0, 0.55)); }
+.mb-npc { position: absolute; filter: url(#mb-edge) brightness(var(--fig-lit, 0.86)) var(--fig-air, sepia(0)) var(--fig-mist, sepia(0)) drop-shadow(var(--cast-x, 0px) 4px 6px rgba(0, 0, 0, 0.55)); }
 
 .mb-flier { position: absolute; background-repeat: no-repeat; will-change: transform; filter: brightness(0.8); }
 .mb-flier-jackdaw { filter: brightness(0.75) contrast(0.75); }
@@ -211,7 +211,7 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-npc-form { position: absolute; z-index: 1; pointer-events: none; mix-blend-mode: multiply; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; background: linear-gradient(calc(90deg * var(--form-away, 1)), #fff 10%, var(--form-side, #fff) 100%), linear-gradient(to bottom, #fff 50%, var(--form-foot, #fff) 100%); background-blend-mode: multiply; }
 .mb-npc-air { position: absolute; z-index: 1; pointer-events: none; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
-.mb-npc-fade { filter: brightness(var(--fig-lit, 0.86)) var(--fig-air, sepia(0)) var(--fig-mist, sepia(0)); -webkit-mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); }
+.mb-npc-fade { filter: url(#mb-edge) brightness(var(--fig-lit, 0.86)) var(--fig-air, sepia(0)) var(--fig-mist, sepia(0)); -webkit-mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); }
 
 
 .mb-npc-swim { -webkit-mask-image: linear-gradient(to bottom, #000 var(--sink0), rgba(0, 0, 0, 0.4) calc((var(--sink0) + var(--sink1)) / 2), transparent var(--sink1)); mask-image: linear-gradient(to bottom, #000 var(--sink0), rgba(0, 0, 0, 0.4) calc((var(--sink0) + var(--sink1)) / 2), transparent var(--sink1)); }
