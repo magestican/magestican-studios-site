@@ -120,6 +120,8 @@ export function glanceSpan(boxes, [hl, hr], seen, pad) {
   return [l, r];
 }
 
+export const unionSpan = (boxes) => [Math.min(...boxes.map((b) => b[0])), Math.max(...boxes.map((b) => b[1]))];
+
 export const camStep = (cam, target) => (Math.abs(target - cam) <= 1 ? target : cam + (target - cam) * 0.1);
 
 export const sheetUrl = (clip) => `./assets/hero/${clip}.webp`;

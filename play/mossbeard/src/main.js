@@ -2,7 +2,7 @@
 
 import { newState, act, exitsFrom } from './state.js';
 import { HAND, MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
-import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre, viewX } from './rooms.js';
+import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre, viewX, REVEAL } from './rooms.js';
 import { LINES } from './lines.js';
 import { journalPages, hintId, liveTiers, openGoals, goalRoom, wayTo, FULL_TIER, deeds } from './journal.js';
 import { itemArtUrl, memoryArtUrl } from './items.js';
@@ -24,7 +24,7 @@ import { markOf, markHit, stepAside, figureBox, keepInView } from './wayMarks.js
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { MOTTO, readsMotto, mottoCard } from './motto.js';
-import { HeroSprite, heroFrame, heroBox, camTarget, camStep, glanceAim, glanceSpan, HEIGHT, bowMs, beatsBetween, hatOnMs, wearsHood, tookHat } from './hero.js';
+import { HeroSprite, heroFrame, heroBox, camTarget, camStep, glanceAim, glanceSpan, unionSpan, HEIGHT, bowMs, beatsBetween, hatOnMs, wearsHood, tookHat } from './hero.js';
 import { staffLight } from './staffLight.js';
 import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
@@ -259,11 +259,22 @@ function hurry() {
 
 function go(to) {
   const before = s.room;
+  const first = !s.seen.includes(to);
   doAct({ verb: 'go', to });
   if (s.room === before) return;
   
-  walkTo(entry(s.room, before, s.flags).into);
+  
+  walkTo(entry(s.room, before, s.flags).into, first ? reveal : undefined);
   openOnHim();
+}
+
+
+const REVEAL_MS = 3000;
+function reveal() {
+  if (!REVEAL[s.room]) return;
+  glanceAt(REVEAL[s.room], true);
+  const mine = aim;
+  setTimeout(() => { if (glancing && aim === mine && $('say').hidden) endGlance(); }, REVEAL_MS);
 }
 
 
@@ -537,7 +548,7 @@ function openOnHim() {
 
 
 let glancing = false;
-function glanceAt(target) {
+function glanceAt(target, all = false) {
   
   
   const boxes = [target].flat().map((t) => { const xs = ROOMS_LAYOUT[s.room].hotspots[t].map((q) => q[0]); return [Math.min(...xs), Math.max(...xs)]; });
@@ -547,7 +558,7 @@ function glanceAt(target) {
   const seen = v.scrollWidth > 0 ? (v.clientWidth / v.scrollWidth) * STAGE_W : STAGE_W;
   const him = [viewX(s.room, p.x) - half, viewX(s.room, p.x) + half];
   const pad = (12 / (v.scrollWidth || STAGE_W)) * STAGE_W;
-  aim = glanceAim(glanceSpan(boxes, him, seen, pad), him, seen, pad);
+  aim = glanceAim(all ? unionSpan(boxes) : glanceSpan(boxes, him, seen, pad), him, seen, pad);
   glancing = true;
   cam ??= $('view').scrollLeft || 0;
 }

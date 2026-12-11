@@ -239,4 +239,9 @@ export function exitDir(poly) {
 
 export const VIEW_LEAD = Object.freeze({ wood: 20, bridge: 102 });
 
+
+
+
+export const REVEAL = Object.freeze({ mire: ['gulp'], hall: ['queen'], edge: ['chasm', 'vine'], spire: ['bell', 'book'] });
+
 export const viewX = (room, x) => x + (VIEW_LEAD[room] ?? 0);
