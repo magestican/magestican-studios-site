@@ -414,12 +414,14 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-held { font-style: italic; background: #f0e3c2; box-shadow: 0 0 0 2px var(--gold); }
 
 .mb-say { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(760px, calc(100% - 32px));
-  background: linear-gradient(160deg, var(--parch), var(--parch-dark)); color: var(--ink); border-radius: 4px; padding: 16px 20px; z-index: 10;
-  cursor: pointer; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6); }
+  background: linear-gradient(180deg, rgba(26, 20, 14, 0.92), rgba(14, 11, 8, 0.96)); color: var(--parch); border-radius: 4px; padding: 16px 20px; z-index: 10;
+  cursor: pointer; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); box-shadow: inset 0 1px 0 rgba(230, 214, 174, 0.18), 0 8px 28px rgba(0, 0, 0, 0.6); }
+
+
 
 .mb-play:has(> .mb-say:not([hidden])) > .mb-tools { visibility: hidden; }
-.mb-who { margin: 0 0 6px; font-size: 17px; color: var(--oxblood); font-style: italic; }
-.mb-who[data-who='hush'] { color: #55585c; }
+.mb-who { margin: 0 0 6px; font-size: 17px; color: var(--gold); font-style: italic; }
+.mb-who[data-who='hush'] { color: #b4b8bc; }
 .mb-words { margin: 0; font-size: 20px; line-height: 1.4; }
 
 .mb-panel { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
