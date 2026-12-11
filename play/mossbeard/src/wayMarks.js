@@ -150,9 +150,13 @@ export function stepAside(tags, him, clear, top = clear, bottom = STAGE_H - clea
 
 
 
+
+
+
 export function keepInView(boxes, anchors, left, right, clear) {
   return boxes.map(([l, , r], i) => {
-    if (anchors[i] < left || anchors[i] > right) return 0;
+    const onScreen = anchors[i] >= left && anchors[i] <= right;
+    if (!onScreen && (r <= left || l >= right)) return 0;
     if (l < left + clear) return left + clear - l;
     if (r > right - clear) return right - clear - r;
     return 0;
