@@ -27,8 +27,9 @@ export const ROOM_LIGHT = Object.freeze({
   mire: { side: 'left', key: [215, 235, 190], rim: 0.45, lit: 0.84, air: { sepia: 0.16, turn: 10, sat: 0.88 },
     cast: 4, lean: 12, long: 1.2, shade: [3, 9, 8] },
   
+  
   hall: { side: 'right', key: [235, 235, 200], rim: 0.5, lit: 0.88, air: { sepia: 0.12, turn: -8, sat: 0.9 },
-    cast: 4, lean: 12, long: 1.2, shade: [8, 5, 12] },
+    cast: 4, lean: 12, long: 1.2, shade: [8, 5, 12], paint: { sat: 0.72, sepia: 0.18, bright: 0.96 } },
   
   
   edge: { side: 'right', key: [255, 200, 120], rim: 0.35, lit: 0.9, air: { sepia: 0.24, turn: -6, sat: 1 },
@@ -38,7 +39,7 @@ export const ROOM_LIGHT = Object.freeze({
     cast: 5, lean: 14, long: 1.3, shade: [3, 8, 8] },
 });
 
-export const BLEND_KEYS = Object.freeze(['--fig-lit', '--fig-air', '--cast-x', '--lean', '--long', '--shade', '--shade-mid']);
+export const BLEND_KEYS = Object.freeze(['--fig-lit', '--fig-air', '--cast-x', '--lean', '--long', '--shade', '--shade-mid', '--paint-grade']);
 
 
 export function blendVars(room) {
@@ -53,6 +54,7 @@ export function blendVars(room) {
     '--long': String(l.long),
     '--shade': `rgba(${l.shade.join(', ')}, 0.78)`,
     '--shade-mid': `rgba(${l.shade.join(', ')}, 0.42)`,
+    '--paint-grade': l.paint ? `saturate(${l.paint.sat}) sepia(${l.paint.sepia}) brightness(${l.paint.bright})` : '',
   };
 }
 
