@@ -78,11 +78,12 @@ export function mothAt(t, i, since = -1) {
 
 
 
+
 export const FLIERS = Object.freeze({
   hollow: { art: 'jackdaw', sound: 'jackdaw_wings', n: 2, w: 40, every: 46, takes: 13, near: [190, 50, 60], at: (c, i) => jackdawAt(c.p, i, c.n % 2 === 1), rest: { frame: 2, p: 0.4 } },
   bridge: { art: 'bridge_bat', sound: 'bat_wings', n: 1, w: 48, every: 27, takes: 8, near: [800, 110, 90], at: (c) => batAt(c.p), rest: { frame: 0, p: 0.45 } },
   edge: { art: 'edge_gull', sound: 'gull_cry', n: 2, w: 34, near: [598, 195, 90], at: (c, i) => gullAt(c.t, i), rest: { frame: 0, t: 3 } },
-  hall: { art: 'lamp_moth', sound: 'moth_flutter', n: 12, w: 24, near: [...LANTERN, 90], at: (c, i) => mothAt(c.t, i, c.since), rest: { frame: 0, t: 0 } },
+  hall: { art: 'lamp_moth', sound: 'moth_flutter', n: 5, w: 11, near: [...LANTERN, 90], at: (c, i) => mothAt(c.t, i, c.since), rest: { frame: 0, t: 0 } },
 });
 
 
