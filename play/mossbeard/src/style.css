@@ -580,7 +580,10 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
   linear-gradient(160deg, var(--parch), var(--parch-dark)); animation: mb-enter 0.22s ease-out, mb-candle 13s ease-in-out infinite; }
 @keyframes mb-candle { 0%, 100% { background-position: 10% 25%, 0 0; } 35% { background-position: 46% 60%, 0 0; } 60% { background-position: 85% 40%, 0 0; } 80% { background-position: 55% 12%, 0 0; } }
 .mb-panel-wrap { position: relative; width: min(560px, 100%); display: flex; }
-.mb-panel-wrap::after { content: ''; position: absolute; right: 9px; top: 4%; width: 3px; height: 3px; border-radius: 50%; background: rgba(90, 60, 20, 0.75);
+
+
+.mb-panel-wrap::after { content: ''; position: absolute; left: 64%; top: 6%; width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(255, 247, 226, 0.95); box-shadow: 0 0 6px 2px rgba(255, 214, 140, 0.55);
   pointer-events: none; opacity: 0; animation: mb-dust 11s linear 2s infinite; }
 @keyframes mb-dust { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 25% { transform: translate(-5px, 16vh); } 50% { transform: translate(3px, 32vh); opacity: 0.9; }
   68%, 100% { transform: translate(-3px, 46vh); opacity: 0; } }
