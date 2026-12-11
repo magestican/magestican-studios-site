@@ -47,7 +47,7 @@ export const PLACES = Object.freeze({
     edge: { art: 'way-hollow-edge', on: ['street', 'away', 0.5], side: 30, life: 'flicker' }, 
   },
   wood: { hollow: { art: 'way-wood-hollow', on: ['path', 'out', 0.1], side: -86, life: 'flicker', under: 0 } }, 
-  bridge: { hollow: { art: 'way-bridge-hollow', on: ['front', 'south', 0.35], side: -112, life: 'flicker' } }, 
+  bridge: { hollow: { art: 'way-bridge-hollow', on: ['front', 'south', 0], side: 130, life: 'flicker', under: 0 } }, 
   mire: {
     hollow: { art: 'way-mire-hollow', on: ['stair', 'foot', 0.35], side: 46, life: 'flicker', under: 8 }, 
     

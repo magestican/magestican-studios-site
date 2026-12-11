@@ -230,6 +230,9 @@ export function exitDir(poly) {
 
 
 
-export const VIEW_LEAD = Object.freeze({ wood: 20 });
+
+
+
+export const VIEW_LEAD = Object.freeze({ wood: 20, bridge: 102 });
 
 export const viewX = (room, x) => x + (VIEW_LEAD[room] ?? 0);
