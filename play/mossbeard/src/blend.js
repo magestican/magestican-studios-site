@@ -83,6 +83,10 @@ export const FIG_AIR = Object.freeze({
   
   
   silverbough: Object.freeze({ rgb: [55, 90, 86], a: 0.35 }),
+  
+  
+  
+  burdock: Object.freeze({ rgb: [10, 13, 9], a: 0.4 }),
 });
 
 export const veilCss =({ at, r, rgb, a }) => {
