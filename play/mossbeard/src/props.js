@@ -21,7 +21,9 @@ export const PROPS = Object.freeze({
     
     
     
-    prop(null, 'burrow-round-door', 512, 483, 520, 425, 368, { exit: 'hollow', way: 'door-open', inWall: true, over: 378 }),
+    
+    
+    prop(null, 'burrow-round-door', 512, 483, 520, 425, 368, { exit: 'hollow', way: 'door-open', not: 'door-open', inWall: true, over: 378 }),
     
     
     
