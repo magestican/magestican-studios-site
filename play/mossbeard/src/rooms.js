@@ -158,9 +158,13 @@ export const RULER = Object.freeze({
 });
 
 
+
+const swims = (n) => Object.freeze({ ...n, swim: true });
+
+
 export const CREATURES = Object.freeze({
   hollow: [npc('emberwing', 'emberwing', 440, 829, 836, 100, 96)],
-  mire: [npc('lumen', 'lumen', 640, 634, 705, 542, 145)],
+  mire: [swims(npc('lumen', 'lumen', 640, 634, 705, 542, 145))], 
   edge: [npc('silverbough', 'silverbough', 640, 918, 905, 392, 130)],
   spire: [npc(null, 'spire_owl', 320, 449, 846, 276, 66)], 
 });

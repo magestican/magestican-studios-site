@@ -60,7 +60,7 @@ export class NpcSprite {
     this.layers = {};
     const b = npcBox(n, sheets);
     const el = doc.createElement('div');
-    el.className = n.fade ? 'mb-npc mb-npc-fade' : 'mb-npc';
+    el.className = n.fade ? 'mb-npc mb-npc-fade' : n.swim ? 'mb-npc mb-npc-swim' : 'mb-npc';
     if (FIG_MIST[n.art]) el.style.setProperty('--fig-mist', FIG_MIST[n.art]); 
     const at = (st, box, w, h) => {
       st.left = pct(box.left / w); st.top = pct(box.top / h); st.width = pct(box.w / w); st.height = pct(box.h / h);
@@ -76,6 +76,9 @@ export class NpcSprite {
     
     el.style.setProperty('--fade0', pct((inner.top + inner.h * 0.84) / b.h));
     el.style.setProperty('--fade1', pct((inner.top + inner.h) / b.h));
+    
+    el.style.setProperty('--sink0', pct((inner.top + inner.h * 0.76) / b.h));
+    el.style.setProperty('--sink1', pct((inner.top + inner.h * 0.94) / b.h));
     el.append(img);
     
     

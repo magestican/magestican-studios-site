@@ -212,6 +212,9 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-npc-air { position: absolute; z-index: 1; pointer-events: none; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
 .mb-npc-fade { filter: brightness(var(--fig-lit, 0.86)) var(--fig-air, sepia(0)) var(--fig-mist, sepia(0)); -webkit-mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); }
+
+
+.mb-npc-swim { -webkit-mask-image: linear-gradient(to bottom, #000 var(--sink0), rgba(0, 0, 0, 0.4) calc((var(--sink0) + var(--sink1)) / 2), transparent var(--sink1)); mask-image: linear-gradient(to bottom, #000 var(--sink0), rgba(0, 0, 0, 0.4) calc((var(--sink0) + var(--sink1)) / 2), transparent var(--sink1)); }
 .mb-roomname { position: absolute; left: 16px; top: 12px; margin: 0; font-size: 17px; color: var(--cream); opacity: 0.85;
   text-shadow: 0 1px 6px #000; pointer-events: none; transition: opacity 0.6s ease; }
 .mb-roomname-gone { opacity: 0; }

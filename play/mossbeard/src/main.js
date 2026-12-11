@@ -594,6 +594,14 @@ function drawNpcs() {
   $('npcs').replaceChildren(...fauna.fliers.map((f) => f.el), ...[...fauna.standing, ...npcSprites].flatMap(({ n, el }) => {
     el.style.zIndex = String(Math.round(n.foot));
     
+    if (n.swim) { 
+      const ring = document.createElement('div');
+      ring.className = 'mb-prop-water';
+      ring.style.zIndex = String(Math.round(n.foot) - 1);
+      const [l, t, w, h] = waterBox(n.x, n.foot, n.w, n.h);
+      Object.assign(ring.style, { left: `${(l / STAGE_W) * 100}%`, top: `${(t / STAGE_H) * 100}%`, width: `${(w / STAGE_W) * 100}%`, height: `${(h / STAGE_H) * 100}%` });
+      return [ring, el];
+    }
     if (n.fade || n.foot < 200) return [el]; 
     const shade = document.createElement('div');
     shade.style.zIndex = String(Math.round(n.foot));
