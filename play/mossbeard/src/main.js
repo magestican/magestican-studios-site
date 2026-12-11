@@ -20,7 +20,7 @@ import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
 import { PROPS, drawProps, drawEffects, seenBy, waterBox } from './props.js';
 import { drawCues } from './exitCues.js';
-import { markOf, markHit, stepAside, figureBox } from './wayMarks.js';
+import { markOf, markHit, stepAside, figureBox, keepInView } from './wayMarks.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { MOTTO, readsMotto, mottoCard } from './motto.js';
@@ -459,7 +459,9 @@ let dodgedAt = '';
 function dodgeNames(at) {
   const tags = [...$('spots').querySelectorAll('.mb-exit-tag')];
   const stage = $('stage').clientHeight;
-  const key = `${s.room}:${Math.round(at.x)}:${Math.round(at.y)}:${stage}:${tags.length}`;
+  const v = $('view');
+  const scroll = Math.round(v.scrollLeft || 0);
+  const key = `${s.room}:${Math.round(at.x)}:${Math.round(at.y)}:${stage}:${tags.length}:${scroll}:${v.clientWidth}`;
   if (!tags.length || !stage || key === dodgedAt) return;
   dodgedAt = key;
   const unit = stage / STAGE_H; 
@@ -471,10 +473,16 @@ function dodgeNames(at) {
     return [l, Number(t.dataset.y) - h / 2, l + w, Number(t.dataset.y) + h / 2];
   });
   
-  const to = stepAside(boxes, figureBox(at.x, at.y, at.k, HEIGHT), 12 / unit);
+  const wide = v.scrollWidth > v.clientWidth;
+  const left = wide ? scroll / unit : 0;
+  const right = wide ? (scroll + v.clientWidth) / unit : STAGE_W;
+  const inView = keepInView(boxes, tags.map((t) => Number(t.dataset.x)), left, right, 12 / unit);
+  const kept = boxes.map(([l, t, r, b], i) => [l + inView[i], t, r + inView[i], b]);
+  
+  const to = stepAside(kept, figureBox(at.x, at.y, at.k, HEIGHT), 12 / unit, undefined, undefined, left + 12 / unit, right - 12 / unit);
   tags.forEach((t, i) => {
     const { x, x0, xspan, y0, span } = t.dataset;
-    t.style.left = `${((Number(x) + to[i][0] - Number(x0)) / Number(xspan)) * 100}%`;
+    t.style.left = `${((Number(x) + inView[i] + to[i][0] - Number(x0)) / Number(xspan)) * 100}%`;
     t.style.top = `${((to[i][1] - Number(y0)) / Number(span)) * 100}%`;
   });
 }

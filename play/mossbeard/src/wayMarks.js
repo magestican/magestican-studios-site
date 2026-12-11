@@ -145,6 +145,21 @@ export function stepAside(tags, him, clear, top = clear, bottom = STAGE_H - clea
 }
 
 
+
+
+
+
+
+export function keepInView(boxes, anchors, left, right, clear) {
+  return boxes.map(([l, , r], i) => {
+    if (anchors[i] < left || anchors[i] > right) return 0;
+    if (l < left + clear) return left + clear - l;
+    if (r > right - clear) return right - clear - r;
+    return 0;
+  });
+}
+
+
 export const figureBox = (x, y, k, height) => [x - (height * k * 0.65) / 2, y - height * k, x + (height * k * 0.65) / 2, y];
 
 
