@@ -42,7 +42,16 @@ export function followSound(music, soundOn) {
 
 
 
-export const SILENT_EVENTS = Object.freeze(['over', 'star', 'twist-end']);
+export const SILENT_EVENTS = Object.freeze(['over', 'twist-end']);
+
+
+
+
+
+
+const TWIST_CUES = Object.freeze({ breeze: 'breeze', tide: 'tide', firefly: 'firefly', shake: 'shake', wheel: 'wheel' });
+
+export const MEGA_CUES = Object.freeze(['twistSign', ...Object.values(TWIST_CUES), 'star', 'jar', 'mega', 'pal']);
 
 const chainCue = (steps) => (steps >= 4 ? 'chain4' : `chain${steps}`);
 
@@ -53,7 +62,9 @@ export function cueFor(e, mine) {
     case 'lock':
       if (!ownHands) return null;
       if (e.steps.length === 0) return mine === null ? null : 'lock';
-      return e.steps.length === 1 ? 'clear' : chainCue(e.steps.length);
+      
+      if (e.steps.length === 1) return e.pal ? 'pal' : 'clear';
+      return chainCue(e.steps.length);
     case 'rise': return ownHands ? 'rise' : null;
     case 'fire': return e.kind === 'heavy' ? 'heavy' : 'light';
     case 'clash': return 'clash';
@@ -62,10 +73,11 @@ export function cueFor(e, mine) {
     case 'round': return e.winner === null ? null : 'ko';
     case 'start': return 'start';
     
-    case 'mega': return 'chain4';
-    case 'jar': return 'clear';
-    case 'twist-sign': return 'start';
-    case 'twist': return 'clear';
+    case 'star': return ownHands ? 'star' : null;
+    case 'jar': return ownHands ? 'jar' : null;
+    case 'mega': return 'mega';
+    case 'twist-sign': return 'twistSign';
+    case 'twist': return TWIST_CUES[e.kind] ?? null;
     default: return null;
   }
 }
