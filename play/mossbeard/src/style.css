@@ -113,6 +113,12 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
   .mb-end:has(.mb-end-page[data-phase="sweep"]) #end-picture { aspect-ratio: 4 / 5; }
   .mb-end:has(.mb-end-page[data-phase="sweep"]) :is(#end-grey, #end-colour) { inset: 0 auto; left: var(--cam-left, -61.11%); width: 222.22%; }
 }
+
+
+
+@media (max-width: 899px) {
+  .mb-end-fin > .mb-journey, .mb-end-fin > .mb-roll { order: 1; }
+}
 .mb-end-page[data-phase="sweep"] .mb-end-fin, .mb-end-page[data-phase="fin"] .mb-end-say { display: none; }
 .mb-end:has(.mb-end-page[data-phase="fin"]) .mb-skip { display: none; }
 .mb-end-page.mb-quiet { opacity: 0; } .mb-end-page { transition: opacity 0.6s ease; }
