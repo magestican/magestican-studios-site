@@ -89,7 +89,9 @@ export const PROPS = Object.freeze({
     prop('stall', 'stall-scissors', 120, 230, 952, 398, 13, { has: 'note:paid-with-scissors', hang: true }),
     prop('stall', 'pots-button', 120, 117, 972, 378, 10, { has: 'note:extra-button', glint: true }),
     
-    prop('pots', 'pots-button', 120, 117, 304, 494, 10, { not: 'got-button', glint: true }),
+    
+    
+    prop('pots', 'pots-button', 120, 117, 304, 512, 16, { not: 'got-button', glint: true, lies: true }),
   ],
   wood: [
     
@@ -182,6 +184,7 @@ export function propClasses(p, flags) {
   if (p.root) c.push('mb-prop-root');
   if (p.glow) c.push('mb-prop-lit');
   if (p.flat) c.push('mb-prop-flat');
+  if (p.lies) c.push('mb-prop-lies');
   if (p.float) c.push('mb-prop-float');
   if (p.thin) c.push('mb-prop-thin');
   if (p.glint) c.push('mb-prop-shiny');

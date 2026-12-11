@@ -46,7 +46,7 @@ export const ROOMS_LAYOUT = Object.freeze({
       'spire-view': rect(440, 160, 140, 100), 
       children: rect(436, 385, 60, 60), 
       emberwing: rect(800, 0, 75, 104), 
-      pots: rect(300, 430, 72, 70), 
+      pots: rect(300, 430, 72, 86), 
     },
     exits: {
       burrow: rect(0, 380, 60, 160),

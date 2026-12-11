@@ -321,6 +321,8 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
   animation: mb-prop-glow 5s ease-in-out infinite alternate; }
 .mb-prop-root { -webkit-mask-image: linear-gradient(to bottom, #000 92%, transparent); mask-image: linear-gradient(to bottom, #000 92%, transparent); }
 .mb-prop-flat { transform: perspective(220px) rotateX(52deg) rotateZ(-14deg); }
+
+.mb-prop-lies { transform-origin: 50% 100%; scale: 1 0.5; }
 .mb-prop-glow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(130, 235, 130, 0.75), transparent); mix-blend-mode: screen; animation: mb-prop-glow 4.6s ease-in-out infinite alternate; }
 .mb-prop-hang { transform-origin: 50% 0; animation: mb-prop-hang 5.2s ease-in-out infinite alternate; }
 
