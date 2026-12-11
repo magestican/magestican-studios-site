@@ -61,6 +61,20 @@ export const FIG_MIST = Object.freeze({
   bramble_hound: 'brightness(0.78) contrast(0.9) sepia(0.25) hue-rotate(19deg) saturate(0.9)',
 });
 
+
+
+
+
+
+export const FIG_VEIL = Object.freeze({
+  bramble_hound: Object.freeze({ at: [33, 27], r: [22, 17], rgb: [150, 150, 120], a: [0.85, 0.45] }),
+});
+
+export const veilCss = ({ at, r, rgb, a }) => {
+  const c = rgb.join(', ');
+  return `radial-gradient(ellipse ${r[0]}% ${r[1]}% at ${at[0]}% ${at[1]}%, rgba(${c}, ${a[0]}), rgba(${c}, ${a[1]}) 55%, rgba(${c}, 0) 100%)`;
+};
+
 export const BLEND_KEYS =Object.freeze(['--fig-lit', '--fig-air', '--cast-x', '--lean', '--long', '--shade', '--shade-mid', '--paint-grade', '--paint-light']);
 
 

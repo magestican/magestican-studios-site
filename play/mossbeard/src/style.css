@@ -206,6 +206,7 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 .mb-flier-lamp_moth { filter: brightness(1.05) sepia(0.3) drop-shadow(0 0 3px rgba(255, 220, 150, 0.6)); mix-blend-mode: screen; }
 .mb-npc-still { position: absolute; }
+.mb-npc-veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 
 .mb-npc-fade { filter: brightness(var(--fig-lit, 0.86)) var(--fig-air, sepia(0)) var(--fig-mist, sepia(0)); -webkit-mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); mask-image: linear-gradient(to bottom, #000 var(--fade0), transparent var(--fade1)); }
 .mb-roomname { position: absolute; left: 16px; top: 12px; margin: 0; font-size: 17px; color: var(--cream); opacity: 0.85;

@@ -2,7 +2,7 @@
 
 
 
-import { FIG_MIST } from './blend.js';
+import { FIG_MIST, FIG_VEIL, veilCss } from './blend.js';
 
 const sheet = (cell, figure, idle, talk) => Object.freeze({
   cell, figure, clips: { idle: { frames: idle[0], fps: idle[1], cols: 8 }, talk: { frames: talk[0], fps: talk[1], cols: 8 } },
@@ -77,6 +77,12 @@ export class NpcSprite {
     el.style.setProperty('--fade0', pct((inner.top + inner.h * 0.84) / b.h));
     el.style.setProperty('--fade1', pct((inner.top + inner.h) / b.h));
     el.append(img);
+    if (FIG_VEIL[n.art]) { 
+      const veil = doc.createElement('div');
+      veil.className = 'mb-npc-veil';
+      veil.style.background = veilCss(FIG_VEIL[n.art]);
+      el.append(veil);
+    }
     this.el = el;
     this.img = img;
     this.doc = doc;
