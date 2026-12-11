@@ -80,18 +80,26 @@ function drawPicture(ctx, image, cx, cy, size, alpha = 1) {
 
 export function drawStarMark(ctx, x, y, size, alpha = 1) {
   const r = size * 0.24;
-  const cx = x + size - r - size * 0.02;
-  const cy = y + r + size * 0.02;
+  drawStarSticker(ctx, x + size - r - size * 0.02, y + r + size * 0.02, r, true, alpha);
+}
+
+
+
+
+
+
+function drawStarSticker(ctx, cx, cy, r, full, alpha = 1) {
   ctx.save();
   ctx.globalAlpha *= alpha;
   ctx.fillStyle = CLOUD;
   ctx.strokeStyle = INK;
-  ctx.lineWidth = Math.max(1, size * 0.07);
+  ctx.lineWidth = Math.max(1, r * 0.3);
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.restore();
+  if (!full) return;
   if (!drawPicture(ctx, megaPicture('star'), cx, cy, r * 1.75, alpha)) drawStar(ctx, cx, cy, r * 0.8, LEMON, alpha);
 }
 
@@ -333,12 +341,10 @@ export function drawJar(ctx, box, jar) {
     ctx.restore();
   }
   if (!drawPicture(ctx, megaPicture('jar'), jarX, y, jarSize)) drawStar(ctx, jarX, y, r * 1.2, CLOUD);
-  const star = megaPicture('star');
+  
   for (let i = 0; i < JAR_FULL; i += 1) {
     const filled = i < jar;
-    if (drawPicture(ctx, star, x0 + i * gap, y, r * 2.2, filled ? 1 : 0.3)) continue;
-    if (filled) drawStar(ctx, x0 + i * gap, y, r);
-    else drawStar(ctx, x0 + i * gap, y, r, CLOUD, 0.35);
+    drawStarSticker(ctx, x0 + i * gap, y, r * 1.05, filled, filled ? 1 : 0.45);
   }
 }
 

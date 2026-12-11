@@ -216,15 +216,24 @@ export function createFx({ seed = 1, reduced = false } = {}) {
     jolt(e.player, 0.25);
   }
 
-  function onTwist() {
+  function onTwist(e) {
     for (const seat of [0, 1]) {
       for (const colour of [LEMON, CANDY, CLOUD]) burst(seat, WIDTH / 2, 3, 5, { speed: 0.22, colour, life: 40, size: 0.12, g: 0.006 });
     }
+    
+    
+    if (e.kind !== 'firefly') return;
+    (e.lit ?? []).forEach((cells, seat) => {
+      for (const [x, y] of cells) {
+        ring(seat, x + 0.5, rowOf(y), 0.3, 0.03, LEMON, 60, 0.18);
+        burst(seat, x + 0.5, rowOf(y), 4, { speed: 0.08, colour: LEMON, life: 40, size: 0.1, g: -0.002 });
+      }
+    });
   }
 
   function on(e, view, words) {
     if (e.type === 'mega') onMega(e);
-    else if (e.type === 'twist') onTwist();
+    else if (e.type === 'twist') onTwist(e);
     if (e.type === 'lock') onLock(e, words);
     else if (e.type === 'fire') onFire(e, words);
     else if (e.type === 'land') onLand(e, words);
