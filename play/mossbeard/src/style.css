@@ -297,8 +297,10 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-still .mb-tool-lit { box-shadow: 0 0 12px 4px rgba(255, 205, 120, 0.7); }
 
 
-.mb-prop { position: absolute; filter: sepia(0.5) saturate(1.25) brightness(0.8) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
-.mb-prop-asleep { filter: brightness(0.8) saturate(0.12) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+
+
+.mb-prop { position: absolute; filter: url(#mb-prop-tone) sepia(0.5) saturate(1.25) brightness(0.8) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+.mb-prop-asleep { filter: url(#mb-prop-tone) brightness(0.8) saturate(0.12) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
 .mb-prop-woken { filter: brightness(1.05) saturate(1.2) drop-shadow(0 0 7px rgba(255, 170, 50, 0.55)); }
 .mb-prop-shines { filter: brightness(1.05) drop-shadow(0 0 8px rgba(255, 205, 120, 0.5)); }
 
