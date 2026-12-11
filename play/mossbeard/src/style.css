@@ -338,8 +338,10 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
   filter: contrast(0.8) brightness(0.78) sepia(0.3) hue-rotate(50deg) saturate(0.75);
   -webkit-mask-image: linear-gradient(to bottom, #000 70%, rgba(0, 0, 0, 0.55) 80%, transparent 92%);
   mask-image: linear-gradient(to bottom, #000 70%, rgba(0, 0, 0, 0.55) 80%, transparent 92%); }
+
+
 .mb-prop-water { position: absolute; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 45%, rgba(4, 22, 26, 0.55) 0%, rgba(4, 22, 26, 0.32) 42%, rgba(170, 225, 225, 0.16) 58%, rgba(170, 225, 225, 0.05) 66%, transparent 72%); }
+  background: radial-gradient(ellipse at 50% 45%, rgba(4, 22, 26, 0.5) 0%, rgba(4, 22, 26, 0.3) 45%, rgba(4, 22, 26, 0.1) 62%, transparent 72%); }
 .mb-prop-thin { filter: none; opacity: 0.92; }
 @keyframes mb-prop-float { from { transform: translateY(0) rotate(-0.6deg) var(--lie); } to { transform: translateY(3%) rotate(0.8deg) var(--lie); } }
 @keyframes mb-prop-glow { from { opacity: 0.45; } to { opacity: 0.9; } }
