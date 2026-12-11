@@ -156,6 +156,9 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-still .mb-intro-words, .mb-still .mb-end-fin { animation: mb-fade 0.12s linear; }
 
 @media (min-width: 900px) {
+  
+
+  html:has(#title:not([hidden])) .mb, html:has(#intro:not([hidden])) .mb, html:has(#end:not([hidden])) .mb { max-width: none; }
   .mb-title, .mb-end { max-width: calc((100vh - 110px) * 16 / 9); margin: 0 auto; }
   .mb-title > *, .mb-end > * { grid-area: 1 / 1; }
   .mb-title-page, .mb-end-page { align-self: center; justify-self: start; margin-left: 32px; width: 420px; padding: 32px; z-index: 1; } 
