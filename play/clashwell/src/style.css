@@ -29,6 +29,12 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; min-height: 100%; background: var(--sky-deep); color: var(--cloud); font-family: var(--font); }
 
+
+body[data-arena="harbour"] { --sky: #0f6f78; --sky-deep: #07404a; }
+body[data-arena="grove"] { --sky: #5a2a86; --sky-deep: #33124c; }
+body[data-arena="globe"] { --sky: #2f7fb8; --sky-deep: #134a78; }
+body[data-arena="fair"] { --sky: #2a2c86; --sky-deep: #161850; }
+
 body {
   display: flex; flex-direction: column; min-height: 100dvh;
   background-color: var(--sky);

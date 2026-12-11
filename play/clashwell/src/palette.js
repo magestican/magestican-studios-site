@@ -15,6 +15,24 @@ export const FRAME = '#14112a';
 export const FRAME_LIGHT = '#ffffff';
 export const FRAME_SHADE = '#7fa2ff';
 export const STONE_FILL = '#6a6f78';
+
+
+
+
+
+
+
+
+export const WELL_THEMES = Object.freeze({
+  cloud: Object.freeze({ well: '#0a1d5c', line: '#1b3790', shade: '#7fa2ff', light: '#ffffff' }), 
+  harbour: Object.freeze({ well: '#03262c', line: '#0f4a52', shade: '#5fe0cf', light: '#effffc' }), 
+  grove: Object.freeze({ well: '#2a0f3d', line: '#4a2466', shade: '#d6a0ff', light: '#fbf1ff' }), 
+  globe: Object.freeze({ well: '#082546', line: '#1d4a78', shade: '#c4ecff', light: '#f4fcff' }), 
+  fair: Object.freeze({ well: '#141646', line: '#2d2f72', shade: '#ffcf3a', light: '#fff6e0' }), 
+});
+
+
+export const wellTheme = (id) => WELL_THEMES[id] ?? WELL_THEMES.cloud;
 export const STONE_EDGE = '#2f3238';
 
 export const ROUNDED = "'Nunito', 'Varela Round', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif";

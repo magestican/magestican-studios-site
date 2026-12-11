@@ -358,6 +358,9 @@ loadArt();
 function paint(now = performance.now()) {
   requestAnimationFrame(paint);
   pollPad(now);
+  
+  const arena = screen === 'match' && duel ? duel.view.arena ?? '' : '';
+  if ((document.body.dataset.arena ?? '') !== arena) document.body.dataset.arena = arena;
   if (screen !== 'match' || !duel) return;
   const size = resize();
   const ctx = $('stage').getContext('2d');

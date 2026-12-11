@@ -7,7 +7,7 @@
 import { containBox, gemPicture, megaPicture, palArt, twistArt, stagePicture, coverCrop } from './art.js';
 import { drawFx, shakeOffset, wellOffset } from './fx.js';
 import {
-  GEM, INK, LEMON, CLOUD, TANGERINE, STONE_EDGE, STONE_FILL, FRAME, FRAME_SHADE, FRAME_LIGHT, CANDY, WELL, WELL_LINE, ROUNDED,
+  GEM, INK, LEMON, CLOUD, TANGERINE, STONE_EDGE, STONE_FILL, FRAME, CANDY, ROUNDED, wellTheme,
 } from './palette.js';
 import { frameThickness } from './layout.js';
 import { HEIGHT, WIDTH, STONE, fits, baseColour, isStar } from '../../../web-engine/clashwell/well.js';
@@ -235,7 +235,7 @@ export function drawGem(ctx, colour, x, y, size, alpha = 1) {
 
 
 
-function drawFrame(ctx, box, cell) {
+function drawFrame(ctx, box, cell, theme = wellTheme()) {
   const t = frameThickness(cell);
   const r = Math.max(4, t * 1.6);
   ctx.save();
@@ -246,10 +246,10 @@ function drawFrame(ctx, box, cell) {
   ctx.roundRect(box.x - t / 2 - 1, box.y - t / 2 - 1, box.w + t + 2, box.h + t + 2, r);
   ctx.stroke();
   ctx.lineWidth = Math.max(1.5, t - 2);
-  ctx.strokeStyle = FRAME_LIGHT;
+  ctx.strokeStyle = theme.light;
   ctx.stroke();
   ctx.lineWidth = 1;
-  ctx.strokeStyle = FRAME_SHADE;
+  ctx.strokeStyle = theme.shade;
   ctx.beginPath();
   ctx.roundRect(box.x - 0.5, box.y - 0.5, box.w + 1, box.h + 1, Math.max(2, r - t));
   ctx.stroke();
@@ -259,10 +259,10 @@ function drawFrame(ctx, box, cell) {
 const cellX = (box, x) => box.x + x * box.cell;
 const cellY = (box, y) => box.y + (HEIGHT - 1 - y) * box.cell;
 
-function drawWell(ctx, box, player, live, shattered) {
-  ctx.fillStyle = WELL;
+function drawWell(ctx, box, player, live, shattered, theme = wellTheme()) {
+  ctx.fillStyle = theme.well;
   ctx.fillRect(box.x, box.y, box.w, box.h);
-  ctx.strokeStyle = WELL_LINE;
+  ctx.strokeStyle = theme.line;
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = 1; x < WIDTH; x += 1) {
@@ -288,7 +288,7 @@ function drawWell(ctx, box, player, live, shattered) {
     drawPiece(ctx, player.piece, cells, box, drop, 0.22);
     drawPiece(ctx, player.piece, cells, box, 0, 1);
   }
-  drawFrame(ctx, box, box.cell);
+  drawFrame(ctx, box, box.cell, theme);
   drawJar(ctx, box, player.jar ?? 0);
   if (player.pending > 0) {
     
@@ -298,10 +298,10 @@ function drawWell(ctx, box, player, live, shattered) {
   }
 }
 
-function drawNext(ctx, box, player) {
-  ctx.fillStyle = WELL;
+function drawNext(ctx, box, player, theme = wellTheme()) {
+  ctx.fillStyle = theme.well;
   ctx.fillRect(box.x, box.y, box.w, box.h);
-  drawFrame(ctx, box, box.cell);
+  drawFrame(ctx, box, box.cell, theme);
   const pieces = player.nextPieces.slice(0, 2);
   const rowH = (box.h - 16) / 2;
   pieces.forEach((piece, i) => {
@@ -440,7 +440,8 @@ export function drawTwist(ctx, box, twist, tick) {
 
 
 export function drawStage(ctx, box, match, labels) {
-  ctx.fillStyle = WELL;
+  const theme = wellTheme(match.arena);
+  ctx.fillStyle = theme.well;
   ctx.beginPath();
   ctx.rect(box.x, box.y, box.w, box.h);
   ctx.fill();
@@ -454,7 +455,7 @@ export function drawStage(ctx, box, match, labels) {
     ctx.drawImage(scene, sx, sy, sw, sh, box.x, box.y, box.w, box.h);
     ctx.restore();
   }
-  drawFrame(ctx, box, 16);
+  drawFrame(ctx, box, 16, theme);
   
   drawArenaName(ctx, box, match, labels);
   const barH = 26;
@@ -597,6 +598,8 @@ export function drawMatch(ctx, size, layout, match, fx, labels) {
   const shake = shakeOffset(fx, layout);
   ctx.save();
   ctx.translate(shake.x, shake.y);
+  
+  const theme = wellTheme(match.arena);
   drawHud(ctx, layout, match, labels);
   if (layout.stage) drawStage(ctx, layout.stage, match, labels);
   if (layout.sign) drawArenaSign(ctx, layout.sign, match);
@@ -604,9 +607,9 @@ export function drawMatch(ctx, size, layout, match, fx, labels) {
     const nudge = wellOffset(fx, layout, seat);
     ctx.save();
     ctx.translate(nudge.x, nudge.y);
-    drawWell(ctx, layout.wells[seat], match.players[seat], match.phase === PHASE.PLAY, fx.ko === seat);
+    drawWell(ctx, layout.wells[seat], match.players[seat], match.phase === PHASE.PLAY, fx.ko === seat, theme);
     ctx.restore();
-    if (layout.nexts[seat]) drawNext(ctx, layout.nexts[seat], match.players[seat]);
+    if (layout.nexts[seat]) drawNext(ctx, layout.nexts[seat], match.players[seat], theme);
     if (match.phase === PHASE.PLAY) drawTwist(ctx, layout.wells[seat], match.twist, match.tick);
   }
   if (match.phase === PHASE.BREATHER) drawBreather(ctx, layout, match, labels);
