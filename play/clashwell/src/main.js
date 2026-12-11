@@ -94,7 +94,16 @@ const watcherStarted = new Set();
 let desyncs = 0;
 let hadHost = false;
 
-const isTouch = () => matchMedia('(pointer: coarse)').matches;
+
+
+const isTouch = () => matchMedia('(pointer: coarse)').matches || matchMedia('(any-pointer: coarse)').matches;
+let touched = false;
+function showPad() {
+  if (touched) return;
+  touched = true;
+  if (screen === 'match' && mine !== null) $('pad').hidden = false;
+}
+addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') showPad(); }, true);
 
 function show(name) {
   const changed = name !== screen;
@@ -376,7 +385,7 @@ function enterMatch(newDuel, seat) {
   lastHashed = 0;
   clearTimeout(overTimer);
   const watching = seat === null;
-  $('pad').hidden = watching || !isTouch();
+  $('pad').hidden = watching || !(isTouch() || touched);
   $('cheer').hidden = !watching;
   $('match-watch').hidden = !watching;
   show('match');
@@ -582,7 +591,7 @@ async function invite(link, text = null) {
 function fillStatic() {
   const text = {
     pitch: T.pitch, 'play-now': T.playNow, 'more-label': T.more, 'pick-fighter': T.selectH, 'friend-h': T.friendH, 'create-room': T.createRoom, 'join-btn': T.join, 'how-h': T.howH,
-    'keys-line': T.keysLine, 'keys-drop': T.keysDrop, 'touch-line': T.touchLine, 'pad-turn': T.keyTurn, 'pad-drop': T.keySoft, 'select-h': T.selectH, 'fighter-note': T.fighterNote, 'level-h': T.levelH, fight: T.fight,
+    'keys-line': T.keysLine, 'keys-drop': T.keysDrop, 'touch-line': T.touchLine, 'touch-drop': T.touchDrop, 'pad-turn': T.keyTurn, 'pad-drop': T.keySoft, 'select-h': T.selectH, 'fighter-note': T.fighterNote, 'level-h': T.levelH, fight: T.fight,
     'select-back': T.back, 'room-h': T.roomH, 'copy-link': T.share, 'watch-link': T.watchLink, 'leave-room': T.leave,
     cheer: T.cheer, quit: T.quit, rematch: T.rematch, 'to-title': T.title, 'end-easier': T.tryAdaptive,
   };
@@ -700,18 +709,25 @@ function wire() {
   }
   
   
+  
+  
   const drag = createDrag({
     press: (key) => hands.press(key),
+    hold: (key, on) => (on ? hands.down(key) : hands.up(key)),
     cellPx: () => lastLayout?.wells[mine ?? 0]?.cell ?? 24,
   });
   const stage = $('stage');
-  const steering = (e) => e.pointerType !== 'mouse' && screen === 'match' && mine !== null;
+  const steering = (e) => screen === 'match' && mine !== null;
+  stage.addEventListener('contextmenu', (e) => { if (steering(e)) e.preventDefault(); });
   stage.addEventListener('pointerdown', (e) => {
     if (!steering(e)) return;
+    if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
     e.preventDefault();
     
+    if (e.pointerType === 'touch') showPad();
+    
     try { stage.setPointerCapture?.(e.pointerId); } catch {  }
-    drag.down(e.pointerId, e.clientX, e.clientY, e.timeStamp);
+    drag.down(e.pointerId, e.clientX, e.clientY, e.timeStamp, { tap: e.button === 2 ? 'ccw' : 'cw' });
   });
   stage.addEventListener('pointermove', (e) => { if (steering(e)) drag.move(e.pointerId, e.clientX, e.clientY); });
   stage.addEventListener('pointerup', (e) => { if (steering(e)) drag.up(e.pointerId, e.timeStamp); });

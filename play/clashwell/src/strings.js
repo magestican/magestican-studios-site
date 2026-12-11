@@ -24,6 +24,7 @@ export const T = Object.freeze({
   keysLine: 'Press left or right to move. Up turns.',
   keysDrop: 'Press down to drop faster. Space drops at once.',
   touchLine: 'Drag your well to move. Tap it to turn.',
+  touchDrop: 'Swipe down to drop.',
   selectH: 'Pick your fighter',
   fighter: 'Fighter {n}',
   fighterNote: 'Pick any fighter. Art and names come later.',

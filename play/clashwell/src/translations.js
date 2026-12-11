@@ -29,6 +29,7 @@ export const TRANSLATIONS = Object.freeze({
     keysLine: '左右キーで移動。上キーで回転。',
     keysDrop: '下キーで速く落とす。スペースキーで一気に落とす。',
     touchLine: '自分のフィールドをなぞって移動。タップで回転。',
+    touchDrop: '下にはらうと落下。',
     selectH: '戦士を選ぶ',
     fighter: '戦士{n}',
     fighterNote: '好きな戦士を選ぼう。絵と名前は準備中。',
