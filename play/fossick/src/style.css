@@ -154,7 +154,7 @@ button.cartouche:focus-visible { --face: #a92713; }
 .letter:last-child { transform: translate(1px, 5px) rotate(11deg); }
 .title-block .sub { font-style: italic; font-size: 1.12rem; }
 .rule-orn { display: none; }
-.title-block .blurb { max-width: 34em; font-size: .98rem; line-height: 1.34; }
+.title-block .blurb { max-width: 34em; font-size: 1rem; line-height: 1.34; }
 
 
 .title-block #t-open { align-self: stretch; margin: 8px var(--lift) 10px 0; min-height: 96px; padding: 16px; font-size: 2.2rem; line-height: 1.05; }
@@ -228,8 +228,9 @@ button.cartouche:focus-visible { --face: #a92713; }
 .cab-head { position: relative; display: flex; flex-direction: column; gap: 14px; flex: none; }
 .cab-head h2 { padding-right: 116px; }
 .cab-head h2 { font-size: 1.9rem; line-height: 1.05; }
-.cab-head p { font-size: .98rem; margin-top: 4px; font-style: italic; color: var(--ink-soft); }
-.home-mark { flex: none; font-size: .82rem; color: var(--ink-soft); padding: 6px 0 6px 6px; }
+.cab-head p { font-size: 1rem; margin-top: 4px; font-style: italic; color: var(--ink-soft); }
+
+.home-mark { flex: none; font-size: .82rem; color: var(--ink-soft); padding: 0 0 0 6px; min-height: 44px; display: inline-flex; align-items: center; }
 .cab-marks { flex: none; display: flex; align-items: stretch; gap: 14px; margin-right: var(--lift); }
 .cab-marks > .cartouche { flex: 1 1 auto; }
 .cab-marks > .sound-switch { flex: none; min-height: 44px; }
@@ -311,7 +312,7 @@ button.cartouche:focus-visible { --face: #a92713; }
 button.spec-label:hover { --face: #f5dc8a; }
 .spec-label canvas { width: 100%; max-width: 88px; aspect-ratio: 1; display: block; image-rendering: pixelated; }
 .spec-label .nm { font-size: .98rem; line-height: 1.05; }
-.spec-label .st { font-size: .74rem; font-style: italic; color: var(--ink-soft); line-height: 1.1; }
+.spec-label .st { font-size: .8rem; font-style: italic; color: var(--ink-soft); line-height: 1.1; }
 .spec-label.blank { color: var(--ink-soft); cursor: default; --face: #e7dcc0; background-image: none; }
 .spec-stamp {
   position: absolute; right: 2px; top: 8px;
@@ -327,7 +328,15 @@ button.spec-label:hover { --face: #f5dc8a; }
 
 
 .cab-marks { flex-wrap: wrap; }
-.cab-marks > .dealer-way { flex: 1 0 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+
+
+
+.cab-marks > .dealer-way { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+@media (max-width: 899px) {
+  .cab-marks > .dealer-way { flex: 1 1 40%; min-width: 0; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0; padding: 6px 10px 7px; line-height: 1.15; }
+  .cab-marks > .dealer-way > span { font-size: .9em; }
+}
 .dealer-way b { font-weight: 700; }
 .coin-count { font-variant-numeric: lining-nums; }
 .dealer .cab-head h2 { padding-right: 0; }
@@ -471,10 +480,10 @@ button.spec-label:hover { --face: #f5dc8a; }
   min-width: 0; margin-left: 12px;
 }
 .tag-text { min-width: 0; }
-.tag-plate { font-size: .74rem; line-height: 1.05; color: var(--ink-soft); }
+.tag-plate { font-size: .78rem; line-height: 1.05; color: var(--ink-soft); }
 
 .tag h2 { font-size: 1.14rem; line-height: 1.1; overflow-wrap: anywhere; text-wrap: balance; }
-.tag-left { font-size: .74rem; font-style: italic; line-height: 1.1; color: var(--ink-soft); white-space: nowrap; }
+.tag-left { font-size: .78rem; font-style: italic; line-height: 1.1; color: var(--ink-soft); white-space: nowrap; }
 .seals { display: flex; gap: 4px; flex: none; }
 
 
