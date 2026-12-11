@@ -20,7 +20,7 @@ import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
 import { PROPS, drawProps, drawEffects, seenBy, waterBox } from './props.js';
 import { drawCues } from './exitCues.js';
-import { markOf, markHit } from './wayMarks.js';
+import { markOf, markHit, dodge, figureBox } from './wayMarks.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { MOTTO, readsMotto, mottoCard } from './motto.js';
@@ -413,6 +413,7 @@ function drawSpots() {
       tag.dataset.align = m.align;
       tag.style.left = `${((m.x - x0) / (Math.max(...xs) - x0)) * 100}%`;
       tag.style.top = `${((m.y - y0) / (Math.max(...ys) - y0)) * 100}%`;
+      Object.assign(tag.dataset, { x: m.x, y: m.y, y0, span: Math.max(...ys) - y0 }); 
       b.append(tag);
     }
     b.addEventListener('click', (ev) => {
@@ -446,8 +447,32 @@ function placeHero() {
   const clip = coverClip(coversAt(s.room, at.y), STAGE_W, STAGE_H);
   if (clip !== clipNow) { clipNow = clip; $('hero-behind').style.clipPath = clip; }
   drawRaft();
+  dodgeNames(at);
 }
 let clipNow = null;
+
+
+
+
+
+let dodgedAt = '';
+function dodgeNames(at) {
+  const tags = [...$('spots').querySelectorAll('.mb-exit-tag')];
+  const stage = $('stage').clientHeight;
+  const key = `${s.room}:${Math.round(at.x)}:${Math.round(at.y)}:${stage}:${tags.length}`;
+  if (!tags.length || !stage || key === dodgedAt) return;
+  dodgedAt = key;
+  const unit = stage / STAGE_H; 
+  const boxes = tags.map((t) => {
+    const w = t.offsetWidth / unit;
+    const h = t.offsetHeight / unit;
+    const x = Number(t.dataset.x);
+    const l = t.dataset.align === 'start' ? x : t.dataset.align === 'end' ? x - w : x - w / 2;
+    return [l, Number(t.dataset.y) - h / 2, l + w, Number(t.dataset.y) + h / 2];
+  });
+  const ys = dodge(boxes, figureBox(at.x, at.y, at.k, HEIGHT), 12 / unit);
+  tags.forEach((t, i) => { t.style.top = `${((ys[i] - Number(t.dataset.y0)) / Number(t.dataset.span)) * 100}%`; });
+}
 
 
 function leaveRaft() {

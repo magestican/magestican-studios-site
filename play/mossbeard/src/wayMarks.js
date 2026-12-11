@@ -73,6 +73,41 @@ export function tagBox(m) {
 }
 
 
+
+
+
+
+
+
+
+
+export function dodge(tags, him, clear, top = clear, bottom = STAGE_H - clear) {
+  const [hl, ht, hr, hb] = him;
+  const mid = (ht + hb) / 2;
+  let up = ht - clear;
+  let down = hb + clear;
+  const ys = tags.map(([, t, , b]) => (t + b) / 2);
+  const order = tags.map((_, i) => i).sort((i, j) => Math.abs(ys[i] - mid) - Math.abs(ys[j] - mid)).reverse();
+  for (const i of order) {
+    const [l, t, r, b] = tags[i];
+    const h = b - t;
+    if (l >= hr + clear || r <= hl - clear || t >= hb + clear || b <= ht - clear) continue;
+    const fitsDown = down + h <= bottom;
+    if ((ys[i] > mid && fitsDown) || up - h < top) {
+      ys[i] = down + h / 2;
+      down += h + clear;
+    } else {
+      ys[i] = up - h / 2;
+      up -= h + clear;
+    }
+  }
+  return ys;
+}
+
+
+export const figureBox = (x, y, k, height) => [x - (height * k * 0.65) / 2, y - height * k, x + (height * k * 0.65) / 2, y];
+
+
 export function markHit(room, x, y) {
   for (const m of marksOf(room)) {
     const c = CUES[room][m.to];
