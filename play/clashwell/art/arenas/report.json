@@ -1,0 +1,252 @@
+{
+ "project": "clashwell",
+ "look": "pixel-16bit",
+ "style": "default",
+ "seconds": 35.3,
+ "ok": true,
+ "contact_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\contact-sheet.png",
+ "assets": [
+  {
+   "name": "arena_harbour",
+   "kind": "concept",
+   "ok": true,
+   "painted": false,
+   "notes": [
+    "built: the layout drawn at 4x and scaled to 640x1024, nothing painted (FG-19b)",
+    "arena_harbour.webp: 640x1024, 16 KB at quality 80"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_harbour\\candidate_0.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_harbour\\sheet.png",
+    "scene_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_harbour\\arena_harbour.webp"
+   },
+   "checks": [
+    {
+     "name": "built",
+     "ok": true,
+     "detail": "15 outlined shape(s) on the ground"
+    },
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "1 of 1"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.195"
+    },
+    {
+     "name": "budget:arena_harbour.webp",
+     "ok": true,
+     "detail": "16 KB, budget 200 KB"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.81 on the whole image (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 5.36 on the whole image (min 3.0)"
+    },
+    {
+     "name": "scene_web CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.80 on the whole image (wanted 0.3-0.95)"
+    },
+    {
+     "name": "scene_web CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 5.24 on the whole image (min 3.0)"
+    }
+   ]
+  },
+  {
+   "name": "arena_grove",
+   "kind": "concept",
+   "ok": true,
+   "painted": false,
+   "notes": [
+    "built: the layout drawn at 4x and scaled to 640x1024, nothing painted (FG-19b)",
+    "arena_grove.webp: 640x1024, 13 KB at quality 80"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_grove\\candidate_0.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_grove\\sheet.png",
+    "scene_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_grove\\arena_grove.webp"
+   },
+   "checks": [
+    {
+     "name": "built",
+     "ok": true,
+     "detail": "23 outlined shape(s) on the ground"
+    },
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "1 of 1"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.154"
+    },
+    {
+     "name": "budget:arena_grove.webp",
+     "ok": true,
+     "detail": "13 KB, budget 200 KB"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.61 on the whole image (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 4.03 on the whole image (min 3.0)"
+    },
+    {
+     "name": "scene_web CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.61 on the whole image (wanted 0.3-0.95)"
+    },
+    {
+     "name": "scene_web CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 4.00 on the whole image (min 3.0)"
+    }
+   ]
+  },
+  {
+   "name": "arena_globe",
+   "kind": "concept",
+   "ok": true,
+   "painted": false,
+   "notes": [
+    "built: the layout drawn at 4x and scaled to 640x1024, nothing painted (FG-19b)",
+    "arena_globe.webp: 640x1024, 14 KB at quality 80"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_globe\\candidate_0.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_globe\\sheet.png",
+    "scene_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_globe\\arena_globe.webp"
+   },
+   "checks": [
+    {
+     "name": "built",
+     "ok": true,
+     "detail": "11 outlined shape(s) on the ground"
+    },
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "1 of 1"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.223"
+    },
+    {
+     "name": "budget:arena_globe.webp",
+     "ok": true,
+     "detail": "14 KB, budget 200 KB"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.47 on the whole image (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 3.64 on the whole image (min 3.0)"
+    },
+    {
+     "name": "scene_web CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.47 on the whole image (wanted 0.3-0.95)"
+    },
+    {
+     "name": "scene_web CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 3.62 on the whole image (min 3.0)"
+    }
+   ]
+  },
+  {
+   "name": "arena_fair",
+   "kind": "concept",
+   "ok": true,
+   "painted": false,
+   "notes": [
+    "built: the layout drawn at 4x and scaled to 640x1024, nothing painted (FG-19b)",
+    "arena_fair.webp: 640x1024, 22 KB at quality 80"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_fair\\candidate_0.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_fair\\sheet.png",
+    "scene_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\arena_fair\\arena_fair.webp"
+   },
+   "checks": [
+    {
+     "name": "built",
+     "ok": true,
+     "detail": "35 outlined shape(s) on the ground"
+    },
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "1 of 1"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.165"
+    },
+    {
+     "name": "budget:arena_fair.webp",
+     "ok": true,
+     "detail": "22 KB, budget 200 KB"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.65 on the whole image (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 4.90 on the whole image (min 3.0)"
+    },
+    {
+     "name": "scene_web CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.66 on the whole image (wanted 0.3-0.95)"
+    },
+    {
+     "name": "scene_web CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 4.95 on the whole image (min 3.0)"
+    }
+   ]
+  }
+ ],
+ "concepts_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\concepts.png",
+ "versus_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\arenas\\versus.png",
+ "baseline": {
+  "arena_harbour": "E:\\magestican-artist\\measurements\\clashwell-arenas-2026-12-12\\harbour-r1\\arena_harbour\\drafts.png",
+  "arena_grove": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\cute-sky\\stage\\stage.webp",
+  "arena_globe": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\cute-sky\\stage\\stage.webp",
+  "arena_fair": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\cute-sky\\stage\\stage.webp"
+ },
+ "poorer_than_baseline": {
+  "arena_harbour": null,
+  "arena_grove": null,
+  "arena_globe": null,
+  "arena_fair": null
+ }
+}

@@ -433,12 +433,12 @@ export function drawTwist(ctx, box, twist, tick) {
 }
 
 
-function drawStage(ctx, box, match, labels) {
+export function drawStage(ctx, box, match, labels) {
   ctx.fillStyle = WELL;
   ctx.beginPath();
   ctx.rect(box.x, box.y, box.w, box.h);
   ctx.fill();
-  const scene = stagePicture();
+  const scene = stagePicture(match.arena);
   if (scene) {
     const { sx, sy, sw, sh } = coverCrop(scene.naturalWidth, scene.naturalHeight, box.w, box.h);
     ctx.save();

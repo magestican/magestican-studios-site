@@ -34,6 +34,23 @@ export const MEGA_ART = Object.freeze({
   sign_wheel: 'mega-r4/sign_wheel',
 });
 export const MEGA_NAMES = Object.keys(MEGA_ART);
+
+
+
+
+export const ARENA_ART = Object.freeze({
+  harbour: 'arenas/arena_harbour',
+  grove: 'arenas/arena_grove',
+  globe: 'arenas/arena_globe',
+  fair: 'arenas/arena_fair',
+});
+
+export const arenaUrl = (id) => {
+  const path = ARENA_ART[id];
+  if (!path) return STAGE_URL;
+  const file = path.split('/')[1];
+  return new URL(`../art/${path}/${file}.webp`, import.meta.url).href;
+};
 export const megaUrl = (name) => {
   const path = MEGA_ART[name];
   const file = path.split('/')[1];
@@ -46,6 +63,7 @@ export const palArt = (colour) => `pal_${PAL_COLOUR[colour] ?? 'red'}`;
 export const twistArt = (kind) => (MEGA_ART[`sign_${kind}`] ? `sign_${kind}` : null);
 
 let picture = null;
+const arenas = new Map();
 const gems = new Map();
 const mega = new Map();
 
@@ -59,6 +77,9 @@ export function loadArt(makeImage = () => new Image()) {
   load(makeImage, STAGE_URL, (image) => {
     picture = image;
   });
+  for (const id of Object.keys(ARENA_ART)) {
+    load(makeImage, arenaUrl(id), (image) => arenas.set(id, image));
+  }
   for (const name of GEM_NAMES) {
     load(makeImage, gemUrl(name), (image) => gems.set(name, image));
   }
@@ -67,7 +88,8 @@ export function loadArt(makeImage = () => new Image()) {
   }
 }
 
-export const stagePicture = () => picture;
+
+export const stagePicture = (arena) => arenas.get(arena) ?? picture;
 export const gemPicture = (name) => gems.get(name) ?? null;
 export const megaPicture = (name) => mega.get(name) ?? null;
 

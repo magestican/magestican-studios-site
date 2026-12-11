@@ -1,0 +1,150 @@
+{
+ "stamp": 1,
+ "request": "2026-12-12-clashwell-arenas-built-2",
+ "assets": [
+  {
+   "name": "arena_harbour",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "594ce4daa0d01cf443d3668082591e815393ed8270c2bef0293774355a077ee2"
+   },
+   "stream": {
+    "stream": "code",
+    "models": []
+   }
+  },
+  {
+   "name": "arena_grove",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "594ce4daa0d01cf443d3668082591e815393ed8270c2bef0293774355a077ee2"
+   },
+   "stream": {
+    "stream": "code",
+    "models": []
+   }
+  },
+  {
+   "name": "arena_globe",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "594ce4daa0d01cf443d3668082591e815393ed8270c2bef0293774355a077ee2"
+   },
+   "stream": {
+    "stream": "code",
+    "models": []
+   }
+  },
+  {
+   "name": "arena_fair",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "594ce4daa0d01cf443d3668082591e815393ed8270c2bef0293774355a077ee2"
+   },
+   "stream": {
+    "stream": "code",
+    "models": []
+   }
+  }
+ ],
+ "engine": {
+  "artist_commit": "3e706fa50c5267c6f9f564e689c0e1f6b242f723",
+  "engine": "artist-engine 0.2.0-phaseB"
+ },
+ "gates": {
+  "AT": [
+   "AT-01",
+   "AT-02",
+   "AT-03",
+   "AT-04",
+   "AT-05",
+   "AT-06"
+  ],
+  "CD": [
+   "CD-00",
+   "CD-01",
+   "CD-02",
+   "CD-03",
+   "CD-04",
+   "CD-05",
+   "CD-07",
+   "CD-08",
+   "CD-09",
+   "CD-10"
+  ],
+  "RQ": [
+   "RQ-01",
+   "RQ-02",
+   "RQ-03",
+   "RQ-04",
+   "RQ-05",
+   "RQ-06",
+   "RQ-07",
+   "RQ-08",
+   "RQ-09",
+   "RQ-10",
+   "RQ-11",
+   "RQ-12"
+  ],
+  "SG": [
+   "SG-00",
+   "SG-01",
+   "SG-02",
+   "SG-03",
+   "SG-04",
+   "SG-05",
+   "SG-06",
+   "SG-07",
+   "SG-08",
+   "SG-09",
+   "SG-10",
+   "SG-11",
+   "SG-12",
+   "SG-13",
+   "SG-14"
+  ]
+ },
+ "files": {
+  "arena_fair/arena_fair.png": "d66ea0b9b96ba9b54c2406f6cee862864dada453fdae634802a01a3602d78679",
+  "arena_fair/arena_fair.webp": "5f104e6c3aa2fa71cd8e921250b9fb68b5bb6b79d37be7586ec3476035ea29f6",
+  "arena_fair/candidate_0.png": "d66ea0b9b96ba9b54c2406f6cee862864dada453fdae634802a01a3602d78679",
+  "arena_fair/sheet.png": "23140649c9d842b8fb72f0babfb2d615233df669ba44a738965f0632761be6f9",
+  "arena_globe/arena_globe.png": "606dc9621df171ed284e21d17276a48b54f76d70ab2a63ac99f1ba13f2482517",
+  "arena_globe/arena_globe.webp": "1a51d91cfc74d0a4454439dc58cca88804712eac9cabc6bdbfff8c22498a6657",
+  "arena_globe/candidate_0.png": "606dc9621df171ed284e21d17276a48b54f76d70ab2a63ac99f1ba13f2482517",
+  "arena_globe/sheet.png": "3993500fba099c8a58c8add4503bda5c852551118b129ff74607791befcc66ea",
+  "arena_grove/arena_grove.png": "954213acfbfac7079d256bea7230b6300757b8afd617e601787725cf4443b4d2",
+  "arena_grove/arena_grove.webp": "62637f77944d6a92785e9b2e2e783dcc8d91d19860b336dcfc4c1a3901209bb7",
+  "arena_grove/candidate_0.png": "954213acfbfac7079d256bea7230b6300757b8afd617e601787725cf4443b4d2",
+  "arena_grove/sheet.png": "1105d0a4912adf72879925e6cfc672b16cbb9e2c3d9f7c34534cd0e649017557",
+  "arena_harbour/arena_harbour.png": "e4302bd99ae23119b9e56defb436242fc08cb8cbb8e49df97ab034e03d877472",
+  "arena_harbour/arena_harbour.webp": "931421a71235f1dbfeca4b9fc3bde5677aae94cc42335179360e3f4d21396142",
+  "arena_harbour/candidate_0.png": "e4302bd99ae23119b9e56defb436242fc08cb8cbb8e49df97ab034e03d877472",
+  "arena_harbour/sheet.png": "6801d96f5cadfce61e634849a91cb517b61b9f46a18bf337e2996807a054ec03",
+  "concepts.png": "603114f01d4a76149cac1c15db8c669fbbae5e1821f3622f70495b5e37763a0e",
+  "contact-sheet.png": "ff2756b766188ec2f0baea8eec0a0b6a9c8ad409879b013c0c886e4b26e143ed",
+  "versus.png": "c641be5dcefb8f990765dc0ecd9d1db9eadb7dc40387c196fe46d635f77a6465"
+ },
+ "baseline": {
+  "arena_fair": "0288d2716b60a748e674cbffe19b8419aca8d1342335c0f99c8394595b62188f",
+  "arena_globe": "0288d2716b60a748e674cbffe19b8419aca8d1342335c0f99c8394595b62188f",
+  "arena_grove": "0288d2716b60a748e674cbffe19b8419aca8d1342335c0f99c8394595b62188f",
+  "arena_harbour": "ccd79536d2e3040db244fe9acb8433444992d85090c7962257ec4a102f18e0ce"
+ }
+}
