@@ -41,7 +41,8 @@ export const FLAGS = Object.freeze(['ferry', 'stone-root', 'stone-iron', 'stone-
 
 
 
-export const PHONE_SHOWS = 0.45;
+
+export const PHONE_SHOWS = 0.5625;
 
 
 export function focusX(slide, lines) {

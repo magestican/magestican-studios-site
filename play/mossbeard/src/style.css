@@ -104,14 +104,17 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 
 
+
+
+
 @media (max-width: 899px) and (orientation: portrait) {
-  .mb-intro-picture { aspect-ratio: 4 / 5; }
-  .mb-intro-cam { inset: 0 auto; left: -61.11%; width: 222.22%; }
+  .mb-intro-picture { aspect-ratio: 1 / 1; }
+  .mb-intro-cam { inset: 0 auto; left: -38.89%; width: 177.78%; }
   
 
 
-  .mb-end:has(.mb-end-page[data-phase="sweep"]) #end-picture { aspect-ratio: 4 / 5; }
-  .mb-end:has(.mb-end-page[data-phase="sweep"]) :is(#end-grey, #end-colour) { inset: 0 auto; left: var(--cam-left, -61.11%); width: 222.22%; }
+  .mb-end:has(.mb-end-page[data-phase="sweep"]) #end-picture { aspect-ratio: 1 / 1; }
+  .mb-end:has(.mb-end-page[data-phase="sweep"]) :is(#end-grey, #end-colour) { inset: 0 auto; left: var(--cam-left, -38.89%); width: 177.78%; }
 }
 
 
