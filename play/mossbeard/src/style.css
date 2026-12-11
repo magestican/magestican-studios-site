@@ -367,8 +367,10 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 
 .mb-prop-shiny { animation: mb-prop-shiny 3.6s ease-in-out infinite; }
-@keyframes mb-prop-shiny { 0%, 70%, 100% { filter: brightness(0.95) drop-shadow(0 0 2px rgba(255, 240, 200, 0.4)); }
-  82% { filter: brightness(1.45) drop-shadow(0 0 7px rgba(255, 245, 210, 0.95)); } }
+
+
+@keyframes mb-prop-shiny { 0%, 70%, 100% { filter: sepia(0.5) saturate(1.25) brightness(0.8) drop-shadow(0 0 2px rgba(255, 240, 200, 0.3)); }
+  82% { filter: sepia(0.5) saturate(1.25) brightness(1.25) drop-shadow(0 0 7px rgba(255, 235, 190, 0.85)); } }
 .mb-prop-note { filter: brightness(1.1) drop-shadow(0 0 6px rgba(150, 180, 255, 0.85)) drop-shadow(0 0 14px rgba(110, 140, 255, 0.5)); }
 .mb-flights { z-index: 900; }
 .mb-note-fly { position: absolute; pointer-events: none; transform: translate(-50%, -50%);
