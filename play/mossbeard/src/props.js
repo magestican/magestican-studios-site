@@ -100,7 +100,8 @@ export const PROPS = Object.freeze({
     
     
     
-    prop('leaves', 'spur', 160, 79, 742, 526, 36, { not: 'got-spur', glint: true }),
+    
+    prop('leaves', 'spur', 160, 79, 742, 526, 36, { not: 'got-spur', glint: true, sunk: true }),
   ],
   
   
@@ -182,6 +183,7 @@ export function propClasses(p, flags) {
   if (p.float) c.push('mb-prop-float');
   if (p.thin) c.push('mb-prop-thin');
   if (p.glint) c.push('mb-prop-shiny');
+  if (p.sunk) c.push('mb-prop-sunk');
   if (p.note) c.push('mb-prop-note');
   if (p.flame) c.push('mb-prop-candle');
   if (p.dark) c.push('mb-prop-candle-dark');
