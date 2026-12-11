@@ -26,6 +26,12 @@ export const PROPS = Object.freeze({
     prop('oven', 'pie', 160, 114, 302, 386, 30, { gone: ['inv:pie', 'fed-hound'] }),
     
     
+    
+    
+    
+    
+    
+    prop('hook', 'wall-peg', 300, 260, 688, 228, 36, { over: 214, file: 'preview' }),
     prop('hook', 'hat', 230, 265, 690, 215, 54, { not: 'have-hat', turn: 8 }),
     prop('stool', 'stool', 400, 439, 742, 456, 54, { not: 'stool-moved', ground: true }),
     prop('stool', 'stool', 400, 439, 692, 406, 44, { has: 'stool-moved', ground: true }),
