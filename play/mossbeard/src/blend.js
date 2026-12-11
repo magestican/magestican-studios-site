@@ -40,8 +40,10 @@ export const ROOM_LIGHT = Object.freeze({
   edge: { side: 'right', key: [255, 200, 120], rim: 0.35, lit: 0.9, air: { sepia: 0.24, turn: -6, sat: 1 },
     cast: 2, lean: 6, long: 1.3, shade: [8, 8, 4], paint: { contrast: 1.28, sat: 0.74, sepia: 0.1, bright: 0.74 } },
   
+  
+  
   spire: { side: 'right', key: [255, 205, 120], rim: 0.5, lit: 0.87, air: { sepia: 0.15, turn: 10, sat: 0.9 },
-    cast: 5, lean: 14, long: 1.3, shade: [3, 8, 8] },
+    cast: 5, lean: 14, long: 1.3, shade: [3, 8, 8], paint: { contrast: 1.26, sat: 0.95, sepia: 0.16, bright: 0.76 } },
 });
 
 export const BLEND_KEYS = Object.freeze(['--fig-lit', '--fig-air', '--cast-x', '--lean', '--long', '--shade', '--shade-mid', '--paint-grade', '--paint-light']);
