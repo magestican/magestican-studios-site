@@ -1,0 +1,104 @@
+{
+ "stamp": 1,
+ "request": "2026-12-12-clashwell-mega-pieces-3",
+ "assets": [
+  {
+   "name": "sign_globe",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "594ce4daa0d01cf443d3668082591e815393ed8270c2bef0293774355a077ee2"
+   },
+   "stream": {
+    "stream": "ai",
+    "models": [
+     "sdxl"
+    ]
+   }
+  }
+ ],
+ "engine": {
+  "artist_commit": "88df3c189ae1026e26fd0c859c92d7c1a7c45cd1",
+  "engine": "artist-engine 0.2.0-phaseB"
+ },
+ "gates": {
+  "AT": [
+   "AT-01",
+   "AT-02",
+   "AT-03",
+   "AT-04",
+   "AT-05",
+   "AT-06"
+  ],
+  "CD": [
+   "CD-00",
+   "CD-01",
+   "CD-02",
+   "CD-03",
+   "CD-04",
+   "CD-05",
+   "CD-07",
+   "CD-08",
+   "CD-09",
+   "CD-10"
+  ],
+  "RQ": [
+   "RQ-01",
+   "RQ-02",
+   "RQ-03",
+   "RQ-04",
+   "RQ-05",
+   "RQ-06",
+   "RQ-07",
+   "RQ-08",
+   "RQ-09",
+   "RQ-10",
+   "RQ-11",
+   "RQ-12"
+  ],
+  "SG": [
+   "SG-00",
+   "SG-01",
+   "SG-02",
+   "SG-03",
+   "SG-04",
+   "SG-05",
+   "SG-06",
+   "SG-07",
+   "SG-08",
+   "SG-09",
+   "SG-10",
+   "SG-11",
+   "SG-12",
+   "SG-13",
+   "SG-14"
+  ]
+ },
+ "files": {
+  "concepts.png": "d13c279d55737e867418c3bcff047348a5849dbeee0d6d865fbc96d80c281db4",
+  "contact-sheet.png": "7345f19723038979e161328ee54436d48c144f153b200f2e24001f361ab169ad",
+  "sign_globe/candidate_0.png": "120ad1c7fe68b854173a65a7595ed090be6abb6458ce5eb2e60ddb648c03fd96",
+  "sign_globe/candidate_1.png": "d48ea3a0b94bb57825ecb35b8764fc1953edc2793d28e1bd06c238a4bc1b9a1a",
+  "sign_globe/candidate_2.png": "c8a060fc3091819ab887f7b58dfc3e73a987194011a2a6d890eca3b253a562fb",
+  "sign_globe/candidate_3.png": "51c17df3628cc6495315b4b00a9cda81ba84f64cb894e09c723ee626c6fae79a",
+  "sign_globe/guide/guide_depth.png": "f13d7ff58b63e95592c53a1a306b7cf523670d75bfd72fdbb3451c6895cdcea9",
+  "sign_globe/guide/guide_ground.png": "26ef8260793cec3aac3826cd869d741549b5c4069f7f27fe2469a70c59b191bb",
+  "sign_globe/guide/guide_guide.png": "ecf114e1551fc531f9924db01ecd905549994aca96b5a2b2f10aa7a7291ea851",
+  "sign_globe/guide/guide_mask_0.png": "ff0e95d35230d1dcd2b6f34afd9902fdd2fe7827416c518f65dc0e5b12d63c82",
+  "sign_globe/guide/guide_mask_1.png": "0ffe4d69d42aac7cab54a91abc4bb89593a0cb96eaeeb5654a0e7f5be89b0f21",
+  "sign_globe/guide/guide_mask_2.png": "8e51d331f944be854a7a7efd303183f984f4ebd2e62bb855d9bf8920e2a3b8f2",
+  "sign_globe/guide/guide_mask_3.png": "b125f370fcf8de15bc3d54d5719cefd76e3fc647f98bddea31b52fd884169444",
+  "sign_globe/sheet.png": "673d0960c36e9568cf48a0efc9c744b44028bce68296c98c53ef8bb912e68cd4",
+  "sign_globe/sign_globe.png": "0b787c8efa0f8e3774cbbddec2e7bfe77486cf1b7f3d95c6e77fcb7852440ea2",
+  "sign_globe/sign_globe.webp": "e671f6dbf6615e15738f764e41bc38413f087dfbab80c5208c7c7b75d0320090",
+  "versus.png": "ee8888c16e7bbc6510ce481cdbf8d5edd5cce97f12019f1a7d035727304ae449"
+ },
+ "baseline": {
+  "mega_jar": "8e06a2f0191f015cf15497751a27690ecd0d4aea1f00f9fd05d137794fa6cae9",
+  "sign_globe": "c8a060fc3091819ab887f7b58dfc3e73a987194011a2a6d890eca3b253a562fb",
+  "sign_wheel": "b2558321dd85938b86fe35a8c968f5ba0d1a5e1dc9ab8bf37657978ad56a41be"
+ }
+}

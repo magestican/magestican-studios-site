@@ -16,8 +16,38 @@ export const GEM_NAMES = ['red', 'blue', 'green', 'gold', 'stone'];
 const gemAsset = (name) => (name === 'stone' ? 'stone' : `gem_${name}`);
 export const gemUrl = (name) => new URL(`../art/gems/${gemAsset(name)}/${gemAsset(name)}.webp`, import.meta.url).href;
 
+
+
+
+export const MEGA_ART = Object.freeze({
+  pal_red: 'mega-r2/bubble_pal_red',
+  pal_blue: 'mega/bubble_pal_blue',
+  pal_green: 'mega/bubble_pal_green',
+  pal_gold: 'mega/bubble_pal_gold',
+  star: 'mega-r2/star_mark',
+  jar: 'mega-r4/mega_jar',
+  sign_breeze: 'mega-r2/sign_breeze',
+  sign_tide: 'mega-r2/sign_tide',
+  sign_firefly: 'mega-r2/sign_firefly',
+  
+  sign_shake: 'mega-r3/sign_globe',
+  sign_wheel: 'mega-r4/sign_wheel',
+});
+export const MEGA_NAMES = Object.keys(MEGA_ART);
+export const megaUrl = (name) => {
+  const path = MEGA_ART[name];
+  const file = path.split('/')[1];
+  return new URL(`../art/${path}/${file}.webp`, import.meta.url).href;
+};
+const PAL_COLOUR = { 1: 'red', 2: 'blue', 3: 'green', 4: 'gold' };
+
+export const palArt = (colour) => `pal_${PAL_COLOUR[colour] ?? 'red'}`;
+
+export const twistArt = (kind) => (MEGA_ART[`sign_${kind}`] ? `sign_${kind}` : null);
+
 let picture = null;
 const gems = new Map();
+const mega = new Map();
 
 function load(makeImage, url, done) {
   const image = makeImage();
@@ -32,10 +62,14 @@ export function loadArt(makeImage = () => new Image()) {
   for (const name of GEM_NAMES) {
     load(makeImage, gemUrl(name), (image) => gems.set(name, image));
   }
+  for (const name of MEGA_NAMES) {
+    load(makeImage, megaUrl(name), (image) => mega.set(name, image));
+  }
 }
 
 export const stagePicture = () => picture;
 export const gemPicture = (name) => gems.get(name) ?? null;
+export const megaPicture = (name) => mega.get(name) ?? null;
 
 
 export function coverCrop(imageW, imageH, boxW, boxH) {

@@ -28,11 +28,13 @@ export function applyCheat(match, name) {
       break;
     case 'mega':
       
+      
+      
       stack(a, 5);
       stack(b, 5);
       a.jar = JAR_FULL;
       b.jar = 3;
-      a.well[4][2] += STAR;
+      for (let x = 0; x < 4; x += 1) a.well[4][x] += STAR;
       a.piece = megaPiece(a.piece, PAL_EVERY);
       break;
     case 'tall':

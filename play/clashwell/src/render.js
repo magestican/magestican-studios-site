@@ -4,7 +4,7 @@
 
 
 
-import { containBox, gemPicture, stagePicture, coverCrop } from './art.js';
+import { containBox, gemPicture, megaPicture, palArt, twistArt, stagePicture, coverCrop } from './art.js';
 import { drawFx, shakeOffset, wellOffset } from './fx.js';
 import {
   GEM, INK, LEMON, CLOUD, TANGERINE, STONE_EDGE, STONE_FILL, FRAME, FRAME_SHADE, FRAME_LIGHT, CANDY, WELL, WELL_LINE, ROUNDED,
@@ -57,6 +57,43 @@ function roundedCell(ctx, x, y, size, radius) {
 }
 
 
+
+
+
+
+function drawPicture(ctx, image, cx, cy, size, alpha = 1) {
+  if (!image) return false;
+  const { dx, dy, dw, dh } = containBox(image.naturalWidth, image.naturalHeight, cx - size / 2, cy - size / 2, size);
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, dx, dy, dw, dh);
+  ctx.restore();
+  return true;
+}
+
+
+
+
+
+
+
+export function drawStarMark(ctx, x, y, size, alpha = 1) {
+  const r = size * 0.24;
+  const cx = x + size - r - size * 0.02;
+  const cy = y + r + size * 0.02;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.fillStyle = CLOUD;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1, size * 0.07);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+  if (!drawPicture(ctx, megaPicture('star'), cx, cy, r * 1.75, alpha)) drawStar(ctx, cx, cy, r * 0.8, LEMON, alpha);
+}
 
 function starPath(ctx, cx, cy, r) {
   ctx.beginPath();
@@ -111,19 +148,39 @@ function drawPalFace(ctx, x, y, size, alpha = 1) {
   ctx.restore();
 }
 
-function drawPieceFace(ctx, piece, cells, box, dy, alpha) {
-  if (!piece.pal) return;
-  const xs = cells.map((c) => c[0]);
-  const ys = cells.map((c) => c[1] - dy);
-  const top = Math.max(...ys);
-  if (top >= HEIGHT) return;
-  drawPalFace(ctx, cellX(box, Math.min(...xs)), cellY(box, top), box.cell * 2, alpha);
+
+
+
+
+export function drawPal(ctx, colour, x, y, size, alpha = 1) {
+  return drawPicture(ctx, megaPicture(palArt(baseColour(colour))), x + size / 2, y + size / 2, size, alpha);
 }
 
-function drawGem(ctx, colour, x, y, size, alpha = 1) {
+
+function drawPiece(ctx, piece, cells, box, dy, alpha) {
+  if (piece.pal) {
+    const xs = cells.map((c) => c[0]);
+    const top = Math.max(...cells.map((c) => c[1] - dy));
+    
+    if (top >= HEIGHT) return;
+    const x = cellX(box, Math.min(...xs));
+    const y = cellY(box, top);
+    if (drawPal(ctx, cells[0][2], x, y, box.cell * 2, alpha)) return;
+    for (const [cx, cy, c] of cells) {
+      if (cy - dy < HEIGHT) drawGem(ctx, c, cellX(box, cx), cellY(box, cy - dy), box.cell, alpha);
+    }
+    drawPalFace(ctx, x, y, box.cell * 2, alpha < 1 ? 0.3 : 1);
+    return;
+  }
+  for (const [x, y, c] of cells) {
+    if (y - dy < HEIGHT) drawGem(ctx, c, cellX(box, x), cellY(box, y - dy), box.cell, alpha);
+  }
+}
+
+export function drawGem(ctx, colour, x, y, size, alpha = 1) {
   if (isStar(colour)) {
     drawGem(ctx, baseColour(colour), x, y, size, alpha);
-    drawStar(ctx, x + size / 2, y + size / 2, size * 0.3, LEMON, alpha);
+    drawStarMark(ctx, x, y, size, alpha);
     return;
   }
   const inset = Math.max(0.5, size * 0.05);
@@ -220,14 +277,8 @@ function drawWell(ctx, box, player, live, shattered) {
     let drop = 0;
     const cells = cellsOf(player.piece);
     while (fits(player.well, cells.map(([x, y]) => [x, y - drop - 1]))) drop += 1;
-    for (const [x, y, c] of cells) {
-      if (y - drop < HEIGHT) drawGem(ctx, c, cellX(box, x), cellY(box, y - drop), box.cell, 0.22);
-    }
-    drawPieceFace(ctx, player.piece, cells, box, drop, 0.3);
-    for (const [x, y, c] of cells) {
-      if (y < HEIGHT) drawGem(ctx, c, cellX(box, x), cellY(box, y), box.cell);
-    }
-    drawPieceFace(ctx, player.piece, cells, box, 0, 1);
+    drawPiece(ctx, player.piece, cells, box, drop, 0.22);
+    drawPiece(ctx, player.piece, cells, box, 0, 1);
   }
   drawFrame(ctx, box, box.cell);
   drawJar(ctx, box, player.jar ?? 0);
@@ -253,6 +304,7 @@ function drawNext(ctx, box, player) {
     const cell = Math.min(box.cell, Math.floor((rowH - 4) / (maxY - minY + 1)));
     const left = box.x + (box.w - (maxX - minX + 1) * cell) / 2;
     const top = box.y + 8 + i * rowH + (rowH - (maxY - minY + 1) * cell) / 2;
+    if (piece.pal && drawPal(ctx, cells[0][2], left, top, cell * 2)) return;
     for (const [x, y, c] of cells) drawGem(ctx, c, left + (x - minX) * cell, top + (maxY - y) * cell, cell);
     if (piece.pal) drawPalFace(ctx, left, top, cell * 2);
   });
@@ -262,21 +314,30 @@ function drawNext(ctx, box, player) {
 
 
 
-function drawJar(ctx, box, jar) {
+export function drawJar(ctx, box, jar) {
   const r = Math.max(4, Math.min(9, box.cell * 0.32));
   const gap = r * 2.4;
-  const x0 = box.x + box.w / 2 - (gap * (JAR_FULL - 1)) / 2;
+  
+  
+  const jarSize = r * 3;
+  const rowW = jarSize + r * 0.6 + gap * (JAR_FULL - 1);
+  const jarX = box.x + box.w / 2 - rowW / 2 + jarSize / 2;
+  const x0 = jarX + jarSize / 2 + r * 0.6;
   const y = box.y + box.h + frameThickness(box.cell) + r + 3;
   if (jar >= JAR_FULL) {
     ctx.save();
     ctx.fillStyle = 'rgba(255,207,58,0.28)';
     ctx.beginPath();
-    ctx.roundRect(x0 - r * 1.6, y - r * 1.5, gap * (JAR_FULL - 1) + r * 3.2, r * 3, r * 1.5);
+    ctx.roundRect(jarX - jarSize / 2 - r * 0.4, y - r * 1.6, rowW + r * 0.8 + r, r * 3.2, r * 1.6);
     ctx.fill();
     ctx.restore();
   }
+  if (!drawPicture(ctx, megaPicture('jar'), jarX, y, jarSize)) drawStar(ctx, jarX, y, r * 1.2, CLOUD);
+  const star = megaPicture('star');
   for (let i = 0; i < JAR_FULL; i += 1) {
-    if (i < jar) drawStar(ctx, x0 + i * gap, y, r);
+    const filled = i < jar;
+    if (drawPicture(ctx, star, x0 + i * gap, y, r * 2.2, filled ? 1 : 0.3)) continue;
+    if (filled) drawStar(ctx, x0 + i * gap, y, r);
     else drawStar(ctx, x0 + i * gap, y, r, CLOUD, 0.35);
   }
 }
@@ -343,21 +404,25 @@ function drawTwistIcon(ctx, kind, cx, cy, r, tick) {
 
 
 
-function drawTwist(ctx, box, twist, tick) {
+export function drawTwist(ctx, box, twist, tick) {
   if (!twist) return;
   const sign = !twist.on;
   const r = sign ? Math.min(box.w * 0.22, 46) : Math.min(box.w * 0.1, 20);
   const cx = sign ? box.x + box.w / 2 : box.x + box.w - r - 8;
   const cy = sign ? box.y + box.h * 0.34 + Math.sin(tick / 6) * 4 : box.y + r + 26;
   ctx.save();
-  ctx.fillStyle = sign ? LEMON : CLOUD;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  drawTwistIcon(ctx, twist.kind, cx, cy, r, tick);
+  
+  const name = twistArt(twist.kind);
+  if (!drawPicture(ctx, name && megaPicture(name), cx, cy, r * 2)) {
+    ctx.fillStyle = sign ? LEMON : CLOUD;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    drawTwistIcon(ctx, twist.kind, cx, cy, r, tick);
+  }
   const share = twist.left / (sign ? TWIST_SIGN_TICKS : TWIST_ON_TICKS);
   ctx.strokeStyle = sign ? TANGERINE : LEMON;
   ctx.lineWidth = Math.max(3, r * 0.14);

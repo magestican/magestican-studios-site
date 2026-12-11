@@ -1,0 +1,1759 @@
+{
+ "project": "clashwell",
+ "look": "pixel-16bit",
+ "style": "default",
+ "seconds": 4230.1,
+ "ok": false,
+ "contact_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\contact-sheet.png",
+ "assets": [
+  {
+   "name": "bubble_pal_red",
+   "kind": "concept",
+   "ok": false,
+   "painted": true,
+   "notes": [
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "negative is 79 sdxl tokens of 77: its last words are never read, shorten it",
+    "rules worded for a guided concept: CO-12",
+    "negative over the 77-token window: dropped teeth, angry, frown, grey, scene, second object, weapons, scary, menacing, realistic proportions, numbers, dark, muddy, neon, blurry, clutter, speed lines",
+    "candidate 0: layout kept, shapes [0.895, 0.399, 0.435, 1.0, 1.0, 0.643, 0.487, 0.998], ground 1.0 - shape 1 (bar #2a1a3a) kept its colour on 0.40 < 0.6; shape 2 (bar #2a1a3a) kept its colour on 0.43 < 0.6; shape 6 (round #ff9ab8) kept its colour on 0.49 < 0.6",
+    "candidate 0 (a, seed 9411): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.896, 0.851, 0.867, 1.0, 1.0, 0.805, 0.822, 0.986], ground 1.0",
+    "candidate 1 (b, seed 9412): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.885, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0], ground 1.0 - shape 1 (bar #2a1a3a) kept its colour on 0.00 < 0.6; shape 2 (bar #2a1a3a) kept its colour on 0.00 < 0.6; shape 5 (round #ff9ab8) kept its colour on 0.00 < 0.6; shape 6 (round #ff9ab8) kept its colour on 0.00 < 0.6",
+    "candidate 2 (c, seed 9413): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.894, 0.873, 0.903, 1.0, 1.0, 0.705, 0.795, 0.997], ground 1.0",
+    "candidate 3 (d, seed 9414): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (75.0 GB commit, 7.0 GB VRAM free) at 1024x1024",
+    "cutout: candidate 0, 256x256",
+    "candidate a: REJECTED - CU-11 (0% of views yes): Do the subjects have thick rounded dark outlines?; CO-12 (0% of views yes): Does every part of the body look like it would work: legs that could carry it, jaws that could close, nothing fused, missing or extra?",
+    "candidate b: REJECTED - CU-11 (0% of views yes): Do the subjects have thick rounded dark outlines?; CO-12 (0% of views yes): Does every part of the body look like it would work: legs that could carry it, jaws that could close, nothing fused, missing or extra?",
+    "candidate c: REJECTED - CU-11 (0% of views yes): Do the subjects have thick rounded dark outlines?",
+    "candidate d: REJECTED - CU-11 (0% of views yes): Do the subjects have thick rounded dark outlines?; CO-12 (0% of views yes): Does every part of the body look like it would work: legs that could carry it, jaws that could close, nothing fused, missing or extra?"
+   ],
+   "files": {
+    "_rejected_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_red\\candidate_0.png",
+    "_rejected_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_red\\candidate_1.png",
+    "_rejected_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_red\\candidate_2.png",
+    "_rejected_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_red\\candidate_3.png",
+    "_rejected_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_red\\rejected.png"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.324"
+    },
+    {
+     "name": "layout",
+     "ok": true,
+     "detail": "2 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": false,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png counted, threshold 80%; failing: CU-11, CO-12"
+    },
+    {
+     "name": "cutout",
+     "ok": false,
+     "detail": "none of 0 candidates keyed clean; see the notes"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": false,
+     "failing": [
+      "CU-11",
+      "CO-12"
+     ],
+     "p_yes": {
+      "CU-09": 0.6826,
+      "CU-10": 0.9944,
+      "CU-11": 0.4913,
+      "CU-12": 0.9839,
+      "CU-13": 0.9985,
+      "CU-14": 0.9799,
+      "CU-15": 0.7818,
+      "CO-11": 0.975,
+      "CO-12": 0.3681,
+      "CO-14": 0.9965
+     },
+     "confidence": 0.8252
+    },
+    {
+     "candidate": "b",
+     "ok": false,
+     "failing": [
+      "CU-11",
+      "CO-12"
+     ],
+     "p_yes": {
+      "CU-09": 0.5149,
+      "CU-10": 0.9908,
+      "CU-11": 0.4923,
+      "CU-12": 0.961,
+      "CU-13": 0.9983,
+      "CU-14": 0.9741,
+      "CU-15": 0.7922,
+      "CO-11": 0.9763,
+      "CO-12": 0.2453,
+      "CO-14": 0.9965
+     },
+     "confidence": 0.7942
+    },
+    {
+     "candidate": "c",
+     "ok": false,
+     "failing": [
+      "CU-11"
+     ],
+     "p_yes": {
+      "CU-09": 0.6237,
+      "CU-10": 0.9974,
+      "CU-11": 0.394,
+      "CU-12": 0.9768,
+      "CU-13": 0.9982,
+      "CU-14": 0.9795,
+      "CU-15": 0.748,
+      "CO-11": 0.9821,
+      "CO-12": 0.5799,
+      "CO-14": 0.9902
+     },
+     "confidence": 0.827
+    },
+    {
+     "candidate": "d",
+     "ok": false,
+     "failing": [
+      "CU-11",
+      "CO-12"
+     ],
+     "p_yes": {
+      "CU-09": 0.5358,
+      "CU-10": 0.9946,
+      "CU-11": 0.2945,
+      "CU-12": 0.9818,
+      "CU-13": 0.9985,
+      "CU-14": 0.9821,
+      "CU-15": 0.7978,
+      "CO-11": 0.9773,
+      "CO-12": 0.4739,
+      "CO-14": 0.9963
+     },
+     "confidence": 0.8033
+    }
+   ]
+  },
+  {
+   "name": "bubble_pal_blue",
+   "kind": "concept",
+   "ok": true,
+   "painted": true,
+   "notes": [
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "negative is 79 sdxl tokens of 77: its last words are never read, shorten it",
+    "rules worded for a guided concept: CO-12",
+    "negative over the 77-token window: dropped teeth, angry, frown, grey, scene, second object, weapons, scary, menacing, realistic proportions, numbers, dark, muddy, neon, blurry, clutter, speed lines",
+    "candidate 0: layout kept, shapes [0.873, 0.91, 0.911, 1.0, 1.0, 0.283, 0.315, 1.0], ground 1.0 - shape 5 (round #ff9ab8) kept its colour on 0.28 < 0.6; shape 6 (round #ff9ab8) kept its colour on 0.32 < 0.6",
+    "candidate 0 (a, seed 9411): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.886, 0.006, 0.008, 1.0, 1.0, 0.981, 0.967, 1.0], ground 1.0 - shape 1 (bar #2a1a3a) kept its colour on 0.01 < 0.6; shape 2 (bar #2a1a3a) kept its colour on 0.01 < 0.6",
+    "candidate 1 (b, seed 9412): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.898, 0.0, 0.0, 1.0, 1.0, 0.545, 0.531, 1.0], ground 1.0 - shape 1 (bar #2a1a3a) kept its colour on 0.00 < 0.6; shape 2 (bar #2a1a3a) kept its colour on 0.00 < 0.6; shape 5 (round #ff9ab8) kept its colour on 0.55 < 0.6; shape 6 (round #ff9ab8) kept its colour on 0.53 < 0.6",
+    "candidate 2 (c, seed 9413): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.911, 0.908, 0.909, 1.0, 1.0, 0.611, 0.646, 0.995], ground 1.0",
+    "candidate 3 (d, seed 9414): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (72.4 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "cutout: candidate 0, 256x256",
+    "candidate a: dossier judge rules PASS, P(yes) 0.85",
+    "candidate b: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CU-11 (0% of views yes): Do the subjects have thick rounded dark outlines?; CU-15 (0% of views yes): Does this look like a Taito cute arcade game such as Bubble Bobble or Puzzle Bobble?; CO-12 (0% of views yes): Does every part of the body look like it would work: legs that could carry it, jaws that could close, nothing fused, missing or extra?",
+    "candidate c: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CU-11 (0% of views yes): Do the subjects have thick rounded dark outlines?; CU-15 (0% of views yes): Does this look like a Taito cute arcade game such as Bubble Bobble or Puzzle Bobble?; CO-12 (0% of views yes): Does every part of the body look like it would work: legs that could carry it, jaws that could close, nothing fused, missing or extra?",
+    "candidate d: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_blue\\candidate_0.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_blue\\sheet.png",
+    "cutout": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_blue\\bubble_pal_blue.png",
+    "cutout_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_blue\\bubble_pal_blue.webp",
+    "_rejected_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_blue\\candidate_1.png",
+    "_rejected_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_blue\\candidate_2.png",
+    "_rejected_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_blue\\candidate_3.png",
+    "_rejected_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_blue\\rejected.png"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.320"
+    },
+    {
+     "name": "layout",
+     "ok": true,
+     "detail": "1 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "cutout",
+     "ok": true,
+     "detail": "candidate 0 of 4"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": true,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png counted, threshold 80%; failing: CU-09, CU-11, CU-15, CO-12"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.67 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 4.91 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "candidate_0 CO-05 backdrop:candidate_0.png",
+     "ok": true,
+     "detail": "100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.5297,
+      "CU-10": 0.9975,
+      "CU-11": 0.6774,
+      "CU-12": 0.9771,
+      "CU-13": 0.9922,
+      "CU-14": 0.9824,
+      "CU-15": 0.8696,
+      "CO-11": 0.9792,
+      "CO-12": 0.5335,
+      "CO-14": 0.9932
+     },
+     "confidence": 0.8532
+    },
+    {
+     "candidate": "b",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CU-11",
+      "CU-15",
+      "CO-12"
+     ],
+     "p_yes": {
+      "CU-09": 0.463,
+      "CU-10": 0.9752,
+      "CU-11": 0.4682,
+      "CU-12": 0.9364,
+      "CU-13": 0.9795,
+      "CU-14": 0.9058,
+      "CU-15": 0.4624,
+      "CO-11": 0.9036,
+      "CO-12": 0.313,
+      "CO-14": 0.962
+     },
+     "confidence": 0.7369
+    },
+    {
+     "candidate": "c",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CU-11",
+      "CU-15",
+      "CO-12"
+     ],
+     "p_yes": {
+      "CU-09": 0.4664,
+      "CU-10": 0.9823,
+      "CU-11": 0.4643,
+      "CU-12": 0.9356,
+      "CU-13": 0.9953,
+      "CU-14": 0.886,
+      "CU-15": 0.4965,
+      "CO-11": 0.9497,
+      "CO-12": 0.3174,
+      "CO-14": 0.9874
+     },
+     "confidence": 0.7481
+    },
+    {
+     "candidate": "d",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.4527,
+      "CU-10": 0.9884,
+      "CU-11": 0.6782,
+      "CU-12": 0.9687,
+      "CU-13": 0.9969,
+      "CU-14": 0.9594,
+      "CU-15": 0.6633,
+      "CO-11": 0.9693,
+      "CO-12": 0.5047,
+      "CO-14": 0.9887
+     },
+     "confidence": 0.817
+    }
+   ]
+  },
+  {
+   "name": "bubble_pal_green",
+   "kind": "concept",
+   "ok": true,
+   "painted": true,
+   "notes": [
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "negative is 79 sdxl tokens of 77: its last words are never read, shorten it",
+    "rules worded for a guided concept: CO-12",
+    "negative over the 77-token window: dropped teeth, angry, frown, grey, scene, second object, weapons, scary, menacing, realistic proportions, numbers, dark, muddy, neon, blurry, clutter, speed lines",
+    "candidate 0: layout kept, shapes [0.855, 0.905, 0.917, 1.0, 1.0, 0.21, 0.075, 1.0], ground 1.0 - shape 5 (round #ff9ab8) kept its colour on 0.21 < 0.6; shape 6 (round #ff9ab8) kept its colour on 0.07 < 0.6",
+    "candidate 0 (a, seed 9411): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.879, 0.908, 0.906, 1.0, 1.0, 0.908, 0.904, 1.0], ground 1.0",
+    "candidate 1 (b, seed 9412): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.904, 0.0, 0.0, 1.0, 1.0, 0.546, 0.538, 0.991], ground 1.0 - shape 1 (bar #2a1a3a) kept its colour on 0.00 < 0.6; shape 2 (bar #2a1a3a) kept its colour on 0.00 < 0.6; shape 5 (round #ff9ab8) kept its colour on 0.55 < 0.6; shape 6 (round #ff9ab8) kept its colour on 0.54 < 0.6",
+    "candidate 2 (c, seed 9413): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.872, 0.802, 0.846, 1.0, 1.0, 0.588, 0.639, 0.991], ground 1.0 - shape 5 (round #ff9ab8) kept its colour on 0.59 < 0.6",
+    "candidate 3 (d, seed 9414): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (74.2 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "cutout: candidate 0, 256x256",
+    "candidate a: dossier judge rules PASS, P(yes) 0.82",
+    "candidate b: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CO-12 (0% of views yes): Does every part of the body look like it would work: legs that could carry it, jaws that could close, nothing fused, missing or extra?",
+    "candidate c: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CU-11 (0% of views yes): Do the subjects have thick rounded dark outlines?; CU-15 (0% of views yes): Does this look like a Taito cute arcade game such as Bubble Bobble or Puzzle Bobble?; CO-12 (0% of views yes): Does every part of the body look like it would work: legs that could carry it, jaws that could close, nothing fused, missing or extra?",
+    "candidate d: dossier judge rules PASS, P(yes) 0.85"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_green\\candidate_0.png",
+    "candidate_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_green\\candidate_3.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_green\\sheet.png",
+    "cutout": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_green\\bubble_pal_green.png",
+    "cutout_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_green\\bubble_pal_green.webp",
+    "_rejected_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_green\\candidate_1.png",
+    "_rejected_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_green\\candidate_2.png",
+    "_rejected_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_green\\rejected.png"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.318"
+    },
+    {
+     "name": "layout",
+     "ok": true,
+     "detail": "1 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "cutout",
+     "ok": true,
+     "detail": "candidate 0 of 4"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": true,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png + 1 on sheet.png counted, threshold 80%; failing: CU-09, CO-12, CU-11, CU-15"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.67 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 3.93 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "candidate_0 CO-05 backdrop:candidate_0.png",
+     "ok": true,
+     "detail": "100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.6024,
+      "CU-10": 0.9977,
+      "CU-11": 0.5242,
+      "CU-12": 0.9837,
+      "CU-13": 0.8478,
+      "CU-14": 0.9804,
+      "CU-15": 0.8655,
+      "CO-11": 0.9757,
+      "CO-12": 0.5879,
+      "CO-14": 0.8047
+     },
+     "confidence": 0.817
+    },
+    {
+     "candidate": "b",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CO-12"
+     ],
+     "p_yes": {
+      "CU-09": 0.4655,
+      "CU-10": 0.9788,
+      "CU-11": 0.5251,
+      "CU-12": 0.9581,
+      "CU-13": 0.9965,
+      "CU-14": 0.9419,
+      "CU-15": 0.5552,
+      "CO-11": 0.9582,
+      "CO-12": 0.3034,
+      "CO-14": 0.992
+     },
+     "confidence": 0.7675
+    },
+    {
+     "candidate": "c",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CU-11",
+      "CU-15",
+      "CO-12"
+     ],
+     "p_yes": {
+      "CU-09": 0.4339,
+      "CU-10": 0.9819,
+      "CU-11": 0.4687,
+      "CU-12": 0.9335,
+      "CU-13": 0.9935,
+      "CU-14": 0.8944,
+      "CU-15": 0.4869,
+      "CO-11": 0.9279,
+      "CO-12": 0.2284,
+      "CO-14": 0.9866
+     },
+     "confidence": 0.7336
+    },
+    {
+     "candidate": "d",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.5058,
+      "CU-10": 0.9978,
+      "CU-11": 0.5956,
+      "CU-12": 0.9577,
+      "CU-13": 0.9865,
+      "CU-14": 0.9764,
+      "CU-15": 0.8642,
+      "CO-11": 0.9605,
+      "CO-12": 0.6446,
+      "CO-14": 0.9897
+     },
+     "confidence": 0.8479
+    }
+   ]
+  },
+  {
+   "name": "bubble_pal_gold",
+   "kind": "concept",
+   "ok": true,
+   "painted": true,
+   "notes": [
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "negative is 79 sdxl tokens of 77: its last words are never read, shorten it",
+    "rules worded for a guided concept: CO-12",
+    "negative over the 77-token window: dropped teeth, angry, frown, grey, scene, second object, weapons, scary, menacing, realistic proportions, numbers, dark, muddy, neon, blurry, clutter, speed lines",
+    "candidate 0: layout kept, shapes [0.892, 0.898, 0.913, 1.0, 1.0, 0.0, 0.0, 1.0], ground 1.0 - shape 5 (round #ff8a6a) kept its colour on 0.00 < 0.6; shape 6 (round #ff8a6a) kept its colour on 0.00 < 0.6",
+    "candidate 0 (a, seed 9411): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.888, 0.911, 0.908, 1.0, 1.0, 0.908, 0.973, 1.0], ground 1.0",
+    "candidate 1 (b, seed 9412): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.893, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0], ground 1.0 - shape 1 (bar #2a1a3a) kept its colour on 0.00 < 0.6; shape 2 (bar #2a1a3a) kept its colour on 0.00 < 0.6; shape 5 (round #ff8a6a) kept its colour on 0.00 < 0.6; shape 6 (round #ff8a6a) kept its colour on 0.00 < 0.6",
+    "candidate 2 (c, seed 9413): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.896, 0.796, 0.832, 1.0, 1.0, 0.0, 0.0, 1.0], ground 1.0 - shape 5 (round #ff8a6a) kept its colour on 0.00 < 0.6; shape 6 (round #ff8a6a) kept its colour on 0.00 < 0.6",
+    "candidate 3 (d, seed 9414): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (76.1 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "cutout: candidate 0, 256x256",
+    "candidate a: dossier judge rules PASS, P(yes) 0.87",
+    "candidate b: dossier judge rules PASS, P(yes) 0.87",
+    "candidate c: dossier judge rules PASS, P(yes) 0.88",
+    "candidate d: dossier judge rules PASS, P(yes) 0.89"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_gold\\candidate_0.png",
+    "candidate_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_gold\\candidate_1.png",
+    "candidate_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_gold\\candidate_2.png",
+    "candidate_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_gold\\candidate_3.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_gold\\sheet.png",
+    "cutout": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_gold\\bubble_pal_gold.png",
+    "cutout_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\bubble_pal_gold\\bubble_pal_gold.webp"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.318"
+    },
+    {
+     "name": "layout",
+     "ok": true,
+     "detail": "1 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "cutout",
+     "ok": true,
+     "detail": "candidate 0 of 4"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": true,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png + 1 on sheet.png counted, threshold 80%; failing: none"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.78 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 6.31 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "candidate_0 CO-05 backdrop:candidate_0.png",
+     "ok": true,
+     "detail": "100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.6664,
+      "CU-10": 0.992,
+      "CU-11": 0.6156,
+      "CU-12": 0.984,
+      "CU-13": 0.992,
+      "CU-14": 0.9635,
+      "CU-15": 0.8775,
+      "CO-11": 0.9729,
+      "CO-12": 0.607,
+      "CO-14": 0.9913
+     },
+     "confidence": 0.8662
+    },
+    {
+     "candidate": "b",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.6477,
+      "CU-10": 0.9953,
+      "CU-11": 0.607,
+      "CU-12": 0.9805,
+      "CU-13": 0.9839,
+      "CU-14": 0.9499,
+      "CU-15": 0.8861,
+      "CO-11": 0.9717,
+      "CO-12": 0.7154,
+      "CO-14": 0.9886
+     },
+     "confidence": 0.8726
+    },
+    {
+     "candidate": "c",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.5974,
+      "CU-10": 0.9961,
+      "CU-11": 0.6919,
+      "CU-12": 0.9866,
+      "CU-13": 0.9875,
+      "CU-14": 0.9634,
+      "CU-15": 0.9238,
+      "CO-11": 0.9678,
+      "CO-12": 0.6678,
+      "CO-14": 0.991
+     },
+     "confidence": 0.8773
+    },
+    {
+     "candidate": "d",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.6421,
+      "CU-10": 0.9961,
+      "CU-11": 0.6816,
+      "CU-12": 0.9777,
+      "CU-13": 0.9865,
+      "CU-14": 0.9665,
+      "CU-15": 0.9013,
+      "CO-11": 0.9762,
+      "CO-12": 0.7564,
+      "CO-14": 0.9922
+     },
+     "confidence": 0.8877
+    }
+   ]
+  },
+  {
+   "name": "star_mark",
+   "kind": "concept",
+   "ok": false,
+   "painted": true,
+   "notes": [
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "rules worded for a concept: CU-09, CU-11, CU-14, CU-15",
+    "candidate 0: form fit iou 0.996, spill 0.0, parts 1",
+    "candidate 0 (a, seed 9421): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: form fit iou 0.99, spill 0.0, parts 1",
+    "candidate 1 (b, seed 9422): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: form fit iou 0.994, spill 0.0, parts 1",
+    "candidate 2 (c, seed 9423): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: form fit iou 0.995, spill 0.0, parts 1",
+    "candidate 3 (d, seed 9424): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (75.1 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "candidate 0: not cut out, own colour #fff3c4 on 0.00 of the body < 0.75",
+    "candidate 1: not cut out, own colour #fff3c4 on 0.00 of the body < 0.75",
+    "candidate 2: not cut out, own colour #fff3c4 on 0.00 of the body < 0.75",
+    "candidate 3: not cut out, own colour #fff3c4 on 0.00 of the body < 0.75",
+    "candidate a: dossier judge rules PASS, P(yes) 0.93",
+    "candidate b: dossier judge rules PASS, P(yes) 0.96",
+    "candidate c: dossier judge rules PASS, P(yes) 0.94",
+    "candidate d: dossier judge rules PASS, P(yes) 0.93"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\star_mark\\candidate_0.png",
+    "candidate_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\star_mark\\candidate_1.png",
+    "candidate_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\star_mark\\candidate_2.png",
+    "candidate_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\star_mark\\candidate_3.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\star_mark\\sheet.png"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.332"
+    },
+    {
+     "name": "piece form",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) stayed inside the drawn form"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "cutout",
+     "ok": false,
+     "detail": "none of 4 candidates keyed clean; see the notes"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": true,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png + 1 on sheet.png counted, threshold 80%; failing: none"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": false,
+     "detail": "mean saturation 0.26 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 5.70 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "candidate_0 CO-05 backdrop:candidate_0.png",
+     "ok": true,
+     "detail": "100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)"
+    },
+    {
+     "name": "candidate_1 CU-07 saturation_range",
+     "ok": false,
+     "detail": "mean saturation 0.21 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_1 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 6.98 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "candidate_1 CO-05 backdrop:candidate_1.png",
+     "ok": true,
+     "detail": "100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)"
+    },
+    {
+     "name": "candidate_2 CU-07 saturation_range",
+     "ok": false,
+     "detail": "mean saturation 0.16 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_2 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 7.16 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "candidate_2 CO-05 backdrop:candidate_2.png",
+     "ok": true,
+     "detail": "100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)"
+    },
+    {
+     "name": "candidate_3 CU-07 saturation_range",
+     "ok": false,
+     "detail": "mean saturation 0.25 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_3 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 5.87 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "candidate_3 CO-05 backdrop:candidate_3.png",
+     "ok": true,
+     "detail": "100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)"
+    },
+    {
+     "name": "sheet CU-07 saturation_range",
+     "ok": false,
+     "detail": "mean saturation 0.22 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "sheet CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 7.16 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "sheet CO-05 backdrop:sheet.png",
+     "ok": true,
+     "detail": "4 panels on a plain white backdrop"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.6369,
+      "CU-10": 0.9968,
+      "CU-11": 0.9685,
+      "CU-12": 0.9988,
+      "CU-13": 0.9975,
+      "CU-14": 0.9818,
+      "CU-15": 0.9961,
+      "CO-11": 0.9956,
+      "CO-12": 0.7284,
+      "CO-14": 0.9977
+     },
+     "confidence": 0.9298
+    },
+    {
+     "candidate": "b",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.846,
+      "CU-10": 0.9965,
+      "CU-11": 0.9705,
+      "CU-12": 0.9989,
+      "CU-13": 0.9974,
+      "CU-14": 0.9944,
+      "CU-15": 0.9958,
+      "CO-11": 0.9954,
+      "CO-12": 0.759,
+      "CO-14": 0.9979
+     },
+     "confidence": 0.9552
+    },
+    {
+     "candidate": "c",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.7639,
+      "CU-10": 0.9974,
+      "CU-11": 0.9653,
+      "CU-12": 0.9988,
+      "CU-13": 0.9972,
+      "CU-14": 0.9882,
+      "CU-15": 0.9954,
+      "CO-11": 0.9961,
+      "CO-12": 0.7224,
+      "CO-14": 0.9976
+     },
+     "confidence": 0.9422
+    },
+    {
+     "candidate": "d",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.6115,
+      "CU-10": 0.9971,
+      "CU-11": 0.9723,
+      "CU-12": 0.9988,
+      "CU-13": 0.9982,
+      "CU-14": 0.9924,
+      "CU-15": 0.9965,
+      "CO-11": 0.9956,
+      "CO-12": 0.7354,
+      "CO-14": 0.9981
+     },
+     "confidence": 0.9296
+    }
+   ]
+  },
+  {
+   "name": "mega_jar",
+   "kind": "concept",
+   "ok": false,
+   "painted": true,
+   "notes": [
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "negative is 81 sdxl tokens of 77: its last words are never read, shorten it",
+    "negative over the 77-token window: dropped clutter, speed lines",
+    "candidate 0: layout kept, shapes [0.986, 0.896, 0.0, 0.989], ground 1.0 - shape 2 (pebble #ff8fc0) kept its colour on 0.00 < 0.6",
+    "candidate 0 (a, seed 9431): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [1.0, 0.987, 1.0, 1.0], ground 1.0",
+    "candidate 1 (b, seed 9432): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [1.0, 0.947, 0.209, 1.0], ground 1.0 - shape 2 (pebble #ff8fc0) kept its colour on 0.21 < 0.6",
+    "candidate 2 (c, seed 9433): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.975, 0.894, 0.0, 0.83], ground 1.0 - shape 2 (pebble #ff8fc0) kept its colour on 0.00 < 0.6",
+    "candidate 3 (d, seed 9434): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (58.9 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "candidate 0: not cut out, grey ground blob under the figure (0.39 of its lower part, max 0.16)",
+    "candidate 1: not cut out, grey ground blob under the figure (0.20 of its lower part, max 0.16)",
+    "cutout: candidate 2, 224x256",
+    "candidate a: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?",
+    "candidate b: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?",
+    "candidate c: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?",
+    "candidate d: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?"
+   ],
+   "files": {
+    "_rejected_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\mega_jar\\candidate_0.png",
+    "_rejected_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\mega_jar\\candidate_1.png",
+    "_rejected_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\mega_jar\\candidate_2.png",
+    "_rejected_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\mega_jar\\candidate_3.png",
+    "_rejected_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\mega_jar\\rejected.png"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.293"
+    },
+    {
+     "name": "layout",
+     "ok": true,
+     "detail": "1 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": false,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png counted, threshold 80%; failing: CU-09"
+    },
+    {
+     "name": "cutout",
+     "ok": false,
+     "detail": "none of 0 candidates keyed clean; see the notes"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.2628,
+      "CU-10": 0.9652,
+      "CU-11": 0.6148,
+      "CU-12": 0.9794,
+      "CU-13": 0.9952,
+      "CU-14": 0.9478,
+      "CU-15": 0.7014,
+      "CO-11": 0.9781,
+      "CO-12": 0.6865,
+      "CO-14": 0.9896
+     },
+     "confidence": 0.8121
+    },
+    {
+     "candidate": "b",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.071,
+      "CU-10": 0.8859,
+      "CU-11": 0.8705,
+      "CU-12": 0.9793,
+      "CU-13": 0.9974,
+      "CU-14": 0.9179,
+      "CU-15": 0.6906,
+      "CO-11": 0.9819,
+      "CO-12": 0.6956,
+      "CO-14": 0.9947
+     },
+     "confidence": 0.8085
+    },
+    {
+     "candidate": "c",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.1183,
+      "CU-10": 0.8796,
+      "CU-11": 0.8658,
+      "CU-12": 0.9735,
+      "CU-13": 0.9965,
+      "CU-14": 0.8865,
+      "CU-15": 0.7279,
+      "CO-11": 0.9807,
+      "CO-12": 0.7175,
+      "CO-14": 0.9944
+     },
+     "confidence": 0.8141
+    },
+    {
+     "candidate": "d",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.2307,
+      "CU-10": 0.9235,
+      "CU-11": 0.8176,
+      "CU-12": 0.9724,
+      "CU-13": 0.9968,
+      "CU-14": 0.9525,
+      "CU-15": 0.6884,
+      "CO-11": 0.9775,
+      "CO-12": 0.6678,
+      "CO-14": 0.9953
+     },
+     "confidence": 0.8223
+    }
+   ]
+  },
+  {
+   "name": "sign_breeze",
+   "kind": "concept",
+   "ok": false,
+   "painted": true,
+   "notes": [
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "candidate 0: layout kept, shapes [0.811, 1.0, 0.0], ground 1.0 - shape 2 (leaf #4fc76c) kept its colour on 0.00 < 0.6",
+    "candidate 0 (a, seed 9441): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.811, 1.0, 0.595], ground 1.0 - shape 2 (leaf #4fc76c) kept its colour on 0.59 < 0.6",
+    "candidate 1 (b, seed 9442): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.819, 0.997, 0.974], ground 1.0",
+    "candidate 2 (c, seed 9443): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.802, 1.0, 0.959], ground 1.0",
+    "candidate 3 (d, seed 9444): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (57.7 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "cutout: candidate 0, 256x255",
+    "candidate a: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CU-14 (0% of views yes): Do the character's proportions read as one believable round body as a whole?",
+    "candidate b: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CU-14 (0% of views yes): Do the character's proportions read as one believable round body as a whole?",
+    "candidate c: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?",
+    "candidate d: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CU-14 (0% of views yes): Do the character's proportions read as one believable round body as a whole?"
+   ],
+   "files": {
+    "_rejected_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_breeze\\candidate_0.png",
+    "_rejected_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_breeze\\candidate_1.png",
+    "_rejected_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_breeze\\candidate_2.png",
+    "_rejected_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_breeze\\candidate_3.png",
+    "_rejected_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_breeze\\rejected.png"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.308"
+    },
+    {
+     "name": "layout",
+     "ok": true,
+     "detail": "2 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": false,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png counted, threshold 80%; failing: CU-09, CU-14"
+    },
+    {
+     "name": "cutout",
+     "ok": false,
+     "detail": "none of 0 candidates keyed clean; see the notes"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CU-14"
+     ],
+     "p_yes": {
+      "CU-09": 0.014,
+      "CU-10": 0.8697,
+      "CU-11": 0.88,
+      "CU-12": 0.8827,
+      "CU-13": 0.9877,
+      "CU-14": 0.3203,
+      "CU-15": 0.6499,
+      "CO-11": 0.7057,
+      "CO-12": 0.7814,
+      "CO-14": 0.9757
+     },
+     "confidence": 0.7067
+    },
+    {
+     "candidate": "b",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CU-14"
+     ],
+     "p_yes": {
+      "CU-09": 0.0259,
+      "CU-10": 0.9271,
+      "CU-11": 0.9351,
+      "CU-12": 0.8818,
+      "CU-13": 0.9927,
+      "CU-14": 0.4899,
+      "CU-15": 0.799,
+      "CO-11": 0.7694,
+      "CO-12": 0.7745,
+      "CO-14": 0.9875
+     },
+     "confidence": 0.7583
+    },
+    {
+     "candidate": "c",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.0511,
+      "CU-10": 0.7841,
+      "CU-11": 0.9112,
+      "CU-12": 0.8796,
+      "CU-13": 0.9854,
+      "CU-14": 0.551,
+      "CU-15": 0.8235,
+      "CO-11": 0.7865,
+      "CO-12": 0.6206,
+      "CO-14": 0.9638
+     },
+     "confidence": 0.7357
+    },
+    {
+     "candidate": "d",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CU-14"
+     ],
+     "p_yes": {
+      "CU-09": 0.0306,
+      "CU-10": 0.8846,
+      "CU-11": 0.9018,
+      "CU-12": 0.8933,
+      "CU-13": 0.9777,
+      "CU-14": 0.4582,
+      "CU-15": 0.6265,
+      "CO-11": 0.8449,
+      "CO-12": 0.6936,
+      "CO-14": 0.9209
+     },
+     "confidence": 0.7232
+    }
+   ]
+  },
+  {
+   "name": "sign_tide",
+   "kind": "concept",
+   "ok": false,
+   "painted": true,
+   "notes": [
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "candidate 0: layout kept, shapes [0.243, 0.94, 0.96, 0.955], ground 1.0 - shape 0 (round #ff8fc0) kept its colour on 0.24 < 0.6",
+    "candidate 0 (a, seed 9451): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.28, 0.956, 0.955, 0.95], ground 1.0 - shape 0 (round #ff8fc0) kept its colour on 0.28 < 0.6",
+    "candidate 1 (b, seed 9452): backdrop ok - 97% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.383, 0.931, 0.953, 0.961], ground 1.0 - shape 0 (round #ff8fc0) kept its colour on 0.38 < 0.6",
+    "candidate 2 (c, seed 9453): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.126, 0.954, 0.958, 0.951], ground 1.0 - shape 0 (round #ff8fc0) kept its colour on 0.13 < 0.6",
+    "candidate 3 (d, seed 9454): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (73.3 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "cutout: candidate 0, 256x256",
+    "candidate a: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?",
+    "candidate b: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?",
+    "candidate c: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?",
+    "candidate d: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?"
+   ],
+   "files": {
+    "_rejected_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_tide\\candidate_0.png",
+    "_rejected_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_tide\\candidate_1.png",
+    "_rejected_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_tide\\candidate_2.png",
+    "_rejected_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_tide\\candidate_3.png",
+    "_rejected_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_tide\\rejected.png"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.298"
+    },
+    {
+     "name": "layout",
+     "ok": false,
+     "detail": "0 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": false,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png counted, threshold 80%; failing: CU-09"
+    },
+    {
+     "name": "cutout",
+     "ok": false,
+     "detail": "none of 0 candidates keyed clean; see the notes"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.1658,
+      "CU-10": 0.9514,
+      "CU-11": 0.8674,
+      "CU-12": 0.9293,
+      "CU-13": 0.9933,
+      "CU-14": 0.9349,
+      "CU-15": 0.7973,
+      "CO-11": 0.9587,
+      "CO-12": 0.7017,
+      "CO-14": 0.9899
+     },
+     "confidence": 0.829
+    },
+    {
+     "candidate": "b",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.1562,
+      "CU-10": 0.9595,
+      "CU-11": 0.9268,
+      "CU-12": 0.938,
+      "CU-13": 0.9951,
+      "CU-14": 0.9345,
+      "CU-15": 0.7943,
+      "CO-11": 0.9602,
+      "CO-12": 0.6259,
+      "CO-14": 0.9926
+     },
+     "confidence": 0.8283
+    },
+    {
+     "candidate": "c",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.0797,
+      "CU-10": 0.9381,
+      "CU-11": 0.7991,
+      "CU-12": 0.9063,
+      "CU-13": 0.993,
+      "CU-14": 0.9307,
+      "CU-15": 0.8103,
+      "CO-11": 0.9526,
+      "CO-12": 0.7217,
+      "CO-14": 0.9854
+     },
+     "confidence": 0.8117
+    },
+    {
+     "candidate": "d",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.1062,
+      "CU-10": 0.9042,
+      "CU-11": 0.8696,
+      "CU-12": 0.9226,
+      "CU-13": 0.99,
+      "CU-14": 0.9169,
+      "CU-15": 0.8601,
+      "CO-11": 0.9613,
+      "CO-12": 0.7207,
+      "CO-14": 0.9899
+     },
+     "confidence": 0.8241
+    }
+   ]
+  },
+  {
+   "name": "sign_firefly",
+   "kind": "concept",
+   "ok": false,
+   "painted": true,
+   "notes": [
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "candidate 0: layout kept, shapes [0.112, 0.882, 0.908, 0.851], ground 1.0 - shape 0 (round #6a3a8e) kept its colour on 0.11 < 0.6",
+    "candidate 0 (a, seed 9461): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.886, 0.835, 0.863, 0.82], ground 1.0",
+    "candidate 1 (b, seed 9462): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.197, 0.481, 0.358, 0.378], ground 1.0 - shape 0 (round #6a3a8e) kept its colour on 0.20 < 0.6; shape 1 (round #ffe66a) kept its colour on 0.48 < 0.6; shape 2 (round #ffe66a) kept its colour on 0.36 < 0.6; shape 3 (round #ffe66a) kept its colour on 0.38 < 0.6",
+    "candidate 2 (c, seed 9463): backdrop ok - 97% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.881, 0.979, 0.751, 0.904], ground 1.0",
+    "candidate 3 (d, seed 9464): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (73.6 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "cutout: candidate 0, 256x254",
+    "candidate a: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CU-11 (0% of views yes): Do the subjects have thick rounded dark outlines?",
+    "candidate b: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?",
+    "candidate c: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CU-11 (0% of views yes): Do the subjects have thick rounded dark outlines?",
+    "candidate d: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CU-11 (0% of views yes): Do the subjects have thick rounded dark outlines?"
+   ],
+   "files": {
+    "_rejected_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_firefly\\candidate_0.png",
+    "_rejected_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_firefly\\candidate_1.png",
+    "_rejected_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_firefly\\candidate_2.png",
+    "_rejected_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_firefly\\candidate_3.png",
+    "_rejected_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_firefly\\rejected.png"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.343"
+    },
+    {
+     "name": "layout",
+     "ok": true,
+     "detail": "2 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": false,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png counted, threshold 80%; failing: CU-09, CU-11"
+    },
+    {
+     "name": "cutout",
+     "ok": false,
+     "detail": "none of 0 candidates keyed clean; see the notes"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CU-11"
+     ],
+     "p_yes": {
+      "CU-09": 0.2894,
+      "CU-10": 0.8786,
+      "CU-11": 0.3468,
+      "CU-12": 0.9244,
+      "CU-13": 0.9901,
+      "CU-14": 0.9078,
+      "CU-15": 0.7397,
+      "CO-11": 0.9651,
+      "CO-12": 0.7517,
+      "CO-14": 0.9874
+     },
+     "confidence": 0.7781
+    },
+    {
+     "candidate": "b",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.3663,
+      "CU-10": 0.8918,
+      "CU-11": 0.5327,
+      "CU-12": 0.93,
+      "CU-13": 0.9925,
+      "CU-14": 0.9312,
+      "CU-15": 0.8167,
+      "CO-11": 0.96,
+      "CO-12": 0.6878,
+      "CO-14": 0.9869
+     },
+     "confidence": 0.8096
+    },
+    {
+     "candidate": "c",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CU-11"
+     ],
+     "p_yes": {
+      "CU-09": 0.2435,
+      "CU-10": 0.7017,
+      "CU-11": 0.4638,
+      "CU-12": 0.8927,
+      "CU-13": 0.99,
+      "CU-14": 0.8831,
+      "CU-15": 0.7217,
+      "CO-11": 0.9555,
+      "CO-12": 0.7477,
+      "CO-14": 0.9859
+     },
+     "confidence": 0.7586
+    },
+    {
+     "candidate": "d",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CU-11"
+     ],
+     "p_yes": {
+      "CU-09": 0.278,
+      "CU-10": 0.9638,
+      "CU-11": 0.3418,
+      "CU-12": 0.9678,
+      "CU-13": 0.9932,
+      "CU-14": 0.923,
+      "CU-15": 0.6688,
+      "CO-11": 0.9643,
+      "CO-12": 0.7462,
+      "CO-14": 0.9875
+     },
+     "confidence": 0.7834
+    }
+   ]
+  },
+  {
+   "name": "sign_globe",
+   "kind": "concept",
+   "ok": false,
+   "painted": true,
+   "notes": [
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "candidate 0: layout kept, shapes [0.0, 0.927, 1.0, 0.893, 1.0, 1.0], ground 1.0 - shape 0 (round #a8e0ff) kept its colour on 0.00 < 0.6",
+    "candidate 0 (a, seed 9471): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.0, 0.938, 0.998, 0.868, 1.0, 1.0], ground 1.0 - shape 0 (round #a8e0ff) kept its colour on 0.00 < 0.6",
+    "candidate 1 (b, seed 9472): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.001, 0.912, 0.266, 0.663, 0.455, 1.0], ground 1.0 - shape 0 (round #a8e0ff) kept its colour on 0.00 < 0.6; shape 2 (tuft #4fc76c) kept its colour on 0.27 < 0.6; shape 4 (round #ffffff) kept its colour on 0.46 < 0.6",
+    "candidate 2 (c, seed 9473): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.0, 0.903, 0.853, 1.0, 1.0, 1.0], ground 1.0 - shape 0 (round #a8e0ff) kept its colour on 0.00 < 0.6",
+    "candidate 3 (d, seed 9474): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (73.7 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "cutout: candidate 0, 256x255",
+    "candidate a: dossier judge rules PASS, P(yes) 0.89",
+    "candidate b: dossier judge rules PASS, P(yes) 0.89",
+    "candidate c: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?",
+    "candidate d: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CU-14 (0% of views yes): Do the character's proportions read as one believable round body as a whole?; CU-15 (0% of views yes): Does this look like a Taito cute arcade game such as Bubble Bobble or Puzzle Bobble?"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_globe\\candidate_0.png",
+    "candidate_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_globe\\candidate_1.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_globe\\sheet.png",
+    "cutout": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_globe\\sign_globe.png",
+    "cutout_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_globe\\sign_globe.webp",
+    "_rejected_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_globe\\candidate_2.png",
+    "_rejected_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_globe\\candidate_3.png",
+    "_rejected_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_globe\\rejected.png"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.310"
+    },
+    {
+     "name": "layout",
+     "ok": false,
+     "detail": "0 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "cutout",
+     "ok": true,
+     "detail": "candidate 0 of 4"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": true,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png + 1 on sheet.png counted, threshold 80%; failing: CU-09, CU-14, CU-15"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.31 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 4.31 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "candidate_0 CO-05 backdrop:candidate_0.png",
+     "ok": true,
+     "detail": "96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.5042,
+      "CU-10": 0.9866,
+      "CU-11": 0.8761,
+      "CU-12": 0.9596,
+      "CU-13": 0.9859,
+      "CU-14": 0.9695,
+      "CU-15": 0.9426,
+      "CO-11": 0.9693,
+      "CO-12": 0.6966,
+      "CO-14": 0.9935
+     },
+     "confidence": 0.8884
+    },
+    {
+     "candidate": "b",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.6062,
+      "CU-10": 0.9967,
+      "CU-11": 0.8784,
+      "CU-12": 0.9315,
+      "CU-13": 0.9729,
+      "CU-14": 0.9639,
+      "CU-15": 0.91,
+      "CO-11": 0.9741,
+      "CO-12": 0.6975,
+      "CO-14": 0.9916
+     },
+     "confidence": 0.8923
+    },
+    {
+     "candidate": "c",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.1948,
+      "CU-10": 0.9169,
+      "CU-11": 0.8631,
+      "CU-12": 0.9253,
+      "CU-13": 0.9918,
+      "CU-14": 0.6506,
+      "CU-15": 0.732,
+      "CO-11": 0.955,
+      "CO-12": 0.5185,
+      "CO-14": 0.9906
+     },
+     "confidence": 0.7738
+    },
+    {
+     "candidate": "d",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CU-14",
+      "CU-15"
+     ],
+     "p_yes": {
+      "CU-09": 0.0164,
+      "CU-10": 0.7245,
+      "CU-11": 0.686,
+      "CU-12": 0.9178,
+      "CU-13": 0.9916,
+      "CU-14": 0.3583,
+      "CU-15": 0.4989,
+      "CO-11": 0.9639,
+      "CO-12": 0.7087,
+      "CO-14": 0.9705
+     },
+     "confidence": 0.6837
+    }
+   ]
+  },
+  {
+   "name": "sign_wheel",
+   "kind": "concept",
+   "ok": false,
+   "painted": true,
+   "notes": [
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "candidate 0: layout kept, shapes [0.005, 0.585, 0.941, 0.909, 0.525, 0.92, 0.857], ground 1.0 - shape 0 (round #9a6ae0) kept its colour on 0.01 < 0.6; shape 1 (round #ffffff) kept its colour on 0.58 < 0.6; shape 4 (round #4fc76c) kept its colour on 0.53 < 0.6",
+    "candidate 0 (a, seed 9481): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.227, 0.601, 0.964, 0.881, 0.94, 0.931, 0.819], ground 1.0 - shape 0 (round #9a6ae0) kept its colour on 0.23 < 0.6",
+    "candidate 1 (b, seed 9482): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.207, 0.593, 0.945, 0.921, 0.798, 0.96, 0.929], ground 1.0 - shape 0 (round #9a6ae0) kept its colour on 0.21 < 0.6; shape 1 (round #ffffff) kept its colour on 0.59 < 0.6",
+    "candidate 2 (c, seed 9483): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.04, 0.559, 0.906, 0.699, 0.905, 0.936, 1.0], ground 1.0 - shape 0 (round #9a6ae0) kept its colour on 0.04 < 0.6; shape 1 (round #ffffff) kept its colour on 0.56 < 0.6",
+    "candidate 3 (d, seed 9484): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (72.1 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "cutout: candidate 0, 256x255",
+    "candidate a: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CO-12 (0% of views yes): Does every part of the object look like it could be built and would work?",
+    "candidate b: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?",
+    "candidate c: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?",
+    "candidate d: REJECTED - CU-09 (0% of views yes): Is the character round and small, about one to two heads tall, with big shiny eyes?; CU-11 (0% of views yes): Do the subjects have thick rounded dark outlines?; CU-14 (0% of views yes): Do the character's proportions read as one believable round body as a whole?"
+   ],
+   "files": {
+    "_rejected_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_wheel\\candidate_0.png",
+    "_rejected_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_wheel\\candidate_1.png",
+    "_rejected_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_wheel\\candidate_2.png",
+    "_rejected_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_wheel\\candidate_3.png",
+    "_rejected_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\sign_wheel\\rejected.png"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.331"
+    },
+    {
+     "name": "layout",
+     "ok": false,
+     "detail": "0 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": false,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png counted, threshold 80%; failing: CU-09, CO-12, CU-11, CU-14"
+    },
+    {
+     "name": "cutout",
+     "ok": false,
+     "detail": "none of 0 candidates keyed clean; see the notes"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CO-12"
+     ],
+     "p_yes": {
+      "CU-09": 0.1244,
+      "CU-10": 0.7296,
+      "CU-11": 0.555,
+      "CU-12": 0.9305,
+      "CU-13": 0.988,
+      "CU-14": 0.6476,
+      "CU-15": 0.885,
+      "CO-11": 0.9682,
+      "CO-12": 0.4919,
+      "CO-14": 0.9938
+     },
+     "confidence": 0.7314
+    },
+    {
+     "candidate": "b",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.0821,
+      "CU-10": 0.7564,
+      "CU-11": 0.8196,
+      "CU-12": 0.9321,
+      "CU-13": 0.9898,
+      "CU-14": 0.6051,
+      "CU-15": 0.822,
+      "CO-11": 0.9735,
+      "CO-12": 0.5049,
+      "CO-14": 0.9858
+     },
+     "confidence": 0.7471
+    },
+    {
+     "candidate": "c",
+     "ok": false,
+     "failing": [
+      "CU-09"
+     ],
+     "p_yes": {
+      "CU-09": 0.0975,
+      "CU-10": 0.5889,
+      "CU-11": 0.7165,
+      "CU-12": 0.9161,
+      "CU-13": 0.9857,
+      "CU-14": 0.6394,
+      "CU-15": 0.8852,
+      "CO-11": 0.9733,
+      "CO-12": 0.5965,
+      "CO-14": 0.9723
+     },
+     "confidence": 0.7371
+    },
+    {
+     "candidate": "d",
+     "ok": false,
+     "failing": [
+      "CU-09",
+      "CU-11",
+      "CU-14"
+     ],
+     "p_yes": {
+      "CU-09": 0.0301,
+      "CU-10": 0.6142,
+      "CU-11": 0.2699,
+      "CU-12": 0.8686,
+      "CU-13": 0.9864,
+      "CU-14": 0.3168,
+      "CU-15": 0.7711,
+      "CO-11": 0.9688,
+      "CO-12": 0.5961,
+      "CO-14": 0.9818
+     },
+     "confidence": 0.6404
+    }
+   ]
+  }
+ ],
+ "concepts_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega\\concepts.png"
+}

@@ -1,0 +1,234 @@
+{
+ "stamp": 1,
+ "request": "2026-12-12-clashwell-mega-pieces-2",
+ "assets": [
+  {
+   "name": "bubble_pal_red",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "594ce4daa0d01cf443d3668082591e815393ed8270c2bef0293774355a077ee2"
+   },
+   "stream": {
+    "stream": "ai",
+    "models": [
+     "sdxl"
+    ]
+   }
+  },
+  {
+   "name": "star_mark",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "594ce4daa0d01cf443d3668082591e815393ed8270c2bef0293774355a077ee2"
+   },
+   "stream": {
+    "stream": "ai",
+    "models": [
+     "sdxl"
+    ]
+   }
+  },
+  {
+   "name": "sign_breeze",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "594ce4daa0d01cf443d3668082591e815393ed8270c2bef0293774355a077ee2"
+   },
+   "stream": {
+    "stream": "ai",
+    "models": [
+     "sdxl"
+    ]
+   }
+  },
+  {
+   "name": "sign_tide",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "594ce4daa0d01cf443d3668082591e815393ed8270c2bef0293774355a077ee2"
+   },
+   "stream": {
+    "stream": "ai",
+    "models": [
+     "sdxl"
+    ]
+   }
+  },
+  {
+   "name": "sign_firefly",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "594ce4daa0d01cf443d3668082591e815393ed8270c2bef0293774355a077ee2"
+   },
+   "stream": {
+    "stream": "ai",
+    "models": [
+     "sdxl"
+    ]
+   }
+  }
+ ],
+ "engine": {
+  "artist_commit": "8d42f48d9d9fe56aba7421b5dda8f9dc68a2a010",
+  "engine": "artist-engine 0.2.0-phaseB"
+ },
+ "gates": {
+  "AT": [
+   "AT-01",
+   "AT-02",
+   "AT-03",
+   "AT-04",
+   "AT-05",
+   "AT-06"
+  ],
+  "CD": [
+   "CD-00",
+   "CD-01",
+   "CD-02",
+   "CD-03",
+   "CD-04",
+   "CD-05",
+   "CD-07",
+   "CD-08",
+   "CD-09",
+   "CD-10"
+  ],
+  "RQ": [
+   "RQ-01",
+   "RQ-02",
+   "RQ-03",
+   "RQ-04",
+   "RQ-05",
+   "RQ-06",
+   "RQ-07",
+   "RQ-08",
+   "RQ-09",
+   "RQ-10",
+   "RQ-11",
+   "RQ-12"
+  ],
+  "SG": [
+   "SG-00",
+   "SG-01",
+   "SG-02",
+   "SG-03",
+   "SG-04",
+   "SG-05",
+   "SG-06",
+   "SG-07",
+   "SG-08",
+   "SG-09",
+   "SG-10",
+   "SG-11",
+   "SG-12",
+   "SG-13",
+   "SG-14"
+  ]
+ },
+ "files": {
+  "bubble_pal_red/bubble_pal_red.png": "4a58dc6e00cc2b19c6c125c956618890f2e8398c23b7db1c8d0d8b64d5199125",
+  "bubble_pal_red/bubble_pal_red.webp": "de4699623c4b79ca4ce7ffebbd9f4350a85cd6c515cb43a83ec11ecf1eb6f363",
+  "bubble_pal_red/candidate_0.png": "2d7b64bac7df34f0c0ca91134a494cdd0ebfa44a8b429111ea81ae340d59dcc1",
+  "bubble_pal_red/candidate_1.png": "16452e56f2b243cf09a128add47c79f958ff83e1b5d08dce12f7ce24e1918831",
+  "bubble_pal_red/candidate_2.png": "4214b19847438bbd02f338376426b6b7d3aadf144c79eaa34a38d2e19ab7002c",
+  "bubble_pal_red/candidate_3.png": "590e5e56e50fb0aa67879bee4adebfa5e66829ed3ca306cb1c8a261ab28ed317",
+  "bubble_pal_red/guide/guide_depth.png": "744e83e0a036e62b19824da49c9ff9927265d90158244421e589f778653cbe3b",
+  "bubble_pal_red/guide/guide_ground.png": "6a11506f0cc771560a69f2c8a4276599b2447a34322d2dc8ccdd3a6b3564be3e",
+  "bubble_pal_red/guide/guide_guide.png": "852d36be4a33b9d530e2947068b50d6fc5fd7eea490dfb7785345ca420bdbb1a",
+  "bubble_pal_red/guide/guide_mask_0.png": "f9f8691ba06b31efcfd2793d4db17bf271d4f09118a8f9c1a990bcd2f943cc69",
+  "bubble_pal_red/guide/guide_mask_1.png": "4524f446c1a901a6d08450d277fbff8205d6497b75fe3e1889b8bf1ab5f03b87",
+  "bubble_pal_red/guide/guide_mask_2.png": "2b3fe545142bf0268e54ec83c9b2db5f2cde8b02998454f554194e7b691b5023",
+  "bubble_pal_red/guide/guide_mask_3.png": "7a059746f043a23777c693617b18d4e774bf2c1edfd87fdae86ee554f0c01a8a",
+  "bubble_pal_red/guide/guide_mask_4.png": "22b023d29613a54f51165a2e94895ea7c040c88556f5b6e494f2de7fa82b8c89",
+  "bubble_pal_red/guide/guide_mask_5.png": "3dd74a1440f1207b636332099f6dd90f98eb74302ff207bc2a3e1f45fd2524fc",
+  "bubble_pal_red/guide/guide_mask_6.png": "768f6c02a46044fd535e5718769f781c7369bb5b928f4acd8e87b504d1d17303",
+  "bubble_pal_red/guide/guide_mask_7.png": "0bcaf46d4ef043d2b7af242c8da40237a1b89b9e96d493d1386c3a1497988663",
+  "bubble_pal_red/rejected.png": "7b3ce54bdb51bcbd61b9a667210c3a9a4acb10015095b761b165aa2c1a22e68f",
+  "bubble_pal_red/sheet.png": "93f6221645eeab98b508aa2cce0d1abe29e5f5adcdb16b0719e004f3d92e2c2f",
+  "concepts.png": "2134fa9b36d98acdc139a0759a313f4d01ab4564d3f962856b89d96964d8b226",
+  "contact-sheet.png": "87027ad4b1c7e86cfb892823cc8e2aaf7156d9614b99bad4bf4469efbce7a63d",
+  "sign_breeze/candidate_0.png": "4e34984233519a27adb76c927d0bf655943a1c2ecb76a5c4bf858882bfeb7d44",
+  "sign_breeze/candidate_1.png": "00c49ae95892913969daf3e48110ba2743f53a7de3e5c81748484783e7116434",
+  "sign_breeze/candidate_2.png": "4d2d7d3dcf32dee27266da5323c783fdefc3d0a3d7f3558dfb85a53dbadb2e1d",
+  "sign_breeze/candidate_3.png": "bed8b14fbf17fd1d1ece1f599ca96bb95743dd5b9c48198d6811205a714776fd",
+  "sign_breeze/guide/guide_depth.png": "8b10a68aaa68f1f5fbc86e93158195f3910eabea08b4cddc1c45f81baec1a389",
+  "sign_breeze/guide/guide_ground.png": "26ef8260793cec3aac3826cd869d741549b5c4069f7f27fe2469a70c59b191bb",
+  "sign_breeze/guide/guide_guide.png": "6fa41f3b5e38e385044b47f5cf6482aeec772186c01361e39e0fdbfa95901f56",
+  "sign_breeze/guide/guide_mask_0.png": "ff0e95d35230d1dcd2b6f34afd9902fdd2fe7827416c518f65dc0e5b12d63c82",
+  "sign_breeze/guide/guide_mask_1.png": "e81064c59651240803c70752a3a0945ed2066d373868b4ce3359250a0c1b73c9",
+  "sign_breeze/guide/guide_mask_2.png": "9fb35a0e6ca95d67604a2fe1ffe60be6e6c247ff27de200d216fdcbdba936271",
+  "sign_breeze/sheet.png": "0cffdf7a4003e57109f676102b89237085ad54bcdd0dfdd5390f407cc68b63f3",
+  "sign_breeze/sign_breeze.png": "c50f594950f3f6ef617db8b4fd2314f9efed57d8df85d16b4d26e9c344fbcd1e",
+  "sign_breeze/sign_breeze.webp": "ce25803eef8a6046eccb95cc07bc8be23931588c72dec7701ba38f0767ef7009",
+  "sign_firefly/candidate_0.png": "dc7699c73abeba118e16f62406c72729f709ccc8ad057666a4033f68f76bbb79",
+  "sign_firefly/candidate_1.png": "cd18c3936a86997c44fcd6c52c7486185860c90e5f6308bb9c5623efa2435c92",
+  "sign_firefly/candidate_2.png": "7b4403b36dc6fe5a37f0ddaf99db9793853cd6bc896d72fc72ca303572591d30",
+  "sign_firefly/candidate_3.png": "bd11076d53cb0545956e9b522abfb2a658561e82bc1f3171ca07af3026872d2e",
+  "sign_firefly/guide/guide_depth.png": "9c8786680bf4cf7b6b087eeba26ed7b05e52f0fe6dc4f7260c3aacde74b46d72",
+  "sign_firefly/guide/guide_ground.png": "26ef8260793cec3aac3826cd869d741549b5c4069f7f27fe2469a70c59b191bb",
+  "sign_firefly/guide/guide_guide.png": "15c1c771be1e9b141011de3cdfbd3a1ab3e4dd23996d305c0bab554cf45516ee",
+  "sign_firefly/guide/guide_mask_0.png": "ff0e95d35230d1dcd2b6f34afd9902fdd2fe7827416c518f65dc0e5b12d63c82",
+  "sign_firefly/guide/guide_mask_1.png": "202e3d8f8cadc07e7af6a9a7f0982d67585e19ff19a7ca66d7679feb2778d183",
+  "sign_firefly/guide/guide_mask_2.png": "b86600b5e011fc887773cdf27eb961e863ab9ab80b6e538cc200f6d129b391dc",
+  "sign_firefly/guide/guide_mask_3.png": "994d16007c9d90de456c13cb460f3021e80f81f4bf1cfb90aa3b2df6465d2fe3",
+  "sign_firefly/rejected.png": "3b39d9c254bd545eb3bbbbbd879d28851ff5fb5a25bd0f82fd01af4009f7594f",
+  "sign_firefly/sheet.png": "fd6093fffaa18614b3a1187b001be3497f9e16b4445cbdb91a15e563c3291fdf",
+  "sign_firefly/sign_firefly.png": "8549bf43851d8fc93d916eb7316a84574a82cb61c24660177e1ea0c10be7f986",
+  "sign_firefly/sign_firefly.webp": "280f99066719ae9171b77beccac05909e1cee74a104bcdd3d23f254aede5a3f9",
+  "sign_tide/candidate_0.png": "4e4e07332ae4cf14296d531accae906ac95828096fedb372d907f2d66a42004d",
+  "sign_tide/candidate_1.png": "072a91507c85a3ad9d618085de9e04ff0ff79eaac07a1e0b49f0d9d2216b4202",
+  "sign_tide/candidate_2.png": "153ecc2e411c85b3637668c39af8cea3412ff474795c51680f139f4e8a8983ad",
+  "sign_tide/candidate_3.png": "dceb2068447936ba251f6552e7b1b2428a33aeae207875bbc168b03b208c76d6",
+  "sign_tide/guide/guide_depth.png": "8af5a0ab97b5922fc891bc6f923fbdbdf74bd81fb3efc638112449dde1622369",
+  "sign_tide/guide/guide_ground.png": "26ef8260793cec3aac3826cd869d741549b5c4069f7f27fe2469a70c59b191bb",
+  "sign_tide/guide/guide_guide.png": "09deb1a6a84a527f843bfc2d2dfdd5dd7aa44cd71eca710b61c3c5b02df9269a",
+  "sign_tide/guide/guide_mask_0.png": "ff0e95d35230d1dcd2b6f34afd9902fdd2fe7827416c518f65dc0e5b12d63c82",
+  "sign_tide/guide/guide_mask_1.png": "d6a13d6330bdc2d0f6e107398fea4be15866a6067680ca71e3ef5c9e3e66277e",
+  "sign_tide/guide/guide_mask_2.png": "81aa861c7a29ab4453e41454cbdc4b2b5e939f75cf18be1c2eaafc2a4a82fb7d",
+  "sign_tide/guide/guide_mask_3.png": "a5a91428d034740ecd061ae4efa58fa228460bbe957576298b38173ef77c9a31",
+  "sign_tide/sheet.png": "27b1ac70a361c519c2a0f58c8ba0450c8e39a2cb087c56045ac5d77a9c3924de",
+  "sign_tide/sign_tide.png": "705ea59f207a38994650ddf4aa6f44ea23d387464faf529e72fb7fffc76a9fd8",
+  "sign_tide/sign_tide.webp": "6fb80052dea139a92945c436aee405d4f0a48c2854a016c03403b02c695451bf",
+  "star_mark/candidate_0.png": "c60659aff6da0f5a1805ca4754eca97d556afa4b4e8ec343a1fd4d4d441d6560",
+  "star_mark/candidate_1.png": "57a99479af6115aa6774fc3fbc223c8b6f2a0af5722d27314f62d1424f515d79",
+  "star_mark/candidate_2.png": "d3c968a05838975e2692b163442bb5406386b5583beabcd08556853b518abc55",
+  "star_mark/candidate_3.png": "4e1c12d03624aea86ba7df3ff56cc65a0588a17034a8dc6b9fe0dadf57d4a7b7",
+  "star_mark/guide/guide_depth.png": "7f0a289bc99eee0da95ed116453320bf3df933a112c6b3cce5ca16d5d7c0ca05",
+  "star_mark/guide/guide_guide.png": "f7dc81bb02a6a85a4b7cc9bb3a98be97f127d9ee84ea1e5fa7a4366da2ebef44",
+  "star_mark/guide/guide_mask.png": "32a97ada2a226e21bfdda2035b741546d5b002108c725979ab184e317ac640aa",
+  "star_mark/sheet.png": "3e583cbb9f13311a148ac40ef2ca1baa72ed84989345102abcddb792cf716232",
+  "star_mark/star_mark.png": "4affcc0ec98a95eec67290f406e25c881ac59baa979b95c8b59f5af2be0aed77",
+  "star_mark/star_mark.webp": "f0b01bd7759c3bde392eb956ff7379ceb24f559401d372c3d67e87c95ce77c7e",
+  "versus.png": "0880eeeb58dc2acc00f2d0c1e783dcbf8f2987fe3674e89f0ef17ca2fc838ad4"
+ },
+ "baseline": {
+  "bubble_pal_red": "315a27569c1249ac1a902bc22885088f81b0fc8dc001c92d85354d1b6a08d991",
+  "mega_jar": "cf17a1f4db3bd56e937c6529f96e1c208c86f50291eae33e3af9023f2b6a68b4",
+  "sign_breeze": "0959137db9e3592c870984e09cc8c28ff4fcb4ca6bdd20319f3fa6a4d582b551",
+  "sign_firefly": "b908d6a9d6f6a220dbcf20dbf31d2f0a202f905ec97f480ef7b600a28c831e50",
+  "sign_globe": "93eeecd710a0f50f26568832dabdbb28c2243132cda35e8e8a501a479211b6d3",
+  "sign_tide": "c94ddc4deb9b362f35705188b6333689e8d1573f45ea1d7f349dea2070633cf3",
+  "sign_wheel": "957bffef8b7eb175ee75733c02f612e71ed5ae9afc48ee29a35ffe6810ff0526",
+  "star_mark": "f03b37aa66d4e988d467853cc80f3c55c8c5a604278a07286af697562ed23610"
+ }
+}

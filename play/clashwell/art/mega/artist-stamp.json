@@ -1,0 +1,174 @@
+{
+ "stamp": 1,
+ "request": "2026-12-12-clashwell-mega-pieces-1",
+ "assets": [
+  {
+   "name": "bubble_pal_blue",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "600a039cf85acd6cbb416561101c640f018934c4564985f266e22e4c04f1d55c"
+   },
+   "stream": {
+    "stream": "ai",
+    "models": [
+     "sdxl"
+    ]
+   }
+  },
+  {
+   "name": "bubble_pal_green",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "600a039cf85acd6cbb416561101c640f018934c4564985f266e22e4c04f1d55c"
+   },
+   "stream": {
+    "stream": "ai",
+    "models": [
+     "sdxl"
+    ]
+   }
+  },
+  {
+   "name": "bubble_pal_gold",
+   "kind": {
+    "id": "concept",
+    "sha256": "83c303718092398eb4e9b8caf4f6126cd508e44b9a84a3370567e0e595ca3201"
+   },
+   "style": {
+    "id": "cute-arcade",
+    "sha256": "600a039cf85acd6cbb416561101c640f018934c4564985f266e22e4c04f1d55c"
+   },
+   "stream": {
+    "stream": "ai",
+    "models": [
+     "sdxl"
+    ]
+   }
+  }
+ ],
+ "engine": {
+  "artist_commit": "05c00fbd41440d60440326ab3c8e943918a54780",
+  "engine": "artist-engine 0.2.0-phaseB"
+ },
+ "gates": {
+  "AT": [
+   "AT-01",
+   "AT-02",
+   "AT-03",
+   "AT-04",
+   "AT-05",
+   "AT-06"
+  ],
+  "CD": [
+   "CD-00",
+   "CD-01",
+   "CD-02",
+   "CD-03",
+   "CD-04",
+   "CD-05",
+   "CD-07",
+   "CD-08",
+   "CD-09",
+   "CD-10"
+  ],
+  "RQ": [
+   "RQ-01",
+   "RQ-02",
+   "RQ-03",
+   "RQ-04",
+   "RQ-05",
+   "RQ-06",
+   "RQ-07",
+   "RQ-08",
+   "RQ-09",
+   "RQ-10",
+   "RQ-11",
+   "RQ-12"
+  ],
+  "SG": [
+   "SG-00",
+   "SG-01",
+   "SG-02",
+   "SG-03",
+   "SG-04",
+   "SG-05",
+   "SG-06",
+   "SG-07",
+   "SG-08",
+   "SG-09",
+   "SG-10",
+   "SG-11",
+   "SG-12",
+   "SG-13",
+   "SG-14"
+  ]
+ },
+ "files": {
+  "bubble_pal_blue/bubble_pal_blue.png": "315a27569c1249ac1a902bc22885088f81b0fc8dc001c92d85354d1b6a08d991",
+  "bubble_pal_blue/bubble_pal_blue.webp": "dd4d6b90187502d35a9b48eb7e8ffea6fcb6f6ab8bd9223d4693e7f57e7de8f7",
+  "bubble_pal_blue/candidate_0.png": "f6700df9366ac13fcaa009b356d957debaff4c743f89cdbadfa4c7e3a5886035",
+  "bubble_pal_blue/candidate_1.png": "3aae412123f1b3229227cf166d723e46118b83030f01927a740a39164ee93ed9",
+  "bubble_pal_blue/candidate_2.png": "c4de8881b2cefa3eef779ed27d306c1b61f83f9cdcd4bb5f6b714d9c0a3417db",
+  "bubble_pal_blue/candidate_3.png": "0f259d1837fc4a841677b3756c6eceff7774765bf1325c18b05f3317d0a6164e",
+  "bubble_pal_blue/guide/guide_depth.png": "744e83e0a036e62b19824da49c9ff9927265d90158244421e589f778653cbe3b",
+  "bubble_pal_blue/guide/guide_ground.png": "6a11506f0cc771560a69f2c8a4276599b2447a34322d2dc8ccdd3a6b3564be3e",
+  "bubble_pal_blue/guide/guide_guide.png": "35ff1c691817de8db20093f73bdc097621c67aefbfa22b57261a69a0f197a654",
+  "bubble_pal_blue/guide/guide_mask_0.png": "f9f8691ba06b31efcfd2793d4db17bf271d4f09118a8f9c1a990bcd2f943cc69",
+  "bubble_pal_blue/guide/guide_mask_1.png": "4524f446c1a901a6d08450d277fbff8205d6497b75fe3e1889b8bf1ab5f03b87",
+  "bubble_pal_blue/guide/guide_mask_2.png": "2b3fe545142bf0268e54ec83c9b2db5f2cde8b02998454f554194e7b691b5023",
+  "bubble_pal_blue/guide/guide_mask_3.png": "7a059746f043a23777c693617b18d4e774bf2c1edfd87fdae86ee554f0c01a8a",
+  "bubble_pal_blue/guide/guide_mask_4.png": "22b023d29613a54f51165a2e94895ea7c040c88556f5b6e494f2de7fa82b8c89",
+  "bubble_pal_blue/guide/guide_mask_5.png": "3dd74a1440f1207b636332099f6dd90f98eb74302ff207bc2a3e1f45fd2524fc",
+  "bubble_pal_blue/guide/guide_mask_6.png": "768f6c02a46044fd535e5718769f781c7369bb5b928f4acd8e87b504d1d17303",
+  "bubble_pal_blue/guide/guide_mask_7.png": "0bcaf46d4ef043d2b7af242c8da40237a1b89b9e96d493d1386c3a1497988663",
+  "bubble_pal_blue/rejected.png": "408441c7ec980868beb8e9978027c174fcdd1e24fdf2ee5cd76b03cd7946114a",
+  "bubble_pal_blue/sheet.png": "e7a527f04044a6d6e66b1347fa9784a83b47f6604b922e4603d3d14180e5db3e",
+  "bubble_pal_gold/bubble_pal_gold.png": "0f505c0526a28432466888d21f9b343c8b4ff08908bfec1b398f933b00ca0ecc",
+  "bubble_pal_gold/bubble_pal_gold.webp": "997938e6cdf0c458bbd59311f14c330e7ebd75d7b1901f510156ad168393065e",
+  "bubble_pal_gold/candidate_0.png": "e0131a28bb7d35bf4c181cd60a95cccd8dd29a15e5cdab9795aac438455111f6",
+  "bubble_pal_gold/candidate_1.png": "718c7c9807af70f7b6bf88b71f100d94961ef65ea6aac7a5ea9e62152e4f9ce3",
+  "bubble_pal_gold/candidate_2.png": "5e7c88b74c1513bf259a2fcb9af5f64d5a94d21f9194539bcd6804cb7fa39353",
+  "bubble_pal_gold/candidate_3.png": "3994533a0bb5e4dae602708dbec1b637736ac858ac0d686bd919b63634ac4fac",
+  "bubble_pal_gold/guide/guide_depth.png": "744e83e0a036e62b19824da49c9ff9927265d90158244421e589f778653cbe3b",
+  "bubble_pal_gold/guide/guide_ground.png": "6a11506f0cc771560a69f2c8a4276599b2447a34322d2dc8ccdd3a6b3564be3e",
+  "bubble_pal_gold/guide/guide_guide.png": "0546e8b841fd67aa69200976c7d9a8b435042dc0465516beba481e54a61517e2",
+  "bubble_pal_gold/guide/guide_mask_0.png": "f9f8691ba06b31efcfd2793d4db17bf271d4f09118a8f9c1a990bcd2f943cc69",
+  "bubble_pal_gold/guide/guide_mask_1.png": "4524f446c1a901a6d08450d277fbff8205d6497b75fe3e1889b8bf1ab5f03b87",
+  "bubble_pal_gold/guide/guide_mask_2.png": "2b3fe545142bf0268e54ec83c9b2db5f2cde8b02998454f554194e7b691b5023",
+  "bubble_pal_gold/guide/guide_mask_3.png": "7a059746f043a23777c693617b18d4e774bf2c1edfd87fdae86ee554f0c01a8a",
+  "bubble_pal_gold/guide/guide_mask_4.png": "22b023d29613a54f51165a2e94895ea7c040c88556f5b6e494f2de7fa82b8c89",
+  "bubble_pal_gold/guide/guide_mask_5.png": "3dd74a1440f1207b636332099f6dd90f98eb74302ff207bc2a3e1f45fd2524fc",
+  "bubble_pal_gold/guide/guide_mask_6.png": "768f6c02a46044fd535e5718769f781c7369bb5b928f4acd8e87b504d1d17303",
+  "bubble_pal_gold/guide/guide_mask_7.png": "0bcaf46d4ef043d2b7af242c8da40237a1b89b9e96d493d1386c3a1497988663",
+  "bubble_pal_gold/sheet.png": "e5ed93278e2d95199ae1232829243715d4675037dba98c66e1fb459175e981b1",
+  "bubble_pal_green/bubble_pal_green.png": "1016b5ccef658d3e339c2f3bc6ca0967c1fe66ce410f6eb4113e51e0cff54ad7",
+  "bubble_pal_green/bubble_pal_green.webp": "467ef670325b399e41e15a25a9604c2216c9fffe0bae6ee05f65d71b0dce73d0",
+  "bubble_pal_green/candidate_0.png": "b46b44a951534c034627ca455016fcd37d623f5f018628ded4fa3edc1201e94b",
+  "bubble_pal_green/candidate_1.png": "887766217cc802b0c853e848660058186c49dfb882f1200ec0a157a5cf70c32f",
+  "bubble_pal_green/candidate_2.png": "4a8542af8b348af5ac092ebd58cfe8eb354c7a2b289bf8a649de3ca2ef9d92b6",
+  "bubble_pal_green/candidate_3.png": "0306cb48602696a6fce5e5ea0827d329f7a812d723ba4aa0ba971fa7abe5ba42",
+  "bubble_pal_green/guide/guide_depth.png": "744e83e0a036e62b19824da49c9ff9927265d90158244421e589f778653cbe3b",
+  "bubble_pal_green/guide/guide_ground.png": "6a11506f0cc771560a69f2c8a4276599b2447a34322d2dc8ccdd3a6b3564be3e",
+  "bubble_pal_green/guide/guide_guide.png": "3e243be5264786730db7c56075bbb9b7bf4fd3737514e3eca0d6d97b5ab67e22",
+  "bubble_pal_green/guide/guide_mask_0.png": "f9f8691ba06b31efcfd2793d4db17bf271d4f09118a8f9c1a990bcd2f943cc69",
+  "bubble_pal_green/guide/guide_mask_1.png": "4524f446c1a901a6d08450d277fbff8205d6497b75fe3e1889b8bf1ab5f03b87",
+  "bubble_pal_green/guide/guide_mask_2.png": "2b3fe545142bf0268e54ec83c9b2db5f2cde8b02998454f554194e7b691b5023",
+  "bubble_pal_green/guide/guide_mask_3.png": "7a059746f043a23777c693617b18d4e774bf2c1edfd87fdae86ee554f0c01a8a",
+  "bubble_pal_green/guide/guide_mask_4.png": "22b023d29613a54f51165a2e94895ea7c040c88556f5b6e494f2de7fa82b8c89",
+  "bubble_pal_green/guide/guide_mask_5.png": "3dd74a1440f1207b636332099f6dd90f98eb74302ff207bc2a3e1f45fd2524fc",
+  "bubble_pal_green/guide/guide_mask_6.png": "768f6c02a46044fd535e5718769f781c7369bb5b928f4acd8e87b504d1d17303",
+  "bubble_pal_green/guide/guide_mask_7.png": "0bcaf46d4ef043d2b7af242c8da40237a1b89b9e96d493d1386c3a1497988663",
+  "bubble_pal_green/rejected.png": "791b18154311063df2cc2af6a3501066b5c54a1c6473d4aeb0b8db7ca4bf730a",
+  "bubble_pal_green/sheet.png": "dc1296b05eaba59b27153a00cbd908c781c528ee68932a9c678384bae97127c4",
+  "concepts.png": "d85dcca8d9c4773ee3b3893e76ca488d8ca280c93f7f99a0e658f732c047ceae",
+  "contact-sheet.png": "8962b70316dee2405c93793d98a99654321881800306fe0b6922578e00f15b64"
+ }
+}

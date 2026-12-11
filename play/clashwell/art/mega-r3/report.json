@@ -1,0 +1,497 @@
+{
+ "project": "clashwell",
+ "look": "pixel-16bit",
+ "style": "default",
+ "seconds": 1366.7,
+ "ok": false,
+ "contact_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\contact-sheet.png",
+ "assets": [
+  {
+   "name": "mega_jar",
+   "kind": "concept",
+   "ok": false,
+   "painted": true,
+   "notes": [
+    "drafted first: 4 draft(s) in E:\\magestican-artist\\measurements\\clashwell-mega-pieces-2\\draft3\\mega_jar\\drafts.json",
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "negative is 81 sdxl tokens of 77: its last words are never read, shorten it",
+    "rules worded for a concept: CU-09, CU-14, CU-15",
+    "negative over the 77-token window: dropped clutter, speed lines",
+    "candidate 0: layout kept, shapes [1.0, 0.989, 1.0, 1.0], ground 1.0",
+    "candidate 0 (a, seed 9432): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.997, 0.933, 0.962, 1.0], ground 1.0",
+    "candidate 1 (b, seed 9433): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.975, 0.894, 0.515, 0.706], ground 1.0 - shape 2 (pebble #ff8fc0) kept its colour on 0.52 < 0.6",
+    "candidate 2 (c, seed 9434): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.999, 0.951, 1.0, 1.0], ground 1.0",
+    "candidate 3 (d, seed 9435): backdrop ok - 100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (76.0 GB commit, 7.0 GB VRAM free) at 1024x1024",
+    "candidate 0: not cut out, grey ground blob under the figure (0.18 of its lower part, max 0.16)",
+    "cutout: candidate 1, 224x256",
+    "candidate a: dossier judge rules PASS, P(yes) 0.93",
+    "candidate b: dossier judge rules PASS, P(yes) 0.92",
+    "candidate c: dossier judge rules PASS, P(yes) 0.93",
+    "candidate d: dossier judge rules PASS, P(yes) 0.92"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\mega_jar\\candidate_0.png",
+    "candidate_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\mega_jar\\candidate_1.png",
+    "candidate_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\mega_jar\\candidate_2.png",
+    "candidate_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\mega_jar\\candidate_3.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\mega_jar\\sheet.png",
+    "cutout": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\mega_jar\\mega_jar.png",
+    "cutout_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\mega_jar\\mega_jar.webp"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.292"
+    },
+    {
+     "name": "layout",
+     "ok": true,
+     "detail": "3 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "cutout",
+     "ok": true,
+     "detail": "candidate 1 of 4"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": true,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png + 1 on sheet.png counted, threshold 80%; failing: none"
+    },
+    {
+     "name": "candidate_1 CU-07 saturation_range",
+     "ok": false,
+     "detail": "mean saturation 0.17 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_1 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 5.26 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "candidate_1 CO-05 backdrop:candidate_1.png",
+     "ok": true,
+     "detail": "100% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.9891,
+      "CU-10": 0.9961,
+      "CU-11": 0.8218,
+      "CU-12": 0.9979,
+      "CU-13": 0.9981,
+      "CU-14": 0.7579,
+      "CU-15": 0.9939,
+      "CO-11": 0.9861,
+      "CO-12": 0.7534,
+      "CO-14": 0.9974
+     },
+     "confidence": 0.9292
+    },
+    {
+     "candidate": "b",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.9904,
+      "CU-10": 0.9957,
+      "CU-11": 0.8677,
+      "CU-12": 0.9977,
+      "CU-13": 0.9975,
+      "CU-14": 0.6239,
+      "CU-15": 0.9952,
+      "CO-11": 0.9827,
+      "CO-12": 0.7752,
+      "CO-14": 0.9968
+     },
+     "confidence": 0.9223
+    },
+    {
+     "candidate": "c",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.984,
+      "CU-10": 0.9872,
+      "CU-11": 0.8769,
+      "CU-12": 0.9965,
+      "CU-13": 0.9959,
+      "CU-14": 0.7067,
+      "CU-15": 0.9944,
+      "CO-11": 0.9781,
+      "CO-12": 0.7474,
+      "CO-14": 0.9963
+     },
+     "confidence": 0.9263
+    },
+    {
+     "candidate": "d",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.994,
+      "CU-10": 0.9963,
+      "CU-11": 0.8418,
+      "CU-12": 0.9972,
+      "CU-13": 0.9978,
+      "CU-14": 0.5845,
+      "CU-15": 0.9958,
+      "CO-11": 0.9849,
+      "CO-12": 0.7774,
+      "CO-14": 0.9972
+     },
+     "confidence": 0.9167
+    }
+   ]
+  },
+  {
+   "name": "sign_globe",
+   "kind": "concept",
+   "ok": true,
+   "painted": true,
+   "notes": [
+    "drafted first: 4 draft(s) in E:\\magestican-artist\\measurements\\clashwell-mega-pieces-2\\draft3\\sign_globe\\drafts.json",
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "negative is 80 sdxl tokens of 77: its last words are never read, shorten it",
+    "rules worded for a concept: CU-09, CU-14, CU-15",
+    "negative over the 77-token window: dropped speed lines",
+    "candidate 0: layout kept, shapes [0.62, 0.857, 0.513, 1.0], ground 1.0 - shape 2 (tuft #4fc76c) kept its colour on 0.51 < 0.6",
+    "candidate 0 (a, seed 9472): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.607, 0.807, 0.997, 0.823], ground 1.0",
+    "candidate 1 (b, seed 9473): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.631, 0.844, 0.947, 1.0], ground 1.0",
+    "candidate 2 (c, seed 9474): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.563, 0.844, 1.0, 0.852], ground 1.0 - shape 0 (round #a8e0ff) kept its colour on 0.56 < 0.6",
+    "candidate 3 (d, seed 9475): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (57.2 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "cutout: candidate 0, 256x256",
+    "candidate a: dossier judge rules PASS, P(yes) 0.92",
+    "candidate b: dossier judge rules PASS, P(yes) 0.91",
+    "candidate c: dossier judge rules PASS, P(yes) 0.92",
+    "candidate d: dossier judge rules PASS, P(yes) 0.92"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_globe\\candidate_0.png",
+    "candidate_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_globe\\candidate_1.png",
+    "candidate_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_globe\\candidate_2.png",
+    "candidate_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_globe\\candidate_3.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_globe\\sheet.png",
+    "cutout": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_globe\\sign_globe.png",
+    "cutout_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_globe\\sign_globe.webp"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.313"
+    },
+    {
+     "name": "layout",
+     "ok": true,
+     "detail": "2 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "cutout",
+     "ok": true,
+     "detail": "candidate 0 of 4"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": true,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png + 1 on sheet.png counted, threshold 80%; failing: none"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.36 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 4.42 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "candidate_0 CO-05 backdrop:candidate_0.png",
+     "ok": true,
+     "detail": "96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.8553,
+      "CU-10": 0.9961,
+      "CU-11": 0.9375,
+      "CU-12": 0.9551,
+      "CU-13": 0.9954,
+      "CU-14": 0.6645,
+      "CU-15": 0.9963,
+      "CO-11": 0.978,
+      "CO-12": 0.8215,
+      "CO-14": 0.9957
+     },
+     "confidence": 0.9195
+    },
+    {
+     "candidate": "b",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.8903,
+      "CU-10": 0.9968,
+      "CU-11": 0.8857,
+      "CU-12": 0.9622,
+      "CU-13": 0.996,
+      "CU-14": 0.6414,
+      "CU-15": 0.9967,
+      "CO-11": 0.9756,
+      "CO-12": 0.7953,
+      "CO-14": 0.9957
+     },
+     "confidence": 0.9136
+    },
+    {
+     "candidate": "c",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.9088,
+      "CU-10": 0.9962,
+      "CU-11": 0.923,
+      "CU-12": 0.9538,
+      "CU-13": 0.9935,
+      "CU-14": 0.6818,
+      "CU-15": 0.9964,
+      "CO-11": 0.9821,
+      "CO-12": 0.795,
+      "CO-14": 0.9956
+     },
+     "confidence": 0.9226
+    },
+    {
+     "candidate": "d",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.9611,
+      "CU-10": 0.9779,
+      "CU-11": 0.9418,
+      "CU-12": 0.9529,
+      "CU-13": 0.9922,
+      "CU-14": 0.6306,
+      "CU-15": 0.9966,
+      "CO-11": 0.9751,
+      "CO-12": 0.8053,
+      "CO-14": 0.9947
+     },
+     "confidence": 0.9228
+    }
+   ]
+  },
+  {
+   "name": "sign_wheel",
+   "kind": "concept",
+   "ok": false,
+   "painted": true,
+   "notes": [
+    "drafted first: 4 draft(s) in E:\\magestican-artist\\measurements\\clashwell-mega-pieces-2\\draft3\\sign_wheel\\drafts.json",
+    "dossiers: style cute-arcade, kind concept; engine sdxl",
+    "negative is 79 sdxl tokens of 77: its last words are never read, shorten it",
+    "rules worded for a concept: CU-09, CU-14, CU-15",
+    "negative over the 77-token window: dropped speed lines",
+    "candidate 0: layout kept, shapes [0.561, 0.67, 1.0, 0.979, 0.977], ground 1.0 - shape 0 (round #9a6ae0) kept its colour on 0.56 < 0.6",
+    "candidate 0 (a, seed 9482): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 1: layout kept, shapes [0.397, 0.68, 0.974, 0.93, 0.942], ground 1.0 - shape 0 (round #9a6ae0) kept its colour on 0.40 < 0.6",
+    "candidate 1 (b, seed 9483): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 2: layout kept, shapes [0.541, 0.717, 0.956, 0.999, 0.963], ground 1.0 - shape 0 (round #9a6ae0) kept its colour on 0.54 < 0.6",
+    "candidate 2 (c, seed 9484): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "candidate 3: layout kept, shapes [0.312, 0.703, 0.835, 0.974, 0.982], ground 1.0 - shape 0 (round #9a6ae0) kept its colour on 0.31 < 0.6",
+    "candidate 3 (d, seed 9485): backdrop ok - 96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)",
+    "painted with sdxl (69.4 GB commit, 6.9 GB VRAM free) at 1024x1024",
+    "cutout: candidate 0, 256x255",
+    "candidate a: dossier judge rules PASS, P(yes) 0.88",
+    "candidate b: dossier judge rules PASS, P(yes) 0.89",
+    "candidate c: REJECTED - CO-14 (60% of views yes): Is the picture free of any text, letters, logo or watermark?",
+    "candidate d: dossier judge rules PASS, P(yes) 0.88"
+   ],
+   "files": {
+    "candidate_0": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_wheel\\candidate_0.png",
+    "candidate_1": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_wheel\\candidate_1.png",
+    "candidate_3": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_wheel\\candidate_3.png",
+    "sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_wheel\\sheet.png",
+    "cutout": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_wheel\\sign_wheel.png",
+    "cutout_web": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_wheel\\sign_wheel.webp",
+    "_rejected_2": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_wheel\\candidate_2.png",
+    "_rejected_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\sign_wheel\\rejected.png"
+   },
+   "checks": [
+    {
+     "name": "candidates",
+     "ok": true,
+     "detail": "4 of 4"
+    },
+    {
+     "name": "detail:sheet.png",
+     "ok": true,
+     "detail": "luminance std 0.307"
+    },
+    {
+     "name": "layout",
+     "ok": false,
+     "detail": "0 of 4 candidate(s) kept the drawn layout"
+    },
+    {
+     "name": "backdrop",
+     "ok": true,
+     "detail": "4 of 4 candidate(s) isolated on a plain white backdrop"
+    },
+    {
+     "name": "cutout",
+     "ok": true,
+     "detail": "candidate 0 of 4"
+    },
+    {
+     "name": "dossier judge rules",
+     "ok": true,
+     "detail": "10 on candidate_0.png + 10 on candidate_1.png + 10 on candidate_2.png + 10 on candidate_3.png + 1 on sheet.png counted, threshold 80%; failing: CO-14"
+    },
+    {
+     "name": "candidate_0 CU-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.56 on the figure pixels (wanted 0.3-0.95)"
+    },
+    {
+     "name": "candidate_0 CU-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 4.59 inside the cut-out figure (min 3.0)"
+    },
+    {
+     "name": "candidate_0 CO-05 backdrop:candidate_0.png",
+     "ok": true,
+     "detail": "96% of the border is one colour (need 95%), luminance 1.00 (white = 0.8-1.0)"
+    }
+   ],
+   "ranking": [
+    {
+     "candidate": "a",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.9539,
+      "CU-10": 0.9898,
+      "CU-11": 0.9178,
+      "CU-12": 0.8999,
+      "CU-13": 0.9129,
+      "CU-14": 0.6552,
+      "CU-15": 0.9965,
+      "CO-11": 0.971,
+      "CO-12": 0.7222,
+      "CO-14": 0.751
+     },
+     "confidence": 0.877
+    },
+    {
+     "candidate": "b",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.932,
+      "CU-10": 0.94,
+      "CU-11": 0.9481,
+      "CU-12": 0.9085,
+      "CU-13": 0.93,
+      "CU-14": 0.6438,
+      "CU-15": 0.9944,
+      "CO-11": 0.947,
+      "CO-12": 0.7194,
+      "CO-14": 0.9148
+     },
+     "confidence": 0.8878
+    },
+    {
+     "candidate": "c",
+     "ok": false,
+     "failing": [
+      "CO-14"
+     ],
+     "p_yes": {
+      "CU-09": 0.938,
+      "CU-10": 0.9706,
+      "CU-11": 0.8925,
+      "CU-12": 0.9078,
+      "CU-13": 0.8397,
+      "CU-14": 0.7306,
+      "CU-15": 0.9954,
+      "CO-11": 0.9557,
+      "CO-12": 0.7389,
+      "CO-14": 0.6665
+     },
+     "confidence": 0.8636
+    },
+    {
+     "candidate": "d",
+     "ok": true,
+     "failing": [],
+     "p_yes": {
+      "CU-09": 0.8586,
+      "CU-10": 0.9689,
+      "CU-11": 0.894,
+      "CU-12": 0.8998,
+      "CU-13": 0.9815,
+      "CU-14": 0.5831,
+      "CU-15": 0.9946,
+      "CO-11": 0.9613,
+      "CO-12": 0.7551,
+      "CO-14": 0.9437
+     },
+     "confidence": 0.8841
+    }
+   ]
+  }
+ ],
+ "concepts_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\concepts.png",
+ "versus_sheet": "C:\\Users\\BryanArbelo\\projects\\ag-clashwell-touch\\games\\clashwell\\art\\mega-r3\\versus.png",
+ "baseline": {
+  "mega_jar": "E:\\magestican-artist\\measurements\\clashwell-mega-pieces-2\\rejected-make\\mega_jar\\candidate_0.png",
+  "sign_globe": "E:\\magestican-artist\\measurements\\clashwell-mega-pieces-2\\rejected-make\\sign_globe\\candidate_2.png",
+  "sign_wheel": "E:\\magestican-artist\\measurements\\clashwell-mega-pieces-2\\rejected-make\\sign_wheel\\candidate_0.png"
+ },
+ "poorer_than_baseline": {
+  "mega_jar": null,
+  "sign_globe": null,
+  "sign_wheel": null
+ }
+}
