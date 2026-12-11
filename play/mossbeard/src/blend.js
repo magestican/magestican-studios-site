@@ -80,6 +80,9 @@ export const FIG_VEIL = Object.freeze({
 export const FIG_AIR = Object.freeze({
   grimbold: Object.freeze({ rgb: [70, 120, 118], a: 0.22 }),
   old_gulp: Object.freeze({ rgb: [80, 140, 130], a: 0.28 }),
+  
+  
+  silverbough: Object.freeze({ rgb: [55, 90, 86], a: 0.35 }),
 });
 
 export const veilCss =({ at, r, rgb, a }) => {
