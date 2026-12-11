@@ -192,6 +192,11 @@ export function propClasses(p, flags) {
 }
 
 
+
+
+
+export const waterBox = (x, foot, w, h) => [x - w * 0.6, foot - h * 0.58, w * 1.2, h * 0.62];
+
 export function drawProps(room, flags, doc, stageW, stageH, front = false) {
   let z = 0; 
   const pct = (v, of) => `${(v / of) * 100}%`;
@@ -209,6 +214,7 @@ export function drawProps(room, flags, doc, stageW, stageH, front = false) {
     };
     if (p.ground) extra('mb-shade', p.x - p.w * 0.55, p.foot - 8, p.w * 1.1, 13);
     if (p.glow) extra('mb-prop-glow', p.x - p.w * 0.7, p.foot - p.h * 1.25, p.w * 1.4, p.h * 0.9);
+    if (p.float) extra('mb-prop-water', ...waterBox(p.x, p.foot, p.w, p.h)); 
     const img = doc.createElement('img');
     img.alt = '';
     img.src = propSrc(p.art, p.file);

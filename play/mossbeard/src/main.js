@@ -18,7 +18,7 @@ import { mapOf, twoLines, MAP_BOX, MEDAL_R } from './mapPage.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES, ringPlace } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
-import { PROPS, drawProps, drawEffects, seenBy } from './props.js';
+import { PROPS, drawProps, drawEffects, seenBy, waterBox } from './props.js';
 import { drawCues } from './exitCues.js';
 import { markOf, markHit } from './wayMarks.js';
 import { greyOf } from './hush.js';
@@ -469,6 +469,12 @@ function drawRaft() {
     height: `${((n.h * size) / STAGE_H) * 100}%`,
     zIndex: String(Math.round(p.y) - 1), 
   });
+  if (!raft.ring) return; 
+  const [l, t, w, h] = waterBox(p.x, foot, n.w * size, n.h * size);
+  Object.assign(raft.ring.style, {
+    left: `${(l / STAGE_W) * 100}%`, top: `${(t / STAGE_H) * 100}%`, width: `${(w / STAGE_W) * 100}%`, height: `${(h / STAGE_H) * 100}%`,
+    zIndex: String(Math.round(p.y) - 2),
+  });
 }
 
 
@@ -609,7 +615,7 @@ function render() {
     $('props').replaceChildren(...drawCues(s.room, document, STAGE_W, STAGE_H, shownGuide, shutWays()), ...drawProps(s.room, seen, document, STAGE_W, STAGE_H), ...drawEffects(s.room, seen, document, STAGE_W, STAGE_H));
     $('props-front').replaceChildren(...drawProps(s.room, seen, document, STAGE_W, STAGE_H, true));
     const img = $('props').querySelector?.('.mb-prop-float');
-    raft = img ? { el: img, n: PROPS.mire.find((p) => p.float) } : null;
+    raft = img ? { el: img, n: PROPS.mire.find((p) => p.float), ring: $('props').querySelector('.mb-prop-water') } : null;
   }
   $('stage').style.setProperty('--tint', art.tint);
   $('roomname').textContent = art.name;
