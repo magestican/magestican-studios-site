@@ -2,10 +2,11 @@
 
 
 import { PHASE, fireAttack, BREATHER_TICKS } from '../../../web-engine/clashwell/match.js';
-import { HEIGHT, WIDTH, STONE } from '../../../web-engine/clashwell/well.js';
+import { HEIGHT, WIDTH, STONE, STAR } from '../../../web-engine/clashwell/well.js';
 import { cellsOf } from '../../../web-engine/clashwell/pieces.js';
+import { JAR_FULL, PAL_EVERY, megaPiece } from '../../../web-engine/clashwell/mega.js';
 
-export const CHEATS = Object.freeze(['tall', 'windup', 'pending', 'breather', 'over', 'squeeze', 'clash', 'ko']);
+export const CHEATS = Object.freeze(['tall', 'windup', 'pending', 'breather', 'over', 'squeeze', 'clash', 'ko', 'twist', 'mega']);
 
 function stack(player, rows) {
   for (let y = 0; y < rows; y += 1) {
@@ -19,6 +20,21 @@ function stack(player, rows) {
 export function applyCheat(match, name) {
   const [a, b] = match.players;
   switch (name) {
+    case 'twist':
+      
+      stack(a, 5);
+      stack(b, 4);
+      match.twistAt = 60;
+      break;
+    case 'mega':
+      
+      stack(a, 5);
+      stack(b, 5);
+      a.jar = JAR_FULL;
+      b.jar = 3;
+      a.well[4][2] += STAR;
+      a.piece = megaPiece(a.piece, PAL_EVERY);
+      break;
     case 'tall':
       stack(a, 14);
       stack(b, 9);

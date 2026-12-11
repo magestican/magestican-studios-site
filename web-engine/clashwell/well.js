@@ -7,6 +7,11 @@ export const HIDDEN = 2;
 export const STONE = 9;
 
 
+export const STAR = 10;
+export const baseColour = (c) => (c > STAR && c <= STAR + 4 ? c - STAR : c);
+export const isStar = (c) => c > STAR && c <= STAR + 4;
+
+
 const LIGHT_STONES = [0, 1, 1, 2, 3];
 const CHAIN_STONES = [0, 1, 1, 2, 3, 4];
 const MIN_GROUP = 4;
@@ -48,7 +53,7 @@ function popGroups(well, cleared) {
   for (let y = 0; y < well.length; y += 1) {
     for (let x = 0; x < WIDTH; x += 1) {
       if (seen[y][x] || !isColour(well[y][x])) continue;
-      const colour = well[y][x];
+      const colour = baseColour(well[y][x]);
       const group = [];
       const open = [[x, y]];
       seen[y][x] = true;
@@ -57,7 +62,7 @@ function popGroups(well, cleared) {
         group.push([cx, cy]);
         for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) {
           if (ny < 0 || ny >= well.length || nx < 0 || nx >= WIDTH) continue;
-          if (seen[ny][nx] || well[ny][nx] !== colour) continue;
+          if (seen[ny][nx] || baseColour(well[ny][nx]) !== colour) continue;
           seen[ny][nx] = true;
           open.push([nx, ny]);
         }
@@ -111,7 +116,7 @@ export function resolveLock(start) {
     const { popped, cracked } = popGroups(well, cleared);
     if (rows === 0 && popped === 0) break;
     settle(well);
-    steps.push({ rows, popped, cracked, cleared });
+    steps.push({ rows, popped, cracked, cleared, stars: cleared.filter(([, , c]) => isStar(c)).length });
   }
   return { well, steps };
 }

@@ -41,7 +41,8 @@ export function followSound(music, soundOn) {
 }
 
 
-export const SILENT_EVENTS = Object.freeze(['over']);
+
+export const SILENT_EVENTS = Object.freeze(['over', 'star', 'twist-end']);
 
 const chainCue = (steps) => (steps >= 4 ? 'chain4' : `chain${steps}`);
 
@@ -60,6 +61,11 @@ export function cueFor(e, mine) {
     case 'squeeze': return 'squeeze';
     case 'round': return e.winner === null ? null : 'ko';
     case 'start': return 'start';
+    
+    case 'mega': return 'chain4';
+    case 'jar': return 'clear';
+    case 'twist-sign': return 'start';
+    case 'twist': return 'clear';
     default: return null;
   }
 }

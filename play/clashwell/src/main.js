@@ -3,6 +3,7 @@
 
 
 import { PHASE, createMatch, hashMatch } from '../../../web-engine/clashwell/match.js';
+import { nextArena } from '../../../web-engine/clashwell/mega.js';
 import { HASH_EVERY } from '../../../web-engine/clashwell/session.js';
 import { seatOf, seatsWith, freeSeats, SEAT_OPEN } from '../../../web-engine/clashwell/wire.js';
 import { ROLE, roomFromHref, watchLinkFor } from '../../../web-engine/net/watchers.js';
@@ -80,6 +81,12 @@ let lastLayout = null;
 const readSave = () => { try { return readProgress(localStorage.getItem(SAVE_KEY)); } catch { return readProgress(null); } };
 let progress = readSave();
 const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch {  } };
+
+function tourArena() {
+  progress.arena = nextArena(progress.arena);
+  writeSave();
+  return progress.arena;
+}
 
 let tally = null;
 
@@ -395,7 +402,7 @@ function enterMatch(newDuel, seat) {
 
 function startSolo(state = null, level = choice.level) {
   const seed = Math.floor(Math.random() * 2 ** 31);
-  const match = createMatch({ seed });
+  const match = createMatch({ seed, arena: tourArena() });
   if (state) applyCheat(match, state);
   enterMatch(createDuel({
     match, local: [0, 1], human: 0, cpus: { 1: { level, seed: seed ^ 0x5bd1 } },
@@ -411,7 +418,7 @@ const keySender = (seat, upTo, frames) => net?.sendKeys(seat, upTo, frames);
 function hostStart(match = null) {
   const friend = !SEAT_OPEN.includes(room.seats[1]);
   const seed = Math.floor(Math.random() * 2 ** 31);
-  const start = match ?? createMatch({ seed });
+  const start = match ?? createMatch({ seed, arena: tourArena() });
   room.running = true;
   enterMatch(createDuel({
     match: start,

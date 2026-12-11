@@ -8,6 +8,10 @@
 
 import { WIDTH, emptyWell, fits, placeCells, resolveLock, attackFrom, addStoneRows, toppedOut } from './well.js';
 import { createBag, nextPiece, cellsOf, rotated } from './pieces.js';
+import {
+  megaPiece, asPal, asTide, arenaOf, ARENA_IDS, isParty, firstTwistAt, luck, dropBottomRow, stonesToGems, lightFireflies,
+  starsIn, JAR_FULL, TWIST_SIGN_TICKS, TWIST_ON_TICKS, TWIST_GAP_TICKS, PARTY_TWIST_GAP_TICKS, TIDE_PIECES, WHEEL_GIFTS,
+} from './mega.js';
 
 export const TICKS_PER_SECOND = 60;
 export const GRAVITY_START_TICKS = 90;
@@ -43,11 +47,24 @@ export const gravityTicksAt = (roundTick) => Math.max(
   GRAVITY_START_TICKS - SPEEDUP_BY * Math.floor(roundTick / SPEEDUP_EVERY_TICKS),
 );
 
-function deal(player) {
+function make(player, mega) {
   const { piece, bag } = nextPiece(player.bag);
   player.bag = bag;
-  player.nextPieces.push(piece);
+  player.made += 1;
+  return mega ? megaPiece(piece, player.made) : piece;
+}
+
+function deal(player, mega) {
+  player.nextPieces.push(make(player, mega));
   player.piece = player.nextPieces.shift();
+  
+  if (player.giftPal) {
+    player.piece = asPal(player.piece);
+    player.giftPal = false;
+  } else if (player.tide > 0) {
+    player.piece = asTide(player.piece, player.tideColour);
+    player.tide -= 1;
+  }
   player.next = player.nextPieces.map((p) => p.shape);
   player.dealt += 1;
   player.gravity = 0;
@@ -64,16 +81,12 @@ function touch(player) {
   }
 }
 
-function newPlayer(seed) {
+function newPlayer(seed, mega) {
   const player = {
     well: emptyWell(), bag: createBag(seed), piece: null, next: [], nextPieces: [], pending: 0, gravity: 0, lockDelay: 0,
-    lockResets: 0, dealt: 0, pause: 0, fired: null, dead: false,
+    lockResets: 0, dealt: 0, pause: 0, fired: null, dead: false, made: 0, jar: 0, tide: 0, tideColour: 0, giftPal: false,
   };
-  for (let i = 0; i < SHOWN_NEXT + 1; i += 1) {
-    const { piece, bag } = nextPiece(player.bag);
-    player.bag = bag;
-    player.nextPieces.push(piece);
-  }
+  for (let i = 0; i < SHOWN_NEXT + 1; i += 1) player.nextPieces.push(make(player, mega));
   player.piece = player.nextPieces.shift();
   player.next = player.nextPieces.map((p) => p.shape);
   return player;
@@ -81,7 +94,10 @@ function newPlayer(seed) {
 
 function startRound(match) {
   const seed = (match.seed + Math.imul(match.round + 1, 0x9E3779B1)) | 0;
-  match.players = [newPlayer(seed), newPlayer(seed)];
+  match.players = [newPlayer(seed, match.mega), newPlayer(seed, match.mega)];
+  match.luck = seed ^ 0x2545F491;
+  match.twist = null;
+  match.twistAt = match.mega ? firstTwistAt(match.round) : -1;
   match.attacks = [];
   match.roundTick = 0;
   match.gap = seed;
@@ -91,10 +107,16 @@ function startRound(match) {
   match.phase = PHASE.PLAY;
 }
 
-export function createMatch({ seed = 1 } = {}) {
+
+
+
+
+
+
+export function createMatch({ seed = 1, arena = ARENA_IDS[0], mega = true } = {}) {
   const match = {
     seed: seed | 0, tick: 0, round: 0, roundTick: 0, wins: [0, 0], winner: null, phase: PHASE.PLAY, breather: 0,
-    players: [], attacks: [], gap: 0,
+    players: [], attacks: [], gap: 0, mega: !!mega, arena: arenaOf(arena).id, twist: null, twistAt: -1, luck: 0,
   };
   startRound(match);
   return match;
@@ -156,8 +178,16 @@ function lock(match, index, events) {
   const placed = cellsOf(player.piece);
   const { well, steps } = resolveLock(placeCells(player.well, placed));
   player.well = well;
+  const pal = !!player.piece.pal;
   player.piece = null;
-  events.push({ type: 'lock', player: index, steps, placed });
+  events.push({ type: 'lock', player: index, steps, placed, pal });
+  const stars = starsIn(steps);
+  if (stars > 0) {
+    const was = player.jar;
+    player.jar = Math.min(JAR_FULL, player.jar + stars);
+    events.push({ type: 'star', player: index, stars, jar: player.jar });
+    if (was < JAR_FULL && player.jar >= JAR_FULL) events.push({ type: 'jar', player: index });
+  }
   const attack = attackFrom(steps);
   if (attack) {
     player.fired = attack;
@@ -178,7 +208,7 @@ function afterLock(match, index, events) {
     player.dead = true;
     return;
   }
-  deal(player);
+  deal(player, match.mega);
   if (!fits(player.well, cellsOf(player.piece))) player.dead = true;
 }
 
@@ -202,8 +232,15 @@ function stepPlayer(match, index, input, events) {
   if (!player.piece) {
     player.pause -= 1;
     if (player.pause > 0) return;
-    const attack = player.fired;
+    let attack = player.fired;
     player.fired = null;
+    if (attack && player.jar >= JAR_FULL) {
+      
+      attack = { ...attack, stones: Math.max(2, attack.stones * 2), mega: true };
+      player.jar = 0;
+      player.well = dropBottomRow(player.well);
+      events.push({ type: 'mega', player: index, stones: attack.stones });
+    }
     if (attack) events.push(...fireAttack(match, index, attack));
     afterLock(match, index, events);
     return;
@@ -215,7 +252,10 @@ function stepPlayer(match, index, input, events) {
     return;
   }
   player.gravity += 1;
-  if (player.gravity >= (soft ? Math.min(SOFT_DROP_TICKS, gravityTicksAt(match.roundTick)) : gravityTicksAt(match.roundTick))) {
+  
+  const breeze = match.twist?.on && match.twist.kind === 'breeze' ? 2 : 1;
+  const gravity = gravityTicksAt(match.roundTick) * breeze;
+  if (player.gravity >= (soft ? Math.min(SOFT_DROP_TICKS, gravity) : gravity)) {
     player.gravity = 0;
     tryMove(player, 0, -1);
   }
@@ -246,6 +286,65 @@ function stepSqueeze(match, events) {
   match.squeezeAt = match.roundTick + match.squeezeGap;
   match.squeezeGap = Math.max(SQUEEZE_MIN_GAP_TICKS, match.squeezeGap - SQUEEZE_GAP_SHRINK_TICKS);
   events.push({ type: 'squeeze', rows });
+}
+
+function startTwist(match, events) {
+  const kind = arenaOf(match.arena).twist;
+  const twist = { kind, on: true, left: TWIST_ON_TICKS };
+  const alive = match.players.filter((p) => !p.dead);
+  if (kind === 'tide') {
+    const colour = 1 + luck(match, 4);
+    for (const p of alive) {
+      p.tide = TIDE_PIECES;
+      p.tideColour = colour;
+    }
+    twist.colour = colour;
+  } else if (kind === 'firefly') {
+    twist.lit = match.players.map((p) => {
+      if (p.dead) return [];
+      const { well, lit } = lightFireflies(match, p.well);
+      p.well = well;
+      return lit;
+    });
+  } else if (kind === 'shake') {
+    twist.turned = match.players.map((p) => {
+      if (p.dead) return 0;
+      const { well, turned } = stonesToGems(p.well);
+      p.well = well;
+      return turned;
+    });
+  } else if (kind === 'wheel') {
+    const gift = WHEEL_GIFTS[luck(match, WHEEL_GIFTS.length)];
+    twist.gift = gift;
+    for (const p of alive) {
+      if (gift === 'pal') p.giftPal = true;
+      else if (gift === 'star') p.jar = Math.min(JAR_FULL, p.jar + 1);
+      else p.well = dropBottomRow(dropBottomRow(p.well));
+    }
+  }
+  match.twist = twist;
+  events.push({ type: 'twist', ...twist });
+}
+
+
+export function stepTwist(match, events) {
+  const t = match.twist;
+  if (t) {
+    t.left -= 1;
+    if (t.left > 0) return;
+    if (!t.on) startTwist(match, events);
+    else {
+      match.twist = null;
+      events.push({ type: 'twist-end', kind: t.kind });
+    }
+    return;
+  }
+  if (match.twistAt < 0 || match.roundTick < match.twistAt) return;
+  const kind = arenaOf(match.arena).twist;
+  const party = isParty(match);
+  match.twist = { kind, on: false, left: TWIST_SIGN_TICKS };
+  match.twistAt = match.roundTick + (party ? PARTY_TWIST_GAP_TICKS : TWIST_GAP_TICKS);
+  events.push({ type: 'twist-sign', kind, party });
 }
 
 function endRoundIfOver(match, events) {
@@ -282,6 +381,7 @@ export function step(match, inputs) {
   match.roundTick += 1;
   stepAttacks(match, events);
   stepSqueeze(match, events);
+  stepTwist(match, events);
   stepPlayer(match, 0, inputs[0] || [], events);
   stepPlayer(match, 1, inputs[1] || [], events);
   endRoundIfOver(match, events);

@@ -9,7 +9,7 @@
 
 
 
-import { HEIGHT, WIDTH, STONE } from '../../../web-engine/clashwell/well.js';
+import { HEIGHT, WIDTH, STONE, baseColour } from '../../../web-engine/clashwell/well.js';
 import { GEM, INK, LEMON, CLOUD, TANGERINE, STONE_FILL, CANDY, ROUNDED } from './palette.js';
 
 export const MAX_PARTICLES = 420;
@@ -115,7 +115,7 @@ export function createFx({ seed = 1, reduced = false } = {}) {
         sumX += x;
         sumY += y;
         if (y >= HEIGHT) continue;
-        shards(seat, x + 0.5, rowOf(y), gem, reduced ? 1 : 2 + Math.min(i, 2), { wait });
+        shards(seat, x + 0.5, rowOf(y), baseColour(gem), reduced ? 1 : 2 + Math.min(i, 2), { wait });
         rows.set(y, (rows.get(y) ?? 0) + 1);
       }
       for (const [y, n] of rows) {
@@ -186,7 +186,7 @@ export function createFx({ seed = 1, reduced = false } = {}) {
     for (let y = 0; y < HEIGHT; y += 1) {
       for (let x = 0; x < WIDTH; x += 1) {
         const c = well[y][x];
-        if (c) shards(loser, x + 0.5, rowOf(y), c, each, { lift: 0.12, speed: 0.24, wait: reduced ? 0 : Math.floor(y * 0.8) });
+        if (c) shards(loser, x + 0.5, rowOf(y), baseColour(c), each, { lift: 0.12, speed: 0.24, wait: reduced ? 0 : Math.floor(y * 0.8) });
       }
     }
     
@@ -208,7 +208,23 @@ export function createFx({ seed = 1, reduced = false } = {}) {
     word(words.squeeze, 'field', { colour: TANGERINE });
   }
 
+  
+  
+  function onMega(e) {
+    for (let x = 0; x < WIDTH; x += 1) burst(e.player, x + 0.5, HEIGHT - 0.4, 3, { speed: 0.12, colour: LEMON, size: 0.14, life: 34, g: -0.004 });
+    ring(e.player, WIDTH / 2, 0.6, 0.6, 0.18, LEMON, 30);
+    jolt(e.player, 0.25);
+  }
+
+  function onTwist() {
+    for (const seat of [0, 1]) {
+      for (const colour of [LEMON, CANDY, CLOUD]) burst(seat, WIDTH / 2, 3, 5, { speed: 0.22, colour, life: 40, size: 0.12, g: 0.006 });
+    }
+  }
+
   function on(e, view, words) {
+    if (e.type === 'mega') onMega(e);
+    else if (e.type === 'twist') onTwist();
     if (e.type === 'lock') onLock(e, words);
     else if (e.type === 'fire') onFire(e, words);
     else if (e.type === 'land') onLand(e, words);

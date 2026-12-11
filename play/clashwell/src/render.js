@@ -10,9 +10,10 @@ import {
   GEM, INK, LEMON, CLOUD, TANGERINE, STONE_EDGE, STONE_FILL, FRAME, FRAME_SHADE, FRAME_LIGHT, CANDY, WELL, WELL_LINE, ROUNDED,
 } from './palette.js';
 import { frameThickness } from './layout.js';
-import { HEIGHT, WIDTH, STONE, fits } from '../../../web-engine/clashwell/well.js';
+import { HEIGHT, WIDTH, STONE, fits, baseColour, isStar } from '../../../web-engine/clashwell/well.js';
 import { cellsOf } from '../../../web-engine/clashwell/pieces.js';
 import { LIGHT_WINDUP_TICKS, HEAVY_WINDUP_TICKS, PHASE } from '../../../web-engine/clashwell/match.js';
+import { JAR_FULL, TWIST_SIGN_TICKS, TWIST_ON_TICKS } from '../../../web-engine/clashwell/mega.js';
 
 
 const BAR_LIGHT = '#f2f4fa';
@@ -55,7 +56,76 @@ function roundedCell(ctx, x, y, size, radius) {
   ctx.roundRect(x, y, size, size, radius);
 }
 
+
+
+function starPath(ctx, cx, cy, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i += 1) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const k = i % 2 ? r * 0.45 : r;
+    ctx.lineTo(cx + Math.cos(a) * k, cy + Math.sin(a) * k);
+  }
+  ctx.closePath();
+}
+
+function drawStar(ctx, cx, cy, r, fill = LEMON, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  starPath(ctx, cx, cy, r);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, r * 0.22);
+  ctx.strokeStyle = INK;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.restore();
+}
+
+
+function drawPalFace(ctx, x, y, size, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const e = size * 0.09;
+  for (const ex of [0.33, 0.67]) {
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(x + size * ex, y + size * 0.42, e, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = CLOUD;
+    ctx.beginPath();
+    ctx.arc(x + size * ex - e * 0.35, y + size * 0.42 - e * 0.35, e * 0.38, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1.5, size * 0.05);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(x + size / 2, y + size * 0.55, size * 0.14, Math.PI * 0.15, Math.PI * 0.85);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,120,150,0.55)';
+  for (const cx of [0.2, 0.8]) {
+    ctx.beginPath();
+    ctx.ellipse(x + size * cx, y + size * 0.6, size * 0.07, size * 0.045, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawPieceFace(ctx, piece, cells, box, dy, alpha) {
+  if (!piece.pal) return;
+  const xs = cells.map((c) => c[0]);
+  const ys = cells.map((c) => c[1] - dy);
+  const top = Math.max(...ys);
+  if (top >= HEIGHT) return;
+  drawPalFace(ctx, cellX(box, Math.min(...xs)), cellY(box, top), box.cell * 2, alpha);
+}
+
 function drawGem(ctx, colour, x, y, size, alpha = 1) {
+  if (isStar(colour)) {
+    drawGem(ctx, baseColour(colour), x, y, size, alpha);
+    drawStar(ctx, x + size / 2, y + size / 2, size * 0.3, LEMON, alpha);
+    return;
+  }
   const inset = Math.max(0.5, size * 0.05);
   const s = size - inset * 2;
   ctx.save();
@@ -153,11 +223,14 @@ function drawWell(ctx, box, player, live, shattered) {
     for (const [x, y, c] of cells) {
       if (y - drop < HEIGHT) drawGem(ctx, c, cellX(box, x), cellY(box, y - drop), box.cell, 0.22);
     }
+    drawPieceFace(ctx, player.piece, cells, box, drop, 0.3);
     for (const [x, y, c] of cells) {
       if (y < HEIGHT) drawGem(ctx, c, cellX(box, x), cellY(box, y), box.cell);
     }
+    drawPieceFace(ctx, player.piece, cells, box, 0, 1);
   }
   drawFrame(ctx, box, box.cell);
+  drawJar(ctx, box, player.jar ?? 0);
   if (player.pending > 0) {
     
     const h = Math.min(HEIGHT, player.pending) * box.cell;
@@ -181,7 +254,117 @@ function drawNext(ctx, box, player) {
     const left = box.x + (box.w - (maxX - minX + 1) * cell) / 2;
     const top = box.y + 8 + i * rowH + (rowH - (maxY - minY + 1) * cell) / 2;
     for (const [x, y, c] of cells) drawGem(ctx, c, left + (x - minX) * cell, top + (maxY - y) * cell, cell);
+    if (piece.pal) drawPalFace(ctx, left, top, cell * 2);
   });
+}
+
+
+
+
+
+function drawJar(ctx, box, jar) {
+  const r = Math.max(4, Math.min(9, box.cell * 0.32));
+  const gap = r * 2.4;
+  const x0 = box.x + box.w / 2 - (gap * (JAR_FULL - 1)) / 2;
+  const y = box.y + box.h + frameThickness(box.cell) + r + 3;
+  if (jar >= JAR_FULL) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,207,58,0.28)';
+    ctx.beginPath();
+    ctx.roundRect(x0 - r * 1.6, y - r * 1.5, gap * (JAR_FULL - 1) + r * 3.2, r * 3, r * 1.5);
+    ctx.fill();
+    ctx.restore();
+  }
+  for (let i = 0; i < JAR_FULL; i += 1) {
+    if (i < jar) drawStar(ctx, x0 + i * gap, y, r);
+    else drawStar(ctx, x0 + i * gap, y, r, CLOUD, 0.35);
+  }
+}
+
+
+function drawTwistIcon(ctx, kind, cx, cy, r, tick) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1.5, r * 0.12);
+  if (kind === 'breeze') {
+    for (const [dy, w] of [[-0.35, 0.9], [0, 1.2], [0.35, 0.8]]) {
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.6, cy + dy * r);
+      ctx.quadraticCurveTo(cx, cy + dy * r - r * 0.25, cx + r * 0.6 * w - r * 0.1, cy + dy * r);
+      ctx.stroke();
+    }
+  } else if (kind === 'tide') {
+    for (const dx of [-0.45, 0, 0.45]) {
+      ctx.fillStyle = CANDY;
+      ctx.beginPath();
+      ctx.arc(cx + dx * r, cy + r * 0.1, r * 0.24, Math.PI, 0);
+      ctx.lineTo(cx + dx * r + r * 0.24, cy + r * 0.3);
+      ctx.lineTo(cx + dx * r - r * 0.24, cy + r * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (kind === 'firefly') {
+    for (const [dx, dy] of [[-0.4, -0.2], [0.35, -0.35], [0.05, 0.35]]) {
+      const glow = 0.6 + 0.4 * Math.sin(tick / 8 + dx * 9);
+      ctx.fillStyle = `rgba(255,236,120,${glow})`;
+      ctx.beginPath();
+      ctx.arc(cx + dx * r, cy + dy * r, r * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (kind === 'shake') {
+    for (let i = 0; i < 3; i += 1) {
+      const a = (i * Math.PI) / 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.cos(a) * r * 0.6, cy - Math.sin(a) * r * 0.6);
+      ctx.lineTo(cx + Math.cos(a) * r * 0.6, cy + Math.sin(a) * r * 0.6);
+      ctx.stroke();
+    }
+  } else {
+    const spin = tick / 20;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.6, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 6; i += 1) {
+      const a = spin + (i * Math.PI) / 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * r * 0.6, cy + Math.sin(a) * r * 0.6);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+
+
+
+
+function drawTwist(ctx, box, twist, tick) {
+  if (!twist) return;
+  const sign = !twist.on;
+  const r = sign ? Math.min(box.w * 0.22, 46) : Math.min(box.w * 0.1, 20);
+  const cx = sign ? box.x + box.w / 2 : box.x + box.w - r - 8;
+  const cy = sign ? box.y + box.h * 0.34 + Math.sin(tick / 6) * 4 : box.y + r + 26;
+  ctx.save();
+  ctx.fillStyle = sign ? LEMON : CLOUD;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  drawTwistIcon(ctx, twist.kind, cx, cy, r, tick);
+  const share = twist.left / (sign ? TWIST_SIGN_TICKS : TWIST_ON_TICKS);
+  ctx.strokeStyle = sign ? TANGERINE : LEMON;
+  ctx.lineWidth = Math.max(3, r * 0.14);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + ctx.lineWidth, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * share);
+  ctx.stroke();
+  ctx.restore();
 }
 
 
@@ -330,6 +513,7 @@ export function drawMatch(ctx, size, layout, match, fx, labels) {
     drawWell(ctx, layout.wells[seat], match.players[seat], match.phase === PHASE.PLAY, fx.ko === seat);
     ctx.restore();
     if (layout.nexts[seat]) drawNext(ctx, layout.nexts[seat], match.players[seat]);
+    if (match.phase === PHASE.PLAY) drawTwist(ctx, layout.wells[seat], match.twist, match.tick);
   }
   if (match.phase === PHASE.BREATHER) drawBreather(ctx, layout, match, labels);
   drawFx(ctx, size, layout, fx);

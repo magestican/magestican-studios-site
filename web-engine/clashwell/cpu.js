@@ -5,7 +5,7 @@
 
 
 
-import { WIDTH, HEIGHT, STONE, fits, placeCells, resolveLock, attackFrom } from './well.js';
+import { WIDTH, HEIGHT, STONE, fits, placeCells, resolveLock, attackFrom, baseColour } from './well.js';
 import { cellsOf } from './pieces.js';
 
 export const LEVELS = Object.freeze({ easy: 0.2, medium: 0.5, hard: 0.9 });
@@ -70,7 +70,7 @@ function sameColourNeighbours(well, cells) {
   let n = 0;
   for (const [x, y, colour] of cells) {
     for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y - 1]]) {
-      if (well[ny]?.[nx] === colour && colour !== STONE) n += 1;
+      if (baseColour(well[ny]?.[nx]) === baseColour(colour) && colour !== STONE) n += 1;
     }
   }
   return n;

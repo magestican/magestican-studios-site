@@ -2,6 +2,8 @@
 
 
 
+import { ARENA_IDS } from '../../../web-engine/clashwell/mega.js';
+
 export const SAVE_KEY = 'clashwell.progress';
 
 
@@ -14,7 +16,7 @@ const COUNTS = ['jabs', 'combos', 'clashes', 'bestChain', 'wins', 'comebacks', '
 const BEATABLE = ['easy', 'medium', 'hard'];
 const HELP_AFTER = 2;
 
-export const emptyProgress = () => ({ jabs: 0, combos: 0, clashes: 0, bestChain: 0, wins: 0, comebacks: 0, lossStreak: 0, beat: {} });
+export const emptyProgress = () => ({ jabs: 0, combos: 0, clashes: 0, bestChain: 0, wins: 0, comebacks: 0, lossStreak: 0, beat: {}, arena: null });
 
 const count = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 
@@ -26,6 +28,8 @@ export function readProgress(raw) {
   if (!data || typeof data !== 'object') return p;
   for (const key of COUNTS) p[key] = count(data[key]);
   for (const level of BEATABLE) if (data.beat?.[level] === true) p.beat[level] = true;
+  
+  if (ARENA_IDS.includes(data.arena)) p.arena = data.arena;
   return p;
 }
 
