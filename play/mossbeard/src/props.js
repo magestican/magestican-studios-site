@@ -16,7 +16,9 @@ export const PROPS = Object.freeze({
     
     
     
-    prop(null, 'burrow-round-door', 512, 483, 520, 378, 270, { exit: 'hollow', way: 'door-open' }),
+    
+    
+    prop(null, 'burrow-round-door', 512, 483, 520, 378, 270, { exit: 'hollow', way: 'door-open', inWall: true }),
     
     
     
@@ -184,6 +186,7 @@ export function propClasses(p, flags) {
   if (p.thin) c.push('mb-prop-thin');
   if (p.glint) c.push('mb-prop-shiny');
   if (p.sunk) c.push('mb-prop-sunk');
+  if (p.inWall) c.push('mb-prop-in-wall');
   if (p.note) c.push('mb-prop-note');
   if (p.flame) c.push('mb-prop-candle');
   if (p.dark) c.push('mb-prop-candle-dark');
