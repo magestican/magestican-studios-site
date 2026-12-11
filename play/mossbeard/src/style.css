@@ -189,7 +189,9 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
   .mb-play > .mb-tools { flex: 1; align-content: center; }
 }
 .mb-paint { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; filter: var(--paint-grade, none); }
-.mb-life { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+
+.mb-life { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: var(--paint-grade, none); }
 .mb-npcs { position: absolute; inset: 0; pointer-events: none; } 
 .mb-stage { isolation: isolate; }
 .mb-stage .mb-roomname, .mb-stage .mb-spots, .mb-stage .mb-dev { z-index: 700; }
