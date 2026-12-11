@@ -392,6 +392,10 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 @keyframes mb-staff-breath { from { filter: brightness(0.82); } to { filter: brightness(1.08); } }
 .mb-still .mb-staff-glow { animation: none; }
 
+
+
+.mb-hero-form { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; background: radial-gradient(ellipse 9% 7% at var(--fx, 22%) var(--fy, 25%), #fff 45%, rgba(255, 255, 255, 0) 100%), linear-gradient(calc(90deg * var(--form-away, 1) * var(--flip, 1)), #fff 10%, var(--form-side, #fff) 100%), linear-gradient(to bottom, #fff 50%, var(--form-foot, #fff) 100%); background-blend-mode: normal, multiply; }
+
 .mb-hero-air { position: absolute; inset: 0; pointer-events: none; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
 .mb-staff-ember { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--ember, 0) * 0.86);

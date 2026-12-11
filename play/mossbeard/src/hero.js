@@ -130,10 +130,13 @@ export class HeroSprite {
     this.ember = doc.createElement('div');
     this.ember.className = 'mb-staff-ember';
     
+    
+    this.form = doc.createElement('div');
+    this.form.className = 'mb-hero-form';
     this.air = doc.createElement('div');
     this.air.className = 'mb-hero-air';
     this.air.style.opacity = '0';
-    el.replaceChildren(this.glow, ...Object.values(this.layers), this.ember, this.air);
+    el.replaceChildren(this.glow, ...Object.values(this.layers), this.form, this.ember, this.air);
     el.style.transformOrigin = `${(ANCHOR[0] / CELL[0]) * 100}% ${(ANCHOR[1] / CELL[1]) * 100}%`;
     this.shown = 'idle';
   }
@@ -154,13 +157,15 @@ export class HeroSprite {
     this.glow.style.top = `${fy}%`;
     this.glow.style.setProperty('--lit', String(light.warm));
     const em = this.ember.style;
-    for (const cut of [em, this.air.style]) { 
+    for (const cut of [em, this.form.style, this.air.style]) { 
       cut.maskImage = cut.webkitMaskImage = this.layers[clip].style.backgroundImage;
       cut.maskSize = cut.webkitMaskSize = this.layers[clip].style.backgroundSize;
       cut.maskPosition = cut.webkitMaskPosition = this.layers[clip].style.backgroundPosition;
     }
     this.air.style.opacity = String(air.a);
     this.air.style.backgroundColor = `rgb(${air.rgb.join(', ')})`;
+    this.form.style.setProperty('--fx', `${fx}%`);
+    this.form.style.setProperty('--fy', `${fy}%`);
     em.setProperty('--fx', `${fx}%`);
     em.setProperty('--fy', `${fy}%`);
     em.setProperty('--ember', String(light.ember));
