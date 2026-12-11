@@ -49,7 +49,10 @@ export const PROPS = Object.freeze({
   
   
   hollow: [
-    prop('well', 'village-well', 560, 642, 640, 492, 104, { ground: true, inner: ['well-fed', 36, 70, 72, 88] }), 
+    
+    
+    
+    prop('well', 'well-stone-thatch-bucket', 560, 600, 640, 492, 120, { ground: true, file: 'preview', inner: ['well-fed', 60, 84, 44, 64] }),
     
     
     
@@ -57,7 +60,7 @@ export const PROPS = Object.freeze({
     
     
     
-    prop('well', 'well-root', 140, 230, 624, 448, 38, { has: 'note-root', over: 493, file: 'preview' }),
+    prop('well', 'well-root', 140, 230, 640, 442, 38, { has: 'note-root', over: 493, file: 'preview' }),
     
     
     prop('stall', 'stall-sign', 140, 160, 958, 372, 34, { not: 'note:sign-oiled', squeak: true, file: 'preview' }),
