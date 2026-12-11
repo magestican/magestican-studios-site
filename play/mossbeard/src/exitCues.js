@@ -95,28 +95,19 @@ export const cueSrc = (art) => `./assets/exits/${art}/${art}.webp`;
 
 
 
-export function drawCues(room, doc, stageW, stageH, guide = null, shut = []) {
+
+
+
+export function drawCues(room, doc, stageW, stageH, guide = null, _shut = []) {
   const pct = (v, of) => `${(v / of) * 100}%`;
   return Object.entries(CUES[room] ?? {}).flatMap(([to, c]) => {
-    const closed = shut.includes(to);
-    const own = [];
-    if (!closed) {
-      const pool = doc.createElement('div');
-      pool.className = 'mb-way-pool';
-      pool.dataset.to = to;
-      const pw = Math.max(c.w * 2.8, 64);
-      const ph = pw * 0.3;
-      Object.assign(pool.style, { left: pct(c.x - pw / 2, stageW), top: pct(c.foot - ph / 2, stageH), width: pct(pw, stageW),
-        height: pct(ph, stageH), zIndex: String(Math.round(c.foot) - 1) });
-      own.unshift(pool);
-    }
-    if (to !== guide) return own;
+    if (to !== guide) return [];
     const glow = doc.createElement('div');
     glow.className = 'mb-cue-guide';
     glow.dataset.to = to;
     const pad = Math.max(c.w * 1.6, 90); 
     Object.assign(glow.style, { left: pct(c.x - c.w / 2 - pad / 2, stageW), top: pct(c.foot - c.h - pad / 2, stageH),
       width: pct(c.w + pad, stageW), height: pct(c.h + pad, stageH), zIndex: String(Math.round(c.foot) - 1) });
-    return [glow, ...own];
+    return [glow];
   });
 }

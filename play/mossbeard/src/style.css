@@ -264,11 +264,6 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 
 
-.mb-way-pool { position: absolute; pointer-events: none; border-radius: 50%; mix-blend-mode: screen;
-  background: radial-gradient(closest-side, rgba(255, 226, 150, 0.62), rgba(255, 200, 110, 0.3) 55%, rgba(255, 190, 100, 0) 100%);
-  animation: mb-way-pool 5s ease-in-out infinite alternate; }
-@keyframes mb-way-pool { from { opacity: 0.62; } to { opacity: 1; } }
-.mb-still .mb-way-pool { animation: none; opacity: 0.85; }
 .mb-cue-shut { animation: none; filter: sepia(0.3) saturate(0.5) brightness(0.5); }
 .mb-exit-shut .mb-exit-tag { animation: none; opacity: 0.78; background: rgba(20, 17, 13, 0.6); border-color: rgba(190, 180, 160, 0.35); color: #b9b1a0; box-shadow: none; }
 .mb-exit-shut .mb-exit-tag::before { color: #a09784; }
