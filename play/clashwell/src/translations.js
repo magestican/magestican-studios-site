@@ -122,6 +122,7 @@ export const TRANSLATIONS = Object.freeze({
     megaStar: '星を5つ消すと、メガ技が出る。',
     megaTwist: 'どの場所にも、新しいびっくりがある。',
     nextArena: 'つぎの場所：{name}',
+    pickArenaH: '場所をえらぶ',
     arenas: {
       cloud: 'くものガーデン',
       harbour: 'キャンディ港',

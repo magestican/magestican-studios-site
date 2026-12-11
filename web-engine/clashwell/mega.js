@@ -37,6 +37,14 @@ export const ARENA_IDS = Object.freeze(ARENAS.map((a) => a.id));
 export const arenaOf = (id) => ARENAS.find((a) => a.id === id) ?? ARENAS[0];
 
 export const nextArena = (lastId) => ARENAS[(ARENA_IDS.indexOf(lastId) + 1) % ARENAS.length].id;
+
+
+
+
+export const arenaBefore = (id) => {
+  const i = ARENA_IDS.indexOf(id);
+  return ARENAS[((i < 0 ? 0 : i) - 1 + ARENAS.length) % ARENAS.length].id;
+};
 export const WHEEL_GIFTS = Object.freeze(['pal', 'star', 'rows']);
 
 

@@ -2,7 +2,7 @@
 
 
 
-import { ARENAS, arenaOf, nextArena } from '../../../web-engine/clashwell/mega.js';
+import { ARENAS, arenaOf, nextArena, arenaBefore } from '../../../web-engine/clashwell/mega.js';
 import { arenaUrl, megaUrl, twistArt } from './art.js';
 
 
@@ -22,6 +22,15 @@ export function titleArena(lastArena, words) {
     stops: ARENAS.map((a) => ({ id: a.id, picture: arenaUrl(a.id), next: a.id === id })),
   };
 }
+
+
+
+
+
+
+export const arenaPicks = (words) => ARENAS.map((a) => ({
+  id: a.id, name: words.arenas[a.id], picture: arenaUrl(a.id), save: arenaBefore(a.id),
+}));
 
 
 export const MEGA_RULE_ART = Object.freeze({ 'mega-pal-pic': 'pal_red', 'mega-star-pic': 'star', 'mega-twist-pic': 'sign_wheel' });

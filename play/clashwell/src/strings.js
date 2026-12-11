@@ -119,6 +119,8 @@ export const T = Object.freeze({
   megaStar: 'Pop 5 stars for a Mega Move.',
   megaTwist: 'Find a new surprise in every place.',
   nextArena: 'Next stop: {name}',
+  
+  pickArenaH: 'Pick a place',
   arenas: {
     cloud: 'Cloud Garden',
     harbour: 'Candy Harbour',

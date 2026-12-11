@@ -117,6 +117,14 @@ body {
 .cw-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .cw-chips { display: flex; flex-wrap: wrap; gap: 12px; }
 .cw-chips button { min-height: 44px; padding: 8px 18px; font-weight: 800; -webkit-text-stroke: 0.3px currentColor; }
+
+.cw-arenas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+.cw-arenas button { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 96px; padding: 6px 6px 8px; background: var(--cloud-hi); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); font: inherit; font-size: 13px; font-weight: 800; line-height: 1.2; cursor: pointer; transition: translate 120ms ease-out, scale 90ms ease-out; }
+.cw-arenas img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 80%; border: 2px solid var(--ink); border-radius: 12px; background: var(--sky); }
+.cw-arenas button:hover, .cw-arenas button:focus-visible { translate: 0 -2px; }
+.cw-arenas button:active { translate: 0 2px; scale: 0.96; }
+.cw-arenas button:focus-visible { outline: 3px solid var(--lemon); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .cw-arenas button { transition: none; } .cw-arenas button:hover, .cw-arenas button:focus-visible, .cw-arenas button:active { translate: none; scale: none; } }
 .cw-fighters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .cw-fighters button { background: var(--cloud-hi); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; min-height: 88px; padding: 8px; font-size: 13px; font-weight: 800; -webkit-text-stroke: 0.3px currentColor; }
 .cw-chips button[aria-pressed='true'], .cw-fighters button[aria-pressed='true'] { background: var(--candy); color: var(--cloud-hi); border-color: var(--ink); }

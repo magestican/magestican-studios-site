@@ -20,7 +20,7 @@ import { layoutMatch } from './layout.js';
 import { drawMatch } from './render.js';
 import { createFx } from './fx.js';
 import { loadArt } from './art.js';
-import { titleArena, megaRulePictures } from './titleCard.js';
+import { titleArena, megaRulePictures, arenaPicks } from './titleCard.js';
 import { CHEATS, applyCheat } from './cheats.js';
 import { createNet, canPlayTogether } from './net.js';
 import { forgetRoomCode } from './net.js';
@@ -625,6 +625,15 @@ function fillStatic() {
   };
   for (const [id, value] of Object.entries(text)) $(id).textContent = value;
   for (const [id, url] of megaRulePictures()) $(id).src = url;
+  
+  $('pick-arena-h').textContent = T.pickArenaH;
+  $('arena-picks').replaceChildren(...arenaPicks(T).map((pick) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', id: `arena-pick-${pick.id}` });
+    const img = Object.assign(document.createElement('img'), { src: pick.picture, alt: '', width: 96, height: 56, decoding: 'async' });
+    b.append(img, Object.assign(document.createElement('span'), { textContent: pick.name }));
+    b.addEventListener('click', () => { progress.arena = pick.save; writeSave(); startSolo(); });
+    return b;
+  }));
   $('join-code').placeholder = T.joinHint;
   $('stage').setAttribute('aria-label', T.stageLabel);
   $('how-list').replaceChildren(...T.howLines.map((line) => Object.assign(document.createElement('li'), { textContent: line })));
