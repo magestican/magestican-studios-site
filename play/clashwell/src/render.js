@@ -13,7 +13,7 @@ import { frameThickness } from './layout.js';
 import { HEIGHT, WIDTH, STONE, fits, baseColour, isStar } from '../../../web-engine/clashwell/well.js';
 import { cellsOf } from '../../../web-engine/clashwell/pieces.js';
 import { LIGHT_WINDUP_TICKS, HEAVY_WINDUP_TICKS, PHASE } from '../../../web-engine/clashwell/match.js';
-import { JAR_FULL, TWIST_SIGN_TICKS, TWIST_ON_TICKS } from '../../../web-engine/clashwell/mega.js';
+import { JAR_FULL, TWIST_SIGN_TICKS, TWIST_ON_TICKS, arenaOf } from '../../../web-engine/clashwell/mega.js';
 
 
 const BAR_LIGHT = '#f2f4fa';
@@ -446,13 +446,17 @@ export function drawStage(ctx, box, match, labels) {
   ctx.fill();
   const scene = stagePicture(match.arena);
   if (scene) {
-    const { sx, sy, sw, sh } = coverCrop(scene.naturalWidth, scene.naturalHeight, box.w, box.h);
+    
+    
+    const { sx, sy, sw, sh } = coverCrop(scene.naturalWidth, scene.naturalHeight, box.w, box.h, box.w > box.h ? 1 : 0.5);
     ctx.save();
     ctx.clip();
     ctx.drawImage(scene, sx, sy, sw, sh, box.x, box.y, box.w, box.h);
     ctx.restore();
   }
   drawFrame(ctx, box, 16);
+  
+  drawArenaName(ctx, box, match, labels);
   const barH = 26;
   const pad = 10;
   let y = box.y + pad;
@@ -570,6 +574,24 @@ function drawBreather(ctx, layout, match, labels) {
 }
 
 
+
+
+
+export function drawArenaSign(ctx, box, match) {
+  const name = twistArt(arenaOf(match.arena).twist);
+  const size = Math.min(box.w, box.h) * 0.9;
+  const bob = Math.sin((match.tick ?? 0) / 40) * Math.min(4, box.h * 0.03);
+  return drawPicture(ctx, name && megaPicture(name), box.x + box.w / 2, box.y + box.h / 2 + bob, size);
+}
+
+
+function drawArenaName(ctx, box, match, labels) {
+  const text = labels.arenas?.[match.arena];
+  if (!text || box.w < 200 || box.h < 80) return;
+  drawPlate(ctx, box.x + 10, box.y + box.h - 38, text, null, box.w - 20);
+}
+
+
 export function drawMatch(ctx, size, layout, match, fx, labels) {
   ctx.clearRect(0, 0, size.width, size.height);
   const shake = shakeOffset(fx, layout);
@@ -577,6 +599,7 @@ export function drawMatch(ctx, size, layout, match, fx, labels) {
   ctx.translate(shake.x, shake.y);
   drawHud(ctx, layout, match, labels);
   if (layout.stage) drawStage(ctx, layout.stage, match, labels);
+  if (layout.sign) drawArenaSign(ctx, layout.sign, match);
   for (const seat of [0, 1]) {
     const nudge = wellOffset(fx, layout, seat);
     ctx.save();

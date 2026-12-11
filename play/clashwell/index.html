@@ -35,7 +35,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <title>Play Clashwell - a falling-gem duel, free online</title>
   <meta name="description" content="Clashwell is a falling-gem duel: stack gems, throw punches and hit back in time to clash. Play the CPU or a friend, free, with no download.">
-  <meta name="build" content="34686028-20261211T205811Z">
+  <meta name="build" content="e70d2e60-20261211T211129Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/clashwell/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Clashwell - a falling-gem duel">
@@ -50,8 +50,8 @@
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
   
 
-  <script src="../shared/ui/boot.js?v=34686028-20261211T205811Z" data-game="clashwell"></script>
-  <link rel="stylesheet" href="./src/style.css?v=34686028-20261211T205811Z">
+  <script src="../shared/ui/boot.js?v=e70d2e60-20261211T211129Z" data-game="clashwell"></script>
+  <link rel="stylesheet" href="./src/style.css?v=e70d2e60-20261211T211129Z">
 </head>
 <body>
   <div class="studio-bar">
@@ -67,7 +67,20 @@
         <h1>Clashwell</h1>
         <p id="pitch"></p>
       </header>
+      
+
+      <div class="cw-arena" id="arena-card">
+        <img id="arena-pic" alt="" width="640" height="360" decoding="async">
+        <img class="cw-arena-sign" id="arena-sign" alt="" width="96" height="96" decoding="async">
+        <p class="cw-arena-name" id="arena-name"></p>
+        <ol class="cw-tour" id="tour" aria-hidden="true"></ol>
+      </div>
       <button class="cw-go" id="play-now" type="button"></button>
+      <ul class="cw-mega" id="mega-rules">
+        <li><img id="mega-pal-pic" alt="" width="64" height="64" decoding="async"><span id="mega-pal"></span></li>
+        <li><img id="mega-star-pic" alt="" width="64" height="64" decoding="async"><span id="mega-star"></span></li>
+        <li><img id="mega-twist-pic" alt="" width="64" height="64" decoding="async"><span id="mega-twist"></span></li>
+      </ul>
       <div class="cw-card cw-goal" id="goal-card">
         <p class="cw-goal-line" id="goal"></p>
         <p class="cw-dim" id="prize-count"></p>
@@ -158,8 +171,8 @@
   </main>
 
   
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=34686028-20261211T205811Z"></script>
-  <script type="module" src="./src/main.js?v=34686028-20261211T205811Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=34686028-20261211T205811Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=e70d2e60-20261211T211129Z"></script>
+  <script type="module" src="./src/main.js?v=e70d2e60-20261211T211129Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=e70d2e60-20261211T211129Z"></script>
 </body>
 </html>

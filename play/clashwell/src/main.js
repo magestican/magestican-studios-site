@@ -20,6 +20,7 @@ import { layoutMatch } from './layout.js';
 import { drawMatch } from './render.js';
 import { createFx } from './fx.js';
 import { loadArt } from './art.js';
+import { titleArena, megaRulePictures } from './titleCard.js';
 import { CHEATS, applyCheat } from './cheats.js';
 import { createNet, canPlayTogether } from './net.js';
 import { forgetRoomCode } from './net.js';
@@ -301,7 +302,22 @@ function goalText() {
 }
 
 
+function drawArena() {
+  const card = titleArena(progress.arena, T);
+  $('arena-pic').src = card.picture;
+  $('arena-sign').src = card.sign;
+  $('arena-name').textContent = card.name;
+  $('tour').replaceChildren(...card.stops.map((stop) => {
+    const li = document.createElement('li');
+    li.className = `cw-stop${stop.next ? ' is-next' : ''}`;
+    li.style.backgroundImage = `url("${stop.picture}")`;
+    return li;
+  }));
+}
+
+
 function drawGoal() {
+  drawArena();
   $('goal').textContent = goalText();
   $('prize-count').textContent = fill(T.prizeCount, { n: prizesFrom(progress).length, total: PRIZES.length });
   const level = PRIZE_LEVEL[nextPrize(progress)];
@@ -318,7 +334,7 @@ function labelFor(seat) {
 
 function labels() {
   return {
-    seats: [labelFor(0), labelFor(1)], round: T.round, light: T.light, heavy: T.heavy,
+    seats: [labelFor(0), labelFor(1)], round: T.round, light: T.light, heavy: T.heavy, arenas: T.arenas,
   };
 }
 
@@ -601,8 +617,10 @@ function fillStatic() {
     'keys-line': T.keysLine, 'keys-drop': T.keysDrop, 'touch-line': T.touchLine, 'touch-drop': T.touchDrop, 'pad-turn': T.keyTurn, 'pad-drop': T.keySoft, 'select-h': T.selectH, 'fighter-note': T.fighterNote, 'level-h': T.levelH, fight: T.fight,
     'select-back': T.back, 'room-h': T.roomH, 'copy-link': T.share, 'watch-link': T.watchLink, 'leave-room': T.leave,
     cheer: T.cheer, quit: T.quit, rematch: T.rematch, 'to-title': T.title, 'end-easier': T.tryAdaptive,
+    'mega-pal': T.megaPal, 'mega-star': T.megaStar, 'mega-twist': T.megaTwist,
   };
   for (const [id, value] of Object.entries(text)) $(id).textContent = value;
+  for (const [id, url] of megaRulePictures()) $(id).src = url;
   $('join-code').placeholder = T.joinHint;
   $('stage').setAttribute('aria-label', T.stageLabel);
   $('how-list').replaceChildren(...T.howLines.map((line) => Object.assign(document.createElement('li'), { textContent: line })));

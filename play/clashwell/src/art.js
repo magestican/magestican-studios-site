@@ -94,11 +94,11 @@ export const gemPicture = (name) => gems.get(name) ?? null;
 export const megaPicture = (name) => mega.get(name) ?? null;
 
 
-export function coverCrop(imageW, imageH, boxW, boxH) {
+export function coverCrop(imageW, imageH, boxW, boxH, anchorY = 0.5) {
   const scale = Math.max(boxW / imageW, boxH / imageH);
   const w = boxW / scale;
   const h = boxH / scale;
-  return { sx: (imageW - w) / 2, sy: (imageH - h) / 2, sw: w, sh: h };
+  return { sx: (imageW - w) / 2, sy: (imageH - h) * anchorY, sw: w, sh: h };
 }
 
 

@@ -118,5 +118,16 @@ export const TRANSLATIONS = Object.freeze({
       hard: '「むずかしい」に勝利',
       wins10: '10勝',
     },
+    megaPal: 'バブルパルを落とすと、同じ色がはじける。',
+    megaStar: '星を5つ消すと、メガ技が出る。',
+    megaTwist: 'どの場所にも、新しいびっくりがある。',
+    nextArena: 'つぎの場所：{name}',
+    arenas: {
+      cloud: 'くものガーデン',
+      harbour: 'キャンディ港',
+      grove: 'ランタンの森',
+      globe: 'スノードーム広場',
+      fair: '星空フェア',
+    },
   },
 });

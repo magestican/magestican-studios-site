@@ -14,6 +14,13 @@ const HUD = 50;
 const CONTROLS = 84;
 const NEXT_CELLS = 3;
 
+const BAND_MIN = 80;
+
+export const jarRoom = (cell) => {
+  const r = Math.max(4, Math.min(9, cell * 0.32));
+  return Math.ceil(frameThickness(cell) + 3 + r * 2.6 + 12);
+};
+
 const wellBox = (x, y, cell) => ({ x, y, cell, w: cell * WIDTH, h: cell * HEIGHT });
 
 function tall(width, height, mine) {
@@ -32,12 +39,21 @@ function tall(width, height, mine) {
   const rival = wellBox(sideX, rivalY, rivalCell);
   const stageY = rival.y + rival.h + GAP;
   const stageH = HUD + own.h - stageY;
-  const stage = stageH >= 40 ? { x: sideX, y: stageY, w: sideW, h: stageH } : null;
+  const sideBox = stageH >= 40 ? { x: sideX, y: stageY, w: sideW, h: stageH } : null;
+  
+  
+  
+  
+  const bandY = HUD + own.h + jarRoom(cell);
+  const bandH = height - bandY - FRAME_ROOM;
+  const band = bandH >= BAND_MIN ? { x: GUTTER, y: bandY, w: width - GUTTER * 2, h: bandH } : null;
+  const stage = band ?? sideBox;
+  const sign = band ? sideBox : null;
   const wells = mine === 1 ? [rival, own] : [own, rival];
   const nexts = mine === 1 ? [null, next] : [next, null];
   
   
-  return { wells, nexts, stage, height: HUD + own.h + GAP, controls: CONTROLS, wide: false, barRight: width - sideX + GAP };
+  return { wells, nexts, stage, sign, height: band ? band.y + band.h : HUD + own.h + GAP, controls: CONTROLS, wide: false, barRight: width - sideX + GAP };
 }
 
 function wide(width, height) {
@@ -56,7 +72,7 @@ function wide(width, height) {
   const stage = { x: well0.x + wellW + GAP, y: HUD, w: stageW, h: well0.h };
   const well1 = wellBox(stage.x + stageW + GAP, HUD, cell);
   const next1 = { x: well1.x + wellW + GAP, y: HUD, w: nextW, h: nextH, cell: Math.floor(nextW / 5) };
-  return { wells: [well0, well1], nexts: [next0, next1], stage, height: HUD + well0.h + GAP, controls: 0, wide: true, barRight: GUTTER };
+  return { wells: [well0, well1], nexts: [next0, next1], stage, sign: null, height: HUD + well0.h + GAP, controls: 0, wide: true, barRight: GUTTER };
 }
 
 

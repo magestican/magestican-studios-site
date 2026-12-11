@@ -114,6 +114,18 @@ export const T = Object.freeze({
     hard: 'Hard beaten',
     wins10: 'Ten wins',
   },
+  
+  megaPal: 'Land a Bubble Pal to pop its colour.',
+  megaStar: 'Pop 5 stars for a Mega Move.',
+  megaTwist: 'Find a new surprise in every place.',
+  nextArena: 'Next stop: {name}',
+  arenas: {
+    cloud: 'Cloud Garden',
+    harbour: 'Candy Harbour',
+    grove: 'Lantern Grove',
+    globe: 'Snowglobe Square',
+    fair: 'Starlight Fair',
+  },
 });
 
 export const STRINGS = Object.freeze({ en: T, ...TRANSLATIONS });
