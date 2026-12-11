@@ -129,10 +129,13 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 .mb-end-say .mb-who { margin: 0; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--oxblood); }
 .mb-end-fin { display: flex; flex-direction: column; gap: 14px; animation: mb-enter 0.8s ease-out; }
 .mb-end-fin h2 { font-size: clamp(40px, 5vw, 60px); }
-.mb-journey { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 17px; }
+
+
+.mb-journey { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 17px; }
+.mb-journey li { white-space: nowrap; }
 .mb-journey li::before { content: '\2726\00a0'; color: var(--oxblood); }
 
-.mb-journey .mb-journey-head, .mb-journey .mb-journey-deed { grid-column: 1 / -1; }
+.mb-journey .mb-journey-head, .mb-journey .mb-journey-deed { flex-basis: 100%; white-space: normal; }
 .mb-journey .mb-journey-head { margin-top: 8px; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--oxblood); }
 .mb-journey .mb-journey-head::before { content: none; }
 .mb-journey .mb-journey-deed { font-size: 16px; line-height: 1.35; }
