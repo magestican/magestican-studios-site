@@ -264,8 +264,17 @@ function go(to) {
   if (s.room === before) return;
   
   
-  walkTo(entry(s.room, before, s.flags).into, first ? reveal : undefined);
+  
+  const way = entry(s.room, before, s.flags, !first);
+  walkTo(way.into, first ? reveal : way.again ? regard : undefined);
   openOnHim();
+}
+
+
+function regard() {
+  if (!REVEAL[s.room]) return;
+  glanceAt(REVEAL[s.room]);
+  glancing = false;
 }
 
 

@@ -128,7 +128,8 @@ export const WALKS = Object.freeze({
     },
     ways: [['out', 'west'], ['west', 'front'], ['front', 'foot'], ['foot', 'east'], ['front', 'east'], ['foot', 'stair'], ['stair', 'porch']],
     spots: { queen: ['stair'], threads: ['stair'], 'note-night': ['east'] },
-    exits: { mire: { at: 'out', into: 'west' } },
+    
+    exits: { mire: { at: 'out', into: 'west', again: 'front' } },
     covers: [],
   },
   edge: {
@@ -321,11 +322,13 @@ export function exitFor(room, to, flags = []) {
 }
 
 
-export function entry(room, from, flags = []) {
+
+export function entry(room, from, flags = [], again = false) {
   const e = WALKS[room].exits[from] ?? WALKS[room].arrivals?.[from];
   const start = atPoint(WALKS[room].start);
   if (!e) return { at: start, into: start };
   const [at, into] = [atPoint(e.at), atPoint(e.into)];
+  if (again && e.again && route(room, at, atPoint(e.again), flags)) return { at, into: atPoint(e.again), again: true };
   return route(room, at, into, flags) ? { at, into } : { at: into, into };
 }
 
