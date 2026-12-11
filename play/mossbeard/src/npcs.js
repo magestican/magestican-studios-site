@@ -2,6 +2,8 @@
 
 
 
+import { FIG_MIST } from './blend.js';
+
 const sheet = (cell, figure, idle, talk) => Object.freeze({
   cell, figure, clips: { idle: { frames: idle[0], fps: idle[1], cols: 8 }, talk: { frames: talk[0], fps: talk[1], cols: 8 } },
 });
@@ -59,6 +61,7 @@ export class NpcSprite {
     const b = npcBox(n, sheets);
     const el = doc.createElement('div');
     el.className = n.fade ? 'mb-npc mb-npc-fade' : 'mb-npc';
+    if (FIG_MIST[n.art]) el.style.setProperty('--fig-mist', FIG_MIST[n.art]); 
     const at = (st, box, w, h) => {
       st.left = pct(box.left / w); st.top = pct(box.top / h); st.width = pct(box.w / w); st.height = pct(box.h / h);
     };

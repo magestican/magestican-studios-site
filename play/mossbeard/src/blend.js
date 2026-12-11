@@ -54,7 +54,14 @@ export const ROOM_LIGHT = Object.freeze({
     glow: { at: [75, 30], size: [100, 90], stops: [[255, 250, 240, 0], [225, 215, 195, 50], [150, 140, 125, 100]] } },
 });
 
-export const BLEND_KEYS = Object.freeze(['--fig-lit', '--fig-air', '--cast-x', '--lean', '--long', '--shade', '--shade-mid', '--paint-grade', '--paint-light']);
+
+
+
+export const FIG_MIST = Object.freeze({
+  bramble_hound: 'brightness(0.78) contrast(0.9) sepia(0.25) hue-rotate(19deg) saturate(0.9)',
+});
+
+export const BLEND_KEYS =Object.freeze(['--fig-lit', '--fig-air', '--cast-x', '--lean', '--long', '--shade', '--shade-mid', '--paint-grade', '--paint-light']);
 
 
 export function blendVars(room) {
