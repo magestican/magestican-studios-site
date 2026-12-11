@@ -8,6 +8,8 @@
 
 
 
+
+
 export const ROOM_LIGHT = Object.freeze({
   
   hollow: { side: 'left', key: [255, 228, 150], rim: 0.55, lit: 0.9, air: { sepia: 0.2, turn: 10, sat: 0.95 },
@@ -36,7 +38,7 @@ export const ROOM_LIGHT = Object.freeze({
     cast: 5, lean: 14, long: 1.3, shade: [3, 8, 8] },
 });
 
-export const BLEND_KEYS = Object.freeze(['--fig-lit', '--fig-air', '--rim-x', '--rim', '--cast-x', '--lean', '--long', '--shade', '--shade-mid']);
+export const BLEND_KEYS = Object.freeze(['--fig-lit', '--fig-air', '--cast-x', '--lean', '--long', '--shade', '--shade-mid']);
 
 
 export function blendVars(room) {
@@ -46,8 +48,6 @@ export function blendVars(room) {
   return {
     '--fig-lit': String(l.lit),
     '--fig-air': `sepia(${l.air.sepia}) hue-rotate(${l.air.turn}deg) saturate(${l.air.sat})`,
-    '--rim-x': `${-away * 1.5}px`,
-    '--rim': `rgba(${l.key.join(', ')}, ${l.rim})`,
     '--cast-x': `${away * l.cast}px`,
     '--lean': `${away * l.lean}%`,
     '--long': String(l.long),
