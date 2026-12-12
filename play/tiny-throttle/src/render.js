@@ -24,6 +24,7 @@ import { disposeScene, sharedOf } from './sceneDispose.js';
 import { liteMaterials, blobShadow, BLOB } from './phoneLook.js';
 import { createSuspension, stepSuspension, bodyScale, createShake, addShake, stepShake } from './carFeel.js';
 import { createAttitude, stepAttitude, createSparks, emitSparks, stepSparks, SPARKS } from './carAttitude.js';
+import { createWhip, stepWhip } from './antennaWhip.js';
 
 const m = (units) => units / SIM_SCALE;
 
@@ -193,6 +194,13 @@ export function createView(canvas, race, models, { quality = qualityFor({ coarse
       c.obj.scale.set(sc.xz, sc.y, sc.xz);
       
       if (c.susp.landed) emitSparks(sparks.pool, { x: m(k.x), y: m(k.y), z: m(k.z), heading: k.heading, impact: c.susp.landed });
+      
+      if (c.whipPivot) {
+        if (k.respawning) c.whip = createWhip();
+        stepWhip(c.whip, { y: m(k.y), h: Math.hypot(k.vx, k.vz) / SIM_SCALE, heading: k.heading }, dt, { reduced });
+        
+        c.whipPivot.rotation.set(c.whip.side, 0, c.whip.back);
+      }
     }
     for (let i = 0; i < blobs.length; i += 1) blobs[i].place(cars[i].obj);
     sparks.draw(dt);
@@ -544,6 +552,31 @@ function buildSparks(scene) {
   };
 }
 
+
+
+
+
+export function mountWhip(o) {
+  let mesh = null;
+  o.traverse((n) => { if (!mesh && n.isMesh && /^antenna/i.test(n.material?.name ?? '')) mesh = n; });
+  if (!mesh) return null;
+  const pos = mesh.geometry.attributes.position;
+  let minY = Infinity;
+  for (let i = 0; i < pos.count; i += 1) minY = Math.min(minY, pos.getY(i));
+  let x = 0; let z = 0; let n = 0;
+  for (let i = 0; i < pos.count; i += 1) {
+    if (pos.getY(i) <= minY + 0.002) { x += pos.getX(i); z += pos.getZ(i); n += 1; }
+  }
+  mesh.updateMatrix();
+  const pivot = new THREE.Group();
+  pivot.name = 'antennaPivot';
+  mesh.parent.add(pivot);
+  pivot.position.set(x / n, minY, z / n).applyMatrix4(mesh.matrix);
+  pivot.updateMatrixWorld(true);
+  pivot.attach(mesh);
+  return pivot;
+}
+
 function buildCars(scene, race, models) {
   
   
@@ -566,6 +599,6 @@ function buildCars(scene, race, models) {
     });
     scene.add(o);
     o.rotation.order = 'YXZ';
-    return { id: r.id, obj: o, body, colour, susp: createSuspension(), att: createAttitude() };
+    return { id: r.id, obj: o, body, colour, susp: createSuspension(), att: createAttitude(), whip: createWhip(), whipPivot: mountWhip(o) };
   });
 }

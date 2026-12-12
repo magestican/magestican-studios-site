@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "806b0ea4-20261212T071932Z",
+ "buildId": "8aa79456-20261212T135334Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -994,7 +994,7 @@
    "ageNote": null,
    "order": 32,
    "addedAt": "2026-11-19",
-   "bytes": 9182523
+   "bytes": 9254366
   },
   {
    "id": "glimmercoil",
