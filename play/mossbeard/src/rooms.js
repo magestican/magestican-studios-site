@@ -89,7 +89,7 @@ export const ROOMS_LAYOUT = Object.freeze({
       
       lantern: rect(258, 155, 80, 128),
       gulp: rect(575, 268, 130, 137), 
-      lumen: rect(630, 410, 150, 135), 
+      lumen: rect(818, 330, 115, 110), 
       water: rect(440, 440, 185, 122),
     },
     exits: { hollow: rect(225, 286, 150, 40), hall: rect(865, 440, 135, 90) }, 
@@ -164,7 +164,9 @@ const swims = (n) => Object.freeze({ ...n, swim: true });
 
 export const CREATURES = Object.freeze({
   hollow: [npc('emberwing', 'emberwing', 440, 829, 836, 100, 96)],
-  mire: [swims(npc('lumen', 'lumen', 640, 634, 705, 542, 145))], 
+  
+  
+  mire: [swims(npc('lumen', 'lumen', 640, 634, 875, 442, 108))], 
   edge: [npc('silverbough', 'silverbough', 640, 918, 905, 392, 130)],
   spire: [npc(null, 'spire_owl', 320, 449, 846, 276, 66)], 
 });
