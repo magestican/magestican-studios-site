@@ -18,7 +18,7 @@ import { mapOf, twoLines, MAP_BOX, MEDAL_R } from './mapPage.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES, ringPlace } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
-import { PROPS, drawProps, drawEffects, seenBy, waterBox } from './props.js';
+import { PROPS, drawProps, drawEffects, seenBy, waterBox, swimBox } from './props.js';
 import { drawCues } from './exitCues.js';
 import { markOf, markHit, figureBox, keepInView } from './wayMarks.js';
 import { greyOf } from './hush.js';
@@ -642,7 +642,7 @@ function drawNpcs() {
       const ring = document.createElement('div');
       ring.className = 'mb-prop-water';
       ring.style.zIndex = String(Math.round(n.foot) - 1);
-      const [l, t, w, h] = waterBox(n.x, n.foot, n.w, n.h);
+      const [l, t, w, h] = swimBox(n.x, n.foot, n.w, n.h);
       Object.assign(ring.style, { left: `${(l / STAGE_W) * 100}%`, top: `${(t / STAGE_H) * 100}%`, width: `${(w / STAGE_W) * 100}%`, height: `${(h / STAGE_H) * 100}%` });
       return [ring, el];
     }

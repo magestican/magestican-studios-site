@@ -217,6 +217,10 @@ export function propClasses(p, flags) {
 
 export const waterBox = (x, foot, w, h) => [x - w * 0.6, foot - h * 0.58, w * 1.2, h * 0.62];
 
+
+
+export const swimBox = (x, foot, w, h) => [x - w * 0.68, foot - h * 0.27, w * 1.36, h * 0.24];
+
 export function drawProps(room, flags, doc, stageW, stageH, front = false) {
   let z = 0; 
   const pct = (v, of) => `${(v / of) * 100}%`;
