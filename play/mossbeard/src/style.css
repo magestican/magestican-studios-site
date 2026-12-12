@@ -283,6 +283,8 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 .mb-spot-exit .mb-exit-tag { transition: top 0.25s ease-out, left 0.25s ease-out; }
 
+.mb-spot-exit .mb-exit-tag.mb-tag-snap { transition: none; }
+
 .mb-exit-guided .mb-exit-tag { background: radial-gradient(closest-side, rgba(255, 205, 120, 0.6), rgba(60, 40, 12, 0.7) 60%, rgba(60, 40, 12, 0));
   color: #fff3d0; text-shadow: 0 0 2px rgba(10, 8, 5, 0.95), 0 0 12px rgba(255, 210, 120, 0.9); }
 

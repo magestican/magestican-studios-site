@@ -65,6 +65,23 @@ export function withRaft(fig, place) {
 
 
 
+
+export function slideCrosses(from, to, place) {
+  if (!from || !place?.outline?.length) return false;
+  const logs = logsBox(place);
+  
+  for (let i = 0; i <= 24; i += 1) {
+    const f = i / 24;
+    const box = from.map((v, k) => v + (to[k] - v) * f);
+    if (!(box[0] >= logs[2] || logs[0] >= box[2] || box[1] >= logs[3] || logs[1] >= box[3])) return true;
+  }
+  return false;
+}
+
+
+
+
+
 export function stepAsideRaft(tags, him, place, clear, top, bottom, left, right) {
   let first = tags.map(([, t, , b]) => [0, (t + b) / 2]);
   const waiting = place?.outline?.length && !onDeck(him, place);

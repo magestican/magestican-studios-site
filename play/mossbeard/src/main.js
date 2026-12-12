@@ -30,7 +30,7 @@ import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
 import { airAt } from './depth.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
-import { raftPlace, stepAsideRaft } from './raft.js';
+import { raftPlace, stepAsideRaft, slideCrosses } from './raft.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
 import { Lights } from './lights.js';
 import { Ending, journeyRows } from './ending.js';
@@ -502,9 +502,18 @@ function dodgeNames(at) {
   const kept = boxes.map(([l, t, r, b], i) => [l + inView[i], t, r + inView[i], b]);
   
   
-  const to = stepAsideRaft(kept, figureBox(at.x, at.y, at.k, HEIGHT), s.room === 'mire' ? raft?.place : null, 12 / unit, undefined, undefined, left + 12 / unit, right - 12 / unit);
+  const place = s.room === 'mire' ? raft?.place : null;
+  const to = stepAsideRaft(kept, figureBox(at.x, at.y, at.k, HEIGHT), place, 12 / unit, undefined, undefined, left + 12 / unit, right - 12 / unit);
   tags.forEach((t, i) => {
     const { x, x0, xspan, y0, span } = t.dataset;
+    
+    const [l, top, r, b] = kept[i];
+    const box = [l + to[i][0], to[i][1] - (b - top) / 2, r + to[i][0], to[i][1] + (b - top) / 2];
+    if (slideCrosses(t.mbBox, box, place)) {
+      t.classList.add('mb-tag-snap');
+      requestAnimationFrame(() => requestAnimationFrame(() => t.classList.remove('mb-tag-snap')));
+    }
+    t.mbBox = box;
     t.style.left = `${((Number(x) + inView[i] + to[i][0] - Number(x0)) / Number(xspan)) * 100}%`;
     t.style.top = `${((to[i][1] - Number(y0)) / Number(span)) * 100}%`;
   });
