@@ -1,0 +1,12 @@
+{
+ "file": "clashwell-lobby-cute-game-pop-1.webm",
+ "sha256": "6dc15ffa26032674b9cbfb0c4cf2d6fc52a2d0fbab5e1cd31ff3d3f2585210c1",
+ "engineer": 1,
+ "kind": "song",
+ "seconds": 90.0,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 2.37,
+  "width_db": 0.59
+ }
+}

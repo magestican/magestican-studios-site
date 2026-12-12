@@ -1,0 +1,12 @@
+{
+ "file": "clashwell-bgm-cute-game-pop-1.webm",
+ "sha256": "6b627b848e987e2f8cbc629e0fae4211112f5370d4d36a068fd09aac39655fb6",
+ "engineer": 1,
+ "kind": "song",
+ "seconds": 120.0,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 1.8,
+  "width_db": 0.68
+ }
+}

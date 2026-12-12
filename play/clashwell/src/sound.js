@@ -14,6 +14,8 @@
 
 
 
+
+
 export const MENU_CUES = Object.freeze(['tap', 'back', 'toggleOn', 'toggleOff', 'open', 'focus']);
 const BACK_IDS = new Set(['select-back', 'leave-room', 'quit', 'to-title']);
 
@@ -31,7 +33,25 @@ export function menuCue(id, soundOn) {
 
 
 
-export const MUSIC_TRACKS = Object.freeze(['main']);
+
+
+
+export const MUSIC_TRACKS = Object.freeze(['title', 'cloud', 'harbour', 'grove', 'globe', 'fair', 'results']);
+const ARENA_MUSIC = new Set(['cloud', 'harbour', 'grove', 'globe', 'fair']);
+
+
+export function musicFor(screen, arena) {
+  if (screen === 'end') return 'results';
+  if (screen === 'match' && ARENA_MUSIC.has(arena)) return arena;
+  return 'title';
+}
+
+
+export function followTrack(music, id) {
+  if (!music || music.track() === id) return false;
+  music.setTrack(id);
+  return true;
+}
 
 
 export function followSound(music, soundOn) {

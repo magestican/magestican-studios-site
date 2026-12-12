@@ -29,7 +29,7 @@ import { STRINGS, stringsFor, fill } from './strings.js';
 import { gameLang } from '../../../web-engine/i18n/gameNames.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
-import { cueFor, pieceCue, createCuePlayer, menuCue, MENU_CUES, MUSIC_TRACKS, followSound } from './sound.js';
+import { cueFor, pieceCue, createCuePlayer, menuCue, MENU_CUES, MUSIC_TRACKS, followSound, followTrack, musicFor } from './sound.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import {
   PRIZES, PRIZE_LEVEL, SAVE_KEY, readProgress, createTally, tallyEvent, prizesFrom, nextPrize, finishMatch,
@@ -118,6 +118,8 @@ function show(name) {
   const changed = name !== screen;
   screen = name;
   for (const id of SCREENS) $(id).hidden = id !== name;
+  
+  followTrack(music, musicFor(name, duel?.view?.arena ?? null));
   if (name !== 'match') {
     hands.clear();
     duel = name === 'end' ? duel : null;
@@ -274,6 +276,8 @@ function endMatch(winner, note = '') {
   room.running = false;
   net?.publish();
   show('end');
+  
+  music.duck(0.15, 1800);
 }
 
 
