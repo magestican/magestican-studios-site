@@ -263,21 +263,30 @@ export const SPEED = 190;
 const LEAP = 36; 
 export const LONGEST = 4200; 
 
+
+
+export const RIDE_SPEED = 65;
+
 function timed(room, all) {
   const legs = all.filter((l) => l.t0 !== l.t1).map((l) => ({ ...l, n: steps(room, { a: l.a, b: l.b, t: l.t0 }, { a: l.a, b: l.b, t: l.t1 }) }));
   const n = legs.reduce((sum, l) => sum + l.n, 0);
-  return { legs, steps: n, ms: Math.min(LONGEST, (n / SPEED) * 1000) };
+  const walked = legs.filter((l) => !l.ride).reduce((sum, l) => sum + l.n, 0);
+  const pace = walked && (walked / SPEED) * 1000 > LONGEST ? LONGEST / ((walked / SPEED) * 1000) : 1;
+  for (const l of legs) l.ms = l.ride ? (l.n / RIDE_SPEED) * 1000 : (l.n / SPEED) * 1000 * pace;
+  return { legs, steps: n, ms: legs.reduce((sum, l) => sum + l.ms, 0) };
 }
 
 
 export function along(room, r, ms) {
   if (!r.legs.length) return null;
-  const gone = r.steps * Math.min(1, Math.max(0, r.ms ? ms / r.ms : 1));
-  let left = gone;
+  let left = Math.min(r.ms, Math.max(0, ms));
   let i = 0;
-  while (i < r.legs.length - 1 && left > r.legs[i].n) { left -= r.legs[i].n; i += 1; }
+  let gone = 0;
+  while (i < r.legs.length - 1 && left > r.legs[i].ms) { left -= r.legs[i].ms; gone += r.legs[i].n; i += 1; }
   const l = r.legs[i];
-  const place = { a: l.a, b: l.b, t: mix(l.t0, l.t1, Math.min(1, left / l.n)) };
+  const f = !r.ms ? 1 : l.ms ? Math.min(1, left / l.ms) : 1;
+  gone += l.n * f;
+  const place = { a: l.a, b: l.b, t: mix(l.t0, l.t1, f) };
   const [u, v] = [where(room, { ...place, t: l.t0 }), where(room, { ...place, t: l.t1 })];
   const dir = Math.abs(v.x - u.x) < 8 ? null : v.x < u.x ? 'left' : 'right';
   const at = where(room, place);

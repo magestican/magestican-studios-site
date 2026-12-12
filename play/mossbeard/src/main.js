@@ -30,10 +30,12 @@ import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
 import { airAt } from './depth.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
+import { raftPlace } from './raft.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
 import { Lights } from './lights.js';
 import { Ending, journeyRows } from './ending.js';
 import { Prologue, PAGES } from './story.js';
+import { Warmer } from './warm.js';
 import { initAnalytics } from '../../../web-engine/visits/visits.js';
 
 try { initAnalytics({ page: 'mossbeard' }); } catch {  }
@@ -518,17 +520,17 @@ function drawRaft() {
   if (walk) leaveRaft();
   const p = where('mire', raftAt ?? atPoint('raft'));
   const { n, el } = raft;
-  const size = p.k / WALKS.mire.pts.raft[2];
-  const foot = p.y + (n.foot - WALKS.mire.pts.raft[1]) * size;
+  
+  const b = raftPlace(p, n, WALKS.mire.pts.raft);
   Object.assign(el.style, {
-    left: `${((p.x - (n.w * size) / 2) / STAGE_W) * 100}%`,
-    top: `${((foot - n.h * size) / STAGE_H) * 100}%`,
-    width: `${((n.w * size) / STAGE_W) * 100}%`,
-    height: `${((n.h * size) / STAGE_H) * 100}%`,
+    left: `${(b.left / STAGE_W) * 100}%`,
+    top: `${(b.top / STAGE_H) * 100}%`,
+    width: `${(b.w / STAGE_W) * 100}%`,
+    height: `${(b.h / STAGE_H) * 100}%`,
     zIndex: String(Math.round(p.y) - 1), 
   });
   if (!raft.ring) return; 
-  const [l, t, w, h] = waterBox(p.x, foot, n.w * size, n.h * size);
+  const [l, t, w, h] = waterBox(b.left + b.w / 2, b.foot, b.w, b.h);
   Object.assign(raft.ring.style, {
     left: `${(l / STAGE_W) * 100}%`, top: `${(t / STAGE_H) * 100}%`, width: `${(w / STAGE_W) * 100}%`, height: `${(h / STAGE_H) * 100}%`,
     zIndex: String(Math.round(p.y) - 2),
@@ -659,12 +661,23 @@ function greyNow() {
   return greyOf(s); 
 }
 
+
+
+const warmer = new Warmer(() => new Image());
+let warmedAll = false;
+
 function render() {
   const art = ROOM_ART[s.room];
   const paint = $('paint');
   const src = `./assets/rooms/${s.room}.webp`;
   if (paint.dataset.room !== s.room) {
     paint.dataset.room = s.room;
+    warmer.enter(s.room);
+    if (!warmedAll) {
+      warmedAll = true;
+      const idle = globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 1500));
+      idle(() => warmer.all());
+    }
     paint.hidden = false;
     paint.onerror = () => { paint.hidden = true; };
     paint.src = src;

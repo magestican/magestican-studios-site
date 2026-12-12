@@ -119,7 +119,14 @@ export const PROPS = Object.freeze({
     
     
   ],
-  mire: [prop('water', 'raft', 480, 358, 540, 512, 150, { float: true })],
+  
+  
+  
+  
+  
+  
+  mire: [prop('water', 'raft', 480, 358, 545.5, 568.3, 150, { float: true, over: 504,
+    deck: [[12, 68], [140, 8], [472, 200], [290, 305]], outline: [[2, 90], [136, 10], [187, 20], [478, 210], [468, 262], [282, 345], [262, 355], [204, 300], [100, 200]] })],
   hall: [
     prop('threads', 'queen-cobweb-threads', 512, 512, 575, 440, 250, { not: 'queen-free', front: true, thin: true }), 
     
