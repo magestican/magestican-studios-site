@@ -4,6 +4,8 @@
 
 
 
+import { stepAside } from './wayMarks.js';
+
 export { RIDE_SPEED } from './walks.js';
 
 export const LIE = Object.freeze({ deg: -14, sy: 0.8 }); 
@@ -39,6 +41,38 @@ export function raftPlace(at, n, pt) {
   const outline = (n.outline ?? []).map(([x, y]) => lie([left + x * s, top + y * s], c));
   return { left, top, w, h, foot: top + h, deck, deckMid: mean(deck), outline,
     seen: { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) } };
+}
+
+
+
+
+
+const logsBox = (place) => {
+  const xs = place.outline.map((p) => p[0]);
+  const ys = place.outline.map((p) => p[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+};
+const onDeck = (fig, place) => inside([(fig[0] + fig[2]) / 2, fig[3]], place.deck);
+
+
+export function withRaft(fig, place) {
+  if (!place?.outline?.length || !onDeck(fig, place)) return fig;
+  const logs = logsBox(place);
+  return [Math.min(fig[0], logs[0]), Math.min(fig[1], logs[1]), Math.max(fig[2], logs[2]), Math.max(fig[3], logs[3])];
+}
+
+
+
+
+
+export function stepAsideRaft(tags, him, place, clear, top, bottom, left, right) {
+  let first = tags.map(([, t, , b]) => [0, (t + b) / 2]);
+  const waiting = place?.outline?.length && !onDeck(him, place);
+  if (waiting) first = stepAside(tags, logsBox(place), clear, top, bottom, left, right);
+  const moved = tags.map(([l, t, r, b], i) => [l + first[i][0], first[i][1] - (b - t) / 2, r + first[i][0], first[i][1] + (b - t) / 2]);
+  
+  return stepAside(moved, withRaft(him, place), clear, top, bottom, left, right, waiting ? [logsBox(place)] : [])
+    .map(([dx, y], i) => [first[i][0] + dx, y]);
 }
 
 

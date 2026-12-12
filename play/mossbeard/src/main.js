@@ -20,7 +20,7 @@ import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
 import { PROPS, drawProps, drawEffects, seenBy, waterBox } from './props.js';
 import { drawCues } from './exitCues.js';
-import { markOf, markHit, stepAside, figureBox, keepInView } from './wayMarks.js';
+import { markOf, markHit, figureBox, keepInView } from './wayMarks.js';
 import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { MOTTO, readsMotto, mottoCard } from './motto.js';
@@ -30,7 +30,7 @@ import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
 import { airAt } from './depth.js';
 import { WALKS, atPoint, where, nearest, route, along, spotFor, exitFor, entry, raftAfter, coversAt, coverClip } from './walks.js';
-import { raftPlace } from './raft.js';
+import { raftPlace, stepAsideRaft } from './raft.js';
 import { RoomLife, Pieces, answerOf } from './life.js';
 import { Lights } from './lights.js';
 import { Ending, journeyRows } from './ending.js';
@@ -501,7 +501,8 @@ function dodgeNames(at) {
   const inView = keepInView(boxes, tags.map((t) => Number(t.dataset.x)), left, right, 12 / unit);
   const kept = boxes.map(([l, t, r, b], i) => [l + inView[i], t, r + inView[i], b]);
   
-  const to = stepAside(kept, figureBox(at.x, at.y, at.k, HEIGHT), 12 / unit, undefined, undefined, left + 12 / unit, right - 12 / unit);
+  
+  const to = stepAsideRaft(kept, figureBox(at.x, at.y, at.k, HEIGHT), s.room === 'mire' ? raft?.place : null, 12 / unit, undefined, undefined, left + 12 / unit, right - 12 / unit);
   tags.forEach((t, i) => {
     const { x, x0, xspan, y0, span } = t.dataset;
     t.style.left = `${((Number(x) + inView[i] + to[i][0] - Number(x0)) / Number(xspan)) * 100}%`;
@@ -522,6 +523,7 @@ function drawRaft() {
   const { n, el } = raft;
   
   const b = raftPlace(p, n, WALKS.mire.pts.raft);
+  raft.place = b; 
   Object.assign(el.style, {
     left: `${(b.left / STAGE_W) * 100}%`,
     top: `${(b.top / STAGE_H) * 100}%`,

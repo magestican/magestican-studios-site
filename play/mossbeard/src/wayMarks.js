@@ -110,13 +110,16 @@ export function dodge(tags, him, clear, top = clear, bottom = STAGE_H - clear) {
 
 
 
-export function stepAside(tags, him, clear, top = clear, bottom = STAGE_H - clear, left = clear, right = STAGE_W - clear) {
+
+
+
+export function stepAside(tags, him, clear, top = clear, bottom = STAGE_H - clear, left = clear, right = STAGE_W - clear, avoid = []) {
   const [hl, ht, hr, hb] = him;
   const mid = (ht + hb) / 2;
   const onHim = ([l, t, r, b]) => !(l >= hr + clear || r <= hl - clear || t >= hb + clear || b <= ht - clear);
   const meets = (a, b) => !(a[0] >= b[2] || b[0] >= a[2] || a[1] >= b[3] || b[1] >= a[3]);
   const out = tags.map(([, t, , b]) => [0, (t + b) / 2]);
-  const placed = tags.filter((tag) => !onHim(tag));
+  const placed = [...avoid, ...tags.filter((tag) => !onHim(tag))];
   let up = ht - clear;
   let down = hb + clear;
   const order = tags.map((_, i) => i).sort((i, j) => Math.abs(out[i][1] - mid) - Math.abs(out[j][1] - mid)).reverse();
