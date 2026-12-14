@@ -385,6 +385,33 @@ export class RoomLife {
 }
 
 
+
+
+
+export const SPELL_PIECES = Object.freeze({ sprout: 'leaf' });
+export function swapRedGreen(px) {
+  for (let i = 0; i < px.length; i += 4) { 
+    const r = px[i];
+    const g = px[i + 1];
+    px[i] = 0.35 * r + 0.3 * g;
+    px[i + 1] = 0.8 * r + 0.1 * g;
+    px[i + 2] = px[i + 2] * 1.1;
+  }
+  return px;
+}
+function greened(doc, im) {
+  const c = doc?.createElement?.('canvas');
+  const x = c?.getContext?.('2d');
+  if (!x) return im;
+  c.width = im.width;
+  c.height = im.height;
+  x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height);
+  swapRedGreen(d.data);
+  x.putImageData(d, 0, 0);
+  return c;
+}
+
 export class Pieces {
   constructor(canvas, newImage, doc) {
     this.canvas = canvas;
@@ -396,7 +423,10 @@ export class Pieces {
     for (const p of Object.keys(PIECES)) {
       if (PIECES[p] === 'dot') continue;
       const im = newImage();
-      im.onload = () => { this.art[p] = im; };
+      im.onload = () => {
+        this.art[p] = im;
+        for (const [d, base] of Object.entries(SPELL_PIECES)) if (base === p) this.art[d] = greened(doc, im);
+      };
       im.src = pieceUrl(p);
     }
   }
@@ -412,6 +442,49 @@ export class Pieces {
       for (let i = 0; i < many; i++) this.puffs.push({ e: { ...e, alpha: Math.min(1, e.alpha * 1.4), box: e.piece === 'leaf' ? [x - 20, y - 10, 40, 20] : e.box }, r: hash(now + i), at: now });
     }
     this.puffs = this.puffs.slice(-8);
+  }
+
+  
+  paintSpell(f) {
+    const { ctx, canvas } = this;
+    if (!ctx) return;
+    const scale = Math.min(globalThis.devicePixelRatio || 1, 1.5);
+    const w = Math.max(2, Math.round(canvas.clientWidth * scale));
+    const h = Math.max(2, Math.round(canvas.clientHeight * scale));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    this.drawSpell(ctx, w / STAGE_W, f);
+  }
+
+  
+  drawSpell(ctx, k, f) {
+    if (!ctx || !f) return;
+    if (f.flare && f.flare.alpha > 0) {
+      this.flares ??= {};
+      const dot = (this.flares[f.flare.rgb] ??= softDot(this.canvas.ownerDocument ?? document, f.flare.rgb, 0.45));
+      if (dot) {
+        const r = f.flare.r * k;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = f.flare.alpha * 0.85;
+        ctx.drawImage(dot, f.flare.x * k - r, f.flare.y * k - r, r * 2, r * 2);
+        ctx.globalAlpha = f.flare.alpha * 0.7; 
+        ctx.drawImage(dot, f.flare.x * k - r * 0.4, f.flare.y * k - r * 0.4, r * 0.8, r * 0.8);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    for (const p of f.pieces) {
+      const im = this.art[p.piece];
+      if (!im) continue;
+      const pw = p.size * k;
+      const ph = (pw * im.height) / im.width;
+      ctx.setTransform(Math.cos(p.turn), Math.sin(p.turn), -Math.sin(p.turn), Math.cos(p.turn), p.x * k, p.y * k);
+      ctx.globalAlpha = p.alpha;
+      ctx.drawImage(im, -pw / 2, -ph / 2, pw, ph);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
   }
 
   

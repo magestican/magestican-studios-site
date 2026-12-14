@@ -25,7 +25,8 @@ import { greyOf } from './hush.js';
 import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.js';
 import { MOTTO, readsMotto, mottoCard } from './motto.js';
 import { HeroSprite, heroFrame, heroBox, camTarget, camStep, glanceAim, glanceSpan, unionSpan, HEIGHT, bowMs, beatsBetween, hatOnMs, wearsHood, tookHat } from './hero.js';
-import { staffLight } from './staffLight.js';
+import { staffLight, flameAt } from './staffLight.js';
+import { spellFx, spellFrame, FX_S, RELEASE_S } from './spells.js';
 import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
 import { airAt } from './depth.js';
@@ -62,6 +63,11 @@ let walk = null;
 let raftAt = null; 
 let castAt = null;
 
+
+let spell = null;
+let heroAt = null;
+let arriveUntil = 0;
+
 let bowAt = null;
 let bowHeard = 0;
 let greeted = loadGreeted(store);
@@ -75,6 +81,7 @@ const TITLE_HERO_X = 560;
 const life = new RoomLife($('life'));
 const titleLife = new RoomLife($('title-life'));
 const pieces = new Pieces($('pieces'), () => document.createElement('img'), document);
+const spellLayer = new Pieces($('spell'), () => document.createElement('img'), document); 
 const titlePieces = new Pieces($('title-lights'), () => document.createElement('img'), document);
 const lights = new Lights(document);
 const hintTier = {};
@@ -176,6 +183,8 @@ function doAct(a) {
     castAt = performance.now();
     const zone = ROOMS_LAYOUT[s.room].hotspots[a.target];
     if (zone) wake(...centre(zone));
+    const fx = spellFx(a, r);
+    if (fx && zone) { spell = { ...fx, zone, room: s.room, at: castAt }; arriveUntil = castAt + 400; }
   }
   if (r.line) say(r.line);
   if (r.spentMemory) say(`spent-${r.spentMemory}`);
@@ -184,6 +193,34 @@ function doAct(a) {
   for (const n of newNotes(held, s.inv)) flyNote(n, a.target);
   if (readsMotto(was.notes, s.notes)) showMotto();
   if (r.ended) setTimeout(showEnd, 2600);
+}
+
+
+
+let spellShown = false;
+function drawSpell(now) {
+  const t = spell ? (now - spell.at) / 1000 : Infinity;
+  if (t > FX_S || spell?.room !== s.room || still || !heroAt) {
+    if (t > FX_S || spell?.room !== s.room) spell = null;
+    if (spellShown) { spellLayer.paintSpell(null); spellShown = false; } 
+    return;
+  }
+  spellShown = true;
+  const [px, py] = flameAt('cast', Math.round(RELEASE_S * 16));
+  const fx = heroAt.left + ((heroAt.flip ? 100 - px : px) / 100) * heroAt.w;
+  const fy = heroAt.top + (py / 100) * heroAt.h;
+  spellLayer.paintSpell(spellFrame(spell.spell, [fx, fy], spell.zone, t, spell.took));
+}
+
+
+function propKeys() {
+  return new Set([...($('props').children ?? []), ...($('props-front').children ?? [])].map((el) => el.getAttribute('src') || el.className));
+}
+function spellMade(before) {
+  if (performance.now() > arriveUntil || still) return;
+  for (const el of [...($('props').children ?? []), ...($('props-front').children ?? [])]) {
+    if (!before.has(el.getAttribute('src') || el.className)) el.classList.add('mb-prop-arrive');
+  }
 }
 
 
@@ -462,6 +499,7 @@ function placeHero() {
   const at = step ?? herePos();
   if (step?.dir) heroDir = step.dir;
   const box = heroBox(at.x, at.y, heroDir, at.k);
+  heroAt = box;
   sprite.draw(heroFrame(a, now), box, STAGE_W, STAGE_H, staffLight(s), airAt(s.room, at.k)); 
   $('hero').style.setProperty('--flip', flipVar(box.flip)); 
   
@@ -621,6 +659,7 @@ function tick() {
     const lit = { ...look, taps: life.tapsAt(now), speaking: saying === 'hush', gone: s.flags.includes('restored') };
     pieces.draw(s.room, now, look, (ctx, k) => lights.draw(ctx, k, s.room, now / 1000, lit));
     moveNpcs(now, look);
+    drawSpell(now);
     drawHelp(help.tick(now, s, !panelKind && $('say').hidden && $('ring').hidden && !walk));
     if (help.full()) for (const g of openGoals(s)) fuller.add(g);
   }
@@ -712,9 +751,11 @@ function render() {
   const things = `${s.room}:${seen.join()}:${shownGuide}:${shut.join()}`; 
   if ($('props').dataset.now !== things) {
     $('props').dataset.now = things;
+    const before = propKeys();
     
     $('props').replaceChildren(...drawCues(s.room, document, STAGE_W, STAGE_H, shownGuide, shutWays()), ...drawProps(s.room, seen, document, STAGE_W, STAGE_H), ...drawEffects(s.room, seen, document, STAGE_W, STAGE_H));
     $('props-front').replaceChildren(...drawProps(s.room, seen, document, STAGE_W, STAGE_H, true));
+    spellMade(before);
     const img = $('props').querySelector?.('.mb-prop-float');
     raft = img ? { el: img, n: PROPS.mire.find((p) => p.float), ring: $('props').querySelector('.mb-prop-water') } : null;
   }
@@ -998,6 +1039,7 @@ function resetStory() {
   if (walk) clearTimeout(walk.timer);
   walk = null;
   castAt = null;
+  spell = null;
   stopBow();
   heroDir = 'right';
   raftAt = null;
