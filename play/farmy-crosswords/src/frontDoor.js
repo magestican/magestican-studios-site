@@ -48,6 +48,11 @@ export function onlyGame(attr) {
 }
 
 
+export function shellName(only, fallback) {
+  return DOOR_NAMES[only] ?? fallback;
+}
+
+
 
 
 

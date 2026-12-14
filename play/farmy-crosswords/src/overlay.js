@@ -14,7 +14,7 @@
 
 
 
-import { COLORS, SIZES, STATES } from '../../../web-engine/words/style.js';
+import { COLORS, SIZES } from '../../../web-engine/words/style.js';
 import { grid, rectAt } from '../../../web-engine/words/layout.js';
 import { DRAG_SLOP } from '../../../web-engine/words/drag.js';
 import { progress, lift, DURATION } from '../../../web-engine/words/motion.js';
@@ -723,13 +723,6 @@ export function help(app, { title, lines, keys }) {
     animating: (now) => app.motion && now - hoverAt < DURATION.hover,
   };
 }
-
-
-export const KEY_LINES = [
-  `${STATES.right.mark} green: the right letter in the right place.`,
-  `${STATES.moved.mark} gold: the right letter somewhere else.`,
-  `${STATES.absent.mark} grey: not in the word.`,
-];
 
 
 

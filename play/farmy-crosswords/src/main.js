@@ -20,6 +20,9 @@ import { localGameName, applyGameName } from '../../../web-engine/i18n/gameNames
 
 
 const GAME_NAME = localGameName('farmy-crosswords');
+
+
+const SHELL_NAME = shellName(onlyGame(document.documentElement.dataset.only), GAME_NAME);
 applyGameName('farmy-crosswords');
 import { initAnalytics, trackEvent } from '../../../web-engine/visits/visits.js';
 import { shareLink } from '../../../web-engine/share/shareInvite.js';
@@ -39,13 +42,13 @@ import { rectAt } from '../../../web-engine/words/layout.js';
 import { progress, lift, DURATION } from '../../../web-engine/words/motion.js';
 import * as paint from './paint.js';
 import { mirror, announce, keysAre } from './a11y.js';
-import { onlyGame, doorRedirect } from './frontDoor.js';
+import { onlyGame, doorRedirect, shellName } from './frontDoor.js';
 import * as home from './home.js';
 import * as wordle from './wordle.js';
 import * as bee from './bee.js';
 import * as connections from './connections.js';
 import * as strands from './strands.js';
-import { picker, help, hints, KEY_LINES } from './overlay.js';
+import { picker, help, hints } from './overlay.js';
 import {
   room as roomPanel, more as morePanel, results as resultsPanel, say as sayPanel,
   length as lengthPanel, nameEditor as namePanel,
@@ -110,7 +113,7 @@ function uiCue(name) {
 
 startVersionChecker({
   versionUrl: './version.json',
-  label: 'A new version of Wordburrow is available.',
+  label: `A new version of ${SHELL_NAME} is available.`,
 });
 
 const MODULES = { wordle, bee, connections, strands };
@@ -1780,7 +1783,7 @@ function openRoom() {
       
       
       
-      shareLink({ link, gameName: GAME_NAME, code: net?.id ? String(net.id).toUpperCase() : null })
+      shareLink({ link, gameName: SHELL_NAME, code: net?.id ? String(net.id).toUpperCase() : null })
         .then((res) => {
           if (res?.via === 'clipboard') {
             roomState.copied = true;
@@ -2065,7 +2068,8 @@ function openHelp() {
       'Play together opens a room: send the link, or read the code out.',
       'You then work the same puzzle between you. Still nothing is timed.',
     ]
-    : [...screen.help, ...(current === 'wordle' ? KEY_LINES : [])];
+    
+    : [...screen.help];
   overlay = help(app, {
     title: current === HOME ? GAME_NAME : GAMES.find((x) => x.id === current).name,
     lines,
@@ -2331,7 +2335,7 @@ wireLiveBadge();
 
 
 
-mountLevelChip(document.querySelector('.studio-bar'), { share: 'Wordburrow' });
+mountLevelChip(document.querySelector('.studio-bar'), { share: SHELL_NAME });
 
 globalThis.__fc = {
   get room() {
