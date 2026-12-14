@@ -272,6 +272,8 @@ button:focus-visible, .mb-keys button:focus { outline: 3px solid var(--gold); ou
 
 .mb-spot-exit[data-dir='up-left'] .mb-exit-tag::before { content: '\2196'; }
 .mb-spot-exit[data-dir='up-right'] .mb-exit-tag::before { content: '\2197'; }
+
+.mb-spot-exit[data-dir='door'] .mb-exit-tag::before { content: none; }
 .mb-exit-tag[data-align='start'] { transform: translate(0, -50%); }
 .mb-exit-tag[data-align='end'] { transform: translate(-100%, -50%); }
 

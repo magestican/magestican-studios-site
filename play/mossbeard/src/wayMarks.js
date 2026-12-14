@@ -49,7 +49,9 @@ function mark(w) {
   
   const align = c.x < STAGE_W / 3 ? 'start' : c.x > (STAGE_W * 2) / 3 ? 'end' : 'mid';
   const x = align === 'start' ? Math.max(c.x - c.w / 2, EDGE) : align === 'end' ? Math.min(c.x + c.w / 2, STAGE_W - EDGE) : c.x;
-  return Object.freeze({ to: w.to, side: w.side, kind: w.kind, dir: zoneOnSide(poly, w.side) ? ARROWS[w.side] : exitDir(poly), x, y, align });
+  
+  const dir = w.kind === 'door' ? 'door' : zoneOnSide(poly, w.side) ? ARROWS[w.side] : exitDir(poly);
+  return Object.freeze({ to: w.to, side: w.side, kind: w.kind, dir, x, y, align });
 }
 
 const MARKS = Object.freeze(Object.fromEntries(WAYS.map((w) => [`${w.from}>${w.to}`, mark(w)])));

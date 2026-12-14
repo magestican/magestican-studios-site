@@ -64,6 +64,7 @@ const ROADS = Object.freeze(WAYS.filter((w) => !WAYS.some((v) => v.from === w.to
 
 
 const BAND = MEDAL_R + 14;
+const OWN = 1.15; 
 const SAMPLE = 4;
 function direction(dx, dy) {
   const a = (Math.atan2(dy, dx) * 180) / Math.PI; 
@@ -86,10 +87,32 @@ function crosses(a, b, box, pad) {
     if (p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
     if (t0 > t1) return false;
   }
-  return true;
+  return [t0, t1]; 
 }
 
-function candidates(id) {
+
+
+
+const PLATE_SHOW = 8;
+function onlyOwnRoad(id, box) {
+  let under = null;
+  for (const r of ROADS) {
+    const hit = crosses(PLACES[r.a], PLACES[r.b], box, 3);
+    if (!hit) continue;
+    if (under || (r.a !== id && r.b !== id)) return null;
+    const len = Math.hypot(PLACES[r.b].px - PLACES[r.a].px, PLACES[r.b].py - PLACES[r.a].py);
+    if (hit[0] * len - MEDAL_R < PLATE_SHOW || (1 - hit[1]) * len - MEDAL_R < PLATE_SHOW) return null;
+    under = `${r.a}-${r.b}`;
+  }
+  return under;
+}
+
+
+export const mid = (box, c) => Math.hypot((box.x0 + box.x1) / 2 - c.px, (box.y0 + box.y1) / 2 - c.py);
+
+export const underIt = (box, c) => box.y0 >= c.py + MEDAL_R && Math.abs((box.x0 + box.x1) / 2 - c.px) <= 6;
+
+function candidates(id, plate = false) {
   const p = PLACES[id];
   const name = ROOM_ART[id].name;
   const shapes = [[twoLines(name), 0]];
@@ -103,14 +126,21 @@ function candidates(id) {
         const box = Object.freeze({ x0, y0, x1: x0 + w, y1: y0 + h });
         const d = near(box, p.px, p.py);
         if (d < CLEAR || d > BAND) continue;
-        if (ROADS.some((r) => crosses(PLACES[r.a], PLACES[r.b], box, 3))) continue;
+        const onRoad = ROADS.some((r) => crosses(PLACES[r.a], PLACES[r.b], box, 3));
+        if (onRoad !== plate) continue;
+        const under = plate ? onlyOwnRoad(id, box) : null;
+        if (plate && !under) continue;
         if (ROOMS.some((q) => near(box, PLACES[q].px, PLACES[q].py) < CLEAR)) continue;
+        
+        
+        
+        if (!underIt(box, p) && ROOMS.some((q) => q !== id && mid(box, PLACES[q]) < mid(box, p) * OWN)) continue;
         
         if (ROOMS.some((q) => { const c = PLACES[q]; return box.x1 > c.px + MEDAL_R - 14 && box.x0 < c.px + MEDAL_R + 2 && box.y1 > c.py - MEDAL_R - 6 && box.y0 < c.py - MEDAL_R + 14; })) continue;
         const { spot, cost } = direction((x0 + box.x1) / 2 - p.px, (y0 + box.y1) / 2 - p.py);
         const anchor = spot === 'left' ? 'end' : spot === 'right' ? 'start' : 'middle';
         const x = anchor === 'end' ? box.x1 - 2 : anchor === 'start' ? x0 + 2 : (x0 + box.x1) / 2;
-        out.push({ cost: cost + extra + (d - CLEAR) / 40, label: Object.freeze({ lines: Object.freeze(lines), spot, anchor, x, y: y0 + 13, box }) });
+        out.push({ cost: cost + extra + (d - CLEAR) / 40, label: Object.freeze({ lines: Object.freeze(lines), spot, anchor, x, y: y0 + 13, box, under }) });
       }
     }
   }
@@ -126,7 +156,7 @@ function candidates(id) {
 const apart = (a, b) => a.x1 + 4 <= b.x0 || b.x1 + 4 <= a.x0 || a.y1 + 4 <= b.y0 || b.y1 + 4 <= a.y0;
 
 function placeLabels() {
-  const options = Object.fromEntries(ROOMS.map((id) => [id, candidates(id)]));
+  const options = Object.fromEntries(ROOMS.map((id) => { const clear = candidates(id); return [id, clear.length ? clear : candidates(id, true)]; }));
   const order = [...ROOMS].sort((a, b) => options[a].length - options[b].length); 
   
   const floor = order.map((id, i) => order.slice(i).reduce((s, o) => s + (options[o][0]?.cost ?? Infinity), 0));

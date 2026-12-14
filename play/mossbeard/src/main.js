@@ -905,8 +905,20 @@ function mapRow() {
   const box = mapBox();
   const root = svg('svg', { viewBox: `0 0 ${box.w} ${box.h}`, class: 'mb-map', role: 'img',
     'aria-label': `${TEXT.mapLabel}. ${TEXT.mapHere.replace('{name}', ROOM_ART[here.id].name)}` });
+  
+  
+  const cuts = Object.fromEntries(Object.values(labels).filter((l) => l.under).map((l) => [l.under, l.box]));
   for (const r of m.roads) {
-    root.append(svg('line', { x1: at[r.a].px, y1: at[r.a].py, x2: at[r.b].px, y2: at[r.b].py, class: `mb-map-road ${r.open ? '' : 'mb-map-shut'}`, 'data-road': `${r.a}-${r.b}` }));
+    const line = svg('line', { x1: at[r.a].px, y1: at[r.a].py, x2: at[r.b].px, y2: at[r.b].py, class: `mb-map-road ${r.open ? '' : 'mb-map-shut'}`, 'data-road': `${r.a}-${r.b}` });
+    const cut = cuts[`${r.a}-${r.b}`];
+    if (cut) {
+      const id = `mb-map-cut-${r.a}-${r.b}`;
+      root.append(svg('mask', { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: box.w, height: box.h },
+        svg('rect', { x: 0, y: 0, width: box.w, height: box.h, fill: '#fff' }),
+        svg('rect', { x: cut.x0 - 3, y: cut.y0 - 3, width: cut.x1 - cut.x0 + 6, height: cut.y1 - cut.y0 + 6, fill: '#000' })));
+      line.setAttribute('mask', `url(#${id})`);
+    }
+    root.append(line);
   }
   for (const p of m.places) {
     const g = svg('g', { class: `mb-map-place ${p.been ? 'mb-map-been' : ''} ${p.here ? 'mb-map-here' : ''} ${p.todo ? 'mb-map-todo' : ''}`, 'data-place': p.id });
@@ -921,6 +933,7 @@ function mapRow() {
     if (p.todo) g.append(svg('path', { d: `M${p.px + MEDAL_R - 6} ${p.py - MEDAL_R - 5} l7 9 l-7 9 l-7 -9 z`, class: 'mb-map-mark' }));
     
     const label = labels[p.id];
+    
     const name = svg('text', { x: label.x, y: label.y, class: 'mb-map-name', style: `text-anchor: ${label.anchor}` });
     label.lines.forEach((line, i) => { const t = svg('tspan', { x: label.x, dy: i ? 16 : 0 }); t.textContent = line; name.append(t); });
     g.append(name);
