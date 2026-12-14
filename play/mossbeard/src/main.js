@@ -26,7 +26,7 @@ import { NOTE_ART, FLIGHT, noteSrc, newNotes, flightFrames } from './noteFlight.
 import { MOTTO, readsMotto, mottoCard } from './motto.js';
 import { HeroSprite, heroFrame, heroBox, camTarget, camStep, glanceAim, glanceSpan, unionSpan, HEIGHT, bowMs, beatsBetween, hatOnMs, wearsHood, tookHat } from './hero.js';
 import { staffLight, flameAt } from './staffLight.js';
-import { spellFx, spellFrame, FX_S, RELEASE_S } from './spells.js';
+import { spellFx, spellFrame, FX_S, RELEASE_S, LAND_S, SPELL_SFX } from './spells.js';
 import { bowsTo, loadGreeted, greet, forgetGreeted } from './bow.js';
 import { blendVars, flipVar } from './blend.js';
 import { airAt } from './depth.js';
@@ -174,13 +174,16 @@ function doAct(a) {
   if (tookHat(was.flags, s.flags)) hatOnAt = performance.now();
   if (s.room !== before) comeIn(before);
   if (!r.ok) help.refused();
-  if (r.sfx) playSfx(r.sfx);
+  
+  
+  if (r.sfx) { if (a.verb === 'cast') setTimeout(() => playSfx(r.sfx), LAND_S * 1000); else playSfx(r.sfx); }
   else if (!r.ok) playMenu('nothing'); 
   if (s.inv.length > had) playMenu('found');
   if (r.spentMemory) playMenu('spend');
   if (a.verb === 'restore' && r.ok) playMenu('restore');
   if (a.verb === 'cast') {
     castAt = performance.now();
+    if (SPELL_SFX[a.spell]) playSfx(SPELL_SFX[a.spell], Math.random, 0.7); 
     const zone = ROOMS_LAYOUT[s.room].hotspots[a.target];
     if (zone) wake(...centre(zone));
     const fx = spellFx(a, r);

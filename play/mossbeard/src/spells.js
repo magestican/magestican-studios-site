@@ -17,6 +17,11 @@ export const LAND_S = RELEASE_S + FLIGHT_S;
 
 export const FX_S = 2.9;
 
+
+
+
+export const SPELL_SFX = Object.freeze({ glim: 'spell_glim', grow: 'spell_grow', mend: 'spell_mend' });
+
 export const SPELL_FX = Object.freeze({
   glim: Object.freeze({ travel: 'glow', land: 'glow', rgb: '255,214,120', motion: 'bloom',
     shows: 'warm light pours from his staff onto it and soft motes of light bloom out of it' }),
