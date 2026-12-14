@@ -45,7 +45,7 @@
   <link rel="canonical" href="https://magesticanstudios.com/play/scribble-slurp/">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#f4ead6">
-  <link rel="stylesheet" href="./src/style.css?v=3caa61f0-20261214T175716Z">
+  <link rel="stylesheet" href="./src/style.css?v=f0fb49b3-20261214T191535Z">
 </head>
 <body>
   <canvas id="board" aria-label="The Big Page"></canvas>
@@ -69,7 +69,9 @@
   <div id="bell" hidden><span>Ding!</span></div>
 
   <section class="screen" id="title">
-    <button class="round sound-btn corner" type="button" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="corner" data-mg-dock>
+    <button class="round sound-btn" type="button" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
     <h1>Scribble<br>Slurp</h1>
     <p class="sub">Paint a secret picture. Then slurp everyone else's!</p>
     <button class="big" id="play-btn" type="button">Play<small id="play-sub"></small></button>
@@ -128,8 +130,8 @@
   </section>
 
   
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=3caa61f0-20261214T175716Z"></script>
-  <script type="module" src="./src/main.js?v=3caa61f0-20261214T175716Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=3caa61f0-20261214T175716Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=f0fb49b3-20261214T191535Z"></script>
+  <script type="module" src="./src/main.js?v=f0fb49b3-20261214T191535Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=f0fb49b3-20261214T191535Z"></script>
 </body>
 </html>
