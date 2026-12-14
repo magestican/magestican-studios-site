@@ -29,14 +29,14 @@ import { STRINGS, stringsFor, fill } from './strings.js';
 import { gameLang } from '../../../web-engine/i18n/gameNames.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
-import { cueFor, pieceCue, createCuePlayer, menuCue, MENU_CUES, MUSIC_TRACKS, followSound, followTrack, musicFor } from './sound.js';
+import { cueFor, fightCues, pieceCue, createCuePlayer, menuCue, MENU_CUES, MUSIC_TRACKS, followSound, followTrack, musicFor } from './sound.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import {
   PRIZES, PRIZE_LEVEL, SAVE_KEY, readProgress, createTally, tallyEvent, prizesFrom, nextPrize, finishMatch,
 } from './progress.js';
 
 
-const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), ['move', 'turn', 'lock', 'rise', 'clear', 'chain2', 'chain3', 'chain4', 'light', 'heavy', 'clash', 'hit', 'squeeze', 'ko', 'start', 'win', 'lose', 'twistSign', 'breeze', 'tide', 'firefly', 'melt', 'wheel', 'star', 'jar', 'mega', 'pal'], { move: 4, turn: 4, lock: 4, rise: 3, clear: 3, chain2: 3, chain3: 3, chain4: 3, light: 3, heavy: 3, clash: 3, hit: 3, squeeze: 2, ko: 2, start: 2, twistSign: 2, breeze: 2, tide: 2, firefly: 2, melt: 2, wheel: 2, star: 3, jar: 2, mega: 2, pal: 3 });
+const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), ['move', 'turn', 'lock', 'rise', 'clear', 'chain2', 'chain3', 'chain4', 'light', 'heavy', 'clash', 'hit', 'squeeze', 'ko', 'start', 'win', 'lose', 'twistSign', 'breeze', 'tide', 'firefly', 'melt', 'wheel', 'star', 'jar', 'mega', 'pal', 'dizzy', 'cheer'], { move: 4, turn: 4, lock: 4, rise: 3, clear: 3, chain2: 3, chain3: 3, chain4: 3, light: 3, heavy: 3, clash: 3, hit: 3, squeeze: 2, ko: 2, start: 2, twistSign: 2, breeze: 2, tide: 2, firefly: 2, melt: 2, wheel: 2, star: 3, jar: 2, mega: 2, pal: 3, dizzy: 2, cheer: 2 });
 
 const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES);
 
@@ -240,6 +240,8 @@ const FX_WORDS = {
 function stage(events) {
   for (const e of events) {
     playCue(cueFor(e, mine));
+    
+    for (const f of fightCues(e)) { const d = duel; setTimeout(() => { if (duel === d && screen === 'match') playCue(f.cue); }, f.afterMs); }
     if (tally && mine !== null) tallyEvent(tally, e, mine);
     fx.on(e, duel.view, FX_WORDS);
     fxSeen[e.type] = (fxSeen[e.type] ?? 0) + 1;

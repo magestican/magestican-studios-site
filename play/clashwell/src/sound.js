@@ -105,6 +105,19 @@ export function cueFor(e, mine) {
 }
 
 
+
+
+
+
+export const FIGHT_CUES = Object.freeze(['dizzy', 'cheer']);
+
+
+export function fightCues(e) {
+  if (e.type !== 'round' || e.winner === null || e.winner === undefined) return [];
+  return [{ cue: 'dizzy', afterMs: 450 }, { cue: 'cheer', afterMs: 750 }];
+}
+
+
 export function pieceCue(before, after) {
   if (!before || !after) return null;
   if (after.rot !== before.rot) return 'turn';
