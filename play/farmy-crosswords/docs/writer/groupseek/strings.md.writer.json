@@ -1,0 +1,30 @@
+{
+  "path": "strings.md",
+  "kind": "ui-microcopy",
+  "passed": true,
+  "stopped_at": "",
+  "tiers_run": [
+    "macro",
+    "meso",
+    "micro",
+    "tech"
+  ],
+  "counts": {
+    "E": 0,
+    "W": 0,
+    "I": 0
+  },
+  "metrics": {
+    "strings": 10,
+    "words": 87,
+    "roles": {
+      "heading": 1,
+      "instruction": 8,
+      "name": 1
+    }
+  },
+  "findings": [],
+  "sha256": "7889efd99dc6390a5de2efd42ca4482d87a7b59c61b88a569407197e8ff55b61",
+  "rules_version": "2026-10-28.1",
+  "brief": "brief.md"
+}

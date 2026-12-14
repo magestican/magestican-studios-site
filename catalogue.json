@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "af72d53f-20261214T081359Z",
+ "buildId": "910ae5e6-20261214T090630Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -196,7 +196,7 @@
    "ageNote": null,
    "order": 5,
    "addedAt": "2026-09-04",
-   "bytes": 331835
+   "bytes": 335269
   },
   {
    "id": "farmy-chess",
@@ -1129,8 +1129,8 @@
    "id": "farmy-five",
    "statsId": "farmy-five",
    "title": "Guesswise",
-   "tagline": "Six guesses at a five-letter farm word.",
-   "description": "A free word game: six guesses at a five-letter farm word. Sixty-five puzzles, large high-contrast letters, no timer and no account.",
+   "tagline": "Six guesses at a five-letter word, 227 of them.",
+   "description": "Six guesses at a five-letter word, in letters you can read across the room, with no clock anywhere near them. 227 words, and none of them locked.",
    "dir": "play/guesswise",
    "path": "play/guesswise/index.html",
    "query": "",
@@ -1155,14 +1155,14 @@
    "ageNote": null,
    "order": 38,
    "addedAt": "2026-09-21",
-   "bytes": 8094
+   "bytes": 8244
   },
   {
    "id": "farmy-hive",
    "statsId": "farmy-hive",
    "title": "Combword",
-   "tagline": "Seven letters, the middle one compulsory.",
-   "description": "A free word game: seven letters, the middle one compulsory, 53 hives and 3,949 words. Large high-contrast type, no timer, no account.",
+   "tagline": "Seven letters, the middle one compulsory, 53 hives.",
+   "description": "Seven letters, the middle one compulsory, and as long as you like to find the words in them. Fifty-three hives, 1,338 words.",
    "dir": "play/combword",
    "path": "play/combword/index.html",
    "query": "",
@@ -1187,14 +1187,14 @@
    "ageNote": null,
    "order": 39,
    "addedAt": "2026-09-21",
-   "bytes": 8092
+   "bytes": 8127
   },
   {
    "id": "farmy-herds",
    "statsId": "farmy-herds",
    "title": "Groupseek",
-   "tagline": "Sixteen words, four secret groups, four mistakes.",
-   "description": "A free puzzle: sixteen words, four secret groups, four mistakes. Fifty-two sets in large high-contrast type, no timer, no account.",
+   "tagline": "Sixteen words, four secret groups, 90 sets.",
+   "description": "Sixteen words, four secret groups of four, and four mistakes to spend finding them. 90 sets, none of them locked. There is no timer anywhere in the game.",
    "dir": "play/groupseek",
    "path": "play/groupseek/index.html",
    "query": "",
@@ -1219,14 +1219,14 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-09-21",
-   "bytes": 8093
+   "bytes": 8284
   },
   {
    "id": "farmy-furrows",
    "statsId": "farmy-furrows",
    "title": "Gridseek",
-   "tagline": "Every letter belongs to a word, plus a spangram.",
-   "description": "A free themed word search: every letter of the six by eight grid belongs to a word, plus a spangram. Fifty-three grids, no timer, no account.",
+   "tagline": "A themed grid where every letter belongs to a word, 96 grids.",
+   "description": "A grid with a theme, where every letter belongs to a word - and you draw the words with your hand. 96 grids, 788 words. There is no timer anywhere in the game.",
    "dir": "play/gridseek",
    "path": "play/gridseek/index.html",
    "query": "",
@@ -1251,7 +1251,7 @@
    "ageNote": null,
    "order": 41,
    "addedAt": "2026-09-21",
-   "bytes": 8144
+   "bytes": 8316
   }
  ]
 }

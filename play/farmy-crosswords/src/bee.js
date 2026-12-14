@@ -40,9 +40,10 @@
 
 
 
+import { COPY, fill } from './copy.js';
 import { COLORS, SIZES } from '../../../web-engine/words/style.js';
 import {
-  scoreWord, isPangram, rejectReason, rankFor, hintGrid, MIN_LENGTH,
+  scoreWord, isPangram, rejectReason, rankFor, hintGrid,
 } from '../../../web-engine/words/beeRules.js';
 import { BEE_PUZZLES } from '../../../web-engine/words/data/beePuzzles.js';
 import { describeBee } from '../../../web-engine/words/describe.js';
@@ -731,15 +732,7 @@ export function create(app, index) {
       || now - hoverAt < DURATION.hover
       || now - pressAt < DURATION.press
     ),
-    keys: `Tap the letters, or drag across them, or type. Enter submits. Every word needs the middle letter, ${puzzle.centre}. Press Hints to see what is left.`,
-    help: [
-      `Make words of ${MIN_LENGTH} letters or more from the seven letters.`,
-      `Every word must use the middle letter, ${puzzle.centre}.`,
-      'Any order, letters can repeat, and there is no path to follow.',
-      'A word using all seven letters is a pangram, worth seven extra points.',
-      'Tap the letters to spell a word. Dragging across them is a shortcut, and a keyboard works too.',
-      'Press Hints to see how many words are left, by first letter and length.',
-      'Press and hold a word you have found to see it in full and hear who found it.',
-    ],
+    keys: COPY.bee.keys,
+    help: COPY.bee.help.map((line) => fill(line, { centre: puzzle.centre })),
   };
 }

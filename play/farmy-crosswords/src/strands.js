@@ -24,6 +24,7 @@
 
 
 
+import { COPY } from './copy.js';
 import { COLORS, SIZES, STATES } from '../../../web-engine/words/style.js';
 import {
   adjacent, themeWordAt, play, hintCells, wordAt, rowOf, colOf,
@@ -660,15 +661,8 @@ export function create(app, index) {
       || now - pressAt < DURATION.press
       || lit.length > 0
     )),
-    keys: 'Drag across letters that touch to spell a theme word, or type it and press Enter.',
-    help: [
-      'Every letter on the board belongs to one word about the theme.',
-      'Drag across letters that touch - corners count - to spell one.',
-      'Drag back over the last letter to rub it out.',
-      'You can also type a word and press Enter.',
-      'The spangram names the theme and crosses the whole board.',
-      `Find ${WORDS_PER_HINT} other words of ${MIN_BONUS_LENGTH} letters or more to earn a hint.`,
-    ],
+    keys: COPY.strands.keys,
+    help: COPY.strands.help,
     
     
     

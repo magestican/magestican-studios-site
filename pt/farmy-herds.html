@@ -164,7 +164,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="/styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -213,7 +213,7 @@
     <p>Os quatro grupos são ordenados pela dificuldade pretendida, e essa ordem define a cor de cada faixa e o selo de forma nela, então o grupo mais fácil e o mais difícil se distinguem por mais do que um tom.</p>
 
     <h2>“One away” (faltou um), que é a alma do jogo</h2>
-    <p>Um palpite errado que tem exatamente três membros de um grupo é <strong>avisado</strong> de que faltou um. Isso importa mais do que parece: sem isso, todo palpite errado é o mesmo palpite errado, o quebra-cabeça não te dá nada para subir, e quatro erros se vão sem nada aprendido entre eles. O detalhe que uma primeira versão sempre deixa passar é estar a um de um grupo que você não estava mirando, o que conta do mesmo jeito.</p>
+    <p>Um palpite errado com exatamente três membros de um grupo recebe o aviso de que está a uma. Isso importa mais do que parece: sem ele, todo palpite errado é o mesmo palpite errado, o quebra-cabeça não te dá onde se apoiar e os quatro erros acabam sem nada aprendido no meio. O que uma primeira versão sempre esquece é estar a uma de um grupo que você não mirava, e isso conta do mesmo jeito.</p>
 
     <h2>O tabuleiro é o mesmo em todas as telas</h2>
     <p>O embaralhamento é calculado a partir do número do quebra-cabeça, e não ao acaso, então o conjunto 12 fica idêntico no seu notebook e no celular de outra pessoa. É isso que faz de “a que começa com HAY, no canto superior esquerdo” uma frase que vale a pena dizer em voz alta - e é o que permite que duas pessoas numa sala falem de um tabuleiro sem precisar se inclinar para apontar.</p>
@@ -228,27 +228,27 @@
     <ul>
       <li><strong>Nada é dito só com cor.</strong> Cada grupo resolvido tem um selo de forma além da cor, e o contador de erros são quatro caixas que você pode contar, e não um número para ler.</li>
       <li><strong>O texto atinge contraste AAA, não AA.</strong> 7:1 em vez de 4,5:1, tinta escura sobre creme quente em vez de preto no branco.</li>
-      <li><strong>Nada é menor que 18 pixels</strong> e nada em que você possa tocar é menor que 48 por 48. Dezesseis peças de palavras formam a tela mais cheia do jogo, e ela ainda respeita esse mínimo.</li>
-      <li><strong>Não há cronômetro</strong> nem sequência que uma semana mais lenta possa quebrar.</li>
+      <li><strong>Nada é menor que 18 pixels e nada que você possa tocar é menor que 48 por 48.</strong> Dezesseis peças de palavras é a tela mais cheia do jogo, e mesmo assim ela respeita esse mínimo.</li>
+      <li>Não há relógio em nenhuma parte do jogo.</li>
       <li><strong>Nada se mexe a menos que você peça.</strong> As transições duram 120 milissegundos e são desligadas se o seu navegador indicar que você prefere movimento reduzido.</li>
     </ul>
 
     <h2>Jogue com alguém</h2>
     <p>Aperte <strong>Play together</strong> e você ganha uma sala: as mesmas dezesseis palavras, um tabuleiro compartilhado, e cada seleção e grupo resolvido aparecendo nas duas telas. Mande o link ou leia em voz alta o código de seis caracteres - ele não tem O, I, L, S, Z, B, 0, 1 nem 5, justamente para sobreviver a ser ditado por telefone. Quatro erros entre duas pessoas é uma conversa, não uma corrida.</p>
 
-    <h2>Sem conta, sem login, nada guardado</h2>
-    <p>Seu progresso fica no seu próprio navegador e não vai para nenhum outro lugar. Não há login nem download, e jogar sozinho não faz nenhuma chamada de rede depois que a página carregou. Jogar junto conecta os dois navegadores diretamente um ao outro: as jogadas vão ponto a ponto, não há servidor de jogo e a sala deixa de existir no momento em que você fecha a aba.</p>
+    <h2>Sem conta, nada para baixar</h2>
+    <p>Seu progresso fica no seu próprio navegador. Se você entrar na página <a href="/you.html">Seus jogos</a>, ele te acompanha nos outros aparelhos, e você pode apagá-lo lá quando quiser. Jogar junto liga os dois navegadores diretamente: as jogadas vão de um para o outro, não há servidor de jogo e a sala deixa de existir assim que você fecha a aba.</p>
 
-    <h2>Os outros três jogos</h2>
-    <p>Groupseek: Grupos de Palavras é um dos quatro jogos de palavras em inglês do <a href="/pt/farmy-crosswords.html">Wordburrow: Palavras Cruzadas</a>, e eles compartilham a mesma página, o mesmo estilo e a mesma sala Play together.</p>
+    <h2>Mais três jogos de palavras</h2>
+    <p>Groupseek: Grupos de Palavras tem três jogos irmãos do mesmo estúdio, cada um com sua própria página, seu próprio endereço para jogar e sua própria sala.</p>
     <ul>
-      <li><a href="/pt/farmy-five.html">Guesswise: Adivinhe a Palavra</a> - seis tentativas para uma palavra de cinco letras, 65 delas.</li>
+      <li><a href="/pt/farmy-five.html">Guesswise: Adivinhe a Palavra</a> - seis palpites para uma palavra de cinco letras, 227 delas.</li>
       <li><a href="/pt/farmy-hive.html">Combword: Colmeia de Letras</a> - sete letras, a do meio obrigatória, 53 colmeias.</li>
-      <li><a href="/pt/farmy-furrows.html">Gridseek: Caça-Palavras</a> - uma grade temática em que cada letra pertence a uma palavra, 53 delas.</li>
+      <li><a href="/pt/farmy-furrows.html">Gridseek: Caça-Palavras</a> - uma grade com tema onde cada letra pertence a uma palavra, 96 grades.</li>
     </ul>
 
     <h2>Alguém jogou em vídeo</h2>
-    <p>Amelia, que apresenta o canal do estúdio, joga todos de uma vez e não é paga para falar bem deles. Ela coloca BUTTER na gaveta da cozinha, recebe um “one away” e descobre que é um feijão (butter bean). <a href="https://youtu.be/ANQwx9kIogk?t=65">Assista no YouTube &rarr;</a></p>
+    <p>Amelia, que apresenta o canal do estúdio, joga todos de uma vez e não é paga para elogiá-los. Ela põe BUTTER na gaveta da cozinha, ouve que está a uma e descobre que é um feijão. <a href="https://youtu.be/ANQwx9kIogk?t=65">Veja no YouTube</a>.</p>
 
     <p><a class="cta" href="/play/groupseek/?lang=pt">Jogar Groupseek: Grupos de Palavras &rarr;</a></p>
     
@@ -276,7 +276,7 @@
     <nav class="mg-network" aria-label="Sites da Magestican Studios"><a href="/sites.html">Todos os nossos sites</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -288,8 +288,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
   <p class="lang-note">Esta página está em português. Os jogos em si estão em inglês; xadrez, damas e ludo quase não têm texto.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>

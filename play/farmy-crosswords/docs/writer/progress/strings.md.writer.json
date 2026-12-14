@@ -15,19 +15,19 @@
     "I": 0
   },
   "metrics": {
-    "strings": 30,
-    "words": 141,
+    "strings": 18,
+    "words": 80,
     "roles": {
       "button": 1,
       "heading": 2,
-      "instruction": 14,
+      "instruction": 8,
       "toast": 1,
-      "label": 4,
-      "name": 8
+      "label": 3,
+      "name": 3
     }
   },
   "findings": [],
-  "sha256": "f5d58fb0b4ba268ab4ea5a15ff9e8d02ca8ef8b0db20eae9d6549165043ce00c",
+  "sha256": "44ed4480dc5d4cc9f27e1f5646f45780e2302a7cac3277343d9d55e12eb52cf5",
   "rules_version": "2026-10-28.1",
   "brief": "brief.md"
 }

@@ -10,6 +10,7 @@
 
 
 
+import { COPY } from './copy.js';
 import { COLORS, SIZES } from '../../../web-engine/words/style.js';
 import {
   keyboardState, rejectReason, play, verdict, MAX_GUESSES, WORD_LENGTH,
@@ -493,14 +494,7 @@ export function create(app, index) {
       || now - hoverAt < DURATION.hover
       || now - pressAt < DURATION.press
     ),
-    keys: 'Type a five letter word and press Enter. Backspace deletes.',
-    help: [
-      'Guess the five-letter word in six tries.',
-      'A green tile with a square is the right letter in the right place.',
-      'A gold tile with a diamond is the right letter somewhere else.',
-      'A grey tile with a cross is a letter that is not in the word.',
-      'Hint buys the next letter you do not know. Two a puzzle, and each one costs points.',
-      'There is no clock, and no streak to lose.',
-    ],
+    keys: COPY.wordle.keys,
+    help: COPY.wordle.help,
   };
 }

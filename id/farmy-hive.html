@@ -164,7 +164,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="/styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -211,11 +211,11 @@
     <h2>Cara bermainnya</h2>
     <p>Tujuh huruf berada dalam sebuah sarang dengan satu huruf di tengahnya. Setiap kata yang kamu buat harus memakai huruf tengah itu dan minimal empat huruf panjangnya; huruf boleh dipakai berkali-kali sesuka hati. Kata empat huruf mendapat satu poin, kata yang lebih panjang mendapat poin sebanyak panjangnya, dan pangram - kata yang memakai semua tujuh huruf - mendapat poin sepanjang katanya ditambah tujuh lagi. Setiap sarang punya minimal satu pangram.</p>
     <p>Delapan peringkat berjalan dari Sprout sampai Best in Show, lewat Seedling, Picker, Farmhand, Grower, Harvester, dan Prize Marrow. Semuanya berupa persentase dari nilai maksimum sarang itu sendiri, jadi Harvester berarti usaha yang sama besarnya baik di set yang mudah maupun yang sulit.</p>
-    <p>Setiap sarang punya daftar jawabannya sendiri, bukan mengandalkan kamus umum, jadi tidak ada kata yang kamu ketik ditolak oleh daftar kata yang tidak sesuai dengan teka-teki tempatnya berada.</p>
+    <p>Setiap sarang punya daftar kata sendiri untuk ditemukan, dan daftar itulah hitungan yang kamu kejar. Game ini juga mengenal 18,024 kata bahasa Inggris lain, jadi kata sungguhan yang tidak ada di daftar tetap mendapat poin dan tampil sebagai plus di samping hitungan.</p>
 
     <h2>Petunjuk yang menghitung apa yang belum ditemukan</h2>
-    <p>"Found 4 of 60" cuma memberitahumu ada lima puluh enam kata lagi tanpa memberi tahu apa pun tentang kata-kata itu. Tabel <strong>Hints</strong> membuka grid yang dikenal semua pemain Combword: Rangkai Kata: berapa banyak kata yang masih perlu kamu temukan untuk setiap huruf awal dan setiap panjang kata, berapa yang dimulai dengan setiap pasangan dua huruf, dan berapa pangram yang masih tersisa.</p>
-    <p>Ia menghitung apa yang <strong>masih tersisa</strong>, bukan totalnya, dan itulah yang membuatnya tetap berguna satu jam kemudian - tabel total berhenti menjadi petunjuk begitu kamu sudah menemukan sesuatu. Ini memberimu bentuk jawabannya, bukan jawabannya langsung.</p>
+    <p>"Ketemu 4 dari 60" memberitahumu ada lima puluh enam kata dan tidak ada lagi tentang kata-kata itu. Tabel petunjuk membuka kisi yang dikenal setiap pemain Combword: Rangkai Kata: berapa kata yang masih harus kamu temukan per huruf awal dan per panjang, berapa yang diawali tiap pasangan dua huruf, dan berapa pangram yang masih tersisa.</p>
+    <p>Tabel petunjuk Combword: Rangkai Kata menghitung kata yang masih tersisa di sarang, bukan totalnya, sehingga tetap berguna setelah satu jam - tabel total berhenti menjadi petunjuk begitu kamu menemukan satu kata. Tabel itu menunjukkan bentuk kata yang masih harus kamu temukan dan tidak pernah katanya sendiri.</p>
 
     <h2>Lima puluh tiga sarang, 1.338 kata</h2>
     <p>Ada sarang pilihan hari ini yang berputar di seluruh kumpulan sarang, tapi tidak ada yang terkunci dan tidak ada yang kedaluwarsa. Kelima puluh tiga sarang ada dalam sebuah dropdown di layar yang sama, jadi sarang yang kamu tinggalkan bulan Maret masih ada di bulan September lengkap dengan kata-kata yang sudah kamu temukan.</p>
@@ -225,29 +225,29 @@
 
     <h2>Dibuat untuk mata yang tidak lagi berusia dua puluh</h2>
     <ul>
-      <li><strong>Tidak ada yang lebih kecil dari 18 piksel</strong> dan tidak ada yang bisa ditekan lebih kecil dari 48 kali 48. Huruf-huruf sarangnya jauh lebih besar dari itu.</li>
+      <li><strong>Tidak ada yang lebih kecil dari 18 piksel dan tidak ada tombol yang lebih kecil dari 48 kali 48.</strong> Huruf-huruf di sarang jauh lebih besar dari itu.</li>
       <li><strong>Teksnya lolos kontras AAA, bukan sekadar AA.</strong> 7:1, bukan 4.5:1, tinta gelap di atas warna krem hangat bukan hitam di atas putih, yang mengurangi kesilauan.</li>
       <li><strong>Tidak ada apa pun yang hanya disampaikan lewat warna.</strong> Pangram di daftar temuanmu berwarna kuning keemasan dan diberi tanda, jadi tetap terlihat istimewa meski kuning keemasan dan krem terlihat sama bagimu.</li>
-      <li><strong>Tidak ada timer</strong> di bagian mana pun dari game ini, dan tidak ada streak yang bisa hancur karena minggu yang lambat.</li>
+      <li>Tidak ada pengatur waktu di bagian mana pun dari game ini.</li>
       <li><strong>Tidak ada yang bergerak kecuali kamu memintanya.</strong> Transisi berlangsung 120 milidetik dan dimatikan jika browsermu mengatur preferensi gerakan yang dikurangi.</li>
     </ul>
 
     <h2>Main bareng orang lain</h2>
     <p>Tekan <strong>Play together</strong> dan kamu akan mendapat sebuah room: sarang yang sama, satu daftar temuan bersama, dan setiap kata yang ditemukan salah satu dari kalian muncul di kedua layar. Kirim link-nya, atau sebutkan kode enam karakternya - kode ini tidak memakai huruf O, I, L, S, Z, B, angka 0, 1, atau 5, justru supaya tetap jelas saat disebutkan lewat telepon. Dua orang jarang menemukan kata yang sama persis dalam satu sarang, dan itulah yang membuat game ini paling seru dimainkan berdua dari keempat game kata yang ada.</p>
 
-    <h2>Tanpa akun, tanpa masuk, tidak ada yang disimpan</h2>
-    <p>Progresmu tersimpan di browsermu sendiri dan tidak pergi ke mana pun. Tidak ada login dan tidak ada download, dan bermain sendirian tidak membuat panggilan jaringan sama sekali setelah halaman dimuat. Bermain bersama menghubungkan dua browser langsung satu sama lain: kata-katanya berjalan peer to peer, tidak ada server game, dan room itu berhenti ada begitu kamu menutup tab.</p>
+    <h2>Tanpa akun, tanpa unduhan</h2>
+    <p>Kemajuanmu tersimpan di browsermu sendiri. Jika kamu masuk di halaman <a href="/you.html">Game kamu</a>, kemajuan itu ikut ke perangkatmu yang lain, dan kamu bisa menghapusnya di sana kapan saja. Bermain bersama menghubungkan dua browser langsung satu sama lain: kata-kata berpindah dari satu ke yang lain, tidak ada server game, dan ruangnya hilang begitu kamu menutup tab.</p>
 
-    <h2>Tiga game lainnya</h2>
-    <p>Combword: Rangkai Kata adalah salah satu dari empat game kata di <a href="/id/farmy-crosswords.html">Wordburrow: Teka-Teki Silang</a>, dan semuanya berbagi satu halaman, satu gaya, dan satu room Play together yang sama.</p>
+    <h2>Tiga game kata lagi</h2>
+    <p>Combword: Rangkai Kata punya tiga game saudara dari studio yang sama, masing-masing dengan halaman sendiri, alamat main sendiri, dan ruang sendiri.</p>
     <ul>
-      <li><a href="/id/farmy-five.html">Guesswise: Tebak Kata</a> - enam tebakan untuk kata lima huruf, 65 buah.</li>
+      <li><a href="/id/farmy-five.html">Guesswise: Tebak Kata</a> - enam tebakan untuk kata lima huruf, 227 kata.</li>
       <li><a href="/id/farmy-herds.html">Groupseek: Kelompok Kata</a> - enam belas kata, empat kelompok rahasia, 90 set.</li>
-      <li><a href="/id/farmy-furrows.html">Gridseek: Cari Kata</a> - grid bertema di mana setiap huruf adalah bagian dari sebuah kata, 53 buah.</li>
+      <li><a href="/id/farmy-furrows.html">Gridseek: Cari Kata</a> - kisi bertema di mana setiap huruf termasuk dalam sebuah kata, 96 kisi.</li>
     </ul>
 
     <h2>Ada yang memainkannya di depan kamera</h2>
-    <p>Amelia, yang menjadi wajah kanal studio ini, memainkan semuanya dalam satu sesi dan tidak dibayar untuk bersikap baik soal itu. Sebuah game bertema peternakan malah memberitahunya bahwa FOWL bukan kata yang valid. Pangramnya adalah WALLFLOWER. <a href="https://youtu.be/ANQwx9kIogk?t=127">Tonton di YouTube &rarr;</a></p>
+    <p>Amelia, wajah kanal studio ini, memainkan semuanya sekali duduk dan tidak dibayar untuk memuji. Sebuah game pertanian bilang padanya FOWL bukan kata. Pangramnya WALLFLOWER. <a href="https://youtu.be/ANQwx9kIogk?t=127">Tonton di YouTube</a>.</p>
 
     <p><a class="cta" href="/play/combword/?lang=id">Mainkan Combword: Rangkai Kata &rarr;</a></p>
     
@@ -275,7 +275,7 @@
     <nav class="mg-network" aria-label="Situs Magestican Studios"><a href="/sites.html">Semua situs kami</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -287,8 +287,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
   <p class="lang-note">Halaman ini berbahasa Indonesia. Gimnya sendiri berbahasa Inggris; catur, dam, dan ludo hampir tidak memiliki teks.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>

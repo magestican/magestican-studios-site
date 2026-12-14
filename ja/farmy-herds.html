@@ -164,7 +164,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="/styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -213,7 +213,7 @@
     <p>4つのグループは想定される難易度順に並んでおり、その順番が各帯の色と形のバッジを決めます。そのため最も簡単なグループと最も難しいグループは色相だけでなく他の要素でも区別できます。</p>
 
     <h2>「あと一歩」がこのゲームの醍醐味</h2>
-    <p>あるグループのメンバーをちょうど3つ含む誤答には、「あと一歩」だと<strong>知らされます</strong>。これは見た目以上に重要です。これがないと、すべての誤答が同じ誤答になり、パズルに上達の手がかりがなくなり、4回のミスが何も学ばないまま消費されてしまいます。最初のバージョンでよく見落とされる点は、狙っていなかったグループに対しても「あと一歩」が同じように成立することです。</p>
+    <p>ひとつのグループのメンバーをちょうど3つ含む不正解には「あと1つ」と伝えられます。これは見た目以上に大切です。これがなければ不正解はどれも同じ不正解になり、パズルには手がかりがなく、4回のミスは何も学ばないまま消えてしまいます。最初の版がいつも見落とすのは、狙っていなかったグループに対して「あと1つ」になる場合で、それも同じく数えられます。</p>
 
     <h2>ボードはどの画面でも同じ</h2>
     <p>配置はランダムではなくパズル番号から決まるため、セット12はあなたのノートPCでも他の人のスマホでも同じ配置になります。だからこそ「左上のHAYで始まるやつ」という言葉が意味を持ち、ルーム内の2人が指をさして寄り添わなくても1つのボードについて話し合えるのです。</p>
@@ -228,27 +228,27 @@
     <ul>
       <li><strong>色だけで情報を伝えることはありません。</strong>解決済みの各グループには色だけでなく形のバッジも付き、ミスカウンターは数字ではなく数えられる4つのボックスです。</li>
       <li><strong>文字はAA基準ではなくAAA基準のコントラストを満たします。</strong>4.5:1ではなく7:1、白黒ではなく暖かいクリーム色に濃いインク色です。</li>
-      <li><strong>18ピクセル未満の文字はありません。</strong>押せる要素も48×48未満のものはありません。16個の単語タイルはゲーム内で最も密度の高い画面ですが、それでもこの基準を守っています。</li>
-      <li><strong>タイマーはありません。</strong>忙しい週に途切れてしまう連続記録もありません。</li>
+      <li><strong>18ピクセルより小さいものはなく、押せるものはすべて48×48以上です。</strong>16枚の単語タイルはゲームでいちばん混み合う画面ですが、それでもこの下限を守っています。</li>
+      <li>ゲームのどこにもタイマーはありません。</li>
       <li><strong>操作しない限り何も動きません。</strong>トランジションは120ミリ秒で、ブラウザで「アニメーションを減らす」設定にしている場合はオフになります。</li>
     </ul>
 
     <h2>誰かと一緒にプレイ</h2>
     <p><strong>一緒にプレイ</strong>を押すとルームが作られます: 同じ16個の単語、1つの共有ボードで、選択や解決済みのグループが両方の画面に表示されます。リンクを送るか、6文字のコードを声で伝えましょう - O、I、L、S、Z、B、0、1、5は含まれないので、電話で伝えても間違いにくくなっています。2人で4回のミスを分け合うのは競争ではなく会話です。</p>
 
-    <h2>アカウント不要、ログイン不要、何も保存されません</h2>
-    <p>進行状況は自分のブラウザだけに保存され、他には送信されません。ログインもダウンロードも不要で、一人でプレイする場合はページ読み込み後に通信は一切発生しません。一緒にプレイする場合は2つのブラウザが直接つながります。操作はピアツーピアで伝わり、ゲームサーバーはなく、タブを閉じた瞬間にルームは消えます。</p>
+    <h2>アカウント不要、ダウンロード不要</h2>
+    <p>進み具合はあなたのブラウザの中にあります。<a href="/you.html">あなたのゲーム</a>ページでサインインすると、ほかの端末にも引き継がれ、そこでいつでも消せます。いっしょに遊ぶと2つのブラウザが直接つながります。手は端末から端末へ直接届き、ゲームサーバーはなく、タブを閉じた瞬間に部屋は消えます。</p>
 
-    <h2>他の3つのゲーム</h2>
-    <p>Groupseek 仲間分けは<a href="/ja/farmy-crosswords.html">Wordburrow クロスワード</a>の4つのワードゲームの1つで、同じページ、同じスタイル、同じ「一緒にプレイ」ルームを共有しています。</p>
+    <h2>ほかに3つの言葉ゲーム</h2>
+    <p>Groupseek 仲間分けには同じスタジオの姉妹ゲームが3つあり、それぞれに専用のページ、専用のプレイアドレス、専用の部屋があります。</p>
     <ul>
-      <li><a href="/ja/farmy-five.html">Guesswise 単語当て</a> - 5文字の単語を6回で当てる、65問。</li>
+      <li><a href="/ja/farmy-five.html">Guesswise 単語当て</a> - 5文字の単語を6回で当てる、全227語。</li>
       <li><a href="/ja/farmy-hive.html">Combword ハチの巣パズル</a> - 7文字、中央の文字は必須、53のハイブ。</li>
-      <li><a href="/ja/farmy-furrows.html">Gridseek 単語探し</a> - すべての文字が単語の一部になっているテーマ別グリッド、53種類。</li>
+      <li><a href="/ja/farmy-furrows.html">Gridseek 単語探し</a> - すべての文字がどれかの単語に属するテーマ付きグリッド、96個。</li>
     </ul>
 
     <h2>実際にプレイした動画があります</h2>
-    <p>スタジオのチャンネルを担当するAmeliaが一度に全部プレイしますが、好意的な評価をするために雇われているわけではありません。彼女はBUTTERを台所の引き出しに入れますが「あと一歩」と言われ、実は豆の一種だったと判明します。<a href="https://youtu.be/ANQwx9kIogk?t=65">YouTubeで見る &rarr;</a></p>
+    <p>スタジオのチャンネルの顔であるAmeliaは、これらを一気に遊び、褒めるために雇われているわけではありません。BUTTERを台所の引き出しに入れ、「あと1つ」と言われ、それが豆だったと知ります。<a href="https://youtu.be/ANQwx9kIogk?t=65">YouTubeで見る</a>。</p>
 
     <p><a class="cta" href="/play/groupseek/?lang=ja">Groupseek 仲間分けをプレイ &rarr;</a></p>
     
@@ -276,7 +276,7 @@
     <nav class="mg-network" aria-label="Magestican Studios のサイト"><a href="/sites.html">サイト一覧</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -288,8 +288,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
   <p class="lang-note">このページは日本語です。ゲーム本体は英語ですが、チェス・チェッカー・ルドーには文字がほとんどありません。</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>

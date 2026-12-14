@@ -164,7 +164,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="/styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -210,44 +210,44 @@
 
     <h2>Como se joga</h2>
     <p>O tabuleiro tem seis letras na horizontal e oito na vertical - quarenta e oito ao todo - e cada uma delas pertence a uma palavra sobre o tema lá em cima. Não há lista de palavras para encontrar e não há enchimento: uma letra que você ainda não usou é uma palavra que você ainda não encontrou, e é isso que torna as duas ou três últimas possíveis de achar, em vez de uma caçada.</p>
-    <p>Uma palavra em cada grade é o <strong>spangram</strong>. Ela nomeia o tema em vez de ser um exemplo dele, e se estende de uma borda do tabuleiro até a oposta. Quando você a encontra, ela é marcada em dourado com uma estrela.</p>
+    <p>Uma palavra de cada grade é o spangram. Ela nomeia o tema em vez de ser um exemplo dele, e vai de uma borda do tabuleiro até a oposta. Quando você a acha, ela fica marcada em dourado com uma estrela.</p>
     <p>Uma palavra é um caminho por letras vizinhas, inclusive na diagonal, e nenhuma letra pode ser usada duas vezes na mesma palavra.</p>
 
     <h2>Você desenha as palavras</h2>
     <p>Pressione e arraste sobre as letras e uma fita segue sua mão. Arraste de volta sobre a última letra para apagá-la; solte para enviar. É o gesto que o quebra-cabeça realmente pede, e funciona igual com mouse, dedo ou caneta. Mas nada aqui é só arrastável: toda palavra também pode ser digitada, e o tabuleiro inteiro pode ser jogado com as setas do teclado.</p>
 
     <h2>Dicas que você ganha jogando</h2>
-    <p>Palavras que não fazem parte do tema não são desperdiçadas. Encontre três válidas de quatro letras ou mais e o jogo te dá uma <strong>dica</strong>: ele acende as letras de uma palavra que você ainda não encontrou e não diz nada sobre a ordem delas. Há três disponíveis em cada grade, e o contador mostra quanto falta para a próxima.</p>
+    <p>Palavras que não são do tema não são desperdiçadas. Ache três válidas de quatro letras ou mais e o jogo te dá uma dica: ele acende as letras de uma palavra que você não achou e não diz nada sobre a ordem delas. Você começa cada grade com três, e o contador mostra quanto falta para a próxima.</p>
 
     <h2>96 grades, 788 palavras</h2>
-    <p>Os temas são dias na fazenda, não curiosidades sobre fazenda - “Milking time”, “Bringing in the crop”, “In the vegetable patch”, “Orchard day”, “Keeping bees”. Há uma grade do dia e ela percorre o conjunto inteiro, mas nada fica bloqueado e nada expira; todas as 96 estão numa lista suspensa na mesma tela, e uma grade que você deixou pela metade continua pela metade quando você volta a ela.</p>
+    <p>Os temas são dias de fazenda, não curiosidades de fazenda - "Milking time", "Bringing in the crop", "In the vegetable patch", "Orchard day", "Keeping bees". Há uma grade do dia que passa por todo o conjunto, mas nada fica trancado e nada expira. As 96 estão numa lista na mesma tela, e uma grade que você deixou pela metade continua pela metade quando você volta.</p>
     <p>As grades não são desenhadas à mão nem preenchidas com enchimento. Cada uma é montada para que as palavras do tema cubram o tabuleiro exatamente - quarenta e oito letras, sem buracos e sem sobreposições - e todas as 96 são verificadas quanto a isso antes de serem publicadas.</p>
 
     <h2>Feito para olhos que já não têm vinte anos</h2>
     <ul>
       <li><strong>Nada é dito só com cor.</strong> Uma palavra do tema encontrada fica dourada e tem uma marca; o spangram tem uma estrela. A lista de encontradas mantém a cor e a marca de cada palavra, então a lista e o tabuleiro dizem a mesma coisa sobre ela.</li>
       <li><strong>O texto atinge contraste AAA, não AA.</strong> 7:1 em vez de 4,5:1, tinta escura sobre creme quente em vez de preto no branco.</li>
-      <li><strong>Nada é menor que 18 pixels</strong> e nada em que você possa tocar é menor que 48 por 48 - o que, para uma grade de quarenta e oito casas, é a restrição em torno da qual todo o layout foi construído.</li>
-      <li><strong>Não há cronômetro</strong> nem sequência que uma semana mais lenta possa quebrar.</li>
+      <li>Nada é menor que 18 pixels e nada que você possa tocar é menor que 48 por 48 - o que, numa grade de quarenta e oito casas, é a regra em torno da qual todo o layout foi feito.</li>
+      <li>Não há relógio em nenhuma parte do jogo.</li>
       <li><strong>Nada se mexe a menos que você peça.</strong> As transições duram 120 milissegundos e são desligadas se o seu navegador indicar que você prefere movimento reduzido.</li>
     </ul>
 
     <h2>Jogue com alguém</h2>
     <p>Aperte <strong>Play together</strong> e você ganha uma sala: a mesma grade, um tabuleiro compartilhado, e cada palavra que qualquer um dos dois traçar aparece nas duas telas. Avós e netos em dois sofás resolvendo uma grade juntos é exatamente o caso para o qual isso foi feito. Mande o link ou leia em voz alta o código de seis caracteres - ele não tem O, I, L, S, Z, B, 0, 1 nem 5, justamente para sobreviver a ser ditado por telefone.</p>
 
-    <h2>Sem conta, sem login, nada guardado</h2>
-    <p>Seu progresso fica no seu próprio navegador e não vai para nenhum outro lugar. Não há login nem nada para baixar, e jogar sozinho não faz nenhuma chamada de rede depois que a página carrega. Jogar junto conecta os dois navegadores diretamente um ao outro: as palavras vão ponto a ponto, não há servidor de jogo, e a sala deixa de existir no momento em que você fecha a aba.</p>
+    <h2>Sem conta, nada para baixar</h2>
+    <p>Seu progresso fica no seu próprio navegador. Se você entrar na página <a href="/you.html">Seus jogos</a>, ele te acompanha nos outros aparelhos, e você pode apagá-lo lá quando quiser. Jogar junto liga os dois navegadores diretamente: as palavras vão de um para o outro, não há servidor de jogo e a sala deixa de existir assim que você fecha a aba.</p>
 
-    <h2>Os outros três jogos</h2>
-    <p>Gridseek: Caça-Palavras é um dos quatro jogos de palavras em inglês do <a href="/pt/farmy-crosswords.html">Wordburrow: Palavras Cruzadas</a>, e eles compartilham a mesma página, o mesmo estilo e a mesma sala Play together.</p>
+    <h2>Mais três jogos de palavras</h2>
+    <p>Gridseek: Caça-Palavras tem três jogos irmãos do mesmo estúdio, cada um com sua própria página, seu próprio endereço para jogar e sua própria sala.</p>
     <ul>
-      <li><a href="/pt/farmy-five.html">Guesswise: Adivinhe a Palavra</a> - seis tentativas para uma palavra de cinco letras, 65 delas.</li>
+      <li><a href="/pt/farmy-five.html">Guesswise: Adivinhe a Palavra</a> - seis palpites para uma palavra de cinco letras, 227 delas.</li>
       <li><a href="/pt/farmy-hive.html">Combword: Colmeia de Letras</a> - sete letras, a do meio obrigatória, 53 colmeias.</li>
       <li><a href="/pt/farmy-herds.html">Groupseek: Grupos de Palavras</a> - dezesseis palavras, quatro grupos secretos, 90 conjuntos.</li>
     </ul>
 
     <h2>Alguém jogou em vídeo</h2>
-    <p>Amelia, que apresenta o canal do estúdio, joga todos de uma vez e não é paga para falar bem deles. O tema é videogame, CONTROLLER não está na grade, e o spangram acaba sendo GAMEPAD. <a href="https://youtu.be/ANQwx9kIogk?t=206">Assista no YouTube &rarr;</a></p>
+    <p>Amelia, que apresenta o canal do estúdio, joga todos de uma vez e não é paga para elogiá-los. O tema é videogame, CONTROLLER não está nele, e o spangram acaba sendo GAMEPAD. <a href="https://youtu.be/ANQwx9kIogk?t=206">Veja no YouTube</a>.</p>
 
     <p><a class="cta" href="/play/gridseek/?lang=pt">Jogar Gridseek: Caça-Palavras &rarr;</a></p>
     
@@ -275,7 +275,7 @@
     <nav class="mg-network" aria-label="Sites da Magestican Studios"><a href="/sites.html">Todos os nossos sites</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -287,8 +287,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
   <p class="lang-note">Esta página está em português. Os jogos em si estão em inglês; xadrez, damas e ludo quase não têm texto.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>

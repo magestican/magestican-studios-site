@@ -164,7 +164,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="/styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -211,7 +211,7 @@
     <h2>遊び方</h2>
     <p>1つの5文字の単語に対して6回まで挑戦できます。各推測のあと、すべての文字が状況を教えてくれます:正しい位置にある正しい文字は緑、単語のどこかに含まれる文字は金、単語に含まれない文字は灰色です。キーボードも同じ記録を保持し、一度緑になった文字が金に戻ることはありません。</p>
     <p>この採点方式は、繰り返し文字を正しく処理します。これは多くの他バージョンが間違えている部分です。単語がGEESEでSHEEPと推測した場合、最初のEは緑、2つ目は金になります。GEESEには実際にEが2つ含まれているからです——もし1つしか含まれていなければ、2つ目のEはごまかされることなく灰色に戻ります。</p>
-    <p>推測は実在する単語である必要があります。このゲームは15,923語を認識しており、一般的な英単語は通るのに十分な広さで、AAAAAのようなものは通らないほど狭い範囲です。認識されない単語は、推測回数を消費する前に一行で拒否されます。</p>
+    <p>推測は実在する単語でなければなりません。ゲームが受け付けるのは15,885語で、普段使いの英語は通り、AAAAAは通らない広さです。知らない単語は、推測を1回使う前に1行で断られます。</p>
 
     <h2>227個の単語、どれもロックされていません</h2>
     <p>その日のお題があり、全問を順番に巡っていきますが、期限切れになることはありません。227問すべてが同じ画面のドロップダウンに番号付きで並んでいるため、今晩3問プレイして、明日は17番目に戻ってくることもできます。年配のプレイヤーに1問だけ見せて「明日また来て」と言うワードゲームは、誰がプレイしているかを見誤っています。</p>
@@ -223,8 +223,8 @@
     <ul>
       <li><strong>色だけで判断させることはありません。</strong> 緑、金、灰色は、12人に1人の男性にとって同じ色合いの3色に見えるため、各タイルの角には小さな形も表示されており、画面読み上げソフト向けの読み上げラベルも付いています。</li>
       <li><strong>文字はAAではなくAAAコントラストを満たしています。</strong> 4.5:1ではなく7:1、白ではなく暖かみのあるクリーム色を背景に使用。これが「読める」と「読みやすい」の違いです。</li>
-      <li><strong>どの要素も18ピクセルより小さくなりません。</strong> 押せる要素は48×48より小さくなりません。フォントはVerdanaで、x-heightが高く文字間が広いことから選ばれています。</li>
-      <li><strong>タイマーはありません。</strong> 守るべき連続記録もありません。</li>
+      <li><strong>18ピクセルより小さいものはなく、押せるものはすべて48×48以上です。</strong>書体はVerdanaで、x-heightが高く字間が広いことから選びました。</li>
+      <li>ゲームのどこにもタイマーはありません。</li>
       <li><strong>あなたが望まない限り、何も動きません。</strong> トランジションは120ミリ秒で、ブラウザが「モーション低減」を希望していると伝えている場合は完全にオフになります。</li>
     </ul>
 
@@ -234,19 +234,19 @@
     <h2>誰かと一緒にプレイ</h2>
     <p><strong>「一緒にプレイ」</strong>を押すと、ルームが作成されます。同じ単語、共有された一つのグリッドで、どちらかが推測すると両方の画面に表示されます。リンクを送るか、6文字のコードを読み上げてください——このコードにはO、I、L、S、Z、B、0、1、5が含まれていないため、電話で伝えても間違いなく伝わります。競争ではなく、ルームにもタイマーはありません。</p>
 
-    <h2>アカウント不要、ログイン不要、何も保存されません</h2>
-    <p>進行状況はご自身のブラウザに保存され、それ以外の場所には一切送られません。サインインもダウンロードも不要で、一人でプレイする場合、ページ読み込み後は通信自体が発生しません。一緒にプレイする場合は、2つのブラウザが直接接続します:推測はピアツーピアでやり取りされ、ゲームサーバーは存在せず、タブを閉じた瞬間にルームは消滅します。</p>
+    <h2>アカウント不要、ダウンロード不要</h2>
+    <p>進み具合はあなたのブラウザの中にあります。<a href="/you.html">あなたのゲーム</a>ページでサインインすると、ほかの端末にも引き継がれ、そこでいつでも消せます。いっしょに遊ぶと2つのブラウザが直接つながります。推測は端末から端末へ直接届き、ゲームサーバーはなく、タブを閉じた瞬間に部屋は消えます。</p>
 
-    <h2>他の3つのゲーム</h2>
-    <p>Guesswise 単語当ては、<a href="/ja/farmy-crosswords.html">Wordburrow クロスワード</a>に含まれる4つのワードゲームの一つで、一つのページ、一つのスタイル、一つの「一緒にプレイ」ルームを共有しています。</p>
+    <h2>ほかに3つの言葉ゲーム</h2>
+    <p>Guesswise 単語当てには同じスタジオの姉妹ゲームが3つあり、それぞれに専用のページ、専用のプレイアドレス、専用の部屋があります。</p>
     <ul>
       <li><a href="/ja/farmy-hive.html">Combword ハチの巣パズル</a> - 7文字、中央の文字は必須、53のハイブ。</li>
       <li><a href="/ja/farmy-herds.html">Groupseek 仲間分け</a> - 16個の単語、4つの隠されたグループ、90セット。</li>
-      <li><a href="/ja/farmy-furrows.html">Gridseek 単語探し</a> - すべての文字が単語の一部になっているテーマ別グリッド、53種類。</li>
+      <li><a href="/ja/farmy-furrows.html">Gridseek 単語探し</a> - すべての文字がどれかの単語に属するテーマ付きグリッド、96個。</li>
     </ul>
 
     <h2>実際にプレイした動画があります</h2>
-    <p>スタジオのチャンネルを担当するAmeliaは、これらを一気にプレイし、優しいコメントをするために雇われているわけではありません。彼女は5回目で正解しますが、その途中で灰色になったことを見た文字を2回も入力してしまいます。<a href="https://youtu.be/ANQwx9kIogk">YouTubeで見る &rarr;</a></p>
+    <p>スタジオのチャンネルの顔であるAmeliaは、これらを一気に遊び、褒めるために雇われているわけではありません。灰色になるのを見たはずの文字を2回打ってしまいながら、5回目で当てます。<a href="https://youtu.be/ANQwx9kIogk">YouTubeで見る</a>。</p>
 
     <p><a class="cta" href="/play/guesswise/?lang=ja">Guesswise 単語当てをプレイ &rarr;</a></p>
     
@@ -274,7 +274,7 @@
     <nav class="mg-network" aria-label="Magestican Studios のサイト"><a href="/sites.html">サイト一覧</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -286,8 +286,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
   <p class="lang-note">このページは日本語です。ゲーム本体は英語ですが、チェス・チェッカー・ルドーには文字がほとんどありません。</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>

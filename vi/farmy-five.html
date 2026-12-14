@@ -164,7 +164,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="/styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -211,7 +211,7 @@
     <h2>Cách chơi</h2>
     <p>Một từ năm chữ cái, sáu lần đoán. Sau mỗi lần đoán, mỗi chữ sẽ cho bạn biết vị trí của nó: xanh lá cho chữ đúng ở đúng vị trí, vàng cho chữ có trong từ nhưng ở vị trí khác, xám cho chữ không có trong từ đó. Bàn phím cũng ghi lại kết quả tương tự, và một chữ đã từng là xanh lá sẽ không bao giờ trở lại thành vàng.</p>
     <p>Cách tính điểm xử lý đúng các chữ lặp lại, đây là phần mà hầu hết các phiên bản khác làm sai. Nếu từ đó là GEESE và bạn đoán SHEEP, chữ E đầu tiên sẽ là xanh lá và chữ E thứ hai sẽ là vàng, vì GEESE thực sự có hai chữ E - và nếu từ đó chỉ có một chữ E, chữ E thứ hai sẽ trở lại thành xám thay vì giả vờ đúng.</p>
-    <p>Các lần đoán phải là từ thật: game chấp nhận 15.923 từ, đủ rộng để các từ tiếng Anh thông dụng đi qua và đủ hẹp để AAAAA không lọt qua được. Một từ game không biết sẽ bị từ chối ngay trong một dòng, trước khi nó tính vào lượt đoán của bạn.</p>
+    <p>Lượt đoán phải là từ có thật: trò chơi chấp nhận 15,885 từ, đủ rộng để tiếng Anh thường ngày lọt qua và đủ hẹp để AAAAA thì không. Một từ trò chơi không biết sẽ bị từ chối bằng một dòng trước khi làm bạn mất một lượt.</p>
 
     <h2>227 từ, không từ nào bị khóa</h2>
     <p>Có một từ của ngày và nó xoay vòng qua toàn bộ danh sách, nhưng không có gì hết hạn. Cả 227 từ đều nằm trong một danh sách xổ xuống trên cùng một màn hình, được đánh số, nên bạn có thể chơi ba từ tối nay và quay lại với từ thứ mười bảy vào ngày mai. Một game chữ chỉ cho người chơi lớn tuổi một ô chữ rồi bảo họ quay lại vào sáng mai là đã hiểu sai người đang chơi mình.</p>
@@ -223,8 +223,8 @@
     <ul>
       <li><strong>Không có gì chỉ được thể hiện bằng màu sắc.</strong> Xanh lá, vàng và xám là ba sắc độ giống nhau đối với khoảng một trong mười hai nam giới, nên mỗi ô còn có thêm một hình nhỏ ở góc - và một nhãn đọc được cho trình đọc màn hình.</li>
       <li><strong>Chữ đạt độ tương phản chuẩn AAA, không phải AA.</strong> Tỷ lệ 7:1 thay vì 4.5:1, trên nền kem ấm thay vì trắng, đó là sự khác biệt giữa đọc được và đọc thoải mái.</li>
-      <li><strong>Không có gì nhỏ hơn 18 pixel</strong> và không nút nào bạn cần bấm nhỏ hơn 48 x 48. Phông chữ là Verdana, được chọn vì chiều cao chữ thường lớn và khoảng cách chữ rộng.</li>
-      <li><strong>Không có bộ đếm giờ</strong> và không có chuỗi ngày chơi liên tục nào để giữ.</li>
+      <li><strong>Không có gì nhỏ hơn 18 pixel và không có nút nào nhỏ hơn 48 x 48.</strong> Phông chữ là Verdana, được chọn vì chiều cao x lớn và khoảng cách chữ rộng.</li>
+      <li>Không có đồng hồ ở bất cứ đâu trong trò chơi.</li>
       <li><strong>Không có gì di chuyển nếu bạn không yêu cầu.</strong> Các hiệu ứng chuyển động kéo dài 120 mili giây và tắt hoàn toàn nếu trình duyệt của bạn báo bạn muốn giảm hiệu ứng chuyển động.</li>
     </ul>
 
@@ -234,19 +234,19 @@
     <h2>Chơi cùng ai đó</h2>
     <p>Bấm <strong>Chơi cùng nhau</strong> và bạn sẽ nhận được một phòng: cùng một từ, một bảng ô chữ chung, và mọi lần đoán của cả hai đều hiện trên cả hai màn hình. Gửi liên kết, hoặc đọc ra mã sáu ký tự - mã này không có chữ O, I, L, S, Z, B, số 0, 1 hay 5, để nó luôn nghe rõ khi đọc qua điện thoại. Đây không phải một cuộc đua, và cũng không có đồng hồ nào trong phòng chơi.</p>
 
-    <h2>Không tài khoản, không đăng nhập, không lưu lại gì cả</h2>
-    <p>Tiến trình của bạn được lưu ngay trong trình duyệt của bạn và không đi đâu khác. Không cần đăng nhập, không cần tải, và khi chơi một mình sẽ không có bất kỳ kết nối mạng nào sau khi trang đã tải xong. Khi chơi cùng nhau, hai trình duyệt kết nối trực tiếp với nhau: các lần đoán truyền ngang hàng, không có server game nào cả, và phòng chơi sẽ ngừng tồn tại ngay khi bạn đóng tab.</p>
+    <h2>Không cần tài khoản, không cần tải về</h2>
+    <p>Tiến trình của bạn nằm trong trình duyệt của chính bạn. Nếu bạn đăng nhập ở trang <a href="/you.html">Trò chơi của bạn</a>, nó sẽ theo bạn sang các thiết bị khác, và bạn có thể xóa nó ở đó bất cứ lúc nào. Chơi cùng nhau nối hai trình duyệt trực tiếp với nhau: các lượt đoán đi thẳng từ máy này sang máy kia, không có máy chủ trò chơi, và phòng biến mất ngay khi bạn đóng tab.</p>
 
-    <h2>Ba game còn lại</h2>
-    <p>Guesswise: Đoán Chữ là một trong bốn game chữ trong <a href="/vi/farmy-crosswords.html">Wordburrow: Ô Chữ</a>, và chúng dùng chung một trang, một phong cách và một phòng Chơi cùng nhau.</p>
+    <h2>Thêm ba trò chơi chữ</h2>
+    <p>Guesswise: Đoán Chữ có ba trò chơi anh em từ cùng một studio, mỗi trò có trang riêng, địa chỉ chơi riêng và phòng riêng.</p>
     <ul>
       <li><a href="/vi/farmy-hive.html">Combword: Ghép Chữ</a> - bảy chữ, chữ ở giữa là bắt buộc, 53 tổ ong.</li>
       <li><a href="/vi/farmy-herds.html">Groupseek: Nhóm Từ</a> - mười sáu từ, bốn nhóm bí mật, 90 bộ đề.</li>
-      <li><a href="/vi/farmy-furrows.html">Gridseek: Tìm Chữ</a> - một lưới theo chủ đề nơi mỗi chữ cái đều thuộc về một từ, có 53 lưới như vậy.</li>
+      <li><a href="/vi/farmy-furrows.html">Gridseek: Tìm Chữ</a> - một lưới theo chủ đề nơi mọi chữ cái đều thuộc về một từ, 96 lưới.</li>
     </ul>
 
     <h2>Đã có người chơi và ghi hình lại</h2>
-    <p>Amelia, người đại diện cho kênh của studio, chơi hết những game này trong một lần ngồi, và cô không được thuê để nói tốt về chúng. Cô đoán ra từ ở lần thứ năm, sau khi hai lần gõ lại một chữ mà cô đã thấy chuyển màu xám. <a href="https://youtu.be/ANQwx9kIogk">Xem trên YouTube &rarr;</a></p>
+    <p>Amelia, gương mặt của kênh studio, chơi hết một mạch và không được trả tiền để khen. Cô đoán ra ở lượt thứ năm, sau hai lần gõ một chữ cái mà cô đã thấy chuyển xám. <a href="https://youtu.be/ANQwx9kIogk">Xem trên YouTube</a>.</p>
 
     <p><a class="cta" href="/play/guesswise/?lang=vi">Chơi Guesswise: Đoán Chữ &rarr;</a></p>
     
@@ -274,7 +274,7 @@
     <nav class="mg-network" aria-label="Các trang của Magestican Studios"><a href="/sites.html">Tất cả các trang của chúng tôi</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -286,8 +286,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
   <p class="lang-note">Trang này bằng tiếng Việt. Bản thân các trò chơi bằng tiếng Anh; cờ vua, cờ đam và cờ cá ngựa hầu như không có chữ.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>

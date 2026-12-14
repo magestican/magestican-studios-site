@@ -164,7 +164,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="/styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -211,11 +211,11 @@
     <h2>Cách chơi</h2>
     <p>Bảy chữ cái nằm trong một tổ ong, một chữ ở giữa. Mọi từ bạn tạo ra đều phải dùng chữ ở giữa đó và có ít nhất bốn chữ cái; các chữ cái có thể dùng lại nhiều lần tùy ý. Một từ bốn chữ cái được một điểm, một từ dài hơn được số điểm bằng độ dài của nó, và một pangram - từ dùng cả bảy chữ cái - được số điểm bằng độ dài của nó cộng thêm bảy điểm. Mỗi tổ ong đều có ít nhất một pangram.</p>
     <p>Tám cấp bậc chạy từ Chồi non đến Giải nhất triển lãm, qua các mức Cây con, Người hái quả, Nông dân, Người trồng trọt, Người gặt hái và Bí ngô giải thưởng. Đây là tỷ lệ phần trăm so với điểm tối đa của riêng tổ ong đó, nên cấp Người gặt hái đòi hỏi cùng một lượng công sức dù ở bộ đề dễ hay khó.</p>
-    <p>Mỗi tổ ong có danh sách đáp án riêng thay vì dựa vào một từ điển chung, nên không có gì bạn gõ vào bị từ chối bởi một danh sách từ không khớp với chính ô chữ đó.</p>
+    <p>Mỗi tổ ong có danh sách từ cần tìm riêng, và danh sách đó là con số bạn chơi để đạt tới. Trò chơi còn biết thêm 18,024 từ tiếng Anh khác, nên một từ có thật không nằm trong danh sách vẫn được điểm và hiện thành dấu cộng bên cạnh con số.</p>
 
     <h2>Gợi ý đếm số từ còn lại</h2>
-    <p>"Đã tìm 4 trong 60" chỉ cho bạn biết còn năm mươi sáu từ tồn tại mà không nói gì thêm về chúng. Bảng <strong>Gợi ý</strong> mở ra một bảng mà mọi người chơi Combword: Ghép Chữ đều biết: bạn còn phải tìm bao nhiêu từ ở mỗi chữ cái đầu và mỗi độ dài, bao nhiêu từ bắt đầu bằng mỗi cặp hai chữ cái, và còn bao nhiêu pangram chưa được tìm ra.</p>
-    <p>Nó đếm những gì <strong>còn lại</strong>, không phải tổng số, và đó là điều khiến nó vẫn hữu ích sau cả một giờ chơi - một bảng tổng số sẽ ngừng còn là gợi ý ngay khi bạn đã tìm được điều gì đó. Nó chỉ cho bạn hình dạng của đáp án chứ không bao giờ là đáp án.</p>
+    <p>"Đã tìm 4 trên 60" cho bạn biết có năm mươi sáu từ và không gì thêm về chúng. Bảng gợi ý mở ra ô lưới mà mọi người chơi Combword: Ghép Chữ đều biết: còn bao nhiêu từ phải tìm theo từng chữ cái đầu và từng độ dài, bao nhiêu từ bắt đầu bằng mỗi cặp hai chữ cái, và còn bao nhiêu pangram.</p>
+    <p>Bảng gợi ý của Combword: Ghép Chữ đếm những từ còn lại trong tổ ong, không phải tổng số, nên nó vẫn hữu ích sau cả tiếng chơi - một bảng tổng số không còn là gợi ý ngay khi bạn tìm được một từ. Nó cho thấy hình dạng của những từ bạn còn phải tìm và không bao giờ cho thấy chính các từ đó.</p>
 
     <h2>Năm mươi ba tổ ong, 1.338 từ</h2>
     <p>Có một tổ ong của ngày và nó xoay vòng qua toàn bộ bộ đề, nhưng không có gì bị khóa và không có gì hết hạn. Cả năm mươi ba tổ đều nằm trong một danh sách xổ xuống trên cùng một màn hình, nên một tổ ong bạn bỏ dở từ tháng Ba vẫn còn nguyên đó vào tháng Chín, với các từ bạn đã tìm được vẫn được giữ lại.</p>
@@ -225,29 +225,29 @@
 
     <h2>Được thiết kế cho những đôi mắt không còn ở tuổi hai mươi nữa</h2>
     <ul>
-      <li><strong>Không có gì nhỏ hơn 18 pixel</strong> và không nút nào bạn cần bấm nhỏ hơn 48 x 48. Các chữ cái trong tổ ong còn lớn hơn thế nhiều.</li>
+      <li><strong>Không có gì nhỏ hơn 18 pixel và không có nút nào nhỏ hơn 48 x 48.</strong> Các chữ cái trong tổ ong còn lớn hơn thế nhiều.</li>
       <li><strong>Chữ đạt độ tương phản chuẩn AAA, không phải AA.</strong> Tỷ lệ 7:1 thay vì 4.5:1, mực đậm trên nền kem ấm thay vì đen trên trắng, giúp giảm chói mắt.</li>
       <li><strong>Không có gì chỉ được thể hiện bằng màu sắc.</strong> Pangram trong danh sách đã tìm được của bạn có màu vàng và kèm một dấu hiệu riêng, nên nó vẫn nổi bật ngay cả khi màu vàng và màu kem trông giống nhau với bạn.</li>
-      <li><strong>Không có bộ đếm giờ</strong> ở bất kỳ phần nào của game này, và không có chuỗi ngày chơi liên tục nào để một tuần chậm chạp phá vỡ.</li>
+      <li>Không có đồng hồ ở bất kỳ phần nào của trò chơi này.</li>
       <li><strong>Không có gì chuyển động nếu bạn không yêu cầu.</strong> Các hiệu ứng chuyển tiếp kéo dài 120 mili giây và sẽ tắt nếu trình duyệt của bạn báo là bạn thích giảm chuyển động.</li>
     </ul>
 
     <h2>Chơi cùng ai đó</h2>
     <p>Bấm <strong>Chơi cùng nhau</strong> và bạn sẽ nhận được một phòng: cùng một tổ ong, một danh sách đã tìm được dùng chung, và mọi từ mà một trong hai người tìm ra sẽ hiện trên cả hai màn hình. Gửi liên kết, hoặc đọc ra mã sáu ký tự - mã này không có chữ O, I, L, S, Z, B, số 0, 1 hay 5, để nó luôn nghe rõ khi đọc qua điện thoại. Hai người hiếm khi tìm ra cùng những từ giống nhau trong một tổ ong, đó là lý do khiến đây là game chơi cùng nhau hay nhất trong bốn game.</p>
 
-    <h2>Không tài khoản, không đăng nhập, không lưu lại gì cả</h2>
-    <p>Tiến trình của bạn được lưu ngay trong trình duyệt và không đi đâu khác. Không cần đăng nhập, không cần tải xuống, và khi chơi một mình sẽ không có bất kỳ kết nối mạng nào sau khi trang đã tải xong. Khi chơi cùng nhau, hai trình duyệt kết nối trực tiếp với nhau: các từ được truyền peer to peer, không có máy chủ game, và phòng chơi biến mất ngay khi bạn đóng tab.</p>
+    <h2>Không cần tài khoản, không cần tải về</h2>
+    <p>Tiến trình của bạn nằm trong trình duyệt của chính bạn. Nếu bạn đăng nhập ở trang <a href="/you.html">Trò chơi của bạn</a>, nó sẽ theo bạn sang các thiết bị khác, và bạn có thể xóa nó ở đó bất cứ lúc nào. Chơi cùng nhau nối hai trình duyệt trực tiếp với nhau: các từ đi thẳng từ máy này sang máy kia, không có máy chủ trò chơi, và phòng biến mất ngay khi bạn đóng tab.</p>
 
-    <h2>Ba game còn lại</h2>
-    <p>Combword: Ghép Chữ là một trong bốn game chữ trong <a href="/vi/farmy-crosswords.html">Wordburrow: Ô Chữ</a>, và chúng dùng chung một trang, một phong cách và một phòng Chơi cùng nhau.</p>
+    <h2>Thêm ba trò chơi chữ</h2>
+    <p>Combword: Ghép Chữ có ba trò chơi anh em từ cùng một studio, mỗi trò có trang riêng, địa chỉ chơi riêng và phòng riêng.</p>
     <ul>
-      <li><a href="/vi/farmy-five.html">Guesswise: Đoán Chữ</a> - sáu lần đoán một từ có năm chữ, có 65 từ như vậy.</li>
+      <li><a href="/vi/farmy-five.html">Guesswise: Đoán Chữ</a> - sáu lượt đoán cho một từ năm chữ cái, tổng cộng 227 từ.</li>
       <li><a href="/vi/farmy-herds.html">Groupseek: Nhóm Từ</a> - mười sáu từ, bốn nhóm bí mật, 90 bộ đề.</li>
-      <li><a href="/vi/farmy-furrows.html">Gridseek: Tìm Chữ</a> - một lưới theo chủ đề nơi mỗi chữ cái đều thuộc về một từ, có 53 lưới như vậy.</li>
+      <li><a href="/vi/farmy-furrows.html">Gridseek: Tìm Chữ</a> - một lưới theo chủ đề nơi mọi chữ cái đều thuộc về một từ, 96 lưới.</li>
     </ul>
 
     <h2>Đã có người chơi và ghi hình lại</h2>
-    <p>Amelia, người đại diện cho kênh của studio, chơi hết những game này trong một lần ngồi, và cô không được thuê để nói tốt về chúng. Một game về nông trại lại báo với cô rằng FOWL không phải là một từ hợp lệ. Pangram của bộ đề đó là WALLFLOWER. <a href="https://youtu.be/ANQwx9kIogk?t=127">Xem trên YouTube &rarr;</a></p>
+    <p>Amelia, gương mặt của kênh studio, chơi hết một mạch và không được trả tiền để khen. Một trò chơi nông trại bảo cô FOWL không phải là từ. Pangram là WALLFLOWER. <a href="https://youtu.be/ANQwx9kIogk?t=127">Xem trên YouTube</a>.</p>
 
     <p><a class="cta" href="/play/combword/?lang=vi">Chơi Combword: Ghép Chữ &rarr;</a></p>
     
@@ -275,7 +275,7 @@
     <nav class="mg-network" aria-label="Các trang của Magestican Studios"><a href="/sites.html">Tất cả các trang của chúng tôi</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -287,8 +287,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
   <p class="lang-note">Trang này bằng tiếng Việt. Bản thân các trò chơi bằng tiếng Anh; cờ vua, cờ đam và cờ cá ngựa hầu như không có chữ.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>

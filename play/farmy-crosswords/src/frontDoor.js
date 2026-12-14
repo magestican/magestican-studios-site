@@ -14,6 +14,8 @@
 
 
 
+import { COPY } from './copy.js';
+
 export const DOORS = Object.freeze({
   wordle: '/play/guesswise/',
   bee: '/play/combword/',
@@ -81,7 +83,9 @@ export function frontDoorHtml(shellHtml, kind, { description, image = null, page
     [/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${esc(title)}">`],
     [/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${esc(description)}">`],
     [/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, block) => ld(block)],
-    [/<p class="title-name">Wordburrow<\/p>/, `<p class="title-name">${name}</p>`],
+    
+    
+    [/<p class="title-name">Wordburrow<\/p>/, `<p class="title-name">${name}</p>\n      <p class="title-line">${esc(COPY[kind].line)}</p>`],
     [/aria-label="Wordburrow\. Four word games\./, `aria-label="${name}. A word game.`],
     [/<noscript>[\s\S]*?<\/noscript>/, `<noscript>\n    <p>${name} needs JavaScript, and there is nothing else to download.\n    ${esc(description)}\n    <a href="../../${page || 'farmy-crosswords.html'}">Read about the game</a>.</p>\n  </noscript>`],
   ];

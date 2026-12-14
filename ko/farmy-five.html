@@ -164,7 +164,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="/styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -211,7 +211,7 @@
     <h2>플레이 방법</h2>
     <p>다섯 글자 단어 하나, 여섯 번의 시도. 추측할 때마다 모든 글자가 자신의 상태를 알려줍니다: 정확한 위치의 정확한 글자는 초록색, 단어 안에 있지만 다른 위치인 글자는 금색, 단어에 전혀 없는 글자는 회색입니다. 키보드도 같은 색으로 기록하며, 한 번 초록색이었던 글자는 다시 금색으로 돌아가지 않습니다.</p>
     <p>채점은 반복되는 글자를 제대로 처리하는데, 대부분의 버전이 이 부분을 틀립니다. 정답이 GEESE이고 SHEEP를 추측하면 첫 번째 E는 초록색, 두 번째는 금색이 됩니다. GEESE에는 실제로 E가 두 개 있기 때문입니다 - 만약 하나만 있었다면 두 번째 E는 거짓으로 표시되지 않고 회색으로 돌아옵니다.</p>
-    <p>추측은 실제 단어여야 합니다: 게임은 15,923개의 단어를 인정하는데, 이는 일반적인 영어 단어는 통과할 만큼 넓고 AAAAA 같은 것은 걸러낼 만큼 좁습니다. 모르는 단어는 추측 기회를 쓰기 전에 한 줄로 거부됩니다.</p>
+    <p>추측은 실제 단어여야 합니다. 게임은 15,885개 단어를 받아들이는데, 일상 영어는 통과하고 AAAAA는 통과하지 못할 만큼의 범위입니다. 모르는 단어는 추측 기회를 쓰기 전에 한 줄로 거절됩니다.</p>
 
     <h2>단어 227개, 잠긴 것은 하나도 없음</h2>
     <p>오늘의 단어가 있고 전체 세트를 돌아가며 나오지만, 아무것도 만료되지 않습니다. 227개 전부가 같은 화면의 드롭다운에 번호가 매겨져 있어서, 오늘 저녁에 세 개를 하고 내일 열일곱 번째로 돌아올 수 있습니다. 나이 든 플레이어에게 퍼즐 하나만 보여주고 아침에 다시 오라고 하는 단어 게임은 누가 플레이하는지 잘못 이해한 것입니다.</p>
@@ -223,8 +223,8 @@
     <ul>
       <li><strong>색깔만으로 전달되는 정보는 없습니다.</strong> 초록, 금색, 회색은 남성 열두 명 중 한 명에게는 하나의 색으로 보이므로, 모든 타일 모서리에 작은 모양도 함께 표시하며 화면 낭독기를 위한 음성 라벨도 붙입니다.</li>
       <li><strong>텍스트는 AA가 아니라 AAA 대비를 충족합니다.</strong> 4.5:1이 아니라 7:1, 흰색이 아니라 따뜻한 크림색 배경 위에서, 읽을 수 있는 것과 편안하게 읽을 수 있는 것의 차이입니다.</li>
-      <li><strong>18픽셀보다 작은 것은 없습니다</strong> 그리고 누를 수 있는 어떤 것도 48x48보다 작지 않습니다. 글꼴은 높은 엑스하이트와 넓은 자간 때문에 Verdana를 선택했습니다.</li>
-      <li><strong>타이머가 없습니다</strong> 지켜야 할 연속 기록도 없습니다.</li>
+      <li><strong>18픽셀보다 작은 것은 없고, 누를 수 있는 것은 모두 48×48 이상입니다.</strong> 글꼴은 Verdana로, 높은 x-height와 넓은 자간 때문에 골랐습니다.</li>
+      <li>게임 어디에도 타이머가 없습니다.</li>
       <li><strong>요청하지 않으면 아무것도 움직이지 않습니다.</strong> 전환 효과는 120밀리초 동안 지속되며, 브라우저가 애니메이션 감소를 선호한다고 설정되어 있으면 완전히 꺼집니다.</li>
     </ul>
 
@@ -234,19 +234,19 @@
     <h2>다른 사람과 함께 플레이하세요</h2>
     <p><strong>함께 플레이</strong>를 누르면 방이 생성됩니다: 같은 단어, 하나의 공유 그리드, 둘 중 누구든 하는 추측이 양쪽 화면에 나타납니다. 링크를 보내거나 6자리 코드를 불러주세요 - O, I, L, S, Z, B, 0, 1, 5는 포함되지 않아서 전화로 말해도 정확히 전달됩니다. 경쟁이 아니며, 방에도 시계는 없습니다.</p>
 
-    <h2>계정도, 로그인도, 저장되는 것도 없어요</h2>
-    <p>진행 상황은 각자의 브라우저에만 저장되며 그 외에는 어디로도 가지 않습니다. 로그인도 다운로드도 없으며, 혼자 플레이할 때는 페이지가 로드된 이후 네트워크 호출이 전혀 없습니다. 함께 플레이할 때는 두 브라우저가 직접 연결됩니다: 추측은 P2P로 전달되고 게임 서버는 없으며, 탭을 닫는 순간 방은 사라집니다.</p>
+    <h2>계정 필요 없음, 다운로드 필요 없음</h2>
+    <p>진행 상황은 내 브라우저 안에 있습니다. <a href="/you.html">내 게임</a> 페이지에서 로그인하면 다른 기기로도 이어지고, 거기서 언제든 지울 수 있습니다. 함께 하기는 두 브라우저를 서로 직접 연결합니다. 추측은 기기에서 기기로 바로 가고, 게임 서버는 없으며, 탭을 닫는 순간 방은 사라집니다.</p>
 
-    <h2>다른 세 가지 게임</h2>
-    <p>Guesswise 단어 맞추기는 <a href="/ko/farmy-crosswords.html">Wordburrow 십자말풀이</a>에 있는 네 가지 단어 게임 중 하나이며, 하나의 페이지, 하나의 스타일, 하나의 '함께 플레이' 방을 공유합니다.</p>
+    <h2>단어 게임 세 개 더</h2>
+    <p>Guesswise 단어 맞추기에는 같은 스튜디오의 자매 게임이 세 개 있고, 각각 자기 페이지, 자기 플레이 주소, 자기 방이 있습니다.</p>
     <ul>
       <li><a href="/ko/farmy-hive.html">Combword 벌집 퍼즐</a> - 일곱 글자, 가운데 글자 필수, 53개의 허니컴이 있어요.</li>
       <li><a href="/ko/farmy-herds.html">Groupseek 단어 묶기</a> - 열여섯 개의 단어, 숨겨진 네 개의 그룹, 90개 세트가 있어요.</li>
-      <li><a href="/ko/farmy-furrows.html">Gridseek 단어 찾기</a> - 모든 글자가 단어에 속하는 테마 격자로, 53개가 있어요.</li>
+      <li><a href="/ko/farmy-furrows.html">Gridseek 단어 찾기</a> - 모든 글자가 어떤 단어에 속하는 주제 격자, 96개.</li>
     </ul>
 
     <h2>누군가 카메라 앞에서 플레이했어요</h2>
-    <p>스튜디오 채널을 진행하는 Amelia는 이 게임들을 한 자리에서 다 플레이하며, 좋게 말해주기 위해 고용된 사람이 아닙니다. 이미 회색으로 바뀐 걸 본 글자를 두 번이나 다시 입력하고서도 다섯 번째 시도에서 정답을 맞힙니다. <a href="https://youtu.be/ANQwx9kIogk">유튜브에서 보기 &rarr;</a></p>
+    <p>스튜디오 채널의 얼굴인 Amelia는 이 게임들을 한자리에서 모두 해 보고, 칭찬하라고 돈을 받는 사람이 아닙니다. 이미 회색으로 바뀌는 걸 본 글자를 두 번이나 치고 나서 다섯 번째에 맞힙니다. <a href="https://youtu.be/ANQwx9kIogk">YouTube에서 보기</a>.</p>
 
     <p><a class="cta" href="/play/guesswise/?lang=ko">Guesswise 단어 맞추기 플레이하기 &rarr;</a></p>
     
@@ -274,7 +274,7 @@
     <nav class="mg-network" aria-label="Magestican Studios 사이트"><a href="/sites.html">모든 사이트</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -286,8 +286,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
   <p class="lang-note">이 페이지는 한국어입니다. 게임 자체는 영어이지만 체스, 체커, 루도에는 글자가 거의 없습니다.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>

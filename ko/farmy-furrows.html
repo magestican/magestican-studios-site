@@ -164,7 +164,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="/styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -210,44 +210,44 @@
 
     <h2>플레이 방법</h2>
     <p>보드는 가로 6글자, 세로 8글자로 총 48개이고, 모두 상단에 표시된 테마와 관련된 단어에 속해요. 찾아야 할 단어 목록도 없고 채우기용 글자도 없어요. 아직 쓰지 않은 글자가 있다면 아직 못 찾은 단어가 있다는 뜻이라, 마지막 두세 개 단어도 무작정 헤매지 않고 찾을 수 있어요.</p>
-    <p>각 격자에는 <strong>스팬그램</strong>이라는 단어가 하나 있어요. 테마의 예시가 아니라 테마 자체의 이름이고, 보드의 한쪽 끝에서 반대쪽 끝까지 걸쳐 있어요. 찾으면 금색과 별 표시가 나타나요.</p>
+    <p>각 격자의 단어 하나는 스팬그램입니다. 주제의 한 예가 아니라 주제 자체의 이름이며, 판의 한쪽 가장자리에서 반대쪽 가장자리까지 이어집니다. 찾으면 금색과 별로 표시됩니다.</p>
     <p>단어는 대각선을 포함해 인접한 글자들을 잇는 경로이고, 같은 단어에서 같은 글자를 두 번 쓸 수는 없어요.</p>
 
     <h2>손으로 단어를 그려서 찾아요</h2>
     <p>글자를 누른 채로 끌면 손을 따라 리본이 그려져요. 마지막 글자로 다시 끌면 지워지고, 손을 떼면 제출돼요. 이건 퍼즐이 원래 의도한 동작이고, 마우스든 손가락이든 스타일러스든 똑같이 작동해요. 끌기만 가능한 건 아니에요. 모든 단어는 입력으로도 찾을 수 있고, 보드 전체를 방향키로도 조작할 수 있어요.</p>
 
     <h2>플레이하면서 얻는 힌트</h2>
-    <p>테마와 관련 없는 단어도 낭비되지 않아요. 네 글자 이상의 유효한 단어를 세 개 찾으면 게임이 <strong>힌트</strong>를 줘요. 아직 찾지 못한 단어의 글자들을 순서는 알려주지 않고 밝혀줘요. 각 격자마다 세 번 사용할 수 있고, 카운터가 다음 힌트까지 얼마나 남았는지 보여줘요.</p>
+    <p>주제에 속하지 않는 단어도 헛되지 않습니다. 네 글자 이상의 올바른 단어를 세 개 찾으면 게임이 힌트를 줍니다. 아직 찾지 못한 단어의 글자를 밝혀 주지만, 순서는 아무것도 알려 주지 않습니다. 각 격자는 힌트 세 개로 시작하고, 카운터가 다음 힌트까지 얼마나 남았는지 보여 줍니다.</p>
 
     <h2>96개 격자, 788개 단어</h2>
-    <p>테마는 농장 상식이 아니라 농장에서의 하루예요. 'Milking time'(젖 짜는 시간), 'Bringing in the crop'(수확하는 날), 'In the vegetable patch'(채소밭에서), 'Orchard day'(과수원 나들이), 'Keeping bees'(양봉하는 날) 같은 식이에요. 오늘의 격자가 있고 전체 세트를 순환하지만, 잠겨 있거나 만료되는 것은 없어요. 96개 모두 같은 화면의 드롭다운에 있고, 반쯴 풀다 만 격자는 돌아왔을 때도 그대로 반쯴 남아 있어요.</p>
+    <p>주제는 농장 상식이 아니라 농장의 하루입니다 - "Milking time", "Bringing in the crop", "In the vegetable patch", "Orchard day", "Keeping bees". 오늘의 격자가 전체를 돌아가며 바뀌지만, 잠긴 것도 없고 만료되는 것도 없습니다. 96개 모두 같은 화면의 목록에 있고, 반쯤 하다 만 격자는 돌아와도 반쯤 된 그대로입니다.</p>
     <p>격자는 손으로 그린 것도 아니고 임의로 채운 것도 아니에요. 테마 단어들이 보드를 정확히 채우도록 짜여 있어요. 48개 글자에 빈틈도 중복도 없죠. 96개 격자 모두 출시 전에 이 조건을 확인받아요.</p>
 
     <h2>젊은 눈이 아니어도 편하게 볼 수 있도록 만들었어요</h2>
     <ul>
       <li><strong>색상만으로 정보를 전달하지 않아요.</strong> 찾은 테마 단어는 금색이면서 표시도 함께 나타나고, 스팬그램은 별 표시가 있어요. 찾은 목록도 각 단어의 색과 표시를 그대로 유지해서, 목록과 보드가 같은 정보를 전달해요.</li>
       <li><strong>텍스트는 AA가 아니라 AAA 등급 대비를 충족해요.</strong> 4.5:1이 아니라 7:1이고, 검정과 흰색이 아니라 따뜻한 크림색 위에 짙은 잉크색이에요.</li>
-      <li><strong>18픽셀보다 작은 요소는 없고</strong> 누를 수 있는 어떤 요소도 48x48보다 작지 않아요. 48칸짜리 격자에서 이 기준은 전체 레이아웃을 설계하는 핵심 제약이에요.</li>
-      <li><strong>타이머는 없어요.</strong> 한가한 한 주에 깨질 연승 기록도 없어요.</li>
+      <li>18픽셀보다 작은 것은 없고, 누를 수 있는 것은 모두 48×48 이상입니다 - 마흔여덟 칸 격자에서는 이것이 레이아웃 전체를 짜는 기준입니다.</li>
+      <li>게임 어디에도 타이머가 없습니다.</li>
       <li><strong>직접 요청하지 않으면 아무것도 움직이지 않아요.</strong> 전환 효과는 120밀리초이고, 브라우저가 애니메이션 최소화를 선호한다고 알려오면 꺼져요.</li>
     </ul>
 
     <h2>다른 사람과 함께 플레이하세요</h2>
     <p><strong>함께 플레이하기</strong>를 누르면 방이 만들어져요. 같은 격자, 하나의 공유 보드가 있고, 어느 한쪽이 찾은 단어는 양쪽 화면에 모두 나타나요. 각자 다른 소파에 앉은 할머니와 손자가 하나의 격자를 함께 푸는 상황을 위해 만들었어요. 링크를 보내거나 여섯 자리 코드를 소리 내어 읽어주세요. O, I, L, S, Z, B, 0, 1, 5가 포함되지 않아서 전화로 불러줘도 정확히 전달돼요.</p>
 
-    <h2>계정도, 로그인도, 저장되는 것도 없어요</h2>
-    <p>진행 상황은 내 브라우저에만 저장되고 다른 곳으로 전송되지 않아요. 로그인도 설치도 필요 없고, 혼자 플레이할 때는 페이지가 로드된 후 어떤 네트워크 통신도 일어나지 않아요. 함께 플레이하면 두 브라우저가 서로 직접 연결돼요. 단어는 피어 투 피어로 전달되고, 게임 서버는 없으며, 탭을 닫는 순간 방도 사라져요.</p>
+    <h2>계정 필요 없음, 다운로드 필요 없음</h2>
+    <p>진행 상황은 내 브라우저 안에 있습니다. <a href="/you.html">내 게임</a> 페이지에서 로그인하면 다른 기기로도 이어지고, 거기서 언제든 지울 수 있습니다. 함께 하기는 두 브라우저를 서로 직접 연결합니다. 단어는 기기에서 기기로 바로 가고, 게임 서버는 없으며, 탭을 닫는 순간 방은 사라집니다.</p>
 
-    <h2>다른 세 가지 게임</h2>
-    <p>Gridseek 단어 찾기는 <a href="/ko/farmy-crosswords.html">Wordburrow 십자말풀이</a>에 속한 네 개의 단어 게임 중 하나이고, 이들은 하나의 페이지, 하나의 스타일, 하나의 함께 플레이하기 방을 공유해요.</p>
+    <h2>단어 게임 세 개 더</h2>
+    <p>Gridseek 단어 찾기에는 같은 스튜디오의 자매 게임이 세 개 있고, 각각 자기 페이지, 자기 플레이 주소, 자기 방이 있습니다.</p>
     <ul>
-      <li><a href="/ko/farmy-five.html">Guesswise 단어 맞추기</a> - 다섯 글자 단어를 여섯 번 안에 맞히는 게임으로, 65개가 있어요.</li>
+      <li><a href="/ko/farmy-five.html">Guesswise 단어 맞추기</a> - 다섯 글자 단어를 여섯 번에 맞히기, 모두 227개.</li>
       <li><a href="/ko/farmy-hive.html">Combword 벌집 퍼즐</a> - 일곱 글자, 가운데 글자 필수, 53개의 허니컴이 있어요.</li>
       <li><a href="/ko/farmy-herds.html">Groupseek 단어 묶기</a> - 열여섯 개의 단어, 숨겨진 네 개의 그룹, 90개 세트가 있어요.</li>
     </ul>
 
     <h2>누군가 카메라 앞에서 플레이했어요</h2>
-    <p>스튜디오 채널을 진행하는 Amelia는 이 게임들을 한 번에 몰아서 플레이하고, 좋게 말해주는 대가로 고용된 사람이 아니에요. 테마가 비디오 게임인데 CONTROLLER가 없고, 스팬그램은 결국 GAMEPAD였다는 걸 알게 돼요. <a href="https://youtu.be/ANQwx9kIogk?t=206">유튜브에서 보기 &rarr;</a></p>
+    <p>스튜디오 채널의 얼굴인 Amelia는 이 게임들을 한자리에서 모두 해 보고, 칭찬하라고 돈을 받는 사람이 아닙니다. 주제는 비디오 게임이고, CONTROLLER는 없으며, 스팬그램은 GAMEPAD로 밝혀집니다. <a href="https://youtu.be/ANQwx9kIogk?t=206">YouTube에서 보기</a>.</p>
 
     <p><a class="cta" href="/play/gridseek/?lang=ko">Gridseek 단어 찾기 플레이하기 &rarr;</a></p>
     
@@ -275,7 +275,7 @@
     <nav class="mg-network" aria-label="Magestican Studios 사이트"><a href="/sites.html">모든 사이트</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -287,8 +287,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
   <p class="lang-note">이 페이지는 한국어입니다. 게임 자체는 영어이지만 체스, 체커, 루도에는 글자가 거의 없습니다.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>

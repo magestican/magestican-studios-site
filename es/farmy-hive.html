@@ -164,7 +164,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="/styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -211,11 +211,11 @@
     <h2>Cómo se juega</h2>
     <p>Siete letras están en una colmena, con una de ellas en el centro. Cada palabra en inglés que formes tiene que usar esa letra del centro y tener al menos cuatro letras; puedes usar las letras tantas veces como quieras. Una palabra de cuatro letras vale un punto, una más larga vale su propia longitud, y un pangrama - una palabra que usa las siete letras - vale su longitud más siete adicionales. Cada colmena tiene al menos uno.</p>
     <p>Ocho rangos van de Sprout a Best in Show, pasando por Seedling, Picker, Farmhand, Grower, Harvester y Prize Marrow. Son porcentajes del máximo de esa colmena en particular, así que Harvester significa la misma cantidad de trabajo en un conjunto fácil que en uno difícil.</p>
-    <p>Cada colmena trae su propia lista de respuestas en lugar de depender de un diccionario general, así que nada de lo que escribes es rechazado por una lista de palabras que no coincide con el acertijo en el que está.</p>
+    <p>Cada colmena tiene su propia lista de palabras por encontrar, y esa lista es la cuenta hacia la que juegas. El juego conoce además 18,024 palabras inglesas más, así que una palabra real que no está en la lista igual puntúa y aparece como un más junto a la cuenta.</p>
 
     <h2>Pistas que cuentan lo que falta</h2>
-    <p>«Encontradas 4 de 60» te dice que existen cincuenta y seis palabras y absolutamente nada sobre ellas. La tabla <strong>Hints</strong> abre la cuadrícula que conoce todo jugador de Combword: Panal de Letras: cuántas palabras te faltan por encontrar para cada letra inicial y cada longitud, cuántas empiezan con cada par de letras y cuántos pangramas siguen ahí afuera.</p>
-    <p>Cuenta lo que <strong>falta</strong>, no los totales, y eso es lo que la hace útil después de una hora - una tabla de totales deja de ser una pista en cuanto encuentras algo. Te da la forma de la respuesta y nunca la respuesta.</p>
+    <p>"Encontradas 4 de 60" te dice que existen cincuenta y seis palabras y nada más sobre ellas. La tabla de pistas abre la cuadrícula que conoce todo jugador de Combword: Panal de Letras: cuántas palabras te quedan por cada letra inicial y cada largo, cuántas empiezan por cada par de letras y cuántos pangramas quedan.</p>
+    <p>La tabla de pistas de Combword: Panal de Letras cuenta las palabras que quedan en la colmena, no los totales, y por eso sigue siendo útil después de una hora - una tabla de totales deja de ser pista en cuanto encuentras una palabra. Te muestra la forma de las palabras que te faltan y nunca las palabras mismas.</p>
 
     <h2>Cincuenta y tres colmenas, 1,338 palabras</h2>
     <p>Hay una colmena del día y va rotando por todo el conjunto, pero nada está bloqueado y nada caduca. Las cincuenta y tres están en un menú desplegable en la misma pantalla, así que una colmena que dejaste en marzo sigue ahí en septiembre con tus palabras encontradas todavía en ella.</p>
@@ -225,29 +225,29 @@
 
     <h2>Hecho para ojos que ya no tienen veinte años</h2>
     <ul>
-      <li><strong>Nada mide menos de 18 píxeles</strong> y nada que puedas presionar mide menos de 48 por 48. Las letras de la colmena son mucho más grandes que eso.</li>
+      <li><strong>Nada mide menos de 18 píxeles y nada que puedas pulsar mide menos de 48 por 48.</strong> Las letras de la colmena son mucho más grandes.</li>
       <li><strong>El texto cumple el contraste AAA, no solo AA.</strong> 7:1 en lugar de 4.5:1, tinta oscura sobre crema cálido en lugar de negro sobre blanco, lo que reduce el deslumbramiento.</li>
       <li><strong>Nada se comunica solo con color.</strong> El pangrama en tu lista de palabras encontradas es dorado y lleva una marca, así que se sigue distinguiendo como especial aunque para ti el dorado y el crema sean del mismo tono.</li>
-      <li><strong>No hay reloj</strong> en ninguna parte de este juego, ni rachas que una semana lenta pueda romper.</li>
+      <li>No hay reloj en ninguna parte de este juego.</li>
       <li><strong>Nada se mueve a menos que tú lo pidas.</strong> Las transiciones duran 120 milisegundos y se desactivan si tu navegador indica que prefieres reducir el movimiento.</li>
     </ul>
 
     <h2>Juégalo con alguien</h2>
     <p>Presiona <strong>Play together</strong> y obtienes una sala: la misma colmena, una lista compartida de palabras encontradas, y cada palabra que cualquiera de los dos consiga aparece en ambas pantallas. Envía el enlace o dicta el código de seis caracteres - no tiene O, I, L, S, Z, B, 0, 1 ni 5, precisamente para que sobreviva a ser dictado por teléfono. Dos personas rara vez ven las mismas palabras en una colmena, y por eso este es, de los cuatro, el que mejor se juega en compañía.</p>
 
-    <h2>Sin cuenta, sin iniciar sesión, sin guardar nada</h2>
-    <p>Tu progreso vive en tu propio navegador y no va a ningún otro lado. No hay que iniciar sesión ni descargar nada, y jugar solo no hace ninguna llamada a la red una vez que la página cargó. Jugar en compañía conecta los dos navegadores directamente entre sí: las palabras viajan de par a par, no hay servidor de juego y la sala deja de existir en cuanto cierras la pestaña.</p>
+    <h2>Sin cuenta, sin nada que descargar</h2>
+    <p>Tu progreso vive en tu propio navegador. Si inicias sesión en la página <a href="/you.html">Tus juegos</a>, te sigue a tus otros dispositivos, y allí puedes borrarlo cuando quieras. Jugar en compañía conecta los dos navegadores directamente: las palabras van de uno a otro, no hay servidor de juego y la sala deja de existir en cuanto cierras la pestaña.</p>
 
-    <h2>Los otros tres juegos</h2>
-    <p>Combword: Panal de Letras es uno de los cuatro juegos de palabras de <a href="/es/farmy-crosswords.html">Wordburrow: Crucigramas</a>, y comparten la misma página, el mismo estilo y la misma sala de Play together.</p>
+    <h2>Tres juegos de palabras más</h2>
+    <p>Combword: Panal de Letras tiene tres juegos hermanos del mismo estudio, cada uno con su propia página, su propia dirección para jugar y su propia sala.</p>
     <ul>
-      <li><a href="/es/farmy-five.html">Guesswise: Adivina la Palabra</a>: seis intentos para adivinar una palabra de cinco letras, 65 en total.</li>
+      <li><a href="/es/farmy-five.html">Guesswise: Adivina la Palabra</a> - seis intentos para una palabra de cinco letras, 227 en total.</li>
       <li><a href="/es/farmy-herds.html">Groupseek: Grupos de Palabras</a>: dieciséis palabras, cuatro grupos secretos, 90 juegos.</li>
-      <li><a href="/es/farmy-furrows.html">Gridseek: Sopa de Letras</a>: una cuadrícula temática donde cada letra pertenece a una palabra, 53 en total.</li>
+      <li><a href="/es/farmy-furrows.html">Gridseek: Sopa de Letras</a> - una cuadrícula con tema donde cada letra pertenece a una palabra, 96 cuadrículas.</li>
     </ul>
 
     <h2>Alguien lo jugó frente a la cámara</h2>
-    <p>Amelia, la cara del canal del estudio, juega estos de una sentada y no le pagan para hablar bien de ellos. Un juego de granja le dice que FOWL no es una palabra. El pangrama es WALLFLOWER. <a href="https://youtu.be/ANQwx9kIogk?t=127">Míralo en YouTube &rarr;</a></p>
+    <p>Amelia, la cara del canal del estudio, juega estos de una sentada y no le pagan para hablar bien de ellos. Un juego de granja le dice que FOWL no es una palabra. El pangrama es WALLFLOWER. <a href="https://youtu.be/ANQwx9kIogk?t=127">Míralo en YouTube</a>.</p>
 
     <p><a class="cta" href="/play/combword/?lang=es">Jugar Combword: Panal de Letras &rarr;</a></p>
     
@@ -275,7 +275,7 @@
     <nav class="mg-network" aria-label="Sitios de Magestican Studios"><a href="/sites.html">Todos nuestros sitios</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -287,8 +287,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
   <p class="lang-note">Esta página está en español. Los juegos en sí están en inglés; el ajedrez, las damas y el ludo casi no tienen texto.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>

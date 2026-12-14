@@ -164,7 +164,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="/styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -211,7 +211,7 @@
     <h2>Cómo se juega</h2>
     <p>Una palabra en inglés de cinco letras, seis intentos. Después de cada intento, cada letra te dice cómo está: verde si es la letra correcta en el lugar correcto, dorado si la letra está en la palabra pero en otro lugar, gris si no está en la palabra. El teclado lleva la misma cuenta, y una letra que ya estuvo en verde nunca vuelve a dorado.</p>
     <p>La puntuación maneja bien las letras repetidas, que es lo que la mayoría de las versiones hace mal. Si la palabra es GEESE y escribes SHEEP, la primera E sale verde y la segunda dorada, porque GEESE de verdad tiene dos - y si la palabra tuviera solo una, la segunda E saldría gris en lugar de fingir.</p>
-    <p>Los intentos tienen que ser palabras reales en inglés: el juego acepta 15,923, suficientes para que pase el inglés común y lo bastante pocas para que AAAAA no pase. Una palabra que no conoce se rechaza con un aviso de una línea antes de que te cueste un intento.</p>
+    <p>Los intentos tienen que ser palabras reales: el juego acepta 15,885, lo bastante para que pase el inglés de todos los días y lo bastante pocas para que AAAAA no pase. Una palabra que no conoce se rechaza con una línea antes de que te cueste un intento.</p>
 
     <h2>227 palabras, y ninguna bloqueada</h2>
     <p>Hay una palabra del día y va rotando por todo el conjunto, pero nada caduca. Las 227 están en un menú desplegable en la misma pantalla, numeradas, así que puedes jugar tres esta noche y volver mañana a la número diecisiete. Un juego de palabras que le muestra un acertijo a una persona mayor y luego le dice que vuelva en la mañana no entendió quién está jugando.</p>
@@ -223,8 +223,8 @@
     <ul>
       <li><strong>Nada se comunica solo con color.</strong> Para aproximadamente uno de cada doce hombres, el verde, el dorado y el gris son tres tonos de lo mismo, así que cada casilla lleva además una pequeña forma en su esquina - y una etiqueta hablada para lectores de pantalla.</li>
       <li><strong>El texto cumple el contraste AAA, no solo AA.</strong> 7:1 en lugar de 4.5:1, sobre crema cálido en lugar de blanco, que es la diferencia entre legible y cómodo.</li>
-      <li><strong>Nada mide menos de 18 píxeles</strong> y nada que puedas presionar mide menos de 48 por 48. La tipografía es Verdana, elegida por su altura x generosa y su espaciado amplio entre letras.</li>
-      <li><strong>No hay reloj</strong> ni racha que proteger.</li>
+      <li><strong>Nada mide menos de 18 píxeles y nada que puedas pulsar mide menos de 48 por 48.</strong> La letra es Verdana, elegida por su ojo medio alto y su espaciado amplio.</li>
+      <li>No hay reloj en ninguna parte del juego.</li>
       <li><strong>Nada se mueve a menos que tú lo pidas.</strong> Las transiciones duran 120 milisegundos y se desactivan por completo si tu navegador indica que prefieres movimiento reducido.</li>
     </ul>
 
@@ -234,19 +234,19 @@
     <h2>Juégalo con alguien</h2>
     <p>Presiona <strong>Play together</strong> y obtienes una sala: la misma palabra, una cuadrícula compartida, y cada intento que cualquiera de los dos haga aparece en ambas pantallas. Envía el enlace o dicta el código de seis caracteres - no tiene O, I, L, S, Z, B, 0, 1 ni 5, precisamente para que sobreviva a ser dictado por teléfono. No es una carrera, y en la sala tampoco hay reloj.</p>
 
-    <h2>Sin cuenta, sin iniciar sesión, sin guardar nada</h2>
-    <p>Tu progreso vive en tu propio navegador y no va a ningún otro lado. No hay inicio de sesión ni descarga, y jugar solo no hace ninguna llamada de red una vez que la página cargó. Jugar juntos conecta los dos navegadores directamente entre sí: los intentos van de par a par, no hay servidor de juego y la sala deja de existir en el momento en que cierras la pestaña.</p>
+    <h2>Sin cuenta, sin nada que descargar</h2>
+    <p>Tu progreso vive en tu propio navegador. Si inicias sesión en la página <a href="/you.html">Tus juegos</a>, te sigue a tus otros dispositivos, y allí puedes borrarlo cuando quieras. Jugar en compañía conecta los dos navegadores directamente: los intentos van de uno a otro, no hay servidor de juego y la sala deja de existir en cuanto cierras la pestaña.</p>
 
-    <h2>Los otros tres juegos</h2>
-    <p>Guesswise: Adivina la Palabra es uno de los cuatro juegos de palabras de <a href="/es/farmy-crosswords.html">Wordburrow: Crucigramas</a>, y comparten la misma página, el mismo estilo y la misma sala de Play together.</p>
+    <h2>Tres juegos de palabras más</h2>
+    <p>Guesswise: Adivina la Palabra tiene tres juegos hermanos del mismo estudio, cada uno con su propia página, su propia dirección para jugar y su propia sala.</p>
     <ul>
       <li><a href="/es/farmy-hive.html">Combword: Panal de Letras</a>: siete letras, la del centro es obligatoria, 53 colmenas.</li>
       <li><a href="/es/farmy-herds.html">Groupseek: Grupos de Palabras</a>: dieciséis palabras, cuatro grupos secretos, 90 juegos.</li>
-      <li><a href="/es/farmy-furrows.html">Gridseek: Sopa de Letras</a>: una cuadrícula temática donde cada letra pertenece a una palabra, 53 en total.</li>
+      <li><a href="/es/farmy-furrows.html">Gridseek: Sopa de Letras</a> - una cuadrícula con tema donde cada letra pertenece a una palabra, 96 cuadrículas.</li>
     </ul>
 
     <h2>Alguien lo jugó frente a la cámara</h2>
-    <p>Amelia, la cara del canal del estudio, juega estos de una sentada y no le pagan para hablar bien de ellos. Lo logra en cinco, después de escribir dos veces una letra que ya había visto ponerse gris. <a href="https://youtu.be/ANQwx9kIogk">Míralo en YouTube &rarr;</a></p>
+    <p>Amelia, la cara del canal del estudio, juega estos de una sentada y no le pagan para hablar bien de ellos. Lo logra en cinco, después de escribir dos veces una letra que ya había visto ponerse gris. <a href="https://youtu.be/ANQwx9kIogk">Míralo en YouTube</a>.</p>
 
     <p><a class="cta" href="/play/guesswise/?lang=es">Jugar Guesswise: Adivina la Palabra &rarr;</a></p>
     
@@ -274,7 +274,7 @@
     <nav class="mg-network" aria-label="Sitios de Magestican Studios"><a href="/sites.html">Todos nuestros sitios</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -286,8 +286,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
   <p class="lang-note">Esta página está en español. Los juegos en sí están en inglés; el ajedrez, las damas y el ludo casi no tienen texto.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>

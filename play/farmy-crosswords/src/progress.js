@@ -20,6 +20,7 @@
 import { play as playWordle } from '../../../web-engine/words/wordleRules.js';
 import { isPangram } from '../../../web-engine/words/beeRules.js';
 import { play as playConnections } from '../../../web-engine/words/connectionsRules.js';
+import { COPY, fill } from './copy.js';
 
 const list = (v) => (Array.isArray(v) ? v : []);
 
@@ -102,20 +103,21 @@ export const HIVE_WORDS = 10;
 
 
 
+
+
 export const PRIZES = Object.freeze([
-  { id: 'guesswise', game: 'wordle', name: 'Guesswise word', need: 1, have: (r) => r.wordle,
-    goal: () => 'Get a Guesswise word in six guesses.' },
-  { id: 'hive', game: 'bee', name: 'Ten hive words', need: HIVE_WORDS, have: (r) => r.bestHive,
-    goal: (r) => (r.bestHive ? `Find ${HIVE_WORDS} words in one Combword hive. Your best is ${r.bestHive}.`
-      : `Find ${HIVE_WORDS} words in one Combword hive.`) },
-  { id: 'groups', game: 'connections', name: 'Four groups', need: 1, have: (r) => r.connections,
-    goal: () => 'Find all four groups in a Groupseek puzzle.' },
-  { id: 'grid', game: 'strands', name: 'Full grid', need: 1, have: (r) => r.strands,
-    goal: () => 'Find every word in a Gridseek grid.' },
+  { id: 'guesswise', game: 'wordle', name: COPY.wordle.prize, need: 1, have: (r) => r.wordle,
+    goal: () => COPY.wordle.goal },
+  { id: 'hive', game: 'bee', name: COPY.bee.prize, need: HIVE_WORDS, have: (r) => r.bestHive,
+    goal: (r) => fill(r.bestHive ? COPY.bee.goalBest : COPY.bee.goal, { need: HIVE_WORDS, best: r.bestHive }) },
+  { id: 'groups', game: 'connections', name: COPY.connections.prize, need: 1, have: (r) => r.connections,
+    goal: () => COPY.connections.goal },
+  { id: 'grid', game: 'strands', name: COPY.strands.prize, need: 1, have: (r) => r.strands,
+    goal: () => COPY.strands.goal },
   { id: 'five', name: 'Five right', need: 5, have: (r) => r.right,
     goal: (r) => `Get 5 puzzles right. You have ${r.right}.` },
-  { id: 'seven', game: 'bee', name: 'All seven', need: 1, have: (r) => (r.pangram ? 1 : 0),
-    goal: () => 'Find a Combword word that uses all seven letters.' },
+  { id: 'seven', game: 'bee', name: COPY.bee.prizeSeven, need: 1, have: (r) => (r.pangram ? 1 : 0),
+    goal: () => COPY.bee.goalSeven },
   { id: 'ten', name: 'Ten right', need: 10, have: (r) => r.right,
     goal: (r) => `Get 10 puzzles right. You have ${r.right}.` },
   { id: 'twenty-five', name: 'Twenty-five right', need: 25, have: (r) => r.right,

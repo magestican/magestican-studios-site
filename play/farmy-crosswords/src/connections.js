@@ -12,6 +12,7 @@
 
 
 
+import { COPY } from './copy.js';
 import { COLORS, SIZES } from '../../../web-engine/words/style.js';
 import {
   checkSelection, boardOrder, play, seededShuffle,
@@ -612,16 +613,8 @@ export function create(app, index) {
       || now - hoverAt < DURATION.hover
       || now - pressAt < DURATION.press
     ),
-    keys: 'Drag across four words that go together, or click them and press Enter.',
-    help: [
-      'Sixteen words hide four groups of four.',
-      'Drag across four words to select them, or click them one at a time.',
-      
-      
-      'Press and hold a word to have it spelled out in full underneath.',
-      'You can be wrong four times.',
-      'A guess holding three of one group is told so.',
-      'Each group has a colour and a shape: circle, triangle, square, diamond, easiest first.',
-    ],
+    keys: COPY.connections.keys,
+    
+    help: COPY.connections.help,
   };
 }

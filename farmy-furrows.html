@@ -129,7 +129,7 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=af72d53f-20261214T081359Z">
+  <link rel="stylesheet" href="./styles.css?v=910ae5e6-20261214T090630Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -161,8 +161,7 @@
            alt="Gridseek: an eight-row grid of blue and gold letter tiles with SPANGRAM drawn across the middle">
     </figure>
     <h1>Gridseek &mdash; a themed word search where the words bend</h1>
-    <p class="lede">A grid with a theme, where every letter belongs to a word -
-      and you draw the words with your hand.</p>
+    <p class="lede">A grid with a theme, where every letter belongs to a word - and you draw the words with your hand.</p>
     <p class="your-line" data-page="farmy-furrows" hidden></p>
 
     <p><a class="cta" href="/play/gridseek/">Play Gridseek in your browser &rarr;</a></p>
@@ -175,94 +174,45 @@
     </ul>
 
     <h2>How it plays</h2>
-    <p>The board is six letters across and eight down - forty-eight in all - and
-      every single one of them belongs to a word about the theme at the top.
-      There is no list of words to find and there is no filler: a letter you have
-      not used yet is a word you have not found yet, which is what makes the last
-      two or three findable rather than a hunt.</p>
-    <p>One word in each grid is the <strong>spangram</strong>. It names the theme
-      instead of being an example of it, and it stretches from one edge of the
-      board to the opposite one. When you find it, it is marked in gold with a
-      star.</p>
-    <p>A word is a path across letters that touch, including diagonally, and no
-      letter can be used twice in the same word.</p>
+    <p>The board is six letters across and eight down - forty-eight in all - and every single one of them belongs to a word about the theme at the top. There is no list of words to find and there is no filler: a letter you have not used yet is a word you have not found yet, which is what makes the last two or three findable rather than a hunt.</p>
+    <p>One word in each grid is the spangram. It names the theme instead of being an example of it, and it stretches from one edge of the board to the opposite one. When you find it, it is marked in gold with a star.</p>
+    <p>A word is a path across letters that touch, including diagonally, and no letter can be used twice in the same word.</p>
 
     <h2>You draw the words</h2>
-    <p>Press and drag across the letters and a ribbon follows your hand. Drag back
-      over the last letter to rub it out; let go to submit. It is the gesture the
-      puzzle actually wants, and it works the same with a mouse, a finger or a
-      stylus. Nothing here is only draggable, though: every word can be typed
-      instead, and the whole board can be worked with the arrow keys.</p>
+    <p>Press and drag across the letters and a ribbon follows your hand. Drag back over the last letter to rub it out; let go to submit. It is the gesture the puzzle actually wants, and it works the same with a mouse, a finger or a stylus. Nothing here is only draggable, though: every word can be typed instead, and the whole board can be worked with the arrow keys.</p>
 
     <h2>Hints you earn by playing</h2>
-    <p>Words that are not part of the theme are not wasted. Find three valid ones
-      of four letters or more and the game gives you a <strong>hint</strong>: it
-      lights up the letters of a word you have not found and says nothing about
-      the order they go in. Three are available in each grid, and the counter
-      shows how close the next one is.</p>
+    <p>Words that are not part of the theme are not wasted. Find three valid ones of four letters or more and the game gives you a hint: it lights up the letters of a word you have not found and says nothing about the order they go in. You start each grid with three, and the counter shows how close the next one is.</p>
 
     <h2>96 grids, 788 words</h2>
-    <p>The themes are farm days rather than farm trivia - "Milking time",
-      "Bringing in the crop", "In the vegetable patch", "Orchard day", "Keeping
-      bees". There is a grid of the day and it rotates through the whole set, but
-      nothing is locked and nothing expires; all 96 are in a dropdown on
-      the same screen, and a grid you left half done is still half done when you
-      come back to it.</p>
-    <p>The grids are not drawn by hand and not padded. Each one is packed so that
-      the theme words tile the board exactly - forty-eight letters, no gaps and no
-      overlaps - and every one of the 96 is checked for that before it
-      ships.</p>
+    <p>The themes are farm days rather than farm trivia - "Milking time", "Bringing in the crop", "In the vegetable patch", "Orchard day", "Keeping bees". There is a grid of the day and it rotates through the whole set, but nothing is locked and nothing expires. All 96 are in a dropdown on the same screen, and a grid you left half done is still half done when you come back to it.</p>
+    <p>The grids are not drawn by hand and not padded. Each one is packed so that the theme words tile the board exactly - forty-eight letters, no gaps and no overlaps - and every one of the 96 is checked for that before it ships.</p>
 
     <h2>Built for eyes that are not twenty any more</h2>
     <ul>
-      <li><strong>Nothing is said with colour alone.</strong> A found theme word
-        is gold and carries a mark; the spangram carries a star. The found list
-        keeps each word's colour and mark, so the list and the board say the same
-        thing about it.</li>
-      <li><strong>Text clears AAA contrast, not AA.</strong> 7:1 rather than
-        4.5:1, dark ink on warm cream rather than black on white.</li>
-      <li><strong>Nothing is smaller than 18 pixels</strong> and nothing you can
-        press is smaller than 48 by 48 - which for a forty-eight cell grid is the
-        constraint the whole layout is built around.</li>
-      <li><strong>There is no timer</strong> and no streak that a slow week can
-        break.</li>
-      <li><strong>Nothing moves unless you ask it to.</strong> Transitions last
-        120 milliseconds and switch off if your browser says you prefer reduced
-        motion.</li>
+      <li><strong>Nothing is said with colour alone.</strong> A found theme word is gold and carries a mark; the spangram carries a star. The found list keeps each word's colour and mark, so the list and the board say the same thing about it.</li>
+      <li><strong>Text clears AAA contrast, not AA.</strong> 7:1 rather than 4.5:1, dark ink on warm cream rather than black on white.</li>
+      <li>Nothing is smaller than 18 pixels and nothing you can press is smaller than 48 by 48 - which for a forty-eight cell grid is the constraint the whole layout is built around.</li>
+      <li>There is no timer anywhere in the game.</li>
+      <li><strong>Nothing moves unless you ask it to.</strong> Transitions last 120 milliseconds and switch off if your browser says you prefer reduced motion.</li>
     </ul>
 
     <h2>Play it with somebody</h2>
-    <p>Press <strong>Play together</strong> and you get a room: the same grid, one
-      shared board, and every word either of you traces appears on both screens.
-      A grandparent and a grandchild on two sofas doing one grid between them is
-      the case this was built for. Send the link, or read out the six-character
-      code - it has no O, I, L, S, Z, B, 0, 1 or 5 in it, precisely so it survives
-      being said down a telephone.</p>
+    <p>Press <strong>Play together</strong> and you get a room: the same grid, one shared board, and every word either of you traces appears on both screens. A grandparent and a grandchild on two sofas doing one grid between them is the case this was built for. Send the link, or read out the six-character code - it has no O, I, L, S, Z, B, 0, 1 or 5 in it, precisely so it survives being said down a telephone.</p>
 
-    <h2>No account, no sign-in, nothing kept</h2>
-    <p>Your progress lives in your own browser and goes nowhere else. There is no
-      sign-in and no download, and playing on your own makes no network call at
-      all once the page has loaded. Playing together connects the two browsers
-      directly to each other: the words go peer to peer, there is no game server,
-      and the room stops existing the moment you close the tab.</p>
+    <h2>No account needed, nothing to download</h2>
+    <p>Your progress lives in your own browser. If you sign in on the <a href="./you.html">Your games</a> page, it follows you to your other devices, and you can erase it there at any time. Playing together connects the two browsers directly to each other: the words go peer to peer, there is no game server, and the room stops existing the moment you close the tab.</p>
 
-    <h2>The other three games</h2>
-    <p>Gridseek is one of four word games in
-      <a href="./farmy-crosswords.html">Wordburrow</a>, and they share the
-      one page, the one style and the one Play together room.</p>
+    <h2>Three more word games</h2>
+    <p>Gridseek has three sister games from the same studio, each with its own page, its own play address and its own room.</p>
     <ul>
-      <li><a href="./farmy-five.html">Guesswise</a> - six guesses at a
-        five-letter word, 65 of them.</li>
-      <li><a href="./farmy-hive.html">Combword</a> - seven
-        letters, the middle one compulsory, 53 hives.</li>
-      <li><a href="./farmy-herds.html">Groupseek</a> - sixteen
-        words, four secret groups, 90 sets.</li>
+      <li><a href="./farmy-five.html">Guesswise</a> - six guesses at a five-letter word, 227 of them.</li>
+      <li><a href="./farmy-hive.html">Combword</a> - seven letters, the middle one compulsory, 53 hives.</li>
+      <li><a href="./farmy-herds.html">Groupseek</a> - sixteen words, four secret groups, 90 sets.</li>
     </ul>
 
     <h2>Somebody played it on camera</h2>
-    <p>Amelia, who fronts the studio's channel, plays these in one sitting and is not
-      employed to be nice about them. The theme is video games, CONTROLLER is not in it, and the spangram turns out to be GAMEPAD.
-      <a href="https://youtu.be/ANQwx9kIogk?t=206">Watch it on YouTube &rarr;</a></p>
+    <p>Amelia, who fronts the studio's channel, plays these in one sitting and is not employed to be nice about them. The theme is video games, CONTROLLER is not in it, and the spangram turns out to be GAMEPAD. <a href="https://youtu.be/ANQwx9kIogk?t=206">Watch it on YouTube</a>.</p>
 
     <p><a class="cta" href="/play/gridseek/">Play Gridseek &rarr;</a></p>
     
@@ -296,7 +246,7 @@
     <nav class="mg-network" aria-label="Magestican Studios sites"><a href="/sites.html">All our sites</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="./assets/site.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="./assets/site.js?v=910ae5e6-20261214T090630Z"></script>
   <script>
     
     
@@ -308,7 +258,7 @@
       });
     }
   </script>
-  <script type="module" src="./assets/landing.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="./assets/landing.js?v=910ae5e6-20261214T090630Z"></script>
 <script>
 (function(){try{var T={"es":{"href":"/es/farmy-furrows.html","text":"Ver esta página en español","close":"Cerrar"},"pt":{"href":"/pt/farmy-furrows.html","text":"Ver esta página em português","close":"Fechar"},"tl":{"href":"/tl/farmy-furrows.html","text":"Tingnan ang pahinang ito sa Tagalog","close":"Isara"},"ja":{"href":"/ja/farmy-furrows.html","text":"このページを日本語で見る","close":"閉じる"},"ko":{"href":"/ko/farmy-furrows.html","text":"이 페이지를 한국어로 보기","close":"닫기"},"id":{"href":"/id/farmy-furrows.html","text":"Lihat halaman ini dalam Bahasa Indonesia","close":"Tutup"},"vi":{"href":"/vi/farmy-furrows.html","text":"Xem trang này bằng tiếng Việt","close":"Đóng"}};
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lang-switch a[data-lang]');if(a)localStorage.setItem('ms-lang',a.getAttribute('data-lang'));});
@@ -318,6 +268,6 @@ var langs=navigator.languages||[navigator.language||''];var code=null;
 for(var i=0;i<langs.length&&!code;i++){var p=String(langs[i]).toLowerCase().split('-')[0];if(p==='en')break;if(p==='fil')p='tl';if(p==='in')p='id';if(p==='zh')p=/hant|-(tw|hk|mo)(-|$)/.test(String(langs[i]).toLowerCase())?'zh-hant':'zh-hans';if(T[p])code=p;}
 if(!code)return;location.replace(T[code].href+location.search+location.hash);}catch(e){}})();
 </script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=af72d53f-20261214T081359Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=910ae5e6-20261214T090630Z"></script>
 </body>
 </html>
