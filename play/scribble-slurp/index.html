@@ -45,7 +45,7 @@
   <link rel="canonical" href="https://magesticanstudios.com/play/scribble-slurp/">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#f4ead6">
-  <link rel="stylesheet" href="./src/style.css?v=a00e19e8-20261214T150338Z">
+  <link rel="stylesheet" href="./src/style.css?v=8aef653a-20261214T162428Z">
 </head>
 <body>
   <canvas id="board" aria-label="The Big Page"></canvas>
@@ -73,6 +73,7 @@
     <h1>Scribble<br>Slurp</h1>
     <p class="sub">Paint a secret picture. Then slurp everyone else's!</p>
     <button class="big" id="play-btn" type="button">Play<small id="play-sub"></small></button>
+    <button class="mid" id="friends-btn" type="button">Play with friends</button>
     <button class="mid" id="quiet-btn" type="button">Quiet Painting</button>
     <button class="ghost" id="more-btn" type="button" aria-expanded="false" aria-controls="more">More</button>
     <div id="more" hidden>
@@ -94,6 +95,30 @@
     </div>
   </section>
 
+  <section class="screen" id="room" hidden>
+    <h2>Friends</h2>
+    <div id="room-pick">
+      <button class="big" id="make-room" type="button">Make a room<small>friends join with your code</small></button>
+      <form id="join-form" class="join" autocomplete="off">
+        <label for="join-code">Got a code?</label>
+        <div class="join-row">
+          <input id="join-code" name="code" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="ABC123" aria-label="Room code">
+          <button class="mid" id="join-btn" type="submit">Join</button>
+        </div>
+      </form>
+    </div>
+    <div id="room-in" hidden>
+      <p class="sub" id="room-status"></p>
+      <p class="code" id="room-code" aria-live="polite"></p>
+      <div class="room-links" id="room-links" hidden>
+        <button class="ghost" id="share-link" type="button">Share link</button>
+      </div>
+      <ul id="room-people" aria-label="Painters"></ul>
+      <button class="big" id="room-start" type="button" hidden>Start<small id="room-start-sub"></small></button>
+    </div>
+    <button class="ghost" id="room-leave" type="button">Back</button>
+  </section>
+
   <section class="screen" id="results" hidden>
     <h2 id="win-name"></h2>
     <canvas id="win-pic" aria-label="The winning picture"></canvas>
@@ -102,7 +127,9 @@
     <button class="ghost" id="results-home" type="button">Home</button>
   </section>
 
-  <script type="module" src="./src/main.js?v=a00e19e8-20261214T150338Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=a00e19e8-20261214T150338Z"></script>
+  
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=8aef653a-20261214T162428Z"></script>
+  <script type="module" src="./src/main.js?v=8aef653a-20261214T162428Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=8aef653a-20261214T162428Z"></script>
 </body>
 </html>

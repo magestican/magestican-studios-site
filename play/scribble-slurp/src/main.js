@@ -19,6 +19,11 @@ import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
 import { SFX_TAKES, MENU_CUES, MUSIC_TRACKS, createCueGate, cueFor, followSound, trackFor } from './sound.js';
+import { MSG, createMirror, createOutbox, fairSize, gridsMessage, packSeats } from './room.js';
+import { PREFIX, canLink, createGuestLink, createHostLink, joinCodeFrom, linkFor } from './net.js';
+import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
+import { normaliseCode } from '../../../web-engine/words/coop.js';
+import { shareLink } from '../../../web-engine/share/shareInvite.js';
 
 
 
@@ -54,6 +59,10 @@ let last = 0;
 let bellAt = 0;
 let fx = []; 
 let lastPhase = ''; 
+let me = 0; 
+
+
+let room = null;
 
 function loadSettings() {
   try {
@@ -178,12 +187,20 @@ function toTitle() {
   syncMusic();
 }
 
-function startFair() {
-  const n = settings.seats;
-  match = createMatch(n, { drawSec: settings.drawSec });
+const cpuFor = (s) => createBot(s, { habit: HABITS[(s + Math.floor(Math.random() * 3)) % 3], level: settings.level, seed: Math.floor(Math.random() * 1e9) });
+
+
+
+
+
+function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, seat = 0 } = {}) {
+  me = seat;
+  match = mirror ? mirror.match : createMatch(n, { drawSec: settings.drawSec });
   bots = [];
-  for (let s = 1; s < n; s++) bots.push(createBot(s, { habit: HABITS[(s + Math.floor(Math.random() * 3)) % 3], level: settings.level, seed: Math.floor(Math.random() * 1e9) }));
+  if (!mirror) for (let s = 0; s < n; s++) if (!humans.has(s)) bots.push(cpuFor(s));
   makePieces(n);
+  $('done-btn').disabled = false;
+  $('done-btn').textContent = 'Done';
   tool = { brush: 1, shade: 0, rubber: false };
   fx = [];
   mode = 'fair';
@@ -200,7 +217,7 @@ function startFair() {
   
   const cheat = cheatOnce;
   cheatOnce = '';
-  if (cheat === 'bell' || cheat === 'slurp') {
+  if (!room && (cheat === 'bell' || cheat === 'slurp')) {
     for (const b of bots) botFinishDrawing(match, b);
     paintStroke(match.page, 0, 60, 120, 240, 300, 12);
     drawStrokeOn(0, 60, 120, 240, 300, 12, 0);
@@ -212,6 +229,7 @@ function startFair() {
 
 function startQuiet() {
   const page = createPage(1);
+  me = 0;
   makePieces(1);
   quiet = { page, sm: createSmudgies(Math.floor(Math.random() * 1e9)), poppedShow: 0 };
   tool = { brush: 1, shade: 0, rubber: false };
@@ -232,7 +250,7 @@ function startQuiet() {
 
 function syncTools() {
   $('brush-btn').dataset.size = String(tool.brush);
-  $('shade-btn').style.setProperty('--c', BRISTLES[0].shades[tool.shade]);
+  $('shade-btn').style.setProperty('--c', BRISTLES[me].shades[tool.shade]);
   $('rubber-btn').setAttribute('aria-pressed', String(tool.rubber));
   const drawing = mode === 'quiet' || (match && match.phase === 'draw');
   $('tools').classList.toggle('slurping', !drawing);
@@ -249,7 +267,7 @@ function renderSeats() {
     d.style.setProperty('--c', BRISTLES[s].shades[0]);
     d.title = BRISTLES[s].name;
     d.dataset.seat = String(s);
-    if (s === 0) d.classList.add('me');
+    if (s === me) d.classList.add('me');
     row.appendChild(d);
   }
 }
@@ -271,9 +289,11 @@ function updateHud() {
 
 
 function handleEvent(e) {
-  const c = cueFor(e, 0);
+  const c = cueFor(e, me);
   if (c) cue(c);
+  if (room?.role === 'host' && room.outbox) room.outbox.push(e);
   switch (e.type) {
+    case 'resync': clearCells(e.seat, e.cleared); break; 
     case 'stroke': drawStrokeOn(e.seat, e.x0, e.y0, e.x1, e.y1, e.r, e.shade); break;
     case 'rub': clearCells(e.seat, e.cells); break;
     case 'slurp':
@@ -309,7 +329,7 @@ function showResults(winner) {
   $('hud').hidden = true;
   $('tools').hidden = true;
   const b = BRISTLES[winner];
-  $('win-name').textContent = winner === 0 ? 'You win!' : `${b.name} wins!`;
+  $('win-name').textContent = winner === me ? 'You win!' : `${b.name} wins!`;
   $('win-name').style.color = b.shades[1];
   const pic = $('win-pic');
   const g = pic.getContext('2d');
@@ -318,7 +338,12 @@ function showResults(winner) {
   g.fillStyle = PAPER;
   g.fillRect(0, 0, pic.width, pic.height);
   g.drawImage(pieces[winner], 0, 0);
-  $('win-note').textContent = match.winner === 0 ? 'Your picture hangs in the town hall.' : 'Their picture hangs in the town hall.';
+  $('win-note').textContent = winner === me ? 'Your picture hangs in the town hall.' : 'Their picture hangs in the town hall.';
+  
+  const guest = room?.role === 'guest';
+  $('again-btn').hidden = guest;
+  if (guest) $('win-note').textContent += ' The host starts the next Fair.';
+  $('results-home').textContent = room ? 'Leave room' : 'Home';
   mode = 'results';
   show('results');
   syncMusic();
@@ -346,7 +371,7 @@ function onDown(ev) {
   }
   if (mode === 'fair' && match.phase === 'slurp') {
     pointer = { id: ev.pointerId };
-    aim(match, 0, p.x, p.y);
+    aimMine(p.x, p.y);
     return;
   }
   if (mode === 'fair' && match.phase !== 'draw') return;
@@ -357,11 +382,17 @@ function onDown(ev) {
 function onMove(ev) {
   if (!pointer || ev.pointerId !== pointer.id) return;
   const p = toPage(ev.clientX, ev.clientY);
-  if (mode === 'fair' && match.phase === 'slurp') { aim(match, 0, p.x, p.y); return; }
+  if (mode === 'fair' && match.phase === 'slurp') { aimMine(p.x, p.y); return; }
   if (pointer.lx === undefined) return;
   paintAt(pointer.lx, pointer.ly, p.x, p.y);
   pointer.lx = p.x;
   pointer.ly = p.y;
+}
+
+
+function aimMine(x, y) {
+  if (room?.role === 'guest') { room.aim = [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; match.slurpies[me].tx = x; match.slurpies[me].ty = y; return; }
+  aim(match, me, x, y);
 }
 
 function onUp(ev) {
@@ -376,7 +407,15 @@ function paintAt(x0, y0, x1, y1) {
     else { paintStroke(quiet.page, 0, x0, y0, x1, y1, r); drawStrokeOn(0, x0, y0, x1, y1, r, tool.shade); }
     return;
   }
-  stroke(match, 0, x0, y0, x1, y1, r, tool.shade, tool.rubber);
+  if (room?.role === 'guest') {
+    
+    if (match.phase !== 'draw') return;
+    stroke(match, me, x0, y0, x1, y1, r, tool.shade, tool.rubber);
+    for (const e of match.events.splice(0)) handleEvent(e);
+    room.strokes.push([x0, y0, x1, y1, r, tool.shade, tool.rubber ? 1 : 0].map((v) => Math.round(v * 10) / 10));
+    return;
+  }
+  stroke(match, me, x0, y0, x1, y1, r, tool.shade, tool.rubber);
 }
 
 cv.addEventListener('pointerdown', onDown);
@@ -426,10 +465,246 @@ for (const b of document.querySelectorAll('[data-level]')) b.addEventListener('c
 $('brush-btn').addEventListener('click', () => { ui.play('toggle'); tool.brush = (tool.brush + 1) % BRUSHES.length; tool.rubber = false; syncTools(); });
 $('shade-btn').addEventListener('click', () => { ui.play('toggle'); tool.shade = (tool.shade + 1) % 3; tool.rubber = false; syncTools(); });
 $('rubber-btn').addEventListener('click', () => { ui.play('toggle'); tool.rubber = !tool.rubber; syncTools(); });
-$('done-btn').addEventListener('click', () => { ui.play('tap'); if (match && match.phase === 'draw') { for (const b of bots) botFinishDrawing(match, b); ringNow(match); } });
-$('home-btn').addEventListener('click', () => { ui.play('back'); toTitle(); });
-$('again-btn').addEventListener('click', () => { ui.play('start'); startFair(); });
-$('results-home').addEventListener('click', () => { ui.play('back'); toTitle(); });
+$('done-btn').addEventListener('click', () => {
+  ui.play('tap');
+  if (!match || match.phase !== 'draw') return;
+  if (room) {
+    
+    $('done-btn').disabled = true;
+    $('done-btn').textContent = 'Waiting';
+    if (room.role === 'guest') { flushGuest(true); room.link.send({ t: MSG.DONE }); } else hostDone(0);
+    return;
+  }
+  for (const b of bots) botFinishDrawing(match, b);
+  ringNow(match);
+});
+$('home-btn').addEventListener('click', () => { ui.play('back'); leaveRoom(); toTitle(); });
+$('again-btn').addEventListener('click', () => { ui.play('start'); if (room?.role === 'host') hostStartFair(); else startFair(); });
+$('results-home').addEventListener('click', () => { ui.play('back'); leaveRoom(); toTitle(); });
+
+
+
+$('friends-btn').addEventListener('click', () => { ui.play('tap'); openRoomScreen(); });
+$('make-room').addEventListener('click', () => { ui.play('start'); hostRoom(); });
+$('join-form').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const code = normaliseCode($('join-code').value, PREFIX);
+  if (!code) { ui.play('back'); roomStatus('That code has 6 letters and numbers, like ABC123.'); return; }
+  ui.play('start');
+  joinRoom(code);
+});
+$('room-leave').addEventListener('click', () => { ui.play('back'); leaveRoom(); toTitle(); });
+$('room-start').addEventListener('click', () => { ui.play('start'); hostStartFair(); });
+
+function roomStatus(text) { $('room-status').textContent = text; }
+
+function openRoomScreen() {
+  mode = 'room';
+  show('room');
+  $('room-pick').hidden = !!room;
+  $('room-in').hidden = !room;
+  $('room-leave').textContent = room ? 'Leave room' : 'Back';
+  if (!room) roomStatus('');
+  if (!canLink()) {
+    $('room-pick').hidden = true;
+    $('room-in').hidden = false;
+    roomStatus('This browser cannot open rooms. Try Play with CPU painters!');
+  }
+  syncMusic();
+}
+
+
+function drawPeople(humanSeats, total) {
+  const ul = $('room-people');
+  ul.textContent = '';
+  for (const s of humanSeats) {
+    const li = document.createElement('li');
+    li.style.setProperty('--c', BRISTLES[s].shades[0]);
+    li.textContent = s === me ? `${BRISTLES[s].name} (you)` : BRISTLES[s].name;
+    if (s === me) li.classList.add('me');
+    ul.appendChild(li);
+  }
+  const cpus = total - humanSeats.length;
+  if (cpus > 0) {
+    const li = document.createElement('li');
+    li.className = 'cpu';
+    li.style.setProperty('--c', '#cbbd9e');
+    li.textContent = `+ ${cpus} CPU painter${cpus > 1 ? 's' : ''}`;
+    ul.appendChild(li);
+  }
+}
+
+function hostRoom() {
+  leaveRoom();
+  me = 0;
+  const link = createHostLink({
+    onCode: (code, state) => {
+      const el = $('room-code');
+      el.classList.toggle('wait', !code);
+      $('room-links').hidden = !code;
+      if (!code) { el.textContent = state === 'opening' ? 'Opening a room...' : state === 'reopening' ? 'Opening the room again...' : 'Friends cannot join right now.'; return; }
+      const spoken = code.slice(PREFIX.length).toUpperCase();
+      el.textContent = spoken;
+      roomStatus('Tell your friends this code:');
+      const url = linkFor(code);
+      $('share-link').onclick = () => shareLink({ link: url, gameName: 'Scribble Slurp', code: spoken, button: $('share-link') });
+    },
+    onGuests: () => syncHostRoom(),
+    onMessage: hostHeard,
+    onLeft: hostLost,
+    lobbyInfo: () => ({ total: settings.seats }),
+  });
+  room = { role: 'host', link, fair: null, outbox: null, sentAt: 0 };
+  
+  newCodeButton($('share-link'), { onReset: () => { ui.play('tap'); link.newCode(); syncHostRoom(); } }).show(true);
+  link.host();
+  openRoomScreen();
+  syncHostRoom();
+}
+
+function syncHostRoom() {
+  if (room?.role !== 'host') return;
+  const guests = room.link.seats.list();
+  const humans = [0, ...guests.map((g) => g.seat)];
+  const total = fairSize(humans.length, settings.seats);
+  drawPeople(humans, total);
+  $('room-start').hidden = false;
+  $('room-start-sub').textContent = guests.length ? `${humans.length} painters${total > humans.length ? ` + ${total - humans.length} CPU` : ''}` : 'waiting for friends... or start with CPUs';
+}
+
+function hostStartFair() {
+  if (room?.role !== 'host') return;
+  const link = room.link;
+  link.seats.assign(packSeats(link.seats)); 
+  const guests = link.seats.list();
+  const humans = new Set([0, ...guests.map((g) => g.seat)]);
+  const n = fairSize(humans.size, settings.seats);
+  room.fair = { peers: new Map(guests.map((g) => [g.peer, g.seat])), humans, done: new Set() };
+  room.outbox = createOutbox();
+  startFair({ n, humans, seat: 0 });
+  for (const g of guests) link.send(g.peer, { t: MSG.START, n, drawSec: settings.drawSec, seat: g.seat, humans: [...humans] });
+  link.setPlaying(true);
+}
+
+
+function hostHeard(peer, msg) {
+  const seat = room?.fair?.peers.get(peer);
+  if (seat === undefined || !match || mode !== 'fair' || !msg) return;
+  if (msg.t === MSG.STROKES && Array.isArray(msg.l)) {
+    for (const a of msg.l.slice(0, 200)) {
+      if (!Array.isArray(a) || a.length < 7 || !a.slice(0, 5).every(Number.isFinite)) continue;
+      const r = Math.min(BRUSHES[2], Math.max(1, a[4]));
+      const shade = [0, 1, 2].includes(a[5]) ? a[5] : 0;
+      stroke(match, seat, a[0], a[1], a[2], a[3], r, shade, !!a[6]);
+    }
+  } else if (msg.t === MSG.AIM && Number.isFinite(msg.x) && Number.isFinite(msg.y)) {
+    if (match.phase === 'slurp') aim(match, seat, msg.x, msg.y);
+  } else if (msg.t === MSG.DONE) {
+    hostDone(seat);
+  }
+}
+
+function hostDone(seat) {
+  const f = room?.fair;
+  if (!f || match?.phase !== 'draw') return;
+  f.done.add(seat);
+  if ([...f.humans].every((s) => f.done.has(s))) {
+    for (const b of bots) botFinishDrawing(match, b);
+    ringNow(match);
+  }
+}
+
+
+function hostLost(peer) {
+  const f = room?.fair;
+  const seat = f?.peers.get(peer);
+  if (seat === undefined) { syncHostRoom(); return; }
+  f.peers.delete(peer);
+  f.humans.delete(seat);
+  if (match && match.phase !== 'done') {
+    bots.push(cpuFor(seat)); 
+    hostDone(-1);
+  }
+  syncHostRoom();
+}
+
+
+function hostSend(now, phaseWas) {
+  if (!room?.outbox || !room.fair) return;
+  const slurpNow = phaseWas !== 'slurp' && match.phase === 'slurp';
+  if (now - room.sentAt < 66 && !slurpNow && match.phase !== 'done') return;
+  room.sentAt = now;
+  room.link.broadcast(room.outbox.take(match));
+  if (slurpNow) room.link.broadcast(gridsMessage(match));
+  if (match.phase === 'done') { room.outbox = null; room.link.setPlaying(false); }
+}
+
+function joinRoom(code) {
+  leaveRoom();
+  const link = createGuestLink(code, {
+    onMessage: guestHeard,
+    onState: (s) => {
+      if (s === 'joining') roomStatus('Joining...');
+      else if (s === 'full') endGuest('That room is full: 12 painters already.');
+      else if (s === 'closed') endGuest('The host closed the room.');
+      else if (/^failed/.test(s)) endGuest('Could not find that room. Check the code with the host.');
+    },
+  });
+  room = { role: 'guest', link, code, mirror: null, strokes: [], aim: null, sentAt: 0 };
+  openRoomScreen();
+  $('room-code').classList.add('wait');
+  $('room-code').textContent = code.slice(PREFIX.length).toUpperCase();
+  $('room-links').hidden = true;
+  $('room-start').hidden = true;
+  $('room-people').textContent = '';
+  roomStatus('Joining...');
+}
+
+function endGuest(text) {
+  const wasIn = room?.role === 'guest';
+  leaveRoom();
+  if (!wasIn) return;
+  toTitle();
+  openRoomScreen();
+  roomStatus(text);
+}
+
+function guestHeard(msg) {
+  if (room?.role !== 'guest') return;
+  if (msg.t === MSG.LOBBY) {
+    if (mode === 'room') {
+      me = msg.you;
+      roomStatus(msg.playing ? 'A Fair is on. You paint in the next one!' : 'You are in! The host starts the Fair.');
+      $('room-code').classList.remove('wait');
+      const humans = Array.isArray(msg.seats) ? msg.seats.filter((s) => Number.isInteger(s) && s >= 0 && s < 12) : [0, me];
+      drawPeople(humans, fairSize(humans.length, Number.isInteger(msg.total) ? msg.total : 2));
+    }
+  } else if (msg.t === MSG.START) {
+    if (!Number.isInteger(msg.n) || !Number.isInteger(msg.seat)) return;
+    room.mirror = createMirror({ n: msg.n, drawSec: msg.drawSec, me: msg.seat });
+    room.strokes = [];
+    room.aim = null;
+    startFair({ n: msg.n, mirror: room.mirror, seat: msg.seat });
+  } else if ((msg.t === MSG.TICK || msg.t === MSG.GRIDS) && room.mirror && mode === 'fair') {
+    for (const e of room.mirror.apply(msg)) handleEvent(e);
+  }
+}
+
+
+function flushGuest(force, now = performance.now()) {
+  if (room?.role !== 'guest') return;
+  if (!force && now - room.sentAt < 50) return;
+  room.sentAt = now;
+  if (room.strokes.length) { room.link.send({ t: MSG.STROKES, l: room.strokes }); room.strokes = []; }
+  if (room.aim) { room.link.send({ t: MSG.AIM, x: room.aim[0], y: room.aim[1] }); room.aim = null; }
+}
+
+function leaveRoom() {
+  if (!room) return;
+  try { room.link.leave(); } catch {  }
+  room = null;
+  me = 0;
+}
 $('save-btn').addEventListener('click', savePicture);
 
 function savePicture() {
@@ -465,8 +740,8 @@ function drawSlurpy(sl, s) {
   ctx.save();
   ctx.globalAlpha = sl.ghost ? 0.4 : 1;
   ctx.fillStyle = b.shades[0];
-  ctx.strokeStyle = sl.seat === 0 ? '#3a2a1c' : b.shades[1];
-  ctx.lineWidth = sl.seat === 0 ? 4 : 2.5;
+  ctx.strokeStyle = sl.seat === me ? '#3a2a1c' : b.shades[1];
+  ctx.lineWidth = sl.seat === me ? 4 : 2.5;
   
   const ang = Math.atan2(sl.ty - sl.y, sl.tx - sl.x);
   ctx.beginPath();
@@ -479,10 +754,10 @@ function drawSlurpy(sl, s) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.lineWidth = sl.seat === 0 ? 4 : 2.5;
-  ctx.strokeStyle = sl.seat === 0 ? '#3a2a1c' : b.shades[1];
+  ctx.lineWidth = sl.seat === me ? 4 : 2.5;
+  ctx.strokeStyle = sl.seat === me ? '#3a2a1c' : b.shades[1];
   ctx.stroke();
-  if (sl.seat === 0) {
+  if (sl.seat === me) {
     
     ctx.fillStyle = '#3a2a1c';
     ctx.beginPath();
@@ -566,7 +841,7 @@ function render(now, dt) {
     const f = fitRect(PIECE_W, PIECE_H);
     view = f; 
     drawPiecePaper(f.x, f.y, PIECE_W * f.s, PIECE_H * f.s, f.s);
-    ctx.drawImage(pieces[0], f.x, f.y, PIECE_W * f.s, PIECE_H * f.s);
+    ctx.drawImage(pieces[me], f.x, f.y, PIECE_W * f.s, PIECE_H * f.s);
     return;
   }
   
@@ -593,7 +868,7 @@ function render(now, dt) {
       ctx.fillRect(x, y, w, h);
     }
     ctx.strokeStyle = BRISTLES[r.seat].shades[0];
-    ctx.lineWidth = r.seat === 0 ? 4 : 2;
+    ctx.lineWidth = r.seat === me ? 4 : 2;
     ctx.strokeRect(x, y, w, h);
   }
   if (match.phase === 'slurp' || match.phase === 'done') for (const sl of match.slurpies) drawSlurpy(sl, f.s);
@@ -605,7 +880,14 @@ function render(now, dt) {
 function frame(now) {
   const dt = Math.min(0.1, (now - (last || now)) / 1000);
   last = now;
-  if (mode === 'fair' && match && match.phase !== 'done') {
+  if (mode === 'fair' && match && room?.role === 'guest') {
+    
+    room.mirror?.glide(dt);
+    flushGuest(false, now);
+    updateHud();
+    syncToolsIfPhaseChanged();
+  } else if (mode === 'fair' && match && match.phase !== 'done') {
+    const phaseWas = match.phase;
     acc += dt;
     while (acc >= DT) {
       acc -= DT;
@@ -613,6 +895,7 @@ function frame(now) {
       for (const e of step(match, DT)) handleEvent(e);
       for (const e of match.events.splice(0)) handleEvent(e);
     }
+    if (room?.role === 'host') hostSend(now, phaseWas);
     updateHud();
     syncToolsIfPhaseChanged();
   } else if (mode === 'quiet') {
@@ -646,7 +929,9 @@ toTitle();
 if (params.get('seats')) settings.seats = Math.min(12, Math.max(2, Number(params.get('seats')) || 4));
 if (DRAW_CHOICES.includes(Number(params.get('draw')))) settings.drawSec = Number(params.get('draw'));
 syncSetup();
-if (params.get('cheat') === 'quiet') startQuiet();
+const joinCode = joinCodeFrom(location.search);
+if (joinCode && canLink()) joinRoom(joinCode); 
+else if (params.get('cheat') === 'quiet') startQuiet();
 else if (params.get('cheat')) startFair();
 document.documentElement.dataset.ready = '1';
 requestAnimationFrame(frame);

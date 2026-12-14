@@ -1,0 +1,275 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import { EMPTY, PAINT, alive, paintStroke } from '../../../web-engine/scribble/paint.js';
+import { COLS_PER_PIECE, ROWS_PER_PIECE, MAX_PLAYERS } from '../../../web-engine/scribble/layout.js';
+import { createMatch } from '../../../web-engine/scribble/match.js';
+
+export const MSG = Object.freeze({
+  HELLO: 'hi', 
+  LOBBY: 'lobby', 
+  FULL: 'full', 
+  START: 'start', 
+  STROKES: 's', 
+  AIM: 'aim', 
+  DONE: 'done', 
+  TICK: 'tk', 
+  GRIDS: 'grids', 
+  END: 'end', 
+});
+
+
+const r1 = (v) => Math.round(v * 10) / 10;
+
+
+
+
+
+
+
+export function createSeats(max = MAX_PLAYERS) {
+  const byPeer = new Map(); 
+  return {
+    
+    take(peer) {
+      if (byPeer.has(peer)) return byPeer.get(peer);
+      const used = new Set(byPeer.values());
+      for (let s = 1; s < max; s++) if (!used.has(s)) { byPeer.set(peer, s); return s; }
+      return -1;
+    },
+    
+    free(peer) {
+      const s = byPeer.get(peer) ?? -1;
+      byPeer.delete(peer);
+      return s;
+    },
+    seatOf: (peer) => byPeer.get(peer) ?? -1,
+    
+    list: () => [...byPeer].map(([peer, seat]) => ({ peer, seat })).sort((a, b) => a.seat - b.seat),
+    
+    assign(map) { byPeer.clear(); for (const [p, s] of map) byPeer.set(p, s); },
+    peerOf(seat) { for (const [p, s] of byPeer) if (s === seat) return p; return null; },
+    
+    humans: () => [0, ...[...byPeer.values()].sort((a, b) => a - b)],
+    get count() { return byPeer.size + 1; },
+  };
+}
+
+
+
+
+
+export function fairSize(humans, wanted) {
+  return Math.min(MAX_PLAYERS, Math.max(2, humans, wanted));
+}
+
+
+
+
+
+export function packSeats(seats) {
+  const out = new Map();
+  let next = 1;
+  for (const s of seats.humans()) {
+    if (s === 0) continue;
+    out.set(seats.peerOf(s), next++);
+  }
+  return out;
+}
+
+
+
+
+export function packEvent(e) {
+  switch (e.type) {
+    case 'stroke': return ['k', e.seat, r1(e.x0), r1(e.y0), r1(e.x1), r1(e.y1), e.r, e.shade];
+    case 'rub': return ['r', e.seat, e.cells];
+    case 'slurp': return ['p', e.hits.map((h) => [h.seat, h.cells])];
+    case 'out': return ['o', e.seat, e.by ?? -1];
+    case 'hiccup': return ['h', e.seat];
+    case 'bell': return ['b'];
+    case 'slurp-start': return ['g'];
+    case 'done': return ['d', e.winner, e.why];
+    default: return null;
+  }
+}
+
+
+export function unpackEvent(a) {
+  switch (a[0]) {
+    case 'k': return { type: 'stroke', seat: a[1], x0: a[2], y0: a[3], x1: a[4], y1: a[5], r: a[6], shade: a[7] };
+    case 'r': return { type: 'rub', seat: a[1], cells: a[2] };
+    case 'p': return { type: 'slurp', hits: a[1].map(([seat, cells]) => ({ seat, cells })), total: a[1].reduce((n, h) => n + h[1].length, 0) };
+    case 'o': return a[2] >= 0 ? { type: 'out', seat: a[1], by: a[2] } : { type: 'out', seat: a[1] };
+    case 'h': return { type: 'hiccup', seat: a[1] };
+    case 'b': return { type: 'bell' };
+    case 'g': return { type: 'slurp-start' };
+    case 'd': return { type: 'done', winner: a[1], why: a[2] };
+    default: return null;
+  }
+}
+
+
+export function packSlurpies(list) {
+  const out = [];
+  for (const s of list) out.push(r1(s.x), r1(s.y), r1(s.tx), r1(s.ty), Math.round(s.tummy), s.hiccup > 0 ? 1 : 0, s.ghost ? 1 : 0);
+  return out;
+}
+
+
+export function packGrid(g) {
+  const out = [];
+  let v = g[0];
+  let n = 0;
+  for (let i = 0; i < g.length; i++) {
+    if (g[i] === v) n++;
+    else { out.push(v, n); v = g[i]; n = 1; }
+  }
+  out.push(v, n);
+  return out;
+}
+
+export function unpackGrid(runs) {
+  const g = new Uint8Array(COLS_PER_PIECE * ROWS_PER_PIECE);
+  let i = 0;
+  for (let k = 0; k < runs.length; k += 2) {
+    const v = runs[k];
+    const end = Math.min(g.length, i + runs[k + 1]);
+    for (; i < end; i++) g[i] = v;
+  }
+  return g;
+}
+
+
+
+
+
+
+
+
+export function createOutbox() {
+  let ev = [];
+  return {
+    push(e) { const a = packEvent(e); if (a) ev.push(a); },
+    
+    take(match) {
+      const msg = { t: MSG.TICK, ph: match.phase, left: r1(match.left), ev };
+      if (match.phase === 'slurp' || match.phase === 'done') msg.sl = packSlurpies(match.slurpies);
+      ev = [];
+      return msg;
+    },
+    get size() { return ev.length; },
+  };
+}
+
+
+export function gridsMessage(match) {
+  return { t: MSG.GRIDS, g: match.page.grids.map(packGrid) };
+}
+
+
+
+
+function dropCells(page, seat, cells) {
+  const g = page.grids[seat];
+  for (const i of cells) {
+    if (g[i] === PAINT) page.counts[seat]--;
+    g[i] = EMPTY;
+  }
+}
+
+
+
+
+
+
+export function createMirror({ n, drawSec, me }) {
+  const match = createMatch(n, { drawSec });
+  return {
+    match,
+    me,
+    apply(msg) {
+      const out = [];
+      if (msg.t === MSG.TICK) {
+        for (const a of msg.ev) {
+          const e = unpackEvent(a);
+          if (!e) continue;
+          if (e.type === 'stroke') {
+            if (e.seat === me) continue;
+            
+            paintCells(match, e);
+          } else if (e.type === 'rub') {
+            if (e.seat === me) continue;
+            dropCells(match.page, e.seat, e.cells);
+          } else if (e.type === 'slurp') {
+            for (const h of e.hits) dropCells(match.page, h.seat, h.cells);
+          } else if (e.type === 'out') {
+            match.slurpies[e.seat].ghost = true;
+          } else if (e.type === 'bell') {
+            for (const s of match.slurpies) s.fuel = match.page.counts[s.seat];
+          } else if (e.type === 'done') {
+            match.winner = e.winner;
+          }
+          out.push(e);
+        }
+        if (msg.ph) match.phase = msg.ph;
+        if (typeof msg.left === 'number') match.left = msg.left;
+        if (msg.sl) {
+          for (let s = 0; s < n && s * 7 + 6 < msg.sl.length; s++) {
+            const sl = match.slurpies[s];
+            const k = s * 7;
+            sl.nx = msg.sl[k]; sl.ny = msg.sl[k + 1];
+            if (sl.seen !== true) { sl.x = sl.nx; sl.y = sl.ny; sl.seen = true; }
+            sl.tx = msg.sl[k + 2]; sl.ty = msg.sl[k + 3];
+            sl.tummy = msg.sl[k + 4]; sl.hiccup = msg.sl[k + 5] ? 1 : 0; sl.ghost = !!msg.sl[k + 6];
+          }
+        }
+      } else if (msg.t === MSG.GRIDS) {
+        for (let s = 0; s < n && s < msg.g.length; s++) {
+          const want = unpackGrid(msg.g[s]);
+          const have = match.page.grids[s];
+          const cleared = [];
+          let count = 0;
+          for (let i = 0; i < want.length; i++) {
+            if (want[i] === PAINT) count++;
+            else if (have[i] !== EMPTY) cleared.push(i);
+          }
+          have.set(want);
+          match.page.counts[s] = count;
+          out.push({ type: 'resync', seat: s, cleared });
+        }
+      }
+      return out;
+    },
+    
+    glide(dt) {
+      const k = Math.min(1, dt * 14);
+      for (const s of match.slurpies) {
+        if (typeof s.nx !== 'number') continue;
+        s.x += (s.nx - s.x) * k;
+        s.y += (s.ny - s.y) * k;
+      }
+    },
+    alive: () => alive(match.page),
+  };
+}
+
+
+
+function paintCells(match, e) {
+  paintStroke(match.page, e.seat, e.x0, e.y0, e.x1, e.y1, e.r);
+}
