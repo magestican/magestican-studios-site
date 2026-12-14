@@ -136,7 +136,36 @@ export function buildClimb(index, { seed = 1, difficulty = 'normal' } = {}) {
   
   const top = add(FIELD_W / 2, c.goal - 100, 200, 'joiner');
   if (c.falling) top.fall = 1; 
-  return { climb: c, index, ledges, sparks, moths, vents, difficulty: d, seed };
+  return { climb: c, index, ledges, sparks: clearSparks(ledges, sparks), moths, vents, difficulty: d, seed };
+}
+
+
+
+
+
+
+
+
+
+const SPARK_HW = 6 + 6;
+const SPARK_HH = 9 + 6;
+function clearSparks(ledges, sparks) {
+  const boxes = ledges.map((l) => {
+    const sway = l.type === 'bell' ? l.amp || 0 : 0;
+    const under = l.type === 'spring' ? 14 : 0;
+    return { x0: l.x0 - l.w / 2 - sway, x1: l.x0 + l.w / 2 + sway, y0: l.y - 12 - under, y1: l.y };
+  });
+  const hitOf = (sp) => boxes.find((b) => sp.x + SPARK_HW > b.x0 && sp.x - SPARK_HW < b.x1 && sp.y + SPARK_HH > b.y0 && sp.y - SPARK_HH < b.y1);
+  const kept = [];
+  for (const sp of sparks) {
+    for (let tries = 0; tries < 4; tries++) {
+      const b = hitOf(sp);
+      if (!b) break;
+      sp.y = b.y1 + SPARK_HH + 2;
+    }
+    if (!hitOf(sp)) kept.push(sp);
+  }
+  return kept;
 }
 
 export function createState(index, opts = {}) {
