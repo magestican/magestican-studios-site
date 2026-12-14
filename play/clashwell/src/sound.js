@@ -69,7 +69,8 @@ export const SILENT_EVENTS = Object.freeze(['over', 'twist-end']);
 
 
 
-const TWIST_CUES = Object.freeze({ breeze: 'breeze', tide: 'tide', firefly: 'firefly', melt: 'shake', wheel: 'wheel' });
+const TWIST_CUES = Object.freeze({ breeze: 'breeze', tide: 'tide', firefly: 'firefly', melt: 'melt', wheel: 'wheel' });
+
 
 
 export const MEGA_CUES = Object.freeze(['twistSign', ...Object.values(TWIST_CUES), 'star', 'jar', 'mega', 'pal']);
