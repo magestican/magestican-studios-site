@@ -55,6 +55,16 @@ h1 { margin: 0; font-size: clamp(56px, 18vw, 120px); line-height: 0.9; font-weig
 h2 { margin: 0; font-size: clamp(40px, 12vw, 72px); font-weight: 900; }
 h1 + .sub { margin-top: 12px; }
 .sub { margin: 0; max-width: 26em; font-size: 18px; }
+
+
+
+
+
+@media (min-width: 700px) {
+  .screen { gap: 22px; }  
+  h1 { padding-bottom: 0.18em; }
+  .sub { font-size: clamp(18px, 1.7vw, 26px); margin-bottom: 8px; }
+}
 .big { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: min(320px, 100%); padding: 20px 48px;
   font-size: clamp(36px, 11vw, 56px); font-weight: 900; color: #fff; background: var(--pip); border: 0; border-radius: 28px;
   box-shadow: 0 7px 0 var(--pip-dark); }
@@ -106,3 +116,5 @@ h1 + .sub { margin-top: 12px; }
   background: var(--paper); color: var(--ink); display: grid; place-items: center; }
 
 #title { padding-top: calc(max(16px, env(safe-area-inset-top)) + 60px); gap: 14px; }
+
+@media (min-width: 700px) { #title { gap: 22px; } }
