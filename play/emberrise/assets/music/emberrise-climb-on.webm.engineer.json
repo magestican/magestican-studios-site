@@ -1,0 +1,12 @@
+{
+ "file": "emberrise-climb-on.webm",
+ "sha256": "9650ad631b0240ba093c2d569d5aa184ee426b9b545455b86c54b42ccdbf3416",
+ "engineer": 1,
+ "kind": "song",
+ "seconds": 120.0,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 2.32,
+  "width_db": 0.02
+ }
+}

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Magestican Studios">
+  <meta property="og:title" content="Emberrise">
+  <meta property="og:description" content="Emberrise: you are the last ember of the old sun. Bounce up the chimneys, bell shafts and the falling Spire, faster and higher, before the Dusk rises.">
+  <meta property="og:url" content="https://magesticanstudios.com/play/emberrise/">
+  <meta property="og:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <meta property="og:image:alt" content="Emberrise">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Emberrise">
+  <meta name="twitter:description" content="Emberrise: you are the last ember of the old sun. Bounce up the chimneys, bell shafts and the falling Spire, faster and higher, before the Dusk rises.">
+  <meta name="twitter:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <style data-immersive-shell>
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable=""], [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  </style>
+  <script data-immersive-shell>
+  (function () {
+    var stop = function (e) { e.preventDefault(); };
+    // iOS pinch: Safari ignores user-scalable=no, so cancel its gesture events.
+    document.addEventListener('gesturestart', stop, { passive: false });
+    document.addEventListener('gesturechange', stop, { passive: false });
+    document.addEventListener('gestureend', stop, { passive: false });
+    // Two fingers moving = a pinch; cancelling the default stops the zoom, the game still gets the touches.
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    // Ctrl + wheel / trackpad pinch on a desktop browser.
+    window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    var editable = function (t) {
+      return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+    };
+    document.addEventListener('selectstart', function (e) { if (!editable(e.target)) e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) { if (!editable(e.target)) e.preventDefault(); }, { passive: false });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });
+  })();
+  </script>
+  <meta name="robots" content="noindex">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <title>Emberrise</title>
+  <meta name="description" content="Emberrise: you are the last ember of the old sun. Bounce up the chimneys, bell shafts and the falling Spire, faster and higher, before the Dusk rises.">
+  <link rel="canonical" href="https://magesticanstudios.com/play/emberrise/">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#140b09">
+  <style>
+    
+
+
+    @font-face { font-family: "Bungee"; src: url("assets/fonts/bungee-latin-400-normal.woff2") format("woff2");
+      font-weight: 400; font-style: normal; font-display: swap; }
+    :root { --display: "Bungee", "Arial Black", Impact, system-ui, sans-serif; --ink: #fff1e2; --ember: #ff8a2a;
+      --hot: #ffd66b; --soot: #140b09; --iron: #2b211e; --iron2: #3a2d28; --panel: rgba(20, 11, 9, 0.82); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--soot); color: var(--ink); overflow: hidden;
+      font: 16px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-user-select: none; user-select: none; }
+    
+    #game { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; display: block;
+      touch-action: none; -webkit-touch-callout: none; }
+    .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 20px; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); text-align: center;
+      animation: rise 200ms ease-out; }
+    .screen[hidden] { display: none; }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    h1 { margin: 0; font: 400 clamp(44px, 13vw, 104px)/0.95 var(--display); letter-spacing: 0.01em; color: #fff;
+      transform: rotate(-4deg); text-shadow: 0 0 18px var(--ember), 0 0 46px rgba(255, 138, 42, 0.6), 0 5px 0 #5a1a06; }
+    h2 { margin: 0; font: 400 clamp(26px, 7.4vw, 46px)/1.05 var(--display); color: #fff; text-shadow: 0 0 14px var(--ember); }
+    .sub { margin: 0; font-size: clamp(16px, 4.4vw, 20px); font-weight: 700; max-width: 24em; color: #ffd9b8; }
+    
+
+    .sub, .keys { background: rgba(18, 10, 8, 0.86); border-radius: 12px; padding: 8px 14px;
+      box-shadow: 0 0 18px 8px rgba(18, 10, 8, 0.6); }
+    button { font-family: inherit; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    
+    .plate { font: 400 18px/1.1 var(--display); background: linear-gradient(180deg, var(--iron2), var(--iron));
+      border: 2px solid #120806; border-top: 3px solid var(--ember); border-radius: 14px; padding: 14px 20px;
+      min-height: 52px; min-width: 52px; box-shadow: 0 4px 0 #0a0504; transition: transform 150ms, box-shadow 150ms; }
+    .plate:hover, .plate:focus-visible { transform: translateY(-4px); box-shadow: 0 8px 0 #0a0504, 0 0 22px rgba(255, 138, 42, 0.45); outline: none; }
+    .plate:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
+    .plate:active { transform: scale(0.95); }
+    .big { font-size: clamp(30px, 9vw, 48px); padding: 22px 48px; min-width: min(340px, 100%); color: #2a0e04;
+      background: linear-gradient(180deg, #ffe3a0, var(--ember)); border-top-color: #fff3cf;
+      box-shadow: 0 0 34px rgba(255, 138, 42, 0.7), 0 6px 0 #6a2208; animation: pulse 3s ease-in-out infinite; }
+    .big small { display: block; font-size: 0.42em; margin-top: 6px; letter-spacing: 0.02em; }
+    @keyframes pulse { 0%, 80%, 100% { box-shadow: 0 0 34px rgba(255, 138, 42, 0.7), 0 6px 0 #6a2208; }
+      90% { box-shadow: 0 0 60px rgba(255, 214, 107, 0.95), 0 6px 0 #6a2208; } }
+    .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .chips button[aria-pressed="true"] { background: linear-gradient(180deg, #ffe3a0, var(--ember)); color: #2a0e04; }
+    .veil { background: radial-gradient(ellipse at 50% 45%, rgba(20, 11, 9, 0.2), rgba(20, 11, 9, 0.78) 72%); }
+    .solid { background: rgba(20, 11, 9, 0.9); }
+    #climbList { display: grid; gap: 12px; width: min(440px, 100%); }
+    .climb { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; text-align: left; width: 100%; }
+    .climb .nm { font-size: 20px; }
+    .climb .st { font: 900 22px/1 system-ui, sans-serif; color: var(--hot); letter-spacing: 2px; }
+    .climb .meta { grid-column: 1 / -1; font: 700 14px/1.2 system-ui, sans-serif; color: #e8c8b0; }
+    .climb[disabled] { opacity: 0.55; border-top-color: #4a4a52; cursor: not-allowed; }
+    .stats { display: grid; grid-template-columns: auto auto; gap: 8px 24px; font: 700 18px/1.2 system-ui, sans-serif; text-align: left; }
+    .stats dt { color: #e8c8b0; }
+    .stats dd { margin: 0; color: #fff; font-variant-numeric: tabular-nums; text-align: right; }
+    .stars { font: 900 clamp(40px, 12vw, 64px)/1 system-ui, sans-serif; color: var(--hot); letter-spacing: 6px;
+      text-shadow: 0 0 18px rgba(255, 214, 107, 0.6); }
+    
+    #hud { position: fixed; top: 0; left: var(--fx, 0); width: var(--fw, 100%); display: flex; align-items: center; gap: 12px;
+      padding: max(8px, env(safe-area-inset-top)) 16px 12px; background: #120a08; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      pointer-events: none; font-weight: 900; font-variant-numeric: tabular-nums; }
+    #hud[hidden] { display: none; }
+    #lanterns { font-size: 20px; letter-spacing: 2px; color: var(--hot); min-width: 70px; }
+    #lanterns .out { color: #4a3a46; }
+    #height { flex: 1; text-align: center; font: 400 24px/1 var(--display); color: #fff; }
+    #height small { font: 700 12px/1 system-ui, sans-serif; color: #e8c8b0; margin-left: 2px; }
+    #sparks { font-size: 17px; color: #ffe58a; min-width: 54px; text-align: right; }
+    #pauseBtn { pointer-events: auto; font-size: 20px; padding: 0; width: 48px; height: 48px; }
+    
+    #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
+    #bar i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 100%);
+      background: linear-gradient(90deg, var(--ember), #fff3cf); }
+    
+    #flareBtn { position: fixed; left: calc(var(--fx, 0px) + var(--fw, 100vw) - 76px - max(12px, env(safe-area-inset-right))); bottom: max(16px, env(safe-area-inset-bottom));
+      width: 76px; height: 76px; border-radius: 50%; padding: 0; font: 400 14px/1 var(--display); color: #fff;
+      border: 0; background: transparent; box-shadow: none; opacity: 0.35; touch-action: none; transition: opacity 200ms; }
+    
+
+
+    #flareBtn::before { content: ''; position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(var(--hot) calc(var(--f, 0) * 360deg), rgba(40, 26, 22, 0.9) 0);
+      -webkit-mask: radial-gradient(circle, transparent 28px, #000 29px); mask: radial-gradient(circle, transparent 28px, #000 29px);
+      box-shadow: inset 0 0 0 2px #120806; }
+    #flareBtn span { display: grid; place-items: center; position: absolute; inset: 0; border-radius: 50%; color: transparent; }
+    #flareBtn.ready { opacity: 1; filter: drop-shadow(0 0 10px rgba(255, 214, 107, 0.9)); }
+    #flareBtn.ready::before { background: linear-gradient(180deg, #fff3cf, var(--ember)); }
+    #flareBtn.ready span { color: #fff3cf; text-shadow: 0 0 3px #120806, 0 1px 2px #120806, 0 0 6px #120806; }
+    #flareBtn[hidden] { display: none; }
+    .keys { margin: 0; font-size: 14px; font-weight: 700; opacity: 0.75; }
+    .nw { white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) { .screen, .big { animation: none; } .plate { transition: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="game" aria-label="Emberrise climb"></canvas>
+
+  <section id="title" class="screen veil" aria-label="Title">
+    <h1>Emberrise</h1>
+    <p class="sub">The last ember of the old sun. Bounce up. Outrun the Dusk.</p>
+    <button id="startBtn" class="plate big" type="button">Start<small id="startSub"></small></button>
+    <div class="row">
+      <button id="climbsBtn" class="plate" type="button">Climbs</button>
+      <button class="plate" type="button" data-sound aria-pressed="true">Sound: on</button>
+    </div>
+    <p class="keys">Drag anywhere to steer &middot; <span class="nw">Arrows / A D</span> &middot; <span class="nw">Space = Flare</span></p>
+  </section>
+
+  <section id="select" class="screen solid" aria-label="Climbs" hidden>
+    <h2>Climbs</h2>
+    <div id="climbList"></div>
+    <div class="row chips" id="diffRow" role="group" aria-label="Difficulty">
+      <button class="plate" type="button" data-diff="gentle">Gentle</button>
+      <button class="plate" type="button" data-diff="normal">Normal</button>
+      <button class="plate" type="button" data-diff="hard">Hard</button>
+    </div>
+    <button class="plate" type="button" data-act="back">Back</button>
+  </section>
+
+  <section id="pause" class="screen veil" aria-label="Paused" hidden>
+    <h2>Paused</h2>
+    <button class="plate big" type="button" data-act="resume">Resume</button>
+    <div class="row">
+      <button class="plate" type="button" data-act="retry">Restart</button>
+      <button class="plate" type="button" data-act="climbs">Climbs</button>
+      <button class="plate" type="button" data-sound aria-pressed="true">Sound: on</button>
+    </div>
+  </section>
+
+  <section id="tally" class="screen veil" aria-label="Climb cleared" hidden>
+    <h2 id="tallyName">Climbed!</h2>
+    <div class="stars" id="tallyStars"></div>
+    <dl class="stats" id="tallyStats"></dl>
+    <button id="nextBtn" class="plate big" type="button" data-act="next">Next climb</button>
+    <div class="row">
+      <button class="plate" type="button" data-act="retry">Again</button>
+      <button class="plate" type="button" data-act="climbs">Climbs</button>
+    </div>
+  </section>
+
+  <section id="fallen" class="screen veil" aria-label="The Dusk caught you" hidden>
+    <h2>The Dusk caught you</h2>
+    <dl class="stats" id="fallenStats"></dl>
+    <button class="plate big" type="button" data-act="retry">Climb again</button>
+    <button class="plate" type="button" data-act="climbs">Climbs</button>
+  </section>
+
+  <div id="hud" hidden>
+    <div id="lanterns" aria-label="Lanterns"></div>
+    <div id="height">0<small>m</small></div>
+    <div id="sparks" aria-label="Sparks">0</div>
+    <button id="pauseBtn" class="plate" type="button" aria-label="Pause">&#10074;&#10074;</button>
+    <div id="bar"><i></i></div>
+  </div>
+  <button id="flareBtn" type="button" aria-label="Flare" hidden><span>FLARE</span></button>
+
+  <script type="module" src="./src/main.js?v=3caa61f0-20261214T175716Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=3caa61f0-20261214T175716Z"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "sampleRate": 48000,
+  "source": "Magestican DJ",
+  "tracks": [
+    {
+      "id": "main",
+      "side": "A",
+      "title": "Climb On",
+      "genre": "drum-and-bass",
+      "file": "emberrise-climb-on.webm",
+      "loopSamples": 2118621,
+      "seed": 682459668,
+      "lufs": -15.2
+    }
+  ]
+}
