@@ -362,7 +362,7 @@ function recordSessionIn({
     
     try {
       const pid = match?.game ?? gameId;
-      const libId = resolveGameId(pid, globalThis.location?.search ?? '');
+      const libId = resolveGameId(pid, globalThis.location?.search ?? '', globalThis.location?.pathname ?? '');
       if (libId) {
         const libWon = (played.profile.games?.[pid]?.wins ?? 0) > (before.games?.[pid]?.wins ?? 0);
         updateLibrary(store(), (l) => recordMatch(l, libId, { day, won: libWon }), null);

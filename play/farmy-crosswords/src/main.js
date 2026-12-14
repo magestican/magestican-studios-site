@@ -39,6 +39,7 @@ import { rectAt } from '../../../web-engine/words/layout.js';
 import { progress, lift, DURATION } from '../../../web-engine/words/motion.js';
 import * as paint from './paint.js';
 import { mirror, announce, keysAre } from './a11y.js';
+import { onlyGame, doorRedirect } from './frontDoor.js';
 import * as home from './home.js';
 import * as wordle from './wordle.js';
 import * as bee from './bee.js';
@@ -113,6 +114,12 @@ startVersionChecker({
 });
 
 const MODULES = { wordle, bee, connections, strands };
+
+
+
+
+const ONLY = onlyGame(document.documentElement.dataset.only);
+if (ONLY) document.body.classList.add('only-game');
 
 
 
@@ -1639,6 +1646,12 @@ globalThis.addEventListener('popstate', (e) => {
 });
 
 function goHome() {
+  if (ONLY) {
+    
+    if (current !== ONLY) openGame(ONLY);
+    showTitle();
+    return;
+  }
   current = HOME;
   overlay = null;
   app.message = '';
@@ -2018,9 +2031,9 @@ function openMore(focus = null) {
     
     
     
-    ...(current === HOME ? [] : [{ id: 'games', label: 'Choose another game', run: () => { closeOverlay(); goHome(); } }]),
+    ...(current === HOME || ONLY ? [] : [{ id: 'games', label: 'Choose another game', run: () => { closeOverlay(); goHome(); } }]),
     
-    ...(current === HOME ? [{ id: 'title', label: 'Title screen', run: () => { closeOverlay(); showTitle(); } }] : []),
+    ...(current === HOME || ONLY ? [{ id: 'title', label: 'Title screen', run: () => { closeOverlay(); showTitle(); } }] : []),
     { id: 'close', label: 'Close', run: () => closeOverlay() },
   ];
   overlay = morePanel(app, { items, focus });
@@ -2507,8 +2520,21 @@ $seeOptions.addEventListener('click', () => { leaveTitle(); goHome(); });
   if ($fill) $fill.style.width = `${Math.round(fill.share * 100)}%`;
   if ($count) $count.textContent = fill.text;
 }
+
+
+
+
+const doorTo = seatBefore ? null : doorRedirect({ only: ONLY, linkGame: linkPuzzle.game, search: globalThis.location.search });
 if (seatBefore) resumeRoom(seatBefore);
-else if (linkPuzzle.game && MODULES[linkPuzzle.game]) {
+else if (doorTo) {
+  try { globalThis.location.replace(doorTo); } catch {  }
+} else if (ONLY) {
+  
+  if (linkPuzzle.game === ONLY && Number.isInteger(linkPuzzle.index) && linkPuzzle.index < MODULES[ONLY].count()) {
+    indexFor[ONLY] = linkPuzzle.index;
+  }
+  openGame(ONLY);
+} else if (linkPuzzle.game && MODULES[linkPuzzle.game]) {
   if (Number.isInteger(linkPuzzle.index) && linkPuzzle.index < MODULES[linkPuzzle.game].count()) {
     indexFor[linkPuzzle.game] = linkPuzzle.index;
   }

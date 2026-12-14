@@ -23,7 +23,7 @@ export function startOpenHook({
 } = {}) {
   try {
     if (isFleet(loc, session)) return null;
-    const id = resolveGameId(base, loc?.search ?? '');
+    const id = resolveGameId(base, loc?.search ?? '', loc?.pathname ?? '');
     if (!id || !storage) return null;
     updateLibrary(storage, (l) => recordOpen(l, id, localDayNumber(clock())));
     let since = doc?.visibilityState === 'hidden' ? null : perf();

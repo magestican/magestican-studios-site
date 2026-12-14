@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "61275692-20261214T075134Z",
+ "buildId": "15d197cb-20261214T075648Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -196,7 +196,7 @@
    "ageNote": null,
    "order": 5,
    "addedAt": "2026-09-04",
-   "bytes": 327048
+   "bytes": 331404
   },
   {
    "id": "farmy-chess",
@@ -1131,9 +1131,9 @@
    "title": "Guesswise",
    "tagline": "Six guesses at a five-letter farm word.",
    "description": "A free word game: six guesses at a five-letter farm word. Sixty-five puzzles, large high-contrast letters, no timer and no account.",
-   "dir": "play/farmy-crosswords",
-   "path": "play/farmy-crosswords/index.html",
-   "query": "g=five",
+   "dir": "play/guesswise",
+   "path": "play/guesswise/index.html",
+   "query": "",
    "webUrl": "https://magesticanstudios.com/farmy-five.html",
    "orientation": "portrait",
    "players": "1",
@@ -1155,7 +1155,7 @@
    "ageNote": null,
    "order": 38,
    "addedAt": "2026-09-21",
-   "bytes": 327048
+   "bytes": 8094
   },
   {
    "id": "farmy-hive",
@@ -1163,9 +1163,9 @@
    "title": "Combword",
    "tagline": "Seven letters, the middle one compulsory.",
    "description": "A free word game: seven letters, the middle one compulsory, 53 hives and 3,949 words. Large high-contrast type, no timer, no account.",
-   "dir": "play/farmy-crosswords",
-   "path": "play/farmy-crosswords/index.html",
-   "query": "g=hive",
+   "dir": "play/combword",
+   "path": "play/combword/index.html",
+   "query": "",
    "webUrl": "https://magesticanstudios.com/farmy-hive.html",
    "orientation": "portrait",
    "players": "1",
@@ -1187,7 +1187,7 @@
    "ageNote": null,
    "order": 39,
    "addedAt": "2026-09-21",
-   "bytes": 327048
+   "bytes": 8092
   },
   {
    "id": "farmy-herds",
@@ -1195,9 +1195,9 @@
    "title": "Groupseek",
    "tagline": "Sixteen words, four secret groups, four mistakes.",
    "description": "A free puzzle: sixteen words, four secret groups, four mistakes. Fifty-two sets in large high-contrast type, no timer, no account.",
-   "dir": "play/farmy-crosswords",
-   "path": "play/farmy-crosswords/index.html",
-   "query": "g=herds",
+   "dir": "play/groupseek",
+   "path": "play/groupseek/index.html",
+   "query": "",
    "webUrl": "https://magesticanstudios.com/farmy-herds.html",
    "orientation": "portrait",
    "players": "1",
@@ -1219,7 +1219,7 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-09-21",
-   "bytes": 327048
+   "bytes": 8093
   },
   {
    "id": "farmy-furrows",
@@ -1227,9 +1227,9 @@
    "title": "Gridseek",
    "tagline": "Every letter belongs to a word, plus a spangram.",
    "description": "A free themed word search: every letter of the six by eight grid belongs to a word, plus a spangram. Fifty-three grids, no timer, no account.",
-   "dir": "play/farmy-crosswords",
-   "path": "play/farmy-crosswords/index.html",
-   "query": "g=furrows",
+   "dir": "play/gridseek",
+   "path": "play/gridseek/index.html",
+   "query": "",
    "webUrl": "https://magesticanstudios.com/farmy-furrows.html",
    "orientation": "portrait",
    "players": "1",
@@ -1251,7 +1251,7 @@
    "ageNote": null,
    "order": 41,
    "addedAt": "2026-09-21",
-   "bytes": 327048
+   "bytes": 8144
   }
  ]
 }

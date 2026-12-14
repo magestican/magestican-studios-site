@@ -514,3 +514,6 @@ body.at-title:not(.title-leaving) #start:not(:active) { animation: fc-rise 320ms
 }
 .goal-fill { display: block; height: 100%; width: 0; background: var(--fc-green); }
 .goal-count { margin-top: 8px !important; font-size: 0.9rem; font-weight: 700; color: var(--fc-inkSoft); }
+
+
+body.only-game #see-options { display: none; }

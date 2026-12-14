@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" data-only="gridseek">
+<head>
+  <meta property="og:image:alt" content="Gridseek - free word game, no timer | Magestican Studios">
+  <style data-immersive-shell>
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable=""], [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  </style>
+  <script data-immersive-shell>
+  (function () {
+    var stop = function (e) { e.preventDefault(); };
+    // iOS pinch: Safari ignores user-scalable=no, so cancel its gesture events.
+    document.addEventListener('gesturestart', stop, { passive: false });
+    document.addEventListener('gesturechange', stop, { passive: false });
+    document.addEventListener('gestureend', stop, { passive: false });
+    // Two fingers moving = a pinch; cancelling the default stops the zoom, the game still gets the touches.
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    // Ctrl + wheel / trackpad pinch on a desktop browser.
+    window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    var editable = function (t) {
+      return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+    };
+    document.addEventListener('selectstart', function (e) { if (!editable(e.target)) e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) { if (!editable(e.target)) e.preventDefault(); }, { passive: false });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });
+  })();
+  </script>
+  <meta name="robots" content="noindex">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Gridseek - free word game, no timer | Magestican Studios</title>
+  <meta name="description" content="A free themed word search: every letter of the six by eight grid belongs to a word, plus a spangram. Fifty-three grids, no timer, no account.">
+  <meta name="build" content="15d197cb-20261214T075648Z">
+  <link rel="canonical" href="https://magesticanstudios.com/play/gridseek/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gridseek - free word game, no timer | Magestican Studios">
+  <meta property="og:description" content="A free themed word search: every letter of the six by eight grid belongs to a word, plus a spangram. Fifty-three grids, no timer, no account.">
+  <meta property="og:url" content="https://magesticanstudios.com/play/gridseek/">
+  <meta property="og:image" content="https://magesticanstudios.com/assets/og/farmy-furrows.jpg">
+  <meta property="og:site_name" content="Magestican Studios">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gridseek - free word game, no timer | Magestican Studios">
+  <meta name="twitter:description" content="A free themed word search: every letter of the six by eight grid belongs to a word, plus a spangram. Fifty-three grids, no timer, no account.">
+  <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/farmy-furrows.jpg">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../farmy-crosswords/src/style.css?v=15d197cb-20261214T075648Z">
+  <link rel="modulepreload" href="../../web-engine/visits/visits.js">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Gridseek",
+  "url": "https://magesticanstudios.com/play/gridseek/",
+  "description": "A free themed word search: every letter of the six by eight grid belongs to a word, plus a spangram. Fifty-three grids, no timer, no account.",
+  "image": "https://magesticanstudios.com/assets/og/farmy-furrows.jpg",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Magestican Studios",
+    "url": "https://magesticanstudios.com"
+  },
+  "genre": [
+    "Word",
+    "Puzzle",
+    "Casual"
+  ],
+  "gamePlatform": [
+    "Web browser"
+  ],
+  "playMode": "SinglePlayer",
+  "operatingSystem": "Any (browser)",
+  "applicationCategory": "Game",
+  "inLanguage": "en",
+  "datePublished": "2026",
+  "accessibilityFeature": [
+    "highContrastDisplay",
+    "largePrint",
+    "structuralNavigation"
+  ],
+  "accessibilityHazard": [
+    "noFlashingHazard",
+    "noMotionSimulationHazard"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  }
+}
+  </script>
+</head>
+<body class="at-title">
+  
+
+
+
+
+
+
+  <div class="studio-bar">
+    <a class="studio-home" href="/" aria-label="Magestican Studios home">
+      <img src="/assets/logo.svg" width="36" height="36" alt="">
+      <span>Magestican Studios</span>
+    </a>
+
+    
+
+
+
+
+
+
+
+    
+
+
+
+
+
+    <button id="family-back" class="studio-back-btn" type="button" hidden>&larr; Games</button>
+
+    <button id="music-btn" class="studio-music" type="button"
+            aria-pressed="false" aria-label="Play music" title="Play music">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">
+        
+        <path class="mg-note" d="M18 6.5 L27 4.5 V17.2" fill="none" stroke="currentColor"
+              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle class="mg-note" cx="15.4" cy="18.6" r="3.4" fill="currentColor"/>
+        <circle class="mg-note" cx="24.4" cy="16.6" r="3.4" fill="currentColor"/>
+        <path d="M3 12.5 H6.5 L11 8.5 V23.5 L6.5 19.5 H3 Z" fill="currentColor"/>
+        <path class="mg-slash" d="M4 27 L28 5" fill="none" stroke="currentColor"
+              stroke-width="2.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  
+
+
+
+
+  <canvas id="board" tabindex="0" role="application"
+          aria-label="Gridseek. A word game. Use the arrow keys to move, Enter to choose, and type letters to play."></canvas>
+
+  
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+  <div id="title" class="title">
+    <button id="start" type="button">Start</button>
+    <button id="see-options" type="button">See options</button>
+    <section id="goal" class="goal" aria-label="Next goal">
+      <p class="goal-head">Next goal</p>
+      <p id="goal-line" class="goal-line">Get a Guesswise word in six guesses.</p>
+      <span class="goal-bar" aria-hidden="true"><span id="goal-fill" class="goal-fill"></span></span>
+      <p id="goal-count" class="goal-count">0 of 8 prizes</p>
+    </section>
+    
+
+
+    <div class="title-mark" aria-hidden="true">
+      <p class="title-tiles"><span class="t-right">W</span><span class="t-moved">O</span><span class="t-right">R</span><span class="t-none">D</span><span class="t-right">S</span></p>
+      <p class="title-name">Gridseek</p>
+    </div>
+  </div>
+
+  <iframe id="family" class="family-frame" title="Magestican Studios game" hidden></iframe>
+
+  
+
+
+
+
+
+  <p id="family-loading" class="family-loading" role="status" hidden>Opening the game...</p>
+
+  <noscript>
+    <p>Gridseek needs JavaScript, and there is nothing else to download.
+    A free themed word search: every letter of the six by eight grid belongs to a word, plus a spangram. Fifty-three grids, no timer, no account.
+    <a href="../../farmy-furrows.html">Read about the game</a>.</p>
+  </noscript>
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=15d197cb-20261214T075648Z"></script>
+
+  <script type="module" src="../farmy-crosswords/src/main.js?v=15d197cb-20261214T075648Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=15d197cb-20261214T075648Z"></script>
+</body>
+</html>

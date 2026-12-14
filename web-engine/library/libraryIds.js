@@ -65,11 +65,8 @@ export function gameIdForPlayDir(dir) {
 
 
 
-const FOLDED = Object.freeze({
-  'farmy-scrabble': 'farmy-crosswords',
-  'farmy-five': 'farmy-crosswords', 'farmy-hive': 'farmy-crosswords',
-  'farmy-herds': 'farmy-crosswords', 'farmy-furrows': 'farmy-crosswords',
-});
+
+const FOLDED = Object.freeze({});
 
 
 export function tileOf(id) {
@@ -83,11 +80,23 @@ export function isLibraryId(id) {
 }
 
 
-export function resolveGameId(baseId, search = '') {
+
+export const DOOR_DIRS = Object.freeze({
+  guesswise: 'farmy-five', combword: 'farmy-hive', groupseek: 'farmy-herds', gridseek: 'farmy-furrows',
+});
+
+
+
+
+
+export function resolveGameId(baseId, search = '', path = '') {
   if (!isLibraryId(baseId)) return null;
   const subs = Object.prototype.hasOwnProperty.call(SUB_GAMES, baseId) ? SUB_GAMES[baseId] : null;
   if (!subs) return baseId;
   let g = null;
   try { g = new URLSearchParams(search).get('g'); } catch { g = null; }
-  return g && Object.prototype.hasOwnProperty.call(subs, g) ? subs[g] : baseId;
+  if (g && Object.prototype.hasOwnProperty.call(subs, g)) return subs[g];
+  const dir = /^\/play\/([^/]+)\//.exec(typeof path === 'string' ? path : '')?.[1];
+  const door = dir && Object.prototype.hasOwnProperty.call(DOOR_DIRS, dir) ? DOOR_DIRS[dir] : null;
+  return door && Object.values(subs).includes(door) ? door : baseId;
 }
