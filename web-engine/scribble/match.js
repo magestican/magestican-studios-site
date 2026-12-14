@@ -1,0 +1,181 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import { PIECE_W, PIECE_H } from './layout.js';
+import { alive, createPage, paintStroke, rubStroke, slurpAt } from './paint.js';
+
+export const DRAW_CHOICES = Object.freeze([45, 60, 90]);
+export const DEFAULTS = Object.freeze({ drawSec: 60, bellSec: 3, slurpSec: 90 });
+
+export const SLURP_R = 18; 
+export const BASE_SPEED = 170; 
+export const FULL_FUEL = 1600; 
+export const TUMMY_CAP = 260; 
+export const HICCUP_SEC = 0.7;
+export const GHOST_SPEED = 0.7;
+
+
+export function fuelFactor(fuel) {
+  return 0.55 + 0.9 * Math.min(1, Math.max(0, fuel) / FULL_FUEL);
+}
+
+export function createMatch(n, opts = {}) {
+  const cfg = { ...DEFAULTS, ...opts };
+  const page = createPage(n);
+  const slurpies = page.rects.map((p) => ({
+    seat: p.seat,
+    x: p.x + PIECE_W / 2,
+    y: p.y + PIECE_H / 2,
+    tx: p.x + PIECE_W / 2,
+    ty: p.y + PIECE_H / 2,
+    fuel: 0,
+    tummy: 0,
+    hiccup: 0,
+    ghost: false,
+    drank: 0,
+  }));
+  return { cfg, page, slurpies, phase: 'draw', left: cfg.drawSec, winner: -1, lastCounts: new Int32Array(n), events: [] };
+}
+
+function emit(m, e) {
+  m.events.push(e);
+}
+
+
+export function stroke(m, seat, x0, y0, x1, y1, r, shade = 0, rubber = false) {
+  if (m.phase !== 'draw') return 0;
+  if (rubber) {
+    const cells = rubStroke(m.page, seat, x0, y0, x1, y1, r);
+    if (cells.length) emit(m, { type: 'rub', seat, cells });
+    return cells.length;
+  }
+  const added = paintStroke(m.page, seat, x0, y0, x1, y1, r);
+  emit(m, { type: 'stroke', seat, x0, y0, x1, y1, r, shade });
+  return added;
+}
+
+
+export function aim(m, seat, x, y) {
+  const s = m.slurpies[seat];
+  s.tx = x;
+  s.ty = y;
+}
+
+export function speedOf(s) {
+  if (s.hiccup > 0) return 0;
+  const base = BASE_SPEED * fuelFactor(s.fuel) * (s.ghost ? GHOST_SPEED : 1);
+  return base * (1 - 0.45 * Math.min(1, s.tummy / TUMMY_CAP));
+}
+
+function ringBell(m) {
+  m.phase = 'bell';
+  m.left = m.cfg.bellSec;
+  for (const s of m.slurpies) s.fuel = m.page.counts[s.seat];
+  emit(m, { type: 'bell' });
+}
+
+function startSlurp(m) {
+  m.phase = 'slurp';
+  m.left = m.cfg.slurpSec;
+  m.lastCounts.set(m.page.counts);
+  for (const s of m.slurpies) {
+    if (m.page.counts[s.seat] <= 0) {
+      s.ghost = true;
+      emit(m, { type: 'out', seat: s.seat });
+    }
+  }
+  emit(m, { type: 'slurp-start' });
+  checkEnd(m);
+}
+
+function finish(m, winner, why) {
+  m.phase = 'done';
+  m.left = 0;
+  m.winner = winner;
+  emit(m, { type: 'done', winner, why });
+}
+
+
+function mostPaint(counts) {
+  let best = -1;
+  let bestN = -1;
+  for (let s = 0; s < counts.length; s++) if (counts[s] > bestN) { best = s; bestN = counts[s]; }
+  return best;
+}
+
+function checkEnd(m) {
+  if (m.phase !== 'slurp') return;
+  const left = alive(m.page);
+  if (left.length === 1) return finish(m, left[0], 'last');
+  
+  if (left.length === 0) return finish(m, mostPaint(m.lastCounts), 'last');
+}
+
+function moveSlurpy(m, s, dt) {
+  if (s.hiccup > 0) {
+    s.hiccup = Math.max(0, s.hiccup - dt);
+    return;
+  }
+  const dx = s.tx - s.x;
+  const dy = s.ty - s.y;
+  const d = Math.hypot(dx, dy);
+  const step = Math.min(d, speedOf(s) * dt);
+  if (d > 0.001) {
+    s.x += (dx / d) * step;
+    s.y += (dy / d) * step;
+  }
+  const { hits, total } = slurpAt(m.page, s.seat, s.x, s.y, SLURP_R);
+  if (total > 0) {
+    s.drank += total;
+    s.tummy += total;
+    emit(m, { type: 'slurp', seat: s.seat, hits, total });
+    for (const h of hits) if (m.page.counts[h.seat] <= 0) {
+      m.slurpies[h.seat].ghost = true;
+      emit(m, { type: 'out', seat: h.seat, by: s.seat });
+    }
+    if (s.tummy >= TUMMY_CAP) {
+      s.tummy = 0;
+      s.hiccup = HICCUP_SEC;
+      emit(m, { type: 'hiccup', seat: s.seat });
+    }
+  }
+}
+
+
+export function step(m, dt) {
+  if (m.phase === 'draw') {
+    m.left -= dt;
+    if (m.left <= 0) ringBell(m);
+  } else if (m.phase === 'bell') {
+    m.left -= dt;
+    if (m.left <= 0) startSlurp(m);
+  } else if (m.phase === 'slurp') {
+    m.lastCounts.set(m.page.counts);
+    for (const s of m.slurpies) moveSlurpy(m, s, dt);
+    checkEnd(m);
+    if (m.phase === 'slurp') {
+      m.left -= dt;
+      if (m.left <= 0) finish(m, mostPaint(m.page.counts), 'time');
+    }
+  }
+  const out = m.events;
+  m.events = [];
+  return out;
+}
+
+
+export function ringNow(m) {
+  if (m.phase === 'draw') m.left = 0;
+}

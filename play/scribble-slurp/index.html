@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Magestican Studios">
+  <meta property="og:title" content="Scribble Slurp">
+  <meta property="og:description" content="Scribble Slurp: everyone paints a secret picture on one big page, then the bell rings and the paint-drinking Slurpies roll out. The last picture with a little colour left wins.">
+  <meta property="og:url" content="https://magesticanstudios.com/play/scribble-slurp/">
+  <meta property="og:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <meta property="og:image:alt" content="Scribble Slurp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Scribble Slurp">
+  <meta name="twitter:description" content="Scribble Slurp: everyone paints a secret picture on one big page, then the bell rings and the paint-drinking Slurpies roll out. The last picture with a little colour left wins.">
+  <meta name="twitter:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <style data-immersive-shell>
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable=""], [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  </style>
+  <script data-immersive-shell>
+  (function () {
+    var stop = function (e) { e.preventDefault(); };
+    // iOS pinch: Safari ignores user-scalable=no, so cancel its gesture events.
+    document.addEventListener('gesturestart', stop, { passive: false });
+    document.addEventListener('gesturechange', stop, { passive: false });
+    document.addEventListener('gestureend', stop, { passive: false });
+    // Two fingers moving = a pinch; cancelling the default stops the zoom, the game still gets the touches.
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    // Ctrl + wheel / trackpad pinch on a desktop browser.
+    window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    var editable = function (t) {
+      return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+    };
+    document.addEventListener('selectstart', function (e) { if (!editable(e.target)) e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) { if (!editable(e.target)) e.preventDefault(); }, { passive: false });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });
+  })();
+  </script>
+  <meta name="robots" content="noindex">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <title>Scribble Slurp</title>
+  <meta name="description" content="Scribble Slurp: everyone paints a secret picture on one big page, then the bell rings and the paint-drinking Slurpies roll out. The last picture with a little colour left wins.">
+  <link rel="canonical" href="https://magesticanstudios.com/play/scribble-slurp/">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f4ead6">
+  <link rel="stylesheet" href="./src/style.css?v=a00e19e8-20261214T150338Z">
+</head>
+<body>
+  <canvas id="board" aria-label="The Big Page"></canvas>
+
+  <header id="hud" hidden>
+    <button class="round" id="home-btn" type="button" aria-label="Home">&#8962;</button>
+    <span id="clock" aria-live="polite"></span>
+    <span id="seats"></span>
+    <button class="round sound-btn" type="button" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+
+  <nav id="tools" hidden aria-label="Tools">
+    <button class="tool" id="brush-btn" type="button" aria-label="Brush size" data-size="1"><span></span></button>
+    <button class="tool" id="shade-btn" type="button" aria-label="Colour"><span></span></button>
+    <button class="tool" id="rubber-btn" type="button" aria-label="Rubber" aria-pressed="false"><span></span></button>
+    <button class="tool done" id="done-btn" type="button">Done</button>
+    <button class="tool done" id="save-btn" type="button" hidden>Save</button>
+    <p class="slurp-hint">Drag to slurp!</p>
+  </nav>
+
+  <div id="bell" hidden><span>Ding!</span></div>
+
+  <section class="screen" id="title">
+    <button class="round sound-btn corner" type="button" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <h1>Scribble<br>Slurp</h1>
+    <p class="sub">Paint a secret picture. Then slurp everyone else's!</p>
+    <button class="big" id="play-btn" type="button">Play<small id="play-sub"></small></button>
+    <button class="mid" id="quiet-btn" type="button">Quiet Painting</button>
+    <button class="ghost" id="more-btn" type="button" aria-expanded="false" aria-controls="more">More</button>
+    <div id="more" hidden>
+      <div class="opt"><span>Painters</span>
+        <button class="ghost sq" id="seats-minus" type="button" aria-label="Fewer painters">&minus;</button>
+        <b id="seats-n">4</b>
+        <button class="ghost sq" id="seats-plus" type="button" aria-label="More painters">+</button>
+      </div>
+      <div class="opt"><span>Drawing time</span>
+        <button class="ghost" type="button" data-draw="45">45 s</button>
+        <button class="ghost" type="button" data-draw="60">60 s</button>
+        <button class="ghost" type="button" data-draw="90">90 s</button>
+      </div>
+      <div class="opt"><span>CPU painters</span>
+        <button class="ghost" type="button" data-level="gentle">Gentle</button>
+        <button class="ghost" type="button" data-level="keen">Keen</button>
+        <button class="ghost" type="button" data-level="sharp">Sharp</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="results" hidden>
+    <h2 id="win-name"></h2>
+    <canvas id="win-pic" aria-label="The winning picture"></canvas>
+    <p class="sub" id="win-note"></p>
+    <button class="big" id="again-btn" type="button">Again</button>
+    <button class="ghost" id="results-home" type="button">Home</button>
+  </section>
+
+  <script type="module" src="./src/main.js?v=a00e19e8-20261214T150338Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=a00e19e8-20261214T150338Z"></script>
+</body>
+</html>

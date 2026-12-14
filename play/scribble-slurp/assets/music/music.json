@@ -1,0 +1,36 @@
+{
+  "sampleRate": 48000,
+  "source": "Magestican DJ",
+  "tracks": [
+    {
+      "id": "menu",
+      "side": "A",
+      "title": "Paper Hill",
+      "genre": "kids-tv-singalong",
+      "file": "scribble-slurp-menu.webm",
+      "loopSamples": 2880000,
+      "seed": 46011925,
+      "lufs": -16.0
+    },
+    {
+      "id": "draw",
+      "side": "A",
+      "title": "Little Brush",
+      "genre": "kids-tv-singalong",
+      "file": "scribble-slurp-draw.webm",
+      "loopSamples": 3360000,
+      "seed": 1994972080,
+      "lufs": -14.9
+    },
+    {
+      "id": "slurp",
+      "side": "A",
+      "title": "Slurpy Race",
+      "genre": "kids-tv-singalong",
+      "file": "scribble-slurp-slurp.webm",
+      "loopSamples": 2792727,
+      "seed": 1039178091,
+      "lufs": -16.4
+    }
+  ]
+}
