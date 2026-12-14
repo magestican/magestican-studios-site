@@ -54,6 +54,18 @@ canvas.addEventListener('pointercancel', lift);
 const flareBtn = $('flareBtn');
 flareBtn.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); flareQueued = true; });
 
+
+let flareBox = null;
+function flareGauge(s) {
+  if (flareBtn.hidden || !s || s === attract) return null;
+  if (!flareBox) {
+    const r = flareBtn.getBoundingClientRect();
+    if (!r.width) return null;
+    flareBox = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };
+  }
+  return { ...flareBox, fill: s.flare };
+}
+
 addEventListener('keydown', (ev) => {
   const k = ev.key;
   if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keys.left = true; if (runs(st)) ev.preventDefault(); }
@@ -252,6 +264,7 @@ function newAttract() {
 
 function resize() {
   renderer.resize(innerWidth, innerHeight, devicePixelRatio || 1);
+  flareBox = null;
   
   const L = renderer.layout;
   document.documentElement.style.setProperty('--fx', `${L.offX}px`);
@@ -299,7 +312,7 @@ function frame(now) {
   renderer.tick(dt);
   
   const veil = veilFor(st.screen);
-  renderer.draw(s || attract, { veil, time });
+  renderer.draw(s || attract, { veil, time, flare: flareGauge(s) });
   requestAnimationFrame(frame);
 }
 

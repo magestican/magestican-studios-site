@@ -5,7 +5,7 @@
 
 
 import { EMBER_R, BLAZE } from './sim.js';
-import { layout, toScreen, heatRgb, rgb } from './view.js';
+import { layout, toScreen, heatRgb, rgb, emberBehindLedge, PLATE_H } from './view.js';
 import { farSilhouettes, FAR_SHAPES, farParts, farTint, WALL_ALPHA } from './art.js';
 import { createAmbience, stepAmbience, glowAt } from './ambience.js';
 
@@ -95,10 +95,11 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     shake = 0;
   }
 
-  function draw(s, { veil = 0, time = 0 } = {}) {
+  function draw(s, { veil = 0, time = 0, flare = null } = {}) {
     const sky = SKY[s.climb.id] || SKY.flues;
     const camY = s.camY;
     const P = (x, y) => toScreen(L, x, y, camY);
+    const drawEmber = () => drawEmberOf(s, P);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let sx = 0;
     let sy = 0;
@@ -230,7 +231,15 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     }
 
     
-    const lh = 12 * L.scale;
+    
+    if (flare) drawFlareGauge(ctx, flare, sx, sy);
+
+    
+    const behind = emberBehindLedge(s);
+    if (behind) drawEmber();
+
+    
+    const lh = PLATE_H * L.scale;
     for (const l of s.ledges) {
       if (l.broken) continue;
       const p = P(l.x - l.w / 2, l.y);
@@ -318,7 +327,39 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
       ctx.fillRect(p.x - 2, p.y - 7 * L.scale, 4, 14 * L.scale);
     }
 
+    if (!behind) drawEmber();
+
     
+    for (const p of parts) {
+      const pp = P(p.x, p.y);
+      ctx.globalAlpha = Math.max(0, p.life / p.max);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(pp.x - 2, pp.y - 2, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+
+    
+    const dy = P(0, s.duskY).y;
+    if (dy < L.h + 10) {
+      const top = Math.max(-10, dy);
+      const dg = ctx.createLinearGradient(0, top, 0, L.h);
+      dg.addColorStop(0, 'rgba(92,40,150,0.92)');
+      dg.addColorStop(1, 'rgba(24,8,48,0.98)');
+      ctx.fillStyle = dg;
+      ctx.fillRect(L.offX, top, L.fieldW, L.h - top + 20);
+      ctx.fillStyle = '#c69cff';
+      ctx.fillRect(L.offX, top, L.fieldW, 3);
+    }
+    ctx.restore();
+
+    if (veil > 0) {
+      ctx.fillStyle = `rgba(10,6,5,${veil})`;
+      ctx.fillRect(-20, -20, L.w + 40, L.h + 40);
+    }
+  }
+
+  
+  function drawEmberOf(s, P) {
     const e = s.ember;
     const ep = P(e.x, e.y);
     trail.push({ x: e.x, y: e.y });
@@ -359,37 +400,49 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
       ctx.fill();
       ctx.restore();
     }
-
-    
-    for (const p of parts) {
-      const pp = P(p.x, p.y);
-      ctx.globalAlpha = Math.max(0, p.life / p.max);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(pp.x - 2, pp.y - 2, 4, 4);
-    }
-    ctx.globalAlpha = 1;
-
-    
-    const dy = P(0, s.duskY).y;
-    if (dy < L.h + 10) {
-      const top = Math.max(-10, dy);
-      const dg = ctx.createLinearGradient(0, top, 0, L.h);
-      dg.addColorStop(0, 'rgba(92,40,150,0.92)');
-      dg.addColorStop(1, 'rgba(24,8,48,0.98)');
-      ctx.fillStyle = dg;
-      ctx.fillRect(L.offX, top, L.fieldW, L.h - top + 20);
-      ctx.fillStyle = '#c69cff';
-      ctx.fillRect(L.offX, top, L.fieldW, 3);
-    }
-    ctx.restore();
-
-    if (veil > 0) {
-      ctx.fillStyle = `rgba(10,6,5,${veil})`;
-      ctx.fillRect(-20, -20, L.w + 40, L.h + 40);
-    }
   }
 
   return { resize, draw, tick, onEvents, reset, get layout() { return L; } };
+}
+
+
+
+function drawFlareGauge(ctx, g, sx = 0, sy = 0) {
+  const ready = g.fill >= 1;
+  const band = 10;
+  ctx.save();
+  ctx.translate(-sx, -sy);
+  ctx.globalAlpha = ready ? 1 : 0.55;
+  if (ready) {
+    const pg = ctx.createLinearGradient(0, g.y - g.r, 0, g.y + g.r);
+    pg.addColorStop(0, '#fff3cf');
+    pg.addColorStop(1, '#ff8a2a');
+    ctx.fillStyle = pg;
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#120806';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#2a0e04';
+    ctx.font = '400 14px "Bungee", "Arial Black", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('FLARE', g.x, g.y + 1);
+  } else {
+    ctx.lineWidth = band;
+    ctx.strokeStyle = 'rgba(40,26,22,0.9)';
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, g.r - band / 2, 0, Math.PI * 2);
+    ctx.stroke();
+    if (g.fill > 0) {
+      ctx.strokeStyle = '#ffd66b';
+      ctx.beginPath();
+      ctx.arc(g.x, g.y, g.r - band / 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * g.fill);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 function spark(ctx, x, y, r, a) {

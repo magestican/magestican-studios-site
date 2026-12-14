@@ -2,7 +2,7 @@
 
 
 
-import { FIELD_W } from './sim.js';
+import { FIELD_W, EMBER_R } from './sim.js';
 
 
 
@@ -30,6 +30,20 @@ export function screenYToWorld(L, py, camY) {
 export function steerTarget(L, px) {
   const x = (px - L.offX) / L.scale;
   return Math.max(0, Math.min(FIELD_W, x));
+}
+
+
+
+
+export const PLATE_H = 12;
+export function emberBehindLedge(s) {
+  const e = s.ember;
+  if (!(e.vy > 0)) return false;
+  for (const l of s.ledges) {
+    if (l.broken) continue;
+    if (Math.abs(e.x - l.x) < l.w / 2 + EMBER_R && e.y - EMBER_R < l.y && e.y + EMBER_R > l.y - PLATE_H) return true;
+  }
+  return false;
 }
 
 
