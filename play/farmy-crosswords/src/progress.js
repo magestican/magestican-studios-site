@@ -103,18 +103,18 @@ export const HIVE_WORDS = 10;
 
 
 export const PRIZES = Object.freeze([
-  { id: 'guesswise', name: 'Guesswise word', need: 1, have: (r) => r.wordle,
+  { id: 'guesswise', game: 'wordle', name: 'Guesswise word', need: 1, have: (r) => r.wordle,
     goal: () => 'Get a Guesswise word in six guesses.' },
-  { id: 'hive', name: 'Ten hive words', need: HIVE_WORDS, have: (r) => r.bestHive,
+  { id: 'hive', game: 'bee', name: 'Ten hive words', need: HIVE_WORDS, have: (r) => r.bestHive,
     goal: (r) => (r.bestHive ? `Find ${HIVE_WORDS} words in one Combword hive. Your best is ${r.bestHive}.`
       : `Find ${HIVE_WORDS} words in one Combword hive.`) },
-  { id: 'groups', name: 'Four groups', need: 1, have: (r) => r.connections,
+  { id: 'groups', game: 'connections', name: 'Four groups', need: 1, have: (r) => r.connections,
     goal: () => 'Find all four groups in a Groupseek puzzle.' },
-  { id: 'grid', name: 'Full grid', need: 1, have: (r) => r.strands,
+  { id: 'grid', game: 'strands', name: 'Full grid', need: 1, have: (r) => r.strands,
     goal: () => 'Find every word in a Gridseek grid.' },
   { id: 'five', name: 'Five right', need: 5, have: (r) => r.right,
     goal: (r) => `Get 5 puzzles right. You have ${r.right}.` },
-  { id: 'seven', name: 'All seven', need: 1, have: (r) => (r.pangram ? 1 : 0),
+  { id: 'seven', game: 'bee', name: 'All seven', need: 1, have: (r) => (r.pangram ? 1 : 0),
     goal: () => 'Find a Combword word that uses all seven letters.' },
   { id: 'ten', name: 'Ten right', need: 10, have: (r) => r.right,
     goal: (r) => `Get 10 puzzles right. You have ${r.right}.` },
@@ -143,28 +143,39 @@ export function newPrizes(had, now) {
 }
 
 
-export const prizeCount = (record) => `${earnedPrizes(record).length} of ${PRIZES.length} prizes`;
-
-const nextPrize = (r) => PRIZES.find((p) => p.have(r) < p.need) ?? null;
 
 
-export function nextGoal(record) {
+
+
+export const prizesFor = (only = null) => (only ? PRIZES.filter((p) => !p.game || p.game === only) : PRIZES);
+
+
+export const prizeCount = (record, only = null) => {
+  const shown = prizesFor(only);
+  const earned = new Set(earnedPrizes(record));
+  return `${shown.filter((p) => earned.has(p.id)).length} of ${shown.length} prizes`;
+};
+
+const nextPrize = (r, only) => prizesFor(only).find((p) => p.have(r) < p.need) ?? null;
+
+
+export function nextGoal(record, only = null) {
   const r = safe(record);
-  const next = nextPrize(r);
+  const next = nextPrize(r, only);
   return next ? next.goal(r) : 'Play on as long as you like.';
 }
 
 
-export function goalFill(record) {
+export function goalFill(record, only = null) {
   const r = safe(record);
-  const next = nextPrize(r);
-  return { share: next ? Math.min(next.have(r), next.need) / next.need : 1, text: prizeCount(r) };
+  const next = nextPrize(r, only);
+  return { share: next ? Math.min(next.have(r), next.need) / next.need : 1, text: prizeCount(r, only) };
 }
 
 
-export function prizeLines(record) {
+export function prizeLines(record, only = null) {
   const r = safe(record);
-  return PRIZES.map((p) => {
+  return prizesFor(only).map((p) => {
     const have = Math.min(p.have(r), p.need);
     return have >= p.need ? `${p.name}, yours` : `${p.name}, ${have} of ${p.need}`;
   });

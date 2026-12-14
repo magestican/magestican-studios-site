@@ -1042,7 +1042,7 @@ function takeNewPrizes(record = readRecord()) {
 function openPrizes() {
   app.message = '';
   const record = readRecord();
-  overlay = help(app, { title: PRIZES_HEADING, lines: [prizeCount(record), ...prizeLines(record)] });
+  overlay = help(app, { title: PRIZES_HEADING, lines: [prizeCount(record, ONLY), ...prizeLines(record, ONLY)] });
   overlay.layout();
   invalidate();
 }
@@ -1811,7 +1811,7 @@ function openResults(won = true, reason = null) {
     ...takeNewPrizes(record).map((name) => ({ text: newPrizeLine(name), weight: 700 })),
     ...(won ? [] : helpLines(record, here, { alone: !inRoom() }).map((text) => ({ text, weight: 400 }))),
     { text: GOAL_HEADING, weight: 700 },
-    { text: nextGoal(record), weight: 400 },
+    { text: nextGoal(record, ONLY), weight: 400 },
   ];
   overlay = resultsPanel(app, {
     state: {
@@ -2512,11 +2512,11 @@ $seeOptions.addEventListener('click', () => { leaveTitle(); goHome(); });
 
 {
   const record = readRecord();
-  const fill = goalFill(record);
+  const fill = goalFill(record, ONLY);
   const $line = document.getElementById('goal-line');
   const $fill = document.getElementById('goal-fill');
   const $count = document.getElementById('goal-count');
-  if ($line) $line.textContent = nextGoal(record);
+  if ($line) $line.textContent = nextGoal(record, ONLY);
   if ($fill) $fill.style.width = `${Math.round(fill.share * 100)}%`;
   if ($count) $count.textContent = fill.text;
 }
