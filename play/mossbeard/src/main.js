@@ -14,7 +14,7 @@ import { Voice, VOICED, loadVoices } from './voice.js';
 import { Help, loadHelp, FULL_MS } from './help.js';
 import { playBed, bedFor, ENV_TRIM, EnvSfx, fetchBuffer } from './ambience.js';
 import { TEXT } from './menuText.js';
-import { mapOf, twoLines, MAP_BOX, MEDAL_R } from './mapPage.js';
+import { mapOf, mapLabels, mapBox, MEDAL_R } from './mapPage.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES, ringPlace } from './menus.js';
 import { NpcSprite, SPEAKS } from './npcs.js';
 import { CROSSING_VOLUME, Fauna, crossingHeard, soundAt } from './creatures.js';
@@ -860,7 +860,9 @@ function mapRow() {
   const m = mapOf(s);
   const at = Object.fromEntries(m.places.map((p) => [p.id, p]));
   const here = m.places.find((p) => p.here);
-  const root = svg('svg', { viewBox: `0 0 ${MAP_BOX.w} ${MAP_BOX.h}`, class: 'mb-map', role: 'img',
+  const labels = mapLabels();
+  const box = mapBox();
+  const root = svg('svg', { viewBox: `0 0 ${box.w} ${box.h}`, class: 'mb-map', role: 'img',
     'aria-label': `${TEXT.mapLabel}. ${TEXT.mapHere.replace('{name}', ROOM_ART[here.id].name)}` });
   for (const r of m.roads) {
     root.append(svg('line', { x1: at[r.a].px, y1: at[r.a].py, x2: at[r.b].px, y2: at[r.b].py, class: `mb-map-road ${r.open ? '' : 'mb-map-shut'}`, 'data-road': `${r.a}-${r.b}` }));
@@ -876,8 +878,10 @@ function mapRow() {
     g.append(svg('circle', { cx: p.px, cy: p.py, r: MEDAL_R, class: 'mb-map-rim' }));
     if (p.here) g.append(svg('circle', { cx: p.px, cy: p.py, r: MEDAL_R + 5, class: 'mb-map-ring' }));
     if (p.todo) g.append(svg('path', { d: `M${p.px + MEDAL_R - 6} ${p.py - MEDAL_R - 5} l7 9 l-7 9 l-7 -9 z`, class: 'mb-map-mark' }));
-    const name = svg('text', { x: p.px, y: p.py + MEDAL_R + 15, class: 'mb-map-name' });
-    twoLines(ROOM_ART[p.id].name).forEach((line, i) => { const t = svg('tspan', { x: p.px, dy: i ? 16 : 0 }); t.textContent = line; name.append(t); });
+    
+    const label = labels[p.id];
+    const name = svg('text', { x: label.x, y: label.y, class: 'mb-map-name', style: `text-anchor: ${label.anchor}` });
+    label.lines.forEach((line, i) => { const t = svg('tspan', { x: label.x, dy: i ? 16 : 0 }); t.textContent = line; name.append(t); });
     g.append(name);
     root.append(g);
   }
