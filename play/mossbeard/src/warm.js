@@ -3,10 +3,10 @@
 
 
 
-import { ROOMS_LAYOUT, NPCS, npcSrc } from './rooms.js';
+import { ROOMS_LAYOUT, NPCS, npcSrc, paintingOf } from './rooms.js';
 import { PROPS, propSrc } from './props.js';
 
-export const roomSrc = (room) => `./assets/rooms/${room}.webp`;
+export const roomSrc = (room) => `./assets/rooms/${paintingOf(room)}.webp`;
 
 
 export const neighbours = (room) => Object.keys(ROOMS_LAYOUT[room]?.exits ?? {}).filter((r) => r in ROOMS_LAYOUT);

@@ -8,7 +8,7 @@ export const CUES = Object.freeze(['theme', 'explore', 'hush', 'finale', 'burrow
 
 
 export const ROOM_CUE = Object.freeze({
-  burrow: 'burrow', hollow: 'hollow', wood: 'explore', bridge: 'explore', mire: 'explore',
+  burrow: 'burrow', garden: 'burrow', hollow: 'hollow', wood: 'explore', bridge: 'explore', mire: 'explore',
   hall: 'hall', edge: 'hush', spire: 'hush',
 });
 

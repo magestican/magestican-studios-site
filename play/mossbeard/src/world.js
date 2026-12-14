@@ -8,7 +8,7 @@
 
 
 export const ROOMS = Object.freeze([
-  'burrow', 'hollow', 'wood', 'bridge', 'mire', 'hall', 'edge', 'spire',
+  'burrow', 'garden', 'hollow', 'wood', 'bridge', 'mire', 'hall', 'edge', 'spire',
 ]);
 
 export const START_ROOM = 'burrow';
@@ -23,8 +23,12 @@ export const SPELLS = Object.freeze(['glim', 'grow', 'mend']);
 
 
 export const EXITS = Object.freeze([
-  { from: 'burrow', to: 'hollow', needs: 'door-open', sfx: 'door_creak' }, 
-  { from: 'hollow', to: 'burrow', needs: null, sfx: null },
+  
+  
+  { from: 'burrow', to: 'garden', needs: 'have-hat', sfx: 'door_creak' }, 
+  { from: 'garden', to: 'burrow', needs: null, sfx: 'door_creak' },
+  { from: 'garden', to: 'hollow', needs: 'path-lit' }, 
+  { from: 'hollow', to: 'garden', needs: null, sfx: null },
   { from: 'hollow', to: 'wood', needs: null },
   { from: 'wood', to: 'hollow', needs: null },
   { from: 'hollow', to: 'bridge', needs: null },
@@ -51,8 +55,11 @@ const OPPOSITE = Object.freeze({ west: 'east', east: 'west', north: 'south', sou
 export const oppositeSide = (side) => OPPOSITE[side.replace(/-(left|right)$/, '')];
 
 export const WAYS = Object.freeze([
-  { from: 'burrow', to: 'hollow', side: 'east', kind: 'door' },
-  { from: 'hollow', to: 'burrow', side: 'west', kind: 'door' },
+  
+  { from: 'burrow', to: 'garden', side: 'up', kind: 'door' },
+  { from: 'garden', to: 'burrow', side: 'down', kind: 'door' },
+  { from: 'garden', to: 'hollow', side: 'east', kind: 'path' },
+  { from: 'hollow', to: 'garden', side: 'west', kind: 'path' },
   { from: 'hollow', to: 'wood', side: 'north-left', kind: 'path' },
   { from: 'wood', to: 'hollow', side: 'south', kind: 'path' },
   { from: 'hollow', to: 'bridge', side: 'north-right', kind: 'lane' },
@@ -70,6 +77,7 @@ export const WAYS = Object.freeze([
 
 export const HOTSPOTS = Object.freeze({
   burrow: ['hook', 'stool', 'shelf', 'oven', 'candle'], 
+  garden: ['mist', 'window', 'crock'], 
   hollow: ['burdock', 'stall', 'thistledown', 'well', 'signpost', 'spire-view', 'children', 'emberwing', 'pots'],
   wood: ['hound', 'stump', 'leaves', 'trees'],
   bridge: ['grimbold', 'shield', 'gorge'],
@@ -83,7 +91,8 @@ export const HOTSPOTS = Object.freeze({
 
 
 export const HAND = Object.freeze({
-  burrow: { hook: 'take', stool: 'push', shelf: 'take', oven: 'take', candle: 'light' },
+  burrow: { hook: 'take', stool: 'push', shelf: 'take', oven: 'take', candle: 'warmHands' },
+  garden: { mist: 'touch', window: 'peekIn', crock: 'open' },
   hollow: { burdock: 'talkTo', stall: 'poke', thistledown: 'talkTo', well: 'dropPebble', signpost: 'pat', 'spire-view': 'climb', children: 'talkTo', emberwing: 'reachFor', pots: 'take' },
   wood: { hound: 'pat', stump: 'take', leaves: 'take', trees: 'hug' },
   bridge: { grimbold: 'talkTo', shield: 'pull', gorge: 'jump' },
@@ -124,7 +133,12 @@ export const RULES = Object.freeze([
   { room: 'burrow', verb: 'take', target: 'hook', cond: { flags: ['stool-moved'], not: ['have-hat'] }, fx: { set: ['have-hat'], learn: ['glim'], line: 'hat-on' } },
   { room: 'burrow', verb: 'take', target: 'shelf', cond: { notHas: ['spectacles'], not: ['gave-spectacles'] }, fx: { give: ['spectacles'], line: 'take-spectacles' } },
   { room: 'burrow', verb: 'take', target: 'oven', cond: { notHas: ['pie'], not: ['fed-hound'] }, fx: { give: ['pie'], line: 'take-pie' } },
-  { room: 'burrow', verb: 'cast', target: 'candle', spell: 'glim', cond: { not: ['door-open'] }, fx: { spend: true, set: ['door-open'], line: 'glim-candle', sfx: 'candle_catch' } },
+  
+  
+  
+  { room: 'burrow', verb: 'cast', target: 'candle', spell: 'glim', cond: {}, fx: { line: 'glim-candle-lit' } },
+  { room: 'garden', verb: 'cast', target: 'mist', spell: 'glim', cond: { not: ['path-lit'] }, fx: { spend: true, set: ['path-lit'], line: 'glim-mist', sfx: 'candle_catch' } },
+  { room: 'garden', verb: 'cast', target: 'mist', spell: 'glim', cond: { flags: ['path-lit'] }, fx: { line: 'glim-mist-again' } },
 
   
   { room: 'hollow', verb: 'talk', target: 'burdock', cond: { not: ['met-burdock'] }, fx: { set: ['met-burdock'], line: 'burdock-bell' } },

@@ -95,21 +95,6 @@
    "ms": 3236,
    "text": "The oven is empty. It looks a little sad about it."
   },
-  "look-burrow-candle-1": {
-   "file": "look-burrow-candle-1.m4a",
-   "ms": 7332,
-   "text": "A candle with no flame. No light, no path. Old burrow rule."
-  },
-  "use-burrow-candle-1": {
-   "file": "use-burrow-candle-1.m4a",
-   "ms": 5035,
-   "text": "I have no matches. I am a wizard, but a forgetful one."
-  },
-  "glim-candle-1": {
-   "file": "glim-candle-1.m4a",
-   "ms": 5323,
-   "text": "Glim. There, a little light. And something slipped away as it lit."
-  },
   "look-burrow-door-1": {
    "file": "look-burrow-door-1.m4a",
    "ms": 5992,
@@ -119,11 +104,6 @@
    "file": "use-burrow-door-1.m4a",
    "ms": 4986,
    "text": "I only just came out. The path is the other way, under all that mist."
-  },
-  "blocked-burrow-hollow-1": {
-   "file": "blocked-burrow-hollow-1.m4a",
-   "ms": 4698,
-   "text": "The mist has eaten the path. It wants the candle lit first."
   },
   "look-hollow-burdock-1": {
    "file": "look-hollow-burdock-1.m4a",
@@ -319,11 +299,6 @@
    "file": "use-hollow-well-1.m4a",
    "ms": 4525,
    "text": "I drop a pebble. Clack. Nothing down there but dust."
-  },
-  "look-hollow-signpost-1": {
-   "file": "look-hollow-signpost-1.m4a",
-   "ms": 11660,
-   "text": "The signpost. West, my Burrow. East, the Wood. Up the street, the Edge. Down the steps, the Bridge and the Mire."
   },
   "use-hollow-signpost-1": {
    "file": "use-hollow-signpost-1.m4a",
@@ -1065,26 +1040,6 @@
    "ms": 7130,
    "text": "Push my stool across the floor until it stands under the hook. Then climb up and take my spell hat."
   },
-  "hint-door-1-1": {
-   "file": "hint-door-1-1.m4a",
-   "ms": 3692,
-   "text": "The mist at my door will not give up the path without a light."
-  },
-  "hint-door-2-1": {
-   "file": "hint-door-2-1.m4a",
-   "ms": 3242,
-   "text": "The candle by the door is dark, and I know Glim."
-  },
-  "hint-door-3-1": {
-   "file": "hint-door-3-1.m4a",
-   "ms": 1720,
-   "text": "Cast Glim on the candle."
-  },
-  "hint-door-4-1": {
-   "file": "hint-door-4-1.m4a",
-   "ms": 5443,
-   "text": "The candle stands by my round door. Open my Book and cast Glim on it."
-  },
   "hint-burdock-1-1": {
    "file": "hint-burdock-1-1.m4a",
    "ms": 3287,
@@ -1099,11 +1054,6 @@
    "file": "hint-burdock-3-1.m4a",
    "ms": 2020,
    "text": "Talk to Burdock in the Hollow."
-  },
-  "hint-burdock-4-1": {
-   "file": "hint-burdock-4-1.m4a",
-   "ms": 6478,
-   "text": "Walk out of my round door into Gnome Hollow. Burdock is the old gnome on the bench under the oak."
   },
   "hint-spectacles-1-1": {
    "file": "hint-spectacles-1-1.m4a",

@@ -12,12 +12,14 @@
 
 
 
-export const SETTLED = Object.freeze(['burrow', 'hollow', 'wood', 'spire']);
+export const SETTLED = Object.freeze(['burrow', 'garden', 'hollow', 'wood', 'spire']);
 export const UNSETTLED = Object.freeze(['bridge', 'mire', 'hall', 'edge']);
 
 
 
-export const CLEAR = Object.freeze(['burrow']);
+
+
+export const CLEAR = Object.freeze(['burrow', 'garden']);
 
 export const AIR = Object.freeze({
   hollow: { rgb: [57, 80, 85], near: 0.86, far: 0.26, most: 0.42 }, 

@@ -36,8 +36,26 @@ export const WALKS = Object.freeze({
     ways: [['left', 'front'], ['front', 'rug'], ['rug', 'mid'], ['mid', 'right'], ['mid', 'yard'], ['yard', 'door'], ['front', 'candle'], ['candle', 'yard'],
       ['yard', 'post'], ['right', 'post'], ['right', 'shelf']],
     spots: { candle: ['candle'], shelf: ['shelf'], oven: ['candle'], hook: ['post'], stool: ['post'] },
-    exits: { hollow: { at: 'door', into: 'yard' } },
+    exits: { garden: { at: 'door', into: 'yard' } },
     covers: [],
+  },
+  garden: {
+    
+    
+    start: 'front',
+    pts: {
+      left: far(225, 525, 1), front: far(310, 515, 0.98), mid: far(470, 520, 0.98), right: far(650, 525, 1),
+      bend: far(330, 458, 0.82), gate: far(262, 388, 0.6), dell: far(228, 338, 0.42), away: far(205, 292, 0.3),
+      step1: far(432, 432, 0.76), step2: far(462, 405, 0.69), step3: far(505, 385, 0.63), top: far(548, 348, 0.56),
+      yard: far(590, 320, 0.5), door: far(585, 296, 0.45),
+      window: far(716, 318, 0.5), crock: far(840, 330, 0.53),
+    },
+    ways: [['left', 'front'], ['front', 'mid'], ['mid', 'right'], ['front', 'bend'], ['bend', 'gate'], ['gate', 'dell'], ['dell', 'away'],
+      ['bend', 'step1'], ['step1', 'step2'], ['step2', 'step3'], ['step3', 'top'], ['top', 'yard'], ['yard', 'door'],
+      ['yard', 'window'], ['window', 'crock']],
+    spots: { mist: ['bend'], window: ['window'], crock: ['crock'] },
+    exits: { hollow: { at: 'away', into: 'front' }, burrow: { at: 'door', into: 'yard' } },
+    covers: [{ y: 400, poly: [[0, 0], [108, 0], [108, 150], [142, 190], [142, 228], [112, 248], [112, 266], [132, 300], [152, 348], [172, 388], [215, 406], [0, 420]] }],
   },
   hollow: {
     
@@ -59,7 +77,7 @@ export const WALKS = Object.freeze({
       children: ['square'], emberwing: ['east'], pots: ['west'],
     },
     exits: {
-      burrow: { at: 'hut', into: 'west' }, wood: { at: 'woods', into: 'east' }, bridge: { at: 'out', into: 'west' },
+      garden: { at: 'hut', into: 'west' }, wood: { at: 'woods', into: 'east' }, bridge: { at: 'out', into: 'west' },
       mire: { at: 'ford', into: 'tip' }, edge: { at: 'away', into: 'street' },
     },
     covers: [],

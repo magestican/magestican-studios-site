@@ -112,19 +112,19 @@ export const LINES = Object.freeze({
  "look-burrow-candle": [
   {
    "who": "mossbeard",
-   "text": "A candle with no flame. No light, no path. Old burrow rule."
+   "text": "My reading candle. It burns all night, so I never lose my place in a book."
   }
  ],
  "use-burrow-candle": [
   {
    "who": "mossbeard",
-   "text": "I have no matches. I am a wizard, but a forgetful one."
+   "text": "Ah, warm hands. Same candle every evening, same cold old fingers."
   }
  ],
- "glim-candle": [
+ "glim-candle-lit": [
   {
    "who": "mossbeard",
-   "text": "Glim. There, a little light. And something slipped away as it lit."
+   "text": "It is already lit. Glim on a burning candle is only showing off."
   }
  ],
  "look-burrow-door": [
@@ -139,10 +139,64 @@ export const LINES = Object.freeze({
    "text": "I only just came out. The path is the other way, under all that mist."
   }
  ],
- "blocked-burrow-hollow": [
+ "blocked-burrow-garden": [
   {
    "who": "mossbeard",
-   "text": "The mist has eaten the path. It wants the candle lit first."
+   "text": "Not without my spell hat. The Hush is about, and I want my magic with me."
+  }
+ ],
+ "look-garden-mist": [
+  {
+   "who": "mossbeard",
+   "text": "The Hush lies on my path like grey wool. The Hollow is down there. I can just see its roofs."
+  }
+ ],
+ "use-garden-mist": [
+  {
+   "who": "mossbeard",
+   "text": "Cold and thick. My hand goes in, and forgets what it went in for."
+  }
+ ],
+ "blocked-garden-hollow": [
+  {
+   "who": "mossbeard",
+   "text": "The Hush has swallowed my path. I cannot see one step of it. But it hates the light."
+  }
+ ],
+ "glim-mist": [
+  {
+   "who": "mossbeard",
+   "text": "Glim. The grey cannot bear the light. Look, it rolls back off my path. A memory went with the spell, but the way is open."
+  }
+ ],
+ "glim-mist-again": [
+  {
+   "who": "mossbeard",
+   "text": "My path is clear. No need to spend another memory on it."
+  }
+ ],
+ "look-garden-window": [
+  {
+   "who": "mossbeard",
+   "text": "My round window. The hearth still glows inside. Home looks cosy from out here."
+  }
+ ],
+ "use-garden-window": [
+  {
+   "who": "mossbeard",
+   "text": "Nobody in. Then again, I am out here."
+  }
+ ],
+ "look-garden-crock": [
+  {
+   "who": "mossbeard",
+   "text": "Burdock's crock of mint tea. He comes round for a cup every evening."
+  }
+ ],
+ "use-garden-crock": [
+  {
+   "who": "mossbeard",
+   "text": "Still full to the lid. Burdock never came for his tea last night. That is not like him."
   }
  ],
  "look-hollow-burdock": [
@@ -350,7 +404,7 @@ export const LINES = Object.freeze({
  "look-hollow-signpost": [
   {
    "who": "mossbeard",
-   "text": "The signpost. West, my Burrow. East, the Wood. Up the street, the Edge. Down the steps, the Bridge and the Mire."
+   "text": "The signpost. West, my garden gate and my Burrow. East, the Wood. Up the street, the Edge. Down the steps, the Bridge and the Mire."
   }
  ],
  "use-hollow-signpost": [
@@ -1222,25 +1276,25 @@ export const LINES = Object.freeze({
  "hint-door-1": [
   {
    "who": "mossbeard",
-   "text": "The mist at my door will not give up the path without a light."
+   "text": "The grey on my garden path will not let me by. It cannot bear a light."
   }
  ],
  "hint-door-2": [
   {
    "who": "mossbeard",
-   "text": "The candle by the door is dark, and I know Glim."
+   "text": "I know a spell that makes light. Glim, from my staff."
   }
  ],
  "hint-door-3": [
   {
    "who": "mossbeard",
-   "text": "Cast Glim on the candle."
+   "text": "Cast Glim on the grey over my garden path."
   }
  ],
  "hint-door-4": [
   {
    "who": "mossbeard",
-   "text": "The candle stands by my round door. Open my Book and cast Glim on it."
+   "text": "Go out of my round door into the garden. Open my Book and cast Glim on the grey that lies on the path."
   }
  ],
  "hint-burdock-1": [
@@ -1264,7 +1318,7 @@ export const LINES = Object.freeze({
  "hint-burdock-4": [
   {
    "who": "mossbeard",
-   "text": "Walk out of my round door into Gnome Hollow. Burdock is the old gnome on the bench under the oak."
+   "text": "Go out through my garden and down the path into Gnome Hollow. Burdock is the old gnome on the bench under the oak."
   }
  ],
  "hint-spectacles-1": [

@@ -58,7 +58,7 @@ export async function fetchBuffer(url) {
   return r.arrayBuffer();
 }
 
-export const BEDS = Object.freeze(['burrow', 'hollow', 'wood', 'bridge', 'mire', 'hall', 'edge']);
+export const BEDS = Object.freeze(['burrow', 'garden', 'hollow', 'wood', 'bridge', 'mire', 'hall', 'edge']);
 
 export function bedFor(screen, room, flags = []) {
   if (screen === 'title') return 'burrow';

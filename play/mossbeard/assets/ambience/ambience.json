@@ -20,6 +20,28 @@
   "shipped_lufs": -32.5,
   "wav_sha256": "a4d802da7bd3a0d13bc5bad02f541f9028ecd3bca2eadfb6109a64b9944bec6f"
  },
+ "garden": {
+  "lufs": -26,
+  "short_term_max_over": 2.05,
+  "momentary_max_over": 3.07,
+  "true_peak_db": -13.2,
+  "air_db": -45.9,
+  "seam_jump_db": 0.56,
+  "natural_step_db": 0.9,
+  "errors": [],
+  "name": "garden",
+  "minutes": 0.8,
+  "layers_lu": {
+   "crickets in the grass": -6.6,
+   "wind in the moss": -2.3,
+   "hearth through the wall": -15.1,
+   "the Hush on the path": -8
+  },
+  "seed": 8207,
+  "trim": 0.75,
+  "shipped_lufs": -28.5,
+  "wav_sha256": "42e15e429981bbccaf60a0f074242927866b11d58b7d6d17c8d27c803db051a0"
+ },
  "hollow": {
   "lufs": -26,
   "short_term_max_over": 0.89,

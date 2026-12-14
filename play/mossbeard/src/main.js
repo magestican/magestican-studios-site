@@ -2,7 +2,7 @@
 
 import { newState, act, exitsFrom } from './state.js';
 import { HAND, MEMORIES, SPENDABLE, WORLD_SFX } from './world.js';
-import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, STAGE_W, STAGE_H, MIST, hitTest, centre, viewX, REVEAL } from './rooms.js';
+import { ROOMS_LAYOUT, ROOM_ART, NPCS, npcSrc, paintingOf, STAGE_W, STAGE_H, MIST, hitTest, centre, viewX, REVEAL } from './rooms.js';
 import { LINES } from './lines.js';
 import { journalPages, hintId, liveTiers, openGoals, goalRoom, wayTo, FULL_TIER, deeds } from './journal.js';
 import { itemArtUrl, memoryArtUrl } from './items.js';
@@ -682,7 +682,7 @@ let warmedAll = false;
 function render() {
   const art = ROOM_ART[s.room];
   const paint = $('paint');
-  const src = `./assets/rooms/${s.room}.webp`;
+  const src = `./assets/rooms/${paintingOf(s.room)}.webp`;
   if (paint.dataset.room !== s.room) {
     paint.dataset.room = s.room;
     warmer.enter(s.room);
@@ -870,7 +870,7 @@ function mapRow() {
     g.append(svg('circle', { cx: p.px, cy: p.py, r: MEDAL_R, class: 'mb-map-disc' }));
     if (p.been) {
       g.append(svg('clipPath', { id: `mb-map-clip-${p.id}` }, svg('circle', { cx: p.px, cy: p.py, r: MEDAL_R - 2 })));
-      g.append(svg('image', { href: `./assets/rooms/${p.id}.webp`, x: p.px - MEDAL_R * 1.78, y: p.py - MEDAL_R, width: MEDAL_R * 3.56, height: MEDAL_R * 2,
+      g.append(svg('image', { href: `./assets/rooms/${paintingOf(p.id)}.webp`, x: p.px - MEDAL_R * 1.78, y: p.py - MEDAL_R, width: MEDAL_R * 3.56, height: MEDAL_R * 2,
         preserveAspectRatio: 'xMidYMid slice', 'clip-path': `url(#mb-map-clip-${p.id})` }));
     }
     g.append(svg('circle', { cx: p.px, cy: p.py, r: MEDAL_R, class: 'mb-map-rim' }));

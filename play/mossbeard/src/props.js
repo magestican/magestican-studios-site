@@ -23,7 +23,8 @@ export const PROPS = Object.freeze({
     
     
     
-    prop(null, 'burrow-round-door', 512, 483, 520, 425, 368, { exit: 'hollow', way: 'door-open', not: 'door-open', inWall: true, over: 378 }),
+    
+    prop(null, 'burrow-round-door', 512, 483, 520, 425, 368, { exit: 'garden', way: 'have-hat', not: 'have-hat', inWall: true, over: 378 }),
     
     
     
@@ -50,8 +51,9 @@ export const PROPS = Object.freeze({
     
     
     
-    prop('candle', 'candle-dark', 66, 255, 315, 208, 8, { not: 'door-open', dark: true }),
-    prop('candle', 'candle-lit', 66, 438, 315, 208, 8, { has: 'door-open', flame: [4.7, 17.7, 5.3] }),
+    
+    
+    prop('candle', 'candle-lit', 66, 438, 315, 208, 8, { flame: [4.7, 17.7, 5.3] }),
   ],
   
   
@@ -164,11 +166,17 @@ export const PROPS = Object.freeze({
 export const EFFECTS = Object.freeze({
   hollow: [Object.freeze({ id: 'wish', cls: 'mb-fx-wish', has: 'note:wished', box: [608, 436, 32, 14], z: 493 })],
   mire: [Object.freeze({ id: 'green-water', cls: 'mb-fx-green-water', has: 'note:glowcap-water', box: [470, 468, 320, 86], z: 1 })],
+  
+  
+  garden: [
+    Object.freeze({ id: 'hush-path', cls: 'mb-fx-hush-path', not: 'path-lit', box: [70, 170, 330, 300], z: 2 }),
+    Object.freeze({ id: 'lit-path', cls: 'mb-fx-lit-path', has: 'path-lit', box: [190, 300, 200, 170], z: 1 }),
+  ],
 });
 
 
 export function drawEffects(room, flags, doc, stageW, stageH) {
-  return (EFFECTS[room] ?? []).filter((e) => flags.includes(e.has)).map((e) => {
+  return (EFFECTS[room] ?? []).filter((e) => (e.has ? flags.includes(e.has) : !flags.includes(e.not))).map((e) => {
     const d = doc.createElement('div');
     d.className = `mb-fx ${e.cls}`;
     const [l, t, w, h] = e.box;
@@ -204,7 +212,6 @@ export function propClasses(p, flags) {
   if (p.inWall) c.push('mb-prop-in-wall');
   if (p.note) c.push('mb-prop-note');
   if (p.flame) c.push('mb-prop-candle');
-  if (p.dark) c.push('mb-prop-candle-dark');
   if (p.look && flags.includes(p.look[0])) c.push(p.look[1]);
   
   if (p.way) c.push(flags.includes(p.way) ? 'mb-prop-way' : 'mb-prop-way-shut');

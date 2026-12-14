@@ -12,7 +12,7 @@
 
 
 import { RoomLife, Pieces } from './life.js';
-import { NPCS, CREATURES, STAGE_W, STAGE_H, npcSrc } from './rooms.js';
+import { NPCS, CREATURES, STAGE_W, STAGE_H, npcSrc, paintingOf } from './rooms.js';
 import { NpcSprite } from './npcs.js';
 import { Fauna } from './creatures.js';
 import { HeroSprite, heroFrame, heroBox } from './hero.js';
@@ -29,7 +29,10 @@ export const SLIDES = Object.freeze([
   { room: 'hall', line: 'end-hall' },
   { room: 'edge' },
   { room: 'spire' },
-  { room: 'burrow', art: 'burrow-outside', line: 'end-home', home: true }, 
+  
+  
+  { room: 'burrow' },
+  { room: 'garden', line: 'end-home', home: true },
 ]);
 export const WALKED = Object.freeze(SLIDES.map((s) => s.room));
 export const SLIDE_MS = 7500;
@@ -149,7 +152,7 @@ export class Ending {
     this.i = i;
     const slide = this.slides[i];
     const { room } = slide;
-    const art = slide.art ?? room;
+    const art = slide.art ?? paintingOf(room);
     const src = `./assets/rooms/${art}.webp`;
     const paint = $('end-paint');
     

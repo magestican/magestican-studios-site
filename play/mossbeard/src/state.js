@@ -164,6 +164,9 @@ export function deserialize(text) {
     
     if ((o.inv.includes('oil') || flags.includes('oiled')) && !flags.includes('oil-paid')) { add('oil-paid'); add('gone-spur'); }
     if (flags.includes('queen-free') && !o.inv.includes('scissors') && !Array.isArray(o.notes)) add('gone-scissors');
+    
+    
+    if (flags.includes('door-open')) { flags.splice(flags.indexOf('door-open'), 1); add('path-lit'); }
     return { room: o.room, inv: o.inv, flags, spells: o.spells || [], spent: o.spent || [], restored: o.restored || 0,
       seen: Array.isArray(o.seen) ? o.seen : [...new Set([START_ROOM, o.room])], 
       notes: Array.isArray(o.notes) ? o.notes : [] };

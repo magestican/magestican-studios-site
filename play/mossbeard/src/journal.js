@@ -9,9 +9,9 @@ const notes = ['root', 'iron', 'night'];
 
 export const GOALS = Object.freeze([
   { id: 'hat', meet: [], rooms: ['burrow'], open: (s) => !f(s, 'have-hat') },
-  { id: 'door', meet: [], rooms: ['burrow'], open: (s) => f(s, 'have-hat') && !f(s, 'door-open') },
-  { id: 'burdock', meet: [], rooms: ['hollow'], open: (s) => f(s, 'door-open') && !f(s, 'met-burdock') },
-  { id: 'spectacles', meet: [], rooms: ['burrow', 'hollow'], open: (s) => f(s, 'door-open') && !f(s, 'gave-spectacles') },
+  { id: 'door', meet: [], rooms: ['burrow', 'garden'], open: (s) => f(s, 'have-hat') && !f(s, 'path-lit') },
+  { id: 'burdock', meet: [], rooms: ['hollow'], open: (s) => f(s, 'path-lit') && !f(s, 'met-burdock') },
+  { id: 'spectacles', meet: [], rooms: ['burrow', 'hollow'], open: (s) => f(s, 'path-lit') && !f(s, 'gave-spectacles') },
   { id: 'glowcap', meet: ['wood'], rooms: ['wood', 'hollow'], open: (s) => f(s, 'met-burdock') && !f(s, 'well-fed') && !f(s, 'note-root') },
   { id: 'grow-well', meet: ['hollow'], rooms: ['hollow'], open: (s) => f(s, 'well-fed') && !f(s, 'note-root') },
   { id: 'oil', meet: ['bridge'], rooms: ['hollow', 'bridge'], lies: (s) => (f(s, 'got-spur') || f(s, 'oil-paid') ? [] : ['wood']), open: (s) => f(s, 'met-burdock') && !f(s, 'oiled') },
@@ -89,7 +89,8 @@ export const liveTiers = (s, goal, full = false) => [1, 2, 3, ...(full ? [FULL_T
 
 export function goalRoom(s, goal) {
   switch (goal) {
-    case 'hat': case 'door': return 'burrow';
+    case 'hat': return 'burrow';
+    case 'door': return 'garden'; 
     case 'burdock': return 'hollow';
     case 'spectacles': return h(s, 'spectacles') ? 'hollow' : 'burrow';
     case 'glowcap': return h(s, 'glowcap') ? 'hollow' : f(s, 'fed-hound') || h(s, 'pie') ? 'wood' : 'burrow';

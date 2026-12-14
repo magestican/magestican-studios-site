@@ -12,6 +12,7 @@ const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 
 export const ROOM_ART = Object.freeze({
   burrow: { name: "Mossbeard's Burrow", tint: '#5a3b26' },
+  garden: { name: "Mossbeard's Garden", tint: '#3e4a2c', art: 'burrow-outside' }, 
   hollow: { name: 'Gnome Hollow', tint: '#3f5a2e' },
   wood: { name: 'Whistling Wood', tint: '#2b3d2a' },
   bridge: { name: 'Rustgate Bridge', tint: '#4b4a52' },
@@ -33,7 +34,18 @@ export const ROOMS_LAYOUT = Object.freeze({
     },
     
     
-    exits: { hollow: rect(410, 130, 220, 250) },
+    exits: { garden: rect(410, 130, 220, 250) },
+  },
+  garden: {
+    
+    
+    
+    hotspots: {
+      mist: rect(120, 150, 170, 135), 
+      window: rect(705, 198, 92, 92), 
+      crock: rect(880, 262, 62, 58), 
+    },
+    exits: { hollow: rect(205, 292, 130, 108), burrow: rect(530, 172, 105, 128) },
   },
   hollow: {
     
@@ -49,7 +61,7 @@ export const ROOMS_LAYOUT = Object.freeze({
       pots: rect(300, 430, 72, 86), 
     },
     exits: {
-      burrow: rect(0, 380, 60, 160),
+      garden: rect(0, 380, 60, 160),
       wood: rect(940, 488, 60, 60), 
       bridge: rect(250, 534, 200, 28),
       mire: rect(690, 534, 200, 28),
@@ -174,6 +186,8 @@ export const CREATURES = Object.freeze({
 
 export const MIST = Object.freeze({ 'spire:hush': { x: 392, w: 130, foot: 452 } });
 
+
+export const paintingOf = (room) => ROOM_ART[room]?.art ?? room;
 export const npcSrc = (art) => `./assets/npcs/${art}.webp`;
 
 function inPoly(poly, x, y) {

@@ -34,13 +34,19 @@ export const SIZES = Object.freeze({
 export const CUE_SHARE = 0.35;
 
 export const PLACES = Object.freeze({
-  burrow: { hollow: { art: 'way-burrow-hollow', on: ['yard', 'door', 0.7], side: 50, life: 'flicker' } }, 
+  burrow: { garden: { art: 'way-burrow-hollow', on: ['yard', 'door', 1], side: 30, life: 'flicker' } }, 
+  
+  
+  garden: {
+    hollow: { art: 'way-burrow-hollow', on: ['gate', 'dell', 0.35], side: -46, life: 'flicker' },
+    burrow: { art: 'way-hollow-burrow', on: ['top', 'yard', 0.5], side: -40, life: 'settle' },
+  },
   hollow: {
     
     
     
     
-    burrow: { art: 'way-hollow-burrow', on: ['hut', 'west', 0.25], side: -30, life: 'settle', under: 8 }, 
+    garden: { art: 'way-hollow-burrow', on: ['hut', 'west', 0.25], side: -30, life: 'settle', under: 8 }, 
     wood: { art: 'way-hollow-wood', on: ['east', 'woods', 0.75], side: -36, life: 'settle', under: 21 }, 
     bridge: { art: 'way-hollow-bridge', on: ['west', 'out', 0.45], side: 40, life: 'flicker' }, 
     mire: { art: 'way-hollow-mire', on: ['tip', 'ford', 0.45], side: 22, life: 'flicker' }, 

@@ -14,7 +14,9 @@ export const STEP = Object.freeze({
 });
 
 
-export const MAP_BOX = Object.freeze({ w: 358, h: 424 });
+
+
+const MAP_W = 358;
 export const MEDAL_R = 30; 
 export const LABEL_BOX = Object.freeze({ w: 112, h: 36 }); 
 const PITCH = Object.freeze({ x: 117, y: 104 });
@@ -33,7 +35,7 @@ function layout() {
   const minX = Math.min(...Object.values(grid).map((g) => g[0]));
   const minY = Math.min(...Object.values(grid).map((g) => g[1]));
   const maxX = Math.max(...Object.values(grid).map((g) => g[0]));
-  const left = (MAP_BOX.w - (maxX - minX) * PITCH.x) / 2; 
+  const left = (MAP_W - (maxX - minX) * PITCH.x) / 2; 
   const top = MEDAL_R + 10;
   return Object.freeze(Object.fromEntries(ROOMS.filter((r) => r in grid).map((r) => [r, Object.freeze({
     x: grid[r][0], y: grid[r][1], px: left + (grid[r][0] - minX) * PITCH.x, py: top + (grid[r][1] - minY) * PITCH.y,
@@ -42,6 +44,8 @@ function layout() {
 
 
 export const PLACES = layout();
+
+export const MAP_BOX = Object.freeze({ w: MAP_W, h: Math.max(...Object.values(PLACES).map((p) => p.py)) + MEDAL_R + LABEL_BOX.h + 10 });
 
 
 const ROADS = Object.freeze(WAYS.filter((w) => !WAYS.some((v) => v.from === w.to && v.to === w.from && ROOMS.indexOf(v.from) < ROOMS.indexOf(w.from)))

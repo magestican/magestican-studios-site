@@ -55,6 +55,8 @@ export const TEXT = Object.freeze({
   bowTo: "Bow to",
   stroke: "Stroke",
   knockOn: "Knock on",
+  warmHands: "Warm hands at",
+  peekIn: "Peek in",
   useOn: "Use on...",
   cast: "Cast {name}",
   castSpell: "Cast spell",

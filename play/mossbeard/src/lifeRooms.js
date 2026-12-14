@@ -23,6 +23,28 @@ export const MAX_PIECES = 40;
 
 export const SCENES = Object.freeze(['burrow-outside']);
 
+const OUTSIDE = Object.freeze({
+  wind: 0.7,
+  drift: [0.6, -0.1],
+  fields: [
+    at('light', [461, 250, 62, 56], 0.8, 1), at('light', [750, 246, 105, 84], 1, 4),
+    at('flame', [461, 250, 10, 15], 0.6), at('flame', [752, 246, 34, 44], 1),
+    at('light', [215, 30, 110, 90], 0.25, 2),
+    at('sway', [[290, 165], [420, 95], [520, 25], [990, 5], [990, 130], [800, 125], [560, 140], [400, 160]], 0.7),
+    at('hang', [330, 190, 55, 22], 0.6), at('hang', [880, 160, 70, 16], 0.5), at('hang', [128, 235, 26, 18], 0.5),
+    at('sway', [865, 432, 45, 18], 1), at('sway', [357, 366, 24, 22], 0.8),
+    at('fog', [185, 165, 120, 170], 0.9), at('fog', [350, 70, 80, 80], 0.7),
+  ],
+  pieces: [
+    
+    
+    from('smoke', [730, 214, 36, 5], { every: 0.8, life: 4.5, size: [10, 46], vx: -3, vy: -10, alpha: 0.32 }),
+    from('glow', [150, 350, 330, 130], { every: 1.1, life: 9, size: [10, 14], vx: 4, vy: -5, alpha: 0.9, wander: 26, blink: true }),
+    from('glow', [632, 278, 50, 26], { every: 4.6, life: 9, size: [11, 15], vx: 1, vy: -2, alpha: 0.9, wander: 18, blink: true }), 
+    from('mist', [90, 250, 120, 30], { every: 5, life: 16, size: [170, 240], vx: 8, vy: 0, alpha: 0.28 }),
+  ],
+});
+
 export const LIFE = Object.freeze({
   
   
@@ -38,7 +60,6 @@ export const LIFE = Object.freeze({
       at('fog', [228, 262, 66, 128], 0.5), at('fog', [300, 404, 128, 36], 0.4), 
       at('sway', [880, 306, 62, 40], 0.4), 
     ],
-    unlit: [{ until: 'door-open', at: [[315, 180, 40, 40]] }], 
     pieces: [
       
       from('smoke', [862, 332, 36, 5], { every: 1.2, life: 3, size: [10, 34], vx: 1, vy: -10, alpha: 0.22 }),
@@ -48,28 +69,9 @@ export const LIFE = Object.freeze({
   },
   
   
-  'burrow-outside': {
-    wind: 0.7,
-    drift: [0.6, -0.1],
-    fields: [
-      at('light', [461, 250, 62, 56], 0.8, 1), at('light', [750, 246, 105, 84], 1, 4),
-      at('flame', [461, 250, 10, 15], 0.6), at('flame', [752, 246, 34, 44], 1),
-      at('light', [215, 30, 110, 90], 0.25, 2),
-      at('sway', [[290, 165], [420, 95], [520, 25], [990, 5], [990, 130], [800, 125], [560, 140], [400, 160]], 0.7),
-      at('hang', [330, 190, 55, 22], 0.6), at('hang', [880, 160, 70, 16], 0.5), at('hang', [128, 235, 26, 18], 0.5),
-      at('sway', [865, 432, 45, 18], 1), at('sway', [357, 366, 24, 22], 0.8),
-      at('fog', [185, 165, 120, 170], 0.9), at('fog', [350, 70, 80, 80], 0.7),
-    ],
-    unlit: [{ until: 'door-open', at: [[461, 247, 62, 52]] }], 
-    pieces: [
-      
-      
-      from('smoke', [730, 214, 36, 5], { every: 0.8, life: 4.5, size: [10, 46], vx: -3, vy: -10, alpha: 0.32 }),
-      from('glow', [150, 350, 330, 130], { every: 1.1, life: 9, size: [10, 14], vx: 4, vy: -5, alpha: 0.9, wander: 26, blink: true }),
-      from('glow', [632, 278, 50, 26], { every: 4.6, life: 9, size: [11, 15], vx: 1, vy: -2, alpha: 0.9, wander: 18, blink: true }), 
-      from('mist', [90, 250, 120, 30], { every: 5, life: 16, size: [170, 240], vx: 8, vy: 0, alpha: 0.28 }),
-    ],
-  },
+  
+  'burrow-outside': OUTSIDE,
+  garden: OUTSIDE,
   hollow: {
     
     wind: 1,
