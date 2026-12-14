@@ -1,0 +1,19 @@
+{
+  "sampleRate": 48000,
+  "source": "Magestican DJ",
+  "brief": "docs/audio/combword/music.yaml",
+  "tracks": [
+    {
+      "id": "main",
+      "side": "A",
+      "title": "HONEY HOURS",
+      "genre": "bossa-nova",
+      "file": "combword-main.webm",
+      "loopSamples": 2925714,
+      "loopStartSamples": 0,
+      "seed": 367436583,
+      "lufs": -16,
+      "take": "combword-bgm-bossa-nova-1.webm"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+ "file": "groupseek-bgm-country-1.webm",
+ "sha256": "e291f2b9dd5a416713193e771bb7e86fa9d12cdf81cd7fc4d274a292ddf79c29",
+ "engineer": 1,
+ "kind": "song",
+ "seconds": 120.0,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 1.57,
+  "width_db": 0.45
+ }
+}

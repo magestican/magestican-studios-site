@@ -614,7 +614,9 @@ function tick() {
     const now = performance.now();
     countPlayed(now);
     const look = { hush: greyNow(), still, flags: s.flags };
-    life.draw(now, look);
+    
+    const v = $('view');
+    life.draw(now, look, v.scrollWidth > v.clientWidth ? [v.scrollLeft / v.scrollWidth, (v.scrollLeft + v.clientWidth) / v.scrollWidth] : null);
     const saying = $('say').hidden ? null : $('who').dataset.who;
     const lit = { ...look, taps: life.tapsAt(now), speaking: saying === 'hush', gone: s.flags.includes('restored') };
     pieces.draw(s.room, now, look, (ctx, k) => lights.draw(ctx, k, s.room, now / 1000, lit));

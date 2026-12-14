@@ -1,8 +1,8 @@
 {
   "$comment": "Read by the Magestican Studios iOS apps to update their bundled games without an App Store release. See multi-game-madness/app/lib/services/game_updater.dart.",
-  "buildId": "4729a0bf-20261214T134701Z",
-  "builtAt": "2026-12-14T13:47:01Z",
-  "fileCount": 11782,
+  "buildId": "63f5132a-20261214T144918Z",
+  "builtAt": "2026-12-14T14:49:18Z",
+  "fileCount": 11957,
   "files": {
     "assets/apple-touch-icon.png": {
       "bytes": 10629,
@@ -1458,7 +1458,7 @@
     },
     "play/farmyshoot/index.html": {
       "bytes": 71984,
-      "sha256": "5066f68a92c248876679d9f4c1d6f38a6a1d75cc199715b80965ef862623e72d"
+      "sha256": "d664f2361368c4f3e7414e2a6ed4e71ad71914b39e362902201ae9f708c05686"
     },
     "play/farmyshoot/src/audio/announcerVoice.js": {
       "bytes": 8781,
@@ -2058,7 +2058,7 @@
     },
     "play/farmykart/index.html": {
       "bytes": 83548,
-      "sha256": "2874c1b04642fd73b01645ff001115f24bbe2a9fb188fc32cfa96795fdd446cf"
+      "sha256": "aa3dc8895eb3503d9c4c6883c713ceb2f779ea2ae8610598026386cedbc745d6"
     },
     "play/farmykart/src/audio/music.js": {
       "bytes": 13073,
@@ -2318,7 +2318,7 @@
     },
     "play/farmy-evil-hills/index.html": {
       "bytes": 43618,
-      "sha256": "9ac642e4e4d51c68b809f2b8f4b216499cfd93b1b26c2aab9c692ed80f7803b9"
+      "sha256": "ac31bb264fbf41775326c616d87187844484e81f139c7c56b1c2544d98a40884"
     },
     "play/farmy-evil-hills/src/audio/mumble.js": {
       "bytes": 4922,
@@ -2558,7 +2558,7 @@
     },
     "play/farmy-uprising/index.html": {
       "bytes": 63917,
-      "sha256": "b842be4c834dbe472a565fec3a20c9ec0d49b18a71ca3c4c7e253656b4295731"
+      "sha256": "e1a16e980afa5127ebb6b93623b629f34a85689af329816bc2d6fac58e3c27fa"
     },
     "play/farmy-uprising/src/animSprites.js": {
       "bytes": 1143,
@@ -2673,8 +2673,8 @@
       "sha256": "c188d6291531698f246bfcbb150bc8a00e846d4c8ca1a6b7a0ad4139f4a71fe7"
     },
     "play/shared/audio/gameSfx.js": {
-      "bytes": 1447,
-      "sha256": "8daa63b049b3d1547b689d2bd266b6da7f6d9d336bd790ad3ecde19353825de5"
+      "bytes": 1466,
+      "sha256": "730d390a4ba9b99d71bf86969aeed3e9256d44870d378bf8e4a996f28dc4dc6a"
     },
     "play/shared/audio/iosUnlock.js": {
       "bytes": 4028,
@@ -3798,7 +3798,7 @@
     },
     "play/zelakas/index.html": {
       "bytes": 22716,
-      "sha256": "f0faaf42253a2b730c459c7b4b865dbfeb5a2be28ac50836b111544ccbddfc9a"
+      "sha256": "5c3828d041c0a1dadfdf26812b96ca383452602873a90038ce63bc24063be4c0"
     },
     "play/zelakas/shell.js": {
       "bytes": 2948,
@@ -3866,7 +3866,7 @@
     },
     "play/2d-fighter-ex/index.html": {
       "bytes": 14862,
-      "sha256": "a9e270d4863f2926840f5b02f1da70da1625f22d9543c4d5fccc0b7d4402606a"
+      "sha256": "8a9d4d7bd05fa408f61bf9519d8f51920122061adba8b34d40cc131b1809e5ff"
     },
     "play/2d-fighter-ex/src/animeRig.mjs": {
       "bytes": 60,
@@ -3948,6 +3948,534 @@
       "bytes": 8595,
       "sha256": "6cbd614271cdbef0f161eb7c87fc48ca9ed3cef8876c36de5218ee2c989089ac"
     },
+    "play/farmy-crosswords/assets/music/combword/combword-main.webm": {
+      "bytes": 1328377,
+      "sha256": "3c4a86144ea523a6120846656d4279bbfbce2251a2fcd86dfeee6b05d4e9867a"
+    },
+    "play/farmy-crosswords/assets/music/combword/combword-main.webm.engineer.json": {
+      "bytes": 254,
+      "sha256": "59d54b2e0e1b9044010eb549f5caa6a1c48e9f3bd1a55f720cc5706a8dbc242c"
+    },
+    "play/farmy-crosswords/assets/music/combword/music.json": {
+      "bytes": 415,
+      "sha256": "c9f367ae74036b882b644c3d1db18000feb794d48d7fcbf2454fcc5f10146c6e"
+    },
+    "play/farmy-crosswords/assets/music/gridseek/gridseek-main.webm": {
+      "bytes": 2067384,
+      "sha256": "22b8d814010d248e745cb94f95b42ab6d35dfb0cdf8ba4233da7658377b75c1d"
+    },
+    "play/farmy-crosswords/assets/music/gridseek/gridseek-main.webm.engineer.json": {
+      "bytes": 261,
+      "sha256": "628095cbb0ea317fc4e2b17d811fd47362f2ed108c4e7a14f2bde33e9ba5cc66"
+    },
+    "play/farmy-crosswords/assets/music/gridseek/music.json": {
+      "bytes": 429,
+      "sha256": "f3bc91fd9bb2ef94b8bc05117e081437c98afa4ed2efc5f1cc25f7bc598d4669"
+    },
+    "play/farmy-crosswords/assets/music/groupseek/groupseek-main.webm": {
+      "bytes": 1837964,
+      "sha256": "e291f2b9dd5a416713193e771bb7e86fa9d12cdf81cd7fc4d274a292ddf79c29"
+    },
+    "play/farmy-crosswords/assets/music/groupseek/groupseek-main.webm.engineer.json": {
+      "bytes": 252,
+      "sha256": "da81638960c7d48052892a21a34e3862d36b21a1d37dadca41858a0d53d8d71b"
+    },
+    "play/farmy-crosswords/assets/music/groupseek/music.json": {
+      "bytes": 409,
+      "sha256": "f44ee1d15c9b3503b1c9870552f053b40141e40a5436fa6cd374d35e7c1ffddb"
+    },
+    "play/farmy-crosswords/assets/music/guesswise/guesswise-main.webm": {
+      "bytes": 1856267,
+      "sha256": "d3092343ebe1735c6eb0d581a8af673cbf5ff34c189f972071ee0e36ef1d09b1"
+    },
+    "play/farmy-crosswords/assets/music/guesswise/guesswise-main.webm.engineer.json": {
+      "bytes": 261,
+      "sha256": "867cfac8de3ec452f674b67312059c67fb0a5234bc4453f1fe0aca06ab1e0051"
+    },
+    "play/farmy-crosswords/assets/music/guesswise/music.json": {
+      "bytes": 434,
+      "sha256": "e9613c8dc16b158c08f8fe1b0da9ebbea8c0c856ff055c3ee21c99d0df746ebf"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/reject.wav": {
+      "bytes": 28268,
+      "sha256": "16b2d7958284459ffe2c5a3616cf03f278dff71bb8675e6b8c4086af138ce96e"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/reject.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "afd37f2b88f412597d9da4538971f8a55151ed87637d5c3e52bd0637fdb0376d"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/reject_2.wav": {
+      "bytes": 28268,
+      "sha256": "0317128890d5cfb895d1c3afa6899f66c579ef0e8bbc427fa90be1eade39ce1b"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/reject_2.wav.engineer.json": {
+      "bytes": 174,
+      "sha256": "12e685fcb6c6c3af290127f86ba1fd21e9b35fab86060039ed689569d25d3f12"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/special.wav": {
+      "bytes": 97064,
+      "sha256": "396cbd9d81d9d0ebcd7775f1b1d92ef396aa67a04f39229a8f706412ee8b9402"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/special.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "20a21208309d5ca0c998205ba6cd39bed087b54b56f077fc9ec4a16d364263e5"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/special_2.wav": {
+      "bytes": 97064,
+      "sha256": "9576ed1792c290519399c8c5a1f313a29fa6665d8440c137fcd899359582a646"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/special_2.wav.engineer.json": {
+      "bytes": 174,
+      "sha256": "8562f09ddb9f71d4d7c3aee70a8af1814208cbb546f9d1205c6e7a018a7b05f8"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/trail.wav": {
+      "bytes": 10628,
+      "sha256": "40eba946e936f244902ccf1f4a98228199def89fedc3a3c025cc7200f581d78b"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/trail.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "73cd509ae579a41cb1eb01e5a2fb2e936146ea9803a29149387a8d98c8f71ec3"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/trail_2.wav": {
+      "bytes": 10628,
+      "sha256": "08d383728261281faba643ca615c16553a0b9c3979a41fff59cd491e7536460a"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/trail_2.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "1b05753d0b3224bd2d32ab24b8745679c4127e4790ccec42115b3626eb0fb9d1"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/trail_3.wav": {
+      "bytes": 10628,
+      "sha256": "083902463558490bdb9284d52c3c6d65d53497afd712cc7871e863bd8c732845"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/trail_3.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "1a5c3f70827b8a808db24a336396a33e696ef7b8fdf7121f90e0ee8474ef2f5a"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/trail_4.wav": {
+      "bytes": 10628,
+      "sha256": "1adf1d581505d16c0a94e32c3a366079c469a9844dfd60cda58c6a9e2ac587c3"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/trail_4.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "c3b5d3f133be7da17aa8dd9547f78fa3bed2744d0b70c6b2879421a03d5584a4"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/type.wav": {
+      "bytes": 17684,
+      "sha256": "bbe11450671ec9f9c201bb95b837d12288560039b0adbf9856071f68ba4f0256"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/type.wav.engineer.json": {
+      "bytes": 169,
+      "sha256": "90db845238de94805b1a5c72ececc006157b8b72f4d2a2215626c786ea5b7a4e"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/type_2.wav": {
+      "bytes": 17684,
+      "sha256": "3b9c5837038eb02884b1aef90cc68c126e03f9d53af3de1f9d13f9ef1fa527ed"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/type_2.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "72b3c026e4734826523170f35d9c3b27c368d041957ca895d0c5ef8327024151"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/type_3.wav": {
+      "bytes": 17684,
+      "sha256": "1279f7003012e27a896d4b86e6e699c899fcfa3a655de08451c39be56793b301"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/type_3.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "8d64ad96584c68cddc30982a92f1ef4ca1483b8832de212ed0dec5ec673f03aa"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/type_4.wav": {
+      "bytes": 17684,
+      "sha256": "6ee8dd0f5ce68287852c2825e063492d2fb37618265a12e9e4e7325df1052a37"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/type_4.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "2534b9abde2b33c4f02244f333c60414689cee07622cd0fd39511fd85c773416"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/win.wav": {
+      "bytes": 167624,
+      "sha256": "0dbdcd172bcfae3ed16f4410ec80bf8c2f8354d4b0710e093ccef8d501b10ef6"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/win.wav.engineer.json": {
+      "bytes": 168,
+      "sha256": "80d582f8f8d31de878bba8bb0d536875dd318941dfa7b32601280e0cef81cc7d"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/word.wav": {
+      "bytes": 52964,
+      "sha256": "05466daec23961f41cff66f2a72c637218a1330b4d99aa61696ec364b3614459"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/word.wav.engineer.json": {
+      "bytes": 169,
+      "sha256": "da34cf10dda472ba12ca5d8c46321d64a4d89c8810c1d86162c9487e348afa9a"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/word_2.wav": {
+      "bytes": 52964,
+      "sha256": "1304d3c2a46eef58a3ea7176e5d62ad1167e57635574068af574407e8a212c56"
+    },
+    "play/farmy-crosswords/assets/sfx/combword/word_2.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "a4a8903d86a33cbff373145c0bc54083c38a74f239e470bcdec9ee781b5773da"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/reject.wav": {
+      "bytes": 31796,
+      "sha256": "b547ff933b8ce4fe9cc166d44685a50fa38ab5768776802d45ff13f7aa1f7d47"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/reject.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "4d9fd62a873123de98cc7d4daed52f738d4f293608539dd899e68f606764ce47"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/reject_2.wav": {
+      "bytes": 31796,
+      "sha256": "2d7ce7bcdff0b4794b7aabe3fb3a373d0ee6dedc93765a3bc46253e2fad31baa"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/reject_2.wav.engineer.json": {
+      "bytes": 174,
+      "sha256": "f89488e5ce6d518e9aabd6f4be7f18d61b89f018e191cfd921fb383814132c56"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/special.wav": {
+      "bytes": 132344,
+      "sha256": "93c48011d96c7ccfe1172c94d3d38522137eee8258c413774ff55c68580b978e"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/special.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "52e36e516db3e219404ccfc74f20a0e70a7714dcf9eef8935109c811900ab9da"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/special_2.wav": {
+      "bytes": 132344,
+      "sha256": "2849307157c0777b8dcf56bbd47ab086d92d2d93abc13013f61b028690b37c42"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/special_2.wav.engineer.json": {
+      "bytes": 174,
+      "sha256": "6c2c7c82282310b074c0f73da317613dc4bef166156e7a1610c25eb1ea3d2841"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/trail.wav": {
+      "bytes": 19448,
+      "sha256": "ed7d0584831cd466776869cbe179a61ddf059161c637f0cd22af6b85b83a0996"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/trail.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "16029024b360ea0de6b2100e103906e3a51f895a8112bc74234f4b3e88b1939d"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/trail_2.wav": {
+      "bytes": 19448,
+      "sha256": "35be43e117c02140bc22cfa10a24adc2217c756766676d67bfd4b4c6e522ada0"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/trail_2.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "670210cdf25f290d3df4e4fd33bd1f0b22c750eb39c8a2aba5f4245caf50ac30"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/trail_3.wav": {
+      "bytes": 19448,
+      "sha256": "5c32c6c8da1698cfc838363e5c9c633408d9ca80ae17c2ec3b356277f9afd5aa"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/trail_3.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "b85ee5221ff1310d839366322a40d79608faba2bab622a3077f112db0a6b1767"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/trail_4.wav": {
+      "bytes": 19448,
+      "sha256": "83e7060dfdbf554bf8f732284f253f595f75ede05f4c467cbfa7d37af08c5976"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/trail_4.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "a7132ea19875fef00aca4474aea515f80df6fb66a918794d732b88ea7280a838"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/type.wav": {
+      "bytes": 8864,
+      "sha256": "6291d2a7fe97e1a3812a84995706e4debc25903386d411f1afaeef510dc45dd3"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/type.wav.engineer.json": {
+      "bytes": 169,
+      "sha256": "8b83ace0d0173e2b3b26751ea6da9ec2cf9eae8b39c6828dce8432c911dfb6ed"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/type_2.wav": {
+      "bytes": 8864,
+      "sha256": "ee5b19036475f34fd2a68241bd72cdbfa09ebf4cccf22f059e628df39ecf366a"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/type_2.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "11eb11ebed584d4f3e5c524680e14fc241cd30b2a29868433d485374d603eeb4"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/type_3.wav": {
+      "bytes": 8864,
+      "sha256": "e3b29152725d9380ceb4cb671cfbc4b97b4dc793c6f8d5728c6a53df9593d71c"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/type_3.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "606a01d85cea089934cfd40eeab113fcbbfb6a3763fab80cea70bafbe8271d82"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/type_4.wav": {
+      "bytes": 8864,
+      "sha256": "59238a56c9aab4c4da2f4246db7a862ac74f1d7db104f87168576f31d6e34c0a"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/type_4.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "f01067a9aacdb5aadc4d1d0de1de7aff1f4eac14779096c9213ebf388fc00e3f"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/win.wav": {
+      "bytes": 194084,
+      "sha256": "accf82fa655c5dbc2b335dd502a656d880e081b96f58da0c408e3e5df857ca3d"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/win.wav.engineer.json": {
+      "bytes": 168,
+      "sha256": "ae6b09c2481fbf747fab5e9ef2c65f43f68a869fe93f127b35a101b78540c8a8"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/word.wav": {
+      "bytes": 70604,
+      "sha256": "e5a27331554049833517416f7fa5f36f11ad62c6ca53a283344c95a1cb0eb852"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/word.wav.engineer.json": {
+      "bytes": 169,
+      "sha256": "f181e17881510a74f42b3e89a9fd1fd231c55b1e42d3b878a5c47862d3126b0c"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/word_2.wav": {
+      "bytes": 70604,
+      "sha256": "f5747532ae1316c45248c4b1e17254460481b84949173ca4f6723c868e564f0f"
+    },
+    "play/farmy-crosswords/assets/sfx/gridseek/word_2.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "04bd7164a173d34d5640d82db121f824d61407673930ed8f2e6a7fbae24a79f7"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/reject.wav": {
+      "bytes": 37088,
+      "sha256": "abcb2d9ec69c81f70439e952f5c0507121658f1f6e6745c7b28f9437ac831ef6"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/reject.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "0c7f68e0282e465dfa01d4b404c0287f52b7414bfabbce0ffbc152b875ee938c"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/reject_2.wav": {
+      "bytes": 37088,
+      "sha256": "beb949e126ba8091947fd4b06ea13ab75a6c86be891b3722f7622a4f82928188"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/reject_2.wav.engineer.json": {
+      "bytes": 174,
+      "sha256": "0cd165d8ba0dfcb0c004557962b05ced6ab64c9b2c0a51501069357878b69f47"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/special.wav": {
+      "bytes": 97064,
+      "sha256": "b4166c4ecda102377601296ef76a92799fd07ba81fe39978697a2e294827e3eb"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/special.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "e51deac221999571b68a1873388376b27cb225f2ed45c7501f6d972026ab1bf8"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/special_2.wav": {
+      "bytes": 97064,
+      "sha256": "879ec0654b132d14da581eb3d2b9d1501361c4e63422ce59d97beced9ea2c4d2"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/special_2.wav.engineer.json": {
+      "bytes": 174,
+      "sha256": "54e0199370fcabcd77e9897d014150954bd75e482844d8885c58faaf5c5e6158"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/trail.wav": {
+      "bytes": 15038,
+      "sha256": "5891d459c5a82806f2c7f737dd75f2a89998578914fbd51d234fd36683a185ad"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/trail.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "cd709087d053c114347ca6041bb657fcf79ccf133b6650e40fdd6b904b9f63aa"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/trail_2.wav": {
+      "bytes": 15038,
+      "sha256": "a0add2243d31c85f83d63565cf5d6aff4f85925d514187a7a9bce46defe7a2dd"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/trail_2.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "d1a807ccf96cbbee4d1810e43ddab987b07a66c70412abae2fe5baaafaf4c156"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/trail_3.wav": {
+      "bytes": 15038,
+      "sha256": "79e810d419575625266a893aee0efb6c9e325237b94ad613df66ac7aa4b656c5"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/trail_3.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "4bb14bedee80e8c0ba36eecd3bcaf9b3748d2648027ef9596412f1fcaa623356"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/trail_4.wav": {
+      "bytes": 15038,
+      "sha256": "1499fa7923ff9ec58e3eb10baf869cbecf6df70a0a53ef3ff61904290de9b9c2"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/trail_4.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "4668ecc6c54ad1b3121ed0aa5569bdc73d191632196ad43eaa80c18a549c8c95"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/type.wav": {
+      "bytes": 10628,
+      "sha256": "82b4e2b7a0f46c85c567a2a5689629e780837ae26fdd5fe97aa76231fc139945"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/type.wav.engineer.json": {
+      "bytes": 170,
+      "sha256": "c77615fe5abefa99d4cb054629418083d3c886049f90836bf19b1846096bd48d"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/type_2.wav": {
+      "bytes": 10628,
+      "sha256": "eabb7bac48327cdab078d807836e6649dc16c44edce97c8c3c9de6ecb7fb83a9"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/type_2.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "0a126c6ea2433ee07b440b618dab82921efc4f42381766191c5006b10c3e8e1c"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/type_3.wav": {
+      "bytes": 10628,
+      "sha256": "8200901541988f60381cbd1cccd245dfee10c22825692f4707ea2915a819f902"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/type_3.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "25da53c6d98d50e365a639c25b1f03d2bba8dc0c66db68c7c378c8e0df6e6ad1"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/type_4.wav": {
+      "bytes": 10628,
+      "sha256": "4cef66df515236b04ff1bd9257b0779583fadc9006b7ed94824b61b3f7ab95a9"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/type_4.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "70ada2ef5fb9a5a37c166f2b0dfa92a9819e748c38bd7d44f0444fb4bc9f2cb1"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/win.wav": {
+      "bytes": 176444,
+      "sha256": "1f71faf1cf3c2d8db562baf44cf8c28a33ecdc05cd0b9f1b20945c13696c0719"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/win.wav.engineer.json": {
+      "bytes": 168,
+      "sha256": "c2e9ec7f69d73003c7259aad97d4af9ae0bc1316710f04ded394e6bd4c4bbdb2"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/word.wav": {
+      "bytes": 70604,
+      "sha256": "2395e2196f58096f4b071e19a316bef603a81dc7971669d649e6534d5389d174"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/word.wav.engineer.json": {
+      "bytes": 169,
+      "sha256": "017e42bcc849fcc640a7e05c2d105f4748837d61b66bfe4ad733454ff6c66c9c"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/word_2.wav": {
+      "bytes": 70604,
+      "sha256": "0725d0018349f6e8c1d6525e2d61b1a4ba27c09b46f6fd74a97ce7e8225a601c"
+    },
+    "play/farmy-crosswords/assets/sfx/groupseek/word_2.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "c2b64bcf82c743870ea3229af550d036a252d011f1205231c902eb7fdc08b8e2"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/reject.wav": {
+      "bytes": 26504,
+      "sha256": "d5d6b8a6bbe15621aa2875855c4867a8b327c7a631a4177b1166317aa1677c4c"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/reject.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "c200f2bc0d1454942bb7b6da435996a9acd0f967053fe271efabea51bc1978c0"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/reject_2.wav": {
+      "bytes": 26504,
+      "sha256": "6cfd714d135351e9c6537bc5b288ce7ffa05db7fbc5eaf3e94377627727e646a"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/reject_2.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "20bb15539f37e22590089cbf29f4accdd538fe14421847ba57f1f5e0ab22acf7"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/special.wav": {
+      "bytes": 79424,
+      "sha256": "af7c52fceea57edcc94274f74d76209a8ef24fe53471a5357551042f0d53bb56"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/special.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "5bbfbc33a583cd8f62ec040679d67671c998e93f0dacae9b2a15b5c051e3a3a3"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/special_2.wav": {
+      "bytes": 79424,
+      "sha256": "3787d9730043e6a96082045e609184f5a427b91072a5dd0e684df9f212f0af93"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/special_2.wav.engineer.json": {
+      "bytes": 174,
+      "sha256": "0ae5ed7e36a2e2d89bfab0a585d6aee9895781a7f7a97789a24ef46612ebb38e"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/trail.wav": {
+      "bytes": 14156,
+      "sha256": "78abfa276da65e1314febb9e4cc234c24619fd092c66dc98766ebfa6a9b93a74"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/trail.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "fac206f3adcc23d8a8f7d0b7825e7f38e47f71a40d44a86a8371b43feae905a7"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/trail_2.wav": {
+      "bytes": 14156,
+      "sha256": "e23f58d39a60f095df17c58f3d2920c4e021128218440d93d7d34a6a9b6dddf9"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/trail_2.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "cea7bcef5f24344c062019f748b8f784d5676950ef5c04ddcc65a3a5393d2df5"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/trail_3.wav": {
+      "bytes": 14156,
+      "sha256": "136679001bed0860be9d9696074fbf58cbe9764a96023fd53a0f26ba8b6cb094"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/trail_3.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "8ca2b1201eadf53c4445f9c706cb0dc7d6126dc96e185acb807ac786a9da5cf1"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/trail_4.wav": {
+      "bytes": 14156,
+      "sha256": "6c8f048d3baad10d2ca3bbe7569820a9dd79aab11c42263979e31acf1ed1fc6e"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/trail_4.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "d507ddc35479df2484234d21788faf7818cf2e0af5725651c2497013780e825b"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/type.wav": {
+      "bytes": 9746,
+      "sha256": "906ee3857fab9c9544b1f3b74bedc281244ccf196f9df48f5943e4380086561c"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/type.wav.engineer.json": {
+      "bytes": 170,
+      "sha256": "aff54e2ae97d8899954ee792c214cc28471fc450de0f82a1a30ec03141c07974"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/type_2.wav": {
+      "bytes": 9746,
+      "sha256": "cd8c38bfb7f3acccb58401b6be3c2bb984e9eee43260b09bb8c831610a2f77a8"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/type_2.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "6f4225e520892a0be2b3bfe799f01d2e020711b7099e0a6b2ae6f5420690ecd5"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/type_3.wav": {
+      "bytes": 9746,
+      "sha256": "d8e40df3012c1f117a9b6d67783ea26bd05bd16bd32336811fbdf4f9c13bbff5"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/type_3.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "af6b493a9495fb9193a9a77afa3892b36252f0635f8b456d82cf888159a3fb87"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/type_4.wav": {
+      "bytes": 9746,
+      "sha256": "8837dc82a6277d8378c9045b5e683b302eb81f8529afe39cd54e8c97ec3ba568"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/type_4.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "11e72f72a0a7c68e4f4ab177d0fb3d9a6d15fa94e1e3641c93694245c7983da0"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/win.wav": {
+      "bytes": 158804,
+      "sha256": "50706d4a22ff862b34570833011a6f8f189157bc2ebf88e93faf9d68c2a14012"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/win.wav.engineer.json": {
+      "bytes": 168,
+      "sha256": "7eaee4778eb052e48c9b03812a369296d96add60c82f49bf06b81f9b7353d13b"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/word.wav": {
+      "bytes": 45908,
+      "sha256": "d60cfec38bc829556424cf837643e8dc8fe0f7c289262ebe9f1ed8e302a80af6"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/word.wav.engineer.json": {
+      "bytes": 170,
+      "sha256": "6c6661d87c8de1d00ab64802765cba45c9fd8b725e453d425f36384b7093f246"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/word_2.wav": {
+      "bytes": 45908,
+      "sha256": "70eb564fb3efc37c697d737039878ec96d64ef35701056d7217747d17cdfc59c"
+    },
+    "play/farmy-crosswords/assets/sfx/guesswise/word_2.wav.engineer.json": {
+      "bytes": 172,
+      "sha256": "503b4833e81eb8741b8963ad7319ded16fb459364a80c4685ee62e1577db22d5"
+    },
     "play/farmy-crosswords/assets/ui/back.wav": {
       "bytes": 12392,
       "sha256": "ec8304476597991cf9f7d0310722ccf6799da1a98dd405428313168f1ba6ce6d"
@@ -3956,6 +4484,54 @@
       "bytes": 170,
       "sha256": "08a41a567c924e22662d94b0dd4578103997d71d8e00f3a75077d0300cfdba26"
     },
+    "play/farmy-crosswords/assets/ui/combword/back.wav": {
+      "bytes": 31796,
+      "sha256": "c062b9c580c7f6fb8367d6f3f986ba446c880e2dff029fb83e098646a5dd1094"
+    },
+    "play/farmy-crosswords/assets/ui/combword/back.wav.engineer.json": {
+      "bytes": 170,
+      "sha256": "ee44e37bd2885c7968e436180ec6829a708d510038a09a0b2ce3c55b3d2a0ed9"
+    },
+    "play/farmy-crosswords/assets/ui/combword/focus.wav": {
+      "bytes": 6218,
+      "sha256": "3f5ec78f2ed5eeb8838e44c56c2d51e55ef8da116d4388a46e1fb9549a420906"
+    },
+    "play/farmy-crosswords/assets/ui/combword/focus.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "2d2a24036d27ea7dccd2f1aa44adb88949dd5b94c1c935630c7ba15f5e6f6631"
+    },
+    "play/farmy-crosswords/assets/ui/combword/open.wav": {
+      "bytes": 33560,
+      "sha256": "b89700e7dedfe9958dead4f2859ffed119ee72abf84e8dbc3e0dbfe359410cc3"
+    },
+    "play/farmy-crosswords/assets/ui/combword/open.wav.engineer.json": {
+      "bytes": 170,
+      "sha256": "aaf3e324e6f0df43467eeb2f3e0dd7e9e1f0b6a08e429db89b088997d4aeea85"
+    },
+    "play/farmy-crosswords/assets/ui/combword/tap.wav": {
+      "bytes": 17684,
+      "sha256": "bd5f8257ee832bb453a2e8a19c3d43e4d1071f7475766f0ae2f4c504e4106d04"
+    },
+    "play/farmy-crosswords/assets/ui/combword/tap.wav.engineer.json": {
+      "bytes": 168,
+      "sha256": "e587b9569ef62682a21286992ef76be0e267b3f2f62cda7015ad0c1e048f7df2"
+    },
+    "play/farmy-crosswords/assets/ui/combword/toggleOff.wav": {
+      "bytes": 26504,
+      "sha256": "6f809ca38ef5aaf27168d65fd24a7152fd3f6a115639a049acba0a99f7ff540f"
+    },
+    "play/farmy-crosswords/assets/ui/combword/toggleOff.wav.engineer.json": {
+      "bytes": 174,
+      "sha256": "5ba8dc51adbac0729137693d120ab895779d1df1ee1370755f90875993f39673"
+    },
+    "play/farmy-crosswords/assets/ui/combword/toggleOn.wav": {
+      "bytes": 26504,
+      "sha256": "b249a03b9017fa741b7126c7daeb14c1e28fffd35eb4940ef263fe9fff6cfc00"
+    },
+    "play/farmy-crosswords/assets/ui/combword/toggleOn.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "6f27879df7c816f69e70212bd0faf0de0305b228087958d98e61c5aa7164befc"
+    },
     "play/farmy-crosswords/assets/ui/focus.wav": {
       "bytes": 6218,
       "sha256": "34c85199cabfb557aa54159ebdbcee8380a8b2385e19e3073e5097f6394e6699"
@@ -3963,6 +4539,150 @@
     "play/farmy-crosswords/assets/ui/focus.wav.engineer.json": {
       "bytes": 171,
       "sha256": "dd9b8ed5cb2ade7c995606161cf9e287cf2efd21ad4d9aba57d582570e9d7618"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/back.wav": {
+      "bytes": 33560,
+      "sha256": "e6bf34b686a1a482c33cf8c0e0989b930fa343865b4d953af661b20797fc3fff"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/back.wav.engineer.json": {
+      "bytes": 170,
+      "sha256": "66d96c9ea3555a53272e681d14e4bec6fe5219789137e8c931aca807d657597a"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/focus.wav": {
+      "bytes": 6218,
+      "sha256": "dd1204cc4420a7f5ae2356a03505a7e56d93eafecd2d72cc028d594ab3103649"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/focus.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "bcc69250046d11098994f7e9085f6db4e60b10642831094236802204295e45cf"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/open.wav": {
+      "bytes": 35324,
+      "sha256": "0e52844ab69ec91a2ff7ca008b9a1dc8e4673a1d721ee236b36d35ea2ec1eacd"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/open.wav.engineer.json": {
+      "bytes": 169,
+      "sha256": "8bb21bf576302babf54769b31cf64b01854ec900d5b0bf2ae9701370b8f613a0"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/tap.wav": {
+      "bytes": 17684,
+      "sha256": "e52e70af0b0c58b6e9bd4c72ab8ef876e797af7f66f0df02adf5bc1435a5dffd"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/tap.wav.engineer.json": {
+      "bytes": 168,
+      "sha256": "2aeb3c59a6348cc8a0f6be83957f4f1c8ddc0d4f72c1ba179ed0a5a51b136f29"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/toggleOff.wav": {
+      "bytes": 26504,
+      "sha256": "34c9d157c6ab96562b6ed2c72d3da04ce631c7d78c602d9f9142749758675781"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/toggleOff.wav.engineer.json": {
+      "bytes": 174,
+      "sha256": "13a58cea2d7ade8c9f41327d161c8e0f619fc00f8957141a97b7d92f3210ee42"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/toggleOn.wav": {
+      "bytes": 26504,
+      "sha256": "6c062c5b2cd40c071e38d16483e66769f2a1675a6174928792a955eb49553db0"
+    },
+    "play/farmy-crosswords/assets/ui/gridseek/toggleOn.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "6e69d494b9b35229be72617588a3034c8ea9bc40df8c833a24b8bccd0ef5f6fe"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/back.wav": {
+      "bytes": 31796,
+      "sha256": "ffc56af9de8c82dbfe746bbc477dca6a83b135c33230fd50649858eb1c4e0eed"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/back.wav.engineer.json": {
+      "bytes": 170,
+      "sha256": "a5f1488bac3bfdfb6006dd258163536a60d1034898b538a9901e87f839abdecb"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/focus.wav": {
+      "bytes": 6218,
+      "sha256": "31eda32b13924a9ac38e7ceeb4f055f347a63278bf6202732666e522030e6cad"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/focus.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "71b7b0a209fc5d95236a9bf3cec4b5d113c6dfc6a1cefffeda8d1c86406a7ec5"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/open.wav": {
+      "bytes": 37088,
+      "sha256": "7a22b1e8baddbdbe552d1afdf7989c4bf34d7f2c673fdb9c8bb22425b533ff06"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/open.wav.engineer.json": {
+      "bytes": 170,
+      "sha256": "43f7e6d559cec54030adb32cef6ca3f54f86b3b279740cee797ad2da03a6aa7d"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/tap.wav": {
+      "bytes": 16802,
+      "sha256": "ff9ec49a1dfd616de260ae48dbc4a4d96745ec5286c0f7c2191094e0d9cc08b9"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/tap.wav.engineer.json": {
+      "bytes": 169,
+      "sha256": "32bbd3ab140dc710b57436791676f7fa1767debbeeb768d5a7a3cb3063919a99"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/toggleOff.wav": {
+      "bytes": 26504,
+      "sha256": "7477ead20c66df0741c2155facf72111be50cb79162d34c5f85086a62300e38b"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/toggleOff.wav.engineer.json": {
+      "bytes": 174,
+      "sha256": "8d3985405001e539d5a9eb210d0fbbdc6aac7225ea664e418f04269ba92054e7"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/toggleOn.wav": {
+      "bytes": 26504,
+      "sha256": "7d5716e6e4f9c59d010bae2367fe455f1230828b7da3d33ecc0cdf12be31693a"
+    },
+    "play/farmy-crosswords/assets/ui/groupseek/toggleOn.wav.engineer.json": {
+      "bytes": 173,
+      "sha256": "95a1ba14be28e328105d5a9f8313a029fb1258a40b50a9d81b01f999af887dd3"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/back.wav": {
+      "bytes": 35324,
+      "sha256": "b212ef37ff6cda665c338627a01efb8f7033dd4ea4e689122c861d36e9e3993a"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/back.wav.engineer.json": {
+      "bytes": 169,
+      "sha256": "91da8b57ec8c0cbf1a4acf8968fddde9748fe9239b924a98a5c92e6ac09fa87d"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/focus.wav": {
+      "bytes": 7100,
+      "sha256": "66292d2bffc41e96962ade162ff15cd23022ecd0bc59e67942f5aaa27752ae4a"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/focus.wav.engineer.json": {
+      "bytes": 171,
+      "sha256": "cc8c856bf3185965dce618bd2cedee7a05ff9eb4e15c59ccb11ab5e11cb2ac9e"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/open.wav": {
+      "bytes": 37088,
+      "sha256": "6817638ad6040b6af3da1f91f2d44833fa8288810581591203d5260ba903d942"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/open.wav.engineer.json": {
+      "bytes": 170,
+      "sha256": "a3e4956134bf43189af8c40579032970f8f3d9c6e8d84671ab69dd3402cf832d"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/tap.wav": {
+      "bytes": 19448,
+      "sha256": "3a4459fbf2c14b20a9dbda813eb1c833a86447dc4a775d2b7b448d68fc8c12f8"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/tap.wav.engineer.json": {
+      "bytes": 169,
+      "sha256": "e724d302192291a76b7d6ff0a8295e5cbc93b84571f4119f47a9cd5afd2a7a7a"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/toggleOff.wav": {
+      "bytes": 28268,
+      "sha256": "2eaf393a7f6e96be7dacd3d3cbeef5b1c1ea2d4ebeb8d47640366ecd98dedc80"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/toggleOff.wav.engineer.json": {
+      "bytes": 175,
+      "sha256": "374a06206a7a5b38e0d16a88535cd33361e2f5f00ed45a38b2c47009a2d9e17c"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/toggleOn.wav": {
+      "bytes": 28268,
+      "sha256": "0b3faa496ff5912edf8f1a58b33534f351dc2949752f8b6c37e80b0ee8aa7591"
+    },
+    "play/farmy-crosswords/assets/ui/guesswise/toggleOn.wav.engineer.json": {
+      "bytes": 174,
+      "sha256": "a5f6439bf8969969dcf40c6a732454d1ea5d10592777417d8ee337e984bafe4a"
     },
     "play/farmy-crosswords/assets/ui/open.wav": {
       "bytes": 28268,
@@ -3996,33 +4716,9 @@
       "bytes": 174,
       "sha256": "e4064aa8974597c8a4281fcffd551c4eedc53f7d0c6894053e641fd6e9cd90eb"
     },
-    "play/farmy-crosswords/docs/writer/combword/strings.md.writer.json": {
-      "bytes": 511,
-      "sha256": "b3b48218be721b0510d829a79e52b8d4183d61cdeccaa22d20e2d259f07289b4"
-    },
-    "play/farmy-crosswords/docs/writer/gridseek/strings.md.writer.json": {
-      "bytes": 509,
-      "sha256": "7df0ff8494c6f6fc0fccc3ca57e098b9f7663ed2049522fa62e0d645f95d9349"
-    },
-    "play/farmy-crosswords/docs/writer/groupseek/strings.md.writer.json": {
-      "bytes": 509,
-      "sha256": "e9b037cefe59d7227b35cdc8abbe5ed3cf93988fc3f37680cee9340d03be988f"
-    },
-    "play/farmy-crosswords/docs/writer/guesswise/strings.md.writer.json": {
-      "bytes": 509,
-      "sha256": "7a5581e0e905a09c5a635b928a03ab1fadfee1923b3d41c7980069b59eab7871"
-    },
-    "play/farmy-crosswords/docs/writer/progress/strings.md.writer.json": {
-      "bytes": 564,
-      "sha256": "7d224c6e7b2eaa41d63cd8786ad902777181464f24a84c404341a641a46eecba"
-    },
-    "play/farmy-crosswords/docs/writer/start/strings.md.writer.json": {
-      "bytes": 540,
-      "sha256": "58cffd3a60121066fa3097be9cb295ee73b0a0882ef11d65532230b4c534aed5"
-    },
     "play/farmy-crosswords/index.html": {
       "bytes": 8598,
-      "sha256": "a1ae7c7f94fa5acd657b1b19004fbff3f603b0b5dc9daefa8c0fb46acc260d29"
+      "sha256": "27ebc9889aa577b6e7cfa5a2ebec1e41fde66857f68a1fa466e1a67027291ff7"
     },
     "play/farmy-crosswords/src/a11y.js": {
       "bytes": 1510,
@@ -4044,6 +4740,10 @@
       "bytes": 3039,
       "sha256": "8cf7716f12f5277daf273b5fcdfb2827bd1e953869dd88eda7818478ec4aedda"
     },
+    "play/farmy-crosswords/src/doorSound.js": {
+      "bytes": 1024,
+      "sha256": "3ef6a2f26d3cf0fb483c4bbfbf2553cda0a887f3e21f9c2eaa0d648008b25a90"
+    },
     "play/farmy-crosswords/src/frontDoor.js": {
       "bytes": 3801,
       "sha256": "113ce6a4311df4dbdab914f57467ce013820836cb18359a55e98041b6b3e5faa"
@@ -4053,8 +4753,8 @@
       "sha256": "71820fdc18aab6ef383d9a47ff08febfabad08ae22a80494d99837ce26d8d3f8"
     },
     "play/farmy-crosswords/src/main.js": {
-      "bytes": 55266,
-      "sha256": "56080ae18b69cd65b24003a7f7f08d3fc3607d800ee05e520badf6b58520e898"
+      "bytes": 56082,
+      "sha256": "9116ea89c8b6aca0093c1f9adcc56b4521f9c1466fbac7eed5555b9ce4f1c99f"
     },
     "play/farmy-crosswords/src/menuNav.js": {
       "bytes": 2789,
@@ -4102,19 +4802,19 @@
     },
     "play/guesswise/index.html": {
       "bytes": 8172,
-      "sha256": "ee40d5b5718209041137674f4000c77982c014593fb1cc7072bce4c70f6969cf"
+      "sha256": "ed4924e3361813f858f09d7571baed04b60bcc569a3c4fe06cd0ab36647ec7bf"
     },
     "play/combword/index.html": {
       "bytes": 8055,
-      "sha256": "0cfe3136ce1ffcb84021c5649c8ed8ff804c4ee4f50ac467f2f35d4815b9e1d0"
+      "sha256": "c4d072e27f410c2c3443846cf81a178c8ae862d920c9e910cd98b0e718fe53cc"
     },
     "play/groupseek/index.html": {
       "bytes": 8212,
-      "sha256": "64d9cf6ba58a242de4cee73b5fd10a102aba807fcd01220c7c8221598f50510b"
+      "sha256": "f69dc346c70788e3e267ebbdb2b7cf7848c85ac45aa6b01925a9fd046cc0d342"
     },
     "play/gridseek/index.html": {
       "bytes": 8244,
-      "sha256": "3c8b473af41787e4b33fe5e7fd9e914bdb4fd0e60cad3b90dc36f5de9246831b"
+      "sha256": "4babb81a7d651debb30b13c069fb40461cb911edf95b8cc3e514038789344d21"
     },
     "play/farmy-tiles/assets/ui/back.wav": {
       "bytes": 12392,
@@ -4174,7 +4874,7 @@
     },
     "play/farmy-tiles/index.html": {
       "bytes": 8218,
-      "sha256": "a2f51514406c37a2d7227f6f01ba491777ea11c99c7cdcd9c4426f9b735ae13a"
+      "sha256": "c413130d098a3511007e7d3b44827d66fbd3eaf20da840d56266b81d10e2d4b5"
     },
     "play/farmy-tiles/src/a11y.js": {
       "bytes": 1514,
@@ -4282,7 +4982,7 @@
     },
     "play/farmy-ludo/index.html": {
       "bytes": 8013,
-      "sha256": "41d12e142fc3f63d8c2c3c2067ef00bf28b47d94b1480d4d0710006798714ef3"
+      "sha256": "be52177fa72669c9ce461149a6c09fcf1ce45c6c2eb5b81c84cccca6594840e8"
     },
     "play/farmy-ludo/src/a11y.js": {
       "bytes": 1510,
@@ -4378,7 +5078,7 @@
     },
     "play/farmy-chess/index.html": {
       "bytes": 8219,
-      "sha256": "d3a6252d75f17d8b3b8352754c6dc99bef3010077ce3685bf0a2590337626b3d"
+      "sha256": "77d47b96ecc631fb88cd81b59c867242800c6d3ee4c0425413717ee9ce7455e0"
     },
     "play/farmy-chess/src/a11y.js": {
       "bytes": 1563,
@@ -4482,7 +5182,7 @@
     },
     "play/farmy-checkers/index.html": {
       "bytes": 8197,
-      "sha256": "cb05b2e543e55cf3c7886b6dd5fbe62f2e018ff8445b63a010789e9e18353d9f"
+      "sha256": "3bcc889c0d1256a05eb4f97903d3e6f717683305e6b40d4a43b3f9989501698b"
     },
     "play/farmy-checkers/src/a11y.js": {
       "bytes": 1531,
@@ -4666,7 +5366,7 @@
     },
     "play/minesweeper/index.html": {
       "bytes": 15821,
-      "sha256": "a804bcd2dbdbee530fd1617065d4e6bf7c0308bda930c0585f47aa2490a9f8b7"
+      "sha256": "ac161df05a456f618358d58bb23f62fb12bad6b9279e12d2e4883e39cc14e01d"
     },
     "play/minesweeper/src/main.js": {
       "bytes": 45009,
@@ -4914,7 +5614,7 @@
     },
     "play/lamplighters/index.html": {
       "bytes": 9648,
-      "sha256": "c8613c02cbbea5c1d44b001c28e6124e66171729a2a4505f7d993c58a83bafca"
+      "sha256": "93fd2e73d2bb944225df65e24dc1c822171e2cf4b121c31eff4c58b18e9c28b6"
     },
     "play/lamplighters/src/blockScene.js": {
       "bytes": 32492,
@@ -5806,7 +6506,7 @@
     },
     "play/fossick/index.html": {
       "bytes": 10943,
-      "sha256": "9588e818d3b63c1a9540a9759705edcdba3725d5cc945b9d4e4f707f26cb22a0"
+      "sha256": "9237830635a3c435f400900f61d2934529f6b1f8ab67732a4e79a35451ab96d0"
     },
     "play/fossick/src/appBridge.js": {
       "bytes": 698,
@@ -7238,7 +7938,7 @@
     },
     "play/clashwell/index.html": {
       "bytes": 9481,
-      "sha256": "adf7881b6ad0193a52f167269634bec51617f318f033a5d9a489514860f79f5e"
+      "sha256": "cd17ce4b3572ebf59e75d1eb73b7fc489cdb2a22a9c9da5ce2b26eef8b2e4a0d"
     },
     "play/clashwell/src/art.js": {
       "bytes": 3048,
@@ -11494,7 +12194,7 @@
     },
     "play/abc-jam/index.html": {
       "bytes": 12532,
-      "sha256": "39cae2197c6c90b07a9148913b912ce445c89312436e3f3396719b83b3507cf0"
+      "sha256": "3b6c4f1b47ee41fea69532dd9f5f4f29c2453d91e6ba3158fc0c7e4ec4d3599d"
     },
     "play/abc-jam/src/content.js": {
       "bytes": 5191,
@@ -12694,7 +13394,7 @@
     },
     "play/polarity-shmup/index.html": {
       "bytes": 41026,
-      "sha256": "b2e22a629ea82593b4c77543aa06b900e6e846c21ff320f35f1a8a5ebdfdb0e9"
+      "sha256": "fdf14fbfeccb8eead2e772b4cd0d03354bea86443fc4f1f7e89c6bd047cb2f8a"
     },
     "play/polarity-shmup/src/attract.js": {
       "bytes": 1649,
@@ -13642,7 +14342,7 @@
     },
     "play/tiny-throttle/index.html": {
       "bytes": 19664,
-      "sha256": "6e39ff0542c8d6c73f13d7e543f84b288e0d35c836058a75f27333686cdec203"
+      "sha256": "5d5708370fb3d123765073ed67cc3aadbaf1f5e82eaba917ddfd815e115423c8"
     },
     "play/tiny-throttle/src/antennaWhip.js": {
       "bytes": 1779,
@@ -14114,7 +14814,7 @@
     },
     "play/glassbreak/index.html": {
       "bytes": 35907,
-      "sha256": "7f994d22ddfcdf5fee7a3c2ceb7e2320c87c831164bb529f527b4b9f4f0ffb4d"
+      "sha256": "f9c4608ab41b0791271909126e1ec48d1eff0cb4ba0087f75ce83df3e1d63a78"
     },
     "play/glassbreak/src/backdrops.js": {
       "bytes": 447,
@@ -14414,7 +15114,7 @@
     },
     "play/glowtail/index.html": {
       "bytes": 17576,
-      "sha256": "5a24f7240a0efc55095e7be14f0810c07c23f9c4d92c6b735da832de5b599b9f"
+      "sha256": "34d4c8e2a0afb953afd89fada95570e5d9a52224f78bb2a6807c1f5c8cdfc156"
     },
     "play/glowtail/src/cube.js": {
       "bytes": 5969,
@@ -14722,7 +15422,7 @@
     },
     "play/titan-bash/index.html": {
       "bytes": 13700,
-      "sha256": "38ad60f572caf3740f6101591164abe0d690dffef1530e222a447cdb0cb6bb2b"
+      "sha256": "78d1e4228cba920e2a77105dd450765b6c0d097f44396f218248ea36a17ab7f6"
     },
     "play/titan-bash/src/camera.js": {
       "bytes": 5392,
@@ -18634,7 +19334,7 @@
     },
     "play/mossbeard/index.html": {
       "bytes": 9958,
-      "sha256": "48fc2af189fae94ca4c3fdecc30be3c188e3fba560e0218437900fa51fbb2143"
+      "sha256": "cd38d420c56f4cf022170c8c6830b1806cbed421468259f5a114bf0508324f5a"
     },
     "play/mossbeard/src/ambience.js": {
       "bytes": 4095,
@@ -18689,8 +19389,8 @@
       "sha256": "933481c42274b31e746e45177ddda8cf2de6c9d96ed626d0de8bd5898a3c4dfc"
     },
     "play/mossbeard/src/life.js": {
-      "bytes": 17973,
-      "sha256": "c2cf47e270cf7af84171724ecaf1c06c09e918dac2875ff7c804d88a8afbde7b"
+      "bytes": 18786,
+      "sha256": "f43bd2ee5c8c04e82c7ae30f51b8e761078f362ec26d66a29f6e8fa4e3b3bab1"
     },
     "play/mossbeard/src/lifeRooms.js": {
       "bytes": 10967,
@@ -18705,8 +19405,8 @@
       "sha256": "d3b250279dafdb6c3546341f6dc40b9b498cf4c93372bbd8aa645ddc86f73046"
     },
     "play/mossbeard/src/main.js": {
-      "bytes": 46710,
-      "sha256": "66aa9e731e7b368af04f809ca0440d23775d0ace2de98fa45ca109effaaf6f39"
+      "bytes": 46859,
+      "sha256": "e82e1a66db306a057635518b1de0a1151a7b1d2ac624dbd8b21de25bab6b0b35"
     },
     "play/mossbeard/src/mapPage.js": {
       "bytes": 2505,
@@ -18922,7 +19622,7 @@
     },
     "play/gomoku/index.html": {
       "bytes": 14401,
-      "sha256": "500ca259330b7c9a09ca9c5e8f719aa64cad87f8bcd30e2a4ff1934e6adf72b4"
+      "sha256": "61ad15c7a9cd28c320ac6916bcb74d9e4520f1959d0d3162ff4823cc55462028"
     },
     "play/gomoku/src/main.js": {
       "bytes": 34495,
@@ -19074,7 +19774,7 @@
     },
     "play/word-chain/index.html": {
       "bytes": 15098,
-      "sha256": "1ec4db255a75e9e0c41e5fbdc7f9d2a6de7b4581a8a64fee198968ce4275db83"
+      "sha256": "f6d434fc36a86103e4a9ab139348b5b4668584753292908c67607a5a72250413"
     },
     "play/word-chain/src/main.js": {
       "bytes": 39608,
@@ -19250,7 +19950,7 @@
     },
     "play/truco/index.html": {
       "bytes": 14421,
-      "sha256": "47970b22c7f46ec9acaea8326f5a4bb35a3d900f486018a79226906744bbc339"
+      "sha256": "3a0e05c2ca88a2f654557c35e506c0c342298af230f64f2ae9844810be218679"
     },
     "play/truco/src/main.js": {
       "bytes": 47725,
@@ -19446,7 +20146,7 @@
     },
     "play/buraco/index.html": {
       "bytes": 15656,
-      "sha256": "c41e43b92722ebfe4c1fd81d26f9c7f6966c2e6f4f1061dfe199a90b90defd82"
+      "sha256": "a3e8e082974d0a15dbd5356457c3946cd79e06572aeb01c261c2a64f620052ea"
     },
     "play/buraco/src/main.js": {
       "bytes": 53511,
@@ -19634,7 +20334,7 @@
     },
     "play/conga/index.html": {
       "bytes": 14182,
-      "sha256": "8c0bcb9ad9c0dd40b09f37823b2dcb68f89d587c42df7cea1787208ecb698ec7"
+      "sha256": "ce6d1c9979d9c1a7fdc767ab90523e6414a46f5480c1e9eecdffcbc271286882"
     },
     "play/conga/src/main.js": {
       "bytes": 53087,
@@ -19870,7 +20570,7 @@
     },
     "play/koikoi/index.html": {
       "bytes": 14014,
-      "sha256": "ec88a26483fee99831dafd490bfbc28ac68d949e2fb9ddcd2f1769d4d2d4c429"
+      "sha256": "12ba46545cf741995c90f932b72ef4595d016473bd08e3a6de0de436c9dd84a6"
     },
     "play/koikoi/src/main.js": {
       "bytes": 49329,
@@ -19998,7 +20698,7 @@
     },
     "play/shogi/index.html": {
       "bytes": 15072,
-      "sha256": "4b45cea18fccd8babf69c3642157f67ab0fa8be85862fa614c7a4c2119810a84"
+      "sha256": "686e2aa8c392a138d5bfa12f8f5dbd14f458239639c705c4121270697ee0a61f"
     },
     "play/shogi/src/main.js": {
       "bytes": 44005,
@@ -20118,7 +20818,7 @@
     },
     "play/xiangqi/index.html": {
       "bytes": 15226,
-      "sha256": "aa2970f0ef7889cf5fd5e410f739411c3c4bd952c7ef1bd18cc2187163d91116"
+      "sha256": "e7ae37b8db46313cdceb307eda40519a28b160a505a5434b705b8460dcd6270a"
     },
     "play/xiangqi/src/guide.js": {
       "bytes": 878,
@@ -20246,7 +20946,7 @@
     },
     "play/go/index.html": {
       "bytes": 17049,
-      "sha256": "9057c5019802a371fe33f711509c73db07ebf5a576a0bef2f38c8a65c0d1407c"
+      "sha256": "f672fd4816098a92c23d61fd38d03e52b8d5fc8380d15c298cdce61924028900"
     },
     "play/go/src/confirm.js": {
       "bytes": 162,
@@ -20282,7 +20982,7 @@
     },
     "play/silk-and-seam/index.html": {
       "bytes": 6463,
-      "sha256": "9b5fd30aa1e48b82fe554bdfe8303887674ca9cf325b0e20daf25f129288d014"
+      "sha256": "96d77f99995e77e69e6e59de0ba090509b32a74a846563b6a7659190cd5298ea"
     },
     "play/silk-and-seam/css/scene-frames.css": {
       "bytes": 3171,
@@ -20662,7 +21362,7 @@
     },
     "play/dachis/index.html": {
       "bytes": 23995,
-      "sha256": "45f30fdcb5b11dc97baf0ce1e131124d23a80f11a166c2ca534ba6500460260d"
+      "sha256": "5d75164e2408c00da7e3bdbd0c4a1606382b5275419a68dc89d51c584a573587"
     },
     "play/dachis/css/game.css": {
       "bytes": 65322,
@@ -22698,7 +23398,7 @@
     },
     "play/space-95/index.html": {
       "bytes": 26306,
-      "sha256": "365af5cd3d39f117ce3d8eb877fdc2019b72a68cac67256c79feec054f748a9a"
+      "sha256": "b40a2d9ebfa70726c77d63bd744a09a89fc514bae9aefa9c36d3b84bcc55bc31"
     },
     "play/space-95/css/bolt.css": {
       "bytes": 842,
@@ -38658,7 +39358,7 @@
     },
     "play/magic-mirror-moves/index.html": {
       "bytes": 13204,
-      "sha256": "1e098a21e01202ecd232e50d0cd1db08776e141f042f5d749f565159b0bf8dc6"
+      "sha256": "d23e3fb960bcf03ca7db444381abee17f1b8c3193fc91d769cd536dbf4167031"
     },
     "play/magic-mirror-moves/css/game.css": {
       "bytes": 14570,
@@ -40022,7 +40722,7 @@
     },
     "play/rex-rampage/index.html": {
       "bytes": 4248,
-      "sha256": "6a15904f2f29bee6a62bd622ed288d6ec89cfd96c1259c8de20b49d4596fe4ac"
+      "sha256": "b0928e4a77efbe935ba7d4481315ada23b30fafc5df0f071d18d6928e3846ec6"
     },
     "play/rex-rampage/css/game.css": {
       "bytes": 9979,
@@ -43166,7 +43866,7 @@
     },
     "web-engine/progress/probe.html": {
       "bytes": 485,
-      "sha256": "d11fc319af3661ee304852f176a03f45b299f61604170d80a017faaf389f90b1"
+      "sha256": "2dd262f248289a96511d7105b9266fcdcfe591ff5212683036cab5ed4cf69b9f"
     },
     "web-engine/progress/ranks.js": {
       "bytes": 681,
@@ -44026,7 +44726,7 @@
     },
     "play/farmy-moon-life/index.html": {
       "bytes": 72628,
-      "sha256": "6ffc0d0938ba014c44e528a5cb8a01aa6bb851f4fdda375af00ad7d12f5e1fbe"
+      "sha256": "e48aa2070b692fe46d9c72e092aa18bf100e20dcdf625e881a4e2b93f52183ba"
     },
     "play/farmy-moon-life/src/install/icon-192.png": {
       "bytes": 1839,
@@ -45650,107 +46350,107 @@
     },
     "play/farmyshoot/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/farmykart/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/farmy-evil-hills/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/zelakas/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/2d-fighter-ex/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/farmy-crosswords/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/farmy-tiles/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/farmy-ludo/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/farmy-chess/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/minesweeper/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/lamplighters/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/fossick/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/gomoku/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/word-chain/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/truco/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/buraco/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/conga/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/koikoi/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/shogi/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/xiangqi/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/go/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/farmy-checkers/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/guesswise/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/combword/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/groupseek/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "play/gridseek/version.json": {
       "bytes": 72,
-      "sha256": "3d530c0b9d9e0a2175e7aeb670e796d67bea3ee89dbd64a27a936d404c3bd2c8"
+      "sha256": "bfede94a4cbe6ee9406b9150afef27e358a5ec5d81e52a388e0c652bfd8432f8"
     },
     "assets/badges/first-steps.svg": {
       "bytes": 764,
@@ -47129,8 +47829,8 @@
       "sha256": "14ece0a50a9d10b8b98873274bb9c930a3081be54a66debfe4c622b9a8eedd31"
     },
     "catalogue.json": {
-      "bytes": 37758,
-      "sha256": "5b6dfa805622a884af03c552456731b8bd218a262b632184b560ffb4343eea42"
+      "bytes": 37760,
+      "sha256": "3be96a7c9cfd35809d6b174eef303b03ca3da8cda23c9b9708038c3f483bd037"
     }
   }
 }

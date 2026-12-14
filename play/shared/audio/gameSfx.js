@@ -33,7 +33,9 @@ import { playFile, preloadFiles, claimUiSounds } from '../../../web-engine/brand
 
 
 
-const UI_FOLDER = /\/assets\/ui\/$/;
+
+
+const UI_FOLDER = /\/assets\/ui\/(?:[a-z0-9-]+\/)?$/;
 
 
 export function takeFiles(name, count = 1) {

@@ -1,0 +1,12 @@
+{
+ "file": "gridseek-bgm-cinematic-wonder-2.webm",
+ "sha256": "22b8d814010d248e745cb94f95b42ab6d35dfb0cdf8ba4233da7658377b75c1d",
+ "engineer": 1,
+ "kind": "song",
+ "seconds": 120.0,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 0.26,
+  "width_db": -0.08
+ }
+}

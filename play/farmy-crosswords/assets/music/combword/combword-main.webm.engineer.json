@@ -1,0 +1,12 @@
+{
+ "file": "combword-bgm-bossa-nova-1.webm",
+ "sha256": "3c4a86144ea523a6120846656d4279bbfbce2251a2fcd86dfeee6b05d4e9867a",
+ "engineer": 1,
+ "kind": "song",
+ "seconds": 120.0,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 2.16,
+  "width_db": 0.06
+ }
+}

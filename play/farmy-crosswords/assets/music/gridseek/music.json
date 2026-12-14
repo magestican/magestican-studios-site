@@ -1,0 +1,19 @@
+{
+  "sampleRate": 48000,
+  "source": "Magestican DJ",
+  "brief": "docs/audio/gridseek/music.yaml",
+  "tracks": [
+    {
+      "id": "main",
+      "side": "A",
+      "title": "FIRST LIGHT",
+      "genre": "cinematic-wonder",
+      "file": "gridseek-main.webm",
+      "loopSamples": 4388571,
+      "loopStartSamples": 0,
+      "seed": 542346931,
+      "lufs": -15.2,
+      "take": "gridseek-bgm-cinematic-wonder-2.webm"
+    }
+  ]
+}

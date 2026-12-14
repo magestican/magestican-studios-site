@@ -1,0 +1,19 @@
+{
+  "sampleRate": 48000,
+  "source": "Magestican DJ",
+  "brief": "docs/audio/groupseek/music.yaml",
+  "tracks": [
+    {
+      "id": "main",
+      "side": "A",
+      "title": "BARN TABLE",
+      "genre": "country",
+      "file": "groupseek-main.webm",
+      "loopSamples": 3761633,
+      "loopStartSamples": 0,
+      "seed": 9428059,
+      "lufs": -17,
+      "take": "groupseek-bgm-country-1.webm"
+    }
+  ]
+}

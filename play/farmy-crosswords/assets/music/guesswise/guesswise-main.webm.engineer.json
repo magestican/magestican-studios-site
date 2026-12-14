@@ -1,0 +1,12 @@
+{
+ "file": "guesswise-bgm-persona-acid-jazz-2.webm",
+ "sha256": "d3092343ebe1735c6eb0d581a8af673cbf5ff34c189f972071ee0e36ef1d09b1",
+ "engineer": 1,
+ "kind": "song",
+ "seconds": 120.0,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 3.6,
+  "width_db": 0.62
+ }
+}

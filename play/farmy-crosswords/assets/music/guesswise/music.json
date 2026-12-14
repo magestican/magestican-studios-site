@@ -1,0 +1,19 @@
+{
+  "sampleRate": 48000,
+  "source": "Magestican DJ",
+  "brief": "docs/audio/guesswise/music.yaml",
+  "tracks": [
+    {
+      "id": "main",
+      "side": "A",
+      "title": "QUIET CLUE",
+      "genre": "persona-acid-jazz",
+      "file": "guesswise-main.webm",
+      "loopSamples": 4006957,
+      "loopStartSamples": 0,
+      "seed": 1183600643,
+      "lufs": -16.3,
+      "take": "guesswise-bgm-persona-acid-jazz-2.webm"
+    }
+  ]
+}

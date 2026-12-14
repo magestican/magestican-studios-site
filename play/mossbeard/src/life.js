@@ -241,6 +241,22 @@ export function caught(s) {
   return Math.min(1, Math.max(0, 1 - u - 0.35 * Math.sin(u * Math.PI * 3) * (1 - u)));
 }
 
+
+
+export const LIFE_FPS = 30;
+
+
+export const LIFE_DPR = 1.5;
+
+
+export function shadeBox(view, w, h) {
+  if (!view || (view[0] <= 0 && view[1] >= 1)) return null;
+  const pad = 0.08 * (view[1] - view[0]);
+  const x0 = Math.max(0, Math.floor((view[0] - pad) * w));
+  const x1 = Math.min(w, Math.ceil((view[1] + pad) * w));
+  return [x0, 0, x1 - x0, h];
+}
+
 export class RoomLife {
   
   constructor(canvas) {
@@ -249,7 +265,8 @@ export class RoomLife {
     this.room = null;
     this.ready = false;
     canvas.hidden = true;
-    const gl = canvas.getContext?.('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+    
+    const gl = canvas.getContext?.('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: true });
     if (!gl) return;
     this.gl = gl;
     canvas.addEventListener?.('webglcontextlost', (e) => { e.preventDefault(); this.gl = null; canvas.hidden = true; });
@@ -302,6 +319,7 @@ export class RoomLife {
     const m = masks(LIFE[room].fields);
     for (const i of [0, 1]) put(i + 1, MASK_W, MASK_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, m[i]);
     this.ready = true;
+    this.whole = true; 
   }
 
   
@@ -310,19 +328,26 @@ export class RoomLife {
 
   touch(x, y, now) { this.taps = [{ x: x / STAGE_W, y: y / STAGE_H, at: now }, ...this.taps].slice(0, 3); }
 
-  draw(now, { hush = 0, still = false, flags = null }) {
+  
+  draw(now, { hush = 0, still = false, flags = null }, view = null) {
     const { gl, canvas } = this;
     const out = unlit(this.room, flags);
     this.catching(out, now, still);
-    if (!gl || !this.ready || (still && !out.length)) { if (!canvas.hidden) canvas.hidden = true; return; }
-    if (canvas.hidden) canvas.hidden = false;
-    const scale = Math.min(globalThis.devicePixelRatio || 1, 2) * (this.half ? 0.6 : 1);
+    if (!gl || !this.ready || (still && !out.length)) { if (!canvas.hidden) { canvas.hidden = true; this.whole = true; } return; }
+    if (canvas.hidden) { canvas.hidden = false; this.whole = true; }
+    const scale = Math.min(globalThis.devicePixelRatio || 1, LIFE_DPR) * (this.half ? 0.6 : 1);
     const w = Math.max(2, Math.min(1920, Math.round(canvas.clientWidth * scale)));
     const h = Math.max(2, Math.min(1080, Math.round(canvas.clientHeight * scale)));
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; this.whole = true; }
     this.pace(now);
+    
+    if (!this.whole && this.painted !== undefined && now - this.painted < 1000 / LIFE_FPS - 2) return;
+    this.painted = now;
     const L = LIFE[this.room];
     gl.viewport(0, 0, w, h);
+    const cut = this.whole ? null : shadeBox(view, w, h);
+    if (cut) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...cut); } else gl.disable(gl.SCISSOR_TEST);
+    this.whole = false;
     gl.uniform1f(this.u.t, still ? 0 : (now / 1000) % 3600);
     gl.uniform1f(this.u.live, still ? 0 : calm(hush));
     gl.uniform1f(this.u.wind, L.wind);

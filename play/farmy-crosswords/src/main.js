@@ -42,7 +42,8 @@ import { rectAt } from '../../../web-engine/words/layout.js';
 import { progress, lift, DURATION } from '../../../web-engine/words/motion.js';
 import * as paint from './paint.js';
 import { mirror, announce, keysAre } from './a11y.js';
-import { onlyGame, doorRedirect, shellName } from './frontDoor.js';
+import { onlyGame, doorRedirect, shellName, DOOR_SLUGS } from './frontDoor.js';
+import { DOOR_SFX, DOOR_TAKES, doorAudioDir, doorPlayer } from './doorSound.js';
 import * as home from './home.js';
 import * as wordle from './wordle.js';
 import * as bee from './bee.js';
@@ -70,7 +71,8 @@ import {
   TITLE_BUTTONS, titleMove, titleKey, padHeld, padPresses, PAD_KEY, backTarget, MENU_CUES, MENU_GAINS, pageGutter,
   CUE_GAP_MS, panelLook, TITLE_OUT_MS,
 } from './menuNav.js';
-import * as music from '../../shared/audio/lofi.js';
+import * as lofi from '../../shared/audio/lofi.js';
+import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { watchViewport } from '../../shared/ui/viewport.js';
 import { mountLiveBadge } from '../../shared/ui/liveBadge.js';
 import { roomPresence } from '../../shared/net/roomPresence.js';
@@ -100,7 +102,28 @@ sfx.install();
 
 
 
-const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES, {}, Math.random, MENU_GAINS);
+
+
+
+
+const ONLY = onlyGame(document.documentElement.dataset.only);
+const DOOR_SLUG = ONLY ? DOOR_SLUGS[ONLY] : null;
+const ui = DOOR_SLUG
+  ? createGameSfx(new URL(doorAudioDir(DOOR_SLUG, 'ui'), import.meta.url), MENU_CUES)
+  : createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES, {}, Math.random, MENU_GAINS);
+const doorSfx = DOOR_SLUG ? createGameSfx(new URL(doorAudioDir(DOOR_SLUG, 'sfx'), import.meta.url), DOOR_SFX, DOOR_TAKES) : null;
+
+
+
+
+const music = DOOR_SLUG
+  ? createTrackMusic({
+    game: DOOR_SLUG,
+    manifestUrl: new URL(`${doorAudioDir(DOOR_SLUG, 'music')}music.json`, import.meta.url).href,
+    trackIds: ['main'],
+  })
+  : lofi;
+const doorPlay = doorSfx ? doorPlayer((name, rate) => doorSfx.play(name, rate), () => !sfx.isMuted() && uiSoundOn()) : null;
 addUiMuteSource(() => sfx.isMuted());
 let lastCueAt = -Infinity;
 
@@ -121,7 +144,7 @@ const MODULES = { wordle, bee, connections, strands };
 
 
 
-const ONLY = onlyGame(document.documentElement.dataset.only);
+
 if (ONLY) document.body.classList.add('only-game');
 
 
@@ -205,7 +228,7 @@ const app = {
   
   
   
-  sound: (event, opts) => (event === 'press' ? uiCue('tap') : sfx.play(event, opts)),
+  sound: (event, opts) => (event === 'press' ? uiCue('tap') : (doorPlay ? doorPlay(event, opts) : sfx.play(event, opts))),
   
   
   openHints: (spec) => {
