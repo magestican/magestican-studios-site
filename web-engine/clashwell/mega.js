@@ -30,7 +30,7 @@ export const ARENAS = Object.freeze([
   Object.freeze({ id: 'cloud', twist: 'breeze' }),
   Object.freeze({ id: 'harbour', twist: 'tide' }),
   Object.freeze({ id: 'grove', twist: 'firefly' }),
-  Object.freeze({ id: 'globe', twist: 'shake' }),
+  Object.freeze({ id: 'globe', twist: 'melt' }),
   Object.freeze({ id: 'fair', twist: 'wheel' }),
 ]);
 export const ARENA_IDS = Object.freeze(ARENAS.map((a) => a.id));

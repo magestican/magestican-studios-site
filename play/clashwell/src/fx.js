@@ -12,14 +12,18 @@
 import { HEIGHT, WIDTH, STONE, baseColour } from '../../../web-engine/clashwell/well.js';
 import { GEM, INK, LEMON, CLOUD, TANGERINE, STONE_FILL, CANDY, ROUNDED } from './palette.js';
 
+
+
+
+
+
+
+
 export const MAX_PARTICLES = 420;
 
-export const FLASH_GAP_TICKS = 24;
-export const MAX_FLASH_ALPHA = 0.35;
+export const POSE_TICKS = Object.freeze({ fire: 18, strike: 24, hit: 30, clash: 34, cheer: Infinity, ko: Infinity });
 
 const CHAIN_STEP_TICKS = 14;
-const DECAY = 0.9;
-const TINY = 0.02;
 const WORD_TICKS = 70;
 const SEAL_WORD_TICKS = 100;
 const KO_WORD_TICKS = 170;
@@ -35,18 +39,22 @@ export function createFx({ seed = 1, reduced = false } = {}) {
   };
   const between = (a, b) => a + next() * (b - a);
 
+  const idle = () => ({ pose: 'idle', kind: null, left: 0, total: 0 });
+  function pose(seat, name, kind = null) {
+    const ticks = POSE_TICKS[name];
+    s.fighters[seat] = { pose: name, kind, left: ticks, total: ticks };
+  }
+
   function reset() {
     s = {
       tick: 0,
       particles: [],
       rings: [],
-      bolts: [],
       words: [],
-      lines: 0,
-      shake: 0,
-      flash: 0,
       ko: null,
-      wells: [{ jolt: 0, press: 0, bruise: 0 }, { jolt: 0, press: 0, bruise: 0 }],
+      fighters: [idle(), idle()],
+      
+      still: reduced,
     };
   }
   reset();
@@ -84,26 +92,16 @@ export function createFx({ seed = 1, reduced = false } = {}) {
   }
 
   const ring = (frame, u, v, r, grow, colour, life, wide = 0.18, wait = 0) => s.rings.push({ frame, u, v, r, grow, colour, left: life, total: life, wide, wait });
-  const bolt = (from, to, colour, wide, life = 10) => s.bolts.push({ from, to, colour, wide, left: life, total: life });
+  const fighter = (seat) => `fighter${seat}`;
 
   function word(text, frame, { colour = CLOUD, size = 1, seal = false, life = seal ? SEAL_WORD_TICKS : WORD_TICKS, wait = 0 } = {}) {
     s.words.push({ text, frame, colour, size, seal, left: life, total: life, wait });
   }
 
-  
-  function jolt(seat, n) {
-    if (!reduced) s.wells[seat].jolt = Math.max(s.wells[seat].jolt, n);
-  }
-  function press(seat, n) {
-    if (!reduced) s.wells[seat].press = Math.max(s.wells[seat].press, n);
-  }
-  const bruise = (seat, n) => { s.wells[seat].bruise = Math.max(s.wells[seat].bruise, n); };
-
   const rowOf = (y) => HEIGHT - 1 - y + 0.5;
 
   function onLock(e, words) {
     const seat = e.player;
-    press(seat, e.steps.length ? 0.22 : 0.09);
     for (const [x, y] of e.placed ?? []) {
       if (y < HEIGHT) burst(seat, x + 0.5, rowOf(y) + 0.45, 2, { speed: 0.06, colour: CLOUD, size: 0.1, life: 14, g: -0.001, kind: 'dust' });
     }
@@ -131,54 +129,48 @@ export function createFx({ seed = 1, reduced = false } = {}) {
     });
   }
 
-  function onFire(e, words) {
+  
+  
+  function onFire(e) {
     const heavy = e.kind === 'heavy';
     const colour = heavy ? TANGERINE : LEMON;
-    bolt(e.from, 'stage', colour, heavy ? 0.7 : 0.4, 12);
-    press(e.from, heavy ? 0.3 : 0.16);
-    burst(e.from, WIDTH / 2, 0.5, heavy ? 12 : 6, { speed: 0.3, colour });
-    word(`${heavy ? words.combo : words.jab} ${e.stones}`, e.from, { colour, size: 0.8 });
+    pose(e.from, 'fire', e.kind);
+    burst(fighter(e.from), 0.3, -0.55, heavy ? 10 : 5, { speed: 0.05, colour, life: 22, size: 0.03, g: 0.002 });
   }
 
+  
+  
   function onLand(e, words) {
     const heavy = e.kind === 'heavy';
     const weight = Math.min(1, 0.25 + e.stones * 0.1 + (heavy ? 0.2 : 0));
-    bolt('stage', e.to, heavy ? TANGERINE : LEMON, heavy ? 0.9 : 0.5, 9);
-    jolt(e.to, 0.12 + weight * 0.2);
-    bruise(e.to, 0.3 + weight * 0.35);
-    const [x, y] = [WIDTH / 2, HEIGHT - 2];
-    burst(e.to, x, y, 6 + Math.round(weight * 8), { speed: 0.22, colour: CLOUD, life: 22, size: 0.12 });
-    burst(e.to, x, y, 3 + Math.round(weight * 5), { speed: 0.18, colour: CANDY, life: 26, size: 0.13 });
-    ring(e.to, x, y, 0.5, 0.25, CLOUD, 16, 0.2);
-    word(words.hit, e.to, { colour: CLOUD, size: heavy ? 0.9 : 0.75 });
-  }
-
-  function onRise(e) {
-    press(e.player, 0.16);
-    for (let x = 0; x < WIDTH; x += 1) burst(e.player, x + 0.5, HEIGHT - 0.2, 2, { speed: 0.09, colour: STONE_FILL, size: 0.14, life: 20, g: -0.002, kind: 'dust' });
+    pose(e.from, 'strike', e.kind);
+    pose(e.to, 'hit', e.kind);
+    burst(fighter(e.to), 0, -0.6, 6 + Math.round(weight * 8), { speed: 0.05, colour: CLOUD, life: 22, size: 0.03, g: 0.002 });
+    burst(fighter(e.to), 0, -0.6, 3 + Math.round(weight * 5), { speed: 0.04, colour: heavy ? TANGERINE : LEMON, life: 26, size: 0.035, g: 0.002 });
+    ring(fighter(e.to), 0, -0.6, 0.12, 0.04, CLOUD, 16, 0.05);
+    word(words.hit, fighter(e.to), { colour: CLOUD, size: heavy ? 0.9 : 0.75 });
   }
 
   
+  
+  function onRise() {}
+
   
   
   function onClash(e, words) {
-    ring('field', 0, 0, 0.4, 0.25, CLOUD, 22, 0.2);
-    for (const colour of [LEMON, CLOUD]) burst('field', 0, 0, 6, { speed: 0.3, colour, life: 26, size: 0.12, g: 0.006 });
-    if (e.winner !== null) {
-      const loser = 1 - e.winner;
-      bolt('stage', loser, TANGERINE, 0.8, 14);
-      jolt(loser, 0.25);
-      bruise(loser, 0.35);
-    }
-    word(e.winner === null ? words.draw : words.clash, 'field', { colour: CLOUD, size: 0.8 });
+    pose(0, 'clash');
+    pose(1, 'clash');
+    ring('fight', 0, -0.55, 0.15, 0.05, CLOUD, 22, 0.05);
+    for (const colour of [LEMON, CLOUD]) burst('fight', 0, -0.55, 6, { speed: 0.06, colour, life: 26, size: 0.03, g: 0.002 });
+    word(e.winner === null ? words.draw : words.clash, 'fight', { colour: CLOUD, size: 0.8 });
   }
 
   function onRound(e, view, words) {
     if (e.winner === null) return;
     const loser = 1 - e.winner;
     s.ko = loser;
-    jolt(loser, 0.4);
-    bruise(loser, 0.8);
+    pose(loser, 'ko');
+    pose(e.winner, 'cheer');
     const well = view.players[loser].well;
     let gems = 0;
     for (let y = 0; y < HEIGHT; y += 1) for (const c of well[y]) if (c) gems += 1;
@@ -197,15 +189,12 @@ export function createFx({ seed = 1, reduced = false } = {}) {
       particle(loser, 'ink', WIDTH / 2, HEIGHT * 0.45, { vx: Math.cos(angle) * pace, vy: Math.sin(angle) * pace, drag: 0.92, g: 0.003, size: between(0.05, 0.16), left: 90, total: 90, colour: CANDY });
     }
     ring(loser, WIDTH / 2, HEIGHT / 2, 1, 0.9, CANDY, 40, 0.5);
-    word(words.ko, loser, { seal: true, size: 1, life: KO_WORD_TICKS });
+    word(words.ko, fighter(loser), { seal: true, size: 1, life: KO_WORD_TICKS });
   }
 
+  
   function onSqueeze(e, words) {
-    for (const seat of [0, 1]) {
-      bruise(seat, 0.25);
-      for (let x = 0; x < WIDTH; x += 1) burst(seat, x + 0.5, 0.2, 1, { speed: 0.05, colour: CLOUD, size: 0.1, life: 50, g: 0.006, kind: 'dust' });
-    }
-    word(words.squeeze, 'field', { colour: TANGERINE });
+    word(words.squeeze, 'fight', { colour: TANGERINE });
   }
 
   
@@ -213,7 +202,6 @@ export function createFx({ seed = 1, reduced = false } = {}) {
   function onMega(e) {
     for (let x = 0; x < WIDTH; x += 1) burst(e.player, x + 0.5, HEIGHT - 0.4, 3, { speed: 0.12, colour: LEMON, size: 0.14, life: 34, g: -0.004 });
     ring(e.player, WIDTH / 2, 0.6, 0.6, 0.18, LEMON, 30);
-    jolt(e.player, 0.25);
   }
 
   function onTwist(e) {
@@ -241,7 +229,10 @@ export function createFx({ seed = 1, reduced = false } = {}) {
     else if (e.type === 'clash') onClash(e, words);
     else if (e.type === 'round') onRound(e, view, words);
     else if (e.type === 'squeeze') onSqueeze(e, words);
-    else if (e.type === 'start') s.ko = null;
+    else if (e.type === 'start') {
+      s.ko = null;
+      s.fighters = [idle(), idle()];
+    }
     cap();
   }
 
@@ -262,7 +253,6 @@ export function createFx({ seed = 1, reduced = false } = {}) {
     list.length = keep;
   }
 
-  const fade = (x) => { const y = x * DECAY; return y < TINY ? 0 : y; };
 
   function moveParticle(p) {
     p.vy += p.g;
@@ -277,16 +267,12 @@ export function createFx({ seed = 1, reduced = false } = {}) {
       s.tick += 1;
       age(s.particles, moveParticle);
       age(s.rings, (r) => { r.r += r.grow; r.grow *= 0.95; });
-      age(s.bolts);
       age(s.words);
-      s.lines = fade(s.lines);
-      s.shake = fade(s.shake);
-      s.flash = fade(s.flash);
-      for (const well of s.wells) {
-        well.jolt = fade(well.jolt);
-        well.press = fade(well.press);
-        well.bruise = well.bruise * 0.97 < TINY ? 0 : well.bruise * 0.97;
-      }
+      s.fighters.forEach((f, seat) => {
+        if (f.pose === 'idle' || f.left === Infinity) return;
+        f.left -= 1;
+        if (f.left <= 0) s.fighters[seat] = idle();
+      });
     }
   }
 
@@ -302,101 +288,235 @@ export function createFx({ seed = 1, reduced = false } = {}) {
 
 
 
-export function meetingPoint(layout) {
-  if (layout.wide && layout.stage) return { x: layout.stage.x + layout.stage.w / 2, y: layout.stage.y + layout.stage.h * 0.42 };
-  const big = layout.wells[0].cell >= layout.wells[1].cell ? layout.wells[0] : layout.wells[1];
-  return { x: big.x + big.w, y: big.y + big.h * 0.42 };
+
+
+
+export function fightPlaces(layout) {
+  const box = layout.stage;
+  if (!box) return null;
+  const pad = Math.max(6, Math.min(12, box.h * 0.06));
+  const barH = Math.max(14, Math.min(22, box.h * 0.12));
+  const barsRoom = barH + pad;
+  
+  
+  const share = box.w < 200 && box.h > box.w * 1.5 ? 0.46 : 0.34;
+  const height = Math.max(16, Math.min((box.h - pad * 2 - barsRoom) / 1.15, box.w * share));
+  const ground = box.y + box.h - pad;
+  const left = layout.wells[0].x <= layout.wells[1].x ? 0 : 1;
+  const xs = [];
+  xs[left] = box.x + box.w * 0.27;
+  xs[1 - left] = box.x + box.w * 0.73;
+  return { box, pad, barH, height, ground, xs, left, centre: box.x + box.w / 2 };
 }
 
-const unitOf = (layout) => Math.max(layout.wells[0].cell, layout.wells[1].cell);
+
+const facing = (places, seat) => (seat === places.left ? 1 : -1);
 
 function frameOf(layout, frame) {
-  if (frame === 'field') {
-    const { x, y } = meetingPoint(layout);
-    return { x, y, scale: unitOf(layout) };
+  const places = fightPlaces(layout);
+  if (frame === 'fight' && places) return { x: places.centre, y: places.ground, scale: places.height };
+  if (typeof frame === 'string' && frame.startsWith('fighter') && places) {
+    const seat = Number(frame.slice(7));
+    return { x: places.xs[seat], y: places.ground, scale: places.height };
   }
+  
+  if (typeof frame === 'string') return null;
   const box = layout.wells[frame];
   return { x: box.x, y: box.y, scale: box.cell };
 }
 
-function placeOf(layout, where) {
-  if (where === 'stage') {
-    const { x, y } = meetingPoint(layout);
-    return { x, y };
-  }
-  const box = layout.wells[where];
-  return { x: box.x + box.w / 2, y: box.y + box.h * 0.45 };
+
+const SUIT = ['#ff6fa8', '#17a398'];
+const SKIN = '#ffe2c4';
+
+
+function stepOf(f) {
+  const t = f.total === Infinity || !f.total ? 1 : 1 - f.left / f.total;
+  const out = (peak) => Math.sin(Math.min(1, t) * Math.PI) * peak;
+  if (f.pose === 'strike') return out(0.55);
+  if (f.pose === 'clash') return out(0.62);
+  if (f.pose === 'hit') return -out(0.22);
+  if (f.pose === 'fire') return out(0.08);
+  return 0;
 }
 
 
-export function shakeOffset(state, layout) {
-  if (!state.shake) return { x: 0, y: 0 };
-  const a = state.shake * unitOf(layout) * 0.7;
-  return { x: Math.sin(state.tick * 1.9) * a, y: Math.cos(state.tick * 2.7) * a };
-}
 
 
-export function wellOffset(state, layout, seat) {
-  const w = state.wells[seat];
-  const cell = layout.wells[seat].cell;
-  return { x: Math.sin(state.tick * 2.3) * w.jolt * cell * 0.8, y: w.press * cell };
-}
 
-function drawFocusLines(ctx, size, layout, state) {
-  const { x, y } = meetingPoint(layout);
-  const reach = Math.hypot(size.width, size.height);
-  const inner = unitOf(layout) * 3.2;
+
+function drawChibi(ctx, x, ground, h, dir, f, seat, tick, still) {
+  const pose = f.pose;
+  const breathe = still || pose !== 'idle' ? 0 : Math.sin(tick / 22 + seat * 2) * h * 0.012;
+  const sit = pose === 'ko';
+  const headR = h * 0.21;
+  const bodyH = h * 0.3;
+  const lean = pose === 'hit' ? -0.22 * dir : pose === 'strike' || pose === 'clash' ? 0.12 * dir : 0;
+  const line = Math.max(1.5, h * 0.035);
   ctx.save();
-  ctx.globalAlpha = Math.min(0.75, state.lines);
-  ctx.fillStyle = CLOUD;
-  for (let i = 0; i < 44; i += 1) {
-    
-    const angle = (i / 44) * Math.PI * 2 + Math.sin(i * 12.9898 + state.tick * 0.4) * 0.05;
-    const half = 0.008 + (Math.abs(Math.sin(i * 78.233)) * 0.016);
-    const start = inner * (1 + Math.abs(Math.sin(i * 4.1)) * 0.7);
+  ctx.translate(x, ground);
+  ctx.lineWidth = line;
+  ctx.strokeStyle = INK;
+  ctx.lineJoin = 'round';
+  
+  ctx.fillStyle = 'rgba(11,15,28,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, h * 0.26, h * 0.045, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.rotate(lean);
+  const hip = sit ? -h * 0.1 : -h * 0.2;
+  
+  ctx.fillStyle = INK;
+  for (const side of [-1, 1]) {
     ctx.beginPath();
-    ctx.moveTo(x + Math.cos(angle) * start, y + Math.sin(angle) * start);
-    ctx.lineTo(x + Math.cos(angle - half) * reach, y + Math.sin(angle - half) * reach);
-    ctx.lineTo(x + Math.cos(angle + half) * reach, y + Math.sin(angle + half) * reach);
-    ctx.closePath();
+    if (sit) ctx.ellipse(dir * h * (0.12 + side * 0.06), -h * 0.05, h * 0.08, h * 0.05, 0, 0, Math.PI * 2);
+    else ctx.ellipse(side * h * 0.08, -h * 0.05, h * 0.07, h * 0.06, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.restore();
-}
-
-function drawBruise(ctx, box, alpha) {
-  const glow = ctx.createRadialGradient(box.x + box.w / 2, box.y + box.h / 2, Math.min(box.w, box.h) * 0.25, box.x + box.w / 2, box.y + box.h / 2, Math.max(box.w, box.h) * 0.65);
-  glow.addColorStop(0, 'rgba(200,50,31,0)');
-  glow.addColorStop(1, `rgba(200,50,31,${Math.min(0.75, alpha)})`);
-  ctx.fillStyle = glow;
-  ctx.fillRect(box.x, box.y, box.w, box.h);
-}
-
-function drawBolt(ctx, layout, b) {
-  const from = placeOf(layout, b.from);
-  const to = placeOf(layout, b.to);
-  const t = 1 - b.left / b.total;
-  const head = Math.min(1, t * 1.4);
-  const tail = Math.max(0, t * 1.4 - 0.45);
-  const at = (n) => ({ x: from.x + (to.x - from.x) * n, y: from.y + (to.y - from.y) * n });
-  const [a, c] = [at(tail), at(head)];
-  const wide = b.wide * unitOf(layout);
-  ctx.save();
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = b.colour;
-  ctx.lineWidth = wide;
+  
+  const bodyTop = hip - bodyH + breathe;
+  ctx.fillStyle = SUIT[seat];
   ctx.beginPath();
-  ctx.moveTo(a.x, a.y);
-  ctx.lineTo(c.x, c.y);
+  ctx.roundRect(-h * 0.14, bodyTop, h * 0.28, hip - bodyTop + h * 0.04, h * 0.1);
+  ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = CLOUD;
-  ctx.lineWidth = wide * 0.35;
+  
+  const headY = bodyTop - headR * 0.85;
+  ctx.fillStyle = SKIN;
+  ctx.beginPath();
+  ctx.arc(0, headY, headR, 0, Math.PI * 2);
+  ctx.fill();
   ctx.stroke();
+  
+  ctx.fillStyle = SUIT[seat];
+  ctx.beginPath();
+  ctx.arc(0, headY, headR, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  
+  const eyeX = dir * headR * 0.32;
+  ctx.fillStyle = INK;
+  for (const off of [-headR * 0.22, headR * 0.22]) {
+    if (pose === 'hit' || sit) {
+      ctx.beginPath();
+      ctx.moveTo(eyeX + off - headR * 0.09, headY + headR * 0.1);
+      ctx.lineTo(eyeX + off + headR * 0.09, headY + headR * 0.1);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(eyeX + off, headY + headR * 0.08, headR * 0.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  
+  const shoulder = bodyTop + bodyH * 0.25;
+  const glove = h * 0.1;
+  const gloves = {
+    idle: [[0.2, -0.02], [0.08, 0.04]],
+    windup: [[-0.16, -0.08], [0.12, 0.02]],
+    fire: [[0.42, -0.02], [0.08, 0.04]],
+    strike: [[0.5, -0.04], [0.1, 0.04]],
+    hit: [[0.12, -0.12], [-0.04, -0.06]],
+    clash: [[0.4, -0.04], [0.36, 0.06]],
+    cheer: [[0.12, -0.42], [-0.12, -0.42]],
+    ko: [[0.2, 0.14], [-0.16, 0.14]],
+  }[pose] ?? [[0.2, -0.02], [0.08, 0.04]];
+  for (const [gx, gy] of gloves) {
+    ctx.fillStyle = '#e8384f';
+    ctx.beginPath();
+    ctx.arc(dir * gx * h, shoulder + gy * h, glove, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  if (pose === 'windup' && !still) {
+    
+    ctx.strokeStyle = f.kind === 'heavy' ? TANGERINE : LEMON;
+    ctx.globalAlpha = 0.5 + Math.sin(tick / 5) * 0.25;
+    ctx.beginPath();
+    ctx.arc(dir * gloves[0][0] * h, shoulder + gloves[0][1] * h, glove * 1.6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  if (sit) {
+    
+    ctx.fillStyle = LEMON;
+    for (let i = 0; i < 3; i += 1) {
+      const a = (still ? 0 : tick / 18) + (i * Math.PI * 2) / 3;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * headR * 1.1, headY - headR * 0.9 + Math.sin(a) * headR * 0.25, headR * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
   ctx.restore();
+}
+
+
+
+
+
+function drawIncoming(ctx, places, attack, slot, labels, windup) {
+  const target = 1 - attack.from;
+  const w = Math.min(places.box.w * 0.44, places.height * 1.4);
+  const x = Math.max(places.box.x + places.pad, Math.min(places.box.x + places.box.w - places.pad - w, places.xs[target] - w / 2));
+  const y = places.box.y + places.pad + slot * (places.barH + 4);
+  if (y + places.barH > places.ground - places.height) return;
+  const total = windup(attack.kind);
+  const done = Math.max(0, Math.min(1, 1 - attack.left / total));
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, places.barH, places.barH / 2);
+  ctx.fill();
+  const closing = attack.left < 24 && Math.floor(attack.left / 4) % 2 === 0;
+  ctx.fillStyle = closing ? CLOUD : attack.kind === 'heavy' ? TANGERINE : LEMON;
+  
+  const fill = (w - 4) * done;
+  const fromLeft = places.xs[attack.from] < places.xs[target];
+  const fillX = fromLeft ? x + 2 : x + w - 2 - fill;
+  ctx.beginPath();
+  ctx.roundRect(fillX, y + 2, fill, places.barH - 4, (places.barH - 4) / 2);
+  ctx.fill();
+  if (labels) {
+    ctx.font = `800 ${Math.round(places.barH * 0.62)}px ${ROUNDED}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = CLOUD;
+    const text = `${attack.kind === 'heavy' ? labels.heavy : labels.light} ${attack.stones}`;
+    ctx.strokeText(text, x + w / 2, y + places.barH / 2 + 1, w - 8);
+    ctx.fillText(text, x + w / 2, y + places.barH / 2 + 1, w - 8);
+  }
+}
+
+
+
+
+
+export function drawFighters(ctx, layout, state, match, labels = null, { still = false, windup = (kind) => (kind === 'heavy' ? 150 : 90) } = {}) {
+  const places = fightPlaces(layout);
+  if (!places) return;
+  const slots = [0, 0];
+  for (const attack of match.attacks ?? []) {
+    const target = 1 - attack.from;
+    drawIncoming(ctx, places, attack, slots[target], labels, windup);
+    slots[target] += 1;
+  }
+  for (const seat of [0, 1]) {
+    let f = state.fighters[seat];
+    const winding = (match.attacks ?? []).find((a) => a.from === seat);
+    if (f.pose === 'idle' && winding) f = { ...f, pose: 'windup', kind: winding.kind };
+    const dir = facing(places, seat);
+    const x = places.xs[seat] + dir * stepOf(f) * places.height;
+    drawChibi(ctx, x, places.ground, places.height, dir, f, seat, state.tick, still);
+  }
 }
 
 function drawParticle(ctx, layout, p) {
   const f = frameOf(layout, p.frame);
+  if (!f) return;
   const x = f.x + p.u * f.scale;
   const y = f.y + p.v * f.scale;
   const size = p.size * f.scale;
@@ -450,6 +570,7 @@ function drawParticle(ctx, layout, p) {
 
 function drawRing(ctx, layout, r) {
   const f = frameOf(layout, r.frame);
+  if (!f) return;
   const life = r.left / r.total;
   ctx.globalAlpha = Math.min(1, life * 1.5);
   ctx.strokeStyle = r.colour;
@@ -464,20 +585,26 @@ const STAMP_FONT = `900 {s}px ${ROUNDED}`;
 
 
 function drawWord(ctx, size, layout, w, slot) {
-  const field = w.frame === 'field';
-  const box = field ? null : layout.wells[w.frame];
-  const room = field ? size.width - 32 : box.w;
-  const point = field ? meetingPoint(layout) : { x: box.x + box.w / 2, y: box.y + box.h * 0.32 };
+  const fight = typeof w.frame === 'string';
+  const places = fight ? fightPlaces(layout) : null;
+  if (fight && !places) return;
+  const box = fight ? places.box : layout.wells[w.frame];
+  const f = fight ? frameOf(layout, w.frame) : null;
   
+  const point = fight
+    ? { x: f.x, y: places.ground - places.height * (w.seal ? 0.55 : 1.05) }
+    : { x: box.x + box.w / 2, y: box.y + box.h * 0.32 };
   const seen = Math.min(w.total - w.left, 8) / 8;
-  const slam = 1 + (1 - seen) * 0.8;
   
-  const px = Math.min(field ? 40 : 36, room / (field ? 8 : 5.5)) * w.size * (w.seal ? 1 : 0.8);
+  const slam = fight ? 0.85 + seen * 0.15 : 1 + (1 - seen) * 0.8;
+  
+  const px = (fight ? Math.min(26, box.h * 0.15, box.w / 7) : Math.min(36, box.w / 5.5)) * w.size * (w.seal ? 1 : 0.8);
   ctx.save();
   ctx.font = STAMP_FONT.replace('{s}', Math.round(px));
   const textW = ctx.measureText(w.text).width;
   const halfW = textW / 2 + px * 0.42;
-  const x = field ? Math.max(16 + halfW, Math.min(size.width - 16 - halfW, point.x)) : point.x;
+  
+  const x = Math.max(box.x + halfW + 4, Math.min(box.x + box.w - halfW - 4, point.x));
   const y = point.y + slot * px * 1.3 - (w.seal ? 0 : (1 - w.left / w.total) * px * 0.7);
   ctx.translate(x, y);
   ctx.scale(slam, slam);
@@ -516,12 +643,7 @@ function drawWord(ctx, size, layout, w, slot) {
 
 
 export function drawFx(ctx, size, layout, state) {
-  if (state.lines) drawFocusLines(ctx, size, layout, state);
-  for (const seat of [0, 1]) {
-    if (state.wells[seat].bruise) drawBruise(ctx, layout.wells[seat], state.wells[seat].bruise);
-  }
   for (const r of state.rings) if (!r.wait) drawRing(ctx, layout, r);
-  for (const b of state.bolts) drawBolt(ctx, layout, b);
   for (const p of state.particles) if (!p.wait) drawParticle(ctx, layout, p);
   const slots = new Map();
   for (const w of state.words) {
@@ -529,9 +651,5 @@ export function drawFx(ctx, size, layout, state) {
     const slot = slots.get(w.frame) ?? 0;
     slots.set(w.frame, slot + 1);
     drawWord(ctx, size, layout, w, slot);
-  }
-  if (state.flash) {
-    ctx.fillStyle = `rgba(241,228,200,${state.flash})`;
-    ctx.fillRect(0, 0, size.width, size.height);
   }
 }

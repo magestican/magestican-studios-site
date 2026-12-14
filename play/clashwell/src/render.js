@@ -5,7 +5,7 @@
 
 
 import { containBox, gemPicture, megaPicture, palArt, twistArt, stagePicture, coverCrop } from './art.js';
-import { drawFx, shakeOffset, wellOffset } from './fx.js';
+import { drawFx, drawFighters } from './fx.js';
 import {
   GEM, INK, LEMON, CLOUD, TANGERINE, STONE_EDGE, STONE_FILL, FRAME, CANDY, ROUNDED, wellTheme,
 } from './palette.js';
@@ -15,9 +15,6 @@ import { cellsOf } from '../../../web-engine/clashwell/pieces.js';
 import { LIGHT_WINDUP_TICKS, HEAVY_WINDUP_TICKS, PHASE } from '../../../web-engine/clashwell/match.js';
 import { JAR_FULL, TWIST_SIGN_TICKS, TWIST_ON_TICKS, arenaOf } from '../../../web-engine/clashwell/mega.js';
 
-
-const BAR_LIGHT = '#f2f4fa';
-const BAR_DARK = '#0b0f1c';
 const FONT = ROUNDED;
 const GEM_ART = { 1: 'red', 2: 'blue', 3: 'green', 4: 'gold' };
 
@@ -382,7 +379,7 @@ function drawTwistIcon(ctx, kind, cx, cy, r, tick) {
       ctx.fill();
       ctx.stroke();
     }
-  } else if (kind === 'shake') {
+  } else if (kind === 'melt') {
     for (let i = 0; i < 3; i += 1) {
       const a = (i * Math.PI) / 3;
       ctx.beginPath();
@@ -458,55 +455,6 @@ export function drawStage(ctx, box, match, labels) {
   drawFrame(ctx, box, 16, theme);
   
   drawArenaName(ctx, box, match, labels);
-  const barH = 26;
-  const pad = 10;
-  let y = box.y + pad;
-  for (const attack of match.attacks) {
-    if (y + barH > box.y + box.h - pad) break;
-    const total = attack.kind === 'heavy' ? HEAVY_WINDUP_TICKS : LIGHT_WINDUP_TICKS;
-    const done = 1 - attack.left / total;
-    const w = box.w - pad * 2;
-    ctx.fillStyle = INK;
-    ctx.fillRect(box.x + pad, y, w, barH);
-    
-    const closing = attack.left < 24 && Math.floor(attack.left / 4) % 2 === 0;
-    const base = attack.kind === 'heavy' ? TANGERINE : LEMON;
-    ctx.fillStyle = closing ? CLOUD : base;
-    const fill = w * done;
-    const fillX = attack.from === 0 ? box.x + pad : box.x + pad + w - fill;
-    ctx.fillRect(fillX, y, fill, barH);
-    ctx.fillStyle = CLOUD;
-    ctx.fillRect(attack.from === 0 ? fillX + fill - 2 : fillX, y, 2, barH);
-    ctx.font = `800 ${Math.min(14, box.w / 8)}px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const text = `${attack.kind === 'heavy' ? labels.heavy : labels.light} ${attack.stones}`;
-    drawBarLabel(ctx, text, { x: box.x + pad, y, w, h: barH }, fillX, fill);
-    y += barH + 8;
-  }
-}
-
-
-
-
-
-
-export function drawBarLabel(ctx, text, bar, fillX, fillW) {
-  const passes = [
-    { x: bar.x, w: fillX - bar.x, ink: BAR_LIGHT },
-    { x: fillX, w: fillW, ink: BAR_DARK },
-    { x: fillX + fillW, w: bar.x + bar.w - fillX - fillW, ink: BAR_LIGHT },
-  ];
-  for (const { x, w, ink } of passes) {
-    if (w <= 0) continue;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x, bar.y, w, bar.h);
-    ctx.clip();
-    ctx.fillStyle = ink;
-    ctx.fillText(text, bar.x + bar.w / 2, bar.y + bar.h / 2);
-    ctx.restore();
-  }
 }
 
 
@@ -552,7 +500,10 @@ function drawHud(ctx, layout, match, labels) {
     const box = layout.wells[seat];
     
     const big = !layout.wide && box.cell >= layout.wells[1 - seat].cell;
-    drawPlate(ctx, box.x, y, labels.seats[seat], Math.min(2, match.wins[seat]), big ? Math.round(box.w * 0.4) : box.w);
+    
+    const plate = layout.plates?.[seat];
+    if (plate) drawPlate(ctx, plate.x, plate.y, labels.seats[seat], Math.min(2, match.wins[seat]), plate.w);
+    else drawPlate(ctx, box.x, y, labels.seats[seat], Math.min(2, match.wins[seat]), big && !layout.plates ? Math.round(box.w * 0.4) : box.w);
   }
   if (!layout.wide) return;
   const text = labels.round.replace('{n}', match.round + 1);
@@ -588,27 +539,27 @@ export function drawArenaSign(ctx, box, match) {
 
 function drawArenaName(ctx, box, match, labels) {
   const text = labels.arenas?.[match.arena];
-  if (!text || box.w < 200 || box.h < 80) return;
-  drawPlate(ctx, box.x + 10, box.y + box.h - 38, text, null, box.w - 20);
+  if (!text || box.w < 300 || box.h < 80) return;
+  
+  
+  ctx.font = `800 14px ${FONT}`;
+  const w = Math.min(box.w * 0.4, ctx.measureText(text).width + 24);
+  drawPlate(ctx, box.x + box.w - w - 12, box.y + 12, text, null, w);
 }
 
 
 export function drawMatch(ctx, size, layout, match, fx, labels) {
   ctx.clearRect(0, 0, size.width, size.height);
-  const shake = shakeOffset(fx, layout);
+  
   ctx.save();
-  ctx.translate(shake.x, shake.y);
   
   const theme = wellTheme(match.arena);
   drawHud(ctx, layout, match, labels);
   if (layout.stage) drawStage(ctx, layout.stage, match, labels);
+  if (layout.stage) drawFighters(ctx, layout, fx, match, labels, { still: fx.still, windup: (kind) => (kind === 'heavy' ? HEAVY_WINDUP_TICKS : LIGHT_WINDUP_TICKS) });
   if (layout.sign) drawArenaSign(ctx, layout.sign, match);
   for (const seat of [0, 1]) {
-    const nudge = wellOffset(fx, layout, seat);
-    ctx.save();
-    ctx.translate(nudge.x, nudge.y);
     drawWell(ctx, layout.wells[seat], match.players[seat], match.phase === PHASE.PLAY, fx.ko === seat, theme);
-    ctx.restore();
     if (layout.nexts[seat]) drawNext(ctx, layout.nexts[seat], match.players[seat], theme);
     if (match.phase === PHASE.PLAY) drawTwist(ctx, layout.wells[seat], match.twist, match.tick);
   }

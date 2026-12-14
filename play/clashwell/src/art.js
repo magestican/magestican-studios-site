@@ -30,7 +30,7 @@ export const MEGA_ART = Object.freeze({
   sign_tide: 'mega-r2/sign_tide',
   sign_firefly: 'mega-r2/sign_firefly',
   
-  sign_shake: 'mega-r3/sign_globe',
+  sign_melt: 'mega-r3/sign_globe',
   sign_wheel: 'mega-r4/sign_wheel',
 });
 export const MEGA_NAMES = Object.keys(MEGA_ART);

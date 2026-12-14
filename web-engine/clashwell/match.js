@@ -306,7 +306,7 @@ function startTwist(match, events) {
       p.well = well;
       return lit;
     });
-  } else if (kind === 'shake') {
+  } else if (kind === 'melt') {
     twist.turned = match.players.map((p) => {
       if (p.dead) return 0;
       const { well, turned } = stonesToGems(p.well);

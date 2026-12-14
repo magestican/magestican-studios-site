@@ -47,6 +47,10 @@ function tall(width, height, mine) {
   const bandY = HUD + own.h + jarRoom(cell);
   const bandH = height - bandY - FRAME_ROOM;
   const band = bandH >= BAND_MIN ? { x: GUTTER, y: bandY, w: width - GUTTER * 2, h: bandH } : null;
+  if (!band) {
+    const column = fightColumn(width, height, mine);
+    if (column) return column;
+  }
   const stage = band ?? sideBox;
   const sign = band ? sideBox : null;
   const wells = mine === 1 ? [rival, own] : [own, rival];
@@ -54,6 +58,44 @@ function tall(width, height, mine) {
   
   
   return { wells, nexts, stage, sign, height: band ? band.y + band.h : HUD + own.h + GAP, controls: CONTROLS, wide: false, barRight: width - sideX + GAP };
+}
+
+
+
+
+
+
+const FIGHT_W = 136;
+const FIGHT_MIN_H = 150;
+
+export const PLATE_H = 28;
+function fightColumn(width, height, mine) {
+  const byWidth = Math.floor((width - GUTTER * 2 - GAP - FIGHT_W) / WIDTH);
+  const byHeight = Math.floor((height - HUD - GAP) / HEIGHT);
+  const cell = Math.min(byWidth, byHeight);
+  if (cell < 14) return null;
+  const own = wellBox(GUTTER, HUD, cell);
+  const sideX = GUTTER + own.w + GAP;
+  const sideW = width - GUTTER - sideX;
+  const rivalCell = Math.max(5, Math.floor(cell / 3));
+  const nextW = sideW - rivalCell * WIDTH - GAP;
+  const nextCell = Math.floor(nextW / 5);
+  if (nextCell < 6) return null;
+  const next = { x: sideX, y: HUD, w: nextW, h: nextCell * NEXT_CELLS * 2 + 16, cell: nextCell };
+  const rival = wellBox(sideX + nextW + GAP, HUD, rivalCell);
+  
+  
+  const rivalPlate = { x: sideX, y: rival.y + rival.h + FRAME_ROOM + 4, w: sideW };
+  const stageY = Math.max(HUD + next.h, rivalPlate.y + PLATE_H) + GAP;
+  const bottom = height - FRAME_ROOM;
+  if (bottom - stageY < FIGHT_MIN_H) return null;
+  const stage = { x: sideX, y: stageY, w: sideW, h: bottom - stageY };
+  const signY = HUD + own.h + jarRoom(cell);
+  const sign = bottom - signY >= 48 ? { x: GUTTER, y: signY, w: own.w, h: bottom - signY } : null;
+  const wells = mine === 1 ? [rival, own] : [own, rival];
+  const nexts = mine === 1 ? [null, next] : [next, null];
+  const plates = mine === 1 ? [rivalPlate, null] : [null, rivalPlate];
+  return { wells, nexts, stage, sign, plates, height: bottom, controls: CONTROLS, wide: false, barRight: GUTTER };
 }
 
 function wide(width, height) {
