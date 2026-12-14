@@ -23,6 +23,11 @@ export const MAX_PARTICLES = 420;
 
 export const POSE_TICKS = Object.freeze({ fire: 18, strike: 24, hit: 30, clash: 34, cheer: Infinity, ko: Infinity });
 
+
+
+
+export const CLOSING_TICKS = 24;
+
 const CHAIN_STEP_TICKS = 14;
 const WORD_TICKS = 70;
 const SEAL_WORD_TICKS = 100;
@@ -468,7 +473,7 @@ function drawIncoming(ctx, places, attack, slot, labels, windup) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, places.barH, places.barH / 2);
   ctx.fill();
-  const closing = attack.left < 24 && Math.floor(attack.left / 4) % 2 === 0;
+  const closing = attack.left < CLOSING_TICKS &&Math.floor(attack.left / 4) % 2 === 0;
   ctx.fillStyle = closing ? CLOUD : attack.kind === 'heavy' ? TANGERINE : LEMON;
   
   const fill = (w - 4) * done;

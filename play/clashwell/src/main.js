@@ -29,14 +29,14 @@ import { STRINGS, stringsFor, fill } from './strings.js';
 import { gameLang } from '../../../web-engine/i18n/gameNames.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
-import { cueFor, fightCues, pieceCue, createCuePlayer, menuCue, MENU_CUES, MUSIC_TRACKS, followSound, followTrack, musicFor } from './sound.js';
+import { cueFor, fightCues, incomingCue, pieceCue, createCuePlayer, menuCue, MENU_CUES, MUSIC_TRACKS, followSound, followTrack, musicFor } from './sound.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import {
   PRIZES, PRIZE_LEVEL, SAVE_KEY, readProgress, createTally, tallyEvent, prizesFrom, nextPrize, finishMatch,
 } from './progress.js';
 
 
-const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), ['move', 'turn', 'lock', 'rise', 'clear', 'chain2', 'chain3', 'chain4', 'light', 'heavy', 'clash', 'hit', 'squeeze', 'ko', 'start', 'win', 'lose', 'twistSign', 'breeze', 'tide', 'firefly', 'melt', 'wheel', 'star', 'jar', 'mega', 'pal', 'dizzy', 'cheer'], { move: 4, turn: 4, lock: 4, rise: 3, clear: 3, chain2: 3, chain3: 3, chain4: 3, light: 3, heavy: 3, clash: 3, hit: 3, squeeze: 2, ko: 2, start: 2, twistSign: 2, breeze: 2, tide: 2, firefly: 2, melt: 2, wheel: 2, star: 3, jar: 2, mega: 2, pal: 3, dizzy: 2, cheer: 2 });
+const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), ['move', 'turn', 'lock', 'rise', 'clear', 'chain2', 'chain3', 'chain4', 'light', 'heavy', 'clash', 'hit', 'squeeze', 'ko', 'start', 'win', 'lose', 'twistSign', 'breeze', 'tide', 'firefly', 'melt', 'wheel', 'star', 'jar', 'mega', 'pal', 'dizzy', 'cheer', 'incoming'], { move: 4, turn: 4, lock: 4, rise: 3, clear: 3, chain2: 3, chain3: 3, chain4: 3, light: 3, heavy: 3, clash: 3, hit: 3, squeeze: 2, ko: 2, start: 2, twistSign: 2, breeze: 2, tide: 2, firefly: 2, melt: 2, wheel: 2, star: 3, jar: 2, mega: 2, pal: 3, dizzy: 2, cheer: 2, incoming: 2 });
 
 const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES);
 
@@ -390,6 +390,7 @@ function wake() {
     const before = mine === null ? null : duel.view.players[mine].piece;
     const events = duel.tick(hands.tick());
     if (mine !== null) playCue(pieceCue(before, duel.view.players[mine].piece));
+    playCue(incomingCue(duel.view.attacks, mine));
     if (events.length) stage(events);
     if (!duel) return;
     afterTick();

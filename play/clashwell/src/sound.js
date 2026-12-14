@@ -16,6 +16,8 @@
 
 
 
+import { CLOSING_TICKS } from './fx.js';
+
 export const MENU_CUES = Object.freeze(['tap', 'back', 'toggleOn', 'toggleOff', 'open', 'focus']);
 const BACK_IDS = new Set(['select-back', 'leave-room', 'quit', 'to-title']);
 
@@ -115,6 +117,16 @@ export const FIGHT_CUES = Object.freeze(['dizzy', 'cheer']);
 export function fightCues(e) {
   if (e.type !== 'round' || e.winner === null || e.winner === undefined) return [];
   return [{ cue: 'dizzy', afterMs: 450 }, { cue: 'cheer', afterMs: 750 }];
+}
+
+
+
+
+
+
+export function incomingCue(attacks, mine) {
+  if (mine === null || mine === undefined || !attacks) return null;
+  return attacks.some((a) => a.from !== mine && a.left === CLOSING_TICKS - 1) ? 'incoming' : null;
 }
 
 
