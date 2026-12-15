@@ -39,6 +39,11 @@ export const SMUDGIE_SPACING = 30;
 
 
 
+
+export const SIT_BOX = { left: 14, right: 14, top: 19, bottom: 15 };
+
+
+
 function nearestPaintLocal(grid, cols, cell, x, y, taken = []) {
   let best = null;
   let bestD = Infinity;
@@ -53,7 +58,17 @@ function nearestPaintLocal(grid, cols, cell, x, y, taken = []) {
     if (d < bestD) { bestD = d; best = { x: cx, y: cy }; }
     if (d < freeD && !taken.some((p) => (p.x - cx) ** 2 + (p.y - cy) ** 2 < near)) { freeD = d; free = { x: cx, y: cy }; }
   }
-  return free || best;
+  const t = free || best;
+  return t && sitSpot(t);
+}
+
+
+
+function sitSpot(p) {
+  return {
+    x: Math.min(PIECE_W - SIT_BOX.right, Math.max(SIT_BOX.left, p.x)),
+    y: Math.min(PIECE_H - SIT_BOX.bottom, Math.max(SIT_BOX.top, p.y)),
+  };
 }
 
 
@@ -74,6 +89,9 @@ function keepApart(list) {
       p.y -= (dy / d) * push;
       q.x += (dx / d) * push;
       q.y += (dy / d) * push;
+      
+      
+      for (const s of [p, q]) if (s.sit > 0) Object.assign(s, sitSpot(s));
     }
   }
 }
@@ -116,10 +134,13 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
     const dx = t.x - s.x;
     const dy = t.y - s.y;
     const d = Math.hypot(dx, dy);
-    if (d > BLOT_R * 0.6) {
+    
+    if (d > 0) {
       const stp = Math.min(d, WALK * dt);
       s.x += (dx / d) * stp;
       s.y += (dy / d) * stp;
+    }
+    if (d > BLOT_R * 0.6) {
       s.sit = 0;
       continue;
     }
