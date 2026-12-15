@@ -41,7 +41,8 @@ export function createSmudgies(seed = 1, { origin = null } = {}) {
 
 
 
-export const SMUDGIE_SPACING = 30;
+
+export const SMUDGIE_SPACING = 36;
 
 
 

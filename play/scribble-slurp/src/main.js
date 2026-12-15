@@ -334,7 +334,7 @@ function updateHud() {
     return;
   }
   const secs = Math.max(0, Math.ceil(match.left));
-  clock.textContent = stoppable && match.held ? 'Stopped! Paint on' : match.phase === 'draw' ? `Draw ${secs}` : match.phase === 'slurp' ? `Slurp ${secs}` : match.phase === 'bell' ? 'Ding!' : '';
+  clock.textContent = stoppable && match.held ? 'Paint on!' : match.phase === 'draw' ? `Draw ${secs}` : match.phase === 'slurp' ? `Slurp ${secs}` : match.phase === 'bell' ? 'Ding!' : '';
   for (const el of $('seats').children) {
     const s = Number(el.dataset.seat);
     el.classList.toggle('out', match.phase !== 'draw' && match.page.counts[s] <= 0);
