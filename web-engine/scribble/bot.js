@@ -11,7 +11,7 @@
 
 import { PIECE_W, PIECE_H } from './layout.js';
 import { PAINT, cellCentre } from './paint.js';
-import { aim, stroke } from './match.js';
+import { aim, gulp, stroke } from './match.js';
 import { shapeLines } from './shapes.js';
 
 export const HABITS = Object.freeze(['big', 'small', 'mixed']);
@@ -171,14 +171,22 @@ export function botTick(m, bot, dt) {
   }
   if (m.phase !== 'slurp') return;
   bot.think -= dt;
-  if (bot.think > 0) return;
+  const s = m.slurpies[bot.seat];
+  
+  
+  const arrived = Math.hypot(s.tx - s.x, s.ty - s.y) < 2;
+  if (bot.think > 0 && !arrived) return;
   const lv = LEVELS[bot.level] || LEVELS.gentle;
   bot.think = lv.think * (0.8 + bot.rand() * 0.4);
-  const s = m.slurpies[bot.seat];
   const t = nearestPaint(m, bot.seat, s.x, s.y);
   if (!t) return;
   aim(m, bot.seat, t.x + (bot.rand() - 0.5) * lv.wobble, t.y + (bot.rand() - 0.5) * lv.wobble);
+  
+  if (Math.hypot(t.x - s.x, t.y - s.y) < GULP_NEAR) gulp(m, bot.seat);
 }
+
+
+export const GULP_NEAR = 140;
 
 
 export function botFinishDrawing(m, bot) {

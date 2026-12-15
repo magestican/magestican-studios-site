@@ -98,7 +98,8 @@ export function packEvent(e) {
   switch (e.type) {
     case 'stroke': return ['k', e.seat, r1(e.x0), r1(e.y0), r1(e.x1), r1(e.y1), e.r, e.shade];
     case 'rub': return ['r', e.seat, e.cells];
-    case 'slurp': return ['p', e.hits.map((h) => [h.seat, h.cells])];
+    case 'slurp': return ['p', e.hits.map((h) => [h.seat, h.cells]), e.seat];
+    case 'gulp': return ['u', e.seat];
     case 'out': return ['o', e.seat, e.by ?? -1];
     case 'hiccup': return ['h', e.seat];
     case 'bell': return ['b', e.points || []];
@@ -113,7 +114,13 @@ export function unpackEvent(a) {
   switch (a[0]) {
     case 'k': return { type: 'stroke', seat: a[1], x0: a[2], y0: a[3], x1: a[4], y1: a[5], r: a[6], shade: a[7] };
     case 'r': return { type: 'rub', seat: a[1], cells: a[2] };
-    case 'p': return { type: 'slurp', hits: a[1].map(([seat, cells]) => ({ seat, cells })), total: a[1].reduce((n, h) => n + h[1].length, 0) };
+    case 'p': {
+      
+      const e = { type: 'slurp', hits: a[1].map(([seat, cells]) => ({ seat, cells })), total: a[1].reduce((n, h) => n + h[1].length, 0) };
+      if (Number.isInteger(a[2])) e.seat = a[2];
+      return e;
+    }
+    case 'u': return { type: 'gulp', seat: a[1] };
     case 'o': return a[2] >= 0 ? { type: 'out', seat: a[1], by: a[2] } : { type: 'out', seat: a[1] };
     case 'h': return { type: 'hiccup', seat: a[1] };
     case 'b': return Array.isArray(a[1]) && a[1].length ? { type: 'bell', points: a[1] } : { type: 'bell' };

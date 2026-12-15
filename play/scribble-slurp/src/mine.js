@@ -18,7 +18,18 @@ export function slurpyLook(seat, me) {
   return seat === me ? { scale: MINE.slurpyScale, halo: true, tag: true } : { scale: 1, halo: false, tag: false };
 }
 
-const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+
+
+
+
+
+export function drawOrder(slurpies, me) {
+  const rank = (s) => (s.seat === me ? 2 : s.ghost ? 0 : 1);
+  return [...slurpies].sort((a, b) => rank(a) - rank(b) || a.y - b.y);
+}
+
+const overlaps =(a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 
 

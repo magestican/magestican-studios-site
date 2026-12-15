@@ -9,20 +9,21 @@
 
 
 
-import { CELL, COLS_PER_PIECE, PIECE_H, PIECE_W, pageSize } from '../../../web-engine/scribble/layout.js';
-import { BLOT, createPage, paintStroke, rubStroke } from '../../../web-engine/scribble/paint.js';
-import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, aim, createMatch, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
+import { CELL, COLS_PER_PIECE, PIECE_H, PIECE_W, pageSize, pickShape } from '../../../web-engine/scribble/layout.js';
+import { BLOT, cellCentre, createPage, paintStroke, rubStroke } from '../../../web-engine/scribble/paint.js';
+import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, aim, createMatch, gulp, mouthOf, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
+import { DROP_SEC, PRESS_SEC, bodyRadius, lungePulse, pickDrops } from './feel.js';
 import { HABITS, botFinishDrawing, botTick, createBot } from '../../../web-engine/scribble/bot.js';
 import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scribble/smudgies.js';
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
 import { BRISTLES } from './bristles.js';
-import { MINE, slurpyLook, youTabPlace } from './mine.js';
+import { MINE, drawOrder, slurpyLook, youTabPlace } from './mine.js';
 import { SLURPY_SEATS, figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
-import { SFX_TAKES, MENU_CUES, MUSIC_TRACKS, createCueGate, cueFor, followSound, trackFor } from './sound.js';
+import { CUE_FILE, SFX_TAKES, MENU_CUES, MUSIC_TRACKS, createCueGate, cueFor, followSound, trackFor } from './sound.js';
 import { MSG, createMirror, createOutbox, fairSize, gridsMessage, packSeats } from './room.js';
 import { PREFIX, canLink, createGuestLink, createHostLink, joinCodeFrom, linkFor } from './net.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
@@ -36,7 +37,7 @@ const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES);
 const music = createTrackMusic({ game: 'scribble-slurp', manifestUrl: new URL('../assets/music/music.json', import.meta.url), trackIds: MUSIC_TRACKS });
 const cueGate = createCueGate();
 function cue(name) {
-  if (cueGate(name, performance.now())) sfx.play(name);
+  if (cueGate(name, performance.now())) sfx.play(CUE_FILE[name] || name);
 }
 
 const RES = 2; 
@@ -208,7 +209,10 @@ const cpuFor = (s) => createBot(s, { habit: HABITS[(s + Math.floor(Math.random()
 
 function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, seat = 0 } = {}) {
   me = seat;
-  match = mirror ? mirror.match : createMatch(n, { drawSec: settings.drawSec, shapes: dealShapes(n, Math.floor(Math.random() * 1e9)) });
+  
+  
+  const shape = room ? 'tall' : pickShape(n, innerWidth - 24, innerHeight - 140);
+  match = mirror ? mirror.match : createMatch(n, { drawSec: settings.drawSec, shape, shapes: dealShapes(n, Math.floor(Math.random() * 1e9)) });
   rims = [];
   bots = [];
   if (!mirror) for (let s = 0; s < n; s++) if (!humans.has(s)) bots.push(cpuFor(s));
@@ -234,8 +238,9 @@ function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, s
   cheatOnce = '';
   if (!room && (cheat === 'bell' || cheat === 'slurp')) {
     for (const b of bots) botFinishDrawing(match, b);
-    paintStroke(match.page, 0, 60, 120, 240, 300, 12);
-    drawStrokeOn(0, 60, 120, 240, 300, 12, 0);
+    
+    
+    botFinishDrawing(match, cpuFor(me));
     for (const e of match.events.splice(0)) handleEvent(e);
     ringNow(match);
     if (cheat === 'slurp') match.cfg.bellSec = 0.05;
@@ -320,7 +325,22 @@ function handleEvent(e) {
     case 'rub': clearCells(e.seat, e.cells); break;
     case 'slurp':
       for (const h of e.hits) clearCells(h.seat, h.cells);
+      if (Number.isInteger(e.seat) && fx.length < 160) {
+        
+        for (const d of pickDrops(e.hits, e.seat === me ? 6 : 2)) {
+          const c = cellCentre(match.page, d.seat, d.i);
+          fx.push({ x: c.x, y: c.y, t: 0, life: DROP_SEC, color: BRISTLES[d.seat].shades[0], kind: 'drop', to: e.seat });
+        }
+      }
       break;
+    case 'gulp': {
+      const s = match.slurpies[e.seat];
+      if (s) {
+        s.gulpAt = performance.now();
+        fx.push({ x: s.x, y: s.y, t: 0, life: 0.4, color: BRISTLES[e.seat].shades[1], kind: 'gulp', seat: e.seat });
+      }
+      break;
+    }
     case 'bell':
       music.duck(0.35, 1400);
       if (Array.isArray(e.points)) e.points.forEach((v, s) => { match.points[s] = v | 0; });
@@ -397,6 +417,7 @@ function onDown(ev) {
   if (mode === 'fair' && match.phase === 'slurp') {
     pointer = { id: ev.pointerId };
     aimMine(p.x, p.y);
+    gulpMine(p.x, p.y);
     return;
   }
   if (mode === 'fair' && match.phase !== 'draw') return;
@@ -418,6 +439,19 @@ function onMove(ev) {
 function aimMine(x, y) {
   if (room?.role === 'guest') { room.aim = [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; match.slurpies[me].tx = x; match.slurpies[me].ty = y; return; }
   aim(match, me, x, y);
+}
+
+
+
+
+
+function gulpMine(x, y) {
+  fx.push({ x, y, t: 0, life: PRESS_SEC, color: BRISTLES[me].shades[1], kind: 'press' });
+  if (room?.role === 'guest') {
+    room.gulp = true; 
+    return;
+  }
+  gulp(match, me);
 }
 
 function onUp(ev) {
@@ -629,7 +663,7 @@ function hostHeard(peer, msg) {
       stroke(match, seat, a[0], a[1], a[2], a[3], r, shade, !!a[6]);
     }
   } else if (msg.t === MSG.AIM && Number.isFinite(msg.x) && Number.isFinite(msg.y)) {
-    if (match.phase === 'slurp') aim(match, seat, msg.x, msg.y);
+    if (match.phase === 'slurp') { aim(match, seat, msg.x, msg.y); if (msg.g === 1) gulp(match, seat); }
   } else if (msg.t === MSG.DONE) {
     hostDone(seat);
   }
@@ -728,7 +762,7 @@ function flushGuest(force, now = performance.now()) {
   if (!force && now - room.sentAt < 50) return;
   room.sentAt = now;
   if (room.strokes.length) { room.link.send({ t: MSG.STROKES, l: room.strokes }); room.strokes = []; }
-  if (room.aim) { room.link.send({ t: MSG.AIM, x: room.aim[0], y: room.aim[1] }); room.aim = null; }
+  if (room.aim) { room.link.send({ t: MSG.AIM, x: room.aim[0], y: room.aim[1], ...(room.gulp ? { g: 1 } : {}) }); room.aim = null; room.gulp = false; }
 }
 
 function leaveRoom() {
@@ -845,7 +879,9 @@ function drawSlurpy(sl, s, img) {
   const y = view.y + sl.y * view.s;
   const grow = 1 + 0.35 * Math.min(1, sl.tummy / TUMMY_CAP);
   const look = slurpyLook(sl.seat, me);
-  const r = SLURP_R * view.s * grow * look.scale;
+  const pulse = lungePulse(sl.gulpAt ? (performance.now() - sl.gulpAt) / 1000 : -1);
+  const r = bodyRadius(SLURP_R, view.s, grow, look.scale) * pulse;
+  if (sl.seat === me && !sl.ghost) mouthRing(x, y, mouthOf(sl) * view.s, pulse > 1, b.shades[1]);
   ctx.save();
   ctx.globalAlpha = sl.ghost ? 0.4 : 1;
   if (look.halo) slurpyHalo(x, y, r);
@@ -991,11 +1027,14 @@ function drawMyPieceMark(rects, f) {
 }
 
 function drawFx(dt) {
-  fx = fx.filter((f) => (f.t += dt) < 0.9);
+  fx = fx.filter((f) => (f.t += dt) < (f.life || 0.9));
   for (const f of fx) {
+    const k = f.t / (f.life || 0.9);
+    if (f.kind === 'press') { drawPress(f, k); continue; }
+    if (f.kind === 'drop') { drawDrop(f, k); continue; }
+    if (f.kind === 'gulp') { drawGulp(f, k); continue; }
     const x = view.x + f.x * view.s;
     const y = view.y + f.y * view.s;
-    const k = f.t / 0.9;
     ctx.save();
     ctx.globalAlpha = 1 - k;
     ctx.fillStyle = f.color;
@@ -1017,6 +1056,77 @@ function drawFx(dt) {
     }
     ctx.restore();
   }
+}
+
+
+function mouthRing(x, y, r, gulping, color) {
+  ctx.save();
+  ctx.globalAlpha = gulping ? 0.9 : 0.45;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = gulping ? 3 : 2;
+  ctx.setLineDash(gulping ? [] : [5, 5]);
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(8, r), 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+
+function drawPress(f, k) {
+  const x = view.x + f.x * view.s;
+  const y = view.y + f.y * view.s;
+  ctx.save();
+  ctx.globalAlpha = 0.85 * (1 - k * 0.6);
+  ctx.strokeStyle = f.color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(x, y, 34 * (1 - k) + 6, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+
+function drawDrop(f, k) {
+  const s = match?.slurpies?.[f.to];
+  if (!s) return;
+  const e = k * k;
+  const x = view.x + (f.x + (s.x - f.x) * e) * view.s;
+  const y = view.y + (f.y + (s.y - f.y) * e) * view.s;
+  ctx.save();
+  ctx.fillStyle = f.color;
+  ctx.strokeStyle = 'rgba(58, 42, 28, 0.55)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(2, 5 * (1 - e * 0.6)), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+
+function drawGulp(f, k) {
+  const s = match?.slurpies?.[f.seat];
+  if (!s) return;
+  const x = view.x + s.x * view.s;
+  const y = view.y + s.y * view.s;
+  const ang = Math.atan2(s.ty - s.y, s.tx - s.x);
+  ctx.save();
+  ctx.globalAlpha = 1 - k;
+  ctx.strokeStyle = f.color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(x, y, 24 + k * 26, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineCap = 'round';
+  for (const off of [-0.45, 0, 0.45]) {
+    const a = ang + Math.PI + off;
+    const r0 = 26 + k * 10;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
+    ctx.lineTo(x + Math.cos(a) * (r0 + 16), y + Math.sin(a) * (r0 + 16));
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function drawSmudgies(t) {
@@ -1077,7 +1187,7 @@ function render(now, dt) {
     return;
   }
   
-  const size = pageSize(match.page.n);
+  const size = pageSize(match.page.n, match.page.shape);
   const f = fitRect(size.w, size.h);
   view = f;
   ctx.fillStyle = '#efe4cc';
@@ -1112,7 +1222,7 @@ function render(now, dt) {
     
     const art = slurpyArt(castArt, match.slurpies.map((sl) => sl.seat));
     
-    const order = [...match.slurpies].sort((a, b) => (a.seat === me) - (b.seat === me));
+    const order = drawOrder(match.slurpies, me);
     for (const sl of order) drawSlurpy(sl, f.s, art && art.get(sl.seat));
   }
   drawFx(dt);

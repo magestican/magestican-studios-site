@@ -49,6 +49,7 @@ export function cueFor(e, me = 0) {
     case 'rub': return e.seat === me ? 'rub' : null;
     case 'bell': return 'bell';
     case 'slurp': return e.seat === me && e.total > 0 ? 'slurp' : null;
+    case 'gulp': return e.seat === me ? 'gulp' : null; 
     case 'hiccup': return e.seat === me ? 'hiccup' : 'gurgle';
     case 'out': return 'out';
     case 'done': return 'win';
@@ -57,6 +58,12 @@ export function cueFor(e, me = 0) {
     default: return null;
   }
 }
+
+
+
+
+
+export const CUE_FILE = Object.freeze({ gulp: 'slurp' });
 
 
 export function createCueGate(gaps = CUE_GAP_MS) {

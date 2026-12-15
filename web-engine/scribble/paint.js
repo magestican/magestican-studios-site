@@ -27,10 +27,11 @@ export const LINE_CAP = 12;
 
 const HALF_DIAG = CELL * Math.SQRT1_2;
 
-export function createPage(n) {
-  const rects = pieceRects(n);
+export function createPage(n, shape = 'tall') {
+  const rects = pieceRects(n, shape);
   return {
     n,
+    shape,
     rects,
     grids: rects.map(() => new Uint8Array(COLS_PER_PIECE * ROWS_PER_PIECE)),
     counts: new Int32Array(n),

@@ -23,12 +23,22 @@ import { guideMask } from './shapes.js';
 export const DRAW_CHOICES = Object.freeze([45, 60, 90]);
 export const DEFAULTS = Object.freeze({ drawSec: 60, bellSec: 3, slurpSec: 90 });
 
+
+
+
+
 export const SLURP_R = 18; 
-export const BASE_SPEED = 170; 
+export const BASE_SPEED = 340; 
 export const FULL_FUEL = 8; 
-export const TUMMY_CAP = 260; 
-export const HICCUP_SEC = 0.7;
+export const TUMMY_CAP = 450; 
+export const HICCUP_SEC = 0.6; 
 export const GHOST_SPEED = 0.7;
+
+
+export const GULP_SEC = 0.4; 
+export const GULP_BOOST = 2.2; 
+export const GULP_MOUTH = 1.6; 
+export const GULP_REFILL = 0.35; 
 
 
 export function fuelFactor(fuel) {
@@ -37,7 +47,7 @@ export function fuelFactor(fuel) {
 
 export function createMatch(n, opts = {}) {
   const cfg = { ...DEFAULTS, ...opts };
-  const page = createPage(n);
+  const page = createPage(n, cfg.shape === 'wide' ? 'wide' : 'tall');
   
   const shapes = Array.isArray(cfg.shapes) ? cfg.shapes.slice(0, n) : [];
   shapes.forEach((id, seat) => { if (id) page.guides[seat] = guideMask(id); });
@@ -52,6 +62,8 @@ export function createMatch(n, opts = {}) {
     hiccup: 0,
     ghost: false,
     drank: 0,
+    lunge: 0, 
+    refill: 0, 
   }));
   return { cfg, page, slurpies, shapes, points: new Int32Array(n), phase: 'draw', left: cfg.drawSec, winner: -1, lastCounts: new Int32Array(n), events: [] };
 }
@@ -82,8 +94,23 @@ export function aim(m, seat, x, y) {
 
 export function speedOf(s) {
   if (s.hiccup > 0) return 0;
-  const base = BASE_SPEED * fuelFactor(s.fuel) * (s.ghost ? GHOST_SPEED : 1);
+  const base = BASE_SPEED * fuelFactor(s.fuel) * (s.ghost ? GHOST_SPEED : 1) * (s.lunge > 0 ? GULP_BOOST : 1);
   return base * (1 - 0.45 * Math.min(1, s.tummy / TUMMY_CAP));
+}
+
+
+export function mouthOf(s) {
+  return s.lunge > 0 ? SLURP_R * GULP_MOUTH : SLURP_R;
+}
+
+
+export function gulp(m, seat) {
+  const s = m.slurpies[seat];
+  if (m.phase !== 'slurp' || !s || s.hiccup > 0 || s.lunge > 0 || s.refill > 0) return false;
+  s.lunge = GULP_SEC;
+  s.refill = GULP_SEC + GULP_REFILL;
+  emit(m, { type: 'gulp', seat });
+  return true;
 }
 
 function ringBell(m) {
@@ -134,6 +161,7 @@ function checkEnd(m) {
 }
 
 function moveSlurpy(m, s, dt) {
+  if (s.refill > 0) s.refill = Math.max(0, s.refill - dt);
   if (s.hiccup > 0) {
     s.hiccup = Math.max(0, s.hiccup - dt);
     return;
@@ -146,7 +174,8 @@ function moveSlurpy(m, s, dt) {
     s.x += (dx / d) * step;
     s.y += (dy / d) * step;
   }
-  const { hits, total } = slurpAt(m.page, s.seat, s.x, s.y, SLURP_R, dt);
+  const { hits, total } = slurpAt(m.page, s.seat, s.x, s.y, mouthOf(s), dt);
+  if (s.lunge > 0) s.lunge = Math.max(0, s.lunge - dt);
   if (total > 0) {
     s.drank += total;
     s.tummy += total;
@@ -158,6 +187,7 @@ function moveSlurpy(m, s, dt) {
     if (s.tummy >= TUMMY_CAP) {
       s.tummy = 0;
       s.hiccup = HICCUP_SEC;
+      s.lunge = 0; 
       emit(m, { type: 'hiccup', seat: s.seat });
     }
   }

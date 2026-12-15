@@ -23,16 +23,20 @@ export const MAX_PLAYERS = 12;
 
 const COLS = { 1: 1, 2: 1, 3: 2, 4: 2, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 3, 11: 3, 12: 3 };
 
-export function gridFor(n) {
+
+const WIDE_COLS = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 3, 6: 3, 7: 4, 8: 4, 9: 5, 10: 5, 11: 6, 12: 6 };
+export const SHAPES = Object.freeze(['tall', 'wide']);
+
+export function gridFor(n, shape = 'tall') {
   if (!Number.isInteger(n) || n < 1 || n > MAX_PLAYERS) throw new RangeError(`players must be 1..12 (1 = Quiet Painting), got ${n}`);
-  const cols = COLS[n];
+  const cols = (shape === 'wide' ? WIDE_COLS : COLS)[n];
   const rows = Math.ceil(n / cols);
   return { cols, rows };
 }
 
 
-export function pageSize(n) {
-  const { cols, rows } = gridFor(n);
+export function pageSize(n, shape = 'tall') {
+  const { cols, rows } = gridFor(n, shape);
   return { w: cols * PIECE_W + (cols + 1) * GAP, h: rows * PIECE_H + (rows + 1) * GAP };
 }
 
@@ -40,9 +44,9 @@ export function pageSize(n) {
 
 
 
-export function pieceRects(n) {
-  const { cols, rows } = gridFor(n);
-  const { w } = pageSize(n);
+export function pieceRects(n, shape = 'tall') {
+  const { cols, rows } = gridFor(n, shape);
+  const { w } = pageSize(n, shape);
   const out = [];
   for (let i = 0; i < n; i++) {
     const r = Math.floor(i / cols);
@@ -53,6 +57,12 @@ export function pieceRects(n) {
     out.push({ seat: i, x: x0 + c * (PIECE_W + GAP), y: GAP + r * (PIECE_H + GAP), w: PIECE_W, h: PIECE_H });
   }
   return out;
+}
+
+
+export function pickShape(n, w, h) {
+  const fit = (shape) => { const p = pageSize(n, shape); return Math.min(w / p.w, h / p.h); };
+  return fit('wide') > fit('tall') * 1.05 ? 'wide' : 'tall';
 }
 
 
