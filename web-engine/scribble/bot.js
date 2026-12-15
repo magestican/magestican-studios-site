@@ -12,6 +12,7 @@
 import { PIECE_W, PIECE_H } from './layout.js';
 import { PAINT, cellCentre } from './paint.js';
 import { aim, stroke } from './match.js';
+import { shapeLines } from './shapes.js';
 
 export const HABITS = Object.freeze(['big', 'small', 'mixed']);
 export const LEVELS = Object.freeze({
@@ -80,15 +81,39 @@ const SHAPES = {
   dot(cx, cy, s) {
     return [{ pts: [[cx, cy], [cx + 2, cy + 1]], r: 4 + 4 * s, shade: 0 }];
   },
+  
+  
+  dash(cx, cy, s, rand) {
+    const a = rand() * Math.PI;
+    const h = 28;
+    return [{ pts: [[cx - Math.cos(a) * h, cy - Math.sin(a) * h], [cx + Math.cos(a) * h, cy + Math.sin(a) * h]], r: 5, shade: 0 }];
+  },
 };
 
 const clampPt = ([x, y]) => [Math.min(PIECE_W - 6, Math.max(6, x)), Math.min(PIECE_H - 6, Math.max(6, y))];
 
 
-export function drawPlan(habit, seed) {
+
+
+
+
+function tracePlan(habit, shape) {
+  const lines = shapeLines(shape);
+  if (!lines.length || habit === 'small') return [];
+  const out = [];
+  for (const pl of lines) {
+    if (habit === 'big') { out.push({ pts: pl.map(clampPt), r: 6, shade: 1 }); continue; }
+    
+    for (let k = 0; k + 1 < pl.length; k += 5) out.push({ pts: pl.slice(k, k + 4).map(clampPt), r: 5, shade: 1 });
+  }
+  return out.filter((st) => st.pts.length >= 2);
+}
+
+
+export function drawPlan(habit, seed, shape = null) {
   const rand = rng(seed);
   const pick = (names) => names[Math.floor(rand() * names.length)];
-  const out = [];
+  const out = tracePlan(habit, shape);
   const add = (name, cx, cy, s) => {
     for (const st of SHAPES[name](cx, cy, s, rand)) out.push({ ...st, pts: st.pts.map(clampPt) });
   };
@@ -97,7 +122,7 @@ export function drawPlan(habit, seed) {
     add(pick(['squiggle', 'flower', 'house']), PIECE_W * 0.5, PIECE_H * 0.72, 1.3);
   } else if (habit === 'small') {
     const corners = [[40, 45], [PIECE_W - 40, 50], [45, PIECE_H - 50], [PIECE_W - 45, PIECE_H - 45]];
-    for (const [x, y] of corners) add(pick(['flower', 'sun', 'dot', 'dot']), x, y, 0.35);
+    for (const [x, y] of corners) add(pick(['flower', 'sun', 'dash', 'dash']), x, y, 0.45);
   } else {
     add(pick(['flower', 'house', 'sun']), PIECE_W * 0.5, PIECE_H * 0.45, 1);
     add('dot', 30, 30, 0.5);
@@ -107,8 +132,8 @@ export function drawPlan(habit, seed) {
 }
 
 
-export function createBot(seat, { habit = 'mixed', level = 'gentle', seed = seat * 7919 + 13 } = {}) {
-  const plan = drawPlan(habit, seed);
+export function createBot(seat, { habit = 'mixed', level = 'gentle', seed = seat * 7919 + 13, shape = null } = {}) {
+  const plan = drawPlan(habit, seed, shape);
   const segs = [];
   for (const st of plan) for (let i = 1; i < st.pts.length; i++) segs.push({ a: st.pts[i - 1], b: st.pts[i], r: st.r, shade: st.shade });
   return { seat, habit, level, segs, next: 0, think: 0, rand: rng(seed ^ 0x9e3779b9) };

@@ -14,7 +14,10 @@ import { BLOT, createPage, paintStroke, rubStroke } from '../../../web-engine/sc
 import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, aim, createMatch, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
 import { HABITS, botFinishDrawing, botTick, createBot } from '../../../web-engine/scribble/bot.js';
 import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scribble/smudgies.js';
+import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
+import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
 import { BRISTLES } from './bristles.js';
+import { figureSize, hideIfBroken, loadCast } from './cast.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -41,6 +44,9 @@ const PAPER = '#fffdf6';
 const BLOT_INK = '#5d5a6b';
 const DT = 1 / 60;
 
+const castArt = loadCast(new URL('../assets/cast/', import.meta.url), ['smudgie']);
+for (const img of document.querySelectorAll('img.cast')) hideIfBroken(img);
+
 const $ = (id) => document.getElementById(id);
 const cv = $('board');
 const ctx = cv.getContext('2d');
@@ -50,6 +56,7 @@ let mode = 'title';
 let match = null;
 let bots = [];
 let pieces = []; 
+let rims = []; 
 let quiet = null; 
 let tool = { brush: 1, shade: 0, rubber: false };
 let view = { x: 0, y: 0, s: 1 }; 
@@ -136,7 +143,12 @@ function drawStrokeOn(seat, x0, y0, x1, y1, r, shade) {
 
 
 function clearCells(seat, cells) {
-  const g = pieces[seat].getContext('2d');
+  if (rims[seat]) clearOn(rims[seat], cells);
+  clearOn(pieces[seat], cells);
+}
+
+function clearOn(canvas, cells) {
+  const g = canvas.getContext('2d');
   g.save();
   g.globalCompositeOperation = 'destination-out';
   g.beginPath();
@@ -187,7 +199,7 @@ function toTitle() {
   syncMusic();
 }
 
-const cpuFor = (s) => createBot(s, { habit: HABITS[(s + Math.floor(Math.random() * 3)) % 3], level: settings.level, seed: Math.floor(Math.random() * 1e9) });
+const cpuFor = (s) => createBot(s, { habit: HABITS[(s + Math.floor(Math.random() * 3)) % 3], level: settings.level, seed: Math.floor(Math.random() * 1e9), shape: match?.shapes?.[s] || null });
 
 
 
@@ -195,7 +207,8 @@ const cpuFor = (s) => createBot(s, { habit: HABITS[(s + Math.floor(Math.random()
 
 function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, seat = 0 } = {}) {
   me = seat;
-  match = mirror ? mirror.match : createMatch(n, { drawSec: settings.drawSec });
+  match = mirror ? mirror.match : createMatch(n, { drawSec: settings.drawSec, shapes: dealShapes(n, Math.floor(Math.random() * 1e9)) });
+  rims = [];
   bots = [];
   if (!mirror) for (let s = 0; s < n; s++) if (!humans.has(s)) bots.push(cpuFor(s));
   makePieces(n);
@@ -209,6 +222,7 @@ function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, s
   $('tools').hidden = false;
   $('done-btn').hidden = false;
   $('save-btn').hidden = true;
+  $('shape-btn').hidden = true;
   syncTools();
   renderSeats();
   lastPhase = match.phase;
@@ -231,7 +245,9 @@ function startQuiet() {
   const page = createPage(1);
   me = 0;
   makePieces(1);
-  quiet = { page, sm: createSmudgies(Math.floor(Math.random() * 1e9)), poppedShow: 0 };
+  const shape = quietShape(null);
+  page.guides[0] = guideMask(shape);
+  quiet = { page, sm: createSmudgies(Math.floor(Math.random() * 1e9)), poppedShow: 0, shape };
   tool = { brush: 1, shade: 0, rubber: false };
   fx = [];
   mode = 'quiet';
@@ -240,6 +256,7 @@ function startQuiet() {
   $('tools').hidden = false;
   $('done-btn').hidden = true;
   $('save-btn').hidden = false; 
+  $('shape-btn').hidden = false;
   syncTools();
   renderSeats();
   syncMusic();
@@ -283,6 +300,10 @@ function updateHud() {
   for (const el of $('seats').children) {
     const s = Number(el.dataset.seat);
     el.classList.toggle('out', match.phase !== 'draw' && match.page.counts[s] <= 0);
+    
+    const pts = match.phase === 'draw' ? '' : String(match.points[s] || '');
+    if (el.textContent !== pts) el.textContent = pts;
+    el.classList.toggle('pts', pts !== '');
   }
 }
 
@@ -301,6 +322,8 @@ function handleEvent(e) {
       break;
     case 'bell':
       music.duck(0.35, 1400);
+      if (Array.isArray(e.points)) e.points.forEach((v, s) => { match.points[s] = v | 0; });
+      buildRims();
       bellAt = performance.now();
       pointer = null;
       tool.rubber = false;
@@ -339,6 +362,7 @@ function showResults(winner) {
   g.fillRect(0, 0, pic.width, pic.height);
   g.drawImage(pieces[winner], 0, 0);
   $('win-note').textContent = winner === me ? 'Your picture hangs in the town hall.' : 'Their picture hangs in the town hall.';
+  $('win-lines').textContent = pointsLabel(match.points[winner]);
   
   const guest = room?.role === 'guest';
   $('again-btn').hidden = guest;
@@ -465,6 +489,12 @@ for (const b of document.querySelectorAll('[data-level]')) b.addEventListener('c
 $('brush-btn').addEventListener('click', () => { ui.play('toggle'); tool.brush = (tool.brush + 1) % BRUSHES.length; tool.rubber = false; syncTools(); });
 $('shade-btn').addEventListener('click', () => { ui.play('toggle'); tool.shade = (tool.shade + 1) % 3; tool.rubber = false; syncTools(); });
 $('rubber-btn').addEventListener('click', () => { ui.play('toggle'); tool.rubber = !tool.rubber; syncTools(); });
+$('shape-btn').addEventListener('click', () => {
+  if (mode !== 'quiet') return;
+  ui.play('toggle');
+  quiet.shape = quietShape(quiet.shape);
+  quiet.page.guides[0] = guideMask(quiet.shape); 
+});
 $('done-btn').addEventListener('click', () => {
   ui.play('tap');
   if (!match || match.phase !== 'draw') return;
@@ -582,7 +612,7 @@ function hostStartFair() {
   room.fair = { peers: new Map(guests.map((g) => [g.peer, g.seat])), humans, done: new Set() };
   room.outbox = createOutbox();
   startFair({ n, humans, seat: 0 });
-  for (const g of guests) link.send(g.peer, { t: MSG.START, n, drawSec: settings.drawSec, seat: g.seat, humans: [...humans] });
+  for (const g of guests) link.send(g.peer, { t: MSG.START, n, drawSec: settings.drawSec, seat: g.seat, humans: [...humans], shapes: [...match.shapes] });
   link.setPlaying(true);
 }
 
@@ -681,7 +711,8 @@ function guestHeard(msg) {
     }
   } else if (msg.t === MSG.START) {
     if (!Number.isInteger(msg.n) || !Number.isInteger(msg.seat)) return;
-    room.mirror = createMirror({ n: msg.n, drawSec: msg.drawSec, me: msg.seat });
+    const shapes = Array.isArray(msg.shapes) ? msg.shapes.map((id) => (typeof id === 'string' ? id : '')) : [];
+    room.mirror = createMirror({ n: msg.n, drawSec: msg.drawSec, me: msg.seat, shapes });
     room.strokes = [];
     room.aim = null;
     startFair({ n: msg.n, mirror: room.mirror, seat: msg.seat });
@@ -729,6 +760,82 @@ function drawPiecePaper(x, y, w, h, s) {
   ctx.fillRect(x + 3 * s, y + 4 * s, w, h);
   ctx.fillStyle = PAPER;
   ctx.fillRect(x, y, w, h);
+}
+
+
+
+
+
+function drawGuide(id, f, color) {
+  const lines = shapeLines(id);
+  if (!lines.length) return;
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.scale(f.s, f.s);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  for (const pl of lines) {
+    ctx.moveTo(pl[0][0], pl[0][1]);
+    for (let i = 1; i < pl.length; i++) ctx.lineTo(pl[i][0], pl[i][1]);
+  }
+  ctx.globalAlpha = 0.1;
+  ctx.lineWidth = BAND * 2;
+  ctx.stroke();
+  ctx.globalAlpha = 0.4;
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([6, 6]);
+  ctx.stroke();
+  ctx.restore();
+}
+
+
+function buildRims() {
+  rims = match.page.rects.map((r) => {
+    const cells = sturdyPaintCells(match.page, r.seat);
+    if (!cells.length) return null;
+    const c = document.createElement('canvas');
+    c.width = PIECE_W * RES;
+    c.height = PIECE_H * RES;
+    const g = c.getContext('2d');
+    g.scale(RES, RES);
+    g.fillStyle = 'rgba(255, 255, 255, 0.5)';
+    g.beginPath();
+    for (const i of cells) {
+      const cx = (i % COLS_PER_PIECE) * CELL + CELL / 2 - 0.8;
+      const cy = Math.floor(i / COLS_PER_PIECE) * CELL + CELL / 2 - 0.8;
+      g.moveTo(cx + CELL * 0.3, cy);
+      g.arc(cx, cy, CELL * 0.3, 0, Math.PI * 2);
+    }
+    g.fill();
+    return c;
+  });
+}
+
+
+function drawLines(seat, x, y, w, k) {
+  const n = Math.round((match.points[seat] || 0) * Math.min(1, k * 1.25));
+  const text = pointsLabel(n);
+  if (!text) return;
+  
+  
+  const bell = match.phase === 'bell';
+  const size = Math.max(12, Math.min(bell ? 22 : 13, w * (bell ? 0.11 : 0.07)));
+  ctx.save();
+  ctx.font = `900 ${size}px system-ui, sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const pad = size * 0.4;
+  const bx = x + 6;
+  const by = y + 6;
+  ctx.fillStyle = BRISTLES[seat].shades[1];
+  ctx.beginPath();
+  ctx.roundRect(bx, by, tw + pad * 2, size + pad * 1.2, size * 0.5);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, bx + pad, by + (size + pad * 1.2) / 2 + 1);
+  ctx.restore();
 }
 
 function drawSlurpy(sl, s) {
@@ -806,6 +913,17 @@ function drawSmudgies(t) {
     const y = view.y + s.y * view.s;
     const r = 11 * view.s;
     const bob = Math.sin(t * 8 + s.id) * 2;
+    const art = castArt.get('smudgie');
+    if (art) {
+      
+      const { w, h } = figureSize(art.naturalWidth, art.naturalHeight, r * 3.4);
+      ctx.save();
+      ctx.translate(x, y + r * 1.2);
+      ctx.rotate(Math.sin(t * 4 + s.id) * 0.06);
+      ctx.drawImage(art, -w / 2, -h + bob, w, h);
+      ctx.restore();
+      continue;
+    }
     ctx.fillStyle = '#211e2c';
     ctx.beginPath();
     ctx.arc(x, y + bob, r, 0, Math.PI * 2);
@@ -829,6 +947,7 @@ function render(now, dt) {
     const f = fitRect(PIECE_W, PIECE_H);
     view = f;
     drawPiecePaper(f.x, f.y, PIECE_W * f.s, PIECE_H * f.s, f.s);
+    drawGuide(quiet.shape, f, BRISTLES[0].shades[0]);
     ctx.drawImage(pieces[0], f.x, f.y, PIECE_W * f.s, PIECE_H * f.s);
     drawSmudgies(now / 1000);
     drawFx(dt);
@@ -841,6 +960,7 @@ function render(now, dt) {
     const f = fitRect(PIECE_W, PIECE_H);
     view = f; 
     drawPiecePaper(f.x, f.y, PIECE_W * f.s, PIECE_H * f.s, f.s);
+    drawGuide(match.shapes[me], f, BRISTLES[me].shades[0]);
     ctx.drawImage(pieces[me], f.x, f.y, PIECE_W * f.s, PIECE_H * f.s);
     return;
   }
@@ -858,6 +978,7 @@ function render(now, dt) {
     const h = r.h * f.s;
     drawPiecePaper(x, y, w, h, f.s);
     ctx.drawImage(pieces[r.seat], x, y, w, h);
+    if (rims[r.seat]) ctx.drawImage(rims[r.seat], x, y, w, h);
     if (k < 1) {
       
       ctx.fillStyle = '#d9c7a2';
@@ -870,6 +991,9 @@ function render(now, dt) {
     ctx.strokeStyle = BRISTLES[r.seat].shades[0];
     ctx.lineWidth = r.seat === me ? 4 : 2;
     ctx.strokeRect(x, y, w, h);
+    
+    
+    if (match.phase === 'bell') drawLines(r.seat, x, y, w, k);
   }
   if (match.phase === 'slurp' || match.phase === 'done') for (const sl of match.slurpies) drawSlurpy(sl, f.s);
   drawFx(dt);

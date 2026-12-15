@@ -15,7 +15,7 @@
 
 
 
-import { EMPTY, PAINT, alive, paintStroke } from '../../../web-engine/scribble/paint.js';
+import { EMPTY, PAINT, alive, linePoints, paintStroke } from '../../../web-engine/scribble/paint.js';
 import { COLS_PER_PIECE, ROWS_PER_PIECE, MAX_PLAYERS } from '../../../web-engine/scribble/layout.js';
 import { createMatch } from '../../../web-engine/scribble/match.js';
 
@@ -101,7 +101,7 @@ export function packEvent(e) {
     case 'slurp': return ['p', e.hits.map((h) => [h.seat, h.cells])];
     case 'out': return ['o', e.seat, e.by ?? -1];
     case 'hiccup': return ['h', e.seat];
-    case 'bell': return ['b'];
+    case 'bell': return ['b', e.points || []];
     case 'slurp-start': return ['g'];
     case 'done': return ['d', e.winner, e.why];
     default: return null;
@@ -116,7 +116,7 @@ export function unpackEvent(a) {
     case 'p': return { type: 'slurp', hits: a[1].map(([seat, cells]) => ({ seat, cells })), total: a[1].reduce((n, h) => n + h[1].length, 0) };
     case 'o': return a[2] >= 0 ? { type: 'out', seat: a[1], by: a[2] } : { type: 'out', seat: a[1] };
     case 'h': return { type: 'hiccup', seat: a[1] };
-    case 'b': return { type: 'bell' };
+    case 'b': return Array.isArray(a[1]) && a[1].length ? { type: 'bell', points: a[1] } : { type: 'bell' };
     case 'g': return { type: 'slurp-start' };
     case 'd': return { type: 'done', winner: a[1], why: a[2] };
     default: return null;
@@ -197,8 +197,9 @@ function dropCells(page, seat, cells) {
 
 
 
-export function createMirror({ n, drawSec, me }) {
-  const match = createMatch(n, { drawSec });
+export function createMirror({ n, drawSec, me, shapes = [] }) {
+  
+  const match = createMatch(n, { drawSec, shapes });
   return {
     match,
     me,
@@ -220,7 +221,12 @@ export function createMirror({ n, drawSec, me }) {
           } else if (e.type === 'out') {
             match.slurpies[e.seat].ghost = true;
           } else if (e.type === 'bell') {
-            for (const s of match.slurpies) s.fuel = match.page.counts[s.seat];
+            
+            
+            for (const s of match.slurpies) {
+              match.points[s.seat] = e.points ? e.points[s.seat] | 0 : linePoints(match.page, s.seat);
+              s.fuel = match.points[s.seat];
+            }
           } else if (e.type === 'done') {
             match.winner = e.winner;
           }

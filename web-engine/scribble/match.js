@@ -13,15 +13,19 @@
 
 
 
+
+
+
 import { PIECE_W, PIECE_H } from './layout.js';
-import { alive, createPage, paintStroke, rubStroke, slurpAt } from './paint.js';
+import { alive, createPage, linePoints, paintStroke, rubStroke, slurpAt } from './paint.js';
+import { guideMask } from './shapes.js';
 
 export const DRAW_CHOICES = Object.freeze([45, 60, 90]);
 export const DEFAULTS = Object.freeze({ drawSec: 60, bellSec: 3, slurpSec: 90 });
 
 export const SLURP_R = 18; 
 export const BASE_SPEED = 170; 
-export const FULL_FUEL = 1600; 
+export const FULL_FUEL = 8; 
 export const TUMMY_CAP = 260; 
 export const HICCUP_SEC = 0.7;
 export const GHOST_SPEED = 0.7;
@@ -34,6 +38,9 @@ export function fuelFactor(fuel) {
 export function createMatch(n, opts = {}) {
   const cfg = { ...DEFAULTS, ...opts };
   const page = createPage(n);
+  
+  const shapes = Array.isArray(cfg.shapes) ? cfg.shapes.slice(0, n) : [];
+  shapes.forEach((id, seat) => { if (id) page.guides[seat] = guideMask(id); });
   const slurpies = page.rects.map((p) => ({
     seat: p.seat,
     x: p.x + PIECE_W / 2,
@@ -46,7 +53,7 @@ export function createMatch(n, opts = {}) {
     ghost: false,
     drank: 0,
   }));
-  return { cfg, page, slurpies, phase: 'draw', left: cfg.drawSec, winner: -1, lastCounts: new Int32Array(n), events: [] };
+  return { cfg, page, slurpies, shapes, points: new Int32Array(n), phase: 'draw', left: cfg.drawSec, winner: -1, lastCounts: new Int32Array(n), events: [] };
 }
 
 function emit(m, e) {
@@ -82,8 +89,11 @@ export function speedOf(s) {
 function ringBell(m) {
   m.phase = 'bell';
   m.left = m.cfg.bellSec;
-  for (const s of m.slurpies) s.fuel = m.page.counts[s.seat];
-  emit(m, { type: 'bell' });
+  for (const s of m.slurpies) {
+    m.points[s.seat] = linePoints(m.page, s.seat);
+    s.fuel = m.points[s.seat];
+  }
+  emit(m, { type: 'bell', points: [...m.points] });
 }
 
 function startSlurp(m) {
@@ -136,7 +146,7 @@ function moveSlurpy(m, s, dt) {
     s.x += (dx / d) * step;
     s.y += (dy / d) * step;
   }
-  const { hits, total } = slurpAt(m.page, s.seat, s.x, s.y, SLURP_R);
+  const { hits, total } = slurpAt(m.page, s.seat, s.x, s.y, SLURP_R, dt);
   if (total > 0) {
     s.drank += total;
     s.tummy += total;

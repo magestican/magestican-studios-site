@@ -45,7 +45,7 @@
   <link rel="canonical" href="https://magesticanstudios.com/play/scribble-slurp/">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#f4ead6">
-  <link rel="stylesheet" href="./src/style.css?v=9d0cbc1f-20261215T013855Z">
+  <link rel="stylesheet" href="./src/style.css?v=c9707e8e-20261215T033433Z">
 </head>
 <body>
   <canvas id="board" aria-label="The Big Page"></canvas>
@@ -62,17 +62,19 @@
     <button class="tool" id="shade-btn" type="button" aria-label="Colour"><span></span></button>
     <button class="tool" id="rubber-btn" type="button" aria-label="Rubber" aria-pressed="false"><span></span></button>
     <button class="tool done" id="done-btn" type="button">Done</button>
+    <button class="tool" id="shape-btn" type="button" aria-label="Change shape" hidden><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3-4.8-4.3 6.4-.7z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>
     <button class="tool done" id="save-btn" type="button" hidden>Save</button>
     <p class="slurp-hint">Drag to slurp!</p>
   </nav>
 
-  <div id="bell" hidden><span>Ding!</span></div>
+  <div id="bell" hidden><div class="bell-row"><img class="cast granny" src="./assets/cast/granny_gesso.webp" alt="" width="119" height="256"><span>Ding!</span></div></div>
 
   <section class="screen" id="title">
     <div class="corner" data-mg-dock>
     <button class="round sound-btn" type="button" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
     <h1>Scribble<br>Slurp</h1>
+    <div class="bristles" aria-hidden="true"><img class="cast" src="./assets/cast/bristle_rosa.webp" alt="" width="241" height="256"><img class="cast" src="./assets/cast/bristle_pip.webp" alt="" width="256" height="197"><img class="cast" src="./assets/cast/bristle_bo.webp" alt="" width="256" height="170"></div>
     <p class="sub">Paint a secret picture. Then slurp everyone else's!</p>
     <button class="big" id="play-btn" type="button">Play<small id="play-sub"></small></button>
     <button class="mid" id="friends-btn" type="button">Play with friends</button>
@@ -124,14 +126,15 @@
   <section class="screen" id="results" hidden>
     <h2 id="win-name"></h2>
     <canvas id="win-pic" aria-label="The winning picture"></canvas>
+    <p class="win-lines" id="win-lines"></p>
     <p class="sub" id="win-note"></p>
     <button class="big" id="again-btn" type="button">Again</button>
     <button class="ghost" id="results-home" type="button">Home</button>
   </section>
 
   
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=9d0cbc1f-20261215T013855Z"></script>
-  <script type="module" src="./src/main.js?v=9d0cbc1f-20261215T013855Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=9d0cbc1f-20261215T013855Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=c9707e8e-20261215T033433Z"></script>
+  <script type="module" src="./src/main.js?v=c9707e8e-20261215T033433Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=c9707e8e-20261215T033433Z"></script>
 </body>
 </html>
