@@ -17,6 +17,7 @@ import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scri
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
 import { BRISTLES } from './bristles.js';
+import { MINE, slurpyLook, youTabPlace } from './mine.js';
 import { SLURPY_SEATS, figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
@@ -843,9 +844,11 @@ function drawSlurpy(sl, s, img) {
   const x = view.x + sl.x * view.s;
   const y = view.y + sl.y * view.s;
   const grow = 1 + 0.35 * Math.min(1, sl.tummy / TUMMY_CAP);
-  const r = SLURP_R * view.s * grow;
+  const look = slurpyLook(sl.seat, me);
+  const r = SLURP_R * view.s * grow * look.scale;
   ctx.save();
   ctx.globalAlpha = sl.ghost ? 0.4 : 1;
+  if (look.halo) slurpyHalo(x, y, r);
   if (img) {
     drawSlurpyArt(sl, img, x, y, r);
     ctx.restore();
@@ -869,16 +872,7 @@ function drawSlurpy(sl, s, img) {
   ctx.lineWidth = sl.seat === me ? 4 : 2.5;
   ctx.strokeStyle = sl.seat === me ? '#3a2a1c' : b.shades[1];
   ctx.stroke();
-  if (sl.seat === me) {
-    
-    ctx.fillStyle = '#3a2a1c';
-    ctx.beginPath();
-    ctx.moveTo(x - 8, y - r - 16);
-    ctx.lineTo(x + 8, y - r - 16);
-    ctx.lineTo(x, y - r - 6);
-    ctx.closePath();
-    ctx.fill();
-  }
+  if (look.tag) slurpyMineMark(x, y - r * 1.25);
   ctx.restore();
   void s;
 }
@@ -897,18 +891,103 @@ function drawSlurpyArt(sl, img, x, y, r) {
   if (left) ctx.scale(-1, 1);
   ctx.drawImage(img, -w * 0.43, -h * 0.42, w, h);
   ctx.restore();
-  if (sl.seat === me) slurpyMineMark(x, y - h * 0.42);
+  if (sl.seat === me) slurpyMineMark(x, Math.min(y - h * 0.42, y - r * 1.25));
 }
 
-function slurpyMineMark(x, top) {
-  
-  ctx.fillStyle = '#3a2a1c';
+
+
+function slurpyHalo(x, y, r) {
+  const R = r * 1.25;
+  ctx.save();
+  ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
+  ctx.shadowBlur = 10;
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = MINE.halo;
   ctx.beginPath();
-  ctx.moveTo(x - 8, top - 16);
-  ctx.lineTo(x + 8, top - 16);
-  ctx.lineTo(x, top - 6);
-  ctx.closePath();
+  ctx.arc(x, y, R, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = MINE.rim;
+  ctx.beginPath();
+  ctx.arc(x, y, R + 3, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+
+
+function youPill(box, side, tip) {
+  ctx.save();
+  ctx.globalAlpha = 1;
+  const size = Math.max(9, Math.min(12, box.h - 6));
+  ctx.font = `900 ${size}px system-ui, sans-serif`;
+  ctx.fillStyle = MINE.tagFill;
+  ctx.strokeStyle = MINE.rim;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.roundRect(box.x, box.y, box.w, box.h, box.h / 2);
+  if (side && tip) {
+    const k = 5;
+    if (side === 'down' || side === 'up') {
+      const ey = side === 'down' ? box.y + box.h : box.y;
+      ctx.moveTo(tip.x - k, ey);
+      ctx.lineTo(tip.x, tip.y);
+      ctx.lineTo(tip.x + k, ey);
+    } else {
+      const ex = side === 'right' ? box.x + box.w : box.x;
+      ctx.moveTo(ex, tip.y - k);
+      ctx.lineTo(tip.x, tip.y);
+      ctx.lineTo(ex, tip.y + k);
+    }
+  }
   ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = MINE.tagText;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(MINE.label, box.x + box.w / 2, box.y + box.h / 2 + 1);
+  ctx.restore();
+}
+
+
+function slurpyMineMark(x, top) {
+  const box = { x: x - 19, y: top - 8 - 19, w: 38, h: 19 };
+  youPill(box, 'down', { x, y: top - 2 });
+}
+
+
+
+
+function drawMyPieceMark(rects, f) {
+  const px = rects.map((r) => ({ x: f.x + r.x * f.s, y: f.y + r.y * f.s, w: r.w * f.s, h: r.h * f.s }));
+  const i = rects.findIndex((r) => r.seat === me);
+  if (i < 0) return;
+  const p = px[i];
+  ctx.save();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = MINE.rim;
+  ctx.strokeRect(p.x - 5, p.y - 5, p.w + 10, p.h + 10);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = MINE.halo;
+  ctx.strokeRect(p.x - 1.5, p.y - 1.5, p.w + 3, p.h + 3);
+  ctx.restore();
+  const tab = { w: 32, h: 17 };
+  const a = boardArea();
+  const bounds = { x: 0, y: a.y, w: innerWidth, h: a.h };
+  const grown = px.map((q) => ({ x: q.x - 7, y: q.y - 7, w: q.w + 14, h: q.h + 14 }));
+  const place = youTabPlace(i, grown, bounds, tab, 3);
+  if (!place) return;
+  const box = { x: place.x, y: place.y, w: tab.w, h: tab.h };
+  const mid = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  const side = { above: 'down', 'page-top': 'down', below: 'up', 'page-bottom': 'up', left: 'right', 'page-left': 'right', right: 'left', 'page-right': 'left' }[place.side];
+  const tip =
+    side === 'down' ? { x: mid.x, y: box.y + box.h + 6 }
+    : side === 'up' ? { x: mid.x, y: box.y - 6 }
+    : side === 'right' ? { x: box.x + box.w + 6, y: mid.y }
+    : { x: box.x - 6, y: mid.y };
+  youPill(box, side, tip);
 }
 
 function drawFx(dt) {
@@ -1028,10 +1107,13 @@ function render(now, dt) {
     
     if (match.phase === 'bell') drawLines(r.seat, x, y, w, k);
   }
+  drawMyPieceMark(match.page.rects, f);
   if (match.phase === 'slurp' || match.phase === 'done') {
     
     const art = slurpyArt(castArt, match.slurpies.map((sl) => sl.seat));
-    for (const sl of match.slurpies) drawSlurpy(sl, f.s, art && art.get(sl.seat));
+    
+    const order = [...match.slurpies].sort((a, b) => (a.seat === me) - (b.seat === me));
+    for (const sl of order) drawSlurpy(sl, f.s, art && art.get(sl.seat));
   }
   drawFx(dt);
 }
