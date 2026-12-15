@@ -1,17 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Magestican Studios">
-  <meta property="og:title" content="Emberrise">
-  <meta property="og:description" content="Emberrise: you are the last ember of the old sun. Bounce up the chimneys, bell shafts and the falling Spire, faster and higher, before the Dusk rises.">
-  <meta property="og:url" content="https://magesticanstudios.com/play/emberrise/">
-  <meta property="og:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
-  <meta property="og:image:alt" content="Emberrise">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Emberrise">
-  <meta name="twitter:description" content="Emberrise: you are the last ember of the old sun. Bounce up the chimneys, bell shafts and the falling Spire, faster and higher, before the Dusk rises.">
-  <meta name="twitter:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
   <style data-immersive-shell>
   html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -43,6 +32,19 @@
   <title>Emberrise</title>
   <meta name="description" content="Emberrise: you are the last ember of the old sun. Bounce up the chimneys, bell shafts and the falling Spire, faster and higher, before the Dusk rises.">
   <link rel="canonical" href="https://magesticanstudios.com/play/emberrise/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Play Emberrise - a climbing platformer for one player">
+  <meta property="og:description" content="Bounce a living ember up chimneys, bell towers and a falling spire. Chain higher bounces to heat it white and reach the sky before the Dusk catches you.">
+  <meta property="og:url" content="https://magesticanstudios.com/play/emberrise/">
+  <meta property="og:site_name" content="Magestican Studios">
+  <meta property="og:image" content="https://magesticanstudios.com/assets/og/emberrise.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Emberrise gameplay screenshot">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/emberrise.jpg">
+  <meta name="twitter:title" content="Play Emberrise - a climbing platformer for one player">
+  <meta name="twitter:description" content="Bounce a living ember up chimneys, bell towers and a falling spire. Chain higher bounces to heat it white and reach the sky before the Dusk catches you.">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#140b09">
   <style>
@@ -87,6 +89,17 @@
     @keyframes pulse { 0%, 80%, 100% { box-shadow: 0 0 34px rgba(255, 138, 42, 0.7), 0 6px 0 #6a2208; }
       90% { box-shadow: 0 0 60px rgba(255, 214, 107, 0.95), 0 6px 0 #6a2208; } }
     .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    
+    .row.tight { gap: 10px; flex-wrap: nowrap; }
+    .row.tight .plate { padding: 14px 12px; font-size: 16px; white-space: nowrap; }
+    
+    .row.tight.chips .plate { padding: 12px 10px; font-size: 15px; flex: 1 1 0; min-width: 0; }
+    .row.tight.chips { width: min(440px, 100%); }
+    .opts { display: grid; gap: 12px; width: min(440px, 100%); }
+    .opt { width: 100%; text-align: left; }
+    .opt-label { margin: 8px 0 0; font: 400 16px/1 var(--display); color: var(--hot); text-align: left; }
+    .climb.night { border-top-color: #c8d4ff; background: linear-gradient(180deg, #232046, #141228); }
+    .climb.night .st { color: #dfe6ff; }
     .chips button[aria-pressed="true"] { background: linear-gradient(180deg, #ffe3a0, var(--ember)); color: #2a0e04; }
     .veil { background: radial-gradient(ellipse at 50% 45%, rgba(20, 11, 9, 0.2), rgba(20, 11, 9, 0.78) 72%); }
     .solid { background: rgba(20, 11, 9, 0.9); }
@@ -96,7 +109,10 @@
     .climb .st { font: 900 22px/1 system-ui, sans-serif; color: var(--hot); letter-spacing: 2px; }
     .climb .meta { grid-column: 1 / -1; font: 700 14px/1.2 system-ui, sans-serif; color: #e8c8b0; }
     .climb[disabled] { opacity: 0.55; border-top-color: #4a4a52; cursor: not-allowed; }
-    .stats { display: grid; grid-template-columns: auto auto; gap: 8px 24px; font: 700 18px/1.2 system-ui, sans-serif; text-align: left; }
+    
+    .stats { display: grid; grid-template-columns: auto auto; gap: 8px 24px; font: 700 18px/1.2 system-ui, sans-serif; text-align: left;
+      margin: 0; background: rgba(18, 10, 8, 0.94); border: 2px solid #120806; border-radius: 14px; padding: 14px 20px;
+      box-shadow: 0 0 22px 8px rgba(18, 10, 8, 0.6); }
     .stats dt { color: #e8c8b0; }
     .stats dd { margin: 0; color: #fff; font-variant-numeric: tabular-nums; text-align: right; }
     .stars { font: 900 clamp(40px, 12vw, 64px)/1 system-ui, sans-serif; color: var(--hot); letter-spacing: 6px;
@@ -133,9 +149,24 @@
     #flareBtn span { position: absolute; inset: 0; border-radius: 50%; color: transparent; }
     #flareBtn:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
     #flareBtn[hidden] { display: none; }
+    
+    #talk { justify-content: flex-end; gap: 16px; cursor: pointer; }
+    .talk-title { margin: 0 0 auto; padding-top: 72px; font: 400 clamp(26px, 7.4vw, 44px)/1.05 var(--display); color: #fff;
+      text-shadow: 0 0 14px var(--ember), 0 3px 0 #5a1a06; }
+    .talk-card { width: min(520px, 100%); box-sizing: border-box; background: rgba(18, 10, 8, 0.9); border: 2px solid #120806;
+      border-top: 3px solid var(--ember); border-radius: 16px; padding: 16px 20px; text-align: left;
+      box-shadow: 0 0 26px 8px rgba(18, 10, 8, 0.55); }
+    .talk-who { margin: 0 0 6px; font: 400 18px/1 var(--display); color: var(--hot); }
+    .talk-who:empty { display: none; }
+    .talk-line { margin: 0; font: 700 clamp(18px, 5vw, 22px)/1.35 system-ui, sans-serif; color: #fff; }
+    .talk-line.say { font-style: normal; }
+    .talk-line.tell { font-style: italic; color: #ffd9b8; }
+    .talk-hint { margin: 10px 0 0; font: 700 13px/1 system-ui, sans-serif; color: #e8c8b0; opacity: 0.7; text-align: right; }
     .keys { margin: 0; font-size: 14px; font-weight: 700; opacity: 0.75; }
     .nw { white-space: nowrap; }
     @media (prefers-reduced-motion: reduce) { .screen, .big { animation: none; } .plate { transition: none; } }
+    
+    .reduce .screen, .reduce .big { animation: none; } .reduce .plate { transition: none; }
   </style>
 </head>
 <body>
@@ -145,9 +176,10 @@
     <h1>Emberrise</h1>
     <p class="sub">The last ember of the old sun. Bounce up. Outrun the Dusk.</p>
     <button id="startBtn" class="plate big" type="button">Start<small id="startSub"></small></button>
-    <div class="row">
+    <div class="row tight">
       <button id="climbsBtn" class="plate" type="button">Climbs</button>
-      <button class="plate" type="button" data-sound aria-pressed="true">Sound: on</button>
+      <button class="plate" type="button" data-act="story">Story</button>
+      <button class="plate" type="button" data-act="settings">Settings</button>
     </div>
     <p class="keys">Drag anywhere to steer &middot; <span class="nw">Arrows / A D</span> &middot; <span class="nw">Space = Flare</span></p>
   </section>
@@ -155,12 +187,24 @@
   <section id="select" class="screen solid" aria-label="Climbs" hidden>
     <h2>Climbs</h2>
     <div id="climbList"></div>
-    <div class="row chips" id="diffRow" role="group" aria-label="Difficulty">
+    <div class="row tight chips" id="diffRow" role="group" aria-label="Difficulty">
       <button class="plate" type="button" data-diff="gentle">Gentle</button>
       <button class="plate" type="button" data-diff="normal">Normal</button>
       <button class="plate" type="button" data-diff="hard">Hard</button>
     </div>
     <button class="plate" type="button" data-act="back">Back</button>
+  </section>
+
+  
+
+  <section id="talk" class="screen" aria-label="Story" aria-live="polite" tabindex="-1" hidden>
+    <p id="talkTitle" class="talk-title"></p>
+    <div class="talk-card">
+      <p id="talkWho" class="talk-who"></p>
+      <p id="talkLine" class="talk-line"></p>
+      <p class="talk-hint">Tap to go on</p>
+    </div>
+    <button id="talkSkip" class="plate" type="button">Skip</button>
   </section>
 
   <section id="pause" class="screen veil" aria-label="Paused" hidden>
@@ -169,8 +213,25 @@
     <div class="row">
       <button class="plate" type="button" data-act="retry">Restart</button>
       <button class="plate" type="button" data-act="climbs">Climbs</button>
-      <button class="plate" type="button" data-sound aria-pressed="true">Sound: on</button>
+      <button class="plate" type="button" data-act="settings">Settings</button>
     </div>
+  </section>
+
+  
+  <section id="settings" class="screen solid" aria-label="Settings" hidden>
+    <h2>Settings</h2>
+    <div class="opts">
+      <button class="plate opt" type="button" data-sound aria-pressed="true">Sound: on</button>
+      <button class="plate opt" type="button" id="musicBtn" aria-pressed="true">Music: on</button>
+      <button class="plate opt" type="button" id="motionBtn" aria-pressed="false">Reduce motion: off</button>
+      <p class="opt-label" id="diffLabel">Difficulty</p>
+      <div class="row tight chips" role="group" aria-labelledby="diffLabel">
+        <button class="plate" type="button" data-diff="gentle">Gentle</button>
+        <button class="plate" type="button" data-diff="normal">Normal</button>
+        <button class="plate" type="button" data-diff="hard">Hard</button>
+      </div>
+    </div>
+    <button class="plate" type="button" data-act="back">Back</button>
   </section>
 
   <section id="tally" class="screen veil" aria-label="Climb cleared" hidden>
@@ -202,7 +263,7 @@
   
   <div id="siteDock" data-mg-dock></div>
 
-  <script type="module" src="./src/main.js?v=5fe04d7d-20261215T232726Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=5fe04d7d-20261215T232726Z"></script>
+  <script type="module" src="./src/main.js?v=ee48b700-20261215T234246Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=ee48b700-20261215T234246Z"></script>
 </body>
 </html>

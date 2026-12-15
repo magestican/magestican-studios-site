@@ -168,8 +168,91 @@ function clearSparks(ledges, sparks) {
   return kept;
 }
 
+
+
+
+
+
+
+export const NIGHT_INDEX = CLIMBS.length;
+export const NIGHT = { id: 'night', look: 'bells', name: 'Night Climb', goal: Infinity, dusk: 48, par: Infinity, endless: true,
+  falling: false, cloud: false };
+const NIGHT_AHEAD = 2.2; 
+const NIGHT_KEEP = 1400; 
+
+export const nightDusk = (height) => NIGHT.dusk + Math.min(36, Math.max(0, height) / 400);
+
+function nightGroup(s) {
+  const g = s.gen;
+  const r = g.r;
+  const ci = Math.floor(r() * CLIMBS.length);
+  const c = CLIMBS[ci];
+  s.chunks.push(c.id);
+  const d = s.difficulty;
+  const made = [];
+  const sparks = [];
+  const add = (x, y, w, type) => {
+    const half = w / 2;
+    x = clamp(x, half + 4, FIELD_W - half - 4);
+    const l = { id: g.id++, x, y, w, type, x0: x, phase: r() * Math.PI * 2, broken: false, fall: 0 };
+    made.push(l);
+    return l;
+  };
+  const count = 4 + Math.floor(r() * 5);
+  for (let i = 0; i < count; i++) {
+    g.y += lerp(c.gap[0], c.gap[1], r());
+    g.x = clamp(g.x + (r() * 2 - 1) * 170, 60, FIELD_W - 60);
+    const w = lerp(c.width[0], c.width[1], r()) * d.width;
+    const roll = r();
+    let type = 'ledge';
+    if (roll < c.spring) type = 'spring';
+    else if (roll < c.spring + c.crumble) type = 'crumble';
+    else if (roll < c.spring + c.crumble + c.bell) type = 'bell';
+    const l = add(g.x, g.y, type === 'spring' ? Math.min(w, 90) : w, type);
+    if (type === 'bell') { l.amp = 40 + r() * 40; l.speed = 0.9 + r() * 0.6; }
+    if (r() < 0.6) sparks.push({ x: l.x + (r() * 2 - 1) * 30, y: l.y + 105 + r() * 30, got: false });
+    if (c.vent && r() < c.vent) s.vents.push({ x: clamp(l.x + (r() < 0.5 ? -1 : 1) * 110, 40, FIELD_W - 40), y: l.y, w: 60, h: 260 });
+    if (c.moths && r() < 0.18) s.moths.push({ x: r() * FIELD_W, y: g.y + 60, dir: r() < 0.5 ? -1 : 1, speed: 55 + r() * 35, phase: r() * 6, gone: false });
+  }
+  g.y += lerp(c.gap[0], c.gap[1], 0.5);
+  g.x = clamp(g.x + (r() * 2 - 1) * 120, 90, FIELD_W - 90);
+  const j = add(g.x, g.y, Math.max(150, c.width[1]) * d.width, 'joiner');
+  for (let k = 0; k < 3; k++) sparks.push({ x: j.x - 40 + k * 40, y: j.y + 70 + k * 18, got: false });
+  
+  const near = s.ledges.length ? [s.ledges[s.ledges.length - 1], ...made] : made;
+  s.ledges.push(...made);
+  s.sparks.push(...clearSparks(near, sparks));
+}
+
+function growNight(s) {
+  while (s.gen.y < s.camY + s.viewH * NIGHT_AHEAD) nightGroup(s);
+  const cut = s.camY - NIGHT_KEEP;
+  if (s.ledges.length && s.ledges[0].y < cut) {
+    s.ledges = s.ledges.filter((l) => l.y >= cut);
+    s.sparks = s.sparks.filter((sp) => sp.y >= cut && !sp.got);
+    s.moths = s.moths.filter((m) => m.y >= cut && !m.gone);
+    s.vents = s.vents.filter((v) => v.y + v.h >= cut);
+  }
+  s.climb.dusk = nightDusk(s.best);
+}
+
+export function createNight({ seed = 1, difficulty = 'normal' } = {}) {
+  const d = DIFFICULTY[difficulty] || DIFFICULTY.normal;
+  const level = { climb: { ...NIGHT }, index: NIGHT_INDEX, ledges: [], sparks: [], moths: [], vents: [], difficulty: d, seed };
+  const s = baseState(level);
+  s.chunks = [];
+  s.gen = { r: rng(seed * 7919 + 999331), y: 0, x: FIELD_W / 2, id: 1 };
+  s.ledges.push({ id: 0, x: FIELD_W / 2, y: 0, w: FIELD_W - 20, type: 'floor', x0: FIELD_W / 2, phase: 0, broken: false, fall: 0 });
+  growNight(s);
+  return s;
+}
+
 export function createState(index, opts = {}) {
-  const level = buildClimb(index, opts);
+  if (index === NIGHT_INDEX) return createNight(opts);
+  return baseState(buildClimb(index, opts));
+}
+
+function baseState(level) {
   const d = level.difficulty;
   return {
     ...level,
@@ -261,6 +344,7 @@ export function step(s, input = {}) {
   const c = s.climb;
   const e = s.ember;
   s.t += dt;
+  if (c.endless) growNight(s);
   if (s.invuln > 0) s.invuln -= dt;
 
   

@@ -13,13 +13,32 @@ export function freshSave() {
     
     difficulty: 'gentle',
     climbs: CLIMBS.map(() => ({ done: false, stars: 0, bestTime: null, bestHeight: 0 })),
+    seen: CLIMBS.map(() => false), 
+    reduceMotion: false, 
+    music: true, 
+    night: { best: 0 }, 
   };
+}
+
+
+export function markSeen(save, index) {
+  if (save.seen && index >= 0 && index < save.seen.length) save.seen[index] = true;
+  return save;
 }
 
 function clean(raw) {
   const s = freshSave();
   if (!raw || typeof raw !== 'object') return s;
   if (DIFFICULTIES.includes(raw.difficulty)) s.difficulty = raw.difficulty;
+  if (raw.reduceMotion === true) s.reduceMotion = true;
+  if (raw.music === false) s.music = false;
+  const nb = raw.night && raw.night.best;
+  if (Number.isFinite(nb) && nb > 0) s.night.best = Math.round(nb);
+  
+  
+  const seen = Array.isArray(raw.seen) ? raw.seen : [];
+  const done = Array.isArray(raw.climbs) ? raw.climbs : [];
+  s.seen = s.seen.map((_, i) => seen[i] === true || done[i]?.done === true);
   if (Array.isArray(raw.climbs)) {
     raw.climbs.slice(0, CLIMBS.length).forEach((c, i) => {
       if (!c || typeof c !== 'object') return;
@@ -78,4 +97,14 @@ export function continueClimb(save) {
 
 export function isFirstVisit(save) {
   return save.climbs.every((c) => !c.done && c.bestHeight === 0);
+}
+
+
+export function isNightOpen(save) {
+  return save.climbs[CLIMBS.length - 1].done;
+}
+
+export function recordNight(save, height) {
+  if (Number.isFinite(height)) save.night.best = Math.max(save.night.best, Math.round(height));
+  return save;
 }

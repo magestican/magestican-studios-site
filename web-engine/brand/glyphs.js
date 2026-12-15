@@ -112,6 +112,8 @@ export const GLYPHS = Object.freeze({
   
   'scribble-slurp': 'M3 16c3-6 6 6 9 0s6-6 9 0M12 3c-1.5 2-2.5 3.2-2.5 4.4a2.5 2.5 0 0 0 5 0C14.5 6.2 13.5 5 12 3z',
   
+  emberrise: 'M12 3c-2 2.6-3.2 4.3-3.2 6a3.2 3.2 0 0 0 6.4 0c0-1.7-1.2-3.4-3.2-6zM4 21h5v-3h6v-3h5',
+  
   glimmercoil: 'M3 13a4.5 4.5 0 0 1 9 0a4.5 4.5 0 0 0 9 0M5 6h.01M12 5h.01M19 19h.01',
   'tiny-throttle': 'M3 16v-4l3-4h9l4 4h2v4M9 12h6M5 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0M15 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0',
   

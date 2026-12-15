@@ -1,11 +1,12 @@
 
 
 
-import { createState, step, botInput, stars, CLIMBS, DT } from './sim.js';
+import { createState, step, botInput, stars, CLIMBS, DT, NIGHT, NIGHT_INDEX } from './sim.js';
 import { createRenderer } from './render.js';
 import { steerTarget, progress, metres, clock, starText } from './view.js';
-import { initial, go, runs, veilFor } from './screens.js';
-import { loadSave, writeSave, recordRun, isUnlocked, continueClimb, isFirstVisit } from './save.js';
+import { initial, go, runs, frozen, veilFor } from './screens.js';
+import { sceneFor } from './story.js';
+import { loadSave, writeSave, recordRun, isUnlocked, continueClimb, isFirstVisit, markSeen, isNightOpen, recordNight } from './save.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -18,7 +19,8 @@ const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), UI_NAMES, UI
 
 const music = createTrackMusic({ game: 'emberrise', manifestUrl: new URL('../assets/music/music.json', import.meta.url), trackIds: ['main'] });
 
-const ACT_CUE = { start: 'start', climbs: 'select', pick: 'start', pause: 'pause', resume: 'select', back: 'back', retry: 'start', next: 'start' };
+const ACT_CUE = { start: 'start', climbs: 'select', pick: 'start', pause: 'pause', resume: 'select', back: 'back', retry: 'start', next: 'start', night: 'start', settings: 'select' };
+const climbOf = (i) => (i === NIGHT_INDEX ? NIGHT : CLIMBS[i]);
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -27,6 +29,13 @@ const renderer = createRenderer(canvas, { reducedMotion });
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
 
 let save = loadSave(storage);
+
+const still = () => reducedMotion || save.reduceMotion;
+function applyMotion() {
+  renderer.setReducedMotion(still());
+  document.documentElement.classList.toggle('reduce', save.reduceMotion);
+}
+applyMotion();
 let st = initial();
 let world = null; 
 let attract = null; 
@@ -81,7 +90,12 @@ addEventListener('keyup', (ev) => {
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') keys.right = false;
 });
 
+
+
+const BOT = new URLSearchParams(location.search).get('bot') === '1';
+
 function readInput() {
+  if (BOT && world) { const b = botInput(world); flareQueued = false; return { axis: 0, target: b.target, flare: b.flare }; }
   const axis = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   const input = { axis, target: axis ? null : touchX, flare: flareQueued };
   flareQueued = false;
@@ -89,17 +103,27 @@ function readInput() {
 }
 
 
-const SCREEN_IDS = ['title', 'select', 'pause', 'tally', 'fallen'];
-const PRIMARY = { title: 'startBtn', pause: null, tally: 'nextBtn', fallen: null, select: null };
+const SCREEN_IDS = ['title', 'select', 'pause', 'tally', 'fallen', 'talk', 'settings'];
+const PRIMARY = { title: 'startBtn', pause: null, tally: 'nextBtn', fallen: null, select: null, talk: 'talk', settings: null };
+
+const sectionFor = (screen) => (screen === 'story' || screen === 'dawn' ? 'talk' : screen);
+let dawnAt0 = 0;
+let dawned = false; 
 
 function act(action) {
   const before = st;
   st = go(st, action, save);
   if (st === before) return;
-  const cue = ACT_CUE[typeof action === 'string' ? action : action.type];
+  const type = typeof action === 'string' ? action : action.type;
+  
+  const telling = sectionFor(before.screen) === 'talk' && sectionFor(st.screen) === 'talk';
+  const cue = telling ? 'focus' : ACT_CUE[type] ?? (type === 'story' || type === 'skip' ? 'select' : null);
   if (cue) ui.play(cue);
   const dip = musicDuckFor(typeof action === 'string' ? action : action.type);
   if (dip) music.duck(dip.depth, dip.ms);
+  
+  if (before.screen === 'story' && st.screen !== 'story') { markSeen(save, before.climb); writeSave(storage, save); }
+  if (st.screen === 'dawn' && before.screen !== 'dawn') { dawnAt0 = time; dawned = true; }
   if (st.screen === 'tally') starStamps(stars(world));
   
   if (before.screen === 'title' && st.screen !== 'title') history.pushState({ emberrise: true }, '');
@@ -117,6 +141,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && run
 
 function startRun(index) {
   lastRun = st.run;
+  dawned = false;
   world = createState(index, { seed: 1 + Math.floor(Math.random() * 1e6), difficulty: save.difficulty });
   renderer.reset();
   touchX = null;
@@ -124,7 +149,8 @@ function startRun(index) {
 }
 
 function show() {
-  for (const id of SCREEN_IDS) $(id).hidden = st.screen !== id;
+  const shown = sectionFor(st.screen);
+  for (const id of SCREEN_IDS) $(id).hidden = shown !== id;
   const playing = st.screen === 'play';
   $('hud').hidden = !(playing || st.screen === 'pause');
   flareBtn.hidden = !playing;
@@ -132,8 +158,10 @@ function show() {
   if (st.screen === 'select') fillSelect();
   if (st.screen === 'tally') fillTally();
   if (st.screen === 'fallen') fillFallen();
-  const focusId = PRIMARY[st.screen];
-  const el = focusId ? $(focusId) : document.querySelector(`#${st.screen} .plate`);
+  if (st.screen === 'settings') fillSettings();
+  if (shown === 'talk') fillTalk();
+  const focusId = PRIMARY[shown];
+  const el = focusId ? $(focusId) : document.querySelector(`#${shown} .plate`);
   if (el && !playing) el.focus({ preventScroll: true });
   if (playing) canvas.focus?.();
 }
@@ -141,6 +169,16 @@ function show() {
 function fillTitle() {
   const i = continueClimb(save);
   $('startSub').textContent = isFirstVisit(save) ? '' : `Continue · ${CLIMBS[i].name}`;
+}
+
+function fillTalk() {
+  const sc = sceneFor(st);
+  const line = sc.lines[st.line];
+  $('talkTitle').textContent = sc.title;
+  $('talkWho').textContent = line.who ?? '';
+  const p = $('talkLine');
+  p.textContent = line.text;
+  p.className = `talk-line ${line.who ? 'say' : 'tell'}`;
 }
 
 function fillSelect() {
@@ -163,7 +201,34 @@ function fillSelect() {
     b.addEventListener('click', () => act({ type: 'pick', index: i }));
     list.appendChild(b);
   });
-  for (const d of document.querySelectorAll('#diffRow [data-diff]')) d.setAttribute('aria-pressed', String(d.dataset.diff === save.difficulty));
+  
+  const open = isNightOpen(save);
+  const n = document.createElement('button');
+  n.type = 'button';
+  n.className = 'plate climb night';
+  n.disabled = !open;
+  n.innerHTML = `<span class="nm"></span><span class="st"></span><span class="meta"></span>`;
+  n.querySelector('.nm').textContent = NIGHT.name;
+  n.querySelector('.st').textContent = open ? '\u263E' : '\u{1F512}';
+  n.querySelector('.meta').textContent = !open ? 'Climb the Summit to open it' : save.night.best ? `Endless \u00B7 best ${metres(save.night.best)} m` : 'Endless. How high can you go?';
+  n.addEventListener('click', () => act('night'));
+  list.appendChild(n);
+  drawDiff();
+}
+
+function drawDiff() {
+  for (const d of document.querySelectorAll('[data-diff]')) d.setAttribute('aria-pressed', String(d.dataset.diff === save.difficulty));
+}
+
+function fillSettings() {
+  drawSound();
+  const m = $('musicBtn');
+  m.textContent = save.music ? 'Music: on' : 'Music: off';
+  m.setAttribute('aria-pressed', String(save.music));
+  const r = $('motionBtn');
+  r.textContent = still() ? 'Reduce motion: on' : 'Reduce motion: off';
+  r.setAttribute('aria-pressed', String(still()));
+  drawDiff();
 }
 
 function stat(dl, rows) {
@@ -206,6 +271,15 @@ function starStamps(n) {
 }
 
 function fillFallen() {
+  if (st.climb === NIGHT_INDEX) {
+    const best = save.night.best;
+    stat($('fallenStats'), [
+      ['Height', `${metres(world.best)} m`],
+      ['Best', `${metres(best)} m${Math.round(world.best) >= best && best > 0 ? '  (new!)' : ''}`],
+      ['Sparks', String(world.sparksTotal)],
+    ]);
+    return;
+  }
   const c = CLIMBS[st.climb];
   stat($('fallenStats'), [
     ['Height', `${metres(world.best)} m of ${metres(c.goal)} m`],
@@ -224,21 +298,31 @@ $('startBtn').addEventListener('click', () => act('start'));
 $('climbsBtn').addEventListener('click', () => act('climbs'));
 $('pauseBtn').addEventListener('click', () => act('pause'));
 
+$('talk').addEventListener('click', () => act('next'));
+$('talkSkip').addEventListener('click', (ev) => { ev.stopPropagation(); act('skip'); });
+addEventListener('keydown', (ev) => {
+  if (sectionFor(st.screen) === 'talk' && (ev.key === 'Enter' || ev.key === ' ') && ev.target !== $('talkSkip')) { ev.preventDefault(); act('next'); }
+});
 
 
 
+
+
+const musicOn = () => uiSoundOn() && save.music;
 function drawSound() {
   const on = uiSoundOn();
   for (const b of document.querySelectorAll('[data-sound]')) { b.textContent = on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', String(on)); }
 }
 for (const b of document.querySelectorAll('[data-sound]')) {
-  b.addEventListener('click', () => { setUiSound(!uiSoundOn()); drawSound(); followSound(music, uiSoundOn()); ui.play('select'); });
+  b.addEventListener('click', () => { setUiSound(!uiSoundOn()); drawSound(); followSound(music, musicOn()); ui.play('select'); });
 }
-addEventListener('pointerdown', () => followSound(music, uiSoundOn()), { once: true });
-addEventListener('keydown', () => followSound(music, uiSoundOn()), { once: true });
+addEventListener('pointerdown', () => followSound(music, musicOn()), { once: true });
+addEventListener('keydown', () => followSound(music, musicOn()), { once: true });
+$('musicBtn').addEventListener('click', () => { save.music = !save.music; writeSave(storage, save); followSound(music, musicOn()); fillSettings(); ui.play('select'); });
+$('motionBtn').addEventListener('click', () => { save.reduceMotion = !save.reduceMotion; writeSave(storage, save); applyMotion(); fillSettings(); ui.play('select'); });
 drawSound();
-for (const d of document.querySelectorAll('#diffRow [data-diff]')) {
-  d.addEventListener('click', () => { ui.play('select'); save.difficulty = d.dataset.diff; writeSave(storage, save); fillSelect(); });
+for (const d of document.querySelectorAll('[data-diff]')) {
+  d.addEventListener('click', () => { ui.play('select'); save.difficulty = d.dataset.diff; writeSave(storage, save); drawDiff(); });
 }
 
 
@@ -254,7 +338,9 @@ function hud(s) {
     flareBtn.style.setProperty('--f', String(s.flare));
     flareBtn.classList.toggle('ready', s.flare >= 1);
   }
-  $('bar').style.setProperty('--p', String(progress(s)));
+  
+  const p = s.climb.endless ? (save.night.best > 0 ? Math.min(1, s.best / save.night.best) : 0) : progress(s);
+  $('bar').style.setProperty('--p', String(p));
 }
 
 
@@ -282,7 +368,7 @@ function frame(now) {
   time += dt;
   acc += dt;
   const playing = runs(st) && world;
-  const s = playing || st.screen === 'pause' || st.screen === 'tally' || st.screen === 'fallen' ? world : attract;
+  const s = playing || frozen(st) ? world : attract;
   if (playing) {
     while (acc >= DT) {
       acc -= DT;
@@ -290,7 +376,8 @@ function frame(now) {
       for (const c of cuesFor(world.events)) sfx.play(c.cue, c.rate);
       renderer.onEvents(world);
       if (world.done || world.failed) {
-        save = recordRun(save, st.climb, { done: world.done, stars: stars(world), time: world.clearT, height: world.best });
+        if (st.climb === NIGHT_INDEX) recordNight(save, world.best);
+        else save = recordRun(save, st.climb, { done: world.done, stars: stars(world), time: world.clearT, height: world.best });
         writeSave(storage, save);
         act(world.done ? 'clear' : 'fail');
         acc = 0;
@@ -312,7 +399,9 @@ function frame(now) {
   renderer.tick(dt);
   
   const veil = veilFor(st.screen);
-  renderer.draw(s || attract, { veil, time, flare: flareGauge(s) });
+  if (st.screen === 'dawn') renderer.drawDawn(time - dawnAt0, { reduced: still() });
+  else if (dawned && st.screen === 'tally') renderer.drawDawn(0, { reduced: true, veil: 0.5, sun: false });
+  else renderer.draw(s || attract, { veil, time, flare: flareGauge(s) });
   requestAnimationFrame(frame);
 }
 
@@ -320,4 +409,4 @@ newAttract();
 show();
 requestAnimationFrame(frame);
 
-window.__emberrise = { get state() { return st; }, get world() { return world; }, act };
+window.__emberrise = { get state() { return st; }, get world() { return world; }, get save() { return save; }, act };

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "5fe04d7d-20261215T232726Z",
+ "buildId": "ee48b700-20261215T234246Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1159,6 +1159,39 @@
    "bytes": 5936382
   },
   {
+   "id": "emberrise",
+   "statsId": "emberrise",
+   "title": "Emberrise",
+   "tagline": "Bounce the last ember of the old sun up a falling city and reach the dawn before the Dusk catches you.",
+   "description": "A climbing platformer that runs in your browser: the ember bounces by itself and you steer it up chimneys, bell shafts and a collapsing spire, chaining higher bounces to heat it white while the Dusk rises below. Four climbs, then an endless Night Climb.",
+   "dir": "play/emberrise",
+   "path": "play/emberrise/index.html",
+   "query": "",
+   "webUrl": "https://magesticanstudios.com/emberrise.html",
+   "orientation": "portrait",
+   "players": "1",
+   "online": false,
+   "offline": false,
+   "cover": "assets/covers/emberrise-16x9.webp",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "shots": [
+    "assets/shots/emberrise/0.webp",
+    "assets/shots/emberrise/1.webp",
+    "assets/shots/emberrise/2.webp"
+   ],
+   "accent": "#ff8a3d",
+   "glyph": "emberrise",
+   "pack": "family",
+   "age": 7,
+   "ageNote": null,
+   "order": 38,
+   "addedAt": "2026-12-16",
+   "bytes": 3805010
+  },
+  {
    "id": "farmy-five",
    "statsId": "farmy-five",
    "title": "Guesswise",
@@ -1186,7 +1219,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 39,
+   "order": 40,
    "addedAt": "2026-09-21",
    "bytes": 8613
   },
@@ -1218,7 +1251,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 40,
+   "order": 41,
    "addedAt": "2026-09-21",
    "bytes": 8397
   },
@@ -1250,7 +1283,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 41,
+   "order": 42,
    "addedAt": "2026-09-21",
    "bytes": 8628
   },
@@ -1282,7 +1315,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 42,
+   "order": 43,
    "addedAt": "2026-09-21",
    "bytes": 8585
   }

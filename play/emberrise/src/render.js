@@ -8,6 +8,7 @@ import { EMBER_R, BLAZE } from './sim.js';
 import { layout, toScreen, heatRgb, rgb, emberBehindLedge, PLATE_H } from './view.js';
 import { farSilhouettes, FAR_SHAPES, farParts, farTint, WALL_ALPHA } from './art.js';
 import { createAmbience, stepAmbience, glowAt } from './ambience.js';
+import { createLife, stepLife, lifeEvent, windowsIn, wakeWindows, lanternAngle, bellAngle, birdY } from './life.js';
 
 
 function drawFarShape(ctx, parts, x, y, w, h) {
@@ -32,6 +33,8 @@ const SKY = {
   flues: { top: '#1d1210', bottom: '#3a1f14', brick: 'rgba(255,170,90,0.06)', seam: '#ff9a3c', wall: [255, 154, 60] },
   bells: { top: '#0c1426', bottom: '#1e2c44', brick: 'rgba(160,190,255,0.06)', seam: '#e8b860', wall: [160, 190, 255] },
   spire: { top: '#2a0e18', bottom: '#5a2026', brick: 'rgba(255,140,120,0.07)', seam: '#ff7a5a', wall: [255, 122, 90] },
+  
+  night: { top: '#060818', bottom: '#1b1a3c', brick: 'rgba(170,180,255,0.05)', seam: '#c8d4ff', wall: [150, 160, 240] },
   summit: { top: '#2b1d52', bottom: '#f0a65a', brick: 'rgba(255,255,255,0.12)', open: true, seam: '#ffe08a', wall: [250, 226, 240] }, 
 };
 
@@ -45,7 +48,15 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
   const trail = [];
   let squash = 0;
   let shake = 0;
+  let frameTime = 0; 
   let air = null; 
+  let life = null; 
+  let lastEmber = null; 
+  const ensureLife = (s) => {
+    if (!life || life.id !== s.climb.id) life = createLife(s.climb.id, s.climb.look || s.climb.id);
+    return life;
+  };
+  const fieldV = () => ({ fieldW: L.fieldW, h: L.h, scale: L.scale });
   function resize(cssW, cssH, pixelRatio = 1) {
     dpr = Math.min(pixelRatio, 2);
     canvas.width = Math.round(cssW * dpr);
@@ -63,7 +74,14 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
 
   
   function onEvents(s) {
+    const lf = ensureLife(s);
     for (const ev of s.events) {
+      if (ev.type === 'bounce') {
+        const q = toScreen(L, ev.x, ev.y, s.camY);
+        const fx = q.x - L.offX;
+        lifeEvent(lf, { type: 'bounce', x: fx, y: q.y }, lf.clock, reducedMotion);
+        if (ev.ledge === 'bell') lifeEvent(lf, { type: 'bell', x: fx, y: q.y + PLATE_H * L.scale, key: ev.y, fieldW: L.fieldW, h: L.h, scale: L.scale }, lf.clock, reducedMotion);
+      }
       if (ev.type === 'bounce') { squash = 1; burst(ev.x, ev.y, 4, 'rgba(60,40,30,0.9)', 90, 0.5); }
       else if (ev.type === 'spring') { squash = 1; burst(ev.x, ev.y, 14, '#ffd66b', 240, 0.7); }
       else if (ev.type === 'spark') burst(ev.x, ev.y, 6, '#ffe58a', 120, 0.45);
@@ -86,6 +104,7 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     squash = Math.max(0, squash - dt * 6);
     shake = Math.max(0, shake - dt);
     if (air) stepAmbience(air, dt, reducedMotion);
+    if (life) stepLife(life, dt, fieldV(), lastEmber, reducedMotion, air);
   }
 
   function reset() {
@@ -93,10 +112,15 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     trail.length = 0;
     squash = 0;
     shake = 0;
+    life = null;
+    lastEmber = null;
   }
 
   function draw(s, { veil = 0, time = 0, flare = null } = {}) {
-    const sky = SKY[s.climb.id] || SKY.flues;
+    
+    const place = s.climb.look || s.climb.id;
+    const sky = SKY[s.climb.id] || SKY[place] || SKY.flues;
+    frameTime = time;
     const camY = s.camY;
     const P = (x, y) => toScreen(L, x, y, camY);
     const drawEmber = () => drawEmberOf(s, P);
@@ -140,24 +164,30 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     ctx.beginPath();
     ctx.rect(L.offX, 0, L.fieldW, L.h);
     ctx.clip();
-    const shape = FAR_SHAPES[s.climb.id];
+    const shape = FAR_SHAPES[place];
+    const farBoxes = [];
     if (shape) {
       
       
-      ctx.globalAlpha = WALL_ALPHA * glowAt(s.climb.id, time, reducedMotion);
+      ctx.globalAlpha = WALL_ALPHA * glowAt(place, time, reducedMotion);
       ctx.fillStyle = rgb(farTint(sky.wall));
       for (const o of farSilhouettes(camY, L.scale, L.fieldW, L.h, shape.aspect, 1)) {
+        farBoxes.push(o);
         drawFarShape(ctx, farParts(shape, !o.left), L.offX + o.x, o.y, o.w, o.h);
       }
       ctx.globalAlpha = 1;
     }
     
-    if (!air || air.climbId !== s.climb.id || air.w !== L.fieldW || air.h !== L.h) air = createAmbience(s.climb.id, L.fieldW, L.h);
+    const lf = ensureLife(s);
+    const epos = P(s.ember.x, s.ember.y);
+    lastEmber = { x: epos.x - L.offX, y: epos.y };
+    
+    if (!air || air.climbId !== place || air.w !== L.fieldW || air.h !== L.h) air = createAmbience(place, L.fieldW, L.h);
     for (const m of air.list) {
       ctx.fillStyle = rgb(m.color, m.alpha);
       ctx.beginPath();
       const r = m.size * L.scale;
-      if (m.kind === 'smoke' || m.kind === 'wisp') ctx.ellipse(L.offX + m.x, m.y, r, r * 0.55, 0, 0, Math.PI * 2);
+      if (m.kind === 'smoke' || m.kind === 'wisp') ctx.ellipse(L.offX + m.x + (m.ox || 0), m.y + (m.oy || 0), r, r * 0.55, 0, 0, Math.PI * 2);
       else ctx.arc(L.offX + m.x, m.y, Math.max(1, r * 0.5), 0, Math.PI * 2);
       ctx.fill();
     }
@@ -195,6 +225,11 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
         ctx.stroke();
       }
     }
+
+    
+    
+    drawWindows(lf, camY, time, place, flare, farBoxes);
+    drawLifeAir(lf);
 
     
     const goalY = P(0, s.climb.goal - (s.drop || 0)).y;
@@ -285,9 +320,14 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
       }
       if (l.type === 'bell') {
         
+        
         ctx.fillStyle = '#8a5a1c';
+        ctx.save();
+        ctx.translate(p.x + w / 2, p.y + lh);
+        ctx.rotate(bellAngle(lf.rings.get(l.y), lf.clock, reducedMotion));
         ctx.beginPath();
-        ctx.arc(p.x + w / 2, p.y + lh, 14 * L.scale, 0, Math.PI);
+        ctx.arc(0, 0, 14 * L.scale, 0, Math.PI);
+        ctx.restore();
         ctx.fill();
         ctx.strokeStyle = '#120806';
         ctx.lineWidth = 2;
@@ -359,6 +399,139 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
   }
 
   
+  
+  
+  
+  function drawWindows(lf, camY, time, place, flare = null, farBoxes = []) {
+    const cfg = lf.cfg.windows;
+    if (!cfg) return;
+    const ws = windowsIn(lf, camY, fieldV());
+    if (lastEmber) wakeWindows(lf, ws, lastEmber.y, lf.clock);
+    const glow = glowAt(place, time, reducedMotion);
+    const ww = 10 * L.scale;
+    const wh = 15 * L.scale;
+    const m8 = 8 * L.scale;
+    const blocked = (wx, wy) => farBoxes.some((o) => wx > o.x - m8 && wx < o.x + o.w + m8 && wy > o.y - m8 && wy < o.y + o.h + m8);
+    for (let w of ws) {
+      if (w.y < -30 || w.y > L.h + 30) continue;
+      
+      
+      
+      
+      if (blocked(w.x, w.y)) {
+        const mx = L.fieldW - w.x;
+        if (blocked(mx, w.y)) continue;
+        w = { ...w, x: mx, left: !w.left };
+      }
+      if (flare && Math.hypot(L.offX + w.x - flare.x, w.y - flare.y) < flare.r + 22 * L.scale) continue;
+      const x = L.offX + w.x;
+      const y = w.y;
+      const at = lf.lit.get(w.id);
+      const on = at === undefined ? 0 : reducedMotion ? 1 : Math.min(1, (lf.clock - at) / 0.4);
+      if (on > 0) {
+        const hg = ctx.createRadialGradient(x, y, 0, x, y, 20 * L.scale);
+        hg.addColorStop(0, rgb(cfg.color, 0.24 * on * glow));
+        hg.addColorStop(1, rgb(cfg.color, 0));
+        ctx.fillStyle = hg;
+        ctx.fillRect(x - 20 * L.scale, y - 20 * L.scale, 40 * L.scale, 40 * L.scale);
+      }
+      
+      ctx.fillStyle = on > 0 ? rgb(cfg.color, 0.28 + 0.42 * on * glow) : rgb(cfg.dark, 0.6);
+      ctx.beginPath();
+      ctx.moveTo(x - ww / 2, y + wh / 2);
+      ctx.lineTo(x - ww / 2, y - wh / 2 + ww / 2);
+      ctx.arc(x, y - wh / 2 + ww / 2, ww / 2, Math.PI, 0);
+      ctx.lineTo(x + ww / 2, y + wh / 2);
+      ctx.closePath();
+      ctx.fill();
+      if (on > 0) {
+        ctx.fillStyle = rgb(cfg.dark, 0.5);
+        ctx.fillRect(x - 0.5 * L.scale, y - wh / 2 + 2 * L.scale, 1 * L.scale, wh - 2 * L.scale);
+      }
+      if (!w.lantern) continue;
+      
+      const side = w.left ? 1 : -1;
+      const by = y - wh / 2;
+      const bx0 = x + side * (ww / 2 + 1 * L.scale);
+      const bx1 = x + side * (ww / 2 + 13 * L.scale);
+      ctx.strokeStyle = rgb(cfg.dark, 0.75);
+      ctx.lineWidth = 1.2 * L.scale;
+      ctx.beginPath();
+      ctx.moveTo(bx0, by);
+      ctx.lineTo(bx1, by);
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(bx1, by);
+      ctx.rotate(lanternAngle(lf.kicks.get(w.id), lf.clock, reducedMotion));
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 6 * L.scale);
+      ctx.stroke();
+      
+      const u = L.scale;
+      ctx.fillStyle = rgb(cfg.dark, 0.85);
+      ctx.fillRect(-4.5 * u, 6 * u, 9 * u, 2 * u);
+      ctx.fillStyle = on > 0 ? rgb(lf.cfg.lanterns.color, 0.35 + 0.35 * on * glow) : rgb(cfg.dark, 0.7);
+      ctx.beginPath();
+      ctx.moveTo(-4 * u, 8 * u);
+      ctx.lineTo(4 * u, 8 * u);
+      ctx.lineTo(3 * u, 17 * u);
+      ctx.lineTo(-3 * u, 17 * u);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = rgb(cfg.dark, 0.85);
+      ctx.fillRect(-4 * u, 17 * u, 8 * u, 2 * u);
+      ctx.restore();
+    }
+  }
+
+  
+  function drawLifeAir(lf) {
+    const c = lf.cfg;
+    if (c.ring) {
+      for (const p of lf.dust) {
+        ctx.fillStyle = rgb(c.ring.color, 0.42 * (1 - p.age / p.life));
+        ctx.beginPath();
+        ctx.arc(L.offX + p.x, p.y, p.size * L.scale * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (c.birds) {
+      const b = c.birds;
+      ctx.strokeStyle = rgb(b.color, 0.8);
+      ctx.lineWidth = 2 * L.scale;
+      ctx.lineCap = 'round';
+      for (const f of lf.flocks) {
+        for (const bd of f.birds) {
+          const x = L.offX + f.x + bd.dx;
+          const y = birdY(lf, f, bd);
+          const s = b.size * L.scale;
+          const up = reducedMotion ? 0.6 : Math.sin(f.age * b.flap + bd.ph);
+          ctx.beginPath();
+          ctx.moveTo(x - s, y - s * 0.7 * up);
+          ctx.quadraticCurveTo(x - s * 0.4, y - s * 0.2, x, y);
+          ctx.quadraticCurveTo(x + s * 0.4, y - s * 0.2, x + s, y - s * 0.7 * up);
+          ctx.stroke();
+        }
+      }
+      ctx.lineCap = 'butt';
+    }
+    if (c.rubble) {
+      ctx.fillStyle = rgb(c.rubble.color, 0.5);
+      for (const p of lf.rubble) {
+        ctx.beginPath();
+        p.pts.forEach((k, i) => {
+          const a = p.rot + (i / p.pts.length) * Math.PI * 2;
+          const px = L.offX + p.x + Math.cos(a) * p.size * k;
+          const py = p.y + Math.sin(a) * p.size * k;
+          if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+
   function drawEmberOf(s, P) {
     const e = s.ember;
     const ep = P(e.x, e.y);
@@ -384,25 +557,181 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
       ctx.fillStyle = glow;
       ctx.fillRect(ep.x - glowR, ep.y - glowR, glowR * 2, glowR * 2);
       const r = EMBER_R * L.scale;
+      
+      
+      
+      
+      const sp = Math.hypot(e.vx, e.vy) || 1;
+      
+      const ang = Math.atan2(e.vx / sp, e.vy / sp);
+      const hot = Math.min(1, e.heat / 4);
+      const fast = Math.min(1, sp / 700);
+      const fl = (k) => (reducedMotion ? 1 : 0.82 + 0.18 * Math.sin(frameTime * (15 + k * 6) + k * 2.3));
+      const tongue = (x0, w, len, wob, fill) => {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.moveTo(x0 + w, 0);
+        ctx.arc(x0, 0, w, 0, Math.PI, true);
+        ctx.quadraticCurveTo(x0 - w * 0.95, len * 0.55, x0 + wob, w + len);
+        ctx.quadraticCurveTo(x0 + w * 0.95, len * 0.55, x0 + w, 0);
+        ctx.fill();
+      };
       ctx.save();
       ctx.translate(ep.x, ep.y);
       ctx.scale(1 + squash * 0.25, 1 - squash * 0.2);
-      ctx.fillStyle = rgb(col);
-      ctx.strokeStyle = '#1a0804';
-      ctx.lineWidth = 2.5;
+      ctx.rotate(ang);
+      const tail = r * (1.3 + fast * 1.2 + hot * 1.2);
+      const wob = (k) => (reducedMotion ? 0 : Math.sin(frameTime * (9 + k * 4) + k) * r * 0.35);
+      tongue(-r * 0.55, r * 0.55, tail * 0.75 * fl(1), wob(1) - r * 0.2, rgb([230, 70, 20], 0.75));
+      tongue(r * 0.55, r * 0.55, tail * 0.7 * fl(2), wob(2) + r * 0.2, rgb([230, 70, 20], 0.75));
+      const bg = ctx.createLinearGradient(0, -r, 0, r + tail);
+      bg.addColorStop(0, rgb([255, 226, 140]));
+      
+      bg.addColorStop(0.3, rgb(col));
+      bg.addColorStop(0.55, rgb([220, 60, 14], 0.75));
+      bg.addColorStop(1, rgb([140, 20, 6], 0));
+      tongue(0, r, tail * fl(0), wob(0), bg);
+      ctx.strokeStyle = 'rgba(70,10,2,0.9)';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(0, 0, r, 0, Math.PI, true);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      
+      const cr = r * (0.48 + hot * 0.2);
+      const cg = ctx.createRadialGradient(0, -r * 0.15, 0, 0, -r * 0.15, cr);
+      cg.addColorStop(0, '#ffffff');
+      cg.addColorStop(0.6, 'rgba(255,248,210,0.95)');
+      cg.addColorStop(1, 'rgba(255,214,107,0)');
+      ctx.fillStyle = cg;
       ctx.beginPath();
-      ctx.arc(-r * 0.3, -r * 0.35, r * 0.32, 0, Math.PI * 2);
+      ctx.arc(0, -r * 0.15, cr, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
   }
 
-  return { resize, draw, tick, onEvents, reset, get layout() { return L; } };
+  
+  
+  
+  function drawDawn(t, { reduced = reducedMotion, veil = 0, sun = true } = {}) {
+    const d = dawnAt(t, reduced);
+    const { w, h } = L;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, rgb(mix3(DAWN_NIGHT_TOP, DAWN_ROSE_TOP, DAWN_GOLD_TOP, d.k)));
+    sky.addColorStop(1, rgb(mix3(DAWN_NIGHT_LOW, DAWN_ROSE_LOW, DAWN_GOLD_LOW, d.k)));
+    ctx.fillStyle = sky;
+    ctx.fillRect(-20, -20, w + 40, h + 40);
+    const cx = w / 2;
+    const sr = d.sunR(w, h);
+    const sy = d.sunY(h);
+    
+    
+    if (sun && d.rays > 0) {
+      ctx.save();
+      ctx.translate(cx, sy);
+      ctx.rotate(d.spin);
+      ctx.fillStyle = `rgba(255,236,170,${0.22 * d.rays})`;
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        ctx.beginPath();
+        ctx.moveTo(-sr * 0.18, 0);
+        ctx.lineTo(sr * 0.18, 0);
+        ctx.lineTo(0, -Math.max(w, h));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (sun) {
+      const halo = ctx.createRadialGradient(cx, sy, sr * 0.6, cx, sy, sr * 2.6);
+      halo.addColorStop(0, `rgba(255,214,120,${0.55 * d.k + 0.2})`);
+      halo.addColorStop(1, 'rgba(255,214,120,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(cx - sr * 2.6, sy - sr * 2.6, sr * 5.2, sr * 5.2);
+      ctx.fillStyle = '#ffe9a8';
+      ctx.strokeStyle = '#7a3a10';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    
+    
+    const lidY = d.sunY(h, 1);
+    if (d.core > 0) {
+      const ey = h * 0.62 + (lidY - h * 0.62) * d.ember;
+      const er = EMBER_R * L.scale * (1.2 + d.ember * 0.8);
+      const g = ctx.createRadialGradient(cx, ey, 0, cx, ey, er * 4);
+      g.addColorStop(0, `rgba(255,250,225,${0.9 * d.core})`);
+      g.addColorStop(1, 'rgba(255,250,225,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - er * 4, ey - er * 4, er * 8, er * 8);
+      ctx.fillStyle = `rgba(255,255,255,${d.core})`;
+      ctx.beginPath();
+      ctx.arc(cx, ey, er, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    
+    
+    const lidH = h * 0.13;
+    const pr = lidH * 0.78;
+    for (const side of [-1, 1]) {
+      const edge = cx + side * (d.gap * w * 0.62 + pr * 0.4);
+      const puffs = [];
+      for (let n = 0, x = edge; side < 0 ? x > -pr * 2 : x < w + pr * 2; n++, x += side * pr * 1.1) {
+        const wob = 0.85 + ((n * 7) % 4) * 0.07;
+        puffs.push({ x, y: lidY - lidH * 0.38, r: pr * wob, inner: n === 0 });
+        puffs.push({ x: x + side * pr * 0.55, y: lidY + lidH * 0.4, r: pr * (1.02 - (wob - 0.85)), inner: n === 0 });
+      }
+      
+      
+      const lit = Math.min(1, d.gap * 3);
+      if (lit > 0) {
+        ctx.fillStyle = `rgba(255,214,130,${0.85 * lit})`;
+        for (const p of puffs) if (p.inner) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+      }
+      ctx.fillStyle = rgb(mix3([86, 56, 104], [124, 58, 100], [214, 140, 104], d.k));
+      for (const p of puffs) {
+        ctx.beginPath();
+        ctx.arc(p.x + (p.inner && lit > 0 ? side * 4 : 0), p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    
+    ctx.fillStyle = rgb(mixRgb([18, 10, 22], [92, 46, 30], d.k));
+    ctx.beginPath();
+    ctx.moveTo(-20, h + 20);
+    ctx.lineTo(-20, h * 0.8);
+    ctx.quadraticCurveTo(w * 0.25, h * 0.72, w * 0.5, h * 0.79);
+    ctx.quadraticCurveTo(w * 0.75, h * 0.7, w + 20, h * 0.78);
+    ctx.lineTo(w + 20, h + 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = rgb(mixRgb([10, 6, 12], [60, 26, 18], d.k));
+    const roofW = Math.max(28, w / 11);
+    for (let i = 0, x = -6; x < w + roofW; i++, x += roofW) {
+      const rh = h * (0.08 + ((i * 37) % 5) * 0.015);
+      ctx.beginPath();
+      ctx.moveTo(x, h + 20);
+      ctx.lineTo(x, h - rh);
+      ctx.lineTo(x + roofW / 2, h - rh - roofW * 0.45);
+      ctx.lineTo(x + roofW, h - rh);
+      ctx.lineTo(x + roofW, h + 20);
+      ctx.closePath();
+      ctx.fill();
+    }
+    if (veil > 0) {
+      ctx.fillStyle = `rgba(48,18,6,${veil})`; 
+      ctx.fillRect(-20, -20, w + 40, h + 40);
+    }
+  }
+
+  
+  
+  const setReducedMotion = (v) => { reducedMotion = !!v; };
+  return { resize, draw, drawDawn, tick, onEvents, reset, setReducedMotion, get reduced() { return reducedMotion; }, get layout() { return L; } };
 }
 
 
@@ -472,4 +801,37 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
+}
+
+
+export const DAWN_S = 4;
+const DAWN_NIGHT_TOP = [28, 16, 48];
+const DAWN_NIGHT_LOW = [70, 36, 86];
+const DAWN_GOLD_TOP = [244, 170, 92];
+const DAWN_GOLD_LOW = [255, 228, 160];
+const mixRgb = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+
+
+export const DAWN_ROSE_TOP = [150, 64, 112];
+export const DAWN_ROSE_LOW = [240, 128, 122];
+export const mix3 = (a, m, b, k) => (k < 0.5 ? mixRgb(a, m, k * 2) : mixRgb(m, b, k * 2 - 1));
+const ease = (x) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
+
+
+
+export function dawnAt(t, reduced = false) {
+  const x = reduced ? DAWN_S : Math.max(0, t);
+  const k = ease(x / DAWN_S);
+  return {
+    k,
+    sun: k,
+    ember: ease(x / (DAWN_S * 0.3)),
+    core: 1 - ease((x - DAWN_S * 0.7) / (DAWN_S * 0.3)),
+    gap: ease((x - 0.9) / (DAWN_S * 0.55)),
+    rays: ease((x - DAWN_S * 0.5) / (DAWN_S * 0.5)),
+    spin: reduced ? 0 : x * 0.05,
+    sunR: (w, h) => Math.min(w, h) * 0.13,
+    
+    sunY: (h, at = k) => h * 1.05 + (h * 0.36 - h * 1.05) * at,
+  };
 }

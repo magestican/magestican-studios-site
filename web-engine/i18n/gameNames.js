@@ -113,6 +113,7 @@ export const GAME_NAMES = Object.freeze({
   
   
   'scribble-slurp': { en: 'Scribble Slurp', es: 'Scribble Slurp: Juego de dibujar', pt: 'Scribble Slurp: Jogo de desenhar', tl: 'Scribble Slurp: Laro ng Pagguhit', ja: 'Scribble Slurp お絵かきゲーム', ko: 'Scribble Slurp 그림 그리기 게임', id: 'Scribble Slurp: Game Menggambar', vi: 'Scribble Slurp: Trò chơi vẽ tranh' },
+  emberrise: { en: 'Emberrise', es: 'Emberrise: Juego de plataformas', pt: 'Emberrise: Jogo de plataforma', tl: 'Emberrise: Laro ng Pag-akyat', ja: 'Emberrise 登りアクションゲーム', ko: 'Emberrise 오르기 플랫폼 게임', id: 'Emberrise: Game Platformer Memanjat', vi: 'Emberrise: Trò chơi leo tháp' },
   glassbreak: { en: 'Emberpane', es: 'Emberpane: Rompe ladrillos', pt: 'Emberpane: Quebra-tijolos', tl: 'Emberpane: Laro ng Pagbasag ng Laryo', ja: 'Emberpane ブロック崩し', ko: 'Emberpane 벽돌깨기', id: 'Emberpane: Game Pemecah Bata', vi: 'Emberpane: Trò chơi phá gạch' },
   'tiny-throttle': { en: 'Tiny Throttle', es: 'Tiny Throttle: Carreras de coches RC', pt: 'Tiny Throttle: Corrida de carrinhos RC', tl: 'Tiny Throttle: Karera ng RC na Kotse', ja: 'Tiny Throttle ラジコンレース', ko: 'Tiny Throttle RC카 레이싱', id: 'Tiny Throttle: Balap Mobil RC', vi: 'Tiny Throttle: Đua xe điều khiển' },
   

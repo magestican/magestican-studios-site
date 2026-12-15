@@ -17,6 +17,7 @@ export const MAX_NEWS = 12;
 export const MAX_TITLE = 90;
 
 export const NEWS = Object.freeze([
+  { at: '2026-12-16', game: 'emberrise', page: 'emberrise.html', title: 'Emberrise is here, bounce a living ember up a falling city before the Dusk catches it' },
   { at: '2026-12-15', game: 'scribble-slurp', page: 'scribble-slurp.html', title: 'Scribble Slurp is here, everyone paints a secret picture and then slurps up the others' },
   { at: '2026-12-15', game: 'mossbeard', page: 'lullabough.html', title: 'Lullabough now has a garden outside the burrow, and every spell shows where it lands' },
   { at: '2026-12-14', title: 'Guesswise, Combword, Groupseek and Gridseek now each have their own page, music and title' },
@@ -28,5 +29,4 @@ export const NEWS = Object.freeze([
   { at: '2026-11-19', game: 'tiny-throttle', page: 'tiny-throttle.html', title: 'Tiny Throttle is here, a toy car race round a giant kitchen' },
   { at: '2026-11-17', game: 'flipwake', page: 'flipwake.html', title: 'Flipwake is here, a shooter where your ship flips colour to swallow bullets' },
   { at: '2026-11-10', game: 'abc-jam', page: 'abc-jam.html', title: 'ABC Jam is here, where every letter a child presses plays the next note of a song' },
-  { at: '2026-11-06', game: 'clashwell', page: 'clashwell.html', title: 'Clashwell is here, a falling-gem duel where every stack lands a punch' },
 ].map((n) => Object.freeze(n)));
