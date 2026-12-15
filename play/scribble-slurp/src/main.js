@@ -933,6 +933,13 @@ function drawSlurpy(sl, s, img) {
   const faceLeft = slurpyFaceLeft(x - view.x, pageW, w, sl.tx - sl.x, slurpyFacing.get(sl.seat));
   slurpyFacing.set(sl.seat, faceLeft);
   const p = slurpyPlace(x, y, r, faceLeft);
+  
+  
+  
+  const r0 = r / pulse;
+  sl.bodyR = r0 / view.s;
+  sl.bodyDx = (p.cx - x) * (r0 / r) / view.s;
+  sl.bodyDy = (p.cy - y) * (r0 / r) / view.s;
   if (!sl.ghost) drawSuction(sl, x, y, r, b.shades[1]);
   if (sl.seat === me && !sl.ghost) mouthRing(x, y, mouthOf(sl) * view.s, pulse > 1, b.shades[1]);
   ctx.save();

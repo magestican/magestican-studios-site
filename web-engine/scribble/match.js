@@ -189,6 +189,67 @@ function checkEnd(m) {
   if (left.length === 0) return finish(m, mostPaint(m.lastCounts), 'last');
 }
 
+
+
+
+
+
+
+
+export const SLURPY_AIR = 1.5; 
+
+function bodyOf(s) {
+  return {
+    x: s.x + (s.bodyDx || 0),
+    y: s.y + (s.bodyDy || 0),
+    r: s.bodyR > 0 ? s.bodyR : SLURP_R * (s.size || 1),
+  };
+}
+
+
+export function slurpySpacing(m, a, b) {
+  return SLURPY_AIR * (bodyOf(a).r + bodyOf(b).r);
+}
+
+
+export function slurpyGap(a, b) {
+  const p = bodyOf(a);
+  const q = bodyOf(b);
+  return Math.hypot(q.x - p.x, q.y - p.y);
+}
+
+function keepSlurpiesApart(m) {
+  const L = m.slurpies;
+  const { w, h } = pageSize(m.page.n, m.page.shape);
+  for (let a = 0; a < L.length; a++) {
+    for (let b = a + 1; b < L.length; b++) {
+      const p = L[a];
+      const q = L[b];
+      const want = slurpySpacing(m, p, q);
+      const bp = bodyOf(p);
+      const bq = bodyOf(q);
+      let dx = bq.x - bp.x;
+      let dy = bq.y - bp.y;
+      let d = Math.hypot(dx, dy);
+      if (d >= want) continue;
+      if (d < 0.01) { dx = q.seat > p.seat ? 1 : -1; dy = 0; d = 1; }
+      const push = (want - d) / 2 + 0.01;
+      p.x -= (dx / d) * push;
+      p.y -= (dy / d) * push;
+      q.x += (dx / d) * push;
+      q.y += (dy / d) * push;
+      
+      
+      for (const s of [p, q]) {
+        const bx = s.bodyDx || 0;
+        const by = s.bodyDy || 0;
+        s.x = Math.min(w, w - bx, Math.max(0, -bx, s.x));
+        s.y = Math.min(h, h - by, Math.max(0, -by, s.y));
+      }
+    }
+  }
+}
+
 function moveSlurpy(m, s, dt) {
   if (s.refill > 0) s.refill = Math.max(0, s.refill - dt);
   if (s.hiccup > 0) {
@@ -233,6 +294,7 @@ export function step(m, dt) {
   } else if (m.phase === 'slurp') {
     m.lastCounts.set(m.page.counts);
     for (const s of m.slurpies) moveSlurpy(m, s, dt);
+    for (let k = 0; k < 6; k++) keepSlurpiesApart(m);
     checkEnd(m);
     if (m.phase === 'slurp') {
       m.left -= dt;
