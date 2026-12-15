@@ -11,7 +11,7 @@
 
 import { CELL, COLS_PER_PIECE, PIECE_H, PIECE_W, pageSize, pickShape } from '../../../web-engine/scribble/layout.js';
 import { BLOT, cellCentre, createPage, paintStroke, rubStroke } from '../../../web-engine/scribble/paint.js';
-import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, TWISTS, aim, createMatch, dealTwist, gulp, holdClock, mouthOf, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
+import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, TWISTS, aim, canTurn, createMatch, dealTwist, gulp, holdClock, mouthOf, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
 import { DROP_SEC, PRESS_SEC, bodyRadius, lungePulse, pickDrops } from './feel.js';
 import { HABITS, botFinishDrawing, botTick, createBot } from '../../../web-engine/scribble/bot.js';
 import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scribble/smudgies.js';
@@ -930,7 +930,13 @@ function drawSlurpy(sl, s, img) {
   
   const w = (2 * r) / SLURPY_ART.body;
   const pageW = pageSize(match.page.n, match.page.shape).w * view.s;
-  const faceLeft = slurpyFaceLeft(x - view.x, pageW, w, sl.tx - sl.x, slurpyFacing.get(sl.seat));
+  const was = slurpyFacing.get(sl.seat);
+  let faceLeft = slurpyFaceLeft(x - view.x, pageW, w, sl.tx - sl.x, was);
+  if (was !== undefined && faceLeft !== was) {
+    
+    const t = slurpyPlace(x, y, r / pulse, faceLeft);
+    if (!canTurn(match, sl, (t.cx - x) / view.s, (t.cy - y) / view.s)) faceLeft = was;
+  }
   slurpyFacing.set(sl.seat, faceLeft);
   const p = slurpyPlace(x, y, r, faceLeft);
   

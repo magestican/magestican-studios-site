@@ -218,6 +218,18 @@ export function slurpyGap(a, b) {
   return Math.hypot(q.x - p.x, q.y - p.y);
 }
 
+
+
+
+
+
+
+
+export function canTurn(m, s, dx, dy) {
+  const moved = { ...s, bodyDx: dx, bodyDy: dy };
+  return m.slurpies.every((o) => o === s || !(o.bodyR > 0) || slurpyGap(moved, o) >= slurpySpacing(m, moved, o));
+}
+
 function keepSlurpiesApart(m) {
   const L = m.slurpies;
   const { w, h } = pageSize(m.page.n, m.page.shape);
