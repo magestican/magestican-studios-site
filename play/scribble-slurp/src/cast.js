@@ -17,10 +17,42 @@ export const CAST = Object.freeze({
   bo: 'bristle_bo.webp',
   rosa: 'bristle_rosa.webp',
   granny: 'granny_gesso.webp',
-  slurpyRed: 'slurpy_red.webp',
   slurpyMint: 'slurpy_mint.webp',
+  slurpyRed: 'slurpy_red.webp',
+  slurpyBlue: 'slurpy_blue.webp',
+  slurpyYellow: 'slurpy_yellow.webp',
+  slurpyPurple: 'slurpy_purple.webp',
+  slurpyOrange: 'slurpy_orange.webp',
+  slurpyTeal: 'slurpy_teal.webp',
+  slurpyPink: 'slurpy_pink.webp',
+  slurpyGreen: 'slurpy_green.webp',
+  slurpySky: 'slurpy_sky.webp',
+  slurpyLilac: 'slurpy_lilac.webp',
+  slurpyBrown: 'slurpy_brown.webp',
   smudgie: 'smudgie.webp',
 });
+
+
+
+
+export const SLURPY_SEATS = Object.freeze(['slurpyMint', 'slurpyRed', 'slurpyBlue', 'slurpyYellow', 'slurpyPurple',
+  'slurpyOrange', 'slurpyTeal', 'slurpyPink', 'slurpyGreen', 'slurpySky', 'slurpyLilac', 'slurpyBrown']);
+
+
+
+
+
+
+export function slurpyArt(cast, seats) {
+  const out = new Map();
+  for (const seat of seats) {
+    const name = SLURPY_SEATS[seat];
+    const img = name ? cast.get(name) : null;
+    if (!img) return null;
+    out.set(seat, img);
+  }
+  return out;
+}
 
 
 

@@ -24,8 +24,13 @@ export const BLOT_GAP = 1.4;
 export const BLOT_R = 9;
 export const TAP_R = 34; 
 
-export function createSmudgies(seed = 1) {
-  return { list: [], nextId: 1, t: 0, spawnIn: SPAWN_FIRST, rand: rng(seed), popped: 0 };
+
+
+
+
+
+export function createSmudgies(seed = 1, { origin = null } = {}) {
+  return { list: [], nextId: 1, t: 0, spawnIn: SPAWN_FIRST, rand: rng(seed), popped: 0, origin };
 }
 
 function nearestPaintLocal(grid, cols, cell, x, y) {
@@ -54,7 +59,9 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
   if (sm.spawnIn <= 0 && hasPaint && sm.list.length < max) {
     const gap = Math.max(SPAWN_GAP_MIN, SPAWN_GAP_START - sm.t / 30);
     sm.spawnIn = gap * (0.85 + sm.rand() * 0.3);
-    const s = { id: sm.nextId++, x: PIECE_W * (0.15 + sm.rand() * 0.7), y: PIECE_H + 10, sit: 0, blotIn: BLOT_DELAY };
+    const o = sm.origin;
+    const x = o ? o.x + (sm.rand() - 0.5) * 16 : PIECE_W * (0.15 + sm.rand() * 0.7);
+    const s = { id: sm.nextId++, x, y: o ? o.y : PIECE_H + 10, sit: 0, blotIn: BLOT_DELAY };
     sm.list.push(s);
     events.push({ type: 'spawn', id: s.id, x: s.x, y: s.y });
   } else if (sm.spawnIn <= 0) {
@@ -63,7 +70,14 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
   const grid = page.grids[0];
   for (const s of sm.list) {
     const t = nearestPaintLocal(grid, cols, cell, s.x, s.y);
-    if (!t) { s.y = Math.min(PIECE_H + 10, s.y + WALK * dt); continue; }
+    if (!t) {
+      if (!sm.origin) { s.y = Math.min(PIECE_H + 10, s.y + WALK * dt); continue; }
+      const hx = sm.origin.x - s.x;
+      const hy = sm.origin.y - s.y;
+      const hd = Math.hypot(hx, hy);
+      if (hd > 1) { const st = Math.min(hd, WALK * dt); s.x += (hx / hd) * st; s.y += (hy / hd) * st; }
+      continue;
+    }
     const dx = t.x - s.x;
     const dy = t.y - s.y;
     const d = Math.hypot(dx, dy);

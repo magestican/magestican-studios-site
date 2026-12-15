@@ -17,7 +17,7 @@ import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scri
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
 import { BRISTLES } from './bristles.js';
-import { figureSize, hideIfBroken, loadCast } from './cast.js';
+import { SLURPY_SEATS, figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -44,7 +44,7 @@ const PAPER = '#fffdf6';
 const BLOT_INK = '#5d5a6b';
 const DT = 1 / 60;
 
-const castArt = loadCast(new URL('../assets/cast/', import.meta.url), ['smudgie']);
+const castArt = loadCast(new URL('../assets/cast/', import.meta.url), ['smudgie', ...SLURPY_SEATS]);
 for (const img of document.querySelectorAll('img.cast')) hideIfBroken(img);
 
 const $ = (id) => document.getElementById(id);
@@ -838,7 +838,7 @@ function drawLines(seat, x, y, w, k) {
   ctx.restore();
 }
 
-function drawSlurpy(sl, s) {
+function drawSlurpy(sl, s, img) {
   const b = BRISTLES[sl.seat];
   const x = view.x + sl.x * view.s;
   const y = view.y + sl.y * view.s;
@@ -846,6 +846,11 @@ function drawSlurpy(sl, s) {
   const r = SLURP_R * view.s * grow;
   ctx.save();
   ctx.globalAlpha = sl.ghost ? 0.4 : 1;
+  if (img) {
+    drawSlurpyArt(sl, img, x, y, r);
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = b.shades[0];
   ctx.strokeStyle = sl.seat === me ? '#3a2a1c' : b.shades[1];
   ctx.lineWidth = sl.seat === me ? 4 : 2.5;
@@ -876,6 +881,34 @@ function drawSlurpy(sl, s) {
   }
   ctx.restore();
   void s;
+}
+
+
+
+const slurpyFacing = new Map(); 
+function drawSlurpyArt(sl, img, x, y, r) {
+  const w = (2 * r) / 0.58;
+  const h = w * (img.naturalHeight / img.naturalWidth);
+  const dx = sl.tx - sl.x;
+  if (Math.abs(dx) > 0.5) slurpyFacing.set(sl.seat, dx < 0); 
+  const left = slurpyFacing.get(sl.seat) === true;
+  ctx.save();
+  ctx.translate(x, y);
+  if (left) ctx.scale(-1, 1);
+  ctx.drawImage(img, -w * 0.43, -h * 0.42, w, h);
+  ctx.restore();
+  if (sl.seat === me) slurpyMineMark(x, y - h * 0.42);
+}
+
+function slurpyMineMark(x, top) {
+  
+  ctx.fillStyle = '#3a2a1c';
+  ctx.beginPath();
+  ctx.moveTo(x - 8, top - 16);
+  ctx.lineTo(x + 8, top - 16);
+  ctx.lineTo(x, top - 6);
+  ctx.closePath();
+  ctx.fill();
 }
 
 function drawFx(dt) {
@@ -995,7 +1028,11 @@ function render(now, dt) {
     
     if (match.phase === 'bell') drawLines(r.seat, x, y, w, k);
   }
-  if (match.phase === 'slurp' || match.phase === 'done') for (const sl of match.slurpies) drawSlurpy(sl, f.s);
+  if (match.phase === 'slurp' || match.phase === 'done') {
+    
+    const art = slurpyArt(castArt, match.slurpies.map((sl) => sl.seat));
+    for (const sl of match.slurpies) drawSlurpy(sl, f.s, art && art.get(sl.seat));
+  }
   drawFx(dt);
 }
 
