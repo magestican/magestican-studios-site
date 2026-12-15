@@ -18,7 +18,7 @@ import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scri
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
 import { BRISTLES } from './bristles.js';
-import { MINE, drawOrder, slurpyLook, youTabPlace } from './mine.js';
+import { MINE, bigPageFit, bigPageMark, boardTabShows, drawOrder, slurpyLook } from './mine.js';
 import { SLURPY_SEATS, figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
@@ -68,6 +68,7 @@ let last = 0;
 let bellAt = 0;
 let fx = []; 
 let lastPhase = ''; 
+let myPill = null; 
 let me = 0; 
 
 
@@ -990,9 +991,9 @@ function youPill(box, side, tip) {
 
 function slurpyMineMark(x, top) {
   const box = { x: x - 19, y: top - 8 - 19, w: 38, h: 19 };
+  myPill = box;
   youPill(box, 'down', { x, y: top - 2 });
 }
-
 
 
 
@@ -1002,6 +1003,12 @@ function drawMyPieceMark(rects, f) {
   if (i < 0) return;
   const p = px[i];
   ctx.save();
+  
+  
+  ctx.beginPath();
+  ctx.rect(0, 0, innerWidth, innerHeight);
+  for (let j = 0; j < px.length; j++) if (j !== i) ctx.rect(px[j].x, px[j].y, px[j].w, px[j].h);
+  ctx.clip('evenodd');
   ctx.lineWidth = 4;
   ctx.strokeStyle = MINE.rim;
   ctx.strokeRect(p.x - 5, p.y - 5, p.w + 10, p.h + 10);
@@ -1009,21 +1016,13 @@ function drawMyPieceMark(rects, f) {
   ctx.strokeStyle = MINE.halo;
   ctx.strokeRect(p.x - 1.5, p.y - 1.5, p.w + 3, p.h + 3);
   ctx.restore();
-  const tab = { w: 32, h: 17 };
-  const a = boardArea();
-  const bounds = { x: 0, y: a.y, w: innerWidth, h: a.h };
-  const grown = px.map((q) => ({ x: q.x - 7, y: q.y - 7, w: q.w + 14, h: q.h + 14 }));
-  const place = youTabPlace(i, grown, bounds, tab, 3);
-  if (!place) return;
-  const box = { x: place.x, y: place.y, w: tab.w, h: tab.h };
-  const mid = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
-  const side = { above: 'down', 'page-top': 'down', below: 'up', 'page-bottom': 'up', left: 'right', 'page-left': 'right', right: 'left', 'page-right': 'left' }[place.side];
-  const tip =
-    side === 'down' ? { x: mid.x, y: box.y + box.h + 6 }
-    : side === 'up' ? { x: mid.x, y: box.y - 6 }
-    : side === 'right' ? { x: box.x + box.w + 6, y: mid.y }
-    : { x: box.x - 6, y: mid.y };
-  youPill(box, side, tip);
+}
+
+
+
+function drawMyTab(rects, f) {
+  const m = bigPageMark(me, rects, f, boardArea(), innerWidth);
+  if (m && boardTabShows(m.box, match.phase === 'slurp' || match.phase === 'done' ? myPill : null)) youPill(m.box, m.side, m.tip);
 }
 
 function drawFx(dt) {
@@ -1188,7 +1187,7 @@ function render(now, dt) {
   }
   
   const size = pageSize(match.page.n, match.page.shape);
-  const f = fitRect(size.w, size.h);
+  const f = bigPageFit(boardArea(), size); 
   view = f;
   ctx.fillStyle = '#efe4cc';
   ctx.fillRect(f.x, f.y, size.w * f.s, size.h * f.s);
@@ -1223,8 +1222,10 @@ function render(now, dt) {
     const art = slurpyArt(castArt, match.slurpies.map((sl) => sl.seat));
     
     const order = drawOrder(match.slurpies, me);
+    myPill = null;
     for (const sl of order) drawSlurpy(sl, f.s, art && art.get(sl.seat));
   }
+  drawMyTab(match.page.rects, f); 
   drawFx(dt);
 }
 

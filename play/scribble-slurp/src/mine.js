@@ -63,3 +63,45 @@ export function youTabPlace(me, pieces, canvas, tab, gap = 4) {
   }
   return null;
 }
+
+
+
+
+export const YOU_TAB = Object.freeze({ w: 32, h: 17, gap: 3, frame: 7, gutter: 16 });
+const TAB_BAND = YOU_TAB.h + YOU_TAB.gap + YOU_TAB.frame + 2;
+
+
+export function bigPageFit(area, size) {
+  const h = area.h - TAB_BAND;
+  const s = Math.min(area.w / size.w, h / size.h);
+  return { s, x: area.x + (area.w - size.w * s) / 2, y: area.y + TAB_BAND + (h - size.h * s) / 2 };
+}
+
+
+
+
+
+export function bigPageMark(me, rects, f, area, screenW) {
+  const i = rects.findIndex((r) => r.seat === me);
+  if (i < 0) return null;
+  const T = YOU_TAB;
+  const grown = rects.map((r) => ({ x: f.x + r.x * f.s - T.frame, y: f.y + r.y * f.s - T.frame, w: r.w * f.s + 2 * T.frame, h: r.h * f.s + 2 * T.frame }));
+  const bounds = { x: T.gutter, y: area.y, w: screenW - 2 * T.gutter, h: area.h };
+  const place = youTabPlace(i, grown, bounds, T, T.gap);
+  if (!place) return null;
+  const box = { x: place.x, y: place.y, w: T.w, h: T.h };
+  const mid = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  const side = { above: 'down', 'page-top': 'down', below: 'up', 'page-bottom': 'up', left: 'right', 'page-left': 'right', right: 'left', 'page-right': 'left' }[place.side];
+  const tip =
+    side === 'down' ? { x: mid.x, y: box.y + box.h + 6 }
+    : side === 'up' ? { x: mid.x, y: box.y - 6 }
+    : side === 'right' ? { x: box.x + box.w + 6, y: mid.y }
+    : { x: box.x - 6, y: mid.y };
+  return { box, side, tip };
+}
+
+
+export function boardTabShows(tab, pill, margin = 8) {
+  if (!pill) return true;
+  return !(tab.x - margin < pill.x + pill.w && pill.x < tab.x + tab.w + margin && tab.y - margin < pill.y + pill.h && pill.y < tab.y + tab.h + margin);
+}
