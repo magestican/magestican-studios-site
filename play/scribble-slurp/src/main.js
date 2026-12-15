@@ -925,7 +925,7 @@ function drawSlurpy(sl, s, img) {
   const grow = 1 + 0.35 * Math.min(1, sl.tummy / TUMMY_CAP);
   const look = slurpyLook(sl.seat, me);
   const pulse = lungePulse(sl.gulpAt ? (performance.now() - sl.gulpAt) / 1000 : -1);
-  const r = bodyRadius(SLURP_R * (sl.size || 1), view.s, grow, look.scale) * pulse; 
+  const r = bodyRadius(SLURP_R, view.s, grow, look.scale, sl.size || 1) * pulse; 
   
   
   const w = (2 * r) / SLURPY_ART.body;

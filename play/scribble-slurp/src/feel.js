@@ -18,8 +18,12 @@ export const PRESS_SEC = 0.3;
 export const DROP_SEC = 0.35;
 
 
-export function bodyRadius(pageR, viewS, grow, scale) {
-  return Math.max(pageR * viewS * grow * BODY_K, MIN_BODY_PX / 2) * scale;
+
+
+
+
+export function bodyRadius(pageR, viewS, grow, scale, size = 1) {
+  return Math.max(pageR * viewS * grow * BODY_K, MIN_BODY_PX / 2) * scale * size;
 }
 
 

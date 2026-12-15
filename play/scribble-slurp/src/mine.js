@@ -130,7 +130,7 @@ function slurpyExtent(r, faceLeft) {
 
 
 export function slurpyReach(s, k = 1) {
-  const r = bodyRadius(SLURP_R * k, s, 1.35, MINE.slurpyScale); 
+  const r = bodyRadius(SLURP_R, s, 1.35, MINE.slurpyScale, k); 
   
   
   const L = slurpyExtent(r, true);
