@@ -48,7 +48,9 @@ const DT = 1 / 60;
 
 
 
-const SMUDGIE_PAINTED = false;
+
+
+const SMUDGIE_PAINTED = true;
 
 const castArt = loadCast(new URL('../assets/cast/', import.meta.url), ['smudgie', ...SLURPY_SEATS]);
 for (const img of document.querySelectorAll('img.cast')) hideIfBroken(img);
@@ -1143,7 +1145,8 @@ function drawSmudgies(t) {
     const art = SMUDGIE_PAINTED ? castArt.get('smudgie') : null;
     if (art) {
       
-      const { w, h } = figureSize(art.naturalWidth, art.naturalHeight, r * 3.4);
+      
+      const { w, h } = figureSize(art.naturalWidth, art.naturalHeight, r * 2.8);
       ctx.save();
       ctx.translate(x, y + r * 1.2);
       ctx.rotate(Math.sin(t * 4 + s.id) * 0.06);

@@ -29,7 +29,7 @@ export const CAST = Object.freeze({
   slurpySky: 'slurpy_sky.webp',
   slurpyLilac: 'slurpy_lilac.webp',
   slurpyBrown: 'slurpy_brown.webp',
-  smudgie: 'smudgie.webp',
+  smudgie: 'smudgie/smudgie.webp',
 });
 
 
