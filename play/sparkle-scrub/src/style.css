@@ -142,6 +142,16 @@ button {
 }
 #hud > * { pointer-events: auto; }
 
+
+
+#hud { gap: 10px; }
+#hud .round { flex: none; width: 48px; height: 48px; }
+#hud .pill { flex: none; height: 48px; padding: 0 12px; font-size: 18px; gap: 4px; }
+@media (max-width: 599px) {
+  #hud #dots { gap: 4px; }
+  #hud #dots i { width: 10px; height: 10px; border-width: 2px; }
+}
+
 #dots {
   display: flex;
   gap: 8px;
@@ -177,6 +187,17 @@ button {
   flex-direction: column;
   align-items: center;
   padding: max(20px, env(safe-area-inset-top)) var(--gut) max(20px, env(safe-area-inset-bottom));
+}
+
+
+.sound-btn { color: var(--ink); }
+.sound-btn .slash { display: none; }
+.sound-btn.off .wave { display: none; }
+.sound-btn.off .slash { display: inline; }
+#title-sound {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: var(--gut);
 }
 
 #title {

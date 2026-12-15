@@ -7,6 +7,18 @@
 
 import { CARTS, CRITTERS, DIRT, thingById } from './things.js';
 import * as S from './scrub.js';
+import { createGameSfx } from '../../shared/audio/gameSfx.js';
+import { createTrackMusic } from '../../shared/audio/trackMusic.js';
+import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
+import { MENU_CUES, MENU_TAKES, MUSIC_LEVEL, MUSIC_TRACKS, RUB_GAP_MS, SFX_TAKES, actFor, createGap, fleeFor, followSound, rubFor } from './sound.js';
+
+
+const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), Object.keys(SFX_TAKES), SFX_TAKES);
+const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES, MENU_TAKES);
+const music = createTrackMusic({ game: 'sparkle-scrub', manifestUrl: new URL('../assets/music/music.json', import.meta.url), trackIds: MUSIC_TRACKS, level: MUSIC_LEVEL });
+const rubGap = createGap(RUB_GAP_MS);
+const fleeGap = createGap(110); 
+const wipeGap = createGap(140);
 
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
@@ -330,6 +342,7 @@ function nextLump() {
   state.lump.x = reduceMotion ? cx : -W * 0.6;
   state.lump.y = cy;
   setPhase('enter');
+  sfx.play('roll');
   if (params.get('cheat') === 'almost' && !state.usedAlmost) { state.usedAlmost = true; cheatAlmost(); }
   updateHud();
 }
@@ -382,12 +395,14 @@ function finishScrub() {
     const v = 140 + Math.random() * 220;
     state.stars.push({ x: sp.x, y: sp.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0, max: 0.9 + Math.random() * 0.5, size: 8 + Math.random() * 10, gold: Math.random() < 0.6 });
   }
+  sfx.play('shine');
   buzz(30);
 }
 
 function startAct() {
   setPhase('act');
   const l = state.lump;
+  sfx.play(actFor(l.thing.act));
   if (l.thing.act === 'shake') {
     
     const n = 14;
@@ -423,7 +438,7 @@ function completeThing() {
   shelfBtn.classList.remove('pop');
   void shelfBtn.offsetWidth;
   shelfBtn.classList.add('pop');
-  if (cartDone) { openShelf(true); return; }
+  if (cartDone) { sfx.play('row'); openShelf(true); return; }
   nextLump();
 }
 
@@ -441,6 +456,7 @@ function wake(c) {
     kind: c.kind, glyph: info.glyph, move: info.move, x: sp.x, y: sp.y, x0: sp.x, y0: sp.y, dir, t: 0,
     size: Math.max(34, box().s * 0.12), alpha: 1, gone: false,
   });
+  if (fleeGap(now)) sfx.play(fleeFor(info.move), 0.95 + Math.random() * 0.1);
   buzz(12);
 }
 
@@ -489,6 +505,8 @@ function puffOf(dirt, x, y, big = false) {
 
 function buzz(ms) {
   if (now - state.lastBuzz < 120) return;
+  
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   state.lastBuzz = now;
   try { navigator.vibrate?.(ms); } catch {  }
 }
@@ -511,11 +529,12 @@ function scrubAt(x, y, px, py) {
   g.globalCompositeOperation = 'source-over';
   l.dirty = true;
   
-  if (Math.random() < 0.35) {
-    const m = readCell(l, b.x, b.y);
-    if (m > 0.1) {
-      addParticle(Math.random() < 0.6 ? sudOf(x, y) : puffOf(l.dirt, x, y));
-    }
+  const m = readCell(l, b.x, b.y);
+  if (m > 0.1 && Math.random() < 0.35) addParticle(Math.random() < 0.6 ? sudOf(x, y) : puffOf(l.dirt, x, y));
+  if (rubGap(now)) {
+    const rate = 0.94 + Math.random() * 0.12;
+    if (m > 0.1) sfx.play(rubFor(l.cart.dirt), rate);
+    else sfx.play('squeak', rate);
   }
   if (l.thing.alive) l.wob = Math.min(1, l.wob + 0.08); 
   if (!state.stroked) state.stroked = true;
@@ -531,7 +550,10 @@ function readCell(l, px, py) {
 function wipeAt(x, y) {
   for (const d of state.drops) {
     if (d.t < d.delay + 0.3) continue;
-    if (Math.hypot(d.tx - x, d.ty - y) < d.r + 34) d.a = Math.max(0, d.a - 0.22);
+    if (Math.hypot(d.tx - x, d.ty - y) < d.r + 34 && d.a > 0) {
+      d.a = Math.max(0, d.a - 0.22);
+      if (wipeGap(now)) sfx.play('wipe', 0.95 + Math.random() * 0.1);
+    }
   }
 }
 
@@ -682,6 +704,7 @@ function cleanCells(l, newly) {
         addParticle({ kind: 'glint', x: sp.x, y: sp.y, r: 9 + Math.random() * 9, life: 0, max: 0.55, vx: 0, vy: 0 });
         state.lastGlint = now;
         glinted = true;
+        sfx.play('glint', 0.9 + Math.random() * 0.25);
         buzz(4);
       }
     }
@@ -1052,7 +1075,7 @@ function openShelf(cartDone = false) {
       slot.className = progress.cleaned[t.id] ? 'slot got' : 'slot';
       slot.setAttribute('aria-label', progress.cleaned[t.id] ? t.name : 'Not found yet');
       slot.textContent = progress.cleaned[t.id] ? t.glyph : '?';
-      slot.addEventListener('click', () => { slot.classList.remove('wiggle'); void slot.offsetWidth; slot.classList.add('wiggle'); });
+      slot.addEventListener('click', () => { ui.play('slot'); slot.classList.remove('wiggle'); void slot.offsetWidth; slot.classList.add('wiggle'); });
       row.appendChild(slot);
     }
     rows.appendChild(row);
@@ -1073,12 +1096,33 @@ function openShelf(cartDone = false) {
   }
 }
 
-$('play-btn').addEventListener('click', startPlay);
-$('title-shelf-btn').addEventListener('click', () => openShelf(false));
-$('shelf-btn').addEventListener('click', () => openShelf(false));
-$('shelf-go').addEventListener('click', startPlay);
-$('home-btn').addEventListener('click', () => showScreen('title'));
-$('shelf-home').addEventListener('click', () => showScreen('title'));
+$('play-btn').addEventListener('click', () => { ui.play('tap'); startPlay(); });
+$('title-shelf-btn').addEventListener('click', () => { ui.play('tap'); openShelf(false); });
+$('shelf-btn').addEventListener('click', () => { ui.play('tap'); openShelf(false); });
+$('shelf-go').addEventListener('click', () => { ui.play('tap'); startPlay(); });
+$('home-btn').addEventListener('click', () => { ui.play('back'); showScreen('title'); });
+$('shelf-home').addEventListener('click', () => { ui.play('back'); showScreen('title'); });
+
+
+function drawSound() {
+  const on = uiSoundOn();
+  for (const b of document.querySelectorAll('.sound-btn')) {
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+    b.classList.toggle('off', !on);
+  }
+}
+for (const b of document.querySelectorAll('.sound-btn')) {
+  b.addEventListener('click', () => {
+    setUiSound(!uiSoundOn());
+    drawSound();
+    ui.play('sound');
+    followSound(music, uiSoundOn());
+  });
+}
+drawSound();
+
+followSound(music, uiSoundOn());
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.screen !== 'title') showScreen('title'); });
 window.addEventListener('resize', layout);
 
