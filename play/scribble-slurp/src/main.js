@@ -43,8 +43,12 @@ function cue(name) {
 const RES = 2; 
 const BRUSHES = [4, 9, 18]; 
 const PAPER = '#fffdf6';
-const BLOT_INK = '#5d5a6b';
+const BLOT_INK = '#66708c'; 
 const DT = 1 / 60;
+
+
+
+const SMUDGIE_PAINTED = false;
 
 const castArt = loadCast(new URL('../assets/cast/', import.meta.url), ['smudgie', ...SLURPY_SEATS]);
 for (const img of document.querySelectorAll('img.cast')) hideIfBroken(img);
@@ -1134,7 +1138,7 @@ function drawSmudgies(t) {
     const y = view.y + s.y * view.s;
     const r = 11 * view.s;
     const bob = Math.sin(t * 8 + s.id) * 2;
-    const art = castArt.get('smudgie');
+    const art = SMUDGIE_PAINTED ? castArt.get('smudgie') : null;
     if (art) {
       
       const { w, h } = figureSize(art.naturalWidth, art.naturalHeight, r * 3.4);
@@ -1145,19 +1149,15 @@ function drawSmudgies(t) {
       ctx.restore();
       continue;
     }
-    ctx.fillStyle = '#211e2c';
+    
+    ctx.fillStyle = '#93a5cf';
     ctx.beginPath();
     ctx.arc(x, y + bob, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#2a2633';
     ctx.beginPath();
-    ctx.arc(x - r * 0.35, y - r * 0.2 + bob, r * 0.28, 0, Math.PI * 2);
-    ctx.arc(x + r * 0.35, y - r * 0.2 + bob, r * 0.28, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#211e2c';
-    ctx.beginPath();
-    ctx.arc(x - r * 0.3, y - r * 0.15 + bob, r * 0.12, 0, Math.PI * 2);
-    ctx.arc(x + r * 0.4, y - r * 0.15 + bob, r * 0.12, 0, Math.PI * 2);
+    ctx.arc(x - r * 0.32, y - r * 0.15 + bob, r * 0.14, 0, Math.PI * 2);
+    ctx.arc(x + r * 0.32, y - r * 0.15 + bob, r * 0.14, 0, Math.PI * 2);
     ctx.fill();
   }
 }
