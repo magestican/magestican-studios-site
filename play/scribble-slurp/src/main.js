@@ -1026,7 +1026,9 @@ function drawMyPieceMark(rects, f) {
 
 function drawMyTab(rects, f) {
   const m = bigPageMark(me, rects, f, boardArea(), innerWidth);
-  if (m && boardTabShows(m.box, match.phase === 'slurp' || match.phase === 'done' ? myPill : null)) youPill(m.box, m.side, m.tip);
+  const r = rects.find((q) => q.seat === me);
+  const piece = r ? { x: f.x + r.x * f.s, y: f.y + r.y * f.s, w: r.w * f.s, h: r.h * f.s } : null;
+  if (m && boardTabShows(m.box, match.phase === 'slurp' || match.phase === 'done' ? myPill : null, 8, piece)) youPill(m.box, m.side, m.tip);
 }
 
 function drawFx(dt) {

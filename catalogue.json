@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "e3e06844-20261215T115547Z",
+ "buildId": "c07c747e-20261215T124422Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1126,6 +1126,39 @@
    "bytes": 71771610
   },
   {
+   "id": "scribble-slurp",
+   "statsId": "scribble-slurp",
+   "title": "Scribble Slurp",
+   "tagline": "Everyone paints a secret picture, then the bell rings and the Slurpies drink everyone else's.",
+   "description": "A drawing game for 2 to 12 painters that runs in your browser: everyone paints a secret picture on one big page, then a bell rings and every painter steers a paint-drinking Slurpy over the other pictures. The last picture with some paint left wins. Play against CPU painters or with friends in a room.",
+   "dir": "play/scribble-slurp",
+   "path": "play/scribble-slurp/index.html",
+   "query": "",
+   "webUrl": "https://magesticanstudios.com/scribble-slurp.html",
+   "orientation": "any",
+   "players": "1-12",
+   "online": true,
+   "offline": false,
+   "cover": "assets/covers/scribble-slurp-16x9.webp",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "shots": [
+    "assets/shots/scribble-slurp/0.webp",
+    "assets/shots/scribble-slurp/1.webp",
+    "assets/shots/scribble-slurp/2.webp"
+   ],
+   "accent": "#3fc79a",
+   "glyph": "scribble-slurp",
+   "pack": "family",
+   "age": 4,
+   "ageNote": null,
+   "order": 37,
+   "addedAt": "2026-12-15",
+   "bytes": 5922184
+  },
+  {
    "id": "farmy-five",
    "statsId": "farmy-five",
    "title": "Guesswise",
@@ -1153,7 +1186,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 38,
+   "order": 39,
    "addedAt": "2026-09-21",
    "bytes": 8613
   },
@@ -1185,7 +1218,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 39,
+   "order": 40,
    "addedAt": "2026-09-21",
    "bytes": 8397
   },
@@ -1217,7 +1250,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 40,
+   "order": 41,
    "addedAt": "2026-09-21",
    "bytes": 8628
   },
@@ -1249,7 +1282,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 41,
+   "order": 42,
    "addedAt": "2026-09-21",
    "bytes": 8585
   }

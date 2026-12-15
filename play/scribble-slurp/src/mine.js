@@ -139,7 +139,11 @@ export function bigPageMark(me, rects, f, area, screenW) {
 }
 
 
-export function boardTabShows(tab, pill, margin = 8) {
+
+
+
+export function boardTabShows(tab, pill, margin = 8, piece = null) {
   if (!pill) return true;
-  return !(tab.x - margin < pill.x + pill.w && pill.x < tab.x + tab.w + margin && tab.y - margin < pill.y + pill.h && pill.y < tab.y + tab.h + margin);
+  const near = (b) => b.x - margin < pill.x + pill.w && pill.x < b.x + b.w + margin && b.y - margin < pill.y + pill.h && pill.y < b.y + b.h + margin;
+  return !(near(tab) || (piece && near(piece)));
 }
