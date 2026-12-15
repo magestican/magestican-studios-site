@@ -11,7 +11,7 @@
 
 import { CELL, COLS_PER_PIECE, PIECE_H, PIECE_W, pageSize, pickShape } from '../../../web-engine/scribble/layout.js';
 import { BLOT, cellCentre, createPage, paintStroke, rubStroke } from '../../../web-engine/scribble/paint.js';
-import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, aim, createMatch, gulp, mouthOf, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
+import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, aim, createMatch, gulp, holdClock, mouthOf, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
 import { DROP_SEC, PRESS_SEC, bodyRadius, lungePulse, pickDrops } from './feel.js';
 import { HABITS, botFinishDrawing, botTick, createBot } from '../../../web-engine/scribble/bot.js';
 import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scribble/smudgies.js';
@@ -304,12 +304,17 @@ function renderSeats() {
 
 function updateHud() {
   const clock = $('clock');
+  
+  const stoppable = mode === 'fair' && !room && match.phase === 'draw';
+  clock.disabled = !stoppable;
+  clock.classList.toggle('stop', stoppable);
+  clock.classList.toggle('held', stoppable && !!match.held);
   if (mode === 'quiet') {
     clock.textContent = quiet.sm.popped ? `${quiet.sm.popped} popped` : 'Paint!';
     return;
   }
   const secs = Math.max(0, Math.ceil(match.left));
-  clock.textContent = match.phase === 'draw' ? `Draw ${secs}` : match.phase === 'slurp' ? `Slurp ${secs}` : match.phase === 'bell' ? 'Ding!' : '';
+  clock.textContent = stoppable && match.held ? 'Stopped! Paint on' : match.phase === 'draw' ? `Draw ${secs}` : match.phase === 'slurp' ? `Slurp ${secs}` : match.phase === 'bell' ? 'Ding!' : '';
   for (const el of $('seats').children) {
     const s = Number(el.dataset.seat);
     el.classList.toggle('out', match.phase !== 'draw' && match.page.counts[s] <= 0);
@@ -550,6 +555,18 @@ $('done-btn').addEventListener('click', () => {
   }
   for (const b of bots) botFinishDrawing(match, b);
   ringNow(match);
+});
+$('clock').addEventListener('click', () => {
+  
+  
+  if (room || !match || match.phase !== 'draw') return;
+  ui.play('toggle');
+  holdClock(match, !match.held);
+  const clock = $('clock');
+  clock.classList.remove('pop');
+  void clock.offsetWidth; 
+  clock.classList.add('pop');
+  updateHud();
 });
 $('home-btn').addEventListener('click', () => { ui.play('back'); leaveRoom(); toTitle(); });
 $('again-btn').addEventListener('click', () => { ui.play('start'); if (room?.role === 'host') hostStartFair(); else startFair(); });

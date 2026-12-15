@@ -198,7 +198,7 @@ function moveSlurpy(m, s, dt) {
 
 export function step(m, dt) {
   if (m.phase === 'draw') {
-    m.left -= dt;
+    if (!m.held || m.left <= 0) m.left -= dt; 
     if (m.left <= 0) ringBell(m);
   } else if (m.phase === 'bell') {
     m.left -= dt;
@@ -215,6 +215,16 @@ export function step(m, dt) {
   const out = m.events;
   m.events = [];
   return out;
+}
+
+
+
+
+
+
+export function holdClock(m, on) {
+  m.held = m.phase === 'draw' && !!on;
+  return m.held;
 }
 
 
