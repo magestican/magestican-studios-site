@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "19841ebc-20261215T061715Z",
+ "buildId": "047396af-20261215T062441Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -196,7 +196,7 @@
    "ageNote": null,
    "order": 5,
    "addedAt": "2026-09-04",
-   "bytes": 10230841
+   "bytes": 10241109
   },
   {
    "id": "farmy-chess",
