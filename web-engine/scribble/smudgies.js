@@ -33,17 +33,49 @@ export function createSmudgies(seed = 1, { origin = null } = {}) {
   return { list: [], nextId: 1, t: 0, spawnIn: SPAWN_FIRST, rand: rng(seed), popped: 0, origin };
 }
 
-function nearestPaintLocal(grid, cols, cell, x, y) {
+
+
+export const SMUDGIE_SPACING = 30;
+
+
+
+function nearestPaintLocal(grid, cols, cell, x, y, taken = []) {
   let best = null;
   let bestD = Infinity;
+  let free = null;
+  let freeD = Infinity;
+  const near = SMUDGIE_SPACING * SMUDGIE_SPACING;
   for (let i = 0; i < grid.length; i++) {
     if (grid[i] !== PAINT) continue;
     const cx = ((i % cols) + 0.5) * cell;
     const cy = (Math.floor(i / cols) + 0.5) * cell;
     const d = (cx - x) ** 2 + (cy - y) ** 2;
     if (d < bestD) { bestD = d; best = { x: cx, y: cy }; }
+    if (d < freeD && !taken.some((p) => (p.x - cx) ** 2 + (p.y - cy) ** 2 < near)) { freeD = d; free = { x: cx, y: cy }; }
   }
-  return best;
+  return free || best;
+}
+
+
+
+function keepApart(list) {
+  for (let a = 0; a < list.length; a++) {
+    for (let b = a + 1; b < list.length; b++) {
+      const p = list[a];
+      const q = list[b];
+      if (!p.out || !q.out) continue;
+      let dx = q.x - p.x;
+      let dy = q.y - p.y;
+      let d = Math.hypot(dx, dy);
+      if (d >= SMUDGIE_SPACING) continue;
+      if (d < 0.01) { dx = q.id > p.id ? 1 : -1; dy = 0; d = 1; }
+      const push = (SMUDGIE_SPACING - d) / 2 + 0.01;
+      p.x -= (dx / d) * push;
+      p.y -= (dy / d) * push;
+      q.x += (dx / d) * push;
+      q.y += (dy / d) * push;
+    }
+  }
 }
 
 
@@ -68,8 +100,11 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
     sm.spawnIn = 1;
   }
   const grid = page.grids[0];
+  const taken = [];
   for (const s of sm.list) {
-    const t = nearestPaintLocal(grid, cols, cell, s.x, s.y);
+    const t = nearestPaintLocal(grid, cols, cell, s.x, s.y, taken);
+    s.out = !!t;
+    if (t) taken.push(t);
     if (!t) {
       if (!sm.origin) { s.y = Math.min(PIECE_H + 10, s.y + WALK * dt); continue; }
       const hx = sm.origin.x - s.x;
@@ -95,6 +130,7 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
       if (cells.length) events.push({ type: 'blot', id: s.id, cells });
     }
   }
+  keepApart(sm.list);
   return events;
 }
 
