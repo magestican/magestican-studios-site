@@ -154,7 +154,9 @@ h1 + .sub { margin-top: 12px; }
 
 #title { padding-top: calc(max(16px, env(safe-area-inset-top)) + 60px); gap: 14px; }
 
-@media (min-width: 700px) { #title { gap: 22px; } }
+
+
+@media (min-width: 700px) { #title { gap: 22px; } #title h1 { font-size: min(120px, 12.5vh); } }
 
 
 
