@@ -1,0 +1,1098 @@
+
+
+
+
+
+
+
+import { CARTS, CRITTERS, DIRT, thingById } from './things.js';
+import * as S from './scrub.js';
+
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+const $ = (id) => document.getElementById(id);
+const titleEl = $('title');
+const hudEl = $('hud');
+const shelfEl = $('shelf');
+const shelfCountEl = $('shelf-count');
+const critterCountEl = $('critter-count');
+const dotsEl = $('dots');
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const params = new URLSearchParams(location.search);
+const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+let W = 0;
+let H = 0;
+let DPR = 1;
+let now = performance.now();
+
+
+
+
+function loadProgress() {
+  if (params.get('fresh') === '1') { try { localStorage.removeItem(S.STORE_KEY); } catch {  } }
+  try { return S.parseProgress(localStorage.getItem(S.STORE_KEY)); } catch { return S.freshProgress(); }
+}
+function saveProgress() {
+  try { localStorage.setItem(S.STORE_KEY, JSON.stringify(progress)); } catch {  }
+}
+const progress = loadProgress();
+
+
+
+
+function layout() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  canvas.style.width = `${W}px`;
+  canvas.style.height = `${H}px`;
+}
+
+function box() {
+  const s = Math.min(W * 0.8, (H - 70) * 0.62, 520);
+  return { s, cx: W / 2, cy: 64 + (H - 64) * 0.43 };
+}
+
+
+
+
+const state = {
+  screen: 'title', 
+  phase: 'idle', 
+  phaseAt: 0,
+  lump: null,
+  particles: [],
+  critters: [], 
+  drops: [],
+  stars: [],
+  bubbles: [], 
+  fled: [],
+  stroked: false,
+  pointer: null,
+  lastGlint: 0,
+  lastBuzz: 0,
+  confetti: [],
+};
+
+function setPhase(p) {
+  state.phase = p;
+  state.phaseAt = now;
+}
+
+
+
+
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  return c;
+}
+
+function drawThingPicture(c, glyph) {
+  
+  
+  
+  const N = c.width;
+  const tmp = makeCanvas(N * 1.5, N * 1.5);
+  const tg = tmp.getContext('2d', { willReadFrequently: true });
+  tg.textAlign = 'center';
+  tg.textBaseline = 'middle';
+  tg.font = `${Math.round(N * 0.8)}px ${EMOJI_FONT}`;
+  tg.fillText(glyph, tmp.width / 2, tmp.height / 2);
+  const d = tg.getImageData(0, 0, tmp.width, tmp.height).data;
+  let x0 = tmp.width; let y0 = tmp.height; let x1 = -1; let y1 = -1;
+  for (let y = 0; y < tmp.height; y++) {
+    for (let x = 0; x < tmp.width; x++) {
+      if (d[(y * tmp.width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+  }
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, N, c.height);
+  if (x1 < 0) return;
+  const bw = x1 - x0 + 1;
+  const bh = y1 - y0 + 1;
+  const k = (N * 0.76) / Math.max(bw, bh);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(tmp, x0, y0, bw, bh, (N - bw * k) / 2, (c.height - bh * k) / 2, bw * k, bh * k);
+}
+
+
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(str) {
+  let h = 2166136261;
+  for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+function makeLump(thing, cart) {
+  const { s } = box();
+  const res = Math.min(2, DPR);
+  const T = Math.round(s * res); 
+  const D = Math.round(T * 1.12); 
+  const off = (D - T) / 2;
+  const thingCan = makeCanvas(T, T);
+  drawThingPicture(thingCan, thing.glyph);
+
+  
+  const probe = makeCanvas(96, 96);
+  const pg = probe.getContext('2d', { willReadFrequently: true });
+  pg.drawImage(thingCan, 0, 0, 96, 96);
+  const pa = pg.getImageData(0, 0, 96, 96).data;
+  const onThing = new Uint8Array(96 * 96);
+  const points = [];
+  for (let i = 0; i < 96 * 96; i++) {
+    if (pa[i * 4 + 3] > 140) { onThing[i] = 1; points.push([((i % 96) + 0.5) / 96, (Math.floor(i / 96) + 0.5) / 96]); }
+  }
+
+  const dirt = DIRT[cart.dirt];
+  const rnd = seeded(hash(thing.id));
+  const dirtCan = makeCanvas(D, D);
+  const g = dirtCan.getContext('2d');
+  
+  const swell = D * 0.055;
+  
+  for (let k = 0; k < 48; k++) {
+    const a = (k / 48) * Math.PI * 2;
+    g.drawImage(thingCan, off + Math.cos(a) * swell, off + Math.sin(a) * swell);
+  }
+  g.fillStyle = '#000';
+  for (let k = 0; k < 26; k++) {
+    const p = points[Math.floor(rnd() * points.length)] || [0.5, 0.5];
+    const bx = off + p[0] * T;
+    const by = off + p[1] * T;
+    
+    const br = Math.min(T * (0.08 + rnd() * 0.12), bx - 3, D - 3 - bx, by - 3, D - 3 - by);
+    if (br <= 2) continue;
+    g.beginPath();
+    g.arc(bx, by, br, 0, Math.PI * 2);
+    g.fill();
+  }
+  
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = dirt.base;
+  g.fillRect(0, 0, D, D);
+  g.globalCompositeOperation = 'source-atop';
+  for (let k = 0; k < 90; k++) {
+    const x = rnd() * D;
+    const y = rnd() * D;
+    const r = D * (0.03 + rnd() * 0.09);
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    const col = dirt.blotch[Math.floor(rnd() * dirt.blotch.length)];
+    grd.addColorStop(0, col);
+    grd.addColorStop(1, `${col}00`);
+    g.fillStyle = grd;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  g.fillStyle = dirt.fleck;
+  for (let k = 0; k < 260; k++) {
+    g.globalAlpha = 0.35 + rnd() * 0.5;
+    g.beginPath();
+    g.arc(rnd() * D, rnd() * D, D * (0.002 + rnd() * 0.006), 0, Math.PI * 2);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  const light = g.createRadialGradient(D * 0.36, D * 0.3, D * 0.05, D * 0.5, D * 0.5, D * 0.62);
+  light.addColorStop(0, 'rgba(255,255,255,0.22)');
+  light.addColorStop(0.55, 'rgba(255,255,255,0)');
+  light.addColorStop(1, 'rgba(0,0,0,0.28)');
+  g.fillStyle = light;
+  g.fillRect(0, 0, D, D);
+  g.globalCompositeOperation = 'source-over';
+
+  const lump = {
+    thing, cart, dirt, T, D, off, res, s0: s, thingCan, dirtCan, onThing, points,
+    grid: null, sleepers: thing.critters.map((c) => ({ ...c, at: onThingSpot(onThing, c.at), awake: false, phase: rnd() * 6 })),
+    brush: null, brushR: 0, spacing: 0, alpha: 0, carry: 0, dirty: false, lastMeasure: 0, glyph: thing.glyph,
+    x: 0, y: 0, rot: 0, scale: 1, alpha2: 1, wob: 0, clean: false, gloss: 0,
+  };
+  lump.grid = S.makeGrid(readAlpha(lump));
+  
+  lump.brushR = 34 * res;
+  lump.spacing = 5 * res;
+  lump.alpha = S.stampAlpha(dirt.passes, lump.spacing, lump.brushR);
+  const b = makeCanvas(lump.brushR * 2, lump.brushR * 2);
+  const bg = b.getContext('2d');
+  const grd = bg.createRadialGradient(lump.brushR, lump.brushR, 0, lump.brushR, lump.brushR, lump.brushR);
+  grd.addColorStop(0, 'rgba(0,0,0,1)');
+  grd.addColorStop(0.55, 'rgba(0,0,0,0.75)');
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  bg.fillStyle = grd;
+  bg.fillRect(0, 0, b.width, b.height);
+  lump.brush = b;
+  return lump;
+}
+
+
+
+
+function onThingSpot(onThing, at) {
+  const N = 96;
+  const ix = Math.min(N - 1, Math.max(0, Math.floor(at[0] * N)));
+  const iy = Math.min(N - 1, Math.max(0, Math.floor(at[1] * N)));
+  if (onThing[iy * N + ix]) return at;
+  let best = null;
+  let bd = Infinity;
+  for (let i = 0; i < N * N; i++) {
+    if (!onThing[i]) continue;
+    const dx = (i % N) - ix;
+    const dy = Math.floor(i / N) - iy;
+    const d = dx * dx + dy * dy;
+    if (d < bd) { bd = d; best = i; }
+  }
+  if (best === null) return at;
+  
+  const bx = best % N;
+  const by = Math.floor(best / N);
+  const len = Math.hypot(bx - ix, by - iy) || 1;
+  const nx = Math.min(N - 1, Math.max(0, Math.round(bx + ((bx - ix) / len) * 5)));
+  const ny = Math.min(N - 1, Math.max(0, Math.round(by + ((by - iy) / len) * 5)));
+  const j = onThing[ny * N + nx] ? ny * N + nx : best;
+  return [((j % N) + 0.5) / N, (Math.floor(j / N) + 0.5) / N];
+}
+
+const measureCan = makeCanvas(S.GRID, S.GRID);
+const measureCtx = measureCan.getContext('2d', { willReadFrequently: true });
+function readAlpha(lump) {
+  measureCtx.clearRect(0, 0, S.GRID, S.GRID);
+  measureCtx.drawImage(lump.dirtCan, 0, 0, S.GRID, S.GRID);
+  const d = measureCtx.getImageData(0, 0, S.GRID, S.GRID).data;
+  const out = new Float32Array(S.GRID * S.GRID);
+  for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3] / 255;
+  return out;
+}
+
+
+function lumpScale(lump) {
+  return (box().s / lump.s0) * lump.scale / lump.res;
+}
+function toLump(lump, x, y) {
+  const k = lumpScale(lump);
+  const dx = (x - lump.x) / k;
+  const dy = (y - lump.y) / k;
+  const c = Math.cos(-lump.rot);
+  const s2 = Math.sin(-lump.rot);
+  return { x: dx * c - dy * s2 + lump.D / 2, y: dx * s2 + dy * c + lump.D / 2 };
+}
+function toScreen(lump, px, py) {
+  const k = lumpScale(lump);
+  const dx = (px - lump.D / 2) * k;
+  const dy = (py - lump.D / 2) * k;
+  const c = Math.cos(lump.rot);
+  const s2 = Math.sin(lump.rot);
+  return { x: lump.x + dx * c - dy * s2, y: lump.y + dx * s2 + dy * c };
+}
+const spotInDirt = (lump, at) => [(lump.off + at[0] * lump.T) / lump.D, (lump.off + at[1] * lump.T) / lump.D];
+
+
+
+
+function showScreen(name) {
+  state.screen = name;
+  titleEl.hidden = name !== 'title';
+  hudEl.hidden = name !== 'play';
+  shelfEl.hidden = name !== 'shelf';
+  document.body.dataset.screen = name;
+}
+
+function startPlay() {
+  showScreen('play');
+  if (!state.lump || state.lump.done) nextLump();
+  updateHud();
+}
+
+function nextLump() {
+  const forced = params.get('thing') && thingById(params.get('thing'));
+  let thing = S.currentThing(progress);
+  let cart = CARTS[progress.cart];
+  if (forced && !state.usedForce) {
+    thing = forced;
+    cart = CARTS.find((c) => c.things.includes(forced));
+    state.usedForce = true;
+  }
+  state.lump = makeLump(thing, cart);
+  state.fled = [];
+  state.critters = [];
+  state.drops = [];
+  const { cx, cy } = box();
+  state.lump.x = reduceMotion ? cx : -W * 0.6;
+  state.lump.y = cy;
+  setPhase('enter');
+  if (params.get('cheat') === 'almost' && !state.usedAlmost) { state.usedAlmost = true; cheatAlmost(); }
+  updateHud();
+}
+
+function cheatAlmost() {
+  const l = state.lump;
+  const g = l.dirtCan.getContext('2d');
+  g.globalCompositeOperation = 'destination-out';
+  g.fillStyle = '#000'; 
+  g.fillRect(0, 0, l.D, l.D * 0.62); 
+  g.globalCompositeOperation = 'source-over';
+  l.dirty = true;
+}
+
+function updateHud() {
+  shelfCountEl.textContent = String(S.shelfCount(progress));
+  critterCountEl.textContent = String(S.critterKinds(progress));
+  const cart = CARTS[progress.cart];
+  dotsEl.innerHTML = '';
+  cart.things.forEach((t, i) => {
+    const d = document.createElement('i');
+    if (i < progress.index) d.className = 'done';
+    else if (i === progress.index) d.className = 'now';
+    dotsEl.appendChild(d);
+  });
+}
+
+function finishScrub() {
+  const l = state.lump;
+  
+  const alpha = readAlpha(l);
+  let puffs = 0;
+  for (let i = 0; i < alpha.length && puffs < 26; i++) {
+    if (alpha[i] > 0.12 && Math.random() < 0.5) {
+      const p = toScreen(l, ((i % S.GRID) + 0.5) / S.GRID * l.D, (Math.floor(i / S.GRID) + 0.5) / S.GRID * l.D);
+      addParticle(puffOf(l.dirt, p.x, p.y, true));
+      puffs++;
+    }
+  }
+  l.dirtCan.getContext('2d').clearRect(0, 0, l.D, l.D);
+  for (const c of l.sleepers) if (!c.awake) wake(c);
+  l.clean = true;
+  setPhase('shine');
+  
+  const n = reduceMotion ? 8 : 18;
+  for (let i = 0; i < n; i++) {
+    const p = l.points[Math.floor(Math.random() * l.points.length)] || [0.5, 0.5];
+    const sp = toScreen(l, l.off + p[0] * l.T, l.off + p[1] * l.T);
+    const a = Math.atan2(sp.y - l.y, sp.x - l.x) + (Math.random() - 0.5) * 0.6;
+    const v = 140 + Math.random() * 220;
+    state.stars.push({ x: sp.x, y: sp.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0, max: 0.9 + Math.random() * 0.5, size: 8 + Math.random() * 10, gold: Math.random() < 0.6 });
+  }
+  buzz(30);
+}
+
+function startAct() {
+  setPhase('act');
+  const l = state.lump;
+  if (l.thing.act === 'shake') {
+    
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
+      const dist = box().s * (0.45 + Math.random() * 0.5);
+      state.drops.push({
+        x: l.x, y: l.y, tx: Math.min(W - 30, Math.max(30, l.x + Math.cos(a) * dist)),
+        ty: Math.min(H - 40, Math.max(90, l.y + Math.sin(a) * dist * 0.8)), r: 16 + Math.random() * 20, a: 1, t: 0,
+        delay: 0.25 + Math.random() * 0.5,
+      });
+    }
+  }
+}
+
+const ACT_MS = { zoom: 1500, launch: 1700, hatch: 2200, fly: 1800, sail: 1900, ring: 1500, spin: 1500, wobble: 1500, shake: 1300 };
+const LEAVES = new Set(['zoom', 'launch', 'fly', 'sail']);
+
+function endAct() {
+  const l = state.lump;
+  if (l.thing.act === 'shake' && state.drops.some((d) => d.a > 0.05)) { setPhase('wipe'); return; }
+  setPhase('exit');
+  l.exitFrom = { x: l.x, y: l.y, scale: l.scale };
+}
+
+function completeThing() {
+  const l = state.lump;
+  l.done = true;
+  const { cartDone } = S.finishThing(progress, l.thing.id, state.fled);
+  saveProgress();
+  updateHud();
+  const shelfBtn = $('shelf-btn');
+  shelfBtn.classList.remove('pop');
+  void shelfBtn.offsetWidth;
+  shelfBtn.classList.add('pop');
+  if (cartDone) { openShelf(true); return; }
+  nextLump();
+}
+
+
+
+
+function wake(c) {
+  const l = state.lump;
+  c.awake = true;
+  const info = CRITTERS[c.kind];
+  const dp = spotInDirt(l, c.at);
+  const sp = toScreen(l, dp[0] * l.D, dp[1] * l.D);
+  const dir = sp.x < W / 2 ? -1 : 1;
+  state.critters.push({
+    kind: c.kind, glyph: info.glyph, move: info.move, x: sp.x, y: sp.y, x0: sp.x, y0: sp.y, dir, t: 0,
+    size: Math.max(34, box().s * 0.12), alpha: 1, gone: false,
+  });
+  buzz(12);
+}
+
+function stepCritter(c, dt) {
+  c.t += dt;
+  if (c.t < 0.4) return; 
+  const t = c.t - 0.4;
+  if (reduceMotion) { c.alpha = Math.max(0, 1 - t / 0.6); if (c.alpha === 0) c.gone = true; return; }
+  if (c.move === 'fly') {
+    c.x = c.x0 + Math.sin(t * 5) * 40 + c.dir * t * 120;
+    c.y = c.y0 - t * 260;
+  } else if (c.move === 'hop') {
+    const hopT = 0.42;
+    const k = t / hopT;
+    const hop = Math.floor(k);
+    const f = k - hop;
+    c.x = c.x0 + c.dir * (hop + f) * 95;
+    c.y = c.y0 + hop * 8 - Math.sin(f * Math.PI) * 70;
+  } else {
+    c.x = c.x0 + c.dir * (t * 300 + t * t * 120);
+    c.y = c.y0 + Math.sin(t * 22) * 3 + t * 30;
+  }
+  if (c.x < -80 || c.x > W + 80 || c.y < -80 || c.y > H + 80) c.gone = true;
+}
+
+
+
+
+function addParticle(p) {
+  if (state.particles.length >= 60) state.particles.shift();
+  state.particles.push(p);
+}
+function sudOf(x, y) {
+  return { kind: 'sud', x: x + (Math.random() - 0.5) * 30, y: y + (Math.random() - 0.5) * 30, r: 5 + Math.random() * 10, vx: 0, vy: -6, life: 0, max: 1 + Math.random() * 0.8 };
+}
+function puffOf(dirt, x, y, big = false) {
+  const a = Math.random() * Math.PI * 2;
+  const v = 40 + Math.random() * 120;
+  switch (dirt.bits) {
+    case 'puffs': return { kind: 'puff', col: dirt.blotch[0], x, y, r: (big ? 22 : 12) + Math.random() * 12, vx: Math.cos(a) * 30, vy: -30 - Math.random() * 30, life: 0, max: 1.1 };
+    case 'grains': return { kind: 'grain', col: dirt.fleck, x, y, r: 2 + Math.random() * 2.5, vx: Math.cos(a) * v, vy: -60 - Math.random() * 80, g: 600, life: 0, max: 1 };
+    case 'blips': return { kind: 'blip', col: dirt.blotch[2], x, y, r: 4 + Math.random() * 7, vx: Math.cos(a) * 20, vy: -20, life: 0, max: 0.8 };
+    default: return { kind: 'fleck', col: dirt.fleck, x, y, r: 3 + Math.random() * 4, vx: Math.cos(a) * v, vy: -80 - Math.random() * 120, g: 700, life: 0, max: 0.9 };
+  }
+}
+
+function buzz(ms) {
+  if (now - state.lastBuzz < 120) return;
+  state.lastBuzz = now;
+  try { navigator.vibrate?.(ms); } catch {  }
+}
+
+
+
+
+function scrubAt(x, y, px, py) {
+  const l = state.lump;
+  const a = toLump(l, px, py);
+  const b = toLump(l, x, y);
+  const { stamps, carry } = S.strokeStamps(a, b, l.spacing, l.carry);
+  l.carry = carry;
+  if (!stamps.length) return;
+  const g = l.dirtCan.getContext('2d');
+  g.globalCompositeOperation = 'destination-out';
+  g.globalAlpha = l.alpha;
+  for (const s of stamps) g.drawImage(l.brush, s.x - l.brushR, s.y - l.brushR);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  l.dirty = true;
+  
+  if (Math.random() < 0.35) {
+    const m = readCell(l, b.x, b.y);
+    if (m > 0.1) {
+      addParticle(Math.random() < 0.6 ? sudOf(x, y) : puffOf(l.dirt, x, y));
+    }
+  }
+  if (l.thing.alive) l.wob = Math.min(1, l.wob + 0.08); 
+  if (!state.stroked) state.stroked = true;
+}
+function readCell(l, px, py) {
+  const gx = Math.floor((px / l.D) * S.GRID);
+  const gy = Math.floor((py / l.D) * S.GRID);
+  if (gx < 0 || gy < 0 || gx >= S.GRID || gy >= S.GRID) return 0;
+  const i = gy * S.GRID + gx;
+  return l.grid.clean[i] ? 0 : l.grid.init[i];
+}
+
+function wipeAt(x, y) {
+  for (const d of state.drops) {
+    if (d.t < d.delay + 0.3) continue;
+    if (Math.hypot(d.tx - x, d.ty - y) < d.r + 34) d.a = Math.max(0, d.a - 0.22);
+  }
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (state.screen !== 'play') return;
+  
+  try { canvas.setPointerCapture?.(e.pointerId); } catch {  }
+  state.pointer = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  tapCritter(e.clientX, e.clientY);
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = state.pointer;
+  if (!p || p.id !== e.pointerId) return;
+  const x = e.clientX;
+  const y = e.clientY;
+  if (state.phase === 'scrub') scrubAt(x, y, p.x, p.y);
+  if (state.phase === 'wipe' || state.phase === 'act' || state.phase === 'exit') wipeAt(x, y);
+  p.x = x;
+  p.y = y;
+});
+const endPointer = (e) => {
+  if (state.pointer && state.pointer.id === e.pointerId) state.pointer = null;
+  if (state.lump) state.lump.carry = 0;
+};
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+function tapCritter(x, y) {
+  for (const c of state.critters) {
+    if (Math.hypot(c.x - x, c.y - y) < c.size * 0.8) { c.t = Math.min(c.t, 0.2); c.jump = 0.35; buzz(10); }
+  }
+}
+
+
+
+
+function update(dt) {
+  const l = state.lump;
+  if (state.screen === 'title') stepTitle(dt);
+  if (state.screen === 'shelf') stepConfetti(dt);
+  if (state.screen !== 'play' || !l) return;
+  const { cx, cy } = box();
+  const pt = (now - state.phaseAt) / 1000;
+
+  if (state.phase === 'enter') {
+    const k = reduceMotion ? 1 : Math.min(1, pt / 0.75);
+    const e = 1 - Math.pow(1 - k, 3);
+    l.x = -W * 0.6 + (cx + W * 0.6) * e;
+    l.y = cy - Math.sin(k * Math.PI) * 30;
+    l.rot = reduceMotion ? 0 : (1 - e) * -2.2;
+    if (k >= 1) { l.x = cx; l.y = cy; l.rot = 0; setPhase('scrub'); }
+  } else if (state.phase === 'scrub') {
+    l.x = cx;
+    l.y = cy;
+    l.wob *= Math.pow(0.04, dt);
+    l.rot = l.thing.alive ? Math.sin(now / 55) * 0.05 * l.wob : 0;
+    if (l.dirty && now - l.lastMeasure > 90) {
+      l.dirty = false;
+      l.lastMeasure = now;
+      const alpha = readAlpha(l);
+      const { newly } = S.measure(l.grid, alpha);
+      if (newly.length) cleanCells(l, newly);
+      for (const c of l.sleepers) if (!c.awake && S.shouldWake(l.grid, alpha, spotInDirt(l, c.at))) wake(c);
+      if (S.isFinished(l.grid)) finishScrub();
+    }
+  } else if (state.phase === 'shine') {
+    l.gloss = Math.min(1, pt / 1.1);
+    if (pt > 1.25) startAct();
+  } else if (state.phase === 'act') {
+    stepAct(l, pt, cx, cy);
+    if (pt * 1000 > (reduceMotion ? 600 : ACT_MS[l.thing.act])) endAct();
+  } else if (state.phase === 'wipe') {
+    l.rot = Math.sin(now / 160) * 0.06; 
+    l.y = cy - Math.abs(Math.sin(now / 260)) * 14;
+    const left = state.drops.filter((d) => d.a > 0.05).length;
+    if (left === 0 || pt > 9) { for (const d of state.drops) d.fade = true; setPhase('exit'); l.exitFrom = { x: l.x, y: l.y, scale: l.scale }; }
+  } else if (state.phase === 'exit') {
+    if (LEAVES.has(l.thing.act)) { if (pt > 0.15) completeThing(); }
+    else {
+      
+      const k = Math.min(1, pt / 0.6);
+      const e = k * k;
+      const r = $('shelf-btn').getBoundingClientRect();
+      l.x = l.exitFrom.x + (r.left + r.width / 2 - l.exitFrom.x) * e;
+      l.y = l.exitFrom.y + (r.top + r.height / 2 - l.exitFrom.y) * e;
+      l.scale = l.exitFrom.scale * (1 - 0.9 * e);
+      if (k >= 1) completeThing();
+    }
+  }
+
+  
+  if (l.clean && state.phase !== 'exit' && now - state.lastGlint > 520 && l.points.length) {
+    state.lastGlint = now;
+    const p = l.points[Math.floor(Math.random() * l.points.length)];
+    const sp = toScreen(l, l.off + p[0] * l.T, l.off + p[1] * l.T);
+    addParticle({ kind: 'glint', x: sp.x, y: sp.y, r: 10 + Math.random() * 8, life: 0, max: 0.6, vx: 0, vy: 0 });
+  }
+
+  for (const c of state.critters) {
+    stepCritter(c, dt);
+    if (c.jump) c.jump = Math.max(0, c.jump - dt);
+    if (c.gone && !c.counted) { c.counted = true; state.fled.push(c.kind); }
+  }
+  state.critters = state.critters.filter((c) => !c.gone);
+
+  for (const p of state.particles) {
+    p.life += dt;
+    p.x += (p.vx || 0) * dt;
+    p.y += (p.vy || 0) * dt;
+    if (p.g) p.vy += p.g * dt;
+  }
+  state.particles = state.particles.filter((p) => p.life < p.max);
+  for (const s of state.stars) {
+    s.life += dt;
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    s.vy += 220 * dt;
+    s.vx *= Math.pow(0.4, dt);
+  }
+  state.stars = state.stars.filter((s) => s.life < s.max);
+  for (const d of state.drops) {
+    d.t += dt;
+    if (d.fade) d.a = Math.max(0, d.a - dt * 2.5);
+  }
+  state.drops = state.drops.filter((d) => d.a > 0.01 || d.t < d.delay + 0.3);
+}
+
+function cleanCells(l, newly) {
+  const g = l.dirtCan.getContext('2d');
+  const cell = l.D / S.GRID;
+  g.globalCompositeOperation = 'destination-out';
+  
+  
+  g.fillStyle = '#000';
+  let glinted = false;
+  for (const i of newly) {
+    const px = ((i % S.GRID) + 0.5) * cell;
+    const py = (Math.floor(i / S.GRID) + 0.5) * cell;
+    g.beginPath();
+    g.arc(px, py, cell * 0.95, 0, Math.PI * 2);
+    g.fill();
+    if (!glinted && now - state.lastGlint > 90) {
+      
+      const tx = Math.floor(((px - l.off) / l.T) * 96);
+      const ty = Math.floor(((py - l.off) / l.T) * 96);
+      if (tx >= 0 && ty >= 0 && tx < 96 && ty < 96 && l.onThing[ty * 96 + tx]) {
+        const sp = toScreen(l, px, py);
+        addParticle({ kind: 'glint', x: sp.x, y: sp.y, r: 9 + Math.random() * 9, life: 0, max: 0.55, vx: 0, vy: 0 });
+        state.lastGlint = now;
+        glinted = true;
+        buzz(4);
+      }
+    }
+  }
+  g.globalCompositeOperation = 'source-over';
+}
+
+function stepAct(l, pt, cx, cy) {
+  const act = l.thing.act;
+  const t = pt;
+  if (reduceMotion) return;
+  if (act === 'zoom') {
+    if (t < 0.45) { l.x = cx - Math.sin((t / 0.45) * Math.PI) * 24; l.rot = -0.06; }
+    else { const k = t - 0.45; l.x = cx + k * k * 2600; l.rot = 0; if (Math.random() < 0.5) addParticle(puffOf(DIRT.dust, l.x - box().s * 0.3, l.y + box().s * 0.25)); }
+  } else if (act === 'launch') {
+    if (t < 0.6) { l.x = cx + Math.sin(t * 80) * 4; }
+    else { const k = t - 0.6; l.y = cy - k * k * 2400; l.x = cx; if (Math.random() < 0.7) addParticle({ kind: 'puff', col: '#ffffff', x: l.x + (Math.random() - 0.5) * 30, y: l.y + box().s * 0.35, r: 14 + Math.random() * 14, vx: (Math.random() - 0.5) * 60, vy: 60, life: 0, max: 0.9 }); }
+  } else if (act === 'hatch') {
+    if (t < 0.9) { l.rot = Math.sin(t * 40) * 0.1 * (t / 0.9); }
+    else if (l.glyph !== l.thing.hatch) {
+      l.glyph = l.thing.hatch;
+      drawThingPicture(l.thingCan, l.glyph);
+      l.rot = 0;
+      for (let i = 0; i < 12; i++) {
+        const a = Math.random() * Math.PI * 2;
+        state.stars.push({ x: l.x, y: l.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 - 80, life: 0, max: 0.9, size: 10, gold: true });
+      }
+    } else { l.y = cy - Math.abs(Math.sin((t - 0.9) * 7)) * 30; }
+  } else if (act === 'fly') {
+    l.y = cy - t * t * 500;
+    l.x = cx + Math.sin(t * 5) * 50;
+    l.rot = Math.sin(t * 5) * 0.2;
+  } else if (act === 'sail') {
+    l.x = cx + t * t * 700;
+    l.y = cy + Math.sin(t * 6) * 10;
+    l.rot = Math.sin(t * 6) * 0.08;
+  } else if (act === 'ring') {
+    l.rot = Math.sin(t * 60) * 0.12 * (1 - t / 1.5);
+    if (Math.random() < 0.15) addParticle({ kind: 'note', x: l.x + (Math.random() - 0.5) * box().s * 0.6, y: l.y - box().s * 0.3, r: 22, vx: (Math.random() - 0.5) * 40, vy: -80, life: 0, max: 1 });
+  } else if (act === 'spin') {
+    l.scaleX = Math.cos(t * Math.PI * 2.6);
+    if (t > 1.3) l.scaleX = 1;
+  } else if (act === 'wobble') {
+    const k = (t * 3) % 1;
+    l.y = cy - Math.sin(k * Math.PI) * 50;
+    l.squash = 1 + Math.sin(k * Math.PI * 2) * 0.08;
+  } else if (act === 'shake') {
+    l.x = cx + Math.sin(t * 70) * 16 * Math.max(0, 1 - t / 1.1);
+    l.rot = Math.sin(t * 70) * 0.06;
+  }
+}
+
+
+
+
+function drawBackground() {
+  const cart = state.lump ? state.lump.cart : CARTS[progress.cart];
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, cart.sky[0]);
+  sky.addColorStop(1, cart.sky[1]);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+  if (state.screen !== 'play') return;
+  const { s, cy } = box();
+  const top = cy + s * 0.36;
+  ctx.fillStyle = cart.table;
+  ctx.beginPath();
+  ctx.moveTo(-10, top);
+  ctx.lineTo(W + 10, top);
+  ctx.lineTo(W + 10, H + 10);
+  ctx.lineTo(-10, H + 10);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.fillRect(0, top, W, 6);
+  ctx.fillStyle = 'rgba(0,0,0,0.12)';
+  ctx.fillRect(0, top + 6, W, 3);
+}
+
+function drawLump(l) {
+  const k = lumpScale(l);
+  
+  const { s, cy } = box();
+  if (state.phase !== 'exit' || !LEAVES.has(l.thing.act)) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(40,30,20,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(l.x, cy + s * 0.4, s * 0.34 * l.scale, s * 0.05 * l.scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.translate(l.x, l.y);
+  ctx.rotate(l.rot);
+  ctx.scale(k * (l.scaleX ?? 1), k * (l.squash ? 1 / l.squash : 1));
+  ctx.translate(-l.D / 2, -l.D / 2);
+  ctx.drawImage(l.thingCan, l.off, l.off);
+  if (l.gloss > 0) drawGloss(l);
+  
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `${Math.round(l.T * 0.12)}px ${EMOJI_FONT}`;
+  for (const c of l.sleepers) {
+    if (c.awake) continue;
+    const breathe = 1 + Math.sin(now / 500 + c.phase) * 0.04;
+    ctx.save();
+    ctx.translate(l.off + c.at[0] * l.T, l.off + c.at[1] * l.T);
+    ctx.scale(breathe, breathe);
+    ctx.fillText(CRITTERS[c.kind].glyph, 0, 0);
+    ctx.restore();
+  }
+  ctx.drawImage(l.dirtCan, 0, 0);
+  ctx.restore();
+}
+
+
+
+const glossCan = makeCanvas(8, 8);
+const lightCan = makeCanvas(8, 8);
+function drawGloss(l) {
+  if (glossCan.width !== l.T) { glossCan.width = glossCan.height = lightCan.width = lightCan.height = l.T; }
+  
+  const lg = lightCan.getContext('2d');
+  lg.clearRect(0, 0, l.T, l.T);
+  if (state.phase === 'shine') {
+    const x = (l.gloss * 1.6 - 0.3) * l.T;
+    const band = lg.createLinearGradient(x - l.T * 0.25, 0, x + l.T * 0.25, l.T * 0.3);
+    band.addColorStop(0, 'rgba(255,255,255,0)');
+    band.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+    band.addColorStop(1, 'rgba(255,255,255,0)');
+    lg.fillStyle = band;
+    lg.fillRect(0, 0, l.T, l.T);
+  }
+  lg.save();
+  lg.translate(l.T * 0.36, l.T * 0.3);
+  lg.rotate(-0.5);
+  lg.fillStyle = `rgba(255,255,255,${0.32 * Math.min(1, l.gloss * 2)})`;
+  lg.beginPath();
+  lg.ellipse(0, 0, l.T * 0.13, l.T * 0.05, 0, 0, Math.PI * 2);
+  lg.fill();
+  lg.beginPath();
+  lg.arc(l.T * 0.17, l.T * 0.005, l.T * 0.025, 0, Math.PI * 2);
+  lg.fill();
+  lg.restore();
+  
+  const g = glossCan.getContext('2d');
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, l.T, l.T);
+  g.drawImage(l.thingCan, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.drawImage(lightCan, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  ctx.drawImage(glossCan, l.off, l.off);
+}
+
+function drawParticles() {
+  for (const p of state.particles) {
+    const k = p.life / p.max;
+    ctx.save();
+    if (p.kind === 'sud') {
+      const r = p.r * (0.7 + k * 0.5);
+      ctx.globalAlpha = 1 - k * k;
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.strokeStyle = 'rgba(150,200,235,0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(p.x - r * 0.35, p.y - r * 0.35, r * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.kind === 'puff') {
+      ctx.globalAlpha = 0.55 * (1 - k);
+      ctx.fillStyle = p.col;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * (1 + k), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.kind === 'glint') {
+      const sc = Math.sin(k * Math.PI);
+      drawStar(p.x, p.y, p.r * sc, '#ffffff', 1);
+    } else if (p.kind === 'note') {
+      ctx.globalAlpha = 1 - k;
+      ctx.fillStyle = '#5b4a8a';
+      ctx.font = `bold ${p.r}px ui-rounded, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('♪', p.x, p.y);
+    } else {
+      ctx.globalAlpha = 1 - k;
+      ctx.fillStyle = p.col;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  for (const s of state.stars) {
+    const k = s.life / s.max;
+    drawStar(s.x, s.y, s.size * (1 - k * 0.5), s.gold ? '#ffd23f' : '#ffffff', 1 - k * k);
+  }
+}
+
+function drawStar(x, y, r, col, a) {
+  if (r <= 0.5) return;
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.fillStyle = col;
+  ctx.shadowColor = 'rgba(255,255,255,0.9)';
+  ctx.shadowBlur = r * 0.8;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const rr = i % 2 === 0 ? r : r * 0.28;
+    const a2 = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    ctx.lineTo(x + Math.cos(a2) * rr, y + Math.sin(a2) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawCritters() {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const c of state.critters) {
+    ctx.save();
+    ctx.globalAlpha = c.alpha;
+    const wig = c.t < 0.4 ? 1 + Math.sin(c.t * 50) * 0.12 : 1;
+    const jump = c.jump ? Math.sin((c.jump / 0.35) * Math.PI) * 30 : 0;
+    ctx.translate(c.x, c.y - jump);
+    ctx.scale((c.dir > 0 ? -1 : 1) * wig, wig);
+    ctx.font = `${Math.round(c.size)}px ${EMOJI_FONT}`;
+    ctx.fillText(c.glyph, 0, 0);
+    ctx.restore();
+  }
+}
+
+function drawDrops() {
+  for (const d of state.drops) {
+    const k = Math.min(1, Math.max(0, (d.t - d.delay) / 0.3));
+    if (d.t < d.delay) continue;
+    const x = d.x + (d.tx - d.x) * k;
+    const y = d.y + (d.ty - d.y) * k - Math.sin(k * Math.PI) * 60;
+    const r = d.r * (0.4 + 0.6 * k);
+    ctx.save();
+    ctx.globalAlpha = d.a;
+    const grd = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    grd.addColorStop(0, 'rgba(255,255,255,0.95)');
+    grd.addColorStop(0.35, 'rgba(170,220,255,0.55)');
+    grd.addColorStop(1, 'rgba(90,160,220,0.35)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(80,140,200,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+
+function drawHint() {
+  if (state.stroked || state.phase !== 'scrub' || S.shelfCount(progress) > 0) return;
+  const t = (now - state.phaseAt) / 1000;
+  if (t < 0.8) return;
+  const { s, cx, cy } = box();
+  const x = cx + Math.sin((t - 0.8) * 3) * s * 0.28;
+  const y = cy + Math.cos((t - 0.8) * 6) * s * 0.05;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, (t - 0.8) * 2) * 0.9;
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.shadowColor = 'rgba(0,0,0,0.25)';
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.arc(x, y, 26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.font = `34px ${EMOJI_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('\u{1F446}', x + 6, y + 26);
+  ctx.restore();
+}
+
+
+function stepTitle(dt) {
+  if (reduceMotion) return;
+  if (state.bubbles.length < 14 && Math.random() < dt * 3) {
+    state.bubbles.push({ x: Math.random() * W, y: H + 30, r: 10 + Math.random() * 26, vy: -(30 + Math.random() * 50), ph: Math.random() * 6 });
+  }
+  for (const b of state.bubbles) { b.y += b.vy * dt; b.x += Math.sin(now / 700 + b.ph) * 0.4; }
+  state.bubbles = state.bubbles.filter((b) => b.y > -40 && !b.popped);
+}
+function drawBubbles() {
+  for (const b of state.bubbles) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.strokeStyle = 'rgba(120,180,230,0.7)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath();
+    ctx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+titleEl.addEventListener('pointerdown', (e) => {
+  for (const b of state.bubbles) {
+    if (Math.hypot(b.x - e.clientX, b.y - e.clientY) < b.r + 8) {
+      b.popped = true;
+      for (let i = 0; i < 5; i++) addParticle({ kind: 'sud', x: b.x, y: b.y, r: 3 + Math.random() * 3, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, life: 0, max: 0.4 });
+    }
+  }
+});
+
+function stepConfetti(dt) {
+  for (const c of state.confetti) { c.t += dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 300 * dt; c.r += c.vr * dt; }
+  state.confetti = state.confetti.filter((c) => c.y < H + 40);
+}
+function drawConfetti() {
+  for (const c of state.confetti) {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.r);
+    ctx.fillStyle = c.col;
+    ctx.fillRect(-5, -3, 10, 6);
+    ctx.restore();
+  }
+}
+
+function frame(t) {
+  const dt = Math.min(0.05, (t - now) / 1000);
+  now = t;
+  update(dt);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  drawBackground();
+  if (state.screen === 'title') { drawBubbles(); drawParticles(); }
+  if (state.screen === 'play' && state.lump) {
+    drawLump(state.lump);
+    drawParticles();
+    drawCritters();
+    drawDrops();
+    drawHint();
+  }
+  if (state.screen === 'shelf') drawConfetti();
+  requestAnimationFrame(frame);
+}
+
+
+
+
+function openShelf(cartDone = false) {
+  showScreen('shelf');
+  $('shelf-head').textContent = cartDone ? 'Cart all clean!' : 'Shine Shelf';
+  $('shelf-go').textContent = cartDone ? 'Next cart!' : 'Keep scrubbing!';
+  const rows = $('shelf-rows');
+  rows.innerHTML = '';
+  for (const cart of CARTS) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    for (const t of cart.things) {
+      const slot = document.createElement('button');
+      slot.type = 'button';
+      slot.className = progress.cleaned[t.id] ? 'slot got' : 'slot';
+      slot.setAttribute('aria-label', progress.cleaned[t.id] ? t.name : 'Not found yet');
+      slot.textContent = progress.cleaned[t.id] ? t.glyph : '?';
+      slot.addEventListener('click', () => { slot.classList.remove('wiggle'); void slot.offsetWidth; slot.classList.add('wiggle'); });
+      row.appendChild(slot);
+    }
+    rows.appendChild(row);
+  }
+  const book = $('critter-book');
+  book.innerHTML = '';
+  for (const [kind, info] of Object.entries(CRITTERS)) {
+    const n = progress.critters[kind] || 0;
+    const s = document.createElement('span');
+    s.className = n ? 'met' : '';
+    s.textContent = n ? info.glyph : '?';
+    s.title = n ? `${info.name} x${n}` : '';
+    book.appendChild(s);
+  }
+  if (cartDone && !reduceMotion) {
+    const cols = ['#ff7eb6', '#ffd23f', '#5bc0eb', '#9bc53d', '#ff8a3d'];
+    for (let i = 0; i < 70; i++) state.confetti.push({ x: W / 2, y: H * 0.3, vx: (Math.random() - 0.5) * 700, vy: -200 - Math.random() * 400, r: 0, vr: (Math.random() - 0.5) * 12, col: cols[i % cols.length], t: 0 });
+  }
+}
+
+$('play-btn').addEventListener('click', startPlay);
+$('title-shelf-btn').addEventListener('click', () => openShelf(false));
+$('shelf-btn').addEventListener('click', () => openShelf(false));
+$('shelf-go').addEventListener('click', startPlay);
+$('home-btn').addEventListener('click', () => showScreen('title'));
+$('shelf-home').addEventListener('click', () => showScreen('title'));
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.screen !== 'title') showScreen('title'); });
+window.addEventListener('resize', layout);
+
+layout();
+showScreen('title');
+updateHud();
+if (params.get('cheat') === 'shelf') openShelf(false);
+else if (params.get('thing') || params.get('cheat') === 'almost' || params.get('cheat') === 'play') startPlay();
+requestAnimationFrame((t) => { now = t; requestAnimationFrame(frame); });
+
+
+window.__scrub = {
+  state, progress,
+  
+  lumpFor(id) { const t = thingById(id); return t ? makeLump(t, CARTS.find((c) => c.things.includes(t))) : null; },
+  cleanAll() { const l = state.lump; if (l && state.phase === 'scrub') { l.dirtCan.getContext('2d').clearRect(0, 0, l.D, l.D); l.dirty = true; } },
+};

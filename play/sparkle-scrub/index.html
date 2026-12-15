@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta property="og:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <meta property="og:image:alt" content="Play Sparkle Scrub - a scrubbing game for little hands">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Play Sparkle Scrub - a scrubbing game for little hands">
+  <meta name="twitter:description" content="Rub the muddy lumps until they shine, and watch the critters run.">
+  <meta name="twitter:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <style data-immersive-shell>
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable=""], [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  </style>
+  <script data-immersive-shell>
+  (function () {
+    var stop = function (e) { e.preventDefault(); };
+    // iOS pinch: Safari ignores user-scalable=no, so cancel its gesture events.
+    document.addEventListener('gesturestart', stop, { passive: false });
+    document.addEventListener('gesturechange', stop, { passive: false });
+    document.addEventListener('gestureend', stop, { passive: false });
+    // Two fingers moving = a pinch; cancelling the default stops the zoom, the game still gets the touches.
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    // Ctrl + wheel / trackpad pinch on a desktop browser.
+    window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    var editable = function (t) {
+      return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+    };
+    document.addEventListener('selectstart', function (e) { if (!editable(e.target)) e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) { if (!editable(e.target)) e.preventDefault(); }, { passive: false });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });
+  })();
+  </script>
+  <meta name="robots" content="noindex">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <title>Sparkle Scrub</title>
+  <meta name="description" content="Sparkle Scrub: rub the muddy lumps with your finger until they shine. Find teapots, piglets and treasures under the dirt, and watch the little critters run away.">
+  <link rel="canonical" href="https://magesticanstudios.com/play/sparkle-scrub/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Play Sparkle Scrub - a scrubbing game for little hands">
+  <meta property="og:description" content="Rub the muddy lumps until they shine, and watch the critters run.">
+  <meta property="og:url" content="https://magesticanstudios.com/play/sparkle-scrub/">
+  <meta property="og:site_name" content="Magestican Studios">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#bfe9ff">
+  <link rel="stylesheet" href="./src/style.css?v=362999ef-20261215T224813Z">
+</head>
+<body data-screen="title">
+  <canvas id="stage" aria-label="The thing to scrub"></canvas>
+
+  <header id="hud" hidden>
+    <button class="round" id="home-btn" type="button" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h4.5v-5h3v5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div id="dots" aria-hidden="true"></div>
+    <button class="pill" id="shelf-btn" type="button" aria-label="Shine Shelf">
+      <span class="ico" aria-hidden="true">&#10024;</span><b id="shelf-count">0</b>
+      <span class="ico" aria-hidden="true">&#128030;</span><b id="critter-count">0</b>
+    </button>
+  </header>
+
+  <section class="screen" id="title">
+    <h1><span>Sparkle</span><span>Scrub</span></h1>
+    <p class="sub">Rub away the mud. Make it shine!</p>
+    <button class="big" id="play-btn" type="button">Scrub!</button>
+    <button class="mid" id="title-shelf-btn" type="button"><span aria-hidden="true">&#10024;</span> Shine Shelf</button>
+  </section>
+
+  <section class="screen" id="shelf" hidden>
+    <div class="shelf-top">
+      <button class="round" id="shelf-home" type="button" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h4.5v-5h3v5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2 id="shelf-head">Shine Shelf</h2>
+    </div>
+    <div class="shelf-body">
+      <div id="shelf-rows"></div>
+      <h3>Critters you met</h3>
+      <div id="critter-book"></div>
+    </div>
+    <button class="big" id="shelf-go" type="button">Keep scrubbing!</button>
+  </section>
+
+  <script type="module" src="./src/main.js?v=362999ef-20261215T224813Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=362999ef-20261215T224813Z"></script>
+</body>
+</html>

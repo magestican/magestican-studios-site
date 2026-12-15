@@ -1,0 +1,23 @@
+{
+ "sampleRate": 48000,
+ "source": "Magestican DJ",
+ "tracks": [
+  {
+   "id": "wash",
+   "side": "A",
+   "title": "SOAPY SUNDAY (WASH STALL)",
+   "genre": "cute-game-pop",
+   "key": "A major",
+   "bpm": 108,
+   "file": "sparkle-scrub-wash.webm",
+   "loopSamples": 3413333,
+   "picked_from": "sparkle-scrub-bgm-cute-game-pop-1",
+   "loop_join": {
+    "level_jump_db": 0.83,
+    "sample_jump": 0.0139,
+    "lufs_hint_db": -17.45
+   },
+   "picked_by": "loop join (DJ LEARNINGS cute-game-pop); not judged by ear"
+  }
+ ]
+}
