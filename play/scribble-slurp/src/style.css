@@ -70,7 +70,11 @@ button:active { transform: scale(0.92); }
 #title .bristles { display: flex; align-items: flex-end; justify-content: center; gap: 12px; height: clamp(48px, 8vh, 120px); flex: none; }
 
 
-@media (max-height: 760px) and (max-width: 520px) { #title h1 { font-size: 14vw; } }
+@media (max-height: 760px) and (max-width: 520px) { #title h1 { font-size: 12.5vw; } }
+
+
+
+#title h1 { padding-bottom: 0.25em; }
 #title .bristles img { height: 100%; width: auto; }
 @media (min-width: 700px) and (min-height: 980px) { #title .bristles { height: clamp(48px, 12vh, 120px); } }
 #title .bristles img:nth-child(2) { height: 112%; }
