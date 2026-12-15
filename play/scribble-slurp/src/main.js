@@ -18,7 +18,7 @@ import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scri
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
 import { BRISTLES } from './bristles.js';
-import { MINE, bigPageFit, bigPageMark, boardTabShows, drawOrder, slurpyLook } from './mine.js';
+import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, slurpyLook } from './mine.js';
 import { SLURPY_SEATS, figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
@@ -438,7 +438,7 @@ function onMove(ev) {
 
 
 function aimMine(x, y) {
-  if (room?.role === 'guest') { room.aim = [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; match.slurpies[me].tx = x; match.slurpies[me].ty = y; return; }
+  if (room?.role === 'guest') { room.aim = [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; aim(match, me, x, y); return; }
   aim(match, me, x, y);
 }
 
@@ -918,7 +918,7 @@ function drawSlurpy(sl, s, img) {
 
 const slurpyFacing = new Map(); 
 function drawSlurpyArt(sl, img, x, y, r) {
-  const w = (2 * r) / 0.58;
+  const w = (2 * r) / SLURPY_ART.body;
   const h = w * (img.naturalHeight / img.naturalWidth);
   const dx = sl.tx - sl.x;
   if (Math.abs(dx) > 0.5) slurpyFacing.set(sl.seat, dx < 0); 
@@ -926,7 +926,7 @@ function drawSlurpyArt(sl, img, x, y, r) {
   ctx.save();
   ctx.translate(x, y);
   if (left) ctx.scale(-1, 1);
-  ctx.drawImage(img, -w * 0.43, -h * 0.42, w, h);
+  ctx.drawImage(img, -w * SLURPY_ART.cx, -h * SLURPY_ART.cy, w, h);
   ctx.restore();
   if (sl.seat === me) slurpyMineMark(x, Math.min(y - h * 0.42, y - r * 1.25));
 }

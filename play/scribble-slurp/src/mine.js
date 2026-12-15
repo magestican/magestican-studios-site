@@ -4,6 +4,9 @@
 
 
 
+import { bodyRadius } from './feel.js';
+import { SLURP_R } from '../../../web-engine/scribble/match.js';
+
 export const MINE = Object.freeze({
   halo: '#ffffff',
   rim: '#2b1d12',
@@ -71,10 +74,45 @@ export const YOU_TAB = Object.freeze({ w: 32, h: 17, gap: 3, frame: 7, gutter: 1
 const TAB_BAND = YOU_TAB.h + YOU_TAB.gap + YOU_TAB.frame + 2;
 
 
+
+export const SLURPY_ART = Object.freeze({ cx: 0.43, cy: 0.42, body: 0.58, aspect: 212 / 256 });
+const PILL_UP = 27; 
+const HALO_OUT = 5.5; 
+
+
+
+
+
+
+export function slurpyReach(s) {
+  const A = SLURPY_ART;
+  const r = bodyRadius(SLURP_R, s, 1.35, MINE.slurpyScale); 
+  const w = (2 * r) / A.body;
+  const h = w * A.aspect;
+  return {
+    side: w * Math.max(A.cx, 1 - A.cx),
+    up: Math.max(h * A.cy, r * 1.25) + PILL_UP,
+    down: Math.max(h * (1 - A.cy), r * 1.25 + HALO_OUT),
+  };
+}
+
+
+
+
+
+
+
 export function bigPageFit(area, size) {
-  const h = area.h - TAB_BAND;
-  const s = Math.min(area.w / size.w, h / size.h);
-  return { s, x: area.x + (area.w - size.w * s) / 2, y: area.y + TAB_BAND + (h - size.h * s) / 2 };
+  const screenW = area.w + 2 * area.x;
+  const reach = slurpyReach(Math.min(area.w / size.w, area.h / size.h));
+  const left = Math.max(area.x, YOU_TAB.gutter + reach.side);
+  const right = Math.min(area.x + area.w, screenW - YOU_TAB.gutter - reach.side);
+  const top = area.y + Math.max(TAB_BAND, reach.up);
+  const bottom = area.y + area.h - reach.down;
+  const w = Math.max(1, right - left);
+  const h = Math.max(1, bottom - top);
+  const s = Math.min(w / size.w, h / size.h);
+  return { s, x: left + (w - size.w * s) / 2, y: top + (h - size.h * s) / 2 };
 }
 
 

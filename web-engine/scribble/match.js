@@ -16,7 +16,7 @@
 
 
 
-import { PIECE_W, PIECE_H } from './layout.js';
+import { PIECE_W, PIECE_H, pageSize } from './layout.js';
 import { alive, createPage, linePoints, paintStroke, rubStroke, slurpAt } from './paint.js';
 import { guideMask } from './shapes.js';
 
@@ -87,9 +87,11 @@ export function stroke(m, seat, x0, y0, x1, y1, r, shade = 0, rubber = false) {
 
 
 export function aim(m, seat, x, y) {
+  
   const s = m.slurpies[seat];
-  s.tx = x;
-  s.ty = y;
+  const { w, h } = pageSize(m.page.n, m.page.shape);
+  s.tx = Math.min(w, Math.max(0, x));
+  s.ty = Math.min(h, Math.max(0, y));
 }
 
 export function speedOf(s) {
