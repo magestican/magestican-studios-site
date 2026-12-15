@@ -129,8 +129,8 @@ function slurpyExtent(r, faceLeft) {
 
 
 
-export function slurpyReach(s) {
-  const r = bodyRadius(SLURP_R, s, 1.35, MINE.slurpyScale); 
+export function slurpyReach(s, k = 1) {
+  const r = bodyRadius(SLURP_R * k, s, 1.35, MINE.slurpyScale); 
   
   
   const L = slurpyExtent(r, true);
@@ -148,9 +148,9 @@ export function slurpyReach(s) {
 
 
 
-export function bigPageFit(area, size) {
+export function bigPageFit(area, size, k = 1) {
   const screenW = area.w + 2 * area.x;
-  const reach = slurpyReach(Math.min(area.w / size.w, area.h / size.h));
+  const reach = slurpyReach(Math.min(area.w / size.w, area.h / size.h), k);
   const left = Math.max(area.x, YOU_TAB.gutter + reach.side);
   const right = Math.min(area.x + area.w, screenW - YOU_TAB.gutter - reach.side);
   const top = area.y + Math.max(TAB_BAND, reach.up);

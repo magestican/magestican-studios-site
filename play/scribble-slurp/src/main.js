@@ -11,7 +11,7 @@
 
 import { CELL, COLS_PER_PIECE, PIECE_H, PIECE_W, pageSize, pickShape } from '../../../web-engine/scribble/layout.js';
 import { BLOT, cellCentre, createPage, paintStroke, rubStroke } from '../../../web-engine/scribble/paint.js';
-import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, aim, createMatch, gulp, holdClock, mouthOf, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
+import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, TWISTS, aim, createMatch, dealTwist, gulp, holdClock, mouthOf, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
 import { DROP_SEC, PRESS_SEC, bodyRadius, lungePulse, pickDrops } from './feel.js';
 import { HABITS, botFinishDrawing, botTick, createBot } from '../../../web-engine/scribble/bot.js';
 import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scribble/smudgies.js';
@@ -98,6 +98,7 @@ function saveSettings() {
 
 
 const params = new URLSearchParams(location.search);
+let lastTwist = ''; 
 let cheatOnce = params.get('cheat') || '';
 
 
@@ -200,6 +201,7 @@ function syncSetup() {
 function toTitle() {
   mode = 'title';
   match = null;
+  showTwist(''); 
   quiet = null;
   $('hud').hidden = true;
   $('tools').hidden = true;
@@ -219,7 +221,11 @@ function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, s
   
   
   const shape = room ? 'tall' : pickShape(n, innerWidth - 24, innerHeight - 140);
-  match = mirror ? mirror.match : createMatch(n, { drawSec: settings.drawSec, shape, shapes: dealShapes(n, Math.floor(Math.random() * 1e9)) });
+  
+  
+  if (!mirror) lastTwist = !lastTwist ? (TWISTS[params.get('twist')] ? params.get('twist') : 'plain') : dealTwist(lastTwist);
+  match = mirror ? mirror.match : createMatch(n, { drawSec: settings.drawSec, shape, shapes: dealShapes(n, Math.floor(Math.random() * 1e9)), twist: lastTwist });
+  showTwist(match.cfg.twist);
   rims = [];
   bots = [];
   if (!mirror) for (let s = 0; s < n; s++) if (!humans.has(s)) bots.push(cpuFor(s));
@@ -300,6 +306,20 @@ function renderSeats() {
     if (s === me) d.classList.add('me');
     row.appendChild(d);
   }
+}
+
+
+const TWIST_WORDS = { giant: 'Giant Slurpies!', zippy: 'Zippy Slurpies!', sticky: 'Sticky paint!', quick: 'Quick draw!' };
+let twistTimer = 0;
+function showTwist(id) {
+  const el = $('twist');
+  clearTimeout(twistTimer);
+  el.hidden = true;
+  if (!TWIST_WORDS[id]) return;
+  el.querySelector('.word').textContent = TWIST_WORDS[id];
+  void el.offsetWidth; 
+  el.hidden = false;
+  twistTimer = setTimeout(() => { el.hidden = true; }, 2600);
 }
 
 function updateHud() {
@@ -672,7 +692,7 @@ function hostStartFair() {
   room.fair = { peers: new Map(guests.map((g) => [g.peer, g.seat])), humans, done: new Set() };
   room.outbox = createOutbox();
   startFair({ n, humans, seat: 0 });
-  for (const g of guests) link.send(g.peer, { t: MSG.START, n, drawSec: settings.drawSec, seat: g.seat, humans: [...humans], shapes: [...match.shapes] });
+  for (const g of guests) link.send(g.peer, { t: MSG.START, n, drawSec: settings.drawSec, seat: g.seat, humans: [...humans], shapes: [...match.shapes], twist: match.cfg.twist });
   link.setPlaying(true);
 }
 
@@ -772,7 +792,7 @@ function guestHeard(msg) {
   } else if (msg.t === MSG.START) {
     if (!Number.isInteger(msg.n) || !Number.isInteger(msg.seat)) return;
     const shapes = Array.isArray(msg.shapes) ? msg.shapes.map((id) => (typeof id === 'string' ? id : '')) : [];
-    room.mirror = createMirror({ n: msg.n, drawSec: msg.drawSec, me: msg.seat, shapes });
+    room.mirror = createMirror({ n: msg.n, drawSec: msg.drawSec, me: msg.seat, shapes, twist: typeof msg.twist === 'string' ? msg.twist : '' });
     room.strokes = [];
     room.aim = null;
     startFair({ n: msg.n, mirror: room.mirror, seat: msg.seat });
@@ -905,7 +925,7 @@ function drawSlurpy(sl, s, img) {
   const grow = 1 + 0.35 * Math.min(1, sl.tummy / TUMMY_CAP);
   const look = slurpyLook(sl.seat, me);
   const pulse = lungePulse(sl.gulpAt ? (performance.now() - sl.gulpAt) / 1000 : -1);
-  const r = bodyRadius(SLURP_R, view.s, grow, look.scale) * pulse;
+  const r = bodyRadius(SLURP_R * (sl.size || 1), view.s, grow, look.scale) * pulse; 
   
   
   const w = (2 * r) / SLURPY_ART.body;
@@ -1236,7 +1256,7 @@ function render(now, dt) {
   }
   
   const size = pageSize(match.page.n, match.page.shape);
-  const f = bigPageFit(boardArea(), size); 
+  const f = bigPageFit(boardArea(), size, match.slurpies[0]?.size || 1); 
   view = f;
   ctx.fillStyle = '#efe4cc';
   ctx.fillRect(f.x, f.y, size.w * f.s, size.h * f.s);

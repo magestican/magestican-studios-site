@@ -204,9 +204,9 @@ function dropCells(page, seat, cells) {
 
 
 
-export function createMirror({ n, drawSec, me, shapes = [] }) {
+export function createMirror({ n, drawSec, me, shapes = [], twist = '' }) {
   
-  const match = createMatch(n, { drawSec, shapes });
+  const match = createMatch(n, { drawSec, shapes, twist }); 
   return {
     match,
     me,

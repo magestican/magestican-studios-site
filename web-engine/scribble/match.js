@@ -16,7 +16,7 @@
 
 
 
-import { PIECE_W, PIECE_H, pageSize } from './layout.js';
+import { COLS_PER_PIECE, PIECE_W, PIECE_H, ROWS_PER_PIECE, pageSize } from './layout.js';
 import { alive, createPage, linePoints, paintStroke, rubStroke, slurpAt } from './paint.js';
 import { guideMask } from './shapes.js';
 
@@ -41,16 +41,41 @@ export const GULP_MOUTH = 1.6;
 export const GULP_REFILL = 0.35; 
 
 
+
+
+
+export const TWISTS = Object.freeze({
+  plain: Object.freeze({ size: 1, speed: 1, sticky: false, drawSec: 0 }),
+  giant: Object.freeze({ size: 1.5, speed: 0.7, sticky: false, drawSec: 0 }),
+  zippy: Object.freeze({ size: 0.75, speed: 1.5, sticky: false, drawSec: 0 }),
+  sticky: Object.freeze({ size: 1, speed: 1, sticky: true, drawSec: 0 }),
+  quick: Object.freeze({ size: 1, speed: 1, sticky: false, drawSec: 25 }),
+});
+export const TWIST_IDS = Object.freeze(Object.keys(TWISTS));
+
+
+export function dealTwist(prev = '', rnd = Math.random) {
+  const ids = TWIST_IDS.filter((id) => id !== prev);
+  return ids[Math.min(ids.length - 1, Math.floor(rnd() * ids.length))];
+}
+
+const ALL_STURDY = new Uint8Array(COLS_PER_PIECE * ROWS_PER_PIECE).fill(1);
+
+
 export function fuelFactor(fuel) {
   return 0.55 + 0.9 * Math.min(1, Math.max(0, fuel) / FULL_FUEL);
 }
 
 export function createMatch(n, opts = {}) {
   const cfg = { ...DEFAULTS, ...opts };
+  if (!TWISTS[cfg.twist]) cfg.twist = 'plain';
+  const tw = TWISTS[cfg.twist];
+  if (tw.drawSec) cfg.drawSec = Math.min(cfg.drawSec, tw.drawSec);
   const page = createPage(n, cfg.shape === 'wide' ? 'wide' : 'tall');
   
   const shapes = Array.isArray(cfg.shapes) ? cfg.shapes.slice(0, n) : [];
   shapes.forEach((id, seat) => { if (id) page.guides[seat] = guideMask(id); });
+  if (tw.sticky) page.guides.fill(ALL_STURDY); 
   const slurpies = page.rects.map((p) => ({
     seat: p.seat,
     x: p.x + PIECE_W / 2,
@@ -64,6 +89,8 @@ export function createMatch(n, opts = {}) {
     drank: 0,
     lunge: 0, 
     refill: 0, 
+    size: tw.size, 
+    pace: tw.speed, 
   }));
   return { cfg, page, slurpies, shapes, points: new Int32Array(n), phase: 'draw', left: cfg.drawSec, winner: -1, lastCounts: new Int32Array(n), events: [] };
 }
@@ -96,13 +123,13 @@ export function aim(m, seat, x, y) {
 
 export function speedOf(s) {
   if (s.hiccup > 0) return 0;
-  const base = BASE_SPEED * fuelFactor(s.fuel) * (s.ghost ? GHOST_SPEED : 1) * (s.lunge > 0 ? GULP_BOOST : 1);
+  const base = BASE_SPEED * (s.pace || 1) * fuelFactor(s.fuel) * (s.ghost ? GHOST_SPEED : 1) * (s.lunge > 0 ? GULP_BOOST : 1);
   return base * (1 - 0.45 * Math.min(1, s.tummy / TUMMY_CAP));
 }
 
 
 export function mouthOf(s) {
-  return s.lunge > 0 ? SLURP_R * GULP_MOUTH : SLURP_R;
+  return SLURP_R * (s.size || 1) * (s.lunge > 0 ? GULP_MOUTH : 1);
 }
 
 
