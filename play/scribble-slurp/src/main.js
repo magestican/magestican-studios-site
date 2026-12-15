@@ -18,7 +18,7 @@ import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scri
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
 import { BRISTLES } from './bristles.js';
-import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, slurpyLook } from './mine.js';
+import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, slurpyFaceLeft, slurpyLook, slurpyPlace } from './mine.js';
 import { SLURPY_SEATS, figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
@@ -332,6 +332,7 @@ function handleEvent(e) {
     case 'rub': clearCells(e.seat, e.cells); break;
     case 'slurp':
       for (const h of e.hits) clearCells(h.seat, h.cells);
+      if (Number.isInteger(e.seat) && e.hits.length && match.slurpies[e.seat]) match.slurpies[e.seat].drankAt = performance.now(); 
       if (Number.isInteger(e.seat) && fx.length < 160) {
         
         for (const d of pickDrops(e.hits, e.seat === me ? 6 : 2)) {
@@ -358,7 +359,7 @@ function handleEvent(e) {
       $('done-btn').hidden = true;
       syncTools();
       $('bell').hidden = false;
-      setTimeout(() => { $('bell').hidden = true; }, 1600);
+      setTimeout(() => { $('bell').hidden = true; }, 2800); 
       break;
     case 'out': {
       const r = match.page.rects[e.seat];
@@ -888,53 +889,79 @@ function drawSlurpy(sl, s, img) {
   const look = slurpyLook(sl.seat, me);
   const pulse = lungePulse(sl.gulpAt ? (performance.now() - sl.gulpAt) / 1000 : -1);
   const r = bodyRadius(SLURP_R, view.s, grow, look.scale) * pulse;
+  
+  
+  const w = (2 * r) / SLURPY_ART.body;
+  const pageW = pageSize(match.page.n, match.page.shape).w * view.s;
+  const faceLeft = slurpyFaceLeft(x - view.x, pageW, w, sl.tx - sl.x, slurpyFacing.get(sl.seat));
+  slurpyFacing.set(sl.seat, faceLeft);
+  const p = slurpyPlace(x, y, r, faceLeft);
+  if (!sl.ghost) drawSuction(sl, x, y, r, b.shades[1]);
   if (sl.seat === me && !sl.ghost) mouthRing(x, y, mouthOf(sl) * view.s, pulse > 1, b.shades[1]);
   ctx.save();
   ctx.globalAlpha = sl.ghost ? 0.4 : 1;
-  if (look.halo) slurpyHalo(x, y, r);
+  if (look.halo) slurpyHalo(p.cx, p.cy, r);
   if (img) {
-    drawSlurpyArt(sl, img, x, y, r);
+    ctx.save();
+    ctx.translate(p.left + (faceLeft ? p.w : 0), p.top);
+    if (faceLeft) ctx.scale(-1, 1);
+    ctx.drawImage(img, 0, 0, p.w, p.h);
     ctx.restore();
-    return;
+  } else {
+    
+    ctx.beginPath();
+    ctx.moveTo(p.cx, p.cy);
+    ctx.lineTo(x, y);
+    ctx.lineWidth = Math.max(3, r * 0.35);
+    ctx.strokeStyle = b.shades[1];
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.fillStyle = b.shades[0];
+    ctx.beginPath();
+    ctx.arc(p.cx, p.cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = sl.seat === me ? 4 : 2.5;
+    ctx.strokeStyle = sl.seat === me ? '#3a2a1c' : b.shades[1];
+    ctx.stroke();
   }
-  ctx.fillStyle = b.shades[0];
-  ctx.strokeStyle = sl.seat === me ? '#3a2a1c' : b.shades[1];
-  ctx.lineWidth = sl.seat === me ? 4 : 2.5;
-  
-  const ang = Math.atan2(sl.ty - sl.y, sl.tx - sl.x);
-  ctx.beginPath();
-  ctx.moveTo(x + Math.cos(ang) * r * 0.6, y + Math.sin(ang) * r * 0.6);
-  ctx.lineTo(x + Math.cos(ang) * r * 1.5, y + Math.sin(ang) * r * 1.5);
-  ctx.lineWidth = Math.max(3, r * 0.35);
-  ctx.strokeStyle = b.shades[1];
-  ctx.lineCap = 'round';
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.lineWidth = sl.seat === me ? 4 : 2.5;
-  ctx.strokeStyle = sl.seat === me ? '#3a2a1c' : b.shades[1];
-  ctx.stroke();
-  if (look.tag) slurpyMineMark(x, y - r * 1.25);
+  if (look.tag) slurpyMineMark(p.cx, Math.min(p.top, p.cy - r * 1.25));
   ctx.restore();
   void s;
 }
 
 
+const slurpyFacing = new Map();
 
-const slurpyFacing = new Map(); 
-function drawSlurpyArt(sl, img, x, y, r) {
-  const w = (2 * r) / SLURPY_ART.body;
-  const h = w * (img.naturalHeight / img.naturalWidth);
-  const dx = sl.tx - sl.x;
-  if (Math.abs(dx) > 0.5) slurpyFacing.set(sl.seat, dx < 0); 
-  const left = slurpyFacing.get(sl.seat) === true;
+
+
+
+const SUCTION_STREAKS = 6;
+function drawSuction(sl, x, y, r, color) {
+  if (!match || match.phase !== 'slurp' || sl.hiccup > 0) return;
+  const now = performance.now() / 1000;
+  const fresh = sl.drankAt ? Math.max(0, 1 - (performance.now() - sl.drankAt) / 400) : 0;
+  const speed = 1.1 + fresh * 1.4;
+  const R = Math.max(r * 2.2, (mouthOf(sl) * view.s) * 1.7);
   ctx.save();
-  ctx.translate(x, y);
-  if (left) ctx.scale(-1, 1);
-  ctx.drawImage(img, -w * SLURPY_ART.cx, -h * SLURPY_ART.cy, w, h);
+  ctx.strokeStyle = color;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < SUCTION_STREAKS; i++) {
+    const k = (now * speed + i / SUCTION_STREAKS) % 1; 
+    const d = R * (1 - k);
+    const a = (i / SUCTION_STREAKS) * Math.PI * 2 + k * 1.6 + sl.seat; 
+    const len = Math.min(d, 6 + 10 * (1 - k));
+    const x0 = x + Math.cos(a) * d;
+    const y0 = y + Math.sin(a) * d;
+    const x1 = x + Math.cos(a - 0.25) * Math.max(0, d - len);
+    const y1 = y + Math.sin(a - 0.25) * Math.max(0, d - len);
+    ctx.globalAlpha = (0.18 + 0.5 * fresh) * Math.sin(Math.PI * k);
+    ctx.lineWidth = 2 + 1.5 * fresh;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  }
   ctx.restore();
-  if (sl.seat === me) slurpyMineMark(x, Math.min(y - h * 0.42, y - r * 1.25));
 }
 
 

@@ -12,13 +12,19 @@ import { PIECE_W, PIECE_H } from './layout.js';
 import { PAINT, blotAt } from './paint.js';
 import { rng } from './bot.js';
 
-export const SPAWN_FIRST = 8;
-export const SPAWN_GAP_START = 9;
-export const SPAWN_GAP_MIN = 5;
-export const MAX_START = 2;
-export const MAX_LATE = 4; 
-export const LATE_SEC = 120;
-export const WALK = 26; 
+
+
+
+
+
+export const SPAWN_FIRST = 3;
+export const SPAWN_GAP_START = 3;
+export const SPAWN_GAP_MIN = 1.6;
+export const SPAWN_GAP_FLOOR = SPAWN_GAP_MIN * 0.85;
+export const MAX_START = 4;
+export const MAX_LATE = 12; 
+export const MAX_STEP_SEC = 8;
+export const WALK = 32; 
 export const BLOT_DELAY = 2.5; 
 export const BLOT_GAP = 1.4;
 export const BLOT_R = 9;
@@ -103,11 +109,11 @@ function keepApart(list) {
 export function smudgeTick(sm, page, dt, { cols, cell }) {
   const events = [];
   sm.t += dt;
-  const max = sm.t >= LATE_SEC ? MAX_LATE : MAX_START;
+  const max = Math.min(MAX_LATE, MAX_START + Math.floor(sm.t / MAX_STEP_SEC));
   const hasPaint = page.counts[0] > 0;
   sm.spawnIn -= dt;
   if (sm.spawnIn <= 0 && hasPaint && sm.list.length < max) {
-    const gap = Math.max(SPAWN_GAP_MIN, SPAWN_GAP_START - sm.t / 30);
+    const gap = Math.max(SPAWN_GAP_MIN, SPAWN_GAP_START - sm.t / 40);
     sm.spawnIn = gap * (0.85 + sm.rand() * 0.3);
     const o = sm.origin;
     const x = o ? o.x + (sm.rand() - 0.5) * 16 : PIECE_W * (0.15 + sm.rand() * 0.7);
@@ -151,7 +157,9 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
       if (cells.length) events.push({ type: 'blot', id: s.id, cells });
     }
   }
-  keepApart(sm.list);
+  
+  
+  for (let k = 0; k < 6; k++) keepApart(sm.list);
   return events;
 }
 

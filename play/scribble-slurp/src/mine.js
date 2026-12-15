@@ -75,7 +75,8 @@ const TAB_BAND = YOU_TAB.h + YOU_TAB.gap + YOU_TAB.frame + 2;
 
 
 
-export const SLURPY_ART = Object.freeze({ cx: 0.43, cy: 0.42, body: 0.58, aspect: 212 / 256 });
+
+export const SLURPY_ART = Object.freeze({ cx: 0.43, cy: 0.42, body: 0.58, aspect: 212 / 256, tip: { x: 0.94, y: 0.21 } });
 const PILL_UP = 27; 
 const HALO_OUT = 5.5; 
 
@@ -84,15 +85,60 @@ const HALO_OUT = 5.5;
 
 
 
-export function slurpyReach(s) {
+
+
+export function slurpyPlace(nx, ny, r, faceLeft) {
   const A = SLURPY_ART;
-  const r = bodyRadius(SLURP_R, s, 1.35, MINE.slurpyScale); 
   const w = (2 * r) / A.body;
   const h = w * A.aspect;
+  const tx = faceLeft ? 1 - A.tip.x : A.tip.x;
+  const left = nx - w * tx;
+  const top = ny - h * A.tip.y;
+  const bx = faceLeft ? 1 - A.cx : A.cx;
+  return { cx: left + w * bx, cy: top + h * A.cy, w, h, left, top, right: left + w, bottom: top + h };
+}
+
+
+
+
+
+
+export function slurpyFaceLeft(x, pageW, w, going, was) {
+  const back = w * SLURPY_ART.tip.x;
+  if (x < back && x <= pageW - back) return true;
+  if (pageW - x < back && x >= back) return false;
+  if (going < -0.5) return true;
+  if (going > 0.5) return false;
+  return was === true;
+}
+
+
+function slurpyExtent(r, faceLeft) {
+  const p = slurpyPlace(0, 0, r, faceLeft);
+  const halo = r * 1.25 + HALO_OUT;
   return {
-    side: w * Math.max(A.cx, 1 - A.cx),
-    up: Math.max(h * A.cy, r * 1.25) + PILL_UP,
-    down: Math.max(h * (1 - A.cy), r * 1.25 + HALO_OUT),
+    left: Math.min(p.left, p.cx - halo),
+    right: Math.max(p.right, p.cx + halo),
+    top: Math.min(p.top, p.cy - halo) - PILL_UP,
+    bottom: Math.max(p.bottom, p.cy + halo),
+  };
+}
+
+
+
+
+
+
+export function slurpyReach(s) {
+  const r = bodyRadius(SLURP_R, s, 1.35, MINE.slurpyScale); 
+  
+  
+  const L = slurpyExtent(r, true);
+  const R = slurpyExtent(r, false);
+  return {
+    side: Math.max(-L.left, R.right),
+    up: Math.max(-L.top, -R.top),
+    down: Math.max(L.bottom, R.bottom),
   };
 }
 

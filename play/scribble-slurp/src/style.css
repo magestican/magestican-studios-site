@@ -64,7 +64,7 @@ button:active { transform: scale(0.92); }
 #bell[hidden] { display: none; }
 
 #bell .bell-row { display: flex; align-items: flex-end; gap: 12px; padding: 0 16px; }
-#bell .granny { height: clamp(140px, 34vh, 280px); width: auto; animation: ding 1.6s ease-out forwards; }
+#bell .granny { height: clamp(140px, 34vh, 280px); width: auto; animation: ding 2.8s ease-out forwards; }
 
 
 #title .bristles { display: flex; align-items: flex-end; justify-content: center; gap: 12px; height: clamp(48px, 8vh, 120px); flex: none; }
@@ -79,7 +79,13 @@ button:active { transform: scale(0.92); }
 @media (min-width: 700px) and (min-height: 980px) { #title .bristles { height: clamp(48px, 12vh, 120px); } }
 #title .bristles img:nth-child(2) { height: 112%; }
 #bell span { font-size: clamp(64px, 22vw, 140px); font-weight: 900; color: #c9952a; text-shadow: 0 6px 0 var(--wood);
-  animation: ding 1.6s ease-out forwards; }
+  animation: ding 2.8s ease-out forwards; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+
+
+#bell .now { font-size: 0.5em; color: #e0464e; margin-top: 8px; opacity: 0; animation: now-slurp 2.8s ease-out forwards; }
+@keyframes now-slurp { 0%, 25% { transform: scale(0.5); opacity: 0; } 40% { transform: scale(1.15); opacity: 1; }
+  85% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #bell .now { animation: none; opacity: 1; } }
 @keyframes ding { 0% { transform: scale(0.4) rotate(-8deg); opacity: 0; } 20% { transform: scale(1.1) rotate(4deg); opacity: 1; }
   80% { opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 0; } }
 
@@ -164,4 +170,12 @@ h1 + .sub { margin-top: 12px; }
   #title .bristles { height: 44px; }
   #title .big { padding-top: 12px; padding-bottom: 12px; }
   #title #play-btn { margin-bottom: 6px; }
+}
+
+
+
+@media (max-width: 520px) {
+  #title .big { min-width: 0; width: auto; padding: 10px 40px; font-size: 32px; border-radius: 20px; box-shadow: 0 5px 0 var(--pip-dark); }
+  #title .big small { font-size: 13px; }
+  #title .mid { min-width: 0; padding: 10px 22px; font-size: 19px; }
 }

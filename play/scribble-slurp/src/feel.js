@@ -8,13 +8,18 @@
 
 import { GULP_SEC } from '../../../web-engine/scribble/match.js';
 
-export const MIN_BODY_PX = 44;
+
+
+
+
+export const MIN_BODY_PX = 30;
+export const BODY_K = 0.7;
 export const PRESS_SEC = 0.3;
 export const DROP_SEC = 0.35;
 
 
 export function bodyRadius(pageR, viewS, grow, scale) {
-  return Math.max(pageR * viewS * grow, MIN_BODY_PX / 2) * scale;
+  return Math.max(pageR * viewS * grow * BODY_K, MIN_BODY_PX / 2) * scale;
 }
 
 
