@@ -16,7 +16,7 @@ export const LINES = Object.freeze({
  "intro-3": [
   {
    "who": "mossbeard",
-   "text": "Then one night it did not ring. And the grey came creeping in from the edges. The Hush."
+   "text": "Then one night it did not ring. A grey fog crept in from the edges of the land. The Hush."
   }
  ],
  "intro-4": [
@@ -136,7 +136,7 @@ export const LINES = Object.freeze({
  "use-burrow-door": [
   {
    "who": "mossbeard",
-   "text": "I only just came out. The path is the other way, under all that mist."
+   "text": "My door. It opens onto my garden, and the path down to the Hollow."
   }
  ],
  "blocked-burrow-garden": [
@@ -166,7 +166,7 @@ export const LINES = Object.freeze({
  "glim-mist": [
   {
    "who": "mossbeard",
-   "text": "Glim. The grey cannot bear the light. Look, it rolls back off my path. A memory went with the spell, but the way is open."
+   "text": "Glim! The grey rolls back off my path. Every spell costs me a memory, and that one just went."
   }
  ],
  "glim-mist-again": [
@@ -220,7 +220,7 @@ export const LINES = Object.freeze({
   },
   {
    "who": "burdock",
-   "text": "Go and look at the Edge, past the standing stones. And find my spectacles, would you?"
+   "text": "Go up to the Hush Edge and look at the three standing stones. And find my spectacles, would you?"
   }
  ],
  "use-hollow-burdock": [
@@ -232,19 +232,19 @@ export const LINES = Object.freeze({
  "burdock-grow": [
   {
    "who": "burdock",
-   "text": "My spectacles! Now I can see you are getting old. Here, a gift for that."
+   "text": "My spectacles! Now I can see you are getting old. Here, let me teach you a spell."
   },
   {
    "who": "burdock",
-   "text": "Grow. Say it to anything dry and thirsty. It costs, mind. All the old spells cost."
+   "text": "Grow. It makes dry, thirsty things grow again. Mind, it costs a memory, like every spell."
   },
   {
    "who": "burdock",
-   "text": "And a hint from an old gnome. The hounds of the wood would sell their tails for baking."
+   "text": "And a hint from an old gnome. The hound in the Whistling Wood would do anything for a pie."
   },
   {
    "who": "mossbeard",
-   "text": "Grow. I know it now. I will try not to waste it."
+   "text": "Grow. I know it now. Memories are dear, so I will not waste it."
   }
  ],
  "look-hollow-stall": [
@@ -268,25 +268,25 @@ export const LINES = Object.freeze({
  "thistle-mend": [
   {
    "who": "thistledown",
-   "text": "Mending, is it? Everything breaks, wizard. I fix it before it knows."
+   "text": "You want to learn mending, is it? Everything breaks, wizard, and I fix it all."
   },
   {
    "who": "thistledown",
-   "text": "Mend is the word. Press it into a crack like a stitch. Off you go."
+   "text": "The spell is Mend. Cast it on anything cracked, and the crack closes like a stitch."
   },
   {
    "who": "mossbeard",
-   "text": "Mend. Got it. That one is free?"
+   "text": "Mend. Thank you. And is learning it free?"
   },
   {
    "who": "thistledown",
-   "text": "The word is free. The spell will charge you. They always do."
+   "text": "Learning is free. Casting it costs you a memory, same as every spell."
   }
  ],
  "thistle-scissors": [
   {
    "who": "thistledown",
-   "text": "You know Mend now, so take these. Silver scissors. They cut what ought not be tied."
+   "text": "You know Mend now, so take these silver scissors too. They can cut even magic threads."
   },
   {
    "who": "mossbeard",
@@ -362,7 +362,7 @@ export const LINES = Object.freeze({
  "oil-stall": [
   {
    "who": "mossbeard",
-   "text": "One drop on her squeaking sign. It hushes, and she pretends not to notice."
+   "text": "One drop on her squeaking sign. It goes quiet, and she pretends not to notice."
   }
  ],
  "look-hollow-pots": [
@@ -386,7 +386,7 @@ export const LINES = Object.freeze({
  "use-hollow-thistledown": [
   {
    "who": "thistledown",
-   "text": "Bring me something shiny and we will talk business."
+   "text": "Bring me a shiny thing, wizard, and I will trade you my oil can for it."
   }
  ],
  "look-hollow-well": [
@@ -428,13 +428,13 @@ export const LINES = Object.freeze({
  "grow-well-dry": [
   {
    "who": "mossbeard",
-   "text": "Grow wants something to grow from. This well has nothing to feed on."
+   "text": "Grow needs light to reach for, and this well is dark all the way down."
   }
  ],
  "grow-well": [
   {
    "who": "mossbeard",
-   "text": "Grow! The roots wake up and climb. In them sits a note, low and warm. The Root note."
+   "text": "Grow! The roots wake up and climb. In them sits a note of the bell's song: the Root note."
   }
  ],
  "look-hollow-spire-view": [
@@ -506,7 +506,7 @@ export const LINES = Object.freeze({
  "scissors-hound-growl": [
   {
    "who": "mossbeard",
-   "text": "He growls at the scissors. Feed a hound first and barber him after."
+   "text": "He growls at the scissors. Better feed him first, then trim him."
   }
  ],
  "hound-pie": [
@@ -548,7 +548,7 @@ export const LINES = Object.freeze({
  "take-spur": [
   {
    "who": "mossbeard",
-   "text": "A silver spur. A knight lost this. Shiny enough for a magpie."
+   "text": "A silver spur. A knight lost this. Mrs Thistledown loves shiny things. She might trade for it."
   }
  ],
  "use-wood-leaves": [
@@ -578,7 +578,7 @@ export const LINES = Object.freeze({
  "use-bridge-grimbold": [
   {
    "who": "grimbold",
-   "text": "I... swore... something. Cannot... move... to remember."
+   "text": "I... cannot... move. Too... rusted. Oil... please."
   }
  ],
  "oil-knight": [
@@ -606,13 +606,13 @@ export const LINES = Object.freeze({
  "mend-shield-stiff": [
   {
    "who": "mossbeard",
-   "text": "The shield is fused to his arm with rust. Mend cannot get in."
+   "text": "Rust holds the shield stiff on his arm. I must oil him before Mend can work."
   }
  ],
  "mend-shield": [
   {
    "who": "mossbeard",
-   "text": "Mend. The crack closes, and the oath shines. And out falls a note, hard and bright."
+   "text": "Mend. The crack closes, and the oath shines. Out falls another note of the bell's song."
   },
   {
    "who": "grimbold",
@@ -622,7 +622,7 @@ export const LINES = Object.freeze({
  "spectacles-shield": [
   {
    "who": "mossbeard",
-   "text": "Through Burdock's spectacles the moss has letters. 'Until the bell rings', and then only crack."
+   "text": "Through Burdock's spectacles I can read it: 'Until the bell rings'. The crack ate the rest."
   }
  ],
  "spur-grimbold": [
@@ -662,7 +662,7 @@ export const LINES = Object.freeze({
  "glim-lantern": [
   {
    "who": "mossbeard",
-   "text": "Glim. The lantern blooms gold. Something soft slips out of me as it does."
+   "text": "Glim. The lantern blooms gold. There goes another memory to pay for it."
   },
   {
    "who": "gulp",
@@ -726,7 +726,7 @@ export const LINES = Object.freeze({
  "use-hall-queen": [
   {
    "who": "queen",
-   "text": "Little wizard. The Hush binds me with silence. Cut what binds, and I will sing for you."
+   "text": "Little wizard. The Hush has tied me up in grey threads. Cut them, and I will give you my song."
   }
  ],
  "look-hall-threads": [
@@ -738,7 +738,7 @@ export const LINES = Object.freeze({
  "use-hall-threads": [
   {
    "who": "mossbeard",
-   "text": "I pull. They stretch and hold. I need something sharp. Something silver."
+   "text": "I pull. They stretch and hold. A sharp silver blade would cut them."
   }
  ],
  "cut-threads": [
@@ -776,7 +776,7 @@ export const LINES = Object.freeze({
  "take-night": [
   {
    "who": "mossbeard",
-   "text": "The Night note. Cool as a pond at midnight. Three notes. Three stones, Burdock said."
+   "text": "The Night note. Cool as a pond at midnight. Three notes now, for the three standing stones."
   }
  ],
  "look-edge-stones": [
@@ -830,7 +830,7 @@ export const LINES = Object.freeze({
  "use-edge-vine": [
   {
    "who": "mossbeard",
-   "text": "It crumbles in my hand. It needs more than a gnome's pull."
+   "text": "It crumbles in my hand. Pulling will not do. It needs a spell to grow."
   }
  ],
  "look-edge-silverbough": [
@@ -872,7 +872,7 @@ export const LINES = Object.freeze({
  "use-spire-bell": [
   {
    "who": "mossbeard",
-   "text": "I knock on it. Not a sound. It is waiting for something."
+   "text": "I knock on it. Not a sound. The Hush has hold of it."
   }
  ],
  "look-spire-hush": [
@@ -888,7 +888,7 @@ export const LINES = Object.freeze({
   },
   {
    "who": "hush",
-   "text": "You gave me your hat day. You gave me the snow. You gave me the pie."
+   "text": "You gave me the day you got your hat. You gave me the snow. You gave me the pie."
   },
   {
    "who": "hush",
@@ -896,7 +896,7 @@ export const LINES = Object.freeze({
   },
   {
    "who": "mossbeard",
-   "text": "Then I will take them back. In order. First thing first."
+   "text": "Then I will take them back, one by one, from the first I spent."
   }
  ],
  "use-spire-hush": [
@@ -908,7 +908,7 @@ export const LINES = Object.freeze({
  "look-spire-book": [
   {
    "who": "mossbeard",
-   "text": "My Memory Book. The paintings are grey, one after another, top to bottom."
+   "text": "My Memory Book. Every memory I spent is in it, gone grey, the first one at the top."
   }
  ],
  "use-spire-book": [
@@ -920,7 +920,7 @@ export const LINES = Object.freeze({
  "restore-not-now": [
   {
    "who": "mossbeard",
-   "text": "Not yet. I need to face whatever took them first."
+   "text": "Not yet. First I must face whatever took my memories."
   }
  ],
  "restore-wrong": [
@@ -1036,13 +1036,13 @@ export const LINES = Object.freeze({
  "use-pie-nothing": [
   {
    "who": "mossbeard",
-   "text": "I would eat it myself, but someone hungrier may need it."
+   "text": "Not here. The hungry hound in the Whistling Wood would love it."
   }
  ],
  "use-spur-nothing": [
   {
    "who": "mossbeard",
-   "text": "A spur wants a horse, or someone who likes shiny things."
+   "text": "A spur wants a horse, or Mrs Thistledown, who loves shiny things."
   }
  ],
  "use-oil-nothing": [
@@ -1054,7 +1054,7 @@ export const LINES = Object.freeze({
  "use-glowcap-nothing": [
   {
    "who": "mossbeard",
-   "text": "It wants somewhere dark and deep to shine."
+   "text": "Not here. It belongs down the dry well, where it is dark and deep."
   }
  ],
  "use-scissors-nothing": [
@@ -1072,19 +1072,19 @@ export const LINES = Object.freeze({
  "use-root-nothing": [
   {
    "who": "mossbeard",
-   "text": "The Root note wants a stone of its own."
+   "text": "The Root note belongs in a standing stone at the Hush Edge."
   }
  ],
  "use-iron-nothing": [
   {
    "who": "mossbeard",
-   "text": "The Iron note wants a stone of its own."
+   "text": "The Iron note belongs in a standing stone at the Hush Edge."
   }
  ],
  "use-night-nothing": [
   {
    "who": "mossbeard",
-   "text": "The Night note wants a stone of its own."
+   "text": "The Night note belongs in a standing stone at the Hush Edge."
   }
  ],
  "use-name-nothing": [
@@ -1120,13 +1120,13 @@ export const LINES = Object.freeze({
  "item-glowcap": [
   {
    "who": "mossbeard",
-   "text": "A glowcap. It wants to be somewhere dark and deep."
+   "text": "A glowcap. It would light up the dark at the bottom of the well."
   }
  ],
  "item-scissors": [
   {
    "who": "mossbeard",
-   "text": "Silver scissors. They cut what ought not be tied."
+   "text": "Silver scissors. Sharp enough to cut magic threads."
   }
  ],
  "item-button": [
@@ -1138,7 +1138,7 @@ export const LINES = Object.freeze({
  "item-root": [
   {
    "who": "mossbeard",
-   "text": "The Root note. Low and warm."
+   "text": "The Root note, one of the bell's three. Low and warm."
   }
  ],
  "item-iron": [
@@ -1174,7 +1174,7 @@ export const LINES = Object.freeze({
  "spell-mend": [
   {
    "who": "mossbeard",
-   "text": "Mend closes cracks. It charges a memory, like the others."
+   "text": "Mend closes cracks. It costs a memory, like the others."
   }
  ],
  "spent-pie": [
@@ -1210,7 +1210,7 @@ export const LINES = Object.freeze({
  "keep-it": [
   {
    "who": "mossbeard",
-   "text": "Not this one. I shall want it yet."
+   "text": "Not this one. I will need it later."
   }
  ],
  "no-hat": [
@@ -1222,7 +1222,7 @@ export const LINES = Object.freeze({
  "unknown-spell": [
   {
    "who": "mossbeard",
-   "text": "I do not know that spell yet. Someone must teach me."
+   "text": "I do not know that spell yet. Burdock or Mrs Thistledown might teach me."
   }
  ],
  "not-holding": [
@@ -1366,7 +1366,7 @@ export const LINES = Object.freeze({
  "hint-glowcap-4": [
   {
    "who": "mossbeard",
-   "text": "The Bramble Hound waits in the Whistling Wood, through the two bent saplings. Bring him the plum pie from my oven, then drop a glowcap in the well."
+   "text": "Take the plum pie from my oven to the Bramble Hound in the Whistling Wood. Then drop a glowcap in the well."
   }
  ],
  "hint-grow-well-1": [
@@ -1414,7 +1414,7 @@ export const LINES = Object.freeze({
  "hint-oil-4": [
   {
    "who": "mossbeard",
-   "text": "A silver spur lies in the leaves of the Whistling Wood, and a button winks among the pots in the Hollow. Trade one to Thistledown, then oil the knight past the signpost."
+   "text": "Thistledown trades her oil for the silver spur in the wood's leaves, or the button in the Hollow's pots. Then oil the knight on the bridge."
   }
  ],
  "hint-mend-1": [
@@ -1564,7 +1564,7 @@ export const LINES = Object.freeze({
  "hint-restore-1": [
   {
    "who": "mossbeard",
-   "text": "The bell wants back everything I spent."
+   "text": "I must take back every memory I spent, in my Memory Book."
   }
  ],
  "hint-restore-2": [
