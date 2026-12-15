@@ -9,11 +9,11 @@
       "title": "FIRST LIGHT",
       "genre": "cinematic-wonder",
       "file": "gridseek-main.webm",
-      "loopSamples": 4388571,
+      "loopSamples": 2742857,
       "loopStartSamples": 0,
-      "seed": 542346931,
-      "lufs": -15.2,
-      "take": "gridseek-bgm-cinematic-wonder-2.webm"
+      "seed": 677713562,
+      "lufs": -15.6,
+      "take": "r2 gridseek-bgm-cinematic-wonder-2.webm (loop_arc step 0.99 LU, 20 bars)"
     }
   ]
 }

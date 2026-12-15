@@ -27,6 +27,18 @@ button:active { transform: scale(0.92); }
 #clock { white-space: nowrap; }
 #hud:has(.pts) #clock { font-size: 20px; } 
 
+.seat.pts.out { opacity: 0.55; }
+
+.seat.pts { -webkit-text-stroke: 3px rgba(40, 24, 10, 0.6); paint-order: stroke fill; }
+
+
+@media (min-width: 700px) {
+  #seats, #seats:has(.pts) { max-width: 400px; gap: 4px; }
+  .seat { width: 20px; height: 20px; }
+  .seat.pts { min-width: 28px; height: 28px; border-radius: 14px; padding: 0 4px; font-size: 16px; }
+  #hud:has(.pts) #clock { font-size: 24px; }
+}
+
 #tools { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center; gap: 12px;
   padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: rgba(244, 234, 214, 0.94); border-top: 3px solid #e2d2b0; }
 #tools[hidden] { display: none; }
@@ -139,3 +151,11 @@ h1 + .sub { margin-top: 12px; }
 #title { padding-top: calc(max(16px, env(safe-area-inset-top)) + 60px); gap: 14px; }
 
 @media (min-width: 700px) { #title { gap: 22px; } }
+
+
+
+@media (max-height: 760px) and (max-width: 520px) {
+  #title .bristles { height: 44px; }
+  #title .big { padding-top: 12px; padding-bottom: 12px; }
+  #title #play-btn { margin-bottom: 6px; }
+}

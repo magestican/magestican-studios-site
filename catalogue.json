@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "c9707e8e-20261215T033433Z",
+ "buildId": "f75a247e-20261215T045103Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -196,7 +196,7 @@
    "ageNote": null,
    "order": 5,
    "addedAt": "2026-09-04",
-   "bytes": 10690449
+   "bytes": 10230841
   },
   {
    "id": "farmy-chess",
@@ -1155,7 +1155,7 @@
    "ageNote": null,
    "order": 38,
    "addedAt": "2026-09-21",
-   "bytes": 8244
+   "bytes": 8613
   },
   {
    "id": "farmy-hive",
@@ -1187,7 +1187,7 @@
    "ageNote": null,
    "order": 39,
    "addedAt": "2026-09-21",
-   "bytes": 8127
+   "bytes": 8397
   },
   {
    "id": "farmy-herds",
@@ -1219,7 +1219,7 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-09-21",
-   "bytes": 8284
+   "bytes": 8628
   },
   {
    "id": "farmy-furrows",
@@ -1251,7 +1251,7 @@
    "ageNote": null,
    "order": 41,
    "addedAt": "2026-09-21",
-   "bytes": 8316
+   "bytes": 8585
   }
  ]
 }

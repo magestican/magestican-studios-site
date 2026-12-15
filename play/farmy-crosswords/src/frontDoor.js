@@ -48,6 +48,32 @@ export function onlyGame(attr) {
 }
 
 
+
+
+
+
+
+
+
+const MARKS = Object.freeze({
+  wordle: ['t-tile', ['t-none', 't-moved', 't-right', 't-none', 't-right', 't-moved', 't-right', 't-right', 't-right']],
+  bee: ['t-hex', [null, null, null, null, 't-centre', null, null, null]],
+  connections: ['t-card', ['t-g1', 't-g1', 't-g2', 't-g2', 't-g3', 't-g3', 't-g4', 't-g4', 't-g4']],
+  strands: ['t-cell', null],
+});
+
+
+export function doorMarkHtml(kind) {
+  const name = DOOR_NAMES[kind];
+  const [piece, per] = MARKS[kind] ?? [];
+  if (!name || !piece) throw new Error(`no title mark for ${kind}`);
+  const letters = [...name.toUpperCase()];
+  if (per && per.length !== letters.length) throw new Error(`title mark for ${kind}: ${per.length} classes, ${letters.length} letters`);
+  const spans = letters.map((ch, i) => `<span class="${[piece, per?.[i]].filter(Boolean).join(' ')}">${ch}</span>`);
+  return `<p class="title-tiles title-tiles--${DOOR_SLUGS[kind]}" style="--n:${letters.length}">${spans.join('')}</p>`;
+}
+
+
 export function shellName(only, fallback) {
   return DOOR_NAMES[only] ?? fallback;
 }
@@ -90,7 +116,12 @@ export function frontDoorHtml(shellHtml, kind, { description, image = null, page
     [/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, block) => ld(block)],
     
     
-    [/<p class="title-name">Wordburrow<\/p>/, `<p class="title-name">${name}</p>\n      <p class="title-line">${esc(COPY[kind].line)}</p>`],
+    
+    
+    
+    
+    
+    [/<p class="title-tiles">[\s\S]*?<\/p>\s*<p class="title-name">Wordburrow<\/p>/, `<img class="title-art" src="../farmy-crosswords/assets/title/${DOOR_SLUGS[kind]}.webp" alt="" width="1600" height="900" decoding="async">\n      ${doorMarkHtml(kind)}\n      <p class="title-line">${esc(COPY[kind].line)}</p>`],
     [/aria-label="Wordburrow\. Four word games\./, `aria-label="${name}. A word game.`],
     [/<noscript>[\s\S]*?<\/noscript>/, `<noscript>\n    <p>${name} needs JavaScript, and there is nothing else to download.\n    ${esc(description)}\n    <a href="../../${page || 'farmy-crosswords.html'}">Read about the game</a>.</p>\n  </noscript>`],
   ];

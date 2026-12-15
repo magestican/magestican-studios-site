@@ -28,7 +28,7 @@
 
 
 
-const BUILD = 'c9707e8e-20261215T033433Z';
+const BUILD = 'f75a247e-20261215T045103Z';
 const CACHE = `magestican-${BUILD}`;
 
 
@@ -149,6 +149,70 @@ async function fromPack(url, request) {
   return range ? sliceForRange(whole, range) : whole;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const SAME_DEPLOY_SLACK_MS = 120 * 1000;  
+const STALE_RETRY_MS = [250, 500, 1000, 2000, 3000, 3000];  
+const pageDeployTime = new Map();  
+
+
+function deployTimeOf(response) {
+  if (!response || (response.headers.get('server') || '') !== 'GitHub.com') return NaN;
+  return Date.parse(response.headers.get('last-modified') || '');
+}
+
+function rememberPage(clientId, response) {
+  const time = deployTimeOf(response);
+  if (!clientId || !Number.isFinite(time)) return;
+  pageDeployTime.delete(clientId);
+  pageDeployTime.set(clientId, time);
+  
+  while (pageDeployTime.size > 64) pageDeployTime.delete(pageDeployTime.keys().next().value);
+}
+
+
+function olderThanPage(clientId, response) {
+  const page = pageDeployTime.get(clientId);
+  const time = deployTimeOf(response);
+  return Number.isFinite(page) && Number.isFinite(time) && time < page - SAME_DEPLOY_SLACK_MS;
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+
+
+
+
+async function fetchSameDeploy(clientId, fetchOnce) {
+  let fresh = await fetchOnce();
+  for (const ms of STALE_RETRY_MS) {
+    if (!olderThanPage(clientId, fresh)) return { fresh, stale: false };
+    await sleep(ms);
+    fresh = (await fetchOnce()) || fresh;
+  }
+  const stale = olderThanPage(clientId, fresh);
+  if (stale) console.warn('[sw] still the previous build after waiting; served as is:', fresh.url);
+  return { fresh, stale };
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   
@@ -174,6 +238,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       try {
         const fresh = await fetch(request);
+        
+        rememberPage(event.resultingClientId, fresh);
         const cache = await caches.open(CACHE);
         cache.put(request, fresh.clone());
         return fresh;
@@ -223,13 +289,15 @@ self.addEventListener('fetch', (event) => {
   
   
   
-  const code = !immutable && (request.destination === 'script'
+  const script = request.destination === 'script'
     || request.destination === 'worker'
-    || /\.m?js$/.test(url.pathname));
+    || /\.m?js$/.test(url.pathname);
+  const code = !immutable && script;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(request);
+    const fetchOnce = () => fetch(request, code ? { cache: 'no-cache' } : undefined).catch(() => null);
     
     
     
@@ -239,10 +307,16 @@ self.addEventListener('fetch', (event) => {
     
     
     
-    const network = fetch(request, code ? { cache: 'no-cache' } : undefined).then((fresh) => {
+    
+    
+    const answer = script
+      ? fetchSameDeploy(event.clientId, fetchOnce)
+      : fetchOnce().then((fresh) => ({ fresh, stale: false }));
+    const network = answer.then(({ fresh, stale }) => {
       
       
-      if (fresh && fresh.status === 200 && fresh.type === 'basic') cache.put(request, fresh.clone());
+      
+      if (fresh && !stale && fresh.status === 200 && fresh.type === 'basic') cache.put(request, fresh.clone());
       return fresh;
     }).catch(() => null);
 
