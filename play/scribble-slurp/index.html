@@ -47,13 +47,14 @@
   <meta name="twitter:description" content="Everyone paints a secret picture on one big page, then the paint-drinking Slurpies roll out. The last picture with paint left wins.">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#f4ead6">
-  <link rel="stylesheet" href="./src/style.css?v=d7aaf85f-20261216T071258Z">
+  <link rel="stylesheet" href="./src/style.css?v=903982c6-20261216T073855Z">
 </head>
 <body>
   <canvas id="board" aria-label="The Big Page"></canvas>
 
   <header id="hud" hidden>
     <button class="round" id="home-btn" type="button" aria-label="Home">&#8962;</button>
+    <span id="twist-icon" role="img" hidden></span>
     <button id="clock" type="button" aria-live="polite" disabled></button>
     <span id="seats"></span>
     <button class="round sound-btn" type="button" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -69,7 +70,7 @@
     <p class="slurp-hint">Drag to slurp!</p>
   </nav>
 
-  <div id="twist" hidden aria-live="polite"><div class="bell-row"><img class="cast granny" src="./assets/cast/granny_gesso.webp" alt="" width="119" height="256"><span class="card"><b class="word"></b></span></div></div>
+  <div id="twist" hidden aria-live="polite"><div class="bell-row"><img class="cast granny" src="./assets/cast/granny_gesso.webp" alt="" width="119" height="256"><span class="card"><span class="pic"></span><b class="word"></b></span></div></div>
   <div id="bell" hidden><div class="bell-row"><img class="cast granny" src="./assets/cast/granny_gesso.webp" alt="" width="119" height="256"><span>Ding!<b class="now">Now slurp!</b></span></div></div>
 
   <section class="screen" id="title">
@@ -141,8 +142,8 @@
   </section>
 
   
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=d7aaf85f-20261216T071258Z"></script>
-  <script type="module" src="./src/main.js?v=d7aaf85f-20261216T071258Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=d7aaf85f-20261216T071258Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=903982c6-20261216T073855Z"></script>
+  <script type="module" src="./src/main.js?v=903982c6-20261216T073855Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=903982c6-20261216T073855Z"></script>
 </body>
 </html>

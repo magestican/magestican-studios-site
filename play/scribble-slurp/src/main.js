@@ -15,6 +15,7 @@ import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, TWISTS, aim, canTurn, createMatch, de
 import { DROP_SEC, PRESS_SEC, bodyRadius, fxUnder, lungePulse, pickDrops } from './feel.js';
 import { HABITS, botFinishDrawing, botTick, createBot } from '../../../web-engine/scribble/bot.js';
 import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scribble/smudgies.js';
+import { TWIST_WORDS, twistFigures } from './twistArt.js';
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
 import { BRISTLES } from './bristles.js';
@@ -212,6 +213,7 @@ function toTitle() {
   mode = 'title';
   match = null;
   showTwist(''); 
+  setTwistIcon('');
   quiet = null;
   $('hud').hidden = true;
   $('tools').hidden = true;
@@ -236,6 +238,7 @@ function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, s
   if (!mirror) lastTwist = !lastTwist ? (TWISTS[params.get('twist')] ? params.get('twist') : 'plain') : dealTwist(lastTwist);
   match = mirror ? mirror.match : createMatch(n, { drawSec: settings.drawSec, shape, shapes: dealShapes(n, Math.floor(Math.random() * 1e9)), twist: lastTwist });
   showTwist(match.cfg.twist);
+  setTwistIcon(match.cfg.twist);
   rims = [];
   bots = [];
   if (!mirror) for (let s = 0; s < n; s++) if (!humans.has(s)) bots.push(cpuFor(s));
@@ -281,6 +284,7 @@ function startQuiet() {
   tool = { brush: 1, shade: 0, rubber: false };
   fx = [];
   mode = 'quiet';
+  setTwistIcon(''); 
   show('none');
   $('hud').hidden = false;
   $('tools').hidden = false;
@@ -320,14 +324,82 @@ function renderSeats() {
 }
 
 
-const TWIST_WORDS = { giant: 'Giant Slurpies!', zippy: 'Zippy Slurpies!', sticky: 'Sticky paint!', quick: 'Quick draw!' };
+
 let twistTimer = 0;
+
+
+function twistPicture(id, h) {
+  const pic = document.createElement('span');
+  pic.className = `twist-pic twist-${id}`;
+  for (const f of twistFigures(id)) {
+    if (f.paint) {
+      
+      const c = document.createElement('canvas');
+      h = Math.round(h * f.h);
+      const w = Math.round(h * 1.5);
+      c.width = w * 2;
+      c.height = h * 2;
+      c.style.width = `${w}px`;
+      c.style.height = `${h}px`;
+      const g = c.getContext('2d');
+      g.scale(2, 2);
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.strokeStyle = f.paint;
+      g.lineWidth = h * 0.3;
+      
+      
+      g.beginPath();
+      g.moveTo(w * 0.14, h * 0.32);
+      g.bezierCurveTo(w * 0.38, h * 0.12, w * 0.6, h * 0.5, w * 0.86, h * 0.26);
+      g.stroke();
+      g.lineWidth = h * 0.11;
+      for (const [x, y0, y1] of [[0.3, 0.3, 0.72], [0.56, 0.36, 0.86], [0.76, 0.32, 0.6]]) {
+        g.beginPath();
+        g.moveTo(w * x, h * y0);
+        g.lineTo(w * x, h * y1);
+        g.stroke();
+        g.fillStyle = f.paint;
+        g.beginPath();
+        g.arc(w * x, h * y1, h * 0.08, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+      g.lineWidth = h * 0.05;
+      g.beginPath();
+      g.moveTo(w * 0.2, h * 0.24);
+      g.bezierCurveTo(w * 0.38, h * 0.1, w * 0.55, h * 0.3, w * 0.66, h * 0.29);
+      g.stroke();
+      pic.appendChild(c);
+      continue;
+    }
+    const img = document.createElement('img');
+    img.src = new URL(`../assets/cast/${f.src}`, import.meta.url).href;
+    img.alt = '';
+    img.style.height = `${Math.round(h * f.h)}px`;
+    if (f.motion) img.className = f.motion;
+    pic.appendChild(img);
+  }
+  return pic;
+}
+
+
+function setTwistIcon(id) {
+  const el = $('twist-icon');
+  el.replaceChildren();
+  el.hidden = !TWIST_WORDS[id];
+  if (el.hidden) { el.removeAttribute('aria-label'); return; }
+  el.setAttribute('aria-label', TWIST_WORDS[id]);
+  el.title = TWIST_WORDS[id];
+  el.appendChild(twistPicture(id, 34));
+}
 function showTwist(id) {
   const el = $('twist');
   clearTimeout(twistTimer);
   el.hidden = true;
   if (!TWIST_WORDS[id]) return;
   el.querySelector('.word').textContent = TWIST_WORDS[id];
+  el.querySelector('.pic').replaceChildren(twistPicture(id, Math.round(Math.min(120, innerHeight * 0.16))));
   void el.offsetWidth; 
   el.hidden = false;
   twistTimer = setTimeout(() => { el.hidden = true; }, 2600);
@@ -457,7 +529,8 @@ function onDown(ev) {
     const popped = tapSmudgie(quiet.sm, p.x, p.y);
     if (popped) {
       sfx.play('smudgiePop');
-      fx.push({ x: popped.x, y: popped.y, t: 0, color: '#2b2838', kind: 'pop' });
+      
+      fx.push({ x: popped.x, y: popped.y, t: 0, color: '#2b2838', kind: 'pop', small: popped.hits > 0 });
       return;
     }
   }
@@ -1189,7 +1262,7 @@ function drawFx(dt, layer) {
       ctx.strokeStyle = f.color;
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(x, y, 10 + k * 40, 0, Math.PI * 2);
+      ctx.arc(x, y, (10 + k * 40) * (f.small ? 0.5 : 1), 0, Math.PI * 2);
       ctx.stroke();
     } else {
       ctx.beginPath();
@@ -1275,8 +1348,11 @@ function drawSmudgies(t) {
   for (const s of quiet.sm.list) {
     const x = view.x + s.x * view.s;
     const y = view.y + s.y * view.s;
-    const r = 11 * view.s;
-    const bob = Math.sin(t * 8 + s.id) * 2;
+    
+    
+    const r = 11 * view.s * (s.size || 1);
+    const pace = s.kind === 'quick' ? 16 : s.kind === 'chunky' ? 4 : 8;
+    const bob = Math.sin(t * pace + s.id) * 2 * (s.size || 1);
     const art = SMUDGIE_PAINTED ? castArt.get('smudgie') : null;
     if (art) {
       
@@ -1284,7 +1360,7 @@ function drawSmudgies(t) {
       const { w, h } = figureSize(art.naturalWidth, art.naturalHeight, r * 2.8);
       ctx.save();
       ctx.translate(x, y + r * 1.2);
-      ctx.rotate(Math.sin(t * 4 + s.id) * 0.06);
+      ctx.rotate(Math.sin(t * pace * 0.5 + s.id) * (s.kind === 'chunky' ? 0.11 : 0.06));
       ctx.drawImage(art, -w / 2, -h + bob, w, h);
       ctx.restore();
       continue;

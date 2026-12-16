@@ -35,6 +35,26 @@ export const TAP_R = 34;
 
 
 
+export const KINDS = {
+  plain: { size: 1, walk: 1, blot: 1, hits: 1 },
+  quick: { size: 0.8, walk: 1.8, blot: 0.8, hits: 1 },
+  chunky: { size: 1.35, walk: 0.6, blot: 1, hits: 2 },
+};
+export const QUICK_FROM = 15;
+export const CHUNKY_FROM = 30;
+
+
+export function kindAt(t, r) {
+  if (t < QUICK_FROM) return 'plain';
+  if (t < CHUNKY_FROM) return r < 0.35 ? 'quick' : 'plain';
+  return r < 0.3 ? 'quick' : r < 0.55 ? 'chunky' : 'plain';
+}
+
+
+
+
+
+
 export function createSmudgies(seed = 1, { origin = null } = {}) {
   return { list: [], nextId: 1, t: 0, spawnIn: SPAWN_FIRST, rand: rng(seed), popped: 0, origin };
 }
@@ -51,12 +71,12 @@ export const SIT_BOX = { left: 14, right: 14, top: 19, bottom: 15 };
 
 
 
-function nearestPaintLocal(grid, cols, cell, x, y, taken = []) {
+function nearestPaintLocal(grid, cols, cell, x, y, taken = [], k = 1) {
   let best = null;
   let bestD = Infinity;
   let free = null;
   let freeD = Infinity;
-  const near = SMUDGIE_SPACING * SMUDGIE_SPACING;
+  const near = (SMUDGIE_SPACING * Math.max(1, k)) ** 2;
   for (let i = 0; i < grid.length; i++) {
     if (grid[i] !== PAINT) continue;
     const cx = ((i % cols) + 0.5) * cell;
@@ -66,16 +86,21 @@ function nearestPaintLocal(grid, cols, cell, x, y, taken = []) {
     if (d < freeD && !taken.some((p) => (p.x - cx) ** 2 + (p.y - cy) ** 2 < near)) { freeD = d; free = { x: cx, y: cy }; }
   }
   const t = free || best;
-  return t && sitSpot(t);
+  return t && sitSpot(t, k);
 }
 
 
 
-function sitSpot(p) {
+export function sitSpot(p, k = 1) {
   return {
-    x: Math.min(PIECE_W - SIT_BOX.right, Math.max(SIT_BOX.left, p.x)),
-    y: Math.min(PIECE_H - SIT_BOX.bottom, Math.max(SIT_BOX.top, p.y)),
+    x: Math.min(PIECE_W - SIT_BOX.right * k, Math.max(SIT_BOX.left * k, p.x)),
+    y: Math.min(PIECE_H - SIT_BOX.bottom * k, Math.max(SIT_BOX.top * k, p.y)),
   };
+}
+
+
+export function spacingOf(p, q) {
+  return SMUDGIE_SPACING * Math.max(1, ((p.size || 1) + (q.size || 1)) / 2);
 }
 
 
@@ -89,16 +114,17 @@ function keepApart(list) {
       let dx = q.x - p.x;
       let dy = q.y - p.y;
       let d = Math.hypot(dx, dy);
-      if (d >= SMUDGIE_SPACING) continue;
+      const room = spacingOf(p, q);
+      if (d >= room) continue;
       if (d < 0.01) { dx = q.id > p.id ? 1 : -1; dy = 0; d = 1; }
-      const push = (SMUDGIE_SPACING - d) / 2 + 0.01;
+      const push = (room - d) / 2 + 0.01;
       p.x -= (dx / d) * push;
       p.y -= (dy / d) * push;
       q.x += (dx / d) * push;
       q.y += (dy / d) * push;
       
       
-      for (const s of [p, q]) if (s.sit > 0) Object.assign(s, sitSpot(s));
+      for (const s of [p, q]) if (s.sit > 0) Object.assign(s, sitSpot(s, s.size || 1));
     }
   }
 }
@@ -118,24 +144,29 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
     sm.spawnIn = gap * (0.85 + sm.rand() * 0.3);
     const o = sm.origin;
     const x = o ? o.x + (sm.rand() - 0.5) * 16 : PIECE_W * (0.15 + sm.rand() * 0.7);
-    const s = { id: sm.nextId++, x, y: o ? o.y : PIECE_H + 10, sit: 0, blotIn: BLOT_DELAY };
+    
+    const kind = sm.t < QUICK_FROM ? 'plain' : kindAt(sm.t, sm.rand());
+    const K = KINDS[kind];
+    const s = { id: sm.nextId++, kind, size: K.size, hits: K.hits, x, y: o ? o.y : PIECE_H + 10, sit: 0, blotIn: BLOT_DELAY * K.blot };
     sm.list.push(s);
-    events.push({ type: 'spawn', id: s.id, x: s.x, y: s.y });
+    events.push({ type: 'spawn', id: s.id, kind, x: s.x, y: s.y });
   } else if (sm.spawnIn <= 0) {
     sm.spawnIn = 1;
   }
   const grid = page.grids[0];
   const taken = [];
   for (const s of sm.list) {
-    const t = nearestPaintLocal(grid, cols, cell, s.x, s.y, taken);
+    const k = s.size || 1;
+    const walk = WALK * (KINDS[s.kind] || KINDS.plain).walk;
+    const t = nearestPaintLocal(grid, cols, cell, s.x, s.y, taken, k);
     s.out = !!t;
     if (t) taken.push(t);
     if (!t) {
-      if (!sm.origin) { s.y = Math.min(PIECE_H + 10, s.y + WALK * dt); continue; }
+      if (!sm.origin) { s.y = Math.min(PIECE_H + 10, s.y + walk * dt); continue; }
       const hx = sm.origin.x - s.x;
       const hy = sm.origin.y - s.y;
       const hd = Math.hypot(hx, hy);
-      if (hd > 1) { const st = Math.min(hd, WALK * dt); s.x += (hx / hd) * st; s.y += (hy / hd) * st; }
+      if (hd > 1) { const st = Math.min(hd, walk * dt); s.x += (hx / hd) * st; s.y += (hy / hd) * st; }
       continue;
     }
     const dx = t.x - s.x;
@@ -143,7 +174,7 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
     const d = Math.hypot(dx, dy);
     
     if (d > 0) {
-      const stp = Math.min(d, WALK * dt);
+      const stp = Math.min(d, walk * dt);
       s.x += (dx / d) * stp;
       s.y += (dy / d) * stp;
     }
@@ -154,7 +185,7 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
     s.sit += dt;
     if (s.sit >= s.blotIn) {
       s.blotIn = s.sit + BLOT_GAP;
-      const cells = blotAt(page, 0, s.x, s.y, BLOT_R);
+      const cells = blotAt(page, 0, s.x, s.y, BLOT_R * k);
       if (cells.length) events.push({ type: 'blot', id: s.id, cells });
     }
   }
@@ -165,14 +196,28 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
 }
 
 
+
+
+
+
 export function tapSmudgie(sm, x, y) {
   let best = -1;
-  let bestD = TAP_R * TAP_R;
+  let bestD = Infinity;
   sm.list.forEach((s, i) => {
     const d = (s.x - x) ** 2 + (s.y - y) ** 2;
-    if (d <= bestD) { bestD = d; best = i; }
+    const reach = TAP_R * Math.max(1, s.size || 1);
+    if (d <= reach * reach && d <= bestD) { bestD = d; best = i; }
   });
   if (best < 0) return null;
+  const hit = sm.list[best];
+  if ((hit.hits || 1) > 1) {
+    hit.hits -= 1;
+    hit.size = 1;
+    hit.sit = 0; 
+    hit.blotIn = BLOT_DELAY;
+    return hit;
+  }
+  hit.hits = 0;
   const [s] = sm.list.splice(best, 1);
   sm.popped++;
   return s;

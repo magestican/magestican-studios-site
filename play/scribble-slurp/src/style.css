@@ -91,11 +91,32 @@ button:active { transform: scale(0.92); }
 #twist .granny { height: clamp(120px, 28vh, 240px); width: auto; }
 #twist .card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 20px; border-radius: 24px;
   background: var(--paper); border: 4px solid var(--wood); box-shadow: 0 8px 0 rgba(90, 60, 30, 0.25); transform: rotate(-3deg); }
-#twist .word { font-size: clamp(28px, 8vw, 48px); font-weight: 900; color: var(--ink); white-space: nowrap; }
+#twist .word { font-size: clamp(24px, 6.6vw, 48px); font-weight: 900; color: var(--ink); white-space: nowrap; }
 #twist:not([hidden]) .bell-row { animation: twist-card 2.6s ease-out forwards; }
+
+
+#twist .bell-row { display: flex; align-items: flex-end; gap: 12px; padding: 0 16px; max-width: 100vw; box-sizing: border-box; }
+#twist .card { min-width: 0; }
+#twist .granny { flex: none; }
 @keyframes twist-card { 0% { transform: translateY(40vh) scale(0.6); opacity: 0; } 15% { transform: translateY(0) scale(1.05); opacity: 1; }
   25%, 80% { transform: none; opacity: 1; } 100% { transform: translateY(-30vh) scale(0.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #twist:not([hidden]) .bell-row { animation: none; } }
+
+.twist-pic { display: inline-flex; align-items: flex-end; justify-content: center; gap: 4px; }
+.twist-pic img { width: auto; display: block; }
+.twist-pic img.zip { animation: twist-zip 0.9s ease-in-out infinite alternate; }
+.twist-pic img.rush { animation: twist-rush 0.5s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+@keyframes twist-zip { from { transform: translateX(-14%) skewX(-8deg); } to { transform: translateX(14%) skewX(8deg); } }
+@keyframes twist-rush { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+#twist-icon { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 44px; min-width: 44px;
+  padding: 0 4px; border-radius: 14px; background: var(--paper); border: 3px solid var(--wood); }
+#twist-icon[hidden] { display: none; }
+
+#twist-icon { margin-left: auto; margin-right: 8px; }
+#twist-icon:not([hidden]) + #clock.stop { margin-left: 0; }
+#twist-icon:not([hidden]) + #clock:not(.stop) { flex: 0 1 auto; margin-right: auto; }
+#twist-icon .twist-pic img.zip, #twist-icon .twist-pic img.rush { animation-duration: 1.6s; } 
+@media (prefers-reduced-motion: reduce) { .twist-pic img.zip, .twist-pic img.rush { animation: none; } }
 #bell { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; }
 #bell[hidden] { display: none; }
 
