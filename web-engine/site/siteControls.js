@@ -205,23 +205,59 @@ export function homeHref({ lang = '', referrer = '', origin = '' } = {}) {
 
 
 
-export const BAR_STEPS = 3;
+
+
+export const STRIP_PX = 44;
+export function homeMode({ isPlay }) {
+  return isPlay ? 'strip' : 'none';
+}
+
+
+
+
+
+
+export function stripVh(value) {
+  const v = String(value ?? '');
+  if (v.includes('--mg-strip')) return null;
+  const out = v.replace(/(^|[^\w.-])100([dsl]?vh)\b/g, '$1calc(100$2 - var(--mg-strip, 0px))');
+  return out === v ? null : out;
+}
+
+
+
+
+
+
+
+export function fillNext({ fill, overflow, fits, used = false }) {
+  
+  
+  if (fill && used) return true;
+  return fill ? overflow <= 2 * STRIP_PX : Boolean(fits);
+}
+
+
+
+
+
+
+
+export function bodyScroll({ fill, overflow, hidden }) {
+  return Boolean(fill) && !hidden && overflow > 1;
+}
+
+
+
+
+
+
+
+
+export const BAR_STEPS = 4;
 export function barFitStep(fitsAt) {
   for (let s = 0; s < BAR_STEPS; s += 1) if (fitsAt(s)) return s;
   return BAR_STEPS;
-}
-
-export function homeMode({ hasBar, hasDock, isPlay }) {
-  if (hasBar) return 'bar';
-  if (hasDock) return isPlay ? 'dock' : 'none';
-  return 'float';
-}
-
-
-export const ARM_MS = 3000;
-export const PEEK_MS = 4000;
-export function homeTap({ coarse, armed }) {
-  return coarse && !armed ? 'arm' : 'go';
 }
 
 
@@ -284,13 +320,9 @@ export function grow(rect, gap) {
 
 
 
-
-export const HOME_SIZE = { phone: { w: 34, h: 44 }, wide: { w: 38, h: 46 } };
-export const STACK_GAP = 6;
-export function slotCandidates(vw, vh, gutter = 0, withHome = false, homeW = 0) {
-  const home = vw <= 600 ? HOME_SIZE.phone : HOME_SIZE.wide;
-  const w = withHome ? Math.max(home.w, homeW || 0) : (vw <= 600 ? 22 : 30);
-  const h = (vw <= 600 ? 44 : 48) + (withHome ? home.h + STACK_GAP : 0);
+export function slotCandidates(vw, vh, gutter = 0) {
+  const w = vw <= 600 ? 22 : 30;
+  const h = vw <= 600 ? 44 : 48;
   const g = Math.max(0, Number(gutter) || 0);
   const out = [];
   for (const side of ['left', 'right']) {
@@ -301,21 +333,6 @@ export function slotCandidates(vw, vh, gutter = 0, withHome = false, homeW = 0) 
     }
   }
   return out;
-}
-
-
-
-
-
-
-
-
-export function homeSlot({ vw, vh, gutter = 0, openW = 0, obstacles }) {
-  if (openW > 0) {
-    const wide = pickSlot(slotCandidates(vw, vh, gutter, true, openW), obstacles);
-    if (wide && wide.area === 0) return { slot: wide, peek: true };
-  }
-  return { slot: pickSlot(slotCandidates(vw, vh, gutter, true), obstacles), peek: false };
 }
 
 const CSS = `
@@ -362,51 +379,48 @@ const CSS = `
   .mg-screen-menu { left: 36px; }
   .mg-screen[data-side="right"] .mg-screen-menu { right: 36px; }
 }
-/* NAV-1: All games, the same on every game. Fully visible (not the tab's 60 %): the way out must be found at once. */
-.mg-home {
-  position: relative; display: flex; align-items: center; gap: 8px;
-  width: 38px; height: 46px; margin: 0 0 6px; padding: 0 0 0 9px; overflow: hidden; white-space: nowrap;
-  border: 1px solid rgba(255,255,255,0.45); border-left: 0; border-radius: 0 12px 12px 0;
-  background: rgba(20,22,28,0.86); color: #fff; text-decoration: none; font: 700 15px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.35); transition: width 0.18s;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-}
-.mg-home svg { width: 20px; height: 20px; flex: 0 0 auto; }
-.mg-home span { opacity: 0; transition: opacity 0.12s; padding-right: 14px; }
-.mg-home:hover, .mg-home:focus-visible, .mg-home[data-armed="1"] { width: var(--mg-home-open, 150px); }
-.mg-home:hover span, .mg-home:focus-visible span, .mg-home[data-armed="1"] span { opacity: 1; }
-.mg-home:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
-.mg-screen[data-side="right"] .mg-home { margin-left: auto; flex-direction: row-reverse; padding: 0 9px 0 0;
-  border: 1px solid rgba(255,255,255,0.45); border-right: 0; border-radius: 12px 0 0 12px; }
-.mg-screen[data-side="right"] .mg-home span { padding: 0 0 0 14px; }
-.mg-screen[data-gutter="1"] .mg-home { border: 1px solid rgba(255,255,255,0.45); border-radius: 12px; }
-.mg-screen[data-has-home="1"] .mg-screen-menu { top: 44px; }
-.mg-screen[data-has-home="1"][data-low="1"] .mg-screen-menu { top: auto; bottom: -8px; }
-.mg-home img { width: 22px; height: 22px; flex: 0 0 auto; display: block; }
-/* Docked in a game's own header: an ordinary header link, label always shown (one tap, like the bar). */
-.mg-screen[data-docked="1"][data-home-mode="dock"] { display: inline-flex; align-items: center; gap: 4px; }
-.mg-screen[data-docked="1"] .mg-home,
-.mg-screen[data-docked="1"] .mg-home:hover { width: auto; height: 44px; margin: 0; padding: 0 10px; border: 0; border-radius: 8px;
-  background: transparent; color: currentColor; box-shadow: none; }
-.mg-screen[data-docked="1"] .mg-home:hover { background: rgba(127,127,127,0.16); }
-.mg-screen[data-docked="1"] .mg-home span { opacity: 1; padding: 0; }
-/* In the studio bar the label must show at every width: several games shrank it to nothing at 390. */
-.studio-home .mg-home-label { display: inline !important; width: auto !important; overflow: visible !important; white-space: nowrap; }
-/* ...and the link holds the label's width (several games give it min-width: 0, so it shrank under its own label);
-   when the bar is too full the label steps down instead (barFitStep, data-mg-fit on the link). */
-.studio-home[data-mg-home="1"] { flex: 0 0 auto !important; min-width: max-content !important; }
-.studio-home[data-mg-fit="1"] .mg-home-label { font-size: 14px !important; }
-.studio-home[data-mg-fit="2"] { gap: 5px !important; }
-.studio-home[data-mg-fit="2"] .mg-home-label { font-size: 12px !important; line-height: 1.05 !important; white-space: normal !important;
-  display: inline-block !important; width: min-content !important; }
-.studio-home[data-mg-fit="3"] .mg-home-label { display: none !important; }
-@media (max-width: 600px) {
-  .mg-home { width: 34px; height: 44px; padding-left: 7px; }
-  .mg-screen[data-side="right"] .mg-home { padding-right: 7px; }
-  .mg-screen[data-has-home="1"] .mg-screen-tab { width: 26px; }
-}
-@media (prefers-reduced-motion: reduce) { .mg-home, .mg-home span { transition: none; } }
-@media print { .mg-screen { display: none; } }
+/* NAV-1a: THE STUDIO STRIP, one CSS for every game. Outside <body> (a child of <html>), fixed at the top. */
+html[data-mg-strip] { --mg-strip: 44px; }
+html[data-mg-strip] > body { margin-top: var(--mg-strip) !important; }
+/* Fill mode (a full-screen game): the body IS the screen below the strip, and with a transform it is the containing
+   block of the game's position:fixed layers, so "inset: 0" starts under the strip instead of behind it. */
+html[data-mg-strip][data-mg-fill="1"] > body { position: fixed !important; top: var(--mg-strip) !important; right: 0 !important;
+  bottom: 0 !important; left: 0 !important; width: auto !important; height: auto !important; min-height: 0 !important;
+  max-height: none !important; margin: 0 !important; transform: translateZ(0); }
+/* bodyScroll: a held page a little taller than the screen scrolls inside the body, so its bottom row stays reachable. */
+html[data-mg-strip][data-mg-fill="1"][data-mg-scroll="1"] > body { overflow-y: auto !important; overscroll-behavior: contain; }
+/* <html> must not be overflow: visible, or the body's overflow is handed to the viewport and the body never scrolls
+   (probe nav1a-fx, Fighter EX: body 907 px of content in 620, overflow-y auto in style, yet nothing moved). */
+html[data-mg-strip][data-mg-fill="1"][data-mg-scroll="1"] { overflow: hidden !important; }
+html[data-mg-measure="1"] > body > *, html[data-mg-strip][data-mg-fill="1"][data-mg-scroll="1"] > body > * { flex-shrink: 0 !important; }
+.mg-strip { position: fixed; top: 0; left: 0; right: 0; z-index: 2147483646; box-sizing: border-box;
+  height: var(--mg-strip, 44px); display: flex; align-items: center; gap: 8px; padding: 0 6px 0 6px;
+  background: #14161c; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.14);
+  font: 600 15px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: start; }
+.mg-strip * { box-sizing: border-box; }
+.mg-strip .mg-home { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; height: 40px; margin: 0; padding: 0 10px 0 6px;
+  border-radius: 8px; color: #fff; text-decoration: none; white-space: nowrap; font: 700 15px/1.1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.mg-strip .mg-home:hover { background: rgba(255,255,255,0.12); }
+.mg-strip .mg-home:focus-visible { outline: 3px solid #ffd257; outline-offset: -3px; }
+.mg-strip .mg-home img { width: 28px; height: 28px; flex: 0 0 auto; display: block; }
+.mg-strip[data-mg-fit="1"] .mg-home-label { font-size: 13px; }
+.mg-strip[data-mg-fit="2"] .mg-home-label, .mg-strip[data-mg-fit="3"] .mg-home-label { font-size: 12px; line-height: 1.05; white-space: normal; display: inline-block; width: min-content; }
+.mg-strip[data-mg-fit="3"] .mg-home { padding: 0 4px; gap: 6px; }
+.mg-strip[data-mg-fit="3"] .studio-bar { gap: 2px !important; }
+.mg-strip[data-mg-fit="3"] .studio-bar > :is(button, a) { width: auto !important; min-width: 40px !important; margin-left: 0 !important;
+  margin-right: 0 !important; padding-left: 4px !important; padding-right: 4px !important; }
+.mg-strip[data-mg-fit="4"] .mg-home-label { display: none; }
+.mg-strip-slot { flex: 1 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: flex-end; }
+/* A game's own studio bar, carried in the strip: its buttons stay, its box becomes the strip's. Its logo link is
+   replaced by All games, so there is one way out, not two. */
+.mg-strip .studio-bar { position: static !important; display: flex !important; flex: 1 1 auto !important; min-width: 0 !important;
+  height: 100% !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important;
+  box-shadow: none !important; color: inherit !important; align-items: center !important; gap: 8px; }
+.mg-strip .studio-bar::before, .mg-strip .studio-bar::after { display: none !important; }
+.mg-strip .studio-home { display: none !important; }
+.mg-strip .mg-screen-tab, .mg-strip .mg-screen[data-open="1"] .mg-screen-tab { height: 40px; }
+@media print { .mg-screen, .mg-strip { display: none; } html[data-mg-strip] > body { margin-top: 0 !important; } }
 /* DOCKED in a page header ([data-mg-dock], the studio site's header row): an ordinary header icon button whose menu
    drops down under it. magestican-ux UX-07: on the studio pages the floating tab sat over the banner and the cards. */
 .mg-screen[data-docked="1"] { position: relative; left: auto; right: auto; top: auto; z-index: 50; }
@@ -474,6 +488,163 @@ export function placeHost(doc, host) {
 
 
 
+
+
+
+
+
+export function mountStrip({ doc, win, host, t, homeUrl }) {
+  const html = doc.documentElement;
+  const strip = doc.createElement('div');
+  strip.className = 'mg-strip';
+  strip.setAttribute('role', 'navigation');
+  strip.setAttribute('aria-label', t.home);
+  const home = doc.createElement('a');
+  home.className = 'mg-home';
+  home.href = homeUrl;
+  home.setAttribute('aria-label', t.home);
+  home.title = t.home;
+  const logo = doc.createElement('img');
+  logo.src = '/assets/logo.svg';
+  logo.alt = '';
+  logo.width = 28;
+  logo.height = 28;
+  const label = doc.createElement('span');
+  label.className = 'mg-home-label';
+  label.textContent = t.home;
+  home.append(logo, label);
+  const slotEl = doc.createElement('div');
+  slotEl.className = 'mg-strip-slot';
+  const bar = doc.querySelector('.studio-bar');
+  if (bar) slotEl.append(bar);
+  const oldHome = bar?.querySelector('.studio-home');
+  if (oldHome) { oldHome.dataset.mgHome = '1'; oldHome.setAttribute('aria-hidden', 'true'); oldHome.tabIndex = -1; }
+  strip.append(home, slotEl, host);
+  html.dataset.mgStrip = '1';
+  html.dataset.mgFill = '1';
+  doc.documentElement.insertBefore(strip, doc.body);
+
+  
+  const find = (obj, name) => {
+    for (let o = obj; o; o = Object.getPrototypeOf(o)) {
+      const d = Object.getOwnPropertyDescriptor(o, name);
+      if (d) return d;
+    }
+    return null;
+  };
+  const read = (obj, d) => (d?.get ? d.get.call(obj) : d?.value);
+  const ih = find(win, 'innerHeight');
+  const realH = () => Number(read(win, ih)) || 0;
+  const shrink = (obj, name) => {
+    const d = find(obj, name);
+    if (!d) return;
+    try {
+      Object.defineProperty(obj, name, { configurable: true, get: () => Math.max(0, Number(read(obj, d)) - STRIP_PX) });
+    } catch {  }
+  };
+  if (ih) {
+    try {
+      Object.defineProperty(win, 'innerHeight', { configurable: true, get: () => Math.max(0, realH() - STRIP_PX) });
+    } catch {  }
+  }
+  shrink(html, 'clientHeight');
+  if (win.visualViewport) shrink(win.visualViewport, 'height');
+
+  
+  const done = new WeakSet();
+  const fixStyle = (st) => {
+    for (let k = 0; k < st.length; k += 1) {
+      const p = st[k];
+      const n = stripVh(st.getPropertyValue(p));
+      if (n) st.setProperty(p, n, st.getPropertyPriority(p));
+    }
+  };
+  const fixRules = (rules) => {
+    for (const r of rules) {
+      if (r.style) fixStyle(r.style);
+      if (r.cssRules) fixRules(r.cssRules);
+    }
+  };
+  const fixSheets = () => {
+    for (const sh of [...doc.styleSheets, ...(doc.adoptedStyleSheets || [])]) {
+      if (done.has(sh)) continue;
+      let rules = null;
+      try { rules = sh.cssRules; } catch { done.add(sh); continue; }   
+      if (!rules || rules.length === 0) continue;                        
+      done.add(sh);
+      fixRules(rules);
+    }
+    for (const el of doc.querySelectorAll('[style*="vh"]')) fixStyle(el.style);
+  };
+
+  
+  const hides = (el) => /hidden|clip/.test(win.getComputedStyle(el).overflowY);
+  
+  
+  
+  
+  const natural = (b) => {
+    html.dataset.mgMeasure = '1';
+    const o = b.scrollHeight - b.clientHeight;
+    delete html.dataset.mgMeasure;
+    return o;
+  };
+  let used = false;
+  const checkFill = () => {
+    const fill = html.dataset.mgFill === '1';
+    const b = doc.body;
+    
+    
+    const was = html.dataset.mgScroll;
+    delete html.dataset.mgScroll;
+    const hidden = hides(b) || hides(html);
+    if (was) html.dataset.mgScroll = was;
+    const overflow = fill && !hidden ? natural(b) : 0;
+    const fits = !fill && html.scrollHeight <= realH() + 1;
+    const next = fillNext({ fill, overflow, fits, used });
+    if (next !== fill) {
+      html.dataset.mgFill = next ? '1' : '0';
+      win.dispatchEvent(new win.Event('resize'));
+    }
+    const held = html.dataset.mgFill === '1';
+    const want = bodyScroll({ fill: held, overflow: held && !hidden ? natural(b) : 0, hidden }) ? '1' : '0';
+    if (want !== (html.dataset.mgScroll || '0')) html.dataset.mgScroll = want;
+  };
+
+  
+  const fits = () => strip.scrollWidth <= strip.clientWidth + 1
+    && slotEl.scrollWidth <= slotEl.clientWidth + 1
+    && (!bar || bar.scrollWidth <= bar.clientWidth + 1);
+  const fitBar = () => {
+    const s = barFitStep((step) => { strip.dataset.mgFit = String(step); return fits(); });
+    strip.dataset.mgFit = String(s);
+  };
+
+  const settle = () => { fixSheets(); checkFill(); fitBar(); };
+  settle();
+  win.dispatchEvent(new win.Event('resize'));
+  win.requestAnimationFrame?.(settle);
+  if (doc.readyState !== 'complete') {
+    win.addEventListener('load', () => { settle(); win.dispatchEvent(new win.Event('resize')); }, { once: true });
+  }
+  doc.fonts?.ready?.then(fitBar);
+  win.setTimeout(settle, 1200);
+  win.setInterval(() => { fixSheets(); checkFill(); }, 4000);
+  
+  
+  const soon = () => { used = true; win.requestAnimationFrame?.(() => { fixSheets(); checkFill(); }); };
+  doc.addEventListener('toggle', soon, true);
+  doc.addEventListener('click', soon, true);
+  doc.addEventListener('keydown', soon, true);
+  win.addEventListener('resize', (e) => { if (e.isTrusted) fitBar(); });
+  return strip;
+}
+
+
+
+
+
+
 export function mountSiteControls({ doc = document, win = window } = {}) {
   if (doc.querySelector('.mg-screen')) return null;
   const t = stringsFor(doc.documentElement.lang);
@@ -513,106 +684,9 @@ export function mountSiteControls({ doc = document, win = window } = {}) {
   hint.hidden = true;
   
   
-  
-  
-  
-  
-  
-  
-  
-  const homeUrl = homeHref({ lang: doc.documentElement.lang, referrer: doc.referrer, origin: win.location?.origin });
-  const mode = homeMode({
-    hasBar: Boolean(doc.querySelector('.studio-home')),
-    hasDock: Boolean(doc.querySelector('[data-mg-dock]')),
-    isPlay: /^\/play\//.test(win.location?.pathname || ''),
-  });
-  let home = null;
-  let peeking = false;      
-  let openW = 0;            
-  let foldPeek = () => {};
-  if (mode === 'bar') {
-    const bar = doc.querySelector('.studio-home');
-    bar.href = homeUrl;
-    bar.setAttribute('aria-label', t.home);
-    bar.title = t.home;
-    bar.dataset.mgHome = '1';   
-    let label = bar.querySelector('span');
-    if (!label) { label = doc.createElement('span'); bar.append(label); }
-    label.textContent = t.home;
-    label.classList.add('mg-home-label');
-    
-    const row = bar.parentElement;
-    const fits = () => {
-      if (row.scrollWidth > row.clientWidth + 1) return false;
-      if (doc.documentElement.scrollWidth > win.innerWidth + 1) return false;
-      return ![...row.children].some((el) => el !== bar && el.scrollWidth > el.clientWidth + 1);
-    };
-    const fitBar = () => {
-      const s = barFitStep((step) => { bar.dataset.mgFit = String(step); return fits(); });
-      bar.dataset.mgFit = String(s);
-    };
-    fitBar();
-    win.requestAnimationFrame?.(fitBar);
-    win.addEventListener('load', fitBar, { once: true });
-    doc.fonts?.ready?.then(fitBar);
-    win.addEventListener('resize', fitBar);
-  } else if (mode !== 'none') {
-    
-    
-    
-    
-    home = doc.createElement('a');
-    home.className = 'mg-home';
-    home.href = homeUrl;
-    home.setAttribute('aria-label', t.home);
-    home.title = t.home;
-    const logo = doc.createElement('img');
-    logo.src = '/assets/logo.svg';
-    logo.alt = '';
-    logo.width = 22;
-    logo.height = 22;
-    const homeLabel = doc.createElement('span');
-    homeLabel.textContent = t.home;
-    home.append(logo, homeLabel);
-    let armTimer = 0;
-    home.addEventListener('click', (e) => {
-      if (mode !== 'float') return;
-      const coarse = Boolean(win.matchMedia?.('(pointer: coarse)').matches);
-      if (homeTap({ coarse, armed: home.dataset.armed === '1' }) === 'arm') {
-        e.preventDefault();
-        home.dataset.armed = '1';
-        win.clearTimeout(armTimer);
-        armTimer = win.setTimeout(() => { home.dataset.armed = '0'; }, ARM_MS);
-      }
-    });
-    host.dataset.hasHome = '1';
-    
-    
-    
-    
-    
-    if (mode === 'float') {
-      home.dataset.armed = '1';
-      peeking = true;
-      const peek = () => {
-        win.clearTimeout(armTimer);
-        armTimer = win.setTimeout(() => { home.dataset.armed = '0'; peeking = false; }, PEEK_MS);
-      };
-      if (doc.readyState === 'complete') peek();
-      else win.addEventListener('load', peek, { once: true });
-      
-      foldPeek = () => { win.clearTimeout(armTimer); home.dataset.armed = '0'; peeking = false; };
-    }
-    
-    win.requestAnimationFrame?.(() => {
-      const need = Math.ceil(homeLabel.scrollWidth + 22 + 9 + 8 + 14 + 2);
-      if (need > 40) home.style.setProperty('--mg-home-open', `${need}px`);
-      openW = need;
-      place(true);   
-    });
-  }
+  const mode = homeMode({ isPlay: /^\/play\//.test(win.location?.pathname || '') });
   host.dataset.homeMode = mode;
-  host.append(...(home ? [home] : []), tab, menu);
+  host.append(tab, menu);
 
   const standalone = () => installed
     || win.matchMedia?.('(display-mode: standalone)').matches
@@ -690,61 +764,56 @@ export function mountSiteControls({ doc = document, win = window } = {}) {
     if (host.dataset.open === '1') render();
   });
 
-  
-  
-  placeHost(doc, host);
-
-  
-  
-  
-  const SELECTOR = 'button, a[href], input, select, textarea, [role="button"]';
-  const obstacles = () => {
-    const list = [];
-    for (const el of doc.querySelectorAll(SELECTOR)) {
-      if (host.contains(el)) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) continue;
-      const cs = win.getComputedStyle(el);
-      if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) continue;
-      list.push(r);
-    }
-    for (const el of doc.querySelectorAll('[data-mg-avoid]')) {
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) continue;
-      list.push(grow(r, AVOID_GAP));
-    }
-    return list;
-  };
-  const gutter = () => Number(doc.documentElement.dataset.mgGutter) || 0;
-  let slot = null;
-  const place = (force) => {
-    if (host.dataset.open === '1' || host.dataset.docked === '1') return;
-    const obs = obstacles();
-    if (!force && slot && pickSlot([slot], obs).area === 0) return;   
-    const g = gutter();
-    let next;
-    if (host.dataset.hasHome === '1') {
-      const fit = homeSlot({ vw: win.innerWidth, vh: win.innerHeight, gutter: g, openW: peeking ? openW : 0, obstacles: obs });
-      if (peeking && openW && !fit.peek) foldPeek();
-      next = fit.slot;
-    } else {
-      next = pickSlot(slotCandidates(win.innerWidth, win.innerHeight, g, false), obs);
-    }
-    if (!next) return;
-    slot = next;
-    host.dataset.side = next.side;
-    if (g > 0) {
-      host.dataset.gutter = '1';
-      host.style.left = next.side === 'left' ? `${g}px` : 'auto';
-      host.style.right = next.side === 'right' ? `${g}px` : 'auto';
-    }
-    host.dataset.low = next.top > win.innerHeight / 2 ? '1' : '0';   
-    host.style.top = `${next.top}px`;
-  };
-  place(true);
-  win.setTimeout(() => place(true), 1200);
-  win.addEventListener('resize', () => place(true));
-  win.setInterval(() => place(false), 4000);
+  if (mode === 'strip') {
+    
+    host.dataset.docked = '1';
+    mountStrip({ doc, win, host, t, homeUrl: homeHref({ lang: doc.documentElement.lang, referrer: doc.referrer, origin: win.location?.origin }) });
+  } else if (placeHost(doc, host) === 'floating') {
+    
+    const SELECTOR = 'button, a[href], input, select, textarea, [role="button"]';
+    const obstacles = () => {
+      const list = [];
+      for (const el of doc.querySelectorAll(SELECTOR)) {
+        if (host.contains(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        const cs = win.getComputedStyle(el);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) continue;
+        list.push(r);
+      }
+      for (const el of doc.querySelectorAll('[data-mg-avoid]')) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        list.push(grow(r, AVOID_GAP));
+      }
+      return list;
+    };
+    const gutter = () => Number(doc.documentElement.dataset.mgGutter) || 0;
+    let slot = null;
+    
+    
+    const place = (force) => {
+      if (host.dataset.open === '1') return;
+      const obs = obstacles();
+      if (!force && slot && pickSlot([slot], obs).area === 0) return;   
+      const g = gutter();
+      const next = pickSlot(slotCandidates(win.innerWidth, win.innerHeight, g), obs);
+      if (!next) return;
+      slot = next;
+      host.dataset.side = next.side;
+      if (g > 0) {
+        host.dataset.gutter = '1';
+        host.style.left = next.side === 'left' ? `${g}px` : 'auto';
+        host.style.right = next.side === 'right' ? `${g}px` : 'auto';
+      }
+      host.dataset.low = next.top > win.innerHeight / 2 ? '1' : '0';   
+      host.style.top = `${next.top}px`;
+    };
+    place(true);
+    win.setTimeout(() => place(true), 1200);
+    win.addEventListener('resize', () => place(true));
+    win.setInterval(() => place(false), 4000);
+  }
 
   
   
