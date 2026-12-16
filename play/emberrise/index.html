@@ -47,13 +47,22 @@
   <meta name="twitter:description" content="Bounce a living ember up chimneys, bell towers and a falling spire. Chain higher bounces to heat it white and reach the sky before the Dusk catches you.">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#140b09">
+  
+  <link rel="stylesheet" href="assets/brand/skins.css?v=eb8cddbd-20261216T134145Z">
+  
+
+  <link rel="preload" as="image" href="assets/brand/svg/kiln_iron/button_primary-hover.svg">
+  <link rel="preload" as="image" href="assets/brand/svg/kiln_iron/button_primary-pressed.svg">
+  <link rel="preload" as="image" href="assets/brand/svg/kiln_iron/button_secondary-hover.svg">
+  <link rel="preload" as="image" href="assets/brand/svg/kiln_iron/button_secondary-pressed.svg">
   <style>
     
 
 
-    @font-face { font-family: "Bungee"; src: url("assets/fonts/bungee-latin-400-normal.woff2") format("woff2");
+
+    @font-face { font-family: "Titan One"; src: url("assets/fonts/TitanOne.ttf") format("truetype");
       font-weight: 400; font-style: normal; font-display: swap; }
-    :root { --display: "Bungee", "Arial Black", Impact, system-ui, sans-serif; --ink: #fff1e2; --ember: #ff8a2a;
+    :root { --display: "Titan One", "Arial Black", Impact, system-ui, sans-serif; --ink: #fff1e2; --ember: #ff8a2a;
       --hot: #ffd66b; --soot: #140b09; --iron: #2b211e; --iron2: #3a2d28; --panel: rgba(20, 11, 9, 0.82); }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--soot); color: var(--ink); overflow: hidden;
@@ -76,18 +85,16 @@
       box-shadow: 0 0 18px 8px rgba(18, 10, 8, 0.6); }
     button { font-family: inherit; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
     
-    .plate { font: 400 18px/1.1 var(--display); background: linear-gradient(180deg, var(--iron2), var(--iron));
-      border: 2px solid #120806; border-top: 3px solid var(--ember); border-radius: 14px; padding: 14px 20px;
-      min-height: 52px; min-width: 52px; box-shadow: 0 4px 0 #0a0504; transition: transform 150ms, box-shadow 150ms; }
-    .plate:hover, .plate:focus-visible { transform: translateY(-4px); box-shadow: 0 8px 0 #0a0504, 0 0 22px rgba(255, 138, 42, 0.45); outline: none; }
+    .plate { font: 400 18px/1.1 var(--display); min-height: 52px; min-width: 52px; cursor: pointer;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); transition: transform 150ms, filter 150ms; }
+    .plate:hover, .plate:focus-visible { transform: translateY(-4px); filter: drop-shadow(0 0 12px rgba(255, 138, 42, 0.55)); outline: none; }
     .plate:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
     .plate:active { transform: scale(0.95); }
-    .big { font-size: clamp(30px, 9vw, 48px); padding: 22px 48px; min-width: min(340px, 100%); color: #2a0e04;
-      background: linear-gradient(180deg, #ffe3a0, var(--ember)); border-top-color: #fff3cf;
-      box-shadow: 0 0 34px rgba(255, 138, 42, 0.7), 0 6px 0 #6a2208; animation: pulse 3s ease-in-out infinite; }
+    .big { font-size: clamp(30px, 9vw, 48px); min-width: min(300px, 100%); text-shadow: 0 2px 0 rgba(255, 241, 217, 0.5);
+      animation: pulse 3s ease-in-out infinite; }
     .big small { display: block; font-size: 0.42em; margin-top: 6px; letter-spacing: 0.02em; }
-    @keyframes pulse { 0%, 80%, 100% { box-shadow: 0 0 34px rgba(255, 138, 42, 0.7), 0 6px 0 #6a2208; }
-      90% { box-shadow: 0 0 60px rgba(255, 214, 107, 0.95), 0 6px 0 #6a2208; } }
+    @keyframes pulse { 0%, 80%, 100% { filter: drop-shadow(0 0 10px rgba(255, 138, 42, 0.55)); }
+      90% { filter: drop-shadow(0 0 22px rgba(255, 214, 107, 0.9)); } }
     .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
     
     .row.tight { gap: 10px; flex-wrap: nowrap; }
@@ -98,9 +105,8 @@
     .opts { display: grid; gap: 12px; width: min(440px, 100%); }
     .opt { width: 100%; text-align: left; }
     .opt-label { margin: 8px 0 0; font: 400 16px/1 var(--display); color: var(--hot); text-align: left; }
-    .climb.night { border-top-color: #c8d4ff; background: linear-gradient(180deg, #232046, #141228); }
+    .climb.night .nm { color: #dfe6ff; }
     .climb.night .st { color: #dfe6ff; }
-    .chips button[aria-pressed="true"] { background: linear-gradient(180deg, #ffe3a0, var(--ember)); color: #2a0e04; }
     .veil { background: radial-gradient(ellipse at 50% 45%, rgba(20, 11, 9, 0.2), rgba(20, 11, 9, 0.78) 72%); }
     .solid { background: rgba(20, 11, 9, 0.9); }
     #climbList { display: grid; gap: 12px; width: min(440px, 100%); }
@@ -108,7 +114,10 @@
     .climb .nm { font-size: 20px; }
     .climb .st { font: 900 22px/1 system-ui, sans-serif; color: var(--hot); letter-spacing: 2px; }
     .climb .meta { grid-column: 1 / -1; font: 700 14px/1.2 system-ui, sans-serif; color: #e8c8b0; }
-    .climb[disabled] { opacity: 0.55; border-top-color: #4a4a52; cursor: not-allowed; }
+    
+
+    .climb[disabled] { opacity: 0.7; cursor: not-allowed;
+      border-image-source: url("assets/brand/svg/kiln_iron/button_secondary-default.svg"); }
     
     .stats { display: grid; grid-template-columns: auto auto; gap: 8px 24px; font: 700 18px/1.2 system-ui, sans-serif; text-align: left;
       margin: 0; background: rgba(18, 10, 8, 0.94); border: 2px solid #120806; border-radius: 14px; padding: 14px 20px;
@@ -136,7 +145,7 @@
     #height { flex: 1; text-align: center; font: 400 24px/1 var(--display); color: #fff; }
     #height small { font: 700 12px/1 system-ui, sans-serif; color: #e8c8b0; margin-left: 2px; }
     #sparks { font-size: 17px; color: #ffe58a; min-width: 54px; text-align: right; }
-    #pauseBtn { pointer-events: auto; font-size: 20px; padding: 0; width: 48px; height: 48px; }
+    #pauseBtn { pointer-events: auto; font-size: 20px; padding: 0 !important; width: 52px; height: 52px; }
     
     #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
     #bar i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 100%);
@@ -166,6 +175,29 @@
     .talk-line.tell { font-style: italic; color: #ffd9b8; }
     .talk-hint { margin: 10px 0 0; font: 700 13px/1 system-ui, sans-serif; color: #e8c8b0; opacity: 0.7; text-align: right; }
     .keys { margin: 0; font-size: 14px; font-weight: 700; opacity: 0.75; }
+    
+
+
+    #title { justify-content: space-between; gap: 0; padding-top: max(56px, calc(env(safe-area-inset-top) + 48px)); }
+    #title h1 { width: min(86vw, 400px); line-height: 0; transform: none; text-shadow: none; position: relative; isolation: isolate; }
+    
+
+    #title h1::before { content: ""; position: absolute; top: -240px; bottom: -56px; left: 50%; width: var(--fw, 100vw);
+      transform: translateX(-50%); z-index: -1; pointer-events: none;
+      background: linear-gradient(to top, rgba(20, 11, 9, 0) 0, rgba(20, 11, 9, 0.92) 48px, rgba(20, 11, 9, 0.98) 96px); }
+    #title h1 img { width: 100%; height: auto; display: block; filter: drop-shadow(0 4px 10px rgba(10, 6, 5, 0.55)); }
+    #title .stage { flex: 1 1 auto; width: 100%; min-height: 96px; }
+    #title .deck { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center;
+      gap: 12px; padding: 14px 8px 4px; width: min(520px, 100%); }
+    
+
+    #title .deck::before { content: ""; position: absolute; top: -64px; bottom: -120px; left: 50%; width: var(--fw, 100vw);
+      transform: translateX(-50%); z-index: -1; pointer-events: none;
+      background: linear-gradient(to bottom, rgba(20, 11, 9, 0) 0, rgba(20, 11, 9, 0.92) 48px, rgba(20, 11, 9, 0.98) 100px); }
+    @media (pointer: coarse) { #title .kb { display: none; } }
+    #title .sub, #title .keys { background: none; box-shadow: none; padding: 0 6px; text-shadow: 0 2px 0 #000, 0 0 8px #000; }
+    #title .keys { opacity: 0.85; }
+    #title .sub { text-wrap: balance; }
     .nw { white-space: nowrap; }
     @media (prefers-reduced-motion: reduce) { .screen, .big { animation: none; } .plate { transition: none; } }
     
@@ -175,16 +207,20 @@
 <body>
   <canvas id="game" aria-label="Emberrise climb"></canvas>
 
-  <section id="title" class="screen veil" aria-label="Title">
-    <h1>Emberrise</h1>
-    <p class="sub">The last ember of the old sun. Bounce up. Outrun the Dusk.</p>
-    <button id="startBtn" class="plate big" type="button">Start<small id="startSub"></small></button>
-    <div class="row tight">
-      <button id="climbsBtn" class="plate" type="button">Climbs</button>
-      <button class="plate" type="button" data-act="story">Story</button>
-      <button class="plate" type="button" data-act="settings">Settings</button>
+  <section id="title" class="screen" aria-label="Title">
+    <h1><img src="assets/brand/title-logo.png" alt="Emberrise" width="1008" height="364"></h1>
+    
+    <div class="stage" id="stage" aria-hidden="true"></div>
+    <div class="deck">
+      <p class="sub">The last ember of the old sun. Bounce up. Outrun the Dusk.</p>
+      <button id="startBtn" class="plate big" type="button">Start<small id="startSub"></small></button>
+      <div class="row tight">
+        <button id="climbsBtn" class="plate" type="button">Climbs</button>
+        <button class="plate" type="button" data-act="story">Story</button>
+        <button class="plate" type="button" data-act="settings">Settings</button>
+      </div>
+      <p class="keys">Drag anywhere to steer<span class="kb"> &middot; <span class="nw">Arrows / A D</span> &middot; <span class="nw">Space = Flare</span></span></p>
     </div>
-    <p class="keys">Drag anywhere to steer &middot; <span class="nw">Arrows / A D</span> &middot; <span class="nw">Space = Flare</span></p>
   </section>
 
   <section id="select" class="screen solid" aria-label="Climbs" hidden>
@@ -266,7 +302,7 @@
   
   <div id="siteDock" data-mg-dock></div>
 
-  <script type="module" src="./src/main.js?v=252b36d7-20261216T121210Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=252b36d7-20261216T121210Z"></script>
+  <script type="module" src="./src/main.js?v=eb8cddbd-20261216T134145Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=eb8cddbd-20261216T134145Z"></script>
 </body>
 </html>

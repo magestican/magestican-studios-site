@@ -73,11 +73,11 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
   }
 
   
-  function onEvents(s) {
+  function onEvents(s, camY = s.camY) {
     const lf = ensureLife(s);
     for (const ev of s.events) {
       if (ev.type === 'bounce') {
-        const q = toScreen(L, ev.x, ev.y, s.camY);
+        const q = toScreen(L, ev.x, ev.y, camY);
         const fx = q.x - L.offX;
         lifeEvent(lf, { type: 'bounce', x: fx, y: q.y }, lf.clock, reducedMotion);
         if (ev.ledge === 'bell') lifeEvent(lf, { type: 'bell', x: fx, y: q.y + PLATE_H * L.scale, key: ev.y, fieldW: L.fieldW, h: L.h, scale: L.scale }, lf.clock, reducedMotion);
@@ -116,12 +116,13 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     lastEmber = null;
   }
 
-  function draw(s, { veil = 0, time = 0, flare = null } = {}) {
+  
+  function draw(s, { veil = 0, time = 0, flare = null, camY: camOverride = null } = {}) {
     
     const place = s.climb.look || s.climb.id;
     const sky = SKY[s.climb.id] || SKY[place] || SKY.flues;
     frameTime = time;
-    const camY = s.camY;
+    const camY = camOverride ?? s.camY;
     const P = (x, y) => toScreen(L, x, y, camY);
     const drawEmber = () => drawEmberOf(s, P);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -754,7 +755,7 @@ function drawFlareGauge(ctx, g, sx = 0, sy = 0) {
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = '#2a0e04';
-    ctx.font = '400 14px "Bungee", "Arial Black", sans-serif';
+    ctx.font = '400 14px "Titan One", "Arial Black", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('FLARE', g.x, g.y + 1);

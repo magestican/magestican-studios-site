@@ -11,6 +11,7 @@ import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
 import { SFX_NAMES, SFX_TAKES, UI_NAMES, UI_TAKES, cuesFor, followSound, musicDuckFor } from './sound.js';
+import { stageBand, attractCam, warmAttract } from './attract.js';
 
 
 
@@ -103,6 +104,11 @@ function readInput() {
 }
 
 
+
+
+const SKIN = 'skin-kiln_iron-';
+const skin = (el) => el.classList.add(SKIN + (el.classList.contains('big') ? 'button_primary' : 'button_secondary'));
+for (const p of document.querySelectorAll('.plate')) skin(p);
 const SCREEN_IDS = ['title', 'select', 'pause', 'tally', 'fallen', 'talk', 'settings'];
 const PRIMARY = { title: 'startBtn', pause: null, tally: 'nextBtn', fallen: null, select: null, talk: 'talk', settings: null };
 
@@ -154,7 +160,7 @@ function show() {
   const playing = st.screen === 'play';
   $('hud').hidden = !(playing || st.screen === 'pause');
   flareBtn.hidden = !playing;
-  if (st.screen === 'title') fillTitle();
+  if (st.screen === 'title') { fillTitle(); measureStage(); }
   if (st.screen === 'select') fillSelect();
   if (st.screen === 'tally') fillTally();
   if (st.screen === 'fallen') fillFallen();
@@ -199,6 +205,7 @@ function fillSelect() {
     b.querySelector('.st').textContent = open ? starText(rec.stars) : '\u{1F512}';
     b.querySelector('.meta').textContent = meta;
     b.addEventListener('click', () => act({ type: 'pick', index: i }));
+    skin(b);
     list.appendChild(b);
   });
   
@@ -212,12 +219,19 @@ function fillSelect() {
   n.querySelector('.st').textContent = open ? '\u263E' : '\u{1F512}';
   n.querySelector('.meta').textContent = !open ? 'Climb the Summit to open it' : save.night.best ? `Endless \u00B7 best ${metres(save.night.best)} m` : 'Endless. How high can you go?';
   n.addEventListener('click', () => act('night'));
+  skin(n);
   list.appendChild(n);
   drawDiff();
 }
 
 function drawDiff() {
-  for (const d of document.querySelectorAll('[data-diff]')) d.setAttribute('aria-pressed', String(d.dataset.diff === save.difficulty));
+  
+  for (const d of document.querySelectorAll('[data-diff]')) {
+    const on = d.dataset.diff === save.difficulty;
+    d.setAttribute('aria-pressed', String(on));
+    d.classList.toggle(`${SKIN}button_primary`, on);
+    d.classList.toggle(`${SKIN}button_secondary`, !on);
+  }
 }
 
 function fillSettings() {
@@ -344,12 +358,29 @@ function hud(s) {
 }
 
 
+
+
+
+const botStep = (s) => { const b = botInput(s); return { target: b.target, flare: b.flare }; };
+let attractCamY = null;
+let band = null; 
 function newAttract() {
-  attract = createState(0, { seed: attractSeed++, difficulty: 'gentle' });
+  attract = warmAttract(createState(0, { seed: attractSeed++, difficulty: 'gentle' }), botStep, step, DT);
+  attractCamY = null;
 }
+function measureStage() {
+  
+  const el = $('stage');
+  if (el.offsetHeight > 0) band = stageBand({ top: el.offsetTop, bottom: el.offsetTop + el.offsetHeight }, renderer.layout);
+}
+
+
+const bandNow = () => band ?? stageBand({ top: innerHeight / 3, bottom: (innerHeight * 2) / 3 }, renderer.layout);
 
 function resize() {
   renderer.resize(innerWidth, innerHeight, devicePixelRatio || 1);
+  band = null;
+  if (!$('title').hidden) measureStage();
   flareBox = null;
   
   const L = renderer.layout;
@@ -387,11 +418,19 @@ function frame(now) {
     hud(world);
   } else if (s === attract) {
     if (!attract || attract.done || attract.failed) newAttract();
-    while (acc >= DT) {
-      acc -= DT;
-      const b = botInput(attract);
-      step(attract, { target: b.target, flare: b.flare });
-      renderer.onEvents(attract);
+    if (!band && !$('title').hidden) measureStage();
+    if (still()) {
+      
+      acc = 0;
+      if (attractCamY == null) attractCamY = attractCam(null, attract.ember.y, renderer.layout, bandNow());
+    } else {
+      while (acc >= DT) {
+        acc -= DT;
+        step(attract, botStep(attract));
+        attractCamY = attractCam(attractCamY, attract.ember.y, renderer.layout, bandNow());
+        renderer.onEvents(attract, attractCamY);
+      }
+      if (attractCamY == null) attractCamY = attractCam(null, attract.ember.y, renderer.layout, bandNow());
     }
   } else {
     acc = 0;
@@ -401,7 +440,7 @@ function frame(now) {
   const veil = veilFor(st.screen);
   if (st.screen === 'dawn') renderer.drawDawn(time - dawnAt0, { reduced: still() });
   else if (dawned && st.screen === 'tally') renderer.drawDawn(0, { reduced: true, veil: 0.5, sun: false });
-  else renderer.draw(s || attract, { veil, time, flare: flareGauge(s) });
+  else renderer.draw(s || attract, { veil, time, flare: flareGauge(s), camY: (s || attract) === attract ? attractCamY : null });
   requestAnimationFrame(frame);
 }
 

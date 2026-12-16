@@ -95,5 +95,6 @@ export const frozen = (st) => ['pause', 'tally', 'fallen'].includes(st.screen) |
 
 
 
-const VEIL = { title: 0.38, select: 0.6, story: 0.55, pause: 0.72, tally: 0.72, fallen: 0.72, play: 0, dawn: 0, settings: 0.72 };
+
+const VEIL = { title: 0, select: 0.6, story: 0.55, pause: 0.72, tally: 0.72, fallen: 0.72, play: 0, dawn: 0, settings: 0.72 };
 export const veilFor = (screen) => VEIL[screen] ?? 0;
