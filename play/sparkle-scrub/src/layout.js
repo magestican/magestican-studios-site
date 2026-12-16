@@ -20,7 +20,9 @@ export const tableFront = (H) => Math.max(36, Math.min(56, H * 0.06));
 export function lumpBox(W, H, ar = 1) {
   const base = H - tableFront(H);
   const wShare = FIT * Math.min(1, ar) + 2 * MUD; 
-  const hShare = FIT * Math.min(1, 1 / ar) + MUD + 0.02; 
+  
+  
+  const hShare = FIT * Math.min(1, 1 / ar) + 0.06;
   const s = Math.max(120, Math.min((W - 2 * GUTTER) / wShare, (base - HUD_BOTTOM - 24) / hShare, 820));
   const top = base - hShare * s; 
   return { s, cx: W / 2, cy: base - THING_FOOT * s, base, top, lumpW: wShare * s };
@@ -44,12 +46,13 @@ export function shelfSlots(W, H, n, b) {
     const cols = Math.ceil(n / rows);
     const size = fit(rows);
     const rowH = size + 16;
-    const gy = y0 + (band - rows * rowH) / 2;
+    
+    const gap = Math.max(0, band - rows * rowH) / (rows + 1);
     for (let i = 0; i < n; i++) {
       const r = Math.floor(i / cols);
       const inRow = Math.min(cols, n - r * cols);
       const c = i % cols;
-      out.push({ x: W / 2 + (c - (inRow - 1) / 2) * (size + 8), y: gy + r * rowH + size, size, row: `t${r}`, rowW: inRow * (size + 8) });
+      out.push({ x: W / 2 + (c - (inRow - 1) / 2) * (size + 8), y: y0 + gap * (r + 1) + r * rowH + size, size, row: `t${r}`, rowW: inRow * (size + 8) });
     }
     return out;
   }

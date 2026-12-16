@@ -238,7 +238,7 @@ function makeLump(thing, cart) {
   const tops = edge.filter((p) => !at(Math.floor(p[0] * 96), Math.floor(p[1] * 96) - 2));
   for (let k = 0; k < 5 && tops.length; k++) {
     const p = tops[Math.floor(((k + 0.2 + rnd() * 0.6) / 5) * tops.length) % tops.length];
-    blob(off + p[0] * T, off + p[1] * T - T * 0.01, T * (0.035 + rnd() * 0.025));
+    blob(off + p[0] * T, off + p[1] * T - T * 0.01, T * (0.03 + rnd() * 0.018)); 
   }
   
   const lowest = edge.reduce((m, p) => Math.max(m, p[1]), 0);
