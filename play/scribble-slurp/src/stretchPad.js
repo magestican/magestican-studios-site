@@ -25,6 +25,142 @@ export function nearStroke(segs, x, y, r) {
   return false;
 }
 
+
+function tri(g, src, W, H, s0, s1, s2, d0, d1, d2) {
+  const den = (s1.x - s0.x) * (s2.y - s0.y) - (s2.x - s0.x) * (s1.y - s0.y);
+  if (!den) return;
+  const a = ((d1.x - d0.x) * (s2.y - s0.y) - (d2.x - d0.x) * (s1.y - s0.y)) / den;
+  const b = ((d1.y - d0.y) * (s2.y - s0.y) - (d2.y - d0.y) * (s1.y - s0.y)) / den;
+  const c = ((d2.x - d0.x) * (s1.x - s0.x) - (d1.x - d0.x) * (s2.x - s0.x)) / den;
+  const d = ((d2.y - d0.y) * (s1.x - s0.x) - (d1.y - d0.y) * (s2.x - s0.x)) / den;
+  const e = d0.x - a * s0.x - c * s0.y, f = d0.y - b * s0.x - d * s0.y;
+  
+  const mx = (d0.x + d1.x + d2.x) / 3, my = (d0.y + d1.y + d2.y) / 3;
+  const grow = (p) => { const dx = p.x - mx, dy = p.y - my, l = Math.hypot(dx, dy) || 1; return [p.x + (dx / l) * 1.2, p.y + (dy / l) * 1.2]; };
+  g.save();
+  g.beginPath();
+  g.moveTo(...grow(d0)); g.lineTo(...grow(d1)); g.lineTo(...grow(d2));
+  g.closePath();
+  g.clip();
+  g.setTransform(a, b, c, d, e, f);
+  const x0 = Math.max(0, Math.min(s0.x, s1.x, s2.x) - 6), y0 = Math.max(0, Math.min(s0.y, s1.y, s2.y) - 6);
+  const x1 = Math.min(W, Math.max(s0.x, s1.x, s2.x) + 6), y1 = Math.min(H, Math.max(s0.y, s1.y, s2.y) + 6);
+  if (x1 > x0 && y1 > y0) g.drawImage(src, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+  g.restore();
+}
+
+
+function drawWarp(g, src, model, W, H) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, W, H);
+  if (!model || !model.busy()) { g.drawImage(src, 0, 0); return; }
+  const { cols, points } = model;
+  const P = (i, j) => points[j * (cols + 1) + i];
+  const R = (p) => ({ x: p.rx, y: p.ry });
+  const moved = (p) => Math.abs(p.x - p.rx) > 0.05 || Math.abs(p.y - p.ry) > 0.05;
+  
+  
+  const live = [];
+  for (let j = 0; j < model.rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const p00 = P(i, j), p10 = P(i + 1, j), p01 = P(i, j + 1), p11 = P(i + 1, j + 1);
+      if (moved(p00) || moved(p10) || moved(p01) || moved(p11)) live.push([p00, p10, p01, p11]);
+    }
+  }
+  g.save();
+  g.beginPath();
+  g.rect(0, 0, W, H);
+  for (const [p00, , , p11] of live) g.rect(p00.rx, p00.ry, p11.rx - p00.rx, p11.ry - p00.ry);
+  g.clip('evenodd');
+  g.drawImage(src, 0, 0);
+  g.restore();
+  for (const [p00, p10, p01, p11] of live) {
+    tri(g, src, W, H, R(p00), R(p10), R(p11), p00, p10, p11);
+    tri(g, src, W, H, R(p00), R(p11), R(p01), p00, p11, p01);
+  }
+}
+
+
+
+
+
+
+export function contentPoint(box, px, clientX, clientY) {
+  const x = clientX - box.left - box.clientLeft, y = clientY - box.top - box.clientTop;
+  if (x < 0 || y < 0 || x > box.clientWidth || y > box.clientHeight || !box.clientWidth || !box.clientHeight) return null;
+  return { x: (x * px.w) / box.clientWidth, y: (y * px.h) / box.clientHeight };
+}
+
+
+
+
+
+export function createStretchPicture({ canvas, reduced = () => false }) {
+  const g = canvas.getContext('2d');
+  const src = document.createElement('canvas');
+  let model = null, pointer = null, raf = 0, last = 0, held = false;
+
+  const paint = () => drawWarp(g, src, model, canvas.width, canvas.height);
+  function loop(t) {
+    raf = 0;
+    const dt = last ? (t - last) / 1000 : 1 / 60;
+    last = t;
+    if (model) model.step(dt);
+    paint();
+    if (model && (model.busy() || held)) raf = requestAnimationFrame(loop);
+    else last = 0;
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  const at = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const box = { left: r.left, top: r.top, clientLeft: canvas.clientLeft, clientTop: canvas.clientTop, clientWidth: canvas.clientWidth, clientHeight: canvas.clientHeight };
+    return contentPoint(box, { w: canvas.width, h: canvas.height }, e.clientX, e.clientY);
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!model || pointer !== null || e.button > 0) return;
+    const p = at(e);
+    if (!p) return;
+    pointer = e.pointerId; held = true;
+    model.grab(p.x, p.y);
+    try { canvas.setPointerCapture(e.pointerId); } catch {  }
+    e.preventDefault();
+    kick();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== pointer) return;
+    const r = canvas.getBoundingClientRect();
+    
+    const k = canvas.width / (canvas.clientWidth || 1);
+    model.drag((e.clientX - r.left - canvas.clientLeft) * k, (e.clientY - r.top - canvas.clientTop) * k);
+    kick();
+  });
+  const up = (e) => {
+    if (e.pointerId !== pointer) return;
+    model.release();
+    pointer = null; held = false;
+    kick();
+  };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+
+  return {
+    
+    show() {
+      const W = canvas.width, H = canvas.height;
+      src.width = W; src.height = H;
+      src.getContext('2d').drawImage(canvas, 0, 0);
+      
+      const n = Math.max(8, Math.round(Math.min(W, H) / 40));
+      model = createStretch(W, H, { cols: Math.round((n * W) / Math.min(W, H)), rows: Math.round((n * H) / Math.min(W, H)), reduced: reduced() });
+      pointer = null; held = false;
+      paint();
+    },
+    get model() { return model; },
+    holding: () => held,
+  };
+}
+
 export function createStretchPad({ host, colours, reduced = () => false, ignore = 'button, a, input, select, [data-mg-dock], #more' }) {
   const cv = document.createElement('canvas');
   cv.className = 'stretch-pad';
@@ -94,59 +230,7 @@ export function createStretchPad({ host, colours, reduced = () => false, ignore 
     paint();
   }
 
-  
-  function tri(s0, s1, s2, d0, d1, d2) {
-    const den = (s1.x - s0.x) * (s2.y - s0.y) - (s2.x - s0.x) * (s1.y - s0.y);
-    if (!den) return;
-    const a = ((d1.x - d0.x) * (s2.y - s0.y) - (d2.x - d0.x) * (s1.y - s0.y)) / den;
-    const b = ((d1.y - d0.y) * (s2.y - s0.y) - (d2.y - d0.y) * (s1.y - s0.y)) / den;
-    const c = ((d2.x - d0.x) * (s1.x - s0.x) - (d1.x - d0.x) * (s2.x - s0.x)) / den;
-    const d = ((d2.y - d0.y) * (s1.x - s0.x) - (d1.y - d0.y) * (s2.x - s0.x)) / den;
-    const e = d0.x - a * s0.x - c * s0.y, f = d0.y - b * s0.x - d * s0.y;
-    
-    const mx = (d0.x + d1.x + d2.x) / 3, my = (d0.y + d1.y + d2.y) / 3;
-    const grow = (p) => { const dx = p.x - mx, dy = p.y - my, l = Math.hypot(dx, dy) || 1; return [p.x + (dx / l) * 1.2, p.y + (dy / l) * 1.2]; };
-    g.save();
-    g.beginPath();
-    g.moveTo(...grow(d0)); g.lineTo(...grow(d1)); g.lineTo(...grow(d2));
-    g.closePath();
-    g.clip();
-    g.setTransform(a, b, c, d, e, f);
-    const x0 = Math.max(0, Math.min(s0.x, s1.x, s2.x) - 6), y0 = Math.max(0, Math.min(s0.y, s1.y, s2.y) - 6);
-    const x1 = Math.min(W, Math.max(s0.x, s1.x, s2.x) + 6), y1 = Math.min(H, Math.max(s0.y, s1.y, s2.y) + 6);
-    if (x1 > x0 && y1 > y0) g.drawImage(ink, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
-    g.restore();
-  }
-
-  function paint() {
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, W, H);
-    if (!model || !model.busy()) { g.drawImage(ink, 0, 0); return; }
-    const { cols, points } = model;
-    const P = (i, j) => points[j * (cols + 1) + i];
-    const R = (p) => ({ x: p.rx, y: p.ry });
-    const moved = (p) => Math.abs(p.x - p.rx) > 0.05 || Math.abs(p.y - p.ry) > 0.05;
-    
-    
-    const live = [];
-    for (let j = 0; j < model.rows; j++) {
-      for (let i = 0; i < cols; i++) {
-        const p00 = P(i, j), p10 = P(i + 1, j), p01 = P(i, j + 1), p11 = P(i + 1, j + 1);
-        if (moved(p00) || moved(p10) || moved(p01) || moved(p11)) live.push([p00, p10, p01, p11]);
-      }
-    }
-    g.save();
-    g.beginPath();
-    g.rect(0, 0, W, H);
-    for (const [p00, , , p11] of live) g.rect(p00.rx, p00.ry, p11.rx - p00.rx, p11.ry - p00.ry);
-    g.clip('evenodd');
-    g.drawImage(ink, 0, 0);
-    g.restore();
-    for (const [p00, p10, p01, p11] of live) {
-      tri(R(p00), R(p10), R(p11), p00, p10, p11);
-      tri(R(p00), R(p11), R(p01), p00, p11, p01);
-    }
-  }
+  const paint = () => drawWarp(g, ink, model, W, H);
 
   function loop(t) {
     raf = 0;

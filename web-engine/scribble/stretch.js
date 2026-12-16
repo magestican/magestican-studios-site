@@ -38,11 +38,18 @@ export function createStretch(w, h, { cols = 16, rows = 16, reduced = false } = 
     moving = true;
     for (const p of points) {
       
-      const q = Math.min(1, ((p.x - x) ** 2 + (p.y - y) ** 2) / (reach * reach));
-      p.wgt = (1 - q) * (1 - q);
       p.bx = p.x; p.by = p.y; 
       p.vx = 0; p.vy = 0;
     }
+  }
+
+  
+  
+  
+  const FOLD_K = 1.9;
+  function weight(p, r) {
+    const q = Math.min(1, ((p.bx - held.x) ** 2 + (p.by - held.y) ** 2) / (r * r));
+    return (1 - q) * (1 - q);
   }
 
   function drag(x, y) {
@@ -50,8 +57,10 @@ export function createStretch(w, h, { cols = 16, rows = 16, reduced = false } = 
     let dx = x - held.x, dy = y - held.y;
     const len = Math.hypot(dx, dy);
     if (len > cap) { dx *= cap / len; dy *= cap / len; }
+    const r = Math.max(reach, FOLD_K * Math.min(len, cap));
     for (const p of points) {
       
+      p.wgt = weight(p, r);
       let ox = p.bx - p.rx + p.wgt * dx, oy = p.by - p.ry + p.wgt * dy;
       const ol = Math.hypot(ox, oy);
       if (ol > cap) { ox *= cap / ol; oy *= cap / ol; }

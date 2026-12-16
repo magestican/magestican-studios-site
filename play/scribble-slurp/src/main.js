@@ -21,7 +21,7 @@ import { BRISTLES } from './bristles.js';
 import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, drawnPose, poseOffPage, slurpyLook, slurpyPlace, slurpyPose, slurpyShape } from './mine.js';
 import { figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { SLURPY_FRAME } from './slurpies12.js';
-import { createStretchPad } from './stretchPad.js';
+import { createStretchPad, createStretchPicture } from './stretchPad.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -428,6 +428,7 @@ function showResults(winner) {
   g.fillStyle = PAPER;
   g.fillRect(0, 0, pic.width, pic.height);
   g.drawImage(pieces[winner], 0, 0);
+  winPic.show(); 
   $('win-note').textContent = winner === me ? 'Your picture hangs in the town hall.' : 'Their picture hangs in the town hall.';
   $('win-lines').textContent = pointsLabel(match.points[winner]);
   
@@ -1432,8 +1433,9 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 var titlePad = createStretchPad({ host: $('title'), colours: BRISTLES.map((b) => b.shades[0]), reduced: reducedMotion });
 titlePad.active(!$('title').hidden);
 $('pad-clear').addEventListener('click', () => titlePad.clear());
+var winPic = createStretchPicture({ canvas: $('win-pic'), reduced: reducedMotion });
 document.documentElement.dataset.ready = '1';
 requestAnimationFrame(frame);
 
 
-window.__scribble = { get match() { return match; }, get quiet() { return quiet; }, get view() { return view; }, get titlePad() { return titlePad; }, get pageSize() { return match && pageSize(match.page.n, match.page.shape); }, BLOT };
+window.__scribble = { get match() { return match; }, get quiet() { return quiet; }, get view() { return view; }, get titlePad() { return titlePad; }, get winPic() { return winPic; }, get pageSize() { return match && pageSize(match.page.n, match.page.shape); }, BLOT };
