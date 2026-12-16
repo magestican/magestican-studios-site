@@ -7,6 +7,7 @@
 
 import { CARTS, CRITTERS, DIRT, thingById } from './things.js';
 import * as S from './scrub.js';
+import { T } from './strings.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -1062,8 +1063,8 @@ function frame(t) {
 
 function openShelf(cartDone = false) {
   showScreen('shelf');
-  $('shelf-head').textContent = cartDone ? 'Cart all clean!' : 'Shine Shelf';
-  $('shelf-go').textContent = cartDone ? 'Next cart!' : 'Keep scrubbing!';
+  $('shelf-head').textContent = cartDone ? T.cartDone : T.shelf;
+  $('shelf-go').textContent = cartDone ? T.nextCart : T.keepGoing;
   const rows = $('shelf-rows');
   rows.innerHTML = '';
   for (const cart of CARTS) {
@@ -1073,7 +1074,7 @@ function openShelf(cartDone = false) {
       const slot = document.createElement('button');
       slot.type = 'button';
       slot.className = progress.cleaned[t.id] ? 'slot got' : 'slot';
-      slot.setAttribute('aria-label', progress.cleaned[t.id] ? t.name : 'Not found yet');
+      slot.setAttribute('aria-label', progress.cleaned[t.id] ? t.name : T.notFound);
       slot.textContent = progress.cleaned[t.id] ? t.glyph : '?';
       slot.addEventListener('click', () => { ui.play('slot'); slot.classList.remove('wiggle'); void slot.offsetWidth; slot.classList.add('wiggle'); });
       row.appendChild(slot);
@@ -1087,7 +1088,8 @@ function openShelf(cartDone = false) {
     const s = document.createElement('span');
     s.className = n ? 'met' : '';
     s.textContent = n ? info.glyph : '?';
-    s.title = n ? `${info.name} x${n}` : '';
+    s.title = n ? `${info.name} x${n}` : T.notMet;
+    s.setAttribute('aria-label', n ? info.name : T.notMet);
     book.appendChild(s);
   }
   if (cartDone && !reduceMotion) {
@@ -1108,7 +1110,7 @@ function drawSound() {
   const on = uiSoundOn();
   for (const b of document.querySelectorAll('.sound-btn')) {
     b.setAttribute('aria-pressed', String(on));
-    b.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+    b.setAttribute('aria-label', T.sound); 
     b.classList.toggle('off', !on);
   }
 }
