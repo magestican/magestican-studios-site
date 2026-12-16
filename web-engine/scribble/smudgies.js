@@ -110,12 +110,12 @@ export function spacingOf(p, q) {
 
 
 
-function keepApart(list) {
+function keepApart(list, onPage = false) {
   for (let a = 0; a < list.length; a++) {
     for (let b = a + 1; b < list.length; b++) {
       const p = list[a];
       const q = list[b];
-      if (!p.out || !q.out) continue;
+      if (!onPage && (!p.out || !q.out)) continue;
       let dx = q.x - p.x;
       let dy = q.y - p.y;
       let d = Math.hypot(dx, dy);
@@ -129,7 +129,8 @@ function keepApart(list) {
       q.y += (dy / d) * push;
       
       
-      for (const s of [p, q]) if (s.sit > 0) Object.assign(s, sitSpot(s, s.size || 1));
+      
+      for (const s of [p, q]) if (onPage || s.sit > 0) Object.assign(s, sitSpot(s, s.size || 1));
     }
   }
 }
@@ -152,7 +153,10 @@ export function smudgeTick(sm, page, dt, { cols, cell, seat = 0 }) {
     
     const kind = sm.t < QUICK_FROM ? 'plain' : kindAt(sm.t, sm.rand());
     const K = KINDS[kind];
-    const s = { id: sm.nextId++, kind, size: K.size, hits: K.hits, x, y: o ? o.y : PIECE_H + 10, sit: 0, blotIn: BLOT_DELAY * K.blot };
+    
+    
+    const y = o ? o.y : PIECE_H - SIT_BOX.bottom * K.size;
+    const s = { id: sm.nextId++, kind, size: K.size, hits: K.hits, x: o ? x : sitSpot({ x, y }, K.size).x, y, sit: 0, blotIn: BLOT_DELAY * K.blot };
     sm.list.push(s);
     events.push({ type: 'spawn', id: s.id, kind, x: s.x, y: s.y });
   } else if (sm.spawnIn <= 0) {
@@ -168,7 +172,9 @@ export function smudgeTick(sm, page, dt, { cols, cell, seat = 0 }) {
     s.out = !!t;
     if (t) taken.push(t);
     if (!t) {
-      if (!sm.origin) { s.y = Math.min(PIECE_H + 10, s.y + walk * dt); continue; }
+      
+      
+      if (!sm.origin) { Object.assign(s, sitSpot(s, k)); continue; }
       const hx = sm.origin.x - s.x;
       const hy = sm.origin.y - s.y;
       const hd = Math.hypot(hx, hy);
@@ -197,7 +203,7 @@ export function smudgeTick(sm, page, dt, { cols, cell, seat = 0 }) {
   }
   
   
-  for (let k = 0; k < 6; k++) keepApart(sm.list);
+  for (let k = 0; k < 6; k++) keepApart(sm.list, !sm.origin);
   return events;
 }
 
