@@ -9,7 +9,10 @@ import { localGameName } from './gameNames.js';
 
 export function translateStudioBar(doc = globalThis.document) {
   if (!doc?.querySelector || activeLanguage() === 'en') return;
-  doc.querySelector('.studio-home')?.setAttribute('aria-label', t('Magestican Studios home'));
+  
+  
+  const home = doc.querySelector('.studio-home');
+  if (home && home.dataset?.mgHome !== '1') home.setAttribute('aria-label', t('Magestican Studios home'));
   const back = doc.querySelector('.studio-back');
   const id = /\/play\/([^/]+)\//.exec(back?.getAttribute('href') ?? '')?.[1];
   const name = id && localGameName(id, activeLanguage());

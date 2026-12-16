@@ -23,6 +23,7 @@ export const OFFLINE_HREF = '/#offline-pack';
 
 export const STRINGS = {
   en: {
+    home: 'All games',
     open: 'Screen and app options',
     close: 'Close',
     fullscreen: 'Full screen',
@@ -33,6 +34,7 @@ export const STRINGS = {
     manualHint: 'Open your browser menu and choose Install or Add to Home Screen.',
   },
   es: {
+    home: 'Todos los juegos',
     open: 'Opciones de pantalla y aplicación',
     close: 'Cerrar',
     fullscreen: 'Pantalla completa',
@@ -43,6 +45,7 @@ export const STRINGS = {
     manualHint: 'Abre el menú del navegador y elige Instalar o Añadir a pantalla de inicio.',
   },
   pt: {
+    home: 'Todos os jogos',
     open: 'Opções de tela e aplicativo',
     close: 'Fechar',
     fullscreen: 'Tela cheia',
@@ -53,6 +56,7 @@ export const STRINGS = {
     manualHint: 'Abra o menu do navegador e escolha Instalar ou Adicionar à tela inicial.',
   },
   tl: {
+    home: 'Lahat ng laro',
     open: 'Mga opsyon sa screen at app',
     close: 'Isara',
     fullscreen: 'Full screen',
@@ -63,6 +67,7 @@ export const STRINGS = {
     manualHint: 'Buksan ang menu ng browser at piliin ang Install o Add to Home Screen.',
   },
   id: {
+    home: 'Semua game',
     open: 'Opsi layar dan aplikasi',
     close: 'Tutup',
     fullscreen: 'Layar penuh',
@@ -73,6 +78,7 @@ export const STRINGS = {
     manualHint: 'Buka menu browser dan pilih Instal atau Tambahkan ke layar utama.',
   },
   ja: {
+    home: 'すべてのゲーム',
     open: '画面とアプリの設定',
     close: '閉じる',
     fullscreen: '全画面表示',
@@ -83,6 +89,7 @@ export const STRINGS = {
     manualHint: 'ブラウザのメニューから「インストール」または「ホーム画面に追加」を選んでください。',
   },
   ko: {
+    home: '모든 게임',
     open: '화면 및 앱 옵션',
     close: '닫기',
     fullscreen: '전체 화면',
@@ -93,6 +100,7 @@ export const STRINGS = {
     manualHint: '브라우저 메뉴를 열고 설치 또는 홈 화면에 추가를 선택하세요.',
   },
   vi: {
+    home: 'Tất cả trò chơi',
     open: 'Tùy chọn màn hình và ứng dụng',
     close: 'Đóng',
     fullscreen: 'Toàn màn hình',
@@ -103,6 +111,7 @@ export const STRINGS = {
     manualHint: 'Mở menu trình duyệt và chọn Cài đặt hoặc Thêm vào màn hình chính.',
   },
   de: {
+    home: 'Alle Spiele',
     open: 'Bildschirm- und App-Optionen',
     close: 'Schließen',
     fullscreen: 'Vollbild',
@@ -158,6 +167,49 @@ export function installMode({ standalone, hasPrompt, ua = '', touchPoints = 0 })
   
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
   return ios ? 'ios' : 'manual';
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+export const HOME_LANGS = ['es', 'pt', 'tl', 'ja', 'ko', 'id', 'vi', 'zh-hant', 'zh-hans'];
+export function homeHref({ lang = '', referrer = '', origin = '' } = {}) {
+  let code = '';
+  try {
+    const ref = referrer ? new URL(referrer) : null;
+    if (ref && (!origin || ref.origin === origin)) {
+      const first = ref.pathname.split('/')[1]?.toLowerCase() || '';
+      if (HOME_LANGS.includes(first)) code = first;
+    }
+  } catch {  }
+  if (!code) {
+    const l = String(lang).toLowerCase();
+    code = HOME_LANGS.find((c) => l === c || l.startsWith(`${c}-`)) || '';
+  }
+  return code ? `/${code}/#games` : '/#games';
+}
+
+
+export function homeMode({ hasBar, hasDock, isPlay }) {
+  if (hasBar) return 'bar';
+  if (hasDock) return isPlay ? 'dock' : 'none';
+  return 'float';
+}
+
+
+export const ARM_MS = 3000;
+export const PEEK_MS = 4000;
+export function homeTap({ coarse, armed }) {
+  return coarse && !armed ? 'arm' : 'go';
 }
 
 
@@ -217,9 +269,16 @@ export function grow(rect, gap) {
 }
 
 
-export function slotCandidates(vw, vh, gutter = 0) {
-  const w = vw <= 600 ? 22 : 30;
-  const h = vw <= 600 ? 44 : 48;
+
+
+
+
+export const HOME_SIZE = { phone: { w: 34, h: 44 }, wide: { w: 38, h: 46 } };
+export const STACK_GAP = 6;
+export function slotCandidates(vw, vh, gutter = 0, withHome = false, homeW = 0) {
+  const home = vw <= 600 ? HOME_SIZE.phone : HOME_SIZE.wide;
+  const w = withHome ? Math.max(home.w, homeW || 0) : (vw <= 600 ? 22 : 30);
+  const h = (vw <= 600 ? 44 : 48) + (withHome ? home.h + STACK_GAP : 0);
   const g = Math.max(0, Number(gutter) || 0);
   const out = [];
   for (const side of ['left', 'right']) {
@@ -230,6 +289,21 @@ export function slotCandidates(vw, vh, gutter = 0) {
     }
   }
   return out;
+}
+
+
+
+
+
+
+
+
+export function homeSlot({ vw, vh, gutter = 0, openW = 0, obstacles }) {
+  if (openW > 0) {
+    const wide = pickSlot(slotCandidates(vw, vh, gutter, true, openW), obstacles);
+    if (wide && wide.area === 0) return { slot: wide, peek: true };
+  }
+  return { slot: pickSlot(slotCandidates(vw, vh, gutter, true), obstacles), peek: false };
 }
 
 const CSS = `
@@ -276,6 +350,42 @@ const CSS = `
   .mg-screen-menu { left: 36px; }
   .mg-screen[data-side="right"] .mg-screen-menu { right: 36px; }
 }
+/* NAV-1: All games, the same on every game. Fully visible (not the tab's 60 %): the way out must be found at once. */
+.mg-home {
+  position: relative; display: flex; align-items: center; gap: 8px;
+  width: 38px; height: 46px; margin: 0 0 6px; padding: 0 0 0 9px; overflow: hidden; white-space: nowrap;
+  border: 1px solid rgba(255,255,255,0.45); border-left: 0; border-radius: 0 12px 12px 0;
+  background: rgba(20,22,28,0.86); color: #fff; text-decoration: none; font: 700 15px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.35); transition: width 0.18s;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.mg-home svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.mg-home span { opacity: 0; transition: opacity 0.12s; padding-right: 14px; }
+.mg-home:hover, .mg-home:focus-visible, .mg-home[data-armed="1"] { width: var(--mg-home-open, 150px); }
+.mg-home:hover span, .mg-home:focus-visible span, .mg-home[data-armed="1"] span { opacity: 1; }
+.mg-home:focus-visible { outline: 3px solid #ffd257; outline-offset: 2px; }
+.mg-screen[data-side="right"] .mg-home { margin-left: auto; flex-direction: row-reverse; padding: 0 9px 0 0;
+  border: 1px solid rgba(255,255,255,0.45); border-right: 0; border-radius: 12px 0 0 12px; }
+.mg-screen[data-side="right"] .mg-home span { padding: 0 0 0 14px; }
+.mg-screen[data-gutter="1"] .mg-home { border: 1px solid rgba(255,255,255,0.45); border-radius: 12px; }
+.mg-screen[data-has-home="1"] .mg-screen-menu { top: 44px; }
+.mg-screen[data-has-home="1"][data-low="1"] .mg-screen-menu { top: auto; bottom: -8px; }
+.mg-home img { width: 22px; height: 22px; flex: 0 0 auto; display: block; }
+/* Docked in a game's own header: an ordinary header link, label always shown (one tap, like the bar). */
+.mg-screen[data-docked="1"][data-home-mode="dock"] { display: inline-flex; align-items: center; gap: 4px; }
+.mg-screen[data-docked="1"] .mg-home,
+.mg-screen[data-docked="1"] .mg-home:hover { width: auto; height: 44px; margin: 0; padding: 0 10px; border: 0; border-radius: 8px;
+  background: transparent; color: currentColor; box-shadow: none; }
+.mg-screen[data-docked="1"] .mg-home:hover { background: rgba(127,127,127,0.16); }
+.mg-screen[data-docked="1"] .mg-home span { opacity: 1; padding: 0; }
+/* In the studio bar the label must show at every width: several games shrank it to nothing at 390. */
+.studio-home .mg-home-label { display: inline !important; width: auto !important; overflow: visible !important; white-space: nowrap; }
+@media (max-width: 600px) {
+  .mg-home { width: 34px; height: 44px; padding-left: 7px; }
+  .mg-screen[data-side="right"] .mg-home { padding-right: 7px; }
+  .mg-screen[data-has-home="1"] .mg-screen-tab { width: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .mg-home, .mg-home span { transition: none; } }
 @media print { .mg-screen { display: none; } }
 /* DOCKED in a page header ([data-mg-dock], the studio site's header row): an ordinary header icon button whose menu
    drops down under it. magestican-ux UX-07: on the studio pages the floating tab sat over the banner and the cards. */
@@ -290,6 +400,7 @@ const CSS = `
 `;
 
 const ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>',
   fullscreen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
   offline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a14 14 0 0 1 18 0M6.5 12.8a9 9 0 0 1 11 0M10 16.4a4 4 0 0 1 4 0M4 4l16 16"/></svg>',
@@ -380,7 +491,92 @@ export function mountSiteControls({ doc = document, win = window } = {}) {
   hint.className = 'mg-screen-hint';
   hint.setAttribute('role', 'status');
   hint.hidden = true;
-  host.append(tab, menu);
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  const homeUrl = homeHref({ lang: doc.documentElement.lang, referrer: doc.referrer, origin: win.location?.origin });
+  const mode = homeMode({
+    hasBar: Boolean(doc.querySelector('.studio-home')),
+    hasDock: Boolean(doc.querySelector('[data-mg-dock]')),
+    isPlay: /^\/play\//.test(win.location?.pathname || ''),
+  });
+  let home = null;
+  let peeking = false;      
+  let openW = 0;            
+  let foldPeek = () => {};
+  if (mode === 'bar') {
+    const bar = doc.querySelector('.studio-home');
+    bar.href = homeUrl;
+    bar.setAttribute('aria-label', t.home);
+    bar.title = t.home;
+    bar.dataset.mgHome = '1';   
+    let label = bar.querySelector('span');
+    if (!label) { label = doc.createElement('span'); bar.append(label); }
+    label.textContent = t.home;
+    label.classList.add('mg-home-label');
+  } else if (mode !== 'none') {
+    
+    
+    
+    
+    home = doc.createElement('a');
+    home.className = 'mg-home';
+    home.href = homeUrl;
+    home.setAttribute('aria-label', t.home);
+    home.title = t.home;
+    const logo = doc.createElement('img');
+    logo.src = '/assets/logo.svg';
+    logo.alt = '';
+    logo.width = 22;
+    logo.height = 22;
+    const homeLabel = doc.createElement('span');
+    homeLabel.textContent = t.home;
+    home.append(logo, homeLabel);
+    let armTimer = 0;
+    home.addEventListener('click', (e) => {
+      if (mode !== 'float') return;
+      const coarse = Boolean(win.matchMedia?.('(pointer: coarse)').matches);
+      if (homeTap({ coarse, armed: home.dataset.armed === '1' }) === 'arm') {
+        e.preventDefault();
+        home.dataset.armed = '1';
+        win.clearTimeout(armTimer);
+        armTimer = win.setTimeout(() => { home.dataset.armed = '0'; }, ARM_MS);
+      }
+    });
+    host.dataset.hasHome = '1';
+    
+    
+    
+    
+    
+    if (mode === 'float') {
+      home.dataset.armed = '1';
+      peeking = true;
+      const peek = () => {
+        win.clearTimeout(armTimer);
+        armTimer = win.setTimeout(() => { home.dataset.armed = '0'; peeking = false; }, PEEK_MS);
+      };
+      if (doc.readyState === 'complete') peek();
+      else win.addEventListener('load', peek, { once: true });
+      
+      foldPeek = () => { win.clearTimeout(armTimer); home.dataset.armed = '0'; peeking = false; };
+    }
+    
+    win.requestAnimationFrame?.(() => {
+      const need = Math.ceil(homeLabel.scrollWidth + 22 + 9 + 8 + 14 + 2);
+      if (need > 40) home.style.setProperty('--mg-home-open', `${need}px`);
+      openW = need;
+      place(true);   
+    });
+  }
+  host.dataset.homeMode = mode;
+  host.append(...(home ? [home] : []), tab, menu);
 
   const standalone = () => installed
     || win.matchMedia?.('(display-mode: standalone)').matches
@@ -490,7 +686,14 @@ export function mountSiteControls({ doc = document, win = window } = {}) {
     const obs = obstacles();
     if (!force && slot && pickSlot([slot], obs).area === 0) return;   
     const g = gutter();
-    const next = pickSlot(slotCandidates(win.innerWidth, win.innerHeight, g), obs);
+    let next;
+    if (host.dataset.hasHome === '1') {
+      const fit = homeSlot({ vw: win.innerWidth, vh: win.innerHeight, gutter: g, openW: peeking ? openW : 0, obstacles: obs });
+      if (peeking && openW && !fit.peek) foldPeek();
+      next = fit.slot;
+    } else {
+      next = pickSlot(slotCandidates(win.innerWidth, win.innerHeight, g, false), obs);
+    }
     if (!next) return;
     slot = next;
     host.dataset.side = next.side;
