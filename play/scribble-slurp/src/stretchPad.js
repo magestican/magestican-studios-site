@@ -39,7 +39,7 @@ export function createStretchPad({ host, colours, reduced = () => false, ignore 
 
   let dpr = 1, W = 0, H = 0, model = null, on = false, raf = 0, last = 0;
   let mode = null; 
-  let colourAt = 0, lastPt = null, seeded = false, pointer = null;
+  let colourAt = 0, lastPt = null, seeded = false, pointer = null, touched = false;
 
   function fit() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -172,6 +172,7 @@ export function createStretchPad({ host, colours, reduced = () => false, ignore 
   function down(e) {
     if (!on || pointer !== null || e.button > 0) return;
     if (e.target.closest && e.target.closest(ignore)) return;
+    touched = true;
     const p = at(e);
     const rp = model ? restPoint(model, p.x, p.y) : p;
     pointer = e.pointerId;
@@ -214,6 +215,17 @@ export function createStretchPad({ host, colours, reduced = () => false, ignore 
   host.addEventListener('pointercancel', up);
   const ro = new ResizeObserver(() => { if (on) fit(); });
   ro.observe(host);
+  
+  
+  
+  const corner = host.querySelector('.corner');
+  if (corner) new ResizeObserver(() => {
+    if (touched || !seeded || !W) return;
+    ig.clearRect(0, 0, W, H);
+    segs = [];
+    seed();
+    paint();
+  }).observe(corner);
 
   return {
     canvas: cv,

@@ -44,7 +44,9 @@ export function gapToRect(x, y, r, b) {
 
 export function seedDoodles(w, h, blocked = []) {
   const s = Math.min(w, h);
-  const margin = s * 0.03;
+  
+  
+  const margin = s * 0.042;
   const out = [];
   for (let n = 0; n < SHAPES.length; n++) {
     let best = null;
