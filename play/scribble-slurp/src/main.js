@@ -24,6 +24,7 @@ import { figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { SLURPY_FRAME } from './slurpies12.js';
 import { createStretchPad, createStretchPicture } from './stretchPad.js';
 import { leadPx, steerPoint, touchReserve } from './steer.js';
+import { screenTransform } from './screen.js';
 import { CAM_ZOOM, cameraOn, cameraTarget, easeView, edgeHint, nearestDrinkable } from './camera.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
@@ -113,11 +114,11 @@ let cheatOnce = params.get('cheat') || '';
 
 
 
+const dpr = () => Math.min(2, window.devicePixelRatio || 1);
 function fit() {
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = Math.round(innerWidth * dpr);
-  cv.height = Math.round(innerHeight * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cv.width = Math.round(innerWidth * dpr());
+  cv.height = Math.round(innerHeight * dpr());
+  ctx.setTransform(...screenTransform(dpr(), cv.getBoundingClientRect()));
 }
 addEventListener('resize', fit);
 
@@ -1488,7 +1489,10 @@ function drawSmudgies(t, list) {
 }
 
 function render(now, dt) {
-  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  
+  ctx.setTransform(...screenTransform(dpr(), cv.getBoundingClientRect()));
   if (mode === 'quiet') {
     const f = fitRect(PIECE_W, PIECE_H);
     view = f;
