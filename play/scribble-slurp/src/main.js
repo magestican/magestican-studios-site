@@ -23,7 +23,8 @@ import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, dr
 import { figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { SLURPY_FRAME } from './slurpies12.js';
 import { createStretchPad, createStretchPicture } from './stretchPad.js';
-import { steerPoint, touchReserve } from './steer.js';
+import { leadPx, steerPoint, touchReserve } from './steer.js';
+import { CAM_ZOOM, cameraOn, cameraTarget, easeView, edgeHint, nearestDrinkable } from './camera.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -72,6 +73,7 @@ let rims = [];
 let quiet = null; 
 let tool = { brush: 1, shade: 0, rubber: false };
 let view = { x: 0, y: 0, s: 1 }; 
+let cam = null; 
 let pointer = null; 
 let acc = 0;
 let last = 0;
@@ -536,7 +538,7 @@ function onDown(ev) {
     }
   }
   if (mode === 'fair' && match.phase === 'slurp') {
-    pointer = { id: ev.pointerId };
+    pointer = { id: ev.pointerId, held: heldOf(ev) };
     const q = slurpPoint(ev);
     aimMine(q.x, q.y);
     gulpMine(q.x, q.y);
@@ -550,7 +552,7 @@ function onDown(ev) {
 function onMove(ev) {
   if (!pointer || ev.pointerId !== pointer.id) return;
   const p = toPage(ev.clientX, ev.clientY);
-  if (mode === 'fair' && match.phase === 'slurp') { const q = slurpPoint(ev); aimMine(q.x, q.y); return; }
+  if (mode === 'fair' && match.phase === 'slurp') { pointer.held = heldOf(ev); const q = slurpPoint(ev); aimMine(q.x, q.y); return; }
   if (pointer.lx === undefined) return;
   paintAt(pointer.lx, pointer.ly, p.x, p.y);
   pointer.lx = p.x;
@@ -566,6 +568,9 @@ const COARSE = matchMedia('(pointer: coarse)');
 function myBodyPx(s = view.s) {
   return bodyRadius(SLURP_R, s, 1.35, MINE.slurpyScale, match?.slurpies[me]?.size || 1);
 }
+
+
+const heldOf = (ev) => ({ clientX: ev.clientX, clientY: ev.clientY, pointerType: ev.pointerType });
 
 
 function slurpPoint(ev) {
@@ -1039,7 +1044,7 @@ function drawSlurpy(sl, s, img) {
   
   const pageShape = (fl, t, k = 1) => slurpyShape(r0 * k, fl, t, sl.seat).map((c) => ({ dx: c.dx / view.s, dy: c.dy / view.s, r: c.r / view.s }));
   const pose = slurpyPose({
-    x: x - view.x, y: y - view.y, r: r0, pageW: pg.w * view.s, pageH: pg.h * view.s, going: sl.tx - sl.x,
+    x: x - view.x, y: y - view.y, r: r0, pageW: pg.w * view.s, pageH: pg.h * view.s, going: (sl.tx - sl.x) * view.s,
     was: slurpyFacing.get(sl.seat), wasTilt: slurpyTiltGoal.get(sl.seat) || 0,
     ok: (fl, t) => canTurn(match, sl, pageShape(fl, t)), seat: sl.seat,
   });
@@ -1432,6 +1437,19 @@ function render(now, dt) {
     area.h = Math.max(80, area.h - need);
     f = bigPageFit(area, size, match.slurpies[0]?.size || 1);
   }
+  
+  
+  const mine = match.slurpies[me];
+  if (match.phase === 'slurp' && mine && cameraOn({ coarse: COARSE.matches, width: innerWidth })) {
+    const lead = leadPx(myBodyPx(f.s * CAM_ZOOM));
+    const target = cameraTarget({ prev: cam?.target, base: f, size, area, focus: mine, lead });
+    cam = { target, view: easeView(cam?.view || f, target, dt, reducedMotion()) };
+    f = cam.view;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(area.x, area.y, area.w, area.h);
+    ctx.clip();
+  } else cam = null;
   view = f;
   ctx.fillStyle = '#efe4cc';
   ctx.fillRect(f.x, f.y, size.w * f.s, size.h * f.s);
@@ -1472,6 +1490,34 @@ function render(now, dt) {
     drawFx(dt, 'over');
   } else drawFx(dt);
   drawMyTab(match.page.rects, f); 
+  if (cam) {
+    
+    
+    const goal = nearestDrinkable(match.page, me, mine.x, mine.y, cellCentre);
+    const hint = goal && edgeHint({ view: f, area, from: mine, to: goal });
+    if (hint) drawEdgeHint(hint, BRISTLES[goal.seat].shades[0]);
+    ctx.restore();
+  }
+}
+
+
+function drawEdgeHint(h, colour) {
+  ctx.save();
+  ctx.translate(h.x, h.y);
+  ctx.rotate(h.angle);
+  ctx.globalAlpha = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(14, 0);
+  ctx.quadraticCurveTo(-2, -15, -10, -13);
+  ctx.quadraticCurveTo(-4, 0, -10, 13);
+  ctx.quadraticCurveTo(-2, 15, 14, 0);
+  ctx.closePath();
+  ctx.fillStyle = colour;
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#fffdf6';
+  ctx.stroke();
+  ctx.restore();
 }
 
 
@@ -1479,6 +1525,10 @@ function render(now, dt) {
 function frame(now) {
   const dt = Math.min(0.1, (now - (last || now)) / 1000);
   last = now;
+  
+  if (mode === 'fair' && match?.phase === 'slurp') {
+    if (pointer?.held && cam) { const q = slurpPoint(pointer.held); aimMine(q.x, q.y); }
+  }
   if (mode === 'fair' && match && room?.role === 'guest') {
     
     room.mirror?.glide(dt);
@@ -1542,4 +1592,4 @@ document.documentElement.dataset.ready = '1';
 requestAnimationFrame(frame);
 
 
-window.__scribble = { get match() { return match; }, get quiet() { return quiet; }, get view() { return view; }, get titlePad() { return titlePad; }, get winPic() { return winPic; }, get pageSize() { return match && pageSize(match.page.n, match.page.shape); }, BLOT };
+window.__scribble = { get match() { return match; }, get quiet() { return quiet; }, get view() { return view; }, get cam() { return cam; }, get titlePad() { return titlePad; }, get winPic() { return winPic; }, get pageSize() { return match && pageSize(match.page.n, match.page.shape); }, BLOT };

@@ -107,12 +107,15 @@ export function slurpyPlace(nx, ny, r, faceLeft) {
 
 
 
-export function slurpyFaceLeft(x, pageW, w, going, was) {
+export function slurpyFaceLeft(x, pageW, w, going, was, turn = 0.5) {
   const back = w * SLURPY_ART.tip.x;
   if (x < back && x <= pageW - back) return true;
   if (pageW - x < back && x >= back) return false;
-  if (going < -0.5) return true;
-  if (going > 0.5) return false;
+  
+  
+  const k = was === undefined ? 0.5 : turn;
+  if (going < -k) return true;
+  if (going > k) return false;
   return was === true;
 }
 
@@ -199,7 +202,7 @@ export const POSE_SLACK = 0.02;
 
 export function slurpyPose({ x, y, r, pageW, pageH, going = 0, was, wasTilt = 0, ok = () => true, seat = 0 }) {
   const w = (2 * r) / SLURPY_ART.body;
-  const pref = slurpyFaceLeft(x, pageW, w, going, was);
+  const pref = slurpyFaceLeft(x, pageW, w, going, was, r); 
   const slack = POSE_SLACK * r;
   const lastDeg = (wasTilt * 180) / Math.PI;
   const all = [];
