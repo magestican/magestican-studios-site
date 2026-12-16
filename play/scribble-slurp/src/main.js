@@ -23,6 +23,7 @@ import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, dr
 import { figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { SLURPY_FRAME } from './slurpies12.js';
 import { createStretchPad, createStretchPicture } from './stretchPad.js';
+import { steerPoint, touchReserve } from './steer.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -536,8 +537,9 @@ function onDown(ev) {
   }
   if (mode === 'fair' && match.phase === 'slurp') {
     pointer = { id: ev.pointerId };
-    aimMine(p.x, p.y);
-    gulpMine(p.x, p.y);
+    const q = slurpPoint(ev);
+    aimMine(q.x, q.y);
+    gulpMine(q.x, q.y);
     return;
   }
   if (mode === 'fair' && match.phase !== 'draw') return;
@@ -548,11 +550,27 @@ function onDown(ev) {
 function onMove(ev) {
   if (!pointer || ev.pointerId !== pointer.id) return;
   const p = toPage(ev.clientX, ev.clientY);
-  if (mode === 'fair' && match.phase === 'slurp') { aimMine(p.x, p.y); return; }
+  if (mode === 'fair' && match.phase === 'slurp') { const q = slurpPoint(ev); aimMine(q.x, q.y); return; }
   if (pointer.lx === undefined) return;
   paintAt(pointer.lx, pointer.ly, p.x, p.y);
   pointer.lx = p.x;
   pointer.ly = p.y;
+}
+
+
+
+
+const COARSE = matchMedia('(pointer: coarse)');
+
+
+function myBodyPx(s = view.s) {
+  return bodyRadius(SLURP_R, s, 1.35, MINE.slurpyScale, match?.slurpies[me]?.size || 1);
+}
+
+
+function slurpPoint(ev) {
+  const q = steerPoint(ev.clientX, ev.clientY, { touch: ev.pointerType === 'touch', bodyR: myBodyPx() });
+  return toPage(q.x, q.y);
 }
 
 
@@ -1403,7 +1421,17 @@ function render(now, dt) {
   }
   
   const size = pageSize(match.page.n, match.page.shape);
-  const f = bigPageFit(boardArea(), size, match.slurpies[0]?.size || 1); 
+  const area = boardArea();
+  let f = bigPageFit(area, size, match.slurpies[0]?.size || 1); 
+  
+  
+  
+  for (let i = 0; COARSE.matches && i < 4; i++) {
+    const need = touchReserve({ bottom: f.y + size.h * f.s, screenH: innerHeight, bodyR: myBodyPx(f.s) });
+    if (need < 0.5) break;
+    area.h = Math.max(80, area.h - need);
+    f = bigPageFit(area, size, match.slurpies[0]?.size || 1);
+  }
   view = f;
   ctx.fillStyle = '#efe4cc';
   ctx.fillRect(f.x, f.y, size.w * f.s, size.h * f.s);

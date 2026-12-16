@@ -20,7 +20,8 @@ export const MINE = Object.freeze({
 
 
 export function slurpyLook(seat, me) {
-  return seat === me ? { scale: MINE.slurpyScale, halo: true, tag: true } : { scale: 1, halo: false, tag: false };
+  
+  return seat === me ? { scale: MINE.slurpyScale, halo: false, tag: true } : { scale: 1, halo: false, tag: false };
 }
 
 
