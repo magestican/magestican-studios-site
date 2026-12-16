@@ -7,11 +7,17 @@
 
 
 
-export const PIECE_W = 300;
-export const PIECE_H = 400;
+
+
+
+
+
+
 export const CELL = 5;
-export const COLS_PER_PIECE = PIECE_W / CELL; 
-export const ROWS_PER_PIECE = PIECE_H / CELL; 
+export let PIECE_W = 300;
+export let PIECE_H = 400;
+export let COLS_PER_PIECE = PIECE_W / CELL; 
+export let ROWS_PER_PIECE = PIECE_H / CELL; 
 export const GAP = 12; 
 
 export const MIN_PLAYERS = 2;
@@ -27,9 +33,33 @@ const COLS = { 1: 1, 2: 1, 3: 2, 4: 2, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 3, 11: 
 const WIDE_COLS = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 3, 6: 3, 7: 4, 8: 4, 9: 5, 10: 5, 11: 6, 12: 6 };
 export const SHAPES = Object.freeze(['tall', 'wide']);
 
+
+
+const SPEC = /^([TL])(\d{1,2})$/;
+
+
+export function isShape(shape) {
+  return shape === 'tall' || shape === 'wide' || SPEC.test(String(shape));
+}
+
+
+export function pieceDims(shape = 'tall') {
+  return String(shape).startsWith('L') && SPEC.test(shape) ? { w: 400, h: 300 } : { w: 300, h: 400 };
+}
+
+
+export function usePiece(shape = 'tall') {
+  const d = pieceDims(shape);
+  PIECE_W = d.w;
+  PIECE_H = d.h;
+  COLS_PER_PIECE = d.w / CELL;
+  ROWS_PER_PIECE = d.h / CELL;
+}
+
 export function gridFor(n, shape = 'tall') {
   if (!Number.isInteger(n) || n < 1 || n > MAX_PLAYERS) throw new RangeError(`players must be 1..12 (1 = Quiet Painting), got ${n}`);
-  const cols = (shape === 'wide' ? WIDE_COLS : COLS)[n];
+  const m = SPEC.exec(String(shape));
+  const cols = m ? Math.max(1, Math.min(n, Number(m[2]))) : (shape === 'wide' ? WIDE_COLS : COLS)[n];
   const rows = Math.ceil(n / cols);
   return { cols, rows };
 }
@@ -37,7 +67,8 @@ export function gridFor(n, shape = 'tall') {
 
 export function pageSize(n, shape = 'tall') {
   const { cols, rows } = gridFor(n, shape);
-  return { w: cols * PIECE_W + (cols + 1) * GAP, h: rows * PIECE_H + (rows + 1) * GAP };
+  const d = pieceDims(shape);
+  return { w: cols * d.w + (cols + 1) * GAP, h: rows * d.h + (rows + 1) * GAP };
 }
 
 
@@ -47,22 +78,41 @@ export function pageSize(n, shape = 'tall') {
 export function pieceRects(n, shape = 'tall') {
   const { cols, rows } = gridFor(n, shape);
   const { w } = pageSize(n, shape);
+  const { w: pw, h: ph } = pieceDims(shape);
   const out = [];
   for (let i = 0; i < n; i++) {
     const r = Math.floor(i / cols);
     const inRow = r === rows - 1 ? n - cols * (rows - 1) : cols;
     const c = i % cols;
-    const rowW = inRow * PIECE_W + (inRow - 1) * GAP;
+    const rowW = inRow * pw + (inRow - 1) * GAP;
     const x0 = (w - rowW) / 2;
-    out.push({ seat: i, x: x0 + c * (PIECE_W + GAP), y: GAP + r * (PIECE_H + GAP), w: PIECE_W, h: PIECE_H });
+    out.push({ seat: i, x: x0 + c * (pw + GAP), y: GAP + r * (ph + GAP), w: pw, h: ph });
   }
   return out;
 }
 
 
+
+
+
+
+
 export function pickShape(n, w, h) {
-  const fit = (shape) => { const p = pageSize(n, shape); return Math.min(w / p.w, h / p.h); };
-  return fit('wide') > fit('tall') * 1.05 ? 'wide' : 'tall';
+  const specs = [];
+  for (const o of ['T', 'L']) for (let c = 1; c <= n; c++) specs.push(`${o}${c}`);
+  const pageFit = (shape) => { const p = pageSize(n, shape); return Math.min(w / p.w, h / p.h); };
+  const score = (shape) => { const d = pieceDims(shape); return Math.sqrt(pageFit(shape) * Math.min(w / d.w, h / d.h)); };
+  
+  
+  const floor = 0.8 * Math.max(...specs.map(pageFit));
+  let best = 'tall';
+  let bestScore = score('tall') * 1.05;
+  for (const s of specs) {
+    if (pageFit(s) < floor) continue;
+    const v = score(s);
+    if (v > bestScore) { best = s; bestScore = v; }
+  }
+  return best;
 }
 
 

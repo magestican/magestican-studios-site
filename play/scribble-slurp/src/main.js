@@ -262,7 +262,8 @@ function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, s
 }
 
 function startQuiet() {
-  const page = createPage(1);
+  
+  const page = createPage(1, pickShape(1, innerWidth - 24, innerHeight - 140));
   me = 0;
   makePieces(1);
   const shape = quietShape(null);
@@ -413,6 +414,8 @@ function showResults(winner) {
   const g = pic.getContext('2d');
   pic.width = PIECE_W * RES;
   pic.height = PIECE_H * RES;
+  pic.style.aspectRatio = `${PIECE_W} / ${PIECE_H}`; 
+  pic.classList.toggle('land', PIECE_W > PIECE_H); 
   g.fillStyle = PAPER;
   g.fillRect(0, 0, pic.width, pic.height);
   g.drawImage(pieces[winner], 0, 0);

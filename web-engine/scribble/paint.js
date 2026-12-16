@@ -9,7 +9,7 @@
 
 
 
-import { CELL, COLS_PER_PIECE, ROWS_PER_PIECE, pieceRects } from './layout.js';
+import { CELL, COLS_PER_PIECE, ROWS_PER_PIECE, pieceRects, usePiece } from './layout.js';
 
 export const EMPTY = 0;
 export const PAINT = 1;
@@ -28,6 +28,7 @@ export const LINE_CAP = 12;
 const HALF_DIAG = CELL * Math.SQRT1_2;
 
 export function createPage(n, shape = 'tall') {
+  usePiece(shape); 
   const rects = pieceRects(n, shape);
   return {
     n,

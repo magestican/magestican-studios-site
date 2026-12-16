@@ -58,8 +58,18 @@ const SHAPES = {
 export const SHAPE_IDS = Object.freeze(Object.keys(SHAPES));
 
 
+
+const LAND_K = 0.75;
+const landLines = new Map();
+
+
 export function shapeLines(id) {
-  return SHAPES[id] || [];
+  const lines = SHAPES[id] || [];
+  if (PIECE_W <= PIECE_H) return lines;
+  if (!landLines.has(id)) {
+    landLines.set(id, lines.map((pl) => pl.map(([x, y]) => [PIECE_W / 2 + (x - CX) * LAND_K, PIECE_H / 2 + (y - CY) * LAND_K])));
+  }
+  return landLines.get(id);
 }
 
 function segDist2(px, py, x0, y0, x1, y1) {
@@ -77,7 +87,8 @@ const masks = new Map();
 
 
 export function guideMask(id) {
-  if (masks.has(id)) return masks.get(id);
+  const key = `${id}|${PIECE_W}`;
+  if (masks.has(key)) return masks.get(key);
   const mask = new Uint8Array(COLS_PER_PIECE * ROWS_PER_PIECE);
   const lines = shapeLines(id);
   const b2 = BAND * BAND;
@@ -95,7 +106,7 @@ export function guideMask(id) {
       }
     }
   }
-  masks.set(id, mask);
+  masks.set(key, mask);
   return mask;
 }
 

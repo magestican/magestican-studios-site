@@ -16,7 +16,7 @@
 
 
 
-import { COLS_PER_PIECE, PIECE_W, PIECE_H, ROWS_PER_PIECE, pageSize } from './layout.js';
+import { COLS_PER_PIECE, PIECE_W, PIECE_H, ROWS_PER_PIECE, isShape, pageSize } from './layout.js';
 import { alive, createPage, linePoints, paintStroke, rubStroke, slurpAt } from './paint.js';
 import { guideMask } from './shapes.js';
 
@@ -71,7 +71,7 @@ export function createMatch(n, opts = {}) {
   if (!TWISTS[cfg.twist]) cfg.twist = 'plain';
   const tw = TWISTS[cfg.twist];
   if (tw.drawSec) cfg.drawSec = Math.min(cfg.drawSec, tw.drawSec);
-  const page = createPage(n, cfg.shape === 'wide' ? 'wide' : 'tall');
+  const page = createPage(n, isShape(cfg.shape) ? cfg.shape : 'tall');
   
   const shapes = Array.isArray(cfg.shapes) ? cfg.shapes.slice(0, n) : [];
   shapes.forEach((id, seat) => { if (id) page.guides[seat] = guideMask(id); });

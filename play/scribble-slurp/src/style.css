@@ -176,6 +176,8 @@ h1 + .sub { margin-top: 12px; }
 
 #win-pic { width: min(60vw, 300px); height: auto; aspect-ratio: 3 / 4; border: 8px solid var(--wood); border-radius: 6px; background: var(--paper); }
 
+#win-pic.land { width: max(240px, min(70vw, 600px, calc((100dvh - 480px) * 4 / 3))); }
+
 @media (prefers-reduced-motion: reduce) {
   #bell span, #bell .granny { animation: none; }
   button:active { transform: none; }
@@ -212,4 +214,18 @@ h1 + .sub { margin-top: 12px; }
   #title .big { min-width: 0; width: auto; padding: 10px 40px; font-size: 32px; border-radius: 20px; box-shadow: 0 5px 0 var(--pip-dark); }
   #title .big small { font-size: 13px; }
   #title .mid { min-width: 0; padding: 10px 22px; font-size: 19px; }
+}
+
+
+
+
+#title .brand, #title .menu { display: contents; }
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) and (max-height: 1000px) {
+  #title { flex-direction: row; align-items: safe center; justify-content: center; gap: clamp(40px, 6vw, 112px);
+    padding-top: calc(max(16px, env(safe-area-inset-top)) + 48px); }
+  #title .brand, #title .menu { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  #title .brand { max-width: 50%; }
+  #title .brand .sub { margin-bottom: 0; }
+  #title h1 { font-size: min(150px, 11vw, 19vh); }
+  #title .bristles { height: clamp(64px, 14vh, 140px); }
 }

@@ -9,6 +9,7 @@ import { CARTS, CRITTERS, DIRT, thingById } from './things.js';
 import * as S from './scrub.js';
 import { T } from './strings.js';
 import { FIT, FIT_BOTTOM, lumpBox, shelfSlots } from './layout.js';
+import { ghostPaint } from './ghost.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -884,16 +885,29 @@ function shelfPic(thing, size, muddy, dirt) {
   shelfPics.set(key, c);
   return c;
 }
-function shelfGhost(thing, size) {
+function shelfGhost(thing, size, ink) {
   const px = Math.max(8, Math.round(size * Math.min(2, DPR)));
-  const key = `${thing.id}:${px}:ghost`;
+  const key = `${thing.id}:${px}:ghost:${ink}`;
   if (shelfPics.has(key)) return shelfPics.get(key);
+  const pic = makeCanvas(px, px);
+  drawThingPicture(pic, thing.glyph);
   const c = makeCanvas(px, px);
-  drawThingPicture(c, thing.glyph);
   const g = c.getContext('2d');
+  
+  g.drawImage(pic, 0, 0);
   g.globalCompositeOperation = 'source-in';
-  g.fillStyle = '#ffffff';
+  g.fillStyle = ink;
   g.fillRect(0, 0, px, px);
+  
+  
+  
+  g.globalCompositeOperation = 'multiply';
+  
+  g.filter = 'grayscale(1) contrast(0.4) brightness(1.45)';
+  g.drawImage(pic, 0, 0);
+  g.filter = 'none';
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(pic, 0, 0);
   shelfPics.set(key, c);
   return c;
 }
@@ -925,8 +939,10 @@ function drawWallShelf(cart) {
     const y = sl.y - sl.size;
     if (t === l.thing) {
       
-      ctx.globalAlpha = 0.35;
-      ctx.drawImage(shelfGhost(t, sl.size), x, y, sl.size, sl.size);
+      
+      const ink = ghostPaint(cart.sky);
+      ctx.globalAlpha = ink.alpha;
+      ctx.drawImage(shelfGhost(t, sl.size, ink.color), x, y, sl.size, sl.size);
       ctx.globalAlpha = 1;
       return;
     }
