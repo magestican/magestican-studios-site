@@ -163,6 +163,29 @@ export function poseOffPage(r, faceLeft, tilt, x, y, pageW, pageH) {
   return overflow(slurpyShape(r, faceLeft, tilt), x, y, pageW, pageH) > POSE_SLACK * r + 1e-6;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+export function drawnPose({ goal, shown, turned, pulse = 1, offPage, clear }) {
+  let tilt = turned || shown === undefined || Math.abs(goal - shown) < 0.01 ? goal : shown + (goal - shown) * 0.25;
+  if (offPage(tilt, 1)) tilt = goal;
+  if (!turned && shown !== undefined && Math.abs(tilt - shown) > 1e-9 && !clear(tilt, 1) && clear(shown, 1)) tilt = shown;
+  let k = 1;
+  for (const c of [pulse, 1 + (pulse - 1) / 2]) {
+    if (c > 1 && !offPage(tilt, c) && clear(tilt, c)) { k = c; break; }
+  }
+  return { tilt, k };
+}
+
 const TILT_STEP = 7.5; 
 const TILT_MAX = 105; 
 export const POSE_SLACK = 0.02; 

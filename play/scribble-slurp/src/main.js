@@ -18,7 +18,7 @@ import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scri
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
 import { BRISTLES } from './bristles.js';
-import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, poseOffPage, slurpyLook, slurpyPlace, slurpyPose, slurpyShape } from './mine.js';
+import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, drawnPose, poseOffPage, slurpyLook, slurpyPlace, slurpyPose, slurpyShape } from './mine.js';
 import { SLURPY_SEATS, figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
@@ -925,14 +925,14 @@ function drawSlurpy(sl, s, img) {
   const grow = 1 + 0.35 * Math.min(1, sl.tummy / TUMMY_CAP);
   const look = slurpyLook(sl.seat, me);
   const pulse = lungePulse(sl.gulpAt ? (performance.now() - sl.gulpAt) / 1000 : -1);
-  const r = bodyRadius(SLURP_R, view.s, grow, look.scale, sl.size || 1) * pulse; 
+  const r0 = bodyRadius(SLURP_R, view.s, grow, look.scale, sl.size || 1); 
   
   
   
   
   const pg = pageSize(match.page.n, match.page.shape);
-  const r0 = r / pulse; 
-  const pageShape = (fl, t) => slurpyShape(r0, fl, t).map((c) => ({ dx: c.dx / view.s, dy: c.dy / view.s, r: c.r / view.s }));
+  
+  const pageShape = (fl, t, k = 1) => slurpyShape(r0 * k, fl, t).map((c) => ({ dx: c.dx / view.s, dy: c.dy / view.s, r: c.r / view.s }));
   const pose = slurpyPose({
     x: x - view.x, y: y - view.y, r: r0, pageW: pg.w * view.s, pageH: pg.h * view.s, going: sl.tx - sl.x,
     was: slurpyFacing.get(sl.seat), wasTilt: slurpyTiltGoal.get(sl.seat) || 0,
@@ -941,11 +941,18 @@ function drawSlurpy(sl, s, img) {
   const faceLeft = pose.faceLeft;
   
   const turned = slurpyFacing.has(sl.seat) && slurpyFacing.get(sl.seat) !== pose.faceLeft;
-  const shown = slurpyTilt.has(sl.seat) && !turned ? slurpyTilt.get(sl.seat) : pose.tilt;
-  let tilt = Math.abs(pose.tilt - shown) < 0.01 ? pose.tilt : shown + (pose.tilt - shown) * 0.25; 
   
   
-  if (poseOffPage(r0, faceLeft, tilt, x - view.x, y - view.y, pg.w * view.s, pg.h * view.s)) tilt = pose.tilt;
+  
+  
+  const asDrawn = { slurpies: match.slurpies.map((o) => (o !== sl && o.drawnShape ? { ...o, shape: o.drawnShape } : o)) };
+  const { tilt, k } = drawnPose({
+    goal: pose.tilt, shown: slurpyTilt.get(sl.seat), turned, pulse,
+    offPage: (t, kk) => poseOffPage(r0 * kk, faceLeft, t, x - view.x, y - view.y, pg.w * view.s, pg.h * view.s),
+    clear: (t, kk) => canTurn(asDrawn, sl, pageShape(faceLeft, t, kk)),
+  });
+  const r = r0 * k;
+  sl.drawnShape = pageShape(faceLeft, tilt, k);
   slurpyTilt.set(sl.seat, tilt);
   slurpyFacing.set(sl.seat, faceLeft);
   slurpyTiltGoal.set(sl.seat, pose.tilt);
