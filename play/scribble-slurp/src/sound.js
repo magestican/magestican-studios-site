@@ -60,8 +60,10 @@ export function cueFor(e, me = 0) {
     case 'hiccup': return e.seat === me ? 'hiccup' : 'gurgle';
     case 'out': return 'out';
     case 'done': return 'win';
-    case 'spawn': return 'smudgieAppear';
-    case 'blot': return 'blot';
+    
+    case 'spawn': return e.seat === undefined || e.seat === me ? 'smudgieAppear' : null;
+    case 'blot': return e.seat === undefined || e.seat === me ? 'blot' : null;
+    case 'smpop': return e.seat === me ? 'smudgiePop' : null;
     default: return null;
   }
 }

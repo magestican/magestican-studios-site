@@ -15,7 +15,7 @@
 
 
 
-import { EMPTY, PAINT, alive, linePoints, paintStroke } from '../../../web-engine/scribble/paint.js';
+import { BLOT, EMPTY, PAINT, alive, linePoints, paintStroke } from '../../../web-engine/scribble/paint.js';
 import { COLS_PER_PIECE, ROWS_PER_PIECE, MAX_PLAYERS } from '../../../web-engine/scribble/layout.js';
 import { createMatch } from '../../../web-engine/scribble/match.js';
 
@@ -30,7 +30,24 @@ export const MSG = Object.freeze({
   TICK: 'tk', 
   GRIDS: 'grids', 
   END: 'end', 
+  SCRUB: 'sc', 
 });
+
+
+
+
+
+export function readScrub(msg) {
+  const out = [];
+  if (!Array.isArray(msg?.l)) return out;
+  for (const a of msg.l) {
+    if (out.length >= 200) break;
+    if (!Array.isArray(a) || !a.every(Number.isFinite)) continue;
+    if (a.length === 2) out.push({ x: a[0], y: a[1] });
+    else if (a.length === 4) out.push({ x0: a[0], y0: a[1], x1: a[2], y1: a[3] });
+  }
+  return out;
+}
 
 
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -105,6 +122,10 @@ export function packEvent(e) {
     case 'bell': return ['b', e.points || []];
     case 'slurp-start': return ['g'];
     case 'done': return ['d', e.winner, e.why];
+    
+    case 'blot': return ['x', e.seat, e.cells];
+    case 'smpop': return ['q', e.seat, r1(e.x), r1(e.y), e.small ? 1 : 0];
+    case 'spawn': return Number.isInteger(e.seat) ? ['n', e.seat] : null;
     default: return null;
   }
 }
@@ -126,6 +147,9 @@ export function unpackEvent(a) {
     case 'b': return Array.isArray(a[1]) && a[1].length ? { type: 'bell', points: a[1] } : { type: 'bell' };
     case 'g': return { type: 'slurp-start' };
     case 'd': return { type: 'done', winner: a[1], why: a[2] };
+    case 'x': return Array.isArray(a[2]) ? { type: 'blot', seat: a[1], cells: a[2] } : null;
+    case 'q': return { type: 'smpop', seat: a[1], x: a[2], y: a[3], small: a[4] === 1 };
+    case 'n': return { type: 'spawn', seat: a[1] };
     default: return null;
   }
 }
@@ -134,6 +158,18 @@ export function unpackEvent(a) {
 export function packSlurpies(list) {
   const out = [];
   for (const s of list) out.push(r1(s.x), r1(s.y), r1(s.tx), r1(s.ty), Math.round(s.tummy), s.hiccup > 0 ? 1 : 0, s.ghost ? 1 : 0);
+  return out;
+}
+
+
+
+
+
+export function packSmudgies(bySeat) {
+  const out = [];
+  for (const [seat, list] of bySeat) {
+    for (const s of list) out.push(seat, s.id, r1(s.x), r1(s.y), Math.round((s.size || 1) * 100), s.rub > 0 ? 1 : 0);
+  }
   return out;
 }
 
@@ -173,9 +209,10 @@ export function createOutbox() {
   return {
     push(e) { const a = packEvent(e); if (a) ev.push(a); },
     
-    take(match) {
+    take(match, smudgies = null) {
       const msg = { t: MSG.TICK, ph: match.phase, left: r1(match.left), ev };
       if (match.phase === 'slurp' || match.phase === 'done') msg.sl = packSlurpies(match.slurpies);
+      if (match.phase === 'draw' && smudgies) msg.sm = packSmudgies(smudgies);
       ev = [];
       return msg;
     },
@@ -236,10 +273,27 @@ export function createMirror({ n, drawSec, me, shapes = [], twist = '' }) {
             }
           } else if (e.type === 'done') {
             match.winner = e.winner;
+          } else if (e.type === 'blot') {
+            
+            const g = match.page.grids[e.seat];
+            if (!g) continue;
+            for (const i of e.cells) if (g[i] === PAINT) { g[i] = BLOT; match.page.counts[e.seat]--; }
           }
           out.push(e);
         }
         if (msg.ph) match.phase = msg.ph;
+        
+        const had = match.smudgies;
+        match.smudgies = {};
+        if (match.phase === 'draw' && Array.isArray(msg.sm)) {
+          for (let k = 0; k + 5 < msg.sm.length; k += 6) {
+            const [seat, id, x, y, size, rub] = msg.sm.slice(k, k + 6);
+            const old = had?.[seat]?.find((s) => s.id === id);
+            const s = old || { id, x, y };
+            s.nx = x; s.ny = y; s.size = size / 100; s.rubbing = rub === 1;
+            (match.smudgies[seat] ||= []).push(s);
+          }
+        }
         if (typeof msg.left === 'number') match.left = msg.left;
         if (msg.sl) {
           for (let s = 0; s < n && s * 7 + 6 < msg.sl.length; s++) {
@@ -275,6 +329,9 @@ export function createMirror({ n, drawSec, me, shapes = [], twist = '' }) {
         if (typeof s.nx !== 'number') continue;
         s.x += (s.nx - s.x) * k;
         s.y += (s.ny - s.y) * k;
+      }
+      for (const list of Object.values(match.smudgies || {})) {
+        for (const s of list) { s.x += (s.nx - s.x) * k; s.y += (s.ny - s.y) * k; }
       }
     },
     alive: () => alive(match.page),

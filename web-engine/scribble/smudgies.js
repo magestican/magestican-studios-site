@@ -55,9 +55,14 @@ export function kindAt(t, r) {
 
 
 
-export function createSmudgies(seed = 1, { origin = null } = {}) {
-  return { list: [], nextId: 1, t: 0, spawnIn: SPAWN_FIRST, rand: rng(seed), popped: 0, origin };
+export function createSmudgies(seed = 1, { origin = null, max = MAX_LATE } = {}) {
+  return { list: [], nextId: 1, t: 0, spawnIn: SPAWN_FIRST, rand: rng(seed), popped: 0, origin, max };
 }
+
+
+
+
+export const FAIR_MAX = 6;
 
 
 
@@ -133,11 +138,11 @@ function keepApart(list) {
 
 
 
-export function smudgeTick(sm, page, dt, { cols, cell }) {
+export function smudgeTick(sm, page, dt, { cols, cell, seat = 0 }) {
   const events = [];
   sm.t += dt;
-  const max = Math.min(MAX_LATE, MAX_START + Math.floor(sm.t / MAX_STEP_SEC));
-  const hasPaint = page.counts[0] > 0;
+  const max = Math.min(sm.max ?? MAX_LATE, MAX_START + Math.floor(sm.t / MAX_STEP_SEC));
+  const hasPaint = page.counts[seat] > 0;
   sm.spawnIn -= dt;
   if (sm.spawnIn <= 0 && hasPaint && sm.list.length < max) {
     const gap = Math.max(SPAWN_GAP_MIN, SPAWN_GAP_START - sm.t / 40);
@@ -153,9 +158,10 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
   } else if (sm.spawnIn <= 0) {
     sm.spawnIn = 1;
   }
-  const grid = page.grids[0];
+  const grid = page.grids[seat];
   const taken = [];
   for (const s of sm.list) {
+    if (s.rub) s.rub = Math.max(0, s.rub - SCRUB_FADE * dt);
     const k = s.size || 1;
     const walk = WALK * (KINDS[s.kind] || KINDS.plain).walk;
     const t = nearestPaintLocal(grid, cols, cell, s.x, s.y, taken, k);
@@ -185,7 +191,7 @@ export function smudgeTick(sm, page, dt, { cols, cell }) {
     s.sit += dt;
     if (s.sit >= s.blotIn) {
       s.blotIn = s.sit + BLOT_GAP;
-      const cells = blotAt(page, 0, s.x, s.y, BLOT_R * k);
+      const cells = blotAt(page, seat, s.x, s.y, BLOT_R * k);
       if (cells.length) events.push({ type: 'blot', id: s.id, cells });
     }
   }
@@ -209,7 +215,13 @@ export function tapSmudgie(sm, x, y) {
     if (d <= reach * reach && d <= bestD) { bestD = d; best = i; }
   });
   if (best < 0) return null;
-  const hit = sm.list[best];
+  return hitAt(sm, best);
+}
+
+
+function hitAt(sm, i) {
+  const hit = sm.list[i];
+  hit.rub = 0;
   if ((hit.hits || 1) > 1) {
     hit.hits -= 1;
     hit.size = 1;
@@ -218,7 +230,51 @@ export function tapSmudgie(sm, x, y) {
     return hit;
   }
   hit.hits = 0;
-  const [s] = sm.list.splice(best, 1);
+  const [s] = sm.list.splice(i, 1);
   sm.popped++;
   return s;
+}
+
+
+
+
+export const SCRUB_NEED = 40;
+
+export const SCRUB_FADE = 20;
+
+
+function lengthInside(x0, y0, x1, y1, cx, cy, r) {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const a = dx * dx + dy * dy;
+  if (a < 1e-9) return 0;
+  const fx = x0 - cx;
+  const fy = y0 - cy;
+  const b = 2 * (fx * dx + fy * dy);
+  const c = fx * fx + fy * fy - r * r;
+  const disc = b * b - 4 * a * c;
+  if (disc <= 0) return 0;
+  const sq = Math.sqrt(disc);
+  const t0 = Math.max(0, (-b - sq) / (2 * a));
+  const t1 = Math.min(1, (-b + sq) / (2 * a));
+  return t1 > t0 ? (t1 - t0) * Math.sqrt(a) : 0;
+}
+
+
+
+
+
+
+export function scrubSmudgies(sm, x0, y0, x1, y1) {
+  const out = [];
+  for (let i = sm.list.length - 1; i >= 0; i--) {
+    const s = sm.list[i];
+    const reach = TAP_R * Math.max(1, s.size || 1);
+    const inside = lengthInside(x0, y0, x1, y1, s.x, s.y, reach);
+    if (inside <= 0) continue;
+    s.rub = (s.rub || 0) + inside;
+    s.rubT = sm.t;
+    if (s.rub >= SCRUB_NEED) out.push(hitAt(sm, i));
+  }
+  return out;
 }

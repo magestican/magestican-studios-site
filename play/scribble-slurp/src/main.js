@@ -14,7 +14,7 @@ import { BLOT, cellCentre, createPage, paintStroke, rubStroke } from '../../../w
 import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, TWISTS, aim, canTurn, createMatch, dealTwist, gulp, holdClock, mouthOf, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
 import { DROP_SEC, PRESS_SEC, bodyRadius, fxUnder, lungePulse, pickDrops } from './feel.js';
 import { HABITS, botFinishDrawing, botTick, createBot } from '../../../web-engine/scribble/bot.js';
-import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scribble/smudgies.js';
+import { FAIR_MAX, TAP_R, createSmudgies, scrubSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scribble/smudgies.js';
 import { TWIST_WORDS, twistFigures } from './twistArt.js';
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
@@ -29,7 +29,7 @@ import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
 import { CUE_FILE, SFX_TAKES, MENU_CUES, MUSIC_TRACKS, createCueGate, cueFor, followSound, trackFor } from './sound.js';
-import { MSG, createMirror, createOutbox, fairSize, gridsMessage, packSeats } from './room.js';
+import { MSG, createMirror, createOutbox, fairSize, gridsMessage, packSeats, readScrub } from './room.js';
 import { PREFIX, canLink, createGuestLink, createHostLink, joinCodeFrom, linkFor } from './net.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 import { normaliseCode } from '../../../web-engine/words/coop.js';
@@ -71,6 +71,10 @@ let bots = [];
 let pieces = []; 
 let rims = []; 
 let quiet = null; 
+
+
+
+let fairSm = new Map();
 let tool = { brush: 1, shade: 0, rubber: false };
 let view = { x: 0, y: 0, s: 1 }; 
 let cam = null; 
@@ -245,6 +249,8 @@ function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, s
   rims = [];
   bots = [];
   if (!mirror) for (let s = 0; s < n; s++) if (!humans.has(s)) bots.push(cpuFor(s));
+  fairSm = new Map();
+  if (!mirror) for (const s of humans) fairSm.set(s, createSmudgies(Math.floor(Math.random() * 1e9), { max: FAIR_MAX }));
   makePieces(n);
   $('done-btn').disabled = false;
   $('done-btn').textContent = 'Done';
@@ -441,6 +447,12 @@ function handleEvent(e) {
     case 'resync': clearCells(e.seat, e.cleared); break; 
     case 'stroke': drawStrokeOn(e.seat, e.x0, e.y0, e.x1, e.y1, e.r, e.shade); break;
     case 'rub': clearCells(e.seat, e.cells); break;
+    
+    case 'blot': blotCells(e.seat, e.cells); break;
+    case 'smpop':
+      
+      if (e.seat === me) fx.push({ x: e.x, y: e.y, t: 0, color: '#2b2838', kind: 'pop', small: !!e.small });
+      break;
     case 'slurp':
       for (const h of e.hits) clearCells(h.seat, h.cells);
       if (Number.isInteger(e.seat) && e.hits.length && match.slurpies[e.seat]) match.slurpies[e.seat].drankAt = performance.now(); 
@@ -528,14 +540,11 @@ function onDown(ev) {
   
   try { cv.setPointerCapture(ev.pointerId); } catch {  }
   const p = toPage(ev.clientX, ev.clientY);
-  if (mode === 'quiet') {
-    const popped = tapSmudgie(quiet.sm, p.x, p.y);
-    if (popped) {
-      sfx.play('smudgiePop');
-      
-      fx.push({ x: popped.x, y: popped.y, t: 0, color: '#2b2838', kind: 'pop', small: popped.hits > 0 });
-      return;
-    }
+  
+  
+  if (smudgieTap(p.x, p.y)) {
+    pointer = { id: ev.pointerId, lx: p.x, ly: p.y, scrub: true };
+    return;
   }
   if (mode === 'fair' && match.phase === 'slurp') {
     pointer = { id: ev.pointerId, held: heldOf(ev) };
@@ -554,9 +563,77 @@ function onMove(ev) {
   const p = toPage(ev.clientX, ev.clientY);
   if (mode === 'fair' && match.phase === 'slurp') { pointer.held = heldOf(ev); const q = slurpPoint(ev); aimMine(q.x, q.y); return; }
   if (pointer.lx === undefined) return;
-  paintAt(pointer.lx, pointer.ly, p.x, p.y);
+  if (!pointer.scrub) paintAt(pointer.lx, pointer.ly, p.x, p.y);
+  smudgieScrub(pointer.lx, pointer.ly, p.x, p.y);
   pointer.lx = p.x;
   pointer.ly = p.y;
+}
+
+
+function mySmudgies() {
+  if (mode === 'quiet') return quiet?.sm.list || [];
+  if (mode !== 'fair' || match?.phase !== 'draw') return [];
+  if (room?.role === 'guest') return match.smudgies?.[me] || [];
+  return fairSm.get(me)?.list || [];
+}
+
+
+function smudgieHit(s) {
+  if (mode === 'quiet') {
+    sfx.play('smudgiePop');
+    fx.push({ x: s.x, y: s.y, t: 0, color: '#2b2838', kind: 'pop', small: s.hits > 0 });
+    return;
+  }
+  handleEvent({ type: 'smpop', seat: me, x: s.x, y: s.y, small: s.hits > 0 });
+}
+
+
+function smudgieTap(x, y) {
+  if (mode === 'quiet') {
+    const s = tapSmudgie(quiet.sm, x, y);
+    if (s) smudgieHit(s);
+    return !!s;
+  }
+  if (mode !== 'fair' || match?.phase !== 'draw') return false;
+  if (room?.role === 'guest') {
+    const on = mySmudgies().some((s) => (s.x - x) ** 2 + (s.y - y) ** 2 <= (TAP_R * Math.max(1, s.size || 1)) ** 2);
+    if (on) { room.scrub.push([x, y].map((v) => Math.round(v * 10) / 10)); flushGuest(true); }
+    return on;
+  }
+  const sm = fairSm.get(me);
+  const s = sm && tapSmudgie(sm, x, y);
+  if (s) smudgieHit(s);
+  return !!s;
+}
+
+
+function smudgieScrub(x0, y0, x1, y1) {
+  if (mode === 'quiet') { for (const s of scrubSmudgies(quiet.sm, x0, y0, x1, y1)) smudgieHit(s); return; }
+  if (mode !== 'fair' || match?.phase !== 'draw' || !mySmudgies().length) return;
+  if (room?.role === 'guest') { room.scrub.push([x0, y0, x1, y1].map((v) => Math.round(v * 10) / 10)); return; }
+  for (const s of scrubSmudgies(fairSm.get(me), x0, y0, x1, y1)) smudgieHit(s);
+}
+
+
+function hostScrub(seat, msg) {
+  const sm = fairSm.get(seat);
+  if (!sm || match.phase !== 'draw') return;
+  for (const a of readScrub(msg)) {
+    const hits = 'x0' in a ? scrubSmudgies(sm, a.x0, a.y0, a.x1, a.y1) : [tapSmudgie(sm, a.x, a.y)].filter(Boolean);
+    for (const s of hits) handleEvent({ type: 'smpop', seat, x: s.x, y: s.y, small: s.hits > 0 });
+  }
+}
+
+
+function fairSmudgeTick(dt) {
+  if (match.phase !== 'draw') { for (const sm of fairSm.values()) sm.list.length = 0; return; }
+  for (const [seat, sm] of fairSm) {
+    
+    if (room?.fair && !room.fair.humans.has(seat)) { fairSm.delete(seat); continue; }
+    
+    if (room?.fair?.done.has(seat)) { sm.list.length = 0; continue; }
+    for (const e of smudgeTick(sm, match.page, dt, { cols: COLS_PER_PIECE, cell: CELL, seat })) handleEvent({ ...e, seat });
+  }
 }
 
 
@@ -819,6 +896,8 @@ function hostHeard(peer, msg) {
     }
   } else if (msg.t === MSG.AIM && Number.isFinite(msg.x) && Number.isFinite(msg.y)) {
     if (match.phase === 'slurp') { aim(match, seat, msg.x, msg.y); if (msg.g === 1) gulp(match, seat); }
+  } else if (msg.t === MSG.SCRUB) {
+    hostScrub(seat, msg);
   } else if (msg.t === MSG.DONE) {
     hostDone(seat);
   }
@@ -854,7 +933,7 @@ function hostSend(now, phaseWas) {
   const slurpNow = phaseWas !== 'slurp' && match.phase === 'slurp';
   if (now - room.sentAt < 66 && !slurpNow && match.phase !== 'done') return;
   room.sentAt = now;
-  room.link.broadcast(room.outbox.take(match));
+  room.link.broadcast(room.outbox.take(match, [...fairSm].map(([seat, sm]) => [seat, sm.list])));
   if (slurpNow) room.link.broadcast(gridsMessage(match));
   if (match.phase === 'done') { room.outbox = null; room.link.setPlaying(false); }
 }
@@ -870,7 +949,7 @@ function joinRoom(code) {
       else if (/^failed/.test(s)) endGuest('Could not find that room. Check the code with the host.');
     },
   });
-  room = { role: 'guest', link, code, mirror: null, strokes: [], aim: null, sentAt: 0 };
+  room = { role: 'guest', link, code, mirror: null, strokes: [], scrub: [], aim: null, sentAt: 0 };
   openRoomScreen();
   $('room-code').classList.add('wait');
   $('room-code').textContent = code.slice(PREFIX.length).toUpperCase();
@@ -904,6 +983,7 @@ function guestHeard(msg) {
     const shapes = Array.isArray(msg.shapes) ? msg.shapes.map((id) => (typeof id === 'string' ? id : '')) : [];
     room.mirror = createMirror({ n: msg.n, drawSec: msg.drawSec, me: msg.seat, shapes, twist: typeof msg.twist === 'string' ? msg.twist : '' });
     room.strokes = [];
+    room.scrub = [];
     room.aim = null;
     startFair({ n: msg.n, mirror: room.mirror, seat: msg.seat });
   } else if ((msg.t === MSG.TICK || msg.t === MSG.GRIDS) && room.mirror && mode === 'fair') {
@@ -917,6 +997,7 @@ function flushGuest(force, now = performance.now()) {
   if (!force && now - room.sentAt < 50) return;
   room.sentAt = now;
   if (room.strokes.length) { room.link.send({ t: MSG.STROKES, l: room.strokes }); room.strokes = []; }
+  if (room.scrub.length) { room.link.send({ t: MSG.SCRUB, l: room.scrub }); room.scrub = []; }
   if (room.aim) { room.link.send({ t: MSG.AIM, x: room.aim[0], y: room.aim[1], ...(room.gulp ? { g: 1 } : {}) }); room.aim = null; room.gulp = false; }
 }
 
@@ -1367,8 +1448,8 @@ function drawGulp(f, k) {
   ctx.restore();
 }
 
-function drawSmudgies(t) {
-  for (const s of quiet.sm.list) {
+function drawSmudgies(t, list) {
+  for (const s of list) {
     const x = view.x + s.x * view.s;
     const y = view.y + s.y * view.s;
     
@@ -1384,6 +1465,11 @@ function drawSmudgies(t) {
       ctx.save();
       ctx.translate(x, y + r * 1.2);
       ctx.rotate(Math.sin(t * pace * 0.5 + s.id) * (s.kind === 'chunky' ? 0.11 : 0.06));
+      
+      if (s.rub > 0 || s.rubbing) {
+        const w8 = Math.sin(t * 40 + s.id) * 0.06;
+        ctx.scale(1.14 + w8, 0.84 - w8);
+      }
       ctx.drawImage(art, -w / 2, -h + bob, w, h);
       ctx.restore();
       continue;
@@ -1409,7 +1495,7 @@ function render(now, dt) {
     drawPiecePaper(f.x, f.y, PIECE_W * f.s, PIECE_H * f.s, f.s);
     drawGuide(quiet.shape, f, BRISTLES[0].shades[0]);
     ctx.drawImage(pieces[0], f.x, f.y, PIECE_W * f.s, PIECE_H * f.s);
-    drawSmudgies(now / 1000);
+    drawSmudgies(now / 1000, quiet.sm.list);
     drawFx(dt);
     return;
   }
@@ -1422,6 +1508,8 @@ function render(now, dt) {
     drawPiecePaper(f.x, f.y, PIECE_W * f.s, PIECE_H * f.s, f.s);
     drawGuide(match.shapes[me], f, BRISTLES[me].shades[0]);
     ctx.drawImage(pieces[me], f.x, f.y, PIECE_W * f.s, PIECE_H * f.s);
+    drawSmudgies(now / 1000, mySmudgies()); 
+    drawFx(dt);
     return;
   }
   
@@ -1541,6 +1629,7 @@ function frame(now) {
     while (acc >= DT) {
       acc -= DT;
       for (const b of bots) botTick(match, b, DT);
+      fairSmudgeTick(DT);
       for (const e of step(match, DT)) handleEvent(e);
       for (const e of match.events.splice(0)) handleEvent(e);
     }
