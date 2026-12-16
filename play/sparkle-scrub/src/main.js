@@ -10,6 +10,7 @@ import * as S from './scrub.js';
 import { T } from './strings.js';
 import { FIT, FIT_BOTTOM, lumpBox, plankSpan, shelfSlots } from './layout.js';
 import { ghostPaint } from './ghost.js';
+import { ART_READY, artFor, artUrl, critterKey, paintPic, preloadArt, thingKey } from './art.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -71,22 +72,28 @@ function box(ar = state.lump ? state.lump.ar : 1) {
   return lumpBox(W, H, ar);
 }
 
+const thingPic = (thing) => ({ key: thingKey(thing.id), glyph: thing.glyph });
+const hatchPic = (thing) => ({ key: thingKey(`${thing.id.replace(/-egg$/, '')}-hatch`), glyph: thing.hatch });
+const critterPic = (kind) => ({ key: critterKey(kind), glyph: CRITTERS[kind].glyph });
+const picId = (pic) => (artFor(pic.key) ? pic.key : pic.glyph);
+
+
 const arCache = new Map();
-function glyphAspect(glyph) {
-  if (arCache.has(glyph)) return arCache.get(glyph);
+function glyphAspect(pic) {
+  const id = picId(pic);
+  if (arCache.has(id)) return arCache.get(id);
   const c = makeCanvas(192, 192);
   const g = c.getContext('2d', { willReadFrequently: true });
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = `110px ${EMOJI_FONT}`;
-  g.fillText(glyph, 96, 96);
+  paintPic(g, pic, 96, 96, 110, EMOJI_FONT);
   const d = g.getImageData(0, 0, 192, 192).data;
   let x0 = 192; let y0 = 192; let x1 = -1; let y1 = -1;
   for (let y = 0; y < 192; y++) for (let x = 0; x < 192; x++) {
     if (d[(y * 192 + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   }
   const ar = x1 < 0 ? 1 : (x1 - x0 + 1) / (y1 - y0 + 1);
-  arCache.set(glyph, ar);
+  arCache.set(id, ar);
   return ar;
 }
 
@@ -126,7 +133,7 @@ function makeCanvas(w, h) {
   return c;
 }
 
-function drawThingPicture(c, glyph) {
+function drawThingPicture(c, pic) {
   
   
   
@@ -135,8 +142,7 @@ function drawThingPicture(c, glyph) {
   const tg = tmp.getContext('2d', { willReadFrequently: true });
   tg.textAlign = 'center';
   tg.textBaseline = 'middle';
-  tg.font = `${Math.round(N * 0.8)}px ${EMOJI_FONT}`;
-  tg.fillText(glyph, tmp.width / 2, tmp.height / 2);
+  paintPic(tg, pic, tmp.width / 2, tmp.height / 2, N * 0.8, EMOJI_FONT);
   const d = tg.getImageData(0, 0, tmp.width, tmp.height).data;
   let x0 = tmp.width; let y0 = tmp.height; let x1 = -1; let y1 = -1;
   for (let y = 0; y < tmp.height; y++) {
@@ -172,14 +178,14 @@ function hash(str) {
 }
 
 function makeLump(thing, cart) {
-  const ar = glyphAspect(thing.glyph);
+  const ar = glyphAspect(thingPic(thing));
   const { s } = box(ar);
   const res = Math.min(2, DPR);
   const T = Math.round(s * res); 
   const D = Math.round(T * 1.12); 
   const off = (D - T) / 2;
   const thingCan = makeCanvas(T, T);
-  drawThingPicture(thingCan, thing.glyph);
+  drawThingPicture(thingCan, thingPic(thing));
 
   
   const probe = makeCanvas(96, 96);
@@ -798,7 +804,7 @@ function stepAct(l, pt, cx, cy) {
     if (t < 0.9) { l.rot = Math.sin(t * 40) * 0.1 * (t / 0.9); }
     else if (l.glyph !== l.thing.hatch) {
       l.glyph = l.thing.hatch;
-      drawThingPicture(l.thingCan, l.glyph);
+      drawThingPicture(l.thingCan, hatchPic(l.thing));
       l.rot = 0;
       for (let i = 0; i < 12; i++) {
         const a = Math.random() * Math.PI * 2;
@@ -860,13 +866,25 @@ function drawBackground() {
 
 
 
+
+function fillSlot(el, found, key, glyph) {
+  el.textContent = '';
+  if (!found) { el.textContent = '?'; return; }
+  if (ART_READY.has(key)) {
+    const im = document.createElement('img');
+    im.src = artUrl(key);
+    im.alt = '';
+    im.draggable = false;
+    el.appendChild(im);
+  } else el.textContent = glyph;
+}
 const shelfPics = new Map();
 function shelfPic(thing, size, muddy, dirt) {
   const px = Math.max(8, Math.round(size * Math.min(2, DPR)));
   const key = `${thing.id}:${px}:${muddy ? dirt.base : 'clean'}`;
   if (shelfPics.has(key)) return shelfPics.get(key);
   const c = makeCanvas(px, px);
-  drawThingPicture(c, thing.glyph);
+  drawThingPicture(c, thingPic(thing));
   if (muddy) {
     
     const m = makeCanvas(px, px);
@@ -890,7 +908,7 @@ function shelfGhost(thing, size, ink) {
   const key = `${thing.id}:${px}:ghost:${ink}`;
   if (shelfPics.has(key)) return shelfPics.get(key);
   const pic = makeCanvas(px, px);
-  drawThingPicture(pic, thing.glyph);
+  drawThingPicture(pic, thingPic(thing));
   const c = makeCanvas(px, px);
   const g = c.getContext('2d');
   
@@ -992,14 +1010,13 @@ function drawLump(l) {
   
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `${Math.round(l.T * 0.12)}px ${EMOJI_FONT}`;
   for (const c of l.sleepers) {
     if (c.awake) continue;
     const breathe = 1 + Math.sin(now / 500 + c.phase) * 0.04;
     ctx.save();
     ctx.translate(l.off + c.at[0] * l.T, l.off + c.at[1] * l.T);
     ctx.scale(breathe, breathe);
-    ctx.fillText(CRITTERS[c.kind].glyph, 0, 0);
+    paintPic(ctx, critterPic(c.kind), 0, 0, l.T * 0.12, EMOJI_FONT);
     ctx.restore();
   }
   ctx.drawImage(l.dirtCan, 0, 0);
@@ -1122,8 +1139,7 @@ function drawCritters() {
     const jump = c.jump ? Math.sin((c.jump / 0.35) * Math.PI) * 30 : 0;
     ctx.translate(c.x, c.y - jump);
     ctx.scale((c.dir > 0 ? -1 : 1) * wig, wig);
-    ctx.font = `${Math.round(c.size)}px ${EMOJI_FONT}`;
-    ctx.fillText(c.glyph, 0, 0);
+    paintPic(ctx, c.kind ? critterPic(c.kind) : { key: null, glyph: c.glyph }, 0, 0, c.size, EMOJI_FONT);
     ctx.restore();
   }
 }
@@ -1261,7 +1277,7 @@ function openShelf(cartDone = false) {
       slot.type = 'button';
       slot.className = progress.cleaned[t.id] ? 'slot got' : 'slot';
       slot.setAttribute('aria-label', progress.cleaned[t.id] ? t.name : T.notFound);
-      slot.textContent = progress.cleaned[t.id] ? t.glyph : '?';
+      fillSlot(slot, progress.cleaned[t.id], thingKey(t.id), t.glyph);
       slot.addEventListener('click', () => { ui.play('slot'); slot.classList.remove('wiggle'); void slot.offsetWidth; slot.classList.add('wiggle'); });
       row.appendChild(slot);
     }
@@ -1273,7 +1289,7 @@ function openShelf(cartDone = false) {
     const n = progress.critters[kind] || 0;
     const s = document.createElement('span');
     s.className = n ? 'met' : '';
-    s.textContent = n ? info.glyph : '?';
+    fillSlot(s, n, critterKey(kind), info.glyph);
     s.title = n ? `${info.name} x${n}` : T.notMet;
     s.setAttribute('aria-label', n ? info.name : T.notMet);
     book.appendChild(s);
@@ -1317,8 +1333,13 @@ window.addEventListener('resize', layout);
 layout();
 showScreen('title');
 updateHud();
-if (params.get('cheat') === 'shelf') openShelf(false);
-else if (params.get('thing') || params.get('cheat') === 'almost' || params.get('cheat') === 'play') startPlay();
+
+preloadArt().then(() => {
+  arCache.clear();
+  shelfPics.clear();
+  if (params.get('cheat') === 'shelf') openShelf(false);
+  else if (params.get('thing') || params.get('cheat') === 'almost' || params.get('cheat') === 'play') startPlay();
+});
 requestAnimationFrame((t) => { now = t; requestAnimationFrame(frame); });
 
 

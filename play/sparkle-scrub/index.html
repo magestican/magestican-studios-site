@@ -43,24 +43,24 @@
   <meta property="og:description" content="Rub the muddy lumps until they shine, and watch the critters run.">
   <meta property="og:url" content="https://magesticanstudios.com/play/sparkle-scrub/">
   <meta property="og:site_name" content="Magestican Studios">
-  <link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/brand/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png">
   <link rel="preload" href="./assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="theme-color" content="#cdebff">
-  <link rel="stylesheet" href="./src/style.css?v=2718aa88-20261216T231757Z">
+  <link rel="stylesheet" href="./assets/ui-kit/skins.css?v=26b49c17-20261216T233241Z">
+  <link rel="stylesheet" href="./src/style.css?v=26b49c17-20261216T233241Z">
 </head>
 <body data-screen="title">
   <canvas id="stage" aria-label="The thing to scrub"></canvas>
 
   <header id="hud" hidden>
-    <button class="round" id="home-btn" type="button" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h4.5v-5h3v5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="round skin-bubble_candy-button_round" id="home-btn" type="button" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h4.5v-5h3v5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="dots" aria-hidden="true"></div>
-    <button class="pill" id="shelf-btn" type="button" aria-label="Shine Shelf">
+    <button class="pill skin-bubble_candy-button_secondary" id="shelf-btn" type="button" aria-label="Shine Shelf">
       <span class="ico" aria-hidden="true">&#10024;</span><b id="shelf-count">0</b>
       <span class="ico" aria-hidden="true">&#128030;</span><b id="critter-count">0</b>
     </button>
-    <button class="round sound-btn" id="hud-sound" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="round sound-btn skin-bubble_candy-button_round" id="hud-sound" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </header>
 
   
@@ -68,27 +68,30 @@
   <span id="site-dock" data-mg-dock></span>
 
   <section class="screen" id="title">
-    <button class="round sound-btn" id="title-sound" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <h1><img src="./assets/brand/wordmark-on.png" width="1600" height="398" alt="Sparkle Scrub"></h1>
-    <p class="sub">What is under the mud?</p>
-    <button class="big" id="play-btn" type="button">Scrub!</button>
-    <button class="mid" id="title-shelf-btn" type="button"><span aria-hidden="true">&#10024;</span> Shine Shelf</button>
+    <button class="round sound-btn skin-bubble_candy-button_round" id="title-sound" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <h1><img src="./assets/brand/title-logo.png" width="553" height="302" alt="Sparkle Scrub"></h1>
+    <img class="hero" src="./assets/brand/hero.png" alt="" aria-hidden="true">
+    <div class="buttons">
+    <p class="sub skin-bubble_candy-plaque">What is under the mud?</p>
+    <button class="big skin-bubble_candy-button_primary" id="play-btn" type="button">Scrub!</button>
+    <button class="mid skin-bubble_candy-button_secondary" id="title-shelf-btn" type="button"><span aria-hidden="true">&#10024;</span> Shine Shelf</button>
+    </div>
   </section>
 
   <section class="screen" id="shelf" hidden>
     <div class="shelf-top">
-      <button class="round" id="shelf-home" type="button" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h4.5v-5h3v5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="round skin-bubble_candy-button_round" id="shelf-home" type="button" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h4.5v-5h3v5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <h2 id="shelf-head">Shine Shelf</h2>
     </div>
-    <div class="shelf-body">
+    <div class="shelf-body skin-bubble_candy-panel">
       <div id="shelf-rows"></div>
       <h3>Critters you met</h3>
       <div id="critter-book"></div>
     </div>
-    <button class="big" id="shelf-go" type="button">Keep scrubbing!</button>
+    <button class="big skin-bubble_candy-button_primary" id="shelf-go" type="button">Keep scrubbing!</button>
   </section>
 
-  <script type="module" src="./src/main.js?v=2718aa88-20261216T231757Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=2718aa88-20261216T231757Z"></script>
+  <script type="module" src="./src/main.js?v=26b49c17-20261216T233241Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=26b49c17-20261216T233241Z"></script>
 </body>
 </html>

@@ -1,0 +1,720 @@
+{
+ "kind": "ui_skin",
+ "version": 1,
+ "units": "CSS px at 1x (SVG viewBox units)",
+ "materials": [
+  "bubble_candy"
+ ],
+ "components": {
+  "button_primary": {
+   "size": [
+    120,
+    48
+   ],
+   "states": [
+    "default",
+    "hover",
+    "pressed",
+    "disabled"
+   ]
+  },
+  "button_secondary": {
+   "size": [
+    120,
+    48
+   ],
+   "states": [
+    "default",
+    "hover",
+    "pressed",
+    "disabled"
+   ]
+  },
+  "button_round": {
+   "size": [
+    48,
+    51
+   ],
+   "states": [
+    "default",
+    "hover",
+    "pressed",
+    "disabled"
+   ]
+  },
+  "panel": {
+   "size": [
+    112,
+    112
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  "readout": {
+   "size": [
+    96,
+    44
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  "plaque": {
+   "size": [
+    140,
+    64
+   ],
+   "states": [
+    "default",
+    "selected"
+   ]
+  },
+  "chip": {
+   "size": [
+    76,
+    36
+   ],
+   "states": [
+    "default",
+    "hover",
+    "pressed",
+    "disabled",
+    "selected"
+   ]
+  }
+ },
+ "css": "skins.css",
+ "skins": [
+  {
+   "id": "bubble_candy-button_primary-default",
+   "material": "bubble_candy",
+   "component": "button_primary",
+   "state": "default",
+   "file": "svg/bubble_candy/button_primary-default.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 21,
+    "right": 17,
+    "bottom": 25,
+    "left": 43
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    61,
+    47
+   ],
+   "radius": 15.25,
+   "label": "#24163F",
+   "bytes": 775
+  },
+  {
+   "id": "bubble_candy-button_primary-hover",
+   "material": "bubble_candy",
+   "component": "button_primary",
+   "state": "hover",
+   "file": "svg/bubble_candy/button_primary-hover.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 21,
+    "right": 17,
+    "bottom": 25,
+    "left": 43
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    61,
+    47
+   ],
+   "radius": 15.25,
+   "label": "#24163F",
+   "bytes": 889
+  },
+  {
+   "id": "bubble_candy-button_primary-pressed",
+   "material": "bubble_candy",
+   "component": "button_primary",
+   "state": "pressed",
+   "file": "svg/bubble_candy/button_primary-pressed.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 21,
+    "right": 17,
+    "bottom": 25,
+    "left": 43
+   },
+   "content_inset": {
+    "top": 13,
+    "right": 20,
+    "bottom": 13,
+    "left": 20
+   },
+   "min_size": [
+    61,
+    47
+   ],
+   "radius": 15.25,
+   "label": "#24163F",
+   "bytes": 770
+  },
+  {
+   "id": "bubble_candy-button_primary-disabled",
+   "material": "bubble_candy",
+   "component": "button_primary",
+   "state": "disabled",
+   "file": "svg/bubble_candy/button_primary-disabled.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 21,
+    "right": 17,
+    "bottom": 25,
+    "left": 43
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    61,
+    47
+   ],
+   "radius": 15.25,
+   "label": "#24163F",
+   "bytes": 797
+  },
+  {
+   "id": "bubble_candy-button_secondary-default",
+   "material": "bubble_candy",
+   "component": "button_secondary",
+   "state": "default",
+   "file": "svg/bubble_candy/button_secondary-default.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 21,
+    "right": 17,
+    "bottom": 25,
+    "left": 43
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    61,
+    47
+   ],
+   "radius": 15.25,
+   "label": "#3A2A5C",
+   "bytes": 775
+  },
+  {
+   "id": "bubble_candy-button_secondary-hover",
+   "material": "bubble_candy",
+   "component": "button_secondary",
+   "state": "hover",
+   "file": "svg/bubble_candy/button_secondary-hover.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 21,
+    "right": 17,
+    "bottom": 25,
+    "left": 43
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    61,
+    47
+   ],
+   "radius": 15.25,
+   "label": "#3A2A5C",
+   "bytes": 889
+  },
+  {
+   "id": "bubble_candy-button_secondary-pressed",
+   "material": "bubble_candy",
+   "component": "button_secondary",
+   "state": "pressed",
+   "file": "svg/bubble_candy/button_secondary-pressed.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 21,
+    "right": 17,
+    "bottom": 25,
+    "left": 43
+   },
+   "content_inset": {
+    "top": 13,
+    "right": 20,
+    "bottom": 13,
+    "left": 20
+   },
+   "min_size": [
+    61,
+    47
+   ],
+   "radius": 15.25,
+   "label": "#3A2A5C",
+   "bytes": 770
+  },
+  {
+   "id": "bubble_candy-button_secondary-disabled",
+   "material": "bubble_candy",
+   "component": "button_secondary",
+   "state": "disabled",
+   "file": "svg/bubble_candy/button_secondary-disabled.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 21,
+    "right": 17,
+    "bottom": 25,
+    "left": 43
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    61,
+    47
+   ],
+   "radius": 15.25,
+   "label": "#3A2A5C",
+   "bytes": 797
+  },
+  {
+   "id": "bubble_candy-button_round-default",
+   "material": "bubble_candy",
+   "component": "button_round",
+   "state": "default",
+   "file": "svg/bubble_candy/button_round-default.svg",
+   "size": [
+    48,
+    51
+   ],
+   "slice": {
+    "top": 24,
+    "right": 24,
+    "bottom": 27,
+    "left": 24
+   },
+   "content_inset": {
+    "top": 0,
+    "right": 0,
+    "bottom": 4,
+    "left": 0
+   },
+   "min_size": [
+    48,
+    51
+   ],
+   "radius": 23.5,
+   "label": "#3A2A5C",
+   "bytes": 762
+  },
+  {
+   "id": "bubble_candy-button_round-hover",
+   "material": "bubble_candy",
+   "component": "button_round",
+   "state": "hover",
+   "file": "svg/bubble_candy/button_round-hover.svg",
+   "size": [
+    48,
+    51
+   ],
+   "slice": {
+    "top": 24,
+    "right": 24,
+    "bottom": 27,
+    "left": 24
+   },
+   "content_inset": {
+    "top": 0,
+    "right": 0,
+    "bottom": 4,
+    "left": 0
+   },
+   "min_size": [
+    48,
+    51
+   ],
+   "radius": 23.5,
+   "label": "#3A2A5C",
+   "bytes": 872
+  },
+  {
+   "id": "bubble_candy-button_round-pressed",
+   "material": "bubble_candy",
+   "component": "button_round",
+   "state": "pressed",
+   "file": "svg/bubble_candy/button_round-pressed.svg",
+   "size": [
+    48,
+    51
+   ],
+   "slice": {
+    "top": 24,
+    "right": 24,
+    "bottom": 27,
+    "left": 24
+   },
+   "content_inset": {
+    "top": 2,
+    "right": 0,
+    "bottom": 2,
+    "left": 0
+   },
+   "min_size": [
+    48,
+    51
+   ],
+   "radius": 23.5,
+   "label": "#3A2A5C",
+   "bytes": 758
+  },
+  {
+   "id": "bubble_candy-button_round-disabled",
+   "material": "bubble_candy",
+   "component": "button_round",
+   "state": "disabled",
+   "file": "svg/bubble_candy/button_round-disabled.svg",
+   "size": [
+    48,
+    51
+   ],
+   "slice": {
+    "top": 24,
+    "right": 24,
+    "bottom": 27,
+    "left": 24
+   },
+   "content_inset": {
+    "top": 0,
+    "right": 0,
+    "bottom": 4,
+    "left": 0
+   },
+   "min_size": [
+    48,
+    51
+   ],
+   "radius": 23.5,
+   "label": "#3A2A5C",
+   "bytes": 784
+  },
+  {
+   "id": "bubble_candy-panel-default",
+   "material": "bubble_candy",
+   "component": "panel",
+   "state": "default",
+   "file": "svg/bubble_candy/panel-default.svg",
+   "size": [
+    112,
+    112
+   ],
+   "slice": {
+    "top": 20,
+    "right": 20,
+    "bottom": 24,
+    "left": 20
+   },
+   "content_inset": {
+    "top": 26,
+    "right": 28,
+    "bottom": 30,
+    "left": 28
+   },
+   "min_size": [
+    41,
+    45
+   ],
+   "radius": 14,
+   "label": "#3A2A5C",
+   "bytes": 831
+  },
+  {
+   "id": "bubble_candy-readout-default",
+   "material": "bubble_candy",
+   "component": "readout",
+   "state": "default",
+   "file": "svg/bubble_candy/readout-default.svg",
+   "size": [
+    96,
+    44
+   ],
+   "slice": {
+    "top": 10,
+    "right": 12,
+    "bottom": 10,
+    "left": 12
+   },
+   "content_inset": {
+    "top": 6,
+    "right": 16,
+    "bottom": 8,
+    "left": 16
+   },
+   "min_size": [
+    25,
+    21
+   ],
+   "radius": 6,
+   "label": "#FFE45C",
+   "bytes": 599
+  },
+  {
+   "id": "bubble_candy-plaque-default",
+   "material": "bubble_candy",
+   "component": "plaque",
+   "state": "default",
+   "file": "svg/bubble_candy/plaque-default.svg",
+   "size": [
+    140,
+    64
+   ],
+   "slice": {
+    "top": 29,
+    "right": 29,
+    "bottom": 31,
+    "left": 29
+   },
+   "content_inset": {
+    "top": 12,
+    "right": 18,
+    "bottom": 14,
+    "left": 18
+   },
+   "min_size": [
+    59,
+    61
+   ],
+   "radius": 25.0,
+   "label": "#3A2A5C",
+   "bytes": 905
+  },
+  {
+   "id": "bubble_candy-plaque-selected",
+   "material": "bubble_candy",
+   "component": "plaque",
+   "state": "selected",
+   "file": "svg/bubble_candy/plaque-selected.svg",
+   "size": [
+    140,
+    64
+   ],
+   "slice": {
+    "top": 29,
+    "right": 29,
+    "bottom": 31,
+    "left": 29
+   },
+   "content_inset": {
+    "top": 12,
+    "right": 18,
+    "bottom": 14,
+    "left": 18
+   },
+   "min_size": [
+    59,
+    61
+   ],
+   "radius": 25.0,
+   "label": "#3A2A5C",
+   "bytes": 1012
+  },
+  {
+   "id": "bubble_candy-chip-default",
+   "material": "bubble_candy",
+   "component": "chip",
+   "state": "default",
+   "file": "svg/bubble_candy/chip-default.svg",
+   "size": [
+    76,
+    36
+   ],
+   "slice": {
+    "top": 15,
+    "right": 12,
+    "bottom": 19,
+    "left": 12
+   },
+   "content_inset": {
+    "top": 7,
+    "right": 16,
+    "bottom": 11,
+    "left": 16
+   },
+   "min_size": [
+    25,
+    35
+   ],
+   "radius": 10.25,
+   "label": "#3A2A5C",
+   "bytes": 758
+  },
+  {
+   "id": "bubble_candy-chip-hover",
+   "material": "bubble_candy",
+   "component": "chip",
+   "state": "hover",
+   "file": "svg/bubble_candy/chip-hover.svg",
+   "size": [
+    76,
+    36
+   ],
+   "slice": {
+    "top": 15,
+    "right": 12,
+    "bottom": 19,
+    "left": 12
+   },
+   "content_inset": {
+    "top": 7,
+    "right": 16,
+    "bottom": 11,
+    "left": 16
+   },
+   "min_size": [
+    25,
+    35
+   ],
+   "radius": 10.25,
+   "label": "#3A2A5C",
+   "bytes": 870
+  },
+  {
+   "id": "bubble_candy-chip-pressed",
+   "material": "bubble_candy",
+   "component": "chip",
+   "state": "pressed",
+   "file": "svg/bubble_candy/chip-pressed.svg",
+   "size": [
+    76,
+    36
+   ],
+   "slice": {
+    "top": 15,
+    "right": 12,
+    "bottom": 19,
+    "left": 12
+   },
+   "content_inset": {
+    "top": 9,
+    "right": 16,
+    "bottom": 9,
+    "left": 16
+   },
+   "min_size": [
+    25,
+    35
+   ],
+   "radius": 10.25,
+   "label": "#3A2A5C",
+   "bytes": 753
+  },
+  {
+   "id": "bubble_candy-chip-disabled",
+   "material": "bubble_candy",
+   "component": "chip",
+   "state": "disabled",
+   "file": "svg/bubble_candy/chip-disabled.svg",
+   "size": [
+    76,
+    36
+   ],
+   "slice": {
+    "top": 15,
+    "right": 12,
+    "bottom": 19,
+    "left": 12
+   },
+   "content_inset": {
+    "top": 7,
+    "right": 16,
+    "bottom": 11,
+    "left": 16
+   },
+   "min_size": [
+    25,
+    35
+   ],
+   "radius": 10.25,
+   "label": "#3A2A5C",
+   "bytes": 780
+  },
+  {
+   "id": "bubble_candy-chip-selected",
+   "material": "bubble_candy",
+   "component": "chip",
+   "state": "selected",
+   "file": "svg/bubble_candy/chip-selected.svg",
+   "size": [
+    76,
+    36
+   ],
+   "slice": {
+    "top": 15,
+    "right": 12,
+    "bottom": 19,
+    "left": 12
+   },
+   "content_inset": {
+    "top": 7,
+    "right": 16,
+    "bottom": 11,
+    "left": 16
+   },
+   "min_size": [
+    25,
+    35
+   ],
+   "radius": 10.25,
+   "label": "#24163F",
+   "bytes": 851
+  }
+ ]
+}
