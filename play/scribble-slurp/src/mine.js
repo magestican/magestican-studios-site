@@ -5,6 +5,8 @@
 
 
 import { bodyRadius } from './feel.js';
+import { slurpyFrame } from './cast.js';
+import { SLURPY_FRAME } from './slurpies12.js';
 import { SLURP_R } from '../../../web-engine/scribble/match.js';
 
 export const MINE = Object.freeze({
@@ -76,7 +78,8 @@ const TAB_BAND = YOU_TAB.h + YOU_TAB.gap + YOU_TAB.frame + 2;
 
 
 
-export const SLURPY_ART = Object.freeze({ cx: 0.43, cy: 0.42, body: 0.58, aspect: 212 / 256, tip: { x: 0.94, y: 0.21 } });
+const F = SLURPY_FRAME;
+export const SLURPY_ART = Object.freeze({ cx: 0.489, cy: 0.543, body: (2 * F.bodyR) / F.w, aspect: F.h / F.w, tip: { x: F.tip[0] / F.w, y: F.tip[1] / F.h } });
 const PILL_UP = 27; 
 const HALO_OUT = 5.5; 
 
@@ -117,25 +120,19 @@ export function slurpyFaceLeft(x, pageW, w, going, was) {
 
 
 
-export const SLURPY_SHAPE = Object.freeze([
-  [-1.76, 0.6, 1],
-  [-2.95, 0.75, 0.4],
-  [-0.61, 0.41, 0.34],
-  [-0.12, 0.01, 0.3],
-  [-1.71, -0.33, 0.22],
-  [-2.19, 1.8, 0.43],
-  [-1.23, 1.8, 0.43],
-]);
+function seatShape(seat) {
+  return (slurpyFrame(seat) || slurpyFrame(0)).shape;
+}
 
 
 
 
 
 
-export function slurpyShape(r, faceLeft, tilt = 0) {
+export function slurpyShape(r, faceLeft, tilt = 0, seat = 0) {
   const c = Math.cos(tilt);
   const s = Math.sin(tilt);
-  return SLURPY_SHAPE.map(([dx, dy, k]) => {
+  return seatShape(seat).map(([dx, dy, k]) => {
     const x = (dx * c - dy * s) * r;
     const y = (dx * s + dy * c) * r;
     return { dx: faceLeft ? -x : x, dy: y, r: k * r };
@@ -159,8 +156,8 @@ function overflow(shape, x, y, pageW, pageH) {
 }
 
 
-export function poseOffPage(r, faceLeft, tilt, x, y, pageW, pageH) {
-  return overflow(slurpyShape(r, faceLeft, tilt), x, y, pageW, pageH) > POSE_SLACK * r + 1e-6;
+export function poseOffPage(r, faceLeft, tilt, x, y, pageW, pageH, seat = 0) {
+  return overflow(slurpyShape(r, faceLeft, tilt, seat), x, y, pageW, pageH) > POSE_SLACK * r + 1e-6;
 }
 
 
@@ -199,7 +196,7 @@ export const POSE_SLACK = 0.02;
 
 
 
-export function slurpyPose({ x, y, r, pageW, pageH, going = 0, was, wasTilt = 0, ok = () => true }) {
+export function slurpyPose({ x, y, r, pageW, pageH, going = 0, was, wasTilt = 0, ok = () => true, seat = 0 }) {
   const w = (2 * r) / SLURPY_ART.body;
   const pref = slurpyFaceLeft(x, pageW, w, going, was);
   const slack = POSE_SLACK * r;
@@ -208,7 +205,7 @@ export function slurpyPose({ x, y, r, pageW, pageH, going = 0, was, wasTilt = 0,
   for (const faceLeft of [pref, !pref]) {
     for (let deg = -TILT_MAX; deg <= TILT_MAX; deg += TILT_STEP) {
       const tilt = (deg * Math.PI) / 180;
-      const over = Math.max(0, overflow(slurpyShape(r, faceLeft, tilt), x, y, pageW, pageH) - slack);
+      const over = Math.max(0, overflow(slurpyShape(r, faceLeft, tilt, seat), x, y, pageW, pageH) - slack);
       
       const cost = 4 * Math.abs(deg) + (faceLeft !== pref ? 50 : 0) + 0.2 * Math.abs(deg - lastDeg);
       all.push({ faceLeft, tilt, over, cost });

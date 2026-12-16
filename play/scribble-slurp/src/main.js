@@ -19,7 +19,8 @@ import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scr
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
 import { BRISTLES } from './bristles.js';
 import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, drawnPose, poseOffPage, slurpyLook, slurpyPlace, slurpyPose, slurpyShape } from './mine.js';
-import { SLURPY_SEATS, figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
+import { figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
+import { SLURPY_FRAME } from './slurpies12.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -52,7 +53,7 @@ const DT = 1 / 60;
 
 const SMUDGIE_PAINTED = true;
 
-const castArt = loadCast(new URL('../assets/cast/', import.meta.url), ['smudgie', ...SLURPY_SEATS]);
+const castArt = loadCast(new URL('../assets/cast/', import.meta.url), ['smudgie', 'slurpies']);
 for (const img of document.querySelectorAll('img.cast')) hideIfBroken(img);
 
 const $ = (id) => document.getElementById(id);
@@ -932,11 +933,11 @@ function drawSlurpy(sl, s, img) {
   
   const pg = pageSize(match.page.n, match.page.shape);
   
-  const pageShape = (fl, t, k = 1) => slurpyShape(r0 * k, fl, t).map((c) => ({ dx: c.dx / view.s, dy: c.dy / view.s, r: c.r / view.s }));
+  const pageShape = (fl, t, k = 1) => slurpyShape(r0 * k, fl, t, sl.seat).map((c) => ({ dx: c.dx / view.s, dy: c.dy / view.s, r: c.r / view.s }));
   const pose = slurpyPose({
     x: x - view.x, y: y - view.y, r: r0, pageW: pg.w * view.s, pageH: pg.h * view.s, going: sl.tx - sl.x,
     was: slurpyFacing.get(sl.seat), wasTilt: slurpyTiltGoal.get(sl.seat) || 0,
-    ok: (fl, t) => canTurn(match, sl, pageShape(fl, t)),
+    ok: (fl, t) => canTurn(match, sl, pageShape(fl, t)), seat: sl.seat,
   });
   const faceLeft = pose.faceLeft;
   
@@ -948,7 +949,7 @@ function drawSlurpy(sl, s, img) {
   const asDrawn = { slurpies: match.slurpies.map((o) => (o !== sl && o.drawnShape ? { ...o, shape: o.drawnShape } : o)) };
   const { tilt, k } = drawnPose({
     goal: pose.tilt, shown: slurpyTilt.get(sl.seat), turned, pulse,
-    offPage: (t, kk) => poseOffPage(r0 * kk, faceLeft, t, x - view.x, y - view.y, pg.w * view.s, pg.h * view.s),
+    offPage: (t, kk) => poseOffPage(r0 * kk, faceLeft, t, x - view.x, y - view.y, pg.w * view.s, pg.h * view.s, sl.seat),
     clear: (t, kk) => canTurn(asDrawn, sl, pageShape(faceLeft, t, kk)),
   });
   const r = r0 * k;
@@ -957,7 +958,7 @@ function drawSlurpy(sl, s, img) {
   slurpyFacing.set(sl.seat, faceLeft);
   slurpyTiltGoal.set(sl.seat, pose.tilt);
   const p = slurpyPlace(x, y, r, faceLeft); 
-  const drawn = slurpyShape(r, faceLeft, tilt);
+  const drawn = slurpyShape(r, faceLeft, tilt, sl.seat);
   const bodyX = x + drawn[0].dx;
   const bodyY = y + drawn[0].dy;
   
@@ -976,7 +977,7 @@ function drawSlurpy(sl, s, img) {
     ctx.translate(x, y); 
     if (faceLeft) ctx.scale(-1, 1);
     ctx.rotate(tilt);
-    ctx.drawImage(img, -p.w * SLURPY_ART.tip.x, -p.h * SLURPY_ART.tip.y, p.w, p.h);
+    drawSlurpyFrame(img, -p.w * SLURPY_ART.tip.x, -p.h * SLURPY_ART.tip.y, p.w / SLURPY_FRAME.w);
     ctx.restore();
   } else {
     
@@ -998,6 +999,24 @@ function drawSlurpy(sl, s, img) {
   if (look.tag) slurpyMineMark(bodyX, Math.min(y + Math.min(...drawn.map((c) => c.dy - c.r)), bodyY - r * 1.25));
   ctx.restore();
   void s;
+}
+
+
+
+
+function drawSlurpyFrame({ sheet, frame: f }, left, top, scale) {
+  const c = SLURPY_FRAME.cell;
+  ctx.save();
+  ctx.translate(left, top);
+  ctx.scale(scale, scale);
+  if (f.flip) {
+    ctx.translate(f.ox + c, f.oy);
+    ctx.scale(-1, 1);
+  } else {
+    ctx.translate(f.ox, f.oy);
+  }
+  ctx.drawImage(sheet, f.sx, f.sy, c, c, 0, 0, c, c);
+  ctx.restore();
 }
 
 

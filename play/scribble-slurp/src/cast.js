@@ -9,6 +9,8 @@
 
 
 
+import { SLURPY_FRAMES } from './slurpies12.js';
+
 
 
 
@@ -17,26 +19,17 @@ export const CAST = Object.freeze({
   bo: 'bristle_bo.webp',
   rosa: 'bristle_rosa.webp',
   granny: 'granny_gesso.webp',
-  slurpyMint: 'slurpy_mint.webp',
-  slurpyRed: 'slurpy_red.webp',
-  slurpyBlue: 'slurpy_blue.webp',
-  slurpyYellow: 'slurpy_yellow.webp',
-  slurpyPurple: 'slurpy_purple.webp',
-  slurpyOrange: 'slurpy_orange.webp',
-  slurpyTeal: 'slurpy_teal.webp',
-  slurpyPink: 'slurpy_pink.webp',
-  slurpyGreen: 'slurpy_green.webp',
-  slurpySky: 'slurpy_sky.webp',
-  slurpyLilac: 'slurpy_lilac.webp',
-  slurpyBrown: 'slurpy_brown.webp',
+  slurpies: 'slurpies/sheet.webp',
   smudgie: 'smudgie/smudgie.webp',
 });
 
 
 
 
-export const SLURPY_SEATS = Object.freeze(['slurpyMint', 'slurpyRed', 'slurpyBlue', 'slurpyYellow', 'slurpyPurple',
-  'slurpyOrange', 'slurpyTeal', 'slurpyPink', 'slurpyGreen', 'slurpySky', 'slurpyLilac', 'slurpyBrown']);
+
+
+export const SLURPY_SEAT_FRAMES = Object.freeze(['mint', 'red', 'blue', 'yellow', 'brown', 'orange', 'teal', 'pink',
+  'green', 'sky', 'lilac', 'purple']);
 
 
 
@@ -44,14 +37,20 @@ export const SLURPY_SEATS = Object.freeze(['slurpyMint', 'slurpyRed', 'slurpyBlu
 
 
 export function slurpyArt(cast, seats) {
+  const sheet = cast.get('slurpies');
+  if (!sheet) return null;
   const out = new Map();
   for (const seat of seats) {
-    const name = SLURPY_SEATS[seat];
-    const img = name ? cast.get(name) : null;
-    if (!img) return null;
-    out.set(seat, img);
+    const frame = SLURPY_FRAMES[SLURPY_SEAT_FRAMES[seat]];
+    if (!frame) return null;
+    out.set(seat, { sheet, frame });
   }
   return out;
+}
+
+
+export function slurpyFrame(seat) {
+  return SLURPY_FRAMES[SLURPY_SEAT_FRAMES[seat]] || null;
 }
 
 
