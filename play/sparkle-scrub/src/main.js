@@ -8,7 +8,7 @@
 import { CARTS, CRITTERS, DIRT, thingById } from './things.js';
 import * as S from './scrub.js';
 import { T } from './strings.js';
-import { FIT, FIT_BOTTOM, lumpBox, shelfSlots } from './layout.js';
+import { FIT, FIT_BOTTOM, lumpBox, plankSpan, shelfSlots } from './layout.js';
 import { ghostPaint } from './ghost.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
@@ -920,11 +920,11 @@ function drawWallShelf(cart) {
   const order = ci === progress.cart ? S.cartOrder(ci, progress.round, progress.seed) : cart.things;
   const doneUpTo = ci === progress.cart ? progress.index : 0;
   
-  const planks = new Map();
-  for (const sl of slots) if (!planks.has(sl.row)) planks.set(sl.row, sl);
-  for (const sl of planks.values()) {
-    const x = (sl.rowW > sl.size + 16 ? W / 2 - sl.rowW / 2 : sl.x - sl.rowW / 2) - 4;
-    const w = sl.rowW + 8;
+  const rows = new Map();
+  for (const sl of slots) rows.set(sl.row, [...(rows.get(sl.row) || []), sl]);
+  for (const row of rows.values()) {
+    const sl = row[0];
+    const { x, w } = plankSpan(row);
     ctx.fillStyle = 'rgba(0,0,0,0.12)';
     ctx.fillRect(x + 4, sl.y + 10, w - 8, 5);
     ctx.fillStyle = cart.table;

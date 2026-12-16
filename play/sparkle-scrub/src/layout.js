@@ -90,3 +90,12 @@ export function shelfSlots(W, H, n, b) {
   }
   return out;
 }
+
+
+
+export const PLANK_LIP = 8;
+export function plankSpan(rowSlots) {
+  const left = Math.min(...rowSlots.map((s) => s.x - s.size / 2)) - PLANK_LIP;
+  const right = Math.max(...rowSlots.map((s) => s.x + s.size / 2)) + PLANK_LIP;
+  return { x: left, w: right - left };
+}
