@@ -8,6 +8,7 @@
 import { CARTS, CRITTERS, DIRT, thingById } from './things.js';
 import * as S from './scrub.js';
 import { T } from './strings.js';
+import { FIT, FIT_BOTTOM, lumpBox, shelfSlots } from './layout.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -65,18 +66,27 @@ function layout() {
   canvas.style.height = `${H}px`;
 }
 
+function box(ar = state.lump ? state.lump.ar : 1) {
+  return lumpBox(W, H, ar);
+}
 
-
-
-
-
-const FIT = 0.86; 
-const FIT_BOTTOM = 0.93; 
-const THING_FOOT = 0.06 + FIT_BOTTOM - 0.56;
-function box() {
-  const s = Math.min(W * 0.82, (H - 150) * 0.8, 560); 
-  const base = 76 + (H - 76) * 0.75;
-  return { s, cx: W / 2, cy: base - THING_FOOT * s, base };
+const arCache = new Map();
+function glyphAspect(glyph) {
+  if (arCache.has(glyph)) return arCache.get(glyph);
+  const c = makeCanvas(192, 192);
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = `110px ${EMOJI_FONT}`;
+  g.fillText(glyph, 96, 96);
+  const d = g.getImageData(0, 0, 192, 192).data;
+  let x0 = 192; let y0 = 192; let x1 = -1; let y1 = -1;
+  for (let y = 0; y < 192; y++) for (let x = 0; x < 192; x++) {
+    if (d[(y * 192 + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  const ar = x1 < 0 ? 1 : (x1 - x0 + 1) / (y1 - y0 + 1);
+  arCache.set(glyph, ar);
+  return ar;
 }
 
 
@@ -161,7 +171,8 @@ function hash(str) {
 }
 
 function makeLump(thing, cart) {
-  const { s } = box();
+  const ar = glyphAspect(thing.glyph);
+  const { s } = box(ar);
   const res = Math.min(2, DPR);
   const T = Math.round(s * res); 
   const D = Math.round(T * 1.12); 
@@ -191,24 +202,16 @@ function makeLump(thing, cart) {
   const dirtCan = makeCanvas(D, D);
   const g = dirtCan.getContext('2d');
   
-  const swell = D * 0.055;
+  
+  
+  
+  const swell = D * 0.028;
   
   for (let k = 0; k < 48; k++) {
     const a = (k / 48) * Math.PI * 2;
     g.drawImage(thingCan, off + Math.cos(a) * swell, off + Math.sin(a) * swell);
   }
   g.fillStyle = '#000';
-  for (let k = 0; k < 26; k++) {
-    const p = points[Math.floor(rnd() * points.length)] || [0.5, 0.5];
-    const bx = off + p[0] * T;
-    const by = off + p[1] * T;
-    
-    const br = Math.min(T * (0.08 + rnd() * 0.12), bx - 3, D - 3 - bx, by - 3, D - 3 - by);
-    if (br <= 2) continue;
-    g.beginPath();
-    g.arc(bx, by, br, 0, Math.PI * 2);
-    g.fill();
-  }
   
   
   
@@ -218,15 +221,37 @@ function makeLump(thing, cart) {
     const x = i % 96; const y = Math.floor(i / 96);
     if (x === 0 || y === 0 || x === 95 || y === 95 || !onThing[i - 1] || !onThing[i + 1] || !onThing[i - 96] || !onThing[i + 96]) edge.push([(x + 0.5) / 96, (y + 0.5) / 96]);
   }
-  for (let k = 0; k < 64 && edge.length; k++) {
-    const p = edge[Math.floor(((k + rnd()) / 64) * edge.length) % edge.length];
-    const bx = off + p[0] * T;
-    const by = off + p[1] * T;
-    const br = Math.min(T * (0.05 + rnd() * 0.06), bx - 3, D - 3 - bx, by - 3, D - 3 - by);
-    if (br <= 2) continue;
+  const blob = (bx, by, r) => {
+    
+    const br = Math.min(r, bx - 3, D - 3 - bx, by - 3, D - 3 - by);
+    if (br <= 2) return;
     g.beginPath();
     g.arc(bx, by, br, 0, Math.PI * 2);
     g.fill();
+  };
+  for (let k = 0; k < 72 && edge.length; k++) {
+    const p = edge[Math.floor(((k + rnd()) / 72) * edge.length) % edge.length];
+    blob(off + p[0] * T, off + p[1] * T, T * (0.022 + rnd() * 0.026));
+  }
+  const at = (x, y) => (x >= 0 && y >= 0 && x < 96 && y < 96 ? onThing[y * 96 + x] : 0);
+  
+  const tops = edge.filter((p) => !at(Math.floor(p[0] * 96), Math.floor(p[1] * 96) - 2));
+  for (let k = 0; k < 5 && tops.length; k++) {
+    const p = tops[Math.floor(((k + 0.2 + rnd() * 0.6) / 5) * tops.length) % tops.length];
+    blob(off + p[0] * T, off + p[1] * T - T * 0.01, T * (0.035 + rnd() * 0.025));
+  }
+  
+  const lowest = edge.reduce((m, p) => Math.max(m, p[1]), 0);
+  const unders = edge.filter((p) => p[1] < lowest - 0.18 && !at(Math.floor(p[0] * 96), Math.floor(p[1] * 96) + 2));
+  for (let k = 0; k < 4 && unders.length; k++) {
+    const p = unders[Math.floor(((k + rnd()) / 4) * unders.length) % unders.length];
+    const x = off + p[0] * T;
+    const y = off + p[1] * T;
+    const r = T * (0.014 + rnd() * 0.01);
+    const len = Math.min(T * (0.04 + rnd() * 0.06), off + lowest * T - y);
+    if (len < r * 2) continue;
+    g.fillRect(x - r, y, r * 2, len);
+    blob(x, y + len, r * 1.35);
   }
   
   g.globalCompositeOperation = 'source-in';
@@ -258,10 +283,20 @@ function makeLump(thing, cart) {
   light.addColorStop(1, 'rgba(0,0,0,0.28)');
   g.fillStyle = light;
   g.fillRect(0, 0, D, D);
+  
+  
+  const relief = makeCanvas(T, T);
+  const rg = relief.getContext('2d');
+  rg.filter = 'grayscale(1) contrast(1.5) brightness(1.15)';
+  rg.drawImage(thingCan, 0, 0);
+  g.globalCompositeOperation = 'multiply';
+  g.globalAlpha = 0.5;
+  g.drawImage(relief, off, off);
+  g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
 
   const lump = {
-    thing, cart, dirt, T, D, off, res, s0: s, foot, thingCan, dirtCan, onThing, points,
+    ar, thing, cart, dirt, T, D, off, res, s0: s, foot, thingCan, dirtCan, onThing, points,
     grid: null, sleepers: thing.critters.map((c) => ({ ...c, at: onThingSpot(onThing, c.at), awake: false, phase: rnd() * 6 })),
     brush: null, brushR: 0, spacing: 0, alpha: 0, carry: 0, dirty: false, lastMeasure: 0, glyph: thing.glyph,
     x: 0, y: 0, rot: 0, scale: 1, alpha2: 1, wob: 0, clean: false, gloss: 0,
@@ -817,6 +852,103 @@ function drawBackground() {
   ctx.fillRect(0, top, W, 6);
   ctx.fillStyle = 'rgba(0,0,0,0.12)';
   ctx.fillRect(0, top + 6, W, 3);
+  drawWallShelf(cart);
+}
+
+
+
+
+
+const shelfPics = new Map();
+function shelfPic(thing, size, muddy, dirt) {
+  const px = Math.max(8, Math.round(size * Math.min(2, DPR)));
+  const key = `${thing.id}:${px}:${muddy ? dirt.base : 'clean'}`;
+  if (shelfPics.has(key)) return shelfPics.get(key);
+  const c = makeCanvas(px, px);
+  drawThingPicture(c, thing.glyph);
+  if (muddy) {
+    
+    const m = makeCanvas(px, px);
+    const g = m.getContext('2d');
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; g.drawImage(c, Math.cos(a) * px * 0.025, Math.sin(a) * px * 0.025); }
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = dirt.base;
+    g.fillRect(0, 0, px, px);
+    g.globalCompositeOperation = 'multiply';
+    g.globalAlpha = 0.45;
+    g.filter = 'grayscale(1) contrast(1.5)';
+    g.drawImage(c, 0, 0);
+    shelfPics.set(key, m);
+    return m;
+  }
+  shelfPics.set(key, c);
+  return c;
+}
+function shelfGhost(thing, size) {
+  const px = Math.max(8, Math.round(size * Math.min(2, DPR)));
+  const key = `${thing.id}:${px}:ghost`;
+  if (shelfPics.has(key)) return shelfPics.get(key);
+  const c = makeCanvas(px, px);
+  drawThingPicture(c, thing.glyph);
+  const g = c.getContext('2d');
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, px, px);
+  shelfPics.set(key, c);
+  return c;
+}
+function drawWallShelf(cart) {
+  const l = state.lump;
+  if (!l) return;
+  const slots = shelfSlots(W, H, cart.things.length, box());
+  if (!slots.length) return;
+  const ci = CARTS.indexOf(cart);
+  const order = ci === progress.cart ? S.cartOrder(ci, progress.round, progress.seed) : cart.things;
+  const doneUpTo = ci === progress.cart ? progress.index : 0;
+  
+  const planks = new Map();
+  for (const sl of slots) if (!planks.has(sl.row)) planks.set(sl.row, sl);
+  for (const sl of planks.values()) {
+    const x = (sl.rowW > sl.size + 16 ? W / 2 - sl.rowW / 2 : sl.x - sl.rowW / 2) - 4;
+    const w = sl.rowW + 8;
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.fillRect(x + 4, sl.y + 10, w - 8, 5);
+    ctx.fillStyle = cart.table;
+    ctx.fillRect(x, sl.y, w, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(x, sl.y, w, 3);
+  }
+  slots.forEach((sl, i) => {
+    const t = order[i];
+    if (!t) return;
+    const x = sl.x - sl.size / 2;
+    const y = sl.y - sl.size;
+    if (t === l.thing) {
+      
+      ctx.globalAlpha = 0.35;
+      ctx.drawImage(shelfGhost(t, sl.size), x, y, sl.size, sl.size);
+      ctx.globalAlpha = 1;
+      return;
+    }
+    const clean = i < doneUpTo;
+    
+    ctx.globalAlpha = clean ? 1 : 0.8;
+    ctx.drawImage(shelfPic(t, sl.size, !clean, l.dirt), x, y, sl.size, sl.size);
+    ctx.globalAlpha = 1;
+    if (clean) {
+      
+      const tw = reduceMotion ? 0.7 : 0.5 + 0.5 * Math.sin(now / 900 + i * 1.7);
+      const gx = x + sl.size * 0.7;
+      const gy = y + sl.size * 0.35;
+      const r = sl.size * 0.09 * tw;
+      ctx.fillStyle = `rgba(255,255,255,${0.9 * tw})`;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy - r * 2); ctx.lineTo(gx + r * 0.4, gy - r * 0.4); ctx.lineTo(gx + r * 2, gy);
+      ctx.lineTo(gx + r * 0.4, gy + r * 0.4); ctx.lineTo(gx, gy + r * 2); ctx.lineTo(gx - r * 0.4, gy + r * 0.4);
+      ctx.lineTo(gx - r * 2, gy); ctx.lineTo(gx - r * 0.4, gy - r * 0.4);
+      ctx.fill();
+    }
+  });
 }
 
 function drawLump(l) {
