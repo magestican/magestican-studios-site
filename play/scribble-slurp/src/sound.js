@@ -16,7 +16,7 @@
 
 export const SFX_TAKES = Object.freeze({
   paint: 3, rub: 2, bell: 1, slurp: 3, gurgle: 2, hiccup: 1, out: 1, win: 1,
-  smudgieAppear: 1, blot: 2, smudgiePop: 2, page: 1,
+  smudgieAppear: 1, blot: 2, smudgiePop: 2, page: 1, whoosh: 2,
 });
 
 
@@ -63,7 +63,8 @@ export function cueFor(e, me = 0) {
     
     case 'spawn': return e.seat === undefined || e.seat === me ? 'smudgieAppear' : null;
     case 'blot': return e.seat === undefined || e.seat === me ? 'blot' : null;
-    case 'smpop': return e.seat === me ? 'smudgiePop' : null;
+    
+    case 'smpop': return e.seat === undefined || e.seat === me ? (e.fly ? 'whoosh' : 'smudgiePop') : null;
     default: return null;
   }
 }

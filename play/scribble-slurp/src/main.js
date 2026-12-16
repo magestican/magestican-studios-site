@@ -14,7 +14,8 @@ import { BLOT, cellCentre, createPage, paintStroke, rubStroke } from '../../../w
 import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, TWISTS, aim, canTurn, createMatch, dealTwist, gulp, holdClock, mouthOf, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
 import { DROP_SEC, PRESS_SEC, bodyRadius, fxUnder, lungePulse, pickDrops } from './feel.js';
 import { HABITS, botFinishDrawing, botTick, createBot } from '../../../web-engine/scribble/bot.js';
-import { FAIR_MAX, TAP_R, createSmudgies, scrubSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scribble/smudgies.js';
+import { FAIR_MAX, TAP_R, createSmudgies, hitSmudgie, scrubSmudgies, smudgeTick, smudgieAt, tapSmudgie } from '../../../web-engine/scribble/smudgies.js';
+import { FLICK_SPEED, createTrail, flickSmudgies, flyGone, flyStep, pushTrail, velocityOf } from '../../../web-engine/scribble/flick.js';
 import { TWIST_WORDS, twistFigures } from './twistArt.js';
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
@@ -84,6 +85,7 @@ let acc = 0;
 let last = 0;
 let bellAt = 0;
 let fx = []; 
+let flyers = []; 
 let lastPhase = ''; 
 let myPill = null; 
 let me = 0; 
@@ -257,6 +259,7 @@ function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, s
   $('done-btn').textContent = 'Done';
   tool = { brush: 1, shade: 0, rubber: false };
   fx = [];
+  flyers = [];
   mode = 'fair';
   show('none');
   $('hud').hidden = false;
@@ -293,6 +296,7 @@ function startQuiet() {
   quiet = { page, sm: createSmudgies(Math.floor(Math.random() * 1e9)), poppedShow: 0, shape };
   tool = { brush: 1, shade: 0, rubber: false };
   fx = [];
+  flyers = [];
   mode = 'quiet';
   setTwistIcon(''); 
   show('none');
@@ -452,7 +456,10 @@ function handleEvent(e) {
     case 'blot': blotCells(e.seat, e.cells); break;
     case 'smpop':
       
-      if (e.seat === me) fx.push({ x: e.x, y: e.y, t: 0, color: '#2b2838', kind: 'pop', small: !!e.small });
+      if (e.seat !== me) break;
+      
+      if (e.fly) flyers.push({ x: e.x, y: e.y, vx: e.fly.vx, vy: e.fly.vy, spin: e.fly.spin, size: e.fly.size, angle: 0, t: 0, id: flyers.length });
+      else fx.push({ x: e.x, y: e.y, t: 0, color: '#2b2838', kind: 'pop', small: !!e.small });
       break;
     case 'slurp':
       for (const h of e.hits) clearCells(h.seat, h.cells);
@@ -543,8 +550,13 @@ function onDown(ev) {
   const p = toPage(ev.clientX, ev.clientY);
   
   
-  if (smudgieTap(p.x, p.y)) {
-    pointer = { id: ev.pointerId, lx: p.x, ly: p.y, scrub: true };
+  
+  
+  const g = smudgieGrab(p.x, p.y);
+  if (g) {
+    g.held = true;
+    pointer = { id: ev.pointerId, lx: p.x, ly: p.y, scrub: true, grab: { s: g, x: p.x, y: p.y }, trail: createTrail() };
+    pushTrail(pointer.trail, p.x, p.y, ev.timeStamp / 1000);
     return;
   }
   if (mode === 'fair' && match.phase === 'slurp') {
@@ -564,10 +576,43 @@ function onMove(ev) {
   const p = toPage(ev.clientX, ev.clientY);
   if (mode === 'fair' && match.phase === 'slurp') { pointer.held = heldOf(ev); const q = slurpPoint(ev); aimMine(q.x, q.y); return; }
   if (pointer.lx === undefined) return;
+  if (pointer.scrub) {
+    
+    pushTrail(pointer.trail, p.x, p.y, ev.timeStamp / 1000);
+    if (tryFlick(p)) { pointer.lx = p.x; pointer.ly = p.y; return; }
+    const gr = pointer.grab;
+    if (gr) {
+      
+      if (Math.hypot(p.x - gr.x, p.y - gr.y) <= TAP_R * Math.max(1, gr.s.size || 1)) { pointer.lx = p.x; pointer.ly = p.y; return; }
+      releaseGrab();
+    }
+  }
   if (!pointer.scrub) paintAt(pointer.lx, pointer.ly, p.x, p.y);
   smudgieScrub(pointer.lx, pointer.ly, p.x, p.y);
   pointer.lx = p.x;
   pointer.ly = p.y;
+}
+
+
+function tryFlick(p) {
+  const v = velocityOf(pointer.trail);
+  if (v.speed < FLICK_SPEED) return false;
+  const gr = pointer.grab;
+  
+  const x0 = gr ? gr.x : pointer.lx;
+  const y0 = gr ? gr.y : pointer.ly;
+  smudgieFlick(x0, y0, p.x, p.y, v.vx, v.vy, gr?.s.id ?? null);
+  if (gr) { gr.s.held = false; pointer.grab = null; }
+  return true;
+}
+
+
+function releaseGrab() {
+  const gr = pointer?.grab;
+  if (!gr) return;
+  pointer.grab = null;
+  gr.s.held = false;
+  smudgieTapGrabbed(gr);
 }
 
 
@@ -589,22 +634,48 @@ function smudgieHit(s) {
 }
 
 
-function smudgieTap(x, y) {
-  if (mode === 'quiet') {
-    const s = tapSmudgie(quiet.sm, x, y);
-    if (s) smudgieHit(s);
-    return !!s;
-  }
-  if (mode !== 'fair' || match?.phase !== 'draw') return false;
+function smudgieGrab(x, y) {
+  if (mode === 'quiet') return smudgieAt(quiet.sm, x, y);
+  if (mode !== 'fair' || match?.phase !== 'draw') return null;
   if (room?.role === 'guest') {
-    const on = mySmudgies().some((s) => (s.x - x) ** 2 + (s.y - y) ** 2 <= (TAP_R * Math.max(1, s.size || 1)) ** 2);
-    if (on) { room.scrub.push([x, y].map((v) => Math.round(v * 10) / 10)); flushGuest(true); }
-    return on;
+    return mySmudgies().find((s) => (s.x - x) ** 2 + (s.y - y) ** 2 <= (TAP_R * Math.max(1, s.size || 1)) ** 2) || null;
   }
   const sm = fairSm.get(me);
-  const s = sm && tapSmudgie(sm, x, y);
+  return sm ? smudgieAt(sm, x, y) : null;
+}
+
+
+function smudgieTapGrabbed(gr) {
+  if (mode === 'quiet') { const s = hitSmudgie(quiet.sm, gr.s.id); if (s) smudgieHit(s); return; }
+  if (mode !== 'fair' || match?.phase !== 'draw') return;
+  if (room?.role === 'guest') { room.scrub.push([gr.x, gr.y].map((v) => Math.round(v * 10) / 10)); flushGuest(true); return; }
+  const sm = fairSm.get(me);
+  const s = sm && hitSmudgie(sm, gr.s.id);
   if (s) smudgieHit(s);
-  return !!s;
+}
+
+
+function smudgieFlick(x0, y0, x1, y1, vx, vy, grabbed) {
+  if (mode === 'quiet') {
+    const out = flickSmudgies(quiet.sm, x0, y0, x1, y1, vx, vy, { grabbed });
+    if (out.length) sfx.play('whoosh');
+    flyers.push(...out);
+    return;
+  }
+  if (mode !== 'fair' || match?.phase !== 'draw') return;
+  if (room?.role === 'guest') {
+    room.scrub.push([x0, y0, x1, y1, vx, vy].map((v) => Math.round(v * 10) / 10));
+    flushGuest(true);
+    return;
+  }
+  const sm = fairSm.get(me);
+  if (!sm) return;
+  for (const f of flickSmudgies(sm, x0, y0, x1, y1, vx, vy, { grabbed })) flyEvent(me, f);
+}
+
+
+function flyEvent(seat, f) {
+  handleEvent({ type: 'smpop', seat, x: f.x, y: f.y, small: false, fly: { vx: f.vx, vy: f.vy, spin: f.spin, size: f.size } });
 }
 
 
@@ -620,6 +691,7 @@ function hostScrub(seat, msg) {
   const sm = fairSm.get(seat);
   if (!sm || match.phase !== 'draw') return;
   for (const a of readScrub(msg)) {
+    if ('vx' in a) { for (const f of flickSmudgies(sm, a.x0, a.y0, a.x1, a.y1, a.vx, a.vy)) flyEvent(seat, f); continue; }
     const hits = 'x0' in a ? scrubSmudgies(sm, a.x0, a.y0, a.x1, a.y1) : [tapSmudgie(sm, a.x, a.y)].filter(Boolean);
     for (const s of hits) handleEvent({ type: 'smpop', seat, x: s.x, y: s.y, small: s.hits > 0 });
   }
@@ -676,7 +748,15 @@ function gulpMine(x, y) {
 }
 
 function onUp(ev) {
-  if (pointer && ev.pointerId === pointer.id) pointer = null;
+  if (!pointer || ev.pointerId !== pointer.id) return;
+  if (pointer.grab && pointer.lx !== undefined) {
+    
+    const p = toPage(ev.clientX, ev.clientY);
+    pushTrail(pointer.trail, p.x, p.y, ev.timeStamp / 1000);
+    if (ev.type !== 'pointercancel' && !tryFlick(p)) releaseGrab();
+    else if (pointer.grab) { pointer.grab.s.held = false; pointer.grab = null; }
+  }
+  pointer = null;
 }
 
 function paintAt(x0, y0, x1, y1) {
@@ -1467,7 +1547,7 @@ function drawSmudgies(t, list) {
       ctx.translate(x, y + r * 1.2);
       ctx.rotate(Math.sin(t * pace * 0.5 + s.id) * (s.kind === 'chunky' ? 0.11 : 0.06));
       
-      if (s.rub > 0 || s.rubbing) {
+      if (s.rub > 0 || s.rubbing || s.held) {
         const w8 = Math.sin(t * 40 + s.id) * 0.06;
         ctx.scale(1.14 + w8, 0.84 - w8);
       }
@@ -1488,6 +1568,39 @@ function drawSmudgies(t, list) {
   }
 }
 
+
+
+
+
+function drawFlyers(t, dt) {
+  if (!flyers.length) return;
+  const still = reducedMotion();
+  const art = SMUDGIE_PAINTED ? castArt.get('smudgie') : null;
+  for (const f of flyers) flyStep(f, dt);
+  flyers = flyers.filter((f) => !flyGone(f));
+  for (const f of flyers) {
+    const r = 11 * view.s * (f.size || 1);
+    const dir = Math.atan2(f.vy, f.vx);
+    ctx.save();
+    ctx.translate(view.x + f.x * view.s, view.y + f.y * view.s);
+    if (!still) {
+      ctx.rotate(dir);
+      ctx.scale(1.3, 0.78);
+      ctx.rotate(f.angle - dir);
+    }
+    if (art) {
+      const { w, h } = figureSize(art.naturalWidth, art.naturalHeight, r * 2.8);
+      ctx.drawImage(art, -w / 2, -h / 2, w, h);
+    } else {
+      ctx.fillStyle = '#93a5cf';
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
 function render(now, dt) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, cv.width, cv.height);
@@ -1500,6 +1613,7 @@ function render(now, dt) {
     drawGuide(quiet.shape, f, BRISTLES[0].shades[0]);
     ctx.drawImage(pieces[0], f.x, f.y, PIECE_W * f.s, PIECE_H * f.s);
     drawSmudgies(now / 1000, quiet.sm.list);
+    drawFlyers(now / 1000, dt);
     drawFx(dt);
     return;
   }
@@ -1513,6 +1627,7 @@ function render(now, dt) {
     drawGuide(match.shapes[me], f, BRISTLES[me].shades[0]);
     ctx.drawImage(pieces[me], f.x, f.y, PIECE_W * f.s, PIECE_H * f.s);
     drawSmudgies(now / 1000, mySmudgies()); 
+    drawFlyers(now / 1000, dt);
     drawFx(dt);
     return;
   }

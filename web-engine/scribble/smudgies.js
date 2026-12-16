@@ -213,6 +213,13 @@ export function smudgeTick(sm, page, dt, { cols, cell, seat = 0 }) {
 
 
 export function tapSmudgie(sm, x, y) {
+  const best = nearestIndex(sm, x, y);
+  if (best < 0) return null;
+  return hitAt(sm, best);
+}
+
+
+function nearestIndex(sm, x, y) {
   let best = -1;
   let bestD = Infinity;
   sm.list.forEach((s, i) => {
@@ -220,8 +227,22 @@ export function tapSmudgie(sm, x, y) {
     const reach = TAP_R * Math.max(1, s.size || 1);
     if (d <= reach * reach && d <= bestD) { bestD = d; best = i; }
   });
-  if (best < 0) return null;
-  return hitAt(sm, best);
+  return best;
+}
+
+
+
+
+
+export function smudgieAt(sm, x, y) {
+  const i = nearestIndex(sm, x, y);
+  return i < 0 ? null : sm.list[i];
+}
+
+
+export function hitSmudgie(sm, id) {
+  const i = sm.list.findIndex((s) => s.id === id);
+  return i < 0 ? null : hitAt(sm, i);
 }
 
 

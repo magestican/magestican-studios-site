@@ -45,6 +45,8 @@ export function readScrub(msg) {
     if (!Array.isArray(a) || !a.every(Number.isFinite)) continue;
     if (a.length === 2) out.push({ x: a[0], y: a[1] });
     else if (a.length === 4) out.push({ x0: a[0], y0: a[1], x1: a[2], y1: a[3] });
+    
+    else if (a.length === 6) out.push({ x0: a[0], y0: a[1], x1: a[2], y1: a[3], vx: a[4], vy: a[5] });
   }
   return out;
 }
@@ -124,7 +126,10 @@ export function packEvent(e) {
     case 'done': return ['d', e.winner, e.why];
     
     case 'blot': return ['x', e.seat, e.cells];
-    case 'smpop': return ['q', e.seat, r1(e.x), r1(e.y), e.small ? 1 : 0];
+    
+    case 'smpop': return e.fly
+      ? ['q', e.seat, r1(e.x), r1(e.y), e.small ? 1 : 0, r1(e.fly.vx), r1(e.fly.vy), r1(e.fly.spin), r1(e.fly.size)]
+      : ['q', e.seat, r1(e.x), r1(e.y), e.small ? 1 : 0];
     case 'spawn': return Number.isInteger(e.seat) ? ['n', e.seat] : null;
     default: return null;
   }
@@ -148,7 +153,11 @@ export function unpackEvent(a) {
     case 'g': return { type: 'slurp-start' };
     case 'd': return { type: 'done', winner: a[1], why: a[2] };
     case 'x': return Array.isArray(a[2]) ? { type: 'blot', seat: a[1], cells: a[2] } : null;
-    case 'q': return { type: 'smpop', seat: a[1], x: a[2], y: a[3], small: a[4] === 1 };
+    case 'q': {
+      const e = { type: 'smpop', seat: a[1], x: a[2], y: a[3], small: a[4] === 1 };
+      if (a.length >= 9 && a.slice(5, 9).every(Number.isFinite)) e.fly = { vx: a[5], vy: a[6], spin: a[7], size: a[8] };
+      return e;
+    }
     case 'n': return { type: 'spawn', seat: a[1] };
     default: return null;
   }
