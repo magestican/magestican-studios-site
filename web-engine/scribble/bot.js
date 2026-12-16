@@ -11,7 +11,7 @@
 
 import { PIECE_W, PIECE_H } from './layout.js';
 import { PAINT, cellCentre } from './paint.js';
-import { aim, gulp, stroke } from './match.js';
+import { SLURP_R, aim, gulp, stroke } from './match.js';
 import { shapeLines } from './shapes.js';
 
 export const HABITS = Object.freeze(['big', 'small', 'mixed']);
@@ -140,17 +140,29 @@ export function createBot(seat, { habit = 'mixed', level = 'gentle', seed = seat
 }
 
 
+
+
+export const CROWD_R = 4 * SLURP_R;
+export const CROWD_K = 2;
+
+
 export function nearestPaint(m, seat, x, y) {
   let best = null;
   let bestD = Infinity;
   const { page } = m;
+  const others = (m.slurpies || []).filter((o) => o && o.seat !== seat && !o.ghost);
   for (let s = 0; s < page.n; s++) {
     if (s === seat || page.counts[s] <= 0) continue;
     const g = page.grids[s];
     for (let i = 0; i < g.length; i++) {
       if (g[i] !== PAINT) continue;
       const c = cellCentre(page, s, i);
-      const d = (c.x - x) ** 2 + (c.y - y) ** 2;
+      let d = Math.hypot(c.x - x, c.y - y);
+      if (d >= bestD) continue;
+      for (const o of others) {
+        const near = CROWD_R - Math.hypot(c.x - o.x, c.y - o.y);
+        if (near > 0) d += CROWD_K * near;
+      }
       if (d < bestD) { bestD = d; best = c; }
     }
   }

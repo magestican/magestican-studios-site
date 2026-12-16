@@ -222,18 +222,6 @@ export function slurpyPose({ x, y, r, pageW, pageH, going = 0, was, wasTilt = 0,
 }
 
 
-function slurpyExtent(r, faceLeft) {
-  const p = slurpyPlace(0, 0, r, faceLeft);
-  const halo = r * 1.25 + HALO_OUT;
-  return {
-    left: Math.min(p.left, p.cx - halo),
-    right: Math.max(p.right, p.cx + halo),
-    top: Math.min(p.top, p.cy - halo) - PILL_UP,
-    bottom: Math.max(p.bottom, p.cy + halo),
-  };
-}
-
-
 
 
 
@@ -242,14 +230,14 @@ export function slurpyReach(s, k = 1) {
   const r = bodyRadius(SLURP_R, s, 1.35, MINE.slurpyScale, k); 
   
   
-  const L = slurpyExtent(r, true);
-  const R = slurpyExtent(r, false);
-  return {
-    side: Math.max(-L.left, R.right),
-    up: Math.max(-L.top, -R.top),
-    down: Math.max(L.bottom, R.bottom),
-  };
+  
+  
+  
+  const out = Math.max(POSED_OUT * r, HALO_PAST * r + HALO_OUT);
+  return { side: out, up: POSED_OUT * r + PILL_UP, down: out };
 }
+const POSED_OUT = 0.8;
+const HALO_PAST = 0.45;
 
 
 

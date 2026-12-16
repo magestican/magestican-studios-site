@@ -12,7 +12,7 @@
 import { CELL, COLS_PER_PIECE, PIECE_H, PIECE_W, pageSize, pickShape } from '../../../web-engine/scribble/layout.js';
 import { BLOT, cellCentre, createPage, paintStroke, rubStroke } from '../../../web-engine/scribble/paint.js';
 import { DRAW_CHOICES, SLURP_R, TUMMY_CAP, TWISTS, aim, canTurn, createMatch, dealTwist, gulp, holdClock, mouthOf, ringNow, step, stroke } from '../../../web-engine/scribble/match.js';
-import { DROP_SEC, PRESS_SEC, bodyRadius, lungePulse, pickDrops } from './feel.js';
+import { DROP_SEC, PRESS_SEC, bodyRadius, fxUnder, lungePulse, pickDrops } from './feel.js';
 import { HABITS, botFinishDrawing, botTick, createBot } from '../../../web-engine/scribble/bot.js';
 import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scribble/smudgies.js';
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
@@ -114,10 +114,17 @@ function fit() {
 addEventListener('resize', fit);
 
 
+
+
+const SLURP_WIDE = matchMedia('(min-aspect-ratio: 5/4) and (min-width: 700px)');
+
+
 function boardArea() {
   const top = $('hud').getBoundingClientRect().bottom + 8;
   const tb = $('tools');
-  const bottom = tb.hidden ? innerHeight - 16 : tb.getBoundingClientRect().top - 8;
+  const tr = tb.getBoundingClientRect();
+  
+  const bottom = tb.hidden || tr.height === 0 ? innerHeight - 16 : tr.top - 8;
   return { x: 12, y: top, w: innerWidth - 24, h: Math.max(80, bottom - top) };
 }
 
@@ -338,7 +345,7 @@ function updateHud() {
     return;
   }
   const secs = Math.max(0, Math.ceil(match.left));
-  clock.textContent = stoppable && match.held ? 'Paint on!' : match.phase === 'draw' ? `Draw ${secs}` : match.phase === 'slurp' ? `Slurp ${secs}` : match.phase === 'bell' ? 'Ding!' : '';
+  clock.textContent = stoppable && match.held ? 'Paint on!' : match.phase === 'draw' ? `Draw ${secs}` : match.phase === 'slurp' ? (SLURP_WIDE.matches ? `Drag to slurp! ${secs}` : `Slurp ${secs}`) : match.phase === 'bell' ? 'Ding!' : '';
   for (const el of $('seats').children) {
     const s = Number(el.dataset.seat);
     el.classList.toggle('out', match.phase !== 'draw' && match.page.counts[s] <= 0);
@@ -1158,9 +1165,11 @@ function drawMyTab(rects, f) {
   if (m && boardTabShows(m.box, match.phase === 'slurp' || match.phase === 'done' ? myPill : null, 8, piece)) youPill(m.box, m.side, m.tip);
 }
 
-function drawFx(dt) {
-  fx = fx.filter((f) => (f.t += dt) < (f.life || 0.9));
+
+function drawFx(dt, layer) {
+  if (layer !== 'under') fx = fx.filter((f) => (f.t += dt) < (f.life || 0.9));
   for (const f of fx) {
+    if (layer && fxUnder(f) !== (layer === 'under')) continue;
     const k = f.t / (f.life || 0.9);
     if (f.kind === 'press') { drawPress(f, k); continue; }
     if (f.kind === 'drop') { drawDrop(f, k); continue; }
@@ -1353,10 +1362,11 @@ function render(now, dt) {
     
     const order = drawOrder(match.slurpies, me);
     myPill = null;
+    drawFx(0, 'under'); 
     for (const sl of order) drawSlurpy(sl, f.s, art && art.get(sl.seat));
-  }
+    drawFx(dt, 'over');
+  } else drawFx(dt);
   drawMyTab(match.page.rects, f); 
-  drawFx(dt);
 }
 
 

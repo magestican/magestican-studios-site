@@ -81,6 +81,8 @@ button:active { transform: scale(0.92); }
 #tools.slurping .tool { display: none; }
 #tools.slurping .slurp-hint { display: block; }
 
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) { #tools.slurping { display: none; } }
+
 
 
 

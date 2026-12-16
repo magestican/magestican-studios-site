@@ -18,6 +18,11 @@ export const PRESS_SEC = 0.3;
 export const DROP_SEC = 0.35;
 
 
+export function fxUnder(f) {
+  return f.kind === 'drop';
+}
+
+
 
 
 
