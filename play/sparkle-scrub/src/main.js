@@ -65,9 +65,18 @@ function layout() {
   canvas.style.height = `${H}px`;
 }
 
+
+
+
+
+
+const FIT = 0.86; 
+const FIT_BOTTOM = 0.93; 
+const THING_FOOT = 0.06 + FIT_BOTTOM - 0.56;
 function box() {
-  const s = Math.min(W * 0.8, (H - 70) * 0.62, 520);
-  return { s, cx: W / 2, cy: 64 + (H - 64) * 0.43 };
+  const s = Math.min(W * 0.82, (H - 150) * 0.8, 560); 
+  const base = 76 + (H - 76) * 0.75;
+  return { s, cx: W / 2, cy: base - THING_FOOT * s, base };
 }
 
 
@@ -129,9 +138,10 @@ function drawThingPicture(c, glyph) {
   if (x1 < 0) return;
   const bw = x1 - x0 + 1;
   const bh = y1 - y0 + 1;
-  const k = (N * 0.76) / Math.max(bw, bh);
+  const k = (N * FIT) / Math.max(bw, bh);
   g.imageSmoothingQuality = 'high';
-  g.drawImage(tmp, x0, y0, bw, bh, (N - bw * k) / 2, (c.height - bh * k) / 2, bw * k, bh * k);
+  
+  g.drawImage(tmp, x0, y0, bw, bh, (N - bw * k) / 2, c.height * FIT_BOTTOM - bh * k, bw * k, bh * k);
 }
 
 
@@ -169,6 +179,12 @@ function makeLump(thing, cart) {
   for (let i = 0; i < 96 * 96; i++) {
     if (pa[i * 4 + 3] > 140) { onThing[i] = 1; points.push([((i % 96) + 0.5) / 96, (Math.floor(i / 96) + 0.5) / 96]); }
   }
+  
+  let low = 0;
+  for (const p of points) low = Math.max(low, p[1]);
+  let fx0 = 1; let fx1 = 0;
+  for (const p of points) if (p[1] > low - 0.06) { fx0 = Math.min(fx0, p[0]); fx1 = Math.max(fx1, p[0]); }
+  const foot = fx1 > fx0 ? { x: (fx0 + fx1) / 2 - 0.5, w: fx1 - fx0 } : { x: 0, w: 0.3 };
 
   const dirt = DIRT[cart.dirt];
   const rnd = seeded(hash(thing.id));
@@ -188,6 +204,25 @@ function makeLump(thing, cart) {
     const by = off + p[1] * T;
     
     const br = Math.min(T * (0.08 + rnd() * 0.12), bx - 3, D - 3 - bx, by - 3, D - 3 - by);
+    if (br <= 2) continue;
+    g.beginPath();
+    g.arc(bx, by, br, 0, Math.PI * 2);
+    g.fill();
+  }
+  
+  
+  
+  const edge = [];
+  for (let i = 0; i < 96 * 96; i++) {
+    if (!onThing[i]) continue;
+    const x = i % 96; const y = Math.floor(i / 96);
+    if (x === 0 || y === 0 || x === 95 || y === 95 || !onThing[i - 1] || !onThing[i + 1] || !onThing[i - 96] || !onThing[i + 96]) edge.push([(x + 0.5) / 96, (y + 0.5) / 96]);
+  }
+  for (let k = 0; k < 64 && edge.length; k++) {
+    const p = edge[Math.floor(((k + rnd()) / 64) * edge.length) % edge.length];
+    const bx = off + p[0] * T;
+    const by = off + p[1] * T;
+    const br = Math.min(T * (0.05 + rnd() * 0.06), bx - 3, D - 3 - bx, by - 3, D - 3 - by);
     if (br <= 2) continue;
     g.beginPath();
     g.arc(bx, by, br, 0, Math.PI * 2);
@@ -226,7 +261,7 @@ function makeLump(thing, cart) {
   g.globalCompositeOperation = 'source-over';
 
   const lump = {
-    thing, cart, dirt, T, D, off, res, s0: s, thingCan, dirtCan, onThing, points,
+    thing, cart, dirt, T, D, off, res, s0: s, foot, thingCan, dirtCan, onThing, points,
     grid: null, sleepers: thing.critters.map((c) => ({ ...c, at: onThingSpot(onThing, c.at), awake: false, phase: rnd() * 6 })),
     brush: null, brushR: 0, spacing: 0, alpha: 0, carry: 0, dirty: false, lastMeasure: 0, glyph: thing.glyph,
     x: 0, y: 0, rot: 0, scale: 1, alpha2: 1, wob: 0, clean: false, gloss: 0,
@@ -769,8 +804,8 @@ function drawBackground() {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
   if (state.screen !== 'play') return;
-  const { s, cy } = box();
-  const top = cy + s * 0.36;
+  const { s, base } = box();
+  const top = base - s * 0.07; 
   ctx.fillStyle = cart.table;
   ctx.beginPath();
   ctx.moveTo(-10, top);
@@ -787,12 +822,15 @@ function drawBackground() {
 function drawLump(l) {
   const k = lumpScale(l);
   
-  const { s, cy } = box();
+  const { s, base } = box();
   if (state.phase !== 'exit' || !LEAVES.has(l.thing.act)) {
+    
+    
+    const fw = Math.max(0.24, l.foot.w * 1.25 + 0.1) * s * 0.5;
     ctx.save();
-    ctx.fillStyle = 'rgba(40,30,20,0.18)';
+    ctx.fillStyle = 'rgba(40,30,20,0.22)';
     ctx.beginPath();
-    ctx.ellipse(l.x, cy + s * 0.4, s * 0.34 * l.scale, s * 0.05 * l.scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(l.x + l.foot.x * s * l.scale, base + s * 0.035, fw * l.scale, s * 0.04 * l.scale, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }

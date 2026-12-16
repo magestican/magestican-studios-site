@@ -200,6 +200,26 @@ button {
   right: var(--gut);
 }
 
+
+
+
+#site-dock {
+  position: fixed;
+  z-index: 3;
+  top: max(12px, env(safe-area-inset-top));
+  left: var(--gut);
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+}
+body[data-screen="play"] #site-dock { top: calc(max(12px, env(safe-area-inset-top)) + 60px); }
+body[data-screen="shelf"] #site-dock, #site-dock:empty { display: none; }
+#site-dock .mg-screen[data-docked="1"] .mg-screen-menu { left: 0; right: auto; }
+
 #title {
   justify-content: center;
   gap: 20px;
