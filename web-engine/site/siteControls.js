@@ -199,6 +199,18 @@ export function homeHref({ lang = '', referrer = '', origin = '' } = {}) {
 }
 
 
+
+
+
+
+
+
+export const BAR_STEPS = 3;
+export function barFitStep(fitsAt) {
+  for (let s = 0; s < BAR_STEPS; s += 1) if (fitsAt(s)) return s;
+  return BAR_STEPS;
+}
+
 export function homeMode({ hasBar, hasDock, isPlay }) {
   if (hasBar) return 'bar';
   if (hasDock) return isPlay ? 'dock' : 'none';
@@ -380,6 +392,14 @@ const CSS = `
 .mg-screen[data-docked="1"] .mg-home span { opacity: 1; padding: 0; }
 /* In the studio bar the label must show at every width: several games shrank it to nothing at 390. */
 .studio-home .mg-home-label { display: inline !important; width: auto !important; overflow: visible !important; white-space: nowrap; }
+/* ...and the link holds the label's width (several games give it min-width: 0, so it shrank under its own label);
+   when the bar is too full the label steps down instead (barFitStep, data-mg-fit on the link). */
+.studio-home[data-mg-home="1"] { flex: 0 0 auto !important; min-width: max-content !important; }
+.studio-home[data-mg-fit="1"] .mg-home-label { font-size: 14px !important; }
+.studio-home[data-mg-fit="2"] { gap: 5px !important; }
+.studio-home[data-mg-fit="2"] .mg-home-label { font-size: 12px !important; line-height: 1.05 !important; white-space: normal !important;
+  display: inline-block !important; width: min-content !important; }
+.studio-home[data-mg-fit="3"] .mg-home-label { display: none !important; }
 @media (max-width: 600px) {
   .mg-home { width: 34px; height: 44px; padding-left: 7px; }
   .mg-screen[data-side="right"] .mg-home { padding-right: 7px; }
@@ -520,6 +540,22 @@ export function mountSiteControls({ doc = document, win = window } = {}) {
     if (!label) { label = doc.createElement('span'); bar.append(label); }
     label.textContent = t.home;
     label.classList.add('mg-home-label');
+    
+    const row = bar.parentElement;
+    const fits = () => {
+      if (row.scrollWidth > row.clientWidth + 1) return false;
+      if (doc.documentElement.scrollWidth > win.innerWidth + 1) return false;
+      return ![...row.children].some((el) => el !== bar && el.scrollWidth > el.clientWidth + 1);
+    };
+    const fitBar = () => {
+      const s = barFitStep((step) => { bar.dataset.mgFit = String(step); return fits(); });
+      bar.dataset.mgFit = String(s);
+    };
+    fitBar();
+    win.requestAnimationFrame?.(fitBar);
+    win.addEventListener('load', fitBar, { once: true });
+    doc.fonts?.ready?.then(fitBar);
+    win.addEventListener('resize', fitBar);
   } else if (mode !== 'none') {
     
     
