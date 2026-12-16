@@ -229,3 +229,14 @@ h1 + .sub { margin-top: 12px; }
   #title h1 { font-size: min(150px, 11vw, 19vh); }
   #title .bristles { height: clamp(64px, 14vh, 140px); }
 }
+
+
+
+#title { isolation: isolate; touch-action: none; }
+#title:has(#more:not([hidden])) { touch-action: auto; }
+
+
+
+#title .stretch-pad { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+#title .menu { position: relative; z-index: 2; }
+#title .corner { z-index: 2; } 

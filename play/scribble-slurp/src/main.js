@@ -21,6 +21,7 @@ import { BRISTLES } from './bristles.js';
 import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, drawnPose, poseOffPage, slurpyLook, slurpyPlace, slurpyPose, slurpyShape } from './mine.js';
 import { figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { SLURPY_FRAME } from './slurpies12.js';
+import { createStretchPad } from './stretchPad.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -190,6 +191,7 @@ function blotCells(seat, cells) {
 
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
+  if (titlePad) titlePad.active(id === 'title'); 
 }
 
 function syncSetup() {
@@ -1415,8 +1417,13 @@ const joinCode = joinCodeFrom(location.search);
 if (joinCode && canLink()) joinRoom(joinCode); 
 else if (params.get('cheat') === 'quiet') startQuiet();
 else if (params.get('cheat')) startFair();
+
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+var titlePad = createStretchPad({ host: $('title'), colours: BRISTLES.map((b) => b.shades[0]), reduced: reducedMotion });
+titlePad.active(!$('title').hidden);
+$('pad-clear').addEventListener('click', () => titlePad.clear());
 document.documentElement.dataset.ready = '1';
 requestAnimationFrame(frame);
 
 
-window.__scribble = { get match() { return match; }, get quiet() { return quiet; }, get view() { return view; }, get pageSize() { return match && pageSize(match.page.n, match.page.shape); }, BLOT };
+window.__scribble = { get match() { return match; }, get quiet() { return quiet; }, get view() { return view; }, get titlePad() { return titlePad; }, get pageSize() { return match && pageSize(match.page.n, match.page.shape); }, BLOT };
