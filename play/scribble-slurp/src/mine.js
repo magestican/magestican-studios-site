@@ -113,6 +113,95 @@ export function slurpyFaceLeft(x, pageW, w, going, was) {
 }
 
 
+
+
+
+
+export const SLURPY_SHAPE = Object.freeze([
+  [-1.76, 0.6, 1],
+  [-2.95, 0.75, 0.4],
+  [-0.61, 0.41, 0.34],
+  [-0.12, 0.01, 0.3],
+  [-1.71, -0.33, 0.22],
+  [-2.19, 1.8, 0.43],
+  [-1.23, 1.8, 0.43],
+]);
+
+
+
+
+
+
+export function slurpyShape(r, faceLeft, tilt = 0) {
+  const c = Math.cos(tilt);
+  const s = Math.sin(tilt);
+  return SLURPY_SHAPE.map(([dx, dy, k]) => {
+    const x = (dx * c - dy * s) * r;
+    const y = (dx * s + dy * c) * r;
+    return { dx: faceLeft ? -x : x, dy: y, r: k * r };
+  });
+}
+
+
+
+
+
+const SPOUT_BALL = 3;
+function overflow(shape, x, y, pageW, pageH) {
+  let worst = 0;
+  for (const [i, c] of shape.entries()) {
+    if (i === SPOUT_BALL) continue;
+    const cx = x + c.dx;
+    const cy = y + c.dy;
+    worst = Math.max(worst, c.r - cx, cx + c.r - pageW, c.r - cy, cy + c.r - pageH);
+  }
+  return worst;
+}
+
+
+export function poseOffPage(r, faceLeft, tilt, x, y, pageW, pageH) {
+  return overflow(slurpyShape(r, faceLeft, tilt), x, y, pageW, pageH) > POSE_SLACK * r + 1e-6;
+}
+
+const TILT_STEP = 7.5; 
+const TILT_MAX = 105; 
+export const POSE_SLACK = 0.02; 
+
+
+
+
+
+
+
+
+
+
+export function slurpyPose({ x, y, r, pageW, pageH, going = 0, was, wasTilt = 0, ok = () => true }) {
+  const w = (2 * r) / SLURPY_ART.body;
+  const pref = slurpyFaceLeft(x, pageW, w, going, was);
+  const slack = POSE_SLACK * r;
+  const lastDeg = (wasTilt * 180) / Math.PI;
+  const all = [];
+  for (const faceLeft of [pref, !pref]) {
+    for (let deg = -TILT_MAX; deg <= TILT_MAX; deg += TILT_STEP) {
+      const tilt = (deg * Math.PI) / 180;
+      const over = Math.max(0, overflow(slurpyShape(r, faceLeft, tilt), x, y, pageW, pageH) - slack);
+      
+      const cost = 4 * Math.abs(deg) + (faceLeft !== pref ? 50 : 0) + 0.2 * Math.abs(deg - lastDeg);
+      all.push({ faceLeft, tilt, over, cost });
+    }
+  }
+  
+  
+  all.sort((a, b) => (a.over > 0) - (b.over > 0) || a.over - b.over || a.cost - b.cost);
+  for (const c of all) {
+    const changed = was !== undefined && (c.faceLeft !== was || Math.abs(c.tilt - wasTilt) > 1e-9);
+    if (!changed || ok(c.faceLeft, c.tilt)) return { faceLeft: c.faceLeft, tilt: c.tilt };
+  }
+  return { faceLeft: was === true, tilt: wasTilt };
+}
+
+
 function slurpyExtent(r, faceLeft) {
   const p = slurpyPlace(0, 0, r, faceLeft);
   const halo = r * 1.25 + HALO_OUT;

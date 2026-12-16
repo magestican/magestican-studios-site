@@ -18,7 +18,7 @@ import { createSmudgies, smudgeTick, tapSmudgie } from '../../../web-engine/scri
 import { BAND, dealShapes, guideMask, shapeLines } from '../../../web-engine/scribble/shapes.js';
 import { pointsLabel, quietShape, sturdyPaintCells } from './guide.js';
 import { BRISTLES } from './bristles.js';
-import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, slurpyFaceLeft, slurpyLook, slurpyPlace } from './mine.js';
+import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, poseOffPage, slurpyLook, slurpyPlace, slurpyPose, slurpyShape } from './mine.js';
 import { SLURPY_SEATS, figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
@@ -928,39 +928,53 @@ function drawSlurpy(sl, s, img) {
   const r = bodyRadius(SLURP_R, view.s, grow, look.scale, sl.size || 1) * pulse; 
   
   
-  const w = (2 * r) / SLURPY_ART.body;
-  const pageW = pageSize(match.page.n, match.page.shape).w * view.s;
-  const was = slurpyFacing.get(sl.seat);
-  let faceLeft = slurpyFaceLeft(x - view.x, pageW, w, sl.tx - sl.x, was);
-  if (was !== undefined && faceLeft !== was) {
-    
-    const t = slurpyPlace(x, y, r / pulse, faceLeft);
-    if (!canTurn(match, sl, (t.cx - x) / view.s, (t.cy - y) / view.s)) faceLeft = was;
-  }
+  
+  
+  const pg = pageSize(match.page.n, match.page.shape);
+  const r0 = r / pulse; 
+  const pageShape = (fl, t) => slurpyShape(r0, fl, t).map((c) => ({ dx: c.dx / view.s, dy: c.dy / view.s, r: c.r / view.s }));
+  const pose = slurpyPose({
+    x: x - view.x, y: y - view.y, r: r0, pageW: pg.w * view.s, pageH: pg.h * view.s, going: sl.tx - sl.x,
+    was: slurpyFacing.get(sl.seat), wasTilt: slurpyTiltGoal.get(sl.seat) || 0,
+    ok: (fl, t) => canTurn(match, sl, pageShape(fl, t)),
+  });
+  const faceLeft = pose.faceLeft;
+  
+  const turned = slurpyFacing.has(sl.seat) && slurpyFacing.get(sl.seat) !== pose.faceLeft;
+  const shown = slurpyTilt.has(sl.seat) && !turned ? slurpyTilt.get(sl.seat) : pose.tilt;
+  let tilt = Math.abs(pose.tilt - shown) < 0.01 ? pose.tilt : shown + (pose.tilt - shown) * 0.25; 
+  
+  
+  if (poseOffPage(r0, faceLeft, tilt, x - view.x, y - view.y, pg.w * view.s, pg.h * view.s)) tilt = pose.tilt;
+  slurpyTilt.set(sl.seat, tilt);
   slurpyFacing.set(sl.seat, faceLeft);
-  const p = slurpyPlace(x, y, r, faceLeft);
+  slurpyTiltGoal.set(sl.seat, pose.tilt);
+  const p = slurpyPlace(x, y, r, faceLeft); 
+  const drawn = slurpyShape(r, faceLeft, tilt);
+  const bodyX = x + drawn[0].dx;
+  const bodyY = y + drawn[0].dy;
   
   
-  
-  const r0 = r / pulse;
+  sl.shape = pageShape(faceLeft, tilt);
   sl.bodyR = r0 / view.s;
-  sl.bodyDx = (p.cx - x) * (r0 / r) / view.s;
-  sl.bodyDy = (p.cy - y) * (r0 / r) / view.s;
+  sl.bodyDx = sl.shape[0].dx;
+  sl.bodyDy = sl.shape[0].dy;
   if (!sl.ghost) drawSuction(sl, x, y, r, b.shades[1]);
   if (sl.seat === me && !sl.ghost) mouthRing(x, y, mouthOf(sl) * view.s, pulse > 1, b.shades[1]);
   ctx.save();
   ctx.globalAlpha = sl.ghost ? 0.4 : 1;
-  if (look.halo) slurpyHalo(p.cx, p.cy, r);
+  if (look.halo) slurpyHalo(bodyX, bodyY, r);
   if (img) {
     ctx.save();
-    ctx.translate(p.left + (faceLeft ? p.w : 0), p.top);
+    ctx.translate(x, y); 
     if (faceLeft) ctx.scale(-1, 1);
-    ctx.drawImage(img, 0, 0, p.w, p.h);
+    ctx.rotate(tilt);
+    ctx.drawImage(img, -p.w * SLURPY_ART.tip.x, -p.h * SLURPY_ART.tip.y, p.w, p.h);
     ctx.restore();
   } else {
     
     ctx.beginPath();
-    ctx.moveTo(p.cx, p.cy);
+    ctx.moveTo(bodyX, bodyY);
     ctx.lineTo(x, y);
     ctx.lineWidth = Math.max(3, r * 0.35);
     ctx.strokeStyle = b.shades[1];
@@ -968,19 +982,22 @@ function drawSlurpy(sl, s, img) {
     ctx.stroke();
     ctx.fillStyle = b.shades[0];
     ctx.beginPath();
-    ctx.arc(p.cx, p.cy, r, 0, Math.PI * 2);
+    ctx.arc(bodyX, bodyY, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.lineWidth = sl.seat === me ? 4 : 2.5;
     ctx.strokeStyle = sl.seat === me ? '#3a2a1c' : b.shades[1];
     ctx.stroke();
   }
-  if (look.tag) slurpyMineMark(p.cx, Math.min(p.top, p.cy - r * 1.25));
+  if (look.tag) slurpyMineMark(bodyX, Math.min(y + Math.min(...drawn.map((c) => c.dy - c.r)), bodyY - r * 1.25));
   ctx.restore();
   void s;
 }
 
 
 const slurpyFacing = new Map();
+
+const slurpyTiltGoal = new Map();
+const slurpyTilt = new Map();
 
 
 
@@ -1373,4 +1390,4 @@ document.documentElement.dataset.ready = '1';
 requestAnimationFrame(frame);
 
 
-window.__scribble = { get match() { return match; }, get quiet() { return quiet; }, get view() { return view; }, BLOT };
+window.__scribble = { get match() { return match; }, get quiet() { return quiet; }, get view() { return view; }, get pageSize() { return match && pageSize(match.page.n, match.page.shape); }, BLOT };

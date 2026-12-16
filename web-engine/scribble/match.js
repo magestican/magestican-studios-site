@@ -196,38 +196,81 @@ function checkEnd(m) {
 
 
 
+
+
+
 export const SLURPY_AIR = 1.5; 
-
-function bodyOf(s) {
-  return {
-    x: s.x + (s.bodyDx || 0),
-    y: s.y + (s.bodyDy || 0),
-    r: s.bodyR > 0 ? s.bodyR : SLURP_R * (s.size || 1),
-  };
-}
+export const SHAPE_AIR = 1.12; 
 
 
-export function slurpySpacing(m, a, b) {
-  return SLURPY_AIR * (bodyOf(a).r + bodyOf(b).r);
-}
-
-
-export function slurpyGap(a, b) {
-  const p = bodyOf(a);
-  const q = bodyOf(b);
-  return Math.hypot(q.x - p.x, q.y - p.y);
+export function shapeOf(s) {
+  if (Array.isArray(s.shape) && s.shape.length) return s.shape.map((c) => ({ dx: c.dx, dy: c.dy, r: c.r * SHAPE_AIR }));
+  const r = s.bodyR > 0 ? s.bodyR : SLURP_R * (s.size || 1);
+  return [{ dx: s.bodyDx || 0, dy: s.bodyDy || 0, r: r * SLURPY_AIR }];
 }
 
 
 
+function deepest(a, b) {
+  const A = shapeOf(a);
+  const B = shapeOf(b);
+  let best = { ratio: Infinity, need: 0, d: 0, dx: 0, dy: 0 };
+  for (const p of A) for (const q of B) {
+    const dx = b.x + q.dx - (a.x + p.dx);
+    const dy = b.y + q.dy - (a.y + p.dy);
+    const d = Math.hypot(dx, dy);
+    const need = p.r + q.r;
+    const ratio = d / need;
+    if (ratio < best.ratio) best = { ratio, need, d, dx, dy };
+  }
+  return best;
+}
 
 
 
 
 
-export function canTurn(m, s, dx, dy) {
-  const moved = { ...s, bodyDx: dx, bodyDy: dy };
-  return m.slurpies.every((o) => o === s || !(o.bodyR > 0) || slurpyGap(moved, o) >= slurpySpacing(m, moved, o));
+function pushApart(a, b, o) {
+  const pa = shapeOf(a)[0];
+  const pb = shapeOf(b)[0];
+  let ux = b.x + pb.dx - (a.x + pa.dx);
+  let uy = b.y + pb.dy - (a.y + pa.dy);
+  const ul = Math.hypot(ux, uy);
+  if (ul < 0.01) { ux = b.seat > a.seat ? 1 : -1; uy = 0; } else { ux /= ul; uy /= ul; }
+  const du = o.dx * ux + o.dy * uy;
+  const t = -du + Math.sqrt(Math.max(0, du * du - o.d * o.d + o.need * o.need));
+  return { ux, uy, t };
+}
+
+
+export function slurpyClearance(a, b) {
+  return deepest(a, b).ratio;
+}
+
+
+
+
+
+
+
+
+export function canTurn(m, s, shape) {
+  const moved = { ...s, shape };
+  return m.slurpies.every((o) => o === s || !(o.shape || o.bodyR > 0) || slurpyClearance(moved, o) >= 1);
+}
+
+
+
+function pageRoom(s, w, h) {
+  const C = Array.isArray(s.shape) && s.shape.length ? s.shape : [{ dx: s.bodyDx || 0, dy: s.bodyDy || 0, r: 0 }];
+  let x0 = 0, x1 = w, y0 = 0, y1 = h;
+  for (const c of C) {
+    x0 = Math.max(x0, c.r - c.dx);
+    x1 = Math.min(x1, w - c.dx - c.r);
+    y0 = Math.max(y0, c.r - c.dy);
+    y1 = Math.min(y1, h - c.dy - c.r);
+  }
+  return { x: x0 <= x1 ? [x0, x1] : null, y: y0 <= y1 ? [y0, y1] : null };
 }
 
 function keepSlurpiesApart(m) {
@@ -237,26 +280,20 @@ function keepSlurpiesApart(m) {
     for (let b = a + 1; b < L.length; b++) {
       const p = L[a];
       const q = L[b];
-      const want = slurpySpacing(m, p, q);
-      const bp = bodyOf(p);
-      const bq = bodyOf(q);
-      let dx = bq.x - bp.x;
-      let dy = bq.y - bp.y;
-      let d = Math.hypot(dx, dy);
-      if (d >= want) continue;
-      if (d < 0.01) { dx = q.seat > p.seat ? 1 : -1; dy = 0; d = 1; }
-      const push = (want - d) / 2 + 0.01;
-      p.x -= (dx / d) * push;
-      p.y -= (dy / d) * push;
-      q.x += (dx / d) * push;
-      q.y += (dy / d) * push;
+      const o = deepest(p, q);
+      if (o.ratio >= 1) continue;
+      const { ux, uy, t } = pushApart(p, q, o);
+      const push = t / 2 + 0.01;
+      p.x -= ux * push;
+      p.y -= uy * push;
+      q.x += ux * push;
+      q.y += uy * push;
       
       
       for (const s of [p, q]) {
-        const bx = s.bodyDx || 0;
-        const by = s.bodyDy || 0;
-        s.x = Math.min(w, w - bx, Math.max(0, -bx, s.x));
-        s.y = Math.min(h, h - by, Math.max(0, -by, s.y));
+        const room = pageRoom(s, w, h);
+        s.x = room.x ? Math.min(room.x[1], Math.max(room.x[0], s.x)) : Math.min(w, Math.max(0, s.x));
+        s.y = room.y ? Math.min(room.y[1], Math.max(room.y[0], s.y)) : Math.min(h, Math.max(0, s.y));
       }
     }
   }
