@@ -43,9 +43,12 @@
   <meta property="og:description" content="Rub the muddy lumps until they shine, and watch the critters run.">
   <meta property="og:url" content="https://magesticanstudios.com/play/sparkle-scrub/">
   <meta property="og:site_name" content="Magestican Studios">
-  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#bfe9ff">
-  <link rel="stylesheet" href="./src/style.css?v=0278e2c9-20261216T090011Z">
+  <link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png">
+  <link rel="preload" href="./assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#cdebff">
+  <link rel="stylesheet" href="./src/style.css?v=016ad9b1-20261216T093534Z">
 </head>
 <body data-screen="title">
   <canvas id="stage" aria-label="The thing to scrub"></canvas>
@@ -66,7 +69,7 @@
 
   <section class="screen" id="title">
     <button class="round sound-btn" id="title-sound" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <h1><span>Sparkle</span><span>Scrub</span></h1>
+    <h1><img src="./assets/brand/wordmark-on.png" width="1600" height="398" alt="Sparkle Scrub"></h1>
     <p class="sub">What is under the mud?</p>
     <button class="big" id="play-btn" type="button">Scrub!</button>
     <button class="mid" id="title-shelf-btn" type="button"><span aria-hidden="true">&#10024;</span> Shine Shelf</button>
@@ -85,7 +88,7 @@
     <button class="big" id="shelf-go" type="button">Keep scrubbing!</button>
   </section>
 
-  <script type="module" src="./src/main.js?v=0278e2c9-20261216T090011Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=0278e2c9-20261216T090011Z"></script>
+  <script type="module" src="./src/main.js?v=016ad9b1-20261216T093534Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=016ad9b1-20261216T093534Z"></script>
 </body>
 </html>
