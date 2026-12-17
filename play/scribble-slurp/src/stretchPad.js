@@ -7,23 +7,19 @@
 
 
 
-import { createStretch, restPoint, settle } from '../../../web-engine/scribble/stretch.js';
+
+import { createStretch } from '../../../web-engine/scribble/stretch.js';
+import { createRubber } from '../../../web-engine/scribble/rubber.js';
 import { seedDoodles } from './doodles.js';
+
+export const PAD_KEY = 'scribble-slurp:pad';
+
+
+export const padKey = (w, h) => `${PAD_KEY}:${w > h ? 'wide' : 'tall'}`;
+const HINT_EVERY_SEC = 4.5; 
 
 const HIT_CSS = 14; 
 const LINE_CSS = 11;
-
-
-export function nearStroke(segs, x, y, r) {
-  const r2 = r * r;
-  for (const [a, b, c, d] of segs) {
-    const dx = c - a, dy = d - b, l2 = dx * dx + dy * dy;
-    const t = l2 ? Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) / l2)) : 0;
-    const ex = a + t * dx - x, ey = b + t * dy - y;
-    if (ex * ex + ey * ey <= r2) return true;
-  }
-  return false;
-}
 
 
 function tri(g, src, W, H, s0, s1, s2, d0, d1, d2) {
@@ -161,55 +157,39 @@ export function createStretchPicture({ canvas, reduced = () => false }) {
   };
 }
 
-export function createStretchPad({ host, colours, reduced = () => false, ignore = 'button, a, input, select, [data-mg-dock], #more' }) {
+export function createStretchPad({ host, colours, reduced = () => false, ignore = 'button, a, input, select, [data-mg-dock], #more', store = globalThis.localStorage }) {
   const cv = document.createElement('canvas');
   cv.className = 'stretch-pad';
   cv.setAttribute('aria-hidden', 'true');
   host.prepend(cv);
   const g = cv.getContext('2d');
-  const ink = document.createElement('canvas');
-  
-  
-  const ig = ink.getContext('2d');
-  let segs = []; 
 
-  let dpr = 1, W = 0, H = 0, model = null, on = false, raf = 0, last = 0;
+  let dpr = 1, W = 0, H = 0, rubber = null, on = false, raf = 0, last = 0;
   let mode = null; 
-  let colourAt = 0, lastPt = null, seeded = false, pointer = null, touched = false;
+  let colourAt = 0, drawing = null, seeded = false, pointer = null, touched = false, own = false, hintIn = HINT_EVERY_SEC;
+
+  const read = () => { try { return store && store.getItem(padKey(W, H)); } catch { return null; } };
+  const keep = () => { try { if (store && rubber && W && H) store.setItem(padKey(W, H), rubber.save(W, H)); } catch {  } };
 
   function fit() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.round(host.clientWidth * dpr), h = Math.round(host.clientHeight * dpr);
-    if (w === W && h === H) return;
+    const nd = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(host.clientWidth * nd), h = Math.round(host.clientHeight * nd);
+    if (w === W && h === H && rubber) return;
     
-    const old = W && H ? (() => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(ink, 0, 0); return c; })() : null;
-    W = w; H = h;
-    cv.width = ink.width = W; cv.height = ink.height = H;
-    if (old) {
-      ig.drawImage(old, 0, 0, W, H);
-      const kx = w / old.width, ky = h / old.height;
-      segs = segs.map(([a, b, c, d]) => [a * kx, b * ky, c * kx, d * ky]);
+    
+    const before = rubber && W && H && padKey(W, H) === padKey(w, h) ? rubber.save(W, H) : null;
+    if (rubber && W && H && !before && own) keep();
+    dpr = nd; W = w; H = h;
+    cv.width = W; cv.height = H;
+    rubber = createRubber({ unit: dpr, reduced: reduced() });
+    if (before) rubber.load(before, W, H);
+    else {
+      
+      const saved = read();
+      if (saved && rubber.load(saved, W, H) && rubber.figures.length) { own = true; seeded = true; }
+      else seed();
     }
-    
-    const cols = Math.max(6, Math.round(W / (28 * dpr)));
-    const rows = Math.max(6, Math.round(H / (28 * dpr)));
-    model = createStretch(W, H, { cols, rows, reduced: reduced() });
-    if (!seeded) seed();
     paint();
-  }
-
-  function line(pts, colour) {
-    ig.strokeStyle = colour;
-    ig.lineWidth = LINE_CSS * dpr;
-    ig.lineCap = ig.lineJoin = 'round';
-    ig.beginPath();
-    pts.forEach(([x, y], i) => (i ? ig.lineTo(x, y) : ig.moveTo(x, y)));
-    if (pts.length === 1) ig.lineTo(pts[0][0] + 0.1, pts[0][1]);
-    ig.stroke();
-    for (let i = 0; i < pts.length; i++) {
-      const [a, b] = pts[Math.max(0, i - 1)], [c, d] = pts[i];
-      segs.push([a, b, c, d]);
-    }
   }
 
   function seed() {
@@ -220,26 +200,52 @@ export function createStretchPad({ host, colours, reduced = () => false, ignore 
       .map((el) => el.getBoundingClientRect())
       .filter((b) => b.width && b.height)
       .map((b) => ({ x: (b.left - hr.left) * dpr, y: (b.top - hr.top) * dpr, w: b.width * dpr, h: b.height * dpr }));
-    for (const d of seedDoodles(W, H, blocked)) for (const l of d.lines) line(l, colours[d.shape % colours.length]);
+    for (const d of seedDoodles(W, H, blocked)) for (const l of d.lines) rubber.addStroke(l, colours[d.shape % colours.length]);
   }
 
   function clear() {
-    ig.clearRect(0, 0, W, H);
-    segs = [];
-    if (model) settle(model);
+    if (rubber) rubber.clear();
+    drawing = null;
+    own = true; 
+    keep();
     paint();
   }
 
-  const paint = () => drawWarp(g, ink, model, W, H);
+  function stroke(pts, colour) {
+    g.strokeStyle = colour;
+    g.beginPath();
+    pts.forEach((q, i) => (i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)));
+    if (pts.length === 1) g.lineTo(pts[0].x + 0.1, pts[0].y);
+    g.stroke();
+  }
+
+  function paint() {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.lineWidth = LINE_CSS * dpr;
+    g.lineCap = g.lineJoin = 'round';
+    if (rubber) for (const f of rubber.figures) for (const s of f.strokes) stroke(s.pts, s.colour);
+    if (drawing) stroke(drawing.pts.map(([x, y]) => ({ x, y })), drawing.colour);
+  }
 
   function loop(t) {
     raf = 0;
     if (!on) return;
-    const dt = last ? (t - last) / 1000 : 1 / 60;
+    const dt = last ? Math.min(0.1, (t - last) / 1000) : 1 / 60;
     last = t;
-    if (model) model.step(dt);
+    if (!touched && !reduced() && rubber && rubber.figures.length && !mode) {
+      hintIn -= dt;
+      if (hintIn <= 0) {
+        
+        hintIn = HINT_EVERY_SEC;
+        const f = Math.floor(Math.random() * rubber.figures.length);
+        const a = Math.random() * Math.PI * 2;
+        rubber.poke(f, Math.cos(a), Math.sin(a));
+      }
+    }
+    if (rubber) rubber.step(dt);
     paint();
-    if (model && (model.busy() || mode)) raf = requestAnimationFrame(loop);
+    if (rubber && (rubber.busy() || mode || (!touched && !reduced() && rubber.figures.length))) raf = requestAnimationFrame(loop);
     else last = 0;
   }
   const kick = () => { if (!raf && on) raf = requestAnimationFrame(loop); };
@@ -249,25 +255,20 @@ export function createStretchPad({ host, colours, reduced = () => false, ignore 
     return { x: (e.clientX - r.left) * dpr, y: (e.clientY - r.top) * dpr };
   }
 
-  function onPaint(x, y) {
-    return nearStroke(segs, x, y, (HIT_CSS + LINE_CSS / 2) * dpr);
-  }
-
   function down(e) {
-    if (!on || pointer !== null || e.button > 0) return;
+    if (!on || pointer !== null || e.button > 0 || !rubber) return;
     if (e.target.closest && e.target.closest(ignore)) return;
     touched = true;
     const p = at(e);
-    const rp = model ? restPoint(model, p.x, p.y) : p;
     pointer = e.pointerId;
-    if (onPaint(rp.x, rp.y)) {
+    const f = rubber.hit(p.x, p.y, (HIT_CSS + LINE_CSS / 2) * dpr);
+    if (f >= 0) {
       mode = 'pull';
-      model.grab(p.x, p.y);
+      rubber.grab(f, p.x, p.y);
     } else {
       mode = 'draw';
-      lastPt = [rp.x, rp.y];
       colourAt = (colourAt + 1) % colours.length;
-      line([lastPt], colours[colourAt]);
+      drawing = { colour: colours[colourAt], pts: [[p.x, p.y]] };
     }
     try { host.setPointerCapture(e.pointerId); } catch {  }
     e.preventDefault();
@@ -277,19 +278,21 @@ export function createStretchPad({ host, colours, reduced = () => false, ignore 
   function move(e) {
     if (e.pointerId !== pointer) return;
     const p = at(e);
-    if (mode === 'pull') model.drag(p.x, p.y);
-    else if (mode === 'draw') {
-      const rp = restPoint(model, p.x, p.y);
-      line([lastPt, [rp.x, rp.y]], colours[colourAt]);
-      lastPt = [rp.x, rp.y];
-    }
+    if (mode === 'pull') rubber.drag(p.x, p.y);
+    else if (mode === 'draw') drawing.pts.push([p.x, p.y]);
     kick();
   }
 
   function up(e) {
     if (e.pointerId !== pointer) return;
-    if (mode === 'pull') model.release();
-    mode = null; pointer = null; lastPt = null;
+    if (mode === 'pull') rubber.release();
+    else if (mode === 'draw' && drawing) {
+      rubber.addStroke(drawing.pts, drawing.colour);
+      drawing = null;
+      own = true;
+      keep();
+    }
+    mode = null; pointer = null;
     kick();
   }
 
@@ -304,9 +307,8 @@ export function createStretchPad({ host, colours, reduced = () => false, ignore 
   
   const corner = host.querySelector('.corner');
   if (corner) new ResizeObserver(() => {
-    if (touched || !seeded || !W) return;
-    ig.clearRect(0, 0, W, H);
-    segs = [];
+    if (own || touched || !seeded || !W || !rubber) return;
+    rubber.clear();
     seed();
     paint();
   }).observe(corner);
@@ -316,10 +318,11 @@ export function createStretchPad({ host, colours, reduced = () => false, ignore 
     clear,
     active(yes) {
       on = !!yes;
-      if (!on) { if (model) settle(model); mode = null; pointer = null; return; }
+      if (!on) { if (rubber) rubber.release(); mode = null; pointer = null; drawing = null; return; }
       fit();
       paint();
+      kick();
     },
-    get model() { return model; },
+    get rubber() { return rubber; },
   };
 }
