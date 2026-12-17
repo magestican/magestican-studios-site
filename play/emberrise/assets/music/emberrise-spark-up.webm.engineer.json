@@ -1,0 +1,12 @@
+{
+ "file": "emberrise-spark-up.webm",
+ "sha256": "49eff6e1c33ce0ebe8e1d5dc7da67afc0a04ed43e14c082abf543f8c39b30f60",
+ "engineer": 1,
+ "kind": "song",
+ "seconds": 120.0,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 2.0,
+  "width_db": 0.69
+ }
+}

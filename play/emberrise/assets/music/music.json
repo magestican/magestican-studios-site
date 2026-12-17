@@ -5,12 +5,12 @@
     {
       "id": "main",
       "side": "A",
-      "title": "Climb On",
-      "genre": "drum-and-bass",
-      "file": "emberrise-climb-on.webm",
-      "loopSamples": 2118621,
-      "seed": 682459668,
-      "lufs": -15.2
+      "title": "Spark Up",
+      "genre": "house",
+      "file": "emberrise-spark-up.webm",
+      "loopSamples": 2880000,
+      "seed": 220902615,
+      "lufs": -15.5
     }
   ]
 }
