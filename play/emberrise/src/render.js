@@ -835,11 +835,23 @@ function drawFlareGauge(ctx, g, sx = 0, sy = 0) {
     ctx.textBaseline = 'middle';
     ctx.fillText('FLARE', g.x, g.y + 1);
   } else {
+    
+    
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = 'rgba(18,10,8,0.82)';
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+    ctx.fill();
     ctx.lineWidth = band;
-    ctx.strokeStyle = 'rgba(40,26,22,0.9)';
+    ctx.strokeStyle = 'rgba(92,58,40,0.95)';
     ctx.beginPath();
     ctx.arc(g.x, g.y, g.r - band / 2, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.fillStyle = 'rgba(255,225,190,0.6)';
+    ctx.font = '400 13px "Titan One", "Arial Black", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('FLARE', g.x, g.y + 1);
     if (g.fill > 0) {
       ctx.strokeStyle = '#ffd66b';
       ctx.beginPath();

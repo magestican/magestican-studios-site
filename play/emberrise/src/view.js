@@ -2,7 +2,7 @@
 
 
 
-import { FIELD_W, EMBER_R } from './sim.js';
+import { FIELD_W, EMBER_R, GRAVITY } from './sim.js';
 
 
 
@@ -35,13 +35,25 @@ export function steerTarget(L, px) {
 
 
 
+export function gaugeBox(btn, canvas) {
+  return { x: btn.left - canvas.left + btn.width / 2, y: btn.top - canvas.top + btn.height / 2, r: btn.width / 2 };
+}
+
+
+
+
+
+
+
 export const PLATE_H = 12;
 export function emberBehindLedge(s) {
   const e = s.ember;
   if (!(e.vy > 0)) return false;
+  const apex = e.y + (e.vy * e.vy) / (2 * GRAVITY);
   for (const l of s.ledges) {
     if (l.broken) continue;
-    if (Math.abs(e.x - l.x) < l.w / 2 + EMBER_R && e.y - EMBER_R < l.y && e.y + EMBER_R > l.y - PLATE_H) return true;
+    if (Math.abs(e.x - l.x) < l.w / 2 + EMBER_R && e.y - EMBER_R < l.y && e.y + EMBER_R > l.y - PLATE_H &&
+      apex - EMBER_R > l.y) return true;
   }
   return false;
 }

@@ -3,7 +3,7 @@
 
 import { createState, step, botInput, stars, CLIMBS, DT, NIGHT, NIGHT_INDEX } from './sim.js';
 import { createRenderer } from './render.js';
-import { steerTarget, progress, metres, clock, starText } from './view.js';
+import { steerTarget, progress, metres, clock, starText, gaugeBox } from './view.js';
 import { initial, go, runs, frozen, veilFor } from './screens.js';
 import { sceneFor } from './story.js';
 import { loadSave, writeSave, recordRun, isUnlocked, continueClimb, isFirstVisit, markSeen, isNightOpen, recordNight } from './save.js';
@@ -75,7 +75,7 @@ function flareGauge(s) {
   if (!flareBox) {
     const r = flareBtn.getBoundingClientRect();
     if (!r.width) return null;
-    flareBox = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };
+    flareBox = gaugeBox(r, canvas.getBoundingClientRect()); 
   }
   return { ...flareBox, fill: s.flare };
 }

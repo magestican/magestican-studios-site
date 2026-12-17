@@ -50,7 +50,7 @@
   <link rel="apple-touch-icon" href="./assets/brand/icons/apple-touch-icon.png">
   <meta name="theme-color" content="#140b09">
   
-  <link rel="stylesheet" href="assets/brand/skins.css?v=cd3ad64c-20261217T012843Z">
+  <link rel="stylesheet" href="assets/brand/skins.css?v=683c8dbf-20261217T015153Z">
   
 
   <link rel="preload" as="image" href="assets/brand/svg/kiln_iron/button_primary-hover.svg">
@@ -130,9 +130,12 @@
       text-shadow: 0 0 18px rgba(255, 214, 107, 0.6); }
     
     #hud { position: fixed; top: 0; left: var(--fx, 0); width: var(--fw, 100%); display: flex; align-items: center; gap: 8px;
-      padding: max(8px, env(safe-area-inset-top)) 108px 12px 16px; background: #120a08; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      padding: max(8px, env(safe-area-inset-top)) 16px 12px 16px; background: #120a08; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
       pointer-events: none; font-weight: 900; font-variant-numeric: tabular-nums; }
     #hud[hidden] { display: none; }
+    
+
+    body:has(#siteDock:not(:empty)) #hud { padding-right: 108px; }
     
 
 
@@ -147,7 +150,10 @@
     #hud .skin-kiln_iron-readout { padding: 5px 9px 7px; line-height: 1; white-space: nowrap; }
     #lanterns { font-size: 20px; letter-spacing: 2px; color: var(--hot); min-width: 0; }
     #lanterns .out { color: #4a3a46; }
-    #height { flex: 1; text-align: center; font: 400 24px/1 var(--display); color: #fff; }
+    
+
+    #height { flex: 1 0 auto; min-width: max-content; display: inline-flex; align-items: baseline; justify-content: center;
+      font: 400 24px/1 var(--display); color: #fff; }
     #height small { font: 700 12px/1 system-ui, sans-serif; color: #e8c8b0; margin-left: 2px; }
     #sparks { font-size: 17px; color: #ffe58a; min-width: 0; text-align: right; }
     #pauseBtn { pointer-events: auto; font-size: 20px; padding: 0 !important; width: 52px; height: 52px; }
@@ -307,7 +313,7 @@
   
   <div id="siteDock" data-mg-dock></div>
 
-  <script type="module" src="./src/main.js?v=cd3ad64c-20261217T012843Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=cd3ad64c-20261217T012843Z"></script>
+  <script type="module" src="./src/main.js?v=683c8dbf-20261217T015153Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=683c8dbf-20261217T015153Z"></script>
 </body>
 </html>
