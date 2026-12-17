@@ -26,7 +26,11 @@ const climbOf = (i) => (i === NIGHT_INDEX ? NIGHT : CLIMBS[i]);
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const renderer = createRenderer(canvas, { reducedMotion });
+
+const emberSprite = new Image();
+emberSprite.decoding = 'async';
+emberSprite.src = new URL('../assets/brand/ember.png', import.meta.url).href;
+const renderer = createRenderer(canvas, { reducedMotion, emberSprite });
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
 
 let save = loadSave(storage);

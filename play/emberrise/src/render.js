@@ -30,9 +30,9 @@ function drawFarShape(ctx, parts, x, y, w, h) {
 
 
 const SKY = {
-  flues: { top: '#1d1210', bottom: '#3a1f14', brick: 'rgba(255,170,90,0.06)', seam: '#ff9a3c', wall: [255, 154, 60] },
-  bells: { top: '#0c1426', bottom: '#1e2c44', brick: 'rgba(160,190,255,0.06)', seam: '#e8b860', wall: [160, 190, 255] },
-  spire: { top: '#2a0e18', bottom: '#5a2026', brick: 'rgba(255,140,120,0.07)', seam: '#ff7a5a', wall: [255, 122, 90] },
+  flues: { top: '#1d1210', bottom: '#3a1f14', brick: 'rgba(255,170,90,0.12)', seam: '#ff9a3c', wall: [255, 154, 60] },
+  bells: { top: '#0c1426', bottom: '#1e2c44', brick: 'rgba(160,190,255,0.11)', seam: '#e8b860', wall: [160, 190, 255] },
+  spire: { top: '#2a0e18', bottom: '#5a2026', brick: 'rgba(255,140,120,0.12)', seam: '#ff7a5a', wall: [255, 122, 90] },
   
   night: { top: '#060818', bottom: '#1b1a3c', brick: 'rgba(170,180,255,0.05)', seam: '#c8d4ff', wall: [150, 160, 240] },
   summit: { top: '#2b1d52', bottom: '#f0a65a', brick: 'rgba(255,255,255,0.12)', open: true, seam: '#ffe08a', wall: [250, 226, 240] }, 
@@ -40,8 +40,15 @@ const SKY = {
 
 const MAX_PARTS = 160; 
 
-export function createRenderer(canvas, { reducedMotion = false } = {}) {
+
+
+
+export const EMBER_SPRITE = { sx: 222, sy: 0, sw: 428, sh: 730, cx: 218, cy: 207, r: 208, fit: 1.2 };
+
+export function createRenderer(canvas, { reducedMotion = false, emberSprite = null } = {}) {
   const ctx = canvas.getContext('2d');
+  
+  const spriteReady = () => !!emberSprite && emberSprite.complete !== false && (emberSprite.naturalWidth ?? emberSprite.width ?? 0) > 0;
   let L = layout(1, 1);
   let dpr = 1;
   const parts = [];
@@ -136,7 +143,9 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     ctx.fillRect(-20, -20, L.w + 40, L.h + 40);
     if (L.offX > 4) {
       
-      ctx.strokeStyle = 'rgba(255,170,90,0.05)';
+      
+      
+      ctx.strokeStyle = rgb(sky.wall, 0.09);
       ctx.lineWidth = 1;
       const c2 = 28 * L.scale;
       const off = (camY * L.scale) % c2;
@@ -144,6 +153,11 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
         ctx.beginPath();
         ctx.moveTo(0, y); ctx.lineTo(L.offX, y);
         ctx.moveTo(L.offX + L.fieldW, y); ctx.lineTo(L.w, y);
+        const row = Math.round((y - off) / c2);
+        for (let x = ((row % 2) + 2) % 2 * 30 * L.scale; x < L.w; x += 60 * L.scale) {
+          if (x > L.offX && x < L.offX + L.fieldW) continue;
+          ctx.moveTo(x, y); ctx.lineTo(x, y - c2);
+        }
         ctx.stroke();
       }
       for (const [x0, dir] of [[L.offX, -1], [L.offX + L.fieldW, 1]]) {
@@ -188,9 +202,31 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
       ctx.fillStyle = rgb(m.color, m.alpha);
       ctx.beginPath();
       const r = m.size * L.scale;
-      if (m.kind === 'smoke' || m.kind === 'wisp') ctx.ellipse(L.offX + m.x + (m.ox || 0), m.y + (m.oy || 0), r, r * 0.55, 0, 0, Math.PI * 2);
-      else ctx.arc(L.offX + m.x, m.y, Math.max(1, r * 0.5), 0, Math.PI * 2);
+      if (m.kind === 'smoke' || m.kind === 'wisp') {
+        
+        
+        const mx = L.offX + m.x + (m.ox || 0);
+        const my = m.y + (m.oy || 0);
+        const pg = ctx.createRadialGradient(mx, my, 0, mx, my, r);
+        pg.addColorStop(0, rgb(m.color, m.alpha));
+        pg.addColorStop(1, rgb(m.color, 0));
+        ctx.fillStyle = pg;
+        ctx.ellipse(mx, my, r, r * 0.55, 0, 0, Math.PI * 2);
+      } else ctx.arc(L.offX + m.x, m.y, Math.max(1, r * 0.5), 0, Math.PI * 2);
       ctx.fill();
+    }
+    
+    
+    
+    
+    if (!sky.open) {
+      const gb = glowAt(place, time, reducedMotion);
+      const kg = ctx.createRadialGradient(L.offX + L.fieldW / 2, L.h * 1.05, 0, L.offX + L.fieldW / 2, L.h * 1.05, L.h * 0.95);
+      kg.addColorStop(0, rgb(sky.wall, 0.26 * gb));
+      kg.addColorStop(0.55, rgb(sky.wall, 0.1 * gb));
+      kg.addColorStop(1, rgb(sky.wall, 0));
+      ctx.fillStyle = kg;
+      ctx.fillRect(L.offX, 0, L.fieldW, L.h);
     }
     ctx.strokeStyle = sky.brick;
     ctx.lineWidth = 1;
@@ -214,10 +250,17 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
       }
     }
     for (let y = L.h + par; !sky.open && y > -course; y -= course) {
+      ctx.strokeStyle = rgb(sky.wall, 0.07 + 0.09 * (y / L.h)); 
+      ctx.beginPath();
+      ctx.moveTo(L.offX, y + 1.5);
+      ctx.lineTo(L.offX + L.fieldW, y + 1.5);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)'; 
       ctx.beginPath();
       ctx.moveTo(L.offX, y);
       ctx.lineTo(L.offX + L.fieldW, y);
       ctx.stroke();
+      ctx.strokeStyle = sky.brick;
       const row = Math.round((y - par) / course);
       for (let x = (row % 2) * 30 * L.scale; x < L.fieldW; x += 60 * L.scale) {
         ctx.beginPath();
@@ -546,7 +589,10 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
       const k = (i + 1) / trail.length;
       ctx.fillStyle = rgb(col, 0.35 * k);
       ctx.beginPath();
-      ctx.arc(tp.x, tp.y, EMBER_R * L.scale * (0.4 + 0.5 * k), 0, Math.PI * 2);
+      
+      
+      const tr = spriteReady() ? 0.12 + 0.16 * k : 0.4 + 0.5 * k;
+      ctx.arc(tp.x, tp.y, EMBER_R * L.scale * tr, 0, Math.PI * 2);
       ctx.fill();
     }
     const blink = s.invuln > 0 && !reducedMotion && Math.floor(s.invuln * 10) % 2 === 0;
@@ -567,6 +613,35 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
       const ang = Math.atan2(e.vx / sp, e.vy / sp);
       const hot = Math.min(1, e.heat / 4);
       const fast = Math.min(1, sp / 700);
+      if (spriteReady()) {
+        
+        
+        
+        
+        
+        
+        const S = EMBER_SPRITE;
+        const k = (r * S.fit) / S.r;
+        const breath = reducedMotion ? 1 : 0.95 + 0.05 * Math.sin(frameTime * 17);
+        ctx.save();
+        ctx.translate(ep.x, ep.y);
+        ctx.scale(1 + squash * 0.25, 1 - squash * 0.2);
+        ctx.rotate(ang);
+        ctx.scale(k, k * (1 + fast * 0.18) * breath);
+        ctx.drawImage(emberSprite, S.sx, S.sy, S.sw, S.sh, -S.cx, -S.cy, S.sw, S.sh);
+        ctx.restore();
+        if (hot > 0.5) {
+          
+          const hg = ctx.createRadialGradient(ep.x, ep.y, 0, ep.x, ep.y, r * 1.1);
+          hg.addColorStop(0, `rgba(255,255,255,${(0.7 * (hot - 0.5) * 2).toFixed(3)})`);
+          hg.addColorStop(1, 'rgba(255,240,200,0)');
+          ctx.fillStyle = hg;
+          ctx.beginPath();
+          ctx.arc(ep.x, ep.y, r * 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        return;
+      }
       const fl = (k) => (reducedMotion ? 1 : 0.82 + 0.18 * Math.sin(frameTime * (15 + k * 6) + k * 2.3));
       const tongue = (x0, w, len, wob, fill) => {
         ctx.fillStyle = fill;

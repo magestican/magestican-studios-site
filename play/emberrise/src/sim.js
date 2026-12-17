@@ -24,6 +24,7 @@ export const ACCEL = 1100;
 export const SKID = 2200;
 export const COAST = 520;
 export const TOP_VX = 250;
+export const STEER_K = 7; 
 
 
 export const HEAT_MAX = 4;
@@ -353,10 +354,18 @@ export function step(s, input = {}) {
   if (Math.abs(axis) > 0.05) s.duskOn = true;
   if (s.t > 3) s.duskOn = true;
   const top = TOP_VX * (1 + 0.08 * e.heat);
-  if (Math.abs(axis) > 0.05) {
+  if (input.target != null) {
+    
+    
+    
+    
+    const want = clamp((input.target - e.x) * STEER_K, -top, top);
+    const dv = want - e.vx;
+    const rate = SKID * dt;
+    e.vx += Math.abs(dv) <= rate ? dv : Math.sign(dv) * rate;
+  } else if (Math.abs(axis) > 0.05) {
     const reversing = Math.sign(axis) !== Math.sign(e.vx) && Math.abs(e.vx) > 20;
     e.vx += axis * (reversing ? SKID : ACCEL) * dt;
-    if (input.target != null && Math.abs(input.target - e.x) < 6) e.vx *= 0.8; 
   } else {
     const dec = COAST * dt;
     e.vx = Math.abs(e.vx) <= dec ? 0 : e.vx - Math.sign(e.vx) * dec;
