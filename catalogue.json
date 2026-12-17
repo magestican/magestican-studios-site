@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "683c8dbf-20261217T015153Z",
+ "buildId": "57ae4d8a-20261217T023703Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1192,6 +1192,39 @@
    "bytes": 4633909
   },
   {
+   "id": "sparkle-scrub",
+   "statsId": "sparkle-scrub",
+   "title": "Sparkle Scrub",
+   "tagline": "Rub the mud off a lump with one finger and see what shines underneath.",
+   "description": "A cleaning game for children from three to eight that runs in your browser: rub a muddy lump with one finger until the thing inside shines, then watch it come alive while the little critters from the dirt run off. Four carts, 24 things, no timer and nothing to lose.",
+   "dir": "play/sparkle-scrub",
+   "path": "play/sparkle-scrub/index.html",
+   "query": "",
+   "webUrl": "https://magesticanstudios.com/sparkle-scrub.html",
+   "orientation": "any",
+   "players": "1",
+   "online": false,
+   "offline": false,
+   "cover": "assets/covers/sparkle-scrub-16x9.webp",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "shots": [
+    "assets/shots/sparkle-scrub/0.webp",
+    "assets/shots/sparkle-scrub/1.webp",
+    "assets/shots/sparkle-scrub/2.webp"
+   ],
+   "accent": "#ff4f9a",
+   "glyph": "sparkle-scrub",
+   "pack": "family",
+   "age": 4,
+   "ageNote": null,
+   "order": 39,
+   "addedAt": "2026-12-17",
+   "bytes": 6012113
+  },
+  {
    "id": "farmy-five",
    "statsId": "farmy-five",
    "title": "Guesswise",
@@ -1219,7 +1252,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 40,
+   "order": 41,
    "addedAt": "2026-09-21",
    "bytes": 8613
   },
@@ -1251,7 +1284,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 41,
+   "order": 42,
    "addedAt": "2026-09-21",
    "bytes": 8397
   },
@@ -1283,7 +1316,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 42,
+   "order": 43,
    "addedAt": "2026-09-21",
    "bytes": 8628
   },
@@ -1315,7 +1348,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 43,
+   "order": 44,
    "addedAt": "2026-09-21",
    "bytes": 8585
   }

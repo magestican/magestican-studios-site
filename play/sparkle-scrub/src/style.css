@@ -236,6 +236,15 @@ body[data-screen="shelf"] #site-dock, #site-dock:empty { display: none; }
   width: min(86vw, 420px);
   line-height: 0;
 }
+
+
+
+
+@media (max-height: 640px) {
+  #title { padding-top: max(20px, calc(env(safe-area-inset-top) + 12px)); gap: 12px; }
+  #title .buttons { gap: 12px; }
+  #title h1 { width: min(86vw, 420px, calc((100dvh - 300px) * 1.83)); }
+}
 #title h1 img {
   display: block;
   width: 100%;

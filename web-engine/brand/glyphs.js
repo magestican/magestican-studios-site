@@ -114,6 +114,8 @@ export const GLYPHS = Object.freeze({
   
   emberrise: 'M12 3c-2 2.6-3.2 4.3-3.2 6a3.2 3.2 0 0 0 6.4 0c0-1.7-1.2-3.4-3.2-6zM4 21h5v-3h6v-3h5',
   
+  'sparkle-scrub': 'M8 14.5a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M11 12a3 3 0 0 1 3-2.5M6 3v6M3 6h6',
+  
   glimmercoil: 'M3 13a4.5 4.5 0 0 1 9 0a4.5 4.5 0 0 0 9 0M5 6h.01M12 5h.01M19 19h.01',
   'tiny-throttle': 'M3 16v-4l3-4h9l4 4h2v4M9 12h6M5 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0M15 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0',
   
