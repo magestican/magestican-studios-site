@@ -855,6 +855,27 @@ function drawBackground() {
   ctx.lineTo(W + 10, H + 10);
   ctx.lineTo(-10, H + 10);
   ctx.fill();
+  
+  
+  
+  const apron = Math.max(28, Math.min(48, H * 0.055));
+  const near = H - apron;
+  if (near - top > 90) { 
+    const shade = ctx.createLinearGradient(0, top, 0, near);
+    shade.addColorStop(0, 'rgba(255,255,255,0.10)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.10)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, top, W, near - top);
+    ctx.fillStyle = 'rgba(0,0,0,0.06)';
+    for (let i = 1; i <= 4; i++) {
+      const f = (i / 5) ** 1.6; 
+      ctx.fillRect(0, top + 9 + f * (near - top - 9), W, 2);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(0, near, W, apron + 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(0, near, W, 3);
+  }
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
   ctx.fillRect(0, top, W, 6);
   ctx.fillStyle = 'rgba(0,0,0,0.12)';

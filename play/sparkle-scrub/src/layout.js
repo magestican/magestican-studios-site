@@ -6,7 +6,6 @@
 
 
 
-
 export const FIT = 0.86; 
 export const FIT_BOTTOM = 0.93; 
 
@@ -21,72 +20,52 @@ export const DOCK_GAP = 12;
 
 export const tableFront = (H) => Math.max(36, Math.min(56, H * 0.06));
 
+
+
+
+const SHELF_Y0 = HUD_BOTTOM + 8;
+const SLOT_GAP = 6;
+
+export const shelfCap = (H) => Math.max(28, Math.min(64, H * 0.12 - 22));
+
+export const stageTop = (H) => SHELF_Y0 + shelfCap(H) + 10 + 12;
+
 export function lumpBox(W, H, ar = 1) {
-  const base = H - tableFront(H);
   const wShare = FIT * Math.min(1, ar) + 2 * MUD; 
   
-  
   const hShare = FIT * Math.min(1, 1 / ar) + 0.06;
-  const s = Math.max(120, Math.min((W - 2 * GUTTER) / wShare, (base - HUD_BOTTOM - 24) / hShare, 820));
-  const top = base - hShare * s; 
+  const top0 = stageTop(H);
+  const bottom = H - tableFront(H); 
+  const room = bottom - top0;
+  const s = Math.max(120, Math.min((W - 2 * GUTTER) / wShare, room / hShare, 820));
+  const lumpH = hShare * s;
+  
+  const top = top0 + Math.max(0, (room - lumpH) / 2);
+  const base = top + lumpH;
   return { s, cx: W / 2, cy: base - THING_FOOT * s, base, top, lumpW: wShare * s };
 }
 
 
 
-export function shelfSlots(W, H, n, b) {
-  const y0 = HUD_BOTTOM + 8;
-  const band = b.top - 12 - y0;
+
+export function shelfSlots(W, H, n, b) { 
   const out = [];
-  if (band >= 52) {
-    
-    
-    const dockR = DOCK.x + DOCK.size + DOCK_GAP;
-    const fit = (r) => Math.min(band / r - 16, (W - 2 * GUTTER) / Math.ceil(n / r) - 8, (W - GUTTER - dockR) / Math.ceil(n / r) - 8, 140);
-    
-    
-    const best = Math.max(fit(1), fit(2), fit(3));
-    let rows = 1;
-    for (let r = 2; r <= 3; r++) if (fit(r) >= best * 0.85 && r * (fit(r) + 16) > rows * (fit(rows) + 16)) rows = r;
-    if (fit(rows) < best * 0.85) rows = [1, 2, 3].find((r) => fit(r) === best);
-    const cols = Math.ceil(n / rows);
-    const size = fit(rows);
-    const rowH = size + 16;
-    
-    const gap = Math.max(0, band - rows * rowH) / (rows + 1);
-    const rowY = (r) => y0 + gap * (r + 1) + r * rowH + size;
-    const inRowOf = (r) => Math.min(cols, n - r * cols);
-    
-    
-    let shift = 0;
-    for (let r = 0; r < rows; r++) {
-      const y = rowY(r);
-      if (y - size < DOCK.y + DOCK.size + DOCK_GAP && y + 10 > DOCK.y - DOCK_GAP) {
-        shift = Math.max(shift, dockR - (W / 2 - (inRowOf(r) * (size + 8) - 8) / 2));
-      }
-    }
-    for (let i = 0; i < n; i++) {
-      const r = Math.floor(i / cols);
-      const inRow = inRowOf(r);
-      const c = i % cols;
-      const y = rowY(r);
-      out.push({ x: W / 2 + shift + (c - (inRow - 1) / 2) * (size + 8), y, size, row: `t${r}`, rowW: inRow * (size + 8) });
-    }
-    return out;
-  }
-  const sideW = (W - b.lumpW) / 2 - 2 * GUTTER;
-  if (sideW < 72) return out;
-  const per = Math.ceil(n / 2);
+  if (n < 1) return out;
+  const cap = shelfCap(H);
+  const dockR = DOCK.x + DOCK.size + DOCK_GAP;
+  const rowW = (size) => n * (size + SLOT_GAP) - SLOT_GAP;
   
-  const yS = DOCK.y + DOCK.size + DOCK_GAP;
-  const size = Math.min(sideW, (b.base - yS) / per - 16, 170);
-  const gy = yS + (b.base - yS - per * (size + 16)) / 2;
+  const R = W - GUTTER - PLANK_LIP; 
+  let size = Math.min(cap, (W - 2 * GUTTER - 2 * PLANK_LIP + SLOT_GAP) / n - SLOT_GAP);
+  let left = W / 2 - rowW(size) / 2;
+  if (left < dockR) {
+    size = Math.min(cap, (R - dockR + SLOT_GAP) / n - SLOT_GAP);
+    left = Math.max(dockR, W / 2 - rowW(size) / 2);
+    if (left + rowW(size) > R) left = (dockR + R) / 2 - rowW(size) / 2;
+  }
+  const y = SHELF_Y0 + (cap - size) / 2 + size;
   for (let i = 0; i < n; i++) {
-    const left = i < per;
-    const j = left ? i : i - per;
-    const y = gy + j * (size + 16) + size;
-    const x = left ? GUTTER + sideW / 2 : W - GUTTER - sideW / 2;
-    out.push({ x, y, size, row: `${left ? 'l' : 'r'}${j}`, rowW: size + 16 });
+    out.push({ x: left + size / 2 + i * (size + SLOT_GAP), y, size, row: 't0', rowW: rowW(size) + 16 });
   }
   return out;
 }
