@@ -240,10 +240,22 @@ body[data-screen="shelf"] #site-dock, #site-dock:empty { display: none; }
 
 
 
+
+
+
+
 @media (max-height: 640px) {
-  #title { padding-top: max(20px, calc(env(safe-area-inset-top) + 12px)); gap: 12px; }
+  
+  #title { container-type: size; padding-top: max(76px, calc(env(safe-area-inset-top) + 64px)); gap: 12px; }
   #title .buttons { gap: 12px; }
-  #title h1 { width: min(86vw, 420px, calc((100dvh - 300px) * 1.83)); }
+  #title h1 { width: min(86vw, 420px, calc((100cqh - 270px) * 1.83)); }
+}
+
+
+@media (max-height: 640px) and (min-aspect-ratio: 4/3) {
+  #title { flex-direction: row; justify-content: center; align-items: center; gap: clamp(24px, 5vw, 64px); padding-top: max(20px, env(safe-area-inset-top)); }
+  #title .hero { display: none; }
+  #title h1 { width: min(44cqw, 420px, calc(100cqh * 1.83)); }
 }
 #title h1 img {
   display: block;
