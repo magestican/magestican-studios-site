@@ -1,0 +1,67 @@
+
+
+
+
+
+
+
+
+
+
+
+export const DOYLE_DYE = Object.freeze({
+  
+  '5a1f18': '27424f', '9c4436': '4a7a9a', b85a48: '6496b4', c9a35a: 'b4c4c8', e2c98a: 'd6e0e0',
+  
+  '151a29': '1a1c14', '222c47': '2c2f22', '2f4068': '41452f', '3a4f7d': '545a3e', '5a6f9c': '757b5a', '8a9cc0': '9da383',
+});
+
+const hex2 = (v) => v.toString(16).padStart(2, '0');
+
+
+export function dyeSheet(sheet, dye = DOYLE_DYE) {
+  const data = new Uint8Array(sheet.data);
+  for (let i = 0; i < data.length; i += 4) {
+    const to = dye[hex2(data[i]) + hex2(data[i + 1]) + hex2(data[i + 2])];
+    if (!to) continue;
+    data[i] = parseInt(to.slice(0, 2), 16);
+    data[i + 1] = parseInt(to.slice(2, 4), 16);
+    data[i + 2] = parseInt(to.slice(4, 6), 16);
+  }
+  return { ...sheet, data };
+}
+
+
+export const RUN_SPEED = 3.2;
+
+export const STILL_SPEED = 0.15;
+
+const JUMP = 1.5;
+
+export const freshGait = () => ({ x: null, z: null, phase: 0, speed: 0, deathT: 0 });
+
+
+
+
+
+export function stepPartnerGait(g, body, dt, { stride, sprintStride, deathTime }) {
+  const first = g.x === null;
+  let d = first ? 0 : Math.hypot(body.x - g.x, body.z - g.z);
+  if (d > JUMP) d = 0;
+  
+  const raw = dt > 0 ? d / dt : 0;
+  const speed = g.speed + (raw - g.speed) * Math.min(1, dt * 12);
+  const next = { x: body.x, z: body.z, phase: g.phase, speed, deathT: 0 };
+  if (body.down) {
+    next.deathT = Math.min(deathTime, g.deathT + dt);
+    next.phase = 0;
+    return { gait: next, clip: 'death', u: next.deathT / deathTime };
+  }
+  if (speed < STILL_SPEED) {
+    next.phase = 0;
+    return { gait: next, clip: 'idle', u: 0 };
+  }
+  const run = speed > RUN_SPEED;
+  next.phase = (g.phase + d / (run ? sprintStride : stride)) % 1;
+  return { gait: next, clip: run ? 'sprint' : 'walk', u: next.phase };
+}

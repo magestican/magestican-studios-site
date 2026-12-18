@@ -132,7 +132,7 @@ import { initAnalytics, trackEvent } from 'arbelo/analytics';
 
 
 
-import { CCOL, CHICKEN_H, FACE_SKIN, HALL_H, HALL_W, HCOL, LIFT_FLOORS, PCOL, WCOL, XANDER_H, clamp, hash2, hexNum } from './constants.js';
+import { CCOL, CHICKEN_H, HALL_H, HALL_W, HCOL, LIFT_FLOORS, PCOL, WCOL, XANDER_H, clamp, hash2 } from './constants.js';
 
 
 
@@ -151,6 +151,7 @@ import {
   xanderTexturedParts, XANDER_ATLAS,
 } from './player/body.js';
 import { bindSheet } from './render/textures.js';
+import { dyeSheet, freshGait, stepPartnerGait } from './coopBody.js';
 import { paintBestiary } from '../../../web-engine/horror/tools/creatureAtlas.mjs';
 import {
   creatureAtlasUvs, unmappedCreatureParts, danglingAtlasParts,
@@ -1487,44 +1488,56 @@ export function boot(canvas, hud) {
   
   
   
-  
-  
-  
-  
-  
-  
-  
+  const doyleTex = bindSheet(dyeSheet(XANDER_ATLAS.sheet), { repeat: false });
+  const partnerMat = texturedMaterial(doyleTex);
+  let partnerGait = freshGait();
   const partnerBody = (() => {
     const g = new THREE.Group();
-    const torso = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46, 1.15, 0.28),
-      new THREE.MeshBasicMaterial({ color: CHARACTERS.guest.shirt }),
-    );
-    torso.position.y = 0.95;
-    const head = new THREE.Mesh(
-      new THREE.BoxGeometry(0.24, 0.26, 0.24),
-      new THREE.MeshBasicMaterial({ color: hexNum(FACE_SKIN.SKIN_LIT) }),
-    );
-    head.position.y = 1.68;
-    const legs = new THREE.Mesh(
-      new THREE.BoxGeometry(0.34, 0.82, 0.24),
-      new THREE.MeshBasicMaterial({ color: 0x3a3f36 }),
-    );
-    legs.position.y = 0.41;
+    const tilt = new THREE.Group();
+    const body = new THREE.Mesh(xGeo, partnerMat);
     
-    
-    
-    
-    for (const part of [torso, head, legs]) {
-      litMover(part, (out) => (look
-        ? look.lightAt(out, g.position.x, 1.0, g.position.z)
-        : out.set(1, 1, 1)));
-    }
-    g.add(torso, head, legs);
+    litMover(body, (out) => (look ? look.lightAt(out, g.position.x, 1.0, g.position.z) : out.set(1, 1, 1)));
+    body.rotation.x = -Math.PI / 2;   
+    body.rotation.z = -Math.PI / 2;
+    const nape = new THREE.Group();
+    nape.position.copy(headMid);
+    const skull = new THREE.Mesh(headGeo, faceMat);
+    litMover(skull, (out) => (look ? look.lightAt(out, g.position.x, 1.6, g.position.z) : out.set(1, 1, 1)));
+    nape.add(skull);
+    body.add(nape);
+    tilt.add(body);
+    const blob = makeBlob(1, 0.4);
+    blob.scale.setScalar(0.42);
+    blob.position.y = 0.02;
+    g.add(tilt, blob);
     g.visible = false;
+    g.userData = { tilt, body, nape };
     scene.add(g);
     return g;
   })();
+
+  
+  function posePartner(at, down, dt) {
+    const { tilt, body, nape } = partnerBody.userData;
+    const r = stepPartnerGait(partnerGait, { x: at.x, z: at.z, down }, dt,
+      { stride: STRIDE, sprintStride: SPRINT_STRIDE, deathTime: DEATH_TIME });
+    partnerGait = r.gait;
+    const set = { idle: idleGeo, walk: walkGeo, sprint: sprintGeo, death: deathGeo }[r.clip];
+    const f = Math.min(set.length - 1, Math.floor(r.u * set.length));
+    if (body.geometry !== set[f]) body.geometry = set[f];
+    const pose = r.clip === 'death' ? deathPose(r.u)
+      : (r.clip === 'idle' ? standPose(0) : walkPose(r.u, r.clip));
+    nape.position.z = headMid.z - (pose.drop || 0) * XANDER_H;
+    tilt.rotation.x = r.clip === 'death' ? deathFall(r.u) : ({ walk: 0.05, sprint: 0.16 }[r.clip] || 0);
+    partnerBody.position.set(at.x, 0, at.z);
+    
+    partnerBody.rotation.y = -(at.yaw || 0);
+    
+    
+    const guest = !!coopNet.guest;
+    bodyMat.uniforms.uMap.value = guest ? doyleTex : atlasTex;
+    partnerMat.uniforms.uMap.value = guest ? atlasTex : doyleTex;
+  }
 
   
 
@@ -1601,7 +1614,14 @@ export function boot(canvas, hud) {
     const seats = coopNet.seatBodies();
     if (seats.length < 2) return null;
     const halfH = Math.max(1, Math.floor(((canvas.height || 540) - SPLIT.gutter) / 2));
-    const opts = { aspect: (canvas.width || 960) / halfH, mobile: navigator.maxTouchPoints > 1 || touch.active };
+    const opts = {
+      aspect: (canvas.width || 960) / halfH,
+      mobile: navigator.maxTouchPoints > 1 || touch.active,
+      
+      
+      
+      shutBay: !liftCar || liftCar.kind !== 'arrival',
+    };
     const placeFor = (body, state) => {
       const p = { x: body.x, z: body.z, yaw: body.yaw || 0, vx: 0, vz: 0 };
       const st = state || createCameraState(deck, p, 'auto', opts);
@@ -3753,11 +3773,9 @@ export function boot(canvas, hud) {
       const pb = coopNet && coopNet.active ? coopNet.partnerBody() : null;
       partnerBody.visible = !!pb;
       if (pb) {
-        partnerBody.position.set(pb.x, 0, pb.z);
-        
-        
-        partnerBody.rotation.y = -(pb.yaw || 0);
-      }
+        const mate = coopNet.seatBodies(nowMs).find((b) => !b.mine);
+        posePartner(pb, !!(mate && (mate.down || mate.body.state === 'dead')), dt);
+      } else partnerGait = freshGait();
     }
 
     
@@ -7679,7 +7697,9 @@ export function boot(canvas, hud) {
       
       
       
-      const lensInCar = !!camEye && !!deck && cellAt(deck, camEye.x, camEye.z)?.kind === 'bay';
+      const lensInCar = !!camEye && !!deck && (cellAt(deck, camEye.x, camEye.z)?.kind === 'bay'
+        
+        || (!!coopCamState && cellAt(deck, coopCamera.position.x, coopCamera.position.z)?.kind === 'bay'));
       const away = toCar > LIFT.clearRadius && (!lensInCar || toCar > LIFT.clearRadius + 6);
       ride = stepLift(ride, dt, { near, inside: coopInside, away });
       
