@@ -118,6 +118,17 @@ export const aspectOf = (view) => (view.h > 0 ? view.w / view.h : 1);
 
 
 
+export const lensAspect = (aspect) => (aspect <= 16 / 9 ? aspect : Math.max(16 / 9, aspect * 0.6));
+
+
+
+
+
+
+
+
+
+
 
 let splitFrame = 0;
 

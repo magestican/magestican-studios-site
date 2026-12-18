@@ -189,7 +189,7 @@ import { stepBeats } from './world/beatsRuntime.js';
 
 import { createCoopRuntime } from './coopRuntime.js';
 import { COOP, CHARACTERS } from '../../../web-engine/horror/coop.js';
-import { renderSplit, createSplitHud, coopNotes, onGlass, SPLIT } from './render/splitScreen.js';
+import { renderSplit, createSplitHud, coopNotes, lensAspect, onGlass, SPLIT } from './render/splitScreen.js';
 import { mountLiveBadge } from '../../shared/ui/liveBadge.js';
 import { LIVE_PATH } from '../../../web-engine/net/presence.js';
 import { bootClickStarts, bootKeyStarts } from './menu/menuNav.js';
@@ -1615,7 +1615,7 @@ export function boot(canvas, hud) {
     if (seats.length < 2) return null;
     const halfH = Math.max(1, Math.floor(((canvas.height || 540) - SPLIT.gutter) / 2));
     const opts = {
-      aspect: (canvas.width || 960) / halfH,
+      aspect: lensAspect((canvas.width || 960) / halfH),
       mobile: navigator.maxTouchPoints > 1 || touch.active,
       
       
@@ -5830,7 +5830,7 @@ export function boot(canvas, hud) {
       
       
       back: camBack,
-      aspect: camera.aspect,
+      aspect: splitOn ? lensAspect(camera.aspect) : camera.aspect,
       
       
       
