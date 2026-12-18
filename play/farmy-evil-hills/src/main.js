@@ -410,6 +410,8 @@ export function boot(canvas, hud) {
     get setRidePhase() { return setRidePhase; },
     get insideCarAt() { return insideCarAt; },
     get placePlayerAt() { return placePlayerAt; },
+    
+    get canStand() { return (x, z) => !!deck && insideLevel(deck, x, z, 0.4); },
     get onCoopStatus() { return paintCoopStatus; },
     get coopNet() { return coopNet; },
     get twoBody() { return twoBody; },
@@ -8396,6 +8398,12 @@ function wireCoopMenu(api, go) {
   };
   el('coopGo')?.addEventListener('click', doJoin);
   el('coopCode')?.addEventListener('keydown', (e) => { if (e.code === 'Enter') doJoin(); });
+  
+  el('friendBtn')?.addEventListener('click', () => {
+    if (el('bootMore')) el('bootMore').open = true;
+    el('coop')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el('hostBtn')?.focus({ preventScroll: true });
+  });
   el('localBtn')?.addEventListener('click', () => {
     const c = coop();
     if (!c) return;
@@ -8426,7 +8434,9 @@ function joinFromUrl() {
   try {
     const u = new URL(globalThis.location.href);
     const v = u.searchParams.get('join');
-    return v && /^[A-Za-z-]{3,20}$/.test(v) ? v : null;
+    
+    
+    return v && /^[A-Za-z0-9-]{3,20}$/.test(v) ? v : null;
   } catch { return null; }
 }
 
@@ -8763,7 +8773,10 @@ function start() {
         
         
         
-        if (!bootClickStarts(!!(e.target && e.target.closest && e.target.closest('#bootMore')))) return;
+        
+        
+        
+        if (!bootClickStarts(!!(e.target && e.target.closest && e.target.closest('#bootMore, #bootBtns button')))) return;
         go();
       });
       

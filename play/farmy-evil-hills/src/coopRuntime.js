@@ -62,6 +62,9 @@ import { spokenFehCode } from '../../../web-engine/horror/coopCode.js';
 
 export const LATCH_GRACE_MS = 800;
 
+
+export const HELLO_EVERY_MS = 1000;
+
 const factsOf = (b, i) => ({
   kind: b.kind,
   x: b.x,
@@ -101,6 +104,8 @@ export function createCoopRuntime(ctx) {
   
   let holdE = false;
   let pressesE = 0;
+  
+  let nextHello = 0;
 
   const meId = () => session?.id ?? null;
   const coop = () => session?.coop ?? null;
@@ -210,6 +215,26 @@ export function createCoopRuntime(ctx) {
     if (placedFor === c.level) return;
     const start = ctx.deck?.start;
     if (!start) return;
+    
+    
+    
+    if (mode === 'guest') {
+      const pid = partnerId();
+      const pb = pid ? session.bodyAt(pid, lastNow) : null;
+      if (!pb) return;
+      const far = Math.hypot(pb.x - start.x, pb.z - start.z) > 4;
+      if (far) {
+        placedFor = c.level;
+        const yaw = pb.yaw ?? 0;
+        const cx = Math.cos(yaw); const cz = Math.sin(yaw);
+        const g = COOP.spawnGap;
+        const spots = [[g * cx, g * cz], [-g * cx, -g * cz], [Math.sin(yaw) * g, -Math.cos(yaw) * g], [0, 0]];
+        const ok = ctx.canStand || (() => true);
+        const [dx, dz] = spots.find(([sx, sz]) => ok(pb.x + sx, pb.z + sz)) || [0, 0];
+        if (ctx.placePlayerAt) ctx.placePlayerAt({ x: pb.x + dx, z: pb.z + dz, yaw });
+        return;
+      }
+    }
     placedFor = c.level;
     const mine = api.spawn({ x: start.x, z: start.z, yaw: 0 });
     if (mine && ctx.placePlayerAt) ctx.placePlayerAt(mine);
@@ -613,6 +638,16 @@ export function createCoopRuntime(ctx) {
       session.step(dt, nowMs, api.watching ? { holdE, presses: pressesE }
         : { body, holdE, presses: pressesE });
       pressesE = 0;
+      
+      
+      
+      
+      
+      if ((mode === 'guest' || (mode === 'watch' && wants === 'seat')) && !session.seated && nowMs >= nextHello) {
+        nextHello = nowMs + HELLO_EVERY_MS;
+        session.join();
+      }
+      if (mode === 'guest' && session.seated) placeForDeck();
       
       
       

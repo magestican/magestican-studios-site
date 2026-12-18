@@ -114,7 +114,11 @@ export const PHASES = Object.freeze(['lobby', 'deck', 'lift', 'over']);
 
 
 
-export const SEATING_PHASES = Object.freeze(['lobby', 'lift']);
+
+
+
+
+export const SEATING_PHASES = Object.freeze(['lobby', 'deck', 'lift']);
 
 
 
