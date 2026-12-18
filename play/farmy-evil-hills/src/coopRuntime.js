@@ -40,7 +40,7 @@ import {
   spawnFor, directorBudget, creatureDamageFor, CHARACTERS,
 } from '../../../web-engine/horror/coop.js';
 import { createCoopSession, createLoopback } from '../../../web-engine/horror/coopSession.js';
-import { bodyAt, pickTarget, stateName } from '../../../web-engine/horror/coopWire.js';
+import { bodyAt, pickTarget, creatureFromCre } from '../../../web-engine/horror/coopWire.js';
 import { resolveHit, applyDamage, statusOf } from '../../../web-engine/horror/dismemberment.js';
 import { WEAPONS } from '../../../web-engine/horror/weapons.js';
 import { createNet, fehPresence, joinCodeInUrl, forgetRoomCode } from './net.js';
@@ -404,8 +404,7 @@ export function createCoopRuntime(ctx) {
     
     if (msg && msg.t === 'cre' && mode !== 'host') {
       stats.creSeen += 1;
-      adoptCreature({ i: msg.i, kind: msg.k, x: (msg.p?.[0] ?? 0) / 100, z: (msg.p?.[1] ?? 0) / 100,
-        alive: !!msg.alive, latched: msg.latched ?? null, state: stateName(msg.s), severed: msg.d || [] });
+      adoptCreature(creatureFromCre(msg));
     }
     session.receive(msg, from);
   }

@@ -329,14 +329,18 @@ export function creatureFacts(c, i) {
 }
 
 
+
+
+
+
+
+export const creatureFromCre = (msg) => ({ ...creatureFacts(msg, msg.i), x: msg.p?.[0] ?? 0, z: msg.p?.[1] ?? 0 });
+
+
 export function applyCreatures(world, msg) {
   if (msg?.t !== MSG.CRE || !Number.isInteger(msg.i) || msg.i < 0) return world;
   const creatures = world.creatures.slice();
-  creatures[msg.i] = {
-    ...creatureFacts(msg, msg.i),
-    x: msg.p?.[0] ?? 0,
-    z: msg.p?.[1] ?? 0,
-  };
+  creatures[msg.i] = creatureFromCre(msg);
   return { ...world, creatures };
 }
 
