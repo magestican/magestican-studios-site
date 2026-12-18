@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { bossLevel, createBossFight, pillars, ARENA } from '../../../../web-engine/horror/boss.js';
 import { LIFT, OFF_RECT } from '../../../../web-engine/horror/lift.js';
+import { CAR_CELL, CALL_PANEL, callPanelAt } from './liftCar.js';
 import { buildLevel, pointBehind, progressAt, routePointAt, corners } from '../../../../web-engine/horror/level.js';
 import { WEAPONS } from '../../../../web-engine/horror/weapons.js';
 import {
@@ -563,7 +564,7 @@ export function buildWorld(ctx, seed) {
     base: 0x7a8a80, seams: true, rivets: true, mud: 2, blood: 3, hay: 0,
   }));
   const put = (w, h, tile, fn) => {
-    const m = panel(w, h, tile, { mat: carMat, apply: fn });
+    const m = panel(w, h, tile, { mat: carMat, cell: CAR_CELL, apply: fn });
     m.geometry.attributes.aColor.array.fill(0.72);
     ctx.liftGroup.add(m);
     return m;
@@ -585,6 +586,7 @@ export function buildWorld(ctx, seed) {
   ctx.liftDoors = [-1, 1].map((side) => {
     const d = panel(cw / 2, ch, 1.6, {
       mat: doorMat,
+      cell: CAR_CELL,
       apply: (m) => { m.position.set(cx + side * cw / 4, ch / 2, cz - cd / 2); },
     });
     d.geometry.attributes.aColor.array.fill(0.72);
@@ -613,17 +615,29 @@ export function buildWorld(ctx, seed) {
 
   
   
-  const call = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.26).toNonIndexed(), ctx.mat);
+  
+  const call = new THREE.Group();
   {
-    const n = call.geometry.attributes.position.count;
-    const col = new Float32Array(n * 3);
-    const c = new THREE.Color(0x7dffc4);
-    for (let i = 0; i < n; i += 1) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-    call.geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
-    call.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(n * 2).fill(0), 2));
-    call.geometry.computeVertexNormals();
+    const at = callPanelAt(cw);
+    call.position.set(at.x, at.y, at.z);
+    const front = -CALL_PANEL.d / 2;
+    const plate = new THREE.Mesh(boxGeo(CALL_PANEL.w, CALL_PANEL.h, CALL_PANEL.d, 0.6), carMat);
+    const recess = (w, h, y) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.012).toNonIndexed(), ctx.mat);
+      ctx.paintGeo(m.geometry, 0x161a17);
+      m.position.set(0, y, front - 0.006);
+      return m;
+    };
+    
+    const lit = new THREE.MeshBasicMaterial({ color: 0x7dffc4 });
+    const button = new THREE.Mesh(new THREE.CylinderGeometry(CALL_PANEL.button, CALL_PANEL.button, 0.02, 10), lit);
+    button.rotation.x = Math.PI / 2;
+    button.position.set(0, -0.055, front - 0.02);
+    const arrow = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.006, 3), lit);
+    arrow.rotation.x = Math.PI / 2;
+    arrow.position.set(0, 0.075, front - 0.014);
+    call.add(plate, recess(0.074, 0.09, -0.055), recess(0.074, 0.08, 0.075), button, arrow);
   }
-  call.position.set(cx + cw / 2 - 0.05, 1.35, cz - cd / 2 - 0.06);
   ctx.liftGroup.add(call);
   ctx.lift = call;
 }

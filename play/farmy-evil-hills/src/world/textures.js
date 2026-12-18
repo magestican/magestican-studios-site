@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { KEY_DIR, FILL_DIR } from '../../../../web-engine/ps1/ps1Shader.mjs';
 import { PS1_SNAP } from '../../../shared/ps1Render/ps1Material.js';
 import { hash2 } from '../constants.js';
+import { cellsAlong } from './liftCar.js';
 import { lookShaders, lookUniforms, registerLookMaterial } from '../render/materials.js';
 
 
@@ -178,8 +179,9 @@ export function texturedMaterial(map, { side = THREE.FrontSide } = {}) {
 
 
 export function panel(w, h, tile, place) {
-  const sw = Math.max(1, Math.round(w / 2.5));
-  const sh = Math.max(1, Math.round(h / 2.5));
+  
+  const sw = place.cell ? cellsAlong(w, place.cell) : Math.max(1, Math.round(w / 2.5));
+  const sh = place.cell ? cellsAlong(h, place.cell) : Math.max(1, Math.round(h / 2.5));
   const g = new THREE.PlaneGeometry(w, h, sw, sh);
   const n = g.attributes.position.count;
   const uv = g.attributes.uv.array;
