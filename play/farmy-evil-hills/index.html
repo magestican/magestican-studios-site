@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="1693c560-20261218T073719Z">
+<meta name="build" content="95324841-20261218T074950Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -120,7 +120,7 @@
     top: auto; bottom: auto; max-width: 100%; }
   
 
-  #msg:empty, #vox:empty, #hint:empty { display: none; }
+  #msg:empty, #vox:empty, #hint:empty, #coopNote:empty { display: none; }
   
 
 
@@ -238,6 +238,8 @@
 
 
   #msg { text-align: center; max-width: 80vw; text-shadow: 0 2px 6px #000; }
+  #coopNote { text-align: center; max-width: 92vw; color: #ffc966; font-weight: 700;
+    font-size: 13px; letter-spacing: .06em; text-shadow: 0 2px 6px #000; }
 
   
 
@@ -766,36 +768,46 @@
 
 
 
-  body.coopSplit #bar { bottom: 50%; height: 92px; }
+  body.coopSplit #bar { bottom: 50%; }
   body.coopSplit #retic { top: 25%; }
   
 
 
 
 
+
+
+
+  body.coopSplit #lanes { bottom: calc(50% + var(--barH)); gap: 5px; }
   
 
 
 
-
-
-
-
-  body.coopSplit #vox, body.coopSplit #hint, body.coopSplit #msg {
-    bottom: calc(50% + 140px) !important; top: auto !important; }
+  body.coopSplit { --padSize: clamp(80px, 14vh, 130px); }
+  body.coopSplit #qte .verb { font-size: 20px; line-height: 1.2; }
+  body.coopSplit #qte .how { font-size: 11px; margin-top: 2px; }
+  body.coopSplit #qtePad { margin-top: 6px; }
+  body.coopSplit #qteTrack { height: 7px; margin-top: 6px; }
+  body.coopSplit #qteBtn { margin-top: 8px; padding: 10px 24px; }
   
 
 
+  @media (max-height: 720px) {
+    body.coopSplit.struggling #msg, body.coopSplit.struggling #vox,
+    body.coopSplit.struggling #coopNote { display: none !important; }
+  }
+  
 
+  @media (max-height: 480px) {
+    body.coopSplit #qte[data-icon="dial"], body.coopSplit #qte[data-icon="cross"] {
+      position: relative; box-sizing: border-box; min-height: var(--padSize);
+      padding: 10px 0 0 calc(var(--padSize) + 22px); }
+    body.coopSplit #qte #qtePad { position: absolute; left: 0; top: 0; margin: 0; }
+  }
+  
 
-
-
-  body.coopSplit #qte { top: 17%; }
-  body.coopSplit #qtePad { width: 96px; height: 96px; }
-  body.coopSplit #qte .verb { font-size: 20px; }
-  body.coopSplit #qte .how { font-size: 10px; }
-  body.coopSplit #qteTrack { width: 180px; }
-  body.coopSplit #qteBtn { padding: 5px 12px; font-size: 12px; }
+  body.coopSplit #hurt, body.coopSplit #lowHp, body.coopSplit #haze,
+  body.coopSplit #flash { bottom: 50%; }
   
 
 
@@ -803,7 +815,8 @@
 
   body.coopWatch #bar, body.coopWatch #qte, body.coopWatch #over,
   body.coopWatch #retic, body.coopWatch #hint, body.coopWatch #vox,
-  body.coopWatch #touch, body.coopWatch #hurt, body.coopWatch #msg {
+  body.coopWatch #touch, body.coopWatch #hurt, body.coopWatch #msg,
+  body.coopWatch #coopNote {
     display: none !important; }
   
 
@@ -1093,6 +1106,9 @@
     <div id="qteTrack"><div id="qteFill"></div></div>
     <div id="qteBtn">MASH</div>
   </div>
+  
+
+  <div class="hud" id="coopNote"></div>
   <div class="hud" id="msg"></div>
   
 
@@ -1353,9 +1369,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=1693c560-20261218T073719Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=95324841-20261218T074950Z"></script>
 
-<script type="module" src="./src/main.js?v=1693c560-20261218T073719Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=1693c560-20261218T073719Z"></script>
+<script type="module" src="./src/main.js?v=95324841-20261218T074950Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=95324841-20261218T074950Z"></script>
 </body>
 </html>

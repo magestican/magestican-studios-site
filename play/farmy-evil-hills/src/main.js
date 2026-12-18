@@ -189,7 +189,7 @@ import { stepBeats } from './world/beatsRuntime.js';
 
 import { createCoopRuntime } from './coopRuntime.js';
 import { COOP, CHARACTERS } from '../../../web-engine/horror/coop.js';
-import { renderSplit, createSplitHud, SPLIT } from './render/splitScreen.js';
+import { renderSplit, createSplitHud, coopNotes, onGlass, SPLIT } from './render/splitScreen.js';
 import { mountLiveBadge } from '../../shared/ui/liveBadge.js';
 import { LIVE_PATH } from '../../../web-engine/net/presence.js';
 import { bootClickStarts, bootKeyStarts } from './menu/menuNav.js';
@@ -1438,7 +1438,7 @@ export function boot(canvas, hud) {
     
     
     endStruggleWith();
-    hud.msg('DOWN - hold on');
+    hud.msg('YOU ARE DOWN');
   }
   function getUp(hp) {
     coopDownT = 0;
@@ -1649,18 +1649,16 @@ export function boot(canvas, hud) {
     coopHud.setMode(!on ? 'off' : (coopNet.watching ? 'watch' : 'split'));
     if (!on) return;
     const other = coopNet.watching ? seats[1] : seats.find((s) => !s.mine);
-    const rp = coopNet.revivePrompt;
-    let note = '';
-    if (other && other.down) {
-      note = rp ? `REVIVING ${Math.round((rp.progress || 0) * 100)}%` : 'DOWN - hold E within 1.2 m';
-    } else if (coopDownT > 0) {
-      note = `YOU ARE DOWN - ${Math.ceil(coopDownT)}s`;
-    }
+    const notes = coopNotes({
+      partnerDown: !!(other && other.down), downFor: coopDownT,
+      revive: coopNet.revivePrompt, touch: navigator.maxTouchPoints > 0,
+    });
     coopHud.paint({
       name: other ? (other.seat === 'host' ? CHARACTERS.host.name : CHARACTERS.guest.name) : 'PARTNER',
       health: other?.body?.hp ?? 0,
       present: !!other,
-      note,
+      note: notes.strip,
+      mine: coopNet.watching ? '' : notes.mine,
     });
   }
 
@@ -2037,7 +2035,13 @@ export function boot(canvas, hud) {
       useBtn.addEventListener('touchstart', (e) => {
         e.preventDefault();
         dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', key: 'e' }));
+        lastInput = 'touch'; 
       }, { passive: false });
+      
+      
+      for (const up of ['touchend', 'touchcancel']) {
+        useBtn.addEventListener(up, () => dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', key: 'e' })));
+      }
     }
     
     
@@ -2385,7 +2389,9 @@ export function boot(canvas, hud) {
   let hintShown = true;
   
   
-  let lastInput = 'key';
+  
+  
+  let lastInput = matchMedia('(pointer: coarse)').matches ? 'touch' : 'key';
   let lastMoved = 0;
   
   
@@ -2561,6 +2567,8 @@ export function boot(canvas, hud) {
   applyAccess();
   const tmpV = new THREE.Vector3();
   const reticEl = document.getElementById('retic');
+  
+  let splitOn = false;
   const hurtEl = document.getElementById('hurt');
   const gradeEl = document.getElementById('grade');
   
@@ -7325,11 +7333,11 @@ export function boot(canvas, hud) {
         const th = bodyHeightOf(target.kind);
         const ay = (aimLowNow ? legAimHeight(target.kind) : centreMassHeight(target.kind)) * th;
         tmpV.set(target.x, ay, target.z).project(camera);
-        const on = tmpV.z < 1;
-        reticEl.style.opacity = on ? '0.92' : '0';
-        if (on) {
-          reticEl.style.left = `${(tmpV.x * 0.5 + 0.5) * 100}%`;
-          reticEl.style.top = `${(-tmpV.y * 0.5 + 0.5) * 100}%`;
+        const at = onGlass(tmpV, splitOn);
+        reticEl.style.opacity = at ? '0.92' : '0';
+        if (at) {
+          reticEl.style.left = `${at.left}%`;
+          reticEl.style.top = `${at.top}%`;
         }
       } else {
         reticEl.style.opacity = '0';
@@ -7954,6 +7962,14 @@ export function boot(canvas, hud) {
     
     
     const splitCams = coopCameraList(dt);
+    
+    
+    
+    if (splitOn && !splitCams) {
+      camera.aspect = canvas.width / canvas.height;
+      camera.updateProjectionMatrix();
+    }
+    splitOn = !!splitCams;
     if (splitCams) renderSplit({ renderer, scene, cameras: splitCams, width: canvas.width, height: canvas.height });
     else renderer.render(scene, camera);
     if (coopHud) paintCoopHud();

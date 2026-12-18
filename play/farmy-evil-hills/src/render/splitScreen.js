@@ -90,6 +90,23 @@ export function splitViewports(width, height, count = 2, gutter = SPLIT.gutter) 
 }
 
 
+
+
+
+
+
+
+
+
+export function onGlass(ndc, split = false) {
+  const left = (ndc.x * 0.5 + 0.5) * 100;
+  const top = (-ndc.y * 0.5 + 0.5) * 100;
+  if (ndc.z >= 1) return null;
+  if (!split) return { left, top };
+  return top < 0 || top > 100 ? null : { left, top: top / 2 };
+}
+
+
 export const aspectOf = (view) => (view.h > 0 ? view.w / view.h : 1);
 
 
@@ -148,6 +165,22 @@ export function renderSplit({
 
 
 
+export function coopNotes({ partnerDown = false, downFor = 0, revive = null, touch = false } = {}) {
+  const strip = partnerDown ? 'DOWN' : '';
+  if (downFor > 0) return { strip, mine: `YOUR PARTNER CAN REVIVE YOU - ${Math.ceil(downFor)}s` };
+  if (!partnerDown) return { strip, mine: '' };
+  if (revive) return { strip, mine: `REVIVING ${Math.round((revive.progress || 0) * 100)}%` };
+  return { strip, mine: `PARTNER DOWN - STAND CLOSE, HOLD ${touch ? 'USE' : 'E'}` };
+}
+
+
+
+
+
+
+
+
+
 
 
 
@@ -188,6 +221,9 @@ export function createSplitHud(doc = globalThis.document) {
   const who = root.querySelector('.coop-who');
   const hp = root.querySelector('.coop-hp');
   const state = root.querySelector('.coop-state');
+  
+  const mine = doc.getElementById('coopNote');
+  const setMine = (text) => { if (mine && mine.textContent !== text) mine.textContent = text; };
 
   return {
     root,
@@ -197,6 +233,7 @@ export function createSplitHud(doc = globalThis.document) {
       const on = mode === 'split' || mode === 'watch';
       root.style.display = on ? 'flex' : 'none';
       banner.style.display = mode === 'watch' ? 'block' : 'none';
+      if (mode !== 'split') setMine('');
       const body = doc.body;
       if (!body) return;
       body.classList.toggle('coopSplit', on);
@@ -215,8 +252,10 @@ export function createSplitHud(doc = globalThis.document) {
       const health = Math.max(0, Math.round(s.health ?? 0));
       hp.textContent = s.present === false ? 'NOT CONNECTED' : `HP ${health}`;
       state.textContent = s.note || '';
+      setMine(s.mine || '');
     },
     destroy() {
+      setMine('');
       root.remove();
       banner.remove();
       doc.body?.classList.remove('coopSplit');
