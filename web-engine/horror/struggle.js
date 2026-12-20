@@ -503,6 +503,13 @@ export const VERB_FOR = Object.freeze({
 
 export function promptFor(verb, lastInput = 'touch') {
   const key = lastInput === 'key';
+  
+  
+  if (lastInput === 'pad') {
+    if (verb === 'mash') return { icon: 'mash', text: 'PRESS A / B FAST' };
+    if (verb === 'circle') return { icon: 'dial', text: 'ROLL A STICK' };
+    return { icon: 'cross', text: 'FLICK A STICK CORNER TO CORNER, TWICE' };
+  }
   if (verb === 'mash') return { icon: 'mash', text: key ? 'ALTERNATE A / D' : 'TAP' };
   if (verb === 'circle') return { icon: 'dial', text: key ? 'W - D - S - A' : 'CIRCLE, ONE WAY' };
   return { icon: 'cross', text: key ? 'Q - C  then  E - Z' : 'SLASH TWICE, CROSSWISE' };

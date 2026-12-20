@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="a86571be-20261218T082859Z">
+<meta name="build" content="40b30d24-20261220T063858Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -129,6 +129,8 @@
 
   #hint { transition: opacity 2.5s linear; }
   body.taught #hint { display: none; }
+  
+  body.taught.reloadCall #hint, body.reloadCall #hint { display: block; opacity: .9; color: #ffd27a; }
 
   .hud { position: absolute; pointer-events: none; }
   #vitals { left: 14px; top: 14px; width: 190px; }
@@ -1117,6 +1119,7 @@
     opacity:.45;white-space:nowrap;text-shadow:0 1px 4px #000">
     <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp;&middot;&nbsp;
     <kbd>SHIFT</kbd> run &nbsp;&middot;&nbsp; <b>click</b> fire &nbsp;&middot;&nbsp;
+    <kbd>R</kbd> reload &nbsp;&middot;&nbsp;
     <kbd>Q</kbd> aim low &nbsp;&middot;&nbsp; <kbd>E</kbd> use &nbsp;&middot;&nbsp;
     <kbd>ESC</kbd> menu
   </div>
@@ -1369,9 +1372,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=a86571be-20261218T082859Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=40b30d24-20261220T063858Z"></script>
 
-<script type="module" src="./src/main.js?v=a86571be-20261218T082859Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=a86571be-20261218T082859Z"></script>
+<script type="module" src="./src/main.js?v=40b30d24-20261220T063858Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=40b30d24-20261220T063858Z"></script>
 </body>
 </html>

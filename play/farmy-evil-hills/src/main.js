@@ -196,6 +196,10 @@ import { bootClickStarts, bootKeyStarts } from './menu/menuNav.js';
 import { installMenuInput } from './menu/menuInput.js';
 
 
+import { stepPad } from './player/padPlay.js';
+import { emptyTrigger, wantsReload, hintFor, fireLabel, reloadCall, lockerHint } from './hud/controlHints.js';
+
+
 
 
 
@@ -1794,6 +1798,9 @@ export function boot(canvas, hud) {
   
   
   let aimLowToggle = false;
+  
+  let padState = null;
+  let padEv = null;
   let aimLowNow = false;
   const trigger = createTrigger();
   
@@ -1821,6 +1828,20 @@ export function boot(canvas, hud) {
   };
   const pullTrigger = () => { fireHeld = true; pressTrigger(trigger); fireStats.clicks += 1; };
   const letGo = () => { fireHeld = false; releaseTrigger(trigger); };
+  
+  
+  const doReload = () => {
+    if (player.dead || player.struggle) return false;
+    if (startReload(player.weapon)) {
+      sfxSheet.play('settle', { gain: 0.55, rate: 0.85 });
+      hud.msg('RELOADING');
+      actCardT = 1.2;
+      return true;
+    }
+    if (player.weapon.spec.ammoPerShot === 0) { hud.msg('THE PROD RUNS OFF THE SUIT'); actCardT = 2; }
+    else if (player.weapon.reserve <= 0) { hud.msg('NO BOLTS'); actCardT = 2; }
+    return false;
+  };
   addEventListener('keydown', (e) => {
     lastInput = 'key';
     
@@ -1832,24 +1853,10 @@ export function boot(canvas, hud) {
     
     
     if (e.code === 'KeyR' && !e.repeat) {
-      if (player.dead || player.struggle) {
-        
-        
-        
-        
-      } else if (startReload(player.weapon)) {
-        sfxSheet.play('settle', { gain: 0.55, rate: 0.85 });
-      } else if (player.weapon.spec.ammoPerShot === 0) {
-        hud.msg('THE PROD RUNS OFF THE SUIT');
-        actCardT = 2;
-      } else if (player.weapon.reserve <= 0) {
-        
-        
-        
-        
-        hud.msg('NO BOLTS');
-        actCardT = 2;
-      }
+      
+      
+      
+      doReload();
       return;
     }
     
@@ -3835,6 +3842,39 @@ export function boot(canvas, hud) {
     const watching = !!(coopNet && coopNet.watching);
     if (watching) { player.vitals.health = MAX_HEALTH; player.struggle = null; player.latchedBy = null; }
 
+    
+    
+    
+    padEv = null;
+    {
+      const gp = navigator.getGamepads ? [...navigator.getGamepads()].find((g) => g && g.connected) : null;
+      
+      const cardOpen = (gp || padState?.held) && ['boot', 'over', 'pause']
+        .some((id) => { const c = document.getElementById(id); return !!c && getComputedStyle(c).display !== 'none'; });
+      if ((gp || padState?.held) && !cardOpen && !watching) {
+        const r = stepPad(padState, gp, wallDt, { struggling: !!player.struggle, verb: player.struggle?.verb });
+        padState = r.state;
+        padEv = r.ev;
+        if (padEv.active) lastInput = 'pad';
+        if (padEv.fireDown) pullTrigger();
+        if (padEv.fireUp) letGo();
+        if (padEv.reload) doReload();
+        
+        
+        if (padEv.useDown) { dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', key: 'e' })); lastInput = 'pad'; }
+        if (padEv.useUp) dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', key: 'e' }));
+        if (player.struggle && !player.struggle.done) {
+          for (let i = 0; i < padEv.mash; i++) player.struggle.press('tap');
+          if (padEv.point) player.struggle.point(padEv.point.x, padEv.point.y);
+          if (padEv.stroke) {
+            player.struggle.point(padEv.stroke.from.x, padEv.stroke.from.y);
+            player.struggle.point(padEv.stroke.to.x, padEv.stroke.to.y);
+            player.struggle.release();
+          } else if (padEv.release) player.struggle.release();
+        }
+      }
+    }
+
     lastMoved = 0;
     groundNow = 0;
     camVel = { x: 0, z: 0 };
@@ -3843,7 +3883,8 @@ export function boot(canvas, hud) {
       
       
       
-      const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight') || (touch.active && touch.fwd > 0.75);
+      const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight') || (touch.active && touch.fwd > 0.75)
+        || !!padEv?.run;
       sprintNow = sprint;
       let fwd = 0;
       if (keys.has('KeyW') || keys.has('ArrowUp')) fwd += 1;
@@ -3852,6 +3893,8 @@ export function boot(canvas, hud) {
       if (keys.has('KeyA') || keys.has('ArrowLeft')) strafe -= 1;
       if (keys.has('KeyD') || keys.has('ArrowRight')) strafe += 1;
       if (touch.active) { fwd = touch.fwd; strafe = touch.turn; }
+      
+      if (padEv?.move) { fwd = padEv.move.fwd; strafe = padEv.move.strafe; }
       
       if (player.struggle) strafe = 0;
 
@@ -4297,7 +4340,7 @@ export function boot(canvas, hud) {
         actCardT = 1.6;
       }
     }
-    aimLowNow = aimLow || aimLowToggle || keys.has('ControlLeft') || keys.has('KeyQ');
+    aimLowNow = aimLow || aimLowToggle || keys.has('ControlLeft') || keys.has('KeyQ') || !!padEv?.aimLow;
     
     
     
@@ -4310,7 +4353,13 @@ export function boot(canvas, hud) {
     
     
     
-    if (mayFire && !canFire(player.weapon) && player.weapon.ammo <= 0) {
+    
+    
+    
+    if (mayFire && emptyTrigger(player.weapon) === 'reload') {
+      dropClicks(trigger);
+      doReload();
+    } else if (mayFire && !canFire(player.weapon) && player.weapon.ammo <= 0) {
       if (fireT > 1 / (player.weapon.spec?.fireRate ?? 1.6)) { dryClickSfx(); fireT = 0; }
     }
     
@@ -7475,9 +7524,21 @@ export function boot(canvas, hud) {
     if (hint) {
       
       
-      hint.style.display = (nearLocker || hidden) ? 'block' : (hintShown ? 'block' : 'none');
-      if (nearLocker || hidden) hint.innerHTML = hidden ? '<kbd>E</kbd> come out' : '<kbd>E</kbd> hide';
-      else if (hintShown) hint.innerHTML = HINT_HTML;
+      
+      
+      
+      const reloadUp = wantsReload(player.weapon) && !player.struggle && !player.dead && !hidden && !nearLocker;
+      document.body.classList.toggle('reloadCall', reloadUp);
+      hint.style.display = (nearLocker || hidden || reloadUp) ? 'block' : (hintShown ? 'block' : 'none');
+      const want = (nearLocker || hidden) ? lockerHint(lastInput, hidden)
+        : (reloadUp ? reloadCall(lastInput) : (hintShown ? (hintFor(lastInput) || HINT_HTML) : null));
+      if (want != null && hint.innerHTML !== want) hint.innerHTML = want;
+    }
+    
+    {
+      const fb = document.getElementById('fireBtn');
+      const label = fireLabel(player.weapon);
+      if (fb && fb.textContent !== label) fb.textContent = label;
     }
     if (hidden) {
       
