@@ -7537,7 +7537,7 @@ export function boot(canvas, hud) {
     
     {
       const fb = document.getElementById('fireBtn');
-      const label = fireLabel(player.weapon);
+      const label = fireLabel(player.weapon, { struggling: !!player.struggle });
       if (fb && fb.textContent !== label) fb.textContent = label;
     }
     if (hidden) {
