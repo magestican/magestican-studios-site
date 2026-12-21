@@ -274,6 +274,37 @@ export const AIM = Object.freeze({
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+export const GRAB = Object.freeze({
+  dist: 2.6,          
+  eyeH: 1.7,          
+  targetH: 0.9,       
+  frameHalf: 1.15,    
+  fovMax: 85,         
+  
+  
+  
+  
+  swings: Object.freeze([30, -30, 20, -20, 45, -45, 60, -60, 10, -10, 130, -130, 150, -150]),
+  rearPenalty: 0.6,
+  repickBelow: 1.0,   
+  rate: 7,            
+});
+
+
+
+
+
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -699,9 +730,18 @@ export function roundHim(level, eye, head, player, clear = ORBIT.clear, pad = DO
   if (nl >= clear) return head;
   if (nl < 1e-6) { const L = Math.sqrt(L2); nx = dz / L; nz = -dx / L; nl = 1; }
   nx /= nl; nz /= nl;
+  
+  
+  
+  
+  
+  
+  
   for (const side of [1, -1]) {
-    const w = { x: player.x + nx * side * clear, y: head.y, z: player.z + nz * side * clear };
-    if (eyeInside(level, w.x, w.z, pad)) return w;
+    for (const r of [clear * 1.3, clear]) {
+      const w = { x: player.x + nx * side * r, y: head.y, z: player.z + nz * side * r };
+      if (eyeInside(level, w.x, w.z, pad)) return w;
+    }
   }
   return head;
 }
@@ -922,6 +962,50 @@ export function aimPlacement(level, player, cfg = DOLLY, state = null, dt = 0) {
 
 
 
+
+
+
+export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt = 0) {
+  let dx = grab.x - player.x; let dz = grab.z - player.z;
+  let L = Math.hypot(dx, dz);
+  if (L < 1e-3) { const f = facingOf(player.yaw); dx = f.x; dz = f.z; L = 1; }
+  const a0 = Math.atan2(dz / L, dx / L);
+  const probe = (deg) => {
+    const a = a0 + deg * DEG;
+    const want = { x: player.x + Math.cos(a) * GRAB.dist, z: player.z + Math.sin(a) * GRAB.dist };
+    const c = clampInsideLevel(level, player, want, cfg.eyePad, ORBIT.step);
+    return { deg, want, c, score: Math.min(c.dist, GRAB.dist) * (Math.abs(deg) > 90 ? GRAB.rearPenalty : 1) };
+  };
+  let pick = null;
+  if (state && state.grabSwing != null) {
+    const kept = probe(state.grabSwing);
+    if (kept.c.dist >= GRAB.repickBelow) pick = kept;
+  }
+  if (!pick) {
+    for (const deg of GRAB.swings) {
+      const p = probe(deg);
+      if (!pick || p.score > pick.score + 1e-6) pick = p;
+    }
+  }
+  if (state) state.grabSwing = pick.deg;
+  const used = easedPull(state, 'grabPull', pick.c.dist, dt, cfg);
+  const ux = (pick.want.x - player.x) / GRAB.dist; const uz = (pick.want.z - player.z) / GRAB.dist;
+  const eye = { x: player.x + ux * used, y: eyeHeight(level, cfg, GRAB.eyeH), z: player.z + uz * used };
+  
+  
+  const target = { x: player.x + (grab.x - player.x) * 0.4, y: GRAB.targetH, z: player.z + (grab.z - player.z) * 0.4 };
+  
+  
+  const d = Math.max(0.3, Math.hypot(eye.x - target.x, eye.z - target.z));
+  const need = 2 * Math.atan(GRAB.frameHalf / d) / DEG;
+  const fov = Math.min(GRAB.fovMax, Math.max(fovFor(cfg, 'dolly'), need));
+  return { eye, target, fov, mode: 'grab' };
+}
+
+
+
+
+
 function withOpts(opts) {
   if (!opts) return DOLLY;
   return {
@@ -1037,6 +1121,24 @@ export function cameraFor(level, player, mode, state, dt, opts) {
     };
   }
 
+  
+  
+  
+  const grabbing = base !== 'fixed' && !!(cfg.grab && Number.isFinite(cfg.grab.x) && Number.isFinite(cfg.grab.z));
+  state.grab = dt > 0 ? approach(state.grab || 0, grabbing ? 1 : 0, GRAB.rate, dt) : (grabbing ? 1 : 0);
+  if (grabbing) state.lastGrab = { x: cfg.grab.x, z: cfg.grab.z };
+  if (!grabbing && state.grab < 1e-3) { state.grabSwing = null; state.grabPull = 0; }
+  if (state.grab > 1e-4 && state.lastGrab) {
+    const g = grabPlacement(level, player, state.lastGrab, cfg, state, dt);
+    const u = state.grab;
+    goal = {
+      eye: { x: lerp(goal.eye.x, g.eye.x, u), y: lerp(goal.eye.y, g.eye.y, u), z: lerp(goal.eye.z, g.eye.z, u) },
+      target: { x: lerp(goal.target.x, g.target.x, u), y: lerp(goal.target.y, g.target.y, u), z: lerp(goal.target.z, g.target.z, u) },
+      fov: lerp(goal.fov, g.fov, u),
+      mode: grabbing ? 'grab' : goal.mode,
+    };
+  }
+
   const fresh = !state.eye;
   const relocated = !fresh && dt > 0 && dist3(state.eye, goal.eye) > cfg.snap;
   if (fresh || relocated) {
@@ -1076,6 +1178,28 @@ export function cameraFor(level, player, mode, state, dt, opts) {
         : { x: -(level.bays[cell.i].car.face || { x: 0, z: -1 }).x, z: -(level.bays[cell.i].car.face || { x: 0, z: -1 }).z };
       const dir = cg ? 1 : -1;
       head = { x: p.x + dir * into.x * 0.6, y: goal.eye.y, z: p.z + dir * into.z * 0.6 };
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    if (grabbing && base !== 'fixed' && state.grab > 0.05) {
+      
+      
+      
+      
+      const want = Math.hypot(head.x - state.eye.x, head.z - state.eye.z);
+      const reach = clampInsideLevel(level, state.eye, head, cfg.eyePad, ORBIT.step).dist;
+      if (reach < want - 0.35) {
+        const gx = goal.eye.x - player.x; const gz = goal.eye.z - player.z;
+        const gl = Math.hypot(gx, gz) || 1;
+        head = { x: player.x + (gx / gl) * 0.8, y: goal.eye.y, z: player.z + (gz / gl) * 0.8 };
+      }
     }
     if (base !== 'fixed') head = roundHim(level, state.eye, head, player);
     

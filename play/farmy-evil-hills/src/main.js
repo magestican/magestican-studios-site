@@ -5896,6 +5896,12 @@ export function boot(canvas, hud) {
       
       
       shutBay: !liftCar || liftCar.kind !== 'arrival',
+      
+      
+      
+      
+      
+      grab: (player.struggle && player.latchedBy) ? { x: player.latchedBy.x, z: player.latchedBy.z } : null,
     };
     let camWant = 'auto';
     
