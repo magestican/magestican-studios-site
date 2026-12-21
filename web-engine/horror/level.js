@@ -271,12 +271,120 @@ export function buildLevel(seed = 1, opt = {}) {
     });
   }
 
+  const plan = { runs, rooms, bays };
+  const halls = cfg.halls === false ? [] : planHalls(plan, seed, cfg);
+
   return {
-    seed, runs, rooms, start, exit, bays,
+    seed, runs, rooms, start, exit, bays, halls,
     width: cfg.width,
     height: cfg.height,
     length: runs.reduce((n, q) => n + Math.hypot(q.x1 - q.x0, q.z1 - q.z0), 0),
   };
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+export const HALL = Object.freeze({
+  depth: 6.4,        
+  segs: 3,           
+  seg: 3.2,          
+  endClear: 0.6,     
+  margin: 0.5,       
+  salt: 7_771,
+  chanceSecond: 0.5,
+});
+
+
+export function wallGrid(plan, i, width = DECK.width) {
+  const run = plan.runs[i];
+  const len = Math.hypot(run.x1 - run.x0, run.z1 - run.z0);
+  const half = width / 2;
+  const t0 = i === 0 ? -half : half;
+  const t1 = i === plan.runs.length - 1 ? len + half : len - half;
+  const span = t1 - t0;
+  const count = Math.max(1, Math.round(span / HALL.seg));
+  return { t0, t1, span, count, seg: span / count, len };
+}
+
+const overlaps = (a, b, m) => a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.z0 < b.z1 + m && a.z1 > b.z0 - m;
+
+function planHalls(plan, seed, cfg) {
+  const r = rng(seed + HALL.salt);
+  const half = cfg.width / 2;
+  const forward = plan.runs.map((q, i) => ({ q, i })).filter((o) => o.q.axis === 'z');
+  const options = [];
+  for (const { q, i } of forward.slice(1)) {
+    const g = wallGrid(plan, i, cfg.width);
+    for (let a = 0; a + HALL.segs <= g.count; a += 1) {
+      const ta = g.t0 + a * g.seg; const tb = ta + HALL.segs * g.seg;
+      if (ta < half + HALL.endClear || tb > g.len - half - HALL.endClear) continue;
+      for (const side of [-1, 1]) {
+        const edge = q.x0 + side * half;
+        const z0 = q.z0 + ta; const z1 = q.z0 + tb;
+        const hall = {
+          kind: 'hall', run: i, on: q, side,
+          x0: side > 0 ? edge : edge - HALL.depth,
+          x1: side > 0 ? edge + HALL.depth : edge,
+          z0, z1,
+          open: { x: edge, z0, z1 },
+        };
+        options.push(hall);
+      }
+    }
+  }
+  const clear = (h, taken) => {
+    if (plan.rooms.some((m) => overlaps(h, m, HALL.margin))) return false;
+    if ((plan.bays || []).some((b) => overlaps(h, b, HALL.margin))) return false;
+    if (plan.runs.some((q, j) => j !== h.run && overlaps(h, runRect(q), HALL.margin))) return false;
+    if (taken.some((t) => overlaps(h, t, HALL.margin) || t.run === h.run)) return false;
+    return true;
+  };
+  const want = 1 + (r() < HALL.chanceSecond ? 1 : 0);
+  const out = [];
+  for (let n = 0; n < want; n += 1) {
+    const ok = options.filter((h) => clear(h, out));
+    if (!ok.length) break;
+    out.push(ok[Math.floor(r() * ok.length * 0.999)]);
+  }
+  return out;
+}
+
+
+
+
+
+
+
+export function hallMouthAt(level, x, z, slack = 0.35) {
+  for (const h of level.halls || []) {
+    if (Math.abs(x - h.open.x) <= slack && z >= h.open.z0 - slack && z <= h.open.z1 + slack) return h;
+  }
+  return null;
 }
 
 function makeRoom(on, kind, side, t, cfg) {
@@ -411,6 +519,16 @@ export function insideLevel(level, x, z, pad = 0.4) {
           && x >= b.x0 + pad && x <= b.x1 - pad);
       if (bridged) return true;
     }
+  }
+  
+  
+  
+  
+  for (const h of level.halls || []) {
+    if (inRect(h, x, z, pad)) return true;
+    const p = Math.min(pad, 0.25);
+    if (x >= h.open.x - 0.8 + p && x <= h.open.x + 0.8 - p
+      && z >= h.open.z0 + pad && z <= h.open.z1 - pad) return true;
   }
   for (const m of level.rooms) {
     if (inRect(m, x, z, pad)) return true;

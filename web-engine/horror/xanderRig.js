@@ -702,10 +702,30 @@ export function humanise(K, o = {}) {
   
   
   
-  const elb = [
-    elbow(sh[0], K.hands[0], R.upperArm, R.foreArm),
-    elbow(sh[1], K.hands[1], R.upperArm, R.foreArm),
-  ];
+  
+  
+  
+  
+  
+  
+  
+  const sideIn = o.handsSide || [0, 0];
+  const handSide = [0, 0];
+  const elbSide = [0, 0];
+  const elb = [0, 1].map((i) => {
+    let s = sideIn[i] || 0;
+    if (!s) return elbow(sh[i], K.hands[i], R.upperArm, R.foreArm);
+    const reach = (R.upperArm + R.foreArm) * 0.998;
+    const d2 = Math.hypot(K.hands[i][0] - sh[i][0], K.hands[i][1] - sh[i][1]);
+    const room = Math.sqrt(Math.max(0, reach * reach - d2 * d2));
+    if (Math.abs(s) > room) s = Math.sign(s) * room;
+    const t = R.upperArm / (R.upperArm + R.foreArm);
+    handSide[i] = s;
+    elbSide[i] = s * t;
+    const up = Math.sqrt(R.upperArm * R.upperArm - (s * t) ** 2);
+    const fo = Math.sqrt(R.foreArm * R.foreArm - (s * (1 - t)) ** 2);
+    return elbow(sh[i], K.hands[i], up, fo);
+  });
   const kne = [
     knee(hip[0], K.feet[0], R.thigh, R.shin),
     knee(hip[1], K.feet[1], R.thigh, R.shin),
@@ -724,6 +744,8 @@ export function humanise(K, o = {}) {
     hip,
     elb,
     kne,
+    
+    ...(o.handsSide ? { handSide, elbSide } : {}),
     neck: [shMidX + tw * 0.012, neckZ],
     head: [shMidX + tw * 0.020, headZ],
     chest: [shMidX * 0.66 + hipX * 0.34, shMidZ + (mid(hip[0][1], hip[1][1]) - shMidZ) * 0.34],

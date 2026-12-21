@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { bossLevel, createBossFight, pillars, ARENA } from '../../../../web-engine/horror/boss.js';
 import { LIFT, OFF_RECT } from '../../../../web-engine/horror/lift.js';
 import { CAR_CELL, CALL_PANEL, callPanelAt } from './liftCar.js';
-import { buildLevel, pointBehind, progressAt, routePointAt, corners } from '../../../../web-engine/horror/level.js';
+import { buildLevel, pointBehind, progressAt, routePointAt, corners, hallMouthAt } from '../../../../web-engine/horror/level.js';
 import { WEAPONS } from '../../../../web-engine/horror/weapons.js';
 import {
   isBossDeck, actFor, rosterFor, actCardFor, openingGate, openingFor, openingRosterAt,
@@ -32,8 +32,10 @@ import { texturedMaterial, grimeTexture, panel } from './textures.js';
 import { buildDeck } from './deck.js';
 import { dressDeck, archetypeFor } from '../../../../web-engine/horror/archetypes.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
-import { kitFor, buildProp, boxGeo } from './kit.js';
+import { kitFor, buildProp, boxGeo, lockerDoor } from './kit.js';
 import { buildLook } from './look.js';
+import { SWAYERS, makeSwing, hangersAlong } from '../../../../web-engine/horror/sway.js';
+import { buildDrift, driftSources } from './drift.js';
 import { makeLeak, makeWire, sparkSprite } from './hazards.js';
 import { makeImpacts, makeRicochets, makeTracers, makeDecals } from '../fx/particles.js';
 import { buildHazards } from './hazardsRuntime.js';
@@ -102,6 +104,7 @@ export function buildWorld(ctx, seed) {
   ctx.leaks = [];
   ctx.wires = [];
   ctx.props = [];
+  ctx.swingers = [];
   ctx.solidProps = [];
   for (const run of ctx.deck.runs) {
     const len = Math.hypot(run.x1 - run.x0, run.z1 - run.z0);
@@ -110,10 +113,11 @@ export function buildWorld(ctx, seed) {
     for (let t = 5; t < len - 3; t += 11) {
       const x = run.x0 + dx * t; const z = run.z0 + dz * t;
       const side = hash2(x + z, 1.7) > 0.5 ? 1 : -1;
+      const onOpen = !!hallMouthAt(ctx.deck, x + px * side * (HALL_W / 2), z + pz * side * (HALL_W / 2));
       
       
       
-      ctx.leaks.push(makeLeak(
+      if (!onOpen) ctx.leaks.push(makeLeak(
         x + px * side * (HALL_W / 2 - 0.12),
         0.55 + hash2(x, 2.9) * 1.5,
         z + pz * side * (HALL_W / 2 - 0.12),
@@ -212,12 +216,22 @@ export function buildWorld(ctx, seed) {
   ctx.lockers = [];
   ctx.props = [];
   ctx.solidProps = [];
+  
+  
+  ctx.swingers = [];
   const placeProp = (p, parent) => {
     const g = buildProp(p.name, p, ctx.kit);
     const y = p.place === 'ceiling' ? HALL_H : 0;
     g.position.set(p.x, y, p.z);
     g.rotation.y = p.yaw || 0;
     parent.add(g);
+    if (p.place === 'ceiling' && SWAYERS[p.name]) {
+      g.rotation.order = 'YXZ';
+      ctx.swingers.push({
+        g, x: p.x, z: p.z, yaw: p.yaw || 0, name: p.name,
+        s: makeSwing({ seed: (Math.round(p.x * 97) * 31 + Math.round(p.z * 89)) >>> 0, length: SWAYERS[p.name].length }),
+      });
+    }
     if (g.userData.light) {
       const L = g.userData.light;
       extraFixtures.push({ x: p.x, y: y + L.y, z: p.z, colour: hexRgb(L.colour), intensity: L.intensity, radius: L.radius, flicker: !!L.flicker });
@@ -240,7 +254,7 @@ export function buildWorld(ctx, seed) {
   const makeLocker = (p) => {
     const g = placeProp(p, ctx.deckGroup);
     const hinge = new THREE.Group();
-    const door = new THREE.Mesh(boxGeo(0.66, 1.9, 0.035, 0.7), ctx.kit.mat.steel);
+    const door = lockerDoor(ctx.kit);
     door.position.x = -0.33;
     hinge.add(door);
     hinge.position.set(0.35, 1.0, 0.235);
@@ -256,6 +270,20 @@ export function buildWorld(ctx, seed) {
       if (p.name === 'locker') makeLocker(p);
       else placeProp(p, ctx.deckGroup);
     }
+    
+    for (const h of hangersAlong(ctx.deck.runs, { archetype: ctx.kit.arch.name, seed, width: HALL_W })) {
+      placeProp({ ...h, place: 'ceiling', solid: false }, ctx.deckGroup);
+    }
+  }
+  
+  
+  if (ctx.airDrift) { ctx.airDrift.points.removeFromParent(); ctx.airDrift.dispose(); }
+  ctx.airDrift = null;
+  if (!ctx.isBoss) {
+    const doors = ctx.deck.rooms.map((m) => ({ x: m.door.x, z: m.door.z, w: m.door.w }));
+    ctx.airDrift = buildDrift({ runs: ctx.deck.runs, archetype: ctx.kit.arch.name, seed, width: HALL_W, height: HALL_H, doors, solids: ctx.solidProps, open: (x, z) => !!hallMouthAt(ctx.deck, x, z) });
+    for (const s of driftSources(ctx.airDrift.vents, { height: HALL_H })) placeProp({ ...s, place: 'wall', solid: false }, ctx.deckGroup);
+    ctx.deckGroup.add(ctx.airDrift.points);
   }
 
   

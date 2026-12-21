@@ -730,7 +730,7 @@ function tapCritter(x, y) {
       saveProgress();
       flyTo(c.x, c.y, 'critter-count', { pic: critterPic(c.kind), size: c.size, golden: c.golden });
       burstAt(c.x, c.y, c.golden || first ? 16 : 9, c.golden);
-      ui.play('slot');
+      sfx.play('catch', c.golden ? 1.15 : 1);
       buzz(15);
       hit = true;
     }
@@ -756,12 +756,12 @@ function tapGem(x, y) {
       if (opened.length) {
         R.pickBubble(progress, opened[opened.length - 1].id);
         for (let i = 0; i < 14; i++) addParticle({ ...sudOf(sp.x, sp.y), vx: (Math.random() - 0.5) * 160, vy: -40 - Math.random() * 120, r: 8 + Math.random() * 12 });
-        ui.play('slot');
+        sfx.play('unlock');
       }
       saveProgress();
       flyTo(sp.x, sp.y, 'gem-count', { gem: g.colour, size: box().s * 0.09 });
       burstAt(sp.x, sp.y, 10, false, g.colour);
-      sfx.play('glint', 1.1);
+      sfx.play('gem');
       buzz(12);
       hit = true;
     }

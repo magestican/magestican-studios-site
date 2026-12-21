@@ -309,8 +309,6 @@ export const AIM = Object.freeze({
 export const GRAB = Object.freeze({
   dist: 2.6,          
   eyeH: 1.7,          
-  targetH: 0.9,       
-  frameHalf: 1.15,    
   fovMax: 85,         
   
   
@@ -320,7 +318,104 @@ export const GRAB = Object.freeze({
   rearPenalty: 0.6,
   repickBelow: 1.0,   
   rate: 7,            
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  hudBand: Object.freeze({ landscape: 0.3, portrait: 0.5 }),
+  bandGap: 0.03,      
+  topRoom: 0.05,      
+  headTop: 1.85,      
+  chestH: 1.45,       
+  
+  
+  
+  
+  footReach: 0.5,
+  bodyReach: 0.3,
 });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+export function grabAim(aHead, aLow, band, tMin, tMax, aChest = -Infinity) {
+  const b = clamp(band, 0, 0.55);   
+  const hi = 1 - 2 * GRAB.topRoom;
+  const lo = -1 + 2 * (b + GRAB.bandGap);
+  const p = (aHead + aLow) / 2;
+  const yh = Math.tan(aHead - p); const yl = Math.tan(aLow - p);
+  const t0 = (yh - yl) / (hi - lo);
+  if (t0 > tMax) {
+    const feet = lo - yl / tMax;
+    const s = Number.isFinite(aChest) ? Math.min(feet, hi - Math.tan(aChest - p) / tMax) : feet;
+    return { p, t: tMax, s };
+  }
+  const t = Math.max(t0, tMin);
+  return { p, t, s: (hi + lo) / 2 - (yh + yl) / (2 * t) };
+}
+
+
+
+
+
+
+
+
+
+
+
+
+export const PHONE = Object.freeze({
+  band: 0.31,      
+  bandNoTouch: 0.1, 
+  gap: 0.02,
+  topRoom: 0.06,
+  headTop: 1.85,
+  
+  
+  
+  footReach: 0.4,
+});
+
+
+export function phoneLift(placement, player, aspect, band) {
+  if (!(aspect < 1) || !placement || !player) return 0;
+  const b = clamp(Number.isFinite(band) ? band : PHONE.band, 0, 0.5);
+  const flat = { ...placement, shift: 0 };
+  let feet = projectPoint(flat, { x: player.x, y: 0, z: player.z }, aspect);
+  for (let k = 0; k < 8; k += 1) {
+    const a = (k / 8) * Math.PI * 2;
+    const p = projectPoint(flat, { x: player.x + Math.sin(a) * PHONE.footReach, y: 0, z: player.z + Math.cos(a) * PHONE.footReach }, aspect);
+    if (p.depth > 0.1 && p.y < feet.y) feet = { ...p };
+  }
+  const hat = projectPoint(flat, { x: player.x, y: PHONE.headTop, z: player.z }, aspect);
+  if (!(feet.depth > 0.1) || !(hat.depth > 0.1)) return 0;
+  const want = -1 + 2 * (b + PHONE.gap) - feet.y;
+  const room = 1 - 2 * PHONE.topRoom - hat.y;
+  return clamp(Math.min(want, room), 0, 1);
+}
 
 
 
@@ -425,7 +520,8 @@ export function projectPoint(placement, point, aspect = DOLLY.aspect) {
   const depth = -(vx * zx + vy * zy + vz * zz);
   const th = Math.tan((placement.fov * DEG) / 2);
   const d = Math.abs(depth) < 1e-9 ? 1e-9 : depth;
-  return { x: (cx / d) / (th * aspect), y: (cy / d) / th, depth };
+  
+  return { x: (cx / d) / (th * aspect), y: (cy / d) / th + (placement.shift || 0), depth };
 }
 
 
@@ -1041,13 +1137,23 @@ export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt
   const eye = { x: player.x + ux * used, y: eyeHeight(level, cfg, GRAB.eyeH), z: player.z + uz * used };
   
   
-  const target = { x: player.x + (grab.x - player.x) * 0.4, y: GRAB.targetH, z: player.z + (grab.z - player.z) * 0.4 };
+  const tx = player.x + (grab.x - player.x) * 0.4; const tz = player.z + (grab.z - player.z) * 0.4;
   
   
-  const d = Math.max(0.3, Math.hypot(eye.x - target.x, eye.z - target.z));
-  const need = 2 * Math.atan(GRAB.frameHalf / d) / DEG;
-  const fov = Math.min(GRAB.fovMax, Math.max(fovFor(cfg, 'dolly'), need));
-  return { eye, target, fov, mode: 'grab' };
+  
+  
+  const d = Math.max(0.3, Math.hypot(eye.x - tx, eye.z - tz));
+  const dh = Math.max(0.3, Math.hypot(eye.x - player.x, eye.z - player.z));
+  const dc = Math.max(0.3, Math.hypot(eye.x - grab.x, eye.z - grab.z));
+  const aHead = Math.atan2(GRAB.headTop - eye.y, dh);
+  const aLow = Math.min(Math.atan2(-eye.y, Math.max(0.3, dh - GRAB.footReach)), Math.atan2(-eye.y, Math.max(0.3, dc - GRAB.bodyReach)));
+  const band = Number.isFinite(cfg.hudBand) ? cfg.hudBand : (cfg.aspect < 1 ? GRAB.hudBand.portrait : GRAB.hudBand.landscape);
+  const tMin = Math.tan((fovFor(cfg, 'dolly') * DEG) / 2);
+  const aChest = Math.atan2(GRAB.chestH - eye.y, dh);
+  const { p, t, s } = grabAim(aHead, aLow, band, tMin, Math.tan((GRAB.fovMax * DEG) / 2), aChest);
+  const target = { x: tx, y: eye.y + Math.tan(p) * d, z: tz };
+  const fov = 2 * Math.atan(t) / DEG;
+  return { eye, target, fov, shift: s, mode: 'grab' };
 }
 
 
@@ -1161,7 +1267,11 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   
   
   state.aim = dt > 0 ? approach(state.aim, aiming ? 1 : 0, cfg.rates.aim, dt) : (aiming ? 1 : 0);
-  let goal = shot;
+  
+  
+  const band = Number.isFinite(cfg.touchBand) ? cfg.touchBand : (cfg.mobile ? PHONE.band : PHONE.bandNoTouch);
+  const lift = (pl) => (base === 'fixed' ? 0 : phoneLift(pl, player, cfg.aspect, band));
+  let goal = { ...shot, shift: lift(shot) };
   if (state.aim > 1e-4) {
     const a = aimPlacement(level, player, cfg, state, dt);
     const u = state.aim;
@@ -1171,6 +1281,7 @@ export function cameraFor(level, player, mode, state, dt, opts) {
       fov: lerp(shot.fov, a.fov, u),
       mode: aiming ? 'aim' : shot.mode,
     };
+    goal.shift = lift(goal);
   }
 
   
@@ -1187,6 +1298,7 @@ export function cameraFor(level, player, mode, state, dt, opts) {
       eye: { x: lerp(goal.eye.x, g.eye.x, u), y: lerp(goal.eye.y, g.eye.y, u), z: lerp(goal.eye.z, g.eye.z, u) },
       target: { x: lerp(goal.target.x, g.target.x, u), y: lerp(goal.target.y, g.target.y, u), z: lerp(goal.target.z, g.target.z, u) },
       fov: lerp(goal.fov, g.fov, u),
+      shift: lerp(goal.shift || 0, g.shift, u),
       mode: grabbing ? 'grab' : goal.mode,
     };
   }
@@ -1198,6 +1310,7 @@ export function cameraFor(level, player, mode, state, dt, opts) {
     state.eye = { ...goal.eye };
     state.target = { ...goal.target };
     state.fov = goal.fov;
+    state.shift = goal.shift || 0;
   } else if (!(dt > 0)) {
     
     
@@ -1344,6 +1457,8 @@ export function cameraFor(level, player, mode, state, dt, opts) {
     if (tl > tcap) { const f = tcap / tl; tx *= f; ty *= f; tz *= f; }
     state.target = { x: state.target.x + tx, y: state.target.y + ty, z: state.target.z + tz };
     state.fov = approach(state.fov, goal.fov, cfg.rates.fov, dt);
+    
+    state.shift = approach(state.shift || 0, goal.shift || 0, cfg.rates.fov, dt);
   }
   state.eye.y = eyeHeight(level, cfg, state.eye.y);
   state.mode = goal.mode;
@@ -1352,6 +1467,7 @@ export function cameraFor(level, player, mode, state, dt, opts) {
     eye: { ...state.eye },
     target: { ...state.target },
     fov: state.fov,
+    shift: state.shift || 0,
     mode: state.mode,
   };
 }

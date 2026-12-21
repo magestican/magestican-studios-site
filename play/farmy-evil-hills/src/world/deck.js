@@ -19,6 +19,7 @@ import { quadGeo, boxGeo, cylGeo, readyGeometry } from './kit.js';
 
 
 import { inwardYaw } from '../../../../web-engine/horror/facing.mjs';
+import { hallMouthAt } from '../../../../web-engine/horror/level.js';
 
 
 
@@ -208,6 +209,7 @@ export function buildDeck(scene, level, opts = {}) {
         const wx = cx + px * HALFW * sgn;
         const wz = cz + pz * HALFW * sgn;
         if (inDoor(wx, wz)) continue;              
+        if (hallMouthAt(level, wx, wz, 0.3)) continue;   
         add(segLen, WALL_H, pick(walls, i * 9 + k, sgn > 0 ? 0.9 : 0.2), 2.2, (m) => {
           m.rotation.y = inwardYaw(px * sgn, pz * sgn);
           m.position.set(wx, WALL_H / 2, wz);
@@ -236,7 +238,7 @@ export function buildDeck(scene, level, opts = {}) {
         const side = hash2(t + i * 3.3, 4.4) > 0.5 ? 1 : -1;
         const gx = run.x0 + dx * t + px * side * (HALFW - 0.02);
         const gz = run.z0 + dz * t + pz * side * (HALFW - 0.02);
-        if (inDoor(gx, gz)) continue;
+        if (inDoor(gx, gz) || hallMouthAt(level, gx, gz)) continue;
         const gm = new THREE.Mesh(quadGeo(0.62, 0.4, 0.6, { stretch: true }), kit.mat.grille);
         gm.position.set(gx, 0.28, gz);
         gm.rotation.y = inwardYaw(px * side, pz * side);
@@ -340,6 +342,40 @@ export function buildDeck(scene, level, opts = {}) {
         jamb.position.set(near, (WALL_H - 0.3) / 2, m.door.z + zs * (gap + 0.06));
         scene.add(jamb);
       }
+    }
+  });
+
+  
+  
+  
+  
+  
+  (level.halls || []).forEach((h, hi) => {
+    section(`hall${hi}`);
+    const hw = h.x1 - h.x0; const hd = h.z1 - h.z0;
+    const cx = (h.x0 + h.x1) / 2; const cz = (h.z0 + h.z1) / 2;
+    const tex = pick(walls, 5 + hi, 4.4);
+    add(hw, hd, pick(floors, 7 + hi, 3.3), 2.6, (p2) => { p2.rotation.x = -Math.PI / 2; p2.position.set(cx, 0, cz); });
+    add(hw, hd, pick(ceils, 4 + hi, 5.5), 2.6, (p2) => { p2.rotation.x = Math.PI / 2; p2.position.set(cx, H, cz); });
+    add(hw, WALL_H, tex, 2.6, (p2) => { p2.position.set(cx, WALL_H / 2, h.z0); p2.rotation.y = 0; });
+    add(hw, WALL_H, tex, 2.6, (p2) => { p2.position.set(cx, WALL_H / 2, h.z1); p2.rotation.y = Math.PI; });
+    const far = h.side > 0 ? h.x1 : h.x0;
+    add(hd, WALL_H, tex, 2.6, (p2) => {
+      p2.position.set(far, WALL_H / 2, cz);
+      p2.rotation.y = h.side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    });
+    if (kit) {
+      const x = h.open.x;
+      for (const z of [h.z0 + 0.11, h.z1 - 0.11]) {
+        const post = new THREE.Mesh(boxGeo(0.22, H, 0.22, 0.4), kit.mat.steel);
+        post.position.set(x, H / 2, z);
+        post.userData.section = `hall${hi}`;
+        scene.add(post);
+      }
+      const beam = new THREE.Mesh(boxGeo(0.26, 0.34, hd, 0.4), kit.mat.steel);
+      beam.position.set(x, H - 0.17, cz);
+      beam.userData.section = `hall${hi}`;
+      scene.add(beam);
     }
   });
 

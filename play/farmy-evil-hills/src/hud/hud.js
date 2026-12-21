@@ -112,8 +112,9 @@ export const hud = {
     
     
     
-    document.body.classList.toggle('struggling', !!s.struggle);
-    if (s.struggle) {
+    document.body.classList.toggle('struggling', !!s.struggle && s.alive !== false);
+    
+    if (s.struggle && s.alive !== false) {
       $('qte').style.display = 'block';
       $('qteFill').style.width = `${Math.min(100, s.struggle.progress * 100)}%`;
       

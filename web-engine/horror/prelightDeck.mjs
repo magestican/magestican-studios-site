@@ -61,7 +61,7 @@ export const LIGHT = Object.freeze({
   cutoff: 4,
   ambient: 0.08,
   gain: 2,
-  intensity: Object.freeze({ sodium: 8.0, fluorescent: 7.0, emergency: 6.0 }),
+  intensity: Object.freeze({ sodium: 8.0, fluorescent: 7.0, emergency: 12.0 }),
   room: Object.freeze({ radius: 2.2, intensity: 6.0, mount: 0.25 }),
   
   
@@ -94,7 +94,80 @@ export const LIGHT = Object.freeze({
   
   dimmedAt: 0.85,
   flicker: Object.freeze({ rate: 30, seconds: 30 }),
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  shade: Object.freeze({ inner: 0.2, outer: 0.5, spill: 0.12, lift: 2.0, up: 0.5, skirt: 0.8 }),
 });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+export function shadeCone(spacing, drop, ax = 1, az = 0) {
+  return { tanIn: (LIGHT.shade.inner * spacing) / drop, tanOut: (LIGHT.shade.outer * spacing) / drop, ax, az };
+}
+
+
+
+
+
+
+export function shadeAt(f, x, y, z) {
+  if (!f.shade) return 1;
+  const below = f.y - y;
+  const S = LIGHT.shade;
+  
+  
+  let e = 1 - below / S.skirt;
+  e = e < 0 ? 0 : e > 1 ? 1 : e;
+  const spill = S.spill + (S.up - S.spill) * e * e * (3 - 2 * e);
+  if (below <= 1e-6) return spill;
+  const sh = f.shade;
+  const along = Math.abs((x - f.x) * sh.ax + (z - f.z) * sh.az);
+  const tan = along / below;
+  let t = (sh.tanOut - tan) / (sh.tanOut - sh.tanIn);
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const s = t * t * (3 - 2 * t);
+  return spill + (1 - spill) * s;
+}
 
 
 export const LIGHT_MODES = Object.freeze({
@@ -102,6 +175,33 @@ export const LIGHT_MODES = Object.freeze({
   out: Object.freeze({ scale: 0.04, tint: Object.freeze([1, 1, 1]), ambient: 0.5 }),
   emergency: Object.freeze({ scale: 0.55, tint: Object.freeze([1, 0.22, 0.2]), ambient: 0.7 }),
 });
+
+
+
+
+
+
+
+export const ARENA_LAMP = Object.freeze({ first: 3, step: 4, boost: 2.5 });
+
+export function arenaDressing(deck, arch) {
+  const fixtures = [];
+  deck.runs.forEach((run, ri) => {
+    const len = Math.hypot(run.x1 - run.x0, run.z1 - run.z0);
+    const dx = (run.x1 - run.x0) / len; const dz = (run.z1 - run.z0) / len;
+    
+    
+    
+    
+    const side = (run.w || 3.2) / 4;
+    let k = 0;
+    for (let u = ARENA_LAMP.first; u < len - 2; u += ARENA_LAMP.step, k += 1) {
+      const o = k % 2 === 0 ? -side : side;
+      fixtures.push({ x: run.x0 + dx * u - dz * o, z: run.z0 + dz * u + dx * o, run: ri, progress: u, dead: false, flicker: k % 3 === 1, phase: u, boost: ARENA_LAMP.boost });
+    }
+  });
+  return { lights: { kind: arch.lights.kind, colour: arch.lights.colour, fixtures }, rooms: [] };
+}
 
 export function hexRgb(h) {
   const n = typeof h === 'number' ? h : parseInt(String(h).replace('#', ''), 16);
@@ -119,10 +219,19 @@ export function fixturesFor(dressing, plan, { height = 2.95, seed = 1 } = {}) {
   const kind = dressing.lights.kind;
   const colour = hexRgb(dressing.lights.colour);
   const base = LIGHT.intensity[kind] === undefined ? LIGHT.intensity.sodium : LIGHT.intensity[kind];
+  
+  
+  const spacing = dressing.lights.spacing || ARENA_LAMP.step * 2;
+  const drop = height - LIGHT.mount;
+  const cones = plan.runs.map((r) => {
+    const len = Math.hypot(r.x1 - r.x0, r.z1 - r.z0) || 1;
+    return shadeCone(spacing, drop, (r.x1 - r.x0) / len, (r.z1 - r.z0) / len);
+  });
   dressing.lights.fixtures.forEach((f, i) => {
     out.push({
       x: f.x, y: height - LIGHT.mount, z: f.z, colour,
-      radius: LIGHT.radius, intensity: f.dead ? 0 : base, cutoff: LIGHT.cutoff,
+      radius: LIGHT.radius, intensity: f.dead ? 0 : base * LIGHT.shade.lift * (f.boost || 1), cutoff: LIGHT.cutoff,
+      shade: cones[f.run] || shadeCone(spacing, drop),
       flicker: !!f.flicker && !f.dead, dead: !!f.dead, kind, run: f.run, progress: f.progress,
       seed: (seed * 7919 + i * 131 + 17) >>> 0, phase: f.phase || 0,
     });
@@ -168,7 +277,7 @@ const inRectPad = (r, x, z, pad) => x >= r.x0 + pad && x <= r.x1 - pad && z >= r
 
 export function visibilityFor(plan, { step = 0.25, pad = 0.2, skirt = 0.45 } = {}) {
   const rects = plan.runs.map(runRect);
-  const roomRects = plan.rooms.map((m) => ({ x0: m.x0, x1: m.x1, z0: m.z0, z1: m.z1 }));
+  const roomRects = [...plan.rooms, ...(plan.halls || [])].map((m) => ({ x0: m.x0, x1: m.x1, z0: m.z0, z1: m.z1 }));
   const loose = -0.03;
   const sameBox = (ax, az, bx, bz) => {
     for (const r of rects) if (inRectPad(r, ax, az, loose) && inRectPad(r, bx, bz, loose)) return true;
@@ -227,10 +336,22 @@ export function bakeSurface(positions, normals, fixtures, { visible = null, ambi
   const near = fixturesNear(fixtures, boundsOf(positions));
   for (const fi of near) {
     const f = fixtures[fi];
-    const scaled = [{ x: f.x, y: f.y, z: f.z, colour: f.colour, radius: f.radius, intensity: f.intensity / gain, cutoff: f.cutoff }];
+    
+    
+    
+    
+    
+    const head = f.shade ? gain * 8 : gain;
+    const scaled = [{ x: f.x, y: f.y, z: f.z, colour: f.colour, radius: f.radius, intensity: f.intensity / head, cutoff: f.cutoff }];
     const c = prelight(positions, normals, scaled, { ambient: 0, visible, quantise: false });
     let any = false;
-    for (let i = 0; i < c.length; i += 1) { c[i] *= gain; if (c[i] > 0.004) any = true; }
+    for (let v = 0; v < n; v += 1) {
+      const k = f.shade ? head * shadeAt(f, positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]) : head;
+      for (let j = v * 3; j < v * 3 + 3; j += 1) {
+        c[j] = Math.min(gain, c[j] * k);
+        if (c[j] > 0.004) any = true;
+      }
+    }
     if (any) parts.push({ f: fi, contrib: c });
   }
   return { n, ambient, gain, parts };
@@ -281,7 +402,7 @@ export function sampleLight(x, y, z, fixtures, levels, { ambient = LIGHT.ambient
     const q = d / f.radius;
     const att = 1 / (1 + q * q);
     const w = 1 - (d / range) * (d / range);
-    const s = f.intensity * att * w * k;
+    const s = f.intensity * att * w * k * (f.shade ? shadeAt(f, x, y, z) : 1);
     r += f.colour[0] * s * mode.tint[0]; g += f.colour[1] * s * mode.tint[1]; b += f.colour[2] * s * mode.tint[2];
   }
   return [Math.min(gain, r), Math.min(gain, g), Math.min(gain, b)];

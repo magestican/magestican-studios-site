@@ -310,8 +310,11 @@ export function segmentsOf(K, o = {}) {
   for (let i = 0; i < 2; i += 1) {
     const ay = g.shoulder.points[i][1];
     const ly = g.hip.points[i][1];
-    seg(g.shoulder.points[i], at(K.elb[i], ay), SEGS.upperArm, `upperArm${i}`);
-    seg(at(K.elb[i], ay), at(K.hands[i], ay), SEGS.foreArm, `foreArm${i}`);
+    
+    const ey = ay + ((K.elbSide && K.elbSide[i]) || 0);
+    const hy = ay + ((K.handSide && K.handSide[i]) || 0);
+    seg(g.shoulder.points[i], at(K.elb[i], ey), SEGS.upperArm, `upperArm${i}`);
+    seg(at(K.elb[i], ey), at(K.hands[i], hy), SEGS.foreArm, `foreArm${i}`);
     seg(g.hip.points[i], at(K.kne[i], ly), SEGS.thigh, `thigh${i}`);
     seg(at(K.kne[i], ly), at(K.feet[i], ly), SEGS.shin, `shin${i}`);
   }
@@ -344,8 +347,10 @@ export function jointsOf(K, o = {}) {
     
     
     out.push({ centre: g.shoulder.points[i], r: SEGS.upperArm[0] * 0.72, part: `shoulder${i}` });
-    out.push({ centre: at(K.elb[i], ay), r: SEGS.foreArm[0] * 0.60, part: `elbow${i}` });
-    out.push({ centre: at(K.hands[i], ay), r: SEGS.foreArm[0] * 0.46, part: `wrist${i}` });
+    const ey = ay + ((K.elbSide && K.elbSide[i]) || 0);
+    const hy = ay + ((K.handSide && K.handSide[i]) || 0);
+    out.push({ centre: at(K.elb[i], ey), r: SEGS.foreArm[0] * 0.60, part: `elbow${i}` });
+    out.push({ centre: at(K.hands[i], hy), r: SEGS.foreArm[0] * 0.46, part: `wrist${i}` });
     out.push({ centre: g.hip.points[i], r: SEGS.thigh[0] * 0.56, part: `hip${i}` });
     out.push({ centre: at(K.kne[i], ly), r: SEGS.shin[0] * 0.64, part: `knee${i}` });
     out.push({ centre: at(K.feet[i], ly), r: SEGS.shin[0] * 0.44, part: `ankle${i}` });

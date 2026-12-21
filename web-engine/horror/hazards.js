@@ -42,7 +42,7 @@ import { actFor, isBossDeck, openingGate } from './acts.js';
 import { archetypeFor } from './archetypes.js';
 import { gatesFor } from './gates.js';
 import {
-  seededRng, insideLevel, progressAt, routeLength, routePointAt, wallPointAt, corners,
+  seededRng, insideLevel, progressAt, routeLength, routePointAt, wallPointAt, corners, hallMouthAt,
 } from './level.js';
 
 export const HAZARD_KINDS = Object.freeze(['fire', 'gas', 'electric', 'steam']);
@@ -209,6 +209,13 @@ export function makeHazard(kind, plan, level, progress, side, seed) {
     s: initialState(kind, seed),
   };
   const inFromWall = (w, d) => ({ x: w.x + w.nx * d, z: w.z + w.nz * d, nx: w.nx, nz: w.nz });
+  
+  
+  
+  for (const d of [0, HAZARD.gas.band / 2 + HAZARD.gas.valveBeyond]) {
+    const w = wallPointAt(plan, progress + d, s);
+    if (kind !== 'fire' && hallMouthAt(plan, w.x, w.z)) return null;
+  }
   if (kind === 'fire') {
     h.length = HAZARD.fire.length;
   } else if (kind === 'gas') {

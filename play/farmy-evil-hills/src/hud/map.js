@@ -156,7 +156,7 @@ export function drawMap(cv, player, birds, exit, level, deck, bearing, rise = 0)
   }
 
   
-  for (const m of deck.rooms) {
+  for (const m of [...deck.rooms, ...(deck.halls || [])]) {
     const c = { x: (m.x0 + m.x1) / 2, z: (m.z0 + m.z1) / 2 };
     if (Math.hypot(c.x - player.x, c.z - player.z) > MAP.range + 12) continue;
     const safe = m.kind === 'safe';

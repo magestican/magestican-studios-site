@@ -413,14 +413,16 @@ body[data-screen="shelf"] #site-dock, #site-dock:empty { display: none; }
 
 
 
+
+
 @media (max-height: 760px) {
-  #shelf { gap: 10px; }
-  #shelf-rows { gap: 6px; }
-  #shelf-rows .slot { height: 38px; }
+  #shelf { gap: 8px; }
+  #shelf-rows { gap: 5px; }
+  #shelf-rows .slot { height: 32px; }
   #shelf .row { padding: 4px 6px; }
-  .shelf-body { gap: 8px; }
-  #critter-book { grid-template-columns: repeat(7, minmax(0, 32px)); }
-  #critter-book span { font-size: 18px; }
+  .shelf-body { gap: 6px; }
+  #critter-book { grid-template-columns: repeat(7, minmax(0, 30px)); gap: 5px; }
+  #critter-book span { font-size: 16px; border-width: 2px; }
   #shelf h3 { font-size: 16px; }
   #shelf-go { min-height: 64px; }
   #bubble-picks .pick { width: 52px; height: 52px; }

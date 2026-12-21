@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { stationKit, RECIPES } from '../../../../web-engine/horror/tools/stationMaterials.mjs';
 import { paintMaterial } from '../../../../web-engine/ps1/materials.mjs';
 import { bindSheet, texturedMaterial } from './textures.js';
+import { lockerPaint, tintSheet, steelShade, LOCKER_DOOR } from '../../../../web-engine/horror/steelLook.js';
 
 const KITS = new Map();
 
@@ -34,6 +35,11 @@ export function kitFor(arch, deckNo = 1) {
   if (!k) {
     const sheets = stationKit(arch, { size: 128, seed: 11 + arch.act * 7, deckNo });
     sheets.hide = paintMaterial('hidePig', { size: 64, seed: 3 + arch.act });
+    
+    
+    
+    sheets.lockerPaint = tintSheet(sheets.steel, lockerPaint(arch, sheets));
+    sheets.steel = tintSheet(sheets.steel, steelShade(sheets));
     const tex = {}; const mat = {};
     for (const [name, sheet] of Object.entries(sheets)) {
       if (name === 'sign') continue;
@@ -149,7 +155,7 @@ const BUILDERS = {
   locker(k, spec) {
     
     const g = new THREE.Group();
-    g.add(mesh(boxGeo(0.72, spec.h || 2.0, 0.42, 0.7), k.mat.steel, 0, (spec.h || 2.0) / 2, 0));
+    g.add(mesh(boxGeo(0.72, spec.h || 2.0, 0.42, 0.7), k.mat.lockerPaint || k.mat.steel, 0, (spec.h || 2.0) / 2, 0));
     return g;
   },
   feedHopper(k, spec) {
@@ -207,6 +213,38 @@ const BUILDERS = {
     g.add(hook);
     return g;
   },
+  hangingChain(k) {
+    
+    
+    
+    
+    const g = new THREE.Group();
+    g.add(mesh(boxGeo(0.1, 0.04, 0.1, 0.3), k.mat.steel, 0, -0.02, 0));
+    for (let i = 0; i < 4; i += 1) {
+      g.add(mesh(boxGeo(i % 2 ? 0.025 : 0.08, 0.12, i % 2 ? 0.08 : 0.025, 0.2), k.mat.steel, 0, -0.09 - i * 0.11, 0));
+    }
+    const hook = mesh(boxGeo(0.04, 0.14, 0.04, 0.2), k.mat.steel, 0.04, -0.52, 0);
+    hook.rotation.z = -0.6;
+    g.add(hook);
+    return g;
+  },
+  feedBucket(k) {
+    
+    
+    
+    
+    
+    const g = new THREE.Group();
+    g.add(mesh(cylGeo(0.012, 0.012, 0.16, 5, 0.2), k.mat.steel, 0, -0.08, 0));
+    for (const s of [-1, 1]) {
+      const arm = mesh(cylGeo(0.008, 0.008, 0.2, 4, 0.2), k.mat.steel, s * 0.08, -0.2, 0);
+      arm.rotation.z = s * 0.72;
+      g.add(arm);
+    }
+    g.add(mesh(cylGeo(0.16, 0.12, 0.24, 8, 0.5), k.mat.steel, 0, -0.37, 0));
+    g.add(mesh(cylGeo(0.165, 0.165, 0.03, 8, 0.3), k.mat.rust, 0, -0.26, 0));
+    return g;
+  },
   hangingCarcass(k) {
     const g = BUILDERS.meatHook(k);
     const body = mesh(boxGeo(0.5, 1.5, 0.32, 0.5), k.mat.hide, 0, -1.85, 0);
@@ -245,6 +283,28 @@ const BUILDERS = {
     reel.rotation.x = Math.PI / 2;
     g.add(reel);
     g.add(mesh(boxGeo(0.1, 0.62, 0.36, 0.4), k.mat.steel, 0, 0.31, -0.02));
+    return g;
+  },
+  
+  
+  steamElbow(k, spec) {
+    
+    
+    const top = (spec.top || 2.8); const y = spec.y || 0.45;
+    const g = new THREE.Group();
+    g.add(mesh(cylGeo(0.045, 0.045, top - y, 8, 0.5), k.mat.pipe || k.mat.steel, 0, y + (top - y) / 2, -0.02));
+    g.add(mesh(cylGeo(0.06, 0.06, 0.05, 8, 0.3), k.mat.rust, 0, y + 0.02, -0.02));
+    const mouth = mesh(cylGeo(0.045, 0.05, 0.14, 8, 0.3), k.mat.pipe || k.mat.steel, 0, y, 0.06);
+    mouth.rotation.x = Math.PI / 2;
+    g.add(mouth);
+    return g;
+  },
+  floorVent(k) {
+    
+    const g = new THREE.Group();
+    const q = mesh(quadGeo(0.7, 0.34, 0.55), k.mat.grille, 0, 0.012, 0.1);
+    q.rotation.x = -Math.PI / 2;
+    g.add(q);
     return g;
   },
   drainGrate(k) {
@@ -396,6 +456,19 @@ const BUILDERS = {
   },
 };
 
+
+
+
+
+
+export function lockerDoor(k) {
+  const { leaf, vent, handle } = LOCKER_DOOR;
+  const g = new THREE.Group();
+  g.add(mesh(boxGeo(leaf.w, leaf.h, leaf.d, 0.7), k.mat.lockerPaint || k.mat.steel));
+  g.add(mesh(quadGeo(vent.w, vent.h, 1, { stretch: true }), k.mat.grille, vent.x, vent.y, leaf.d / 2 + 0.003));
+  g.add(mesh(boxGeo(handle.w, handle.h, handle.d, 0.3), k.mat.steel, handle.x, handle.y, leaf.d / 2 + handle.d / 2));
+  return g;
+}
 
 export const PROP_NAMES = Object.freeze([...Object.keys(SIMPLE), ...Object.keys(BUILDERS)]);
 

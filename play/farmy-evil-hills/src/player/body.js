@@ -250,7 +250,7 @@ const A = { ...ARCH.renji, hair: 'sleek', jaw: ARCH.renji.jaw, brow: ARCH.renji.
   
   
   pose = pose || standPose(0);
-  const K = humanise(solve(pose, { flip: false }));
+  const K = humanise(solve(pose, { flip: false }), { handsSide: pose.handsSide }); 
   const o = {
     flip: false, seg: XANDER_SEG, spans: XANDER_SPANS, depths: XANDER_DEPTHS,
   };

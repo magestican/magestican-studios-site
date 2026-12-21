@@ -68,8 +68,11 @@ import { lockZoom } from '../../shared/input/zoomLock.js';
 
 
 import { cameraFor, createCameraState } from '../../../web-engine/horror/dollyCamera.js';
+import { hudBandOf, grabKeyLight } from './render/grabFrame.js';
+import { touchBandOf } from './render/phoneFrame.js';
 import { moveBasis, moveVector, yawFor, turnToward, MOVE } from '../../../web-engine/horror/moveFrame.js';
 import { chapterFor } from '../../../web-engine/horror/lore.js';
+import { stepSwingers, shotPastSwingers, tiltOf } from '../../../web-engine/horror/sway.js';
 import { MAP } from '../../../web-engine/horror/minimap.js';
 import {
   LIFT, LEAF, createLift, stepLift, mapRise, insideCar, keepOut, carIsSafe, clearOfCar,
@@ -132,6 +135,8 @@ import { initAnalytics, trackEvent } from 'arbelo/analytics';
 
 
 
+import { latchHold, holdShape, faceHim, thrashTwist, HOLD_TURN, holdSideShift } from './creatures/latchHold.js';
+import { crowdStop, crowdBackoff, crowdSidestep, crowdRingSlide } from './creatures/crowd.js';
 import { CCOL, CHICKEN_H, HALL_H, HALL_W, HCOL, LIFT_FLOORS, PCOL, WCOL, XANDER_H, clamp, hash2 } from './constants.js';
 
 
@@ -349,6 +354,9 @@ export function boot(canvas, hud) {
     get sealedDoors() { return sealedDoors; }, set sealedDoors(v) { sealedDoors = v; },
     get shotStats() { return shotStats; },
     get solidProps() { return solidProps; }, set solidProps(v) { solidProps = v; },
+    get swingers() { return swingers; }, set swingers(v) { swingers = v; },
+    get swingStats() { return swingStats; },
+    get airDrift() { return airDrift; }, set airDrift(v) { airDrift = v; },
     get SPARK_N() { return SPARK_N; },
     get sparkAt() { return sparkAt; },
     get sparkFlash() { return sparkFlash; }, set sparkFlash(v) { sparkFlash = v; },
@@ -660,6 +668,11 @@ export function boot(canvas, hud) {
   const CREATURE_WEDGE_S = 0.35;
   const CREATURE_SIDLE_S = 0.8;
   let solidProps = [];
+  
+  let swingers = [];
+  const swingPrev = new Map();
+  let swingStats = { brushed: 0, shot: 0 };
+  let airDrift = null;
   
   
   
@@ -1328,7 +1341,10 @@ export function boot(canvas, hud) {
     rig.root.rotation.x = -Math.PI / 2;
     
     rig.root.userData.mover = true;
-    rig.root.traverse((o) => { if (o.isMesh) litMover(o, moverLight({ get x() { return rig.root.position.x; }, y: 0.6, get z() { return rig.root.position.z; } })); });
+    
+    
+    const fieldAt = moverLight({ get x() { return rig.root.position.x; }, y: 0.6, get z() { return rig.root.position.z; } });
+    rig.root.traverse((o) => { if (o.isMesh) litMover(o, (out) => grabKeyLight(fieldAt(out) || out, rig.root.userData.keyU || 0)); });
     (deckGroup || scene).add(rig.root);
     
     
@@ -1455,6 +1471,8 @@ export function boot(canvas, hud) {
     if (player.dead) return;
     player.dead = true;
     hud.dead();
+    
+    endStruggleWith();
     feh_track('run_death', { deck: (o && o.level) || level, act: actFor(level) });
     reportRun('died');
   }
@@ -1955,6 +1973,8 @@ export function boot(canvas, hud) {
   if ((navigator.maxTouchPoints || 0) > 0) {
     const wrap = document.getElementById('touch');
     if (wrap) wrap.style.display = 'block';
+    
+    document.body.classList.add('touchUi');
     const stick = document.getElementById('stick');
     const nub = document.getElementById('nub');
     const fireBtn = document.getElementById('fireBtn');
@@ -4905,6 +4925,8 @@ export function boot(canvas, hud) {
         }
         if (tracers) { tracers.fire(muzzle, shotEnd); shotStats.bolts += 1; }
         
+        if (swingers.length && shotEnd) swingStats.shot += shotPastSwingers(swingers, muzzle[0], muzzle[2], shotEnd[0], shotEnd[2]);
+        
         
         if (feelNow.shell) { casings.eject(muzzle, player.yaw); fireStats.shells += 1; }
       }
@@ -5505,7 +5527,9 @@ export function boot(canvas, hud) {
       
       const walking = b.retreat
         ? (b.retreat.phase === 'approach' && sdist > 0.01)
-        : (seek && toTarget > 0.35 && sdist > 0.01);
+        
+        
+        : (seek && toTarget > crowdStop(b.kind, !!player.struggle) && sdist > 0.01);
       if (!b.latched && !player.dead && r.speed !== 0 && walking && !reeling) {
         
         
@@ -5596,6 +5620,33 @@ export function boot(canvas, hud) {
           b.z = n.z;
         }
         keepClear(b);
+      }
+      
+      
+      if (player.struggle && !b.latched && !b.entering && !player.dead && !reeling
+        && (b.kind === 'chicken' || b.kind === 'porker' || b.kind === 'cow')) {
+        const cdtC = frozenNow ? 0 : dt;
+        const back = crowdBackoff(b, player, crowdStop(b.kind, true), cdtC);
+        
+        const lb = player.latchedBy;
+        const side = lb && lb !== b && lb.alive ? crowdSidestep(b, player, player.latchedBy, b.kind, lb.kind, cdtC) : null;
+        const out = back || side ? { x: (back ? back.x : 0) + (side ? side.x : 0), z: (back ? back.z : 0) + (side ? side.z : 0) } : null;
+        if (out) {
+          const n = insideLevel(deck, b.x, b.z, 0)
+            ? moveInLevel(deck, b, out.x, out.z, CREATURE_PAD, solidProps) : { x: b.x + out.x, z: b.z + out.z };
+          const was = Math.hypot(b.x - player.x, b.z - player.z);
+          b.x = n.x; b.z = n.z;
+          
+          
+          const slide = back ? crowdRingSlide(b, player, lb && lb !== b && lb.alive ? lb : null,
+            Math.hypot(b.x - player.x, b.z - player.z) - was, Math.hypot(back.x, back.z), cdtC) : null;
+          if (slide) {
+            const m = insideLevel(deck, b.x, b.z, 0)
+              ? moveInLevel(deck, b, slide.x, slide.z, CREATURE_PAD, solidProps) : { x: b.x + slide.x, z: b.z + slide.z };
+            b.x = m.x; b.z = m.z;
+          }
+          keepClear(b);
+        }
       }
 
       
@@ -5701,7 +5752,10 @@ export function boot(canvas, hud) {
       
       
       if (b.latched) {
-        const grip = b.kind === 'chicken' ? 0.42 : 0.72;
+        
+        
+        const hold = latchHold(b.kind, loco ? loco.heightScale : 1, now, b.holdShape || null);
+        const grip = hold.grip;
         
         
         
@@ -5719,16 +5773,51 @@ export function boot(canvas, hud) {
         
         
         
-        const lift = (b.kind === 'chicken' ? 0.28 : 0.42) * (loco ? loco.heightScale : 1);
-        b.mesh.position.set(b.x, lift * (0.6 + 0.4 * Math.abs(Math.sin(now * 11))), b.z);
         
         
         
-        b.mesh.rotation.z = hyaw + CREATURE_FACE;
+        const rides = !held && b.kind === 'chicken' && !(loco && loco.heightScale < 1);
+        const side = rides ? holdSideShift(player.holdHandsSide, xTilt.rotation.z) : 0;
+        b.mesh.position.set(b.x + Math.cos(hyaw) * side, hold.y, b.z + Math.sin(hyaw) * side);
         
         
-        b.mesh.rotation.y = Math.sin(now * 9.5) * 0.30;
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        b.mesh.rotation.z = faceHim(hyaw) + (b.kind === 'chicken' && !(loco && loco.heightScale < 1) ? HOLD_TURN : 0) + CREATURE_FACE + thrashTwist(now);
+        b.mesh.rotation.y = 0;
+        
+        
+        if (b.kind === 'chicken' && !b.holdShape) {
+          b.mesh.rotation.z = faceHim(hyaw) + (b.kind === 'chicken' && !(loco && loco.heightScale < 1) ? HOLD_TURN : 0) + CREATURE_FACE;
+          b.mesh.updateMatrixWorld(true);
+          const tx = hx - b.x; const tz = hz - b.z; const tl = Math.hypot(tx, tz) || 1;
+          const pts = [];
+          b.mesh.traverse((o) => {
+            const a = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+            if (!a || !o.visible) return;
+            const e = o.matrixWorld.elements;
+            for (let i = 0; i < a.count; i += 1) {
+              const x = a.getX(i); const y = a.getY(i); const z = a.getZ(i);
+              const wx = e[0] * x + e[4] * y + e[8] * z + e[12];
+              const wy = e[1] * x + e[5] * y + e[9] * z + e[13];
+              const wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+              pts.push([((wx - b.x) * tx + (wz - b.z) * tz) / tl, wy - hold.y]);
+            }
+          });
+          b.holdShape = holdShape(pts);
+        }
       } else {
+        b.holdShape = null; 
         b.mesh.position.set(b.x, 0, b.z);
         
         
@@ -5811,6 +5900,10 @@ export function boot(canvas, hud) {
     if (player.vitals.health <= 0 && !player.dead && !coopSeated && !watching) {
       player.dead = true;
       hud.dead();
+      
+      
+      
+      endStruggleWith();
       
       
       
@@ -5902,6 +5995,21 @@ export function boot(canvas, hud) {
       
       
       grab: (player.struggle && player.latchedBy) ? { x: player.latchedBy.x, z: player.latchedBy.z } : null,
+      
+      
+      
+      hudBand: (player.struggle && player.latchedBy)
+        ? (hudBandOf($('qte').getBoundingClientRect(), canvas.getBoundingClientRect()) ?? undefined) : undefined,
+      
+      
+      
+      
+      
+      
+      
+      touchBand: (!splitOn && camera.aspect < 1)
+        ? (touchBandOf($('useBtn').getBoundingClientRect(), canvas.getBoundingClientRect(),
+          parseFloat(getComputedStyle($('vox')).fontSize)) ?? undefined) : undefined,
     };
     let camWant = 'auto';
     
@@ -5975,6 +6083,8 @@ export function boot(canvas, hud) {
     
     if (!camState) camState = createCameraState(deck, camPlayer, camWant, camOpts);
     const place = cameraFor(deck, camPlayer, camWant, camState, dtCam, camOpts);
+    
+    for (const b of birds) if (b.mesh) b.mesh.userData.keyU = (player.struggle && b === player.latchedBy) ? (camState.grab || 0) : 0;
     camMode = place.mode;
     camEye = place.eye;
     camTarget = place.target;
@@ -5989,6 +6099,11 @@ export function boot(canvas, hud) {
     
     camera.fov = place.fov;
     camera.updateProjectionMatrix();
+    
+    
+    
+    camera.projectionMatrix.elements[9] = -(place.shift || 0);
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     
     if (player.struggle) shake = Math.min(0.9, Math.max(shake, player.struggle.progress * 0.25 + 0.35));
     shake = Math.max(0, shake - dtCam * 1.9);
@@ -6250,6 +6365,9 @@ export function boot(canvas, hud) {
       const sFrame = Math.floor((now * rate / STRUGGLE_TIME) * STRUGGLE_FRAMES) % STRUGGLE_FRAMES;
       struggleFrameT = (sFrame / STRUGGLE_FRAMES) * STRUGGLE_TIME;
       if (xander.geometry !== struggleGeo[sFrame]) xander.geometry = struggleGeo[sFrame];
+      
+      
+      player.holdHandsSide = strugglePose(struggleFrameT, 0.8).handsSide;
       
       
       
@@ -7252,7 +7370,26 @@ export function boot(canvas, hud) {
     
     
     
-    if (look) look.step(now, dt, { calm });
+    
+    const stillWorld = !!(calm || access.reducedMotion);
+    if (look) look.step(now, dt, { calm: stillWorld });
+    
+    
+    if (swingers.length) {
+      const bodies = [];
+      const body = (key, x, z) => { const p = swingPrev.get(key); bodies.push({ x, z, px: p ? p[0] : x, pz: p ? p[1] : z }); swingPrev.set(key, [x, z]); };
+      body(player, player.x, player.z);
+      for (const b of birds) if (b.alive) body(b, b.x, b.z);
+      swingStats.brushed += stepSwingers(swingers, dt, { calm: stillWorld, bodies });
+      for (const w of swingers) { const t = tiltOf(w.s); w.g.rotation.x = t.rx; w.g.rotation.z = t.rz; }
+    }
+    
+    
+    if (airDrift) {
+      const focus = [{ x: player.x, z: player.z }];
+      if (partnerBody.visible) focus.push({ x: partnerBody.position.x, z: partnerBody.position.z });
+      airDrift.step(dt, { focus, split: splitOn, calm: stillWorld, camera, look, heightPx: canvas.height || 900 });
+    }
 
     
     

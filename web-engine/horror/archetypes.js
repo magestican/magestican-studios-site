@@ -41,7 +41,7 @@
 
 import { actFor } from './acts.js';
 import {
-  seededRng, insideLevel, progressAt, routeLength, corners,
+  seededRng, insideLevel, progressAt, routeLength, corners, hallMouthAt,
 } from './level.js';
 import { gatesFor } from './gates.js';
 
@@ -135,6 +135,36 @@ export const ROOM_TEMPLATES = Object.freeze({
     { prop: 'toolBench', fx: 0.3, fz: 0.94 },
     { prop: 'cableBundle', fx: 0.5, fz: 0.5 },
   ],
+  
+  
+  
+  hallPens: [
+    { prop: 'penRail', fx: 0.72, fz: 0.34 },
+    { prop: 'penRail', fx: 0.72, fz: 0.67 },
+    { prop: 'strawBale', fx: 0.92, fz: 0.17 },
+    { prop: 'strawBale', fx: 0.92, fz: 0.5 },
+    { prop: 'chickenCrate', fx: 0.9, fz: 0.84 },
+    { prop: 'feedSack', fx: 0.55, fz: 0.06 },
+    { prop: 'heatLamp', fx: 0.8, fz: 0.17 },
+    { prop: 'heatLamp', fx: 0.8, fz: 0.84 },
+  ],
+  hallLine: [
+    { prop: 'conveyorSection', fx: 0.9, fz: 0.5 },
+    { prop: 'steelTable', fx: 0.6, fz: 0.12 },
+    { prop: 'scaldTank', fx: 0.88, fz: 0.1 },
+    { prop: 'offalBin', fx: 0.88, fz: 0.9 },
+    { prop: 'hangingCarcass', fx: 0.7, fz: 0.35 },
+    { prop: 'hangingCarcass', fx: 0.7, fz: 0.65 },
+    { prop: 'meatHook', fx: 0.45, fz: 0.5 },
+  ],
+  hallWard: [
+    { prop: 'overturnedTrolley', fx: 0.78, fz: 0.3 },
+    { prop: 'bodyBag', fx: 0.9, fz: 0.62 },
+    { prop: 'sandbag', fx: 0.6, fz: 0.92 },
+    { prop: 'fuelDrum', fx: 0.92, fz: 0.1 },
+    { prop: 'fallenPanel', fx: 0.55, fz: 0.08 },
+    { prop: 'cableBundle', fx: 0.6, fz: 0.5 },
+  ],
   coldStore: [
     { prop: 'freezerRack', fx: 0.3, fz: 0.08 },
     { prop: 'freezerRack', fx: 0.7, fz: 0.08 },
@@ -193,7 +223,7 @@ export const ARCHETYPES = Object.freeze({
       { name: 'heatLamp', place: 'ceiling', per10m: 0.7, r: 0, h: 0, solid: false },
       { name: 'barrel', place: 'wall', per10m: 0.7, r: 0.27, h: 0.86, solid: true },
     ],
-    rooms: { safe: 'medbay', back: ['penBlock', 'canteen'] },
+    rooms: { safe: 'medbay', back: ['penBlock', 'canteen'], hall: 'hallPens' },
   },
   processing: {
     name: 'processing',
@@ -218,7 +248,7 @@ export const ARCHETYPES = Object.freeze({
       { name: 'drainGrate', place: 'centre', per10m: 0.8, r: 0, h: 0, solid: false },
       { name: 'carcassTrolley', place: 'centre', per10m: 0.25, r: 0.45, h: 1.4, solid: true },
     ],
-    rooms: { safe: 'office', back: ['coldStore', 'canteen'] },
+    rooms: { safe: 'office', back: ['coldStore', 'canteen'], hall: 'hallLine' },
   },
   dark: {
     name: 'dark',
@@ -228,7 +258,7 @@ export const ARCHETYPES = Object.freeze({
       wall: 0x5c3a3c, floor: 0x2d282e, ceiling: 0x261c1e, trim: 0x8c2b2b,
       light: 0xff2a3c, safeLight: 0xe8f0e0, fog: 0x050203,
     },
-    lights: { kind: 'emergency', colour: 0xff2a3c, spacing: 9.0, flicker: 0.6, dead: 0.3 },
+    lights: { kind: 'emergency', colour: 0xff2a3c, spacing: 6.5, flicker: 0.6, dead: 0.15 },
     hazards: ['gas', 'electric', 'steam', 'fire'],
     take: 5,
     kit: [
@@ -243,7 +273,7 @@ export const ARCHETYPES = Object.freeze({
       { name: 'bodyBag', place: 'wall', per10m: 0.4, r: 0.3, h: 0.3, len: 1.8, solid: true },
       { name: 'barrel', place: 'wall', per10m: 0.5, r: 0.27, h: 0.86, solid: true },
     ],
-    rooms: { safe: 'generatorRoom', back: ['medbay', 'office'] },
+    rooms: { safe: 'generatorRoom', back: ['medbay', 'office'], hall: 'hallWard' },
   },
 });
 
@@ -509,12 +539,32 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
   plan.runs.forEach((run, ri) => {
     const len = Math.hypot(run.x1 - run.x0, run.z1 - run.z0);
     const dx = (run.x1 - run.x0) / len; const dz = (run.z1 - run.z0) / len;
-    const offset = 1.0 + r() * Math.min(spacing - 1.0, len * 0.4);
+    
+    
+    
+    
+    
+    
+    
+    
+    const span = len - 2.2;
+    const spare = span > 0 ? span - Math.floor(span / spacing) * spacing : 0;
+    const offset = span > 0 ? 1.0 + spare / 2 + (r() - 0.5) * Math.min(spare, 0.6) : 1.0 + r() * 0;
+    
+    
+    
+    
+    
+    
+    
+    let prevDead = false;
     for (let u = offset; u < len - 1.2; u += spacing) {
-      const dead = r() < arch.lights.dead;
+      const rolled = r() < arch.lights.dead;
+      const dead = rolled && !prevDead;
+      prevDead = dead;
       fixtures.push({
         x: run.x0 + dx * u, z: run.z0 + dz * u, run: ri, progress: progress + u,
-        dead, flicker: !dead && r() < arch.lights.flicker,
+        dead, flicker: !rolled && r() < arch.lights.flicker,
         phase: r() * 6.283,
       });
     }
@@ -533,6 +583,8 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
     for (const d of doors) if (Math.hypot(x - d.x, z - d.z) < DRESSING.minFromDoor) return false;
     for (const b of bays) if (distToRect(b, x, z) < DRESSING.minFromBay) return false;
     for (const g of gates) if (Math.hypot(x - g.x, z - g.z) < DRESSING.minFromGate) return false;
+    
+    if (place === 'wall' && hallMouthAt(plan, x, z, 1.2)) return false;
     for (const p of props) {
       const d = Math.hypot(x - p.x, z - p.z);
       if (!p.solid) continue;
@@ -592,10 +644,7 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
   });
 
   
-  const rooms = plan.rooms.map((m) => {
-    const template = m.kind === 'safe'
-      ? arch.rooms.safe
-      : arch.rooms.back[Math.floor(r() * arch.rooms.back.length) % arch.rooms.back.length];
+  const dressRoom = (m, template) => {
     const w = m.x1 - m.x0; const d = m.z1 - m.z0;
     const cx = (m.x0 + m.x1) / 2; const cz = (m.z0 + m.z1) / 2;
     const placed = ROOM_TEMPLATES[template].map((t) => {
@@ -624,7 +673,15 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
       room: m, template, props: keep, dropped: placed.length - keep.length,
       light: { x: cx, z: cz, colour: m.kind === 'safe' ? arch.palette.safeLight : arch.lights.colour },
     };
-  });
+  };
+  const rooms = plan.rooms.map((m) => dressRoom(m, m.kind === 'safe'
+    ? arch.rooms.safe
+    : arch.rooms.back[Math.floor(r() * arch.rooms.back.length) % arch.rooms.back.length]));
+  
+  
+  
+  
+  for (const h of plan.halls || []) rooms.push(dressRoom(h, arch.rooms.hall));
 
   return {
     archetype: arch.name, palette: arch.palette, kit, lights, props, rooms, solids,

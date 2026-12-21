@@ -774,6 +774,23 @@ export function createDebug(ctx) {
     xanderPartBox(name) { return partBox(name); },
     
     
+    xanderPartWorld(name) {
+      const part = PART_ALIAS[name] || name;
+      const geo = ctx.xander.geometry;
+      const P = geo.getAttribute('position');
+      ctx.xander.updateWorldMatrix(true, false);
+      let x = 0; let y = 0; let z = 0; let n = 0;
+      for (const r of (geo.userData && geo.userData.parts) || []) {
+        if (r.name !== part) continue;
+        for (let i = r.start; i < r.start + r.count; i += 1) {
+          _pbV.fromBufferAttribute(P, i).applyMatrix4(ctx.xander.matrixWorld);
+          x += _pbV.x; y += _pbV.y; z += _pbV.z; n += 1;
+        }
+      }
+      return n ? { x: x / n, y: y / n, z: z / n } : null;
+    },
+    
+    
     
     
     
@@ -1148,6 +1165,8 @@ export function createDebug(ctx) {
     },
     get litter() { return ctx.debrisPool.filter((d) => d.live && d.settled).length; },
     camFov() { return ctx.camera.fov; },
+    
+    camShift() { return -ctx.camera.projectionMatrix.elements[9]; },
     ceilVis() { let v = 0; for (const c of ctx.ceilingPieces) if (c.visible) v += 1; return { visible: v, total: ctx.ceilingPieces.length }; },
     get director() {
       return ctx.director ? { budget: ctx.director.budget, fired: ctx.director.fired, cooldown: +ctx.director.cooldown.toFixed(1) } : null;
@@ -1333,6 +1352,10 @@ export function createDebug(ctx) {
     
     
     lookStats() { return ctx.look ? ctx.look.stats(ctx.camera) : null; },
+    
+    driftStats() { return ctx.airDrift ? ctx.airDrift.stats() : null; },
+    airDrift() { return ctx.airDrift; },
+    swingStats() { return { count: ctx.swingers.length, names: ctx.swingers.map((w) => w.name), ...ctx.swingStats, tilts: ctx.swingers.slice(0, 8).map((w) => +Math.hypot(w.g.rotation.x, w.g.rotation.z).toFixed(4)), at: ctx.swingers.slice(0, 8).map((w) => [+w.x.toFixed(2), +w.z.toFixed(2)]) }; },
     
     
     toPickup() {

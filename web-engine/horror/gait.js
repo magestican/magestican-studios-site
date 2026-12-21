@@ -94,6 +94,7 @@
 
 
 import { XANDER_RIG, FOOT_LEVER } from './xanderRig.js';
+import { STRUGGLE_TRACK } from './anim/struggleTrack.js';
 
 
 
@@ -852,63 +853,58 @@ export function fightWave(t) {
   return (first ? 1 : -STRUGGLE_COUNTER) * env;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const SG = STRUGGLE_TRACK.frames;
+const sgMean = (get) => SG.reduce((s, f) => s + get(f), 0) / SG.length;
+const SG_MEAN = {
+  hands: [0, 1].map((i) => [0, 1].map((k) => sgMean((f) => f.hands[i][k]))),
+  feet: [0, 1].map((i) => [0, 1].map((k) => sgMean((f) => f.feet[i][k]))),
+  toe: [0, 1].map((i) => sgMean((f) => f.toe[i])),
+  side: [0, 1].map((i) => sgMean((f) => f.side[i])),
+  drop: sgMean((f) => f.drop),
+  twist: sgMean((f) => f.twist),
+  lean: sgMean((f) => f.lean),
+};
+
+
+export const struggleAmp = (drive) => 0.55 + 0.45 * Math.min(1, Math.max(0, drive));
+
 export function strugglePose(t, drive = 0.5) {
-  const w = fightWave(t);
-  const a = 0.35 + drive * 0.65;
-  const e = Math.abs(w);
-  
-  
-  
-  const heave = Math.abs(fightWave(t - STRUGGLE_BEAT * 0.12));
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  const R = ARM * 0.985;
-  const polar = (ang, r) => [Math.sin(ang) * R * r, SH - Math.cos(ang) * R * r];
+  const n = SG.length;
+  const c = ((t % STRUGGLE_CYCLE) + STRUGGLE_CYCLE) % STRUGGLE_CYCLE;
+  const x = (c / STRUGGLE_CYCLE) * n;
+  const i0 = Math.floor(x) % n;
+  const i1 = (i0 + 1) % n;
+  const u = x - Math.floor(x);
+  const a = struggleAmp(drive);
+  const ch = (get, mean) => mean + (get(SG[i0]) + (get(SG[i1]) - get(SG[i0])) * u - mean) * a;
+  const pair = (key, i) => [0, 1].map((k) => ch((f) => f[key][i][k], SG_MEAN[key][i][k]));
   return {
-    hands: [
-      
-      
-      
-      
-      
-      
-      polar(0.72 + w * 0.58 * a, 0.78 + e * 0.21 * a),
-      
-      
-      
-      polar(0.62 - w * 0.40 * a, 0.52 + e * 0.06 * a),
-    ],
+    hands: [pair('hands', 0), pair('hands', 1)],
     
+    handsSide: [0, 1].map((i) => ch((f) => f.side[i], SG_MEAN.side[i])),
+    feet: [pair('feet', 0), pair('feet', 1)],
+    toe: [0, 1].map((i) => ch((f) => f.toe[i], SG_MEAN.toe[i])),
+    drop: ch((f) => f.drop, SG_MEAN.drop),
     
-    feet: [
-      [-0.30 - heave * 0.10 * a, 0],
-      [0.28 + w * 0.07 * a, 0],
-    ],
-    
-    
-    
-    toe: [0.16 + heave * 0.14, 0.14 + e * 0.12],
-    grip: 'open',
-    twist: w * 0.55 * a,
+    grip: 'fist',
+    twist: ch((f) => f.twist, SG_MEAN.twist),
     air: 0,
-    
-    
-    squash: 0.94 - heave * 0.05,
-    lean: -0.06 - drive * 0.05 - heave * 0.06,
+    squash: 1, 
+    lean: ch((f) => f.lean, SG_MEAN.lean),
   };
 }
 

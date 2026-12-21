@@ -32,7 +32,7 @@
 
 import * as THREE from 'three';
 import {
-  fixturesFor, visibilityFor, bakeSurface, combineLight, sampleLight, moverTint, flickerFor, levelsAt,
+  fixturesFor, visibilityFor, bakeSurface, combineLight, sampleLight, moverTint, flickerFor, levelsAt, arenaDressing,
   LIGHT, LIGHT_MODES, transformPoints, transformNormals,
 } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { flickerSchedule } from '../../../../web-engine/ps1/prelight.mjs';
@@ -42,17 +42,6 @@ import { lookState } from '../render/materials.js';
 import { sparkSprite, makeWire } from './hazards.js';
 import { readyGeometry, boxGeo, quadGeo, cylGeo, kitTextureCount } from './kit.js';
 import { hash2 } from '../constants.js';
-
-
-function fallbackDressing(deck, arch) {
-  const fixtures = [];
-  deck.runs.forEach((run, ri) => {
-    const len = Math.hypot(run.x1 - run.x0, run.z1 - run.z0);
-    const dx = (run.x1 - run.x0) / len; const dz = (run.z1 - run.z0) / len;
-    for (let u = 4; u < len - 2; u += 8) fixtures.push({ x: run.x0 + dx * u, z: run.z0 + dz * u, run: ri, progress: u, dead: false, flicker: (u / 8) % 3 === 1, phase: u });
-  });
-  return { lights: { kind: arch.lights.kind, colour: arch.lights.colour, fixtures }, rooms: [] };
-}
 
 
 function bakeable(o) {
@@ -75,6 +64,7 @@ export function buildShell(deck, { off = 0.05, height = deck.height } = {}) {
   const rects = [
     ...deck.runs.map(runRect),
     ...deck.rooms.map((m) => ({ x0: m.x0, x1: m.x1, z0: m.z0, z1: m.z1 })),
+    ...(deck.halls || []).map((m) => ({ x0: m.x0, x1: m.x1, z0: m.z0, z1: m.z1 })),
     ...(deck.bays || []).map((b) => ({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1 })),
   ];
   const pos = [];
@@ -143,7 +133,7 @@ export function buildShell(deck, { off = 0.05, height = deck.height } = {}) {
 export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixtures = [], isBoss = false }) {
   const arch = kit.arch;
   const H = deck.height;
-  const dress = dressing || fallbackDressing(deck, arch);
+  const dress = dressing || arenaDressing(deck, arch);
   const fixtures = fixturesFor(dress, deck, { height: H, seed: level });
   for (const f of extraFixtures) fixtures.push({ cutoff: 4, flicker: false, dead: false, kind: 'prop', run: -1, progress: -1, phase: 0, seed: (level * 977 + fixtures.length * 31) >>> 0, ...f });
   const visible = visibilityFor(deck);
