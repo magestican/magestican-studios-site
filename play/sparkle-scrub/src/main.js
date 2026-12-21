@@ -607,8 +607,22 @@ function addParticle(p) {
   if (state.particles.length >= 60) state.particles.shift();
   state.particles.push(p);
 }
+
+function paintSud(g, x, y, r, b, hue = 200) {
+  g.fillStyle = b.fill ?? `hsla(${hue}, 95%, 82%, 0.8)`;
+  g.strokeStyle = b.ring ?? `hsla(${hue}, 85%, 50%, 0.9)`;
+  g.lineWidth = Math.max(1.5, r * 0.08);
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  g.fillStyle = '#fff';
+  g.beginPath();
+  g.arc(x - r * 0.35, y - r * 0.35, r * 0.22, 0, Math.PI * 2);
+  g.fill();
+}
 function sudOf(x, y) {
-  return { kind: 'sud', x: x + (Math.random() - 0.5) * 30, y: y + (Math.random() - 0.5) * 30, r: 5 + Math.random() * 10, vx: 0, vy: -6, life: 0, max: 1 + Math.random() * 0.8 };
+  return { kind: 'sud', hue: Math.random() * 360, x: x + (Math.random() - 0.5) * 30, y: y + (Math.random() - 0.5) * 30, r: 5 + Math.random() * 10, vx: 0, vy: -6, life: 0, max: 1 + Math.random() * 0.8 };
 }
 function puffOf(dirt, x, y, big = false) {
   const a = Math.random() * Math.PI * 2;
@@ -735,7 +749,15 @@ function tapGem(x, y) {
     const sp = toScreen(l, dp[0] * l.D, dp[1] * l.D);
     if (Math.hypot(sp.x - x, sp.y - y) < R.catchRadius(box().s * 0.1)) {
       g.taken = true;
+      const before = progress.gems || 0;
       R.takeGems(progress, 1);
+      
+      const opened = R.newlyOpened(before, progress.gems);
+      if (opened.length) {
+        R.pickBubble(progress, opened[opened.length - 1].id);
+        for (let i = 0; i < 14; i++) addParticle({ ...sudOf(sp.x, sp.y), vx: (Math.random() - 0.5) * 160, vy: -40 - Math.random() * 120, r: 8 + Math.random() * 12 });
+        ui.play('slot');
+      }
       saveProgress();
       flyTo(sp.x, sp.y, 'gem-count', { gem: g.colour, size: box().s * 0.09 });
       burstAt(sp.x, sp.y, 10, false, g.colour);
@@ -1319,17 +1341,7 @@ function drawParticles() {
     if (p.kind === 'sud') {
       const r = p.r * (0.7 + k * 0.5);
       ctx.globalAlpha = 1 - k * k;
-      ctx.fillStyle = 'rgba(255,255,255,0.7)';
-      ctx.strokeStyle = 'rgba(150,200,235,0.9)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.arc(p.x - r * 0.35, p.y - r * 0.35, r * 0.22, 0, Math.PI * 2);
-      ctx.fill();
+      paintSud(ctx, p.x, p.y, r, R.bubbleOf(progress), p.hue);
     } else if (p.kind === 'puff') {
       ctx.globalAlpha = 0.55 * (1 - k);
       ctx.fillStyle = p.col;
@@ -1546,6 +1558,44 @@ function openShelf(cartDone = false) {
     s.title = n ? `${info.name} x${n}` : T.notMet;
     s.setAttribute('aria-label', n ? info.name : T.notMet);
     book.appendChild(s);
+  }
+  
+  const picks = $('bubble-picks');
+  picks.innerHTML = '';
+  const worn = R.bubbleOf(progress);
+  for (const b of R.BUBBLES) {
+    const open = (progress.gems || 0) >= b.at;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `slot pick${open ? ' got' : ''}${b === worn ? ' worn' : ''}`;
+    btn.setAttribute('aria-label', open ? T.bubble[b.id] : T.bubbleShut);
+    btn.setAttribute('aria-pressed', String(b === worn));
+    const c = document.createElement('canvas');
+    c.width = 96;
+    c.height = 96;
+    const g = c.getContext('2d');
+    if (!open) g.globalAlpha = 0.35;
+    if (b.id === 'rainbow') {
+      [[30, 34, 20, 0], [62, 40, 16, 120], [44, 64, 18, 240]].forEach(([x, y, r, h]) => paintSud(g, x, y, r, b, h));
+    } else {
+      paintSud(g, 34, 38, 20, b);
+      paintSud(g, 62, 44, 15, b);
+      paintSud(g, 46, 66, 17, b);
+    }
+    btn.appendChild(c);
+    if (!open) {
+      const need = document.createElement('span');
+      need.className = 'need';
+      need.textContent = `\u{1F48E} ${b.at}`;
+      btn.appendChild(need);
+    }
+    btn.addEventListener('click', () => {
+      if (!R.pickBubble(progress, b.id)) { ui.play('back'); return; }
+      saveProgress();
+      ui.play('slot');
+      openShelf(cartDone);
+    });
+    picks.appendChild(btn);
   }
   if (cartDone && !reduceMotion) {
     const cols = ['#ff7eb6', '#ffd23f', '#5bc0eb', '#9bc53d', '#ff8a3d'];

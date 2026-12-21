@@ -361,6 +361,13 @@ body[data-screen="shelf"] #site-dock, #site-dock:empty { display: none; }
   box-shadow: 0 0 12px rgba(255, 220, 90, 0.9);
 }
 .slot.wiggle { animation: wiggle 0.5s; }
+
+
+#bubble-picks { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding-bottom: 4px; }
+#bubble-picks .pick { width: 56px; height: 56px; flex: none; position: relative; box-shadow: none; }
+#bubble-picks .pick canvas { width: 48px; height: 48px; }
+#bubble-picks .pick.worn { border-width: 4px; box-shadow: 0 0 0 3px #ffd23f; }
+#bubble-picks .pick .need { position: absolute; bottom: -2px; left: 0; right: 0; font-size: 12px; color: var(--ink); text-align: center; }
 @keyframes wiggle {
   0%, 100% { transform: rotate(0); }
   25% { transform: rotate(-12deg) scale(1.1); }
@@ -400,6 +407,24 @@ body[data-screen="shelf"] #site-dock, #site-dock:empty { display: none; }
   min-height: 72px;
   white-space: nowrap; 
   font-size: clamp(26px, 8vw, 40px);
+}
+
+
+
+
+
+@media (max-height: 760px) {
+  #shelf { gap: 10px; }
+  #shelf-rows { gap: 6px; }
+  #shelf-rows .slot { height: 38px; }
+  #shelf .row { padding: 4px 6px; }
+  .shelf-body { gap: 8px; }
+  #critter-book { grid-template-columns: repeat(7, minmax(0, 32px)); }
+  #critter-book span { font-size: 18px; }
+  #shelf h3 { font-size: 16px; }
+  #shelf-go { min-height: 64px; }
+  #bubble-picks .pick { width: 52px; height: 52px; }
+  #bubble-picks .pick canvas { width: 44px; height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

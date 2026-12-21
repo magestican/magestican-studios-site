@@ -133,6 +133,8 @@ export function parseProgress(text) {
     for (const [k, n] of Object.entries(raw.critters)) if (typeof k === 'string' && Number.isInteger(n) && n > 0) p.critters[k] = n;
   }
   if (Number.isInteger(raw.gems) && raw.gems > 0) p.gems = raw.gems;
+  
+  if (typeof raw.bubble === 'string' && raw.bubble.length < 20) p.bubble = raw.bubble;
   if (raw.golden && typeof raw.golden === 'object') {
     for (const [k, v] of Object.entries(raw.golden)) if (CRITTERS[k] && v === 1) p.golden[k] = 1;
   }

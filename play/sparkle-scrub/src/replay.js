@@ -95,3 +95,36 @@ export function firstTap(handlers) {
   for (const h of handlers) if (h()) return true;
   return false;
 }
+
+
+
+
+export const BUBBLES = Object.freeze([
+  { id: 'clear', at: 0, fill: 'rgba(255,255,255,0.7)', ring: 'rgba(150,200,235,0.9)' },
+  { id: 'pink', at: 4, fill: 'rgba(255,190,225,0.75)', ring: 'rgba(240,90,160,0.9)' },
+  { id: 'mint', at: 10, fill: 'rgba(200,250,220,0.75)', ring: 'rgba(60,190,120,0.9)' },
+  { id: 'lemon', at: 18, fill: 'rgba(255,245,170,0.8)', ring: 'rgba(235,175,20,0.9)' },
+  { id: 'rainbow', at: 30, fill: null, ring: null },
+]);
+
+export function openBubbles(p) {
+  return BUBBLES.filter((b) => (p.gems || 0) >= b.at);
+}
+
+
+export function bubbleOf(p) {
+  const b = BUBBLES.find((x) => x.id === p.bubble);
+  return b && (p.gems || 0) >= b.at ? b : BUBBLES[0];
+}
+
+export function pickBubble(p, id) {
+  const b = BUBBLES.find((x) => x.id === id);
+  if (!b || (p.gems || 0) < b.at) return false;
+  p.bubble = id;
+  return true;
+}
+
+
+export function newlyOpened(before, after) {
+  return BUBBLES.filter((b) => b.at > before && b.at <= after);
+}

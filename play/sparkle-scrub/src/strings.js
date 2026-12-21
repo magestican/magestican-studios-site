@@ -17,6 +17,7 @@ export const T = Object.freeze({
   shelf: 'Shine Shelf',
   cartDone: 'Cart all clean!',
   critterBook: 'Critters you met',
+  bubbles: 'Bubble colours',
 
   
   play: 'Scrub!',
@@ -30,8 +31,16 @@ export const T = Object.freeze({
   notFound: 'Not found yet',
   notMet: 'Not met yet',
   sound: 'Sound',
+  bubbleShut: 'More gems open this',
 
   
+  bubble: Object.freeze({
+    clear: 'Clear bubbles',
+    pink: 'Pink bubbles',
+    mint: 'Mint bubbles',
+    lemon: 'Lemon bubbles',
+    rainbow: 'Rainbow bubbles',
+  }),
   thing: Object.freeze({
     'toy-car': 'Toy car',
     piglet: 'Piglet',

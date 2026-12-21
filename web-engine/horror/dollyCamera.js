@@ -213,6 +213,27 @@ export const DOLLY = Object.freeze({
   
   
   slack: 0.25,
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  sightStep: 0.2,
+  sightNear: 2.0,
+  sightPad: 0.35,
+  
+  
+  
+  
+  
+  
+  
+  sightAhead: 0.8,
   maxSpeed: 9,
   maxTargetSpeed: 18,
   
@@ -807,12 +828,38 @@ export function dollyPlacement(level, player, state = null, cfg = DOLLY) {
   const tp = routeTangent(level, p, cfg.ease);
   const along = (player.vx || 0) * tp.x + (player.vz || 0) * tp.z;
   
-  const s = Math.max(p + along / cfg.rates.eye - cfg.back,
+  let s = Math.max(p + along / cfg.rates.eye - cfg.back,
     cfg.shutBay ? -(level.runs[0].w / 2 - cfg.eyePad) : -Infinity);
-  const c = routePoint(level, s, cfg.ease);
-  const r = rightOf(routeTangent(level, s, cfg.ease));
+  let c; let r; let ex; let ez;
+  const s0 = s;
+  const him = { x: player.x, z: player.z };
+  
+  
+  const ahead = (() => {
+    const a = routePoint(level, p + Math.max(0, along) * (cfg.sightAhead || 0), cfg.ease);
+    const b = routePoint(level, p, cfg.ease);
+    return { x: him.x + a.x - b.x, z: him.z + a.z - b.z };
+  })();
+  for (;;) {
+    c = routePoint(level, s, cfg.ease);
+    r = rightOf(routeTangent(level, s, cfg.ease));
+    ex = c.x + r.x * cfg.lateral; ez = c.z + r.z * cfg.lateral;
+    
+    
+    if (!cfg.sightStep || s >= p - cfg.sightNear) break;
+    
+    
+    
+    
+    const seen = (q) => clampInsideLevel(level, { x: ex, z: ez }, q, cfg.sightPad, 0.1).dist
+      >= Math.hypot(q.x - ex, q.z - ez) - 0.3;
+    if (seen(him) && seen(ahead)) break;
+    s = Math.min(s + cfg.sightStep, p - cfg.sightNear);
+  }
   const lead = state ? state.lead : { x: 0, z: 0 };
-  const ex = c.x + r.x * cfg.lateral; const ez = c.z + r.z * cfg.lateral;
+  
+  
+  const sightAdvanced = s > s0 + 1e-9;
   
   
   
@@ -826,6 +873,7 @@ export function dollyPlacement(level, player, state = null, cfg = DOLLY) {
     },
     fov: fovFor(cfg, 'dolly'),
     mode: 'dolly',
+    sightAdvanced,
   };
 }
 
@@ -1105,6 +1153,10 @@ export function cameraFor(level, player, mode, state, dt, opts) {
     : base === 'orbit' ? orbitPlacement(level, player, state, cfg, dt)
       : dollyPlacement(level, player, state, cfg);
   if (base === 'orbit') state.orbitEye = { x: shot.eye.x, z: shot.eye.z };
+  
+  
+  
+  state.sightT = shot.sightAdvanced ? 0 : (state.sightT ?? Infinity) + (dt > 0 ? dt : 0);
 
   
   
