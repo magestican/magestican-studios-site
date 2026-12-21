@@ -7,6 +7,7 @@
 
 import { CARTS, CRITTERS, DIRT, thingById } from './things.js';
 import * as S from './scrub.js';
+import * as R from './replay.js';
 import { T } from './strings.js';
 import { FIT, FIT_BOTTOM, lumpBox, plankSpan, shelfSlots } from './layout.js';
 import { ghostPaint } from './ghost.js';
@@ -103,6 +104,7 @@ function glyphAspect(pic) {
 const state = {
   screen: 'title', 
   phase: 'idle', 
+  flyers: [], 
   phaseAt: 0,
   lump: null,
   particles: [],
@@ -304,7 +306,12 @@ function makeLump(thing, cart) {
 
   const lump = {
     ar, thing, cart, dirt, T, D, off, res, s0: s, foot, thingCan, dirtCan, onThing, points,
-    grid: null, sleepers: thing.critters.map((c) => ({ ...c, at: onThingSpot(onThing, c.at), awake: false, phase: rnd() * 6 })),
+    
+    grid: null,
+    sleepers: R.crittersFor(thing, CARTS.indexOf(cart), progress.round, progress.seed)
+      .map((c) => ({ ...c, at: onThingSpot(onThing, c.at), awake: false, phase: rnd() * 6 })),
+    gems: R.gemsFor(thing, CARTS.indexOf(cart), progress.round, progress.seed)
+      .map((g) => ({ ...g, at: onThingSpot(onThing, g.at), shown: false, taken: false, phase: rnd() * 6 })),
     brush: null, brushR: 0, spacing: 0, alpha: 0, carry: 0, dirty: false, lastMeasure: 0, glyph: thing.glyph,
     x: 0, y: 0, rot: 0, scale: 1, alpha2: 1, wob: 0, clean: false, gloss: 0,
   };
@@ -414,7 +421,7 @@ function nextLump() {
   }
   state.lump = makeLump(thing, cart);
   state.fled = [];
-  state.critters = [];
+  
   state.drops = [];
   const { cx, cy } = box();
   state.lump.x = reduceMotion ? cx : -W * 0.6;
@@ -438,6 +445,7 @@ function cheatAlmost() {
 function updateHud() {
   shelfCountEl.textContent = String(S.shelfCount(progress));
   critterCountEl.textContent = String(S.critterKinds(progress));
+  $('gem-count').textContent = String(progress.gems || 0);
   const cart = CARTS[progress.cart];
   dotsEl.innerHTML = '';
   cart.things.forEach((t, i) => {
@@ -462,6 +470,7 @@ function finishScrub() {
   }
   l.dirtCan.getContext('2d').clearRect(0, 0, l.D, l.D);
   for (const c of l.sleepers) if (!c.awake) wake(c);
+  for (const g of l.gems) if (!g.shown) showGem(g);
   l.clean = true;
   setPhase('shine');
   
@@ -509,7 +518,8 @@ function endAct() {
 function completeThing() {
   const l = state.lump;
   l.done = true;
-  const { cartDone } = S.finishThing(progress, l.thing.id, state.fled);
+  
+  const { cartDone } = S.finishThing(progress, l.thing.id, []);
   saveProgress();
   updateHud();
   const shelfBtn = $('shelf-btn');
@@ -532,7 +542,8 @@ function wake(c) {
   const dir = sp.x < W / 2 ? -1 : 1;
   state.critters.push({
     kind: c.kind, glyph: info.glyph, move: info.move, x: sp.x, y: sp.y, x0: sp.x, y0: sp.y, dir, t: 0,
-    size: Math.max(34, box().s * 0.12), alpha: 1, gone: false,
+    size: Math.max(34, box().s * 0.12), alpha: 1, gone: false, golden: !!c.golden,
+    home: { x: sp.x, y: sp.y }, tx: sp.x, ty: sp.y, nextTurn: 0, fleeing: false,
   });
   if (fleeGap(now)) sfx.play(fleeFor(info.move), 0.95 + Math.random() * 0.1);
   buzz(12);
@@ -541,7 +552,36 @@ function wake(c) {
 function stepCritter(c, dt) {
   c.t += dt;
   if (c.t < 0.4) return; 
-  const t = c.t - 0.4;
+  
+  if (c.t < 0.4 + R.LINGER_S) {
+    if (reduceMotion) return;
+    if (c.t >= c.nextTurn) {
+      
+      const r = box().s * 0.3;
+      c.tx = Math.min(W - 50, Math.max(50, c.home.x + (Math.random() - 0.5) * 2 * r));
+      c.ty = Math.min(H - 50, Math.max(130, c.home.y + (Math.random() - 0.5) * r));
+      c.nextTurn = c.t + 1.2 + Math.random();
+    }
+    const dx = c.tx - c.x;
+    const dy = c.ty - c.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 2) {
+      const step = Math.min(d, R.WANDER_SPEED * dt);
+      c.x += (dx / d) * step;
+      c.y += (dy / d) * step;
+      if (Math.abs(dx) > 4) c.dir = dx > 0 ? 1 : -1;
+    }
+    return;
+  }
+  if (!c.fleeing) {
+    
+    c.fleeing = true;
+    c.x0 = c.x;
+    c.y0 = c.y;
+    c.dir = c.x < W / 2 ? -1 : 1;
+    if (fleeGap(now)) sfx.play(fleeFor(c.move), 0.95 + Math.random() * 0.1);
+  }
+  const t = c.t - 0.4 - R.LINGER_S;
   if (reduceMotion) { c.alpha = Math.max(0, 1 - t / 0.6); if (c.alpha === 0) c.gone = true; return; }
   if (c.move === 'fly') {
     c.x = c.x0 + Math.sin(t * 5) * 40 + c.dir * t * 120;
@@ -639,8 +679,12 @@ canvas.addEventListener('pointerdown', (e) => {
   if (state.screen !== 'play') return;
   
   try { canvas.setPointerCapture?.(e.pointerId); } catch {  }
-  state.pointer = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  tapCritter(e.clientX, e.clientY);
+  state.pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, startedAt: now };
+  
+  
+  const x = e.clientX;
+  const y = e.clientY;
+  R.firstTap([() => tapCritter(x, y), () => tapGem(x, y), () => tapThing(x, y)]);
 });
 canvas.addEventListener('pointermove', (e) => {
   const p = state.pointer;
@@ -659,10 +703,182 @@ const endPointer = (e) => {
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 
+
+
 function tapCritter(x, y) {
+  let hit = false;
   for (const c of state.critters) {
-    if (Math.hypot(c.x - x, c.y - y) < c.size * 0.8) { c.t = Math.min(c.t, 0.2); c.jump = 0.35; buzz(10); }
+    if (c.caught || c.gone) continue;
+    if (Math.hypot(c.x - x, c.y - y) < R.catchRadius(c.size)) {
+      c.caught = true;
+      c.gone = true;
+      const first = R.catchCritter(progress, c.kind, c.golden);
+      saveProgress();
+      flyTo(c.x, c.y, 'critter-count', { pic: critterPic(c.kind), size: c.size, golden: c.golden });
+      burstAt(c.x, c.y, c.golden || first ? 16 : 9, c.golden);
+      ui.play('slot');
+      buzz(15);
+      hit = true;
+    }
   }
+  return hit;
+}
+
+
+function tapGem(x, y) {
+  const l = state.lump;
+  if (!l || !l.gems) return false;
+  let hit = false;
+  for (const g of l.gems) {
+    if (!g.shown || g.taken) continue;
+    const dp = spotInDirt(l, g.at);
+    const sp = toScreen(l, dp[0] * l.D, dp[1] * l.D);
+    if (Math.hypot(sp.x - x, sp.y - y) < R.catchRadius(box().s * 0.1)) {
+      g.taken = true;
+      R.takeGems(progress, 1);
+      saveProgress();
+      flyTo(sp.x, sp.y, 'gem-count', { gem: g.colour, size: box().s * 0.09 });
+      burstAt(sp.x, sp.y, 10, false, g.colour);
+      sfx.play('glint', 1.1);
+      buzz(12);
+      hit = true;
+    }
+  }
+  return hit;
+}
+
+
+
+
+function tapThing(x, y) {
+  const l = state.lump;
+  if (!l || state.phase !== 'ready' || now - state.phaseAt < 400) return false;
+  if (state.pointer && state.pointer.startedAt < state.phaseAt) return false;
+  const { s } = box();
+  if (Math.hypot(l.x - x, l.y - y) > s * 0.6) return false;
+  startAct();
+  return true;
+}
+
+
+function showGem(g) {
+  const l = state.lump;
+  g.shown = true;
+  const dp = spotInDirt(l, g.at);
+  const sp = toScreen(l, dp[0] * l.D, dp[1] * l.D);
+  addParticle({ kind: 'glint', x: sp.x, y: sp.y, r: 18, life: 0, max: 0.7, vx: 0, vy: 0 });
+  sfx.play('glint', 1.2);
+}
+
+
+function drawReadyHint() {
+  if (state.phase !== 'ready') return;
+  const t = (now - state.phaseAt) / 1000;
+  if (t < 3) return;
+  const l = state.lump;
+  const press = (Math.sin((t - 3) * 4) + 1) / 2;
+  const x = l.x + box().s * 0.12;
+  const y = l.y + box().s * 0.1 + press * 10;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, (t - 3) * 2) * 0.9;
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.shadowColor = 'rgba(0,0,0,0.25)';
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.arc(x, y, 22 + press * 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.font = `34px ${EMOJI_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('\u{1F446}', x + 6, y + 26);
+  ctx.restore();
+}
+
+function flyTo(x, y, badgeId, look) {
+  const r = $(badgeId).getBoundingClientRect();
+  state.flyers.push({ x, y, x0: x, y0: y, tx: r.left + r.width / 2, ty: r.top + r.height / 2, t: 0, dur: reduceMotion ? 0.25 : 0.7, ...look, badge: badgeId });
+}
+
+function burstAt(x, y, n, gold, colour) {
+  if (reduceMotion) n = Math.min(n, 5);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const v = 90 + Math.random() * 160;
+    state.stars.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0, max: 0.6 + Math.random() * 0.4, size: 6 + Math.random() * 8, gold: gold || Math.random() < 0.4, colour });
+  }
+}
+
+function stepFlyers(dt) {
+  for (const f of state.flyers) {
+    f.t += dt;
+    const k = Math.min(1, f.t / f.dur);
+    const e = k * k * (3 - 2 * k);
+    f.x = f.x0 + (f.tx - f.x0) * e;
+    f.y = f.y0 + (f.ty - f.y0) * e - Math.sin(k * Math.PI) * 60;
+    if (k >= 1 && !f.landed) {
+      f.landed = true;
+      updateHud();
+      const b = $('shelf-btn');
+      b.classList.remove('pop');
+      void b.offsetWidth;
+      b.classList.add('pop');
+    }
+  }
+  state.flyers = state.flyers.filter((f) => !f.landed);
+}
+
+function drawFlyers() {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const f of state.flyers) {
+    const k = Math.min(1, f.t / f.dur);
+    const sc = 1 + Math.sin(k * Math.PI) * 0.3 - k * 0.55;
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.scale(sc, sc);
+    if (f.golden) drawGoldHalo(f.size);
+    if (f.pic) paintPic(ctx, f.pic, 0, 0, f.size, EMOJI_FONT);
+    else drawGem(0, 0, f.size, f.gem, 1);
+    ctx.restore();
+  }
+}
+
+
+function drawGoldHalo(size) {
+  const r = size * 0.85;
+  const grd = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r);
+  grd.addColorStop(0, 'rgba(255,225,90,0.85)');
+  grd.addColorStop(1, 'rgba(255,200,40,0)');
+  ctx.fillStyle = grd;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+
+
+function drawGem(x, y, size, colour, a) {
+  const r = size / 2;
+  ctx.save();
+  ctx.globalAlpha *= a;
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.moveTo(0, -r);
+  ctx.lineTo(r * 0.85, -r * 0.2);
+  ctx.lineTo(0, r);
+  ctx.lineTo(-r * 0.85, -r * 0.2);
+  ctx.closePath();
+  ctx.fillStyle = colour;
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, size * 0.08);
+  ctx.strokeStyle = 'rgba(60,30,70,0.85)';
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.25, -r * 0.35, r * 0.18, r * 0.1, -0.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 
@@ -673,6 +889,7 @@ function update(dt) {
   if (state.screen === 'title') stepTitle(dt);
   if (state.screen === 'shelf') stepConfetti(dt);
   if (state.screen !== 'play' || !l) return;
+  stepFlyers(dt);
   const { cx, cy } = box();
   const pt = (now - state.phaseAt) / 1000;
 
@@ -695,11 +912,16 @@ function update(dt) {
       const { newly } = S.measure(l.grid, alpha);
       if (newly.length) cleanCells(l, newly);
       for (const c of l.sleepers) if (!c.awake && S.shouldWake(l.grid, alpha, spotInDirt(l, c.at))) wake(c);
+      for (const g of l.gems) if (!g.shown && S.shouldWake(l.grid, alpha, spotInDirt(l, g.at))) showGem(g);
       if (S.isFinished(l.grid)) finishScrub();
     }
   } else if (state.phase === 'shine') {
     l.gloss = Math.min(1, pt / 1.1);
-    if (pt > 1.25) startAct();
+    if (pt > 1.25) setPhase('ready');
+  } else if (state.phase === 'ready') {
+    
+    l.y = cy - (reduceMotion ? 0 : Math.abs(Math.sin(now / 420)) * 10);
+    l.rot = reduceMotion ? 0 : Math.sin(now / 300) * 0.03;
   } else if (state.phase === 'act') {
     stepAct(l, pt, cx, cy);
     if (pt * 1000 > (reduceMotion ? 600 : ACT_MS[l.thing.act])) endAct();
@@ -1040,6 +1262,12 @@ function drawLump(l) {
     paintPic(ctx, critterPic(c.kind), 0, 0, l.T * 0.12, EMOJI_FONT);
     ctx.restore();
   }
+  
+  for (const g of l.gems) {
+    if (g.taken) continue;
+    const tw = g.shown ? 1 + Math.sin(now / 260 + g.phase) * 0.08 : 1;
+    drawGem(l.off + g.at[0] * l.T, l.off + g.at[1] * l.T, l.T * 0.1 * tw, g.colour, 1);
+  }
   ctx.drawImage(l.dirtCan, 0, 0);
   ctx.restore();
 }
@@ -1128,7 +1356,7 @@ function drawParticles() {
   }
   for (const s of state.stars) {
     const k = s.life / s.max;
-    drawStar(s.x, s.y, s.size * (1 - k * 0.5), s.gold ? '#ffd23f' : '#ffffff', 1 - k * k);
+    drawStar(s.x, s.y, s.size * (1 - k * 0.5), s.colour || (s.gold ? '#ffd23f' : '#ffffff'), 1 - k * k);
   }
 }
 
@@ -1160,6 +1388,7 @@ function drawCritters() {
     const jump = c.jump ? Math.sin((c.jump / 0.35) * Math.PI) * 30 : 0;
     ctx.translate(c.x, c.y - jump);
     ctx.scale((c.dir > 0 ? -1 : 1) * wig, wig);
+    if (c.golden) drawGoldHalo(c.size);
     paintPic(ctx, c.kind ? critterPic(c.kind) : { key: null, glyph: c.glyph }, 0, 0, c.size, EMOJI_FONT);
     ctx.restore();
   }
@@ -1275,7 +1504,9 @@ function frame(t) {
     drawParticles();
     drawCritters();
     drawDrops();
+    drawFlyers();
     drawHint();
+    drawReadyHint();
   }
   if (state.screen === 'shelf') drawConfetti();
   requestAnimationFrame(frame);
@@ -1309,7 +1540,8 @@ function openShelf(cartDone = false) {
   for (const [kind, info] of Object.entries(CRITTERS)) {
     const n = progress.critters[kind] || 0;
     const s = document.createElement('span');
-    s.className = n ? 'met' : '';
+    
+    s.className = n ? (progress.golden[kind] ? 'met golden' : 'met') : '';
     fillSlot(s, n, critterKey(kind), info.glyph);
     s.title = n ? `${info.name} x${n}` : T.notMet;
     s.setAttribute('aria-label', n ? info.name : T.notMet);
@@ -1368,5 +1600,7 @@ window.__scrub = {
   state, progress,
   
   lumpFor(id) { const t = thingById(id); return t ? makeLump(t, CARTS.find((c) => c.things.includes(t))) : null; },
+  
+  gemSpots() { const l = state.lump; return l ? l.gems.filter((g) => g.shown && !g.taken).map((g) => { const d = spotInDirt(l, g.at); return toScreen(l, d[0] * l.D, d[1] * l.D); }) : []; },
   cleanAll() { const l = state.lump; if (l && state.phase === 'scrub') { l.dirtCan.getContext('2d').clearRect(0, 0, l.D, l.D); l.dirty = true; } },
 };

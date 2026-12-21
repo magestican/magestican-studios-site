@@ -53,5 +53,8 @@ export function paintPic(g, pic, cx, cy, size, emojiFont) {
     return;
   }
   g.font = `${Math.round(size)}px ${emojiFont}`;
+  
+  
+  g.fillStyle = '#000';
   g.fillText(pic.glyph, cx, cy);
 }

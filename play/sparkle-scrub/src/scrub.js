@@ -2,7 +2,7 @@
 
 
 
-import { CARTS, ALL_THINGS, thingById } from './things.js';
+import { CARTS, ALL_THINGS, CRITTERS, thingById } from './things.js';
 
 
 
@@ -111,7 +111,8 @@ export function shouldWake(grid, alpha, at) {
 export const STORE_KEY = 'sparkle-scrub:v1';
 
 export function freshProgress() {
-  return { cart: 0, index: 0, round: 0, cleaned: {}, critters: {}, seed: 1 };
+  
+  return { cart: 0, index: 0, round: 0, cleaned: {}, critters: {}, seed: 1, gems: 0, golden: {} };
 }
 
 
@@ -130,6 +131,10 @@ export function parseProgress(text) {
   }
   if (raw.critters && typeof raw.critters === 'object') {
     for (const [k, n] of Object.entries(raw.critters)) if (typeof k === 'string' && Number.isInteger(n) && n > 0) p.critters[k] = n;
+  }
+  if (Number.isInteger(raw.gems) && raw.gems > 0) p.gems = raw.gems;
+  if (raw.golden && typeof raw.golden === 'object') {
+    for (const [k, v] of Object.entries(raw.golden)) if (CRITTERS[k] && v === 1) p.golden[k] = 1;
   }
   return p;
 }

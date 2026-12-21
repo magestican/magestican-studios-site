@@ -139,8 +139,18 @@ button {
 #hud .round { flex: none; width: 48px; height: 51px; } 
 #hud .pill { flex: none; height: 48px; padding: 0 14px 4px; font-size: 18px; gap: 4px; }
 @media (max-width: 599px) {
-  #hud #dots { gap: 4px; }
+  
+
+
+  #hud #dots {
+    gap: 4px;
+    position: absolute;
+    left: 50%;
+    top: calc(max(12px, env(safe-area-inset-top)) + 62px);
+    transform: translateX(-50%);
+  }
   #hud #dots i { width: 10px; height: 10px; border-width: 2px; }
+  #hud #shelf-btn { margin-left: auto; }
 }
 
 #dots {
@@ -372,6 +382,19 @@ body[data-screen="shelf"] #site-dock, #site-dock:empty { display: none; }
   color: rgba(58, 42, 92, 0.4);
 }
 #critter-book span.met { border-color: var(--ink); background: #fff; color: inherit; }
+
+#critter-book span { position: relative; }
+#critter-book span.golden { border-color: #e0a800; background: #fff6cc; box-shadow: 0 0 0 2px #ffd23f; }
+#critter-book span.golden::after {
+  content: '\2605';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  font-size: 14px;
+  line-height: 1;
+  color: #e0a800;
+  text-shadow: 0 0 2px #fff;
+}
 #shelf-go {
   flex: none;
   min-height: 72px;
