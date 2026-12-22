@@ -25,7 +25,8 @@
 
 
 
-import { insideLevel } from './level.js';
+import { insideLevel, corners, routeLength, wallPointAt } from './level.js';
+import { ACT_LEN, openingFor, openingRosterAt } from './acts.js';
 
 export const GATES = Object.freeze({
   ductsPerLongRun: [2, 3],   
@@ -50,7 +51,14 @@ export const GATES = Object.freeze({
   
   
   minFromStart: 14,
+  
+  
+  
+  
+  minFromRestDoor: 9,
   minSpacing: 6,             
+  postReach: 12,             
+  postFromEdge: 2,           
   wallInset: 0.06,           
 });
 
@@ -64,7 +72,7 @@ export const GATES = Object.freeze({
 
 
 
-export const OPENING_FIRE = Object.freeze({ min: 8, max: 11 });
+export const OPENING_FIRE = Object.freeze({ min: 8, max: 11, late: 3, behindMax: 30, spacing: 5 });
 
 
 
@@ -73,10 +81,47 @@ export function openingBandClearsSpawn() {
 }
 
 
+
+
+
+
+
+
+
+
+
+
+export function openingDue(pending, { here, cooldown = 0 }) {
+  const F = OPENING_FIRE;
+  let front = -1; let back = -1; let held = false;
+  pending.forEach((p, i) => {
+    const ahead = p.at - here;
+    if (ahead >= 0) {
+      if (ahead > F.max) return;
+      held = true;
+      if (ahead < F.late || here < (p.notBefore || 0) || (ahead >= F.min && cooldown > 0)) return;
+      if (front < 0 || p.at < pending[front].at) front = i;
+    } else if (ahead <= -F.min && ahead >= -F.behindMax && cooldown <= 0 && (back < 0 || p.at > pending[back].at)) back = i;
+  });
+  return front >= 0 ? front : held ? -1 : back;
+}
+
+
 function h(seed, a, b) {
   const s = Math.sin(seed * 374761.393 + a * 668265.263 + b * 951274.213) * 43758.5453;
   return s - Math.floor(s);
 }
+
+
+export const postKey = (species, run) => `${species}:${run}`;
+
+
+
+export function porkerFloorAt(deck, notBeforeRun) {
+  const c = notBeforeRun > 0 ? corners(deck)[notBeforeRun - 1] : null;
+  return c ? c.progress : 0;
+}
+
 
 
 
@@ -90,7 +135,8 @@ export function gatesFor(deck, seed, { act = 1 } = {}) {
     ? r.z1 - r.z0 : Math.abs(r.x1 - r.x0)) > 10);
 
   const tooClose = (x, z) => out.some((g) => Math.hypot(g.x - x, g.z - z) < GATES.minSpacing)
-    || Math.hypot(x - deck.start.x, z - deck.start.z) < GATES.minFromStart;
+    || Math.hypot(x - deck.start.x, z - deck.start.z) < GATES.minFromStart
+    || deck.rooms.some((m) => m.kind === 'safe' && Math.hypot(x - m.door.x, z - m.door.z) < GATES.minFromRestDoor);
 
   
   const wallPoint = (run, t, side) => {
@@ -140,6 +186,38 @@ export function gatesFor(deck, seed, { act = 1 } = {}) {
     
     
     
+    
+    const level = (act - 1) * ACT_LEN + 1;
+    const roster = openingRosterAt(deck, level);
+    const floor = porkerFloorAt(deck, openingFor(level).porkerNotBeforeRun);
+    const cs = corners(deck);
+    const end = routeLength(deck);
+    const wallFor = (q, species) => {
+      const first = h(seed, 140 + q.run, 9) < 0.5 ? -1 : 1;
+      for (let s = 0; s <= GATES.postReach; s += 1) {
+        for (const at of s ? [q.progress + s, q.progress - s] : [q.progress]) {
+          if ((species === 'porker' && at < floor) || at > end - GATES.postFromEdge) continue;
+          if (cs.some((c) => Math.abs(c.progress - at) < GATES.postFromEdge)) continue;
+          for (const side of [first, -first]) {
+            const p = wallPointAt(deck, at, side);
+            if (tooClose(p.x, p.z) || !legal(p)) continue;
+            if (deck.rooms.some((m) => Math.hypot(p.x - m.door.x, p.z - m.door.z) < GATES.postFromEdge)) continue;
+            return { x: p.x, z: p.z, nx: p.nx, nz: p.nz, kind: 'breach', run: p.run, post: postKey(species, q.run) };
+          }
+        }
+      }
+      return null;
+    };
+    for (const [species, list] of [['cow', roster.cows], ['porker', roster.porkers]]) {
+      for (const q of list) {
+        const g = wallFor(q, species);
+        if (g) { out.push(g); placed += 1; }
+      }
+    }
+    
+    
+    
+    
     for (let attempt = 0; attempt < 60 && placed < want; attempt += 1) {
       const ri = Math.floor(h(seed, 7, attempt) * longRuns.length);
       const run = longRuns[ri];
@@ -154,10 +232,11 @@ export function gatesFor(deck, seed, { act = 1 } = {}) {
 
   longRuns.forEach((run, ri) => {
     const [lo, hi] = GATES.ductsPerLongRun;
-    const want = lo + Math.floor(h(seed, ri, 1) * (hi - lo + 1));
+    
+    const want = act >= 3 ? hi : lo + Math.floor(h(seed, ri, 1) * (hi - lo + 1));
     let placed = 0;
-    for (let attempt = 0; attempt < 12 && placed < want; attempt += 1) {
-      const t = 0.15 + h(seed, ri, 10 + attempt) * 0.7;
+    for (let attempt = 0; attempt < 40 && placed < want; attempt += 1) {
+      const t = 0.12 + h(seed, ri, 10 + attempt) * 0.76;
       const side = h(seed, ri, 40 + attempt) < 0.5 ? -1 : 1;
       const p = wallPoint(run, t, side);
       if (tooClose(p.x, p.z) || !legal(p)) continue;

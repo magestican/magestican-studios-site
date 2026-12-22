@@ -25,9 +25,16 @@
 
 
 
+
+
+
+
 export const DIRECTOR = Object.freeze({
   budgetByAct: { 1: 2, 2: 4, 3: 6 },
   minPlayerDist: 9,
+  aheadMax: 28,      
+  behindMax: 30,     
+  holdFrac: 0.05,    
   cooldown: 12,
   valveHealthFrac: 0.25,
 });
@@ -99,6 +106,8 @@ export function returnToDirector(d, { species = 'chicken', gateIndex = -1, progr
 
 
 
+
+
 export function stepDirector(d, dt, ctx) {
   const n = { ...d, cooldown: Math.max(0, d.cooldown - dt) };
   if (n.fired >= n.budget) return { d: n, fire: -1, reissue: null };
@@ -108,10 +117,15 @@ export function stepDirector(d, dt, ctx) {
 
   
   
-  for (let i = 0; i < n.order.length; i += 1) {
+  
+  
+  const looks = ctx.progress >= n.marks[n.fired] + DIRECTOR.holdFrac ? 2 : 1;
+  for (let i = 0; i < n.order.length * looks; i += 1) {
     const gi = n.order[(i + n.fired) % n.order.length];
     const g = ctx.gates[gi];
     if (!g || g.opened) continue;
+    const ahead = g.ahead ?? 0;
+    if (i < n.order.length ? (ahead < 0 || ahead > DIRECTOR.aheadMax) : (ahead >= 0 || ahead < -DIRECTOR.behindMax)) continue;
     if (gi === n.lastGate) continue;
     if (g.dist < DIRECTOR.minPlayerDist) continue;
     if (g.kind === 'drop' && n.fired === 0) continue;

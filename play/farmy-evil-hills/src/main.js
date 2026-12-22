@@ -71,6 +71,7 @@ import { cameraFor, createCameraState, sealedView } from '../../../web-engine/ho
 import { hudBandOf, grabBandOf, grabKeyLight, rockLight } from './render/grabFrame.js';
 import { touchBandOf } from './render/phoneFrame.js';
 import { moveBasis, moveVector, steerYaw } from '../../../web-engine/horror/moveFrame.js';
+import { BACK_OFF, backsOff, phaseAfter, bootLands } from '../../../web-engine/horror/backOff.js';
 import { chapterFor } from '../../../web-engine/horror/lore.js';
 import { stepSwingers, shotPastSwingers, tiltOf } from '../../../web-engine/horror/sway.js';
 import { MAP } from '../../../web-engine/horror/minimap.js';
@@ -108,7 +109,7 @@ import {
 import { createAimLatch, stepAimLatch, acquires, releases, raiseMix } from '../../../web-engine/horror/aimLatch.js';
 import { INTRO_SHOTS, createIntro, stepIntro, introFade, introCam } from '../../../web-engine/horror/intro.js';
 import { isBossDeck, rosterFor, actCardFor, actFor, isFinalDeck } from '../../../web-engine/horror/acts.js';
-import { gatesFor, OPENING_FIRE } from '../../../web-engine/horror/gates.js';
+import { gatesFor, OPENING_FIRE, openingDue } from '../../../web-engine/horror/gates.js';
 
 
 import { SAVE_KEY, makeSave, normaliseSave, describeSave } from '../../../web-engine/horror/saveGame.js';
@@ -213,7 +214,7 @@ import { mountLiveBadge } from '../../shared/ui/liveBadge.js';
 import { LIVE_PATH } from '../../../web-engine/net/presence.js';
 import { bootClickStarts, bootKeyStarts } from './menu/menuNav.js';
 import { installMenuInput } from './menu/menuInput.js';
-import { onAnyTouch } from './player/touchInput.js';
+import { onAnyTouch, stickRuns } from './player/touchInput.js';
 
 
 import { stepPad } from './player/padPlay.js';
@@ -2735,6 +2736,7 @@ export function boot(canvas, hud) {
   
   let steppedOff = false;
   let groundNow = 0;
+  let backing = false;   
   
   
   
@@ -3557,8 +3559,15 @@ export function boot(canvas, hud) {
   
   function killHorse() {
     const h = isBoss && fight && deck.boulder ? birds.find((b) => b.kind === 'horse') : null;
-    return h && killShot(fight, Math.hypot(h.x - deck.boulder.x, h.z - deck.boulder.z)) ? h : null;
+    const stood = !!fight?.diedAt && Math.hypot(player.x - fight.diedAt.x, player.z - fight.diedAt.z) < 0.6;
+    return h && killShot(fight, Math.hypot(h.x - deck.boulder.x, h.z - deck.boulder.z), stood) ? h : null;
   }
+
+  
+  
+  
+  const bossHoldsLift = () => isBoss && birds.some((b) => b.kind === 'horse' && b.alive);
+  const atLift = () => !!liftCar && Math.hypot(player.x - liftCar.x, player.z - liftCar.z) < LIFT.callRadius;
 
   
   
@@ -4137,13 +4146,14 @@ export function boot(canvas, hud) {
 
     lastMoved = 0;
     groundNow = 0;
+    if (player.dead || player.struggle) backing = false;
     camVel = { x: 0, z: 0 };
     if (!player.dead && !hidden && coopDownT <= 0 && !watching) {
       
       
       
       
-      const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight') || (touch.active && touch.fwd > 0.75)
+      const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight') || stickRuns(touch)
         || !!padEv?.run;
       sprintNow = sprint;
       let fwd = 0;
@@ -4191,6 +4201,11 @@ export function boot(canvas, hud) {
       const basis = moveBasis(camEye, camTarget);
       const mv = moveVector(basis, fwd, strafe);
       const pressing = mv.mag > 0;
+      
+      backing = pressing && !player.struggle && backsOff(backing, {
+        level: deck, player, target, dx: mv.dx, dz: mv.dz, run: sprint, firing: fireHeld,
+      });
+      if (backing) sprintNow = false;   
 
       const slow = (player.latchedBy ? (1 - CHICKEN_LATCH_SLOW) : 1)
         * (isDanger(player.vitals.health, MAX_HEALTH) ? INJURY.dangerMoveScale
@@ -4204,7 +4219,7 @@ export function boot(canvas, hud) {
       
       
       
-      const speed = ((player.struggle || reachT < REACH_TIME || player.staggerT > 0) ? 0 : (sprint ? 5.5 : 2.4)) * slow;
+      const speed = ((player.struggle || reachT < REACH_TIME || player.staggerT > 0) ? 0 : (sprintNow ? 5.5 : 2.4 * (backing ? BACK_OFF.speed : 1))) * slow;
       
       
       
@@ -4226,6 +4241,8 @@ export function boot(canvas, hud) {
         
         
         
+        if (backing) player.yaw = steerYaw(player.yaw, target.x - player.x, target.z - player.z, false, dt);
+        else
         player.yaw = steerYaw(player.yaw, dx, dz, !!player.struggle, dt);
       }
       
@@ -4270,9 +4287,10 @@ export function boot(canvas, hud) {
       
       
       
-      groundNow = lastMoved;
-      walkDist += groundNow;
-      startDist += groundNow;
+      
+      groundNow = backing ? -lastMoved : lastMoved;
+      walkDist += lastMoved;
+      startDist += lastMoved;
       
       
       
@@ -4287,7 +4305,7 @@ export function boot(canvas, hud) {
         keys: [...keys].filter((k) => /^(Key[WASD]|Arrow)/.test(k)),
       };
 
-      const mode = player.struggle ? 'walk' : (sprint && pressing ? 'sprint' : 'walk');
+      const mode = player.struggle ? 'walk' : (sprintNow && pressing ? 'sprint' : 'walk');
       tickVitals(player.vitals, dt, mode, INJURY.enemyDamageScale);
     }
 
@@ -4422,10 +4440,15 @@ export function boot(canvas, hud) {
       const progress = Math.min(1, Math.hypot(player.x - deck.start.x, player.z - deck.start.z)
         / (Math.hypot(deck.exit.x - deck.start.x, deck.exit.z - deck.start.z) || 1));
       lastRouteProgress = progress;
-      const gctx = gateMeshes.map((m) => ({
+      const herePlan = progressAt(deck, player.x, player.z);
+      const gctx = gateMeshes.map((m, gi) => ({
         
         
-        kind: m.gate.kind, opened: !!m.opened || !!m.gate.scripted,
+        
+        
+        kind: m.gate.kind,
+        opened: !!m.opened || !!m.gate.scripted || openingPending.some((op) => op.gi === gi),
+        ahead: progressAt(deck, m.gate.x, m.gate.z) - herePlan,
         dist: Math.hypot(m.gate.x - player.x, m.gate.z - player.z),
       }));
       const r = stepDirector(director, dt, {
@@ -4452,10 +4475,7 @@ export function boot(canvas, hud) {
     
     
     openingCooldown = Math.max(0, openingCooldown - dt);
-    if (openingPending.length && !player.dead && openingCooldown <= 0) {
-      
-      
-      
+    if (openingPending.length && !player.dead) {
       
       
       
@@ -4464,22 +4484,12 @@ export function boot(canvas, hud) {
       
       
       const atLift = liftCar && Math.hypot(player.x - liftCar.x, player.z - liftCar.z) < 7;
-      const idx = (inSafe || atLift || player.struggle) ? -1 : openingPending.findIndex((op) => {
-        const gm = gateMeshes[op.gi];
-        if (!gm || gm.opened) return false;
-        
-        
-        
-        
-        
-        if (op.notBefore && progressAt(deck, player.x, player.z) < op.notBefore) return false;
-        const d2 = Math.hypot(gm.gate.x - player.x, gm.gate.z - player.z);
-        return d2 < OPENING_FIRE.max && d2 > OPENING_FIRE.min;
-      });
-      if (idx >= 0 && entrances.length < 2) {
+      const idx = (inSafe || atLift || player.struggle || entrances.length >= 2) ? -1
+        : openingDue(openingPending, { here: progressAt(deck, player.x, player.z), cooldown: openingCooldown });
+      if (idx >= 0) {
         beginEntrance(openingPending[idx].gi, openingPending[idx].species);
         openingPending.splice(idx, 1);
-        openingCooldown = 5;
+        openingCooldown = OPENING_FIRE.spacing;
       }
     }
     openingPending = openingPending.filter((op) => {
@@ -5523,7 +5533,7 @@ export function boot(canvas, hud) {
         if (fight.dead) hud.msg('IT IS DOWN');
         else if (fight.boulder === 'rewinding') hud.msg('THE BOULDER IS SPENT');
         else if (step.blown) hud.msg('IT IS BLOWN');
-        else hud.msg('');
+        else hud.msg(bossHoldsLift() && atLift() ? 'THE LIFT IS LOCKED  -  THE HORSE IS STILL UP' : '');
         if (fight.event === 'blown') porkVoice(b, 'die', dist);
         else if (fight.event === 'recovered') porkVoice(b, 'alert', dist);
         
@@ -5532,9 +5542,9 @@ export function boot(canvas, hud) {
         
         b.yaw = b.yaw ?? Math.atan2(dx, dz);
         if (!fight.dead && step.speed > 0 && !player.dead) {
-          const to = steerHorse(b, player, dt, step.speed);
+          const to = steerHorse(b, player, dt, step.speed, arenaPillars);
           b.yaw = to.yaw;
-          const want = pushOutOfPillars(arenaPillars, to, 1.15);
+          const want = pushOutOfPillars(arenaPillars, to, BOSS_HORSE.girth);
           
           
           bossMoved = Math.hypot(want.x - b.x, want.z - b.z);
@@ -5588,6 +5598,7 @@ export function boot(canvas, hud) {
 
         if (fight.dead && b.alive) {
           b.alive = false;
+          fight.diedAt = { x: player.x, z: player.z };   
           
           
           
@@ -6708,12 +6719,12 @@ export function boot(canvas, hud) {
       
       
       
-      const stepping = moving && !running && set === walkGeo && startDist < STEP_OFF_DIST;
+      const stepping = moving && !running && set === walkGeo && startDist < STEP_OFF_DIST && groundNow >= 0;
       if (moving && !stepping) {
         
         
         
-        startPhase = (startPhase + groundNow / stride) % 1;
+        startPhase = phaseAfter(startPhase, groundNow, stride);
       }
       const ph = (walkPhase = moving
         ? startPhase
@@ -6788,8 +6799,7 @@ export function boot(canvas, hud) {
       
       
       
-      const half = (v) => ((v % 0.5) + 0.5) % 0.5;
-      if (!stepping && (half(ph) < half(lastGait) || Math.abs(ph - lastGait) > 0.4)) {
+      if (!stepping && bootLands(lastGait, ph, groundNow < 0)) {
         footSfx(player.x, player.z, running, floorSurface());
         stepCount += 1;
         walkArmsShown = gunUp;
@@ -8176,7 +8186,7 @@ export function boot(canvas, hud) {
         
         || (!!coopCamState && cellAt(deck, coopCamera.position.x, coopCamera.position.z)?.kind === 'bay'));
       const away = toCar > LIFT.clearRadius && (!lensInCar || toCar > LIFT.clearRadius + 6);
-      ride = stepLift(ride, dt, { near, inside: coopInside, away });
+      ride = stepLift(ride, dt, { near, inside: coopInside, away, locked: bossHoldsLift() });
       
       
       
@@ -8354,8 +8364,7 @@ export function boot(canvas, hud) {
       }
       
       if (liftLamp && liftCar) {
-        const nearLift = Math.hypot(player.x - liftCar.x, player.z - liftCar.z) < LIFT.callRadius;
-        liftLamp.color.setHex(nearLift ? 0x9df5d9 : 0x2a4a3e);
+        liftLamp.color.setHex(bossHoldsLift() ? 0xc23a22 : atLift() ? 0x9df5d9 : 0x2a4a3e);
       }
       if (was === 'idle' && ride.phase === 'opening') doorSfx(true);
 

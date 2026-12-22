@@ -123,6 +123,8 @@ export const HORSE = Object.freeze({
   
   lane: 1.5,
   
+  girth: 1.15,
+  
   
   
   
@@ -266,14 +268,36 @@ export function cutCable(f) {
 
 
 
-export function steerHorse(h, him, dt, speed) {
-  if (!(speed > 0)) return { x: h.x, z: h.z, yaw: h.yaw, metres: 0 };
+
+function roundPost(h, him, posts) {
   const dx = him.x - h.x; const dz = him.z - h.z;
-  const dist = Math.hypot(dx, dz);
+  const len = Math.hypot(dx, dz) || 1;
+  let first = null; let near = Infinity;
+  for (const q of posts) {
+    const along = ((q.x - h.x) * dx + (q.z - h.z) * dz) / len;
+    const clear = q.r + HORSE.girth;
+    if (along <= 0 || along >= len || along >= near) continue;
+    
+    if (Math.abs((q.x - h.x) * dz - (q.z - h.z) * dx) / len >= (len > HORSE.stand ? clear : q.r + 0.2)) continue;
+    near = along; first = { x: q.x - Math.sign(q.x) * (clear + 0.15), z: q.z };
+  }
+  return first ?? him;
+}
+
+
+
+
+
+
+export function steerHorse(h, him, dt, speed, posts = []) {
+  if (!(speed > 0)) return { x: h.x, z: h.z, yaw: h.yaw, metres: 0 };
+  const dist = Math.hypot(him.x - h.x, him.z - h.z);
+  const to = roundPost(h, him, posts);
+  const dx = to.x - h.x; const dz = to.z - h.z;
   const want = Math.atan2(dx, dz) - h.yaw;
   const off = Math.atan2(Math.sin(want), Math.cos(want));
   
-  const go = dist > HORSE.stand ? Math.max(0, Math.cos(off)) : 0;
+  const go = to !== him || dist > HORSE.stand ? Math.max(0, Math.cos(off)) : 0;
   const rate = (HORSE.turnStand + (HORSE.turnRun - HORSE.turnStand) * go) * dt;
   const yaw = h.yaw + Math.max(-rate, Math.min(rate, off));
   const metres = speed * go * dt;
@@ -299,8 +323,10 @@ export const CABLE_REACH = 9;
 
 
 
-export function killShot(f, toBoulder) {
-  if (f.dead) return f.boulderT < KILL_HOLD;
+
+
+export function killShot(f, toBoulder, stoodStill = false) {
+  if (f.dead) return f.boulderT < KILL_HOLD || stoodStill;
   if (!f.fatigue.gaveUp || toBoulder > ARENA.crushRadius) return false;
   return f.boulder !== 'rewinding';
 }

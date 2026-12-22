@@ -167,7 +167,7 @@ export function easeInv(e) {
 
 
 
-export function stepLift(l, dt, { near = false, inside = false, away = !near } = {}) {
+export function stepLift(l, dt, { near = false, inside = false, away = !near, locked = false } = {}) {
   const step = Math.max(0, dt);
   const n = { ...l, t: l.t + step, event: null };
 
@@ -175,7 +175,7 @@ export function stepLift(l, dt, { near = false, inside = false, away = !near } =
     case 'idle':
       n.door = 0;
       n.sealed = false;
-      if (near) { n.phase = 'opening'; n.t = 0; n.event = 'open'; }
+      if (near && !locked) { n.phase = 'opening'; n.t = 0; n.event = 'open'; }
       break;
 
     case 'opening':

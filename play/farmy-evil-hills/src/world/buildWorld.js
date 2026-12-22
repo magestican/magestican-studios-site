@@ -18,22 +18,21 @@ import { bossLevel, createBossFight, pillars, ARENA } from '../../../../web-engi
 import { FADE } from '../../../../web-engine/horror/propFade.js';
 import { LIFT, OFF_RECT } from '../../../../web-engine/horror/lift.js';
 import { CAR_CELL, CALL_PANEL, callPanelAt, SILL, sillSpan, carLight } from './liftCar.js';
-import { buildLevel, pointBehind, progressAt, routePointAt, corners, hallMouthAt } from '../../../../web-engine/horror/level.js';
+import { buildLevel, hallMouthAt, progressAt } from '../../../../web-engine/horror/level.js';
 import { WEAPONS } from '../../../../web-engine/horror/weapons.js';
 import {
-  isBossDeck, actFor, rosterFor, actCardFor, openingGate, openingFor, openingRosterAt,
+  isBossDeck, actFor, actCardFor, openingGate,
 } from '../../../../web-engine/horror/acts.js';
 import { gatesFor } from '../../../../web-engine/horror/gates.js';
 import { createDirector } from '../../../../web-engine/horror/director.js';
 import { stockBench, recoveredAt } from '../../../../web-engine/horror/workbench.js';
-import { cornersOf, ambushPost } from '../../../../web-engine/horror/packBehaviour.js';
+import { enemyPosts } from '../../../../web-engine/horror/enemyPosts.js';
 import { hash2, HALL_W, HALL_H } from '../constants.js';
 import { CREATURE_FACE } from '../creatures/rigs.js';
 import { texturedMaterial, grimeTexture, panel } from './textures.js';
 import { buildDeck } from './deck.js';
 import { dressDeck, archetypeFor } from '../../../../web-engine/horror/archetypes.js';
 import { REST, restDoor } from '../../../../web-engine/horror/restArea.js';
-import { spaceOut, ambushCorner } from '../../../../web-engine/horror/spawnSpacing.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { kitFor, buildProp, buildPillar, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor } from './kit.js';
 import { buildLook } from './look.js';
@@ -801,7 +800,6 @@ if (ctx.isBoss) {
   return;
 }
 
-
   
   
   
@@ -809,7 +807,6 @@ if (ctx.isBoss) {
   
   
   
-  const plan = rosterFor(seed);
   
   
   
@@ -821,139 +818,18 @@ if (ctx.isBoss) {
   
   
   
-  
-  
-  
-  const startP = progressAt(ctx.deck, ctx.deck.start.x, ctx.deck.start.z);
-  plan.behind.forEach((back, i) => {
-    const p = startP - back >= 2
-      ? pointBehind(ctx.deck, ctx.deck.start.x, ctx.deck.start.z, back)
-      : routePointAt(ctx.deck, startP + back);
-    ctx.addChicken(p.z, p.x + (i % 2 ? 1 : -1) * 0.5);
-  });
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  const openingBreach = [];
-  {
-    const roster = openingRosterAt(ctx.deck, seed);
-    for (const q of roster.porkers) openingBreach.push({ species: 'porker', x: q.x, z: q.z, progress: q.progress });
-    for (const q of roster.cows) openingBreach.push({ species: 'cow', x: q.x, z: q.z, progress: q.progress });
-  }
-  
-  
-  if (plan.ahead >= 1 && ctx.deck.runs.length > 2) {
-    const r2 = ctx.deck.runs[2];
-    ctx.addChicken((r2.z0 + r2.z1) / 2, (r2.x0 + r2.x1) / 2);
-  }
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  {
-    const cs = cornersOf(ctx.deck);
-    
-    
-    
-    
-    const first = seed <= 1 ? 1 : 0;   
-    if (cs.length > first) {
-      
-      
-      
-      
-      
-      const k = ambushCorner(ctx.deck, first, cs.length, hash2(seed, 907), (i) => ambushPost(ctx.deck, i));
-      const post = ambushPost(ctx.deck, k);
-      if (post) {
-        
-        
-        const b = ctx.addChicken(post.z, post.x, k >= 2 ? 'porker' : 'chicken');
-        if (b) {
-          b.posted = true;
-          b.mesh.rotation.z = post.yaw + CREATURE_FACE;
-          ctx.ambushAt = { corner: k, x: post.x, z: post.z, kind: b.kind };
-        }
-      }
+  const og = openingGate(ctx.deck, seed, seed);
+  const deckGates = gatesFor(ctx.deck, seed, { act: actFor(seed) }).concat(og ? [og] : []);
+  const posts = enemyPosts(ctx.deck, seed, { gates: deckGates, pick: hash2(seed, 907) });
+  for (const o of posts.standing) {
+    const b = ctx.addChicken(o.z, o.x, o.species);
+    if (!b) continue;
+    if (o.notBefore) b.notBefore = o.notBefore;
+    if (o.posted) {
+      b.posted = true;
+      b.mesh.rotation.z = o.yaw + CREATURE_FACE;
+      ctx.ambushAt = { corner: o.corner, x: o.x, z: o.z, kind: b.kind };
     }
-  }
-
-  
-  
-  
-  
-  
-  
-  
-  const porkerFloor = (() => {
-    const rule = openingFor(seed);
-    const cs = corners(ctx.deck);
-    const fr = rule ? rule.porkerNotBeforeRun : 0;
-    return fr > 0 && cs[fr - 1] ? cs[fr - 1].progress : -Infinity;
-  })();
-
-  
-  
-  for (const m of ctx.deck.rooms) {
-    if (m.contents !== 'enemy') continue;
-    const b = ctx.addChicken((m.z0 + m.z1) / 2, (m.x0 + m.x1) / 2, 'porker');
-    
-    
-    
-    
-    
-    
-    
-    if (b && Number.isFinite(porkerFloor) && progressAt(ctx.deck, m.door.x, m.door.z) < porkerFloor) b.notBefore = porkerFloor;
   }
 
   
@@ -974,15 +850,7 @@ if (ctx.isBoss) {
   
   
   if (!ctx.isBoss) {
-    
-    
-    
-    
-    
-    
-    const og = openingGate(ctx.deck, seed, seed);
-    const gs = gatesFor(ctx.deck, seed, { act: actFor(seed) }).concat(og ? [og] : []);
-    for (const g of gs) {
+    for (const g of deckGates) {
       if (g.kind === 'drop') {
         
         
@@ -1049,70 +917,16 @@ if (ctx.isBoss) {
     
     
     
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    ctx.openingPending = [];
-    {
-      const used = new Set();
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      for (const item of openingBreach) {
-        let best = -1;
-        let bestD = Infinity;
-        ctx.gateMeshes.forEach((m, gi) => {
-          if (m.gate.kind !== 'breach' || m.gate.scripted || used.has(gi)) return;
-          if (item.species === 'porker' && progressAt(ctx.deck, m.gate.x, m.gate.z) < porkerFloor) return;
-          const d = Math.hypot(m.gate.x - item.x, m.gate.z - item.z);
-          if (d < bestD) { bestD = d; best = gi; }
-        });
-        if (best >= 0) {
-          used.add(best);
-          ctx.openingPending.push({
-            gi: best, species: item.species, gate: ctx.gateMeshes[best].gate,
-            
-            
-            
-            
-            
-            
-            notBefore: item.species === 'porker' && Number.isFinite(porkerFloor) ? porkerFloor : 0,
-          });
-        } else {
-          ctx.addChicken(item.z, item.x, item.species);
-        }
-      }
-    }
+    ctx.openingPending = posts.breaches.map((o) => {
+      const { gate } = ctx.gateMeshes[o.gi];
+      return { ...o, gate, at: progressAt(ctx.deck, gate.x, gate.z) };
+    });
 
     
     
     
     
     ctx.director = seed > 1 ? createDirector(seed, actFor(seed), ctx.gateMeshes.length) : null;
-  }
-
-  
-  
-  
-  for (const m of spaceOut(ctx.deck, ctx.birds, ctx.solidProps)) {
-    const b = ctx.birds[m.i];
-    b.x = m.x; b.z = m.z;
-    b.mesh.position.set(m.x, b.mesh.position.y, m.z);
   }
 
   
