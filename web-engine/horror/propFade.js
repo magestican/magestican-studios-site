@@ -46,6 +46,11 @@ export const FADE = Object.freeze({
   
   
   
+  focusClose: Object.freeze([1.7, 1.15, 0.5]),
+  closeBy: 4.5,
+  
+  
+  
   out: 14,
   back: 3,
 });
@@ -63,6 +68,7 @@ export function inTheWay(eye, him, prop, cfg = FADE) {
   const h = prop.h ?? 0; const base = prop.base ?? 0;
   const dx = him.x - eye.x; const dz = him.z - eye.z;
   const L2 = dx * dx + dz * dz;
+  const focus = prop.focus ?? (L2 < cfg.closeBy * cfg.closeBy ? cfg.focusClose : cfg.focus);
   for (const c of prop.circles) {
     const ex = c.x - eye.x; const ez = c.z - eye.z;
     if (Math.hypot(ex, ez) < c.r + cfg.near && h > eye.y - cfg.near && base < eye.y) return true;
@@ -72,7 +78,7 @@ export function inTheWay(eye, him, prop, cfg = FADE) {
     const t = (ex * dx + ez * dz) / L2;
     if (t <= 0 || t >= 1) continue;
     if (Math.hypot(ex - dx * t, ez - dz * t) >= c.r + cfg.pad) continue;
-    for (const fy of prop.focus ?? cfg.focus) {
+    for (const fy of focus) {
       const at = eye.y + (fy - eye.y) * t;
       if (h > at && base <= at) return true;
     }

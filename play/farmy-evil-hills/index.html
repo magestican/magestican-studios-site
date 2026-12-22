@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="5cae2f31-20261222T145743Z">
+<meta name="build" content="33a7c133-20261222T184039Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -954,6 +954,9 @@
     
     #mapScreen { right: 8px; top: 34px; bottom: auto; }
     
+    body.mapLeft:not(.coopSplit) #mapScreen { right: auto; left: 60px; top: 8px; animation: mapSide .18s ease-out; }
+    @keyframes mapSide { from { opacity: 0; } to { opacity: 1; } }
+    
     #map { width: 128px; height: 79px; background: rgba(0, 14, 11, .88); }
     
     body.coopSplit #mapScreen { top: 34px; bottom: auto; }
@@ -1441,9 +1444,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=5cae2f31-20261222T145743Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=33a7c133-20261222T184039Z"></script>
 
-<script type="module" src="./src/main.js?v=5cae2f31-20261222T145743Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=5cae2f31-20261222T145743Z"></script>
+<script type="module" src="./src/main.js?v=33a7c133-20261222T184039Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=33a7c133-20261222T184039Z"></script>
 </body>
 </html>

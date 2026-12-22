@@ -27,6 +27,18 @@ export function openBetween(level, a, b, step = 0.3) {
 }
 
 
+
+
+
+
+export function clearShot(level, a, b, last = 1) {
+  const d = Math.hypot(b.x - a.x, b.z - a.z);
+  if (d <= last) return true;
+  const k = (d - last) / d;
+  return openBetween(level, a, { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k });
+}
+
+
 export function backsOff(was, { level, player, target, dx, dz, run, firing }) {
   if (!target || !target.alive || (run && !firing)) return false;
   const m = Math.hypot(dx, dz);

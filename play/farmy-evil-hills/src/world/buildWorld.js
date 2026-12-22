@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { bossLevel, createBossFight, pillars, ARENA } from '../../../../web-engine/horror/boss.js';
 import { FADE } from '../../../../web-engine/horror/propFade.js';
 import { LIFT, OFF_RECT } from '../../../../web-engine/horror/lift.js';
-import { CAR_CELL, CALL_PANEL, callPanelAt, SILL, sillSpan, carLight } from './liftCar.js';
+import { BAY_LAMP, CAR_CELL, CALL_PANEL, callPanelAt, SILL, sillSpan, carLight } from './liftCar.js';
 import { buildLevel, hallMouthAt, progressAt } from '../../../../web-engine/horror/level.js';
 import { WEAPONS } from '../../../../web-engine/horror/weapons.js';
 import {
@@ -91,7 +91,7 @@ export function buildWorld(ctx, seed) {
   const arch = archetypeFor(seed);
   ctx.dressing = ctx.isBoss ? null : dressDeck(ctx.deck, seed);
   ctx.kit = kitFor(arch, seed);
-  ({ strips: ctx.strips, ceilingPieces: ctx.ceilingPieces } = buildDeck(ctx.deckGroup, ctx.deck, { kit: ctx.kit, dressing: ctx.dressing }));
+  ({ strips: ctx.strips, ceilingPieces: ctx.ceilingPieces, doors: ctx.deckGroup.userData.doors } = buildDeck(ctx.deckGroup, ctx.deck, { kit: ctx.kit, dressing: ctx.dressing }));
   const extraFixtures = [];
   const finishLook = () => {
     if (ctx.look) ctx.look.dispose();
@@ -486,7 +486,9 @@ export function buildWorld(ctx, seed) {
     const D = restDoor(ctx.safeRoom);
     const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(REST.colour), fog: false });
     const hang = (m, x, y, z) => { m.position.set(x, y, z); ctx.deckGroup.add(m); return m; };
-    const lit = (w, h, d, x, y, z) => { hang(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glow), x, y, z).userData.noBake = true; };
+    
+    const { mesh: frame } = ctx.deckGroup.userData.doors.find((q) => q.room === ctx.safeRoom);
+    const lit = (w, h, d, x, y, z) => { const m = hang(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glow), x, y, z); m.userData.noBake = true; frame.add(m); };
     for (const q of D.strips) lit(0.05, q.h, 0.07, q.x, q.y, q.z);
     const [a, b] = D.strips;
     lit(0.05, 0.07, b.z - a.z + 0.07, a.x, a.y + a.h / 2 + 0.035, D.lamp.z);
@@ -595,8 +597,8 @@ export function buildWorld(ctx, seed) {
     
     
     const lampMat = new THREE.MeshBasicMaterial({ color: 0x2a4a3e });
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.1), lampMat);
-    lamp.position.set(0, LIFT.height - 0.05, 0.18);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(BAY_LAMP.w, BAY_LAMP.h, BAY_LAMP.d), lampMat);
+    lamp.position.set(0, LIFT.height + BAY_LAMP.up, BAY_LAMP.z);
     frame.add(lamp);
     
     const span = sillSpan(bay, LIFT.depth);
@@ -667,6 +669,7 @@ export function buildWorld(ctx, seed) {
     const d = panel(cw / 2, ch, 1.6, {
       mat: doorMat,
       cell: CAR_CELL,
+      stretch: true, 
       apply: (m) => { m.position.set(cx + side * cw / 4, ch / 2, cz - cd / 2); },
     });
     d.geometry.attributes.aColor.array.fill(0.72);
@@ -716,6 +719,7 @@ export function buildWorld(ctx, seed) {
     const arrow = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.006, 3), lit);
     arrow.rotation.x = Math.PI / 2;
     arrow.position.set(0, 0.075, front - 0.014);
+    call.userData.lit = lit; 
     call.add(plate, recess(0.074, 0.09, -0.055), recess(0.074, 0.08, 0.075), button, arrow);
   }
   ctx.liftGroup.add(call);

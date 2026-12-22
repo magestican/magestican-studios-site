@@ -185,7 +185,7 @@ export function panel(w, h, tile, place) {
   const g = new THREE.PlaneGeometry(w, h, sw, sh);
   const n = g.attributes.position.count;
   const uv = g.attributes.uv.array;
-  for (let i = 0; i < n; i += 1) {
+  if (!place.stretch) for (let i = 0; i < n; i += 1) {
     uv[i * 2] *= w / tile;
     uv[i * 2 + 1] *= h / tile;
   }

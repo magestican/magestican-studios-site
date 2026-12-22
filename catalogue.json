@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "5cae2f31-20261222T145743Z",
+ "buildId": "33a7c133-20261222T184039Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -100,7 +100,7 @@
    "ageNote": "Frequent and intense horror themes: body horror, dread, jump scares and sustained tension. This is the game the pack is rated for.",
    "order": 2,
    "addedAt": "2026-08-31",
-   "bytes": 8102526
+   "bytes": 8109559
   },
   {
    "id": "farmykart",

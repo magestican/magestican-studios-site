@@ -7,6 +7,8 @@
 
 
 
+import { LIFT } from '../../../../web-engine/horror/lift.js';
+
 export const CAR_CELL = 0.35;
 
 
@@ -28,6 +30,18 @@ export function callPanelAt(carWidth) {
     y: CALL_PANEL.y,
     z: JAMB.z - JAMB.depth / 2 - CALL_PANEL.d / 2,
   };
+}
+
+
+export const BAY_LAMP = Object.freeze({ w: 0.5, h: 0.12, d: 0.1, up: 0.06, z: -0.2 });
+
+export const LOCK_SAYS = 5.4;
+const SIGN = Object.freeze({ locked: 0xe0402a, answers: 0x9df5d9, asleep: 0x2a4a3e, go: 0x7dffc4 });
+
+
+export function liftSign(locked, metres) {
+  if (locked) return { lamp: SIGN.locked, button: SIGN.locked, says: metres < LOCK_SAYS };
+  return { lamp: metres < LIFT.callRadius ? SIGN.answers : SIGN.asleep, button: SIGN.go, says: false };
 }
 
 

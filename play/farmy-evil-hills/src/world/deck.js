@@ -8,6 +8,7 @@
 
 
 
+import { LEAF_OPEN, doorFade } from '../../../../web-engine/horror/doorFade.js';
 import * as THREE from 'three';
 import { WALL_H, hash2 } from '../constants.js';
 import { grimeTexture, panel, texturedMaterial } from './textures.js';
@@ -163,6 +164,7 @@ export function buildDeck(scene, level, opts = {}) {
     }
     return out;
   };
+  const doorFades = [];   
   const pick = (arr, i, s2) => arr[Math.floor(hash2(i * 7.3 + s2, 2.1) * arr.length) % arr.length];
 
   const W = level.width;
@@ -333,17 +335,21 @@ export function buildDeck(scene, level, opts = {}) {
       hinge.position.set(near + m.side * 0.05, (WALL_H - 0.35) / 2, m.door.z + gap);
       leaf.position.set(0, 0, -m.door.w * 0.25);
       hinge.add(leaf);
-      hinge.rotation.y = -m.side * 1.745;   
+      hinge.rotation.y = -m.side * LEAF_OPEN;   
       scene.add(hinge);
       
+      const frame = new THREE.Group(); scene.add(frame);
       const lintel = new THREE.Mesh(boxGeo(0.12, 0.12, m.door.w + 0.3, 0.4), kit.mat.steel);
       lintel.position.set(near, WALL_H - 0.3, m.door.z);
-      scene.add(lintel);
+      frame.add(lintel);
       for (const zs of [-1, 1]) {
         const jamb = new THREE.Mesh(boxGeo(0.12, WALL_H - 0.3, 0.12, 0.4), kit.mat.steel);
         jamb.position.set(near, (WALL_H - 0.3) / 2, m.door.z + zs * (gap + 0.06));
-        scene.add(jamb);
+        frame.add(jamb);
       }
+      
+      const fade = doorFade(m, WALL_H);
+      doorFades.push({ mesh: hinge, ...fade.leaf }, { mesh: frame, room: m, ...fade.frame });
     }
   });
 
@@ -453,7 +459,7 @@ export function buildDeck(scene, level, opts = {}) {
       }
     }
   }
-  return { strips, ceilingPieces, surfaces, signs };
+  return { strips, ceilingPieces, surfaces, signs, doors: doorFades };
 }
 
 

@@ -153,3 +153,14 @@ export function stickFor(basis, dx, dz) {
   const ux = dx / m; const uz = dz / m;
   return { fwd: ux * basis.fx + uz * basis.fz, strafe: ux * basis.rx + uz * basis.rz };
 }
+
+
+
+
+
+
+export function aimBasis(was, live, it, him, dt) {
+  if (!it) return { basis: live, yaw: yawFor(live.fx, live.fz) };
+  const yaw = turnToward(was ? was.yaw : yawFor(live.fx, live.fz), yawFor(it.x - him.x, it.z - him.z), MOVE.turnRate, dt);
+  return { basis: moveBasis({ x: 0, z: 0 }, { x: -Math.sin(yaw), z: Math.cos(yaw) }), yaw };
+}
