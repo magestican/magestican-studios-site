@@ -53,6 +53,10 @@ export function reloadCall(device) {
 
 
 
+
+
+
+
 export function fireLabel(w, { struggling = false } = {}) {
   if (struggling && !w?.spec?.breaksGrapple) return 'MASH';
   return wantsReload(w) ? 'RELOAD' : 'FIRE';

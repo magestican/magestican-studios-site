@@ -348,6 +348,29 @@ export const RECIPES = {
     return s;
   },
   
+
+
+
+
+  restArea(size, seed) {
+    const plate = [18, 104, 62]; const worn = [13, 82, 49]; const rim = [140, 255, 190]; const ink = [244, 250, 240];
+    const s = createSheet(size, size);
+    fill(s, plate);
+    noise(s, [null, worn, null, null], { seed, freq: 1 / R(size, 0.09), spread: 1 });
+    quantise(s, [plate, worn]);
+    const b = Math.max(2, R(size, 0.03));
+    fill(s, rim, { x: 0, y: 0, w: size, h: b }); fill(s, rim, { x: 0, y: size - b, w: size, h: b });
+    fill(s, rim, { x: 0, y: 0, w: b, h: size }); fill(s, rim, { x: size - b, y: 0, w: b, h: size });
+    const arm = R(size, 0.27); const bar = R(size, 0.1); const top = R(size, 0.07);
+    fill(s, ink, { x: (size - arm) >> 1, y: top + ((arm - bar) >> 1), w: arm, h: bar });
+    fill(s, ink, { x: (size - bar) >> 1, y: top, w: bar, h: arm });
+    const scale = Math.max(1, Math.floor((size * 7) / 128));
+    const x = (size - textWidth('REST', scale)) >> 1;
+    text(s, 'REST', { x, y: R(size, 0.38), scale, colour: ink });
+    text(s, 'AREA', { x, y: R(size, 0.68), scale, colour: ink });
+    return s;
+  },
+  
   hazardStripes(size, seed) {
     const s = createSheet(size, size);
     const period = Math.max(6, R(size, 0.125));

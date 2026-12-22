@@ -46,6 +46,7 @@
 
 
 import { BESTIARY, DRAG_SPEED } from './dismemberment.js';
+import { COW_HOLD } from './anim/cowHoldTrack.js';
 
 export const HEIGHT_M = Object.freeze({
   chicken: BESTIARY.chicken.height,   
@@ -454,6 +455,21 @@ export function stepChicken(a, dt, dist, opt = {}) {
 const TAU = Math.PI * 2;
 
 
+export const HOLD_EASE = 0.25;
+
+
+export function holdFrame(clip, t) {
+  const n = clip.rows.length;
+  const at = ((t * clip.fps) % n + n) % n;
+  const i = Math.floor(at);
+  const from = clip.rows[i]; const to = clip.rows[(i + 1) % n];
+  const u = Math.min(1, Math.max(0, t / HOLD_EASE));
+  const out = { k: u * u * (3 - 2 * u) };
+  clip.fields.forEach((f, j) => { out[f] = from[j] + (to[j] - from[j]) * (at - i); });
+  return out;
+}
+
+
 
 
 
@@ -736,15 +752,27 @@ export function chickenPose(a, opt = {}) {
     }
   }
 
+  
+  
+  
+  
+  const hold = s === 'latched' && !B.hold?.clip ? B.hold : null;
+  const clip = s === 'latched' && B.hold?.clip ? holdFrame(B.hold.clip, a.t) : false;
+  if (clip) {
+    const rest = 1 - clip.k;
+    bodyLift *= rest; headThrust *= rest; breath += (clip.breath - breath) * clip.k;
+  }
+  if (hold) { headPitch += hold.head; headThrust += hold.reach; wingFlap = hold.arms + (wingFlap - 0.6) * hold.squeeze; }
+
   return {
     swing,
-    torsoPitch: B.base + torsoPitch * B.pitch,
-    bodyLift: bodyLift * B.lift,
+    torsoPitch: (hold ? hold.lean : B.base) + torsoPitch * B.pitch,
+    bodyLift: hold ? hold.lift : bodyLift * B.lift,
     bodyRoll: bodyRoll * B.pitch,
     headThrust,
     headPitch,
     headYaw,
-    headBob,
+    headBob: clip ? headBob * (1 - clip.k) : headBob,
     wingFlap,
     tailFlick,
     breath,
@@ -766,6 +794,8 @@ export function chickenPose(a, opt = {}) {
     
     bodySquash: 1,
     crawl: false,
+    
+    clip,
     legL,
     legR,
     
@@ -806,7 +836,9 @@ export const PORKER = Object.freeze({
   
   
   
-  pose: { pitch: 0.42, lift: 0.55, base: 0.52, shove: SHOVE_M.porker / HEIGHT_M.porker },
+  
+  pose: { pitch: 0.42, lift: 0.55, base: 0.52, shove: SHOVE_M.porker / HEIGHT_M.porker,
+    hold: Object.freeze({ lean: 0.05, head: -0.35, reach: 0.02, lift: 0.02, arms: 0.55, squeeze: 0.35 }) },
   
   
   
@@ -847,7 +879,9 @@ export const COW = Object.freeze({
   
   
   
-  pose: { pitch: 0.34, lift: 0.40, base: -0.30, attack: 'sweep', shove: SHOVE_M.cow / HEIGHT_M.cow },
+  
+  pose: { pitch: 0.34, lift: 0.40, base: -0.30, attack: 'sweep', shove: SHOVE_M.cow / HEIGHT_M.cow,
+    hold: Object.freeze({ clip: COW_HOLD }) },
 });
 
 

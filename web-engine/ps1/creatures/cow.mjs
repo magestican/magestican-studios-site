@@ -115,9 +115,10 @@ function horn(side, n = 3) {
   const h = hi - lo;
   const y = side * 0.070;
   return stackMesh([
-    ring(lo + h * 0.62, 0.022, 0.022, n, { cx: -0.030, cy: y }),
-    ring(lo + h * 0.82, 0.017, 0.017, n, { cx: -0.010, cy: y * 1.5 }),
-    ring(lo + h * 0.92, 0.011, 0.011, n, { cx: 0.030, cy: y * 1.7 }),
+    
+    ring(lo + h * 0.27, 0.024, 0.024, n, { cx: -0.024, cy: y * 0.9 }),
+    ring(lo + h * 0.56, 0.018, 0.018, n, { cx: -0.010, cy: y * 1.5 }),
+    ring(lo + h * 0.74, 0.011, 0.011, n, { cx: 0.030, cy: y * 1.7 }),
   ], { capFirst: true, capLast: true });
 }
 
@@ -127,9 +128,9 @@ function ear(side, n = 3) {
   const h = hi - lo;
   const y = side * 0.086;
   return stackMesh([
-    ring(lo + h * 0.44, 0.026, 0.014, n, { cx: -0.030, cy: y }),
-    ring(lo + h * 0.40, 0.036, 0.010, n, { cx: -0.020, cy: y * 1.7 }),
-    ring(lo + h * 0.34, 0.018, 0.007, n, { cx: -0.010, cy: y * 2.1 }),
+    ring(lo + h * 0.27, 0.026, 0.014, n, { cx: -0.030, cy: y * 0.95 }),
+    ring(lo + h * 0.23, 0.036, 0.010, n, { cx: -0.020, cy: y * 1.7 }),
+    ring(lo + h * 0.17, 0.018, 0.007, n, { cx: -0.010, cy: y * 2.1 }),
   ], { capLast: true });
 }
 

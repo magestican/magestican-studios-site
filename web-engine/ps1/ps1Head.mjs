@@ -922,6 +922,11 @@ function hairShell(P, res, o = {}) {
     
     
     crown = 0,
+    
+    
+    
+    
+    outward = false,
   } = o;
   const fl = frontLow === null ? low : frontLow;
   const sl = sideLow === null ? (fl + low) / 2 : sideLow;
@@ -1006,7 +1011,7 @@ function hairShell(P, res, o = {}) {
   
   
   
-  return flipWinding(stackMesh(stack, crown > 0
+  const shell = stackMesh(stack, crown > 0
     ? {
       capFirst: true,
       firstCapUV: (i) => remapUV(uv, 0.10 + 0.12 * i, uv[1] + (uv[3] - uv[1]) * 0.01),
@@ -1014,7 +1019,8 @@ function hairShell(P, res, o = {}) {
     : {
       apex: apexP,
       apexUV: (a, b) => [(a[0] + b[0]) / 2, uv[1] + (uv[3] - uv[1]) * 0.02],
-    }));
+    });
+  return outward ? shell : flipWinding(shell);
 }
 
 
@@ -1232,16 +1238,26 @@ export function hair3d(style, opts = {}) {
       
       
       
+      
+      
+      
+      
+      
       parts.push({
         name: 'shell',
         mesh: hairShell(P, res, {
-          low: -0.46, frontLow: 0.30, sideLow: 0.10,
+          low: -0.72, frontLow: 0.58, sideLow: 0.04,
           puffTop: 1.075, puffMid: 1.052, puffLow: 1.008, uv,
           
           
           
           
           crown: 0.22,
+          
+          
+          
+          
+          outward: true,
         }),
       });
       

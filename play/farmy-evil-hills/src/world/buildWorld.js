@@ -15,8 +15,9 @@
 
 import * as THREE from 'three';
 import { bossLevel, createBossFight, pillars, ARENA } from '../../../../web-engine/horror/boss.js';
+import { FADE } from '../../../../web-engine/horror/propFade.js';
 import { LIFT, OFF_RECT } from '../../../../web-engine/horror/lift.js';
-import { CAR_CELL, CALL_PANEL, callPanelAt } from './liftCar.js';
+import { CAR_CELL, CALL_PANEL, callPanelAt, SILL, sillSpan, carLight } from './liftCar.js';
 import { buildLevel, pointBehind, progressAt, routePointAt, corners, hallMouthAt } from '../../../../web-engine/horror/level.js';
 import { WEAPONS } from '../../../../web-engine/horror/weapons.js';
 import {
@@ -31,8 +32,10 @@ import { CREATURE_FACE } from '../creatures/rigs.js';
 import { texturedMaterial, grimeTexture, panel } from './textures.js';
 import { buildDeck } from './deck.js';
 import { dressDeck, archetypeFor } from '../../../../web-engine/horror/archetypes.js';
+import { REST, restDoor } from '../../../../web-engine/horror/restArea.js';
+import { spaceOut, ambushCorner } from '../../../../web-engine/horror/spawnSpacing.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
-import { kitFor, buildProp, boxGeo, lockerDoor } from './kit.js';
+import { kitFor, buildProp, buildPillar, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor } from './kit.js';
 import { buildLook } from './look.js';
 import { SWAYERS, makeSwing, hangersAlong } from '../../../../web-engine/horror/sway.js';
 import { buildDrift, driftSources } from './drift.js';
@@ -143,7 +146,7 @@ export function buildWorld(ctx, seed) {
         ctx.wires.push(makeWire(
           wx + px * (hash2(wz, 6.1) - 0.5) * HALL_W * 0.7,
           wz + pz * (hash2(wz, 6.1) - 0.5) * HALL_W * 0.7,
-          0.7 + hash2(wz, 7.3) * 1.5, wx + wz,
+          0.7 + hash2(wz, 7.3) * 1.5, wx + wz, ctx.isBoss ? ARENA.height : HALL_H,
         ));
       }
     }
@@ -247,7 +250,8 @@ export function buildWorld(ctx, seed) {
       parent.add(sh);
       
       
-      ctx.props.push({ mesh: g, shadow: sh, mat: shMat, x: p.x, z: p.z, r: Math.max(0.2, p.r || 0.3), h: p.h || 0.8, circles: p.solids });
+      ctx.props.push({ mesh: g, shadow: sh, mat: shMat, x: p.x, z: p.z, r: Math.max(0.2, p.r || 0.3), h: p.h || 0.8,
+        near: (p.h || 0.8) >= FADE.tall ? FADE.nearTall : 0, circles: p.solids });
     }
     return g;
   };
@@ -479,6 +483,39 @@ export function buildWorld(ctx, seed) {
   
   
   
+  if (ctx.safeRoom) {
+    const D = restDoor(ctx.safeRoom);
+    const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(REST.colour), fog: false });
+    const hang = (m, x, y, z) => { m.position.set(x, y, z); ctx.deckGroup.add(m); return m; };
+    const lit = (w, h, d, x, y, z) => { hang(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glow), x, y, z).userData.noBake = true; };
+    for (const q of D.strips) lit(0.05, q.h, 0.07, q.x, q.y, q.z);
+    const [a, b] = D.strips;
+    lit(0.05, 0.07, b.z - a.z + 0.07, a.x, a.y + a.h / 2 + 0.035, D.lamp.z);
+    
+    
+    
+    const S = D.sign; const sign = new THREE.Group(); ctx.deckGroup.add(sign);
+    ctx.deckGroup.userData.restSign = {
+      mesh: sign, circles: [{ x: S.x, z: S.z, r: S.size / 2 }], base: S.y - S.size / 2, h: ctx.deck.height, near: 2.8, focus: [],
+      fade: { ...FADE, alpha: 0.05 },
+    };
+    const hung = (m, x, y, z) => { sign.add(hang(m, x, y, z)); return m; };
+    hung(new THREE.Mesh(boxGeo(S.size + 0.06, S.size + 0.06, 0.05, 0.4), ctx.kit.mat.steel), S.x, S.y, S.z);
+    for (const f of [-1, 1]) {
+      const face = hung(new THREE.Mesh(new THREE.PlaneGeometry(S.size, S.size), ctx.kit.mat.restSign), S.x, S.y, S.z + f * 0.03);
+      face.rotation.y = f > 0 ? 0 : Math.PI;
+      face.userData.noBake = true;
+      const top = S.y + S.size / 2; const h = Math.max(0.05, ctx.deck.height - top);
+      hung(new THREE.Mesh(boxGeo(0.03, h, 0.03, 0.4), ctx.kit.mat.steel), S.x + f * S.size * 0.36, top + h / 2, S.z);
+    }
+    extraFixtures.push({ ...D.lamp, colour: [0x8c / 255, 1, 0xbe / 255], intensity: 2.4, radius: 1.8 });
+  }
+
+  
+  
+  
+  
+  
   
   
   
@@ -562,6 +599,14 @@ export function buildWorld(ctx, seed) {
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.1), lampMat);
     lamp.position.set(0, LIFT.height - 0.05, 0.18);
     frame.add(lamp);
+    
+    const span = sillSpan(bay, LIFT.depth);
+    const sillPlate = panel(LIFT.width, span.to - span.from, 1.2, {
+      mat: ctx.kit ? ctx.kit.mat.stripes : ctx.mat,
+      cell: CAR_CELL,
+      apply: (m) => { m.rotation.x = -Math.PI / 2; m.position.set(0, SILL.y, LIFT.depth / 2 + 0.12 - (span.from + span.to) / 2); },
+    });
+    frame.add(sillPlate);
     ctx.deckGroup.add(frame);
     if (bay.kind === 'departure') ctx.liftLamp = lampMat;
     if (bay.kind === 'arrival') {
@@ -593,7 +638,15 @@ export function buildWorld(ctx, seed) {
   }));
   const put = (w, h, tile, fn) => {
     const m = panel(w, h, tile, { mat: carMat, cell: CAR_CELL, apply: fn });
-    m.geometry.attributes.aColor.array.fill(0.72);
+    m.updateMatrix();
+    const at = m.geometry.attributes.position; const lit = m.geometry.attributes.aColor;
+    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(m.quaternion);
+    const q = new THREE.Vector3();
+    for (let i = 0; i < at.count; i += 1) {
+      q.fromBufferAttribute(at, i).applyMatrix4(m.matrix);
+      const c = carLight([q.x - cx, q.y, q.z - cz], [n.x, n.y, n.z], ch);
+      lit.setXYZ(i, c, c, c);
+    }
     ctx.liftGroup.add(m);
     return m;
   };
@@ -676,16 +729,7 @@ export function buildWorld(ctx, seed) {
   ctx.arenaPillars = [];
   if (ctx.isBoss) {
     const bp = ctx.deck.boulder;
-    ctx.boulder = new THREE.Mesh(new THREE.IcosahedronGeometry(0.95, 0).toNonIndexed(), ctx.mat);
-    {
-      const n = ctx.boulder.geometry.attributes.position.count;
-      const col = new Float32Array(n * 3);
-      const c = new THREE.Color(0x4a4640);
-      for (let i = 0; i < n; i += 1) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-      ctx.boulder.geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
-      ctx.boulder.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(n * 2).fill(0), 2));
-      ctx.boulder.geometry.computeVertexNormals();
-    }
+    ctx.boulder = buildBoulder(ARENA.boulderR, ctx.kit);
     ctx.boulder.position.set(bp.x, bp.y, bp.z);
     ctx.deckGroup.add(ctx.boulder);
 
@@ -700,29 +744,16 @@ export function buildWorld(ctx, seed) {
     
     
     for (const q of pillars()) {
-      const col = new THREE.Mesh(
-        new THREE.CylinderGeometry(q.r, q.r * 1.12, ARENA.height, 7).toNonIndexed(),
-        ctx.mat,
-      );
-      const n = col.geometry.attributes.position.count;
-      const cc = new Float32Array(n * 3);
-      const c2 = new THREE.Color(0x5d6357);
-      for (let i = 0; i < n; i += 1) { cc[i * 3] = c2.r; cc[i * 3 + 1] = c2.g; cc[i * 3 + 2] = c2.b; }
-      col.geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(cc, 3));
-      col.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(n * 2).fill(0), 2));
-      col.geometry.computeVertexNormals();
-      col.position.set(q.x, ARENA.height / 2, q.z);
+      const col = buildPillar(q, ARENA.height, ctx.kit);
+      col.position.set(q.x, 0, q.z);
       ctx.deckGroup.add(col);
-      ctx.arenaPillars.push(q);
+      ctx.arenaPillars.push({ ...q, mesh: col, h: ARENA.height, near: FADE.nearWide, circles: [q] });
     }
 
     
-    const cg = new THREE.BufferGeometry();
-    cg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
-      bp.x, ARENA.height, bp.z, bp.x, bp.y + 0.9, bp.z,
-    ]), 3));
-    ctx.cable = new THREE.Line(cg, new THREE.LineBasicMaterial({ color: 0x8a7f68 }));
-    ctx.cable.frustumCulled = false;
+    
+    ctx.cable = buildCable(bp.x, bp.z, ctx.kit);
+    hangCable(ctx.cable, ARENA.height, bp.y + ARENA.boulderR);
     ctx.deckGroup.add(ctx.cable);
   }
 
@@ -750,6 +781,15 @@ export function buildWorld(ctx, seed) {
 
 
 
+
+
+
+
+ctx.gateMeshes = [];
+ctx.entrances = [];
+ctx.director = null;
+ctx.openingPending = [];
+ctx.openingCooldown = 0;
 if (ctx.isBoss) {
   finishLook();
   ctx.addChicken(ctx.deck.length * 0.90, 0, 'horse');
@@ -872,7 +912,7 @@ if (ctx.isBoss) {
       
       
       
-      const k = first + Math.floor(hash2(seed, 907) * (cs.length - first));
+      const k = ambushCorner(ctx.deck, first, cs.length, hash2(seed, 907), (i) => ambushPost(ctx.deck, i));
       const post = ambushPost(ctx.deck, k);
       if (post) {
         
@@ -929,15 +969,10 @@ if (ctx.isBoss) {
   
   
   
-  ctx.gateMeshes = [];
-  ctx.entrances = [];
   for (const d of ctx.debrisPool) { d.live = false; d.settled = false; if (d.mesh) d.mesh.visible = false; }
   
   
   
-  ctx.director = null;
-  ctx.openingPending = [];
-  ctx.openingCooldown = 0;
   if (!ctx.isBoss) {
     
     
@@ -1069,6 +1104,15 @@ if (ctx.isBoss) {
     
     
     ctx.director = seed > 1 ? createDirector(seed, actFor(seed), ctx.gateMeshes.length) : null;
+  }
+
+  
+  
+  
+  for (const m of spaceOut(ctx.deck, ctx.birds, ctx.solidProps)) {
+    const b = ctx.birds[m.i];
+    b.x = m.x; b.z = m.z;
+    b.mesh.position.set(m.x, b.mesh.position.y, m.z);
   }
 
   

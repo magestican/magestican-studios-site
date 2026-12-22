@@ -167,6 +167,8 @@ export function buildDeck(scene, level, opts = {}) {
 
   const W = level.width;
   const H = level.height;
+  
+  const RUN_WALL_H = Math.max(WALL_H, level.height);
   const HALFW = W / 2;
   const SEG = 3.2;                 
 
@@ -210,9 +212,9 @@ export function buildDeck(scene, level, opts = {}) {
         const wz = cz + pz * HALFW * sgn;
         if (inDoor(wx, wz)) continue;              
         if (hallMouthAt(level, wx, wz, 0.3)) continue;   
-        add(segLen, WALL_H, pick(walls, i * 9 + k, sgn > 0 ? 0.9 : 0.2), 2.2, (m) => {
+        add(segLen, RUN_WALL_H, pick(walls, i * 9 + k, sgn > 0 ? 0.9 : 0.2), 2.2, (m) => {
           m.rotation.y = inwardYaw(px * sgn, pz * sgn);
-          m.position.set(wx, WALL_H / 2, wz);
+          m.position.set(wx, RUN_WALL_H / 2, wz);
         });
       }
     }

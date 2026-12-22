@@ -312,6 +312,8 @@ export const EXPRESSIONS = Object.freeze({
   alert: { brow: -0.030, tilt: 0.34, open: 1.16, lid: 0.80, mouth: 0.10, tension: 0.60 },
   afraid: { brow: -0.062, tilt: -0.40, open: 1.34, lid: 0.55, mouth: 0.40, tension: 0.85 },
   hurt: { brow: 0.030, tilt: 0.55, open: 0.42, lid: 1.6, mouth: 0.34, tension: 1.0 },
+  
+  dead: { brow: 0.012, tilt: -0.10, open: 0.06, lid: 2, mouth: 0.30, tension: 0.10 },
 });
 
 
@@ -842,8 +844,10 @@ export function xanderFaceSheet(exprName = 'calm') {
 
     
     
-    c.fillStyle = '#f6f1e6';
-    c.fillRect(Math.round(ix - eW * 0.10), Math.round(yEye - ay(ir) * 0.55), 2, 2);
+    if (X.open > 0.2) {
+      c.fillStyle = '#f6f1e6';
+      c.fillRect(Math.round(ix - eW * 0.10), Math.round(yEye - ay(ir) * 0.55), 2, 2);
+    }
   };
   eye(-1); eye(1);
 

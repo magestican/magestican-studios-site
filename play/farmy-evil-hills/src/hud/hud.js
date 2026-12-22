@@ -18,13 +18,21 @@ let taught = 0;
 export const hud = {
   fatal(text) { const b = $('boot'); if (b) { b.style.display = 'flex'; b.innerHTML = `<div style="max-width:46ch">${text}</div>`; } },
   lift(toLevel) {
-    const el = $('msg');
-    el.textContent = toLevel ? `LIFT — DECK ${toLevel}` : '';
+    
+    
+    const el = $('deckCard');
+    if (!el) return;
+    if (toLevel) el.textContent = `LIFT — DECK ${toLevel}`;
+    
+    
+    document.body.classList.toggle('riding', !!toLevel);
   },
   
   
   
   msg(text) { $('msg').textContent = text || ''; },
+  
+  msgIs(text) { return $('msg').textContent === text; },
   
   
   

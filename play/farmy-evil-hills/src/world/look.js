@@ -335,6 +335,8 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
     },
     
     fieldAt(x, y, z) { return sampleLight(x, y, z, fixtures, levels, { visible, mode }); },
+    
+    rawFieldAt(x, y, z) { return sampleLight(x, y, z, fixtures, levels, { visible, mode, gain: Infinity }); },
     step(now, dt, { calm = false } = {}) {
       
       for (const hz of hazards) if (hz.fixture !== undefined) overrides[hz.fixture] = hz.level;

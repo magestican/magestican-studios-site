@@ -31,6 +31,17 @@ export const FADE = Object.freeze({
   
   
   
+  
+  nearWide: 3.6,
+  
+  
+  
+  tall: 1.4,
+  nearTall: 2.2,
+  rise: 1,
+  
+  
+  
   focus: Object.freeze([1.7, 1.15]),
   
   
@@ -45,21 +56,32 @@ export const FADE = Object.freeze({
 
 
 
+
+
+
 export function inTheWay(eye, him, prop, cfg = FADE) {
-  const h = prop.h ?? 0;
+  const h = prop.h ?? 0; const base = prop.base ?? 0;
   const dx = him.x - eye.x; const dz = him.z - eye.z;
   const L2 = dx * dx + dz * dz;
   for (const c of prop.circles) {
     const ex = c.x - eye.x; const ez = c.z - eye.z;
-    if (Math.hypot(ex, ez) < c.r + cfg.near && h > eye.y - cfg.near) return true;
+    if (Math.hypot(ex, ez) < c.r + cfg.near && h > eye.y - cfg.near && base < eye.y) return true;
     if (L2 < 1e-12) continue;
+    const d = Math.hypot(ex, ez);
+    if (prop.near && d < c.r + prop.near && d * d < L2 && h > eye.y - cfg.rise) return true;
     const t = (ex * dx + ez * dz) / L2;
     if (t <= 0 || t >= 1) continue;
     if (Math.hypot(ex - dx * t, ez - dz * t) >= c.r + cfg.pad) continue;
-    for (const fy of cfg.focus) if (h > eye.y + (fy - eye.y) * t) return true;
+    for (const fy of prop.focus ?? cfg.focus) {
+      const at = eye.y + (fy - eye.y) * t;
+      if (h > at && base <= at) return true;
+    }
   }
   return false;
 }
+
+
+export const hidesAny = (eye, seen, prop, cfg = FADE) => seen.some((q) => inTheWay(eye, q, prop, cfg));
 
 
 export function stepAlpha(a, blocking, dt, cfg = FADE) {

@@ -4,11 +4,16 @@
 
 
 
-export const ART_VERSION = 'r1';
+
+export const ART_VERSION = 'r2';
 
 
 
-export const ART_READY = Object.freeze(new Set([]));
+export const ART_READY = Object.freeze(new Set([
+  
+  'toy-car', 'rocket', 'dragon-egg', 'crown', 'alarm-clock', 'sailboat', 'diamond', 'kite', 'trumpet', 'train', 'ufo',
+  'trophy', 'saxophone',
+].map((id) => `things/${id}`)));
 
 export const thingKey = (id) => `things/${id}`;
 export const critterKey = (kind) => `critters/${kind}`;
@@ -16,7 +21,7 @@ export const critterKey = (kind) => `critters/${kind}`;
 const imgs = new Map();
 
 export function artUrl(key) {
-  return new URL(`../assets/${key}.png?v=${ART_VERSION}`, import.meta.url).href;
+  return new URL(`../assets/${key}/${key.split('/')[1]}.webp?v=${ART_VERSION}`, import.meta.url).href;
 }
 
 

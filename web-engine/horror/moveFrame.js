@@ -109,6 +109,17 @@ export function turnToward(yaw, want, rate = MOVE.turnRate, dt = 0) {
 }
 
 
+
+
+
+
+
+
+
+
+export const steerYaw = (yaw, dx, dz, held, dt) => (held ? yaw : turnToward(yaw, yawFor(dx, dz), MOVE.turnRate, dt));
+
+
 export function basisAngle(a, b) {
   const dot = Math.max(-1, Math.min(1, a.fx * b.fx + a.fz * b.fz));
   return (Math.acos(dot) * 180) / Math.PI;

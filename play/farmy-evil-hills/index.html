@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="3d1f4261-20261221T231731Z">
+<meta name="build" content="3d6f37a4-20261222T132609Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -287,7 +287,7 @@
 
 
 
-  body.modalOpen #bar, body.modalOpen #count, body.modalOpen #retic { visibility: hidden; }
+  body.modalOpen #bar, body.modalOpen #mapScreen, body.modalOpen #count, body.modalOpen #retic { visibility: hidden; }
   #pause { position: absolute; inset: 0; background: rgba(2,6,5,.86); display: none;
     align-items: center; justify-content: center; text-align: center;
     pointer-events: auto; z-index: 7; padding: 10px; }
@@ -358,7 +358,7 @@
   #boot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     text-align: center; padding: 12px;
     background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(2,6,5,.72), rgba(1,4,4,.93)); }
-  body.bootOpen #bar, body.bootOpen #retic, body.bootOpen #count { visibility: hidden; }
+  body.bootOpen #bar, body.bootOpen #mapScreen, body.bootOpen #retic, body.bootOpen #count { visibility: hidden; }
   #bootCard { max-height: calc(100vh - 24px); max-width: min(540px, 100%);
     overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 24px;
     border: 1px solid rgba(111,240,216,.22); background: rgba(3,10,9,.62);
@@ -498,7 +498,10 @@
   
 
 
-  #mapScreen { padding: 4px; }
+  
+
+
+  #mapScreen { position: absolute; right: 12px; bottom: 10px; padding: 4px; pointer-events: none; }
   #mapScreen::before, #mapScreen::after,
   #mapScreen .br1, #mapScreen .br2 { content: ''; position: absolute; width: 9px; height: 9px; }
   #mapScreen::before { left: 0; top: 0; border-left: 2px solid var(--ink-dim); border-top: 2px solid var(--ink-dim); }
@@ -509,14 +512,8 @@
 
 
 
-
-
-
-
-
-
-  #map { display: block; width: calc(var(--figH) * 1.95); height: calc(var(--figH) * 1.2);
-    background: rgba(0, 14, 11, .55); }
+  #map { display: block; width: 230px; height: 142px; background: rgba(0, 14, 11, .62); }
+  @media (max-width: 1199px), (max-height: 600px) { #map { width: 160px; height: 99px; } }
 
   
 
@@ -688,7 +685,7 @@
       linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 16%),
       linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 22%); }
   
-  .hud, #bar, #touch, #boot, #over { z-index: 6; }
+  .hud, #bar, #mapScreen, #touch, #boot, #over { z-index: 6; }
 
   
 
@@ -754,6 +751,8 @@
 
 
 
+  
+  body.struggling #hint { display: none !important; }
   body.struggling #stick { opacity: .22; }
   body.struggling #aimBtn, body.struggling #useBtn { display: none; }
   
@@ -763,7 +762,46 @@
 
 
   body.touchUi #qte[data-icon="mash"] #qteBtn { display: none; }
+  
+
+
+
+
+
+  body.touchUi.struggling:not(.coopSplit):has(#qte[data-icon="dial"]),
+  body.touchUi.struggling:not(.coopSplit):has(#qte[data-icon="cross"]) { --ctrlTop: calc(var(--barH) + 6px); }
+  body.touchUi.struggling:not(.coopSplit):has(#qte[data-icon="dial"]) #stick,
+  body.touchUi.struggling:not(.coopSplit):has(#qte[data-icon="cross"]) #stick { opacity: 0; pointer-events: none; }
+  body.touchUi:not(.coopSplit) #qte[data-icon="dial"], body.touchUi:not(.coopSplit) #qte[data-icon="cross"] {
+    position: relative; box-sizing: border-box; width: 100%; min-height: calc(var(--padSize) + 34px);
+    padding: 30px 0 0 calc(var(--padSize) + 18px); text-align: center; }
+  body.touchUi:not(.coopSplit) #qte[data-icon="dial"] #qtePad,
+  body.touchUi:not(.coopSplit) #qte[data-icon="cross"] #qtePad { position: absolute; left: 4px; top: 30px; margin: 0; }
+  body.touchUi:not(.coopSplit) #qte[data-icon="dial"] .verb,
+  body.touchUi:not(.coopSplit) #qte[data-icon="cross"] .verb { font-size: 19px; line-height: 1.15; }
+  body.touchUi:not(.coopSplit) #qte[data-icon="dial"] .how,
+  body.touchUi:not(.coopSplit) #qte[data-icon="cross"] .how { font-size: 11px; line-height: 1.25; }
+  body.touchUi:not(.coopSplit) #qte[data-icon="dial"] #qteTrack,
+  body.touchUi:not(.coopSplit) #qte[data-icon="cross"] #qteTrack { width: min(150px, 90%); margin-top: 6px; }
+  body.touchUi.struggling:not(.coopSplit) #qte[data-icon="dial"] ~ #vox,
+  body.touchUi.struggling:not(.coopSplit) #qte[data-icon="cross"] ~ #vox { order: -1; margin-bottom: -32px; z-index: 7; }
+  body.touchUi.struggling:not(.coopSplit) #qte[data-icon="dial"] ~ #msg,
+  body.touchUi.struggling:not(.coopSplit) #qte[data-icon="cross"] ~ #msg { display: none; }
+  
+
+
+
+  @media (min-aspect-ratio: 5/4) {
+    body.struggling:not(.touchUi):not(.coopSplit) #lanes { align-items: flex-start; padding-left: 8%; padding-bottom: 5vh; }
+    body.struggling:not(.touchUi):not(.coopSplit) #lanes > .hud { width: 28vw; box-sizing: border-box; text-align: center; }
+  }
   body.modalOpen #touch, body.introMode #touch { display: none !important; }
+  
+
+  
+  body.touchUi.struggling #mapScreen { display: none; }
+  body.dead #touch, body.dead #hint, body.dead #vox, body.dead #count, body.dead #msg, body.dead #retic,
+  body.dead #deckCard, body.dead #qte { display: none !important; }
 
   
 
@@ -778,6 +816,9 @@
 
 
   body.coopSplit #bar { bottom: 50%; }
+  body.coopSplit #mapScreen { top: auto; bottom: calc(50% + 6px); }
+  
+  body.coopSplit #map { width: 160px; height: 99px; }
   body.coopSplit #retic { top: 25%; }
   
 
@@ -798,6 +839,14 @@
   body.coopSplit #qtePad { margin-top: 6px; }
   body.coopSplit #qteTrack { height: 7px; margin-top: 6px; }
   body.coopSplit #qteBtn { margin-top: 8px; padding: 10px 24px; }
+  
+
+  @media (min-aspect-ratio: 4/5) {
+    body.coopSplit #qte { align-self: flex-start; margin-left: 8%; }
+  }
+  
+  body.coopSplit #hint { margin-bottom: calc(14px - var(--barH)); opacity: .75 !important; }
+  @media (max-width: 1100px) { body.coopSplit #hint { display: none !important; } }
   
 
 
@@ -822,7 +871,7 @@
 
 
 
-  body.coopWatch #bar, body.coopWatch #qte, body.coopWatch #over,
+  body.coopWatch #bar, body.coopWatch #mapScreen, body.coopWatch #qte, body.coopWatch #over,
   body.coopWatch #retic, body.coopWatch #hint, body.coopWatch #vox,
   body.coopWatch #touch, body.coopWatch #hurt, body.coopWatch #msg,
   body.coopWatch #coopNote {
@@ -898,6 +947,13 @@
 
 
     #hint { display: none !important; }
+    
+    #mapScreen { right: 8px; top: 34px; bottom: auto; }
+    
+    #map { width: 128px; height: 79px; background: rgba(0, 14, 11, .88); }
+    
+    body.coopSplit #mapScreen { top: 34px; bottom: auto; }
+    body.coopSplit #map { width: 128px; height: 79px; }
     #bar { gap: 6px; padding: 0 8px 7px; }
     #barLeft { gap: 7px; }
     .row .t { width: 46px; }
@@ -1006,6 +1062,9 @@
     color: #b9d8ca; opacity: 0; pointer-events: none; z-index: 35; white-space: nowrap;
     text-shadow: 0 0 14px rgba(157, 245, 217, .35);
   }
+  
+  @media (orientation: portrait) { body.riding #msg { position: fixed; top: 13%; left: 0; right: 0; }
+    body.riding:not(.coopSplit) #mapScreen { top: 19%; bottom: auto; } }
   #introTitle {
     position: fixed; top: 11%; left: 50%; transform: translateX(-50%);
     font-family: inherit; font-size: clamp(30px, 6.4vw, 58px);
@@ -1013,7 +1072,7 @@
     color: #b9d8ca; opacity: 0; pointer-events: none; z-index: 40;
     text-shadow: 0 0 26px rgba(140, 24, 16, .85), 0 0 6px rgba(157, 245, 217, .35);
   }
-  body.introMode .hud, body.introMode #bar, body.introMode #retic,
+  body.introMode .hud, body.introMode #bar, body.introMode #mapScreen, body.introMode #retic,
   body.introMode #touch, body.introMode #count, body.introMode #hint,
   body.introMode #lore { visibility: hidden !important; }
   body.introMode #vox { visibility: visible; }
@@ -1199,11 +1258,10 @@
         <div id="tapeMini" title="Cassette"><div class="reel"></div><div class="reel"></div><span id="tapeCap">TAPE</span></div>
       </div>
     </div>
-
-    <div class="screen" id="mapScreen">
-      <canvas id="map" width="240" height="240"></canvas>
-      <div class="br1"></div><div class="br2"></div>
-    </div>
+  </div>
+  <div class="screen" id="mapScreen">
+    <canvas id="map" width="240" height="148"></canvas>
+    <div class="br1"></div><div class="br2"></div>
   </div>
   
 
@@ -1379,9 +1437,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=3d1f4261-20261221T231731Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=3d6f37a4-20261222T132609Z"></script>
 
-<script type="module" src="./src/main.js?v=3d1f4261-20261221T231731Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=3d1f4261-20261221T231731Z"></script>
+<script type="module" src="./src/main.js?v=3d6f37a4-20261222T132609Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=3d6f37a4-20261222T132609Z"></script>
 </body>
 </html>

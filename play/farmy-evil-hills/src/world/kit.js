@@ -21,6 +21,8 @@ import * as THREE from 'three';
 import { stationKit, RECIPES } from '../../../../web-engine/horror/tools/stationMaterials.mjs';
 import { paintMaterial } from '../../../../web-engine/ps1/materials.mjs';
 import { bindSheet, texturedMaterial } from './textures.js';
+import { pillarShaft } from '../../../../web-engine/horror/arenaPillar.js';
+import { boulderShape, boulderStrap, stoneSheet } from '../../../../web-engine/horror/arenaBoulder.js';
 import { lockerPaint, tintSheet, steelShade, LOCKER_DOOR } from '../../../../web-engine/horror/steelLook.js';
 
 const KITS = new Map();
@@ -40,6 +42,8 @@ export function kitFor(arch, deckNo = 1) {
     
     sheets.lockerPaint = tintSheet(sheets.steel, lockerPaint(arch, sheets));
     sheets.steel = tintSheet(sheets.steel, steelShade(sheets));
+    
+    sheets.stone = stoneSheet(sheets.concrete);
     const tex = {}; const mat = {};
     for (const [name, sheet] of Object.entries(sheets)) {
       if (name === 'sign') continue;
@@ -49,6 +53,8 @@ export function kitFor(arch, deckNo = 1) {
     }
     
     mat.doorLeaf = texturedMaterial(tex.door, { side: THREE.DoubleSide });
+    
+    mat.restSign = new THREE.MeshBasicMaterial({ map: bindSheet(RECIPES.restArea(128, 5), { repeat: false, flipY: true }), fog: false });
     k = { arch, sheets, tex, mat, signFor: -1, sign: null, signTex: null };
     KITS.set(arch.name, k);
   }
@@ -107,6 +113,79 @@ export function cylGeo(rTop, rBot, h, segs = 8, tile = 1, { open = false } = {})
   const circ = Math.PI * (rTop + rBot);
   for (let i = 0; i < uv.count; i += 1) uv.setXY(i, uv.getX(i) * (circ / tile), uv.getY(i) * (h / tile));
   return readyGeometry(g);
+}
+
+
+
+
+
+
+export function buildPillar(q, height, k) {
+  const g = new THREE.Group();
+  const rBot = q.r * 1.12;
+  
+  const s = pillarShaft({ rTop: q.r, rBot, height, foot: 0.46 });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(s.position, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(s.normal, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(s.uv, 2));
+  g.add(new THREE.Mesh(readyGeometry(geo), k.mat.concrete));
+  const ringAt = (y, h, mat, tile) => g.add(mesh(cylGeo(rBot + 0.03, rBot + 0.03, h, 10, tile), mat, 0, y, 0));
+  ringAt(0.24, 0.48, k.mat.stripes, 1.5);
+  ringAt(height - 0.12, 0.24, k.mat.steel, 0.7);
+  return g;
+}
+
+
+function shapeMesh(s, material) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(s.position, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(s.normal, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(s.uv, 2));
+  geo.setAttribute('aColor', new THREE.BufferAttribute(s.colour, 3));
+  return new THREE.Mesh(geo, material);
+}
+
+
+
+
+
+
+
+export function buildBoulder(radius, k) {
+  const g = new THREE.Group();
+  g.add(shapeMesh(boulderShape({ radius }), k.mat.stone));
+  const up = [0, 1, 0];
+  g.add(shapeMesh(boulderStrap({ radius, a: up, b: [1, 0, 0] }), k.mat.steel));
+  g.add(shapeMesh(boulderStrap({ radius, a: up, b: [0, 0, 1], lift: 0.045 }), k.mat.steel));
+  g.add(shapeMesh(boulderStrap({ radius, a: [0, 0, 1], b: [1, 0, 0], w: 0.24, lift: 0.06, tile: 0.7 }), k.mat.stripes));
+  g.add(mesh(cylGeo(0.08, 0.15, 0.22, 8, 0.4), k.mat.steel, 0, radius - 0.04, 0));
+  g.userData.mover = true;
+  return g;
+}
+
+
+export function buildRockChips(n, k) {
+  const g = new THREE.Group();
+  for (let i = 0; i < n; i += 1) {
+    const m = shapeMesh(boulderShape({ radius: 0.5, detail: 0 }), k.mat.stone);
+    m.visible = false;
+    g.add(m);
+  }
+  g.userData.mover = true;
+  return g;
+}
+
+
+export function buildCable(x, z, k) {
+  const c = mesh(cylGeo(0.04, 0.04, 1, 6, 0.2), k.mat.steel, x, 0, z);
+  c.userData.mover = true;
+  return c;
+}
+
+export function hangCable(cable, top, foot) {
+  cable.position.y = (top + foot) / 2;
+  cable.scale.y = Math.max(0.01, top - foot);
 }
 
 

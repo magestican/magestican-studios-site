@@ -48,7 +48,11 @@ export const ARENA = Object.freeze({
   
   
   boulderAt: 0.62,
-  boulderHeight: 4.2,
+  
+  
+  
+  boulderHeight: 3.45,
+  boulderR: 0.74,
   
   
   
@@ -106,6 +110,21 @@ export const HORSE = Object.freeze({
   
   
   
+  stand: 2.5,
+  trample: 2.7,
+  
+  
+  shoulder: 0.8,
+  
+  
+  
+  turnRun: 0.3,
+  turnStand: 2.2,
+  
+  lane: 1.5,
+  
+  
+  
   
   
   
@@ -117,6 +136,8 @@ export const HORSE = Object.freeze({
   
   
   rewind: 16,
+  
+  rockFall: 0.42,
 });
 
 
@@ -166,12 +187,15 @@ export function stepBossFight(f, dt, { dist = 99, metres = 0, toBoulder = 99 } =
     event: null,
   };
 
-  if (n.dead) return { fight: n, speed: 0, blown: true, canDrop: false };
+  if (n.dead) {
+    n.boulderT += dt;   
+    return { fight: n, speed: 0, blown: true, canDrop: false };
+  }
 
   
   if (n.boulder === 'falling') {
     n.boulderT += dt;
-    if (n.boulderT >= 0.42) {
+    if (n.boulderT >= HORSE.rockFall) {
       
       
       
@@ -235,6 +259,50 @@ export function stepBossFight(f, dt, { dist = 99, metres = 0, toBoulder = 99 } =
 export function cutCable(f) {
   if (f.boulder !== 'hung' || f.dead) return f;
   return { ...f, boulder: 'falling', boulderT: 0, event: 'cut' };
+}
+
+
+
+
+
+
+export function steerHorse(h, him, dt, speed) {
+  if (!(speed > 0)) return { x: h.x, z: h.z, yaw: h.yaw, metres: 0 };
+  const dx = him.x - h.x; const dz = him.z - h.z;
+  const dist = Math.hypot(dx, dz);
+  const want = Math.atan2(dx, dz) - h.yaw;
+  const off = Math.atan2(Math.sin(want), Math.cos(want));
+  
+  const go = dist > HORSE.stand ? Math.max(0, Math.cos(off)) : 0;
+  const rate = (HORSE.turnStand + (HORSE.turnRun - HORSE.turnStand) * go) * dt;
+  const yaw = h.yaw + Math.max(-rate, Math.min(rate, off));
+  const metres = speed * go * dt;
+  const x = Math.max(-HORSE.lane, Math.min(HORSE.lane, h.x + Math.sin(yaw) * metres));
+  return { x, z: h.z + Math.cos(yaw) * metres, yaw, metres };
+}
+
+
+export function tramples(h, him) {
+  const dx = him.x - h.x; const dz = him.z - h.z;
+  const ahead = dx * Math.sin(h.yaw) + dz * Math.cos(h.yaw);
+  const side = dx * Math.cos(h.yaw) - dz * Math.sin(h.yaw);
+  return ahead > 0 && ahead < HORSE.trample && Math.abs(side) < HORSE.shoulder;
+}
+
+
+export const KILL_HOLD = 1.8;
+
+export const CABLE_REACH = 9;
+
+
+
+
+
+
+export function killShot(f, toBoulder) {
+  if (f.dead) return f.boulderT < KILL_HOLD;
+  if (!f.fatigue.gaveUp || toBoulder > ARENA.crushRadius) return false;
+  return f.boulder !== 'rewinding';
 }
 
 
@@ -307,6 +375,9 @@ export function bossLevel() {
     width: ARENA.width,
     height: ARENA.height,
     length: ARENA.length,
+    
+    
+    posts: pillars(),
     boulder: { x: 0, z: boulderPoint(0, ARENA.length), y: ARENA.boulderHeight },
   };
 }

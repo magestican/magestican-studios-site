@@ -257,32 +257,46 @@ function cowParts(seed) {
 
 
 
+
+
+
+
+
 function horseParts(seed) {
   const l = palette('leather');
   const s = palette('steel');
   const b = palette('blood');
 
-  const barrel = createSheet(P, P, l.by.deep);
-  gradient(barrel, l, { axis: 'y', from: 1, to: 3, dither: true });
-  noise(barrel, [l.by.dark, l.by.deep, l.by.shadow], { seed, freq: 0.4, octaves: 2 });
+  const barrel = createSheet(P, P, l.by.base);
+  gradient(barrel, l, { axis: 'y', from: 2, to: 4, dither: true });
+  noise(barrel, [l.by.shadow, l.by.base, l.by.lit], { seed, freq: 0.4, octaves: 2 });
+  speckle(barrel, l.by.deep, { seed: seed + 6, density: 0.08 });
   
-  dither(barrel, l.by.shadow, s.by.lit, 0.30, [Math.round(P * 0.55), 0, Math.round(P * 0.80), P]);
-  speckle(barrel, s.by.hi, { seed: seed + 1, density: 0.12, rect: [Math.round(P * 0.55), 0, Math.round(P * 0.25), P] });
-  grime(barrel, { seed: seed + 2, strength: 0.4, freq: 1 / 9 });
+  dither(barrel, l.by.lit, s.by.hi, 0.35, [Math.round(P * 0.55), 0, Math.round(P * 0.80), P]);
+  speckle(barrel, s.by.hi, { seed: seed + 1, density: 0.16, rect: [Math.round(P * 0.55), 0, Math.round(P * 0.25), P] });
+  grime(barrel, { seed: seed + 2, strength: 0.25, freq: 1 / 9 });
 
-  const neck = createSheet(P, P, l.by.dark);
-  gradient(neck, l, { axis: 'y', from: 0, to: 3, dither: true });
-  stripes(neck, [[l.by.dark, 2], [l.by.deep, 3]], { axis: 'x' });
-  dither(neck, l.by.deep, s.by.shadow, 0.28, [0, Math.round(P * 0.45), P, P]);
-  speckle(neck, b.by.deep, { seed: seed + 3, density: 0.03 });
+  const neck = createSheet(P, P, l.by.base);
+  
+  
+  noise(neck, [l.by.shadow, l.by.base, l.by.lit], { seed: seed + 7, freq: 0.3, octaves: 2 });
+  speckle(neck, s.by.lit, { seed: seed + 8, density: 0.07, rect: [0, Math.round(P * 0.15), P, Math.round(P * 0.3)] });
+  speckle(neck, b.by.base, { seed: seed + 3, density: 0.04 });
+  
+  for (let y = Math.round(P * 0.68); y < Math.round(P * 0.90); y += 1) {
+    const half = P * 0.05 + (valueAt(3, y, seed + 9, 0.3) - 0.5) * P * 0.06;
+    for (let x = Math.round(P * 0.75 - half); x <= Math.round(P * 0.75 + half); x += 1) set(neck, x, y, to15(s.by.hi));
+  }
+  dither(neck, l.by.shadow, l.by.deep, 0.5, [0, Math.round(P * 0.90), P, P]);
 
-  const leg = createSheet(P, P, l.by.dark);
-  gradient(leg, l, { axis: 'y', from: 2, to: 0, dither: true });
-  grime(leg, { seed: seed + 4, strength: 0.6, freq: 1 / 5 });
+  
+  const leg = createSheet(P, P, l.by.shadow);
+  gradient(leg, l, { axis: 'y', from: 3, to: 1, dither: true });
+  grime(leg, { seed: seed + 4, strength: 0.3, freq: 1 / 5 });
 
-  const tail = createSheet(P, P, l.by.dark);
-  stripes(tail, [[l.by.dark, 2], [l.by.deep, 1]], { axis: 'x' });
-  noise(tail, [l.by.dark, l.by.deep], { seed: seed + 5, freq: 0.8 });
+  const tail = createSheet(P, P, l.by.deep);
+  stripes(tail, [[l.by.deep, 2], [l.by.shadow, 1]], { axis: 'x' });
+  noise(tail, [l.by.deep, l.by.shadow], { seed: seed + 5, freq: 0.8 });
 
   return { barrel, neck, leg, tail };
 }

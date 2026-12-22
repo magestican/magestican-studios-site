@@ -182,7 +182,29 @@ export const LIGHT_MODES = Object.freeze({
 
 
 
-export const ARENA_LAMP = Object.freeze({ first: 3, step: 4, boost: 2.5 });
+export const ARENA_LAMP = Object.freeze({ first: 3, step: 4, boost: 2.5, post: 1.8 });
+
+
+
+
+
+
+
+
+export function arenaLamps(len, posts = []) {
+  const own = [];
+  for (const q of posts) for (const s of [-1, 1]) own.push({ u: q.z + s * ARENA_LAMP.post, side: Math.sign(q.x) || 1 });
+  const out = [];
+  let side = -1; let u = ARENA_LAMP.first - ARENA_LAMP.step;
+  const fill = (to) => {
+    const n = Math.round((to - u) / ARENA_LAMP.step);
+    const from = u;
+    for (let k = 1; k < n; k += 1) { side = -side; out.push({ u: from + ((to - from) * k) / n, side }); }
+  };
+  for (const l of own) { fill(l.u); out.push(l); side = l.side; u = l.u; }
+  fill(len + 1);
+  return out;
+}
 
 export function arenaDressing(deck, arch) {
   const fixtures = [];
@@ -194,11 +216,10 @@ export function arenaDressing(deck, arch) {
     
     
     const side = (run.w || 3.2) / 4;
-    let k = 0;
-    for (let u = ARENA_LAMP.first; u < len - 2; u += ARENA_LAMP.step, k += 1) {
-      const o = k % 2 === 0 ? -side : side;
+    arenaLamps(len, deck.posts).forEach((l, k) => {
+      const u = l.u; const o = -l.side * side;
       fixtures.push({ x: run.x0 + dx * u - dz * o, z: run.z0 + dz * u + dx * o, run: ri, progress: u, dead: false, flicker: k % 3 === 1, phase: u, boost: ARENA_LAMP.boost });
-    }
+    });
   });
   return { lights: { kind: arch.lights.kind, colour: arch.lights.colour, fixtures }, rooms: [] };
 }

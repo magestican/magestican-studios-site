@@ -15,6 +15,7 @@
 
 
 
+import { COW_HOLD } from '../../../../web-engine/horror/anim/cowHoldTrack.js';
 import { STRUGGLE_TRACK } from '../../../../web-engine/horror/anim/struggleTrack.js';
 import { XANDER_RIG } from '../../../../web-engine/horror/xanderRig.js';
 import { XANDER_H, CHICKEN_H } from '../constants.js';
@@ -100,8 +101,13 @@ export const HOLD_TURN = Math.PI;
 export const THRASH = 0.20;
 export const thrashTwist = (now) => Math.sin(now * 9.5) * THRASH;
 
+export const holdTwist = (kind, now) => (kind === 'cow' ? 0 : thrashTwist(now));
+
 
 export const CHICKEN_BOB = 0.05;
+
+
+export const STAND_GRIP = Object.freeze({ porker: 0.60, cow: COW_HOLD.grip });
 
 
 
@@ -122,9 +128,13 @@ export function latchHold(kind, heightScale = 1, now = 0, shape = null) {
     const y = FIST.up - CHICKEN_BODY.mid - CHICKEN_BOB / 2 + CHICKEN_BOB * wob;
     return { grip, y };
   }
-  const grip = kind === 'chicken' ? 0.42 : 0.72;
-  const lift = (kind === 'chicken' ? 0.28 : 0.42) * heightScale;
-  return { grip, y: lift * (0.6 + 0.4 * wob) };
+  
+  
+  
+  
+  if (kind === 'cow') return { grip: STAND_GRIP.cow, y: 0 };
+  if (kind !== 'chicken') return { grip: heightScale < 1 ? 0.72 : (STAND_GRIP[kind] ?? 0.72), y: 0 };
+  return { grip: 0.42, y: 0.28 * heightScale * (0.6 + 0.4 * wob) };
 }
 
 

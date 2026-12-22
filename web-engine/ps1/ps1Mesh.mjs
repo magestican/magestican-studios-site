@@ -2128,8 +2128,10 @@ export function buildFighter(K, opts = {}) {
     const dir = norm(axis);
     const at = bone ? bone[spec[2]] : j.centre;
     j.centre = at;
-    add1(`${j.part}Ball`, jointBall(add(at, mul(dir, spec[1] * j.r)), j.r, {
-      ...cfg, axis: dir,
+    
+    
+    add1(`${j.part}Ball`, jointBall(add(at, mul(dir, (j.along ?? spec[1]) * j.r)), j.r, {
+      ...cfg, ...j.ball, axis: dir,
     }));
   }
 

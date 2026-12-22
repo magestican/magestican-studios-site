@@ -67,7 +67,8 @@ export function mapAxes(bearing) {
 
 
 
-export function mapProject(wx, wy, wz, player, cx, cy, bearing) {
+
+export function mapProject(wx, wy, wz, player, cx, cy, bearing, lens = MAP) {
   const dx = wx - player.x;
   const dy = wy - MAP.eyeHeight;
   const dz = wz - player.z;
@@ -87,12 +88,12 @@ export function mapProject(wx, wy, wz, player, cx, cy, bearing) {
 
   
   
-  const cp = Math.cos(MAP.pitch); const sp = Math.sin(MAP.pitch);
+  const cp = Math.cos(lens.pitch); const sp = Math.sin(lens.pitch);
   const ry = (dy * cp) + (rz * sp);
   const rzz = (rz * cp) - (dy * sp);
 
-  const depth = rzz + MAP.eye;
+  const depth = rzz + lens.eye;
   if (depth < 1.2) return null;
-  const f = MAP.focal / depth;
+  const f = lens.focal / depth;
   return [cx + rx * f, cy - ry * f];
 }

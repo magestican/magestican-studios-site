@@ -107,6 +107,16 @@ export function onGlass(ndc, split = false) {
 }
 
 
+
+
+
+export function yourHalf(rect, split) {
+  if (!split) return rect;
+  const height = rect.height / 2;
+  return { left: rect.left, width: rect.width, top: rect.top, bottom: rect.top + height, height };
+}
+
+
 export const aspectOf = (view) => (view.h > 0 ? view.w / view.h : 1);
 
 
@@ -119,6 +129,9 @@ export const aspectOf = (view) => (view.h > 0 ? view.w / view.h : 1);
 
 
 export const lensAspect = (aspect) => (aspect <= 16 / 9 ? aspect : Math.max(16 / 9, aspect * 0.6));
+
+
+export const SPLIT_AIM = 0.25;
 
 
 

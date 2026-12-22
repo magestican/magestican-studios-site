@@ -43,6 +43,7 @@ import { createCoopSession, createLoopback } from '../../../web-engine/horror/co
 import { bodyAt, pickTarget, creatureFromCre } from '../../../web-engine/horror/coopWire.js';
 import { resolveHit, applyDamage, statusOf } from '../../../web-engine/horror/dismemberment.js';
 import { WEAPONS } from '../../../web-engine/horror/weapons.js';
+import { puppetHears } from './creatures/puppet.js';
 import { createNet, fehPresence, joinCodeInUrl, forgetRoomCode } from './net.js';
 import { spokenFehCode } from '../../../web-engine/horror/coopCode.js';
 
@@ -370,7 +371,7 @@ export function createCoopRuntime(ctx) {
     b.alive = !!f.alive;
     b.latched = !!f.latched;
     b.latchTo = f.latched || null;
-    if (b.anim) b.anim = { ...b.anim, state: f.state || b.anim.state };
+    if (b.anim) b.anim = puppetHears(b.anim, f.state);
     b.severedWire = f.severed || [];
     return b;
   }
@@ -695,7 +696,7 @@ export function createCoopRuntime(ctx) {
           id: pid,
           seat: seatOf(c, pid),
           mine: false,
-          body: pose ? { ...pose, hp: raw?.hp ?? 0, ammo: raw?.ammo, state: raw?.state } : null,
+          body: pose ? { ...pose, hp: raw?.hp ?? 0, ammo: raw?.ammo, state: raw?.state, aim: !!raw?.flags?.aim } : null,
           down: isDown(c, pid),
         };
       }).filter((s) => !!s.body);

@@ -98,3 +98,35 @@ export function crowdBackoff(b, p, stop, dt) {
   const step = Math.min(BACKOFF_MPS * dt, stop - Math.hypot(b.x - p.x, b.z - p.z));
   return { x: (dx / d) * step, z: (dz / d) * step };
 }
+
+
+
+
+
+
+
+export const WAIT = Object.freeze({
+  lean: Object.freeze({ porker: 0.08, chicken: 0, cow: -0.3 }),
+  keep: 0.2,
+  rate: 5, 
+});
+
+export const CROWD_WAIT_M = 2.4;
+
+export function crowdWaitStep(k, waiting, dt) {
+  const next = (k || 0) + ((waiting ? 1 : 0) - (k || 0)) * (1 - Math.exp(-WAIT.rate * dt));
+  return next < 0.001 ? 0 : next;
+}
+
+export function crowdPose(pose, kind, k) {
+  if (!(k > 0) || pose.crawl) return pose;
+  const lean = WAIT.lean[kind] ?? 0;
+  const ease = (from, to) => from + (to - from) * k;
+  return {
+    ...pose,
+    torsoPitch: ease(pose.torsoPitch, lean + (pose.torsoPitch - lean) * WAIT.keep),
+    headThrust: ease(pose.headThrust, Math.min(pose.headThrust, 0)),
+    headPitch: ease(pose.headPitch, pose.headPitch * WAIT.keep),
+    shoveX: ease(pose.shoveX || 0, Math.min(pose.shoveX || 0, 0)),
+  };
+}

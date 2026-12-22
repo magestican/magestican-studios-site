@@ -361,6 +361,8 @@ export const DRESSING = Object.freeze({
   centreSlotEvery: 2.5,
   runEndMargin: 1.8,        
   centreEndMargin: 4.0,     
+  restView: 7,           
+  restViewTall: 1.5,
   minFromDoor: 1.8,
   minFromBay: 1.0,          
   minFromGate: 2.2,
@@ -528,6 +530,7 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
   const r = seededRng(plan.seed * 7919 + level * 31 + 11);
   const gates = gatesFor(plan, plan.seed, { act: actFor(level) });
   const doors = plan.rooms.map((m) => m.door);
+  const restRoom = plan.rooms.find((m) => m.kind === 'safe');
   const bays = plan.bays || [];
   const startP = progressAt(plan, plan.start.x, plan.start.z);
   const cornerList = corners(plan);
@@ -578,7 +581,15 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
   
   const props = [];
   const solids = [];
-  const clearOf = (x, z, place) => {
+  const clearOf = (x, z, place, tall) => {
+    
+    
+    
+    if (restRoom && tall >= DRESSING.restViewTall) {
+      const { door, side } = restRoom;
+      const out = (door.x - x) * side; const before = door.z - z;
+      if (out > -0.1 && out < 1.2 && before > 0 && before < DRESSING.restView) return false;
+    }
     if (Math.hypot(x - plan.start.x, z - plan.start.z) < DRESSING.minFromStart) return false;
     for (const d of doors) if (Math.hypot(x - d.x, z - d.z) < DRESSING.minFromDoor) return false;
     for (const b of bays) if (distToRect(b, x, z) < DRESSING.minFromBay) return false;
@@ -627,7 +638,7 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
         const x = run.x0 + dx * s.u + (run.axis === 'z' ? s.side * inset : 0);
         const z = run.z0 + dz * s.u + (run.axis === 'x' ? s.side * inset : 0);
         if (spec.solid && !insideLevel(plan, x, z, 0.05)) continue;
-        if (!clearOf(x, z, spec.place)) continue;
+        if (!clearOf(x, z, spec.place, spec.h)) continue;
         s.used = true;
         const yaw = spec.place === 'wall'
           ? inwardYaw(run.axis === 'z' ? s.side : 0, run.axis === 'x' ? s.side : 0)

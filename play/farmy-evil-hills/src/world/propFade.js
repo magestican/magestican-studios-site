@@ -11,7 +11,7 @@
 
 
 
-import { inTheWay, stepAlpha } from '../../../../web-engine/horror/propFade.js';
+import { hidesAny, stepAlpha } from '../../../../web-engine/horror/propFade.js';
 
 function fadedCopy(m) {
   const c = m.clone();
@@ -31,7 +31,8 @@ function partsOf(prop) {
   if (!prop.fadeParts) {
     prop.fadeParts = [];
     prop.mesh.traverse((o) => {
-      if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
+      
+      if (!(o.isMesh || o.isLine) || !o.material || Array.isArray(o.material)) return;
       prop.fadeParts.push({ mesh: o, orig: o.material, copy: fadedCopy(o.material) });
     });
   }
@@ -44,10 +45,11 @@ function partsOf(prop) {
 
 
 export function fadeProps(props, eye, him, dt, skip = null) {
+  const seen = Array.isArray(him) ? him : [him];
   for (const p of props) {
     if (!p.circles) continue;
     const was = p.alpha ?? 1;
-    const a = stepAlpha(was, p.mesh !== skip && inTheWay(eye, him, p), dt);
+    const a = stepAlpha(was, p.mesh !== skip && hidesAny(eye, seen, p), dt, p.fade);
     if (a === was) continue;
     p.alpha = a;
     const parts = partsOf(p);

@@ -38,30 +38,38 @@ export const STILL_SPEED = 0.15;
 
 const JUMP = 1.5;
 
-export const freshGait = () => ({ x: null, z: null, phase: 0, speed: 0, deathT: 0 });
+export const freshGait = () => ({ x: null, z: null, phase: 0, speed: 0, deathT: 0, clock: 0 });
 
 
 
 
 
-export function stepPartnerGait(g, body, dt, { stride, sprintStride, deathTime }) {
+
+
+export function stepPartnerGait(g, body, dt, { stride, sprintStride, deathTime, struggleTime }) {
   const first = g.x === null;
   let d = first ? 0 : Math.hypot(body.x - g.x, body.z - g.z);
   if (d > JUMP) d = 0;
   
   const raw = dt > 0 ? d / dt : 0;
   const speed = g.speed + (raw - g.speed) * Math.min(1, dt * 12);
-  const next = { x: body.x, z: body.z, phase: g.phase, speed, deathT: 0 };
+  const next = { x: body.x, z: body.z, phase: g.phase, speed, deathT: 0, clock: 0 };
   if (body.down) {
     next.deathT = Math.min(deathTime, g.deathT + dt);
     next.phase = 0;
     return { gait: next, clip: 'death', u: next.deathT / deathTime };
   }
+  if (body.held) {
+    next.phase = 0;
+    next.clock = (g.clock + dt / struggleTime) % 1;
+    return { gait: next, clip: 'struggle', u: next.clock };
+  }
   if (speed < STILL_SPEED) {
     next.phase = 0;
+    if (body.aim) return { gait: next, clip: 'aim', u: 0 };
     return { gait: next, clip: 'idle', u: 0 };
   }
   const run = speed > RUN_SPEED;
   next.phase = (g.phase + d / (run ? sprintStride : stride)) % 1;
-  return { gait: next, clip: run ? 'sprint' : 'walk', u: next.phase };
+  return { gait: next, clip: run ? 'sprint' : (body.aim ? 'walkAim' : 'walk'), u: next.phase };
 }

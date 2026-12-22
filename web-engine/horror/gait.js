@@ -94,6 +94,7 @@
 
 
 import { XANDER_RIG, FOOT_LEVER } from './xanderRig.js';
+import { DEATH_TRACK } from './anim/deathTrack.js';
 import { STRUGGLE_TRACK } from './anim/struggleTrack.js';
 
 
@@ -920,48 +921,50 @@ export function strugglePose(t, drive = 0.5) {
 
 
 
+const DT = DEATH_TRACK.frames;
+
+
+export const DEATH_CLIP_TIME = (DT.length - 1) / DEATH_TRACK.fps;
+
+const deathMix = (u, get) => {
+  const x = clamp(u, 0, 1) * (DT.length - 1);
+  const i = Math.min(DT.length - 2, Math.floor(x));
+  return get(DT[i]) + (get(DT[i + 1]) - get(DT[i])) * (x - i);
+};
+
+
+export function deathFall(u) { return deathMix(u, (f) => f.lean); }
+
+
+export function deathPose(u) {
+  const pair = (key, i) => [0, 1].map((k) => deathMix(u, (f) => f[key][i][k]));
+  return {
+    hands: [pair('hands', 0), pair('hands', 1)],
+    handsSide: [0, 1].map((i) => deathMix(u, (f) => f.side[i])),
+    feet: [pair('feet', 0), pair('feet', 1)],
+    toe: [0, 1].map((i) => deathMix(u, (f) => f.toe[i])),
+    grip: 'open',
+    twist: deathMix(u, (f) => f.twist),
+    air: 0,
+    drop: 0,
+    squash: 1,
+    lean: 0,
+    ahead: deathMix(u, (f) => f.ahead),
+    headTurn: deathMix(u, (f) => f.headTurn),
+    headSink: deathMix(u, (f) => f.headSink),
+  };
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-export const DEATH_IMPACT = 0.58;
-
-
-
-
-
-
-
-
-export function deathFall(u) {
-  const k = clamp(u, 0, 1);
-  if (k <= DEATH_IMPACT) {
-    
-    
-    
-    return 1.15 * (k / DEATH_IMPACT) ** 1.9;
-  }
-  
-  
-  const s = (k - DEATH_IMPACT) / (1 - DEATH_IMPACT);
-  return 1.15 + Math.sin(s * Math.PI * 2.1) * 0.085 * Math.exp(-s * 2.8);
+export function groundLift(positions, pitch) {
+  const c = Math.cos(pitch);
+  const s = Math.sin(pitch);
+  let low = Infinity;
+  for (let i = 0; i < positions.length; i += 3) low = Math.min(low, positions[i + 2] * c - positions[i] * s);
+  return Number.isFinite(low) ? -low : 0;
 }
 
 
@@ -969,36 +972,15 @@ export function deathFall(u) {
 
 
 
-
-
-
-export function deathPose(u) {
-  const k = clamp(u, 0, 1);
-  
-  
-  const g = deathFall(k) / 1.15;
-  
-  const s = k <= DEATH_IMPACT ? 0 : (k - DEATH_IMPACT) / (1 - DEATH_IMPACT);
-  const ring = s > 0 ? Math.sin(s * Math.PI * 2.1) * Math.exp(-s * 2.8) : 0;
-  return {
-    hands: [
-      
-      
-      reachSafe(0.10 - g * 0.22 - ring * 0.06, (SH - 0.30) * (1 - g * 0.86) + ring * 0.03),
-      reachSafe(-0.04 + ring * 0.04, (SH - 0.26) * (1 - g * 0.9) - ring * 0.02),
-    ],
-    
-    feet: [[-0.24 - g * 0.14 - ring * 0.05, 0], [0.20 + g * 0.2 + ring * 0.04, 0]],
-    
-    
-    toe: [-0.10 - g * 0.30, 0.10 + g * 0.40],
-    grip: 'open',
-    twist: 0.1 - g * 0.3 - ring * 0.05,
-    air: 0,
-    
-    squash: 1 - g * 0.42 - Math.max(0, ring) * 0.05,
-    lean: 0,
-  };
+export function deathTurn(room, need, cost = Math.abs) {
+  let best = { turn: 0, d: -1 };
+  const turns = [0, 20, -20, 40, -40, 65, -65, 90, -90, 120, -120, 150, -150, 180].map((deg) => (deg * Math.PI) / 180);
+  for (const turn of turns.sort((a, b) => cost(a) - cost(b))) {
+    const d = room(turn);
+    if (d >= need) return turn;
+    if (d > best.d + 1e-6) best = { turn, d };
+  }
+  return best.turn;
 }
 
 

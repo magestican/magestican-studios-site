@@ -3,12 +3,9 @@
 
 
 
-
-
-
-import { MAP, mapProject } from '../../../../web-engine/horror/minimap.js';
+import { MAP, mapAxes, mapProject } from '../../../../web-engine/horror/minimap.js';
+import { mapLens, createTrail, stepTrail, walkedRects, markAt, isHunting } from '../../../../web-engine/horror/mapView.js';
 import { progressAt, runRect } from '../../../../web-engine/horror/level.js';
-import { HALL_H } from '../constants.js';
 
 
 
@@ -27,216 +24,179 @@ import { HALL_H } from '../constants.js';
 
 
 
+const REACH = 36;          
+const SLAB = 1.3;          
+const TAG_H = 13;
+const TAG_PX = 9.5;
+const ME = 5;              
+const C = {
+  side: '#0a2a25',
+  edge: '#58c9b3',
+  floor: '#12453d',
+  walked: '#2f9583',
+  lift: '#6ff0d8',
+  rest: '#25b06b',
+  restTag: '#128048',
+};
+
+const TRAILS = new WeakMap();   
+const PANELS = new WeakMap();   
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+function panelOf(cv) {
+  let s = PANELS.get(cv);
+  if (!s) { s = { g: cv.getContext('2d'), n: 0 }; PANELS.set(cv, s); }
+  if (s.n % 30 === 0) {
+    const W = cv.clientWidth || s.W || cv.width; const H = cv.clientHeight || s.H || cv.height;
+    const k = Math.min(3, cv.ownerDocument?.defaultView?.devicePixelRatio || 1);
+    const w = Math.round(W * k); const h = Math.round(H * k);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    s.W = W; s.H = H;
+    s.g.setTransform(k, 0, 0, k, 0, 0);
+  }
+  s.n += 1;
+  return s;
+}
 
 export function drawMap(cv, player, birds, exit, level, deck, bearing, rise = 0) {
-  const g = cv.getContext('2d');
-  const W = cv.width; const H = cv.height;
+  const { g, W, H } = panelOf(cv);
   g.clearRect(0, 0, W, H);
-  const cx = W / 2; const cy = H * 0.52;
+  const lens = mapLens(W, H);
+  const at = (x, y, z) => mapProject(x, y, z, player, lens.cx, lens.cy, bearing, lens);
   
-  const p = (x, y, z) => mapProject(x, y - rise, z, player, cx, cy, bearing);
+  const p = (x, y, z) => at(x, y - rise, z);
 
-  const seg = (a, b, colour, width) => {
-    if (!a || !b) return;                 
-    g.strokeStyle = colour; g.lineWidth = width || 1;
-    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+  
+  const path = (r, y, to = p) => {
+    const x0 = Math.max(r.x0, player.x - REACH); const x1 = Math.min(r.x1, player.x + REACH);
+    const z0 = Math.max(r.z0, player.z - REACH); const z1 = Math.min(r.z1, player.z + REACH);
+    if (x0 >= x1 || z0 >= z1) return false;
+    const q = [to(x0, y, z0), to(x1, y, z0), to(x1, y, z1), to(x0, y, z1)];
+    if (q.some((c) => !c)) return false;                 
+    g.beginPath();
+    q.forEach((c, i) => (i ? g.lineTo(c[0], c[1]) : g.moveTo(c[0], c[1])));
+    g.closePath();
+    return true;
   };
+  const fill = (r, y, colour, to) => { if (path(r, y, to)) { g.fillStyle = colour; g.fill(); } };
+  const line = (r, y, colour, width, to) => { if (path(r, y, to)) { g.strokeStyle = colour; g.lineWidth = width; g.stroke(); } };
 
-  const NEON = '#6ff0d8';
-  const MID = 'rgba(111,240,216,0.5)';
-  const FAINT = 'rgba(111,240,216,0.22)';
-  const GHOST = 'rgba(111,240,216,0.12)';
+  let mem = TRAILS.get(deck);
+  if (!mem) {
+    mem = { trail: createTrail(deck), floors: [...deck.runs.map(runRect), ...(deck.bays || []), ...(deck.halls || []), ...deck.rooms] };
+    TRAILS.set(deck, mem);
+  }
+  if (!rise) stepTrail(mem.trail, player.x, player.z);
+  const { floors } = mem;
+  const safe = deck.rooms.find((m) => m.kind === 'safe');
 
-  const hw = deck.width / 2;
-  const H3 = deck.height;
-
   
-  
-  
-  
-  const here = deck.runs[Math.min(deck.runs.length - 1, Math.max(0,
-    deck.runs.findIndex((q) => {
-      const r = runRect(q);
-      return player.x >= r.x0 && player.x <= r.x1 && player.z >= r.z0 && player.z <= r.z1;
-    })))] || deck.runs[0];
-  {
-    const len = Math.hypot(here.x1 - here.x0, here.z1 - here.z0) || 1;
-    const dx = (here.x1 - here.x0) / len; const dz = (here.z1 - here.z0) / len;
-    const px = -dz; const pz = dx;
-    for (const dy of [-MAP.deckGap, MAP.deckGap]) {
-      for (const sgn of [-1, 1]) {
-        seg(p(here.x0 + px * hw * sgn, dy, here.z0 + pz * hw * sgn),
-          p(here.x1 + px * hw * sgn, dy, here.z1 + pz * hw * sgn), GHOST, 1);
-      }
-      for (let t = 0; t < len; t += 12) {
-        const x = here.x0 + dx * t; const z = here.z0 + dz * t;
-        seg(p(x - px * hw, dy, z - pz * hw), p(x + px * hw, dy, z + pz * hw), GHOST, 1);
-      }
-    }
+  if (rise) {
+    for (const dy of [-MAP.deckGap, MAP.deckGap]) for (const r of floors) line(r, dy, 'rgba(111,240,216,0.28)', 1);
   }
 
   
   
   
+  for (const r of floors) { fill(r, -SLAB, C.side); line(r, -SLAB, C.side, 2); }
+  for (const r of floors) line(r, 0, C.edge, 2.4);
+  for (const r of floors) fill(r, 0, C.floor);
+  for (const r of walkedRects(mem.trail)) fill(r, 0, C.walked);
+  if (safe) fill(safe, 0, C.rest);
+
   
-  
-  
-  
-  
-  
-  
-  if (deck.bays) {
-    const pCar = (x, y, z) => mapProject(x, y, z, player, cx, cy, bearing);
-    for (const b of deck.bays) {
-      const near2 = Math.hypot((b.x0 + b.x1) / 2 - player.x, (b.z0 + b.z1) / 2 - player.z);
-      if (near2 > MAP.range + 8) continue;
-      const cs = [[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]];
-      for (let i = 0; i < 4; i += 1) {
-        const a2 = cs[i]; const b2 = cs[(i + 1) % 4];
-        
-        seg(p(a2[0], 0, a2[1]), p(b2[0], 0, b2[1]), NEON, 1.8);
-        seg(p(a2[0], H3 * 0.8, a2[1]), p(b2[0], H3 * 0.8, b2[1]), MID, 1);
-      }
-      
-      const hwc = 1.1;
-      const cc = [[b.car.x - hwc, b.car.z - hwc], [b.car.x + hwc, b.car.z - hwc],
-        [b.car.x + hwc, b.car.z + hwc], [b.car.x - hwc, b.car.z + hwc]];
-      for (let i = 0; i < 4; i += 1) {
-        const a3 = cc[i]; const b3 = cc[(i + 1) % 4];
-        seg(pCar(a3[0], 0, a3[1]), pCar(b3[0], 0, b3[1]), NEON, 1.2);
-        seg(pCar(a3[0], H3 * 0.55, a3[1]), pCar(b3[0], H3 * 0.55, b3[1]), NEON, 1);
-      }
+  g.strokeStyle = C.edge; g.lineWidth = 1.4;
+  for (const m of deck.rooms) {
+    for (const [a, b] of [[m.z0, m.door.z - m.door.w / 2], [m.door.z + m.door.w / 2, m.z1]]) {
+      const lo = Math.max(a, player.z - REACH); const hi = Math.min(b, player.z + REACH);
+      if (lo >= hi || Math.abs(m.door.x - player.x) > REACH) continue;
+      const u = p(m.door.x, 0, lo); const v = p(m.door.x, 0, hi);
+      if (u && v) { g.beginPath(); g.moveTo(u[0], u[1]); g.lineTo(v[0], v[1]); g.stroke(); }
     }
   }
 
   
   
-  for (const run of deck.runs) {
-    const len = Math.hypot(run.x1 - run.x0, run.z1 - run.z0);
-    if (!(len > 0)) continue;
-    
-    
-    const mid = { x: (run.x0 + run.x1) / 2, z: (run.z0 + run.z1) / 2 };
-    if (Math.hypot(mid.x - player.x, mid.z - player.z) > MAP.range + len) continue;
-    const dx = (run.x1 - run.x0) / len; const dz = (run.z1 - run.z0) / len;
-    const px = -dz; const pz = dx;
-    const at = (t, sgn) => ({ x: run.x0 + dx * t + px * hw * sgn, z: run.z0 + dz * t + pz * hw * sgn });
-
-    for (const sgn of [-1, 1]) {
-      const s0 = at(-hw, sgn); const s1 = at(len + hw, sgn);
-      seg(p(s0.x, 0, s0.z), p(s1.x, 0, s1.z), MID, 1.6);
-      seg(p(s0.x, H3, s0.z), p(s1.x, H3, s1.z), FAINT, 1);
-    }
-    for (let t = 0; t <= len; t += 4) {
-      const l = at(t, -1); const r = at(t, 1);
-      seg(p(l.x, 0, l.z), p(r.x, 0, r.z), FAINT, 1);          
-      
-      
-      if (Math.round(t / 4) % 3 === 0) {
-        seg(p(l.x, 0, l.z), p(l.x, H3, l.z), FAINT, 1);
-        seg(p(r.x, 0, r.z), p(r.x, H3, r.z), FAINT, 1);
-        seg(p(l.x, H3, l.z), p(r.x, H3, r.z), 'rgba(111,240,216,0.12)', 1);
-      }
-    }
+  if (rise) {
+    const car = { x0: player.x - 1.1, x1: player.x + 1.1, z0: player.z - 1.1, z1: player.z + 1.1 };
+    fill(car, 0, C.floor, at); line(car, 0, C.lift, 1.6, at);
   }
 
   
-  for (const m of [...deck.rooms, ...(deck.halls || [])]) {
-    const c = { x: (m.x0 + m.x1) / 2, z: (m.z0 + m.z1) / 2 };
-    if (Math.hypot(c.x - player.x, c.z - player.z) > MAP.range + 12) continue;
-    const safe = m.kind === 'safe';
-    const col = safe ? 'rgba(140,255,190,0.85)' : 'rgba(111,240,216,0.4)';
-    const corners = [[m.x0, m.z0], [m.x1, m.z0], [m.x1, m.z1], [m.x0, m.z1]];
-    for (let i = 0; i < 4; i += 1) {
-      const q = corners[i]; const w2 = corners[(i + 1) % 4];
-      seg(p(q[0], 0, q[1]), p(w2[0], 0, w2[1]), col, safe ? 1.5 : 1);
-      seg(p(q[0], H3, q[1]), p(w2[0], H3, w2[1]), col, 1);
-      seg(p(q[0], 0, q[1]), p(q[0], H3, q[1]), col, 1);
-    }
-    if (safe) {
-      const label = p(c.x, H3 + 0.9, c.z);
-      if (label) {
-        g.fillStyle = 'rgba(140,255,190,0.95)';
-        g.font = 'bold 8px ui-monospace, monospace';
-        g.textAlign = 'center';
-        g.fillText('SAFE', label[0], label[1]);
-      }
-    }
-  }
-
   
   for (const b of birds) {
-    if (!b.alive) continue;
-    if (Math.hypot(b.x - player.x, b.z - player.z) > MAP.range) continue;
-    const foot = p(b.x, 0, b.z);
-    const top = p(b.x, 0.9, b.z);
-    if (!foot || !top) continue;
-    seg(foot, top, 'rgba(255,90,74,0.75)', 1);
-    g.fillStyle = '#ff5a4a';
-    g.fillRect(top[0] - 2.5, top[1] - 2.5, 5, 5);
-  }
-
-  
-  if (Math.hypot(exit.x - player.x, exit.z - player.z) < MAP.range + 14) {
-    const w = 1.1;
-    const corners = [
-      [exit.x - w, exit.z - 0.8], [exit.x + w, exit.z - 0.8],
-      [exit.x + w, exit.z + 0.8], [exit.x - w, exit.z + 0.8],
-    ];
-    for (let i = 0; i < 4; i += 1) {
-      const a2 = corners[i]; const b2 = corners[(i + 1) % 4];
-      seg(p(a2[0], 0, a2[1]), p(b2[0], 0, b2[1]), NEON, 1.4);
-      seg(p(a2[0], HALL_H, a2[1]), p(b2[0], HALL_H, b2[1]), NEON, 1.4);
-      seg(p(a2[0], 0, a2[1]), p(a2[0], HALL_H, a2[1]), NEON, 1.4);
-    }
-    const label = p(exit.x, HALL_H + 1.1, exit.z);
-    if (label) {
-      g.fillStyle = NEON;
-      g.font = 'bold 9px ui-monospace, monospace';
-      g.textAlign = 'center';
-      g.fillText('LIFT', label[0], label[1]);
-      g.font = '8px ui-monospace, monospace';
-      
-      
-      
-      const togo = Math.max(0, progressAt(deck, exit.x, exit.z) - progressAt(deck, player.x, player.z));
-      g.fillText(`${Math.round(togo)}m`, label[0], label[1] + 9);
-    }
-  }
-
-  
-  const foot = p(player.x, 0, player.z);
-  const head = p(player.x, 1.8, player.z);
-  if (foot && head) {
-    seg(foot, head, 'rgba(234,255,242,0.5)', 1);
-    g.strokeStyle = '#eafff2'; g.lineWidth = 1.6;
+    if (!b.alive || Math.hypot(b.x - player.x, b.z - player.z) > MAP.range) continue;
+    const q = p(b.x, 0, b.z);
+    if (!q || q[0] < 2 || q[0] > W - 2 || q[1] < 2 || q[1] > H - 2) continue;
+    const on = isHunting(b);
     g.beginPath();
-    g.moveTo(foot[0], foot[1] - 6);
-    g.lineTo(foot[0] - 4.5, foot[1] + 3);
-    g.lineTo(foot[0] + 4.5, foot[1] + 3);
-    g.closePath(); g.stroke();
+    g.fillStyle = on ? '#ff5a4a' : 'rgba(255,120,100,0.5)';
+    g.arc(q[0], q[1], on ? 3.4 : 1.8, 0, Math.PI * 2);
+    g.fill();
+    if (on) { g.strokeStyle = '#1a0705'; g.lineWidth = 1; g.stroke(); }
   }
 
-  g.strokeStyle = 'rgba(111,240,216,0.55)';
-  g.lineWidth = 1;
-  g.strokeRect(0.5, 0.5, W - 1, H - 1);
-  g.fillStyle = 'rgba(111,240,216,0.8)';
-  g.font = '8px ui-monospace, monospace';
-  g.textAlign = 'left';
-  g.fillText(`DECK ${level}`, 6, 12);
+  
+  const me = at(player.x, 0, player.z);
+  if (me) {
+    const { forward, right } = mapAxes(bearing);
+    const fx = Math.sin(player.yaw || 0); const fz = Math.cos(player.yaw || 0);
+    const ux = fx * right.x + fz * right.z; const uy = -(fx * forward.x + fz * forward.z);
+    const v = (a, s) => [me[0] + ux * a - uy * s, me[1] + uy * a + ux * s];
+    g.beginPath();
+    [v(6.5, 0), v(-4.5, 4.5), v(-2, 0), v(-4.5, -4.5)].forEach((c, i) => (i ? g.lineTo(c[0], c[1]) : g.moveTo(c[0], c[1])));
+    g.closePath();
+    g.strokeStyle = '#02100c'; g.lineWidth = 2.5; g.stroke();
+    g.fillStyle = '#ffffff'; g.fill();
+  }
+
+  
+  
+  if (!rise) {
+    g.font = `bold ${TAG_PX}px ui-monospace, monospace`;
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    const view = { g, player, bearing, lens, W, H };
+    
+    
+    const togo = Math.max(0, progressAt(deck, exit.x, exit.z) - progressAt(deck, player.x, player.z));
+    const lift = tagAt(view, `LIFT ${Math.round(togo)}m`, 0, exit.x, exit.z);
+    const rest = safe && tagAt(view, 'REST', 9, (safe.x0 + safe.x1) / 2, (safe.z0 + safe.z1) / 2);
+    
+    
+    
+    const taken = [{ x: lens.cx, y: lens.cy, w: 2 * ME, h: 2 * ME }];
+    if (rest) { stepAside(rest, taken, H); taken.push({ ...rest, h: TAG_H }); }
+    stepAside(lift, taken, H);
+    drawTag(g, lift, C.lift, '#02201a');
+    if (rest) drawTag(g, rest, C.restTag, '#ffffff');
+  }
+}
+
+
+function tagAt({ g, player, bearing, lens, W, H }, word, lead, x, z) {
+  const w = Math.ceil(g.measureText(word).width) + 6 + lead;
+  const m = { l: w / 2 + 1, r: w / 2 + 1, t: TAG_H / 2 + 1, b: TAG_H / 2 + 1 };
+  const q = markAt(x, z, player, bearing, lens, W, H, m);
+  
+  return { word, lead, w, x: q.x, y: q.pinned ? q.y : Math.max(m.t, q.y - TAG_H - 3) };
+}
+
+
+function stepAside(t, taken, H) {
+  const free = (y) => y >= TAG_H / 2 + 1 && y <= H - TAG_H / 2 - 1
+    && taken.every((o) => Math.abs(o.y - y) >= (o.h + TAG_H) / 2 + 1 || Math.abs(o.x - t.x) >= (o.w + t.w) / 2 + 2);
+  const y0 = t.y;
+  for (let d = 0; d < H; d += 0.5) {
+    if (free(y0 - d)) { t.y = y0 - d; return; }
+    if (free(y0 + d)) { t.y = y0 + d; return; }
+  }
+}
+
+function drawTag(g, t, back, ink) {
+  const x = t.x - t.w / 2; const y = t.y - TAG_H / 2;
+  g.fillStyle = '#02100c'; g.fillRect(x - 1, y - 1, t.w + 2, TAG_H + 2);
+  g.fillStyle = back; g.fillRect(x, y, t.w, TAG_H);
+  g.fillStyle = ink;
+  if (t.lead) { g.fillRect(x + 3, t.y - 1.5, 7, 3); g.fillRect(x + 5, t.y - 3.5, 3, 7); }
+  g.fillText(t.word, x + 3 + t.lead, t.y + 0.5);
 }

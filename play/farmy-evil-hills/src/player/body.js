@@ -23,7 +23,7 @@
 
 
 import { solve, ARCH } from '../../../../web-engine/ps1/animeRig.mjs';
-import { gaitPose, standPose, gripOf, cycleTravel, STRUGGLE_CYCLE } from '../../../../web-engine/horror/gait.js';
+import { gaitPose, standPose, gripOf, cycleTravel, STRUGGLE_CYCLE, DEATH_CLIP_TIME } from '../../../../web-engine/horror/gait.js';
 
 
 
@@ -35,7 +35,7 @@ import { gaitPose, standPose, gripOf, cycleTravel, STRUGGLE_CYCLE } from '../../
 
 import {
   humanise, XANDER_RIG, XANDER_SEG, XANDER_SPANS, XANDER_DEPTHS, XANDER_FOOT, XANDER_LIMB_PROFILE,
-  xanderJoints,
+  xanderJoints, xanderTorso,
 } from '../../../../web-engine/horror/xanderRig.js';
 import { segmentsOf, torsoBoxOf, jointsOf, girdleOf } from '../../../../web-engine/ps1/ps1Rig.mjs';
 import { buildFighter } from '../../../../web-engine/ps1/ps1Mesh.mjs';
@@ -138,9 +138,7 @@ export const STRUGGLE_TIME = STRUGGLE_CYCLE;
 
 
 
-
-
-export const DEATH_FRAMES = 10;
+export const DEATH_FRAMES = 26;
 
 
 
@@ -163,7 +161,8 @@ export const SHUFFLE_FRAMES = 10;
 
 export const FIRE_TIME = 0.42;
 
-export const DEATH_TIME = 0.9;
+
+export const DEATH_TIME = DEATH_CLIP_TIME;
 
 
 
@@ -255,7 +254,7 @@ const A = { ...ARCH.renji, hair: 'sleek', jaw: ARCH.renji.jaw, brow: ARCH.renji.
     flip: false, seg: XANDER_SEG, spans: XANDER_SPANS, depths: XANDER_DEPTHS,
   };
   const built = buildFighter(K, {
-    segments: segmentsOf(K, o), torso: torsoBoxOf(K, o),
+    segments: segmentsOf(K, o), torso: xanderTorso(torsoBoxOf(K, o)),
     
     
     

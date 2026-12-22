@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { CHICKEN_NECK_TOP_T } from '../../../../web-engine/ps1/creatures/chicken.mjs';
 import { tentacleJoints } from '../../../../web-engine/ps1/creatures/cow.mjs';
+import { HIND_X } from '../../../../web-engine/ps1/creatures/horse.mjs';
 
 
 
@@ -149,16 +150,18 @@ export const HRZ = { legs: { lo: 0.0, hi: 0.50 }, barrel: { lo: 0.44, hi: 0.76 }
 export const HORSE_RIG = {
   bodyPivot: [0, 0, (HRZ.barrel.lo + HRZ.barrel.hi) / 2],
   headPivot: [0.66, 0, HRZ.necks.lo - 0.02],
-  headParts: ['neckC', 'eyeCa', 'eyeCb'],
+  headParts: ['neckC', 'maneC', 'eyeCa', 'eyeCb'],
   legParts: ['legFL', 'legFR', 'legHL', 'legHR'],
   pivots: {
     legFL: [0.50, -0.108, HRZ.legs.hi], legFR: [0.50, 0.108, HRZ.legs.hi],
-    legHL: [-0.44, -0.126, HRZ.legs.hi], legHR: [-0.44, 0.126, HRZ.legs.hi],
+    legHL: [HIND_X, -0.126, HRZ.legs.hi], legHR: [HIND_X, 0.126, HRZ.legs.hi],
     barrel: [0, 0, (HRZ.barrel.lo + HRZ.barrel.hi) / 2],
     tail: [0, 0, (HRZ.barrel.lo + HRZ.barrel.hi) / 2],
     neckC: [0.66, 0, HRZ.necks.lo - 0.02],
     neckL: [0.66, -0.055, HRZ.necks.lo - 0.02],
     neckR: [0.66, 0.055, HRZ.necks.lo - 0.02],
+    maneC: [0.66, 0, HRZ.necks.lo - 0.02],
+    maneL: [0.66, -0.055, HRZ.necks.lo - 0.02], maneR: [0.66, 0.055, HRZ.necks.lo - 0.02],
     eyeCa: [0.66, 0, HRZ.necks.lo - 0.02], eyeCb: [0.66, 0, HRZ.necks.lo - 0.02],
     eyeLa: [0.66, -0.055, HRZ.necks.lo - 0.02], eyeLb: [0.66, -0.055, HRZ.necks.lo - 0.02],
     eyeRa: [0.66, 0.055, HRZ.necks.lo - 0.02], eyeRb: [0.66, 0.055, HRZ.necks.lo - 0.02],
@@ -185,6 +188,9 @@ export const CHICKEN_RIG_CFG = {
 
 export const CHICK_NECK_LEN = (CZ.head.hi - CZ.head.lo) * CHICKEN_NECK_TOP_T;
 
+
+const hasPage = (p) => !!p.mesh.uvs && p.mesh.uvs.length * 3 === p.mesh.positions.length * 2;
+
 export function chickenRig(parts, colourOf, targetHeight, material, cfg = CHICKEN_RIG_CFG) {
   
   
@@ -200,7 +206,13 @@ export function chickenRig(parts, colourOf, targetHeight, material, cfg = CHICKE
 
   const geoFor = (p, pivot) => {
     const pos = []; const col = [];
-    const c = new THREE.Color(colourOf(p.name));
+    
+    
+    
+    
+    
+    const painted = hasPage(p) && !/^eye/.test(p.name);
+    const c = painted ? new THREE.Color(1, 1, 1) : new THREE.Color(colourOf(p.name));
     for (let i = 0; i < p.mesh.positions.length; i += 3) {
       pos.push(
         (p.mesh.positions[i] - pivot[0]) * sc,
@@ -218,11 +230,7 @@ export function chickenRig(parts, colourOf, targetHeight, material, cfg = CHICKE
     
     
     
-    
-    
-    
-    
-    if (p.mesh.uvs && p.mesh.uvs.length * 3 === p.mesh.positions.length * 2) {
+    if (hasPage(p)) {
       g.setAttribute('uv', new THREE.Float32BufferAttribute([...p.mesh.uvs], 2));
     }
     g.setIndex([...p.mesh.indices]);
@@ -293,12 +301,19 @@ export function chickenRig(parts, colourOf, targetHeight, material, cfg = CHICKE
 }
 
 
+const CLIP_JOINTS = [['body', (r) => r.body], ['head', (r) => r.head],
+  ...['L', 'R'].flatMap((s) => ['', '1', '2'].map((n, i) => [`arm${s}${i}`, (r) => r.named[`tentacle${s}${n}`]]))];
+
+
 
 
 
 
 
 export function applyChickenPose(rig, pose) {
+  
+  if (rig.clipped) for (const [, of] of CLIP_JOINTS) of(rig)?.rotation.set(0, 0, 0, 'XYZ');
+  rig.clipped = !!pose.clip;
   const BP = rig.cfg.bodyPivot;
   const HP = rig.cfg.headPivot;
   const P = rig.cfg.pivots;
@@ -469,6 +484,17 @@ export function applyChickenPose(rig, pose) {
     if (armR) armR.rotation.z = 0;
   }
   if (rig.named.tail) rig.named.tail.rotation.y = -pose.tailFlick + pose.mutantLag * 0.1;
+  
+  if (pose.clip) {
+    const c = pose.clip;
+    for (const [n, of] of CLIP_JOINTS) {
+      const r = of(rig)?.rotation;
+      if (!r) continue;
+      const to = (axis) => r[axis] + (c[`${n}.${axis}`] - r[axis]) * c.k;
+      r.set(to('x'), to('y'), to('z'), 'ZYX');
+    }
+    rig.body.rotation.z += (pose.sway || 0) * c.k;
+  }
 }
 
 
@@ -477,6 +503,15 @@ export function applyChickenPose(rig, pose) {
 
 
 
+
+
+
+
+export function nodNeck(rig, side, angle) {
+  for (const n of [`neck${side}`, `mane${side}`, `eye${side}a`, `eye${side}b`]) {
+    if (rig.named[n]) rig.named[n].rotation.y = angle;
+  }
+}
 export function applyHorsePose(rig, pose, basePitch = 0) {
   const BP = rig.cfg.bodyPivot;
   const P = rig.cfg.pivots;

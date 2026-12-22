@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { HALL_H, hash2 } from '../constants.js';
+import { FADE } from '../../../../web-engine/horror/propFade.js';
 
 
 
@@ -88,7 +89,14 @@ export function sparkSprite() {
   return SPARK_SPRITE;
 }
 
-export function makeWire(x, z, len, seed) {
+
+
+const WIRE_FADE = { ...FADE, alpha: 0.06 };
+
+
+export function makeWire(x, z, len, seed, roof = HALL_H) {
+  const tipY = HALL_H - len;
+  const drop = roof - tipY;
   const N = 7;
   const pos = new Float32Array(N * 3);
   const geo = new THREE.BufferGeometry();
@@ -101,14 +109,15 @@ export function makeWire(x, z, len, seed) {
   line.frustumCulled = false;
   return {
     line,
-    tip: [x, HALL_H - len, z],
+    mesh: line, h: roof, circles: [{ x, z, r: 0.05 }], fade: WIRE_FADE,
+    tip: [x, tipY, z],
     step(t) {
       const sway = Math.sin(t * 0.6 + seed) * 0.16;
       for (let i = 0; i < N; i += 1) {
         const f = i / (N - 1);
         
         pos[i * 3] = x + sway * f * f;
-        pos[i * 3 + 1] = HALL_H - len * f - Math.sin(f * Math.PI) * 0.10;
+        pos[i * 3 + 1] = roof - drop * f - Math.sin(f * Math.PI) * 0.10;
         pos[i * 3 + 2] = z + Math.cos(t * 0.5 + seed) * 0.06 * f * f;
       }
       this.tip[0] = pos[(N - 1) * 3];

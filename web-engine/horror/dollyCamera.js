@@ -338,6 +338,19 @@ export const GRAB = Object.freeze({
   
   footReach: 0.5,
   bodyReach: 0.3,
+  
+  
+  
+  
+  
+  tallFrom: 1.4,
+  tallSwings: Object.freeze([
+    [85, 1], [-85, 1], [100, 0.98], [-100, 0.98], [115, 0.92], [-115, 0.92], [70, 0.9], [-70, 0.9],
+    [130, 0.82], [-130, 0.82], [145, 0.7], [-145, 0.7], [55, 0.6], [-55, 0.6], [40, 0.4], [-40, 0.4]]),
+  
+  
+  tallDist: 1.5,
+  tallHat: 0.1,       
 });
 
 
@@ -397,11 +410,21 @@ export const PHONE = Object.freeze({
   
   
   footReach: 0.4,
+  
+  
+  
+  fovMax: 86,
 });
 
 
 export function phoneLift(placement, player, aspect, band) {
-  if (!(aspect < 1) || !placement || !player) return 0;
+  return phoneFit(placement, player, aspect, band).shift;
+}
+
+
+export function phoneFit(placement, player, aspect, band) {
+  const as = { shift: 0, fov: placement ? placement.fov : 0 };
+  if (!(aspect < 1) || !placement || !player) return as;
   const b = clamp(Number.isFinite(band) ? band : PHONE.band, 0, 0.5);
   const flat = { ...placement, shift: 0 };
   let feet = projectPoint(flat, { x: player.x, y: 0, z: player.z }, aspect);
@@ -411,10 +434,124 @@ export function phoneLift(placement, player, aspect, band) {
     if (p.depth > 0.1 && p.y < feet.y) feet = { ...p };
   }
   const hat = projectPoint(flat, { x: player.x, y: PHONE.headTop, z: player.z }, aspect);
-  if (!(feet.depth > 0.1) || !(hat.depth > 0.1)) return 0;
-  const want = -1 + 2 * (b + PHONE.gap) - feet.y;
-  const room = 1 - 2 * PHONE.topRoom - hat.y;
-  return clamp(Math.min(want, room), 0, 1);
+  if (!(feet.depth > 0.1) || !(hat.depth > 0.1)) return as;
+  const floor = -1 + 2 * (b + PHONE.gap); const top = 1 - 2 * PHONE.topRoom;
+  
+  const t0 = Math.tan((placement.fov * DEG) / 2);
+  const t1 = Math.max(t0, Math.min(t0 * ((hat.y - feet.y) / (top - floor)), Math.tan((PHONE.fovMax * DEG) / 2)));
+  const s = t0 / t1;
+  return {
+    shift: clamp(Math.min(floor - feet.y * s, top - hat.y * s), 0, 1),
+    fov: t1 > t0 ? (2 * Math.atan(t1)) / DEG : placement.fov,
+  };
+}
+
+
+
+
+
+
+
+export const MATE = Object.freeze({
+  band: 0.14,        
+  topRoom: 0.04,
+  open: 1.25,        
+  near: 0.9,         
+  full: 2.2,         
+  clear: 0.55,       
+  blocked: 0.3,      
+});
+
+
+export function mateFit(placement, player, mate, aspect, band = MATE.band) {
+  if (!mate || !Number.isFinite(mate.x) || !Number.isFinite(mate.z)) return placement;
+  const ease = (u) => { const v = clamp(u, 0, 1); return v * v * (3 - 2 * v); };
+  const had = placement.shift || 0;
+  const floor = -1 + 2 * band; const top = 1 - 2 * MATE.topRoom;
+  
+  const man = (p) => {
+    const y = (x, h, z) => projectPoint(placement, { x, y: h, z }, aspect);
+    const at = y(p.x, 0.95, p.z);
+    const w = ease((at.depth - MATE.near) / (MATE.full - MATE.near)) * ease((1.15 - Math.abs(at.x)) / 0.3);
+    if (!(w > 0)) return { w: 0, low: Infinity, high: -Infinity };
+    
+    const ex = placement.eye.x - p.x; const ez = placement.eye.z - p.z; const em = Math.hypot(ex, ez) || 1;
+    const reach = Math.min(PHONE.footReach, em / 2);
+    return {
+      w,
+      low: y(p.x + (ex / em) * reach, 0, p.z + (ez / em) * reach).y - had,
+      high: y(p.x, PHONE.headTop, p.z).y - had,
+    };
+  };
+  const men = [man(player), man(mate)].filter((m) => m.w > 0);
+  const high = Math.max(...men.map((m) => m.high));
+  let shift = had; let wide = 1;
+  for (const m of men) {
+    if (m.low + had >= floor) continue;
+    const open = clamp((high - m.low) / (top - floor), 1, MATE.open);
+    shift = Math.max(shift, lerp(had, Math.max(had, Math.min(floor - m.low / open, top - high / open)), m.w));
+    wide = Math.max(wide, lerp(1, open, m.w));
+  }
+  if (shift === had && wide === 1) return placement;
+  return { ...placement, shift, fov: (2 * Math.atan(Math.tan((placement.fov * DEG) / 2) * wide)) / DEG };
+}
+
+
+
+
+
+
+
+
+
+
+export const LOOK = Object.freeze({
+  near: 2.5, far: 9.5, gone: 14,
+  side: 0.7,       
+  aimDist: 5.5,    
+  topRoom: 0.03,   
+  floor: 0.07,     
+  waistH: 0.9,     
+});
+
+
+export function lookWeight(player, look, f) {
+  if (!look || !Number.isFinite(look.top)) return 0;
+  const dx = look.x - player.x; const dz = look.z - player.z;
+  const ahead = dx * f.x + dz * f.z;
+  if (!(ahead > 0)) return 0;
+  const side = Math.abs(dx * f.z - dz * f.x);
+  const ease = (u) => { const v = clamp(u, 0, 1); return v * v * (3 - 2 * v); };
+  return ease(ahead / LOOK.near) * ease((LOOK.gone - ahead) / (LOOK.gone - LOOK.far))
+    * ease(2 - side / Math.max(LOOK.near, ahead * LOOK.side));
+}
+
+
+export function lookFit(placement, player, look, aspect, band) {
+  const f = { x: placement.target.x - placement.eye.x, z: placement.target.z - placement.eye.z };
+  const m = Math.hypot(f.x, f.z) || 1;
+  const w = lookWeight(player, look, { x: f.x / m, z: f.z / m });
+  if (!(w > 0)) return placement;
+  const at = (x, y, z) => projectPoint(placement, { x, y, z }, aspect);
+  const high = at(look.x, look.top, look.z);
+  const ceil = 1 - 2 * LOOK.topRoom;
+  if (!(high.depth > 0.5) || high.y <= ceil) return placement;
+  const s0 = placement.shift || 0;
+  
+  const feet = at(player.x, 0, player.z).y;
+  let low = feet; let floor;
+  if (aspect < 1) floor = Math.min(feet, -1 + 2 * (clamp(Number.isFinite(band) ? band : PHONE.band, 0, 0.5) + PHONE.gap));
+  else {
+    if (feet < -1) low = Math.min(at(player.x, LOOK.waistH, player.z).y, -1);
+    floor = Math.min(feet, -1 + 2 * LOOK.floor);
+    if (feet < -1) floor = -1 + 2 * LOOK.floor;
+  }
+  
+  const t0 = Math.tan((placement.fov * DEG) / 2);
+  const t1 = clamp(t0 * ((high.y - low) / (ceil - floor)), t0, Math.max(t0, Math.tan((PHONE.fovMax * DEG) / 2)));
+  const k = t0 / t1;
+  const shift = Math.min(ceil - (high.y - s0) * k, s0);
+  return { ...placement, fov: lerp(placement.fov, (2 * Math.atan(t1)) / DEG, w), shift: lerp(s0, shift, w) };
 }
 
 
@@ -1082,9 +1219,10 @@ export function orbitPlacement(level, player, state, cfg = DOLLY, dt = 0) {
 export function aimPlacement(level, player, cfg = DOLLY, state = null, dt = 0) {
   const f = facingOf(player.yaw);
   const r = rightOf(f);
+  const back = lerp(AIM.dist, LOOK.aimDist, lookWeight(player, cfg.look, f));   
   const want = {
-    x: player.x - f.x * AIM.dist + r.x * AIM.shoulder,
-    z: player.z - f.z * AIM.dist + r.z * AIM.shoulder,
+    x: player.x - f.x * back + r.x * AIM.shoulder,
+    z: player.z - f.z * back + r.z * AIM.shoulder,
   };
   const c = clampInsideLevel(level, player, want, cfg.eyePad, ORBIT.step);
   
@@ -1103,6 +1241,14 @@ export function aimPlacement(level, player, cfg = DOLLY, state = null, dt = 0) {
 }
 
 
+function offSegment(p, a, b) {
+  const dx = b.x - a.x; const dz = b.z - a.z;
+  const u = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+  return Math.hypot(p.x - a.x - dx * u, p.z - a.z - dz * u);
+}
+
+
+
 
 
 
@@ -1113,21 +1259,27 @@ export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt
   let dx = grab.x - player.x; let dz = grab.z - player.z;
   let L = Math.hypot(dx, dz);
   if (L < 1e-3) { const f = facingOf(player.yaw); dx = f.x; dz = f.z; L = 1; }
+  const tall = grab.h >= GRAB.tallFrom;
   const a0 = Math.atan2(dz / L, dx / L);
-  const probe = (deg) => {
+  const probe = (deg, weight = 1) => {
     const a = a0 + deg * DEG;
     const want = { x: player.x + Math.cos(a) * GRAB.dist, z: player.z + Math.sin(a) * GRAB.dist };
     const c = clampInsideLevel(level, player, want, cfg.eyePad, ORBIT.step);
-    return { deg, want, c, score: Math.min(c.dist, GRAB.dist) * (Math.abs(deg) > 90 ? GRAB.rearPenalty : 1) };
+    
+    const clear = !cfg.mate
+      || offSegment(cfg.mate, player, { x: player.x + Math.cos(a) * c.dist, z: player.z + Math.sin(a) * c.dist }) > MATE.clear;
+    const score = (tall ? Math.min(c.dist, GRAB.tallDist) * weight
+      : Math.min(c.dist, GRAB.dist) * (Math.abs(deg) > 90 ? GRAB.rearPenalty : 1)) * (clear ? 1 : MATE.blocked);
+    return { deg, want, c, clear, score };
   };
   let pick = null;
   if (state && state.grabSwing != null) {
     const kept = probe(state.grabSwing);
-    if (kept.c.dist >= GRAB.repickBelow) pick = kept;
+    if (kept.c.dist >= GRAB.repickBelow && kept.clear) pick = kept;
   }
   if (!pick) {
-    for (const deg of GRAB.swings) {
-      const p = probe(deg);
+    for (const side of tall ? GRAB.tallSwings : GRAB.swings) {
+      const p = tall ? probe(side[0], side[1]) : probe(side);
       if (!pick || p.score > pick.score + 1e-6) pick = p;
     }
   }
@@ -1137,7 +1289,9 @@ export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt
   const eye = { x: player.x + ux * used, y: eyeHeight(level, cfg, GRAB.eyeH), z: player.z + uz * used };
   
   
-  const tx = player.x + (grab.x - player.x) * 0.4; const tz = player.z + (grab.z - player.z) * 0.4;
+  
+  const mid = tall ? 0.5 : 0.4;
+  const tx = player.x + (grab.x - player.x) * mid; const tz = player.z + (grab.z - player.z) * mid;
   
   
   
@@ -1145,15 +1299,126 @@ export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt
   const d = Math.max(0.3, Math.hypot(eye.x - tx, eye.z - tz));
   const dh = Math.max(0.3, Math.hypot(eye.x - player.x, eye.z - player.z));
   const dc = Math.max(0.3, Math.hypot(eye.x - grab.x, eye.z - grab.z));
-  const aHead = Math.atan2(GRAB.headTop - eye.y, dh);
+  const aHis = Math.atan2(GRAB.headTop - eye.y, dh);
+  const aHead = tall ? Math.max(aHis, Math.atan2(grab.h + GRAB.tallHat - eye.y, dc)) : aHis;
   const aLow = Math.min(Math.atan2(-eye.y, Math.max(0.3, dh - GRAB.footReach)), Math.atan2(-eye.y, Math.max(0.3, dc - GRAB.bodyReach)));
   const band = Number.isFinite(cfg.hudBand) ? cfg.hudBand : (cfg.aspect < 1 ? GRAB.hudBand.portrait : GRAB.hudBand.landscape);
   const tMin = Math.tan((fovFor(cfg, 'dolly') * DEG) / 2);
-  const aChest = Math.atan2(GRAB.chestH - eye.y, dh);
+  
+  
+  const aChest = tall ? aHead : Math.atan2(GRAB.chestH - eye.y, dh);
   const { p, t, s } = grabAim(aHead, aLow, band, tMin, Math.tan((GRAB.fovMax * DEG) / 2), aChest);
   const target = { x: tx, y: eye.y + Math.tan(p) * d, z: tz };
   const fov = 2 * Math.atan(t) / DEG;
   return { eye, target, fov, shift: s, mode: 'grab' };
+}
+
+
+
+
+
+
+
+
+
+
+
+
+export const KILL = Object.freeze({
+  back: 5.5, lateral: 1.0, eyeH: 2.35,
+  turn: 3.4,        
+  ease: 5,          
+  blend: 2.5,       
+  target: 12,       
+  repick: 1.5,      
+  band: 0.17,       
+  rockR: 0.85, horseR: 1.5, himR: 0.45,
+  sideRoom: 0.92,   
+});
+
+const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+
+function killGoal(level, player, goal, cfg, state, dt, band) {
+  const on = !!cfg.kill;
+  if (on) state.lastKill = { ...cfg.kill, horse: { ...cfg.kill.horse } };
+  const k = state.lastKill;
+  if (!k) return goal;
+  const fromHim = (e) => Math.atan2(e.z - player.z, e.x - player.x);
+  if (!(state.kill > 0)) {
+    state.kill = 0; state.killA = fromHim(goal.eye);
+    state.killEnd = 0; state.killLat = 0; state.killTurn = 0; state.killPull = 0;
+  }
+  
+  const t = routeTangent(level, routeProgress(level, k.x, k.z), cfg.ease);
+  const r = rightOf(t);
+  const past = (player.x - k.x) * t.x + (player.z - k.z) * t.z;
+  if (!state.killEnd || past * state.killEnd < -KILL.repick) state.killEnd = past < 0 ? -1 : 1;
+  
+  const off = (player.x - k.x) * r.x + (player.z - k.z) * r.z;
+  if (!state.killLat || off * state.killLat > 0.6) state.killLat = off > 0 ? -1 : 1;
+  const al = state.killEnd * KILL.back; const ac = state.killLat * KILL.lateral;
+  const wantA = on ? Math.atan2(t.z * al + r.z * ac, t.x * al + r.x * ac) : fromHim(goal.eye);
+  let e = wrapA(wantA - state.killA);
+  if (Math.abs(e) > 1.9) {
+    
+    if (!state.killTurn) {
+      const room = (s) => {
+        const a = state.killA + s * Math.PI / 2;
+        return clampInsideLevel(level, player, { x: player.x + Math.cos(a) * 3, z: player.z + Math.sin(a) * 3 }, cfg.eyePad).dist;
+      };
+      const d0 = Math.sign(e) || 1;
+      state.killTurn = room(d0) >= room(-d0) ? d0 : -d0;
+    }
+    if (Math.sign(e) !== state.killTurn) e += state.killTurn * 2 * Math.PI;
+  } else state.killTurn = 0;
+  if (dt > 0) state.killA = wrapA(state.killA + clamp(e * (1 - Math.exp(-KILL.ease * dt)), -KILL.turn * dt, KILL.turn * dt));
+  else state.killA = wantA;
+  const left = Math.abs(wrapA(wantA - state.killA));
+  
+  if (!(dt > 0)) state.kill = on ? 1 : 0;
+  else if (on) state.kill = Math.min(1, state.kill + KILL.blend * dt);
+  else if (left < 0.35) state.kill = Math.max(0, state.kill - KILL.blend * dt);
+  if (!(state.kill > 0)) { state.lastKill = null; return goal; }
+
+  const u = state.kill * state.kill * (3 - 2 * state.kill);
+  const far = lerp(Math.hypot(goal.eye.x - player.x, goal.eye.z - player.z), Math.hypot(KILL.back, KILL.lateral), u);
+  const ux = Math.cos(state.killA); const uz = Math.sin(state.killA);
+  const c = clampInsideLevel(level, player, { x: player.x + ux * far, z: player.z + uz * far }, cfg.eyePad);
+  const used = easedPull(state, 'killPull', c.dist, dt, cfg);
+  const eye = { x: player.x + ux * used, y: lerp(goal.eye.y, eyeHeight(level, cfg, KILL.eyeH), u), z: player.z + uz * used };
+  
+  const from = dt > 0 && state.eye ? state.eye : eye;
+  
+  const v = on ? clamp(1.4 - left / 0.8, 0, 1) : 0;
+  const w = v * v * (3 - 2 * v);
+  const him = Math.atan2(player.z - from.z, player.x - from.x);
+  const dHim = Math.max(0.5, Math.hypot(player.x - from.x, player.z - from.z));
+  let lo = -KILL.himR / dHim; let hi = KILL.himR / dHim;
+  for (const [q, rad] of [[k, KILL.rockR], [k.horse, KILL.horseR]]) {
+    const d = Math.max(1, Math.hypot(q.x - from.x, q.z - from.z));
+    const b = wrapA(Math.atan2(q.z - from.z, q.x - from.x) - him);
+    if (Math.abs(b) > 1.2) continue;
+    lo = Math.min(lo, (b - rad / d) * w); hi = Math.max(hi, (b + rad / d) * w);
+  }
+  const yaw = him + (lo + hi) / 2;
+  const tSide = Math.tan(Math.min(1.2, (hi - lo) / 2)) / (cfg.aspect * KILL.sideRoom);
+  const dRock = Math.max(1, Math.hypot(k.x - from.x, k.z - from.z));
+  const aHat = Math.atan2(PHONE.headTop - from.y, dHim);
+  const aTop = Math.max(aHat, lerp(aHat, Math.atan2(k.top - from.y, dRock), w));
+  const aLow = Math.atan2(-from.y, Math.max(0.4, dHim - PHONE.footReach));
+  const tMax = Math.tan((PHONE.fovMax * DEG) / 2);
+  const tMin = Math.min(tMax, Math.max(Math.tan((fovFor(cfg, 'dolly') * DEG) / 2), tSide));
+  const a = grabAim(aTop, aLow, cfg.aspect < 1 ? band : KILL.band, tMin, tMax);
+  const d = 6;
+  const target = { x: from.x + Math.cos(yaw) * d, y: from.y + Math.tan(a.p) * d, z: from.z + Math.sin(yaw) * d };
+  return {
+    eye,
+    target: { x: lerp(goal.target.x, target.x, u), y: lerp(goal.target.y, target.y, u), z: lerp(goal.target.z, target.z, u) },
+    fov: lerp(goal.fov, (2 * Math.atan(a.t)) / DEG, u),
+    shift: lerp(goal.shift || 0, a.s, u),
+    mode: on ? 'kill' : goal.mode,
+  };
 }
 
 
@@ -1219,7 +1484,7 @@ const dist3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 
 const SEALED = new WeakMap();
-function sealedView(level) {
+export function sealedView(level) {
   if (!level.bays || !level.bays.some((b) => b.kind === 'arrival')) return level;
   let v = SEALED.get(level);
   if (!v) { v = { ...level, bays: level.bays.filter((b) => b.kind !== 'arrival') }; SEALED.set(level, v); }
@@ -1266,12 +1531,15 @@ export function cameraFor(level, player, mode, state, dt, opts) {
 
   
   
-  state.aim = dt > 0 ? approach(state.aim, aiming ? 1 : 0, cfg.rates.aim, dt) : (aiming ? 1 : 0);
+  
+  const aimTo = aiming ? clamp(cfg.aimMax ?? 1, 0, 1) : 0;
+  state.aim = dt > 0 ? approach(state.aim, aimTo, cfg.rates.aim, dt) : aimTo;
   
   
   const band = Number.isFinite(cfg.touchBand) ? cfg.touchBand : (cfg.mobile ? PHONE.band : PHONE.bandNoTouch);
-  const lift = (pl) => (base === 'fixed' ? 0 : phoneLift(pl, player, cfg.aspect, band));
-  let goal = { ...shot, shift: lift(shot) };
+  const framed = (pl) => (base === 'fixed' ? { ...pl, shift: 0 } 
+    : lookFit({ ...pl, ...phoneFit(pl, player, cfg.aspect, band) }, player, cfg.look, cfg.aspect, band));
+  let goal = framed(shot);
   if (state.aim > 1e-4) {
     const a = aimPlacement(level, player, cfg, state, dt);
     const u = state.aim;
@@ -1281,15 +1549,19 @@ export function cameraFor(level, player, mode, state, dt, opts) {
       fov: lerp(shot.fov, a.fov, u),
       mode: aiming ? 'aim' : shot.mode,
     };
-    goal.shift = lift(goal);
+    goal = framed(goal);
   }
+
+  if (base !== 'fixed') goal = mateFit(goal, player, cfg.mate, cfg.frameAspect || cfg.aspect, cfg.mateBand);   
+  if (base !== 'fixed') goal = killGoal(level, player, goal, cfg, state, dt, band);   
+  else { state.kill = 0; state.lastKill = null; }
 
   
   
   
   const grabbing = base !== 'fixed' && !!(cfg.grab && Number.isFinite(cfg.grab.x) && Number.isFinite(cfg.grab.z));
   state.grab = dt > 0 ? approach(state.grab || 0, grabbing ? 1 : 0, GRAB.rate, dt) : (grabbing ? 1 : 0);
-  if (grabbing) state.lastGrab = { x: cfg.grab.x, z: cfg.grab.z };
+  if (grabbing) state.lastGrab = { x: cfg.grab.x, z: cfg.grab.z, h: cfg.grab.h };
   if (!grabbing && state.grab < 1e-3) { state.grabSwing = null; state.grabPull = 0; }
   if (state.grab > 1e-4 && state.lastGrab) {
     const g = grabPlacement(level, player, state.lastGrab, cfg, state, dt);
@@ -1448,7 +1720,8 @@ export function cameraFor(level, player, mode, state, dt, opts) {
         state.eye = { ...goal.eye };
       }
     }
-    const kt = 1 - Math.exp(-cfg.rates.target * dt);
+    
+    const kt = 1 - Math.exp(-(state.kill > 0 ? KILL.target : cfg.rates.target) * dt);
     let tx = (goal.target.x - state.target.x) * kt;
     let ty = (goal.target.y - state.target.y) * kt;
     let tz = (goal.target.z - state.target.z) * kt;

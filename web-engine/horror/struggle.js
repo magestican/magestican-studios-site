@@ -495,6 +495,17 @@ export const VERB_FOR = Object.freeze({
 
 
 
+const VERB_KEYS = Object.freeze({
+  mash: Object.freeze({ KeyA: 'A', KeyD: 'D', ArrowLeft: 'A', ArrowRight: 'D' }),
+  circle: Object.freeze({
+    KeyW: 'W', KeyD: 'D', KeyS: 'S', KeyA: 'A', ArrowUp: 'W', ArrowRight: 'D', ArrowDown: 'S', ArrowLeft: 'A' }),
+  cross: Object.freeze({ KeyQ: 'Q', KeyC: 'C', KeyE: 'E', KeyZ: 'Z', KeyA: 'A', KeyD: 'D' }),
+});
+export const keyToken = (verb, code) => VERB_KEYS[verb]?.[code] ?? null;
+
+
+
+
 
 
 
@@ -511,6 +522,6 @@ export function promptFor(verb, lastInput = 'touch') {
     return { icon: 'cross', text: 'FLICK A STICK CORNER TO CORNER, TWICE' };
   }
   if (verb === 'mash') return { icon: 'mash', text: key ? 'ALTERNATE A / D' : 'TAP' };
-  if (verb === 'circle') return { icon: 'dial', text: key ? 'W - D - S - A' : 'CIRCLE, ONE WAY' };
-  return { icon: 'cross', text: key ? 'Q - C  then  E - Z' : 'SLASH TWICE, CROSSWISE' };
+  if (verb === 'circle') return { icon: 'dial', text: key ? 'W - D - S - A' : 'CIRCLE THE RING, ONE WAY. OR MASH, SLOWER' };
+  return { icon: 'cross', text: key ? 'Q - C  then  E - Z' : 'SLASH BOTH LINES. OR MASH, SLOWER' };
 }

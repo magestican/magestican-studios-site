@@ -25,6 +25,7 @@ import { createStruggle } from '../../../web-engine/horror/struggle.js';
 import { currentBark, say } from '../../../web-engine/horror/barks.js';
 import { flashScale, shakeScale, struggleMode } from '../../../web-engine/horror/access.js';
 import { gunSfx, sfxSheet, voxSheet } from './audio/sheets.js';
+import { rockSfx } from './audio/rockSfx.js';
 import { hideDrawsPlayer, hideProtects } from '../../../web-engine/horror/hideout.js';
 import { INTRO_SHOTS } from '../../../web-engine/horror/intro.js';
 import { isDanger } from '../../../web-engine/horror/injury.js';
@@ -339,6 +340,8 @@ export function createDebug(ctx) {
         byEffect: sfxSheet.byEffect,
       };
     },
+    
+    get rockSfx() { return { ready: rockSfx.ready, failure: rockSfx.failure, byEffect: rockSfx.byEffect }; },
     
     
     voice(b, kind) {
@@ -1283,7 +1286,7 @@ export function createDebug(ctx) {
     
     
     get tape() {
-      return { audible: tape.audible, side: tape.sideName, title: tape.title };
+      return { audible: tape.audible, side: tape.sideName, title: tape.title, mix: tape.mix };
     },
     get steps() { return ctx.stepCount; },
     

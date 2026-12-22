@@ -551,7 +551,10 @@ export const XANDER_FOOT = Object.freeze({
 export const XANDER_LIMB_PROFILE = Object.freeze({
   
   thigh: Object.freeze([
-    Object.freeze([0.00, 0.94, 0.95, 0.14, 0.00]),  
+    
+    
+    Object.freeze([0.03, 0.72, 0.95, 0.10, 0.25]),  
+    Object.freeze([0.20, 0.94, 0.95, 0.08, 0.00]),  
     Object.freeze([0.32, 0.84, 0.87, 0.00, 0.00]),  
     Object.freeze([0.72, 0.68, 0.74, -0.12, 0.00]), 
     Object.freeze([1.00, 0.58, 0.62, -0.06, 0.00]), 
@@ -593,11 +596,42 @@ export const XANDER_LIMB_PROFILE = Object.freeze({
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const HIP_BALL = Object.freeze({
+  k: 0.62,
+  along: 0.75,
+  ball: Object.freeze({ sides: 8, squash: 1, rings: Object.freeze([0.60, 0, -0.60]) }),
+});
+
+
+
+
+
+
+
+
+const HIP_BREADTH = 0.216;
+export const xanderTorso = (box) => ({ ...box, bottomW: Math.max(box.bottomW, HIP_BREADTH) });
+
 export function xanderJoints(list) {
   const out = [];
   for (const j of list) {
     if (/^ankle\d$/.test(j.part)) continue;
-    out.push(/^knee\d$/.test(j.part) ? { ...j, r: j.r * (0.50 / 0.64) } : j);
+    if (/^hip\d$/.test(j.part)) out.push({ ...j, r: j.r * HIP_BALL.k, along: HIP_BALL.along, ball: HIP_BALL.ball });
+    else out.push(/^knee\d$/.test(j.part) ? { ...j, r: j.r * (0.50 / 0.64) } : j);
   }
   return out;
 }
