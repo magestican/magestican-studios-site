@@ -48,6 +48,9 @@
 
 
 import { ps1Vertex, FRAGMENT } from '../ps1/ps1Shader.mjs';
+import { CULL_NDC, NEAR_W } from '../ps1/ps1Snap.mjs';
+
+const DROPPED = `vec4(${CULL_NDC.x.toFixed(1)}, ${CULL_NDC.y.toFixed(1)}, ${CULL_NDC.z.toFixed(1)}, 1.0)`;
 
 
 export const FOG = Object.freeze({ near: 9, far: 24 });
@@ -78,6 +81,7 @@ export function replaceLine(src, anchor, lines, what = anchor) {
 
 
 export const ANCHORS = Object.freeze({
+  cull: `    gl_Position = ${DROPPED};`,
   shadeDecl: 'varying float vShade;',
   clip: '  vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
   fold: '  vColor = aColor;',
@@ -88,6 +92,12 @@ export const ANCHORS = Object.freeze({
 
 
 export const INJECT = Object.freeze({
+  
+  
+  
+  
+  
+  behind: `    gl_Position = clip.w <= ${NEAR_W.toExponential()} ? clip : ${DROPPED};`,
   vertexDecls: [
     'varying float vFog;',
     'uniform float uFogNear;',
@@ -114,6 +124,7 @@ export function lookVertex(opt = {}) {
   s = replaceLine(s, ANCHORS.shadeDecl, [ANCHORS.shadeDecl, ...INJECT.vertexDecls], 'vShade declaration');
   s = replaceLine(s, ANCHORS.clip, [ANCHORS.clip, INJECT.fog], 'the clip line');
   s = replaceLine(s, ANCHORS.fold, [INJECT.fold, INJECT.shadeOne], 'vColor = aColor');
+  s = replaceLine(s, ANCHORS.cull, [INJECT.behind], 'the culled corner');
   return s;
 }
 

@@ -23,6 +23,8 @@ function fadedCopy(m) {
 }
 
 function setAlpha(c, a) {
+  
+  c.depthWrite = a > 0.5;
   if (c.uniforms && c.uniforms.uAlpha) c.uniforms.uAlpha.value = a;
   else c.opacity = c.userData.baseOpacity * a;
 }

@@ -2400,7 +2400,7 @@ export function boot(canvas, hud) {
   
   
   let aimBearing = 0;
-  const mapSide = createMapSide();   
+  let mapSide = createMapSide(); let mapTall = null;   
   let aimAt = null;      
   let aimSpot = null;     
   let stickFrame = null; 
@@ -6195,19 +6195,25 @@ export function boot(canvas, hud) {
     
     
     
-    if (target && target.alive) aimSpot = { x: target.x, z: target.z }; else if (!aimLatch.up) aimSpot = null;
+    if (target && target.alive) aimSpot = { x: target.x, z: target.z, kind: target.kind }; else if (!aimLatch.up) aimSpot = null;
     if (target && target.alive) aimAt = { d: Math.hypot(target.x - player.x, target.z - player.z), w: AIM_WIDTH[target.kind] ?? AIM_WIDTH.chicken };
     else if (!aimLatch.up) aimAt = null;
     placeCamera(menuUp ? wallDt : dt);
     
     function placeMap(place, dtCam) {
-      let left = false;
-      if (camera.aspect < 1 && !splitOn) {
+      let away = false; const tall = camera.aspect < 1;
+      if (tall !== mapTall) { mapTall = tall; mapSide = createMapSide(); }   
+      if (!splitOn) {
         const c = canvas.getBoundingClientRect(); const m = $('mapScreen').getBoundingClientRect();
         const spot = m.width > 0 ? { left: m.left - c.left, right: m.right - c.left, top: m.top - c.top, bottom: m.bottom - c.top } : null;
-        left = stepMapSide(mapSide, spot, bodyOnGlass(place, player, c.width, c.height), dtCam);
+        const it = aimLatch.up && aimSpot;
+        const bodies = [bodyOnGlass(place, player, c.width, c.height),
+          it && bodyOnGlass(place, it, c.width, c.height, { low: 0, top: bodyHeightOf(it.kind), half: (AIM_WIDTH[it.kind] ?? AIM_WIDTH.chicken) / 2 })];
+        away = stepMapSide(mapSide, spot, bodies, dtCam, !tall);
       }
-      document.body.classList.toggle('mapLeft', left);
+      document.body.classList.toggle('mapGhost', !splitOn && mapSide.ghost);
+      document.body.classList.toggle('mapLeft', away && tall);
+      document.body.classList.toggle('mapUp', away && !tall);
     }
     function placeCamera(dtCam) {
     const wideLens = navigator.maxTouchPoints > 1 || touch.active;
@@ -6360,6 +6366,8 @@ export function boot(canvas, hud) {
     fadeProps(wires, place.eye, inSight, dtCam);
     fadeProps(deckGroup.userData.doors, place.eye, sight, dtCam);
     if (!splitOn) fadeProps([headAt(hisHead, player)], place.eye, player, dtCam);   
+    fadeProps(pickups, place.eye, player, dtCam);   
+    if (deckGroup.userData.bench) fadeProps([deckGroup.userData.bench, deckGroup.userData.shelf], place.eye, sight, dtCam);   
     if (deckGroup.userData.restSign) fadeProps([deckGroup.userData.restSign], place.eye, player, dtCam);
     
     if (boulder) {

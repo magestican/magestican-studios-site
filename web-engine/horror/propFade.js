@@ -42,12 +42,19 @@ export const FADE = Object.freeze({
   
   
   
+  
+  
+  beside: 1.5,
+  under: 1.8,
+  
+  
+  
   focus: Object.freeze([1.7, 1.15]),
   
   
   
   focusClose: Object.freeze([1.7, 1.15, 0.5]),
-  closeBy: 4.5,
+  closeBy: 6,
   
   
   
@@ -64,7 +71,8 @@ export const FADE = Object.freeze({
 
 
 
-export function inTheWay(eye, him, prop, cfg = FADE) {
+
+export function inTheWay(eye, him, prop, cfg = FADE, his = true) {
   const h = prop.h ?? 0; const base = prop.base ?? 0;
   const dx = him.x - eye.x; const dz = him.z - eye.z;
   const L2 = dx * dx + dz * dz;
@@ -75,6 +83,7 @@ export function inTheWay(eye, him, prop, cfg = FADE) {
     if (L2 < 1e-12) continue;
     const d = Math.hypot(ex, ez);
     if (prop.near && d < c.r + prop.near && d * d < L2 && h > eye.y - cfg.rise) return true;
+    if (his && prop.beside && L2 < cfg.closeBy * cfg.closeBy && d < c.r + prop.beside && d * d < L2 && h > eye.y - cfg.under) return true;
     const t = (ex * dx + ez * dz) / L2;
     if (t <= 0 || t >= 1) continue;
     if (Math.hypot(ex - dx * t, ez - dz * t) >= c.r + cfg.pad) continue;
@@ -87,7 +96,7 @@ export function inTheWay(eye, him, prop, cfg = FADE) {
 }
 
 
-export const hidesAny = (eye, seen, prop, cfg = FADE) => seen.some((q) => inTheWay(eye, q, prop, cfg));
+export const hidesAny = (eye, seen, prop, cfg = FADE) => seen.some((q, i) => inTheWay(eye, q, prop, cfg, i === 0));
 
 
 export function stepAlpha(a, blocking, dt, cfg = FADE) {

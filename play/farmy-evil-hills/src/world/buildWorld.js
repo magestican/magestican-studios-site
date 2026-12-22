@@ -51,6 +51,9 @@ import { buildBeats } from './beatsRuntime.js';
 
 
 
+
+const crateFade = (x, z, h) => ({ h, base: Math.max(0, h - 0.5), beside: FADE.beside, circles: [{ x, z, r: 0.24 }] });
+
 export function buildWorld(ctx, seed) {
   if (ctx.deckGroup) {
     ctx.deckGroup.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
@@ -250,7 +253,9 @@ export function buildWorld(ctx, seed) {
       
       
       ctx.props.push({ mesh: g, shadow: sh, mat: shMat, x: p.x, z: p.z, r: Math.max(0.2, p.r || 0.3), h: p.h || 0.8,
-        near: (p.h || 0.8) >= FADE.tall ? FADE.nearTall : 0, circles: p.solids });
+        near: (p.h || 0.8) >= FADE.tall ? FADE.nearTall : 0, beside: FADE.beside, circles: p.solids });
+      
+      if (ctx.deck.rooms.some((m) => p.x > m.x0 && p.x < m.x1 && p.z > m.z0 && p.z < m.z1)) ctx.props[ctx.props.length - 1].focus = FADE.focusClose;
     }
     return g;
   };
@@ -312,7 +317,7 @@ export function buildWorld(ctx, seed) {
     }
     box.position.set(cx, 0.15, cz);
     ctx.deckGroup.add(box);
-    ctx.pickups.push({ mesh: box, x: cx, z: cz, ammo, taken: false });
+    ctx.pickups.push({ mesh: box, x: cx, z: cz, ammo, taken: false, ...crateFade(cx, cz, 0.3) });
   }
 
   
@@ -367,7 +372,7 @@ export function buildWorld(ctx, seed) {
       kit.position.set(cx, 0.95, cz);
       ctx.deckGroup.add(kit);
       ctx.pickups.push({
-        mesh: kit, x: cx, z: cz, medkit: true, taken: false,
+        mesh: kit, x: cx, z: cz, medkit: true, taken: false, ...crateFade(cx, cz, 1.2),
         
         
         baseY: 0.95, bob: 0.09, spin: 0.7,
@@ -403,7 +408,7 @@ export function buildWorld(ctx, seed) {
       crate.position.set(cx, 0.88, bz);
       ctx.deckGroup.add(crate);
       ctx.pickups.push({
-        mesh: crate, x: cx, z: bz, ammo: true, taken: false,
+        mesh: crate, x: cx, z: bz, ammo: true, taken: false, ...crateFade(cx, bz, 1.1),
         
         
         baseY: 0.88, bob: 0.06, spin: 0.95,
@@ -423,14 +428,15 @@ export function buildWorld(ctx, seed) {
     {
       const lx = cx + ctx.safeRoom.side * 0.8;
       const lz = ctx.safeRoom.z1 - 0.32;
+      const shelfGroup = new THREE.Group(); ctx.deckGroup.add(shelfGroup);
       const shelf = paint(new THREE.BoxGeometry(1.5, 2.05, 0.52).toNonIndexed(), 0x4a5347);
       shelf.position.set(lx, 1.025, lz);
-      ctx.deckGroup.add(shelf);
+      shelfGroup.add(shelf);
       
       for (const y of [0.62, 1.15, 1.68]) {
         const lip = paint(new THREE.BoxGeometry(1.42, 0.05, 0.06).toNonIndexed(), 0x2e352d);
         lip.position.set(lx, y, lz - 0.29);
-        ctx.deckGroup.add(lip);
+        shelfGroup.add(lip);
       }
       
       
@@ -445,11 +451,15 @@ export function buildWorld(ctx, seed) {
       const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.42), scrMat);
       scr.position.set(lx, 1.42, ctx.safeRoom.z1 - 0.60);
       scr.rotation.y = Math.PI;
-      ctx.deckGroup.add(scr);
+      shelfGroup.add(scr);
       
       
       ctx.solidProps.push({ x: lx, z: lz, r: 0.85, h: 1.9 });   
       ctx.library = { x: lx, z: lz, screen: scr };
+      
+      ctx.deckGroup.userData.shelf = {
+        mesh: shelfGroup, h: 2.05, near: FADE.nearTall, beside: FADE.beside, circles: [-0.5, 0, 0.5].map((k) => ({ x: lx + k, z: lz, r: 0.3 })),
+      };
     }
 
     
@@ -460,20 +470,26 @@ export function buildWorld(ctx, seed) {
       const near = ctx.safeRoom.side > 0 ? ctx.safeRoom.x0 : ctx.safeRoom.x1;
       const wx = near + ctx.safeRoom.side * 0.55;
       const wz = ctx.safeRoom.z0 + 1.6;
+      const benchGroup = new THREE.Group(); ctx.deckGroup.add(benchGroup);
       const table = paint(new THREE.BoxGeometry(0.6, 0.92, 1.5).toNonIndexed(), 0x525a55);
       table.position.set(wx, 0.46, wz);
-      ctx.deckGroup.add(table);
+      benchGroup.add(table);
       
       
       const tool = paint(new THREE.BoxGeometry(0.12, 0.1, 0.9).toNonIndexed(), 0x8a5a3a);
       tool.position.set(wx - ctx.safeRoom.side * 0.08, 0.97, wz - 0.15);
       tool.rotation.y = 0.35;
-      ctx.deckGroup.add(tool);
+      benchGroup.add(tool);
       const box2 = paint(new THREE.BoxGeometry(0.28, 0.18, 0.28).toNonIndexed(), 0x3e463f);
       box2.position.set(wx, 1.01, wz + 0.45);
-      ctx.deckGroup.add(box2);
+      benchGroup.add(box2);
       ctx.solidProps.push({ x: wx, z: wz, r: 0.7, h: 0.92 });   
       ctx.workbench = { x: wx, z: wz };
+      
+      
+      ctx.deckGroup.userData.bench = {
+        mesh: benchGroup, h: 1.05, near: 0, beside: FADE.beside, focus: FADE.focusClose, circles: [-0.5, 0, 0.5].map((k) => ({ x: wx, z: wz + k, r: 0.36 })),
+      };
     }
   }
 

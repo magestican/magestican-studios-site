@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="33a7c133-20261222T184039Z">
+<meta name="build" content="1ae37b84-20261222T213105Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -509,6 +509,10 @@
   #mapScreen .br1 { left: 0; bottom: 0; border-left: 2px solid var(--ink-dim); border-bottom: 2px solid var(--ink-dim); }
   #mapScreen .br2 { right: 0; bottom: 0; border-right: 2px solid var(--ink-dim); border-bottom: 2px solid var(--ink-dim); }
   
+  body.mapGhost #mapScreen { opacity: .25; }   
+  body.mapUp:not(.coopSplit) #mapScreen { top: 34px; bottom: auto; animation: mapSide .18s ease-out; }
+  @keyframes mapSide { from { opacity: 0; } to { opacity: 1; } }
+  
 
 
 
@@ -770,31 +774,44 @@
 
 
 
+  
+
+
+
+  body.touchUi.struggling:not(.coopSplit):has(#qte[data-icon="mash"]),
   body.touchUi.struggling:not(.coopSplit):has(#qte[data-icon="dial"]),
-  body.touchUi.struggling:not(.coopSplit):has(#qte[data-icon="cross"]) { --ctrlTop: calc(var(--barH) + 6px); }
+  body.touchUi.struggling:not(.coopSplit):has(#qte[data-icon="cross"]) { --ctrlTop: calc(var(--barH) + 6px); --padSize: min(148px, 24vh, 38vw); }
+  body.touchUi.struggling:not(.coopSplit):has(#qte[data-icon="mash"]) #stick,
   body.touchUi.struggling:not(.coopSplit):has(#qte[data-icon="dial"]) #stick,
   body.touchUi.struggling:not(.coopSplit):has(#qte[data-icon="cross"]) #stick { opacity: 0; pointer-events: none; }
   body.touchUi:not(.coopSplit) #qte[data-icon="dial"], body.touchUi:not(.coopSplit) #qte[data-icon="cross"] {
     position: relative; box-sizing: border-box; width: 100%; min-height: calc(var(--padSize) + 34px);
     padding: 30px 0 0 calc(var(--padSize) + 18px); text-align: center; }
+  body.touchUi:not(.coopSplit) #qte[data-icon="mash"] {
+    box-sizing: border-box; width: 100%; padding: 30px calc(var(--fireSize, 96px) + 16px) 8px 0; text-align: center; }
+  body.touchUi:not(.coopSplit) #qte[data-icon="mash"] .verb { font-size: 26px; line-height: 1.15; }
   body.touchUi:not(.coopSplit) #qte[data-icon="dial"] #qtePad,
   body.touchUi:not(.coopSplit) #qte[data-icon="cross"] #qtePad { position: absolute; left: 4px; top: 30px; margin: 0; }
   body.touchUi:not(.coopSplit) #qte[data-icon="dial"] .verb,
   body.touchUi:not(.coopSplit) #qte[data-icon="cross"] .verb { font-size: 19px; line-height: 1.15; }
   body.touchUi:not(.coopSplit) #qte[data-icon="dial"] .how,
-  body.touchUi:not(.coopSplit) #qte[data-icon="cross"] .how { font-size: 11px; line-height: 1.25; }
+  body.touchUi:not(.coopSplit) #qte[data-icon="cross"] .how { font-size: 11px; line-height: 1.15; margin-top: 1px; }
   body.touchUi:not(.coopSplit) #qte[data-icon="dial"] #qteTrack,
-  body.touchUi:not(.coopSplit) #qte[data-icon="cross"] #qteTrack { width: min(150px, 90%); margin-top: 6px; }
-  body.touchUi.struggling:not(.coopSplit) #qte[data-icon="dial"] ~ #vox,
-  body.touchUi.struggling:not(.coopSplit) #qte[data-icon="cross"] ~ #vox { order: -1; margin-bottom: -32px; z-index: 7; }
-  body.touchUi.struggling:not(.coopSplit) #qte[data-icon="dial"] ~ #msg,
-  body.touchUi.struggling:not(.coopSplit) #qte[data-icon="cross"] ~ #msg { display: none; }
+  body.touchUi:not(.coopSplit) #qte[data-icon="cross"] #qteTrack { width: min(150px, 90%); margin-top: 3px; }
+  body.touchUi.struggling:not(.coopSplit) #vox { order: -1; margin-bottom: -28px; z-index: 7; letter-spacing: 0; max-width: 100%; }
+  body.touchUi.struggling:not(.coopSplit) #msg { display: none; }
+  
+  @media (min-aspect-ratio: 5/4) {
+    body.touchUi.struggling:not(.coopSplit) #qte[data-icon] { width: 34vw; align-self: flex-start; }
+    body.touchUi.struggling:not(.coopSplit) #qte[data-icon="mash"] { padding-right: 0; }
+    body.touchUi.struggling:not(.coopSplit) #vox { align-self: flex-start; max-width: 34vw; }
+  }
   
 
 
 
   @media (min-aspect-ratio: 5/4) {
-    body.struggling:not(.touchUi):not(.coopSplit) #lanes { align-items: flex-start; padding-left: 8%; padding-bottom: 5vh; }
+    body.struggling:not(.touchUi):not(.coopSplit) #lanes { align-items: flex-start; padding-left: 3%; padding-bottom: 5vh; }
     body.struggling:not(.touchUi):not(.coopSplit) #lanes > .hud { width: 28vw; box-sizing: border-box; text-align: center; }
   }
   body.modalOpen #touch, body.introMode #touch { display: none !important; }
@@ -955,7 +972,6 @@
     #mapScreen { right: 8px; top: 34px; bottom: auto; }
     
     body.mapLeft:not(.coopSplit) #mapScreen { right: auto; left: 60px; top: 8px; animation: mapSide .18s ease-out; }
-    @keyframes mapSide { from { opacity: 0; } to { opacity: 1; } }
     
     #map { width: 128px; height: 79px; background: rgba(0, 14, 11, .88); }
     
@@ -1444,9 +1460,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=33a7c133-20261222T184039Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=1ae37b84-20261222T213105Z"></script>
 
-<script type="module" src="./src/main.js?v=33a7c133-20261222T184039Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=33a7c133-20261222T184039Z"></script>
+<script type="module" src="./src/main.js?v=1ae37b84-20261222T213105Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=1ae37b84-20261222T213105Z"></script>
 </body>
 </html>
