@@ -36,7 +36,7 @@ import {
   LIGHT, LIGHT_MODES, transformPoints, transformNormals,
 } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { flickerSchedule } from '../../../../web-engine/ps1/prelight.mjs';
-import { footprint, HAZARD } from '../../../../web-engine/horror/hazards.js';
+import { footprint } from '../../../../web-engine/horror/hazards.js';
 import { runRect } from '../../../../web-engine/horror/level.js';
 import { lookState } from '../render/materials.js';
 import { sparkSprite, makeWire } from './hazards.js';
@@ -153,15 +153,8 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
       vent.position.set(h.vent.x + h.vent.nx * 0.01, h.vent.y, h.vent.z + h.vent.nz * 0.01);
       vent.rotation.y = yawOf(h.vent.nx, h.vent.nz);
       group.add(vent);
-      const jet = makeJet({ x: h.vent.x, y: h.vent.y, z: h.vent.z, nx: h.vent.nx, nz: h.vent.nz, reach: h.half * 2, colour: 0xc9d2d6, opacity: 0.5, size: 0.26, count: 70 });
-      group.add(jet.points);
-      const cycle = HAZARD.steam.on + HAZARD.steam.off;
-      entry.step = (dt, now) => {
-        const local = ((now + h.s.offset) % cycle + cycle) % cycle;
-        const on = local < HAZARD.steam.on ? 1 : 0;
-        jet.step(dt, on * entry.level);
-      };
-      sprites.push(jet);
+      
+      
     } else if (h.kind === 'gas') {
       const haze = makeHaze({ corners: fp.corners, count: 90, colour: 0x8fa580, opacity: 0.14, size: 0.55, y0: 0.15, y1: 2.4 });
       group.add(haze.points);
@@ -209,7 +202,7 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
   const lamps = [];
   const lampMat = (colour) => new THREE.MeshBasicMaterial({ color: colour, fog: false });
   fixtures.forEach((f, i) => {
-    if (f.kind === 'prop' || f.kind === 'fire') return;
+    if (f.kind === 'prop' || f.kind === 'fire' || f.kind === 'hole') return;
     const c = new THREE.Color(f.colour[0], f.colour[1], f.colour[2]);
     const g = new THREE.Group();
     g.position.set(f.x, H, f.z);
@@ -285,8 +278,9 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
   const schedules = fixtures.map((f) => (f.kind === 'fire'
     ? flickerSchedule(f.seed, 900, { rate: 30, wobble: 0.28, meanGap: 0.6, depth: [0.15, 0.45], floor: 0.35 })
     : flickerFor(f)));
-  const overrides = new Array(fixtures.length).fill(null);
-  const levels = new Float32Array(fixtures.length).fill(1);
+  
+  const overrides = fixtures.map((f) => f.level ?? null);
+  const levels = Float32Array.from(fixtures, (f) => f.level ?? 1);
   const last = new Float32Array(fixtures.length).fill(-1);
   let modeName = 'normal';
   let mode = LIGHT_MODES.normal;
@@ -341,6 +335,8 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
     fieldAt(x, y, z) { return sampleLight(x, y, z, fixtures, levels, { visible, mode }); },
     
     rawFieldAt(x, y, z) { return sampleLight(x, y, z, fixtures, levels, { visible, mode, gain: Infinity }); },
+    
+    setHazard(id, k) { const hz = hazards.find((q) => q.id === id); if (hz) hz.level = k; },
     step(now, dt, { calm = false } = {}) {
       
       for (const hz of hazards) if (hz.fixture !== undefined) overrides[hz.fixture] = hz.level;
@@ -362,7 +358,7 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
       const ls = lookState();
       const st = {
         fixtures: fixtures.length,
-        lit: fixtures.filter((f) => f.intensity > 0).length,
+        lit: fixtures.filter((f) => f.intensity > 0 && f.kind !== 'hole').length,
         flickering: schedules.filter(Boolean).length,
         dead: fixtures.filter((f) => f.dead).length,
         textures: kitTextureCount(kit),
@@ -404,39 +400,6 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
 
 
 
-
-
-function makeJet({ x, y, z, nx, nz, reach, colour, opacity, size, count }) {
-  const pos = new Float32Array(count * 3);
-  const life = new Float32Array(count);
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const mat = new THREE.PointsMaterial({ color: colour, size, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, map: sparkSprite() });
-  const points = new THREE.Points(geo, mat);
-  points.frustumCulled = false;
-  for (let i = 0; i < count; i += 1) life[i] = hash2(i * 3.3, 1.7);
-  let on = 0;
-  return {
-    points,
-    step(dt, want) {
-      on += (want - on) * Math.min(1, dt * 6);
-      mat.opacity = opacity * on;
-      if (on < 0.02) return;
-      for (let i = 0; i < count; i += 1) {
-        life[i] += dt * 1.6;
-        if (life[i] > 1) life[i] -= 1;
-        const t = life[i];
-        const travel = reach * (1 - Math.exp(-2.8 * t)) / (1 - Math.exp(-2.8));
-        const spread = 0.12 + t * 0.55;
-        const s = i * 7.7;
-        pos[i * 3] = x + nx * travel + (hash2(s, 1.1) - 0.5) * spread;
-        pos[i * 3 + 1] = y + t * 0.5 + (hash2(s, 2.2) - 0.5) * spread;
-        pos[i * 3 + 2] = z + nz * travel + (hash2(s, 3.3) - 0.5) * spread;
-      }
-      geo.attributes.position.needsUpdate = true;
-    },
-  };
-}
 
 
 function makeHaze({ corners, count, colour, opacity, size, y0, y1 }) {

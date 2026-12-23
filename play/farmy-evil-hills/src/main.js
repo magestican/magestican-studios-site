@@ -216,7 +216,8 @@ import { buildWorld as buildWorldImpl } from './world/buildWorld.js';
 import { hangCable } from './world/kit.js';
 import { stepHazards, interactHazards, shootHazards } from './world/hazardsRuntime.js';
 import { stepBeats } from './world/beatsRuntime.js';
-import { holeIsStaged, sceneRunning, stepEncounters } from './world/encountersRuntime.js';
+import { lightHole, stepHoleLights } from './world/holeLight.js';
+import { holeIsStaged, sceneRunning, stepEncounters, waitsForTheScreen } from './world/encountersRuntime.js';
 import { dreadNow, stageWaits, heardPlace, showDread, stepSuspense, wallsWait } from './world/suspenseRuntime.js';
 
 
@@ -3812,7 +3813,7 @@ export function boot(canvas, hud) {
     if (entrances.length) {
       entrances = entrances.filter((en) => {
         const was2 = en.e.phase;
-        en.e = stepEntrance(en.e, dt);
+        en.e = stepEntrance(en.e, dt, waitsForTheScreen(ctx, en, dt));
         const g = en.gm.gate;
         
         placeEmerging(en.b, g, en.e, CREATURE_FACE);
@@ -3843,6 +3844,7 @@ export function boot(canvas, hud) {
         }
         if (en.e.event === 'burst') {
           en.gm.opened = true;
+          lightHole(ctx, en.gm);
           sfxSheet.play('breach', { dest: audio.at(g.x, g.z) || undefined, gain: 1.0 });
           sfxSheet.play('debrisFall', { dest: audio.at(g.x, g.z) || undefined, gain: 0.7, when: 0.12 });
           throwDebris(g.x, g.z, g.nx, g.nz, g.kind === 'breach' ? 8 : 5);
@@ -3863,6 +3865,7 @@ export function boot(canvas, hud) {
               new THREE.MeshBasicMaterial({ color: 0x050807 }));
             chole.rotation.x = Math.PI / 2; chole.position.set(g.x, HALL_H - 0.01, g.z);
             deckGroup.add(chole);
+            en.gm.mouth = chole;
           }
         }
         if (en.e.event === 'emerged') {
@@ -7199,6 +7202,7 @@ export function boot(canvas, hud) {
     
     
     const stillWorld = !!(calm || access.reducedMotion);
+    stepHoleLights(ctx, dt, { calm: stillWorld });
     if (look) look.step(now, dt, { calm: stillWorld });
     
     

@@ -31,10 +31,10 @@
 
 
 
-import { actFor, isBossDeck, openingFor } from './acts.js';
+import { actFor, isBossDeck, openingFor, openingGate } from './acts.js';
 import { ENTRANCE } from './entrance.js';
-import { GATES, porkerFloorAt } from './gates.js';
-import { inShot } from './inShot.js';
+import { GATES, gatesFor, porkerFloorAt } from './gates.js';
+import { inShot, pastHim } from './inShot.js';
 import {
   corners, insideLevel, progressAt, routeLength, routePointAt, wallPointAt,
 } from './level.js';
@@ -103,9 +103,9 @@ export const SCRIPT = Object.freeze({
   3: ['crawl', 'passed', 'pincer'],
   5: ['pincer', 'ceiling', 'swarm', 'wall'],
   6: ['passed', 'ceiling', 'swarm', 'pincer'],
-  7: ['swarm', 'wall', 'pincer', 'ceiling'],
+  7: ['swarm', 'pincer', 'wall', 'ceiling'],            
   9: ['wall', 'swarm', 'ceiling', 'swarm', 'pincer'],
-  10: ['pincer', 'swarm', 'wall', 'ceiling', 'swarm'],
+  10: ['pincer', 'swarm', 'wall', 'swarm', 'ceiling'],   
   11: ['swarm', 'ceiling', 'swarm', 'wall', 'pincer'],
 });
 
@@ -123,6 +123,9 @@ export const STAGE = Object.freeze({
   nearest: 4,         
   gapWait: 5,         
   slipped: 2,         
+  dropSide: 0.8,      
+                      
+  looked: 0.5,        
   lateMax: 30,        
 });
 
@@ -154,7 +157,8 @@ export function stageEncounters(plan, level, gates) {
     let g;
     if (e.kind === 'drop') {
       const q = routePointAt(plan, p);
-      g = { x: q.x, z: q.z, nx: -q.dir.x, nz: -q.dir.z, run: q.run };   
+      
+      g = { x: q.x - q.dir.z * STAGE.dropSide, z: q.z + q.dir.x * STAGE.dropSide, nx: -q.dir.x, nz: -q.dir.z, run: q.run };
       if (!insideLevel(plan, g.x + g.nx, g.z + g.nz, 0.4)) return null;
     } else {
       const w = wallPointAt(plan, p, side);
@@ -171,9 +175,12 @@ export function stageEncounters(plan, level, gates) {
 
   
   
+  
   const seenAt = (at, e, g) => STAGE.walk.every((v) => {
     const burst = at + v * (e.when + ENTRANCE[e.kind].telegraph);
-    return burst + v * ENTRANCE[e.kind].burst <= g.p - STAGE.short && inShot(plan, burst, g);
+    const out = burst + v * (ENTRANCE[e.kind].burst + ENTRANCE[e.kind].emerge);
+    return burst + v * ENTRANCE[e.kind].burst <= g.p - STAGE.short && inShot(plan, burst, g)
+      && pastHim(plan, out, g, e.species) && pastHim(plan, out + v * STAGE.looked, g, e.species);
   });
 
   
@@ -186,9 +193,11 @@ export function stageEncounters(plan, level, gates) {
       known.set(key, [first, -first].map((side) => SCENES[id].enter.map((e) => {
         
         const species = e.kind === 'drop' && act >= 3 ? 'porker' : e.species;
-        return STAGE.give.filter((m) => !e.gap || e.at + m >= 1)
-          .map((give) => hole(at + e.at + give, { ...e, species }, side * (e.side || 1)))
-          .filter((g) => g && (e.gap || seenAt(at, e, g)))
+        const wall = side * (e.side || 1);
+        
+        return (e.gap || e.kind === 'drop' ? [wall] : [wall, -wall]).flatMap((w) => STAGE.give.filter((m) => !e.gap || e.at + m >= 1)
+          .map((give) => hole(at + e.at + give, { ...e, species }, w)))
+          .filter((g) => g && (e.gap || seenAt(at, { ...e, species }, g)))
           .map((g) => ({ ...g, species, when: e.when, gap: e.gap }));
       })).filter((parts) => parts.every((c) => c.length)));
     }
@@ -260,6 +269,18 @@ export function stageEncounters(plan, level, gates) {
   return { gates: all, scenes, missing: [] };
 }
 
+const laidOn = new WeakMap();
+
+export function stagedFor(plan, level) {
+  if (!laidOn.has(plan)) laidOn.set(plan, new Map());
+  const mine = laidOn.get(plan);
+  if (!mine.has(level)) {
+    const og = openingGate(plan, level, level);
+    mine.set(level, stageEncounters(plan, level, gatesFor(plan, level, { act: actFor(level) }).concat(og ? [og] : [])));
+  }
+  return mine.get(level);
+}
+
 
 
 
@@ -297,6 +318,16 @@ function aheadOfHim(c, t, ctx) {
   const lead = ENTRANCE[c.kind].telegraph;
   if (t < c.when) return ctx.sees(c.gi, lead) && !ctx.sees(c.gi, lead + c.when - t);
   return ctx.sees(c.gi, lead) || t >= c.when + 2 * STAGE.gapWait;
+}
+
+
+
+
+
+
+export function holdsBack({ here, p, dist, seen, waited }) {
+  if (seen || waited >= 2 * STAGE.gapWait) return false;
+  return here <= p || dist < STAGE.slipped;
 }
 
 

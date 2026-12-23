@@ -9,7 +9,6 @@
 
 
 
-
 export const T = Object.freeze({
   
   title: 'Sparkle Scrub',
@@ -55,7 +54,7 @@ export const T = Object.freeze({
     owl: 'Owl',
     'carousel-horse': 'Carousel horse',
     sailboat: 'Sailboat',
-    turtle: 'Sea turtle',
+    turtle: 'Turtle',
     diamond: 'Diamond',
     kite: 'Kite',
     penguin: 'Penguin',
@@ -70,8 +69,8 @@ export const T = Object.freeze({
   critter: Object.freeze({
     ladybird: 'Ladybird',
     snail: 'Snail',
-    beetle: 'Ant',
-    worm: 'Hedgehog',
+    beetle: 'Beetle',
+    worm: 'Worm',
     frog: 'Frog',
     caterpillar: 'Caterpillar',
     butterfly: 'Butterfly',

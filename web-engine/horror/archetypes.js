@@ -51,6 +51,7 @@ import { gatesFor } from './gates.js';
 
 
 import { inwardYaw } from './facing.mjs';
+import { inTheView, viewLines } from './viewLines.js';
 
 export const ARCHETYPE_NAMES = Object.freeze(['stock', 'processing', 'dark']);
 
@@ -534,6 +535,7 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
   const bays = plan.bays || [];
   const startP = progressAt(plan, plan.start.x, plan.start.z);
   const cornerList = corners(plan);
+  const view = viewLines(plan, level);
 
   
   const spacing = lightSpacingFor(level, campaignSeed);
@@ -639,6 +641,8 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
         const z = run.z0 + dz * s.u + (run.axis === 'x' ? s.side * inset : 0);
         if (spec.solid && !insideLevel(plan, x, z, 0.05)) continue;
         if (!clearOf(x, z, spec.place, spec.h)) continue;
+        const stands = solidsOf(spec, x, z, along);
+        if (spec.solid && inTheView(view, stands, spec.h, DRESSING.playerAllowance)) continue;   
         s.used = true;
         const yaw = spec.place === 'wall'
           ? inwardYaw(run.axis === 'z' ? s.side : 0, run.axis === 'x' ? s.side : 0)
@@ -646,7 +650,7 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
         const item = {
           name, x, z, yaw, run: ri, side: s.side, place: spec.place, r: spec.r, h: spec.h,
           ...(spec.place === 'wall' ? { back: spec.r + DRESSING.wallInset } : {}),   
-          solid: !!spec.solid, solids: solidsOf(spec, x, z, along),
+          solid: !!spec.solid, solids: stands,
         };
         props.push(item);
         solids.push(...item.solids);

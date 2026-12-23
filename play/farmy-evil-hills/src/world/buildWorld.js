@@ -21,9 +21,8 @@ import { BAY_LAMP, CAR_CELL, CALL_PANEL, callPanelAt, SILL, sillSpan, carLight }
 import { buildLevel, hallMouthAt, progressAt } from '../../../../web-engine/horror/level.js';
 import { WEAPONS } from '../../../../web-engine/horror/weapons.js';
 import {
-  isBossDeck, actFor, actCardFor, openingGate,
+  isBossDeck, actFor, actCardFor,
 } from '../../../../web-engine/horror/acts.js';
-import { gatesFor } from '../../../../web-engine/horror/gates.js';
 import { panelFade } from '../../../../web-engine/horror/doorFade.js';
 import { CRACKED, crackTriangles, tornHole } from '../../../../web-engine/horror/crackedWall.js';
 import { createDirector } from '../../../../web-engine/horror/director.js';
@@ -38,6 +37,8 @@ import { REST, restDoor } from '../../../../web-engine/horror/restArea.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { kitFor, buildProp, buildPillar, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor } from './kit.js';
 import { buildLook } from './look.js';
+import { holeFixture } from './holeLight.js';
+import { ductMouthGeometry } from './ductMouth.js';
 import { SWAYERS, hangFade, makeSwing, hangersAlong } from '../../../../web-engine/horror/sway.js';
 import { buildDrift, driftSources } from './drift.js';
 import { makeLeak, makeWire, sparkSprite } from './hazards.js';
@@ -46,7 +47,7 @@ import { buildHazards, hazardList } from './hazardsRuntime.js';
 import { buildBeats } from './beatsRuntime.js';
 import { buildEncounters } from './encountersRuntime.js';
 import { buildSuspense } from './suspenseRuntime.js';
-import { claims, stageEncounters } from '../../../../web-engine/horror/encounters.js';
+import { claims, stagedFor } from '../../../../web-engine/horror/encounters.js';
 
 
 
@@ -844,11 +845,10 @@ if (ctx.isBoss) {
   
   
   
-  const og = openingGate(ctx.deck, seed, seed);
   
   
-  const { gates: deckGates, scenes } = stageEncounters(ctx.deck, seed,
-    gatesFor(ctx.deck, seed, { act: actFor(seed) }).concat(og ? [og] : []));
+  
+  const { gates: deckGates, scenes } = stagedFor(ctx.deck, seed);
   const posts = enemyPosts(ctx.deck, seed, { gates: deckGates, pick: hash2(seed, 907) });
   for (const o of posts.standing) {
     const b = ctx.addChicken(o.z, o.x, o.species);
@@ -902,8 +902,8 @@ if (ctx.isBoss) {
       if (g.kind === 'duct') {
         
         
-        const hole = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.4),
-          new THREE.MeshBasicMaterial({ color: 0x050807 }));
+        const hole = new THREE.Mesh(ductMouthGeometry(),
+          new THREE.MeshBasicMaterial({ color: 0x050807, vertexColors: true }));   
         hole.position.set(0, 0.24, 0.02);
         gg.add(hole);
         const frame2 = ctx.introPaint(new THREE.BoxGeometry(0.72, 0.06, 0.06).toNonIndexed(), 0x565a5e);
@@ -918,7 +918,7 @@ if (ctx.isBoss) {
           grille.add(louvre);
         }
         gg.add(grille);
-        ctx.gateMeshes.push({ gate: g, group: gg, grille });
+        ctx.gateMeshes.push({ gate: g, group: gg, grille, mouth: hole });
       } else {
         
         
@@ -941,7 +941,7 @@ if (ctx.isBoss) {
         burstHole.position.set(0, 0.95, 0.065);
         burstHole.visible = false;
         gg.add(burstHole);
-        ctx.gateMeshes.push({ gate: g, group: gg, cracks: crackG, hole: burstHole, mesh: gg, ...panelFade(g) });
+        ctx.gateMeshes.push({ gate: g, group: gg, mouth: burstHole, cracks: crackG, hole: burstHole, mesh: gg, ...panelFade(g) });
       }
       ctx.deckGroup.add(gg);
     }
@@ -979,6 +979,7 @@ if (ctx.isBoss) {
   
   
   
+  for (const gm of ctx.gateMeshes) extraFixtures.push(holeFixture(gm.gate, ctx.kit.arch.lights.kind));   
   finishLook();
 
   const rec = recoveredAt(seed);

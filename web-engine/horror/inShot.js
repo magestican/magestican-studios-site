@@ -16,8 +16,13 @@
 
 
 
+
+
+
+
 import { cameraFor, createCameraState, projectPoint } from './dollyCamera.js';
-import { insideLevel, routeLength, routePointAt } from './level.js';
+import { emergeAt } from './entrance.js';
+import { corners, insideLevel, routeLength, routePointAt } from './level.js';
 
 
 export const LENSES = Object.freeze([
@@ -52,15 +57,17 @@ function lenses(plan, s) {
 }
 
 
+export function noWall(plan, eye, to) {
+  const x = to.x - eye.x; const z = to.z - eye.z;
+  const n = Math.max(1, Math.ceil(Math.hypot(x, z) / 0.15));
+  for (let i = 0; i <= n; i += 1) if (!insideLevel(plan, eye.x + (x * i) / n, eye.z + (z * i) / n, 0.02)) return false;
+  return true;
+}
+
+
 export function mouthOn(plan, cam, aspect, g) {
   const at = projectPoint(cam, { x: g.x + g.nx * 0.1, y: IN_SHOT.mouth[g.kind], z: g.z + g.nz * 0.1 }, aspect);
-  const x = g.x + g.nx * 0.3 - cam.eye.x; const z = g.z + g.nz * 0.3 - cam.eye.z;
-  const n = Math.max(1, Math.ceil(Math.hypot(x, z) / 0.15));
-  let clear = true;
-  for (let i = 0; clear && i <= n; i += 1) {
-    clear = insideLevel(plan, cam.eye.x + (x * i) / n, cam.eye.z + (z * i) / n, 0.02);
-  }
-  return { ...at, clear };
+  return { ...at, clear: noWall(plan, cam.eye, { x: g.x + g.nx * 0.3, z: g.z + g.nz * 0.3 }) };
 }
 
 export const onScreen = (m, edge = IN_SHOT.edge) => m.clear && m.depth > IN_SHOT.near
@@ -68,3 +75,56 @@ export const onScreen = (m, edge = IN_SHOT.edge) => m.clear && m.depth > IN_SHOT
 
 
 export const inShot = (plan, s, g) => lenses(plan, s).every((l) => onScreen(mouthOn(plan, l.cam, l.aspect, g)));
+
+
+
+export const PAST = Object.freeze({
+  tall: 1.8, chicken: Object.freeze({ y: 0.35, beside: 0.36 }), porker: Object.freeze({ y: 0.9, beside: 0 }),
+});
+
+
+export const eyesAt = (plan, s) => lenses(plan, s).map((l) => l.cam.eye);
+
+
+
+export function onTheLine(eye, to, at, r, h) {
+  const dx = to.x - eye.x; const dz = to.z - eye.z;
+  const t = ((at.x - eye.x) * dx + (at.z - eye.z) * dz) / (dx * dx + dz * dz);
+  const off = Math.hypot(eye.x + dx * t - at.x, eye.z + dz * t - at.z);
+  if (!(t > 0 && t < 1 && off < r)) return false;
+  const leaves = Math.min(1, t + Math.sqrt(r * r - off * off) / Math.hypot(dx, dz));
+  return eye.y + (to.y - eye.y) * leaves < h;
+}
+
+
+export const OFF_LINE = Object.freeze([0, -0.4, 0.4]);
+
+
+
+
+export function pastHim(plan, s, g, species) {
+  const him = routePointAt(plan, Math.min(routeLength(plan), s));
+  const to = { ...emergeAt(g, 1), y: PAST[species].y };
+  const { dir } = him;
+  return eyesAt(plan, s).every((eye) => noWall(plan, eye, to) && OFF_LINE.every((m) => (
+    !onTheLine(eye, to, { x: him.x - dir.z * m, z: him.z + dir.x * m }, PAST[species].beside, PAST.tall))));
+}
+
+
+export const CUT = Object.freeze({ before: 1, after: 1.1 });
+
+const cornersOf = new WeakMap();
+
+
+
+
+
+
+export function walkedOn(plan, s, m) {
+  if (!cornersOf.has(plan)) cornersOf.set(plan, corners(plan).map((c) => c.progress));
+  let to = s + m;
+  for (const c of cornersOf.get(plan)) {
+    if (s < c - CUT.before && to >= c - CUT.before) to += CUT.before + CUT.after;
+  }
+  return to;
+}

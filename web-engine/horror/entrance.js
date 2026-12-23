@@ -37,12 +37,14 @@ export function createEntrance(kind) {
 
 
 
-export function stepEntrance(e, dt) {
+
+export function stepEntrance(e, dt, held = false) {
   if (e.phase === 'done') return e.event ? { ...e, event: null } : e;
   const cfg = ENTRANCE[e.kind];
   const n = { ...e, t: e.t + Math.max(0, dt), event: null };
   const dur = cfg[n.phase];
-  if (n.t >= dur) {
+  if (held && n.phase === 'telegraph') n.t = Math.min(n.t, dur);
+  else if (n.t >= dur) {
     n.t -= dur;
     if (n.phase === 'telegraph') { n.phase = 'burst'; n.event = 'burst'; }
     else if (n.phase === 'burst') n.phase = 'emerge';
@@ -61,10 +63,15 @@ export function isProtectedPhase(e) {
 
 
 
+export const REACH = Object.freeze({ duct: 0.55, breach: 1, drop: 1 });
+
+
+
+
 export function emergeAt(gate, k) {
   const ease = k * k * (3 - 2 * k);
   const from = -0.7;
-  const to = 1.0;
+  const to = REACH[gate.kind] ?? 1;
   const d = from + (to - from) * ease;
   return { x: gate.x + gate.nx * d, z: gate.z + gate.nz * d };
 }

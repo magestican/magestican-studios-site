@@ -37,7 +37,7 @@ export const TENSION = Object.freeze({
   3: ['voice', '(far)', 'far', 'lamps'],                         
   5: ['air', 'far', '(steps)', 'voice', 'steps'],                
   6: ['lamps', '-', '(far)', 'far', 'air'],                      
-  7: ['steps', '(air)', 'lamps', '-', 'far'],                    
+  7: ['steps', '-', '(air)', 'lamps', 'far'],                    
   9: ['steps', '-', '(far)', 'far', '-', 'lamps'],               
   10: ['air', '-', '(steps)', '-', '-', 'far'],                  
   11: ['voice', '(air)', 'air', '-', '-', '-'],                  
@@ -56,6 +56,7 @@ export const DREAD = Object.freeze({
                         
   opening: [2.5, 5],    
   pace: 2.7,            
+  justShort: 1,         
   lateFalse: 3,         
   before: 6,            
   fair: 3.5,            
@@ -187,7 +188,7 @@ export function stepDread(d, dt, ctx) {
     }
   } else if (n.phase === 'calm') {
     const [least, most] = DREAD.opening;
-    if (a && ctx.opening >= least && ctx.opening <= most && n.music === 0 && ctx.here + DREAD.pace * ctx.opening > a.from) {
+    if (a && ctx.opening >= least && ctx.opening <= most && n.music === 0 && ctx.here + DREAD.pace * ctx.opening > a.from - DREAD.justShort) {
       n.phase = 'wait'; n.t = 0; n.opening = true;     
       cues.push({ do: 'tell', tell: a.tell, real: true });
     } else if (a && ((a.scene !== null && ctx.scene > a.scene) || ctx.here > lateAt(a))) {

@@ -48,7 +48,9 @@ export function lumpBox(W, H, ar = 1) {
 
 
 
-export function shelfSlots(W, H, n, b) { 
+
+
+export function shelfSlots(W, H, n, b, docked = true) { 
   const out = [];
   if (n < 1) return out;
   const cap = shelfCap(H);
@@ -58,7 +60,7 @@ export function shelfSlots(W, H, n, b) {
   const R = W - GUTTER - PLANK_LIP; 
   let size = Math.min(cap, (W - 2 * GUTTER - 2 * PLANK_LIP + SLOT_GAP) / n - SLOT_GAP);
   let left = W / 2 - rowW(size) / 2;
-  if (left < dockR) {
+  if (docked && left < dockR) {
     size = Math.min(cap, (R - dockR + SLOT_GAP) / n - SLOT_GAP);
     left = Math.max(dockR, W / 2 - rowW(size) / 2);
     if (left + rowW(size) > R) left = (dockR + R) / 2 - rowW(size) / 2;

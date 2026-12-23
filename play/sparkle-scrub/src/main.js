@@ -793,6 +793,25 @@ function showGem(g) {
 }
 
 
+const HAND = new Path2D('M8 14.3V4.2a2 2 0 0 1 4 0v5.4a1.9 1.9 0 0 1 3.7.5 1.9 1.9 0 0 1 3.7.7v4.7a6.5 6.5 0 0 1-6.5 6.5H12c-2.2 0-3.6-.8-4.8-2.2l-3.6-4.4a1.9 1.9 0 0 1 2.8-2.5z');
+const HAND_FOLDS = new Path2D('M12 9.6v3.2M15.7 10.1v3');
+function drawHand(x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(2.1, 2.1);
+  ctx.translate(-10, -3.4);
+  ctx.lineWidth = 1.9;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#3a2a5c'; 
+  ctx.fillStyle = '#fff7ea';
+  ctx.fill(HAND);
+  ctx.stroke(HAND);
+  ctx.stroke(HAND_FOLDS);
+  ctx.restore();
+}
+
+
 function drawReadyHint() {
   if (state.phase !== 'ready') return;
   const t = (now - state.phaseAt) / 1000;
@@ -810,10 +829,7 @@ function drawReadyHint() {
   ctx.arc(x, y, 22 + press * 6, 0, Math.PI * 2);
   ctx.fill();
   ctx.shadowBlur = 0;
-  ctx.font = `34px ${EMOJI_FONT}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('\u{1F446}', x + 6, y + 26);
+  drawHand(x, y);
   ctx.restore();
 }
 
@@ -1143,6 +1159,8 @@ function fillSlot(el, found, key, glyph) {
     el.appendChild(im);
   } else el.textContent = glyph;
 }
+
+for (const el of document.querySelectorAll('[data-pic]')) fillSlot(el, true, el.dataset.pic, '');
 const shelfPics = new Map();
 function shelfPic(thing, size, muddy, dirt) {
   const px = Math.max(8, Math.round(size * Math.min(2, DPR)));
@@ -1194,10 +1212,11 @@ function shelfGhost(thing, size, ink) {
   shelfPics.set(key, c);
   return c;
 }
+const dockEl = $('site-dock');
 function drawWallShelf(cart) {
   const l = state.lump;
   if (!l) return;
-  const slots = shelfSlots(W, H, cart.things.length, box());
+  const slots = shelfSlots(W, H, cart.things.length, box(), dockEl.childElementCount > 0);
   if (!slots.length) return;
   const ci = CARTS.indexOf(cart);
   const order = ci === progress.cart ? S.cartOrder(ci, progress.round, progress.seed) : cart.things;
@@ -1447,10 +1466,7 @@ function drawHint() {
   ctx.arc(x, y, 26, 0, Math.PI * 2);
   ctx.fill();
   ctx.shadowBlur = 0;
-  ctx.font = `34px ${EMOJI_FONT}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('\u{1F446}', x + 6, y + 26);
+  drawHand(x, y);
   ctx.restore();
 }
 
@@ -1586,7 +1602,9 @@ function openShelf(cartDone = false) {
     if (!open) {
       const need = document.createElement('span');
       need.className = 'need';
-      need.textContent = `\u{1F48E} ${b.at}`;
+      const gem = document.createElement('i');
+      fillSlot(gem, true, 'things/diamond', '');
+      need.append(gem, String(b.at));
       btn.appendChild(need);
     }
     btn.addEventListener('click', () => {

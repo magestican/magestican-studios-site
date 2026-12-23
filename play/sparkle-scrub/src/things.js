@@ -24,6 +24,7 @@ export const CRITTERS = Object.freeze({
   ladybird: { glyph: '\u{1F41E}', move: 'scuttle', name: critterName('ladybird') },
   snail: { glyph: '\u{1F40C}', move: 'scuttle', name: critterName('snail') },
   
+  
   beetle: { glyph: '\u{1F41C}', move: 'scuttle', name: critterName('beetle') },
   worm: { glyph: '\u{1F994}', move: 'scuttle', name: critterName('worm') },
   frog: { glyph: '\u{1F438}', move: 'hop', name: critterName('frog') },

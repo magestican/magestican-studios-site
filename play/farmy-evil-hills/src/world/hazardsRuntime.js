@@ -41,6 +41,7 @@ import { damage } from '../../../../web-engine/horror/health.js';
 import { say } from '../../../../web-engine/horror/barks.js';
 import { HALL_H } from '../constants.js';
 import { makeLeak, makeWire } from './hazards.js';
+import { makeSteam } from './steam.js';
 import { sfxSheet } from '../audio/sheets.js';
 import { audio } from '../audio/unlock.js';
 import { sparkSfx, creakSfx, breathSfx } from '../audio/synth.js';
@@ -181,9 +182,6 @@ const flameTex = () => radialTex('flame', [
 const hazeTex = () => radialTex('haze', [
   [0, 'rgba(205,215,140,0.85)'], [0.45, 'rgba(175,190,110,0.6)'], [1, 'rgba(140,160,90,0)'],
 ], 128, true);
-const steamTex = () => radialTex('steam', [
-  [0, 'rgba(240,244,246,0.85)'], [0.45, 'rgba(210,218,222,0.5)'], [1, 'rgba(180,190,196,0)'],
-]);
 const arcTex = () => radialTex('arc', [
   [0, 'rgba(255,255,255,1)'], [0.3, 'rgba(200,225,255,0.85)'], [1, 'rgba(120,170,255,0)'],
 ]);
@@ -389,24 +387,9 @@ function buildSteam(ctx, e) {
   vg.add(pipe);
   g.add(vg);
   
-  
-  
-  const mat = spriteMat(steamTex(), 0xe0e6ea, 0, false);
-  const yaw = yawOf(h.dir);
-  const nx = h.vent.nx; const nz = h.vent.nz;
-  const planes = [];
-  for (let k = 0; k < 4; k += 1) {
-    const d = 0.4 + k * 0.78;
-    const x = h.vent.x + nx * d; const z = h.vent.z + nz * d;
-    const a = standing(1.15, 1.35, x, 1.05, z, yaw, mat);
-    const b = standing(h.width * 1.2, 1.35, x, 1.05, z, yaw + Math.PI / 2, mat);
-    planes.push(a, b);
-    g.add(a, b);
-  }
-  const puffMat = spriteMat(steamTex(), 0xe0e6ea, 0, false);
-  const puff = standing(0.6, 0.6, h.vent.x + nx * 0.25, h.vent.y, h.vent.z + nz * 0.25, yaw, puffMat);
-  g.add(puff);
-  e.fx = { mat, planes, puffMat, puff, vent: vg };
+  const cloud = makeSteam({ vent: h.vent, across: h.half * 2, width: h.width });
+  g.add(cloud.mesh);
+  e.fx = { cloud, vent: vg };
 }
 
 function buildOne(ctx, h, seed) {
@@ -540,9 +523,15 @@ function flicker(t, seed) {
   return 0.72 + 0.28 * Math.sin(t * 23 + seed) * Math.sin(t * 7.3 + seed * 2) + 0.12 * Math.sin(t * 41 + seed * 3);
 }
 
+const steamLight = new THREE.Vector3();
+
+
+const strength = (h) => ({ fire: h.s.intensity, gas: h.s.density }[h.kind] ?? 1);
+
 function animate(ctx, rt, e, dt) {
   const f = e.f; const fx = e.fx; const t = rt.t;
   if (!fx) return;
+  if (ctx.look) ctx.look.setHazard(e.id, strength(e.h));
   switch (e.kind) {
     case 'fire': {
       const k = e.h.s.intensity;
@@ -588,15 +577,11 @@ function animate(ctx, rt, e, dt) {
       break;
     }
     case 'steam': {
-      const on = !!(f && f.blast);
-      const k = f ? f.k : 0;
-      const target = on ? 0.58 * (1 - 0.3 * k) : (e.h.s.phase === 'hiss' ? 0.08 : 0);
-      fx.mat.opacity += (target - fx.mat.opacity) * Math.min(1, dt * 14);
-      for (let i = 0; i < fx.planes.length; i += 1) {
-        const sc = on ? 1 + 0.35 * k + 0.08 * Math.sin(t * 17 + i) : 0.6;
-        fx.planes[i].scale.set(sc, sc, 1);
-      }
-      fx.puffMat.opacity = e.h.s.phase === 'hiss' ? 0.35 + 0.15 * Math.sin(t * 30) : (on ? 0.5 : 0);
+      
+      const v = (q) => Math.max(0.92, Math.min(1, q));
+      const lit = ctx.look ? ctx.look.lightAt(steamLight, e.h.x, 1.1, e.h.z) : steamLight.set(1, 1, 1);
+      const mode = f && f.blast ? 'on' : (f && e.h.s.phase === 'hiss' ? 'hiss' : 'off');
+      fx.cloud.step(dt, mode, ctx.camera, [0.96 * v(lit.x), 0.98 * v(lit.y), v(lit.z)]);
       break;
     }
     default: break;

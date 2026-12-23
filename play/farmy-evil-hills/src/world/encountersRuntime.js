@@ -10,8 +10,8 @@
 
 
 
-import { createStage, gateHeld, stepStage } from '../../../../web-engine/horror/encounters.js';
-import { inShot } from '../../../../web-engine/horror/inShot.js';
+import { createStage, gateHeld, holdsBack, stepStage } from '../../../../web-engine/horror/encounters.js';
+import { inShot, walkedOn } from '../../../../web-engine/horror/inShot.js';
 import { DIRECTOR } from '../../../../web-engine/horror/director.js';
 import { OPENING_FIRE } from '../../../../web-engine/horror/gates.js';
 import { progressAt } from '../../../../web-engine/horror/level.js';
@@ -38,11 +38,22 @@ const SIGNS = {
 };
 
 export function buildEncounters(ctx, scenes) {
-  S.rt = { ctx, stage: createStage(scenes), coming: [], tremble: [], was: null, pace: 0 };
+  S.rt = { ctx, stage: createStage(scenes), coming: [], ahead: new Map(), tremble: [], was: null, pace: 0 };
 }
 
 
 export const holeIsStaged = (gate) => !!S.rt && gateHeld(S.rt.stage, gate);
+
+
+export function waitsForTheScreen(ctx, en, dt) {
+  const rt = rtOf(ctx);
+  const a = rt && rt.ahead.get(en.b);
+  if (!a || en.e.phase !== 'telegraph') return false;
+  const p = ctx.player; const g = en.gm.gate;
+  const here = progressAt(ctx.deck, p.x, p.z);
+  if (en.e.k >= 1) a.waited += dt;
+  return holdsBack({ here, p: a.p, dist: Math.hypot(g.x - p.x, g.z - p.z), seen: inShot(ctx.deck, here, g), waited: a.waited });
+}
 
 
 export const sceneRunning = () => !!S.rt && S.rt.stage.t >= 0;
@@ -108,8 +119,9 @@ export function stepEncounters(ctx, dt, wait = false) {
   const p = ctx.player;
   const idle = rt.stage.t < 0;
   const here = progressAt(ctx.deck, p.x, p.z);
-  if (rt.was !== null && dt > 0) {
-    const now = Math.max(0, Math.min(PACE.max, (here - rt.was) / dt));
+  
+  if (rt.was !== null && dt > 0 && here - rt.was <= PACE.max * dt) {
+    const now = Math.max(0, (here - rt.was) / dt);
     rt.pace += (now - rt.pace) * Math.min(1, dt * PACE.settle);
   }
   rt.was = here;
@@ -118,7 +130,7 @@ export function stepEncounters(ctx, dt, wait = false) {
     hold: idle && (wait || notNow(ctx)),
     dists: (gi) => { const g = ctx.gateMeshes[gi].gate; return Math.hypot(g.x - p.x, g.z - p.z); },
     
-    sees: (gi, seconds) => inShot(ctx.deck, here + rt.pace * seconds, ctx.gateMeshes[gi].gate),
+    sees: (gi, seconds) => inShot(ctx.deck, walkedOn(ctx.deck, here, rt.pace * seconds), ctx.gateMeshes[gi].gate),
   });
   rt.stage = r.s;
   
@@ -126,12 +138,17 @@ export function stepEncounters(ctx, dt, wait = false) {
   for (const c of r.cues) {
     if (c.do === 'sign') sign(ctx, rt, c);
     else if (c.do === 'light') startLight(ctx, c.kind, c.seconds);
-    else if (ctx.beginEntrance(c.gi, c.species)) rt.coming.push(ctx.entrances[ctx.entrances.length - 1].b);
+    else if (ctx.beginEntrance(c.gi, c.species)) {
+      const { b } = ctx.entrances[ctx.entrances.length - 1];
+      rt.coming.push(b);
+      if (!c.gap) rt.ahead.set(b, { p: c.p, waited: 0 });
+    }
   }
   
   rt.coming = rt.coming.filter((b) => {
     if (!b.alive) return false;
     if (b.entering) return true;
+    rt.ahead.delete(b);
     b.anim = { ...b.anim, state: 'alert', t: 0 };
     b.lastSeen = { x: p.x, z: p.z };
     return false;

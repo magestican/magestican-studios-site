@@ -386,7 +386,7 @@ export function bakeSurface(positions, normals, fixtures, { visible = null, ambi
         if (c[j] > 0.004) any = true;
       }
     }
-    if (any) parts.push({ f: fi, contrib: c });
+    if (any) parts.push({ f: fi, contrib: c, own: !!f.own });
   }
   return { n, ambient, gain, parts };
 }
@@ -401,10 +401,11 @@ export function combineLight(bake, levels, out, albedo = null, mode = LIGHT_MODE
   const amb = bake.ambient * mode.ambient;
   for (let i = 0; i < n * 3; i += 1) out[i] = amb;
   for (const p of bake.parts) {
-    const k = (levels ? levels[p.f] : 1) * mode.scale;
+    const m = p.own ? LIGHT_MODES.normal : mode;      
+    const k = (levels ? levels[p.f] : 1) * m.scale;
     if (k <= 0) continue;
     const c = p.contrib;
-    const tr = mode.tint[0] * k; const tg = mode.tint[1] * k; const tb = mode.tint[2] * k;
+    const tr = m.tint[0] * k; const tg = m.tint[1] * k; const tb = m.tint[2] * k;
     for (let i = 0; i < n; i += 1) {
       out[i * 3] += c[i * 3] * tr; out[i * 3 + 1] += c[i * 3 + 1] * tg; out[i * 3 + 2] += c[i * 3 + 2] * tb;
     }
@@ -426,7 +427,8 @@ export function sampleLight(x, y, z, fixtures, levels, { ambient = LIGHT.ambient
   const from = [x, y, z]; const to = [0, 0, 0];
   for (let i = 0; i < fixtures.length; i += 1) {
     const f = fixtures[i];
-    const k = (levels ? levels[i] : 1) * mode.scale;
+    const m = f.own ? LIGHT_MODES.normal : mode;
+    const k = (levels ? levels[i] : 1) * m.scale;
     if (!(f.intensity > 0) || k <= 0) continue;
     const dx = f.x - x; const dy = f.y - y; const dz = f.z - z;
     const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -437,7 +439,7 @@ export function sampleLight(x, y, z, fixtures, levels, { ambient = LIGHT.ambient
     const att = 1 / (1 + q * q);
     const w = 1 - (d / range) * (d / range);
     const s = f.intensity * att * w * k * (f.shade ? shadeAt(f, x, y, z) : 1);
-    r += f.colour[0] * s * mode.tint[0]; g += f.colour[1] * s * mode.tint[1]; b += f.colour[2] * s * mode.tint[2];
+    r += f.colour[0] * s * m.tint[0]; g += f.colour[1] * s * m.tint[1]; b += f.colour[2] * s * m.tint[2];
   }
   return [Math.min(gain, r), Math.min(gain, g), Math.min(gain, b)];
 }

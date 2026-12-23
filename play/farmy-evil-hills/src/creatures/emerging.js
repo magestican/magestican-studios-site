@@ -14,9 +14,11 @@ export const walkFace = (vx, vz, nose) => Math.atan2(vx, vz) + Math.PI + nose;
 
 export const DUCT_LOW = 0.54;
 
+const UP_FROM = 0.72;
+
 
 export function squeeze(mesh, gate, k) {
-  const up = gate.kind === 'duct' ? Math.min(1, Math.max(0, (k - 0.6) / 0.4)) : 1;
+  const up = gate.kind === 'duct' ? Math.min(1, Math.max(0, (k - UP_FROM) / (1 - UP_FROM))) : 1;
   const s = up * up * (3 - 2 * up);
   mesh.scale.set(1 - 0.2 * (1 - s), 1 + 0.15 * (1 - s), 1 - (1 - DUCT_LOW) * (1 - s));
 }

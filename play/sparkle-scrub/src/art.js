@@ -5,7 +5,7 @@
 
 
 
-export const ART_VERSION = 'r2';
+export const ART_VERSION = 'r3';
 
 
 
@@ -13,7 +13,14 @@ export const ART_READY = Object.freeze(new Set([
   
   'toy-car', 'rocket', 'dragon-egg', 'crown', 'alarm-clock', 'sailboat', 'diamond', 'kite', 'trumpet', 'train', 'ufo',
   'trophy', 'saxophone',
-].map((id) => `things/${id}`)));
+  
+  'piglet', 'puppy', 'kitten', 'teddy', 'owl', 'turtle', 'penguin', 'duck', 'elephant', 'carousel-horse', 'robot',
+  'dragon-hatch',
+].map((id) => `things/${id}`).concat([
+  
+  'ladybird', 'snail', 'beetle', 'worm', 'frog', 'caterpillar', 'butterfly', 'mouse', 'cricket', 'crab', 'shrimp',
+  'chick', 'lizard', 'fish',
+].map((kind) => `critters/${kind}`))));
 
 export const thingKey = (id) => `things/${id}`;
 export const critterKey = (kind) => `critters/${kind}`;

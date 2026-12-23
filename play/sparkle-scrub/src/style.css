@@ -69,7 +69,7 @@ button {
   min-width: min(78vw, 320px);
   white-space: nowrap;
   min-height: 84px;
-  padding: 10px 36px 16px;
+  padding: 8px 36px 20px; 
   border-image-width: 37px 30px 44px 75px;
   color: #fff;
   font-size: clamp(34px, 10vw, 48px);
@@ -80,7 +80,7 @@ button {
 
 .mid {
   min-height: 56px;
-  padding: 8px 26px 12px;
+  padding: 6px 26px 14px;
   border-image-width: 25px 20px 29px 50px;
   font-size: 20px;
   font-weight: 800;
@@ -107,7 +107,8 @@ button {
   font-size: 20px;
   font-weight: 900;
 }
-.pill .ico { font-size: 20px; line-height: 1; }
+.pill .ico { width: 24px; height: 24px; flex: none; }
+.pill .ico > * { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pill b + .ico { margin-left: 6px; }
 .pill.pop { animation: pop 0.5s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes pop {
@@ -143,7 +144,7 @@ button {
 
 
   #hud #dots {
-    gap: 4px;
+    gap: 9px;
     position: absolute;
     left: 50%;
     top: calc(max(12px, env(safe-area-inset-top)) + 62px);
@@ -155,7 +156,7 @@ button {
 
 #dots {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   pointer-events: none;
 }
 @media (min-width: 600px) {
@@ -278,7 +279,16 @@ body[data-screen="shelf"] #site-dock, #site-dock:empty { display: none; }
   width: min(40vw, 190px);
   object-fit: contain;
 }
+
+
+@media (min-width: 600px) and (max-height: 700px) {
+  #title .hero { display: none; }
+}
 #title .sub {
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: 0;
   font-size: clamp(16px, 4.6vw, 20px);
   white-space: nowrap;
@@ -327,8 +337,11 @@ body[data-screen="shelf"] #site-dock, #site-dock:empty { display: none; }
   
 
 
-  padding: 14px 16px 26px; 
+  padding: 22px 16px 26px; 
 }
+
+
+#shelf-rows .slot { height: clamp(32px, calc((100vh - 628px) / 4), 72px); font-size: clamp(17px, calc((100vh - 628px) / 7), 36px); }
 #shelf-rows { display: flex; flex-direction: column; gap: 8px; } 
 .shelf-body::-webkit-scrollbar { display: none; }
 #shelf .row {
@@ -370,7 +383,8 @@ body[data-screen="shelf"] #site-dock, #site-dock:empty { display: none; }
 #bubble-picks .pick { width: 56px; height: 56px; flex: none; position: relative; box-shadow: none; }
 #bubble-picks .pick canvas { width: 48px; height: 48px; }
 #bubble-picks .pick.worn { border-width: 4px; box-shadow: 0 0 0 3px #ffd23f; }
-#bubble-picks .pick .need { position: absolute; bottom: -2px; left: 0; right: 0; font-size: 12px; color: var(--ink); text-align: center; }
+#bubble-picks .pick .need { position: absolute; bottom: 1px; left: 0; right: 0; font-size: 12px; color: var(--ink); text-align: center; display: flex; align-items: center; justify-content: center; gap: 4px; }
+#bubble-picks .pick .need img { display: block; width: 15px; height: 15px; object-fit: contain; }
 @keyframes wiggle {
   0%, 100% { transform: rotate(0); }
   25% { transform: rotate(-12deg) scale(1.1); }
