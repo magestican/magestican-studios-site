@@ -1204,6 +1204,17 @@ export function createDebug(ctx) {
         near: [...share].filter(([, v]) => v >= 0.04).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([o, v]) => [say(o), +v.toFixed(2)]) };
     },
     
+    what(x, y) {
+      const things = []; ctx.deckGroup.traverseVisible((o) => { if (o.isMesh) things.push(o); });
+      const ray = new THREE.Raycaster(); ctx.camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(x, y), ctx.camera);
+      return ray.intersectObjects(things, false).slice(0, 3).map((h) => {
+        const o = h.object; const m = o.material; const q = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()); const c = o.geometry.attributes.aColor;
+        let from = ''; for (let k = o; k && !from; k = k.parent) from = k.name || k.userData.prop || k.userData.section || '';
+        return { from, type: m.type, map: Object.keys((ctx.kit && ctx.kit.mat) || {}).find((k) => ctx.kit.mat[k] === m) || '', d: +h.distance.toFixed(2),
+          size: [q.x, q.y, q.z].map((v) => +v.toFixed(2)), light: c && h.face ? [0, 1, 2].map((i) => +c.array[h.face.a * 3 + i].toFixed(3)) : null, n: h.face ? h.face.normal.toArray().map((v) => +v.toFixed(1)) : null, side: m.side };
+      });
+    },
+    
     camShift() { return -ctx.camera.projectionMatrix.elements[9]; },
     ceilVis() { let v = 0; for (const c of ctx.ceilingPieces) if (c.visible) v += 1; return { visible: v, total: ctx.ceilingPieces.length }; },
     get director() {

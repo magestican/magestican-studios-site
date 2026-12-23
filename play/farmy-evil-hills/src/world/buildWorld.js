@@ -25,6 +25,7 @@ import {
 } from '../../../../web-engine/horror/acts.js';
 import { gatesFor } from '../../../../web-engine/horror/gates.js';
 import { panelFade } from '../../../../web-engine/horror/doorFade.js';
+import { CRACKED, crackTriangles, tornHole } from '../../../../web-engine/horror/crackedWall.js';
 import { createDirector } from '../../../../web-engine/horror/director.js';
 import { stockBench, recoveredAt } from '../../../../web-engine/horror/workbench.js';
 import { enemyPosts } from '../../../../web-engine/horror/enemyPosts.js';
@@ -884,7 +885,7 @@ if (ctx.isBoss) {
         
         const dg = new THREE.Group();
         dg.position.set(g.x, HALL_H, g.z);
-        const tile = ctx.introPaint(new THREE.BoxGeometry(1.3, 0.06, 1.3).toNonIndexed(), 0x3a3f3b);
+        const tile = new THREE.Mesh(boxGeo(1.3, 0.06, 1.3, 1.3), ctx.kit.mat.ceiling);   
         tile.position.y = -0.03;
         tile.rotation.x = 0.04;   
         dg.add(tile);
@@ -920,19 +921,20 @@ if (ctx.isBoss) {
         
         
         
-        const panel = ctx.introPaint(new THREE.BoxGeometry(1.5, 1.9, 0.05).toNonIndexed(), 0x4b524d);
+        
+        const at = Math.round((g.x + g.z) * 7);
+        const panel = new THREE.Mesh(boxGeo(CRACKED.w, CRACKED.h, 0.05, CRACKED.tile), ctx.kit.mat.wallA);
+        panel.userData.section = 'cracked';   
         panel.position.set(0, 1.0, 0.03); gg.add(panel);
+        const flat = crackTriangles(at); const pts = [];
+        for (let k = 0; k < flat.length; k += 2) pts.push(flat[k], flat[k + 1], 0);
+        const lines = new THREE.BufferGeometry(); lines.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
         const crackG = new THREE.Group();
-        for (const [cx3, cy3, len3, rot3] of [[0, 1.2, 0.9, 0.5], [-0.2, 0.8, 0.7, -0.9], [0.25, 1.5, 0.5, 1.2], [0.1, 0.5, 0.6, -0.3]]) {
-          const ck = new THREE.Mesh(new THREE.PlaneGeometry(len3, 0.025),
-            new THREE.MeshBasicMaterial({ color: 0x120f0c }));
-          ck.position.set(cx3, cy3, 0.062);
-          ck.rotation.z = rot3;
-          crackG.add(ck);
-        }
+        const ck = new THREE.Mesh(lines, new THREE.MeshBasicMaterial({ color: 0x050605, side: THREE.DoubleSide }));
+        ck.position.set(0, 1.0, 0.062); crackG.add(ck);
         gg.add(crackG);
         
-        const burstHole = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.6),
+        const burstHole = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(tornHole(at).map(([hx, hy]) => new THREE.Vector2(hx, hy)))),
           new THREE.MeshBasicMaterial({ color: 0x050807 }));
         burstHole.position.set(0, 0.95, 0.065);
         burstHole.visible = false;

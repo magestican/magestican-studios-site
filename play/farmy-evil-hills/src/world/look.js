@@ -274,7 +274,7 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
     const N = geo.attributes.normal ? transformNormals(geo.attributes.normal.array, o.matrixWorld.elements) : null;
     const textured = !!u.uMap;
     const albedo = textured ? null : Float32Array.from(geo.attributes.aColor.array);
-    const bake = bakeSurface(P, N, fixtures, { visible });
+    const bake = bakeSurface(P, N, fixtures, { visible, bounce: o.userData.section ? null : LIGHT.bounce });
     const s = { mesh: o, attr: geo.attributes.aColor, bake, albedo, fixtures: new Set(bake.parts.map((p) => p.f)) };
     surfaces.push(s);
     vertices += bake.n;

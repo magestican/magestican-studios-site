@@ -415,6 +415,25 @@ export const HOLD = Object.freeze({ x: 0.78, xTall: 0.66, xPair: 0.9, y: 0.8, he
 
 
 
+export const SWING = Object.freeze({
+  x: 0.3,        
+  pad: 0.05,     
+  slack: 0.35,   
+  rate: 9,       
+  settled: 6,    
+});
+
+
+export function aimHidden(level, eye, player, d) {
+  const f = facingOf(player.yaw);
+  const at = clampInsideLevel(level, player, { x: player.x + f.x * d, z: player.z + f.z * d }, SWING.pad, ORBIT.step);
+  return clampInsideLevel(level, eye, at, SWING.pad, ORBIT.step).dist < Math.hypot(at.x - eye.x, at.z - eye.z) - SWING.slack;
+}
+
+
+
+
+
 
 
 
@@ -1776,7 +1795,7 @@ const dist3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 
 
-export function holdHim(shot, player, aspect, xTall = HOLD.xTall) {
+export function holdHim(shot, player, aspect, xTall = HOLD.xTall, corner = 0) {
   const e = shot.eye; let t = shot.target;
   const hx = player.x - e.x; const hz = player.z - e.z; const flat = Math.hypot(hx, hz);
   if (flat < HOLD.minDist) return t;
@@ -1787,7 +1806,7 @@ export function holdHim(shot, player, aspect, xTall = HOLD.xTall) {
   const reach = Math.hypot(t.x - e.x, t.z - e.z);
   let off = wrap(him - view);
   
-  const half = Math.atan((aspect < 1 ? xTall : HOLD.x) * th * aspect);
+  const half = Math.atan(lerp(aspect < 1 ? xTall : HOLD.x, SWING.x, corner) * th * aspect);
   if (Math.abs(off) > half) {
     const a = him - Math.sign(off) * half;
     off = Math.sign(off) * half;
@@ -1876,10 +1895,10 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   const framed = (pl) => (base === 'fixed' ? { ...pl, shift: 0 }
     : signFit(lookFit({ ...pl, ...phoneFit(pl, player, cfg.aspect, band) }, player, cfg.look, cfg.aspect, band),
       player, cfg.sign, cfg.aspect, band, 1 - state.aim));
-  let goal = framed(shot); let tight = false;
+  let goal = framed(shot); let tight = false; let aimEye = null;
   if (state.aim > 1e-4) {
     const a = aimPlacement(level, player, cfg, state, dt);
-    const u = state.aim; tight = a.tight;
+    const u = state.aim; tight = a.tight; aimEye = a.eye;
     goal = {
       eye: { x: lerp(shot.eye.x, a.eye.x, u), y: lerp(shot.eye.y, a.eye.y, u), z: lerp(shot.eye.z, a.eye.z, u) },
       target: { x: lerp(shot.target.x, a.target.x, u), y: lerp(shot.target.y, a.target.y, u), z: lerp(shot.target.z, a.target.z, u) },
@@ -2078,7 +2097,13 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   }
   state.eye.y = eyeHeight(level, cfg, state.eye.y);
   state.hold = approach(state.hold ?? HOLD.xTall, tight ? HOLD.xPair : HOLD.xTall, cfg.rates.target, dt);
-  if (base !== 'fixed') state.target = holdHim(state, player, cfg.aspect, state.hold);   
+  
+  
+  const at = (cfg.aimAt || AIM.at).d;
+  const behind = aiming && aimEye && base !== 'fixed' && !(state.grab > 0.05) && !(state.kill > 0)
+    && aimHidden(level, state.eye, player, at) && !aimHidden(level, aimEye, player, at);
+  state.corner = approach(state.corner || 0, behind ? 1 : 0, SWING.rate, dt);
+  if (base !== 'fixed') state.target = holdHim(state, player, cfg.aspect, state.hold, state.corner);   
   if (dt > 0) stepFrame(state, cfg, dt, base === 'orbit');
   state.mode = goal.mode;
   state.frames += 1;

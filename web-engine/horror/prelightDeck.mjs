@@ -60,6 +60,11 @@ export const LIGHT = Object.freeze({
   radius: 1.5,
   cutoff: 4,
   ambient: 0.08,
+  
+  
+  
+  
+  bounce: Object.freeze({ x: 0.3, z: 0.2, up: 0.25 }),
   gain: 2,
   intensity: Object.freeze({ sodium: 8.0, fluorescent: 7.0, emergency: 12.0 }),
   room: Object.freeze({ radius: 2.2, intensity: 6.0, mount: 0.25 }),
@@ -351,7 +356,7 @@ function boundsOf(P) {
 
 
 
-export function bakeSurface(positions, normals, fixtures, { visible = null, ambient = LIGHT.ambient, gain = LIGHT.gain } = {}) {
+export function bakeSurface(positions, normals, fixtures, { visible = null, ambient = LIGHT.ambient, gain = LIGHT.gain, bounce = null } = {}) {
   const n = positions.length / 3;
   const parts = [];
   const near = fixturesNear(fixtures, boundsOf(positions));
@@ -365,6 +370,14 @@ export function bakeSurface(positions, normals, fixtures, { visible = null, ambi
     const head = f.shade ? gain * 8 : gain;
     const scaled = [{ x: f.x, y: f.y, z: f.z, colour: f.colour, radius: f.radius, intensity: f.intensity / head, cutoff: f.cutoff }];
     const c = prelight(positions, normals, scaled, { ambient: 0, visible, quantise: false });
+    if (bounce && normals) {
+      const all = prelight(positions, null, scaled, { ambient: 0, visible, quantise: false });
+      for (let v = 0; v < n; v += 1) {
+        const nx = normals[v * 3]; const ny = normals[v * 3 + 1]; const nz = normals[v * 3 + 2];
+        const share = nx * nx * bounce.x + ny * ny * bounce.up + nz * nz * bounce.z;
+        for (let j = v * 3; j < v * 3 + 3; j += 1) c[j] = Math.max(c[j], all[j] * share);
+      }
+    }
     let any = false;
     for (let v = 0; v < n; v += 1) {
       const k = f.shade ? head * shadeAt(f, positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]) : head;
