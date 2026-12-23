@@ -1,0 +1,469 @@
+{
+ "farmBed": {
+  "idea": "a small henhouse at breakfast under a sealed dome, contented hens murmuring close by, soft air",
+  "seed": 35201,
+  "licences": [
+   "CC0-1.0",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "farmBed_01.m4a",
+    "lufs": -20.01,
+    "true_peak_db": -7.13,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/AMBBird_Henhouse (ID 0282)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "9633cad6617c2b3553ddb6cf5e5529f4d3436d055b29c1d3621c96889f066b6e"
+     }
+    ]
+   }
+  ]
+ },
+ "hens": {
+  "idea": "one hen close to you answers the man who feeds her",
+  "seed": 35202,
+  "licences": [
+   "CC0-1.0",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "hens_01.m4a",
+    "lufs": -17.0,
+    "true_peak_db": -6.96,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/ANMLFarm_Hens lays (ID 0978)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "a509ff1131540b79215defa13d8083b3978688c74b823b8884d999a84090672b"
+     }
+    ]
+   }
+  ]
+ },
+ "hensAgain": {
+  "idea": "another hen, further along the trough, has an opinion about Earth",
+  "seed": 35214,
+  "licences": [
+   "CC0-1.0",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "hensAgain_01.m4a",
+    "lufs": -18.0,
+    "true_peak_db": -6.71,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/ANMLFarm_Hens lays (ID 0978)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "a509ff1131540b79215defa13d8083b3978688c74b823b8884d999a84090672b"
+     }
+    ]
+   }
+  ]
+ },
+ "feed": {
+  "idea": "a handful of grain thrown across dry ground, pattering down and rolling out",
+  "seed": 35203,
+  "licences": [
+   "CC0-1.0",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "feed_01.m4a",
+    "lufs": -18.99,
+    "true_peak_db": -3.01,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/FEETHmn_Step on gravel (ID 0085)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "94a10474d1a2693ffaa43bfdf4e752b5e72d7debb40d2174b53633b496f7e469"
+     }
+    ]
+   },
+   {
+    "file": "feed_02.m4a",
+    "lufs": -19.01,
+    "true_peak_db": -2.78,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/FEETHmn_Step on gravel (ID 0085)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "94a10474d1a2693ffaa43bfdf4e752b5e72d7debb40d2174b53633b496f7e469"
+     }
+    ]
+   }
+  ]
+ },
+ "phone": {
+  "idea": "an old telephone on the radio post rings twice in the quiet, close and unwelcome, and is picked up",
+  "seed": 35204,
+  "licences": [
+   "CC0-1.0",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "phone_01.m4a",
+    "lufs": -19.01,
+    "true_peak_db": -10.61,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/COMTelph_Fixed telephone ring 3 (ID 0252)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "3251cc7c2e34100305c5e81aa9fa4d8f82558d7251237a83da3694f3e765fb21"
+     },
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/COMTelph_Fixed telephone ring 3 (ID 0252)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "3251cc7c2e34100305c5e81aa9fa4d8f82558d7251237a83da3694f3e765fb21"
+     }
+    ]
+   }
+  ]
+ },
+ "lineOpen": {
+  "idea": "he lifts the handset, a relay clunks, and head office is a long way off behind the hiss of an open radio line",
+  "seed": 35205,
+  "licences": [
+   "CC0-1.0",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "lineOpen_01.m4a",
+    "lufs": -23.99,
+    "true_peak_db": -5.49,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/COMRadio_Radio interference 1 (ID 2510)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "8191dffc9a0e2377b08a3d43c4aa87167f94ca046a67e3a41d6612253616094e"
+     },
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/COMRadio_Radio interference 1 (ID 2510)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "8191dffc9a0e2377b08a3d43c4aa87167f94ca046a67e3a41d6612253616094e"
+     }
+    ]
+   }
+  ]
+ },
+ "lineDrop": {
+  "idea": "head office hangs up on him, a click and the line goes dead",
+  "seed": 35206,
+  "licences": [
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "lineDrop_01.m4a",
+    "lufs": -18.99,
+    "true_peak_db": -3.21,
+    "sources": []
+   }
+  ]
+ },
+ "liftoff": {
+  "idea": "a hatch slams, an old rocket engine coughs, catches and climbs away with a tonne of roar under it",
+  "seed": 35207,
+  "licences": [
+   "CC0-1.0",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "liftoff_01.m4a",
+    "lufs": -13.99,
+    "true_peak_db": -3.2,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/METLCrsh_Falling sheet steel bar 1 (ID 1771)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "4b5880d2e389fe531441d20585f9310d97cd8fb8b997d6ce22eb99ad1a8fbdc2"
+     },
+     {
+      "library": "kenney-scifi",
+      "file": "audio/spaceEngineLarge_000.ogg",
+      "licence": "CC0-1.0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://kenney.nl/assets/sci-fi-sounds",
+      "sha256": "885aeda16116b715be5e8fd03d0d77959761015e1ca5823fd3b53d4fd965107f"
+     }
+    ]
+   }
+  ]
+ },
+ "cabin": {
+  "idea": "the muffled inside of a small worn spaceship, a low engine through the hull, air in a vent, nobody else aboard",
+  "seed": 35208,
+  "licences": [
+   "Sonniss-GDC-RF",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "cabin_01.m4a",
+    "lufs": -20.01,
+    "true_peak_db": -6.82,
+    "sources": [
+     {
+      "library": "sonniss26-scifi-drones",
+      "file": "audio/Roomtone Space Ship Interior Muted.wav",
+      "licence": "Sonniss-GDC-RF",
+      "licence_url": "https://sonniss.com/gdc-bundle-license/",
+      "source_url": "https://gdc.sonniss.com/",
+      "sha256": "e411e41ebefcf418622ce5e8d0ca4a5397a70d5e02784a086cc3559038365582"
+     },
+     {
+      "library": "sonniss26-strange-ambient-loops",
+      "file": "audio/DSGNSynth_Scifi Loop Ship Reactor Synth Layer Layered Saw Buzz_ESM_SGA3.wav",
+      "licence": "Sonniss-GDC-RF",
+      "licence_url": "https://sonniss.com/gdc-bundle-license/",
+      "source_url": "https://gdc.sonniss.com/",
+      "sha256": "9899e4bb561b6f3b44557a27655da56d9ec911192009700e583906547b5ade84"
+     }
+    ]
+   }
+  ]
+ },
+ "hail": {
+  "idea": "a mission-control beep as he keys the microphone, small and correct",
+  "seed": 35209,
+  "licences": [
+   "CC0-1.0",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "hail_01.m4a",
+    "lufs": -20.0,
+    "true_peak_db": -18.59,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/COMTran_Aerospace beep 1 (ID 2380)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "38d909acaa8112488cfcf20a6e6de7d8fcdd0befc55405990bb7f9720be63510"
+     }
+    ]
+   }
+  ]
+ },
+ "deadAir": {
+  "idea": "the channel opens on nothing, torn radio static that rises like it might be a voice, and is not",
+  "seed": 35210,
+  "licences": [
+   "CC0-1.0",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "deadAir_01.m4a",
+    "lufs": -19.99,
+    "true_peak_db": -6.81,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/COMRadio_Radio interference 3 (ID 2512)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "b46fd35a214e790f6a02f2d7a8a6dee890fe7f59ad49b58fe6a17dfbab24a00c"
+     }
+    ]
+   },
+   {
+    "file": "deadAir_02.m4a",
+    "lufs": -20.0,
+    "true_peak_db": -6.93,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/COMRadio_Radio interference 3 (ID 2512)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "b46fd35a214e790f6a02f2d7a8a6dee890fe7f59ad49b58fe6a17dfbab24a00c"
+     }
+    ]
+   }
+  ]
+ },
+ "fall": {
+  "idea": "a ship falling out of the sky, the cockpit alarm blaring, wind tearing at the hull and rising to a scream",
+  "seed": 35211,
+  "licences": [
+   "CC0-1.0",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "fall_01.m4a",
+    "lufs": -14.01,
+    "true_peak_db": -3.64,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/ALRMElec_Evacuation alarm 1 (ID 3411)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "3a8c3fe868f2b0ca438148deeadc82a13fafdfe00b056d75dc554d214dac307f"
+     },
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/WIND_Strong wind 1 (ID 0146)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "1b9d7bcfe11845a3290e623bc88cc681324b0b6a054626f63cdb15d847486d47"
+     }
+    ]
+   }
+  ]
+ },
+ "impact": {
+  "idea": "the ship hits the ground, one enormous dead blow, steel tearing, and the wreckage raining back down",
+  "seed": 35212,
+  "licences": [
+   "CC0-1.0",
+   "Sonniss-GDC-RF",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "impact_01.m4a",
+    "lufs": -12.01,
+    "true_peak_db": -2.36,
+    "sources": [
+     {
+      "library": "sonniss26-trailer-booms-2",
+      "file": "audio/EffectiveTrailer_Booms_Vol2_075.wav",
+      "licence": "Sonniss-GDC-RF",
+      "licence_url": "https://sonniss.com/gdc-bundle-license/",
+      "source_url": "https://gdc.sonniss.com/",
+      "sha256": "c25fe59d7b6cec9c8b14d9ccd774ef11ff43d80a48c07624e5d3e33437fd0850"
+     },
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/METLCrsh_Falling sheet steel bar 1 (ID 1771)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "4b5880d2e389fe531441d20585f9310d97cd8fb8b997d6ce22eb99ad1a8fbdc2"
+     },
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/DOORCreak_Grinding metal gate 1 (ID 0303)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "b9fb41205391d5944946ff25684a985471a1246de45959ae19e5025edc1813f9"
+     },
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/METLCrsh_Falling sheet steel bar 1 (ID 1771)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "4b5880d2e389fe531441d20585f9310d97cd8fb8b997d6ce22eb99ad1a8fbdc2"
+     },
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/METLCrsh_Falling sheet steel bar 1 (ID 1771)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "4b5880d2e389fe531441d20585f9310d97cd8fb8b997d6ce22eb99ad1a8fbdc2"
+     }
+    ]
+   }
+  ]
+ },
+ "wreck": {
+  "idea": "a smoking wreck settles in a foreign wind, a torn cable spits, the hull groans once and hot metal ticks as it cools",
+  "seed": 35213,
+  "licences": [
+   "CC0-1.0",
+   "original-synthesis"
+  ],
+  "takes": [
+   {
+    "file": "wreck_01.m4a",
+    "lufs": -20.99,
+    "true_peak_db": -9.88,
+    "sources": [
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/WIND_Strong wind 1 (ID 0146)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "1b9d7bcfe11845a3290e623bc88cc681324b0b6a054626f63cdb15d847486d47"
+     },
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/ELECArc_Long welding 1 (ID 0950)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "101bed6dfb9ddaab2d85ddc10e9b492090d077f11940d7777d063796b1f06e46"
+     },
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/DOORCreak_Grinding metal gate 1 (ID 0303)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "b9fb41205391d5944946ff25684a985471a1246de45959ae19e5025edc1813f9"
+     },
+     {
+      "library": "bigsoundbank-cc0-farmy-evil-hills",
+      "file": "audio/ELECArc_Long welding 1 (ID 0950)_BigSoundBank.com.wav",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://bigsoundbank.com/",
+      "sha256": "101bed6dfb9ddaab2d85ddc10e9b492090d077f11940d7777d063796b1f06e46"
+     }
+    ]
+   }
+  ]
+ }
+}

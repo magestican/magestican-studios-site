@@ -27,6 +27,7 @@ import { flashScale, shakeScale, struggleMode } from '../../../web-engine/horror
 import { gunSfx, sfxSheet, voxSheet } from './audio/sheets.js';
 import { rockSfx } from './audio/rockSfx.js';
 import { introMusic } from './audio/introMusic.js';
+import { introSfx } from './audio/introSfx.js';
 import { hideDrawsPlayer, hideProtects } from '../../../web-engine/horror/hideout.js';
 import { INTRO_SHOTS } from '../../../web-engine/horror/intro.js';
 import { isDanger } from '../../../web-engine/horror/injury.js';
@@ -343,6 +344,7 @@ export function createDebug(ctx) {
     },
     
     get introMusic() { const m = introMusic; return { ready: m.ready, playing: m.playing, at: m.at, starts: m.starts, failure: m.failure }; },
+    get introSfx() { return { ready: introSfx.ready, failure: introSfx.failure, played: introSfx.played }; },
     
     get rockSfx() { return { ready: rockSfx.ready, failure: rockSfx.failure, byEffect: rockSfx.byEffect }; },
     

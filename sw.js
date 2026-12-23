@@ -28,7 +28,7 @@
 
 
 
-const BUILD = '231f6d73-20261223T005556Z';
+const BUILD = 'a6cdbcab-20261223T012243Z';
 const CACHE = `magestican-${BUILD}`;
 
 

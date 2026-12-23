@@ -2882,7 +2882,6 @@ export function boot(canvas, hud) {
   let introCapUntil = 0;
   let introActs = null;
   let introRefs = null;
-  let introBed = null;
   let introDrop = 0;
   
   
@@ -3424,63 +3423,6 @@ export function boot(canvas, hud) {
     return { stage, refs };
   }
 
-  function introStatic() {
-    const ctx = audio.ensure();
-    if (!ctx || !audio.running) return;
-    const dur = 1.1;
-    const buf = ctx.createBuffer(1, Math.floor(dur * ctx.sampleRate), ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i += 1) d[i] = (Math.random() * 2 - 1);
-    const src = ctx.createBufferSource(); src.buffer = buf;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1150; bp.Q.value = 0.8;
-    const g = ctx.createGain();
-    const t0 = ctx.currentTime + 0.02;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.34, t0 + 0.09);
-    g.gain.setValueAtTime(0.34, t0 + dur - 0.15);
-    g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(bp); bp.connect(g); g.connect(introSfx.dest());
-    src.start(t0); src.stop(t0 + dur + 0.02);
-  }
-
-  
-  
-  
-  function introHiss() {
-    const ctx = audio.ensure();
-    if (!ctx || !audio.running) return;
-    const dur = 1.7;
-    const buf = ctx.createBuffer(1, Math.floor(dur * ctx.sampleRate), ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i += 1) d[i] = Math.random() * 2 - 1;
-    const src = ctx.createBufferSource(); src.buffer = buf;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 720;
-    const g = ctx.createGain();
-    const t0 = ctx.currentTime + 0.02;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.42, t0 + 0.35);
-    g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(lp); lp.connect(g); g.connect(introSfx.dest());
-    src.start(t0); src.stop(t0 + dur + 0.02);
-  }
-
-  
-  
-  function introBlip() {
-    const ctx = audio.ensure();
-    if (!ctx || !audio.running) return;
-    const t0 = ctx.currentTime + 0.02;
-    for (const [at, f] of [[0, 880], [0.11, 990]]) {
-      const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t0 + at);
-      g.gain.linearRampToValueAtTime(0.22, t0 + at + 0.012);
-      g.gain.linearRampToValueAtTime(0.0001, t0 + at + 0.07);
-      o.connect(g); g.connect(introSfx.dest());
-      o.start(t0 + at); o.stop(t0 + at + 0.09);
-    }
-  }
-
   function introCaption(text, cls, seconds) {
     const el = document.getElementById('vox');
     if (!el) return;
@@ -3505,10 +3447,7 @@ export function boot(canvas, hud) {
       introCaption(e.text, '', dur + 0.7);
       if (introActs) introActs.talk = 0;
     } else if (e.kind === 'sfx') {
-      if (e.effect === 'static') introStatic();
-      else if (e.effect === 'hiss') introHiss();
-      else if (e.effect === 'blip') introBlip();
-      else sfxSheet.play(e.effect, { gain: e.gain ?? 1, rate: e.rate ?? 1, dest: introSfx.dest() });
+      introSfx.play(e.effect, { gain: e.gain ?? 1 });
     } else if (e.kind === 'act') {
       if (e.act === 'walk') introActs.walking = 0;
       else if (e.act === 'feed') introActs.feed = 0;
@@ -3519,7 +3458,6 @@ export function boot(canvas, hud) {
       else if (e.act === 'shake') introActs.shake = 1;
       else if (e.act === 'impact') {
         introActs.impact = 0.4;
-        introBed = null;
         introSfx.cut();   
       }
       else if (e.act === 'rise') introActs.rise = 0;
@@ -3548,13 +3486,7 @@ export function boot(canvas, hud) {
       }
       if (e.shotId === 'transit' || e.shotId === 'crash') xRig.visible = false;
       if (e.shotId === 'transit') introSfx.cut(0.12);   
-      if (e.shotId === 'transit' && !introBed) {
-        
-        
-        
-        const h = sfxSheet.play('liftLoop', { loop: true, rate: 0.5, gain: 0.14, dest: introSfx.dest() });
-        if (h && h.stop) introBed = h;
-      }
+      if (e.shotId === 'crash') introSfx.cut(0.05);     
     }
   }
 
@@ -3562,6 +3494,7 @@ export function boot(canvas, hud) {
     introOnDone = onDone || null;
     intro = createIntro();
     introMusic.begin();
+    introSfx.begin();
     introActs = {
       walking: -1, ignite: -1, shake: 0, impact: 0, rise: -1, walkDist: 0,
       feed: -1, toRadio: -1, step: -1, talk: -1,
@@ -3621,7 +3554,7 @@ export function boot(canvas, hud) {
     }
     introStage = null; introRefs = null; introActs = null;
     introMusic.finish();
-    introSfx.cut(0.6); introBed = null;
+    introSfx.cut(0.6);
     xRig.rotation.x = 0;
     xRig.position.y = 0;
     neck.position.z = neckHomeZ;
@@ -9277,7 +9210,7 @@ function start() {
   try {
     const api = boot($('game'), hud);
     
-    if (!(api.progress && api.progress() || {}).seenIntro) introMusic.load();
+    if (!(api.progress && api.progress() || {}).seenIntro) { introMusic.load(); introSfx.load(); }
     window.__feh = api;
     if (api) {
       let started = false;
