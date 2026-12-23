@@ -38,6 +38,26 @@ export const SWAYERS = Object.freeze({
 
 
 
+export const HANGING = Object.freeze({
+  near: 1.2,
+  heatLamp: { r: 0.2, reach: 0.72 },
+  meatHook: { r: 0.08, reach: 1.12 },
+  hangingCarcass: { r: 0.28, reach: 2.62 },
+  cableBundle: { r: 0.5, reach: 0.3 },
+  hangingChain: { r: 0.08, reach: 0.6 },
+  feedBucket: { r: 0.18, reach: 0.5 },
+});
+export function hangFade(name, x, z, roof) {
+  const { r, reach } = HANGING[name];
+  return { circles: [{ x, z, r }], h: roof, base: roof - reach, near: HANGING.near };
+}
+
+
+
+
+
+
+
 
 
 export function hangersAlong(runs, { archetype, seed = 1, width = 3.2, step = 4.2 } = {}) {

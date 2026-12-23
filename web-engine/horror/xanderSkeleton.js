@@ -156,7 +156,7 @@ export function bindSkeleton(mesh, J, rest) {
   const hands = !mesh.fist ? [] : mesh.parts.filter((p) => /^hand/.test(p.name)).map((p) => {
     const at = base[BONE[p.name.slice(0, 5)]]; const a = p.start * 3; const b = a + p.count * 3;
     return {
-      a, open: offA.slice(a, b), shut: mesh.fist.positions.slice(a, b).map((v, k) => v - at[k % 3]),
+      a, side: Number(p.name[4]), grip: 0, open: offA.slice(a, b), shut: mesh.fist.positions.slice(a, b).map((v, k) => v - at[k % 3]),
       openN: mesh.normals.slice(a, b), shutN: mesh.fist.normals.slice(a, b),
     };
   });
@@ -167,7 +167,7 @@ export function bindSkeleton(mesh, J, rest) {
   ));
   const legBind = (from, to) => [0, 1].map((i) => inv(fromAxes(sub(J[to][i], J[from][i]), X)));
   return {
-    hands, grip: 0,
+    hands,
     n, boneA, boneB, share, offA, offB, normals: Float32Array.from(mesh.normals), base, J, rest,
     scale: legOf(J.hip[0], J.knee[0], J.ankle[0]) / legOf(rest['thigh.L'], rest['shin.L'], rest['foot.L']),
     armTurn: lineUp('shoulder', 'elbow', 'upper_arm', 'forearm'), foreTurn: lineUp('elbow', 'wrist', 'forearm', 'hand'),
@@ -254,10 +254,12 @@ export function palmOf(S, i) {
 export const wristOf = (S, i) => carriedBy(S, BONE.foreArm0 + i, S.J.wrist[i]);
 
 
-export function gripBody(S, u) {
-  if (Math.abs(u - S.grip) < 0.004) return;
-  S.grip = u;
+export function gripBody(S, to) {
+  const both = Array.isArray(to) ? to : [to, to];
   for (const h of S.hands) {
+    const u = both[h.side];
+    if (Math.abs(u - h.grip) < 0.004) continue;
+    h.grip = u;
     for (let k = 0; k < h.open.length; k += 1) {
       const v = h.open[k] + (h.shut[k] - h.open[k]) * u;
       S.offA[h.a + k] = v; S.offB[h.a + k] = v; S.normals[h.a + k] = h.openN[k] + (h.shutN[k] - h.openN[k]) * u;

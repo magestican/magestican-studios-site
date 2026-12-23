@@ -44,8 +44,12 @@ function h(seed, a) {
   return s - Math.floor(s);
 }
 
-export function createDirector(seed, act, gateCount) {
-  const budget = DIRECTOR.budgetByAct[Math.min(3, Math.max(1, act))] || 2;
+
+
+export const budgetOf = (act) => DIRECTOR.budgetByAct[Math.min(3, Math.max(1, act))] || 2;
+
+export function createDirector(seed, act, gateCount, spend = budgetOf(act)) {
+  const budget = spend;
   
   
   

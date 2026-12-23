@@ -7,9 +7,10 @@
 
 import * as THREE from 'three';
 import { bindSkeleton, jointsOf, anklesOf, solveBody, drawBody, gripBody, palmOf, carriedBy, BONE } from '../../../../web-engine/horror/xanderSkeleton.js';
-import { openClip } from '../../../../web-engine/horror/xanderPose.js';
+import { emptyPose, openClip, sampleShot } from '../../../../web-engine/horror/xanderPose.js';
 import { createMover } from '../../../../web-engine/horror/xanderMover.js';
 import { MOVES, REST } from '../../../../web-engine/horror/anim/xanderMoves.js';
+import { FILM_CLIPS } from '../../../../web-engine/horror/anim/xanderFilm.js';
 import { humanise, XANDER_SPANS } from '../../../../web-engine/horror/xanderRig.js';
 import { solve } from '../../../../web-engine/ps1/animeRig.mjs';
 import { standPose } from '../../../../web-engine/horror/gait.js';
@@ -17,6 +18,8 @@ import { standPose } from '../../../../web-engine/horror/gait.js';
 
 export const LIVE_CLIPS = Object.freeze(new Set(['idle', 'walk', 'walkaim', 'sprint', 'shuffle', 'stepoff', 'aim', 'fire']));
 export const FADE = 0.14;
+
+export const FILM_FADE = 0.34;
 
 export const bindPose = () => ({ ...standPose(0), twist: 0 });
 
@@ -45,10 +48,12 @@ export function createLiveBody(bake, headMid) {
   const from = { pos: posA.array.slice(), nor: norA.array.slice(), at: new THREE.Vector3().copy(headMid), turn: new THREE.Quaternion() };
   const head = { at: new THREE.Vector3().copy(headMid), turn: new THREE.Quaternion() };
   const mid = [headMid.x, headMid.y, headMid.z];
-  let source = null; let shown = null; let fade = FADE; let share = 1;
+  let source = null; let shown = null; let span = FADE; let fade = FADE; let share = 1;
+  const film = Object.fromEntries(Object.entries(FILM_CLIPS).map(([k, v]) => [k, openClip(v)])); const acted = emptyPose(); let left = null;
 
-  const change = (to) => {
+  const change = (to, over = FADE) => {
     if (source === to) return;
+    span = over; fade = span;
     if (source !== null) {
       from.pos.set(posA.array); from.nor.set(norA.array); from.at.copy(head.at); from.turn.copy(head.turn); fade = 0;
     }
@@ -56,8 +61,8 @@ export function createLiveBody(bake, headMid) {
   };
   const blend = (dt) => {
     share = 1;
-    if (fade >= FADE) return;
-    fade += dt; const u = Math.min(1, fade / FADE); const k = u * u * (3 - 2 * u); share = k;
+    if (fade >= span) return;
+    fade += dt; const u = Math.min(1, fade / span); const k = u * u * (3 - 2 * u); share = k;
     const p = posA.array; const n = norA.array;
     for (let i = 0; i < p.length; i += 1) { p[i] = from.pos[i] + (p[i] - from.pos[i]) * k; n[i] = from.nor[i] + (n[i] - from.nor[i]) * k; }
   };
@@ -71,8 +76,8 @@ export function createLiveBody(bake, headMid) {
     
     move(dt, o) {
       if (source !== 'live') mover.reset();
-      change('live'); shown = null;
-      const m = mover.update(dt, o);
+      change('live', left ? FILM_FADE : FADE); shown = null;
+      const m = mover.update(dt, left ? { ...o, from: left } : o); left = null;
       solveBody(S, m.pose, { ankles: m.ankles, footTurn: m.footTurn, look: o.look || 0, kick: o.kick || 0 });
       gripBody(S, GRIP.slack + (GRIP.held - GRIP.slack) * m.aim);
       drawBody(S, posA.array, norA.array);
@@ -84,9 +89,25 @@ export function createLiveBody(bake, headMid) {
       };
     },
     
+
+
+
+    play(dt, name, seconds, grip) {
+      change(`film ${name}`, FILM_FADE); shown = null;
+      const P = sampleShot(film[name], seconds, acted);
+      left = anklesOf(S, P);
+      solveBody(S, P); gripBody(S, grip); drawBody(S, posA.array, norA.array);
+      head.at.fromArray(carriedBy(S, BONE.head, mid)); head.turn.fromArray(S.turn[BONE.head]);
+      blend(dt); upload();
+      return [palmOf(S, 0), palmOf(S, 1)];
+    },
+    
+    cut() { source = null; left = null; fade = span; mover.reset(); },
+    
     show(dt, baked, cut) {
-      if (cut) { source = 'baked'; fade = FADE; } else change('baked');
-      if (shown !== baked || fade < FADE) {
+      left = null;
+      if (cut) { source = 'baked'; fade = span; } else change('baked');
+      if (shown !== baked || fade < span) {
         posA.array.set(baked.attributes.position.array); norA.array.set(baked.attributes.normal.array); shown = baked;
         blend(dt); upload();
       } else share = 1;

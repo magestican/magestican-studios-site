@@ -58,7 +58,6 @@ export const ACTS = Object.freeze([
     
     
     
-    packAfterOpening: true,
     opening: {
       
       

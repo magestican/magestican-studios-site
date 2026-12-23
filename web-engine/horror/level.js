@@ -458,6 +458,16 @@ const inRect = (r, x, z, pad) => x >= r.x0 + pad && x <= r.x1 - pad
 
 const BAY_MOUTH = Object.freeze({ reach: 1.6 });
 
+
+
+
+
+export function innerCorner(runs, i, first, last, nx, nz) {
+  const way = (r) => { const m = Math.hypot(r.x1 - r.x0, r.z1 - r.z0) || 1; return { x: (r.x1 - r.x0) / m, z: (r.z1 - r.z0) / m }; };
+  const from = first && i > 0 ? way(runs[i - 1]) : null; const to = last && i < runs.length - 1 ? way(runs[i + 1]) : null;
+  return !!(from && -(from.x * nx + from.z * nz) > 0.5) || !!(to && to.x * nx + to.z * nz > 0.5);
+}
+
 export function insideLevel(level, x, z, pad = 0.4) {
   for (const run of level.runs) if (inRect(runRect(run), x, z, pad)) return true;
   

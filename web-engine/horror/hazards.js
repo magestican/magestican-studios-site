@@ -72,8 +72,9 @@ export const HAZARD = Object.freeze({
   minFromCorner: 1.7,       
   minFromGate: 3,
   minFromOpening: 8,
+  fireFromScene: 1.5,       
   spacing: 12,
-  attempts: 80,
+  attempts: 400,            
   playerPad: 0.4,
   fire: {
     length: 3.0,          
@@ -333,13 +334,22 @@ export function hazardBlockers(h) {
 
 
 
-export function placeHazards(plan, level, seed = plan.seed) {
+
+
+
+
+
+
+
+export function placeHazards(plan, level, seed = plan.seed, claims = { stretches: [], holes: [] }) {
   if (isBossDeck(level)) return [];
   const act = actFor(level);
   const arch = archetypeFor(level);
   const count = HAZARD.countByAct[Math.min(3, Math.max(1, act))] || 1;
   const r = seededRng(seed * 15485863 + level * 4099 + 17);
-  const kinds = shuffle(arch.hazards, r).slice(0, count);
+  
+  
+  const kinds = shuffle(arch.hazards, r).slice(0, count).sort((a, b) => (b === 'fire') - (a === 'fire'));
 
   const gates = gatesFor(plan, seed, { act });
   const opening = openingGate(plan, level, seed);
@@ -364,6 +374,10 @@ export function placeHazards(plan, level, seed = plan.seed) {
     for (const b of bays) if (distToRect(b, h.x, h.z) < HAZARD.minFromBay + ext) return false;
     if (opening && Math.hypot(h.x - opening.x, h.z - opening.z) < HAZARD.minFromOpening) return false;
     for (const o of placed) if (Math.abs(o.progress - h.progress) < HAZARD.spacing) return false;
+    if (h.kind === 'fire') {
+      const clear = ext + HAZARD.fireFromScene;
+      if (claims.stretches.some(([lo, hi]) => h.progress > lo - clear && h.progress < hi + clear)) return false;
+    }
     
     
     
@@ -373,7 +387,7 @@ export function placeHazards(plan, level, seed = plan.seed) {
     
     
     const wallParts = wallPartsOf(h);
-    for (const g of gates) {
+    for (const g of [...gates, ...claims.holes]) {
       for (const w of wallParts) if (Math.hypot(w.x - g.x, w.z - g.z) < HAZARD.minFromGate) return false;
     }
     

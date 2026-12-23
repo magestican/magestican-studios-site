@@ -654,7 +654,11 @@ export function lookFit(placement, player, look, aspect, band) {
   const f = { x: placement.target.x - placement.eye.x, z: placement.target.z - placement.eye.z };
   const m = Math.hypot(f.x, f.z) || 1;
   const w = lookWeight(player, look, { x: f.x / m, z: f.z / m });
-  if (!(w > 0)) return placement;
+  return w > 0 ? openFor(placement, player, look, () => w, aspect, band) : placement;
+}
+
+
+function openFor(placement, player, look, weigh, aspect, band) {
   const at = (x, y, z) => projectPoint(placement, { x, y, z }, aspect);
   const high = at(look.x, look.top, look.z);
   const ceil = 1 - 2 * LOOK.topRoom;
@@ -674,7 +678,24 @@ export function lookFit(placement, player, look, aspect, band) {
   const t1 = clamp(t0 * ((high.y - low) / (ceil - floor)), t0, Math.max(t0, Math.tan((PHONE.fovMax * DEG) / 2)));
   const k = t0 / t1;
   const shift = Math.min(ceil - (high.y - s0) * k, s0);
+  const w = weigh(k, high);
   return { ...placement, fov: lerp(placement.fov, (2 * Math.atan(t1)) / DEG, w), shift: lerp(s0, shift, w) };
+}
+
+
+
+
+
+
+
+export const SIGN = Object.freeze({ near: 2, full: 3.5, far: 9, gone: 12, edge: 1.1, fade: 0.3 });
+
+export function signFit(placement, player, sign, aspect, band, share = 1) {
+  if (!sign || !Number.isFinite(sign.top) || !(share > 0)) return placement;
+  return openFor(placement, player, sign, (k, at) => share
+    * clamp((at.depth - SIGN.near) / (SIGN.full - SIGN.near), 0, 1)
+    * clamp((SIGN.gone - at.depth) / (SIGN.gone - SIGN.far), 0, 1)
+    * clamp((SIGN.edge - Math.abs(at.x) * k) / SIGN.fade, 0, 1), aspect, band);
 }
 
 
@@ -1852,8 +1873,9 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   
   
   const band = Number.isFinite(cfg.touchBand) ? cfg.touchBand : (cfg.mobile ? PHONE.band : PHONE.bandNoTouch);
-  const framed = (pl) => (base === 'fixed' ? { ...pl, shift: 0 } 
-    : lookFit({ ...pl, ...phoneFit(pl, player, cfg.aspect, band) }, player, cfg.look, cfg.aspect, band));
+  const framed = (pl) => (base === 'fixed' ? { ...pl, shift: 0 }
+    : signFit(lookFit({ ...pl, ...phoneFit(pl, player, cfg.aspect, band) }, player, cfg.look, cfg.aspect, band),
+      player, cfg.sign, cfg.aspect, band, 1 - state.aim));
   let goal = framed(shot); let tight = false;
   if (state.aim > 1e-4) {
     const a = aimPlacement(level, player, cfg, state, dt);

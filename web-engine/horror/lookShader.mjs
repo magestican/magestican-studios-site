@@ -104,6 +104,8 @@ export const INJECT = Object.freeze({
     'uniform float uFogFar;',
     'uniform float uPrelit;',
     'uniform vec3 uLocal;',
+    'uniform vec3 uRim;',
+    'varying vec3 vRim;',
   ],
   
   
@@ -112,6 +114,13 @@ export const INJECT = Object.freeze({
   fog: '  vFog = clamp((clip.w - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);',
   fold: '  vColor = aColor * (vShade + uPrelit) * uLocal;',
   shadeOne: '  vShade = 1.0;',
+  
+  
+  
+  
+  rim: '  vRim = uRim * pow(1.0 - abs(dot(n, normalize((modelViewMatrix * vec4(position, 1.0)).xyz))), 1.5) * (0.4 + 0.6 * max(0.0, wn.y));',
+  rimDecl: 'varying vec3 vRim;',
+  rimAdd: '  c += vRim;',
   fragDecl: 'varying float vFog;',
   fragMix: '  c = mix(c, vec3(0.0), vFog);',
   texDecl: 'varying vec3 vColor;',
@@ -123,7 +132,7 @@ export function lookVertex(opt = {}) {
   let s = ps1Vertex({ flash: true, ...opt });
   s = replaceLine(s, ANCHORS.shadeDecl, [ANCHORS.shadeDecl, ...INJECT.vertexDecls], 'vShade declaration');
   s = replaceLine(s, ANCHORS.clip, [ANCHORS.clip, INJECT.fog], 'the clip line');
-  s = replaceLine(s, ANCHORS.fold, [INJECT.fold, INJECT.shadeOne], 'vColor = aColor');
+  s = replaceLine(s, ANCHORS.fold, [INJECT.fold, INJECT.shadeOne, INJECT.rim], 'vColor = aColor');
   s = replaceLine(s, ANCHORS.cull, [INJECT.behind], 'the culled corner');
   return s;
 }
@@ -136,7 +145,8 @@ export function lookFragment(kind = 'colour') {
   s = replaceLine(s, ANCHORS.precision, [ANCHORS.precision, INJECT.fragDecl], 'precision');
   if (kind === 'textured') {
     s = replaceLine(s, ANCHORS.precision, [ANCHORS.precision, INJECT.texDecl], 'precision (textured)');
-    s = replaceLine(s, ANCHORS.texSample, [INJECT.texSample], 'the texture sample');
+    s = replaceLine(s, ANCHORS.precision, [ANCHORS.precision, INJECT.rimDecl], 'precision (rim)');
+    s = replaceLine(s, ANCHORS.texSample, [INJECT.texSample, INJECT.rimAdd], 'the texture sample');
   }
   s = replaceLine(s, ANCHORS.quant, [INJECT.fragMix, ANCHORS.quant], 'the quantise line');
   return s;
@@ -184,14 +194,16 @@ export const NATIVE_PATCH = `
 +    ...(look ? [
 +      '${INJECT.fold.trim()}',
 +      '${INJECT.shadeOne.trim()}',
++      '${INJECT.rim.trim()}',
 +    ] : ['  vColor = aColor;']),
 @@ ps1FragmentColour(opt = {}) / ps1FragmentTextured(opt = {})
      'precision mediump float;',
 +    ...(look ? ['${INJECT.fragDecl}'] : []),
-+    ...(look && textured ? ['${INJECT.texDecl}'] : []),
++    ...(look && textured ? ['${INJECT.texDecl}', '${INJECT.rimDecl}'] : []),
      ...
 -    '  vec3 c = texture2D(uMap, vUv).rgb * vShade;', quantLine,
 +    look ? '${INJECT.texSample.trim()}' : '  vec3 c = texture2D(uMap, vUv).rgb * vShade;',
++    ...(look && textured ? ['${INJECT.rimAdd.trim()}'] : []),
 +    ...(look ? ['${INJECT.fragMix.trim()}'] : []),
 +    quantLine,
 `;

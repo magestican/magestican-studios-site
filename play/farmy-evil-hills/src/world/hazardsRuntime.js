@@ -312,16 +312,28 @@ function buildGas(ctx, e) {
   e.fx = { mat, planes, pool, wheel, jet, spin: 0, drift: 0 };
 }
 
+
+function spill(geo, seed) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i += 1) {
+    const a = Math.atan2(p.getY(i), p.getX(i));
+    const k = 1 + 0.07 * Math.sin(a * 2 + seed) + 0.07 * Math.sin(a * 5 + seed * 2.3);
+    p.setXY(i, p.getX(i) * k, p.getY(i) * k);
+  }
+  return geo;
+}
+
 function buildElectric(ctx, e, seed) {
   const h = e.h;
   const g = e.group;
   
   
   
-  const puddle = new THREE.Mesh(new THREE.CircleGeometry(h.puddleR, 18),
-    new THREE.MeshBasicMaterial({ color: 0x1a2634, transparent: true, opacity: 0.86, depthWrite: false }));
+  
+  const puddle = new THREE.Mesh(spill(new THREE.CircleGeometry(h.puddleR, 36), seed),
+    new THREE.MeshBasicMaterial({ color: 0x1f3142, transparent: true, opacity: 0.55, depthWrite: false }));
   puddle.rotation.x = -Math.PI / 2; puddle.position.set(h.x, 0.012, h.z);
-  const rim = new THREE.Mesh(new THREE.RingGeometry(h.puddleR - 0.07, h.puddleR, 18),
+  const rim = new THREE.Mesh(spill(new THREE.RingGeometry(h.puddleR - 0.05, h.puddleR, 36), seed),
     new THREE.MeshBasicMaterial({ color: 0x4a5c70, transparent: true, opacity: 0.55, depthWrite: false }));
   rim.rotation.x = -Math.PI / 2; rim.position.set(h.x, 0.014, h.z);
   g.add(puddle, rim);
@@ -425,13 +437,14 @@ function buildOne(ctx, h, seed) {
 
 
 
-export function buildHazards(ctx, seed) {
+
+export function buildHazards(ctx, seed, claims) {
   const rt = {
     ctx, level: seed, list: [], t: 0, damageTaken: 0, hurtAt: -9, vision: 1, hint: null,
   };
   S.rt = rt;
   if (!ctx.isBoss) {
-    const placed = placeHazards(ctx.deck, seed, seed);
+    const placed = placeHazards(ctx.deck, seed, seed, claims);
     for (const h of placed) rt.list.push(buildOne(ctx, h, seed));
   }
   applyBlockers(ctx, rt);

@@ -83,9 +83,14 @@ const calm = () => typeof window !== 'undefined' && window.matchMedia
 
 
 
-function startLight(ctx, rt, kind, seconds) {
-  const bases = new Map();
-  for (const m of FLASH_MATS) if (m.uniforms && m.uniforms.uDim) bases.set(m, m.uniforms.uDim.value);
+
+export function startLight(ctx, kind, seconds) {
+  const rt = rtOf(ctx);
+  if (!rt) return;
+  
+  
+  const bases = rt.light ? rt.light.bases : new Map();
+  if (!rt.light) for (const m of FLASH_MATS) if (m.uniforms && m.uniforms.uDim) bases.set(m, m.uniforms.uDim.value);
   rt.light = { kind, left: seconds, total: seconds, bases, at: rt.t };
   rt.lightEvents.push({ kind, seconds, at: +rt.t.toFixed(2) });
 }
@@ -435,7 +440,7 @@ function fire(ctx, rt, e) {
       break;
     }
     case 'lightsDropPA':
-      startLight(ctx, rt, 'out', b.seconds);
+      startLight(ctx, 'out', b.seconds);
       speakPA(ctx, { trigger: b.pa, speaker: null });
       break;
     case 'porkerAtWindow':
@@ -480,7 +485,7 @@ function fire(ctx, rt, e) {
       speakPA(ctx, { trigger: b.pa, speaker: 'survivor' });
       break;
     case 'brownout':
-      startLight(ctx, rt, 'emergency', b.seconds);
+      startLight(ctx, 'emergency', b.seconds);
       
       
       
@@ -676,7 +681,7 @@ function stepOpening(ctx, rt, dt) {
     op.t = 0;
     const le = op.rule.lightEvent;
     if (le && le.at === 'control' && op.rule.telegraph.kind !== 'brownout') {
-      startLight(ctx, rt, le.kind, le.seconds);
+      startLight(ctx, le.kind, le.seconds);
       op.lightAt = 0;
     }
     return;
@@ -690,7 +695,7 @@ function stepOpening(ctx, rt, dt) {
   if (op.telegraphedAt === null && op.t >= o.telegraph.at) {
     op.telegraphedAt = +op.t.toFixed(2);
     if (o.telegraph.kind === 'brownout') {
-      startLight(ctx, rt, 'emergency', (o.lightEvent && o.lightEvent.seconds) || 6);
+      startLight(ctx, 'emergency', (o.lightEvent && o.lightEvent.seconds) || 6);
       op.lightAt = +op.t.toFixed(2);
     }
     if (op.gi >= 0) ctx.beginEntrance(op.gi, op.gate.species);
@@ -714,7 +719,7 @@ function stepOpening(ctx, rt, dt) {
   if (le && le.at === 'firstCornerAfterFirstEncounter' && op.awakeAt !== null && op.cornerLightAt === null) {
     if (runAt(ctx.deck, p.x, p.z) !== op.runAtEncounter) {
       op.cornerLightAt = +op.t.toFixed(2);
-      startLight(ctx, rt, le.kind, le.seconds);
+      startLight(ctx, le.kind, le.seconds);
     }
   }
 }

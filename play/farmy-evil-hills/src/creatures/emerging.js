@@ -11,6 +11,17 @@ import { emergeAt, emergeY } from '../../../../web-engine/horror/entrance.js';
 export const walkFace = (vx, vz, nose) => Math.atan2(vx, vz) + Math.PI + nose;
 
 
+
+export const DUCT_LOW = 0.54;
+
+
+export function squeeze(mesh, gate, k) {
+  const up = gate.kind === 'duct' ? Math.min(1, Math.max(0, (k - 0.6) / 0.4)) : 1;
+  const s = up * up * (3 - 2 * up);
+  mesh.scale.set(1 - 0.2 * (1 - s), 1 + 0.15 * (1 - s), 1 - (1 - DUCT_LOW) * (1 - s));
+}
+
+
 export function placeEmerging(b, gate, e, nose) {
   const k = e.phase === 'emerge' ? e.k : Number(e.phase === 'done');
   const at = emergeAt(gate, k);
@@ -20,6 +31,7 @@ export function placeEmerging(b, gate, e, nose) {
     b.mesh.visible = seen;
     b.mesh.position.set(b.x, gate.kind === 'drop' ? emergeY(k) : 0, b.z);
     b.mesh.rotation.z = walkFace(gate.nx, gate.nz, nose);
+    squeeze(b.mesh, gate, k);
   }
   if (b.shade) {
     

@@ -20,7 +20,7 @@ import { quadGeo, boxGeo, cylGeo, readyGeometry } from './kit.js';
 
 
 import { inwardYaw } from '../../../../web-engine/horror/facing.mjs';
-import { hallMouthAt } from '../../../../web-engine/horror/level.js';
+import { hallMouthAt, innerCorner } from '../../../../web-engine/horror/level.js';
 
 
 
@@ -109,6 +109,8 @@ export function buildDeck(scene, level, opts = {}) {
     safeMat = matFor(grimeTexture({ base: 0x7f8a94, seams: true, rivets: true, mud: 2, blood: 0, hay: 4 }));
     safeFloor = safeMat;
   }
+
+  const bareWalls = [walls[0], walls[1]];   
 
   
   
@@ -214,7 +216,8 @@ export function buildDeck(scene, level, opts = {}) {
         const wz = cz + pz * HALFW * sgn;
         if (inDoor(wx, wz)) continue;              
         if (hallMouthAt(level, wx, wz, 0.3)) continue;   
-        add(segLen, RUN_WALL_H, pick(walls, i * 9 + k, sgn > 0 ? 0.9 : 0.2), 2.2, (m) => {
+        const bare = innerCorner(level.runs, i, k === 0, k === count - 1, px * sgn, pz * sgn);   
+        add(segLen, RUN_WALL_H, pick(bare ? bareWalls : walls, i * 9 + k, sgn > 0 ? 0.9 : 0.2), 2.2, (m) => {
           m.rotation.y = inwardYaw(px * sgn, pz * sgn);
           m.position.set(wx, RUN_WALL_H / 2, wz);
         });

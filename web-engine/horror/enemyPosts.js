@@ -18,9 +18,15 @@
 
 
 
+
+
+
+
+
+
 import { rosterFor, openingFor, openingRosterAt } from './acts.js';
 import { GATES, porkerFloorAt, postKey } from './gates.js';
-import { pointBehind, progressAt, routeLength, routePointAt } from './level.js';
+import { progressAt, routeLength, routePointAt } from './level.js';
 import { ambushPost, cornersOf } from './packBehaviour.js';
 
 export const POSTS = Object.freeze({
@@ -90,10 +96,10 @@ export function enemyPosts(plan, level, { gates = [], pick = 0 } = {}) {
   }
 
   
-  const along = (species, from, want, side = 0) => {
+  const along = (species, from, want) => {
     const at = (p) => {
       const q = routePointAt(plan, p);
-      return { x: q.x + (q.dir.z ? side : 0), z: q.z + (q.dir.z ? 0 : side), progress: p };
+      return { x: q.x, z: q.z, progress: p };
     };
     for (let s = 0; s <= POSTS.reach; s += 0.5) {
       for (const p of s ? [want + s, want - s] : [want]) {
@@ -107,17 +113,6 @@ export function enemyPosts(plan, level, { gates = [], pick = 0 } = {}) {
   };
 
   
-  
-  const pack = act.behind.map((back, i) => {
-    const p = startP - back >= 2 ? pointBehind(plan, plan.start.x, plan.start.z, back) : null;
-    
-    const from = startP + (act.packAfterOpening ? act.opening.first.ahead : 0);
-    const o = along('chicken', 'pack', p ? progressAt(plan, p.x, p.z) : from + back, (i % 2 ? 1 : -1) * 0.5);
-    if (act.packAfterOpening && !p) o.afterOpening = true;
-    return o;
-  });
-
-  
   const breaches = [];
   const corner = [];
   const roster = openingRosterAt(plan, level);
@@ -129,14 +124,7 @@ export function enemyPosts(plan, level, { gates = [], pick = 0 } = {}) {
     }
   }
 
-  
-  const ahead = [];
-  if (act.ahead >= 1 && plan.runs.length > 2) {
-    const r = plan.runs[2];
-    ahead.push(along('chicken', 'ahead', progressAt(plan, (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2)));
-  }
-
   return {
-    standing: [...pack, ...ahead, ...(ambush ? [ambush] : []), ...rooms, ...corner], breaches, ambush, floor,
+    standing: [...(ambush ? [ambush] : []), ...rooms, ...corner], breaches, ambush, floor,
   };
 }

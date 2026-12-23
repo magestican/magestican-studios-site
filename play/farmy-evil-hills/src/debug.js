@@ -46,6 +46,7 @@ import { hitReact, locomotion } from '../../../web-engine/horror/creatureAnim.js
 import { tape } from './audio/music.js';
 import { hazardsDebug, hazardDamageTaken, hazardsVision } from './world/hazardsRuntime.js';
 import { beatsDebug, openingDebug, beatsFired } from './world/beatsRuntime.js';
+import { encountersDebug, encountersJump } from './world/encountersRuntime.js';
 import * as THREE from 'three';
 import { FLASH_MATS } from './world/textures.js';
 import { ps1Vertex, FRAGMENT, KEY_DIR, FILL_DIR } from '../../../web-engine/ps1/ps1Shader.mjs';
@@ -1160,6 +1161,9 @@ export function createDebug(ctx) {
     get vision() { return hazardsVision(ctx); },
     get beats() { return beatsDebug(ctx); },
     get openingRule() { return openingDebug(ctx); },
+    
+    get stage() { return encountersDebug(ctx); },
+    toScene(i) { return encountersJump(ctx, i); },
     get dressing() {
       const d = ctx.dressing;
       if (!d) return null;
@@ -1173,6 +1177,32 @@ export function createDebug(ctx) {
     },
     get litter() { return ctx.debrisPool.filter((d) => d.live && d.settled).length; },
     camFov() { return ctx.camera.fov; },
+    
+    
+    cover(cols = 16, rows = 10) {
+      const p = ctx.player; const cam = ctx.camera; cam.updateMatrixWorld();
+      const chest = new THREE.Vector3(p.x, 1.25, p.z);
+      const far = cam.position.distanceTo(chest);
+      const things = [];
+      ctx.deckGroup.traverseVisible((o) => {
+        if (o.isMesh && o.material && !Array.isArray(o.material) && !(o.material.transparent && !o.material.depthWrite)) things.push(o);
+      });
+      const ray = new THREE.Raycaster();
+      const first = (ndc, max) => { ray.setFromCamera(ndc, cam); ray.near = cam.near; ray.far = max; return ray.intersectObjects(things, false)[0]; };
+      const say = (o) => {
+        const c = new THREE.Box3().setFromObject(o); const q = c.getSize(new THREE.Vector3()); const m = c.getCenter(new THREE.Vector3());
+        let n = ''; for (let k = o; k && !n; k = k.parent) n = k.name || k.userData.prop || '';
+        return `${n || o.geometry.type} ${[q.x, q.y, q.z].map((v) => v.toFixed(1)).join('x')} at ${[m.x, m.y, m.z].map((v) => v.toFixed(1)).join(',')}`;
+      };
+      const share = new Map();
+      for (let i = 0; i < cols; i += 1) for (let j = 0; j < rows; j += 1) {
+        const h = first(new THREE.Vector2(((i + 0.5) / cols) * 2 - 1, 1 - ((j + 0.5) / rows) * 2), far * 0.6);
+        if (h && h.face && Math.abs(h.face.normal.y) < 2) share.set(h.object, (share.get(h.object) || 0) + 1 / (cols * rows));
+      }
+      const over = first(chest.clone().project(cam), far - 0.45);
+      return { far: +far.toFixed(1), hidden: over ? say(over.object) : null,
+        near: [...share].filter(([, v]) => v >= 0.04).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([o, v]) => [say(o), +v.toFixed(2)]) };
+    },
     
     camShift() { return -ctx.camera.projectionMatrix.elements[9]; },
     ceilVis() { let v = 0; for (const c of ctx.ceilingPieces) if (c.visible) v += 1; return { visible: v, total: ctx.ceilingPieces.length }; },

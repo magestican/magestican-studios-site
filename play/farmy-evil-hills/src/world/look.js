@@ -36,7 +36,7 @@ import {
   LIGHT, LIGHT_MODES, transformPoints, transformNormals,
 } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { flickerSchedule } from '../../../../web-engine/ps1/prelight.mjs';
-import { placeHazards, footprint, HAZARD } from '../../../../web-engine/horror/hazards.js';
+import { footprint, HAZARD } from '../../../../web-engine/horror/hazards.js';
 import { runRect } from '../../../../web-engine/horror/level.js';
 import { lookState } from '../render/materials.js';
 import { sparkSprite, makeWire } from './hazards.js';
@@ -130,7 +130,7 @@ export function buildShell(deck, { off = 0.05, height = deck.height } = {}) {
 
 
 
-export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixtures = [], isBoss = false }) {
+export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixtures = [], placed = [], isBoss = false }) {
   const arch = kit.arch;
   const H = deck.height;
   const dress = dressing || arenaDressing(deck, arch);
@@ -140,7 +140,9 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
 
   
   const hazards = [];
-  const hazardList = isBoss ? [] : placeHazards(deck, level, level);
+  
+  
+  const hazardList = isBoss ? [] : placed;
   const sprites = [];
   for (const h of hazardList) {
     const fp = footprint(h);

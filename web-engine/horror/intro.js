@@ -58,6 +58,16 @@ export const INTRO = Object.freeze({
 
 
 
+export const FEED_THROWS = Object.freeze([0.98, 4.76, 8.7]);
+export const INTRO_ACTING = Object.freeze({ callAt: 1.5, riseAt: 0.35 });
+const TITLE_SECONDS = 2.8;
+const at2 = (film) => +(film - TITLE_SECONDS).toFixed(2);   
+
+
+
+
+
+
 
 
 
@@ -65,12 +75,13 @@ export const INTRO = Object.freeze({
 export const INTRO_SHOTS = Object.freeze([
   {
     id: 'title',
-    dur: 2.8, fadeIn: 0.9,
+    dur: TITLE_SECONDS, fadeIn: 0.9,
     
     cam: { from: [1.2, 2.3, 13.5], to: [0.9, 2.1, 12.2], look: [0.2, 2.9, 0], fov: 50 },
     cues: [
       { at: 0.3, kind: 'sfx', effect: 'farmBed', gain: 0.34 },   
       { at: 0.7, kind: 'caption', text: 'LUNA-9 SMALLHOLDING - THE MOON' },
+      { at: FEED_THROWS[0], kind: 'sfx', effect: 'feed', gain: 0.3 },   
     ],
   },
   {
@@ -84,12 +95,10 @@ export const INTRO_SHOTS = Object.freeze([
       { at: 0.7, kind: 'xander', voxId: 'xi1', dur: 3.14, text: 'Morning, ladies. Eggs by nine.' },
       
       
-      { at: 1.4, kind: 'act', act: 'feed' },
-      { at: 1.8, kind: 'sfx', effect: 'feed', gain: 0.5 },
+      { at: at2(FEED_THROWS[1]), kind: 'sfx', effect: 'feed', gain: 0.5 },
       { at: 3.9, kind: 'sfx', effect: 'hensAgain', gain: 0.6 },   
       { at: 4.7, kind: 'xander', voxId: 'xi2', dur: 1.41, text: 'Earth looks good from here.' },
-      { at: 5.2, kind: 'act', act: 'feed' },
-      { at: 5.6, kind: 'sfx', effect: 'feed', gain: 0.45 },
+      { at: at2(FEED_THROWS[2]), kind: 'sfx', effect: 'feed', gain: 0.45 },
     ],
   },
   {
@@ -155,10 +164,9 @@ export const INTRO_SHOTS = Object.freeze([
     cam: { from: [4.9, 1.7, 6.6], to: [3.9, 1.45, 5.2], look: [1.5, 0.85, 0.2], fov: 54 },
     cues: [
       { at: 0.0, kind: 'sfx', effect: 'wreck', gain: 0.8 },   
-      { at: 0.8, kind: 'act', act: 'rise' },        
+      
+      { at: 0.0, kind: 'caption', text: 'HESPER-4 STOCK STATION - VENUS' },
       { at: 1.4, kind: 'xander', voxId: 'xi7', dur: 2.11, text: 'Venus. Wonderful.' },
-      { at: 1.8, kind: 'act', act: 'step' },        
-      { at: 4.0, kind: 'caption', text: 'HESPER-4 STOCK STATION - VENUS' },
     ],
   },
 ]);

@@ -48,6 +48,10 @@ export const FADE = Object.freeze({
   under: 1.8,
   
   
+  high: 1.1,
+  besideHigh: 2.2,
+  
+  
   
   focus: Object.freeze([1.7, 1.15]),
   

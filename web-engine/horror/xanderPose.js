@@ -47,6 +47,16 @@ export function sampleClip(clip, phase, out) {
   return out;
 }
 
+
+export function sampleShot(clip, seconds, out) {
+  const at = Math.max(0, Math.min(1, seconds / clip.seconds)) * (clip.frames - 1);
+  const i = Math.min(clip.frames - 2, Math.floor(at)); const t = at - i;
+  const a = i * FRAME_SIZE; const b = a + FRAME_SIZE; const d = clip.data;
+  for (let k = 0; k < TURNS; k += 1) out[k] = d[a + k] + (d[b + k] - d[a + k]) * t;
+  for (let k = TURNS; k < FRAME_SIZE; k += 4) mixTurn(out, k, d, a + k, d, b + k, t);
+  return out;
+}
+
 function mixTurn(out, o, A, a, B, b, t) {
   const dot = A[a] * B[b] + A[a + 1] * B[b + 1] + A[a + 2] * B[b + 2] + A[a + 3] * B[b + 3];
   const s = dot < 0 ? -t : t; const r = 1 - t;

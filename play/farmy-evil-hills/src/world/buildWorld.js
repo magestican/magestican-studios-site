@@ -24,6 +24,7 @@ import {
   isBossDeck, actFor, actCardFor, openingGate,
 } from '../../../../web-engine/horror/acts.js';
 import { gatesFor } from '../../../../web-engine/horror/gates.js';
+import { panelFade } from '../../../../web-engine/horror/doorFade.js';
 import { createDirector } from '../../../../web-engine/horror/director.js';
 import { stockBench, recoveredAt } from '../../../../web-engine/horror/workbench.js';
 import { enemyPosts } from '../../../../web-engine/horror/enemyPosts.js';
@@ -36,12 +37,14 @@ import { REST, restDoor } from '../../../../web-engine/horror/restArea.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { kitFor, buildProp, buildPillar, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor } from './kit.js';
 import { buildLook } from './look.js';
-import { SWAYERS, makeSwing, hangersAlong } from '../../../../web-engine/horror/sway.js';
+import { SWAYERS, hangFade, makeSwing, hangersAlong } from '../../../../web-engine/horror/sway.js';
 import { buildDrift, driftSources } from './drift.js';
 import { makeLeak, makeWire, sparkSprite } from './hazards.js';
 import { makeImpacts, makeRicochets, makeTracers, makeDecals } from '../fx/particles.js';
-import { buildHazards } from './hazardsRuntime.js';
+import { buildHazards, hazardList } from './hazardsRuntime.js';
 import { buildBeats } from './beatsRuntime.js';
+import { buildEncounters } from './encountersRuntime.js';
+import { claims, stageEncounters } from '../../../../web-engine/horror/encounters.js';
 
 
 
@@ -100,7 +103,7 @@ export function buildWorld(ctx, seed) {
     if (ctx.look) ctx.look.dispose();
     ctx.look = buildLook(ctx, {
       deck: ctx.deck, dressing: ctx.dressing, level: seed, kit: ctx.kit, group: ctx.deckGroup,
-      extraFixtures, isBoss: ctx.isBoss,
+      extraFixtures, placed: hazardList(ctx), isBoss: ctx.isBoss,
     });
   };
 
@@ -233,7 +236,7 @@ export function buildWorld(ctx, seed) {
     if (p.place === 'ceiling' && SWAYERS[p.name]) {
       g.rotation.order = 'YXZ';
       ctx.swingers.push({
-        g, x: p.x, z: p.z, yaw: p.yaw || 0, name: p.name,
+        g, x: p.x, z: p.z, yaw: p.yaw || 0, name: p.name, mesh: g, ...hangFade(p.name, p.x, p.z, HALL_H),   
         s: makeSwing({ seed: (Math.round(p.x * 97) * 31 + Math.round(p.z * 89)) >>> 0, length: SWAYERS[p.name].length }),
       });
     }
@@ -253,7 +256,7 @@ export function buildWorld(ctx, seed) {
       
       
       ctx.props.push({ mesh: g, shadow: sh, mat: shMat, x: p.x, z: p.z, r: Math.max(0.2, p.r || 0.3), h: p.h || 0.8,
-        near: (p.h || 0.8) >= FADE.tall ? FADE.nearTall : 0, beside: FADE.beside, circles: p.solids });
+        near: (p.h || 0.8) >= FADE.tall ? FADE.nearTall : 0, beside: (p.h || 0.8) >= FADE.high ? FADE.besideHigh : FADE.beside, circles: p.solids });
       
       if (ctx.deck.rooms.some((m) => p.x > m.x0 && p.x < m.x1 && p.z > m.z0 && p.z < m.z1)) ctx.props[ctx.props.length - 1].focus = FADE.focusClose;
     }
@@ -817,6 +820,7 @@ if (ctx.isBoss) {
   
   buildHazards(ctx, seed);
   buildBeats(ctx, seed);
+  buildEncounters(ctx, []);
   return;
 }
 
@@ -837,15 +841,16 @@ if (ctx.isBoss) {
   
   
   
-  
   const og = openingGate(ctx.deck, seed, seed);
-  const deckGates = gatesFor(ctx.deck, seed, { act: actFor(seed) }).concat(og ? [og] : []);
+  
+  
+  const { gates: deckGates, scenes } = stageEncounters(ctx.deck, seed,
+    gatesFor(ctx.deck, seed, { act: actFor(seed) }).concat(og ? [og] : []));
   const posts = enemyPosts(ctx.deck, seed, { gates: deckGates, pick: hash2(seed, 907) });
   for (const o of posts.standing) {
     const b = ctx.addChicken(o.z, o.x, o.species);
     if (!b) continue;
     if (o.notBefore) b.notBefore = o.notBefore;
-    if (o.afterOpening) b.afterOpening = true;
     if (o.posted) {
       b.posted = true;
       b.mesh.rotation.z = o.yaw + CREATURE_FACE;
@@ -926,7 +931,13 @@ if (ctx.isBoss) {
           crackG.add(ck);
         }
         gg.add(crackG);
-        ctx.gateMeshes.push({ gate: g, group: gg, cracks: crackG });
+        
+        const burstHole = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.6),
+          new THREE.MeshBasicMaterial({ color: 0x050807 }));
+        burstHole.position.set(0, 0.95, 0.065);
+        burstHole.visible = false;
+        gg.add(burstHole);
+        ctx.gateMeshes.push({ gate: g, group: gg, cracks: crackG, hole: burstHole, mesh: gg, ...panelFade(g) });
       }
       ctx.deckGroup.add(gg);
     }
@@ -947,15 +958,16 @@ if (ctx.isBoss) {
     
     
     
-    ctx.director = seed > 1 ? createDirector(seed, actFor(seed), ctx.gateMeshes.length) : null;
+    ctx.director = createDirector(seed, actFor(seed), ctx.gateMeshes.length, 0);
   }
 
   
   
   
   
-  buildHazards(ctx, seed);
+  buildHazards(ctx, seed, claims({ gates: deckGates, scenes }));
   buildBeats(ctx, seed);
+  buildEncounters(ctx, scenes);
 
   
   

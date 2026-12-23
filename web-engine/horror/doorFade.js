@@ -26,3 +26,17 @@ export function doorFade(room, wallH) {
     frame: { circles: [-1, 1].map((s) => ({ x, z: z + s * (w / 2 + POST.out), r: POST.r })), h: wallH - 0.3, near },
   };
 }
+
+
+
+
+
+
+export const PANEL = Object.freeze({ w: 1.5, h: 1.95 });
+export function panelFade(gate) {
+  const { x, z, nx, nz } = gate;
+  return {
+    circles: [-1, 0, 1].map((k) => ({ x: x + nz * k * PANEL.w / 3, z: z - nx * k * PANEL.w / 3, r: PANEL.w / 6 })),
+    h: PANEL.h, near: FADE.nearTall,
+  };
+}

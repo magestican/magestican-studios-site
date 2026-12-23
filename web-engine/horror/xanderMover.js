@@ -169,7 +169,8 @@ export function createMover({ clips, scale, anklesOf }) {
           const f = feet[i]; const b = toBody(f.x, f.z);
           return Math.hypot(b[0] + f.slip - at[i][0], b[1] - at[i][1]) / MOVER.nearby + Math.abs(turnTo(f.turn - head)) / MOVER.nearbyTurn;
         };
-        for (let i = 0; i < 2; i += 1) if (fresh) hold(feet[i], at[i], head);
+        
+        for (let i = 0; i < 2; i += 1) if (fresh) hold(feet[i], (o.from && o.from[i]) || at[i], head);
         if (!step) {
           
           const up = feet.findIndex((f) => !f.held || !f.down);
