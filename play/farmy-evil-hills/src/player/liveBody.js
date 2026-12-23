@@ -1,0 +1,100 @@
+
+
+
+
+
+
+
+import * as THREE from 'three';
+import { bindSkeleton, jointsOf, anklesOf, solveBody, drawBody, gripBody, palmOf, carriedBy, BONE } from '../../../../web-engine/horror/xanderSkeleton.js';
+import { openClip } from '../../../../web-engine/horror/xanderPose.js';
+import { createMover } from '../../../../web-engine/horror/xanderMover.js';
+import { MOVES, REST } from '../../../../web-engine/horror/anim/xanderMoves.js';
+import { humanise, XANDER_SPANS } from '../../../../web-engine/horror/xanderRig.js';
+import { solve } from '../../../../web-engine/ps1/animeRig.mjs';
+import { standPose } from '../../../../web-engine/horror/gait.js';
+
+
+export const LIVE_CLIPS = Object.freeze(new Set(['idle', 'walk', 'walkaim', 'sprint', 'shuffle', 'stepoff', 'aim', 'fire']));
+export const FADE = 0.14;
+
+export const bindPose = () => ({ ...standPose(0), twist: 0 });
+
+
+export const GRIP = Object.freeze({ slack: 0.55, held: 1 });
+
+
+const TOOL_HAND = 1;
+
+
+export function createLiveBody(bake, headMid) {
+  const bind = bake(bindPose());
+  const J = jointsOf(humanise(solve(bindPose(), { flip: false }), {}), XANDER_SPANS, bind.userData.unit);
+  const shut = bake({ ...bindPose(), grip: 'fist' });
+  const S = bindSkeleton({
+    fist: { positions: shut.attributes.position.array, normals: shut.attributes.normal.array },
+    positions: bind.attributes.position.array, normals: bind.attributes.normal.array, parts: bind.userData.parts,
+  }, J, REST);
+  shut.dispose();
+  const clips = Object.fromEntries(Object.entries(MOVES).map(([k, v]) => [k, openClip(v)]));
+  const mover = createMover({ clips, scale: S.scale, anklesOf: (P) => anklesOf(S, P) });
+  const geo = bind;
+  const posA = geo.attributes.position; const norA = geo.attributes.normal;
+  posA.setUsage(THREE.DynamicDrawUsage); norA.setUsage(THREE.DynamicDrawUsage);
+  geo.computeBoundingSphere(); geo.boundingSphere.radius *= 1.6;   
+  const from = { pos: posA.array.slice(), nor: norA.array.slice(), at: new THREE.Vector3().copy(headMid), turn: new THREE.Quaternion() };
+  const head = { at: new THREE.Vector3().copy(headMid), turn: new THREE.Quaternion() };
+  const mid = [headMid.x, headMid.y, headMid.z];
+  let source = null; let shown = null; let fade = FADE; let share = 1;
+
+  const change = (to) => {
+    if (source === to) return;
+    if (source !== null) {
+      from.pos.set(posA.array); from.nor.set(norA.array); from.at.copy(head.at); from.turn.copy(head.turn); fade = 0;
+    }
+    source = to;
+  };
+  const blend = (dt) => {
+    share = 1;
+    if (fade >= FADE) return;
+    fade += dt; const u = Math.min(1, fade / FADE); const k = u * u * (3 - 2 * u); share = k;
+    const p = posA.array; const n = norA.array;
+    for (let i = 0; i < p.length; i += 1) { p[i] = from.pos[i] + (p[i] - from.pos[i]) * k; n[i] = from.nor[i] + (n[i] - from.nor[i]) * k; }
+  };
+  const upload = () => { posA.needsUpdate = true; norA.needsUpdate = true; };
+
+  return {
+    geo, head, mover, S,
+    
+    get share() { return share; },
+    get live() { return source === 'live'; },
+    
+    move(dt, o) {
+      if (source !== 'live') mover.reset();
+      change('live'); shown = null;
+      const m = mover.update(dt, o);
+      solveBody(S, m.pose, { ankles: m.ankles, footTurn: m.footTurn, look: o.look || 0, kick: o.kick || 0 });
+      gripBody(S, GRIP.slack + (GRIP.held - GRIP.slack) * m.aim);
+      drawBody(S, posA.array, norA.array);
+      head.at.fromArray(carriedBy(S, BONE.head, mid)); head.turn.fromArray(S.turn[BONE.head]);
+      blend(dt); upload();
+      return {
+        hand: palmOf(S, TOOL_HAND), aim: m.aim, events: m.events, down: m.down,
+        feet: m.ankles.map((a, i) => [a[0], a[1], Math.max(0, a[2] - J.ankle[i][2])]),
+      };
+    },
+    
+    show(dt, baked, cut) {
+      if (cut) { source = 'baked'; fade = FADE; } else change('baked');
+      if (shown !== baked || fade < FADE) {
+        posA.array.set(baked.attributes.position.array); norA.array.set(baked.attributes.normal.array); shown = baked;
+        blend(dt); upload();
+      } else share = 1;
+    },
+    
+    headAfter(neck) {
+      if (share < 1) { neck.position.lerpVectors(from.at, neck.position, share); neck.quaternion.slerpQuaternions(from.turn, neck.quaternion, share); }
+      head.at.copy(neck.position); head.turn.copy(neck.quaternion);
+    },
+  };
+}

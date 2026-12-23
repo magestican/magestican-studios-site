@@ -1,0 +1,12 @@
+{
+ "file": "introCue.m4a",
+ "sha256": "235e2f03bfc51746ae8bdd28c2932366bc097033e2a632b3f0fa2c9304db5c92",
+ "engineer": 1,
+ "kind": "music",
+ "seconds": 42.0,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 1.05,
+  "width_db": -1.03
+ }
+}

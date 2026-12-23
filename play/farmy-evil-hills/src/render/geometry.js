@@ -96,5 +96,7 @@ export function partsToGeometry(parts, colourOf, targetHeight, measureAgainst, k
   g.setIndex(idx);
   g.computeVertexNormals();
   g.userData.parts = ranges;
+  
+  g.userData.unit = { scale: s, lo };
   return g;
 }

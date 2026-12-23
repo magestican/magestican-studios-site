@@ -43,7 +43,11 @@
 
 
 export const INTRO = Object.freeze({
-  fadeTime: 0.9,   
+  
+  
+  
+  
+  wide: 46,        
   skipFade: 0.45,  
   
   maxSeconds: 40,
@@ -61,18 +65,19 @@ export const INTRO = Object.freeze({
 export const INTRO_SHOTS = Object.freeze([
   {
     id: 'title',
-    dur: 2.8,
-    cam: { from: [0, 1.6, 6], to: [0, 1.6, 6], look: [0, 1.2, 0], fov: 60 },
+    dur: 2.8, fadeIn: 0.9,
+    
+    cam: { from: [1.2, 2.3, 13.5], to: [0.9, 2.1, 12.2], look: [0.2, 2.9, 0], fov: 50 },
     cues: [
       { at: 0.7, kind: 'caption', text: 'LUNA-9 SMALLHOLDING - THE MOON' },
     ],
   },
   {
     id: 'moonFarm',
-    dur: 6.6,
+    dur: 6.5,
     
     
-    cam: { from: [-4.2, 1.7, 8.5], to: [-1.6, 1.55, 6.2], look: [0.6, 1.0, 0], fov: 58 },
+    cam: { from: [5.5, 0.95, 1.75], to: [4.7, 1.0, 1.65], look: [1.2, 0.95, 1.35], fov: 50 },
     cues: [
       { at: 0.3, kind: 'sfx', effect: 'chickIdle', gain: 0.8 },
       { at: 0.7, kind: 'xander', voxId: 'xi1', dur: 3.14, text: 'Morning, ladies. Eggs by nine.' },
@@ -88,38 +93,38 @@ export const INTRO_SHOTS = Object.freeze([
   },
   {
     id: 'call',
-    dur: 13.3,
+    dur: 12.6,
     
-    
-    cam: { from: [1.25, 1.55, -0.5], to: [1.05, 1.45, 0.5], look: [1.45, 1.05, 3.2], fov: 56 },
+    cam: { from: [3.95, 1.5, 3.5], to: [3.35, 1.5, 3.35], look: [1.4, 1.22, 2.95], fov: 50 },
     cues: [
       { at: 0.2, kind: 'act', act: 'toRadio' },   
       { at: 0.4, kind: 'sfx', effect: 'liftChime', rate: 1.4, gain: 0.8 },
       { at: 1.0, kind: 'sfx', effect: 'liftChime', rate: 1.4, gain: 0.8 },
-      { at: 1.4, kind: 'agency', voxId: 'agency1', dur: 2.91, text: 'Agency dispatch calling Luna-9.' },
-      { at: 5.1, kind: 'xander', voxId: 'xi3', dur: 1.21, text: 'It is my day off.' },
-      { at: 6.8, kind: 'agency', voxId: 'agency2', dur: 4.62, text: 'Hesper-4 has stopped reporting. It is a one man job.' },
-      { at: 11.9, kind: 'xander', voxId: 'xi4', dur: 0.98, text: 'Of course it is.' },
+      { at: 1.2, kind: 'agency', voxId: 'agency1', dur: 2.91, text: 'Agency dispatch calling Luna-9.' },
+      { at: 4.6, kind: 'xander', voxId: 'xi3', dur: 1.21, text: 'It is my day off.' },
+      { at: 6.25, kind: 'agency', voxId: 'agency2', dur: 4.62, text: 'Hesper-4 has stopped reporting. It is a one man job.' },
+      { at: 11.3, kind: 'xander', voxId: 'xi4', dur: 0.98, text: 'Of course it is.' },
     ],
   },
   {
     id: 'ship',
-    dur: 3.0,
-    cam: { from: [-5.5, 1.4, 7], to: [-3.8, 2.6, 9.5], look: [0, 4.5, 0], fov: 62 },
+    dur: 4.0,
+    
+    cam: { from: [1.4, 0.9, 6.2], to: [2.2, 1.0, 7.6], look: [-2.9, 2.3, -2.6], lookTo: [-3.0, 7.0, -2.6], fov: 60 },
     cues: [
-      { at: 0.2, kind: 'act', act: 'walk' },        
-      { at: 1.0, kind: 'act', act: 'board' },
-      { at: 1.3, kind: 'sfx', effect: 'liftLoop', gain: 1.0, rate: 0.6 },
-      { at: 1.7, kind: 'act', act: 'ignite' },
-      { at: 1.8, kind: 'sfx', effect: 'hiss' },
-      { at: 1.9, kind: 'sfx', effect: 'settle', rate: 0.6, gain: 0.9 },
-      { at: 2.3, kind: 'sfx', effect: 'liftLoop', gain: 0.8, rate: 0.75 },
+      { at: 0.0, kind: 'act', act: 'walk' },        
+      { at: 0.85, kind: 'act', act: 'board' },
+      { at: 0.9, kind: 'sfx', effect: 'liftLoop', gain: 0.34, rate: 0.6 },
+      { at: 1.1, kind: 'act', act: 'ignite' },
+      { at: 1.2, kind: 'sfx', effect: 'hiss' },
+      { at: 1.3, kind: 'sfx', effect: 'settle', rate: 0.6, gain: 0.6 },
+      { at: 2.0, kind: 'sfx', effect: 'liftLoop', gain: 0.3, rate: 0.75 },
     ],
   },
   {
     id: 'transit',
     dur: 6.0,
-    cam: { from: [0, 0.4, 10], to: [1.8, 0.7, 7.6], look: [0, 0.6, 0], fov: 55 },
+    cam: { from: [0, 0.4, 10], to: [1.8, 0.7, 7.6], look: [-0.6, 0.8, 0], fov: 55, wide: 58 },
     cues: [
       { at: 0.3, kind: 'sfx', effect: 'blip' },
       { at: 0.6, kind: 'xander', voxId: 'xi5', dur: 2.61, text: 'Hesper-4 control, requesting approach.' },
@@ -133,23 +138,25 @@ export const INTRO_SHOTS = Object.freeze([
   },
   {
     id: 'crash',
-    dur: 3.2,
-    cam: { from: [0, 3.2, 9], to: [0, 1.1, 3.2], look: [0, 0.8, -4], fov: 70 },
+    dur: 3.2, fadeOut: 0.5,
+    
+    
+    cam: { from: [-3.4, 1.5, 11], to: [-2.6, 1.4, 10], look: [11, 11, -8], lookTo: [1, 1, -1.2], fov: 48 },
     cues: [
       { at: 0.1, kind: 'sfx', effect: 'liftChime', rate: 2.1, gain: 1.0 },
       { at: 0.5, kind: 'sfx', effect: 'liftChime', rate: 2.1, gain: 1.0 },
       { at: 0.6, kind: 'act', act: 'shake' },
       { at: 0.9, kind: 'sfx', effect: 'liftChime', rate: 2.1, gain: 1.0 },
       { at: 1.2, kind: 'sfx', effect: 'hiss' },
-      { at: 1.5, kind: 'sfx', effect: 'liftLoop', rate: 0.45, gain: 1.0 },
-      { at: 2.1, kind: 'sfx', effect: 'liftLoop', rate: 0.6, gain: 0.7 },
+      { at: 1.5, kind: 'sfx', effect: 'liftLoop', rate: 0.45, gain: 0.36 },
+      { at: 2.1, kind: 'sfx', effect: 'liftLoop', rate: 0.6, gain: 0.32 },
       { at: 2.7, kind: 'act', act: 'impact' },      
     ],
   },
   {
     id: 'wreck',
-    dur: 4.8,
-    cam: { from: [4.6, 1.9, 6.4], to: [3.2, 1.5, 4.6], look: [0, 0.7, 0], fov: 58 },
+    dur: 4.8, fadeIn: 0.9, fadeOut: 0.8,
+    cam: { from: [4.9, 1.7, 6.6], to: [3.9, 1.45, 5.2], look: [1.5, 0.85, 0.2], fov: 54 },
     cues: [
       { at: 0.3, kind: 'sfx', effect: 'spark', gain: 0.8 },
       { at: 0.6, kind: 'sfx', effect: 'creak', gain: 0.8, rate: 0.85 },
@@ -211,7 +218,9 @@ export function stepIntro(state, dt, skipPressed = false) {
     if (n.shot + 1 >= INTRO_SHOTS.length) n.done = true;
     else {
       n.shot += 1;
-      n.tShot = 0;
+      
+      
+      n.tShot -= shot.dur;
       n.fired = 0;
       events.push({ kind: 'shotStart', shotId: INTRO_SHOTS[n.shot].id });
     }
@@ -228,10 +237,15 @@ export function introFade(state) {
   if (state.done) return 1;
   if (state.leaving >= 0) return Math.max(state.fadeAtSkip || 0, Math.min(1, state.leaving / INTRO.skipFade));
   const shot = INTRO_SHOTS[state.shot];
-  const f = INTRO.fadeTime;
-  const in_ = Math.min(1, state.tShot / f);
-  const out = Math.min(1, (shot.dur - state.tShot) / f);
+  const in_ = shot.fadeIn ? Math.min(1, state.tShot / shot.fadeIn) : 1;
+  const out = shot.fadeOut ? Math.min(1, (shot.dur - state.tShot) / shot.fadeOut) : 1;
   return 1 - Math.max(0, Math.min(in_, out));
+}
+
+
+export function introFov(fov, aspect, wide = INTRO.wide) {
+  const need = 2 * Math.atan(Math.tan((wide * Math.PI) / 360) / Math.max(0.2, aspect)) * (180 / Math.PI);
+  return Math.min(100, Math.max(fov, need));
 }
 
 
@@ -243,8 +257,9 @@ export function introCam(state) {
   const lerp3 = (a, b) => a.map((v, i) => v + (b[i] - v) * e);
   return {
     eye: lerp3(shot.cam.from, shot.cam.to),
-    look: shot.cam.look.slice(),
+    look: shot.cam.lookTo ? lerp3(shot.cam.look, shot.cam.lookTo) : shot.cam.look.slice(),
     fov: shot.cam.fov,
+    wide: shot.cam.wide || INTRO.wide,
     shotId: shot.id,
   };
 }

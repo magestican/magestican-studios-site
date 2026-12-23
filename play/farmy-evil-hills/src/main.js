@@ -109,7 +109,7 @@ import {
   createBarks, say, stepBarks, combatSay, currentBark, newDeck,
 } from '../../../web-engine/horror/barks.js';
 import { createAimLatch, stepAimLatch, acquires, releases, raiseMix } from '../../../web-engine/horror/aimLatch.js';
-import { INTRO_SHOTS, createIntro, stepIntro, introFade, introCam } from '../../../web-engine/horror/intro.js';
+import { INTRO, INTRO_SHOTS, createIntro, stepIntro, introFade, introCam, introFov } from '../../../web-engine/horror/intro.js';
 import { isBossDeck, rosterFor, actCardFor, actFor, isFinalDeck } from '../../../web-engine/horror/acts.js';
 import { gatesFor, OPENING_FIRE, openingDue } from '../../../web-engine/horror/gates.js';
 
@@ -153,6 +153,7 @@ import { CCOL, CHICKEN_H, HALL_H, HALL_W, HCOL, LIFT_FLOORS, PCOL, WCOL, XANDER_
 
 import { mountSoundToggle, readMuted, syncSoundToggles, writeMuted } from '../../shared/ui/muteButton.js';
 import { partsToGeometry } from './render/geometry.js';
+import { createLiveBody, LIVE_CLIPS } from './player/liveBody.js';
 import { makePortrait, xanderFaceSheet, xanderHeadGeometry } from './player/face.js';
 import {
   AIM_FRAMES, DEATH_FALL, DEATH_FRAMES, DEATH_LIE, DEATH_TIME, FIDGET_TIME, FIRE_FRAMES, FIRE_TIME,
@@ -188,6 +189,8 @@ import { SHEET_VOICE, chickVoice, porkVoice, sheetVoice } from './creatures/voic
 import { audio, installAudioUnlock } from './audio/unlock.js';
 import { gunSfx, sfxSheet, voxSheet } from './audio/sheets.js';
 import { rockSfx } from './audio/rockSfx.js';
+import { introMusic } from './audio/introMusic.js';
+import { introSfx } from './audio/introSfx.js';
 import {
   breathSfx, creakSfx, doorSfx, dryClickSfx, footSfx, hideSfx, hitSfx, kickSfx, liftChime, liftHum,
   meatSfx, ricochetSfx, roomTone, roomToneLevel, settleSfx, shotSfx, sparkSfx,
@@ -1256,6 +1259,17 @@ export function boot(canvas, hud) {
   litMover(xHead, (out) => (look ? look.lightAt(out, player.x, 1.6, player.z) : out.set(1, 1, 1)));
   neck.add(xHead);
   xander.add(neck);
+  const him = createLiveBody(bake, headMid);   
+  let bakedNow = xGeo;
+  
+  const shotKick = () => {
+    if (fireT >= FIRE_TIME) return 0;
+    const k = fireT < 0.03 ? fireT / 0.03 : Math.max(0, 1 - (fireT - 0.03) / Math.max(0.05, FIRE_TIME - 0.03));
+    return k * k;
+  };
+  const GUN_GRIP = new THREE.Vector3(-0.05, 0, -0.078);   
+  const gunWas = new THREE.Vector3(); const gunGrip = new THREE.Vector3();
+  let liveNow = null;                          
   const hisHead = createHead(xHead);   
   hairWithHead(xander, hisHead);
   
@@ -2870,6 +2884,16 @@ export function boot(canvas, hud) {
   let introRefs = null;
   let introBed = null;
   let introDrop = 0;
+  
+  
+  let introBaked = null; let introLive = false; let introAt = null;
+  
+  const INTRO_EARTH = {
+    title: [9, 13, -34], moonFarm: [-36, 11.5, 5.5], call: [-34, 11.5, -4], ship: [-24, 15, -40],
+  };
+  
+  const INTRO_FALL = { from: [15, 14, -10], to: [1.6, 1.0, -1.7], time: 2.7 };
+  const _fallDir = new THREE.Vector3(); const _fallUp = new THREE.Vector3(0, 1, 0);
   const INTRO_SET = {
     title: { x: 0, z: -600 }, moonFarm: { x: 0, z: -600 }, call: { x: 0, z: -600 },
     ship: { x: 0, z: -600 }, transit: { x: 150, z: -600 }, crash: { x: 300, z: -600 },
@@ -3103,6 +3127,7 @@ export function boot(canvas, hud) {
       new THREE.MeshBasicMaterial({ map: earthTex })));
     earth.rotation.y = 2.2;
     earth.position.set(16, 15, -30); moon.add(earth);
+    refs.earth = earth;
     
     for (let i = 0; i < 4; i += 1) {
       for (let j = 0; j < 2; j += 1) {
@@ -3132,13 +3157,24 @@ export function boot(canvas, hud) {
     habPool.rotation.x = -Math.PI / 2; habPool.position.set(-4.5, 0.045, -2.4);
     moon.add(habPool);
     const lampPost = introPaint(new THREE.BoxGeometry(0.09, 1.9, 0.09).toNonIndexed(), 0x6f7377);
-    lampPost.position.set(4.7, 0.95, 1.2); moon.add(lampPost);
+    lampPost.position.set(4.7, 0.95, -0.3); moon.add(lampPost);
     const penLamp = basic(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.2),
       new THREE.MeshBasicMaterial({ color: 0xffcf8e })));
-    penLamp.position.set(4.7, 1.92, 1.2); moon.add(penLamp);
+    penLamp.position.set(4.7, 1.92, -0.3); moon.add(penLamp);
     
-    const radio = introPaint(new THREE.BoxGeometry(0.3, 1.5, 0.3).toNonIndexed(), 0x4a5347);
+    const radio = introPaint(new THREE.BoxGeometry(0.34, 1.5, 0.3).toNonIndexed(), 0xa3ab98);
     radio.position.set(1.6, 0.75, 3.4); moon.add(radio);
+    
+    {
+      const at = (m, x, y, z) => { m.position.set(1.6 + x, y, 3.4 + z); moon.add(m); };
+      for (const side of [-1, 1]) {
+        at(introPaint(new THREE.BoxGeometry(0.02, 0.34, 0.2).toNonIndexed(), 0x2c312c), side * 0.175, 1.02, 0);
+        for (let i = 0; i < 4; i += 1) at(introPaint(new THREE.BoxGeometry(0.022, 0.025, 0.18).toNonIndexed(), 0x8d9483), side * 0.18, 0.92 + i * 0.07, 0);
+        at(basic(new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.1, 0.2), new THREE.MeshBasicMaterial({ color: 0xe0b674 }))), side * 0.176, 1.32, 0);
+      }
+      at(introPaint(new THREE.BoxGeometry(0.42, 0.06, 0.38).toNonIndexed(), 0xb04a3a), 0, 1.5, 0);
+      at(introPaint(new THREE.CylinderGeometry(0.012, 0.018, 1.1, 5).toNonIndexed(), 0xc8ccd0), -0.1, 2.05, 0.1);
+    }
     const lampM = new THREE.MeshBasicMaterial({ color: 0x2a4a3e });
     const lamp = basic(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), lampM));
     lamp.position.set(1.6, 1.6, 3.4); moon.add(lamp);
@@ -3254,8 +3290,10 @@ export function boot(canvas, hud) {
     const shipSmall = shipR.group;
     refs.transitBits = shipR.bits;
     shipSmall.scale.setScalar(0.42);
-    shipSmall.rotation.z = -Math.PI / 2;   
-    shipSmall.position.set(6, 0.6, 0);
+    
+    
+    shipSmall.rotation.z = Math.PI / 2;
+    shipSmall.position.set(4.6, 0.6, 0);
     transit.add(shipSmall);
     refs.shipSmall = shipSmall;
     const venusTex = introPlanetTexture(48, 32, (g, w, h) => {
@@ -3264,9 +3302,9 @@ export function boot(canvas, hud) {
         g.fillStyle = cc; g.fillRect(0, by, w, bh4);
       }
     });
-    const venus = basic(new THREE.Mesh(new THREE.SphereGeometry(1.7, 14, 12),
+    const venus = basic(new THREE.Mesh(new THREE.SphereGeometry(4.2, 18, 14),
       new THREE.MeshBasicMaterial({ map: venusTex })));
-    venus.position.set(-11, 2.2, -7); transit.add(venus);
+    venus.position.set(-9, 3.4, -14); transit.add(venus);
     
     const tFlame = basic(new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.7, 7),
       new THREE.MeshBasicMaterial({ color: 0xffc27a })));
@@ -3279,9 +3317,9 @@ export function boot(canvas, hud) {
     {
       let sd2 = 47;
       const rnd2 = () => { sd2 = (sd2 * 16807) % 2147483647; return sd2 / 2147483647; };
-      for (let i = 0; i < 12; i += 1) {
+      for (let i = 0; i < 26; i += 1) {
         const st2 = basic(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.02, 0.02),
-          new THREE.MeshBasicMaterial({ color: 0xaebac2, transparent: true, opacity: 0.16 + rnd2() * 0.2 })));
+          new THREE.MeshBasicMaterial({ color: 0xaebac2, transparent: true, opacity: 0.3 + rnd2() * 0.4 })));
         st2.position.set(rnd2() * 16 - 8, rnd2() * 4 - 1.2, rnd2() * -8 - 1);
         transit.add(st2);
         refs.streaks.push(st2);
@@ -3323,24 +3361,41 @@ export function boot(canvas, hud) {
     trench.rotation.x = -Math.PI / 2; trench.rotation.z = 0.5;
     trench.position.set(4.6, 0.03, -3.2);
     venusSet.add(trench);
+    refs.landed = [trench];   
     const scorch = introPaintVaried(new THREE.CircleGeometry(3.1, 16).toNonIndexed(), 0x2e1d15, 0.1);
     scorch.rotation.x = -Math.PI / 2; scorch.position.set(0.9, 0.04, -1.2);
-    venusSet.add(scorch);
+    venusSet.add(scorch); refs.landed.push(scorch);
     const wreckR = introRocket(basic, 'wreck');
     const wreck = wreckR.group;
     refs.wreckBits = wreckR.bits;
     wreck.rotation.z = 1.45; wreck.rotation.y = 0.5;
     wreck.position.set(0.6, 0.9, -1.2);
-    venusSet.add(wreck);
+    venusSet.add(wreck); refs.landed.push(wreck);
+    
+    {
+      const fallR = introRocket(basic, 'transit');
+      const fall = fallR.group; fall.visible = false; venusSet.add(fall);
+      const burn = basic(new THREE.Mesh(new THREE.ConeGeometry(0.75, 3.2, 9), new THREE.MeshBasicMaterial({ color: 0xff9a40 })));
+      burn.rotation.x = Math.PI; burn.position.y = -1.4; fall.add(burn);
+      const core = basic(new THREE.Mesh(new THREE.ConeGeometry(0.38, 2.0, 9), new THREE.MeshBasicMaterial({ color: 0xfff0c0 })));
+      core.rotation.x = Math.PI; core.position.y = -0.9; fall.add(core);
+      const puffs = [];
+      for (let i = 0; i < 16; i += 1) {
+        const p = basic(new THREE.Mesh(new THREE.CircleGeometry(0.8, 9),
+          new THREE.MeshBasicMaterial({ color: i % 3 ? 0x6b625c : 0xc8602a, transparent: true, opacity: 0, depthWrite: false })));
+        venusSet.add(p); puffs.push(p);
+      }
+      refs.fall = { ship: fall, burn, core, puffs };
+    }
     
     for (const [dx2, dz2, ds2, dr2] of [[3.4, -2.6, 0.5, 0.7], [5.8, -3.8, 0.4, 2.1], [2.2, -0.2, 0.3, 1.2], [7.4, -4.6, 0.55, 0.3], [1.4, -2.9, 0.35, 2.8]]) {
       const shard = introPaint(new THREE.BoxGeometry(ds2, ds2 * 0.25, ds2 * 0.7).toNonIndexed(), 0x8a9096);
       shard.position.set(dx2, ds2 * 0.12, dz2); shard.rotation.y = dr2; shard.rotation.z = 0.15;
-      venusSet.add(shard);
+      venusSet.add(shard); refs.landed.push(shard);
     }
     const stuckFin = introPaint(new THREE.BoxGeometry(0.08, 1.2, 0.65).toNonIndexed(), 0xb04a3a);
     stuckFin.position.set(6.6, 0.45, -2.4); stuckFin.rotation.z = 0.35; stuckFin.rotation.y = 1.1;
-    venusSet.add(stuckFin);
+    venusSet.add(stuckFin); refs.landed.push(stuckFin);
     
     
     
@@ -3350,13 +3405,13 @@ export function boot(canvas, hud) {
         new THREE.MeshBasicMaterial({ color: 0x777672, transparent: true, opacity: 0.3, depthWrite: false })));
       sm.position.set(1.5, 1.4 + i * 0.7, -0.7);
       sm.rotation.y = 0.7;
-      venusSet.add(sm);
+      venusSet.add(sm); refs.landed.push(sm);
       refs.smoke.push({ mesh: sm, y0: 1.4 + i * 0.7, phase: i * 0.9 });
     }
     const ember = basic(new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.3),
       new THREE.MeshBasicMaterial({ color: 0xff7a30, transparent: true, opacity: 0.5 })));
     ember.position.set(1.5, 0.55, -0.65); ember.rotation.y = 0.7;
-    venusSet.add(ember);
+    venusSet.add(ember); refs.landed.push(ember);
     refs.ember = ember;
     const sparkBit = basic(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08),
       new THREE.MeshBasicMaterial({ color: 0xbfe8ff })));
@@ -3384,7 +3439,7 @@ export function boot(canvas, hud) {
     g.gain.linearRampToValueAtTime(0.34, t0 + 0.09);
     g.gain.setValueAtTime(0.34, t0 + dur - 0.15);
     g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(bp); bp.connect(g); g.connect(audio.sfxBus);
+    src.connect(bp); bp.connect(g); g.connect(introSfx.dest());
     src.start(t0); src.stop(t0 + dur + 0.02);
   }
 
@@ -3405,7 +3460,7 @@ export function boot(canvas, hud) {
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.linearRampToValueAtTime(0.42, t0 + 0.35);
     g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(lp); lp.connect(g); g.connect(audio.sfxBus);
+    src.connect(lp); lp.connect(g); g.connect(introSfx.dest());
     src.start(t0); src.stop(t0 + dur + 0.02);
   }
 
@@ -3421,7 +3476,7 @@ export function boot(canvas, hud) {
       g.gain.setValueAtTime(0.0001, t0 + at);
       g.gain.linearRampToValueAtTime(0.22, t0 + at + 0.012);
       g.gain.linearRampToValueAtTime(0.0001, t0 + at + 0.07);
-      o.connect(g); g.connect(audio.sfxBus);
+      o.connect(g); g.connect(introSfx.dest());
       o.start(t0 + at); o.stop(t0 + at + 0.09);
     }
   }
@@ -3438,6 +3493,7 @@ export function boot(canvas, hud) {
     if (e.kind === 'caption') introCaption(e.text, 'pa', 3.4);
     else if (e.kind === 'agency') {
       const dur = voxSheet.speak(e.voxId);
+      introMusic.speech(intro.t, dur || e.dur);
       introCaption(e.text, 'pa', (dur > 0 ? dur : 3.5) + 0.5);
     } else if (e.kind === 'xander') {
       
@@ -3445,13 +3501,14 @@ export function boot(canvas, hud) {
       
       const spoken = e.voxId ? voxSheet.speak(e.voxId) : 0;
       const dur = spoken > 0 ? spoken : (mumbleSay(e.text) || 2.2);
+      introMusic.speech(intro.t, dur);
       introCaption(e.text, '', dur + 0.7);
       if (introActs) introActs.talk = 0;
     } else if (e.kind === 'sfx') {
       if (e.effect === 'static') introStatic();
       else if (e.effect === 'hiss') introHiss();
       else if (e.effect === 'blip') introBlip();
-      else sfxSheet.play(e.effect, { gain: e.gain ?? 1, rate: e.rate ?? 1 });
+      else sfxSheet.play(e.effect, { gain: e.gain ?? 1, rate: e.rate ?? 1, dest: introSfx.dest() });
     } else if (e.kind === 'act') {
       if (e.act === 'walk') introActs.walking = 0;
       else if (e.act === 'feed') introActs.feed = 0;
@@ -3462,7 +3519,8 @@ export function boot(canvas, hud) {
       else if (e.act === 'shake') introActs.shake = 1;
       else if (e.act === 'impact') {
         introActs.impact = 0.4;
-        if (introBed) { introBed.stop(); introBed = null; }
+        introBed = null;
+        introSfx.cut();   
       }
       else if (e.act === 'rise') introActs.rise = 0;
     } else if (e.kind === 'shotStart') {
@@ -3489,20 +3547,21 @@ export function boot(canvas, hud) {
         xRig.rotation.y = -Math.atan2(-(m.to.x - m.from.x), m.to.z - m.from.z);
       }
       if (e.shotId === 'transit' || e.shotId === 'crash') xRig.visible = false;
+      if (e.shotId === 'transit') introSfx.cut(0.12);   
       if (e.shotId === 'transit' && !introBed) {
         
         
         
-        const h = sfxSheet.play('liftLoop', { loop: true, rate: 0.5, gain: 0.55 });
+        const h = sfxSheet.play('liftLoop', { loop: true, rate: 0.5, gain: 0.14, dest: introSfx.dest() });
         if (h && h.stop) introBed = h;
       }
-      if (e.shotId === 'wreck' && introBed) { introBed.stop(); introBed = null; }
     }
   }
 
   function beginIntro(onDone) {
     introOnDone = onDone || null;
     intro = createIntro();
+    introMusic.begin();
     introActs = {
       walking: -1, ignite: -1, shake: 0, impact: 0, rise: -1, walkDist: 0,
       feed: -1, toRadio: -1, step: -1, talk: -1,
@@ -3530,13 +3589,20 @@ export function boot(canvas, hud) {
     xRig.rotation.y = -Math.atan2(-(2.9 - 0.9), 1.2 - 1.5);
     
     
-    for (let i = 0; i < 2 && i < birds.length; i += 1) {
-      const b = birds[i];
-      if (!b.mesh) continue;
-      b.mesh.visible = true;
-      b.mesh.position.set(o.x + 2.2 + i * 0.9, 0, o.z + 1.0 + i * 0.7);
-      b.mesh.rotation.y = 1.2 + i;
-    }
+    
+    introRefs.hens = [];
+    const flock = birds.filter((b) => b.kind === 'chicken' && b.mesh).slice(0, 2);
+    [[2.0, 0.7, -1.2], [2.75, 1.8, 2.6], [2.15, 1.75, -2.2], [1.6, 1.95, -0.6], [2.8, 0.55, 0.9]].forEach(([hx, hz, turn], i) => {
+      const b = flock[i % Math.max(1, flock.length)];
+      if (!b) return;
+      const m = i < flock.length ? b.mesh : b.mesh.clone();
+      m.visible = true;
+      m.position.set(o.x + hx, 0, o.z + hz);
+      m.rotation.y = turn;
+      if (i >= flock.length) { scene.add(m); m.userData.introExtra = true; }
+      introRefs.hens.push(m);
+    });
+    introBaked = idleGeo[0]; introLive = false; introAt = null;
     window.addEventListener('keydown', introSkipPress);
     window.addEventListener('pointerdown', introSkipPress);
   }
@@ -3546,6 +3612,7 @@ export function boot(canvas, hud) {
     window.removeEventListener('pointerdown', introSkipPress);
     document.body.classList.remove('introMode');
     if (introStage) {
+      for (const m of introRefs.hens || []) { m.rotation.x = 0; if (m.userData.introExtra) scene.remove(m); }
       scene.remove(introStage);
       
       
@@ -3553,7 +3620,8 @@ export function boot(canvas, hud) {
       for (const bm of introRefs.basics) { if (bm.material) bm.material.dispose(); }
     }
     introStage = null; introRefs = null; introActs = null;
-    if (introBed) { introBed.stop(); introBed = null; }
+    introMusic.finish();
+    introSfx.cut(0.6); introBed = null;
     xRig.rotation.x = 0;
     xRig.position.y = 0;
     neck.position.z = neckHomeZ;
@@ -3649,11 +3717,13 @@ export function boot(canvas, hud) {
     
     
     
-    introDrop = 0;
+    introDrop = 0; introLive = false;
     const pressed = introSkip; introSkip = false;
     const r = stepIntro(intro, dt, pressed);
     intro = r.state;
     for (const e of r.events) routeIntroCue(e);
+    
+    if (intro.leaving >= 0) { introMusic.fade(INTRO.skipFade); introSfx.cut(INTRO.skipFade); } else introMusic.follow(intro.t);
     if (intro.done) { endIntro(); return; }
     
     
@@ -3672,8 +3742,39 @@ export function boot(canvas, hud) {
     }
     camera.position.set(ex, ey, ez);
     camera.lookAt(lx, ly, lz);
-    camera.fov = cam.fov;
+    camera.fov = introFov(cam.fov, camera.aspect, cam.wide);
     camera.updateProjectionMatrix();
+    if (introRefs.earth && INTRO_EARTH[shotId]) introRefs.earth.position.fromArray(INTRO_EARTH[shotId]);
+    for (const m of introRefs.landed) m.visible = shotId === 'wreck';
+    introRefs.fall.ship.visible = shotId === 'crash';
+    if (shotId !== 'crash') for (const q of introRefs.fall.puffs) q.visible = false;
+    if (shotId === 'crash') {
+      const F = INTRO_FALL; const { ship, burn, core, puffs } = introRefs.fall;
+      const spot = (sec, out) => {
+        const u = Math.min(1, Math.max(0, sec / F.time)); const k = 0.45 * u + 0.55 * u * u;
+        for (let a = 0; a < 3; a += 1) out[a] = F.from[a] + (F.to[a] - F.from[a]) * k;
+        return out;
+      };
+      const at = spot(intro.tShot, [0, 0, 0]);
+      ship.position.fromArray(at);
+      _fallDir.set(F.to[0] - F.from[0], F.to[1] - F.from[1], F.to[2] - F.from[2]).normalize();
+      ship.quaternion.setFromUnitVectors(_fallUp, _fallDir);
+      ship.rotateY(intro.tShot * 1.4);   
+      ship.visible = intro.tShot < F.time;
+      burn.scale.set(1, 0.7 + Math.random() * 0.7, 1); core.scale.set(1, 0.7 + Math.random() * 0.6, 1);
+      
+      const p = [0, 0, 0];
+      puffs.forEach((q, i) => {
+        const age = (intro.tShot + i * 0.11) % 1.76; const born = intro.tShot - age;
+        q.visible = born > 0;
+        if (!q.visible) return;
+        spot(born, p);
+        q.position.set(p[0] - _fallDir.x * 3, p[1] - _fallDir.y * 3 + age * 0.5, p[2] - _fallDir.z * 3);
+        q.scale.setScalar(0.6 + age * 1.5); q.material.opacity = 0.75 * (1 - age / 1.76);
+        q.quaternion.copy(camera.quaternion);
+      });
+      camera.lookAt(o.x + at[0] * 0.92, Math.max(1.6, at[1] * 0.9), o.z + at[2]);
+    }
     audio.listen(lx, lz, { x: ex, y: ey, z: ez }, { x: lx, y: ly, z: lz });
 
     
@@ -3689,10 +3790,11 @@ export function boot(canvas, hud) {
     }
     if (shotId === 'moonFarm' || shotId === 'call' || shotId === 'ship') {
       
-      for (let i = 0; i < 2 && i < birds.length; i += 1) {
-        const m = birds[i].mesh;
-        if (m) m.rotation.x = Math.abs(Math.sin(now * 2.1 + i * 1.7)) * 0.28;
-      }
+      (introRefs.hens || []).forEach((m, i) => {
+        
+        const beat = (now * (0.42 + i * 0.05) + i * 0.37) % 1;
+        m.rotation.x = beat < 0.55 ? Math.abs(Math.sin(beat * 17)) * 0.34 : 0;
+      });
     }
     if (shotId === 'moonFarm' || shotId === 'call') {
       
@@ -3720,10 +3822,7 @@ export function boot(canvas, hud) {
         const k2 = introActs.toRadio;
         xRig.position.set(from2.x + (to2.x - from2.x) * k2, 0, from2.z + (to2.z - from2.z) * k2);
         if (k2 < 1) {
-          introActs.walkDist += dt * 0.85;
-          const wf2 = Math.floor(((introActs.walkDist / STRIDE) % 1) * WALK_FRAMES) % WALK_FRAMES;
-          if (xander.geometry !== walkGeo[wf2]) xander.geometry = walkGeo[wf2];
-          introDrop = walkPose(wf2 / WALK_FRAMES, 'walk').drop || 0;
+          introLive = true;
           xRig.rotation.y = -Math.atan2(-(to2.x - from2.x), to2.z - from2.z);
           gestured = true;
         } else {
@@ -3744,12 +3843,7 @@ export function boot(canvas, hud) {
           gestured = true;
         } else introActs.talk = -1;
       }
-      if (!gestured) {
-        const span = IDLE_FRAMES * 2 - 2;
-        const k = Math.floor((now / IDLE_TIME) * span) % span;
-        const fi = k < IDLE_FRAMES ? k : span - k;
-        if (xander.geometry !== idleGeo[fi]) xander.geometry = idleGeo[fi];
-      }
+      if (!gestured) introLive = true;
     }
     if (shotId === 'call' && introRefs.lamp) {
       const ringing = Math.sin(now * 9) > 0;
@@ -3767,10 +3861,7 @@ export function boot(canvas, hud) {
         const wk = introActs.walking;
         xRig.position.set(from.x + (to.x - from.x) * wk, 0, from.z + (to.z - from.z) * wk);
         xRig.rotation.y = -Math.atan2(-(to.x - from.x), to.z - from.z);
-        introActs.walkDist += dt * 1.25;
-        const wf = Math.floor(((introActs.walkDist / STRIDE) % 1) * WALK_FRAMES) % WALK_FRAMES;
-        if (xander.geometry !== walkGeo[wf]) xander.geometry = walkGeo[wf];
-        introDrop = walkPose(wf / WALK_FRAMES, 'walk').drop || 0;
+        introLive = true;
       }
       if (introActs.ignite >= 0 && introRefs.flame && introRefs.rocket) {
         introActs.ignite += dt;
@@ -3779,8 +3870,8 @@ export function boot(canvas, hud) {
         fl.scale.set(1, 0.8 + Math.random() * 0.6, 1);
         const core = introRefs.flameCore;
         if (core) { core.visible = true; core.scale.set(1, 0.7 + Math.random() * 0.7, 1); }
-        if (introActs.ignite > 1.1) {
-          const risen = (introActs.ignite - 1.1);
+        if (introActs.ignite > 0.6) {
+          const risen = (introActs.ignite - 0.6);
           introRefs.rocket.position.y = risen * risen * 2.2;
           fl.position.y = -0.4 + introRefs.rocket.position.y;
           if (core) core.position.y = -0.3 + introRefs.rocket.position.y;
@@ -3825,9 +3916,9 @@ export function boot(canvas, hud) {
       const sh2 = introRefs.shipSmall;
       sh2.position.x -= dt * 1.05;
       sh2.position.y = 0.6 + Math.sin(now * 0.8) * 0.1;
-      sh2.rotation.z = -Math.PI / 2 + Math.sin(now * 1.3) * 0.035;
+      sh2.rotation.z = Math.PI / 2 + Math.sin(now * 1.3) * 0.035;
       if (introRefs.tFlame) {
-        introRefs.tFlame.position.set(sh2.position.x + 1.35, sh2.position.y, sh2.position.z);
+        introRefs.tFlame.position.set(sh2.position.x + 0.34, sh2.position.y, sh2.position.z);
         introRefs.tFlame.scale.set(1, 0.7 + Math.random() * 0.7, 1);
         introRefs.tFlame.visible = Math.random() > 0.08;
       }
@@ -3875,10 +3966,7 @@ export function boot(canvas, hud) {
         } else if (!(introActs.step >= 0 && introActs.step < 0.9)) {
           xRig.rotation.x = 0;
           xRig.position.y = 0;
-          const span = IDLE_FRAMES * 2 - 2;
-          const k = Math.floor((now / IDLE_TIME) * span) % span;
-          const fi = k < IDLE_FRAMES ? k : span - k;
-          if (xander.geometry !== idleGeo[fi]) xander.geometry = idleGeo[fi];
+          introLive = true;
         }
       }
     }
@@ -3901,7 +3989,26 @@ export function boot(canvas, hud) {
     }
 
     
-    neck.position.z = neckHomeZ - introDrop * XANDER_H;
+    
+    if (xander.geometry !== him.geo) introBaked = xander.geometry;
+    const was = introAt; const cutTo = !was || was.shot !== shotId;
+    introAt = { shot: shotId, x: xRig.position.x, z: xRig.position.z };
+    if (introLive) {
+      const went = cutTo ? 0 : Math.hypot(introAt.x - was.x, introAt.z - was.z);
+      if (cutTo) him.show(dt, introBaked, true);
+      const v = dt > 0 ? went / dt : 0;
+      him.move(dt, {
+        x: introAt.x, z: introAt.z, yaw: -xRig.rotation.y, ground: went, speed: v, moving: v > 0.25,
+        running: false, backing: false, aim: 0, look: 0, shot: false, kick: 0,
+      });
+      neck.position.copy(him.head.at); neck.quaternion.copy(him.head.turn);
+    } else {
+      him.show(dt, introBaked, cutTo);
+      neck.rotation.set(0, 0, 0);
+      neck.position.z = neckHomeZ - introDrop * XANDER_H;
+    }
+    him.headAfter(neck);
+    xander.geometry = him.geo;
 
     
     if (intro.t > introCapUntil) {
@@ -3913,15 +4020,16 @@ export function boot(canvas, hud) {
       
       
       const pulse = 0.10 + Math.abs(Math.sin(now * 6.3)) * 0.14;
-      gradeEl.style.background = `rgba(150,20,10,${Math.max(pulse, f * 0.9).toFixed(3)})`;
+      gradeEl.style.background = f > 0 ? `rgba(0,0,0,${f.toFixed(3)})`
+        : `radial-gradient(ellipse at center, rgba(170,20,10,0) 40%, rgba(170,20,10,${(pulse * 2.4).toFixed(3)}) 100%)`;
       renderer.render(scene, camera);
       return;
     }
     if (introActs.impact > 0) {
       introActs.impact = Math.max(0, introActs.impact - dt);
-      gradeEl.style.background = `rgba(255,244,230,${(introActs.impact / 0.4) * 0.95})`;
+      gradeEl.style.background = introActs.impact > 0.2 ? `rgba(255,244,230,${(introActs.impact / 0.4).toFixed(3)})` : `rgba(0,0,0,${Math.max(f, 1 - introActs.impact / 0.2).toFixed(3)})`;
     } else {
-      gradeEl.style.background = `rgba(0,0,0,${Math.max(0.2, f).toFixed(3)})`;
+      gradeEl.style.background = `rgba(0,0,0,${f.toFixed(3)})`;
     }
     renderer.render(scene, camera);
   }
@@ -4018,6 +4126,9 @@ export function boot(canvas, hud) {
   function step(nowMs) {
     const now = nowMs / 1000;
     const wallDt = Math.min(0.05, last ? now - last : 0.016);
+    
+    
+    const filmDt = Math.min(0.25, last ? now - last : 0.016);
     last = now;
     
     
@@ -4099,7 +4210,7 @@ export function boot(canvas, hud) {
       
       setLookMode('intro');
       scene.fog = null;
-      runIntroFrame(now, dt);
+      runIntroFrame(now, menuUp ? 0 : filmDt);
       requestAnimationFrame(step);
       return;
     }
@@ -6562,6 +6673,7 @@ export function boot(canvas, hud) {
     
     
     let poseClip = 'idle';
+    let bakedStep = 0;       
     
     
     
@@ -6830,8 +6942,7 @@ export function boot(canvas, hud) {
       
       
       if (moving && !stepping && !steppedOff && !running && !useShuffle) {
-        footSfx(player.x, player.z, false, floorSurface());
-        stepCount += 1;
+        bakedStep = 1;
       }
       if (moving) steppedOff = true;
 
@@ -6847,8 +6958,7 @@ export function boot(canvas, hud) {
       
       
       if (!stepping && bootLands(lastGait, ph, groundNow < 0)) {
-        footSfx(player.x, player.z, running, floorSurface());
-        stepCount += 1;
+        bakedStep = running ? 2 : 1;
         walkArmsShown = gunUp;
       }
       lastGait = ph;
@@ -7016,6 +7126,27 @@ export function boot(canvas, hud) {
     
     
     
+    liveNow = null;
+    if (!player.dead && !(studio && studio.clip) && LIVE_CLIPS.has(poseClip) && !injuredNow) {
+      const v = dt > 0 ? lastMoved / dt : 0;
+      const kick = shotKick();
+      liveNow = him.move(dt, {
+        x: player.x, z: player.z, yaw: player.yaw, ground: groundNow, speed: v, moving: v > 0.25,
+        running: !!sprintNow, backing: groundNow < 0, aim: aimLatch.u, look: -headLook,
+        shot: fireT < FIRE_TIME * 1.6, kick: kick * Math.min(1.4, feelOf(player.weapon.id).kick / 0.05),
+      });
+      lean = 0; bob = 0; bakedStep = 0;
+      for (const e of liveNow.events) { footSfx(e.x, e.z, !!sprintNow && moving, floorSurface()); stepCount += 1; }
+    } else {
+      if (xander.geometry !== him.geo) bakedNow = xander.geometry;
+      him.show(dt, bakedNow, !!studio);
+    }
+    if (bakedStep) { footSfx(player.x, player.z, bakedStep === 2, floorSurface()); stepCount += 1; }
+    xander.geometry = him.geo;
+
+    
+    
+    
     
     
     
@@ -7105,17 +7236,32 @@ export function boot(canvas, hud) {
       } else posed = standPose(now);
       if (studioPose) posed = studioPose;
       
+      if (liveNow) {
+        posed = {
+          ...posed, drop: 0, feet: liveNow.feet.map((f) => [f[0] / XANDER_H, f[2] / XANDER_H]),
+          hands: [[liveNow.hand[0] / XANDER_H, liveNow.hand[2] / XANDER_H], posed.hands[1]],
+        };
+        poseSupport = liveNow.down;
+      }
+      
       
       lastPosedFeet = posed.feet ? posed.feet.map((f) => [+f[0].toFixed(4), +f[1].toFixed(4)]) : null;
       const hand = posed.hands[0];
 
-      gun.position.set(hand[0] * XANDER_H, 0.17, hand[1] * XANDER_H);
+      gun.position.set(hand[0] * XANDER_H, liveNow ? liveNow.hand[1] : 0.17, hand[1] * XANDER_H);
       
       
       
       const ready = (fireT < FIRE_TIME * 2.2) || !!target;
       gun.rotation.y = ready ? 0.02 : 0.78;
       gun.rotation.z = ready ? 0 : -0.25;
+      if (liveNow) {
+        
+        gun.rotation.y = 0.02 + 0.76 * (1 - liveNow.aim); gun.rotation.z = 0;
+        gun.position.sub(gunGrip.copy(GUN_GRIP).applyEuler(gun.rotation));
+      }
+      
+      if (him.share < 1) gun.position.lerpVectors(gunWas, gun.position, him.share); else gunWas.copy(gun.position);
       
       
       
@@ -7124,8 +7270,8 @@ export function boot(canvas, hud) {
       
       if (fireT < FIRE_TIME) {
         const kick = feelOf(player.weapon.id).kick;
-        const k = fireT < 0.03 ? fireT / 0.03 : Math.max(0, 1 - (fireT - 0.03) / Math.max(0.05, FIRE_TIME - 0.03));
-        gun.translateX(-kick * k * k);
+        
+        gun.translateX(-kick * shotKick() * (liveNow ? 0.35 : 1));
       }
       
       
@@ -7133,7 +7279,8 @@ export function boot(canvas, hud) {
       
       
       
-      gun.visible = !player.dead && (ready || !!target);
+      
+      gun.visible = !player.dead && (ready || !!target || (!!liveNow && liveNow.aim > 0.3));
       
       
       
@@ -7209,6 +7356,7 @@ export function boot(canvas, hud) {
     neck.position.z = neckHomeZ - ((posed && posed.drop) || 0) * XANDER_H;
     
     neck.position.x = headMid.x + (show ? show.headSink : 0);
+    neck.position.y = headMid.y;
 
     
     
@@ -7317,7 +7465,7 @@ export function boot(canvas, hud) {
         const at = show ? carried(show, feet[i][0], feet[i][1], XANDER_H) : null;
         const f = at ? at.fore : feet[i][0] * XANDER_H;
         const lift = at ? Math.max(0, at.up) : feet[i][1] * XANDER_H;
-        const lat = (i === 0 ? 1 : -1) * HALF;
+        const lat = liveNow ? liveNow.feet[i][1] : (i === 0 ? 1 : -1) * HALF;
         blobs[i].position.x = fwdX * f + sideX * lat;
         blobs[i].position.z = fwdZ * f + sideZ * lat;
         
@@ -7651,7 +7799,9 @@ export function boot(canvas, hud) {
     
     
     
-    neck.rotation.z = show ? -headLook * (1 - show.u) + show.headTurn : -headLook;
+    neck.rotation.set(0, 0, show ? -headLook * (1 - show.u) + show.headTurn : -headLook);
+    if (liveNow) { neck.position.copy(him.head.at); neck.quaternion.copy(him.head.turn); }
+    him.headAfter(neck);
 
     
     const w = canvas.clientWidth || 960; const h = canvas.clientHeight || 540;
@@ -9126,6 +9276,8 @@ function start() {
   
   try {
     const api = boot($('game'), hud);
+    
+    if (!(api.progress && api.progress() || {}).seenIntro) introMusic.load();
     window.__feh = api;
     if (api) {
       let started = false;
