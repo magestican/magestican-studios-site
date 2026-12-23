@@ -85,7 +85,7 @@ export function litMover(mesh, sample) {
   const white = new THREE.Vector3(1, 1, 1);
   mesh.onBeforeRender = (renderer, scene, camera, geometry, material) => {
     const u = material.uniforms && material.uniforms.uLocal;
-    if (!u) return;
+    if (!u || currentMode === 'intro') return;   
     sample(u.value, mesh);
     material.uniformsNeedUpdate = true;
   };

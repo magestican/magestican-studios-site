@@ -117,6 +117,11 @@ export const MASH_DECAY = 0.55;
 
 
 
+export const MASH_GRIP = 0.6;
+
+
+
+
 
 
 
@@ -223,6 +228,7 @@ export function createStruggle(opts = {}) {
     _fallbackRaw: 0,
     _lastToken: null,
     _repeatRun: 0,
+    _grip: 0,           
 
     
     _angle: 0,          
@@ -296,7 +302,9 @@ export function createStruggle(opts = {}) {
       }
 
       if (verb === 'mash') {
-        this._mashRaw = Math.max(0, this._mashRaw - MASH_DECAY * k * step);
+        const falls = Math.max(0, step - this._grip);
+        this._grip = Math.max(0, this._grip - step);
+        this._mashRaw = Math.max(0, this._mashRaw - MASH_DECAY * k * falls);
       } else if (verb === 'circle') {
         const decay = CIRCLE_DECAY * k * step;
         const mag = Math.max(0, Math.abs(this._angle) - decay);
@@ -318,12 +326,17 @@ export function createStruggle(opts = {}) {
     
     
     
-    press(token) {
+    
+    
+    
+    
+    
+    press(token, auto) {
       if (this.done) return this.progress;
       if (mode === 'hold') { this._holding = true; return this.progress; }
 
       if (verb === 'mash') {
-        const repeated = token === this._lastToken && !TAP_TOKENS.includes(token);
+        const repeated = !TAP_TOKENS.includes(token) && (auto ?? token === this._lastToken);
         if (repeated) {
           
           
@@ -337,6 +350,7 @@ export function createStruggle(opts = {}) {
         } else {
           this._repeatRun = 0;
           this._mashRaw += MASH_GAIN;
+          if (mode === 'reduced') this._grip = MASH_GRIP;
         }
         
         
@@ -360,9 +374,13 @@ export function createStruggle(opts = {}) {
         
         
         
+        
+        
+        
         const step = (i - j + 4) % 4;
         if (step === 1) this._addAngle(-CIRCLE_KEY_STEP);        
         else if (step === 3) this._addAngle(CIRCLE_KEY_STEP);
+        else this._fallbackRaw += FALLBACK_GAIN;
         this._lastDiamond = token;
         return this._recompute();
       }
@@ -499,7 +517,7 @@ const VERB_KEYS = Object.freeze({
   mash: Object.freeze({ KeyA: 'A', KeyD: 'D', ArrowLeft: 'A', ArrowRight: 'D' }),
   circle: Object.freeze({
     KeyW: 'W', KeyD: 'D', KeyS: 'S', KeyA: 'A', ArrowUp: 'W', ArrowRight: 'D', ArrowDown: 'S', ArrowLeft: 'A' }),
-  cross: Object.freeze({ KeyQ: 'Q', KeyC: 'C', KeyE: 'E', KeyZ: 'Z', KeyA: 'A', KeyD: 'D' }),
+  cross: Object.freeze({ KeyQ: 'Q', KeyC: 'C', KeyE: 'E', KeyZ: 'Z', KeyA: 'A', KeyD: 'D', ArrowLeft: 'A', ArrowRight: 'D' }),
 });
 export const keyToken = (verb, code) => VERB_KEYS[verb]?.[code] ?? null;
 
@@ -522,6 +540,6 @@ export function promptFor(verb, lastInput = 'touch') {
     return { icon: 'cross', text: 'FLICK A STICK CORNER TO CORNER, TWICE' };
   }
   if (verb === 'mash') return { icon: 'mash', text: key ? 'ALTERNATE A / D' : 'TAP' };
-  if (verb === 'circle') return { icon: 'dial', text: key ? 'W - D - S - A' : 'CIRCLE THE RING, ONE WAY. OR MASH, SLOWER' };
-  return { icon: 'cross', text: key ? 'Q - C  then  E - Z' : 'SLASH BOTH LINES. OR MASH, SLOWER' };
+  if (verb === 'circle') return { icon: 'dial', text: key ? 'W - D - S - A. OR MASH A / D, SLOWER' : 'CIRCLE THE RING, ONE WAY. OR MASH, SLOWER' };
+  return { icon: 'cross', text: key ? 'Q - C  then  E - Z. OR MASH A / D, SLOWER' : 'SLASH BOTH LINES. OR MASH, SLOWER' };
 }

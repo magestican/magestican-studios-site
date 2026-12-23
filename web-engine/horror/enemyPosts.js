@@ -110,7 +110,11 @@ export function enemyPosts(plan, level, { gates = [], pick = 0 } = {}) {
   
   const pack = act.behind.map((back, i) => {
     const p = startP - back >= 2 ? pointBehind(plan, plan.start.x, plan.start.z, back) : null;
-    return along('chicken', 'pack', p ? progressAt(plan, p.x, p.z) : startP + back, (i % 2 ? 1 : -1) * 0.5);
+    
+    const from = startP + (act.packAfterOpening ? act.opening.first.ahead : 0);
+    const o = along('chicken', 'pack', p ? progressAt(plan, p.x, p.z) : from + back, (i % 2 ? 1 : -1) * 0.5);
+    if (act.packAfterOpening && !p) o.afterOpening = true;
+    return o;
   });
 
   

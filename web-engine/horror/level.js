@@ -727,40 +727,31 @@ export function moveInLevel(level, from, dx, dz, pad = 0.4, obstacles = NO_PROPS
   
   
   
+  
+  
+  
+  
+  
+  
+  const slides = [];
   const slideX = { x: from.x + dx, z: from.z };
-  if (Math.abs(dx) > 1e-9 && ok(slideX.x, slideX.z)) return slideX;
   const slideZ = { x: from.x, z: from.z + dz };
-  if (Math.abs(dz) > 1e-9 && ok(slideZ.x, slideZ.z)) return slideZ;
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
+  if (ok(slideX.x, slideX.z)) slides.push(slideX);
+  if (ok(slideZ.x, slideZ.z)) slides.push(slideZ);
   if (obstacles.length) {
-    const out = pushOutOfProps(obstacles, both.x, both.z, PROP_SLACK);
-    if ((out.x !== both.x || out.z !== both.z) && ok(out.x, out.z)) return out;
+    
+    
+    for (const p of [both, slideX, slideZ]) {
+      const out = pushOutOfProps(obstacles, p.x, p.z, PROP_SLACK);
+      if ((out.x !== p.x || out.z !== p.z) && ok(out.x, out.z)) slides.push(out);
+    }
   }
+  let best = null; let gain = 1e-9;
+  for (const p of slides) {
+    const g = (p.x - from.x) * dx + (p.z - from.z) * dz;
+    if (g > gain) { gain = g; best = p; }
+  }
+  if (best) return best;
   
   
   

@@ -67,6 +67,15 @@ export const GRAPPLE_DRAIN = Object.freeze({
 
 
 
+
+export const GRAB_GRACE = Object.freeze({ first: 4, again: 1, between: 2.5 });
+export function grabGrace(vitals, species) {
+  return vitals.heldBefore[species] ? GRAB_GRACE.again : GRAB_GRACE.first;
+}
+
+
+
+
 export const CHICKEN_LATCH_SLOW = 0.35;
 
 
@@ -112,6 +121,10 @@ export function spawnVitals(opts = {}) {
     grappledBy: null,
     grappleTime: 0,
     
+    heldBefore: {},
+    
+    breather: 0,
+    
     
     causeOfDeath: null,
   };
@@ -137,14 +150,17 @@ export function heal(vitals, amount) {
   return vitals;
 }
 
-export function beginGrapple(vitals, species) {
+
+export function beginGrapple(vitals, species, grace = 0) {
   if (!vitals.alive) return vitals;
   vitals.grappledBy = species;
-  vitals.grappleTime = 0;
+  vitals.grappleTime = -grace;
+  vitals.heldBefore[species] = true;
   return vitals;
 }
 
 export function endGrapple(vitals) {
+  if (vitals.grappledBy) vitals.breather = GRAB_GRACE.between;
   vitals.grappledBy = null;
   vitals.grappleTime = 0;
   return vitals;
@@ -175,6 +191,7 @@ export function tickVitals(vitals, dt, mode = 'walk', incoming = 1) {
     return vitals;
   }
 
+  vitals.breather = Math.max(0, vitals.breather - step);
   if (mode === 'sprint') vitals.stamina = Math.max(0, vitals.stamina - SPRINT_DRAIN * step);
   else if (mode === 'hidden') vitals.stamina = Math.min(MAX_STAMINA, vitals.stamina + HIDDEN_REGEN * step);
   else vitals.stamina = Math.min(MAX_STAMINA, vitals.stamina + WALK_REGEN * step);

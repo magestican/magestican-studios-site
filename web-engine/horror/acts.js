@@ -53,6 +53,12 @@ export const ACTS = Object.freeze([
     porkerFromCorner: 3,
     cows: 1,
     ahead: 0,
+    
+    
+    
+    
+    
+    packAfterOpening: true,
     opening: {
       
       
@@ -183,6 +189,9 @@ export const OPENING = Object.freeze({
   within: 12,
   
   
+  packWait: 10,
+  
+  
   
   nudge: [0, 1, -1, 2, -2, 3, -3],
   minFromDoor: 2.0,
@@ -222,6 +231,18 @@ export function openingTimeline(level) {
     via: o.first.via,
     lightEvent: o.lightEvent,
   };
+}
+
+
+
+
+
+
+export function openingMet(op) {
+  if (!op || !op.timeline) return true;
+  if (op.bird && op.bird.latched) return false;
+  if (op.awakeAt !== null && (!op.bird || !op.bird.alive)) return true;
+  return op.t >= op.timeline.firstAwakeAt + OPENING.packWait;
 }
 
 const distToRect = (rc, x, z) => {

@@ -62,7 +62,7 @@ export const FOG = Object.freeze({ near: 9, far: 24 });
 
 
 
-export const LOOK_SHADE = Object.freeze({ keyTerm: 0.30, introDim: 0.58 });
+export const LOOK_SHADE = Object.freeze({ keyTerm: 0.30, introDim: 0.95 });
 
 
 export function fogFactor(depth, near = FOG.near, far = FOG.far) {

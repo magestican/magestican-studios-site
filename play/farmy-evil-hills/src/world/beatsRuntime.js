@@ -38,7 +38,7 @@
 
 import * as THREE from 'three';
 import { beatsFor } from '../../../../web-engine/horror/beats.js';
-import { openingFor, openingTimeline } from '../../../../web-engine/horror/acts.js';
+import { openingFor, openingMet, openingTimeline } from '../../../../web-engine/horror/acts.js';
 import {
   progressAt, routePointAt, wallPointAt, runAt, insideLevel, corners,
 } from '../../../../web-engine/horror/level.js';
@@ -804,6 +804,9 @@ export function beatsDebug(ctx) {
     piece: !!e.piece, fired: e.fired, firedAt: e.firedAt, done: e.done,
   }));
 }
+
+
+export function openingIsMet() { return openingMet(S.rt && S.rt.opening); }
 
 
 export function openingDebug(ctx) {

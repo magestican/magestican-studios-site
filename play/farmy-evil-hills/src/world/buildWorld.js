@@ -845,6 +845,7 @@ if (ctx.isBoss) {
     const b = ctx.addChicken(o.z, o.x, o.species);
     if (!b) continue;
     if (o.notBefore) b.notBefore = o.notBefore;
+    if (o.afterOpening) b.afterOpening = true;
     if (o.posted) {
       b.posted = true;
       b.mesh.rotation.z = o.yaw + CREATURE_FACE;
