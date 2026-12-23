@@ -105,6 +105,8 @@ export const INJECT = Object.freeze({
     'uniform float uPrelit;',
     'uniform vec3 uLocal;',
     'uniform vec3 uRim;',
+    'uniform vec3 uLift;',
+    'uniform float uLiftFrom;',
     'varying vec3 vRim;',
   ],
   
@@ -118,7 +120,7 @@ export const INJECT = Object.freeze({
   
   
   
-  rim: '  vRim = uRim * pow(1.0 - abs(dot(n, normalize((modelViewMatrix * vec4(position, 1.0)).xyz))), 1.5) * (0.4 + 0.6 * max(0.0, wn.y));',
+  rim: '  vRim = uRim * pow(1.0 - abs(dot(n, normalize((modelViewMatrix * vec4(position, 1.0)).xyz))), 1.5) * (0.4 + 0.6 * max(0.0, wn.y)) + (float(gl_VertexID) >= uLiftFrom ? uLift : vec3(0.0));',
   rimDecl: 'varying vec3 vRim;',
   rimAdd: '  c += vRim;',
   fragDecl: 'varying float vFog;',
@@ -126,6 +128,36 @@ export const INJECT = Object.freeze({
   texDecl: 'varying vec3 vColor;',
   texSample: '  vec3 c = texture2D(uMap, vUv).rgb * vColor * vShade;',
 });
+
+
+export const RIM = Object.freeze([0.42, 0.52, 0.56]);
+
+export const rimAt = (l) => 0.33 + 0.67 * Math.min(1, Math.max(0, (l.x + l.y + l.z) / 3));
+
+
+
+
+
+
+
+
+export const HAIR_LIFT = Object.freeze([0.14, 0.11, 0.06]);
+
+export const NO_HAIR = 1e9;
+
+export const hairFrom = (geometry) => (geometry?.userData?.parts || []).find((p) => p.name === 'hair')?.start ?? NO_HAIR;
+
+
+export function edgeOn(u, geometry, l) {
+  const k = rimAt(l);
+  u.uRim.value.set(RIM[0] * k, RIM[1] * k, RIM[2] * k);
+  u.uLift.value.set(...HAIR_LIFT);
+  u.uLiftFrom.value = hairFrom(geometry);
+}
+export function edgeOff(u) {
+  u.uRim.value.set(0, 0, 0);
+  u.uLiftFrom.value = NO_HAIR;
+}
 
 
 export function lookVertex(opt = {}) {

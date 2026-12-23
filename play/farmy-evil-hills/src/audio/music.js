@@ -61,6 +61,7 @@ export const tape = (() => {
   
   
   const MANIFEST = '../../assets/music/music.json';
+  const SIDES = 2;           
   let manifest = null;
   let loading = null;
   const buffers = new Map();
@@ -72,6 +73,7 @@ export const tape = (() => {
   
   let restSource = null; let restGain = null; let restFilter = null;
   let mixed = 0;             
+  let hushed = 1;            
 
   async function load() {
     const ctx = audio.ensure();
@@ -84,7 +86,9 @@ export const tape = (() => {
     
     
     
-    await Promise.all(manifest.tracks.map(async (t) => {
+    
+    
+    await Promise.all(manifest.tracks.filter((t, i) => i < SIDES || t.role === 'safe').map(async (t) => {
       if (buffers.has(t.id)) return;
       const res = await fetch(new URL(`../../assets/music/${t.file}`, import.meta.url));
       if (!res.ok) throw new Error(`${t.file} ${res.status}`);
@@ -131,7 +135,7 @@ export const tape = (() => {
     const buf = track && buffers.get(track.id);
     if (!ctx || !buf) return false;
     stop();
-    if (!gain) { gain = ctx.createGain(); gain.gain.value = 0.85 * restMix(mixed).tape; gain.connect(audio.musicBus); }
+    if (!gain) { gain = ctx.createGain(); gain.gain.value = 0.85 * restMix(mixed).tape * hushed; gain.connect(audio.musicBus); }
     source = ctx.createBufferSource();
     source.buffer = buf;
     source.loop = true;
@@ -157,12 +161,18 @@ export const tape = (() => {
       if (!ctx) return;
       mixed = want;
       const m = restMix(want);
-      if (gain) gain.gain.setTargetAtTime(0.85 * m.tape, ctx.currentTime, 0.3);
+      if (gain) gain.gain.setTargetAtTime(0.85 * m.tape * hushed, ctx.currentTime, 0.3);
       if (want === 0) { restOff(ctx); return; }
       if (!restSource && !restOn(ctx)) return;
       
       restGain.gain.setTargetAtTime(0.6 * m.rest, ctx.currentTime, 0.3);
       restFilter.frequency.setTargetAtTime(m.cutoff, ctx.currentTime, 0.2);
+    },
+    
+    hush(k) {
+      if (k === hushed || (k !== 0 && k !== 1 && Math.abs(k - hushed) < 0.01)) return;
+      hushed = k;
+      if (gain) gain.gain.setTargetAtTime(0.85 * restMix(mixed).tape * k, audio.ctx.currentTime, 0.1);
     },
     
     get mix() { return { tape: gain ? gain.gain.value : null, rest: restSource ? restGain.gain.value : 0 }; },

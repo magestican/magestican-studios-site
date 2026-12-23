@@ -205,6 +205,21 @@ const mesh = (geo, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(
 
 
 
+const leaning = (w, d, tile, material, foot, top, from = 0, to = 1) => {
+  const at = (t) => [foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t];
+  const [y0, z0] = at(from); const [y1, z1] = at(to);
+  const m = mesh(boxGeo(w, Math.hypot(y1 - y0, z1 - z0), d, tile), material, 0, (y0 + y1) / 2, (z0 + z1) / 2);
+  m.rotation.x = Math.atan2(z1 - z0, y1 - y0);
+  return m;
+};
+
+const wallBehind = (spec) => spec.back ?? (spec.r || 0.4) + 0.06;
+
+
+
+
+
+
 
 
 const SIMPLE = {
@@ -287,9 +302,11 @@ const BUILDERS = {
   meatHook(k) {
     const g = new THREE.Group();
     g.add(mesh(cylGeo(0.015, 0.015, 0.9, 5, 0.2), k.mat.steel, 0, -0.45, 0));
-    const hook = mesh(boxGeo(0.05, 0.22, 0.05, 0.2), k.mat.steel, 0.05, -1.0, 0);
-    hook.rotation.z = -0.5;
-    g.add(hook);
+    
+    g.add(mesh(boxGeo(0.05, 0.22, 0.05, 0.2), k.mat.steel, 0, -0.98, 0));
+    const point = mesh(boxGeo(0.045, 0.16, 0.045, 0.2), k.mat.steel, 0.05, -1.02, 0);
+    point.rotation.z = -0.7;
+    g.add(point);
     return g;
   },
   hangingChain(k) {
@@ -326,7 +343,7 @@ const BUILDERS = {
   },
   hangingCarcass(k) {
     const g = BUILDERS.meatHook(k);
-    const body = mesh(boxGeo(0.5, 1.5, 0.32, 0.5), k.mat.hide, 0, -1.85, 0);
+    const body = mesh(boxGeo(0.5, 1.5, 0.32, 0.5), k.mat.hide, 0, -1.82, 0);
     body.rotation.z = 0.06;
     g.add(body);
     return g;
@@ -340,12 +357,19 @@ const BUILDERS = {
     return g;
   },
   chute(k, spec) {
-    const h = spec.h || 2.2;
+    
+    const h = spec.h || 2.2; const wall = -wallBehind(spec);
     const g = new THREE.Group();
-    const body = mesh(boxGeo(0.6, h * 0.8, 0.5, 0.7), k.mat.steel, 0, h * 0.5, -0.1);
-    body.rotation.x = 0.18;
-    g.add(body);
-    g.add(mesh(boxGeo(0.7, 0.35, 0.7, 0.6), k.mat.rust, 0, 0.2, 0.15));
+    g.add(mesh(boxGeo(0.84, 0.62, 0.14, 0.7), k.mat.rust, 0, h - 0.31, wall + 0.07));
+    const foot = [0.3, 0.14]; const top = [h - 0.3, wall + 0.2];
+    g.add(leaning(0.58, 0.36, 0.7, k.mat.steel, foot, top));
+    for (const t of [0.42, 0.72]) g.add(leaning(0.66, 0.44, 0.5, k.mat.rust, foot, top, t, t + 0.04));   
+    
+    for (const s of [-1, 1]) {
+      g.add(mesh(boxGeo(0.8, 0.46, 0.05, 0.6), k.mat.rust, 0, 0.23, 0.15 + s * 0.34));
+      g.add(mesh(boxGeo(0.05, 0.46, 0.64, 0.6), k.mat.rust, s * 0.375, 0.23, 0.15));
+    }
+    g.add(mesh(boxGeo(0.7, 0.32, 0.63, 0.5), k.mat.hide, 0, 0.16, 0.15));
     return g;
   },
   steelTable(k, spec) {
@@ -411,20 +435,20 @@ const BUILDERS = {
     return g;
   },
   fallenPanel(k, spec) {
-    const len = spec.len || 1.5;
+    
+    const len = spec.len || 1.5; const wall = -wallBehind(spec); const foot = 0.22;
     const g = new THREE.Group();
-    const p = mesh(quadGeo(len, 1.6, 1.0), k.mat.wallA, 0, 0.72, 0.2);
-    p.rotation.x = 0.42; p.material = k.mat.wallC;
-    g.add(p);
-    g.add(mesh(boxGeo(len * 0.5, 0.08, 0.4, 0.5), k.mat.concrete, 0.2, 0.04, 0.35));
+    const run = foot - wall - 0.05;
+    g.add(leaning(len, 0.05, 1.0, k.mat.wallC, [0.01, foot], [Math.sqrt(Math.max(0.2, 1.6 * 1.6 - run * run)), wall + 0.05]));
+    g.add(mesh(boxGeo(len * 0.5, 0.08, 0.4, 0.5), k.mat.concrete, 0.2, 0.04, 0.38));
     return g;
   },
   burstPipe(k, spec) {
     const h = spec.h || 1.6;
     const g = new THREE.Group();
     g.add(mesh(cylGeo(0.14, 0.14, h * 0.55, 8, 0.5), k.mat.rust, 0, h * 0.55 / 2, 0));
-    const top = mesh(cylGeo(0.14, 0.14, h * 0.4, 8, 0.5), k.mat.rust, 0.1, h * 0.55 + h * 0.2 + 0.1, 0);
-    top.rotation.z = 0.35;
+    const top = mesh(cylGeo(0.14, 0.14, h * 0.4, 8, 0.5), k.mat.rust, -Math.sin(0.35) * h * 0.2, h * 0.55 + Math.cos(0.35) * h * 0.2 - 0.04, 0);
+    top.rotation.z = 0.35;   
     g.add(top);
     g.add(mesh(cylGeo(0.18, 0.18, 0.06, 8, 0.3), k.mat.steel, 0, h * 0.55, 0));
     return g;
@@ -435,17 +459,21 @@ const BUILDERS = {
     const g = new THREE.Group();
     for (let i = 0; i < 3; i += 1) {
       const c = mesh(cylGeo(0.02, 0.02, len, 5, 0.3), k.mat.rubber, 0, -0.18 - i * 0.05, (i - 1) * 0.06);
-      c.rotation.z = Math.PI / 2; c.rotation.y = 0.25 * (i - 1);
+      c.rotation.z = Math.PI / 2; c.rotation.y = 0.1 * (i - 1);
       g.add(c);
+    }
+    
+    for (const sx of [-1, 1]) {
+      g.add(mesh(boxGeo(0.04, 0.16, 0.04, 0.3), k.mat.steel, sx * (len / 2 - 0.08), -0.08, 0));
+      g.add(mesh(boxGeo(0.05, 0.17, 0.3, 0.3), k.mat.steel, sx * (len / 2 - 0.08), -0.235, 0));
     }
     return g;
   },
   overturnedTrolley(k) {
     const g = new THREE.Group();
     const body = mesh(boxGeo(0.9, 0.5, 1.2, 0.6), k.mat.steel, 0, 0.25, 0);
-    body.rotation.x = 0.1;
     g.add(body);
-    for (let i = 0; i < 2; i += 1) { const w = mesh(cylGeo(0.12, 0.12, 0.05, 8, 0.3), k.mat.rubber, -0.5, 0.35 + i * 0.3, (i - 0.5) * 0.7); w.rotation.z = Math.PI / 2; g.add(w); }
+    for (let i = 0; i < 2; i += 1) { const w = mesh(cylGeo(0.12, 0.12, 0.05, 8, 0.3), k.mat.rubber, -0.47, 0.18 + i * 0.16, (i - 0.5) * 0.8); w.rotation.z = Math.PI / 2; g.add(w); }
     return g;
   },
   desk(k, spec) {
@@ -503,7 +531,8 @@ const BUILDERS = {
     const g = new THREE.Group();
     g.add(mesh(cylGeo(0.02, 0.02, 1.7, 6, 0.3), k.mat.steel, 0, 0.85, 0));
     g.add(mesh(cylGeo(0.25, 0.25, 0.03, 8, 0.3), k.mat.steel, 0, 0.015, 0));
-    g.add(mesh(boxGeo(0.14, 0.24, 0.06, 0.3), k.mat.vinyl, 0.12, 1.5, 0));
+    g.add(mesh(boxGeo(0.24, 0.025, 0.025, 0.3), k.mat.steel, 0.09, 1.67, 0));   
+    g.add(mesh(boxGeo(0.14, 0.24, 0.06, 0.3), k.mat.vinyl, 0.12, 1.54, 0));
     return g;
   },
   generator(k, spec) {

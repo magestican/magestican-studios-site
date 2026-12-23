@@ -25,6 +25,7 @@ import { createStruggle } from '../../../web-engine/horror/struggle.js';
 import { currentBark, say } from '../../../web-engine/horror/barks.js';
 import { flashScale, shakeScale, struggleMode } from '../../../web-engine/horror/access.js';
 import { gunSfx, sfxSheet, voxSheet } from './audio/sheets.js';
+import { dreadSfx } from './audio/dreadSfx.js';
 import { rockSfx } from './audio/rockSfx.js';
 import { introMusic } from './audio/introMusic.js';
 import { introSfx } from './audio/introSfx.js';
@@ -47,6 +48,7 @@ import { tape } from './audio/music.js';
 import { hazardsDebug, hazardDamageTaken, hazardsVision } from './world/hazardsRuntime.js';
 import { beatsDebug, openingDebug, beatsFired } from './world/beatsRuntime.js';
 import { encountersDebug, encountersJump } from './world/encountersRuntime.js';
+import { suspenseDebug, suspenseJump } from './world/suspenseRuntime.js';
 import * as THREE from 'three';
 import { FLASH_MATS } from './world/textures.js';
 import { ps1Vertex, FRAGMENT, KEY_DIR, FILL_DIR } from '../../../web-engine/ps1/ps1Shader.mjs';
@@ -347,6 +349,7 @@ export function createDebug(ctx) {
     get introMusic() { const m = introMusic; return { ready: m.ready, playing: m.playing, at: m.at, starts: m.starts, failure: m.failure }; },
     get introSfx() { return { ready: introSfx.ready, failure: introSfx.failure, played: introSfx.played }; },
     
+    get dreadSfx() { return { ready: dreadSfx.ready, failure: dreadSfx.failure, byEffect: dreadSfx.byEffect }; },
     get rockSfx() { return { ready: rockSfx.ready, failure: rockSfx.failure, byEffect: rockSfx.byEffect }; },
     
     
@@ -1164,6 +1167,9 @@ export function createDebug(ctx) {
     
     get stage() { return encountersDebug(ctx); },
     toScene(i) { return encountersJump(ctx, i); },
+    
+    get dread() { return suspenseDebug(ctx); },
+    toTell(i) { return suspenseJump(ctx, i); },
     get dressing() {
       const d = ctx.dressing;
       if (!d) return null;

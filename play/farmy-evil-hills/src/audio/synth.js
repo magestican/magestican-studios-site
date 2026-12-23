@@ -323,9 +323,9 @@ export function startRecordedTone() {
   if (!h) return false;
   tone = {
     recorded: true,
-    setLevel(quiet) {
+    setLevel(quiet, air) {
       if (!audio.ctx) return;
-      h.gain.gain.setTargetAtTime(quiet ? TONE_SAFE : TONE_BED, audio.ctx.currentTime, 0.8);
+      h.gain.gain.setTargetAtTime((quiet ? TONE_SAFE : TONE_BED) * air, audio.ctx.currentTime, 0.8);
     },
     stop() { h.stop(1.0); },
   };
@@ -389,10 +389,10 @@ export function roomTone() {
 
   tone = {
     recorded: false,
-    setLevel(quiet) {
+    setLevel(quiet, air) {
       if (!audio.ctx) return;
-      g.gain.setTargetAtTime(quiet ? 0.10 : 0.5, audio.ctx.currentTime, 0.8);
-      hg.gain.setTargetAtTime(quiet ? 0.02 : 0.10, audio.ctx.currentTime, 0.8);
+      g.gain.setTargetAtTime((quiet ? 0.10 : 0.5) * air, audio.ctx.currentTime, 0.8);
+      hg.gain.setTargetAtTime((quiet ? 0.02 : 0.10) * air, audio.ctx.currentTime, 0.8);
     },
     stop() {
       if (!audio.ctx) return;
@@ -436,8 +436,10 @@ export function roomTone() {
 
 
 
-export function roomToneLevel(quiet) {
-  if (tone) tone.setLevel(quiet);
+
+
+export function roomToneLevel(quiet, air = 1) {
+  if (tone) tone.setLevel(quiet, air);
 }
 
 

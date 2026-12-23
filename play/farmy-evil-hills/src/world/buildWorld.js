@@ -45,6 +45,7 @@ import { makeImpacts, makeRicochets, makeTracers, makeDecals } from '../fx/parti
 import { buildHazards, hazardList } from './hazardsRuntime.js';
 import { buildBeats } from './beatsRuntime.js';
 import { buildEncounters } from './encountersRuntime.js';
+import { buildSuspense } from './suspenseRuntime.js';
 import { claims, stageEncounters } from '../../../../web-engine/horror/encounters.js';
 
 
@@ -822,6 +823,7 @@ if (ctx.isBoss) {
   buildHazards(ctx, seed);
   buildBeats(ctx, seed);
   buildEncounters(ctx, []);
+  buildSuspense(ctx, seed, []);
   return;
 }
 
@@ -970,6 +972,7 @@ if (ctx.isBoss) {
   buildHazards(ctx, seed, claims({ gates: deckGates, scenes }));
   buildBeats(ctx, seed);
   buildEncounters(ctx, scenes);
+  buildSuspense(ctx, seed, scenes);   
 
   
   

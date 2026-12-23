@@ -47,6 +47,7 @@ import { endGrapple } from '../../../../web-engine/horror/health.js';
 import { chickenPose, PORKER, COW } from '../../../../web-engine/horror/creatureAnim.js';
 import { HALL_H } from '../constants.js';
 import { applyChickenPose, CREATURE_FACE } from '../creatures/rigs.js';
+import { ENTRANCE } from '../../../../web-engine/horror/entrance.js';
 import { sfxSheet, voxSheet } from '../audio/sheets.js';
 import { audio } from '../audio/unlock.js';
 import { creakSfx } from '../audio/synth.js';
@@ -812,6 +813,15 @@ export function beatsDebug(ctx) {
 
 
 export function openingIsMet() { return openingMet(S.rt && S.rt.opening); }
+
+
+export function openingIn(ctx) {
+  const op = S.rt && S.rt.opening;
+  if (!op || !op.control || !op.timeline || op.awakeAt !== null || op.t >= op.timeline.firstAwakeAt) return 0;
+  const q = op.bird && ctx.entrances.find((e) => e.b === op.bird);
+  if (op.bird && !(q && q.e.phase === 'telegraph')) return 0;
+  return Math.max(0.01, op.timeline.telegraphAt + ENTRANCE[op.timeline.via].telegraph - op.t);
+}
 
 
 export function openingDebug(ctx) {

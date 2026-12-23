@@ -217,6 +217,7 @@ import { hangCable } from './world/kit.js';
 import { stepHazards, interactHazards, shootHazards } from './world/hazardsRuntime.js';
 import { stepBeats } from './world/beatsRuntime.js';
 import { holeIsStaged, sceneRunning, stepEncounters } from './world/encountersRuntime.js';
+import { dreadNow, stageWaits, heardPlace, showDread, stepSuspense, wallsWait } from './world/suspenseRuntime.js';
 
 
 
@@ -3115,6 +3116,7 @@ export function boot(canvas, hud) {
       if (d.live || thrown >= n) continue;
       d.live = true;
       d.mesh.visible = true;
+      d.mesh.scale.setScalar(1);      
       d.settled = false;
       d.mesh.position.set(x + nx * 0.2, 0.5 + Math.random() * 0.8, z + nz * 0.2);
       if (d.dust) {
@@ -3938,7 +3940,7 @@ export function boot(canvas, hud) {
       }));
       const r = stepDirector(director, dt, {
         progress, gates: gctx,
-        inStruggle: !!player.struggle || sceneRunning(),
+        inStruggle: !!player.struggle || sceneRunning() || wallsWait(),
         healthFrac: player.vitals.health / MAX_HEALTH,
       });
       director = r.d;
@@ -3969,7 +3971,7 @@ export function boot(canvas, hud) {
       
       
       const atLift = liftCar && Math.hypot(player.x - liftCar.x, player.z - liftCar.z) < 7;
-      const idx = (inSafe || atLift || player.struggle || entrances.length >= 2) ? -1
+      const idx = (inSafe || atLift || player.struggle || entrances.length >= 2 || wallsWait()) ? -1
         : openingDue(openingPending, { here: progressAt(deck, player.x, player.z), cooldown: openingCooldown });
       if (idx >= 0) {
         beginEntrance(openingPending[idx].gi, openingPending[idx].species);
@@ -7086,17 +7088,20 @@ export function boot(canvas, hud) {
     
     
     let wantLook = 0;
+    
+    const torsoTo = (at) => {
+      let rel = Math.atan2(player.x - at.x, at.z - player.z) - player.yaw;
+      while (rel > Math.PI) rel -= Math.PI * 2;
+      while (rel < -Math.PI) rel += Math.PI * 2;
+      return rel;
+    };
     let seen = Infinity;
     for (const b of birds) {
       if (player.dead) break; 
       if (!b.alive) continue;
       const d = Math.hypot(b.x - player.x, b.z - player.z);
       if (d >= seen || d > 26) continue;
-      
-      const world = Math.atan2(player.x - b.x, b.z - player.z);
-      let rel = world - player.yaw;
-      while (rel > Math.PI) rel -= Math.PI * 2;
-      while (rel < -Math.PI) rel += Math.PI * 2;
+      const rel = torsoTo(b);
       if (Math.abs(rel) > Math.PI / 2) continue;      
       seen = d;
       wantLook = clamp(rel * 0.55, -1.08, 1.08);      
@@ -7133,6 +7138,9 @@ export function boot(canvas, hud) {
           glanceDir = Math.random() < 0.5 ? -1 : 1;
         }
       }
+      
+      const heard = !player.dead && heardPlace();
+      if (heard) wantLook = clamp(torsoTo(heard) * 0.9, -1.08, 1.08);
     }
     
     
@@ -7230,7 +7238,7 @@ export function boot(canvas, hud) {
     
     
     
-    if (!(coopNet && coopNet.guest)) { stepBeats(ctx, dt); stepEncounters(ctx, dt); }
+    if (!(coopNet && coopNet.guest)) { stepBeats(ctx, dt); stepEncounters(ctx, dt, stageWaits()); stepSuspense(ctx, dt); }
 
     
     if (impacts) impacts.step(dt);
@@ -7380,7 +7388,10 @@ export function boot(canvas, hud) {
     }
 
     
-    paIn -= dt;
+    
+    const dread = dreadNow();
+    showDread(dread.shut);
+    if (!dread.quiet) paIn -= dt;
     if (paIn <= 0 && !player.dead) {
       paIn = 22 + Math.random() * 26;
       tannoy();
@@ -7398,7 +7409,7 @@ export function boot(canvas, hud) {
       && birds.some((b) => b.alive && b.anim && b.anim.state !== 'dormant'
         && Math.hypot(b.x - player.x, b.z - player.z) < 16);
     stepBarks(barks, dt, {
-      busy: barkSpotted || !!player.struggle || !!player.latchedBy || player.dead,
+      busy: barkSpotted || !!player.struggle || !!player.latchedBy || player.dead || dread.quiet,
     });
     
     
@@ -7450,11 +7461,12 @@ export function boot(canvas, hud) {
     
     audio.duck(hunted && !inSafe);
     tape.rest(safeRoom && !player.dead ? restHeard(safeRoom, player) : 0);
+    tape.hush(dread.music);
     
     
     
     
-    roomToneLevel(inSafe);
+    roomToneLevel(inSafe, dread.air);
 
     
     

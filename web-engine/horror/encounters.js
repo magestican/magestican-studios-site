@@ -34,6 +34,7 @@
 import { actFor, isBossDeck, openingFor } from './acts.js';
 import { ENTRANCE } from './entrance.js';
 import { GATES, porkerFloorAt } from './gates.js';
+import { inShot } from './inShot.js';
 import {
   corners, insideLevel, progressAt, routeLength, routePointAt, wallPointAt,
 } from './level.js';
@@ -99,19 +100,20 @@ export const SCENES = Object.freeze({
 export const SCRIPT = Object.freeze({
   1: ['crawl', 'passed'],
   2: ['passed', 'crawl', 'pincer'],
-  3: ['crawl', 'pincer', 'passed'],
-  5: ['ceiling', 'pincer', 'wall', 'swarm'],
-  6: ['passed', 'swarm', 'ceiling', 'pincer'],
-  7: ['pincer', 'wall', 'ceiling', 'swarm'],
-  9: ['swarm', 'ceiling', 'wall', 'pincer', 'swarm'],
-  10: ['pincer', 'swarm', 'ceiling', 'swarm', 'wall'],
-  11: ['ceiling', 'swarm', 'pincer', 'wall', 'swarm'],
+  3: ['crawl', 'passed', 'pincer'],
+  5: ['pincer', 'ceiling', 'swarm', 'wall'],
+  6: ['passed', 'ceiling', 'swarm', 'pincer'],
+  7: ['swarm', 'wall', 'pincer', 'ceiling'],
+  9: ['wall', 'swarm', 'ceiling', 'swarm', 'pincer'],
+  10: ['pincer', 'swarm', 'wall', 'ceiling', 'swarm'],
+  11: ['swarm', 'ceiling', 'swarm', 'wall', 'pincer'],
 });
 
 export const STAGE = Object.freeze({
   first: 19,          
   between: 12,        
-  sightAfter: 6,      
+  walk: Object.freeze([2.4, 2.7]), 
+  short: 1.2,         
   fromPanel: 3,       
   give: [0, 1, 2, -1, 3, -2], 
   fromCorner: 1.6,
@@ -120,6 +122,7 @@ export const STAGE = Object.freeze({
   rest: 4,            
   nearest: 4,         
   gapWait: 5,         
+  slipped: 2,         
   lateMax: 30,        
 });
 
@@ -145,7 +148,7 @@ export function stageEncounters(plan, level, gates) {
   const cs = corners(plan);
   const fixed = gates.filter((g) => g.post || g.scripted);
 
-  const hole = (p, e, side, taken) => {
+  const hole = (p, e, side) => {
     if (p < 1 || p > end - STAGE.fromEnd || (e.species === 'porker' && p < floor)) return null;
     if (cs.some((c) => Math.abs(c.progress - p) < STAGE.fromCorner)) return null;
     let g;
@@ -162,42 +165,66 @@ export function stageEncounters(plan, level, gates) {
     if (apart(g, plan.start) < GATES.minFromStart) return null;
     if (rest && apart(g, rest.door) < GATES.minFromRestDoor) return null;
     if (plan.rooms.some((m) => apart(g, m.door) < STAGE.fromDoor)) return null;
-    if ([...fixed, ...taken].some((o) => apart(o, g) < STAGE.fromPanel)) return null;
+    if (fixed.some((o) => apart(o, g) < STAGE.fromPanel)) return null;
     return { ...g, kind: e.kind, p };
   };
 
-  const lay = (id, at, taken) => {
-    const holes = [];
-    for (const side of [level % 2 ? 1 : -1, level % 2 ? -1 : 1]) {
-      holes.length = 0;
-      for (const e of SCENES[id].enter) {
+  
+  
+  const seenAt = (at, e, g) => STAGE.walk.every((v) => {
+    const burst = at + v * (e.when + ENTRANCE[e.kind].telegraph);
+    return burst + v * ENTRANCE[e.kind].burst <= g.p - STAGE.short && inShot(plan, burst, g);
+  });
+
+  
+  
+  const first = level % 2 ? 1 : -1;
+  const known = new Map();
+  const choices = (id, at) => {
+    const key = `${id} ${at}`;
+    if (!known.has(key)) {
+      known.set(key, [first, -first].map((side) => SCENES[id].enter.map((e) => {
         
         const species = e.kind === 'drop' && act >= 3 ? 'porker' : e.species;
-        let g = null;
-        for (const give of STAGE.give.filter((m) => !e.gap || e.at + m >= 1)) {
-          if (g) break;
-          g = hole(at + e.at + give, { ...e, species }, side * (e.side || 1), [...taken, ...holes]);
-        }
-        if (!g) break;
-        holes.push({ ...g, species, when: e.when, gap: e.gap });
-      }
-      if (holes.length === SCENES[id].enter.length) break;
+        return STAGE.give.filter((m) => !e.gap || e.at + m >= 1)
+          .map((give) => hole(at + e.at + give, { ...e, species }, side * (e.side || 1)))
+          .filter((g) => g && (e.gap || seenAt(at, e, g)))
+          .map((g) => ({ ...g, species, when: e.when, gap: e.gap }));
+      })).filter((parts) => parts.every((c) => c.length)));
     }
-    if (holes.length < SCENES[id].enter.length) return null;
-    const front = SCENES[id].enter.findIndex((e) => !e.gap);
-    if (front >= 0 && routePointAt(plan, at + STAGE.sightAfter).run !== holes[front].run) return null;
-    return holes;
+    return known.get(key);
+  };
+
+  const lay = (id, at, taken) => {
+    for (const parts of choices(id, at)) {
+      const holes = [];
+      for (const c of parts) {
+        const g = c.find((q) => [...taken, ...holes].every((o) => apart(o, q) >= STAGE.fromPanel));
+        if (!g) break;
+        holes.push(g);
+      }
+      if (holes.length === parts.length) return holes;
+    }
+    return null;
   };
 
   
   
-  const from = startP + STAGE.first; const to = end - STAGE.fromEnd;
+  const half = (m) => Math.ceil(m * 2) / 2;
+  const from = half(startP + STAGE.first); const to = end - STAGE.fromEnd;
+  
+  const latest = ids.map(() => 0);
+  for (let i = ids.length - 1; i >= 0; i -= 1) {
+    let at = half(i === ids.length - 1 ? to : latest[i + 1] - STAGE.between);
+    while (at >= from && (at > to || !choices(ids[i], at).length)) at -= 0.5;
+    latest[i] = at;
+  }
   const solve = (i, after, taken) => {
     if (i === ids.length) return [];
-    const want = Math.max(after, from + ((to - from) * (i + 0.3)) / ids.length);
+    const want = half(Math.max(after, from + ((to - from) * (i + 0.3)) / ids.length));
     for (let s = 0; s <= end; s += 0.5) {
       for (const at of s ? [want - s, want + s] : [want]) {
-        if (at < after || at > to) continue;
+        if (at < after || at > latest[i]) continue;
         const holes = lay(ids[i], at, taken);
         if (!holes) continue;
         const tail = solve(i + 1, at + STAGE.between, [...taken, ...holes]);
@@ -223,7 +250,7 @@ export function stageEncounters(plan, level, gates) {
     id: s.id,
     at: s.at,
     to: Math.max(...s.holes.map((g) => g.p)),
-    enter: s.holes.map((g) => ({ gi: n++, species: g.species, when: g.when, ...(g.gap ? { gap: g.gap, p: g.p } : {}) })),
+    enter: s.holes.map((g) => ({ gi: n++, species: g.species, when: g.when, kind: g.kind, p: g.p, ...(g.gap ? { gap: g.gap } : {}) })),
     signs: SCENES[s.id].signs.map((q) => {
       const p = routePointAt(plan, Math.min(end, Math.max(0, s.at + q.at)));
       return { when: q.when, sound: q.sound, x: p.x, z: p.z };
@@ -254,10 +281,25 @@ export function createStage(scenes) {
 export const gateHeld = (s, gate) => gate.scene >= s.next;
 
 
-function walkedPast(c, t, ctx) {
-  const clear = ctx.dists(c.gi) >= c.gap;
+function walkedPast(c, t, ctx, gap = c.gap) {
+  const clear = ctx.dists(c.gi) >= gap;
   return (clear && ctx.here > c.p) || (clear && t >= c.when + STAGE.gapWait) || t >= c.when + 2 * STAGE.gapWait;
 }
+
+
+
+
+
+
+function aheadOfHim(c, t, ctx) {
+  if (!ctx.sees) return t >= c.when;
+  if (ctx.here > c.p) return walkedPast(c, t, ctx, STAGE.slipped);
+  const lead = ENTRANCE[c.kind].telegraph;
+  if (t < c.when) return ctx.sees(c.gi, lead) && !ctx.sees(c.gi, lead + c.when - t);
+  return ctx.sees(c.gi, lead) || t >= c.when + 2 * STAGE.gapWait;
+}
+
+
 
 
 
@@ -284,7 +326,10 @@ export function stepStage(s, dt, ctx) {
     ...sc.enter.map((e) => ({ do: 'enter', ...e })),
   ];
   const t = s.t + dt;
-  const due = (c) => c.when <= t && (!c.gap || walkedPast(c, t, ctx));
+  const due = (c) => {
+    if (c.do !== 'enter') return c.when <= t;
+    return c.gap ? c.when <= t && walkedPast(c, t, ctx) : aheadOfHim(c, t, ctx);
+  };
   const cues = all.filter((c, i) => !s.done.includes(i) && due(c));
   const done = all.map((_, i) => i).filter((i) => s.done.includes(i) || due(all[i]));
   if (done.length === all.length) {

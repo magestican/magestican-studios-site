@@ -18,7 +18,7 @@
 
 
 import * as THREE from 'three';
-import { lookVertex, lookFragment, lookModeUniforms, FOG } from '../../../../web-engine/horror/lookShader.mjs';
+import { lookVertex, lookFragment, lookModeUniforms, FOG, NO_HAIR, edgeOn, edgeOff } from '../../../../web-engine/horror/lookShader.mjs';
 
 
 export const LOOK_MATS = [];
@@ -31,6 +31,8 @@ export function lookUniforms() {
     uPrelit: { value: 1 },
     uLocal: { value: new THREE.Vector3(1, 1, 1) },
     uRim: { value: new THREE.Vector3(0, 0, 0) },
+    uLift: { value: new THREE.Vector3(0, 0, 0) },
+    uLiftFrom: { value: NO_HAIR },
   };
 }
 
@@ -78,11 +80,6 @@ export function lookState() {
 }
 
 
-export const RIM = Object.freeze([0.42, 0.52, 0.56]);
-
-export const rimAt = (l) => 0.33 + 0.67 * Math.min(1, Math.max(0, (l.x + l.y + l.z) / 3));
-
-
 
 
 
@@ -93,14 +90,14 @@ export function litMover(mesh, sample, { rim = false } = {}) {
     const u = material.uniforms && material.uniforms.uLocal;
     if (!u || currentMode === 'intro') return;   
     sample(u.value, mesh);
-    if (rim) material.uniforms.uRim.value.fromArray(RIM).multiplyScalar(rimAt(u.value));
+    if (rim) edgeOn(material.uniforms, geometry, u.value);
     material.uniformsNeedUpdate = true;
   };
   mesh.onAfterRender = (renderer, scene, camera, geometry, material) => {
     const u = material.uniforms && material.uniforms.uLocal;
     if (!u) return;
     u.value.copy(white);
-    if (rim) material.uniforms.uRim.value.set(0, 0, 0);
+    if (rim) edgeOff(material.uniforms);
     material.uniformsNeedUpdate = true;
   };
   return mesh;

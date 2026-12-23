@@ -106,11 +106,11 @@ export const ROOM_TEMPLATES = Object.freeze({
   office: [
     { prop: 'desk', fx: 0.82, fz: 0.28 },
     { prop: 'desk', fx: 0.82, fz: 0.72 },
-    { prop: 'chair', fx: 0.68, fz: 0.28 },
-    { prop: 'chair', fx: 0.68, fz: 0.72 },
+    { prop: 'chair', fx: 0.68, fz: 0.28, face: 'far' },   
+    { prop: 'chair', fx: 0.68, fz: 0.72, face: 'far' },
     { prop: 'filingCabinet', fx: 0.3, fz: 0.08 },
     { prop: 'filingCabinet', fx: 0.45, fz: 0.08 },
-    { prop: 'noticeBoard', fx: 0.5, fz: 0.96 },
+    { prop: 'noticeBoard', fx: 0.5, fz: 1 },   
   ],
   canteen: [
     { prop: 'canteenTable', fx: 0.3, fz: 0.18 },
@@ -162,7 +162,7 @@ export const ROOM_TEMPLATES = Object.freeze({
     { prop: 'bodyBag', fx: 0.9, fz: 0.62 },
     { prop: 'sandbag', fx: 0.6, fz: 0.92 },
     { prop: 'fuelDrum', fx: 0.92, fz: 0.1 },
-    { prop: 'fallenPanel', fx: 0.55, fz: 0.08 },
+    { prop: 'fallenPanel', fx: 0.55, fz: 0 },   
     { prop: 'cableBundle', fx: 0.6, fz: 0.5 },
   ],
   coldStore: [
@@ -645,6 +645,7 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
           : r() * Math.PI;
         const item = {
           name, x, z, yaw, run: ri, side: s.side, place: spec.place, r: spec.r, h: spec.h,
+          ...(spec.place === 'wall' ? { back: spec.r + DRESSING.wallInset } : {}),   
           solid: !!spec.solid, solids: solidsOf(spec, x, z, along),
         };
         props.push(item);
@@ -669,8 +670,15 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
       
       const nearFar = Math.min(fxIn, 1 - fxIn) < Math.min(fzIn, 1 - fzIn);
       const along = nearFar ? { x: 0, z: 1 } : { x: 1, z: 0 };
+      
+      
+      
+      const far = t.face ? t.face === 'far' : null;   
+      const wx = far !== null ? (far ? -m.side : m.side) : nearFar ? (fxIn > 0.5 ? m.side : -m.side) : 0;
+      const wz = wx ? 0 : fzIn > 0.5 ? 1 : -1;
+      const back = wx ? (wx > 0 ? m.x1 - x : x - m.x0) : (wz > 0 ? m.z1 - z : z - m.z0);
       const item = {
-        name: t.prop, x, z, fx: t.fx, fz: t.fz, yaw: nearFar ? 0 : Math.PI / 2,
+        name: t.prop, x, z, fx: t.fx, fz: t.fz, yaw: inwardYaw(wx, wz), back,
         place: spec.place || 'floor', r: spec.r, h: spec.h, solid: !!spec.solid,
         solids: solidsOf(spec, x, z, along),
       };

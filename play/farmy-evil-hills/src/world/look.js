@@ -307,6 +307,8 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
 
   const look = {
     fixtures, lamps, surfaces, hazards, dust, shell, schedules, levels,
+    
+    stillAir: false,
     get mode() { return modeName; },
     setMode(name) {
       const m = LIGHT_MODES[name];
@@ -352,7 +354,7 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
         if (list) for (const s of list) touched.add(s);
       }
       if (any) { for (const s of touched) recombine(s); paintLamps(); }
-      if (dust) dust.step(dt, now);
+      if (dust && !look.stillAir) dust.step(dt, now);
       for (const hz of hazards) if (hz.step) hz.step(dt, now);
     },
     

@@ -88,7 +88,8 @@ export const voxSheet = (() => {
   }
 
   
-  function speak(id, gain = 0.85) {
+
+  function speak(id, gain = 0.85, seconds = Infinity) {
     const ctx = audio.ensure();
     if (!ctx || !audio.running || !buffer || !manifest) return 0;
     const clip = manifest.clips[id];
@@ -99,10 +100,12 @@ export const voxSheet = (() => {
     g.gain.value = gain;
     src.connect(g);
     g.connect(audio.sfxBus);
-    src.start(ctx.currentTime + 0.01, clip.offset, clip.duration);
+    const heard = Math.min(seconds, clip.duration);
+    if (heard < clip.duration) g.gain.setTargetAtTime(0, ctx.currentTime + heard - 0.03, 0.01);   
+    src.start(ctx.currentTime + 0.01, clip.offset, heard);
     played += 1;
     lastId = id;
-    return clip.duration;
+    return heard;
   }
 
   return {
