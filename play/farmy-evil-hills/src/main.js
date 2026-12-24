@@ -71,7 +71,7 @@ import { lockZoom } from '../../shared/input/zoomLock.js';
 
 
 import { SIGN, cameraFor, createCameraState, sealedView, stickBasis } from '../../../web-engine/horror/dollyCamera.js';
-import { hudBandOf, grabBandOf, grabKeyLight, rockLight } from './render/grabFrame.js';
+import { hudBandOf, grabBandOf, grabKeyLight, keyFor, keyShare, rockLight } from './render/grabFrame.js';
 import { touchBandOf } from './render/phoneFrame.js';
 import { bodyOnGlass, createMapSide, MAP_SIDE, stepMapSide } from './render/mapSide.js';
 import { createHead, hairWithHead, headAt, sightOf } from './render/closeLens.js';
@@ -1359,7 +1359,7 @@ export function boot(canvas, hud) {
     
     
     const fieldAt = moverLight({ get x() { return rig.root.position.x; }, y: 0.6, get z() { return rig.root.position.z; } });
-    rig.root.traverse((o) => { if (o.isMesh) litMover(o, (out) => grabKeyLight(fieldAt(out) || out, rig.root.userData.keyU || 0), { glow: () => glowOf(rig.root.userData.hole) }); });
+    rig.root.traverse((o) => { if (o.isMesh) litMover(o, (out) => grabKeyLight(fieldAt(out) || out, rig.root.userData.keyU || 0, keyFor(kind)), { glow: () => glowOf(rig.root.userData.hole) }); });
     (deckGroup || scene).add(rig.root);
     
     
@@ -2489,7 +2489,8 @@ export function boot(canvas, hud) {
   let walkArmsShown = false;
   let wasGaitBranch = false;
   let wallRoll = 0;
-  const HAND_UP = 1.1;   
+  const HAND_UP = 1.26;   
+  
   
   const WALL_HAND = false;
   let bankRoll = 0;
@@ -2810,6 +2811,7 @@ export function boot(canvas, hud) {
   
   
   let nearLibrary = false;
+  const HAIR_AT = 1.9;       
   const READ_AT = 2.5;       
   let papers = null;         
   let remarkT = 0;           
@@ -6032,7 +6034,10 @@ export function boot(canvas, hud) {
     if (!camState) camState = createCameraState(deck, camPlayer, camWant, camOpts);
     const place = cameraFor(deck, camPlayer, camWant, camState, dtCam, camOpts);
     
-    for (const b of birds) if (b.mesh) b.mesh.userData.keyU = (player.struggle && b === player.latchedBy) ? (camState.grab || 0) : 0;
+    
+    for (const b of birds) {
+      if (b.mesh) b.mesh.userData.keyU = keyShare(b.mesh.userData.keyU || 0, player.struggle && b === player.latchedBy ? camState.grab || 0 : null, !!shaken && shaken.b === b, dtCam);
+    }
     camMode = place.mode;
     heldWay = null;
     camEye = place.eye;
@@ -7873,9 +7878,11 @@ export function boot(canvas, hud) {
       }
       if (nearLib) {
         const c = canvas.getBoundingClientRect(); const m = $('mapScreen').getBoundingClientRect();
-        const b = $('readBtn'); tmpV.set(library.x, READ_AT, library.z).project(camera);
+        const b = $('readBtn'); const px = (q) => q && { x: (q.left / 100) * c.width, y: (q.top / 100) * c.height };
+        const hair = px(onGlass(tmpV.set(player.x, HAIR_AT, player.z).project(camera), splitOn));
+        tmpV.set(library.x, READ_AT, library.z).project(camera);
         const s = readSpot(onGlass(tmpV, splitOn), c.width, c.height, { w: b.offsetWidth, h: b.offsetHeight },
-          m.width > 0 ? { left: m.left - c.left, right: m.right - c.left, top: m.top - c.top, bottom: m.bottom - c.top } : null);
+          m.width > 0 ? { left: m.left - c.left, right: m.right - c.left, top: m.top - c.top, bottom: m.bottom - c.top } : null, hair);
         b.style.left = `${s.x}px`; b.style.top = `${s.y}px`;
       }
       if (remarkT > 0 && (remarkT -= dt) <= 0) say(barks, 'paper', { force: true });

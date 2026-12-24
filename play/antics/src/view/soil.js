@@ -37,8 +37,24 @@ export function clip(nx, ny, x0, y0, cell, f) {
   return { pts, tris, rim };
 }
 
+const LEAST = 4; 
 
-export const soilGrid = (col, row, open) => clip(MODULE.w / CELL, MODULE.h / CELL, (col - 0.5) * MODULE.w, -(row + 1) * MODULE.h, CELL, open);
+
+export function grounded({ pts, tris, rim }, x0, y0, x1, y1) {
+  const up = pts.map((_, i) => i), top = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, size = new Map();
+  for (let k = 0; k < tris.length; k += 3) { up[top(tris[k])] = top(tris[k + 1]); up[top(tris[k + 1])] = top(tris[k + 2]); }
+  const add = (i, v) => { const r = top(i); size.set(r, (size.get(r) ?? 0) + v); };
+  pts.forEach(([x, y], i) => { if (x <= x0 || x >= x1 || y <= y0 || y >= y1) add(i, LEAST); });
+  for (let k = 0; k < tris.length; k += 3) { const [a, b, c] = [pts[tris[k]], pts[tris[k + 1]], pts[tris[k + 2]]]; add(tris[k], Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2); }
+  const stays = (i) => size.get(top(i)) >= LEAST;
+  return { pts, tris: tris.filter((_, k) => stays(tris[k - (k % 3)])), rim: rim.filter(([i]) => stays(i)) };
+}
+
+
+export function soilGrid(col, row, open) {
+  const { w, h } = MODULE, x0 = (col - 0.5) * w, y0 = -(row + 1) * h;
+  return grounded(clip(w / CELL, h / CELL, x0, y0, CELL, open), x0, y0, x0 + w, y0 + h);
+}
 
 
 export function near(parts, col, row, pad = 4) {

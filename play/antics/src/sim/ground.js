@@ -257,7 +257,7 @@ function queue(c, a, l, dt, speed) {
   const { side } = a.place, n = before(c, a, l, side), p = placeAt(l, side, n);
   if (!steer(c, a, clamp(p.x, c.home.x0 + 1.4, c.home.x1 - 1.4), p.y, speed, dt)) return;
   const up = leafHeight(l), on = n ? 0 : c.ants.reduce((m, o) => m + (o.leaf === l.id && (isScrap(l) || o.side === side) && o.state !== 'down'), 0);
-  if (!n && (!on || up - on * BODY >= LOW)) Object.assign(a, { state: 'climb', leaf: l.id, side, k: 0, face: 1, turn: c.nextId++, place: null, been: l.id });
+  if (!n && (!on || up - on * BODY >= LOW)) Object.assign(a, { state: 'climb', leaf: l.id, side, k: 0, face: 1, low: isScrap(l), turn: c.nextId++, place: null, been: l.id });
 }
 function onLeaf(c, a, dt, speed) { 
   const l = c.leaves.find((x) => x.id === a.leaf);

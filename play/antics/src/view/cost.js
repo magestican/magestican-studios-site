@@ -6,7 +6,12 @@ import * as THREE from 'three';
 const DEPTH = { plain: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), coloured: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }) };
 
 
-export function manyShadows(mesh, coloured = true) { mesh.castShadow = true; mesh.customDepthMaterial = DEPTH[coloured ? 'coloured' : 'plain']; return mesh; }
+export function manyShadows(mesh, coloured = true) {
+  
+  
+  if (coloured && mesh.isInstancedMesh) mesh.instanceColor ??= new THREE.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count * 3).fill(1), 3);
+  mesh.castShadow = true; mesh.customDepthMaterial = DEPTH[coloured ? 'coloured' : 'plain']; return mesh;
+}
 
 
 export function send(mesh) {

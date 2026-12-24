@@ -21,6 +21,12 @@ export function armTo(from, to) {
   if (d > 135) d -= 360; 
   return clamp(d, UP, DOWN);
 }
+const shoulderOf = (b) => ({ x: b.x + ((SHOULDER[0] - FIGURE[0]) * b.width) / FIGURE[2], y: b.y + ((SHOULDER[1] - FIGURE[1]) * b.width) / FIGURE[2] });
+
+export function pointing(b, to) {
+  const s = shoulderOf(b), angle = armTo(s, to), a = (angle * Math.PI) / 180, long = ((ARM.w - ARM.pivot[0]) * b.width) / FIGURE[2];
+  return { angle, tip: { x: s.x + long * Math.cos(a), y: s.y + long * Math.sin(a) } };
+}
 export const talkFor = (text) => clamp(text.length * 0.075, 0.6, 3.4);
 
 
@@ -63,10 +69,7 @@ export class Twig {
     if (clip !== this.clip) { this.clip = clip; this.at = 0; this.figure.classList.toggle('talks', clip === 'talk'); }
     this.at += dt;
     let goal = null;
-    if (line && to) {
-      const b = this.boxOf(this.figure), px = b.width / FIGURE[2];
-      goal = armTo({ x: b.x + (SHOULDER[0] - FIGURE[0]) * px, y: b.y + (SHOULDER[1] - FIGURE[1]) * px }, to);
-    }
+    if (line && to) goal = pointing(this.boxOf(this.figure), to).angle;
     this.arm = reach(this.arm, goal, dt, still);
     this.draw(still ? 0 : Math.floor(this.at * SHEET.clips[clip].fps) % SHEET.clips[clip].frames, still ? 'idle' : clip);
   }

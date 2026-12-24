@@ -45,7 +45,7 @@ export function createLiveBody(bake, headMid) {
 
 
 
-  const FAR = 1.4;
+  const FAR = 1.64;
   const outAt = Array.from({ length: 15 }, (_, k) => {
     solveBody(S, layLeftArm(sampleClip(clips.hurt_idle, 0, emptyPose()), sampleClip(clips.wall, 0, emptyPose()), (k / 14) * FAR));
     return palmOf(S, 0)[1];
@@ -53,11 +53,20 @@ export function createLiveBody(bake, headMid) {
   
   const PALM_ON = 0.03;
   
-  const toWall = (d) => {
-    if (d === null || d === undefined) return 0;
-    const k = outAt.findIndex((v) => v >= d + PALM_ON);
+  const toWall = (d, more = 0) => {
+    if (d === null || d === undefined || d + PALM_ON > outAt[14]) return 0;
+    const at = Math.min(outAt[14], d + PALM_ON + more); const k = outAt.findIndex((v) => v >= at);
     if (k <= 0) return 0;
-    return ((k - 1 + (d + PALM_ON - outAt[k - 1]) / (outAt[k] - outAt[k - 1])) / 14) * FAR;
+    return ((k - 1 + (at - outAt[k - 1]) / (outAt[k] - outAt[k - 1])) / 14) * FAR;
+  };
+  
+  
+  const PRESS = { after: 0.35, most: 0.06, rate: 12 }; let onWall = 0; let more = 0;
+  const press = (dt, d, out) => {
+    onWall = out > 0 ? onWall + dt : 0;
+    if (onWall < PRESS.after) { more *= Math.exp(-PRESS.rate * dt); return; }
+    const miss = d + PALM_ON - palmOf(S, 0)[1];
+    more = Math.max(-PRESS.most, Math.min(PRESS.most, more + miss * (1 - Math.exp(-PRESS.rate * dt))));
   };
   const mover = createMover({ clips, scale: S.scale, anklesOf: (P) => anklesOf(S, P) });
   const geo = bind;
@@ -124,8 +133,10 @@ export function createLiveBody(bake, headMid) {
     move(dt, o) {
       if (source !== 'live') mover.reset();
       change('live', left ? FILM_FADE : source === 'hold boot' ? RISE_FADE : FADE); shown = null;
-      const m = mover.update(dt, { ...o, wall: toWall(o.wallLeft), from: left || undefined }); left = null;
+      const out = toWall(o.wallLeft, more);
+      const m = mover.update(dt, { ...o, wall: out, from: left || undefined }); left = null;
       solveBody(S, m.pose, { ankles: m.ankles, footTurn: m.footTurn, look: o.look || 0, kick: o.kick || 0 });
+      press(dt, o.wallLeft, m.aim > 0 || o.running ? 0 : out);
       gripBody(S, GRIP.slack + (GRIP.held - GRIP.slack) * m.aim);
       drawBody(S, posA.array, norA.array);
       head.at.fromArray(carriedBy(S, BONE.head, mid)); head.turn.fromArray(S.turn[BONE.head]);

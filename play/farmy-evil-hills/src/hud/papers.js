@@ -147,7 +147,8 @@ export function installPapers({ show, pause, onRead = () => {}, doc = document, 
 
 
 
-export function readSpot(at, W, H, size, map = null) {
+
+export function readSpot(at, W, H, size, map = null, head = null) {
   const min = 12 + size.w / 2;
   let x = Math.min(W - min, Math.max(min, at ? (at.left / 100) * W : W / 2));
   let y = Math.min(H * 0.56, Math.max(64 + size.h / 2, at ? (at.top / 100) * H : H * 0.42));
@@ -158,6 +159,14 @@ export function readSpot(at, W, H, size, map = null) {
     if (left >= min) x = left;
     else if (right <= W - min) x = right;
     else y = map.bottom + 8 + size.h / 2 <= H * 0.6 ? map.bottom + 8 + size.h / 2 : map.top - 8 - size.h / 2;
+  }
+  const onHim = (px, py) => head && Math.abs(px - head.x) < size.w / 2 + 16 && py + size.h / 2 > head.y - 6 && py - size.h / 2 < head.y + 60;
+  const free = (px, py) => px >= min && px <= W - min && py >= 12 + size.h / 2 && !onHim(px, py)
+    && !(map && px + size.w / 2 > map.left - 8 && px - size.w / 2 < map.right + 8 && py + size.h / 2 > map.top - 8 && py - size.h / 2 < map.bottom + 8);
+  if (onHim(x, y)) {      
+    const beside = size.w / 2 + 18;
+    const spot = [[x, Math.min(y, head.y - 7 - size.h / 2)], [head.x + beside, y], [head.x - beside, y], [W - min, (map ? map.bottom + 8 : 64) + size.h / 2]].find(([px, py], n) => free(px, py) && (n > 0 || py >= 64 + size.h / 2));
+    if (spot) [x, y] = spot;
   }
   return { x: Math.round(x), y: Math.round(y) };
 }

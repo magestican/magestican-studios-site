@@ -28,7 +28,9 @@ export function biteSpots(pieces, inside) {
   
   const pts = [];
   for (let x = -1; x <= 1; x += 0.08) for (let y = -1; y <= 1; y += 0.08) if (inside(x, y)) pts.push({ x, y, d: Infinity });
-  if (!pts.length) return { spots: [], r: 0 };
+  const blade = []; 
+  for (let x = -0.88; x <= 1; x += 0.04) for (let y = -0.8; y <= 0.8; y += 0.04) if (inside(x, y)) blade.push({ x, y });
+  if (!pts.length) return { spots: [], blade, r: 0 };
   const spots = [];
   let next = pts.reduce((a, b) => (Math.hypot(b.x, b.y) > Math.hypot(a.x, a.y) ? b : a));
   while (spots.length < pieces) {
@@ -36,13 +38,20 @@ export function biteSpots(pieces, inside) {
     for (const p of pts) p.d = Math.min(p.d, Math.hypot(p.x - next.x, p.y - next.y));
     next = pts.reduce((a, b) => (b.d > a.d ? b : a));
   }
-  return { spots, r: Math.max(...pts.map((p) => p.d)) + 0.05 };
+  return { spots, blade, r: Math.max(...pts.map((p) => p.d)) + 0.05 };
 }
 
 
-export function nextBite(spots, gone, side) {
+
+export function nextBite({ spots, blade, r }, gone, side) {
+  const eaten = [...gone].map((i) => spots[i]);
+  let high = null;
+  for (const p of blade) if ((!high || p.x + 0.1 * side * p.y > high.x + 0.1 * side * high.y) && eaten.every((s) => Math.hypot(s.x - p.x, s.y - p.y) > r)) high = p;
   let best = -1, top = -Infinity;
-  spots.forEach((s, i) => { const v = s.x + 0.35 * side * s.y; if (!gone.has(i) && v > top) { top = v; best = i; } });
+  spots.forEach((s, i) => {
+    const v = s.x + 0.35 * side * s.y + (high && Math.hypot(s.x - high.x, s.y - high.y) <= r ? 9 : 0);
+    if (!gone.has(i) && v > top) { top = v; best = i; }
+  });
   return best;
 }
 const ROWS = 48;

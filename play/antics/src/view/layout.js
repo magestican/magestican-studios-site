@@ -5,7 +5,8 @@
 
 import { MODULE, moundOf, openness, openPlaces } from '../sim/home.js';
 import { leafHeight } from '../sim/colony.js';
-import { bowAt, rimAt, widthAt } from './leafBites.js';
+import { FOOT as CLIMB_FROM, isScrap } from '../sim/ground.js';
+import { bowAt, rimAt, STALK, widthAt } from './leafBites.js';
 
 export { moundOf };
 export const FOV = 0.5;
@@ -84,17 +85,30 @@ function onRim(a, leaf, tops) {
   let tx = (lean / l) * (1 - near) + (jx / jl) * near, ty = (1 / l) * (1 - near) + (jy / jl) * near; const tl = Math.hypot(tx, ty); tx /= tl; ty /= tl;
   const t = [s * tx, ty], n = [s * ty, -tx];
   const way = a.state === 'down' ? -1 : 1, yaw = leafYaw(leaf), c = Math.cos(yaw), z = Math.sin(yaw);
-  let out = s * Math.max(w, 0.7 * (1 - 2 * y)), foot = y; const face = s * (a.face ?? way); 
-  const low = 1 - smooth((top - 1.3) / 0.9), k = clamp(a.k, 0, 1);
-  if (low > 0) { 
-    const up = 0.12 + 0.5 * k, mix = (p, q) => p + (q - p) * low;
-    foot = mix(y, 0.25 * k); out = s * mix(Math.abs(out), wide(Math.min(top, 0.75)) + 0.55 * Math.cos(up));
-    const x = mix(t[0], -s * Math.cos(up)), h = mix(t[1], Math.sin(up)), L = Math.hypot(x, h) || 1;
-    t[0] = x / L; t[1] = h / L; n[0] = s * t[1]; n[1] = -s * t[0];
+  let out = s * Math.max(w, 0.7 * (1 - 2 * y)), foot = y, free = 0; const face = s * (a.face ?? way); 
+  const k = clamp(a.k, 0, 1), scrap = a.low ?? isScrap(leaf);
+  if (scrap) { 
+    const up = 0.12 + 0.5 * k;
+    foot = 0.25 * k; out = s * (CLIMB_FROM.x + 0.15 * k); 
+    t[0] = -s * Math.cos(up); t[1] = Math.sin(up);
+  } else { 
+    
+    const on = smooth(y / 0.9); 
+    t[0] = t[0] * on - s * 0.95 * (1 - on); t[1] = t[1] * on + 0.31 * (1 - on); const tn = Math.hypot(t[0], t[1]); t[0] /= tn; t[1] /= tn;
+    const hx = Math.abs(out) - 0.9 * t[0] * s, hy = foot - 0.9 * t[1];
+    free = smooth((hx - (hy > STALK ? wide(hy) : 0.3) - 0.1) / 0.4) * smooth((k * top - 0.7) / 0.6);
+    const by = k * top, bx = Math.max(0.1, wide(by) - 0.1 * k), L = Math.hypot(bx, Math.max(0, by - STALK)), rx = bx / L, ry = Math.max(0, by - STALK) / L;
+    foot += (by - 0.7 * ry - foot) * free; out += (s * (bx - 0.7 * rx) - out) * free;
+    out = s * Math.max(s * out, 0.53 * near * smooth(top - 4)); 
+    const x = t[0] + (s * rx - t[0]) * free, h = t[1] + (ry - t[1]) * free, l2 = Math.hypot(x, h) || 1;
+    t[0] = x / l2; t[1] = h / l2;
   }
+  n[0] = s * t[1]; n[1] = -s * t[0];
   
-  const edge = smooth(y / 0.6) * (1 - low), off = bowAt(out, y) + (0.53 + (0.06 - 0.53) * edge) * face, roll = 0.6 * edge * face, C = Math.cos(roll), S = Math.sin(roll);
-  return { p: [leaf.x + out * c + off * z, foot, leaf.y - out * z + off * c], f: [t[0] * way * c, t[1] * way, -t[0] * way * z], u: [n[0] * c * C + z * S, n[1] * C, -n[0] * z * C + c * S], edge };
+  const edge = scrap ? 0 : smooth(y / 0.6) * (1 - free), off = bowAt(out, foot) + face * (0.53 - 0.47 * edge - 0.48 * free);
+  const uz = face * (free + (1 - free) * Math.sin(0.6 * edge)), flat = Math.sqrt(1 - uz * uz); 
+  n[0] *= flat; n[1] *= flat;
+  return { p: [leaf.x + out * c + off * z, foot, leaf.y - out * z + off * c], f: [t[0] * way * c, t[1] * way, -t[0] * way * z], u: norm([n[0] * c + uz * z, n[1], uz * c - n[0] * z]), edge };
 }
 
 
@@ -132,16 +146,24 @@ const fitDist = (lens, w, h) => Math.max((w * lens.h) / freeW(lens), (h * lens.h
 const lift = (lens, dist) => (lens.inset.bottom - lens.inset.top) / 2 / scaleAt(lens, dist);
 
 
+export function aside(lens, shot, px = (lens.inset.left - lens.inset.right) / 2) {
+  const k = px / scaleAt(lens, shot.dist);
+  return { ...shot, x: shot.x - k * Math.cos(shot.yaw), z: (shot.z ?? 0) + k * Math.sin(shot.yaw) };
+}
+
+
+const within = (lo, hi, want, room, slack = 0) => (hi - lo <= room + slack ? (lo + hi) / 2 : clamp(want, lo + room / 2, hi - room / 2));
+
+
 function restBase(home, lens) {
   const whole = fitDist(lens, home.x1 - home.x0 + 1, HEADROOM - home.bottom + FOOT), dist = Math.min(whole, (lens.h * ANT) / (17 * 2 * T));
   const w = freeW(lens) / scaleAt(lens, dist), h = freeH(lens) / scaleAt(lens, dist), tall = HEADROOM - home.bottom + FOOT;
-  const mid = (lo, hi, want, room) => (hi - lo <= room + 2 ? (lo + hi) / 2 : clamp(want, lo + room / 2, hi - room / 2));
-  return { whole, dist, tall, x: mid(home.x0, home.x1, 0, w), y: tall <= h + 2 ? (HEADROOM + home.bottom - FOOT) / 2 : HEADROOM - h / 2 };
+  return { whole, dist, tall, x: within(home.x0, home.x1, 0, w, 2), y: tall <= h + 2 ? (HEADROOM + home.bottom - FOOT) / 2 : HEADROOM - h / 2 };
 }
 
 export function restShot(home, lens, view) {
   const b = restBase(home, lens), dist = clamp(b.dist / view.zoom, 13, b.whole * 1.15);
-  return { x: clamp(b.x + view.x, home.x0 + 2, home.x1 - 2), y: clamp(b.y + view.y, home.bottom + 2, 6) - lift(lens, dist), z: 0, yaw: view.yaw, tilt: clamp(view.tilt, 0, TILT_MAX), dist };
+  return aside(lens, { x: clamp(b.x + view.x, home.x0 + 2, home.x1 - 2), y: clamp(b.y + view.y, home.bottom + 2, 6) - lift(lens, dist), z: 0, yaw: view.yaw, tilt: clamp(view.tilt, 0, TILT_MAX), dist });
 }
 
 export function tidyView(home, lens, v) {
@@ -164,6 +186,14 @@ export function viewOf(home, lens, v, x, y, zoom) {
   return tidyView(home, lens, { ...v, x: x - b.x, y: y - b.y, zoom });
 }
 
+
+export function joinedView(home, lens, v, c, r) {
+  const b = restBase(home, lens), top = 4, low = -(r + 1) * MODULE.h - FOOT, zoom = r ? Math.min(1, b.dist / fitDist(lens, 1, top - low)) : 1;
+  const room = freeW(lens) / scaleAt(lens, b.dist / zoom - GLASS - ((r ? top - low : 0) / 2) * Math.sin(v.tilt)), x = within(home.x0 - 0.5, home.x1 + 0.5, c * MODULE.w, room); 
+  const to = viewOf(home, lens, v, x, (top + low) / 2, zoom);
+  return r ? to : { ...v, zoom, x: to.x }; 
+}
+
 export const closeShot = (home, x, y, high, yaw = 0, tilt = 0.08) => ({ x, y, z: 0, yaw, tilt: clamp(tilt, 0, TILT_MAX), dist: high / (2 * T) });
 const PLUS = 7.5; 
 
@@ -172,7 +202,7 @@ export function joinShot(home, lens, yaw = 0, slide = 0, from = 0) {
   const places = [...openPlaces(home.modules), ...home.modules], xs = places.map(([c]) => c * MODULE.w), low = Math.max(...places.map(([, r]) => r + 1)) * MODULE.h;
   const x0 = Math.min(...xs) - PLUS, x1 = Math.max(...xs) + PLUS, all = fitDist(lens, x1 - x0 + 1, low + MODULE.air), dist = Math.min(all, (lens.h * MODULE.w) / ((lens.w < lens.h ? 112 : 40) * 2 * T));
   const first = dist < all ? openPlaces(home.modules).map(([c]) => c * MODULE.w).reduce((a, b) => (Math.abs(b - from) < Math.abs(a - from) ? b : a)) : (x0 + x1) / 2;
-  return { x: clamp(first + slide, x0, x1), y: (MODULE.air - low) / 2 - lift(lens, dist), z: 0, yaw, tilt: 0.06, dist };
+  return aside(lens, { x: clamp(first + slide, x0, x1), y: (MODULE.air - low) / 2 - lift(lens, dist), z: 0, yaw, tilt: 0.06, dist });
 }
 
 export function throughGlass(yaw, most) { const pane = Math.round(yaw / Math.PI) * Math.PI; return pane + clamp(yaw - pane, -most, most); }

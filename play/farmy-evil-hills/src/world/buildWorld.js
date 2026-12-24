@@ -37,6 +37,7 @@ import { dressDeck, archetypeFor } from '../../../../web-engine/horror/archetype
 import { REST, restDoor } from '../../../../web-engine/horror/restArea.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { kitFor, buildProp, buildPillar, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor, readyGeometry } from './kit.js';
+import { recordsShelf, firstAidCase, boltCrate, workBench } from './restKit.js';
 import { buildLook } from './look.js';
 import { holeFixture } from './holeLight.js';
 import { ductMouthGeometry } from './ductMouth.js';
@@ -312,16 +313,7 @@ export function buildWorld(ctx, seed) {
     if (m.contents !== 'item') continue;
     const cx = (m.x0 + m.x1) / 2; const cz = (m.z0 + m.z1) / 2;
     const ammo = hash2(cx, cz) > 0.45;
-    const box = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.30, 0.26).toNonIndexed(), ctx.mat);
-    {
-      const n = box.geometry.attributes.position.count;
-      const col = new Float32Array(n * 3);
-      const c = new THREE.Color(ammo ? 0xb5893f : 0xc4534a);
-      for (let i = 0; i < n; i += 1) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-      box.geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
-      box.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(n * 2).fill(0), 2));
-      box.geometry.computeVertexNormals();
-    }
+    const box = ammo ? boltCrate(ctx.kit, ctx.mat) : firstAidCase(ctx.kit, ctx.mat);
     box.position.set(cx, 0.15, cz);
     ctx.deckGroup.add(box);
     ctx.pickups.push({ mesh: box, x: cx, z: cz, ammo, taken: false, ...crateFade(cx, cz, 0.3) });
@@ -343,39 +335,13 @@ export function buildWorld(ctx, seed) {
     
     
     
-    const paint = (geo, hex) => {
-      const n = geo.attributes.position.count;
-      const col = new Float32Array(n * 3);
-      const c = new THREE.Color(hex);
-      for (let i = 0; i < n; i += 1) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-      geo.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
-      geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(n * 2).fill(0), 2));
-      geo.computeVertexNormals();
-      return new THREE.Mesh(geo, ctx.mat);
-    };
-
-    
-    
-    
     
     
     
     
     
     {
-      const kit = new THREE.Group();
-      
-      
-      
-      kit.add(paint(new THREE.BoxGeometry(0.42, 0.30, 0.30).toNonIndexed(), 0xd8d4c8));
-      
-      for (const zs of [-1, 1]) {
-        const h = paint(new THREE.BoxGeometry(0.24, 0.075, 0.02).toNonIndexed(), 0xb6392c);
-        h.position.set(0, 0, zs * 0.155);
-        const v = paint(new THREE.BoxGeometry(0.075, 0.24, 0.02).toNonIndexed(), 0xb6392c);
-        v.position.set(0, 0, zs * 0.155);
-        kit.add(h, v);
-      }
+      const kit = firstAidCase(ctx.kit, ctx.mat);
       kit.position.set(cx, 0.95, cz);
       ctx.deckGroup.add(kit);
       ctx.pickups.push({
@@ -411,7 +377,7 @@ export function buildWorld(ctx, seed) {
     
     {
       const bz = cz - (cz - ctx.safeRoom.z0) * 0.5;
-      const crate = paint(new THREE.BoxGeometry(0.38, 0.30, 0.26).toNonIndexed(), 0xb5893f);
+      const crate = boltCrate(ctx.kit, ctx.mat);
       crate.position.set(cx, 0.88, bz);
       ctx.deckGroup.add(crate);
       ctx.pickups.push({
@@ -436,29 +402,12 @@ export function buildWorld(ctx, seed) {
       const lx = cx + ctx.safeRoom.side * 0.8;
       const lz = ctx.safeRoom.z1 - 0.32;
       const shelfGroup = new THREE.Group(); ctx.deckGroup.add(shelfGroup);
-      const shelf = paint(new THREE.BoxGeometry(1.5, 2.05, 0.52).toNonIndexed(), 0x4a5347);
-      shelf.position.set(lx, 1.025, lz);
+      
+      const shelf = recordsShelf(ctx.kit, ctx.mat);
+      shelf.position.set(lx, 0, lz); shelf.rotation.y = Math.PI;
       shelfGroup.add(shelf);
       
-      for (const y of [0.62, 1.15, 1.68]) {
-        const lip = paint(new THREE.BoxGeometry(1.42, 0.05, 0.06).toNonIndexed(), 0x2e352d);
-        lip.position.set(lx, y, lz - 0.29);
-        shelfGroup.add(lip);
-      }
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      const scrMat = new THREE.MeshBasicMaterial({ color: 0x6ff0d8 });
-      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.42), scrMat);
-      scr.position.set(lx, 1.42, ctx.safeRoom.z1 - 0.60);
-      scr.rotation.y = Math.PI;
-      shelfGroup.add(scr);
+      const scr = shelf.userData.screen;
       
       
       ctx.solidProps.push({ x: lx, z: lz, r: 0.85, h: 1.9 });   
@@ -478,18 +427,9 @@ export function buildWorld(ctx, seed) {
       const wx = near + ctx.safeRoom.side * 0.55;
       const wz = ctx.safeRoom.z0 + 1.6;
       const benchGroup = new THREE.Group(); ctx.deckGroup.add(benchGroup);
-      const table = paint(new THREE.BoxGeometry(0.6, 0.92, 1.5).toNonIndexed(), 0x525a55);
-      table.position.set(wx, 0.46, wz);
+      const table = workBench(ctx.kit, ctx.mat);
+      table.position.set(wx, 0, wz); table.rotation.y = ctx.safeRoom.side * Math.PI / 2;   
       benchGroup.add(table);
-      
-      
-      const tool = paint(new THREE.BoxGeometry(0.12, 0.1, 0.9).toNonIndexed(), 0x8a5a3a);
-      tool.position.set(wx - ctx.safeRoom.side * 0.08, 0.97, wz - 0.15);
-      tool.rotation.y = 0.35;
-      benchGroup.add(tool);
-      const box2 = paint(new THREE.BoxGeometry(0.28, 0.18, 0.28).toNonIndexed(), 0x3e463f);
-      box2.position.set(wx, 1.01, wz + 0.45);
-      benchGroup.add(box2);
       ctx.solidProps.push({ x: wx, z: wz, r: 0.7, h: 0.92 });   
       ctx.workbench = { x: wx, z: wz };
       

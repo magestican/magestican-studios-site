@@ -2,9 +2,10 @@
 
 
 
-import { DEN, footLine, isOpen, MODULE, openness, reserved, TUNNEL } from './home.js';
+import { DEN, footLine, isOpen, MODULE, moundOf, openness, reserved, TUNNEL } from './home.js';
 
 const WALL = 1; 
+const SLAB = 0.8; 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 
@@ -12,13 +13,14 @@ function taken(home, col, row) {
   const x0 = (col - 0.5) * MODULE.w - 4, x1 = x0 + MODULE.w + 8, y1 = -row * MODULE.h + 4, y0 = y1 - MODULE.h - 8;
   const inside = (p) => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1;
   return {
+    gardens: home.rooms.filter((r) => r.kind === 'garden' && inside(r)).map((r) => ({ y: r.y, x: moundOf(r).x, hw: moundOf(r).hw })),
     rooms: home.rooms.filter(inside).map((r) => ({ r, k: 1 })),
     tunnels: [...home.edges.filter((e) => e.pts.some(inside)).map((e) => e.pts), ...reserved(home, col, row)].map((pts) => ({ pts, from: 0, to: pts.length })),
   };
 }
 
 
-export function growWay(home, dug, id, rnd, tries = 600) {
+export function growWay(home, dug, id, rnd, tries = 1200) {
   const pick = (list) => list[Math.floor(rnd() * list.length)], open = (n) => isOpen(home, n, dug);
   const rooms = home.rooms.filter((r) => open(r.id) && r.kind !== 'waste'), near = new Map();
   for (let t = 0; t < tries; t++) {
@@ -74,6 +76,7 @@ function fits(line, fork, side, all, box, joins) {
     const p = line[i], x = p.x + p.nx * TUNNEL, y = p.y + p.ny * TUNNEL, s = (i - at) * 0.4, left = joins ? (last - i) * 0.4 : 99;
     if (p.ny < -0.12) return false;
     if (x < box.x0 + TUNNEL || x > box.x1 - TUNNEL || y < box.y0 + TUNNEL || y > box.y1 - TUNNEL) return false;
+    if (all.gardens.some((g) => p.y < g.y - 0.3 && Math.hypot(Math.max(0, Math.abs(x - g.x) - g.hw), Math.max(0, g.y - SLAB - y)) < TUNNEL)) return false;
     if (openness(x, y, all) < Math.min(TUNNEL + WALL, 0.55 * s - 1.6, 0.55 * left - 1.6)) return false;
   }
   return true;

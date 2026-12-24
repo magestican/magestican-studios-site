@@ -7,7 +7,7 @@ import { queenAt } from '../sim/colony.js';
 import { BUSH } from '../sim/species.js';
 import { gardenAt, GLASS, groundAt, heapWidth, holeAt, inHole, moundOf, shaftArch, shaftRoof } from './layout.js';
 import { clip, near, soilGrid, soilKey } from './soil.js';
-import { strands } from './strands.js';
+import { crossings, strands } from './strands.js';
 import { manyShadows, send } from './cost.js';
 import { fit, screw, tableTop } from './models.js';
 import { col as ink, hash, merge, noise, paint, paintLeaf, rod, streaks } from './standins.js';
@@ -22,6 +22,18 @@ const box = (w, h, d, x, y, z, hex) => paint(new THREE.BoxGeometry(w, h, d).tran
 
 
 const LOAM = ink('#4a3220'), CLAY = ink('#7d4d2d'), DEEP = ink('#5a3322'), WALL = ink('#c99f6b'), CAVE = ink('#dcb987'), SHADE = ink('#a87d50'), HOLLOW = ink('#ad8353'); 
+const ROOTS = ['#8d6b45', '#a27f56', '#7f5e3c', '#96754d', '#6f5233', '#b08c62', '#86643f', '#9c7a50'];
+
+function rootTube(line) {
+  const curve = new THREE.CatmullRomCurve3(line.map((p) => new THREE.Vector3(p.x, p.y, p.z))), rings = Math.min(36, Math.max(4, line.length)), round = line[0].r > 0.11 ? 6 : 4;
+  const geo = new THREE.TubeGeometry(curve, rings, 1, round), at = geo.attributes.position, c = new THREE.Vector3();
+  for (let i = 0; i <= rings; i++) {
+    const t = curve.getUtoTmapping(i / rings), f = t * (line.length - 1), a = Math.min(line.length - 2, Math.floor(f)), r = line[a].r + (line[a + 1].r - line[a].r) * (f - a);
+    curve.getPoint(t, c);
+    for (let j = i * (round + 1); j < (i + 1) * (round + 1); j++) at.setXYZ(j, c.x + (at.getX(j) - c.x) * r, c.y + (at.getY(j) - c.y) * r, c.z + (at.getZ(j) - c.z) * r);
+  }
+  return geo;
+}
 const grainMap = () => { 
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 1024; g.scale(2, 2);
   g.fillStyle = '#d6d2cc'; g.fillRect(0, 0, 512, 512);
@@ -284,13 +296,10 @@ class Module {
     this.key = key; this.dug = parts;
     this.soil.geometry.dispose(); this.soil.geometry = soilGeometry(this.col, this.row, parts, this.ends);
     const x0 = (this.col - 0.5) * W, y1 = -this.row * H, rods = [];
-    for (const run of roots(parts)) { 
+    for (const run of crossings(roots(parts))) { 
       const a = run[0];
       if (a.x < x0 || a.x >= x0 + W || a.y > y1 || a.y <= y1 - H) continue;
-      strands(run, parts).forEach((line, k) => {
-        const curve = new THREE.CatmullRomCurve3(line.map((p) => new THREE.Vector3(p.x, p.y, p.z))), thick = [0.17, 0.2, 0.13, 0.09][k];
-        rods.push(paint(new THREE.TubeGeometry(curve, Math.min(40, line.length), thick, 6), ['#8d6b45', '#a27f56', '#7f5e3c', '#96754d'][k]));
-      });
+      strands(run, parts).forEach((line, k) => rods.push(paint(rootTube(line), ROOTS[k % ROOTS.length])));
     }
     this.roots.visible = rods.length > 0;
     if (rods.length) { this.roots.geometry.dispose(); this.roots.geometry = merge(rods); }

@@ -47,6 +47,22 @@ export function grabBandOf(prompt, bar, picture) {
 
 export const KEY = Object.freeze({ floor: 1.45, max: 2.2 });
 
+export const KEY_PALE = Object.freeze({ floor: 0.95, max: 2.2 });
+export const keyFor = (kind) => (kind === 'cow' ? KEY_PALE : KEY);
+
+
+
+
+export const KEY_FADE = 0.8;   
+export const KEY_BLOW = 0.5;
+
+
+export function keyShare(was, lens, struck, dt) {
+  if (lens !== null) return lens;
+  const less = Math.max(0, was - dt / KEY_FADE);
+  return struck ? Math.max(Math.min(was, KEY_BLOW), less) : less;
+}
+
 
 
 

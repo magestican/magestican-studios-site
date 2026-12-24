@@ -11,6 +11,7 @@ import { special } from './sim/who.js';
 export const HOLD = 7; 
 export const QUIET = 10; 
 export const FACT = 25; 
+export const PAUSE = 1.5; 
 const ASK = 14; 
 const LATER = 60; 
 const TIP = 80; 
@@ -174,7 +175,7 @@ function hush(T, now) { T.line = null; T.ended = now; }
 
 
 export function look(T, now, s) {
-  if (s.mode === 'title' || s.mode === 'watch') { if (T.line) hush(T, now); T.mode = s.mode; return null; }
+  if (s.mode === 'title' || s.mode === 'watch' || s.mode === 'pause') { if (T.line) hush(T, now); T.mode = s.mode; return null; }
   learn(T, s);
   if (T.line && (T.line.mode !== s.mode || T.line.ride !== s.ride)) { 
     if (s.mode === 'ride' && T.line.id !== 'ride' && T.line.find()?.ant === s.ride) Object.assign(T.line, { mode: s.mode, ride: s.ride });
@@ -182,15 +183,16 @@ export function look(T, now, s) {
   }
   const on = T.line && LINES[T.line.id];
   if (on) {
-    const age = now - T.since;
+    const age = now - T.since, open = on.kind === 'need' && !T.taught.has(T.line.id) && (on.mode ?? 'home') === s.mode;
+    if (on.control && !open && !s.down) { hush(T, now); return null; } 
     if (age < HOLD || s.down) return T.line;
-    const open = on.kind === 'need' && !T.taught.has(T.line.id) && (on.mode ?? 'home') === s.mode;
     if (open && (on.stays || age < ASK)) return T.line;
     hush(T, now);
   }
   if (s.down || now - T.looked < 0.25) return T.line; 
   T.looked = now;
   const quiet = now - T.ended;
+  if (quiet < PAUSE) return T.line;
   const next = need(T, now, s)
     ?? (s.mode === 'ride' ? (quiet >= QUIET || (quiet >= 1.5 && !T.met.has(s.ride))) && pick(T, now, riding(T, now, s)) : null)
     ?? (s.mode === 'home' ? (quiet >= QUIET && pick(T, now, live(T, now, s))) || (quiet >= FACT && pick(T, now, facts(T, now, s))) : null);

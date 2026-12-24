@@ -46,31 +46,41 @@
   <meta name="twitter:title" content="Play Antics, your ant hill - an ant colony game">
   <meta name="twitter:description" content="Give a glass tank of leafcutter ants a leaf and watch them cut it up and carry it home, piece by piece. Free, with no download, no account and no ads.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 29C3 11 13 3 29 3 29 20 20 28 3 29Z' fill='%2358923a'/%3E%3C/svg%3E">
-  <link rel="preload" href="assets/look/title.webp" as="image">
-  <link rel="preload" href="assets/look/Baloo2.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/kit/title.webp">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/grandstander.woff2" crossorigin>
   <script type="importmap">
   { "imports": { "three": "../../web-engine/vendor/three-0.161.0/three.module.js" } }
   </script>
   <style>
-    
-    @font-face { font-family: "Baloo 2"; src: url(assets/look/Baloo2.woff2) format("woff2"); font-weight: 400 800; font-display: block; }
-    :root { --ink: #4d2412; --cream: #fff7e6; --gap: 12px; --edge: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+    @font-face { font-family: "Grandstander"; src: url(assets/fonts/grandstander.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+    :root { --ink: #4d2412; --halo: #fff3d0; --gap: 12px; --edge: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+      
+      --panel: url(assets/kit/panel.webp); --button: url(assets/kit/button.webp); --tag: url(assets/kit/tag.webp); --dish: url(assets/kit/dish.webp); }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     html, body { margin: 0; height: 100%; overflow: hidden; background: #4a3322; color: var(--ink); overscroll-behavior: none;
-      font: 700 18px/1.2 "Baloo 2", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+      font: 700 18px/1.2 "Grandstander", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
     #tank { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
     button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; touch-action: none; }
     button:focus-visible { outline: 4px solid #ffc857; outline-offset: 2px; border-radius: 16px; }
-    .tag { width: 64px; height: 64px; background: url(assets/look/tag.webp) center / 100% 100% no-repeat; position: relative; transition: transform 0.15s; }
-    .tag::before { content: ""; position: absolute; inset: 11px; background: var(--icon) center / contain no-repeat; }
+    .tag { width: 64px; height: 64px; background: var(--tag) center / 100% 100% no-repeat; position: relative; transition: transform 0.15s; filter: drop-shadow(0 3px 3px #0005); }
+    .tag::before { content: ""; position: absolute; inset: 22%; background: var(--icon) center / contain no-repeat; }
     .tag:hover { transform: rotate(-4deg) translateY(-2px); }
-    .tag:active { transform: scale(0.92); }
+    .tag:active, .plate:active { transform: scale(0.92); }
+    .plate { width: 230px; aspect-ratio: 2.62; padding: 0 16px 0.24em; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--button) center / 100% 100% no-repeat;
+      font-size: 27px; font-weight: 800; line-height: 1; white-space: nowrap; -webkit-text-stroke: 6px var(--halo); paint-order: stroke fill; filter: drop-shadow(0 6px 5px #0006); transition: transform 0.15s; }
+    .plate:hover { transform: translateY(-2px) scale(1.02); }
+    .plate::before { content: ""; flex: none; width: 1.1em; height: 1.1em; background: var(--icon) center / contain no-repeat; }
+    
+    .sign { position: relative; aspect-ratio: 1216 / 832; container-type: inline-size; margin: 0; filter: drop-shadow(0 6px 7px #0007); }
+    .sign img { display: block; width: 100%; height: 100%; }
+    .sign b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .sign span { position: absolute; left: 0; right: 0; top: 82.7%; transform: translateY(-50%); text-align: center; font-size: 6.2cqw; font-weight: 800; line-height: 1; }
 
     #bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 var(--edge) max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: flex-end;
       gap: var(--gap); transition: transform 0.45s, opacity 0.3s; pointer-events: none; }
     #bar > * { pointer-events: auto; }
-    #dish { flex: 0 1 340px; min-width: 0; padding: 0 30px; height: 96px; display: flex; justify-content: center; align-items: center; gap: 4px; background: url(assets/look/dish.webp) center / 100% 100% no-repeat; }
+    #dish { flex: 0 1 340px; min-width: 0; padding: 0 30px; height: 96px; display: flex; justify-content: center; align-items: center; gap: 4px; background: var(--dish) center / 100% 100% no-repeat; filter: drop-shadow(0 5px 5px #0005); }
     .leaf { flex: 1 1 0; min-width: 0; max-width: 92px; height: 84px; display: grid; place-items: center; }
     .leaf img { width: min(58px, 100%); aspect-ratio: 1; transform: rotate(-24deg); filter: drop-shadow(0 5px 3px #0006); transition: transform 0.15s; pointer-events: none; }
     .leaf:hover img { transform: rotate(-14deg) translateY(-5px); }
@@ -79,21 +89,23 @@
     .one .leaf img { animation: wobble 1.4s infinite; width: 78px; }
     
 
-    #twig { --tall: 196px; position: fixed; z-index: 1; left: max(2px, env(safe-area-inset-left)); bottom: 0; height: var(--tall); width: calc(var(--tall) * 0.513); transition: transform 0.45s, opacity 0.3s; }
+    #twig { position: fixed; z-index: 1; left: max(var(--at), env(safe-area-inset-left)); bottom: 0; height: var(--tall); width: calc(var(--tall) * 0.513); transition: transform 0.45s, opacity 0.3s; }
     #twig canvas { position: absolute; pointer-events: none; filter: drop-shadow(0 3px 4px #0006); }
-    :root { --band: 112px; --past: 192px; }
-    #say { position: fixed; left: var(--past); bottom: 112px; text-wrap: balance; max-width: calc(100vw - var(--past) - 8px); min-height: 72px; padding: 4px 8px 4px 10px; text-align: left; line-height: 1.15;
-      border: 14px solid transparent; border-image: url(assets/look/panel.webp) 130 fill / 28px stretch; filter: drop-shadow(0 4px 5px #0005); transform-origin: 0 80%; }
     
-    #say::before, #say::after { content: ""; position: absolute; left: -36px; bottom: 6px; width: 28px; height: 28px; background: url(assets/look/panel.webp) 2% 45% / 420px; clip-path: polygon(0 78%, 100% 0, 100% 100%); }
-    #say::after { left: -25px; bottom: 11px; width: 27px; height: 18px; background: #f7eda6; }
+
+    :root { --band: 112px; --past: 192px; --at: 2px; --tall: 196px; --by: 72px; --up: 190px; --care: 56px; --beside: 0; }
+    #say { position: fixed; left: var(--past); bottom: 112px; text-wrap: balance; max-width: calc(100vw - var(--past) - 8px); min-height: 72px; padding: 4px 8px 4px 10px; text-align: left; line-height: 1.15;
+      border: 14px solid transparent; border-image: var(--panel) 14.4% 20% fill / 28px stretch; filter: drop-shadow(0 4px 5px #0005); transform-origin: 0 80%; }
+    
+    #say::before, #say::after { content: ""; position: absolute; left: -36px; bottom: 6px; width: 28px; height: 28px; background: var(--panel) 2% 45% / 420px; clip-path: polygon(0 78%, 100% 0, 100% 100%); }
+    #say::after { left: -25px; bottom: 11px; width: 27px; height: 18px; background: var(--panel) 50% 50% / 420px; }
     #say.new { animation: speak 0.3s; }
-    body:is([data-mode="title"], [data-mode="watch"]) :is(#twig, #say) { transform: translateY(130%); opacity: 0; visibility: hidden; }
+    body:is([data-mode="title"], [data-mode="watch"], [data-mode="pause"]) :is(#twig, #say) { transform: translateY(130%); opacity: 0; visibility: hidden; }
     @media (max-width: 899px), (max-height: 699px) { #bar { padding-left: 104px; justify-content: flex-end; } }
-    #tools { position: fixed; right: var(--edge); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 104px); display: flex; flex-direction: column; gap: var(--gap); transition: opacity 0.3s; }
-    @media (max-width: 779px) and (min-height: 481px) { #tools { right: auto; left: 72px; bottom: 190px; flex-direction: row; } #tools .tag { width: 56px; height: 56px; } } 
+    #bar #tools { position: absolute; left: var(--by); bottom: var(--up); display: flex; gap: var(--gap); transition: opacity 0.3s; pointer-events: none; }
+    #tools .tag { width: var(--care); height: var(--care); pointer-events: auto; }
     [data-mode="ride"] #say { bottom: 24px; } 
-    #tools .tag { animation: come 0.45s; } #tools .tag.no { animation: nudge 0.8s; }
+    #tools .tag { animation: come 0.45s; } #tools .tag.asked { animation: asked 2.6s infinite; filter: drop-shadow(0 0 5px #fff6c0) drop-shadow(0 0 9px #ffcf3a); } #tools .tag.no { animation: nudge 0.8s; }
     #module { --icon: var(--ui-module); }
     #mist { --icon: var(--ui-mist); } #brush { --icon: var(--ui-brush); }
 
@@ -101,8 +113,8 @@
     #top > * { pointer-events: auto; }
     #top .tag { width: 56px; height: 56px; }
     #back { --icon: var(--ui-back); } #home { --icon: var(--ui-whole); } #next { --icon: var(--ui-ant); } #watch { --icon: var(--ui-tank); }
-    #ear { margin-left: auto; } #speaker { display: block; --icon: var(--ui-loud); } #speaker[data-muted="1"] { --icon: var(--ui-quiet); }
-    .label { display: flex; align-items: center; gap: 8px; margin: 6px 0; border: 14px solid transparent; border-image: url(assets/look/button.webp) 60 fill / 22px stretch; padding: 0 6px; min-height: 56px; white-space: nowrap; }
+    #ear, #menu { margin-left: auto; } #menu { --icon: var(--ui-pause); } :is(#speaker, #sound) { --icon: var(--ui-loud); } :is(#speaker, #sound)[data-muted="1"] { --icon: var(--ui-quiet); } #speaker { display: block; } #go { --icon: var(--ui-go); }
+    .label { display: flex; align-items: center; gap: 8px; margin: 0; border: solid transparent; border-width: 0 20px; border-image: var(--button) 0 12% fill stretch; padding: 0 0 3px; min-height: 56px; white-space: nowrap; filter: drop-shadow(0 3px 3px #0005); }
     .label i { flex: none; width: 46px; height: 28px; background: var(--ui-ant) center / contain no-repeat; }
     #job { min-width: 0; margin: 0; } #job i { width: 32px; height: 32px; background-image: var(--icon); }
     @media (max-width: 430px) { #job { font-size: 15px; gap: 5px; padding: 0 3px; } #job i { width: 26px; height: 26px; } } 
@@ -116,26 +128,27 @@
     #tool.mist.go { animation: spray 1.6s; } #tool.brush.go { animation: sweep 1.5s; }
 
     #title { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; pointer-events: none;
-      padding: max(28px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); transition: opacity 0.4s; }
-    
-    #title::before { content: ""; position: absolute; inset: 0 0 38%; z-index: -1; -webkit-backdrop-filter: blur(7px) brightness(0.62) saturate(0.7); backdrop-filter: blur(7px) brightness(0.62) saturate(0.7);
-      -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
-    
-    #title h1 { container-type: inline-size; position: relative; margin: 0; width: min(100vw - 8px, 680px, 82vh); aspect-ratio: 1216 / 832; background: url(assets/look/title.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 5px #0007); }
-    #title h1 b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    #title h1 span { position: absolute; left: 50%; top: 82.7%; transform: translate(-50%, -50%); font-weight: 800; font-size: 6.09cqw; line-height: 1; white-space: nowrap; }
-    #start { pointer-events: auto; width: min(68vw, 268px); aspect-ratio: 560 / 240; display: grid; place-items: center; background: url(assets/look/button.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 8px 6px #0007); animation: beckon 2.4s infinite; }
-    #start span { font-size: 42px; font-weight: 800; line-height: 1; -webkit-text-stroke: 7px #fff3d0; paint-order: stroke fill; }
+      padding: max(44px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); transition: opacity 0.4s; }
+    #title h1 { flex: none; width: min(106vw, 640px, 84vh); }
+    #start { pointer-events: auto; width: min(76vw, 290px); font-size: 42px; animation: breathe 2.6s infinite ease-in-out; } #start::before { display: none; }
+
+    #pause { position: fixed; inset: 0; display: grid; place-items: center; padding: 12px 16px; background: #1c1007b0; transition: opacity 0.2s; }
+    #paper { width: min(330px, 100%); padding: 0 0 52px; display: flex; flex-direction: column; align-items: center; gap: 16px; border: 0 solid transparent; border-image: var(--panel) 14.4% 20% fill / 66px stretch; margin-top: 96px; }
+    #paper .sign { width: 104%; margin: -96px 0 4px; }
+    #ears { display: contents; }
 
     
+    body:not([data-mode="pause"]) #pause { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
     body:not([data-mode="title"]) #title { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
     body:not([data-mode="home"]) #tools { opacity: 0; visibility: hidden; }
     body:not([data-mode="home"]) #bar { transform: translateY(130%); opacity: 0; visibility: hidden; }
-    body:not([data-mode="home"]) :is(#watch, #home), body:not([data-mode="ride"]) :is(#next, #job) { display: none; }
-    body:not([data-mode="ride"], [data-mode="join"]) #back, body:not([data-mode="home"], [data-mode="title"]) #ear { display: none; }
+    body:not([data-mode="home"]) :is(#watch, #home, #menu), body:not([data-mode="ride"]) :is(#next, #job) { display: none; }
+    body:not([data-mode="ride"], [data-mode="join"]) #back, body:not([data-mode="title"]) #ear { display: none; }
     body[data-mode="watch"] { cursor: none; }
 
     @keyframes speak { from { transform: scale(0.7); opacity: 0; } }
+    @keyframes asked { 0%, 40%, 100% { transform: none; } 10%, 30% { transform: scale(1.2) rotate(-5deg); } 20% { transform: rotate(3deg); } }
+    @keyframes breathe { 0%, 60%, 100% { transform: none; } 80% { transform: scale(1.05); } }
     @keyframes nudge { 25%, 75% { transform: scale(1.22); } 50% { transform: none; } }
     @keyframes wobble { 0%, 60%, 100% { transform: rotate(-24deg); } 70% { transform: rotate(-36deg) scale(1.06); } 82% { transform: rotate(-12deg) scale(1.06); } }
     @keyframes beckon { 0%, 60%, 100% { transform: none; } 70% { transform: scale(1.05) rotate(-1.5deg); } 82% { transform: scale(1.05) rotate(1.5deg); } }
@@ -145,12 +158,25 @@
     @keyframes sweep { 0% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)); } 20%, 85% { opacity: 1; } 30%, 70% { transform: translate(calc(var(--x) - 40px), var(--y)) rotate(-18deg); } 50%, 85% { transform: translate(calc(var(--x) + 30px), var(--y)) rotate(14deg); } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)); } }
     @media (min-width: 780px), (max-height: 480px) { :root { --band: 0px; --past: 196px; } #say { bottom: 14px; max-width: min(320px, calc(100vw - var(--past) - 372px)); } }
     @media (min-width: 900px) and (min-height: 700px) {
-      :root { --band: 104px; --past: 352px; }
-      #dish { flex-basis: 470px; padding: 0 64px; height: 144px; } .leaf { max-width: 126px; height: 114px; } .leaf img { width: 80px; }
-      #tools .tag { width: 84px; height: 84px; } #tools { bottom: 24px; } #top .tag { width: 68px; height: 68px; } #start { width: 320px; } #start span { font-size: 50px; }
-      #twig { --tall: 330px; left: 24px; } #say { bottom: 164px; max-width: 460px; font-size: 22px; padding: 4px 12px; border-width: 18px; }
+      :root { --band: 104px; --past: 352px; --at: 24px; --tall: 330px; --by: 352px; --up: 43px; --care: 84px; }
+      
+      #bar { display: grid; grid-template-columns: 1fr minmax(0, 470px) 1fr; } #bar #tools { position: static; padding: 0 0 calc(var(--up) - 12px) calc(var(--by) - var(--edge)); }
+      #dish { grid-column: 2; padding: 0 64px; height: 146px; } .leaf { max-width: 126px; height: 114px; } .leaf img { width: 80px; }
+      #top .tag { width: 68px; height: 68px; } .label { min-height: 68px; font-size: 21px; }
+      #paper { width: 420px; gap: 22px; padding-bottom: 66px; } #paper .plate { width: 290px; font-size: 34px; } #title { padding-top: 20px; } #start { width: 330px; font-size: 48px; }
+      #say { bottom: 164px; max-width: 460px; font-size: 22px; padding: 4px 12px; border-width: 18px; }
     }
-    @media (max-height: 480px) { #dish { height: 72px; } .leaf, .leaf img { height: 66px; } .leaf img { width: 66px; } #twig { --tall: 150px; } :root { --past: 152px; } #say { font-size: 16px; bottom: 8px; } #start { width: 50vh; } }
+    
+
+    @media (max-height: 480px) {
+      :root { --tall: 150px; --by: calc(150px + env(safe-area-inset-left, 0px)); --up: 12px; --care: 52px; --beside: 208; }
+      #dish { flex: none; position: relative; width: 84px; height: 250px; padding: 24px 0; flex-direction: column; background: none; }
+      #dish::before { content: ""; position: absolute; left: -83px; top: 83px; width: 250px; height: 84px; background: var(--dish) center / 100% 100% no-repeat; transform: rotate(90deg); }
+      .leaf, .one .leaf { position: relative; width: 84px; max-width: none; height: auto; min-height: 0; } .leaf img, .one .leaf img { width: 62px; } #bar #tools { flex-direction: column-reverse; gap: 8px; }
+      #say, [data-mode="ride"] #say { left: max(8px, env(safe-area-inset-left)); bottom: 188px; max-width: 200px; font-size: 16px; transform-origin: 40px 100%; }
+      #say::before { left: 26px; bottom: -36px; transform: rotate(-90deg); } #say::after { left: 26px; bottom: -20px; transform: rotate(-90deg); }
+      #title { right: auto; padding: 8px 0 8px var(--edge); justify-content: center; gap: 4px; } #title h1 { width: min(46vw, 96vh); } #start { width: 170px; font-size: 28px; }
+      #paper { width: auto; margin: 0; padding: 40px 56px; } #paper .sign { display: none; } }
     @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: 0.01s !important; transition-duration: 0.01s !important; } #start, .one .leaf img { animation: none; } }
   </style>
 </head>
@@ -163,15 +189,16 @@
     <div id="news" class="label" role="status" hidden><i></i><span id="newsAnts"></span></div>
     <button id="next" class="tag" type="button" aria-label="Another ant" style="margin-left:auto"></button>
     <div id="ear"></div>
+    <button id="menu" class="tag" type="button" aria-label="Pause"></button>
     <button id="watch" class="tag" type="button" aria-label="Just watch"></button>
   </div>
   <div id="bar">
+    <div id="tools">
+      <button id="mist" class="tag" type="button" aria-label="Mist the nest" hidden></button>
+      <button id="brush" class="tag" type="button" aria-label="Brush the waste away" hidden></button>
+      <button id="module" class="tag" type="button" aria-label="Join on another tank" hidden></button>
+    </div>
     <div id="dish" role="group" aria-label="Leaves"></div>
-  </div>
-  <div id="tools">
-    <button id="module" class="tag" type="button" aria-label="Join on another tank" hidden></button>
-    <button id="mist" class="tag" type="button" aria-label="Mist the nest" hidden></button>
-    <button id="brush" class="tag" type="button" aria-label="Brush the waste away" hidden></button>
   </div>
   <button id="twig" type="button" aria-label="Dr. Twig, tell me more"></button>
   <button id="say" type="button" aria-live="polite" hidden></button>
@@ -179,10 +206,17 @@
   <img id="ghost" alt="" hidden>
   <div id="tool" aria-hidden="true"></div>
   <div id="title">
-    <h1><b>Antics</b><span>your ant hill</span></h1>
-    <button id="start" type="button"><span>Start</span></button>
+    <h1 class="sign"><img src="assets/kit/title.webp" alt=""><b>Antics</b><span>your ant hill</span></h1>
+    <button id="start" class="plate" type="button">Start</button>
   </div>
-  <script type="module" src="src/game.js?v=cf49448b-20261224T172905Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=cf49448b-20261224T172905Z"></script>
+  <div id="pause" role="dialog" aria-modal="true" aria-label="Pause">
+    <div id="paper">
+      <div class="sign" aria-hidden="true"><img src="assets/kit/title.webp" alt=""><span>your ant hill</span></div>
+      <button id="go" class="plate" type="button">Keep going</button>
+      <div id="ears"></div>
+    </div>
+  </div>
+  <script type="module" src="src/game.js?v=e6d8d583-20261224T180820Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=e6d8d583-20261224T180820Z"></script>
 </body>
 </html>

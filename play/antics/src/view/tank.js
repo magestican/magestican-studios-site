@@ -25,13 +25,26 @@ const toward = (p) => [Math.max(-1.1, Math.min(1.1, Math.atan2(-p.z, p.x - 0.33)
 const HOLD = [0.88, 0.37], TILT = -0.12; 
 const LOAD = { earth: 0.25, waste: 0.22, tuft: 0.21, bit: 0.19 };
 const placeOf = (a) => `${a.zone}${a.leaf || ''}${a.path && a.onPath ? 'p' : ''}`;
-const BLEND = ['x', 'y', 'z', 'nx', 'ny', 'tx', 'ty', 'k', 'face', 'h'];
+
+
+const seenAs = () => ({ zone: '', leaf: 0, side: 0, state: '', low: undefined, path: null, onPath: false, x: 0, y: 0, z: 0, nx: 0, ny: 0, tx: 0, ty: 0, k: 0, face: undefined, h: 0 });
+function note(o, a) {
+  o.zone = a.zone; o.leaf = a.leaf; o.side = a.side; o.state = a.state; o.low = a.low; o.path = a.path; o.onPath = a.onPath;
+  o.x = a.x; o.y = a.y; o.z = a.z; o.nx = a.nx; o.ny = a.ny; o.tx = a.tx; o.ty = a.ty; o.k = a.k; o.face = a.face; o.h = a.h;
+  return o;
+}
+const mix = (was, is, k) => (was === undefined || is === undefined ? is : was + (is - was) * k);
+
+function blend(o, was, k) {
+  o.x = mix(was.x, o.x, k); o.y = mix(was.y, o.y, k); o.z = mix(was.z, o.z, k); o.nx = mix(was.nx, o.nx, k); o.ny = mix(was.ny, o.ny, k);
+  o.tx = mix(was.tx, o.tx, k); o.ty = mix(was.ty, o.ty, k); o.k = mix(was.k, o.k, k); o.face = mix(was.face, o.face, k); o.h = lerpAngle(was.h, o.h, k);
+}
 
 export class Tank {
   constructor(canvas, { still = false, renderer = null } = {}) { 
     this.still = still;
     const r = this.renderer = renderer ?? new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.enabled = true; r.shadowMap.autoUpdate = false;  r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
     const s = this.scene = new THREE.Scene(); s.background = room();
     this.camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(FOV), 1, 1, 1200);
@@ -50,7 +63,7 @@ export class Tank {
     this.target = ringMesh(s); 
     this.rings = Array.from({ length: 6 }, () => ({ mesh: ringMesh(s), t: 1 }));
     this.leaves = new Map(); this.rec = new Map(); 
-    this.t = 0; this.fills = {};
+    this.t = 0; this.fills = {}; this.now = seenAs(); this.leafOf = new Map();
     this.orbit = null; this.sunAt = new THREE.Vector3(16, 30, 40);
     this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.v = new THREE.Vector3(); this.w = new THREE.Vector3(); this.c = new THREE.Color();
   }
@@ -65,11 +78,11 @@ export class Tank {
   before(colony) {
     for (const a of colony.ants) {
       const r = this.rec.get(a.id) ?? this.meet(a);
-      r.place = placeOf(a); for (const k of BLEND) r[k] = a[k];
+      r.place = placeOf(a); note(r.was, a);
     }
   }
   meet(a) {
-    const r = { phase: a.id * 1.3, q: new THREE.Quaternion(), p: new THREE.Vector3(), root: new THREE.Matrix4(), moving: 0, edge: 0, born: this.t, ready: false };
+    const r = { place: null, was: seenAs(), at: null, where: '', size: 1, away: false, phase: a.id * 1.3, q: new THREE.Quaternion(), p: new THREE.Vector3(), root: new THREE.Matrix4(), moving: 0, edge: 0, born: this.t, ready: false };
     this.rec.set(a.id, r);
     return r;
   }
@@ -100,7 +113,8 @@ export class Tank {
     pool.begin(); this.bits.begin();
     let pieces = 0;
     const piece = (kind, m) => { this.pieces.setMatrixAt(pieces, m); this.pieces.setColorAt(pieces++, this.c.set(leafColour(kind))); };
-    const see = { home: c.home, fills: this.fills, leaf: (id) => c.leaves.find((l) => l.id === id), tops: (id) => this.leaves.get(id)?.tops };
+    this.leafOf.clear(); for (const l of c.leaves) this.leafOf.set(l.id, l);
+    const see = { home: c.home, fills: this.fills, leaf: (id) => this.leafOf.get(id), tops: (id) => this.leaves.get(id)?.tops };
     const throne = pose(this.nest.queen(c), see);
     this.queen = { p: throne.p, size: 1.75 };
     this.root(throne, 1.75, null, 1);
@@ -112,8 +126,8 @@ export class Tank {
       alive.add(a.id);
       const r = this.rec.get(a.id) ?? this.meet(a);
       if (a.zone === 'leaf') { riders.push([a, r]); continue; }
-      const now = { ...a }, size = castes[a.caste].scale, was = this.w.copy(r.p);
-      if (r.place === placeOf(a)) { for (const b of BLEND) if (r[b] !== undefined && a[b] !== undefined) now[b] = r[b] + (a[b] - r[b]) * k; now.h = lerpAngle(r.h, a.h, k); }
+      const now = note(this.now, a), size = castes[a.caste].scale, was = this.w.copy(r.p);
+      if (r.place === placeOf(a)) blend(now, r.was, k);
       const at = pose(now, see);
       r.where = a.zone === 'arena' ? 'arena' : a.path && a.onPath ? 'tunnel' : 'room'; r.leaf = a.leaf; r.at = at; r.size = size;
       if (r.ready && !this.inView(at.p)) { r.p.set(...at.p); r.away = true; continue; } 
@@ -246,7 +260,7 @@ export class Tank {
         const g = v.canvas.getContext('2d');
         g.save(); g.globalCompositeOperation = 'destination-out';
         while (v.gone.size < Math.min(total, total - l.left)) {
-          const i = nextBite(v.spots, v.gone, side), s = v.spots[i];
+          const i = nextBite(v, v.gone, side), s = v.spots[i];
           v.gone.add(i);
           g.beginPath(); g.arc(s.x, s.y, v.r, 0, 7); g.fill();
         }
@@ -352,5 +366,15 @@ export class Tank {
     const r = this.rings.reduce((a, b) => (a.t > b.t ? a : b));
     r.t = 0; r.size = size; r.mesh.position.set(x, y, z); r.mesh.quaternion.copy(this.camera.quaternion).multiply(FLAT);
   }
-  draw() { this.renderer.render(this.scene, this.camera); }
+  
+
+
+  shadows() {
+    const o = this.orbit, was = this.shaded, fast = !this.far || !o || !was || Math.abs(o.x - was.x) + Math.abs(o.y - was.y) > 0.05 || Math.abs(o.yaw - was.yaw) > 0.003 || Math.abs(o.dist / was.dist - 1) > 0.002
+      || [...this.leaves.values()].some((v) => v.drop < 1) || [...this.nest.modules.values()].some((m) => m.t < 1);
+    if (!fast && !this.waited) { this.waited = true; return false; }
+    this.waited = false; if (o) this.shaded = { x: o.x, y: o.y, yaw: o.yaw, dist: o.dist };
+    return true;
+  }
+  draw() { this.renderer.shadowMap.needsUpdate = this.shadows(); this.renderer.render(this.scene, this.camera); }
 }
