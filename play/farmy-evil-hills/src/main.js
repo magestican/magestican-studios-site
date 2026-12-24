@@ -25,10 +25,10 @@ import * as THREE from 'three';
 import { ductMouthGeometry } from './world/ductMouth.js';
 
 import {
-  gaitPose, firePose, strugglePose, deathPose, standPose, settleStep, SETTLE_TIME, aimPose,
+  gaitPose, firePose, deathPose, standPose, settleStep, SETTLE_TIME, aimPose,
   aimedGait, woundedGait, wallLeanPose, dangerGait, forearmLeanPose, limpWarp,
-  stepOffPose, stepOffDist, STEP_OFF_LOAD, support, kickPose, KICK_TIME, flinchAdd, FLINCH_TIME,
-  turnStep, TURN_RATE_MIN, reachPose, REACH_TIME, idleShift, fightWave,
+  stepOffPose, stepOffDist, STEP_OFF_LOAD, support, flinchAdd, FLINCH_TIME,
+  turnStep, TURN_RATE_MIN, reachPose, REACH_TIME, idleShift,
 } from '../../../web-engine/horror/gait.js';
 import { XANDER_SPANS } from '../../../web-engine/horror/xanderRig.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
@@ -108,7 +108,7 @@ import { createStruggle, VERB_FOR, promptFor, keyToken } from '../../../web-engi
 
 
 import {
-  createBarks, say, stepBarks, combatSay, currentBark, newDeck,
+  createBarks, say, stepBarks, combatSay, currentBark, newDeck, breakOff,
 } from '../../../web-engine/horror/barks.js';
 import { atHisBack } from '../../../web-engine/horror/aboutFace.js';
 import { aimedAt, boltFrame, hearsShot, outranks } from '../../../web-engine/horror/shotLine.js';
@@ -144,9 +144,10 @@ import { initAnalytics, trackEvent } from 'arbelo/analytics';
 
 
 
-import { latchHold, holdShape, faceHim, holdTwist, HOLD_TURN, holdSideShift } from './creatures/latchHold.js';
+import { latchHold, CHICKEN_BODY, holdShape, faceHim, holdTwist, HOLD_TURN, heldLow, fistsWorld, flungAway } from './creatures/latchHold.js';
 import { puppetGait, puppetStep } from './creatures/puppet.js';
-import { crowdStop, crowdBackoff, crowdSidestep, crowdRingSlide, crowdPose, crowdWaitStep, CROWD_WAIT_M, halfBody } from './creatures/crowd.js';
+import { heldNear, preyOf } from './creatures/prey.js';
+import { crowdStop, crowdBackoff, crowdSidestep, crowdRingSlide, crowdPose, crowdWaitStep, CROWD_WAIT_M, halfBody, overHim, overStep } from './creatures/crowd.js';
 import { CCOL, CHICKEN_H, HALL_H, HALL_W, HCOL, LIFT_FLOORS, PCOL, WCOL, XANDER_H, clamp, hash2 } from './constants.js';
 
 
@@ -158,6 +159,7 @@ import { CCOL, CHICKEN_H, HALL_H, HALL_W, HCOL, LIFT_FLOORS, PCOL, WCOL, XANDER_
 import { mountSoundToggle, readMuted, syncSoundToggles, writeMuted } from '../../shared/ui/muteButton.js';
 import { partsToGeometry } from './render/geometry.js';
 import { createLiveBody, LIVE_CLIPS } from './player/liveBody.js';
+import { KICK, shakeOff, blowPhase, onItsWay } from './player/shakeOff.js';
 import { makeIntroActing, RISE_ENDS } from './render/introActing.js';
 import { makePortrait, xanderFaceSheet, xanderHeadGeometry } from './player/face.js';
 import {
@@ -170,7 +172,7 @@ import {
 import { bindSheet } from './render/textures.js';
 import { dyeSheet, freshGait, stepPartnerGait } from './coopBody.js';
 import {
-  bodyLine, carried, clearSpot, DEATH_CARD_AT, DEATH_CLEAR_MPS, deathCarry, deathFrame, deathYaw, gapTo, reachOf, startDeath, stepToSpot, horseHead,
+  bodyLine, carried, clearSpot, DEATH_CARD_AT, DEATH_CLEAR_MPS, deathCarry, deathFrame, deathYaw, gapTo, reachOf, startDeath, stepToSpot, horseHead, clearRun, letFall,
 } from './player/deathScene.js';
 import { deathShot, DEATH_SHOT, faceSide } from '../../../web-engine/horror/deathShot.js';
 import { paintBestiary } from '../../../web-engine/horror/tools/creatureAtlas.mjs';
@@ -194,6 +196,7 @@ import { SHEET_VOICE, chickVoice, porkVoice, sheetVoice } from './creatures/voic
 import { audio, installAudioUnlock } from './audio/unlock.js';
 import { gunSfx, sfxSheet, voxSheet } from './audio/sheets.js';
 import { rockSfx } from './audio/rockSfx.js';
+import { weaponSfx } from './audio/weaponSfx.js';
 import { introMusic } from './audio/introMusic.js';
 import { makeIntroStage, INTRO_SET, INTRO_EARTH, INTRO_FALL, INTRO_SUN } from './render/introStage.js';
 import { makeIntroPlaces, plates } from './render/introPlaces.js';
@@ -232,8 +235,16 @@ import { COOP, CHARACTERS } from '../../../web-engine/horror/coop.js';
 import { renderSplit, createSplitHud, coopNotes, lensAspect, onGlass, yourHalf, SPLIT, SPLIT_AIM } from './render/splitScreen.js';
 import { mountLiveBadge } from '../../shared/ui/liveBadge.js';
 import { LIVE_PATH } from '../../../web-engine/net/presence.js';
-import { bootClickStarts, bootKeyStarts } from './menu/menuNav.js';
+import { shareLink } from '../../../web-engine/share/shareInvite.js';
+import { bootKeyStarts } from './menu/menuNav.js';
 import { installMenuInput } from './menu/menuInput.js';
+import { installMenuPages } from './menu/menuPages.js';
+import { installPapers, readSpot } from './hud/papers.js';
+import { installOnePress } from './menu/onePress.js';
+
+
+let menuPages = null;
+let onMenuPage = () => {};
 import { onAnyTouch, stickRuns } from './player/touchInput.js';
 
 
@@ -453,6 +464,10 @@ export function boot(canvas, hud) {
     get creatureDeath() { return creatureDeath; },
     get beginStruggleWith() { return beginStruggleWith; },
     get endStruggleWith() { return endStruggleWith; },
+    
+    get fending() { return shaking(); },
+    get blowComing() { return !!shaken; },
+    get mateFends() { return (b) => !!mateShaken && mateShaken.b === b; },
     get goDown() { return goDown; },
     get getUp() { return getUp; },
     get coopOver() { return coopOver; },
@@ -879,19 +894,6 @@ export function boot(canvas, hud) {
   for (let i = 0; i < FIRE_FRAMES; i += 1) {
     fireGeo.push(bake({ ...standPose(0), ...firePose((i / (FIRE_FRAMES - 1)) * FIRE_TIME) }));
   }
-  const struggleGeo = [];
-  for (let i = 0; i < STRUGGLE_FRAMES; i += 1) {
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    struggleGeo.push(bake({ ...standPose(0), ...strugglePose((i / STRUGGLE_FRAMES) * STRUGGLE_TIME, 0.8) }));
-  }
   
   
   const deathGeo = [];
@@ -900,14 +902,6 @@ export function boot(canvas, hud) {
     const u = i / (DEATH_FRAMES - 1);
     deathGeo.push(bake({ ...standPose(0), ...deathPose(u) }));
     deathShow.push(deathCarry(u, deathGeo[i].attributes.position.array, XANDER_H));
-  }
-  
-  
-  
-  
-  const kickGeo = [];
-  for (let i = 0; i < KICK_FRAMES; i += 1) {
-    kickGeo.push(bake({ ...standPose(0), ...kickPose((i / (KICK_FRAMES - 1)) * KICK_TIME) }));
   }
   
   const reachGeo = [];
@@ -1261,6 +1255,11 @@ export function boot(canvas, hud) {
   const him = createLiveBody(bake, headMid);   
   let bakedNow = xGeo;
   
+  const holdGeo = Array.from({ length: STRUGGLE_FRAMES }, (_, i) => him.holdFrame(i / STRUGGLE_FRAMES, 'off'));
+  const bootGeo = Array.from({ length: STRUGGLE_FRAMES }, (_, i) => him.holdFrame(i / STRUGGLE_FRAMES, 'boot'));
+  
+  const kickGeo = Array.from({ length: KICK_FRAMES }, (_, i) => him.strikeFrame((i / (KICK_FRAMES - 1)) * KICK.time, 'kick'));
+  
   const shotKick = () => {
     if (fireT >= FIRE_TIME) return 0;
     const k = fireT < 0.03 ? fireT / 0.03 : Math.max(0, 1 - (fireT - 0.03) / Math.max(0.05, FIRE_TIME - 0.03));
@@ -1268,6 +1267,7 @@ export function boot(canvas, hud) {
   };
   const GUN_GRIP = new THREE.Vector3(-0.05, 0, -0.078);   
   const gunWas = new THREE.Vector3(); const gunGrip = new THREE.Vector3();
+  let struggleAt = 0;                          
   let liveNow = null;                          
   const hisHead = createHead(xHead);   
   hairWithHead(xander, hisHead);
@@ -1492,6 +1492,7 @@ export function boot(canvas, hud) {
     });
     shake = Math.max(shake, 0.55);
     hitSfx();
+    if (breakOff(barks)) voxSheet.hush();
     beginGrapple(player.vitals, b.kind, grabGrace(player.vitals, b.kind));
     return 'ok';
   }
@@ -1518,6 +1519,13 @@ export function boot(canvas, hud) {
     
     
     
+    
+    const b = player.latchedBy;
+    if (b && coopNet && !coopNet.guest) {
+      b.letGo = { y: b.mesh.position.y, v: 0 };
+      if (b.latchTo) coopNet.free(b.latchTo, birds.indexOf(b));
+      b.latched = false; b.latchTo = null;
+    }
     endStruggleWith();
     hud.msg('YOU ARE DOWN');
   }
@@ -1536,7 +1544,7 @@ export function boot(canvas, hud) {
     b.offTo = clearSpot(b, b.kind, lastLine, (p, dx, dz) => {
       const n = moveInLevel(deck, p, dx, dz, horse ? 1.15 : CREATURE_PAD, horse ? [] : solidProps);
       return horse ? pushOutOfPillars(arenaPillars, n, 1.15) : n;
-    }, taken, b.kind === 'chicken' ? null : faceSide(lastFall.yaw0 + lastFall.turn));
+    }, taken, b.kind === 'chicken' ? null : faceSide(lastFall.yaw0 + lastFall.turn), player);
   }
   
 
@@ -1549,11 +1557,11 @@ export function boot(canvas, hud) {
     player.dead = true;
     
     const b = player.latchedBy;
-    if (b) { b.latched = false; b.letGoY = b.mesh.position.y; }
+    if (b) { b.latched = false; b.letGo = { y: b.mesh.position.y, v: 0 }; }
     
     
     endStruggleWith();
-    lastFall = startDeath(player, XANDER_H, deckMove, lensView());
+    lastFall = startDeath(player, XANDER_H, deckMove, lensView(), b && b.kind !== 'chicken' ? { x: b.x, z: b.z, r: reachOf(b.kind) } : null);
     
     lastLine = bodyLine(player, lastFall.yaw0 + lastFall.turn, XANDER_H);
     
@@ -1620,6 +1628,7 @@ export function boot(canvas, hud) {
   const doyleTex = bindSheet(dyeSheet(XANDER_ATLAS.sheet), { repeat: false });
   const partnerMat = texturedMaterial(doyleTex);
   let partnerGait = freshGait();
+  let mateShaken = null;     
   let partnerFall = null;
   const partnerBody = (() => {
     const g = new THREE.Group();
@@ -1669,13 +1678,27 @@ export function boot(canvas, hud) {
   function posePartner(at, does, dt) {
     const { tilt, body, nape, blob, tool } = partnerBody.userData;
     const r = stepPartnerGait(partnerGait, { x: at.x, z: at.z, ...does }, dt,
-      { stride: STRIDE, sprintStride: SPRINT_STRIDE, deathTime: DEATH_TIME, struggleTime: STRUGGLE_TIME });
+      { stride: STRIDE, sprintStride: SPRINT_STRIDE, deathTime: DEATH_TIME, struggleTime: STRUGGLE_TIME,
+        win: (clock) => shakeOff(!!partnerBody.userData.holdLow, clock, him.holdSeconds('boot')) });
+    const off = r.gait.off;
+    if (off && off !== partnerGait.off) {
+      const b = birds.find((q) => q.alive && q.latched && q.latchTo && q.latchTo === coopNet?.partnerId());
+      mateShaken = b ? { b, off, from: b.held || latchHold(b.kind), room: clearRun(at, at.yaw || 0, 2.4, deckMove) } : null;
+    }
     partnerGait = r.gait;
+    if (mateShaken && (!off || r.gait.offT >= off.out)) {
+      const { b } = mateShaken; mateShaken = null;
+      if (b.alive && !(b.kick > 0)) { fling(b, at.yaw || 0); if (Math.hypot(at.x - player.x, at.z - player.z) < 14) kickSfx(); }
+    }
     const set = {
-      idle: idleGeo, walk: walkGeo, sprint: sprintGeo, death: deathGeo, struggle: struggleGeo, aim: aimGeo, walkAim: walkAimGeo,
+      idle: idleGeo, walk: walkGeo, sprint: sprintGeo, death: deathGeo, aim: aimGeo, walkAim: walkAimGeo,
+      struggle: partnerBody.userData.holdLow ? bootGeo : holdGeo, off: off?.clip === 'boot' ? bootGeo : kickGeo,
     }[r.clip];
     const falling = r.clip === 'death';
-    const f = falling ? deathFrame(r.u * DEATH_TIME, DEATH_FRAMES) : Math.min(set.length - 1, Math.floor(r.u * set.length));
+    
+    const f = falling ? deathFrame(r.u * DEATH_TIME, DEATH_FRAMES)
+      : r.clip === 'off' && off.clip === 'kick' ? Math.round(r.u * (set.length - 1))
+        : Math.min(set.length - 1, Math.floor((r.clip === 'off' ? blowPhase(off, r.gait.offT) : r.u) * set.length));
     if (body.geometry !== set[f]) body.geometry = set[f];
     
     const show = falling ? deathShow[f] : null;
@@ -1684,20 +1707,25 @@ export function boot(canvas, hud) {
     const yaw = show ? deathYaw(partnerFall, r.u) : (at.yaw || 0);
     
     const u = f / set.length;
-    const wrench = r.clip === 'struggle' ? strugglePose(u * STRUGGLE_TIME, 0.8) : null;
-    const pose = show?.pose || wrench || {
+    
+    const fight = set[f].userData.hold || null;
+    partnerBody.userData.palms = fight ? fight.palms : null;
+    const pose = show?.pose || {
       idle: () => standPose(0),
+      struggle: () => standPose(0),
+      off: () => standPose(0),
       aim: () => ({ ...standPose(0), ...aimPose(0) }),
       walkAim: () => aimedGait(walkPose(u, 'walk'), aimPose(u * (1 / 0.9))),
     }[r.clip]?.() || walkPose(r.u, r.clip);
-    partnerBody.userData.handsSide = wrench ? wrench.handsSide : null;
     tool.visible = r.clip === 'aim' || r.clip === 'walkAim';
     if (tool.visible) tool.position.set(pose.hands[0][0] * XANDER_H, 0.17, pose.hands[0][1] * XANDER_H);
     nape.position.z = headMid.z - (pose.drop || 0) * XANDER_H;
     nape.position.x = headMid.x + (show ? show.headSink : 0);
-    nape.rotation.z = show ? show.headTurn : 0;
-    tilt.rotation.x = show ? show.pitch : (wrench ? wrench.lean : ({ walk: 0.05, walkAim: 0.05, sprint: 0.16 }[r.clip] || 0));
-    tilt.rotation.z = wrench ? fightWave(u * STRUGGLE_TIME) * 0.1 : 0;
+    nape.position.y = headMid.y;
+    nape.rotation.set(0, 0, show ? show.headTurn : 0);
+    if (fight) { nape.position.copy(fight.head.at); nape.quaternion.copy(fight.head.turn); }
+    tilt.rotation.x = show ? show.pitch : ({ walk: 0.05, walkAim: 0.05, sprint: 0.16 }[r.clip] || 0);
+    tilt.rotation.z = 0;
     
     tilt.position.set(0, show ? show.lift : 0, show ? show.ahead : 0);
     layShadow(blob, show, 0.42, 0, 1);
@@ -1852,14 +1880,30 @@ export function boot(canvas, hud) {
   function placeHeld(b, loco, now) {
     
     
-    const hold = latchHold(b.kind, loco ? loco.heightScale : 1, now, b.holdShape || null);
-    const grip = hold.grip;
+    const low = heldLow(b.kind, loco ? loco.heightScale : 1);
     
     
     
     
-    const held = (coopNet && b.latchTo && coopNet.partnerId() === b.latchTo)
+    const mates = mateShaken && mateShaken.b === b ? mateShaken : null;   
+    const held = (coopNet && (mates || (b.latchTo && coopNet.partnerId() === b.latchTo)))
       ? coopNet.partnerBody() : null;
+    if (held) partnerBody.userData.holdLow = low; else player.holdLow = low;
+    const palms = low ? null : (held ? partnerBody.userData.palms : player.holdPalms) || null;
+    
+    const beat = !low ? null
+      : shaken && shaken.b === b ? blowPhase(shaken.off, kickT)
+        : mates ? blowPhase(mates.off, partnerGait.offT) : held ? partnerGait.clock : struggleAt;
+    let hold = latchHold(b.kind, loco ? loco.heightScale : 1, now, b.holdShape || null, palms, beat);
+    
+    if (shaken && shaken.b === b) {
+      hold = onItsWay(b.kind, shaken.off, low ? hold : shaken.from, kickT / shaken.off.out,
+        { near: b.holdShape?.near ?? CHICKEN_BODY.near, mid: CHICKEN_BODY.mid }, shaken.room, XANDER_H / 1.75, player.holdPalms);
+    } else if (mates && held) {
+      hold = onItsWay(b.kind, mates.off, low ? hold : mates.from, partnerGait.offT / mates.off.out,
+        { near: b.holdShape?.near ?? CHICKEN_BODY.near, mid: CHICKEN_BODY.mid }, mates.room, XANDER_H / 1.75, palms);
+    } else b.held = hold;
+    const grip = hold.grip;
     const hx = held ? held.x : player.x;
     const hz = held ? held.z : player.z;
     const hyaw = held ? held.yaw : player.yaw;
@@ -1873,11 +1917,7 @@ export function boot(canvas, hud) {
     
     
     
-    
-    const rides = b.kind === 'chicken' && !(loco && loco.heightScale < 1);
-    const him = held ? partnerBody.userData : { handsSide: player.holdHandsSide, tilt: xTilt };
-    const side = rides ? holdSideShift(him.handsSide, him.tilt.rotation.z) : 0;
-    b.mesh.position.set(b.x + Math.cos(hyaw) * side, hold.y, b.z + Math.sin(hyaw) * side);
+    b.mesh.position.set(b.x + Math.cos(hyaw) * hold.side, hold.y, b.z + Math.sin(hyaw) * hold.side);
     
     
     
@@ -1891,17 +1931,21 @@ export function boot(canvas, hud) {
     
     
     
-    
-    b.mesh.rotation.z = faceHim(hyaw) + (b.kind === 'chicken' && !(loco && loco.heightScale < 1) ? HOLD_TURN : 0) + CREATURE_FACE + holdTwist(b.kind, now);
+    b.mesh.rotation.z = faceHim(hyaw) + (b.kind === 'chicken' && !low ? HOLD_TURN : 0) + CREATURE_FACE + (hold.turn ?? holdTwist(b.kind, now));
     b.mesh.rotation.y = 0;
     
+    if (hold.tip && b.rig) { b.rig.body.rotation.y += hold.tip; b.rig.head.rotation.y -= hold.tip; }
     
-    if (b.kind === 'chicken' && !b.holdShape) {
-      b.mesh.rotation.z = faceHim(hyaw) + (b.kind === 'chicken' && !(loco && loco.heightScale < 1) ? HOLD_TURN : 0) + CREATURE_FACE;
+    
+    
+    
+    
+    if (b.kind === 'chicken' && !b.holdShape && b.rig && b.anim.state === 'latched') {
+      b.mesh.rotation.z = faceHim(hyaw) + (b.kind === 'chicken' && !low ? HOLD_TURN : 0) + CREATURE_FACE;
       b.mesh.updateMatrixWorld(true);
       const tx = hx - b.x; const tz = hz - b.z; const tl = Math.hypot(tx, tz) || 1;
       const pts = [];
-      b.mesh.traverse((o) => {
+      b.rig.named.torso.traverse((o) => {
         const a = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
         if (!a || !o.visible) return;
         const e = o.matrixWorld.elements;
@@ -1933,13 +1977,18 @@ export function boot(canvas, hud) {
 
   function puppetCreature(b, dtP, nowS) {
     const at = b.coopIndex != null ? coopNet.creatureAt(b.coopIndex, nowS * 1000) : null;
+    
+    
+    if (b.mesh && b.kick > 0) { flyOff(b, dtP); b.goneTill = nowS + 1; return; }
+    if (b.mesh && b.goneTill > nowS) { b.mesh.visible = false; return; }
     if (at) { b.x = at.x; b.z = at.z; }
     if (!b.mesh) return;
     b.mesh.visible = !!b.alive;
     if (b.shade) b.shade.visible = !!b.alive;
     if (!b.alive) return;
     
-    const quarry = coopNet.seatBodies(nowS * 1000)[0]?.body || player;
+    const seats = coopNet.seatBodies(nowS * 1000);
+    const quarry = (seats.find((s) => s.id === b.quarry) || seats[0])?.body || player;
     const dx = quarry.x - b.x; const dz = quarry.z - b.z;
     b.mesh.position.set(b.x, 0, b.z);
     b.mesh.rotation.x = -Math.PI / 2;
@@ -1955,9 +2004,9 @@ export function boot(canvas, hud) {
         const part = b.rig.named[SEVER_PART[id]];
         if (part && part.visible) part.visible = false;
       }
-      applyChickenPose(b.rig, puppetStep(b, birds, dtP));
+      applyChickenPose(b.rig, puppetStep(b, birds, dtP, player.dead && Math.hypot(dx, dz) < 4));
     }
-    if (b.latched) placeHeld(b, puppetGait(b), nowS); else b.holdShape = null;
+    if (b.latched || (mateShaken && mateShaken.b === b)) placeHeld(b, puppetGait(b), nowS); else b.holdShape = null;
   }
 
   
@@ -2084,7 +2133,7 @@ export function boot(canvas, hud) {
   const doReload = () => {
     if (player.dead || player.struggle) return false;
     if (startReload(player.weapon)) {
-      sfxSheet.play('settle', { gain: 0.55, rate: 0.85 });
+      if (!weaponSfx.reload(player.weapon.id)) sfxSheet.play('settle', { gain: 0.55, rate: 0.85 });
       hud.msg('RELOADING');
       actCardT = 1.2;
       return true;
@@ -2144,6 +2193,12 @@ export function boot(canvas, hud) {
       coopNet.setHoldE(true);
       if (!e.repeat) coopNet.pressE();
     }
+    
+    if (e.code === 'KeyE' && nearLibrary && !e.repeat && !paused
+      && !(nearBench && Math.hypot(player.x - workbench.x, player.z - workbench.z) < Math.hypot(player.x - library.x, player.z - library.z))) {
+      papers?.read(chapterFor(level), true);
+      return;
+    }
     if (e.code === 'KeyE' && nearBench && benchOffers(bench).length) {
       
       
@@ -2156,7 +2211,8 @@ export function boot(canvas, hud) {
       const ammoTxt = r.weapon.ammo === Infinity ? '\u221E' : String(r.weapon.ammo);
       hud.msg(`${r.weapon.spec.name}  \u2022  ${ammoTxt}`);
       actCardT = 3;
-      sfxSheet.play('settle', { gain: 0.7, rate: 1.3 });
+      weaponSfx.dropReload();
+      if (!weaponSfx.take(player.weapon.id)) sfxSheet.play('settle', { gain: 0.7, rate: 1.3 });
       return;
     }
     
@@ -2311,16 +2367,17 @@ export function boot(canvas, hud) {
         useBtn.addEventListener(up, () => dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', key: 'e' })));
       }
     }
-    
-    
-    
+  }
+  
+  
+  
+  {
     const menuBtn = document.getElementById('menuBtn');
-    if (menuBtn) {
-      menuBtn.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        if (api_setPaused) api_setPaused(true);
-      }, { passive: false });
-    }
+    menuBtn?.addEventListener('mousedown', (e) => e.preventDefault());
+    menuBtn?.addEventListener('click', () => { if (api_setPaused) api_setPaused(true); });
+    const readBtn = document.getElementById('readBtn');
+    readBtn?.addEventListener('mousedown', (e) => e.preventDefault());
+    readBtn?.addEventListener('click', () => { if (nearLibrary && !paused) papers?.read(chapterFor(level), true); });
   }
 
   
@@ -2744,9 +2801,10 @@ export function boot(canvas, hud) {
   
   
   
-  
-  
   let nearLibrary = false;
+  const READ_AT = 2.5;       
+  let papers = null;         
+  let remarkT = 0;           
   let walkDist = 0;
   
   
@@ -2796,6 +2854,45 @@ export function boot(canvas, hud) {
   
   
   let kickT = 99;        
+  let offBy = KICK;      
+  let shaken = null;     
+  const shaking = () => kickT < offBy.time;
+  
+  function sendOff() {
+    const { b } = shaken; shaken = null;
+    if (!b.latched || !b.alive) return;    
+    fling(b, player.yaw);
+    kickSfx();
+    shake = Math.max(shake, 0.5);
+  }
+  
+  function fling(b, yaw) {
+    b.latched = false;
+    b.x = b.mesh.position.x; b.z = b.mesh.position.z;   
+    b.kick = 0.85;                       
+    const away = flungAway(yaw);  
+    b.vz = away.z * 9.5;
+    b.vx = away.x * 9.5;
+    b.vy = 5.4;                          
+    b.spin = 11 + Math.random() * 6;
+  }
+  function keepClear(b) {
+    if (!liftCar) return;
+    const kept = keepOut(liftCar, b.x, b.z, 0.2);
+    if (!kept.moved) return;
+    b.x = kept.x; b.z = kept.z;
+    if (b.mesh) b.mesh.position.set(b.x, b.mesh.position.y, b.z);
+  }
+  function flyOff(b, dt) {
+    b.kick -= dt;
+    b.x += b.vx * dt;
+    b.z += b.vz * dt;
+    keepClear(b);
+    b.vy -= 14 * dt;                       
+    b.mesh.position.set(b.x, Math.max(0, b.mesh.position.y + b.vy * dt), b.z);
+    b.mesh.rotation.x = -Math.PI / 2 + b.spin * (0.85 - b.kick);
+    if (b.kick <= 0) { b.alive = false; b.mesh.visible = false; if (b.shade) b.shade.visible = false; }
+  }
   let reachT = 99;       
   let flinchT = 99;      
   
@@ -2903,7 +3000,15 @@ export function boot(canvas, hud) {
     const bearing = Math.atan2(to.z - (oM.z + 2.55), to.x - (oM.x + 1.25));
     return { to, from: { x: to.x - Math.cos(bearing) * 1.05, z: to.z - Math.sin(bearing) * 1.05 } };
   }
-  const introSkipPress = () => {
+  
+  
+  const introTap = (e) => {
+    if (e.target?.closest?.('#skipBtn')) { introSkipPress(); return; }
+    if (!skipEl) return;
+    skipEl.classList.remove('nudge'); void skipEl.offsetWidth; skipEl.classList.add('nudge');
+  };
+  const introSkipPress = (e) => {
+    if (e?.repeat) return;      
     
     
     
@@ -3036,12 +3141,12 @@ export function boot(canvas, hud) {
     introShadow = makeIntroShadow(introStage, [xRig, introActing.put, ...introRefs.hens]);
     introAt = null;
     window.addEventListener('keydown', introSkipPress);
-    window.addEventListener('pointerdown', introSkipPress);
+    window.addEventListener('pointerdown', introTap);
   }
 
   function endIntro() {
     window.removeEventListener('keydown', introSkipPress);
-    window.removeEventListener('pointerdown', introSkipPress);
+    window.removeEventListener('pointerdown', introTap);
     document.body.classList.remove('introMode');
     if (introPlaces) { introPlaces.dispose(); introPlaces = null; }
     if (introShadow) { introShadow.dispose(); introShadow = null; }
@@ -3155,7 +3260,6 @@ export function boot(canvas, hud) {
     
     if (intro.leaving >= 0) { introMusic.fade(INTRO.skipFade); introSfx.cut(INTRO.skipFade); } else introMusic.follow(intro.t);
     if (intro.done) { endIntro(); return; }
-    
     
     
     if (skipEl) skipEl.style.display = intro.t > 0.8 ? 'block' : 'none';
@@ -3488,15 +3592,28 @@ export function boot(canvas, hud) {
   
   
   
-  function nearestPartner(self) {
+  function nearestPartner(self, quarry) {
     let best = null; let bd = Infinity;
     for (const q of birds) {
       if (q === self || !q.alive || q.entering || q.apparition || q.latched) continue;
       if (q.kind === 'horse' || q.retreat || !q.anim || q.anim.state === 'dormant') continue;
-      const d = Math.hypot(q.x - player.x, q.z - player.z);
+      if (q.quarry !== self.quarry) continue;   
+      const d = Math.hypot(q.x - quarry.x, q.z - quarry.z);
       if (d < bd) { bd = d; best = q; }
     }
     return best;
+  }
+
+  
+  function huntable(nowMs) {
+    if (!coopNet || !coopNet.active || coopNet.guest) return null;
+    const resting = (p) => !!safeRoom && p.x > safeRoom.x0 && p.x < safeRoom.x1 && p.z > safeRoom.z0 && p.z < safeRoom.z1;
+    return coopNet.seatBodies(nowMs).map((s) => ({
+      id: s.id, me: s.mine, x: s.body.x, z: s.body.z,
+      out: s.down || (s.mine ? player.dead || inSafe || coopDownT > 0 : resting(s.body)),
+      hidden: s.mine ? hidden : s.body.hidden,
+      held: s.mine ? !!player.struggle : s.body.held || birds.some((b) => b.alive && b.latched && b.latchTo === s.id),
+    }));
   }
 
   function step(nowMs) {
@@ -3556,9 +3673,10 @@ export function boot(canvas, hud) {
         posePartner(pb, {
           down: !!(mate && (mate.down || mate.body.state === 'dead')),
           held: mate?.body.state === 'struggle',
+          won: mate?.body.state === 'fend',
           aim: !!mate?.body.aim,
         }, dt);
-      } else partnerGait = freshGait();
+      } else { partnerGait = freshGait(); mateShaken = null; }
     }
 
     
@@ -3723,7 +3841,7 @@ export function boot(canvas, hud) {
       
       
       
-      const speed = ((player.struggle || reachT < REACH_TIME || player.staggerT > 0) ? 0 : (sprintNow ? 5.5 : 2.4 * (backing ? BACK_OFF.speed : 1))) * slow;
+      const speed = ((player.struggle || kickT < offBy.out || reachT < REACH_TIME || player.staggerT > 0) ? 0 : (sprintNow ? 5.5 : 2.4 * (backing ? BACK_OFF.speed : 1))) * slow;
       
       
       
@@ -4124,11 +4242,11 @@ export function boot(canvas, hud) {
     
     
     
-    if (player.struggle || player.dead) cancelReload(player.weapon);
+    if (player.struggle || player.dead) { if (cancelReload(player.weapon)) weaponSfx.dropReload(); }
     else {
       const rl = stepReload(player.weapon, wallDt);
       if (rl.done) {
-        sfxSheet.play('settle', { gain: 0.8, rate: 1.15 });
+        if (!weaponSfx.reloaded(player.weapon.id)) sfxSheet.play('settle', { gain: 0.8, rate: 1.15 });
         hud.msg(rl.loaded >= player.weapon.spec.magazine ? 'RELOADED' : `${rl.loaded} LOADED`);
         actCardT = 1.6;
       }
@@ -4153,7 +4271,8 @@ export function boot(canvas, hud) {
       dropClicks(trigger);
       doReload();
     } else if (mayFire && !canFire(player.weapon) && player.weapon.ammo <= 0) {
-      if (fireT > 1 / (player.weapon.spec?.fireRate ?? 1.6)) { dryClickSfx(); fireT = 0; }
+      
+      if (fireT > Math.min(0.4, 1 / (player.weapon.spec?.fireRate ?? 1.6))) { if (!weaponSfx.empty(player.weapon.id)) dryClickSfx(); fireT = 0; }
     }
     
     
@@ -4166,6 +4285,9 @@ export function boot(canvas, hud) {
     
     
     const pull = trigFree ? stepTrigger(trigger, player.weapon, wallDt) : { fire: false, click: false };
+    
+    weaponSfx.running(player.weapon.id, pull.fire
+      || (fireHeld && trigFree && player.weapon.ammo > 0 && !(player.weapon.reloading > 0)));
     if (pull.fire) {
       fire(player.weapon, { click: pull.click });
       
@@ -4200,7 +4322,7 @@ export function boot(canvas, hud) {
       
       
       
-      shotSfx();
+      if (!weaponSfx.shot(player.weapon.id)) shotSfx();
       shotFlash = 0.06;
       lastFlashAt = now;
       fireT = 0;
@@ -4585,10 +4707,13 @@ export function boot(canvas, hud) {
           b.knock = { x: boltX, z: boltZ, left: metres, total: metres, moved: 0 };
         }
         reticHitT = 0;
+        let ownHit = false;
         {
           const at = audio.at(b.x, b.z);
+          
+          ownHit = weaponSfx.hit('flesh', player.weapon.id, b.x, b.z);
           if (at) {
-            sfxSheet.play('hitCrack', { dest: at, gain: 0.8, rate: 0.95 + Math.random() * 0.1 });
+            if (!ownHit) sfxSheet.play('hitCrack', { dest: at, gain: 0.8, rate: 0.95 + Math.random() * 0.1 });
             const squeal = { chicken: 'squealChicken', porker: 'squealPorker', cow: 'squealCow' }[b.kind];
             if (squeal) sfxSheet.play(squeal, { dest: at, gain: 0.7 });
           }
@@ -4608,7 +4733,7 @@ export function boot(canvas, hud) {
           b.x, Math.max(0.1, hy), b.z,
           { x: -Math.sin(aimYaw), z: Math.cos(aimYaw) },
         );
-        meatSfx(b.x, b.z);
+        if (!ownHit) meatSfx(b.x, b.z);
         
         
         if (decals) decals.put(b.x, b.z, bh * 0.5, 0.15);
@@ -4689,12 +4814,12 @@ export function boot(canvas, hud) {
             const wy = muzzle[1] + (0.02 * (Math.random() - 0.5));
             shotEnd = [wallAt[0], wy, wallAt[1]];
             if (ricochets) { ricochets.burst(wallAt[0], wy, wallAt[1], { x: dirX, z: dirZ }, n); shotStats.ricochets += 1; }
-            ricochetSfx(wallAt[0], wallAt[1]);
+            if (!weaponSfx.hit('metal', player.weapon.id, wallAt[0], wallAt[1])) ricochetSfx(wallAt[0], wallAt[1]);
           } else {
             shotEnd = [player.x + dirX * reach, muzzle[1], player.z + dirZ * reach];
             if (hide) {
               if (ricochets) { ricochets.burst(shotEnd[0], shotEnd[1], shotEnd[2], { x: dirX, z: dirZ }, hide.n); shotStats.ricochets += 1; }
-              ricochetSfx(shotEnd[0], shotEnd[2]);
+              if (!weaponSfx.hit('metal', player.weapon.id, shotEnd[0], shotEnd[2])) ricochetSfx(shotEnd[0], shotEnd[2]);
             }
           }
           
@@ -4729,13 +4854,7 @@ export function boot(canvas, hud) {
     
     
     
-    const keepClear = (b) => {
-      if (!liftCar) return;
-      const kept = keepOut(liftCar, b.x, b.z, 0.2);
-      if (!kept.moved) return;
-      b.x = kept.x; b.z = kept.z;
-      if (b.mesh) b.mesh.position.set(b.x, b.mesh.position.y, b.z);
-    };
+    
 
     
     
@@ -4775,6 +4894,7 @@ export function boot(canvas, hud) {
     
     
     creatureStats.crawling = 0;
+    const men = huntable(nowMs);
     for (const b of birds) {
       
       
@@ -4948,20 +5068,16 @@ export function boot(canvas, hud) {
       if (!b.alive) continue;
 
       
-      if (b.kick > 0) {
-        b.kick -= dt;
-        b.x += b.vx * dt;
-        b.z += b.vz * dt;
-        keepClear(b);
-        b.vy -= 14 * dt;                       
-                                               
-        b.mesh.position.set(b.x, Math.max(0, b.mesh.position.y + b.vy * dt), b.z);
-        b.mesh.rotation.x = -Math.PI / 2 + b.spin * (0.85 - b.kick);
-        if (b.kick <= 0) { b.alive = false; b.mesh.visible = false; if (b.shade) b.shade.visible = false; }
-        continue;
-      }
-      const dx = player.x - b.x; const dz = player.z - b.z;
+      if (b.kick > 0) { flyOff(b, dt); continue; }
+      
+      
+      const man = b.kind === 'horse' ? null : preyOf(b, men);
+      const quarry = man && !man.me ? man : player;
+      b.quarry = man ? man.id : null;
+      const held = quarry === player ? !!player.struggle : man.held;
+      const dx = quarry.x - b.x; const dz = quarry.z - b.z;
       const dist = Math.hypot(dx, dz);
+      const ear = quarry === player ? dist : Math.hypot(player.x - b.x, player.z - b.z);   
       
       
       
@@ -5026,6 +5142,9 @@ export function boot(canvas, hud) {
       
       
       if (b.latched && b.anim.state !== 'latched') { b.anim.state = 'latched'; b.anim.t = 0; }
+      
+      
+      else if (!b.latched && b.anim.state === 'latched' && !player.dead) { b.anim.state = 'recover'; b.anim.t = 0; }
       const prof = b.kind === 'porker' ? PORKER : (b.kind === 'cow' ? COW : undefined);
       
       
@@ -5157,15 +5276,16 @@ export function boot(canvas, hud) {
       
       
       
-      const unseen = player.dead || inSafe
-        || (hidden && b.anim.state !== 'stalk' && b.anim.state !== 'strike' && b.anim.state !== 'windup')
+      
+      const unseen = (quarry === player && (player.dead || inSafe || coopDownT > 0
+        || (hidden && b.anim.state !== 'stalk' && b.anim.state !== 'strike' && b.anim.state !== 'windup')))
         
         
         
         
         
         
-        || (b.notBefore > 0 && b.anim.state === 'dormant' && progressAt(deck, player.x, player.z) < b.notBefore);
+        || (b.notBefore > 0 && b.anim.state === 'dormant' && progressAt(deck, quarry.x, quarry.z) < b.notBefore);
 
       
       
@@ -5174,7 +5294,7 @@ export function boot(canvas, hud) {
       
       
       
-      if (!unseen) b.lastSeen = { x: player.x, z: player.z };
+      if (!unseen) b.lastSeen = { x: quarry.x, z: quarry.z };
 
       
       
@@ -5229,14 +5349,14 @@ export function boot(canvas, hud) {
 
       
       const voice = b.kind === 'chicken' ? chickVoice : porkVoice;
-      if (r.event) voice(b, r.event === 'recover' ? 'idle' : r.event, dist);
+      if (r.event) voice(b, r.event === 'recover' ? 'idle' : r.event, ear);
 
       
       
       b.idleIn -= dt;
       if (b.idleIn <= 0) {
         b.idleIn = 3 + Math.random() * 7;
-        if (b.anim.state === 'dormant' && dist < 30) voice(b, 'idle', dist);
+        if (b.anim.state === 'dormant' && ear < 30) voice(b, 'idle', ear);
       }
 
       
@@ -5244,7 +5364,7 @@ export function boot(canvas, hud) {
       
       
       
-      const seek = (unseen && b.lastSeen) ? b.lastSeen : (unseen ? null : player);
+      const seek = (unseen && b.lastSeen) ? b.lastSeen : (unseen ? null : quarry);
       
       
       
@@ -5272,7 +5392,7 @@ export function boot(canvas, hud) {
           gateMeshes.map((m) => ({ ...m.gate, opened: !!m.opened || holeIsStaged(m.gate) })),
           b,
         );
-        if (g && !g.gate.opened) { b.retreat = createRetreat(g.index, g.gate); voice(b, 'hurt', dist); }
+        if (g && !g.gate.opened) { b.retreat = createRetreat(g.index, g.gate); voice(b, 'hurt', ear); }
       }
       
       
@@ -5287,9 +5407,9 @@ export function boot(canvas, hud) {
       let aim;
       if (b.retreat) {
         aim = retreatWaypoint(b.retreat.gate);
-      } else if (seek && !isBoss && seek === player) {
-        const partner = nearestPartner(b);
-        const fw = flankWaypoint(deck, b, partner, player, {
+      } else if (seek && !isBoss && seek === quarry) {
+        const partner = nearestPartner(b, quarry);
+        const fw = flankWaypoint(deck, b, partner, quarry, {
           hand: b.anim.seed < 0.5 ? 1 : -1,
           committed: !!b.flanking,
         });
@@ -5330,7 +5450,7 @@ export function boot(canvas, hud) {
         ? (b.retreat.phase === 'approach' && sdist > 0.01)
         
         
-        : (seek && toTarget > crowdStop(b.kind, !!player.struggle) && sdist > 0.01);
+        : (seek && toTarget > crowdStop(b.kind, held) && sdist > 0.01);
       if (!b.latched && !player.dead && r.speed !== 0 && walking && !reeling) {
         
         
@@ -5424,23 +5544,26 @@ export function boot(canvas, hud) {
       }
       
       
-      if (player.struggle && !b.latched && !b.entering && !player.dead && !reeling
+      
+      const inFists = men ? heldNear(b, men) : null;
+      const heldMan = inFists && !inFists.me ? inFists : (player.struggle ? player : null);
+      if (heldMan && !b.latched && !b.entering && !player.dead && !reeling
         && (b.kind === 'chicken' || b.kind === 'porker' || b.kind === 'cow')) {
         const cdtC = frozenNow ? 0 : dt;
-        const back = crowdBackoff(b, player, crowdStop(b.kind, true), cdtC);
+        const back = crowdBackoff(b, heldMan, crowdStop(b.kind, true), cdtC);
         
-        const lb = player.latchedBy;
-        const side = lb && lb !== b && lb.alive ? crowdSidestep(b, player, player.latchedBy, b.kind, lb.kind, cdtC) : null;
+        const lb = heldMan === player ? player.latchedBy : birds.find((q) => q.latched && q.latchTo === heldMan.id);
+        const side = lb && lb !== b && lb.alive ? crowdSidestep(b, heldMan, lb, b.kind, lb.kind, cdtC) : null;
         const out = back || side ? { x: (back ? back.x : 0) + (side ? side.x : 0), z: (back ? back.z : 0) + (side ? side.z : 0) } : null;
         if (out) {
           const n = insideLevel(deck, b.x, b.z, 0)
             ? moveInLevel(deck, b, out.x, out.z, CREATURE_PAD, solidProps) : { x: b.x + out.x, z: b.z + out.z };
-          const was = Math.hypot(b.x - player.x, b.z - player.z);
+          const was = Math.hypot(b.x - heldMan.x, b.z - heldMan.z);
           b.x = n.x; b.z = n.z;
           
           
-          const slide = back ? crowdRingSlide(b, player, lb && lb !== b && lb.alive ? lb : null,
-            Math.hypot(b.x - player.x, b.z - player.z) - was, Math.hypot(back.x, back.z), cdtC) : null;
+          const slide = back ? crowdRingSlide(b, heldMan, lb && lb !== b && lb.alive ? lb : null,
+            Math.hypot(b.x - heldMan.x, b.z - heldMan.z) - was, Math.hypot(back.x, back.z), cdtC) : null;
           if (slide) {
             const m = insideLevel(deck, b.x, b.z, 0)
               ? moveInLevel(deck, b, slide.x, slide.z, CREATURE_PAD, solidProps) : { x: b.x + slide.x, z: b.z + slide.z };
@@ -5469,7 +5592,7 @@ export function boot(canvas, hud) {
       
       if (b.retreat) {
         b.retreat = stepRetreat(b.retreat, dt, b);
-        if (b.retreat.event === 'withdraw') voice(b, 'hurt', dist);
+        if (b.retreat.event === 'withdraw') voice(b, 'hurt', ear);
       }
       
       
@@ -5478,9 +5601,11 @@ export function boot(canvas, hud) {
       
       
       
-      if (ride && carIsSafe(ride, liftCar, player.x, player.z)) continue;
+      if (ride && carIsSafe(ride, liftCar, quarry.x, quarry.z)) continue;
       
-      if (r.canLatch && !b.latched && !player.dead && !player.struggle && b.cool <= 0 && player.vitals.breather <= 0
+      const canHave = man && !man.me ? !man.held && coopNet.partnerGrace(nowMs) <= 0
+        : !player.struggle && coopDownT <= 0 && player.vitals.breather <= 0;
+      if (r.canLatch && !b.latched && !player.dead && canHave && b.cool <= 0
         && !(coopNet && coopNet.watching)) {
         
         
@@ -5490,11 +5615,10 @@ export function boot(canvas, hud) {
         
         
         
-        const pb = coopNet && coopNet.active && !coopNet.guest ? coopNet.partnerBody() : null;
-        if (pb && coopNet.partnerId()
-          && Math.hypot(pb.x - b.x, pb.z - b.z) < Math.hypot(player.x - b.x, player.z - b.z)) {
+        if (man && !man.me) {
           b.latched = true;
-          b.latchTo = coopNet.partnerId();
+          b.latchTo = man.id;
+          man.held = true;   
           coopNet.grab(b.latchTo, birds.indexOf(b));
           b.cool = 1.2;
           continue;
@@ -5503,6 +5627,7 @@ export function boot(canvas, hud) {
         b.latchTo = coopNet && coopNet.session ? coopNet.session.id : null;
         if (coopNet && coopNet.active && !coopNet.guest) coopNet.grab(b.latchTo, birds.indexOf(b));
         player.latchedBy = b;
+        if (man) man.held = true;
         
         
         
@@ -5521,6 +5646,7 @@ export function boot(canvas, hud) {
         });
         shake = Math.max(shake, 0.55);
         hitSfx();
+        if (breakOff(barks)) voxSheet.hush();
         beginGrapple(player.vitals, b.kind, grabGrace(player.vitals, b.kind));
         
         
@@ -5534,7 +5660,7 @@ export function boot(canvas, hud) {
         b.sevShown = sev.length;
         for (const id of sev) {
           const part = b.rig.named[SEVER_PART[id]];
-          if (part && part.visible) { part.visible = false; voice(b, 'hurt', dist); }
+          if (part && part.visible) { part.visible = false; voice(b, 'hurt', ear); }
         }
       }
 
@@ -5552,8 +5678,10 @@ export function boot(canvas, hud) {
         locomotion: loco,
       });
       
-      b.waitK = crowdWaitStep(b.waitK, ((!!player.struggle && dist < CROWD_WAIT_M) || (player.dead && !!b.offTo)) && !b.latched, cdt);
-      applyChickenPose(b.rig, crowdPose(pose, b.kind, b.waitK));
+      b.waitK = crowdWaitStep(b.waitK, ((held && dist < CROWD_WAIT_M) || (player.dead && !!b.offTo)) && !b.latched, cdt);
+      
+      overStep(b, player.dead && !!b.offTo && !b.latched && Math.hypot(b.offTo.x - b.x, b.offTo.z - b.z) < 0.15, cdt);
+      applyChickenPose(b.rig, overHim(crowdPose(pose, b.kind, b.waitK), b.kind, b.overK, b.overT));
 
       
       
@@ -5572,8 +5700,16 @@ export function boot(canvas, hud) {
       } else {
         b.holdShape = null; 
         
-        b.letGoY = Math.max(0, (b.letGoY || 0) - 3.2 * dt);
-        b.mesh.position.set(b.x, b.letGoY, b.z);
+        if (b.letGo) {
+          const f = letFall(b.letGo, dt); b.letGo = f.y > 0 ? f : null;
+          if (f.away) {
+            const gx = b.x - player.x; const gz = b.z - player.z; const gl = Math.hypot(gx, gz) || 1;
+            const n = insideLevel(deck, b.x, b.z, 0)
+              ? moveInLevel(deck, b, (gx / gl) * f.away, (gz / gl) * f.away, CREATURE_PAD, solidProps) : b;
+            b.x = n.x; b.z = n.z;
+          }
+        }
+        b.mesh.position.set(b.x, b.letGo ? b.letGo.y : 0, b.z);
         
         
         
@@ -5603,6 +5739,7 @@ export function boot(canvas, hud) {
     }
 
     
+    if (shaken && (kickT >= shaken.off.out || player.dead || player.struggle || !shaken.b.latched)) sendOff();
     if (player.struggle) {
       player.struggle.update(dt);
       if (player.struggle.progress >= 1 || player.struggle.done) {
@@ -5623,20 +5760,10 @@ export function boot(canvas, hud) {
           
           
           
-          b.latched = false;
-          b.kick = 0.85;                       
-          b.vz = -Math.cos(player.yaw) * 9.5;  
-          b.vx = Math.sin(player.yaw) * 9.5;
-          b.vy = 5.4;                          
-          b.spin = 11 + Math.random() * 6;
-          kickSfx();
           
-          
-          
-          
-          
+          offBy = shakeOff(!!player.holdLow, struggleAt, him.holdSeconds('boot'));
+          shaken = { b, off: offBy, from: b.held || latchHold(b.kind), room: clearRun(player, player.yaw, 2.4, deckMove) };
           kickT = 0;
-          shake = Math.max(shake, 0.5);
         }
         player.latchedBy = null;
         player.struggle = null;
@@ -5787,6 +5914,7 @@ export function boot(canvas, hud) {
       mate: splitOn ? coopMate() : null,
       held: heldWay,
       frameAspect: camera.aspect,
+      half: splitOn,   
       mateBand: splitOn
         ? (hudBandOf($('bar').getBoundingClientRect(), yourHalf(canvas.getBoundingClientRect(), true)) ?? undefined) : undefined,
       
@@ -6057,8 +6185,10 @@ export function boot(canvas, hud) {
     
     let dYaw = player.yaw - prevYaw;
     dYaw = Math.atan2(Math.sin(dYaw), Math.cos(dYaw));
+    
+    if (shaking() && kickT >= offBy.out && (moving || fireT < FIRE_TIME)) kickT = 99;
     const turning = !player.dead && !player.struggle && !moving
-      && kickT >= KICK_TIME && reachT >= REACH_TIME && fireT >= FIRE_TIME
+      && !shaking() && reachT >= REACH_TIME && fireT >= FIRE_TIME
       && dt > 0 && Math.abs(dYaw) / dt > TURN_RATE_MIN;
     let lean = 0;
     let bob = 0;
@@ -6096,10 +6226,9 @@ export function boot(canvas, hud) {
     
     
     
-    let struggleFrameT = 0;
+    if (!player.struggle) { struggleAt = 0; player.holdPalms = null; player.holdLow = false; }
     
     
-    let struggleRoll = 0;
     
     
     
@@ -6168,35 +6297,16 @@ export function boot(canvas, hud) {
       
       
       
+      
+      
       const rate = 0.85 + drive * 0.45;
-      const sFrame = Math.floor((now * rate / STRUGGLE_TIME) * STRUGGLE_FRAMES) % STRUGGLE_FRAMES;
-      struggleFrameT = (sFrame / STRUGGLE_FRAMES) * STRUGGLE_TIME;
-      if (xander.geometry !== struggleGeo[sFrame]) xander.geometry = struggleGeo[sFrame];
       
       
-      player.holdHandsSide = strugglePose(struggleFrameT, 0.8).handsSide;
+      struggleAt = (struggleAt + (dt * rate) / him.holdSeconds(player.holdLow ? 'boot' : 'off')) % 1;
+    } else if (shaking()) {
       
       
-      
-      
-      lean = strugglePose(struggleFrameT, drive).lean;
-      bob = -0.05 - drive * 0.03;
-      
-      
-      
-      
-      struggleRoll = fightWave(struggleFrameT) * (0.05 + drive * 0.10);
-    } else if (kickT < KICK_TIME) {
-      
-      
-      
-      
-      const f = Math.min(KICK_FRAMES - 1, Math.floor((kickT / KICK_TIME) * KICK_FRAMES));
       poseClip = 'kick';
-      if (xander.geometry !== kickGeo[f]) xander.geometry = kickGeo[f];
-      
-      
-      lean = kickPose(kickT).lean;
     } else if (fireT < FIRE_TIME) {
       const f = Math.min(FIRE_FRAMES - 1, Math.floor((fireT / FIRE_TIME) * FIRE_FRAMES));
       poseClip = 'fire';
@@ -6481,7 +6591,7 @@ export function boot(canvas, hud) {
       poseClip = `studio:${studio.clip}`;
       const SETS = {
         idle: [xGeo], walk: walkGeo, sprint: sprintGeo,
-        fire: fireGeo, struggle: struggleGeo, death: deathGeo,
+        fire: fireGeo, struggle: holdGeo, boot: bootGeo, death: deathGeo,
         kick: kickGeo, reach: reachGeo, shuffle: shuffleGeo,
         
         
@@ -6517,7 +6627,7 @@ export function boot(canvas, hud) {
       studioPose = studio.clip === 'idle'
         ? standPose(0)
         : studio.clip === 'death' ? show.pose
-        : studio.clip === 'kick' ? kickPose(phEnd * KICK_TIME)
+        : ['kick', 'struggle', 'boot'].includes(studio.clip) ? standPose(0)
           : studio.clip === 'reach' ? reachPose(phEnd * REACH_TIME)
             
             
@@ -6526,7 +6636,7 @@ export function boot(canvas, hud) {
       
       
       
-      if (studio.clip === 'kick' || studio.clip === 'reach' || studio.clip === 'stepoff') {
+      if (studio.clip === 'reach' || studio.clip === 'stepoff') {
         lean = studioPose.lean;
       }
     }
@@ -6535,7 +6645,20 @@ export function boot(canvas, hud) {
     
     
     liveNow = null;
-    if (!player.dead && !(studio && studio.clip) && LIVE_CLIPS.has(poseClip) && !injuredNow) {
+    if (poseClip === 'kick' && !(studio && studio.clip)) {
+      liveNow = offBy.clip === 'boot' ? him.hold(dt, blowPhase(offBy, kickT), 'boot') : him.strike(dt, kickT, 'kick');
+      player.holdPalms = liveNow.palms;   
+    } else if (poseClip === 'struggle' && !(studio && studio.clip)) {
+      liveNow = him.hold(dt, struggleAt, player.holdLow ? 'boot' : 'off');
+      player.holdPalms = liveNow.palms;
+      
+      const it = player.latchedBy;
+      if (it && it.mesh && it.kind === 'chicken' && !player.holdLow) {
+        const to = latchHold(it.kind, 1, now, it.holdShape || null, liveNow.palms);
+        const at = fistsWorld(player, to);
+        it.mesh.position.set(at.x, to.y, at.z);
+      }
+    } else if (!player.dead && !(studio && studio.clip) && LIVE_CLIPS.has(poseClip) && !injuredNow) {
       const v = dt > 0 ? lastMoved / dt : 0;
       const kick = shotKick();
       liveNow = him.move(dt, {
@@ -6569,8 +6692,7 @@ export function boot(canvas, hud) {
       
       
       if (player.dead) posed = show.pose;
-      else if (player.struggle) posed = strugglePose(struggleFrameT, player.struggle.progress ?? 0);
-      else if (kickT < KICK_TIME) posed = kickPose(kickT);
+      else if (player.struggle || shaking()) posed = standPose(0);   
       else if (fireT < FIRE_TIME) posed = firePose(fireT);
       else if (reachT < REACH_TIME) posed = reachPose(reachT);
       else if (turning && !moving) posed = gaitPose(walkPhase, 'shuffle');
@@ -6688,7 +6810,8 @@ export function boot(canvas, hud) {
       
       
       
-      gun.visible = !player.dead && (ready || !!target || (!!liveNow && liveNow.aim > 0.3));
+      
+      gun.visible = !player.dead && !shaking() && (!him.letting || fireT < FIRE_TIME) && (ready || !!target || (!!liveNow && liveNow.aim > 0.3));
       
       
       
@@ -7100,7 +7223,7 @@ export function boot(canvas, hud) {
     
     
     xTilt.rotation.z = show ? 0 : clamp(
-      wallRoll + bankRoll + flinchRollAdd + struggleRoll + idleRoll, -0.16, 0.16,
+      wallRoll + bankRoll + flinchRollAdd + idleRoll, -0.16, 0.16,
     );
 
     
@@ -7181,7 +7304,7 @@ export function boot(canvas, hud) {
     
     
     if (moving || turning || player.dead || player.struggle || target
-        || kickT < KICK_TIME || reachT < REACH_TIME || fireT < FIRE_TIME) {
+        || shaking() || reachT < REACH_TIME || fireT < FIRE_TIME) {
       if (stillFor > 0) { stillFor = 0; glanceAt = 10 + Math.random() * 4; }
     } else {
       stillFor += dt;
@@ -7732,10 +7855,6 @@ export function boot(canvas, hud) {
     
     
     
-    
-    
-    
-    
     {
       const nearLib = !!library && !player.dead
         && Math.hypot(player.x - library.x, player.z - library.z) < 1.6;
@@ -7743,8 +7862,17 @@ export function boot(canvas, hud) {
         && Math.hypot(player.x - workbench.x, player.z - workbench.z) < 1.7;
       if (nearLib !== nearLibrary) {
         nearLibrary = nearLib;
-        hud.lore(nearLib ? chapterFor(level) : null);
+        hud.readable(nearLib);
+        if (nearLib) papers?.near(chapterFor(level));
       }
+      if (nearLib) {
+        const c = canvas.getBoundingClientRect(); const m = $('mapScreen').getBoundingClientRect();
+        const b = $('readBtn'); tmpV.set(library.x, READ_AT, library.z).project(camera);
+        const s = readSpot(onGlass(tmpV, splitOn), c.width, c.height, { w: b.offsetWidth, h: b.offsetHeight },
+          m.width > 0 ? { left: m.left - c.left, right: m.right - c.left, top: m.top - c.top, bottom: m.bottom - c.top } : null);
+        b.style.left = `${s.x}px`; b.style.top = `${s.y}px`;
+      }
+      if (remarkT > 0 && (remarkT -= dt) <= 0) say(barks, 'paper', { force: true });
     }
 
     
@@ -8133,18 +8261,27 @@ export function boot(canvas, hud) {
     const el = (id) => document.getElementById(id);
     
     
-    let onPauseOpen = null;
+    let syncOptions = () => {};
+    let leaveAnyway = false;
     const setPaused = (on) => {
       
       
+      
+      if (on && menuUp) return;
       if (on && (intro && !intro.done)) return;
       if (on && player.dead) return;
+      if (on && paused) return;   
       paused = !!on;
+      if (!paused) papers?.put();
       const p = el('pause');
       if (p) p.style.display = paused ? 'flex' : 'none';
       document.body.classList.toggle('modalOpen', paused);
       if (paused) {
-        if (onPauseOpen) onPauseOpen();
+        weaponSfx.quiet();
+        leaveAnyway = false;
+        menuPages.show('paused', 'home');
+        
+        const fr = el('pauseFriend'); if (fr) fr.hidden = !!(coopNet && coopNet.active);
         const w = el('pauseWhere');
         if (w) w.textContent = `DECK ${level}`;
         const st = el('saveState');
@@ -8187,20 +8324,13 @@ export function boot(canvas, hud) {
           setMuted: (on) => { audio.setMuted(writeMuted(KEY, on)); },
         });
       };
-      wire(el('bootBtns'), 'bootSound');
-      wire(el('pauseBtns') || el('resumeBtn')?.parentElement, 'pauseSound');
+      wire(el('bootRow'), 'bootSound');
+      wire(el('pauseRow'), 'pauseSound');
       syncSoundToggles();
     }
     el('resumeBtn')?.addEventListener('click', () => setPaused(false));
-    el('pause')?.addEventListener('click', (e) => { if (e.target === el('pause')) setPaused(false); });
+    el('pause')?.addEventListener('click', (e) => { if (e.target === el('pause') && !papers.open) setPaused(false); });
 
-    
-    
-    
-    
-    
-    
-    
     
     
     
@@ -8244,18 +8374,10 @@ export function boot(canvas, hud) {
         inv.checked = !!settings.invertStick;
         inv.addEventListener('change', () => setSettings({ invertStick: inv.checked }));
       }
-      
-      const PAUSE_ACCESS = { reducedMotion: 'psReduced', noFlash: 'psFlash', holdStruggle: 'psHold', bigText: 'psText' };
-      const BOOT_ACCESS = { reducedMotion: 'acReduced', noFlash: 'acFlash', holdStruggle: 'acHold', bigText: 'acText' };
-      const syncAccessBoxes = () => {
-        for (const k of ACCESS_KEYS) {
-          const a = el(PAUSE_ACCESS[k]); const b = el(BOOT_ACCESS[k]);
-          if (a) a.checked = !!access[k];
-          if (b) b.checked = !!access[k];
-        }
-      };
+      const ACCESS_BOX = { reducedMotion: 'psReduced', noFlash: 'psFlash', holdStruggle: 'psHold', bigText: 'psText' };
+      const syncAccessBoxes = () => { for (const k of ACCESS_KEYS) { const a = el(ACCESS_BOX[k]); if (a) a.checked = !!access[k]; } };
       for (const k of ACCESS_KEYS) {
-        const box = el(PAUSE_ACCESS[k]);
+        const box = el(ACCESS_BOX[k]);
         if (!box) continue;
         box.addEventListener('change', () => {
           access = resolveAccess({ ...access, [k]: box.checked }, { prefersReducedMotion: !!calm });
@@ -8265,8 +8387,7 @@ export function boot(canvas, hud) {
         });
       }
       
-      
-      onPauseOpen = () => {
+      syncOptions = () => {
         syncAccessBoxes();
         for (const [inputId, outId, key] of SLIDERS) {
           const input = el(inputId); const out = el(outId);
@@ -8276,6 +8397,30 @@ export function boot(canvas, hud) {
         if (inv) inv.checked = !!settings.invertStick;
       };
     }
+    menuPages = installMenuPages({ onShow: (card, page, from) => { if (page === 'options') syncOptions(); if (page === 'papers') papers.list(); onMenuPage(card, page, from); } });
+    papers = installPapers({
+      show: (page) => menuPages.show('paused', page), pause: setPaused,
+      onRead: () => { remarkT = 0.9; barks.current = null; },
+    });
+    
+    
+    const toStartMenu = (page) => {
+      const own = !(coopNet && coopNet.active) || coopNet.mode === 'host';
+      if (own && !leaveAnyway) {
+        const save = makeSave(runState(), Date.now());
+        if (!writeLocalSave(save)) {
+          leaveAnyway = true;
+          const st = el('saveState'); if (st) st.textContent = 'This browser refused to store the save. Press again to leave without it.';
+          return;
+        }
+        saveProgress({ deck: save.deck, seenIntro: true });
+      }
+      try { if (page) sessionStorage.setItem('feh.open', page); } catch {  }
+      const u = new URL(window.location.href); u.searchParams.delete('join');
+      if (u.href === window.location.href) window.location.reload(); else window.location.replace(u.href);
+    };
+    el('pauseHome')?.addEventListener('click', () => toStartMenu(''));
+    el('pauseFriend')?.addEventListener('click', () => toStartMenu('friend'));
     el('saveBtn')?.addEventListener('click', async () => {
       const btn = el('saveBtn');
       const st = el('saveState');
@@ -8300,6 +8445,7 @@ export function boot(canvas, hud) {
     
     window.addEventListener('keydown', (e) => {
       if (e.code !== 'Escape' && e.code !== 'KeyP') return;
+      if (menuUp) return;                    
       if (intro && !intro.done) return;      
       e.preventDefault();
       setPaused(!paused);
@@ -8362,6 +8508,7 @@ export function boot(canvas, hud) {
       if (save.weapon) {
         try { player.weapon = readyWeapon(save.weapon, { ammo: save.ammo }); } catch {  }
       }
+      camState = null;   
       
       player.latchedBy = null; player.struggle = null;
       for (const b of birds) b.latched = false;
@@ -8406,6 +8553,7 @@ export function boot(canvas, hud) {
     getAccess() { return { ...access }; },
     introActive: () => !!(intro && !intro.done),
     
+    get papers() { return papers; },
     skipIntro: () => introSkipPress(),
     
     
@@ -8467,14 +8615,14 @@ function wireCoopMenu(api, go) {
   
   
   
-  const newCode = newCodeButton(el('hostBtn'), {
+  const newCode = newCodeButton(el('coopShare'), {
     lang: document.documentElement.lang || 'en',
     onReset: () => {
       const c = coop();
       if (!c || c.mode !== 'host') return;
       c.newCode();
       show();
-      statusEl.textContent = 'New code. Read this one out, then press BEGIN.';
+      statusEl.textContent = 'New code. Read this one out.';
     },
   });
   if (newCode.button) newCode.button.textContent = newCode.button.textContent.toUpperCase();
@@ -8491,7 +8639,18 @@ function wireCoopMenu(api, go) {
       ? `${globalThis.location.origin}${globalThis.location.pathname}?join=${encodeURIComponent(c.code)}`
       : '';
     linkEl.textContent = link;
+    el('coopHostRow').hidden = c.mode !== 'host';
   };
+  
+  const pick = (which) => {
+    for (const w of ['host', 'join', 'watch']) el(`${w}Btn`)?.setAttribute('aria-pressed', String(w === which));
+    joinRow.style.display = which === 'join' || which === 'watch' ? 'block' : 'none';
+    joinRow.dataset.watch = which === 'watch' ? '1' : '0';
+    el('coopHelp').hidden = !!which;
+    el('coopAsk').textContent = which === 'watch' ? "Type your friend's code to watch" : "Type your friend's code to play";
+  };
+  
+  const leaveRoom = () => { const c = coop(); if (c && c.leave) c.leave(); show(); };
   
   
   
@@ -8502,6 +8661,8 @@ function wireCoopMenu(api, go) {
   el('hostBtn')?.addEventListener('click', () => {
     const c = coop();
     if (!c) return;
+    if (c.mode !== 'host') leaveRoom();
+    pick('host');
     c.host();
     show();
     
@@ -8510,17 +8671,16 @@ function wireCoopMenu(api, go) {
     
     
     
-    statusEl.textContent = 'Room open. Read out the code, then press BEGIN.';
+    statusEl.textContent = 'Room open. Start when your friend is in.';
   });
-  el('joinBtn')?.addEventListener('click', () => {
-    joinRow.style.display = 'block';
-    joinRow.dataset.watch = '0';
-    el('coopCode')?.focus();
-  });
-  el('watchBtn')?.addEventListener('click', () => {
-    joinRow.style.display = 'block';
-    joinRow.dataset.watch = '1';
-    el('coopCode')?.focus();
+  const ask = (which) => { leaveRoom(); pick(which); statusEl.textContent = ''; el('coopCode')?.focus({ preventScroll: true }); };
+  el('joinBtn')?.addEventListener('click', () => ask('join'));
+  el('watchBtn')?.addEventListener('click', () => ask('watch'));
+  el('coopStart')?.addEventListener('click', () => begin());
+  
+  
+  el('coopShare')?.addEventListener('click', () => {
+    shareLink({ link: linkEl.textContent, gameName: 'Evil Hills', code: idEl.textContent, button: el('coopShare') });
   });
   const doJoin = () => {
     const c = coop();
@@ -8534,15 +8694,10 @@ function wireCoopMenu(api, go) {
   };
   el('coopGo')?.addEventListener('click', doJoin);
   el('coopCode')?.addEventListener('keydown', (e) => { if (e.code === 'Enter') doJoin(); });
-  
-  el('friendBtn')?.addEventListener('click', () => {
-    if (el('bootMore')) el('bootMore').open = true;
-    el('coop')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    el('hostBtn')?.focus({ preventScroll: true });
-  });
   el('localBtn')?.addEventListener('click', () => {
     const c = coop();
     if (!c) return;
+    leaveRoom();
     c.local();
     show();
     setTimeout(begin, 60);
@@ -8554,12 +8709,9 @@ function wireCoopMenu(api, go) {
   
   const linked = coop()?.mode === 'off' ? joinFromUrl() : null;
   if (linked) {
-    
-    
-    el('bootMore') && (el('bootMore').open = true);
+    menuPages.show('boot', 'friend');
+    pick('join');
     el('coopCode') && (el('coopCode').value = linked);
-    joinRow.style.display = 'block';
-    joinRow.dataset.watch = '0';
     statusEl.textContent = 'Joining from a link...';
     setTimeout(doJoin, 200);
   }
@@ -8594,6 +8746,7 @@ function start() {
   
   
   try { sfxSheet.load(); } catch {  }
+  weaponSfx.load();   
   try { voxSheet.load(); } catch {  }
   
   
@@ -8806,25 +8959,6 @@ function start() {
       
       
       
-      {
-        const boxes = {
-          reducedMotion: $('acReduced'), noFlash: $('acFlash'),
-          holdStruggle: $('acHold'), bigText: $('acText'),
-        };
-        const cur = api.getAccess ? api.getAccess() : {};
-        for (const k of ACCESS_KEYS) {
-          const box = boxes[k];
-          if (!box) continue;
-          box.checked = !!cur[k];
-          box.addEventListener('change', () => {
-            if (api.setAccess) api.setAccess({ [k]: box.checked });
-          });
-        }
-      }
-      
-      
-      
-      
       import('../../../web-engine/progress/levelChip.js')
         .then((m) => m.mountLevelChip(document.getElementById('bootChip'))).catch(() => {});
       $('startBtn').addEventListener('click', () => { resumeDeck = 0; go(); });
@@ -8843,7 +8977,7 @@ function start() {
           const num = $('contDeck');
           if (btn && num) {
             num.textContent = String(saved ? saved.deck : prog.deck);
-            btn.style.display = 'inline-block';
+            btn.style.display = '';
             
             
             
@@ -8851,29 +8985,16 @@ function start() {
             
             btn.classList.add('primary');
             $('startBtn')?.classList.remove('primary');
-            if (saved) {
-              const line = document.createElement('div');
-              line.style.cssText = 'margin-top:6px;opacity:.5;font-size:11px';
-              line.textContent = describeSave(saved, Date.now());
-              btn.insertAdjacentElement('afterend', line);
-            }
+            $('startBtn').textContent = 'NEW RUN';
             btn.addEventListener('click', () => {
               resumeDeck = saved ? saved.deck : prog.deck;
               resumeSave = saved;
               go();
             });
           }
-          const note = $('bootNote');
-          
-          
-          
-          
-          if (note) {
-            note.textContent = (saved || (prog && prog.seenIntro))
-              ? 'BEGIN starts a new run from deck 1 · sound on'
-              : 'opens with a short film · sound on · any key skips it';
-          }
         }
+        
+        $('bootNote').textContent = saved ? describeSave(saved, Date.now()) : (prog && prog.seenIntro ? '' : 'Opens with a short film');
       }
       
       
@@ -8900,40 +9021,40 @@ function start() {
           },
         });
       } catch {  }
-      $('boot').addEventListener('click', (e) => {
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        if (!bootClickStarts(!!(e.target && e.target.closest && e.target.closest('#bootMore, #bootBtns button')))) return;
-        go();
-      });
+      
+      
       
       
       
       
       document.addEventListener('keydown', (e) => {
         const a = document.activeElement;
-        if (bootKeyStarts(e.code, a && a !== document.body ? a.tagName : '')) go();
+        if (started || menuPages.page('boot') !== 'home') return;
+        if (bootKeyStarts(e.code, a && a !== document.body ? a.tagName : '')) document.querySelector('#bootBtns .primary').click();
       });
       
       
       
-      installMenuInput({
+      let gate = null;
+      const input = installMenuInput({
         pause: () => api.debug.setPaused(true),
         resume: () => api.debug.setPaused(false),
         skipFilm: () => api.skipIntro(),
         filmActive: () => !!(api.introActive && api.introActive()),
+        page: (screen) => (screen === 'boot' || screen === 'paused' ? menuPages.page(screen) : 'home'),
+        home: (screen) => { if (api.papers?.open) api.papers.close(); else menuPages.show(screen, 'home'); },
+        onScreen: () => gate?.shown(),
       });
+      
+      gate = installOnePress({ name: () => (document.body.classList.contains('introMode') ? 'film' : input.top() || 'run') });
+      onMenuPage = (card, page, from) => {
+        gate.shown();
+        if (page === 'home' && from !== 'home') input.focusFirst(card, `[data-open="${from}"]`); else input.focusFirst(card);
+      };
+      
+      const wake = () => window.__fehWaking.done();
+      if (window.__fehWaking.kept) Promise.race([voxSheet.load(), new Promise((r) => { setTimeout(r, 2500); })]).then(wake, wake);
+      else wake();
     }
   } catch (err) {
     hud.fatal(`The station did not come up.<br><small style="opacity:.6">${String(err).slice(0, 300)}</small>`);

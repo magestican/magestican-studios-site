@@ -17,6 +17,7 @@ import { CHICKEN_BODY } from './latchHold.js';
 
 export const FREE_STOP = 0.35;
 
+
 export const KNEE_FWD = 0.43;
 
 
@@ -118,6 +119,52 @@ export function crowdWaitStep(k, waiting, dt) {
   return next < 0.001 ? 0 : next;
 }
 
+
+
+
+
+export const OVER = Object.freeze({
+  cow: Object.freeze({ cycle: 2.6, up: -0.12, down: 0.85, sniff: 0.09, nod: 0.1, look: 0.35, hang: 0.32 }),
+  porker: Object.freeze({ cycle: 2.6, up: 0.2, down: 0.85, sniff: 0.09, nod: 0.0, look: 0.4, hang: 0.85 }),
+  chicken: Object.freeze({ cycle: 1.7, up: 0.1, down: 0.95, sniff: 0.3, nod: 0.9, look: 0.5, hang: 0 }),
+});
+
+
+
+
+const letGo = (pose, k) => pose.clip && { clip: { ...pose.clip, k: pose.clip.k * (1 - k) } };
+const ramp = (t, a, b) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+
+
+export function overStep(b, there, dt) {
+  b.overK = crowdWaitStep(b.overK, there, dt);
+  b.overT = b.overK > 0 ? (b.overT || 0) + dt * (0.88 + 0.24 * (b.anim?.seed ?? 0.5)) : 0;
+}
+
+export function overHim(pose, kind, k, t) {
+  const O = OVER[kind];
+  if (!(k > 0) || pose.crawl || !O) return pose;
+  const u = (t % O.cycle) / O.cycle;
+  const bent = ramp(u, 0, 0.17) * (1 - ramp(u, 0.52, 0.7));
+  const sniff = Math.sin(ramp(u, 0.17, 0.52) * Math.PI * 2) ** 2;
+  const look = Math.sin(ramp(u, 0.66, 1) * Math.PI * 2) * O.look;
+  const weight = Math.sin((t / O.cycle) * Math.PI); 
+  const lean = O.up + (O.down - O.up) * bent + O.sniff * sniff;
+  const to = {
+    swing: 0, sway: 0, shoveX: 0, shoveY: 0.012 * weight, bodyLift: 0, bodyRoll: 0.035 * weight, torsoPitch: lean,
+    headThrust: 0, headBob: 0, headPitch: O.nod * bent, headYaw: look, tailFlick: 0.12 * Math.sin(t * 2.1), mutantLag: 0,
+    wingFlap: kind === 'chicken' ? 0.05 : lean - O.hang + 0.05 * Math.sin(t * 1.7), breath: 0.02 + 0.012 * Math.sin(t * 2.6),
+  };
+  const ease = (v, w) => v + (w - v) * k;
+  const leg = (l) => ({ ...l, swing: ease(l.swing, 0), lift: ease(l.lift, 0) });
+  return {
+    ...pose, ...letGo(pose, k),
+    ...Object.fromEntries(Object.entries(to).map(([n, v]) => [n, ease(pose[n] || 0, v)])),
+    ...(pose.front && { front: Object.fromEntries(Object.entries(pose.front).map(([n, v]) => [n, ease(v, 0)])) }),
+    legL: leg(pose.legL), legR: leg(pose.legR),
+  };
+}
+
 export function crowdPose(pose, kind, k) {
   if (!(k > 0) || pose.crawl) return pose;
   const lean = WAIT.lean[kind] ?? 0;
@@ -125,7 +172,7 @@ export function crowdPose(pose, kind, k) {
   
   const front = pose.front && Object.fromEntries(Object.entries(pose.front).map(([n, v]) => [n, ease(v, v * WAIT.keep)]));
   return {
-    ...pose,
+    ...pose, ...letGo(pose, k),
     ...(front && { front }),
     torsoPitch: ease(pose.torsoPitch, lean + (pose.torsoPitch - lean) * WAIT.keep),
     headThrust: ease(pose.headThrust, Math.min(pose.headThrust, 0)),

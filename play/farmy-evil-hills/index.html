@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="6260e90d-20261224T073138Z">
+<meta name="build" content="ae2e43cf-20261224T153406Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -69,6 +69,10 @@
               "availability": "https://schema.org/InStock" }
 }
 </script>
+
+<link rel="preload" as="image" href="assets/menu/title.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/menu/start.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/SairaStencilOne-latin.woff2" crossorigin>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -249,30 +253,39 @@
 
   
 
-
-
-
-
-  #lore { position: absolute; left: 50%; top: 34px; transform: translateX(-50%);
-    width: min(480px, 86vw); display: none; padding: 13px 16px 14px;
-    background: rgba(3, 10, 8, .84); border: 1px solid var(--ink-dim);
-    color: var(--ink); pointer-events: none; text-align: left; }
-  #lore::before, #lore::after { content: ''; position: absolute; width: 9px; height: 9px; }
-  #lore::before { left: -1px; top: -1px; border-left: 2px solid var(--ink); border-top: 2px solid var(--ink); }
-  #lore::after { right: -1px; top: -1px; border-right: 2px solid var(--ink); border-top: 2px solid var(--ink); }
-  #loreTag { font: 9px/1 ui-monospace, monospace; letter-spacing: .18em;
-    color: var(--ink-dim); margin-bottom: 7px; }
-  #loreTitle { font: 700 12px/1.3 ui-monospace, monospace; letter-spacing: .08em;
-    margin-bottom: 7px; border-bottom: 1px solid var(--ink-faint); padding-bottom: 6px; }
-  #loreBody { font: 11px/1.6 ui-monospace, monospace; color: var(--ink);
-    opacity: .88; white-space: pre-wrap; }
+  #readBtn { position: absolute; display: none; transform: translate(-50%, -50%); z-index: 7; min-height: 56px; padding: 6px 16px 6px 12px;
+    align-items: center; gap: 10px; pointer-events: auto; touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    font: 400 22px/1 "Saira Stencil One", Impact, sans-serif; letter-spacing: .06em; color: #1d1a13; background: #e6dcbc;
+    border: 2px solid #1d1a13; border-radius: 3px; box-shadow: 0 0 0 2px #e6dcbc, 0 6px 18px #000; }
+  #readBtn i { width: 20px; height: 26px; background: repeating-linear-gradient(#1d1a13 0 2px, transparent 2px 6px) center / 100% 20px no-repeat; }
+  body:not(.touchUi) #readBtn::after { content: 'E'; font-size: 16px; line-height: 24px; width: 24px; text-align: center; color: #e6dcbc; background: #1d1a13; }
+  body.canRead #readBtn { display: flex; }
+  body.modalOpen #readBtn, body.introMode #readBtn, body.dead #readBtn, body.struggling #readBtn { display: none; }
+  body.canRead #useBtn { background: #e6dcbc; color: #1d1a13; border-color: #e6dcbc; }
+  #pause:has(#pgPaper:not([hidden])) { background: rgba(2,6,5,.96); }
+  #pauseCard #pgPaper { padding: 0; border: 0; border-image: none; }
+  #paperSheet { box-sizing: border-box; text-align: left; background: #e6dcbc; color: #1d1a13; padding: 18px 18px 20px; margin-bottom: 14px;
+    border-top: 10px solid var(--file, #7a2a1c); }
+  #paperSheet[data-voice="invoice"] { --file: #2f5a3a; } #paperSheet[data-voice="circular"] { --file: #c07a12; }
+  #paperSheet[data-voice="incident"] { --file: #8c1f1f; } #paperSheet[data-voice="rotation"] { --file: #27496b; }
+  #loreTag { font: 700 12px/1.3 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; color: #5a5038; margin-bottom: 8px; }
+  #pauseCard #loreTitle { font: 700 20px/1.25 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0; color: #1d1a13; text-shadow: none;
+    margin: 0 0 10px; padding-bottom: 10px; border-bottom: 2px solid #1d1a13; }
+  #loreBody { font: 17px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  @media (min-width: 900px) { #pauseCard:has(#pgPaper:not([hidden])) { width: 660px; } #loreBody { font-size: 20px; } #paperSheet { padding: 28px 30px 30px; } }
+  @media (max-width: 420px) { #loreBody { font-size: 16px; line-height: 1.45; } }
+  #paperSheet .said { background: #ffc94d; box-shadow: 0 0 0 2px #ffc94d; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  #pause #paperClose { color: #fff; border-image-source: url("assets/menu/start.webp"); border-image-slice: 13% 6% fill; }
+  #pgPaper .menuRow { margin-top: 0; }
+  #paperNone { margin: 14px 0; font-size: 15px; }
   #count { right: 14px; top: 14px; font-size: 11px; letter-spacing: .1em; opacity: .6; }
   #flash { position: absolute; inset: 0; background: #ffe9a8; opacity: 0; pointer-events: none; }
   #over { position: absolute; inset: 0; background: #000c; display: none;
     align-items: center; justify-content: center; text-align: center; pointer-events: auto; }
-  #over h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: .08em; }
-  #over button { pointer-events: auto; margin-top: 14px; padding: 10px 22px; font: inherit;
-    background: #2a2620; color: #e8e4d8; border: 1px solid #6a5f4c; border-radius: 6px; cursor: pointer; }
+  #over > div { box-sizing: border-box; width: min(520px, calc(100% - 24px)); padding: 16px 14px 20px; border-style: solid; border-color: transparent; border-width: 22px 20px; border-image: url("assets/menu/panel.webp") 5% 8% fill stretch; background: none; border-radius: 0; box-shadow: none; }
+  #over h2 { font: 400 28px/1.15 "Saira Stencil One", Impact, sans-serif; margin: 0 0 8px; letter-spacing: .04em; color: #ff9a1c; }
+  #over button { pointer-events: auto; margin-top: 16px; padding: 4px 22px; min-height: 60px; font: 400 24px/1 "Saira Stencil One", Impact, sans-serif; letter-spacing: .06em;
+    text-transform: uppercase; color: #fff; text-shadow: 0 2px 0 #3a0d08, 0 0 8px #2a0704; cursor: pointer; border-style: solid; border-color: transparent; border-width: 9px 16px; border-image: url("assets/menu/start.webp") 13% 6% fill stretch; background: none; border-radius: 0; box-shadow: none; }
   
 
 
@@ -299,129 +312,153 @@
 
 
 
-
-  #pauseCard { max-height: calc(100vh - 20px); max-width: min(560px, 100%);
-    overflow-y: auto; overscroll-behavior: contain;
-    padding: 18px 20px 20px; border: 1px solid rgba(111,240,216,.22);
-    background: rgba(3,10,9,.72); border-radius: 4px; }
-  #pause h2 { font-size: 22px; margin: 0 0 2px; letter-spacing: .10em; color: #cfe3dc; }
-  #pause .sub { opacity: .55; font-size: 11px; margin-bottom: 14px; letter-spacing: .14em; }
-  #pause button, #boot button { pointer-events: auto; margin: 5px; padding: 12px 26px;
-    font: inherit; font-weight: 900; letter-spacing: .08em; min-height: 44px;
-    background: #2a2620; color: #e8e4d8; border: 1px solid #6a5f4c;
-    border-radius: 6px; cursor: pointer; }
-  #pause button.primary, #boot button.primary { background: #8d2f24; border-color: #c4553f; color: #fff; }
-  #pause button[disabled] { opacity: .45; cursor: default; }
+  @font-face { font-family: "Saira Stencil One"; src: url("assets/fonts/SairaStencilOne-latin.woff2") format("woff2"); font-display: swap; }
+  #pause h2, #bootCard h2 { font: 400 32px/1.1 "Saira Stencil One", Impact, sans-serif; margin: 0 0 2px; letter-spacing: .05em; color: #ff9a1c; }
+  #pause .sub, #boot .sub { color: #ffb14a; font-size: 12px; margin-bottom: 12px; letter-spacing: .14em; }
+  #boot [hidden], #pause [hidden] { display: none !important; }
 
   
 
 
 
+  #pause .menuBtn, #boot .menuBtn { pointer-events: auto; margin: 0; padding: 4px 8px; min-height: 50px;
+    font: 400 18px/1.1 "Saira Stencil One", Impact, sans-serif; letter-spacing: .05em; touch-action: manipulation; cursor: pointer;
+    color: #ffc06a; text-shadow: 0 2px 0 #0a0806, 0 0 6px #0a0806, 0 0 6px #0a0806; -webkit-tap-highlight-color: transparent;
+    border-style: solid; border-color: transparent; border-width: 6px 14px; border-image: url("assets/menu/plate.webp") 11% 6% fill stretch; background: none; border-radius: 0; box-shadow: none; }
+  #pause .menuBtn:hover, #boot .menuBtn:hover { filter: brightness(1.3); }
+  #pause .menuBtn:active, #boot .menuBtn:active { filter: brightness(1.6); transform: translateY(2px); }
+  #pause .menuBtn[disabled] { filter: brightness(.55); cursor: default; }
+  .deckLine { display: block; font-size: .5em; letter-spacing: .1em; margin-top: 6px; }
+  .menuStack { display: grid; gap: 12px; }
+  .menuRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .menuRow:has(> :nth-child(2):last-child) { grid-template-columns: 1fr 1fr; }
+  #pause .menuRow .menuBtn, #boot .menuRow .menuBtn { padding: 4px 0; font-size: clamp(13px, 3.6vw, 17px); letter-spacing: .02em; text-transform: uppercase; border-width: 6px 10px; white-space: nowrap; }
+  #boot #friendBtn { font-size: clamp(14px, 3.9vw, 18px); letter-spacing: .02em; white-space: nowrap; }
+  #boot .coopBtn[aria-pressed="true"] { color: #fff; border-image-source: url("assets/menu/start.webp"); border-image-slice: 13% 6% fill; }
+  .pageHead { display: grid; grid-template-columns: 100px 1fr; gap: 14px; align-items: center; text-align: left; margin-bottom: 12px; }
+  #bootCard .pageHead h2, #pauseCard .pageHead h2 { margin: 0; font-size: 24px; letter-spacing: .02em; white-space: nowrap; }
 
+  
+  #settings { display: grid; gap: 0 22px; text-align: left; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  #settings label { display: flex; align-items: center; gap: 12px; font-size: 14px; cursor: pointer; min-height: 46px;
+    border-top: 1px solid rgba(255,154,28,.2); }
+  
+  #settings input[type=range] { flex: 1 1 60px; min-width: 60px; cursor: pointer; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; }
+  #settings input[type=range]::-webkit-slider-runnable-track { height: 14px; border-style: solid; border-width: 4px 6px; border-image: url("assets/menu/plate.webp") 11% 6% fill stretch; }
+  #settings input[type=range]::-moz-range-track { height: 6px; border-style: solid; border-width: 4px 6px; border-image: url("assets/menu/plate.webp") 11% 6% fill stretch; }
+  #settings input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 34px; margin-top: -14px; border: 0; border-radius: 0; background: url("assets/menu/start.webp") center / 100% 100% no-repeat; }
+  #settings input[type=range]::-moz-range-thumb { width: 26px; height: 34px; border: 0; border-radius: 0; background: url("assets/menu/start.webp") center / 100% 100% no-repeat; }
+  #settings input[type=checkbox] { -webkit-appearance: none; appearance: none; cursor: pointer; width: 30px; height: 30px; margin: 0; flex: none; display: grid; place-items: center;
+    border-style: solid; border-width: 5px; border-image: url("assets/menu/plate.webp") 11% 6% fill stretch; }
+  #settings input[type=checkbox]::before { content: ''; width: 14px; height: 14px; background: #2a1408; }
+  #settings input[type=checkbox]:checked::before { background: radial-gradient(#fff3c4 15%, #ffb02a 60%, #d9660c); box-shadow: 0 0 10px 2px rgba(255,140,30,.75); }
+  #settings input:focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+  #settings output { flex: 0 0 48px; text-align: right; font: 400 15px/1 "Saira Stencil One", Impact, sans-serif; color: #ff9a1c; }
 
-
-
-
-
-  #settings { display: grid; gap: 9px 18px; margin: 4px 0 12px; text-align: left;
-    grid-template-columns: repeat(auto-fit, minmax(196px, 1fr)); }
-  #settings .setGroup { grid-column: 1 / -1; font: 9px/1 ui-monospace, monospace;
-    letter-spacing: .2em; color: var(--ink-dim); margin-top: 6px;
-    border-top: 1px solid rgba(111,240,216,.14); padding-top: 9px; }
-  #settings label { display: flex; align-items: center; gap: 8px; font-size: 12px;
-    cursor: pointer; min-height: 30px; }
-  #settings label > span:first-child { flex: 0 0 auto; opacity: .82; }
-  #settings input[type=range] { flex: 1 1 60px; min-width: 60px; accent-color: #9df5d9;
-    cursor: pointer; height: 22px; }
-  #settings input[type=checkbox] { accent-color: #9df5d9; cursor: pointer;
-    width: 16px; height: 16px; }
-  #settings output { flex: 0 0 34px; text-align: right; font: 10px/1 ui-monospace, monospace;
-    color: var(--ink); opacity: .8; }
+  
+  #pgKeys dl { display: grid; grid-template-columns: auto 1fr; margin: 0; text-align: left; font-size: 14px; }
+  #pgKeys dt, #pgKeys dd { margin: 0; padding: 11px 0; border-top: 1px solid rgba(255,154,28,.2); }
+  #pgKeys dt { padding-right: 18px; font: 400 17px/1.2 "Saira Stencil One", Impact, sans-serif; letter-spacing: .04em; color: #ff9a1c; }
+  #pgKeys .tip { margin-top: 12px; font-size: 13px; opacity: .75; }
+  @media (pointer: coarse) { #pgKeys .forKeys, #boot #localBtn { display: none; } }
+  @media not all and (pointer: coarse) { #pgKeys .forTouch { display: none; } }
   
 
 
 
-  #saveState { margin-top: 14px; font-size: 12px; opacity: .75; min-height: 1.2em; }
-  #saveCloud { margin-top: 6px; font-size: 11px; opacity: .55; max-width: 40ch;
+  #saveState { margin-top: 14px; font-size: 12px; opacity: .85; min-height: 1.2em; }
+  #saveCloud { margin-top: 6px; font-size: 11px; opacity: .65; max-width: 40ch;
     margin-left: auto; margin-right: auto; }
   #saveCloud a { color: #cfe3dc; }
   
 
-
-
-
-
-
-
-
-
-
-
-
-
-  #boot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    text-align: center; padding: 12px;
-    background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(2,6,5,.72), rgba(1,4,4,.93)); }
+  #boot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    text-align: center; padding: 10px 14px; background: #0b0807 url("assets/menu/bay-tall.webp") center / cover no-repeat; }
+  @media (min-aspect-ratio: 1/1) { #boot { background-image: url("assets/menu/bay-wide.webp"); } }
+  
+  #boot::before, #boot::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  #boot::before { background: radial-gradient(ellipse 34% 26% at 50% 47%, rgba(255,150,50,.5), rgba(255,110,30,0)); animation: feh-dusk 6.5s ease-in-out infinite alternate; }
+  #boot::after { inset: -40% 0; opacity: .7; background-size: 190px 230px, 270px 310px; animation: feh-chaff 38s linear infinite;
+    background-image: radial-gradient(circle at 30% 40%, rgba(255,196,110,.9) 0 1.2px, transparent 1.8px), radial-gradient(circle at 70% 75%, rgba(255,170,80,.7) 0 1px, transparent 1.6px); }
+  @keyframes feh-dusk { from { opacity: .35; } to { opacity: 1; } }
+  @keyframes feh-chaff { from { transform: translate(0, 0); } to { transform: translate(-190px, 230px); } }
   body.bootOpen #bar, body.bootOpen #mapScreen, body.bootOpen #retic, body.bootOpen #count { visibility: hidden; }
-  #bootCard { max-height: calc(100vh - 24px); max-width: min(540px, 100%);
-    overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 24px;
-    border: 1px solid rgba(111,240,216,.22); background: rgba(3,10,9,.62);
-    border-radius: 4px; }
-  #bootCard h2 { margin: 0 0 8px; font-size: clamp(22px, 4.4vw, 30px);
-    letter-spacing: .18em; color: #cfe3dc;
-    text-shadow: 0 0 22px rgba(140,24,16,.7), 0 0 6px rgba(157,245,217,.3); }
-  #bootTag { opacity: .7; max-width: 44ch; margin: 0 auto 14px; font-size: 13px; }
+  #bootCard, #pauseCard { box-sizing: border-box; position: relative; z-index: 1; width: min(520px, 100%); max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px);
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  
+  .menuPage { box-sizing: border-box; }
+  #pauseCard .menuPage, #bootCard .menuPage:not([data-page="home"]) { padding: 12px 8px 16px; border-style: solid; border-color: transparent; border-width: 22px 20px; border-image: url("assets/menu/panel.webp") 5% 8% fill stretch; background: none; border-radius: 0; box-shadow: none; }
   
 
-  #bootChip { margin: -6px 0 14px; max-width: 100%; overflow: hidden; }
+  #bootCard #bootTitle { position: relative; margin: 0 auto 6px; font-size: 0; aspect-ratio: 900 / 586; height: min(28vh, 58vw, 330px); height: min(28dvh, 58vw, 330px); background: url("assets/menu/title.webp") center / 100% 100% no-repeat; }
+  #bootTitle .walk, #bootTitle .lid { position: absolute; }
+  #bootTitle .walk { inset: 0; overflow: hidden; -webkit-mask: url("assets/menu/title-holes.webp") center / 100% 100% no-repeat; mask: url("assets/menu/title-holes.webp") center / 100% 100% no-repeat; }
+  #bootTitle .walk::before { content: ''; position: absolute; left: 0; bottom: 4%; width: 33%; height: 80%; opacity: .86; filter: brightness(0); transform: translateX(-110%);
+    background: url("assets/menu/cow.webp") center bottom / 100% 100% no-repeat; will-change: transform; animation: feh-walk 19s linear 3s infinite; }
+  #bootTitle .lid { left: 28.3%; top: 65.6%; width: 5.3%; height: 8.8%; transform: scaleY(0); transform-origin: 50% 0; background: url("assets/menu/lid.webp") center / 100% 100% no-repeat; animation: feh-blink 6.7s linear infinite; }
+  @keyframes feh-walk { 0% { transform: translateX(-110%); } 36%, 100% { transform: translateX(420%); } }
+  @keyframes feh-blink { 0%, 93%, 96.4%, 98%, 100% { transform: scaleY(0); } 94.2%, 95.4%, 97.2% { transform: scaleY(1); } }
+  
+  #bootTag { width: fit-content; max-width: 100%; box-sizing: border-box; margin: -6px auto 0; padding: 1px 4px; font-size: 12px; line-height: 1.35; color: #ffdcae; border-style: solid; border-width: 4px 10px; border-image: url("assets/menu/plate.webp") 11% 6% fill stretch; }
+  #bootCard:has(#contBtn.primary) #bootTag { display: none; }
+  #bootCard:has(#contBtn.primary) #bootTitle { height: min(23vh, 58vw, 330px); height: min(23dvh, 58vw, 330px); }
+  
+
+  #herd { position: relative; height: min(13vh, 120px); height: min(13dvh, 120px); overflow: hidden; margin: 0 14px -5px; }
+  #herd i { position: absolute; bottom: 0; height: 100%; transform: translateY(0); transition: transform .5s cubic-bezier(.2,1.4,.4,1); }
+  #herd b { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; }
+  #herd .cow { left: 1%; aspect-ratio: 1.296; transition-delay: .15s; } #herd .cow b { background: url("assets/menu/cow.webp") center bottom / 100% auto no-repeat; animation: feh-breathe 3.1s ease-in-out infinite alternate, feh-duck 17s ease-in-out 6s infinite; }
+  #herd .hog { left: 50%; margin-left: -17%; aspect-ratio: 1.243; transition-delay: .4s; z-index: 1; } #herd .hog b { background: url("assets/menu/hog.webp") center bottom / 100% auto no-repeat; animation: feh-breathe 2.3s ease-in-out infinite alternate, feh-duck 23s ease-in-out 13s infinite; }
+  #herd .hen { right: 2%; aspect-ratio: .95; transition-delay: .62s; } #herd .hen b { background: url("assets/menu/hen.webp") center bottom / 100% auto no-repeat; animation: feh-breathe 1.7s ease-in-out infinite alternate, feh-duck 11s ease-in-out 3s infinite; }
+  #boot.waking #herd i { transform: translateY(104%); }
+  @keyframes feh-breathe { from { scale: 1 1; } to { scale: 1 .965; } }
+  @keyframes feh-duck { 0%, 86%, 100% { translate: 0 0; } 90%, 94% { translate: 0 88%; } }
+  
+  #bootChip { margin: 12px 0 0; max-width: 100%; overflow: hidden; }
   #bootChip:empty { display: none; }
-  #bootKeys { opacity: .55; font-size: 12px; line-height: 1.65; margin-top: 14px; }
+  #bootNote { min-height: 1.3em; margin: -4px 0; font-size: 12px; line-height: 1.3; color: #ffdcae; text-shadow: 0 1px 2px #000, 0 0 8px #000, 0 0 8px #000; }
   
 
 
 
-
-
-
-  
-
-  #coopSlot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-    margin-top: 10px; }
-  #coopSlot:empty { display: none; }
-  #bootBtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-    margin-top: 16px; }
-  #boot .menuBtn, #coopSlot .menuBtn { pointer-events: auto; padding: 12px 26px;
-    font: inherit; font-weight: 900; letter-spacing: .12em; min-height: 44px;
-    background: #1b2a2f; color: #cfe3dc; border: 1px solid #3d5a63;
-    border-radius: 6px; cursor: pointer; }
-  
-
-
-
-
-
-  #boot .menuBtn.primary { display: block; width: 100%; min-height: 146px;
-    margin: 0; padding: 14px 18px; font-weight: 900;
-    font-size: clamp(34px, 10vw, 56px); line-height: 1.05; letter-spacing: .14em;
-    text-transform: uppercase;
-    color: #fff; border: 7px solid transparent; border-radius: 8px;
-    background:
-      linear-gradient(180deg, #a83a2b 0%, #7a2419 100%) padding-box,
-      repeating-linear-gradient(-45deg, #e0a526 0 12px, #141008 12px 24px) border-box;
-    text-shadow: 0 2px 0 #3a0d08, 0 0 18px rgba(255,120,90,.55);
-    box-shadow: 0 0 28px rgba(196,85,63,.45), inset 0 0 0 2px rgba(0,0,0,.35); }
+  #boot .menuBtn.primary { display: block; width: 100%; min-height: 146px; position: relative; z-index: 1; overflow: hidden;
+    margin: 0; padding: 6px 8px; border-style: solid; border-color: transparent; border-width: 19px 24px; border-image: url("assets/menu/start.webp") 13% 6% fill stretch; background: none; border-radius: 0; box-shadow: none;
+    font-size: clamp(56px, 19vw, 92px); line-height: 1; letter-spacing: .06em;
+    text-transform: uppercase; color: #fff; text-shadow: 0 4px 0 #3a0d08, 0 0 16px #2a0704, 0 0 3px #2a0704; }
+  #boot #contBtn.primary { font-size: clamp(38px, 13vw, 64px); letter-spacing: .03em; }
   #boot .menuBtn.primary:hover, #boot .menuBtn.primary:focus-visible {
-    filter: brightness(1.12); outline: 3px solid #e0a526; outline-offset: 3px; }
-  #boot .menuBtn.primary:active { transform: translateY(2px); }
-  @media (min-width: 900px) { #boot .menuBtn.primary { min-height: 160px; font-size: 64px; } }
-  #bootBtns .menuBtn:not(.primary) { width: 100%; margin: 0; }
-  #bootMore { margin-top: 16px; text-align: center; }
-  #bootMore summary { display: inline-block; cursor: pointer; padding: 12px 22px;
-    min-height: 44px; font-weight: 900; letter-spacing: .12em; color: #cfe3dc;
-    border: 1px solid #3d5a63; border-radius: 6px; background: #1b2a2f; }
-  #boot .coopBtn { font-weight: 900; }
+    filter: brightness(1.15); outline: 3px solid #e0a526; outline-offset: 3px; }
+  #boot .menuBtn.primary:active { transform: translateY(3px); }
+  
+  #boot .menuBtn.primary::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 60% 90% at 50% 100%, rgba(255,150,60,.55), rgba(255,90,30,0)); }
+  #boot #coopStart.primary { min-height: 84px; font-size: 26px; border-width: 12px 18px; }
+  @media (min-width: 900px) { #boot .menuBtn.primary { min-height: 160px; } }
+  @media (min-width: 900px) { #bootTag, #bootNote { font-size: 15px; } }
+  #pause .menuBtn.primary { min-height: 92px; font-size: 42px; color: #fff; text-shadow: 0 3px 0 #3a0d08, 0 0 10px #2a0704; border-style: solid; border-color: transparent; border-width: 12px 18px; border-image: url("assets/menu/start.webp") 13% 6% fill stretch; background: none; border-radius: 0; box-shadow: none; }
   
 
+  #boot.waking .menuBtn.primary { filter: brightness(.5) saturate(.75); }
+  @keyframes feh-sweep { from { transform: translateX(-100%); } to { transform: translateX(320%); } }
+  #boot.waking .menuBtn.primary::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 34%; will-change: transform;
+    background: linear-gradient(90deg, rgba(224,165,38,0), rgba(224,165,38,.4), rgba(224,165,38,0));
+    animation: feh-sweep 1.5s linear infinite; }
+  #boot.waking .menuBtn.armed { color: #fff; filter: brightness(1.35); outline: 3px solid #e0a526; outline-offset: 2px; }
+  #boot.waking .menuBtn.primary.armed { filter: brightness(.95); }
+  
+  #coopHelp { margin: 12px 0; font-size: 13px; opacity: .85; }
+  #coopJoin, #coopCard { margin: 12px 0; }
+  #coopAsk { display: block; font-size: 14px; margin-bottom: 8px; }
+  .coopLine { display: grid; grid-template-columns: 1fr 84px; gap: 8px; }
+  
+  #coopCode { font: inherit; font-size: 20px; letter-spacing: .2em; text-transform: uppercase; text-align: center;
+    min-width: 0; min-height: 50px; box-sizing: border-box; padding: 4px; color: #ffd9a6;
+    border-style: solid; border-color: transparent; border-width: 6px 14px; border-image: url("assets/menu/plate.webp") 11% 6% fill stretch; background: none; border-radius: 0; box-shadow: none; }
+  #coopId { font-size: 34px; letter-spacing: .24em; text-indent: .24em; color: #fff; font-family: "Saira Stencil One", Impact, sans-serif; }
+  #coopLink { opacity: .6; font-size: 11px; word-break: break-all; margin: 4px 0 12px; user-select: text; }
+  #coopStatus { min-height: 1.4em; margin: 10px 0; font-size: 13px; color: #e8c46a; }
+  #coopHostRow .menuBtn { text-transform: uppercase; }
+  #boot #localBtn { width: 100%; }
+  
 
 
 
@@ -431,33 +468,35 @@
 
   @keyframes feh-rise { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes feh-drop { from { transform: translateY(-14px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes feh-alarm {
-    0%, 100% { box-shadow: 0 0 22px rgba(196,85,63,.35), inset 0 0 0 2px rgba(0,0,0,.35); }
-    50% { box-shadow: 0 0 46px rgba(226,96,66,.7), inset 0 0 0 2px rgba(0,0,0,.35); } }
+  @keyframes feh-alarm { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
   @keyframes feh-ring { 0%, 100% { outline-color: #e0a526; } 50% { outline-color: rgba(224,165,38,.35); } }
   #bootCard { animation: feh-rise .36s cubic-bezier(.2,.8,.2,1) backwards; }
-  #boot .menuBtn.primary { animation: feh-alarm 2.4s ease-in-out infinite; }
-  #bootMore[open] > :not(summary) { animation: feh-drop .22s ease-out backwards; }
+  #boot:not(.waking) .menuBtn.primary::before { animation: feh-alarm 2.4s ease-in-out infinite; }
+  .menuPage:not([data-page="home"]) { animation: feh-drop .18s ease-out backwards; }
   #pauseCard, #over > div { animation: feh-drop .22s ease-out backwards; }
-  #pauseCard button { animation: feh-rise .24s ease-out backwards; }
-  #pauseCard button:nth-child(2) { animation-delay: .06s; }
-  #pauseCard button:nth-child(3) { animation-delay: .12s; }
+  #pauseMain button { animation: feh-rise .24s ease-out backwards; }
+  #pauseMain button:nth-child(2) { animation-delay: .05s; }
+  #pauseMain button:nth-child(3) { animation-delay: .1s; }
+  #pauseMain button:nth-child(4) { animation-delay: .15s; }
   #pause button:not(.primary):focus-visible, #over button:focus-visible,
-  #boot button:not(.primary):focus-visible, #bootMore summary:focus-visible {
+  #boot button:not(.primary):focus-visible {
     transform: translateY(-2px); outline: 3px solid #e0a526; outline-offset: 2px;
     animation: feh-ring 1.2s ease-in-out infinite; }
   #pause button.primary:focus-visible { outline: 3px solid #e0a526; outline-offset: 3px;
     animation: feh-ring 1.2s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) {
-    #bootCard, #boot .menuBtn.primary, #bootMore[open] > :not(summary), #pauseCard, #over > div,
-    #pauseCard button, #pause button:focus-visible, #over button:focus-visible,
-    #boot button:focus-visible, #bootMore summary:focus-visible { animation: none; }
+    #bootCard, #boot::before, #boot::after, #bootTitle .walk::before, #bootTitle .lid, #herd b, #boot:not(.waking) .menuBtn.primary::before, #boot.waking .menuBtn.primary::after, .menuPage:not([data-page="home"]),
+    #pauseCard, #over > div, #pauseMain button, #pause button:focus-visible, #over button:focus-visible,
+    #boot button:focus-visible, #skipBtn.nudge { animation: none; }
+    #herd i { transition: none; }
   }
-  body.calmMotion #bootCard, body.calmMotion #boot .menuBtn.primary,
-  body.calmMotion #bootMore[open] > :not(summary), body.calmMotion #pauseCard, body.calmMotion #over > div,
-  body.calmMotion #pauseCard button, body.calmMotion #pause button:focus-visible,
-  body.calmMotion #over button:focus-visible, body.calmMotion #boot button:focus-visible,
-  body.calmMotion #bootMore summary:focus-visible { animation: none; }
+  body.calmMotion #herd i { transition: none; }
+  body.calmMotion #boot::before, body.calmMotion #boot::after, body.calmMotion #bootTitle .walk::before, body.calmMotion #bootTitle .lid, body.calmMotion #herd b,
+  body.calmMotion #bootCard, body.calmMotion #boot:not(.waking) .menuBtn.primary::before,
+  body.calmMotion #boot.waking .menuBtn.primary::after, body.calmMotion .menuPage:not([data-page="home"]),
+  body.calmMotion #pauseCard, body.calmMotion #over > div, body.calmMotion #pauseMain button,
+  body.calmMotion #pause button:focus-visible, body.calmMotion #over button:focus-visible,
+  body.calmMotion #boot button:focus-visible, body.calmMotion #skipBtn.nudge { animation: none; }
   kbd { background: #2a2620; border: 1px solid #5a5142; border-bottom-width: 2px;
     border-radius: 3px; padding: 1px 5px; font: 11px/1 ui-monospace, monospace; }
 
@@ -761,8 +800,8 @@
   #useBtn:active { background: rgba(20,80,70,.55); }
   
 
-  #menuBtn { position: absolute; left: 12px; top: 12px; width: 40px; height: 40px;
-    border-radius: 8px; pointer-events: auto; touch-action: none; z-index: 8;
+  #menuBtn { position: absolute; left: 10px; top: 10px; width: 46px; height: 46px; padding: 0;
+    border-radius: 8px; pointer-events: auto; touch-action: manipulation; z-index: 8; cursor: pointer;
     border: 1px solid rgba(111,240,216,.34); background: rgba(2,10,9,.5);
     color: var(--ink); display: flex; align-items: center; justify-content: center;
     font: 15px/1 ui-monospace, monospace; }
@@ -831,6 +870,7 @@
     body.struggling:not(.touchUi):not(.coopSplit) #lanes > .hud { width: 28vw; box-sizing: border-box; text-align: center; }
   }
   body.modalOpen #touch, body.introMode #touch { display: none !important; }
+  body.modalOpen #menuBtn, body.introMode #menuBtn, body.dead #menuBtn { display: none; }
   
 
   
@@ -893,16 +933,73 @@
   }
   
 
-  @media (max-height: 480px) {
+
+
+
+
+
+  @media (max-height: 480px), (max-width: 700px), (max-aspect-ratio: 4/5) {
     body.coopSplit #qte[data-icon="dial"], body.coopSplit #qte[data-icon="cross"] {
-      position: relative; box-sizing: border-box; min-height: var(--padSize);
-      padding: 10px 0 0 calc(var(--padSize) + 22px); }
+      position: relative; box-sizing: border-box; min-height: var(--padSize); width: min(94vw, 300px);
+      padding: 6px 0 0 calc(var(--padSize) + 10px); }
     body.coopSplit #qte #qtePad { position: absolute; left: 0; top: 0; margin: 0; }
+    body.coopSplit #qte[data-icon="dial"] .verb, body.coopSplit #qte[data-icon="cross"] .verb { font-size: 17px; letter-spacing: .03em; }
+    body.coopSplit #qte[data-icon="dial"] .how, body.coopSplit #qte[data-icon="cross"] .how { line-height: 1.2; text-wrap: balance; }
+    body.coopSplit #qte[data-icon="dial"] #qteTrack, body.coopSplit #qte[data-icon="cross"] #qteTrack { width: 92%; }
+  }
+  @media (max-height: 480px) and (min-aspect-ratio: 4/5), (max-width: 700px) and (min-aspect-ratio: 4/5) {
+    body.coopSplit #qte[data-icon="dial"], body.coopSplit #qte[data-icon="cross"] {
+      margin-left: 10px; width: clamp(205px, calc(37vw - 22px), 260px); }
   }
   
 
+
+
+  @media (max-aspect-ratio: 4/5) {
+    body.coopSplit.struggling #msg, body.coopSplit.struggling #vox,
+    body.coopSplit.struggling #coopNote { display: none !important; }
+    body.coopSplit #bar { z-index: 5; }   
+    body.coopSplit.struggling #wpScreen { visibility: hidden; }
+    body.coopSplit.struggling #lanes { bottom: calc(50% + 4px); padding: 0 8px; }
+    body.coopSplit #qte { align-self: flex-end; box-sizing: border-box; width: min(100vw - 146px, 320px); }
+    body.coopSplit #qte[data-icon="dial"], body.coopSplit #qte[data-icon="cross"] {
+      width: min(100vw - 146px, 320px); padding: calc((var(--padSize) - 62px) / 2) calc(var(--padSize) + 8px) 0 0; }
+    body.coopSplit #qte #qtePad { left: auto; right: 0; }
+  }
+  @media (max-aspect-ratio: 4/5) and (max-width: 360px) {
+    body.coopSplit #qte[data-icon="dial"] .verb, body.coopSplit #qte[data-icon="cross"] .verb { font-size: 13px; letter-spacing: 0; }
+    body.coopSplit #qte[data-icon="dial"] .how, body.coopSplit #qte[data-icon="cross"] .how { font-size: 10px; }
+  }
+  
+
+
+
+
+  @media (max-height: 480px), (max-width: 700px), (max-aspect-ratio: 4/5) {
+    body.coopSplit:not(.struggling):not(.introMode) #lanes { padding: 0; gap: 3px; }
+    body.coopSplit:not(.struggling):not(.introMode) #lanes > .hud { max-width: 100%; text-wrap: balance; }
+    body.coopSplit:not(.struggling):not(.introMode) #vox { padding: 3px 5px; letter-spacing: 0; }
+    body.coopSplit:not(.struggling) #coopNote { font-size: 13px; letter-spacing: .02em; }
+  }
+  @media (max-height: 480px) and (min-aspect-ratio: 4/5), (max-width: 700px) and (min-aspect-ratio: 4/5) {
+    body.coopSplit:not(.struggling):not(.introMode) #lanes { left: 10px; right: auto; width: 33vw; }
+  }
+  @media (max-aspect-ratio: 4/5) {
+    body.coopSplit:not(.struggling):not(.introMode) #lanes { bottom: calc(50% + 5px); left: 256px; right: 190px; }
+  }
+  @media (max-aspect-ratio: 4/5) and (max-width: 700px) { body.coopSplit:not(.struggling):not(.introMode) #lanes { left: 224px; right: 8px; } }
+  @media (max-aspect-ratio: 4/5) and (max-width: 440px) { body.coopSplit:not(.struggling):not(.introMode) #lanes { left: 210px; right: 6px; } }
+  @media (max-aspect-ratio: 4/5) and (max-width: 340px) { body.coopSplit:not(.struggling):not(.introMode) #lanes { left: 194px; right: 4px; }
+    
+    body.coopSplit:not(.struggling) #coopNote { font-size: 11px; line-height: 1.25; letter-spacing: 0; }
+    body.coopSplit:not(.struggling) #msg { font-size: 13px; line-height: 1.2; }
+    body.coopSplit:not(.struggling):not(.introMode) #vox { line-height: 1.3; } }
+  
+
+
+
   body.coopSplit #hurt, body.coopSplit #lowHp, body.coopSplit #haze, body.coopSplit #dread,
-  body.coopSplit #flash { bottom: 50%; }
+  body.coopSplit #flash, body.coopSplit #bars { bottom: 50%; }
   
 
 
@@ -917,12 +1014,6 @@
 
   body.coopSplit #wrap::after { content: ''; position: absolute; left: 0; right: 0;
     top: calc(50% - 2px); height: 4px; background: #000; z-index: 5; pointer-events: none; }
-
-  
-  .coopBtn { font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .12em;
-    padding: 8px 14px; background: #1b2a2f; color: #cfe3dc; border: 1px solid #3d5a63;
-    border-radius: 5px; cursor: pointer; }
-  .coopBtn:hover { background: #24373d; }
 
   
 
@@ -1088,16 +1179,6 @@
   
 
 
-  #access { margin: 14px auto 0; max-width: 42ch; font-size: 11.5px; opacity: .8;
-    display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center;
-    border-top: 1px solid rgba(111,240,216,.14); padding-top: 12px; }
-  #access label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
-    white-space: nowrap; min-height: 26px; }
-  #access input { accent-color: #9df5d9; cursor: pointer; width: 15px; height: 15px; }
-  #bootNote { margin-top: 12px; opacity: .42; font-size: 11px; }
-  
-
-
 
 
 
@@ -1124,8 +1205,7 @@
     text-shadow: 0 0 26px rgba(140, 24, 16, .85), 0 0 6px rgba(157, 245, 217, .35);
   }
   body.introMode .hud, body.introMode #bar, body.introMode #mapScreen, body.introMode #retic,
-  body.introMode #touch, body.introMode #count, body.introMode #hint,
-  body.introMode #lore { visibility: hidden !important; }
+  body.introMode #touch, body.introMode #count, body.introMode #hint { visibility: hidden !important; }
   
 
   
@@ -1155,11 +1235,14 @@
 
 
   #skipBtn { position: fixed; right: 18px; bottom: 18px; z-index: 45; display: none;
-    padding: 9px 16px; font: 700 12px/1 ui-monospace, monospace; letter-spacing: .16em;
+    min-height: 46px; box-sizing: border-box; padding: 16px 20px; font: 700 13px/1 ui-monospace, monospace; letter-spacing: .16em;
     color: #b9d8ca; background: rgba(2,8,7,.55); border: 1px solid rgba(157,245,217,.45);
     border-radius: 4px; pointer-events: auto; cursor: pointer; user-select: none;
     text-shadow: 0 0 8px rgba(157,245,217,.35); }
   #skipBtn:hover { background: rgba(2,8,7,.85); }
+  
+  @keyframes feh-nudge { 0%, 100% { transform: none; background: rgba(2,8,7,.55); } 40% { transform: scale(1.18); background: #a83a2b; color: #fff; } }
+  #skipBtn.nudge { animation: feh-nudge .5s ease-out; }
   
 
 
@@ -1220,7 +1303,7 @@
 
   <div id="lanes">
   <div class="hud" id="qte">
-    <div class="verb" id="qteVerb">SHAKE IT OFF</div>
+    <div class="verb" id="qteVerb">FIGHT IT OFF</div>
     <div class="how" id="qteHow"></div>
     
 
@@ -1283,17 +1366,13 @@
     <div id="fireBtn">FIRE</div>
     <div id="aimBtn" class="miniBtn">LOW</div>
     <div id="useBtn" class="miniBtn">USE</div>
-    <div id="menuBtn" title="Menu">&#9776;</div>
   </div>
+  
+  <button id="menuBtn" type="button" tabindex="-1" aria-label="Menu" title="Menu">&#9776;</button>
+  <button id="readBtn" type="button" tabindex="-1"><i></i>READ</button>
   <div id="introTitle">EVIL HILLS</div>
   <div id="skipBtn">SKIP &#9656;</div>
   <div id="deckCard"></div>
-
-  <div id="lore">
-    <div id="loreTag"></div>
-    <div id="loreTitle"></div>
-    <div id="loreBody"></div>
-  </div>
 
   
 
@@ -1341,59 +1420,70 @@
 
   <div id="pause">
     <div id="pauseCard">
-      <h2>PAUSED</h2>
-      <div class="sub" id="pauseWhere">DECK 1</div>
-      <div>
-        <button id="resumeBtn" class="primary">RESUME</button>
-        <button id="saveBtn">SAVE</button>
-      </div>
       
 
 
-
-
-      <div id="settings">
-        <div class="setGroup">CAMERA AND CONTROLS</div>
-        <label><span>Camera distance</span><input type="range" id="setCamDist" min="70" max="150" step="5"><output id="outCamDist">100%</output></label>
-        <label><span>Stick sensitivity</span><input type="range" id="setSens" min="50" max="180" step="5"><output id="outSens">100%</output></label>
-        <label><span>Subtitle size</span><input type="range" id="setSubs" min="85" max="190" step="5"><output id="outSubs">100%</output></label>
-        <label><input type="checkbox" id="setInvert"><span>Invert stick (push down to walk away)</span></label>
-        <div class="setGroup">ACCESSIBILITY</div>
-        <label><input type="checkbox" id="psReduced"><span>reduced motion</span></label>
-        <label><input type="checkbox" id="psFlash"><span>fewer flashes</span></label>
-        <label><input type="checkbox" id="psHold"><span>hold to struggle</span></label>
-        <label><input type="checkbox" id="psText"><span>larger subtitles</span></label>
+      <div class="menuPage" data-page="home">
+        <h2>PAUSED</h2>
+        <div class="sub" id="pauseWhere">DECK 1</div>
+        <div id="pauseMain" class="menuStack">
+          <button id="resumeBtn" class="menuBtn primary" type="button">RESUME</button>
+          <button id="saveBtn" class="menuBtn" type="button">SAVE</button>
+          <button class="menuBtn" type="button" data-open="papers">DOCUMENTS</button>
+          <button id="pauseFriend" class="menuBtn" type="button">PLAY WITH A FRIEND</button>
+          <button id="pauseHome" class="menuBtn" type="button">MAIN MENU</button>
+        </div>
+        <div id="pauseRow" class="menuRow">
+          <button class="menuBtn" type="button" data-open="options">OPTIONS</button>
+          <button class="menuBtn" type="button" data-open="keys">CONTROLS</button>
+        </div>
+        <div id="saveState"></div>
+        <div id="saveCloud"></div>
       </div>
-      <div id="saveState"></div>
-      <div id="saveCloud"></div>
+      
+      <div class="menuPage" data-page="papers" hidden>
+        <div class="pageHead"><button class="menuBtn pageBack" type="button" data-open="home">BACK</button><h2>DOCUMENTS</h2></div>
+        <div class="sub" id="paperCount"></div>
+        <div id="paperNone">Nothing yet. Look on the shelf in a rest area.</div>
+        <div id="paperList" class="menuStack"></div>
+      </div>
+      <div class="menuPage" data-page="paper" id="pgPaper" hidden>
+        <article id="paperSheet">
+          <div id="loreTag">STATION ARCHIVE</div>
+          <h2 id="loreTitle"></h2>
+          <div id="loreBody"></div>
+        </article>
+        <div class="menuRow">
+          <button id="paperClose" class="menuBtn" type="button">CLOSE</button>
+          <button id="paperVoice" class="menuBtn" type="button">READ ALOUD</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div id="boot">
+  
+
+  <div id="boot" class="waking">
     <div id="bootCard">
-      <h2>EVIL HILLS</h2>
-      <div id="bootTag">Station Hesper-4, Venus. The livestock has opinions.</div>
-      <div id="bootChip"></div>
+      <div class="menuPage" data-page="home">
+        <h2 id="bootTitle">EVIL HILLS<span class="walk"></span><span class="lid"></span></h2>
+        <div id="bootTag">Station Hesper-4, Venus. The livestock has opinions.</div>
+        <div id="herd" aria-hidden="true"><i class="cow"><b></b></i><i class="hog"><b></b></i><i class="hen"><b></b></i></div>
 
-      
-
-
-
-
-
-
-
-
-      <div id="bootBtns">
-        <button id="contBtn" class="menuBtn" style="display:none">CONTINUE &mdash; DECK <span id="contDeck">2</span></button>
         
 
-
-        <button id="startBtn" class="menuBtn primary" type="button">Start</button>
-        
-
-
-        <button id="friendBtn" class="menuBtn" type="button">PLAY WITH A FRIEND &middot; SPLIT SCREEN</button>
+        <div id="bootBtns" class="menuStack">
+          <button id="contBtn" class="menuBtn" style="display:none" type="button">CONTINUE<span class="deckLine">DECK <span id="contDeck">2</span></span></button>
+          
+          <button id="startBtn" class="menuBtn primary" type="button">Start</button>
+          <div id="bootNote" role="status">The station is waking up</div>
+          <button id="friendBtn" class="menuBtn" type="button" data-open="friend">PLAY WITH A FRIEND &middot; SPLIT SCREEN</button>
+        </div>
+        <div id="bootRow" class="menuRow">
+          <button class="menuBtn" type="button" data-open="options">OPTIONS</button>
+          <button class="menuBtn" type="button" data-open="keys">CONTROLS</button>
+        </div>
+        <div id="bootChip"></div>
       </div>
 
       
@@ -1402,76 +1492,114 @@
 
 
 
+      <div class="menuPage" data-page="friend" id="pgFriend" hidden>
+        <div class="pageHead"><button class="menuBtn pageBack" type="button" data-open="home">BACK</button><h2>WITH A FRIEND</h2></div>
+        <div id="coop">
+          <div id="coopPick" class="menuRow">
+            <button id="hostBtn" class="menuBtn coopBtn" type="button" aria-pressed="false">HOST</button>
+            <button id="joinBtn" class="menuBtn coopBtn" type="button" aria-pressed="false">JOIN</button>
+            <button id="watchBtn" class="menuBtn coopBtn" type="button" aria-pressed="false">WATCH</button>
+          </div>
+          <div id="coopHelp">HOST gives you a code. Your friend presses JOIN and types it in.</div>
+          <div id="coopJoin" style="display:none">
+            <label id="coopAsk" for="coopCode">Type your friend's code to play</label>
+            <div class="coopLine">
+              <input id="coopCode" maxlength="16" autocomplete="off" autocapitalize="characters"
+                spellcheck="false" placeholder="code">
+              <button id="coopGo" class="menuBtn" type="button">GO</button>
+            </div>
+          </div>
+          <div id="coopCard" style="display:none">
+            <div class="sub">READ THIS OUT</div>
+            <div id="coopId"></div>
+            <div id="coopLink"></div>
+            <div id="coopHostRow" class="menuStack">
+              <button id="coopStart" class="menuBtn primary" type="button">Start together</button>
+              <button id="coopShare" class="menuBtn" type="button">SEND THE LINK</button>
+            </div>
+          </div>
+          <div id="coopStatus" role="status"></div>
+          <button id="localBtn" class="menuBtn" type="button">2 ON 1 KEYBOARD</button>
+          
 
+          <div id="liveHost"></div>
+        </div>
+      </div>
 
       
 
 
-
-      <details id="bootMore">
-      <summary>See options</summary>
-      <div id="access">
-        <label><input type="checkbox" id="acReduced"> reduced motion</label>
-        <label><input type="checkbox" id="acFlash"> fewer flashes</label>
-        <label><input type="checkbox" id="acHold"> hold to struggle</label>
-        <label><input type="checkbox" id="acText"> larger subtitles</label>
-      </div>
-      <div id="bootKeys">
-        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &middot;
-        hold <kbd>SHIFT</kbd> to <b>run</b> — you tire, so it is not free<br>
-        <b>Click</b> to fire &middot; hold <kbd>Q</kbd> to aim <b>low</b> &middot;
-        <kbd>E</kbd> to use &middot; <kbd>ESC</kbd> for the menu<br>
-        Aim <b>low</b> — a chicken with a leg gone stops outrunning you.<br>
-        On a phone: tap to fire, and tap fast to shake one off.
-      </div>
-      <div id="bootNote">
-        opens with a short film &middot; sound on &middot; any key skips it
-      </div>
-      
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      <div id="coop" style="margin-top:16px;padding-top:12px;border-top:1px solid #24343a">
-        <div style="opacity:.55;font-size:11px;letter-spacing:.14em;margin-bottom:8px">PLAY TOGETHER</div>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-          <button id="hostBtn" class="coopBtn">HOST</button>
-          <button id="joinBtn" class="coopBtn">JOIN</button>
-          <button id="watchBtn" class="coopBtn">WATCH</button>
-          <button id="localBtn" class="coopBtn">2 ON 1 KEYBOARD</button>
+      <div class="menuPage" data-page="options" id="pgOptions" hidden>
+        <div class="pageHead"><button class="menuBtn pageBack" type="button" data-open="home">BACK</button><h2>OPTIONS</h2></div>
+        <div id="settings">
+          <label><span>Camera distance</span><input type="range" id="setCamDist" min="70" max="150" step="5"><output id="outCamDist">100%</output></label>
+          <label><span>Stick sensitivity</span><input type="range" id="setSens" min="50" max="180" step="5"><output id="outSens">100%</output></label>
+          <label><span>Subtitle size</span><input type="range" id="setSubs" min="85" max="190" step="5"><output id="outSubs">100%</output></label>
+          <label><input type="checkbox" id="setInvert"><span>Invert stick (push down to walk away)</span></label>
+          <label><input type="checkbox" id="psReduced"><span>Reduced motion</span></label>
+          <label><input type="checkbox" id="psFlash"><span>Fewer flashes</span></label>
+          <label><input type="checkbox" id="psHold"><span>Hold to struggle</span></label>
+          <label><input type="checkbox" id="psText"><span>Larger subtitles</span></label>
         </div>
-        <div id="coopJoin" style="display:none;margin-top:10px">
-          <input id="coopCode" maxlength="16" autocomplete="off" autocapitalize="characters"
-            spellcheck="false" placeholder="code"
-            style="font:inherit;letter-spacing:.24em;text-transform:uppercase;text-align:center;
-              width:9ch;padding:8px;background:#0d1417;color:#cfe3dc;border:1px solid #3d5a63;
-              border-radius:5px">
-          <button id="coopGo" class="coopBtn">GO</button>
-        </div>
-        <div id="coopCard" style="display:none;margin-top:10px">
-          <div style="opacity:.5;font-size:11px;letter-spacing:.14em">READ THIS OUT</div>
-          <div id="coopId" style="font-size:26px;letter-spacing:.34em;font-weight:700;margin:4px 0"></div>
-          <div id="coopLink" style="opacity:.45;font-size:11px;word-break:break-all"></div>
-        </div>
-        <div id="coopStatus" style="margin-top:8px;opacity:.6;font-size:11px;min-height:1.4em"></div>
-        
-
-
-        <div id="liveHost" style="margin-top:8px"></div>
       </div>
-      </details>
+
+      <div class="menuPage" data-page="keys" id="pgKeys" hidden>
+        <div class="pageHead"><button class="menuBtn pageBack" type="button" data-open="home">BACK</button><h2>CONTROLS</h2></div>
+        <dl id="bootKeys" class="forTouch">
+          <dt>MOVE</dt><dd>the ring under your left thumb</dd>
+          <dt>FIRE</dt><dd>the red button, or tap the picture</dd>
+          <dt>LOW</dt><dd>shoot at the legs</dd>
+          <dt>USE</dt><dd>lockers, weapons, valves</dd>
+          <dt>MASH</dt><dd>tap fast to fight one off</dd>
+          <dt>&#9776;</dt><dd>this menu</dd>
+        </dl>
+        <dl class="forKeys">
+          <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>move</dd>
+          <dt><kbd>SHIFT</kbd></dt><dd>run, until you tire</dd>
+          <dt><kbd>Click</kbd></dt><dd>fire</dd>
+          <dt><kbd>Q</kbd></dt><dd>hold to aim low</dd>
+          <dt><kbd>R</kbd></dt><dd>reload</dd>
+          <dt><kbd>E</kbd></dt><dd>use, hide, take a weapon</dd>
+          <dt><kbd>ESC</kbd></dt><dd>this menu</dd>
+        </dl>
+        <div class="tip">A chicken with a leg gone stops outrunning you.</div>
+      </div>
     </div>
   </div>
+  <script>
+  
+
+
+
+  (function () {
+    var id = function (i) { return document.getElementById(i); };
+    var boot = id('boot'); var kept = null;
+    document.body.classList.add('modalOpen', 'bootOpen');   
+    var page = function (p) { document.querySelectorAll('#bootCard .menuPage').forEach(function (e) { e.hidden = e.dataset.page !== p; }); };
+    var read = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+    var save = read('feh.save.v1'); var prog = read('feh.progress');
+    var deck = save && save.v === 1 && save.deck >= 1 && save.health > 0 ? save.deck : (prog && prog.deck > 1 ? prog.deck : 0);
+    if (deck) {
+      id('contDeck').textContent = String(Math.round(deck)); id('contBtn').style.display = '';
+      id('contBtn').classList.add('primary'); id('startBtn').classList.remove('primary'); id('startBtn').textContent = 'NEW RUN';
+    }
+    try { if (sessionStorage.getItem('feh.open') === 'friend' || /[?&]join=/.test(location.search)) page('friend'); sessionStorage.removeItem('feh.open'); } catch (e) {  }
+    boot.addEventListener('click', function (e) {
+      if (!boot.classList.contains('waking')) return;
+      try { var AC = window.AudioContext || window.webkitAudioContext; if (!window.__fehCtx) window.__fehCtx = new AC(); window.__fehCtx.resume(); } catch (x) {  }
+      var b = e.target.closest('button'); if (!b) return;
+      if (kept) kept.classList.remove('armed');
+      kept = null;
+      var open = b.dataset.open;
+      if (open && open !== 'options') { page(open); return; }
+      kept = b; b.classList.add('armed'); id('bootNote').textContent = 'Got it. The station is waking up';
+    }, true);
+    window.__fehWaking = {
+      get kept() { return kept; },
+      done: function () { var b = kept; kept = null; boot.classList.remove('waking'); if (b) { b.classList.remove('armed'); b.click(); } },
+    };
+  }());
+  </script>
 </div>
 
 
@@ -1501,9 +1629,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=6260e90d-20261224T073138Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=ae2e43cf-20261224T153406Z"></script>
 
-<script type="module" src="./src/main.js?v=6260e90d-20261224T073138Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=6260e90d-20261224T073138Z"></script>
+<script type="module" src="./src/main.js?v=ae2e43cf-20261224T153406Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=ae2e43cf-20261224T153406Z"></script>
 </body>
 </html>

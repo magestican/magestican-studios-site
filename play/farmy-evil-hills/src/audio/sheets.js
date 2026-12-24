@@ -67,6 +67,7 @@ export const voxSheet = (() => {
   let failed = null;
   let played = 0;
   let lastId = null;
+  let his = null;       
 
   async function load() {
     const ctx = audio.ensure();
@@ -103,14 +104,22 @@ export const voxSheet = (() => {
     const heard = Math.min(seconds, clip.duration);
     if (heard < clip.duration) g.gain.setTargetAtTime(0, ctx.currentTime + heard - 0.03, 0.01);   
     src.start(ctx.currentTime + 0.01, clip.offset, heard);
+    if (id.startsWith('x_')) his = g.gain;
     played += 1;
     lastId = id;
     return heard;
   }
 
+  
+  function hush() {
+    his?.setTargetAtTime(0, audio.ensure().currentTime, 0.02);   
+    his = null;
+  }
+
   return {
     load,
     speak,
+    hush,
     get ready() { return !!buffer; },
     get failure() { return failed; },
     get played() { return played; },

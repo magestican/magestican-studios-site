@@ -1,0 +1,369 @@
+
+import { addModule, giveLeaf, mist, queenAt, STEP, step, takeEvents, tap, tidy } from './sim/colony.js';
+import { MODULE, openPlaces } from './sim/home.js';
+import { LEAVES } from './sim/species.js';
+import { care, cheatColony, cheats, dishFor, keep, reasonOf, refill, reopen, starAnt, WORDS } from './keeper.js';
+import { mountSoundToggle, readMuted, writeMuted } from '../../shared/ui/muteButton.js';
+import { pageSound } from './sound.js';
+import { closeShot, joinShot, moundOf, moveView, pickNearest, restShot, tidyView, turnView, viewOf } from './view/layout.js';
+import { paintLeaf, UI } from './view/standins.js';
+import { Tank } from './view/tank.js';
+import { loadModels } from './view/models.js';
+import { createTeacher, look, more, taughtList, tell } from './teacher.js';
+import { spotOf, Twig } from './view/drTwig.js';
+
+const $ = (id) => document.getElementById(id);
+const q = cheats(location.search);
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const store = (() => { try { return window.localStorage; } catch { return { getItem: () => null, setItem() {} }; } })();
+
+const opened = q.any ? { colony: cheatColony(q), fresh: false, given: 1, news: null } : reopen(store, Date.now(), (Date.now() % 1e6) + 1);
+const colony = opened.colony;
+const FRONT = { x: 0, y: 0, zoom: 1, yaw: 0, tilt: 0.2 };
+const FAR = 13;
+const DEEP = new Set(['ride', 'watch', 'join']); 
+const g = {
+  mode: opened.fresh ? 'title' : 'home', 
+  given: opened.given, dish: dishFor(opened.given), care: {}, ride: 0,
+  view: { ...FRONT }, spin: 0, slide: 0, drag: null, fingers: new Map(), shot: 0, quiet: 0, turned: 0, from: 0, line: null, ringed: 0,
+};
+await loadModels();
+const tank = new Tank($('tank'), { still: still.matches });
+const sound = pageSound({ read: () => readMuted('antics.muted'), write: (m) => writeMuted('antics.muted', m) });
+const teacher = createTeacher({ taught: opened.taught }), twig = new Twig($('twig'), $('say'));
+
+
+
+for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => sound.touched(), { capture: true, passive: true });
+mountSoundToggle({
+  host: $('ear'), className: 'tag', id: 'speaker', label: () => '', sound: () => sound.press('toggle'),
+  isMuted: () => sound.isMuted(), setMuted: (m) => sound.setMuted(m),
+});
+
+function heard(e) {
+  const p = tank.find(e.id), s = p && tank.onScreen(p.x, p.y, p.z), a = e.type === 'cut' ? colony.ants.find((o) => o.id === e.id) : null;
+  return { seen: !!s && s.z > 0 && s.x > 0 && s.x < innerWidth && s.y > 0 && s.y < innerHeight, span: span(), leaf: a?.leaf };
+}
+function span() { const o = tank.orbit; if (!o) return 90; const k = Math.abs(tank.onScreen(o.x + 1, o.y).x - tank.onScreen(o.x, o.y).x) / Math.max(0.3, Math.abs(Math.cos(o.yaw))); return innerWidth / Math.max(1, k); }
+const air = () => sound.air({ ants: colony.ants.length, span: span(), deep: (tank.orbit?.y ?? 0) < 0, hour: hourNow(), carrying: colony.ants.filter((a) => a.carry).length });
+
+
+
+for (const [name, url] of Object.entries(UI)) document.documentElement.style.setProperty(`--ui-${name}`, url);
+const leafArt = Object.fromEntries(Object.keys(LEAVES).map((k) => [k, paintLeaf(k, 192).toDataURL()]));
+const LEAF_NAME = { bramble: 'Bramble leaf', rose: 'Rose leaf', oak: 'Oak leaf', petal: 'Petal', mint: 'Mint leaf' };
+
+function drawDish() {
+  $('dish').replaceChildren(...g.dish.map((kind, i) => {
+    const b = document.createElement('button');
+    b.className = 'leaf'; b.type = 'button'; b.dataset.slot = i; b.dataset.kind = kind; b.setAttribute('aria-label', LEAF_NAME[kind]);
+    const img = new Image(); img.src = leafArt[kind]; img.alt = ''; img.draggable = false;
+    b.append(img);
+    return b;
+  }));
+  $('dish').classList.toggle('one', g.dish.length === 1);
+}
+
+function setMode(mode, push = true) {
+  if (mode === g.mode) return;
+  if (push && DEEP.has(mode) && !DEEP.has(g.mode)) history.pushState({ tank: mode }, '');
+  g.mode = mode;
+  if (mode !== 'ride') g.ride = 0;
+  g.spin = 0; g.slide = 0; if (mode === 'join') g.from = tank.orbit?.x ?? 0;
+  tank.nest.table.visible = mode !== 'join'; 
+  tank.places.show(mode === 'join' ? openPlaces(colony.modules) : null);
+  if (mode === 'watch') { g.shot = 0; g.quiet = 0; }
+  document.body.dataset.mode = mode;
+  awake(mode === 'watch');
+}
+
+const leave = () => { if (history.state?.tank) history.back(); else setMode('home'); };
+addEventListener('popstate', () => { if (DEEP.has(g.mode)) setMode('home', false); });
+
+let lock = null;
+async function awake(on) {
+  try {
+    if (on && !lock) { lock = await navigator.wakeLock?.request('screen') ?? null; lock?.addEventListener('release', () => { lock = null; }); if (g.mode !== 'watch') lock?.release(); }
+    if (!on && lock) await lock.release();
+  } catch {  }
+}
+
+
+
+function give(slot, at) {
+  const kind = g.dish[slot], leaf = at && giveLeaf(colony, kind, at.x, at.y);
+  if (!leaf) { wobble(slot); return false; }
+  tank.ring(leaf.x, LEAVES[kind].size, leaf.y, LEAVES[kind].size);
+  g.given++; g.dish = refill(g.dish, slot, g.given);
+  const s = tank.onScreen(leaf.x, 2, leaf.y);
+  if (s.z < 0 || s.x < 20 || s.x > innerWidth - 20 || s.y < 0 || s.y > innerHeight - 100) fly(leaf.x, -4, 1.2); 
+  document.body.classList.add('fed');
+  drawDish(); remember();
+  return true;
+}
+function wobble(slot) { sound.press('tap'); const b = $('dish').children[slot]; b?.classList.remove('no'); void b?.offsetWidth; b?.classList.add('no'); }
+
+function openPlace() { return { x: Math.max(colony.home.x0, Math.min(colony.home.x1, (tank.orbit?.x ?? 0) + FAR * Math.cos(g.view.yaw))), y: 0.4 }; }
+
+const ghost = $('ghost');
+$('dish').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('.leaf');
+  if (!b || g.drag) return;
+  e.preventDefault();
+  g.drag = { id: e.pointerId, slot: Number(b.dataset.slot), kind: b.dataset.kind, x0: e.clientX, y0: e.clientY, far: false, b };
+  b.setPointerCapture(e.pointerId);
+});
+addEventListener('pointermove', (e) => {
+  const d = g.drag;
+  if (!d || e.pointerId !== d.id) return;
+  if (!d.far && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.far = true; ghost.src = leafArt[d.kind]; ghost.hidden = false; d.b.classList.add('lifted'); document.body.classList.add('dragging'); }
+  if (!d.far) return;
+  const lift = e.pointerType === 'mouse' ? 0 : 46; 
+  ghost.style.transform = `translate(${e.clientX}px, ${e.clientY - lift}px) translate(-50%, -50%) rotate(-24deg)`;
+  d.at = e.clientY < $('bar').getBoundingClientRect().top ? tank.dropAt(e.clientX, e.clientY - lift) : null; 
+  tank.showTarget(d.at, LEAVES[d.kind].size);
+});
+function drop(e, given) {
+  const d = g.drag;
+  if (!d || e.pointerId !== d.id) return;
+  g.drag = null; ghost.hidden = true; d.b.classList.remove('lifted'); document.body.classList.remove('dragging'); tank.showTarget(null);
+  if (!given) return;
+  if (!d.far) give(d.slot, openPlace()); else if (d.at) give(d.slot, d.at); else wobble(d.slot);
+}
+addEventListener('pointerup', (e) => drop(e, true));
+addEventListener('pointercancel', (e) => drop(e, false));
+$('dish').addEventListener('click', (e) => { 
+  const b = e.target.closest('.leaf');
+  if (b && e.detail === 0) { give(Number(b.dataset.slot), openPlace()); $('dish').children[Number(b.dataset.slot)]?.focus(); }
+});
+
+
+
+$('mist').onclick = () => { mist(colony); tank.nest.mist(); puff('mist'); remember(); };
+$('brush').onclick = () => {
+  tidy(colony); puff('brush'); remember();
+};
+function puff(kind) { 
+  const { home, rooms } = colony, near = tank.orbit?.x ?? 0;
+  const r = rooms.map((id) => home.room(id)).filter((o) => o.kind === (kind === 'brush' ? 'waste' : 'garden')).sort((a, b) => Math.abs(a.x - near) - Math.abs(b.x - near))[0] ?? home.rooms[0];
+  tank.ring(r.x, r.y + 2, 0, 4);
+  const el = $('tool'), p = tank.onScreen(r.x, r.y + 2);
+  el.className = kind; el.style.setProperty('--x', `${Math.max(50, Math.min(innerWidth - 50, p.x))}px`); el.style.setProperty('--y', `${Math.max(90, Math.min(innerHeight - 170, p.y))}px`);
+  void el.offsetWidth; el.classList.add('go');
+}
+
+
+
+const canvas = $('tank'), lens = () => tank.lens(inset);
+const fly = (x, y, zoom) => { g.view = viewOf(colony.home, lens(), g.view, x, y, zoom); };
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+canvas.addEventListener('pointerdown', (e) => {
+  if (g.mode === 'title') return;
+  canvas.setPointerCapture(e.pointerId);
+  g.spin = 0;
+  g.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, move: e.button === 2 || e.shiftKey, t: performance.now() });
+  g.pinched = g.fingers.size > 1;
+});
+canvas.addEventListener('pointermove', (e) => {
+  const f = g.fingers.get(e.pointerId);
+  if (!f || g.mode === 'watch') return;
+  const dx = e.clientX - f.x, dy = e.clientY - f.y, home = colony.home, o = [...g.fingers].find(([id]) => id !== e.pointerId)?.[1];
+  if (g.mode === 'join') g.slide -= dx * 0.4;
+  else if (o && g.mode === 'home') {
+    zoomBy(Math.hypot(e.clientX - o.x, e.clientY - o.y) / Math.max(20, Math.hypot(f.x - o.x, f.y - o.y)));
+    g.view = moveView(home, lens(), g.view, dx / 2, dy / 2);
+  } else if (f.far || Math.hypot(e.clientX - f.x0, e.clientY - f.y0) > 8) {
+    f.far = true;
+    if (f.move && g.mode === 'home') g.view = moveView(home, lens(), g.view, dx, dy);
+    else {
+      const was = g.view.yaw, now = performance.now();
+      g.view = turnView(home, lens(), g.view, dx, dy); g.turned += Math.abs(g.view.yaw - was);
+      g.spin = 0.6 * g.spin + 0.4 * ((g.view.yaw - was) / Math.max(0.004, (now - f.t) / 1000)); f.t = now;
+    }
+  }
+  f.x = e.clientX; f.y = e.clientY;
+});
+canvas.addEventListener('pointerup', (e) => {
+  const f = g.fingers.get(e.pointerId);
+  g.fingers.delete(e.pointerId);
+  if (!f) return;
+  if (performance.now() - f.t > 80 || still.matches) g.spin = 0; 
+  if (!g.pinched && Math.hypot(e.clientX - f.x0, e.clientY - f.y0) <= 10) { g.spin = 0; touchTank(e.clientX, e.clientY); }
+});
+canvas.addEventListener('pointercancel', (e) => { g.fingers.delete(e.pointerId); g.spin = 0; });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (g.mode === 'home') zoomBy(Math.exp(-e.deltaY * 0.0012), e.clientX, e.clientY); }, { passive: false });
+function zoomBy(k, px, py) { 
+  const at = px === undefined ? null : tank.under(px, py), was = g.view.zoom, o = tank.orbit;
+  g.view = tidyView(colony.home, lens(), { ...g.view, zoom: was * k });
+  const got = 1 - was / g.view.zoom;
+  if (at && got) g.view = tidyView(colony.home, lens(), { ...g.view, x: g.view.x + (at.x - o.x) * got, y: g.view.y + (at.y - o.y) * got });
+}
+function touchTank(x, y) {
+  if (g.mode === 'watch') { sound.press('back'); leave(); return; }
+  if (g.mode === 'join') { joinAt(x, y); return; }
+  const at = tank.under(x, y), was = g.tapped, now = performance.now();
+  g.tapped = { t: now, x, y };
+  if (was && now - was.t < 330 && Math.hypot(x - was.x, y - was.y) < 40 && at && g.mode === 'home') { fly(at.x, at.y, g.view.zoom > 2 ? 1 : 3); return; }
+  const hit = pickNearest(tank.antsOnScreen(colony), x, y, 22);
+  if (hit) { rideWith(hit.id); return; }
+  if (at) { sound.play('knock'); tap(colony, at.zone, at.x, at.y); tank.ring(at.x, at.y); }
+}
+
+function joinAt(x, y) {
+  const spots = openPlaces(colony.modules).map(([c, r]) => ({ c, r, ...tank.onScreen(c * MODULE.w, -(r + 0.5) * MODULE.h) }));
+  const p = pickNearest(spots, x, y, Math.max(60, (tank.onScreen(MODULE.w, 0).x - tank.onScreen(0, 0).x) * 0.62));
+  if (!p || !addModule(colony, p.c, p.r)) return;
+  leave();
+  g.view = { ...FRONT }; 
+  if (p.r) fly(p.c * MODULE.w, -((p.r + 1) * MODULE.h) / 2, 1); else g.view = { ...FRONT, x: viewOf(colony.home, lens(), g.view, p.c * MODULE.w, 0, 1).x }; 
+  remember();
+}
+function rideWith(id) { sound.press('ride'); setMode('ride'); g.ride = id; }
+$('next').onclick = () => { const a = starAnt(colony, g.ride); if (a) { sound.press('ride'); g.ride = a.id; } };
+$('back').onclick = () => { sound.press('back'); leave(); };
+$('home').onclick = () => { sound.press('tap'); g.spin = 0; g.view = { ...FRONT, yaw: Math.round(g.view.yaw / (2 * Math.PI)) * 2 * Math.PI }; };
+$('module').onclick = () => { sound.press('tap'); setMode('join'); };
+$('watch').onclick = () => { sound.press('tap'); setMode('watch'); };
+$('start').onclick = () => { sound.press('start'); setMode('home'); $('dish').querySelector('button')?.focus({ preventScroll: true }); };
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && DEEP.has(g.mode)) { sound.press('back'); leave(); }
+  const turn = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key];
+  if (turn && (g.mode === 'home' || g.mode === 'ride')) { e.preventDefault(); g.view = turnView(colony.home, lens(), g.view, ...turn); }
+  if (['+', '=', '-'].includes(e.key) && g.mode === 'home') zoomBy(e.key === '-' ? 0.8 : 1.25);
+  if (e.key === 'f' && g.mode !== 'title') { const a = starAnt(colony, g.ride); if (a) rideWith(a.id); }
+});
+
+
+
+let inset = { left: 8, right: 8, top: 20, bottom: 118 };
+function resize() {
+  tank.resize(innerWidth, innerHeight, devicePixelRatio);
+  
+  const bar = $('bar').offsetHeight || 110;
+  const band = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--band')) || 0; 
+  inset = { left: 8, right: 8, top: innerHeight > innerWidth ? 76 : 20, bottom: bar + 6 + band }; 
+}
+addEventListener('resize', resize);
+
+function shot(t) {
+  const { home } = colony, queen = queenAt(colony);
+  if (g.mode === 'title') return closeShot(home, queen.x + 3 * queen.m, queen.y + 1.6, innerWidth > innerHeight ? 13 : 22, still.matches ? 0 : Math.sin(t * 0.12) * 0.3);
+  if (g.mode === 'ride') { const a = colony.ants.find((o) => o.id === g.ride), r = a && tank.ride(a, g.view.yaw, g.line?.close); if (r) return r; }
+  if (g.mode === 'join') return joinShot(home, lens(), Math.round(g.view.yaw / (2 * Math.PI)) * 2 * Math.PI, g.slide, g.from);
+  if (g.mode === 'watch') return watchShot(t);
+  return restShot(home, lens(), g.view);
+}
+
+function watchShot(t) {
+  const { home } = colony, move = still.matches ? 0 : 1, turn = move ? Math.floor(g.shot / 24) % 4 : 0;
+  if (turn === 1) {
+    const now = colony.ants.find((a) => a.id === g.star), a = now && (now.carry || now.zone !== 'nest') ? now : starAnt(colony), r = a && (a.zone !== 'nest' || a.carry) && tank.ride(a, 0.2);
+    if (r) { g.star = a.id; return r; }
+  } else g.star = 0;
+  if (turn === 3) { const r = home.room(colony.rooms[Math.floor(g.shot / 96) % colony.rooms.length]); return closeShot(home, r.x, r.y + 2.4, 20, Math.sin(t * 0.05) * 0.35); }
+  const zoom = 1 + move * (0.04 + Math.sin(t * 0.03) * 0.04); 
+  return restShot(home, tank.lens({ left: 8, right: 8, top: 16, bottom: 16 }), { x: move * Math.sin(t * 0.021) * 1.4, y: move * Math.sin(t * 0.017) * 0.8, zoom, yaw: move * Math.sin(t * 0.045) * 0.6, tilt: 0.12 });
+}
+
+
+
+const hourNow = () => { if (q.hour !== null) return q.hour; const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+function remember() { if (!q.any) keep(store, colony, { given: g.given, taught: taughtList(teacher) }, Date.now()); }
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  sound.hidden(document.hidden);
+  if (document.hidden) { remember(); hiddenAt = Date.now(); return; }
+  if (g.mode === 'watch') awake(true);
+  if (hiddenAt && Date.now() - hiddenAt > 60e3 && !q.any) location.reload(); 
+});
+addEventListener('pagehide', remember);
+setInterval(remember, 15000);
+
+function news({ ants, rooms }) { 
+  if (!ants && !rooms) return;
+  $('newsAnts').textContent = `+${ants}`; $('news').hidden = !ants;
+  setTimeout(() => { $('news').hidden = true; }, 7000);
+}
+
+let last = 0, owed = 0, shown = {};
+function frame(ms) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (ms - last) / 1000 || 0.016), t = ms / 1000;
+  last = ms;
+  owed = Math.min(owed + dt * q.speed, 1.5);
+  while (owed >= STEP) { tank.before(colony); step(colony); owed -= STEP; }
+  for (const e of takeEvents(colony)) react(e);
+  tank.sync(colony, owed / STEP, dt);
+  if (g.mode === 'watch') g.shot += dt;
+  if (g.spin && !g.fingers.size) { g.view = { ...g.view, yaw: g.view.yaw + g.spin * dt }; g.spin *= Math.exp(-dt * 3); if (Math.abs(g.spin) < 0.02) g.spin = 0; }
+  tank.aim(shot(t), dt, g.mode === 'ride' ? 3.2 : g.mode === 'watch' ? 0.7 : g.fingers.size ? 14 : 4.2);
+  if (Math.floor(t) !== shown.sec) { shown.sec = Math.floor(t); tank.daylight(hourNow()); air(); }
+  controls();
+  talk(t, dt);
+  tank.draw();
+  g.frames = (g.frames ?? 0) + 1;
+}
+function react(e) {
+  sound.event(e, heard(e));
+  tell(teacher, e, performance.now() / 1000);
+  if (e.type === 'hatch') { const r = colony.home.rooms[0]; tank.ring(moundOf(r).x, r.y + 2, 0, 1.6); }
+  if (e.type === 'room') { const r = colony.home.room(e.id); tank.ring(r.x, r.y + r.h / 2, 0, 4); }
+  if (e.type === 'delivered') { const a = colony.ants.find((o) => o.id === e.id); if (a) tank.ring(a.x, a.y + 0.6, a.z, 0.9); }
+}
+
+
+
+
+const spot = (found) => (found?.ant ? tank.find(found.ant) : spotOf(colony, found));
+
+function sees(found) {
+  const at = spot(found), p = at && tank.onScreen(at.x, at.y, at.z);
+  return !!p && p.z > 0 && p.x > 12 && p.x < innerWidth - 12 && p.y > 60 && p.y < innerHeight - inset.bottom;
+}
+const scene = () => ({ colony, mode: g.mode, ride: g.ride, given: g.given, care: g.care, zoom: g.view.zoom, turned: g.turned > 0.5, down: g.fingers.size > 0 || !!g.drag, sees });
+const controlOf = (name) => (name === 'dish' ? $('dish').querySelector('.leaf') : $(name));
+function talk(t, dt) {
+  const line = g.line = look(teacher, t, scene()), found = line?.find(), at = spot(found);
+  let to = null;
+  if (at) to = tank.onScreen(at.x, at.y, at.z);
+  else if (found?.control) { const b = controlOf(found.control).getBoundingClientRect(); if (b.width) to = { x: b.x + b.width / 2, y: b.y + b.height / 2, z: 1 }; }
+  twig.show(line, to?.z > 0 ? to : null, dt);
+  if (!line) g.ringed = 0; else if (at && g.mode === 'home' && t > g.ringed) { g.ringed = t + 2.6; tank.ring(at.x, at.y, at.z, at.size); } 
+}
+$('twig').onclick = () => { sound.press('tap'); more(teacher, performance.now() / 1000, scene()); g.ringed = 0; };
+$('say').onclick = () => { 
+  const found = g.line?.find(), at = spot(found);
+  sound.press('tap');
+  if (found?.control) { const b = controlOf(found.control); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
+  if (g.mode !== 'home') return;
+  if (found?.ant) rideWith(found.ant); else if (at) fly(at.x, at.y, 3);
+};
+
+function controls() { 
+  g.care = care(colony, g.care);
+  const set = (k, v, f) => { if (shown[k] !== v) { shown[k] = v; f(v); } };
+  set('mist', g.care.mist, (v) => { $('mist').hidden = !v; });
+  set('brush', g.care.brush, (v) => { $('brush').hidden = !v; });
+  set('module', g.care.module, (v) => { $('module').hidden = !v; });
+  set('moved', g.mode === 'home' && (Math.abs(g.view.zoom - 1) > 0.05 || Math.abs(g.view.x) + Math.abs(g.view.y) > 1 || Math.abs(Math.sin(g.view.yaw / 2)) > 0.15), (v) => { $('home').hidden = !v; });
+  const a = g.ride && colony.ants.find((o) => o.id === g.ride);
+  
+  const now = performance.now();
+  if (g.whose !== g.ride || now - g.whyAt > 1400) set('job', a ? reasonOf(a) : '', (v) => {
+    g.whyAt = now; g.whose = g.ride;
+    const [text, mark] = WORDS[v] ?? ['', 'ant'];
+    $('why').textContent = text; $('mark').style.setProperty('--icon', `var(--ui-${mark})`);
+  });
+}
+
+document.body.dataset.mode = g.mode;
+document.body.classList.toggle('fed', g.given > 0);
+drawDish(); resize();
+if (opened.news) news(opened.news);
+if (q.tank) setMode('watch');
+{ 
+  const p = () => { const b = $('dish').querySelector('.leaf')?.getBoundingClientRect(); if (!b || g.given) return; const to = tank.onScreen(FAR, 2); $('hint').style.cssText = `--fx:${b.x + b.width / 2}px;--fy:${b.y + b.height / 2}px;--tx:${to.x}px;--ty:${to.y}px`; $('hint').src = leafArt.bramble; };
+  setInterval(p, 500);
+}
+requestAnimationFrame(frame);
+globalThis.__antics = { colony, tank, g, q, sound }; 

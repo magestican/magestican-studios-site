@@ -26,6 +26,7 @@ import { currentBark, say } from '../../../web-engine/horror/barks.js';
 import { flashScale, shakeScale, struggleMode } from '../../../web-engine/horror/access.js';
 import { gunSfx, sfxSheet, voxSheet } from './audio/sheets.js';
 import { dreadSfx } from './audio/dreadSfx.js';
+import { weaponSfx } from './audio/weaponSfx.js';
 import { rockSfx } from './audio/rockSfx.js';
 import { introMusic } from './audio/introMusic.js';
 import { introSfx } from './audio/introSfx.js';
@@ -299,7 +300,8 @@ export function createDebug(ctx) {
     
     
     
-    giveWeapon(wid, ammo) { ctx.player.weapon = readyWeapon(wid, { ammo: ammo ?? 48 }); return ctx.player.weapon.id; },
+    
+    giveWeapon(wid, ammo, reserve = 0) { ctx.player.weapon = readyWeapon(wid, { ammo: ammo ?? 48, reserve }); return ctx.player.weapon.id; },
     creatureStatus(i) {
       const b = ctx.birds[i];
       return b && b.creature ? { ...statusOf(b.creature), burn: b.burn ? { ...b.burn } : null } : null;
@@ -351,6 +353,7 @@ export function createDebug(ctx) {
     get introSfx() { return { ready: introSfx.ready, failure: introSfx.failure, played: introSfx.played }; },
     
     get dreadSfx() { return { ready: dreadSfx.ready, failure: dreadSfx.failure, byEffect: dreadSfx.byEffect }; },
+    get weaponSfx() { return { ready: weaponSfx.ready, failure: weaponSfx.failure, byEffect: weaponSfx.byEffect, motor: weaponSfx.motor }; },
     get rockSfx() { return { ready: rockSfx.ready, failure: rockSfx.failure, byEffect: rockSfx.byEffect }; },
     
     
@@ -1654,6 +1657,7 @@ export function createDebug(ctx) {
         newCode: () => rt.newCode(),
         join: (code, watch) => rt.joinRoom(code, !!watch),
         local: () => rt.openLocal(),
+        leave: () => rt.leave(),
         begin: () => rt.beginRun(),
         
         

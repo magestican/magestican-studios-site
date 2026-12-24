@@ -28,8 +28,12 @@ const BODY = Object.freeze({ over: 'over', boot: 'bootCard', paused: 'pauseCard'
 
 
 
+
+
+
 export function installMenuInput({
   pause = () => {}, resume = () => {}, skipFilm = () => {}, filmActive = () => false,
+  page = () => 'home', home = () => {}, onScreen = () => {},
 } = {}) {
   const doc = document;
   let lastInput = 'key';
@@ -40,11 +44,14 @@ export function installMenuInput({
   const top = () => topScreen(SCREENS.filter(isOpen));
   
   const controls = (screen) => (screen && el(BODY[screen])
-    ? [...el(BODY[screen]).querySelectorAll('button, summary, input')].filter(visible)
+    ? [...el(BODY[screen]).querySelectorAll('button, input')].filter(visible)
     : []);
 
-  function focusFirst(screen) {
+  
+  function focusFirst(screen, want = null) {
     if (!screen || !shouldFocusOnOpen(lastInput)) return;
+    const back1 = want && el(BODY[screen]).querySelector(want);
+    if (visible(back1)) { back1.focus({ preventScroll: true }); return; }
     const id = firstControl(screen, shown);
     (id ? el(id) : controls(screen)[0])?.focus({ preventScroll: true });
   }
@@ -56,12 +63,9 @@ export function installMenuInput({
   }
 
   function back(screen) {
-    const a = backAction(screen).act;
-    if (a === 'resume') resume();
-    else if (a === 'options') {
-      const more = el('bootMore');
-      if (more && more.open) { more.open = false; more.querySelector('summary')?.focus({ preventScroll: true }); }
-    }
+    const a = backAction(screen, page(screen)).act;
+    if (a === 'home') home(screen);
+    else if (a === 'resume') resume();
   }
 
   
@@ -72,12 +76,20 @@ export function installMenuInput({
 
   
   let was = top();
+  let film = doc.body.classList.contains('introMode');
   function watch() {
     const now = top();
-    if (now !== was) { was = now; if (now) requestAnimationFrame(() => { if (top() === now) focusFirst(now); }); }
+    const f = doc.body.classList.contains('introMode');
+    if (now === was && f === film) return;
+    const card = now !== was;
+    was = now; film = f;
+    onScreen();
+    if (card && now) requestAnimationFrame(() => { if (top() === now) focusFirst(now); });
   }
   const observer = new MutationObserver(watch);
   for (const id of Object.values(ROOT)) if (el(id)) observer.observe(el(id), { attributes: true, attributeFilter: ['style'] });
+
+  observer.observe(doc.body, { attributes: true, attributeFilter: ['class'] });
 
   addEventListener('pointerdown', (e) => { lastInput = e.pointerType === 'touch' ? 'touch' : 'mouse'; }, true);
   
@@ -87,7 +99,7 @@ export function installMenuInput({
     const t = e.target;
     const field = t?.tagName === 'INPUT' ? (t.type === 'range' ? 'range' : t.type === 'checkbox' ? null : 'text') : null;
     const screen = top();
-    const a = keyAction(screen, e.key, field);
+    const a = keyAction(screen, e.key, field, page(screen));
     if (a.act === 'pass') return;
     e.preventDefault(); e.stopPropagation();
     if (a.act === 'step') step(screen, a.arg);
@@ -103,10 +115,10 @@ export function installMenuInput({
     for (const w of r.presses) {
       const card = top();
       const screen = card || (filmActive() ? 'film' : null);
-      const a = padAction(screen, w);
+      const a = padAction(screen, w, page(screen));
       if (a.act === 'pause') pause();
       else if (a.act === 'skip') skipFilm();
-      else if (a.act === 'resume' || a.act === 'options') back(screen);
+      else if (a.act === 'resume' || a.act === 'home') back(screen);
       else if (a.act === 'step') {
         if (controls(screen).includes(doc.activeElement)) step(screen, a.arg); else focusFirst(screen);
       } else if (a.act === 'press') {

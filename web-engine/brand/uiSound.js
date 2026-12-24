@@ -86,13 +86,32 @@ function decode(c, ab) {
   });
 }
 
+function bytes(url) {
+  return globalThis.fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+}
+
+
+
+
+
+
+export function readyEarly(url) {
+  const key = String(url ?? '');
+  const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
+  if (!key || buffers.has(key) || typeof Offline !== 'function' || typeof globalThis.fetch !== 'function') return;
+  try {
+    buffers.set(key, bytes(key)
+      .then((ab) => decode(new Offline(1, 1, 44100), ab))
+      .then((buf) => { buffers.set(key, buf); return buf; }, () => { buffers.delete(key); return null; })); 
+  } catch { buffers.delete(key); }
+}
+
 
 function loadKey(c, key, url) {
   if (buffers.has(key)) return buffers.get(key);
   let p;
   try {
-    p = globalThis.fetch(url)
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    p = bytes(url)
       .then((ab) => decode(c, ab))
       .then((buf) => { buffers.set(key, buf); return buf; }, () => { buffers.set(key, null); return null; });
   } catch {

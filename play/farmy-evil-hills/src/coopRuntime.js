@@ -45,6 +45,7 @@ import { resolveHit, applyDamage, statusOf } from '../../../web-engine/horror/di
 import { boltFrame } from '../../../web-engine/horror/shotLine.js';
 import { WEAPONS } from '../../../web-engine/horror/weapons.js';
 import { puppetHears } from './creatures/puppet.js';
+import { GRAB_GRACE } from '../../../web-engine/horror/health.js';
 import { createNet, fehPresence, joinCodeInUrl, forgetRoomCode } from './net.js';
 import { spokenFehCode } from '../../../web-engine/horror/coopCode.js';
 
@@ -75,6 +76,7 @@ const factsOf = (b, i) => ({
   latched: b.latched ? (b.latchTo || null) : null,
   state: b.anim?.state ?? 'dormant',
   severed: b.creature ? statusOf(b.creature).severedLimbs : [],
+  quarry: b.quarry || null,
   i,
 });
 
@@ -108,6 +110,8 @@ export function createCoopRuntime(ctx) {
   let pressesE = 0;
   
   let nextHello = 0;
+  
+  let mateFreeAt = -Infinity;
 
   const meId = () => session?.id ?? null;
   const coop = () => session?.coop ?? null;
@@ -366,6 +370,7 @@ export function createCoopRuntime(ctx) {
     b.latchTo = f.latched || null;
     if (b.anim) b.anim = puppetHears(b.anim, f.state);
     b.severedWire = f.severed || [];
+    b.quarry = f.quarry || null;
     return b;
   }
 
@@ -615,12 +620,12 @@ export function createCoopRuntime(ctx) {
       const body = {
         x: p.x, z: p.z, yaw: p.yaw,
         hp: p.vitals.health,
-        state: p.dead ? 'dead' : (p.struggle ? 'struggle' : 'idle'),
+        state: p.dead ? 'dead' : (p.struggle ? 'struggle' : (ctx.fending ? 'fend' : 'idle')),
         weapon: p.weapon?.id ?? 'boltDriver',
         ammo: p.weapon?.ammo ?? 0,
         dead: !!p.dead,
         hidden: !!ctx.hidden,
-        latched: !!p.latchedBy,
+        latched: !!p.latchedBy || !!ctx.blowComing,   
         sprint: false,
         aim: !!ctx.aimLatch?.up,
         holdE,
@@ -657,6 +662,9 @@ export function createCoopRuntime(ctx) {
     },
 
     
+    partnerGrace(nowMs = lastNow) { return Math.max(0, GRAB_GRACE.between - (nowMs - mateFreeAt) / 1000); },
+
+    
     partnerBody() { return drawn.partner; },
 
     
@@ -689,7 +697,7 @@ export function createCoopRuntime(ctx) {
           id: pid,
           seat: seatOf(c, pid),
           mine: false,
-          body: pose ? { ...pose, hp: raw?.hp ?? 0, ammo: raw?.ammo, state: raw?.state, aim: !!raw?.flags?.aim } : null,
+          body: pose ? { ...pose, hp: raw?.hp ?? 0, ammo: raw?.ammo, state: raw?.state, aim: !!raw?.flags?.aim, hidden: !!raw?.flags?.hidden, held: !!raw?.flags?.latched } : null,
           down: isDown(c, pid),
         };
       }).filter((s) => !!s.body);
@@ -810,6 +818,7 @@ export function createCoopRuntime(ctx) {
     },
     free(victim, i) {
       if (!session || mode !== 'host') return;
+      if (victim === partnerId()) mateFreeAt = lastNow;
       session.free(victim, i);
     },
     entrance(gate, species) {
@@ -823,6 +832,7 @@ export function createCoopRuntime(ctx) {
       session = null;
       net = null;
       mode = 'off';
+      pending = null; code = null; status = '';
       puppets.clear();
       paintStatus();
     },
@@ -861,6 +871,7 @@ export function createCoopRuntime(ctx) {
       
       
       if (lastNow - (b.latchAt || 0) < LATCH_GRACE_MS) continue;
+      if (ctx.mateFends?.(b)) continue;   
       if (!remote.flags?.latched) api.free(pid, i);
     }
   }

@@ -1,0 +1,70 @@
+
+
+
+
+import { LEAVES } from '../sim/species.js';
+
+export const STALK = 0.6; 
+const BASE = -0.88, LONG = 1.84;
+
+const SHAPE = {
+  bramble: (t) => 0.58 * Math.sin(Math.PI * t ** 0.75) ** 0.8,
+  rose: (t) => 0.67 * Math.sin(Math.PI * t ** 0.85) ** 0.7,
+  oak: (t) => 0.55 * Math.sin(Math.PI * t ** 1.25) ** 0.6,
+  petal: (t) => 0.78 * t ** 0.8 * Math.sqrt(Math.max(0, 1 - ((t - 0.62) / 0.4) ** 2 * (t > 0.62 ? 1 : 0))),
+  mint: (t) => 0.55 * Math.sin(Math.PI * t ** 0.8) ** 0.7,
+};
+export const leafWidth = (kind, t) => (t <= 0 || t >= 1 ? 0 : SHAPE[kind](t));
+
+export const unitOf = (kind) => (1.7 * LEAVES[kind].size) / LONG;
+export const heightAt = (kind, x) => STALK + (x - BASE) * unitOf(kind);
+
+export const widthAt = (kind, y) => Math.max(0.07, leafWidth(kind, (y - STALK) / (LONG * unitOf(kind))) * unitOf(kind));
+
+export const bowAt = (x, y) => 0.07 * x * x + 0.013 * y * y;
+
+
+export function biteSpots(pieces, inside) {
+  
+  const pts = [];
+  for (let x = -1; x <= 1; x += 0.08) for (let y = -1; y <= 1; y += 0.08) if (inside(x, y)) pts.push({ x, y, d: Infinity });
+  if (!pts.length) return { spots: [], r: 0 };
+  const spots = [];
+  let next = pts.reduce((a, b) => (Math.hypot(b.x, b.y) > Math.hypot(a.x, a.y) ? b : a));
+  while (spots.length < pieces) {
+    spots.push({ x: next.x, y: next.y });
+    for (const p of pts) p.d = Math.min(p.d, Math.hypot(p.x - next.x, p.y - next.y));
+    next = pts.reduce((a, b) => (b.d > a.d ? b : a));
+  }
+  return { spots, r: Math.max(...pts.map((p) => p.d)) + 0.05 };
+}
+
+
+export function nextBite(spots, gone, side) {
+  let best = -1, top = -Infinity;
+  spots.forEach((s, i) => { const v = s.x + 0.35 * side * s.y; if (!gone.has(i) && v > top) { top = v; best = i; } });
+  return best;
+}
+const ROWS = 48;
+
+
+export function rims(kind, spots, gone, r) {
+  const eaten = [...gone].map((i) => spots[i]), u = unitOf(kind), there = (x, y) => eaten.every((s) => Math.hypot(s.x - x, s.y - y) > r);
+  return [-1, 1].map((side) => {
+    const w = new Array(ROWS + 1).fill(0);
+    let top = STALK;
+    for (let i = 0; i <= ROWS; i++) {
+      const x = BASE + (LONG * i) / ROWS;
+      let y = leafWidth(kind, i / ROWS);
+      while (y > 0 && !there(x, y * side)) y -= 0.02;
+      if (!there(x, Math.max(0, y) * side)) break;
+      w[i] = Math.max(0, y) * u; top = heightAt(kind, x);
+    }
+    return { top, w, unit: u };
+  });
+}
+
+export function rimAt({ w, unit }, h) {
+  const t = Math.max(0, Math.min(ROWS, ((h - STALK) / (LONG * unit)) * ROWS)), i = Math.min(ROWS - 1, Math.floor(t));
+  return Math.max(0.07, w[i] + (w[i + 1] - w[i]) * (t - i));
+}

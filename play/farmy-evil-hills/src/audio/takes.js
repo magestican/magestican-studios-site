@@ -39,29 +39,49 @@ export function makeTakes(takes, { out = audio, get = (url) => fetch(url), rando
   }
 
   
-  function play(effect, { gain = 0.95, dest = null } = {}) {
+
+
+
+  function start(effect, { gain = 0.95, dest = null, loop = false, fadeIn = 0 } = {}) {
     const ctx = out.ensure();
-    if (!takes[effect] || !ctx || !out.running) return false;
+    if (!takes[effect] || !ctx || !out.running) return null;
     const up = takes[effect].filter((f) => buffers.has(f));
-    if (!up.length) return false;
+    if (!up.length) return null;
     const fresh = up.filter((f) => f !== last.get(effect));
     const pool = fresh.length ? fresh : up;
     const file = pool[Math.floor(random() * pool.length)];
     last.set(effect, file);
     const src = ctx.createBufferSource();
     src.buffer = buffers.get(file);
+    if (loop) src.loop = true;
     const g = ctx.createGain();
     g.gain.value = gain;
+    if (fadeIn) {
+      g.gain.setValueAtTime(0, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(gain, ctx.currentTime + fadeIn);
+    }
     src.connect(g);
     g.connect(dest || out.sfxBus);
     src.start(ctx.currentTime + 0.002);
     byEffect[effect] = (byEffect[effect] || 0) + 1;
-    return true;
+    return {
+      stop(seconds = 0.05) {
+        
+        const t = ctx.currentTime;
+        g.gain.cancelScheduledValues(t);
+        g.gain.setTargetAtTime(0, t, seconds / 4);
+        src.stop(t + seconds * 1.5);
+      },
+    };
   }
+
+  
+  const play = (effect, how) => !!start(effect, how);
 
   return {
     load,
     play,
+    start,
     get ready() { return buffers.size === files.length; },
     get failure() { return failed; },
     get byEffect() { return { ...byEffect }; },

@@ -1224,6 +1224,34 @@
         "position": 41,
         "item": {
           "@type": "VideoGame",
+          "name": "Antics",
+          "url": "https://magesticanstudios.com/antics.html",
+          "image": "https://magesticanstudios.com/assets/covers/antics-16x9.webp",
+          "genre": [
+            "Simulation",
+            "Family",
+            "Casual"
+          ],
+          "gamePlatform": [
+            "Web browser",
+            "Mobile browser"
+          ],
+          "playMode": [
+            "SinglePlayer"
+          ],
+          "applicationCategory": "Game",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 42,
+        "item": {
+          "@type": "VideoGame",
           "name": "Aracstory",
           "url": "https://magesticanstudios.com/#games",
           "image": "https://magesticanstudios.com/assets/aracstory-preview.png",
@@ -1241,7 +1269,7 @@
     ]
   }
 </script>
-  <link rel="stylesheet" href="./styles.css?v=6260e90d-20261224T073138Z">
+  <link rel="stylesheet" href="./styles.css?v=ae2e43cf-20261224T153406Z">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   
 
@@ -1297,6 +1325,15 @@
           <a class="cta cta-primary slide-play" href="/play/dachis/">Play now</a>
         </div>
       </article>
+      <article class="slide" data-game="antics">
+        <a class="slide-art" href="/play/antics/" tabindex="-1" aria-hidden="true"><img src="./assets/covers/antics-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Antics"></a>
+        <span class="tag-new">New</span>
+        <div class="slide-copy">
+          <h2 class="slide-name"><a href="./antics.html">Antics</a></h2>
+          <p class="slide-line">Your ant hill: give the ants a leaf and watch them carry it home, piece by piece.</p>
+          <a class="cta cta-primary slide-play" href="/play/antics/">Play now</a>
+        </div>
+      </article>
       <article class="slide" data-game="sparkle-scrub">
         <a class="slide-art" href="/play/sparkle-scrub/" tabindex="-1" aria-hidden="true"><img src="./assets/covers/sparkle-scrub-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Sparkle Scrub"></a>
         <span class="tag-new">New</span>
@@ -1324,15 +1361,6 @@
           <a class="cta cta-primary slide-play" href="/play/scribble-slurp/">Play now</a>
         </div>
       </article>
-      <article class="slide" data-game="mossbeard">
-        <a class="slide-art" href="/play/mossbeard/" tabindex="-1" aria-hidden="true"><img src="./assets/covers/mossbeard-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Lullabough"></a>
-        <span class="tag-new">New</span>
-        <div class="slide-copy">
-          <h2 class="slide-name"><a href="./lullabough.html">Lullabough</a></h2>
-          <p class="slide-line">You are an old gnome wizard, and every spell you cast costs you one of your own memories.</p>
-          <a class="cta cta-primary slide-play" href="/play/mossbeard/">Play now</a>
-        </div>
-      </article>
     </div>
     <div class="feature-dots" hidden></div>
   </section>
@@ -1356,7 +1384,7 @@
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: free browser games — no download, no signup</h1>
-        <p class="section-note">Thirty-nine games you can play in this tab, right now.</p>
+        <p class="section-note">Forty games you can play in this tab, right now.</p>
       </div>
       
   <div class="game-grid tiles">
@@ -1570,6 +1598,11 @@
       <div class="game-copy"><h3><a href="./sparkle-scrub.html">Sparkle Scrub</a></h3><div class="game-meta"><div class="t-genre">Story &amp; sim</div><div class="vh">Players:</div><div class="t-players">1</div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
+    <article class="game-card tile" data-game="antics" data-chips="story" data-name="Antics" data-search="ant ants colony hill nest farm leafcutter insect bug simulator nature science kids">
+      <div class="game-art"><a class="art-play" href="/play/antics/" aria-label="Play Antics"><img src="./assets/covers/antics-16x9.webp" width="1920" height="1080" srcset="./assets/covers/antics-960.webp 960w, ./assets/covers/antics-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
+      <div class="game-copy"><h3><a href="./antics.html">Antics</a></h3><div class="game-meta"><div class="t-genre">Story &amp; sim</div><div class="vh">Players:</div><div class="t-players">1</div></div></div>
+      <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
+    </article>
   </div>
   
       <p class="no-match" hidden></p>
@@ -1634,50 +1667,51 @@
   <nav class="site-map" aria-labelledby="sitemap-head">
     <h2 id="sitemap-head">Every game, directly</h2>
     <ul class="site-map-list">
-      <li data-sitemap="team-bonding"><a href="./farmyshoot.html">Splatbarn</a> &middot; <a href="/play/farmyshoot/">play</a></li>
-      <li data-sitemap="farmy-uprising"><a href="./farmy-uprising.html">Hoofrise</a> &middot; <a href="/play/farmy-uprising/">play</a></li>
-      <li data-sitemap="farmy-evil-hills"><a href="./farmy-evil-hills.html">Evil Hills</a> &middot; <a href="/play/farmy-evil-hills/">play</a></li>
-      <li data-sitemap="farmykart"><a href="./farmykart.html">Kartzoom</a> &middot; <a href="/play/farmykart/">play</a></li>
-      <li data-sitemap="farmy-scrabble"><a href="./farmy-tiles.html">Letterloft</a> &middot; <a href="/play/farmy-tiles/">play</a></li>
-      <li data-sitemap="farmy-crosswords"><a href="./farmy-crosswords.html">Wordburrow</a> &middot; <a href="/play/farmy-crosswords/">play</a></li>
-      <li data-sitemap="farmy-chess"><a href="./farmy-chess.html">Rookwise</a> &middot; <a href="/play/farmy-chess/">play</a></li>
-      <li data-sitemap="farmy-checkers"><a href="./farmy-checkers.html">Jumpwise</a> &middot; <a href="/play/farmy-checkers/">play</a></li>
-      <li data-sitemap="farmy-ludo"><a href="./farmy-ludo.html">Pawnrush</a> &middot; <a href="/play/farmy-ludo/">play</a></li>
-      <li data-sitemap="minesweeper"><a href="./minesweeper.html">Sweepwise</a> &middot; <a href="/play/minesweeper/">play</a></li>
-      <li data-sitemap="gomoku"><a href="./gomoku.html">Gomowise</a> &middot; <a href="/play/gomoku/">play</a></li>
-      <li data-sitemap="word-chain"><a href="./word-chain.html">Relaywise</a> &middot; <a href="/play/word-chain/">play</a></li>
-      <li data-sitemap="truco"><a href="./truco.html">Trucowise</a> &middot; <a href="/play/truco/">play</a></li>
-      <li data-sitemap="buraco"><a href="./buraco.html">Buracowise</a> &middot; <a href="/play/buraco/">play</a></li>
-      <li data-sitemap="conga"><a href="./conga.html">Congawise</a> &middot; <a href="/play/conga/">play</a></li>
-      <li data-sitemap="koikoi"><a href="./koikoi.html">Hanawise</a> &middot; <a href="/play/koikoi/">play</a></li>
-      <li data-sitemap="shogi"><a href="./shogi.html">Shogiwise</a> &middot; <a href="/play/shogi/">play</a></li>
-      <li data-sitemap="xiangqi"><a href="./xiangqi.html">Xiangqiwise</a> &middot; <a href="/play/xiangqi/">play</a></li>
-      <li data-sitemap="go"><a href="./go.html">Weiqiwise</a> &middot; <a href="/play/go/">play</a></li>
-      <li data-sitemap="zelakas"><a href="./zelakas-in-space.html">Zelakas In Space</a> &middot; <a href="/play/zelakas/">play</a></li>
-      <li data-sitemap="2d-fighter-ex"><a href="./2d-fighter-ex.html">2D Fighter EX</a> &middot; <a href="/play/2d-fighter-ex/">play</a></li>
-      <li data-sitemap="farmy-moon-life"><a href="./farmy-moon-life.html">Moon Life</a> &middot; <a href="/play/farmy-moon-life/">play</a></li>
-      <li data-sitemap="silk-and-seam"><a href="./silk-and-seam.html">Silk & Seam</a> &middot; <a href="/play/silk-and-seam/">play</a></li>
-      <li data-sitemap="dachis"><a href="./dachis.html">Dachis</a> &middot; <a href="/play/dachis/">play</a></li>
-      <li data-sitemap="space-95"><a href="./space-95.html">Space 95</a> &middot; <a href="/play/space-95/">play</a></li>
-      <li data-sitemap="magic-mirror-moves"><a href="./magic-mirror-moves.html">Magic Mirror Moves</a> &middot; <a href="/play/magic-mirror-moves/">play</a></li>
-      <li data-sitemap="rex-rampage"><a href="./rex-rampage.html">Rex Rampage</a> &middot; <a href="/play/rex-rampage/">play</a></li>
-      <li data-sitemap="lamplighters"><a href="./lamplighters.html">Lamplighters</a> &middot; <a href="/play/lamplighters/">play</a></li>
-      <li data-sitemap="fossick"><a href="./fossick.html">Fossick</a> &middot; <a href="/play/fossick/">play</a></li>
-      <li data-sitemap="clashwell"><a href="./clashwell.html">Clashwell</a> &middot; <a href="/play/clashwell/">play</a></li>
-      <li data-sitemap="abc-jam"><a href="./abc-jam.html">ABC Jam</a> &middot; <a href="/play/abc-jam/">play</a></li>
-      <li data-sitemap="flipwake"><a href="./flipwake.html">Flipwake</a> &middot; <a href="/play/polarity-shmup/">play</a></li>
-      <li data-sitemap="tiny-throttle"><a href="./tiny-throttle.html">Tiny Throttle</a> &middot; <a href="/play/tiny-throttle/">play</a></li>
-      <li data-sitemap="glimmercoil"><a href="./glimmercoil.html">Glimmercoil</a> &middot; <a href="/play/glowtail/">play</a></li>
-      <li data-sitemap="ringtitans"><a href="./ringtitans.html">Ringtitans</a> &middot; <a href="/play/titan-bash/">play</a></li>
-      <li data-sitemap="glassbreak"><a href="./emberpane.html">Emberpane</a> &middot; <a href="/play/glassbreak/">play</a></li>
-      <li data-sitemap="mossbeard"><a href="./lullabough.html">Lullabough</a> &middot; <a href="/play/mossbeard/">play</a></li>
-      <li data-sitemap="scribble-slurp"><a href="./scribble-slurp.html">Scribble Slurp</a> &middot; <a href="/play/scribble-slurp/">play</a></li>
-      <li data-sitemap="emberrise"><a href="./emberrise.html">Emberrise</a> &middot; <a href="/play/emberrise/">play</a></li>
-      <li data-sitemap="sparkle-scrub"><a href="./sparkle-scrub.html">Sparkle Scrub</a> &middot; <a href="/play/sparkle-scrub/">play</a></li>
-      <li data-sitemap="farmy-five"><a href="./farmy-five.html">Guesswise</a> &middot; <a href="/play/guesswise/">play</a></li>
-      <li data-sitemap="farmy-hive"><a href="./farmy-hive.html">Combword</a> &middot; <a href="/play/combword/">play</a></li>
-      <li data-sitemap="farmy-herds"><a href="./farmy-herds.html">Groupseek</a> &middot; <a href="/play/groupseek/">play</a></li>
-      <li data-sitemap="farmy-furrows"><a href="./farmy-furrows.html">Gridseek</a> &middot; <a href="/play/gridseek/">play</a></li>
+      <li data-sitemap="team-bonding"><a href="./farmyshoot.html">Splatbarn</a>&nbsp;&middot; <a href="/play/farmyshoot/">play</a></li>
+      <li data-sitemap="farmy-uprising"><a href="./farmy-uprising.html">Hoofrise</a>&nbsp;&middot; <a href="/play/farmy-uprising/">play</a></li>
+      <li data-sitemap="farmy-evil-hills"><a href="./farmy-evil-hills.html">Evil Hills</a>&nbsp;&middot; <a href="/play/farmy-evil-hills/">play</a></li>
+      <li data-sitemap="farmykart"><a href="./farmykart.html">Kartzoom</a>&nbsp;&middot; <a href="/play/farmykart/">play</a></li>
+      <li data-sitemap="farmy-scrabble"><a href="./farmy-tiles.html">Letterloft</a>&nbsp;&middot; <a href="/play/farmy-tiles/">play</a></li>
+      <li data-sitemap="farmy-crosswords"><a href="./farmy-crosswords.html">Wordburrow</a>&nbsp;&middot; <a href="/play/farmy-crosswords/">play</a></li>
+      <li data-sitemap="farmy-chess"><a href="./farmy-chess.html">Rookwise</a>&nbsp;&middot; <a href="/play/farmy-chess/">play</a></li>
+      <li data-sitemap="farmy-checkers"><a href="./farmy-checkers.html">Jumpwise</a>&nbsp;&middot; <a href="/play/farmy-checkers/">play</a></li>
+      <li data-sitemap="farmy-ludo"><a href="./farmy-ludo.html">Pawnrush</a>&nbsp;&middot; <a href="/play/farmy-ludo/">play</a></li>
+      <li data-sitemap="minesweeper"><a href="./minesweeper.html">Sweepwise</a>&nbsp;&middot; <a href="/play/minesweeper/">play</a></li>
+      <li data-sitemap="gomoku"><a href="./gomoku.html">Gomowise</a>&nbsp;&middot; <a href="/play/gomoku/">play</a></li>
+      <li data-sitemap="word-chain"><a href="./word-chain.html">Relaywise</a>&nbsp;&middot; <a href="/play/word-chain/">play</a></li>
+      <li data-sitemap="truco"><a href="./truco.html">Trucowise</a>&nbsp;&middot; <a href="/play/truco/">play</a></li>
+      <li data-sitemap="buraco"><a href="./buraco.html">Buracowise</a>&nbsp;&middot; <a href="/play/buraco/">play</a></li>
+      <li data-sitemap="conga"><a href="./conga.html">Congawise</a>&nbsp;&middot; <a href="/play/conga/">play</a></li>
+      <li data-sitemap="koikoi"><a href="./koikoi.html">Hanawise</a>&nbsp;&middot; <a href="/play/koikoi/">play</a></li>
+      <li data-sitemap="shogi"><a href="./shogi.html">Shogiwise</a>&nbsp;&middot; <a href="/play/shogi/">play</a></li>
+      <li data-sitemap="xiangqi"><a href="./xiangqi.html">Xiangqiwise</a>&nbsp;&middot; <a href="/play/xiangqi/">play</a></li>
+      <li data-sitemap="go"><a href="./go.html">Weiqiwise</a>&nbsp;&middot; <a href="/play/go/">play</a></li>
+      <li data-sitemap="zelakas"><a href="./zelakas-in-space.html">Zelakas In Space</a>&nbsp;&middot; <a href="/play/zelakas/">play</a></li>
+      <li data-sitemap="2d-fighter-ex"><a href="./2d-fighter-ex.html">2D Fighter EX</a>&nbsp;&middot; <a href="/play/2d-fighter-ex/">play</a></li>
+      <li data-sitemap="farmy-moon-life"><a href="./farmy-moon-life.html">Moon Life</a>&nbsp;&middot; <a href="/play/farmy-moon-life/">play</a></li>
+      <li data-sitemap="silk-and-seam"><a href="./silk-and-seam.html">Silk & Seam</a>&nbsp;&middot; <a href="/play/silk-and-seam/">play</a></li>
+      <li data-sitemap="dachis"><a href="./dachis.html">Dachis</a>&nbsp;&middot; <a href="/play/dachis/">play</a></li>
+      <li data-sitemap="space-95"><a href="./space-95.html">Space 95</a>&nbsp;&middot; <a href="/play/space-95/">play</a></li>
+      <li data-sitemap="magic-mirror-moves"><a href="./magic-mirror-moves.html">Magic Mirror Moves</a>&nbsp;&middot; <a href="/play/magic-mirror-moves/">play</a></li>
+      <li data-sitemap="rex-rampage"><a href="./rex-rampage.html">Rex Rampage</a>&nbsp;&middot; <a href="/play/rex-rampage/">play</a></li>
+      <li data-sitemap="lamplighters"><a href="./lamplighters.html">Lamplighters</a>&nbsp;&middot; <a href="/play/lamplighters/">play</a></li>
+      <li data-sitemap="fossick"><a href="./fossick.html">Fossick</a>&nbsp;&middot; <a href="/play/fossick/">play</a></li>
+      <li data-sitemap="clashwell"><a href="./clashwell.html">Clashwell</a>&nbsp;&middot; <a href="/play/clashwell/">play</a></li>
+      <li data-sitemap="abc-jam"><a href="./abc-jam.html">ABC Jam</a>&nbsp;&middot; <a href="/play/abc-jam/">play</a></li>
+      <li data-sitemap="flipwake"><a href="./flipwake.html">Flipwake</a>&nbsp;&middot; <a href="/play/polarity-shmup/">play</a></li>
+      <li data-sitemap="tiny-throttle"><a href="./tiny-throttle.html">Tiny Throttle</a>&nbsp;&middot; <a href="/play/tiny-throttle/">play</a></li>
+      <li data-sitemap="glimmercoil"><a href="./glimmercoil.html">Glimmercoil</a>&nbsp;&middot; <a href="/play/glowtail/">play</a></li>
+      <li data-sitemap="ringtitans"><a href="./ringtitans.html">Ringtitans</a>&nbsp;&middot; <a href="/play/titan-bash/">play</a></li>
+      <li data-sitemap="glassbreak"><a href="./emberpane.html">Emberpane</a>&nbsp;&middot; <a href="/play/glassbreak/">play</a></li>
+      <li data-sitemap="mossbeard"><a href="./lullabough.html">Lullabough</a>&nbsp;&middot; <a href="/play/mossbeard/">play</a></li>
+      <li data-sitemap="scribble-slurp"><a href="./scribble-slurp.html">Scribble Slurp</a>&nbsp;&middot; <a href="/play/scribble-slurp/">play</a></li>
+      <li data-sitemap="emberrise"><a href="./emberrise.html">Emberrise</a>&nbsp;&middot; <a href="/play/emberrise/">play</a></li>
+      <li data-sitemap="sparkle-scrub"><a href="./sparkle-scrub.html">Sparkle Scrub</a>&nbsp;&middot; <a href="/play/sparkle-scrub/">play</a></li>
+      <li data-sitemap="antics"><a href="./antics.html">Antics</a>&nbsp;&middot; <a href="/play/antics/">play</a></li>
+      <li data-sitemap="farmy-five"><a href="./farmy-five.html">Guesswise</a>&nbsp;&middot; <a href="/play/guesswise/">play</a></li>
+      <li data-sitemap="farmy-hive"><a href="./farmy-hive.html">Combword</a>&nbsp;&middot; <a href="/play/combword/">play</a></li>
+      <li data-sitemap="farmy-herds"><a href="./farmy-herds.html">Groupseek</a>&nbsp;&middot; <a href="/play/groupseek/">play</a></li>
+      <li data-sitemap="farmy-furrows"><a href="./farmy-furrows.html">Gridseek</a>&nbsp;&middot; <a href="/play/gridseek/">play</a></li>
     </ul>
   </nav>
 
@@ -1729,8 +1763,8 @@
     
   </footer>
 
-  <script type="module" src="./assets/site.js?v=6260e90d-20261224T073138Z"></script>
-  <script type="module" src="./assets/portal.js?v=6260e90d-20261224T073138Z"></script>
+  <script type="module" src="./assets/site.js?v=ae2e43cf-20261224T153406Z"></script>
+  <script type="module" src="./assets/portal.js?v=ae2e43cf-20261224T153406Z"></script>
 
   
 
@@ -1782,6 +1816,6 @@ var langs=navigator.languages||[navigator.language||''];var code=null;
 for(var i=0;i<langs.length&&!code;i++){var p=String(langs[i]).toLowerCase().split('-')[0];if(p==='en')break;if(p==='fil')p='tl';if(p==='in')p='id';if(p==='zh')p=/hant|-(tw|hk|mo)(-|$)/.test(String(langs[i]).toLowerCase())?'zh-hant':'zh-hans';if(T[p])code=p;}
 if(!code)return;location.replace(T[code].href+location.search+location.hash);}catch(e){}})();
 </script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=6260e90d-20261224T073138Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=ae2e43cf-20261224T153406Z"></script>
 </body>
 </html>

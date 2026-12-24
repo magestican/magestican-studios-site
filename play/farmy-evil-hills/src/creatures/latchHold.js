@@ -11,32 +11,16 @@
 
 
 
+import { CHICKEN_H } from '../constants.js';
 
 
 
 
-import { COW_HOLD } from '../../../../web-engine/horror/anim/cowHoldTrack.js';
-import { STRUGGLE_TRACK } from '../../../../web-engine/horror/anim/struggleTrack.js';
-import { XANDER_RIG } from '../../../../web-engine/horror/xanderRig.js';
-import { XANDER_H, CHICKEN_H } from '../constants.js';
 
-const F = STRUGGLE_TRACK.frames;
-const mean = (get) => F.reduce((s, f) => s + get(f), 0) / F.length;
-const LEAN = mean((f) => f.lean);
-const HAND_FWD = mean((f) => (f.hands[0][0] + f.hands[1][0]) / 2);
-const HAND_UP = mean((f) => (f.hands[0][1] + f.hands[1][1]) / 2);
+export const FIST = Object.freeze({ up: 1.18, fwd: 0.43 });
 
 
-export const FIST = Object.freeze({
-  up: (HAND_UP * Math.cos(LEAN) - HAND_FWD * Math.sin(LEAN)) * XANDER_H,
-  fwd: (HAND_FWD * Math.cos(LEAN) + HAND_UP * Math.sin(LEAN)) * XANDER_H,
-});
-
-
-export const KNEE_UP = (XANDER_RIG.shin + 0.025) * XANDER_H;
-
-
-export const BELLY_FWD = 0.069 * XANDER_H + FIST.up * Math.sin(LEAN);
+export const heldLow = (kind, heightScale = 1) => kind !== 'cow' && heightScale < 1;
 
 
 
@@ -86,12 +70,7 @@ export function faceHim(hyaw) {
 
 
 
-
-
-
-
-
-export const HOLD_TURN = Math.PI;
+export const HOLD_TURN = 0;
 
 
 
@@ -104,48 +83,98 @@ export const thrashTwist = (now) => Math.sin(now * 9.5) * THRASH;
 export const holdTwist = (kind, now) => (kind === 'cow' ? 0 : thrashTwist(now));
 
 
-export const CHICKEN_BOB = 0.05;
-
-
-export const STAND_GRIP = Object.freeze({ porker: 0.60, cow: COW_HOLD.grip });
 
 
 
 
 
 
+export const STAND_GRIP = Object.freeze({ porker: 1.02, cow: 0.95 });
 
 
-export function latchHold(kind, heightScale = 1, now = 0, shape = null) {
-  const wob = Math.abs(Math.sin(now * 11));
-  if (kind === 'chicken' && heightScale >= 1) {
-    
-    const near = shape && shape.near !== null && shape.near !== undefined ? shape.near : CHICKEN_BODY.near;
-    let grip = FIST.fwd - 0.08 + near;
-    if (shape && shape.nearHigh !== null && shape.nearHigh !== undefined) {
-      grip = Math.max(grip, BELLY_FWD + 0.03 + shape.nearHigh);
-    }
-    const y = FIST.up - CHICKEN_BODY.mid - CHICKEN_BOB / 2 + CHICKEN_BOB * wob;
-    return { grip, y };
+
+
+
+
+
+export const BOOT = Object.freeze({ grip: 1.44, side: 0.13, drop: 0.12 });
+
+
+export const BLOWS = Object.freeze([13 / 40, 32 / 40]);
+
+
+
+
+
+
+
+
+
+export const HEN = Object.freeze({
+  shin: Object.freeze([0.52, 0.11]), turn: -1.2, thrash: 0.35,
+  flat: Object.freeze({ bite: 0.37, tip: 0 }),
+  up: Object.freeze([Object.freeze({ bite: 0.455, tip: 0.95 }), Object.freeze({ bite: 0.44, tip: 1.15 })]),
+});
+
+export const beakAt = (tip) => [0.115 + 0.31 * Math.cos(tip - 0.45), 0.16 - 0.31 * Math.sin(tip - 0.45)];
+
+
+export function henClimb(phase) {
+  const p = ((phase % 1) + 1) % 1;
+  const next = p <= BLOWS[0] || p > BLOWS[1] ? 0 : 1;
+  const since = (p - BLOWS[1 - next] + 1) % 1;
+  const all = (BLOWS[next] - BLOWS[1 - next] + 1) % 1;
+  const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
+  
+  if (since < 2 / 40) return { next: 1 - next, k: 1 - since / (2 / 40) };
+  return { next, k: ease((since - 6 / 40) / (all - 7 / 40)) };
+}
+
+function henOnBoot(now, phase) {
+  const { next, k } = phase === null ? { next: 0, k: 0 } : henClimb(phase);
+  const at = (n) => HEN.flat[n] + (HEN.up[next][n] - HEN.flat[n]) * k;
+  const tip = at('tip');
+  const [out, up] = beakAt(tip);
+  const turn = HEN.turn + thrashTwist(now) * HEN.thrash;
+  return { grip: HEN.shin[0] + out * Math.cos(turn), side: HEN.shin[1] + out * Math.sin(turn), y: at('bite') - up, turn, tip };
+}
+
+
+export const FIST_IN = 0.08;
+
+
+
+
+
+
+
+
+
+
+
+export function latchHold(kind, heightScale = 1, now = 0, shape = null, palms = null, phase = null) {
+  if (kind === 'chicken' && !heldLow(kind, heightScale)) {
+    const at = palms ? [0, 1, 2].map((k) => (palms[0][k] + palms[1][k]) / 2) : [FIST.fwd, 0, FIST.up];
+    return { grip: at[0] - FIST_IN + (shape?.near ?? CHICKEN_BODY.near), y: at[2] - CHICKEN_BODY.mid, side: at[1] };
   }
   
   
   
   
-  if (kind === 'cow') return { grip: STAND_GRIP.cow, y: 0 };
-  if (kind !== 'chicken') return { grip: heightScale < 1 ? 0.72 : (STAND_GRIP[kind] ?? 0.72), y: 0 };
-  return { grip: 0.42, y: 0.28 * heightScale * (0.6 + 0.4 * wob) };
+  if (kind === 'cow') return { grip: STAND_GRIP.cow, y: 0, side: 0 };
+  if (kind === 'porker' && heightScale < 1) return { grip: BOOT.grip, y: -BOOT.drop, side: BOOT.side };
+  if (kind !== 'chicken') return { grip: STAND_GRIP[kind] ?? 0.72, y: 0, side: 0 };
+  return henOnBoot(now, phase);
+}
+
+
+export function fistsWorld(him, { grip, side }) {
+  const s = Math.sin(him.yaw); const c = Math.cos(him.yaw);
+  return { x: him.x - s * grip + c * side, z: him.z + c * grip + s * side };
 }
 
 
 
 
 
-
-
-
-
-export function holdSideShift(handsSide, roll = 0) {
-  const side = handsSide ? ((handsSide[0] || 0) + (handsSide[1] || 0)) / 2 : 0;
-  return side * XANDER_H - FIST.up * Math.sin(roll || 0);
-}
+export const flungAway = (yaw) => ({ x: -Math.sin(yaw), z: Math.cos(yaw) });

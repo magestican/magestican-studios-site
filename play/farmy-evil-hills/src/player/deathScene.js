@@ -67,12 +67,15 @@ export function clearRun(p, yaw, far, move) {
 
 
 
-export function startDeath(p, height, move, view = null) {
+
+
+export function startDeath(p, height, move, view = null, holder = null) {
   const need = DEATH_REACH * height;
   const vl = view ? Math.hypot(view.x, view.z) : 0;
   const along = (turn) => (vl > 1e-6
     ? Math.abs((-Math.sin(p.yaw + turn) * view.x + Math.cos(p.yaw + turn) * view.z) / vl) : 0);
-  const cost = (turn) => Math.abs(turn) * 0.25 + Math.max(0, along(turn) - 0.7) * 3;
+  const onIt = (turn) => (holder ? Math.max(0, holder.r - gapTo(holder, bodyLine(p, p.yaw + turn, height))) : 0);
+  const cost = (turn) => Math.abs(turn) * 0.25 + Math.max(0, along(turn) - 0.7) * 3 + onIt(turn) * 2;
   return { yaw0: p.yaw, turn: deathTurn((turn) => clearRun(p, p.yaw + turn, need, move), need, cost) };
 }
 
@@ -114,6 +117,19 @@ export function gapTo(q, line) {
   return Math.hypot(q.x - a.x - lx * t, q.z - a.z - lz * t) - (t > ARMS_FROM ? ARMS_HALF : TRUNK_HALF);
 }
 
+
+const MAN_CLEAR = 0.7;
+
+
+
+
+export const LET_GO_MPS = 2.2;
+export function letFall(fall, dt) {
+  if (fall.y <= 0) return { y: 0, v: 0, away: 0 };
+  const v = fall.v + 7 * dt;
+  return { y: Math.max(0, fall.y - v * dt), v, away: LET_GO_MPS * dt };
+}
+
 const SPOT_FAR = 3.6;
 const SPOT_STEP = 0.2;
 
@@ -126,9 +142,11 @@ const SPOT_STEP = 0.2;
 
 
 
-export function clearSpot(b, kind, line, move, taken = [], face = null) {
+
+export function clearSpot(b, kind, line, move, taken = [], face = null, man = null) {
   const need = reachOf(kind);
   const start = gapTo(b, line);
+  const standing = (q) => (man ? Math.max(0, MAN_CLEAR - Math.hypot(q.x - man.x, q.z - man.z)) : 0);
   const mid = { x: (line[0].x + line[1].x) / 2, z: (line[0].z + line[1].z) / 2 };
   const cost = (q, far, over) => {
     let c = far * 0.4 + Math.max(0, need - gapTo(q, line)) * 6 + over * 2;
@@ -144,12 +162,14 @@ export function clearSpot(b, kind, line, move, taken = [], face = null) {
     const dz = Math.cos((deg * Math.PI) / 180) * SPOT_STEP;
     let at = { x: b.x, z: b.z };
     let over = 0;
+    let through = 0;
     for (let d = SPOT_STEP; d <= SPOT_FAR + 1e-9; d += SPOT_STEP) {
       const n = move(at, dx, dz);
       if (Math.hypot(n.x - at.x - dx, n.z - at.z - dz) > 1e-6) break;
       at = { x: n.x, z: n.z };
       over = Math.max(over, Math.min(0.4, start) - gapTo(at, line));
-      const c = cost(at, d, over);
+      through = Math.max(through, standing(at) - standing(b));
+      const c = cost(at, d, over) + through * 20;
       if (c < low - 1e-9) { low = c; best = at; }
     }
   }

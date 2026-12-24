@@ -7,9 +7,9 @@
 
 import * as THREE from 'three';
 import { bindSkeleton, jointsOf, anklesOf, solveBody, drawBody, gripBody, palmOf, carriedBy, BONE } from '../../../../web-engine/horror/xanderSkeleton.js';
-import { emptyPose, openClip, sampleShot } from '../../../../web-engine/horror/xanderPose.js';
+import { emptyPose, openClip, sampleShot, sampleClip } from '../../../../web-engine/horror/xanderPose.js';
 import { createMover } from '../../../../web-engine/horror/xanderMover.js';
-import { MOVES, REST } from '../../../../web-engine/horror/anim/xanderMoves.js';
+import { MOVES, HELD, STRUCK, REST } from '../../../../web-engine/horror/anim/xanderMoves.js';
 import { FILM_CLIPS } from '../../../../web-engine/horror/anim/xanderFilm.js';
 import { humanise, XANDER_SPANS } from '../../../../web-engine/horror/xanderRig.js';
 import { solve } from '../../../../web-engine/ps1/animeRig.mjs';
@@ -20,6 +20,8 @@ export const LIVE_CLIPS = Object.freeze(new Set(['idle', 'walk', 'walkaim', 'spr
 export const FADE = 0.14;
 
 export const FILM_FADE = 0.34;
+
+export const RISE_FADE = 0.3;
 
 export const bindPose = () => ({ ...standPose(0), twist: 0 });
 
@@ -48,12 +50,38 @@ export function createLiveBody(bake, headMid) {
   const from = { pos: posA.array.slice(), nor: norA.array.slice(), at: new THREE.Vector3().copy(headMid), turn: new THREE.Quaternion() };
   const head = { at: new THREE.Vector3().copy(headMid), turn: new THREE.Quaternion() };
   const mid = [headMid.x, headMid.y, headMid.z];
-  let source = null; let shown = null; let span = FADE; let fade = FADE; let share = 1;
+  let source = null; let shown = null; let span = FADE; let fade = FADE; let share = 1; let fought = false;
   const film = Object.fromEntries(Object.entries(FILM_CLIPS).map(([k, v]) => [k, openClip(v)])); const acted = emptyPose(); let left = null;
 
+  const opened = (set) => Object.fromEntries(Object.entries(set).map(([k, v]) => [k, openClip(v)]));
+  const held = opened(HELD); const struck = opened(STRUCK);
+  
+  const fight = (phase, name = 'off') => { solveBody(S, sampleClip(held[name], phase, acted)); gripBody(S, GRIP.held); };
+  
+  const hit = (seconds, name) => { solveBody(S, sampleShot(struck[name], seconds, acted)); gripBody(S, GRIP.held); };
+  
+  const owned = (dt) => {
+    shown = null; left = null;
+    drawBody(S, posA.array, norA.array); headOf(head.at, head.turn);
+    blend(dt); upload();
+    const palms = [palmOf(S, 0), palmOf(S, 1)];
+    return {
+      hand: palms[TOOL_HAND], palms, aim: 0, events: [], down: [true, true],
+      feet: [0, 1].map((i) => { const a = S.place[BONE.foot0 + i]; return [a[0], a[1], Math.max(0, a[2] - J.ankle[i][2])]; }),
+    };
+  };
+  
+  const frameNow = () => {
+    const g = geo.clone();
+    drawBody(S, g.attributes.position.array, g.attributes.normal.array);
+    const at = new THREE.Vector3(); const turn = new THREE.Quaternion(); headOf(at, turn);
+    g.userData = { ...geo.userData, hold: { head: { at, turn }, palms: [palmOf(S, 0), palmOf(S, 1)] } };
+    return g;
+  };
+  const headOf = (at, turn) => { at.fromArray(carriedBy(S, BONE.head, mid)); turn.fromArray(S.turn[BONE.head]); };
   const change = (to, over = FADE) => {
     if (source === to) return;
-    span = over; fade = span;
+    span = over; fade = span; fought = /^(hold|strike) /.test(source || '');
     if (source !== null) {
       from.pos.set(posA.array); from.nor.set(norA.array); from.at.copy(head.at); from.turn.copy(head.turn); fade = 0;
     }
@@ -72,11 +100,13 @@ export function createLiveBody(bake, headMid) {
     geo, head, mover, S,
     
     get share() { return share; },
+    
+    get letting() { return fought && share < 1; },
     get live() { return source === 'live'; },
     
     move(dt, o) {
       if (source !== 'live') mover.reset();
-      change('live', left ? FILM_FADE : FADE); shown = null;
+      change('live', left ? FILM_FADE : source === 'hold boot' ? RISE_FADE : FADE); shown = null;
       const m = mover.update(dt, left ? { ...o, from: left } : o); left = null;
       solveBody(S, m.pose, { ankles: m.ankles, footTurn: m.footTurn, look: o.look || 0, kick: o.kick || 0 });
       gripBody(S, GRIP.slack + (GRIP.held - GRIP.slack) * m.aim);
@@ -101,6 +131,20 @@ export function createLiveBody(bake, headMid) {
       blend(dt); upload();
       return [palmOf(S, 0), palmOf(S, 1)];
     },
+    
+
+
+
+
+    hold(dt, phase, name = 'off') { change(`hold ${name}`); fight(phase, name); return owned(dt); },
+    
+    strike(dt, seconds, name = 'kick') { change(`strike ${name}`); hit(seconds, name); return owned(dt); },
+    
+    holdSeconds: (name) => held[name].seconds,
+    strikeSeconds: (name) => struck[name].seconds,
+    
+    holdFrame(phase, name) { fight(phase, name); return frameNow(); },
+    strikeFrame(seconds, name = 'kick') { hit(seconds, name); return frameNow(); },
     
     cut() { source = null; left = null; fade = span; mover.reset(); },
     

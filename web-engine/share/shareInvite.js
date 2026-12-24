@@ -73,6 +73,9 @@ export function myLevel(storage = globalThis.localStorage) {
 }
 
 
+const saying = new WeakMap();
+
+
 
 
 
@@ -81,9 +84,13 @@ export function announceShare(result, { button = null, field = null, doc = globa
   try {
     const via = result?.via;
     if (via === 'clipboard' && button) {
-      const before = idle ?? button.textContent;
+      
+      const now = saying.get(button);
+      clearTimeout(now?.timer);
+      const before = idle ?? now?.before ?? button.textContent;
       button.textContent = t('Link copied');
-      setTimeout(() => { button.textContent = before; }, ms);
+      const timer = setTimeout(() => { button.textContent = before; saying.delete(button); }, ms);
+      saying.set(button, { before, timer });
     } else if (via === 'manual') {
       let input = field;
       if (!input && doc?.createElement && button?.parentNode) {

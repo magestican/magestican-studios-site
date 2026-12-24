@@ -35,16 +35,9 @@ export const hud = {
   
   msgIs(text) { return $('msg').textContent === text; },
   
-  
-  
-  lore(ch) {
-    const el = $('lore');
-    if (!el) return;
-    if (!ch) { el.style.display = 'none'; return; }
-    $('loreTag').textContent = 'STATION ARCHIVE - RECOVERED DOCUMENT';
-    $('loreTitle').textContent = ch.title;
-    $('loreBody').textContent = ch.text;
-    el.style.display = 'block';
+  readable(on) {
+    document.body.classList.toggle('canRead', !!on);
+    const use = $('useBtn'); if (use) use.textContent = on ? 'READ' : 'USE';
   },
   dead() {
     $('overTitle').textContent = 'THE LIVESTOCK HAD OPINIONS';

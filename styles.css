@@ -142,6 +142,10 @@ h1, h2, h3, h4 {
 :root:lang(ja) :is(h1, h2, h3, h4, .cta, .support-link) { word-break: auto-phrase; }
 :root:lang(ko) :is(h1, h2, h3, h4, .cta, .support-link) { word-break: keep-all; overflow-wrap: anywhere; }
 
+
+:root:is(:lang(ja), :lang(ko)) :is(.t-genre, li[data-sitemap]) { word-break: keep-all; overflow-wrap: anywhere; }
+li[data-sitemap] > a + a { white-space: nowrap; }
+
 p { text-wrap: pretty; }
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }

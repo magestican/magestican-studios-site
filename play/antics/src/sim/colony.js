@@ -1,0 +1,443 @@
+
+
+
+
+
+
+import { along, buildHome, linkTo, onFloor, openPlaces, queenAt, WALK_Z } from './home.js';
+import { BUSH, DIG, LEAFCUTTER, LEAVES, LEAVES_PER_COLUMN, WASTE_ROOM_AT } from './species.js';
+import { clamp, emit, overFloor, rand, sendTo, stroll, TAU } from './moves.js';
+import { atFace, bite, digAway, digNext, followFace, hire, planDig } from './digging.js';
+import { acting, answer, arrived, busyAtHome, calmDown, dump, knock, layDown, meet, runDown } from './social.js';
+import { aGarden, doorRooms, FIRST, gardenRooms, gardensBy, spotIn, wasteRooms } from './places.js';
+import { dismount, errand, FOOT, grown, herLeaf, inArena, leafHeight, outOfDoors, paceOf, roomInCrew, scentMap } from './ground.js';
+import { lookRound, overlap, SPACE } from './steer.js';
+import { character, pack, unpack } from './who.js';
+export { queenAt, rand };
+export { leafHeight, ON_LEAF, scentAt } from './ground.js';
+export { SPACE } from './steer.js';
+
+export const STEP = 1 / 20;
+export const MAX_AWAY = 14 * 86400;
+
+export function createColony(seed = 1, species = LEAFCUTTER) {
+  const c = {
+    v: 2, species, rng: seed >>> 0 || 1, t: 0,
+    garden: species.start.garden, store: 0, water: 1, waste: 0,
+    modules: [[0, 0]], rooms: species.start.rooms.map((k) => `0.0${k}`), dig: null, ways: [], dugWays: 0, wayIn: 15, heaps: {},
+    brood: [], layIn: species.lay.first, refused: [],
+    leaves: [], scraps: [], nextId: 1, bushIn: BUSH.first,
+    ants: [], events: [], delivered: 0,
+  };
+  settleIn(c);
+  for (const caste of ['minim', 'media']) for (let i = 0; i < species.start[caste]; i++) addAnt(c, caste);
+  settle(c); 
+  return c;
+}
+
+function settleIn(c) {
+  const old = c.home, scent = c.scent;
+  c.home = buildHome(c.modules, c.ways);
+  for (const m of c.home.mouths) m.heap = c.heaps[m.id] ?? DIG.heap;
+  c.scent = scentMap(c.home);
+  if (!old || !scent) return;
+  const w = c.home.x1 - c.home.x0, was = old.x1 - old.x0, GH = scent.length / was;
+  for (let j = 0; j < GH; j++) for (let i = 0; i < was; i++) c.scent[j * w + i + old.x0 - c.home.x0] = scent[j * was + i];
+}
+
+export const takeEvents = (c) => c.events.splice(0);
+
+export const hasWaste = (c) => wasteRooms(c).length > 0;
+function caps(c) { 
+  const h = c.home;
+  if (h.caps?.n !== c.rooms.length || h.caps.family !== c.species.family) {
+    const rooms = gardenRooms(c), { family } = c.species, sum = (f) => rooms.reduce((s, r, i) => s + f(r, i), 0);
+    h.caps = { n: c.rooms.length, family, garden: sum((r) => r.cap), floors: sum((r) => r.ants), ants: sum((r, i) => (i < family.full ? r.ants : Math.min(r.ants, family.more))) };
+  }
+  return h.caps;
+}
+export const gardenCap = (c) => caps(c).garden;
+export const antCap = (c) => caps(c).ants;
+export const count = (c, caste) => c.ants.reduce((n, a) => n + (a.caste === caste), 0);
+
+export function roomFill(c, id) {
+  let left = c.garden;
+  for (const r of gardenRooms(c)) {
+    if (r.id === id) return clamp(left / r.cap, 0, 1);
+    left = Math.max(0, left - r.cap);
+  }
+  return 0;
+}
+
+export const comfort = (c) => (c.water < 0.3 ? 0.4 + 2 * c.water : 1) * (c.waste > 20 ? 0.6 : 1);
+
+
+export const wantsModule = (c) => c.home.rooms.every((r) => r.kind !== 'garden' || c.rooms.includes(r.id) || c.dig?.id === r.id);
+
+export function addModule(c, col, row) {
+  if (!openPlaces(c.modules).some(([a, b]) => a === col && b === row)) return false;
+  c.modules.push([col, row]);
+  settleIn(c); 
+  emit(c, 'module', { col, row });
+  return true;
+}
+
+
+function settle(c) {
+  calmDown(c);
+  const door = doorRooms(c), free = gardenRooms(c).map((r) => ({ r, n: r.ants, near: door.includes(r) ? 0.35 : 0 }));
+  const room = (f, a) => f.n / f.r.ants + (a.caste === 'media' ? f.near : 0);
+  for (const a of c.ants) {
+    if (a.zone === 'nest') Object.assign(a, { digs: false, load: null });
+    if (a.zone !== 'nest' || a.carry) continue;
+    const f = free.reduce((p, q) => (room(q, a) > room(p, a) ? q : p));
+    f.n--;
+    Object.assign(a, { room: f.r.id, ...spotIn(c, f.r), y: f.r.y, nx: 0, ny: 1, h: rand(c) * TAU, state: 'rest', wait: rand(c) * 8, path: null, goal: null });
+  }
+  for (let i = 0; i < 40; i++) crowd(c, 0);
+}
+
+function addAnt(c, caste, id = c.nextId++, who = null) {
+  const r = c.home.rooms[0];
+  const a = {
+    id, caste, zone: 'nest', room: r.id, state: 'rest', wait: rand(c) * 8,
+    ...spotIn(c, r), y: r.y, nx: 0, ny: 1, h: rand(c) * TAU,
+    path: null, goal: null, s: 0, jam: 0, leaf: 0, carry: null, rider: 0, why: null, knows: 0, been: 0,
+    who: who ? unpack(who, id, caste) : character(id, caste),
+  };
+  c.ants.push(a);
+  return a;
+}
+
+
+
+export function giveLeaf(c, kind, x, y) {
+  if (!LEAVES[kind]) throw new Error(`unknown leaf ${kind}`);
+  if (c.leaves.length >= c.home.mouths.length * LEAVES_PER_COLUMN) return null;
+  const p = freeSpot(c, x, y);
+  if (!p) return null;
+  const leaf = { id: c.nextId++, kind, x: p.x, y: p.y, h: rand(c) * TAU, left: LEAVES[kind].pieces };
+  c.leaves.push(leaf);
+  emit(c, 'leaf', { id: leaf.id });
+  return leaf;
+}
+export function mist(c) { c.water = 1; emit(c, 'mist'); }
+export function tidy(c) { c.waste = 0; emit(c, 'tidy'); }
+
+export const tap = (c, zone, x, y) => knock(c, zone, x, y, 3);
+
+
+function freeSpot(c, x, y) {
+  const { home } = c, lo = home.x0 + 2.5, hi = home.x1 - 2.5;
+  x = clamp(x, lo, hi); y = clamp(y, -1.6, 2.2);
+  const blocked = [...home.stones, ...home.mouths.map((m) => ({ ...m.hole, r: 3.4 }))];
+  const free = (q) => q >= lo && q <= hi && blocked.every((s) => Math.hypot(q - s.x, y - s.y) > s.r + 0.8) && c.leaves.every((l) => Math.abs(l.x - q) > 3.6);
+  for (let d = 0; d < home.x1 - home.x0; d += 0.5) for (const q of [x + d, x - d]) if (free(q)) return { x: q, y };
+  return null;
+}
+
+
+
+
+export function layWait(c) {
+  const { first, from, double, slow } = c.species.lay, n = c.ants.length + c.brood.length;
+  return Math.min(slow * (n / 60) ** 3, first * 2 ** Math.max(0, (n - from) / double));
+}
+
+function household(c, dt, away) {
+  const sp = c.species, ok = comfort(c);
+  c.water = Math.max(0, c.water - dt / (36 * 3600));
+  c.waste = Math.max(0, c.waste - dt * 0.0004);
+
+  const planted = Math.min(c.store, count(c, 'minim') * sp.gardenPerGardener * ok * dt, Math.max(0, gardenCap(c) - c.garden));
+  if (planted > 0) {
+    c.store -= planted; c.garden += planted;
+    c.waste = Math.min(60, c.waste + planted * sp.wastePerPiece);
+  }
+  c.garden = Math.max(Math.min(c.garden, 6), c.garden - c.ants.length * sp.upkeep * dt); 
+
+  c.layIn -= dt * ok;
+  if (c.layIn <= 0) {
+    const wait = c.layIn = layWait(c);
+    
+    if (c.ants.length + c.brood.length < antCap(c) && c.garden >= 6 + sp.larvaCost) {
+      c.garden -= sp.larvaCost;
+      c.brood.push({ id: c.nextId++, age: 0, span: clamp(wait * sp.broodSpan.waits, sp.broodSpan.min, sp.broodSpan.max) });
+      emit(c, 'egg');
+    }
+  }
+  for (const b of c.brood) b.age += (dt * ok) / b.span; 
+  for (let i = c.brood.length - 1; i >= 0; i--) {
+    if (c.brood[i].age < 1) continue;
+    c.brood.splice(i, 1);
+    const caste = nextCaste(c), first = !count(c, caste);
+    addAnt(c, caste);
+    emit(c, 'hatch', { caste, first });
+  }
+
+  planDig(c, c.dig?.job === 'room' ? null : nextRoom(c), dt * ok);
+  if (away) digAway(c, dt * ok);
+
+  
+  if ((c.bushIn -= dt) <= 0) {
+    c.bushIn = BUSH.every;
+    if (c.leaves.length < 2) giveLeaf(c, 'bramble', BUSH.x + 3 + rand(c) * 3, rand(c) * 2);
+  }
+}
+
+
+function nextRoom(c) {
+  const n = c.ants.length + c.brood.length, { ants, floors } = caps(c);
+  const crowded = n >= (c.ants.length > ants ? floors : ants) * DIG.crowded && c.garden >= gardenCap(c) * DIG.garden;
+  if (!crowded && c.ants.length < WASTE_ROOM_AT * (1 + 5 * wasteRooms(c).length)) return null;
+  const near = c.home.rooms.filter((r) => !c.rooms.includes(r.id) && linkTo(c.home, r.id, c.rooms));
+  const waste = near.find((r) => r.kind === 'waste');
+  if (waste && c.ants.length >= WASTE_ROOM_AT * (1 + 5 * wasteRooms(c).length)) return waste;
+  return crowded ? near.find((r) => r.kind === 'garden') : null;
+}
+
+function nextCaste(c) { 
+  const share = c.species.hatch.filter((h) => c.ants.length >= h.from).pop();
+  let best = 'minim', gap = -Infinity;
+  for (const k of Object.keys(c.species.castes)) {
+    const g = share[k] * (c.ants.length + 1) - count(c, k);
+    if (share[k] > 0 && g > gap) { gap = g; best = k; }
+  }
+  return best;
+}
+
+function bank(c, kind) {
+  const like = LEAVES[kind].like;
+  c.delivered++;
+  c.store += like;
+  if (like) { const wait = layWait(c); if (c.layIn > wait / 2) c.layIn -= wait * c.species.hurry; }
+  else if (!c.refused.includes(kind)) { c.refused.push(kind); emit(c, 'refused', { kind }); }
+}
+
+
+
+export function step(c, dt = STEP) {
+  c.t += dt;
+  household(c, dt);
+  if ((c.hireIn = (c.hireIn ?? 0) - dt) <= 0) { c.hireIn = 1; hire(c); }
+  const fade = Math.exp(-dt / 45);
+  for (let i = 0; i < c.scent.length; i++) c.scent[i] *= fade;
+  runDown(c, dt);
+  for (const [a, b] of crowd(c, dt)) meet(c, a, b);
+  for (const a of c.ants) WHERE[a.zone](c, a, dt);
+  c.leaves = c.leaves.filter((l) => l.left > 0 || c.ants.some((a) => a.leaf === l.id));
+}
+
+
+export function catchUp(c, seconds, { more = false } = {}) { 
+  const away = clamp(Number(seconds) || 0, 0, MAX_AWAY), before = { ants: c.ants.length, rooms: c.rooms.length };
+  const dt = 10;
+  let owed = 0;
+  for (let t = 0; t < away; t += dt) {
+    c.t += dt;
+    household(c, dt, true);
+    owed += (count(c, 'media') * dt) / c.species.tripSeconds;
+    while (owed >= 1) {
+      owed -= 1;
+      const l = c.leaves.find((x) => x.left > 0 && !c.refused.includes(x.kind));
+      if (!l || c.store > 40) { owed = 0; break; }
+      l.left--;
+      bank(c, l.kind);
+      if (l.left <= 0 && !c.ants.some((a) => a.leaf === l.id)) c.leaves.splice(c.leaves.indexOf(l), 1);
+    }
+  }
+  c.scent.fill(0);
+  if (!more) settle(c);
+  c.events.length = 0;
+  return { ants: c.ants.length - before.ants, rooms: c.rooms.length - before.rooms };
+}
+
+
+
+const LANES = [1.15, 2.9]; 
+const laneOf = (a, way) => way * LANES[a.id % 2];
+
+
+function held(a, dt) {
+  if (!a.block) { a.jam = Math.max(0, a.jam - dt); return false; }
+  a.jam += dt;
+  if (a.jam > 4) a.jam = 0;
+  return a.jam < 2.2;
+}
+
+function inNest(c, a, dt) {
+  if (a.startle > 0) { a.startle -= dt; a.act = null; return; }
+  if (acting(c, a, dt)) return;
+  const speed = paceOf(c, a) * (a.carry ? c.species.ladenDown : 1);
+  if (a.state === 'bite') {
+    bite(c, a, dt, comfort(c));
+    moveAlong(a, Math.min(a.path.len, a.s + (a.state === 'bite' ? speed * 0.5 * dt : 0)), dt);
+    return;
+  }
+  if (a.state === 'walk') {
+    if (a.goal === 'face' && a.onPath) followFace(c, a);
+    if (held(a, dt)) return;
+    const p = a.path.pts;
+    if (!a.onPath) { 
+      if (overFloor(a, p[0].x, laneOf(a, p[0].way), speed * dt)) a.onPath = true;
+      return;
+    }
+    moveAlong(a, Math.min(a.path.len, a.s + speed * dt), dt);
+    if (a.s >= a.path.len) arrive(c, a, dt);
+    return;
+  }
+  if ((a.wait -= dt) > 0) {
+    if (a.state === 'stroll' && !held(a, dt) && (overFloor(a, a.gx, a.gz, speed * (a.plan?.kind === 'tell' ? 1 : a.plan ? 0.7 : 0.35) * dt) || (a.bump && ((a.jam += 3 * dt) > 4 || Math.hypot(a.gx - a.x, a.gz - a.z) < 1.5)))) { 
+      a.state = 'work'; if (a.plan) arrived(c, a); }
+    return;
+  }
+  decide(c, a);
+}
+
+function moveAlong(a, s, dt) {
+  const q = along(a.path, s, a.hint), lane = laneOf(a, q.way) * (q.y > -2.5 ? 0.55 : 1); 
+  Object.assign(a, { s, hint: q.i, x: q.x, y: q.y, nx: q.nx, ny: q.ny, tx: q.tx, ty: q.ty, h: q.tx >= 0 ? 0 : Math.PI });
+  a.z += clamp(lane - a.z, -1.2 * dt, 1.2 * dt);
+}
+
+function elsewhere(c, a) {
+  const trail = trailDoor(c);
+  const { likes } = a.who, dens = c.ways.filter((w) => w.open && !w.to).map((w) => w.id);
+  const to = likes === 'dig' && dens.length ? dens : likes === 'clean' && wasteRooms(c).length ? wasteRooms(c) : a.caste === 'media' ? [aGarden(c, trail ? gardensBy(c, trail) : doorRooms(c)).id] : [aGarden(c).id, ...dens];
+  return to[Math.floor(rand(c) * to.length)];
+}
+
+const trailDoor = (c) => c.home.mouths.find((m) => m.id === c.trail) ?? null;
+
+const farFromLeaf = (c, a) => { const m = a.caste === 'media' && grown(c) && c.leaves.length ? trailDoor(c) : null; return !!m && !gardensBy(c, m).some((r) => r.id === a.room); };
+function decide(c, a) {
+  if (a.digs) { digNext(c, a); return; }
+  a.plan = null; a.load = null;
+  if (a.call && answer(c, a)) return;
+  if (busyAtHome(c, a, true) || errand(c, a)) return;
+  if (busyAtHome(c, a)) return;
+  const room = c.home.room(a.room), here = c.ants.reduce((n, o) => n + (o.zone === 'nest' && o.room === a.room && !o.path), 0);
+  if (here > (room.ants || 4) * 0.8 && rand(c) < 0.5) { 
+    const r = aGarden(c);
+    if (r.id !== a.room) return sendTo(c, a, r.id);
+  }
+  if (rand(c) < (farFromLeaf(c, a) ? 0.6 : 0.12)) { 
+    const id = elsewhere(c, a);
+    if (id && id !== a.room) return sendTo(c, a, id);
+  }
+  const p = spotIn(c, room);
+  stroll(a, p.x, p.z, (3 + rand(c) * 7) * a.who.patience);
+}
+
+function arrive(c, a, dt) {
+  const goal = a.goal, m = c.home.mouths.find((q) => q.id === goal);
+  if (m) { outOfDoors(c, a, m, dt); return; }
+  if (goal === 'face') { atFace(c, a); return; }
+  a.path = null; a.goal = null;
+  Object.assign(a, { room: goal, state: 'rest', wait: a.digs ? 0.1 : rand(c) * 1.5, y: c.home.room(goal).y, nx: 0, ny: 1 });
+  if (a.carry) {
+    const kind = a.carry, l = herLeaf(c, a);
+    bank(c, kind); emit(c, 'delivered', { id: a.id });
+    a.carry = null; dismount(c, a); layDown(c, a, kind);
+    a.tell = l && LEAVES[kind].like && roomInCrew(c, l) ? (a.tales = a.tales === l.id ? 0 : l.id) ? 5 : grown(c) ? 3 : 1 : 0; 
+  }
+  if (a.load === 'waste' && !a.digs) dump(c, a);
+}
+
+
+
+const CELL = 2.6;
+
+function crowd(c, dt) { 
+  const met = [];
+  const depth = (a) => (a.zone === 'nest' ? a.z : a.y), high = (a) => (a.zone === 'nest' ? a.y : 0);
+  const castes = c.species.castes, low = new Map(); 
+  const aloft = (a) => a.zone === 'leaf' || (a.leaf > 0 && !low.has(a));
+  for (const a of c.ants) if (a.leaf) {
+    const l = c.leaves.find((o) => o.id === a.leaf);
+    if (l && a.k * leafHeight(l) < 1.6) { low.set(a, true); a.x = l.x + a.side * FOOT.x; a.y = l.y + a.side * (a.face ?? 1) * FOOT.y; }
+  }
+  lookRound(c, low);
+  const key = (i, j, zone) => (i * 65536 + j) * 2 + (zone === 'nest' ? 1 : 0), cells = new Map();
+  for (const a of c.ants) {
+    a.block = a.bump = false;
+    if (aloft(a)) continue;
+    const k = key(Math.floor(a.x / CELL), Math.floor(high(a) / CELL), a.zone), list = cells.get(k);
+    if (list) list.push(a); else cells.set(k, [a]);
+  }
+  const shift = (a, dx, dz) => {
+    if (a.leaf) return;
+    if (a.zone === 'arena') { a.x = clamp(a.x + dx, c.home.x0 + 0.4, c.home.x1 - 0.4); a.y = clamp(a.y + dz, -WALK_Z, WALK_Z); return; }
+    a.z = clamp(a.z + dz, -WALK_Z, WALK_Z);
+    if (!(a.path && a.onPath)) a.x = onFloor(c.home.room(a.room), a.x + dx); 
+  };
+  const walking = (a) => a.path || a.zone === 'arena' || a.state === 'stroll';
+  const toward = (a, dx, dy, dz) => (a.path && a.onPath ? (a.tx ?? 0) * dx + (a.ty ?? 0) * dy : Math.cos(a.h) * dx + Math.sin(a.h) * dz);
+  for (const a of c.ants) {
+    if (aloft(a)) continue;
+    const i0 = Math.floor(a.x / CELL), j0 = Math.floor(high(a) / CELL), ra = castes[a.caste].scale * SPACE;
+    for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (const b of cells.get(key(i, j, a.zone)) ?? []) {
+      if (b.id <= a.id) continue;
+      const dx = b.x - a.x, dy = high(b) - high(a), dz = depth(b) - depth(a), d = Math.hypot(dx, dy, dz) || 0.01, need = ra + castes[b.caste].scale * SPACE, open = a.zone === 'arena';
+      if (d >= Math.max(need * (open ? 2.2 : 1.5), a.onPath && b.onPath ? 2.6 : 0)) continue;
+      if (a.leaf && b.leaf) continue;
+      if (dt && !a.leaf && !b.leaf && walking(a) && walking(b)) { 
+        const fa = toward(a, dx, dy, dz) / d, fb = toward(b, -dx, -dy, -dz) / d;
+        const lanes = a.path && a.onPath && b.path && b.onPath && a.tx * b.tx + a.ty * b.ty < -0.8 && fa > 0.3 && fb > 0.3 && d < 2.6; 
+        if (lanes || Math.min(fa, fb) > (open ? 0.55 : 0.75)) met.push([a, b]);
+        if (open) {  } else if (fa > 0.75 && fb < 0) a.block = true; else if (fb > 0.75 && fa < 0) b.block = true;
+      }
+      if (Math.abs(dy) > 1.2 || a.act?.with === b.id) continue; 
+      const flat = Math.hypot(dx, dz), ux = flat > 0.01 ? dx / flat : 0, uz = flat > 0.01 ? dz / flat : 1, tunnel = !open && a.path && a.onPath && b.path && b.onPath;
+      if (open || tunnel || !dt) {
+        if (d >= need) continue;
+        const push = (need - d) * (!dt ? 0.5 : open ? 0.35 : 0.12);
+        shift(a, -ux * push, -uz * push); shift(b, ux * push, uz * push);
+        continue;
+      }
+      
+      
+      const lies = (o) => ({ x: o.x, z: o.z, h: o.path && o.onPath ? (o.tx < 0 ? Math.PI : 0) : o.h, s: castes[o.caste].scale }), A = lies(a), B = lies(b), hit = overlap(A, B);
+      if (!hit) continue;
+      const left = (o) => (o.path ? (o.onPath ? -2 : Math.abs(o.path.pts[0].x - o.x)) : o.act ? 500 : 1000 + (walking(o) ? 1 + Math.abs(o.gx - o.x) : 0)), la = left(a), lb = left(b), fixed = Math.min(la, lb) === -2, wa = la === lb ? 0.5 : la > lb ? (fixed ? 1 : 0.85) : fixed ? 0 : 0.15, push = hit.deep * 0.8;
+      if (hit.deep > 0.15) for (const [o, p] of [[a, b], [b, a]]) if (o.path && p.act?.kind === 'groom') p.act = null; 
+      for (const [o, O, s, w] of [[a, A, 1, wa], [b, B, -1, 1 - wa]]) {
+        const C = Math.cos(O.h), S = Math.sin(O.h), x = s * hit.x, z = s * hit.z, f = C * x + S * z;
+        let k = 0; 
+        if (f > 0.2 && !o.act && walking(o)) { o.bump = true; k = f * (Math.abs(o.z) > 2.3 ? Math.sign(o.z * C) || 1 : C * z - S * x > 0 ? 1 : -1); }
+        shift(o, (S * k - x) * push * w, (-C * k - z) * push * w);
+      }
+    }
+  }
+  const q = queenAt(c); 
+  for (const a of c.ants) {
+    if (a.zone !== 'nest' || a.room !== FIRST || (a.path && a.onPath)) continue;
+    const dx = a.x - q.x, dz = a.z - q.z, d = Math.hypot(dx / 2.2, dz / 1.3);
+    if (d < 1) shift(a, (dx || 0.1) * (1 - d) * 0.3, (dz || 0.1) * (1 - d) * 0.6);
+  }
+  return met;
+}
+
+const WHERE = { arena: inArena, nest: inNest, leaf: () => {} };
+
+
+
+export function save(c) {
+  const { species, scent, home, events, ants, hireIn, scraps, ...rest } = c;
+  return JSON.stringify({ ...rest, speciesId: species.id, ants: ants.map((a) => ({ id: a.id, caste: a.caste, who: pack(a.who) })) });
+}
+
+
+export function load(text, species = LEAFCUTTER) {
+  let d;
+  try { d = JSON.parse(text); } catch { return null; }
+  if (!d || d.v !== 2 || d.speciesId !== species.id || !Array.isArray(d.ants) || !d.ants.length || !d.modules?.length) return null;
+  const { ants, speciesId, ...rest } = d;
+  const c = { ...createColony(1, species), ...rest, species, ants: [], events: [], scraps: [], scent: null, home: null };
+  settleIn(c);
+  if (!c.rooms.every((id) => c.home.room(id))) return null;
+  for (const s of ants) if (species.castes[s.caste]) addAnt(c, s.caste, s.id, s.who ?? null);
+  c.nextId = Math.max(d.nextId || 1, ...c.ants.map((a) => a.id + 1));
+  settle(c);
+  return c;
+}

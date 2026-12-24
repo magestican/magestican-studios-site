@@ -458,10 +458,19 @@ export const GRAB = Object.freeze({
   fovMaxTall: 105,
   
   
+  fovAcrossHalf: 118,
   
   
-  swings: Object.freeze([30, -30, 20, -20, 45, -45, 60, -60, 10, -10, 130, -130, 150, -150]),
+  
+  
+  swings: Object.freeze([30, -30, 20, -20, 45, -45, 60, -60, 10, -10, 75, -75, 90, -90, 130, -130, 150, -150]),
   rearPenalty: 0.6,
+  
+  
+  
+  sidePenalty: 0.85,
+  
+  farSide: 0.7,
   repickBelow: 1.0,   
   rate: 7,            
   
@@ -1633,6 +1642,13 @@ function offSegment(p, a, b) {
 }
 
 
+function grabOpen(cfg) {
+  const T = (deg) => Math.tan((deg * DEG) / 2);
+  if (cfg.aspect < 1) return T(GRAB.fovMaxTall);
+  return cfg.half ? clamp(T(GRAB.fovAcrossHalf) / cfg.aspect, T(GRAB.fovMax), T(GRAB.fovMaxTall)) : T(GRAB.fovMax);
+}
+
+
 
 
 
@@ -1646,6 +1662,9 @@ export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt
   if (L < 1e-3) { const f = facingOf(player.yaw); dx = f.x; dz = f.z; L = 1; }
   const tall = grab.h >= GRAB.tallFrom;
   const a0 = Math.atan2(dz / L, dx / L);
+  const at = state && state.eye;
+  const lensSide = at ? Math.sign((dx * (at.z - player.z) - dz * (at.x - player.x))) : 0;
+  const beside = (deg) => GRAB.sidePenalty * (lensSide && Math.sign(deg) !== lensSide ? GRAB.farSide : 1);
   const probe = (deg, weight = 1) => {
     const a = a0 + deg * DEG;
     const want = { x: player.x + Math.cos(a) * GRAB.dist, z: player.z + Math.sin(a) * GRAB.dist };
@@ -1654,7 +1673,7 @@ export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt
     const clear = !cfg.mate
       || offSegment(cfg.mate, player, { x: player.x + Math.cos(a) * c.dist, z: player.z + Math.sin(a) * c.dist }) > MATE.clear;
     const score = (tall ? Math.min(c.dist, GRAB.tallDist) * weight
-      : Math.min(c.dist, GRAB.dist) * (Math.abs(deg) > 90 ? GRAB.rearPenalty : 1)) * (clear ? 1 : MATE.blocked);
+      : Math.min(c.dist, GRAB.dist) * (Math.abs(deg) > 90 ? GRAB.rearPenalty : Math.abs(deg) > 60 ? beside(deg) : 1)) * (clear ? 1 : MATE.blocked);
     return { deg, want, c, clear, score };
   };
   let pick = null;
@@ -1695,7 +1714,7 @@ export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt
   
   
   const aChest = tall ? aHead : Math.atan2(GRAB.chestH - eye.y, dh);
-  const { p, t, s } = grabAim(aHead, aLow, band, tMin, Math.tan(((cfg.aspect < 1 ? GRAB.fovMaxTall : GRAB.fovMax) * DEG) / 2), aChest);
+  const { p, t, s } = grabAim(aHead, aLow, band, tMin, grabOpen(cfg), aChest);
   const target = { x: tx, y: eye.y + Math.tan(p) * d, z: tz };
   const fov = 2 * Math.atan(t) / DEG;
   return { eye, target, fov, shift: s, mode: 'grab' };

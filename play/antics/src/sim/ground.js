@@ -1,0 +1,283 @@
+
+
+
+
+
+
+import { pathBetween, WALK_Z } from './home.js';
+import { BUSH, LEAVES } from './species.js';
+import { clamp, emit, rand, sendTo } from './moves.js';
+import { atHeap, digGoal } from './digging.js';
+import { acting, guard, onCall } from './social.js';
+import { aGarden, gardensBy, nearestMouth, openMouths, trailMouth } from './places.js';
+import { GLASS, lean, steer } from './steer.js';
+
+export const REASONS = ['scout', 'trail', 'fetch', 'guard', 'ride', 'dig', 'look'];
+const SMELL = 5; 
+const STEP_ON = 5; 
+const FULL = 40; 
+
+
+export const paceOf = (c, a) => c.species.castes[a.caste].speed * a.who.pace;
+
+
+
+const GH = WALK_Z * 2 + 2; 
+const cellAt = (c, x, y) => {
+  const w = c.home.x1 - c.home.x0, i = Math.floor(x - c.home.x0), j = Math.floor(y + GH / 2);
+  return i < 0 || j < 0 || i >= w || j >= GH ? -1 : j * w + i;
+};
+export const scentMap = (home) => new Float32Array((home.x1 - home.x0) * GH);
+export const scentAt = (c, x, y) => { const k = cellAt(c, x, y); return k < 0 ? 0 : c.scent[k]; };
+
+
+
+const wanted = (c, l) => l.left > 0 && !c.refused.includes(l.kind);
+export const herLeaf = (c, a) => (a.knows && c.leaves.find((l) => l.id === a.knows && wanted(c, l))) || null;
+const crew = (c, l) => c.ants.reduce((n, a) => n + (a.knows === l.id), 0);
+
+export function crewSize(c, l) {
+  const cutters = c.ants.reduce((n, a) => n + (a.caste === 'media'), 0), known = c.leaves.filter((o) => wanted(c, o) && (o === l || crew(c, o))).length;
+  return Math.min(grown(c) ? 12 : 10, l.left + 2, Math.max(3, Math.ceil((cutters * (grown(c) ? 0.8 : 0.6)) / known)));
+}
+
+
+export function leafDoor(c, x) {
+  const at = c.trail && openMouths(c).find((m) => m.id === c.trail);
+  if (at && c.leaves.some((l) => wanted(c, l) && crew(c, l))) return at;
+  const m = trailMouth(c, x);
+  c.trail = m.id;
+  return m;
+}
+
+
+export const grown = (c) => c.ants.length >= 45;
+export const roomInCrew = (c, l) => crew(c, l) < crewSize(c, l);
+
+function nextLeaf(c, a) {
+  const l = grown(c) && a.been ? c.leaves.filter((o) => wanted(c, o) && crew(c, o) && roomInCrew(c, o)).sort((p, q) => Math.abs(p.x - a.x) - Math.abs(q.x - a.x))[0] : null;
+  Object.assign(a, { knows: l?.id ?? 0, been: 0 });
+  return l;
+}
+
+const wayOut = (c, a, l) => openMouths(c).map((m) => ({ m, len: (pathBetween(c.home, a.room, m.id, c.rooms)?.len ?? Infinity) + Math.abs(m.x - l.x) })).reduce((p, q) => (q.len < p.len ? q : p)).m;
+const away = (c, why) => c.ants.reduce((n, a) => n + (a.why === why && (a.zone !== 'nest' || !!a.goal?.startsWith('mouth'))), 0);
+
+
+export function errand(c, a) {
+  if (a.tired > c.t) return false;
+  const go = (why, mouth) => { if (!mouth || !sendTo(c, a, mouth.id)) return false; Object.assign(a, { why, at: null, round: null, place: null }); return true; };
+  const l = herLeaf(c, a) ?? nextLeaf(c, a);
+  if (a.caste === 'media' && c.store < FULL) {
+    if (l) return go(a.been === l.id ? 'fetch' : 'trail', a.been === l.id ? wayOut(c, a, l) : c.home.mouths.find((m) => m.id === a.by) ?? leafDoor(c, l.x)); 
+    const doors = openMouths(c), at = (m) => c.ants.reduce((n, o) => n + (o.why === 'scout' && (o.zone === 'nest' ? o.goal : o.by) === m.id), 0);
+    const quiet = !c.leaves.some((o) => wanted(c, o) && crew(c, o)), far = pathBetween(c.home, a.room, nearestMouth(c, a.x).id, c.rooms)?.len > 32;
+    if (away(c, 'scout') < doors.length + (quiet ? 1 : 0) && rand(c) < (quiet ? 1 : 0.4 + 0.4 * a.who.bold + (a.who.likes === 'scout' ? 0.3 : 0)) * (far ? 0.2 : 1)) { 
+      return go('scout', doors.map((m) => ({ m, n: at(m) * 40 + Math.abs(m.x - a.x) })).reduce((p, q) => (q.n < p.n ? q : p)).m);
+    }
+    return false;
+  }
+  const busy = c.leaves.filter((o) => wanted(c, o) && crew(c, o) > 2);
+  if (a.caste === 'minor') {
+    const m = openMouths(c).find((o) => !c.ants.some((b) => b.why === 'guard' && b.post === o.id));
+    if (m && rand(c) < 0.5) { a.post = m.id; return go('guard', m); }
+    if (busy.length && away(c, 'guard') < openMouths(c).length + 1 + Math.floor(c.ants.length / 50) && rand(c) < 0.3) { const o = busy[Math.floor(rand(c) * busy.length)]; a.post = ''; a.walks = o.id; return go('guard', leafDoor(c, o.x)); }
+  }
+  if (a.caste === 'minim' && busy.length && away(c, 'ride') < Math.min(3, 1 + busy.length) && rand(c) < (a.who.likes === 'ride' ? 0.6 : 0.1)) return go('ride', leafDoor(c, busy[0].x));
+  return false;
+}
+
+
+export function outOfDoors(c, a, m, dt) {
+  a.door = (a.door ?? 0) + dt;
+  if (a.door < 4 && (c.home.out ?? []).some((o) => Math.hypot(o.x - m.x, o.y - a.z) < o.r + 0.75)) return false;
+  Object.assign(a, { door: 0, zone: 'arena', x: m.x, y: a.z, h: m.away, vx: 0, vy: 0, go: 0.5, state: a.digs ? 'heap' : 'seek', why: a.digs ? 'dig' : a.call ? 'look' : a.why, by: m.id, wait: 90 + 60 * a.who.patience, at: null, path: null, goal: null });
+  return true;
+}
+function goIn(c, a, mouth) {
+  a.by = mouth.id;
+  const l = a.carry ? herLeaf(c, a) : null, near = a.carry ? gardensBy(c, mouth) : undefined;
+  const ear = (r) => c.ants.some((o) => o.caste === 'media' && o.zone === 'nest' && o.room === r.id && !o.knows && !o.path && !o.digs);
+  const goal = (a.digs && digGoal(c)) || ((l && crew(c, l) === 1 && near.find(ear)) || aGarden(c, near)).id; 
+  Object.assign(a, { zone: 'nest', room: goal, goal, z: clamp(a.y, 0.3, 1.4), y: 0, nx: 0, ny: 1, path: pathBetween(c.home, mouth.id, goal, c.rooms), s: 0, hint: 0, onPath: true, state: 'walk', why: null, post: '', place: null });
+  a.tired = c.t + (a.carry || a.digs ? 0 : 14) * a.who.patience;
+}
+
+
+
+export function inArena(c, a, dt) {
+  const x = a.x, y = a.y;
+  outThere(c, a, dt);
+  if (a.zone === 'arena' && !a.leaf) { a.vx = (a.x - x) / dt; a.vy = (a.y - y) / dt; }
+}
+function outThere(c, a, dt) {
+  if (a.startle > 0) { a.startle -= dt; a.act = null; return; }
+  if (acting(c, a, dt)) return;
+  const speed = paceOf(c, a);
+  a.wait -= dt;
+  if (a.leaf) { onLeaf(c, a, dt, speed); return; }
+  if (a.state === 'heap' || a.state === 'drop') { atHeap(c, a, dt, speed); return; }
+  if (a.call) { a.why = 'look'; onCall(c, a, dt, speed); return; }
+  if (a.state !== 'home' && a.wait <= 0) a.state = 'home';
+  if (a.state === 'home') homeward(c, a, dt, speed);
+  else if (a.why === 'guard') onGuard(c, a, dt, speed);
+  else if (a.why === 'ride') waitForRide(c, a, dt, speed);
+  else if (a.caste === 'media') toLeaf(c, a, dt, speed);
+  else a.state = 'home';
+}
+
+function homeward(c, a, dt, speed) {
+  const l = a.carry && LEAVES[a.carry].like ? herLeaf(c, a) : null, m = l && crew(c, l) > 1 ? leafDoor(c, a.x) : nearestMouth(c, a.x); 
+  a.place = null;
+  if (a.carry && LEAVES[a.carry].like) { const k = cellAt(c, a.x, a.y); if (k >= 0) c.scent[k] = Math.min(6, c.scent[k] + dt * 1.2); }
+  if (a.carry && !a.rider) mount(c, a);
+  if (steer(c, a, m.x, 0.8, speed * (a.carry ? c.species.laden : 1), dt, { past: 0.7 })) goIn(c, a, m); 
+}
+
+
+function roundOf(c, a) {
+  const m = c.home.mouths.find((o) => o.id === a.by) ?? nearestMouth(c, a.x);
+  const side = m.walked?.until > c.t ? -m.walked.side : a.who.side; 
+  if (a.why === 'scout') m.walked = { side, until: c.t + 45 };
+  const next = openMouths(c).filter((o) => (o.x - m.x) * side > 1).map((o) => (o.x + m.x) / 2 + side * 4), glass = side < 0 ? c.home.x0 + 3 : c.home.x1 - 3;
+  const end = side < 0 ? Math.max(glass, ...next) : Math.min(glass, ...next), n = Math.max(1, Math.floor(Math.abs(end - m.x) / STEP_ON)), half = rand(c) < 0.5 ? 1 : -1, pts = [];
+  const at = (i, half) => { 
+    const x = m.x + ((end - m.x) * i) / n, y = half * (0.9 + 1.5 * rand(c));
+    pts.push([x, c.home.stones.some((s) => Math.hypot(x - s.x, y - s.y) < s.r + 1.3) ? -y : y]);
+  };
+  for (let i = 1; i <= n; i++) at(i, half);
+  for (let i = n - 1; i >= 1; i--) at(i, -half);
+  return { side, pts: a.why === 'trail' ? pts.slice(0, 2) : pts, i: 0 }; 
+}
+
+function walkRound(c, a, dt, speed) {
+  a.round ??= roundOf(c, a);
+  const p = a.round.pts[a.round.i];
+  if (!p) { a.state = 'home'; if (a.why === 'trail') a.knows = 0; return; }
+  if (steer(c, a, p[0], p[1], speed, dt, { past: 1.2 })) a.round.i++;
+}
+
+
+function smellAhead(c, a, fan, reach) {
+  const home = leafDoor(c, a.x), from = Math.abs(a.x - home.x), Y = WALK_Z - GLASS;
+  let best = null, top = 0.05;
+  for (const r of reach) for (const off of fan) {
+    const x = a.x + Math.cos(a.h + off) * r, y = clamp(a.y + Math.sin(a.h + off) * r, -Y, Y);
+    const s = scentAt(c, x, y) * (Math.abs(x - home.x) > from ? 1 : 0.15);
+    if (s > top) { top = s; best = a.h + off * (Math.abs(off) > 1.2 ? 1 : 0.6); }
+  }
+  return best;
+}
+function toLeaf(c, a, dt, speed) {
+  let l = herLeaf(c, a);
+  const far = l ? Math.hypot(l.x - a.x, l.y - a.y) : Infinity;
+  if (a.why === 'scout' && !l) l = c.leaves.find((o) => wanted(c, o) && !crew(c, o) && Math.hypot(o.x - a.x, o.y - a.y) < LEAVES[o.kind].size + 2) ?? null; 
+  else if (a.why !== 'fetch' && far > SMELL) l = c.leaves.find((o) => o !== l && wanted(c, o) && crew(c, o) && roomInCrew(c, o) && Math.hypot(o.x - a.x, o.y - a.y) < SMELL) ?? null; 
+  if (l) { a.knows = l.id; queue(c, a, l, dt, speed); return; }
+  if (a.why === 'fetch') { if (nextLeaf(c, a)) a.why = 'trail'; else a.state = 'home'; return; } 
+  a.place = null;
+  if (a.why === 'trail') {
+    const h = smellAhead(c, a, [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2], [1.8]) ?? smellAhead(c, a, [0, 0.8, -0.8, 1.6, -1.6, 2.3, -2.3, 3.1], [1.8, 3.2]);
+    if (h !== null) { lean(c, a, h, speed, dt); return; }
+  }
+  walkRound(c, a, dt, speed);
+}
+
+
+
+
+function waitForRide(c, a, dt, speed) {
+  const p = c.ants.find((o) => o.carry && !o.rider && o.zone === 'arena' && !o.leaf && o.state === 'home' && Math.hypot(o.x - a.x, o.y - a.y) < 4.5);
+  if (p) { steer(c, a, p.x, p.y, speed * 1.2, dt, { not: p.id }); return; }
+  const m = nearestMouth(c, a.x);
+  a.at ??= { x: m.x + Math.cos(m.away) * (2.2 + rand(c) * 2.5) , y: 2.2 + rand(c) * 0.6 };
+  steer(c, a, a.at.x, a.at.y, speed, dt);
+}
+function mount(c, a) {
+  const m = c.ants.find((o) => o.why === 'ride' && o.zone === 'arena' && o.state === 'seek' && Math.hypot(o.x - a.x, o.y - a.y) < 1);
+  if (!m) return;
+  a.rider = m.id;
+  Object.assign(m, { zone: 'leaf', on: a.id }); 
+  emit(c, 'guard', { id: a.id });
+}
+export function dismount(c, a) {
+  const m = a.rider && c.ants.find((o) => o.id === a.rider);
+  a.rider = 0;
+  if (m) Object.assign(m, { zone: 'nest', room: a.room, state: 'rest', wait: 2, x: a.x, y: a.y, z: a.z, nx: 0, ny: 1, h: a.h, path: null, goal: null, on: 0, why: null, tired: c.t + 20 });
+}
+
+function onGuard(c, a, dt, speed) {
+  if (a.post) { guard(c, a, dt, speed); return; }
+  const l = c.leaves.find((o) => o.id === a.walks && o.left > 0);
+  if (!l) { a.state = 'home'; return; }
+  const m = leafDoor(c, l.x), dir = Math.sign(l.x - m.x) || 1, y = 2.6 * a.who.side;
+  a.at ??= { x: l.x - dir * 2.5, y, out: true };
+  if (!steer(c, a, a.at.x, a.at.y, speed * 0.8, dt, { past: 1 })) return;
+  if (a.at.out) a.at = { x: m.x + dir * 3, y: -y }; else a.state = 'home';
+}
+
+
+
+export const ON_LEAF = 8;
+const CLIMB = 0.6; 
+const BODY = 1.9; 
+const LOW = 0.7; 
+export const FOOT = { x: 0.7, y: 0.53 }; 
+
+export const leafHeight = (l) => 0.6 + 1.7 * LEAVES[l.kind].size * (l.left / LEAVES[l.kind].pieces);
+
+
+const SCRAP = 1.6;
+export const isScrap = (l) => leafHeight(l) < SCRAP;
+
+
+function before(c, a, l, side) {
+  const up = leafHeight(l), one = isScrap(l);
+  let n = 0;
+  for (const o of c.ants) {
+    if (o === a) continue;
+    if (o.leaf === l.id) n += (one || o.side === side) && o.state !== 'down' && o.k * up < BODY;
+    else if (o.place?.leaf === l.id && o.place.side === side && !(a.place?.leaf === l.id && a.place.nr < o.place.nr)) n++;
+  }
+  return n;
+}
+
+function placeAt(l, side, n) {
+  const x = l.x + side * FOOT.x, y = l.y + side * FOOT.y;
+  if (!n) return { x, y };
+  const d = 0.5 + 1.6 * n, py = clamp(y + side * d * 0.8, -2.9, 2.9);
+  return { x: x + side * Math.sqrt(Math.max(0, d * d - (py - y) ** 2)), y: py };
+}
+function queue(c, a, l, dt, speed) {
+  if (a.place?.leaf !== l.id) {
+    if (Math.hypot(a.x - l.x, a.y - l.y) > SMELL + 1) { steer(c, a, l.x, l.y, speed, dt, { past: 1 }); return; }
+    const near = a.x < l.x ? -1 : 1, hers = before(c, a, l, near), other = before(c, a, l, -near);
+    a.place = { leaf: l.id, side: other + 0.5 < hers ? -near : near, nr: c.nextId++ };
+  }
+  const { side } = a.place, n = before(c, a, l, side), p = placeAt(l, side, n);
+  if (!steer(c, a, clamp(p.x, c.home.x0 + 1.4, c.home.x1 - 1.4), p.y, speed, dt)) return;
+  const up = leafHeight(l), on = n ? 0 : c.ants.reduce((m, o) => m + (o.leaf === l.id && (isScrap(l) || o.side === side) && o.state !== 'down'), 0);
+  if (!n && (!on || up - on * BODY >= LOW)) Object.assign(a, { state: 'climb', leaf: l.id, side, k: 0, face: 1, turn: c.nextId++, place: null, been: l.id });
+}
+function onLeaf(c, a, dt, speed) { 
+  const l = c.leaves.find((x) => x.id === a.leaf);
+  if (!l) { Object.assign(a, { leaf: 0, state: 'home' }); return; }
+  const up = leafHeight(l), d = (speed * CLIMB * dt) / up;
+  if (a.state === 'down') {
+    a.face = Math.max(-1, a.face - 4 * dt); 
+    if ((a.k -= d) <= 0) Object.assign(a, { state: 'home', leaf: 0, x: l.x + a.side * FOOT.x, y: l.y - a.side * FOOT.y, h: a.side > 0 ? 0 : Math.PI, go: 0.5 });
+    return;
+  }
+  if (!l.left) { a.state = 'down'; return; }
+  const first = c.ants.reduce((n, o) => n + (o.leaf === l.id && (o.side === a.side || up < SCRAP) && o.state !== 'down' && o.turn < a.turn), 0);
+  if (a.state === 'climb') {
+    const upTo = 1 - (first * BODY) / up; 
+    a.k = upTo >= a.k ? Math.min(upTo, a.k + d) : Math.max(upTo, a.k - d * (2 + 0.4 * first)); 
+    if (first && upTo * up < LOW && a.k <= Math.max(0, upTo)) { Object.assign(a, { state: 'seek', leaf: 0, k: 0, x: l.x + a.side * FOOT.x, y: l.y + a.side * FOOT.y, go: 0.5 }); return; } 
+    if (!first && a.k >= 1) { a.state = 'cut'; a.wait = 4 + rand(c) * 3; }
+    return;
+  }
+  if (a.wait > 0) return;
+  l.left--; a.carry = l.kind; a.state = 'down'; a.wait = 0;
+  emit(c, 'cut', { id: a.id });
+}

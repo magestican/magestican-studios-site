@@ -88,6 +88,7 @@ export const HOST_ONLY = Object.freeze(new Set([
 export const BODY_STATES = Object.freeze([
   'idle', 'walk', 'sprint', 'aim', 'fire', 'struggle', 'stumble', 'hide',
   'downed', 'dead', 'board', 'ride', 'revive',
+  'fend',   
 ]);
 export const stateId = (name) => Math.max(0, BODY_STATES.indexOf(name));
 export const stateName = (id) => BODY_STATES[id] ?? 'idle';
@@ -189,6 +190,7 @@ export function creMsg(i, c) {
     alive: !!c.alive,
     latched: c.latched ?? null,
     d: Array.isArray(c.severed) ? [...c.severed] : [],
+    ...(c.quarry ? { q: c.quarry } : {}),   
   });
 }
 
@@ -325,6 +327,7 @@ export function creatureFacts(c, i) {
     latched: c.latched ?? null,
     state: c.state ?? c.s ?? 'dormant',
     severed: Array.isArray(c.severed) ? [...c.severed] : (Array.isArray(c.d) ? [...c.d] : []),
+    ...(c.quarry ?? c.q ? { quarry: c.quarry ?? c.q } : {}),
   };
 }
 

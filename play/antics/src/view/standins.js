@@ -1,0 +1,245 @@
+
+
+
+
+import * as THREE from 'three';
+import { bowAt, heightAt, leafWidth, unitOf } from './leafBites.js';
+import { manyShadows, send } from './cost.js';
+import { legs, poseLeg } from './legs.js';
+import { antPart, FEELER, KNEE, leafPiece, NECK } from './models.js';
+
+export const STANDIN = true;
+
+
+
+export const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+export const noise = (x, y) => {
+  const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+  return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b;
+};
+export const col = (hex) => new THREE.Color(hex);
+export const paint = (geo, hex) => {
+  const c = col(hex), n = geo.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  geo.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  return geo;
+};
+
+export function merge(list) {
+  const parts = list.map((g) => (g.index ? g.toNonIndexed() : g));
+  const out = new THREE.BufferGeometry();
+  for (const [name, size] of [['position', 3], ['normal', 3], ['color', 3]]) {
+    const a = new Float32Array(parts.reduce((n, g) => n + g.attributes.position.count, 0) * size);
+    let at = 0;
+    for (const g of parts) { a.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
+    out.setAttribute(name, new THREE.BufferAttribute(a, size));
+  }
+  return out;
+}
+export const rod = (a, b, r0, r1, hex) => {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A);
+  const g = new THREE.CylinderGeometry(r1, r0, d.length(), 6, 1);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+  return paint(g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2), hex);
+};
+
+
+
+export class AntPool {
+  constructor(scene, max) {
+    this.max = max;
+    const skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05 });
+    const bare = skin.clone(); 
+    const make = (geo, n, coloured = true) => {
+      const m = new THREE.InstancedMesh(geo('near'), coloured ? skin : bare, n);
+      m.near = m.geometry; m.far = geo('far');
+      manyShadows(m, coloured); m.frustumCulled = false; m.count = 0;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      scene.add(m);
+      return m;
+    };
+    this.body = make(antPart.body, max); this.head = make(antPart.head, max); this.soldier = make(antPart.soldier, max); this.thighs = make(antPart.thigh, max * 6, false); this.shins = make(antPart.shin, max * 6, false); this.feelers = make(antPart.feeler, max * 2);
+    this.queen = make(antPart.queen, 1, false);
+    this.parts = [this.body, this.head, this.soldier, this.thighs, this.shins, this.feelers, this.queen];
+    this.m = new THREE.Matrix4(); this.a = new THREE.Matrix4(); this.b = new THREE.Matrix4(); this.e = new THREE.Euler();
+    this.skull = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.tint = new THREE.Color();
+  }
+  
+  detail(far) { for (const m of this.parts) m.geometry = far ? m.far : m.near; }
+  begin() { this.n = 0; this.queens = 0; this.heads = 0; this.soldiers = 0; }
+  
+
+
+  add(root, phase, o = {}) {
+    const i = this.n;
+    if (i >= this.max) return false;
+    this.n++;
+    const shade = this.tint.setScalar(o.shade ?? 1);
+    if (o.queen) { this.queen.setMatrixAt(0, root); this.queens = 1; this.body.setMatrixAt(i, this.m.makeScale(0, 0, 0)); } else this.body.setMatrixAt(i, root);
+    this.body.setColorAt(i, shade);
+    this.q.setFromEuler(this.e.set(0, o.turn ?? 0, o.nod ?? 0));
+    const h = o.head ?? 1;
+    const heads = o.soldier ? this.soldier : this.head, at = o.soldier ? this.soldiers++ : this.heads++;
+    heads.setMatrixAt(at, this.skull.multiplyMatrices(root, this.a.compose(NECK, this.q, this.v.set(h, h, h)))); heads.setColorAt(at, shade);
+    for (const s of [0, 1]) {
+      const side = s ? -1 : 1;
+      this.a.makeRotationFromEuler(this.e.set(0, -side * (0.42 - 0.3 * (o.narrow ?? 0)), -(o.feel?.[s] ?? 0), 'YXZ')).setPosition(FEELER.x, FEELER.y, FEELER.z * side);
+      this.feelers.setMatrixAt(i * 2 + s, this.m.multiplyMatrices(this.skull, this.a)); this.feelers.setColorAt(i * 2 + s, shade);
+    }
+    const T = legs();
+    for (let k = 0; k < 6; k++) { 
+      const knee = poseLeg(this.q, k, phase, o), far = T.far[k];
+      this.a.makeRotationFromQuaternion(this.q).setPosition(...T.hips[k]).premultiply(root);
+      this.thighs.setMatrixAt(i * 6 + k, this.m.copy(this.a).scale(this.v.set(1, 1, far)));
+      this.b.makeRotationX(knee).setPosition(KNEE.x, KNEE.y, KNEE.z * far).scale(this.v);
+      this.shins.setMatrixAt(i * 6 + k, this.m.multiplyMatrices(this.a, this.b));
+    }
+    return true;
+  }
+  end() {
+    this.body.count = this.n; this.head.count = this.heads; this.soldier.count = this.soldiers; this.thighs.count = this.shins.count = this.n * 6; this.feelers.count = this.n * 2; this.queen.count = this.queens;
+    this.parts.forEach(send);
+  }
+}
+
+
+export const BIT = { earth: '#b98352', waste: '#6f5b3c', tuft: '#fff6df', dust: '#d9ae78' };
+export class Bits {
+  constructor(scene, max) {
+    const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position; 
+    for (let i = 0; i < p.count; i++) { const k = 0.82 + hash(Math.round(p.getX(i) * 9), Math.round(p.getY(i) * 9 + p.getZ(i) * 31)) * 0.36; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }
+    g.computeVertexNormals();
+    this.max = max; this.n = 0; this.m = new THREE.Matrix4(); this.c = new THREE.Color(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); this.v = new THREE.Vector3();
+    this.mesh = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.95 }), max);
+    manyShadows(this.mesh).receiveShadow = true; this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(this.mesh);
+  }
+  begin() { this.n = 0; }
+  add(at, size, hex, turn = 0, shade = 1) {
+    if (this.n >= this.max || !(size > 0)) return;
+    this.mesh.setMatrixAt(this.n, this.m.compose(at, this.q.setFromEuler(this.e.set(turn, turn * 1.7, 0)), this.v.setScalar(size)));
+    this.mesh.setColorAt(this.n++, this.c.set(hex).multiplyScalar(shade));
+  }
+  end() { this.mesh.count = this.n; send(this.mesh); }
+}
+
+
+
+
+const saw = (t) => { const f = t - Math.floor(t); return f < 0.72 ? f / 0.72 : (1 - f) / 0.28; };
+const LEAF_LOOK = { 
+  bramble: { teeth: (t) => 1.05 * (1 - 0.09 * saw(t * 11)), a: '#5da63a', b: '#2f7429', vein: '#b7dd84' },
+  rose: { teeth: (t) => 1.04 * (1 - 0.07 * saw(t * 14)), a: '#4d9460', b: '#256143', vein: '#a9d8a4' },
+  oak: { teeth: (t) => 1.13 * (0.76 + 0.24 * Math.cos(t * 27)), a: '#9cb53c', b: '#5f8426', vein: '#e4eba0' },
+  petal: { teeth: () => 1, a: '#ff9fb8', b: '#e85b86', vein: '#ffd7e1' },
+  mint: { teeth: (t) => 1.05 * (1 - 0.1 * Math.abs(Math.sin(t * 26))), a: '#8fdcb4', b: '#4fb08a', vein: '#e0fff0' },
+};
+const wide = (kind, t) => leafWidth(kind, t) * LEAF_LOOK[kind].teeth(t);
+export const leafColour = (kind) => LEAF_LOOK[kind].a;
+export function leafInside(kind) {
+  return (x, y) => { const t = (x + 0.88) / 1.84; return t > 0 && t < 1 && Math.abs(y) < wide(kind, t); };
+}
+export function paintLeaf(kind, size = 256) {
+  const L = LEAF_LOOK[kind], c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = c.height = size;
+  g.translate(size / 2, size / 2); g.scale(size / 2, size / 2);
+  const at = (t) => -0.88 + 1.84 * t;
+  g.strokeStyle = L.b; g.lineWidth = 0.05; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-0.99, 0.02); g.lineTo(-0.8, 0); g.stroke();
+  g.beginPath(); g.moveTo(at(0), 0);
+  for (let i = 0; i <= 160; i++) g.lineTo(at(i / 160), -wide(kind, i / 160));
+  for (let i = 160; i >= 0; i--) g.lineTo(at(i / 160), wide(kind, i / 160));
+  g.closePath();
+  const f = g.createLinearGradient(0, -0.7, 0, 0.7);
+  f.addColorStop(0, L.a); f.addColorStop(0.49, L.b); f.addColorStop(0.51, L.a); f.addColorStop(1, L.b);
+  g.fillStyle = f; g.fill(); g.save(); g.clip();
+  g.strokeStyle = L.vein; g.globalAlpha = 0.75; g.lineWidth = 0.035;
+  g.beginPath(); g.moveTo(-0.9, 0); g.quadraticCurveTo(0, 0.03, 0.95, 0); g.stroke();
+  g.lineWidth = 0.016;
+  for (let i = 1; i < 8; i++) for (const s of [-1, 1]) { const x = at(i / 8.6); g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 0.14, 0.2 * s, x + 0.3, 0.7 * s); g.stroke(); }
+  g.restore();
+  return c;
+}
+
+export function leafMesh(canvas, kind) {
+  const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+  const u = unitOf(kind), geo = new THREE.PlaneGeometry(2, 2, 14, 18), p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) { 
+    const side = p.getX(i), up = p.getY(i), x = side * u, y = heightAt(kind, up);
+    uv.setXY(i, (up + 1) / 2, (1 - side) / 2); p.setXYZ(i, x, y, bowAt(x, y));
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.55 }));
+  const stalk = new THREE.Mesh(rod([0, -0.1, 0], [0, heightAt(kind, -0.7), 0.02], 0.1, 0.07, LEAF_LOOK[kind].b), STALKS.clone()); 
+  m.add(stalk); m.castShadow = m.receiveShadow = stalk.castShadow = true;
+  return m;
+}
+const STALKS = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+export const PIECE_TOP = 1.16; 
+export function pieceMesh(scene, max) { 
+  const near = leafPiece('near'), m = new THREE.InstancedMesh(near, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }), max);
+  m.near = near; m.far = leafPiece('far');
+  manyShadows(m); m.frustumCulled = false; m.count = 0;
+  scene.add(m);
+  return m;
+}
+
+export function streaks() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 256;
+  g.translate(40, 0); g.transform(1, 0, -0.5, 1, 0, 0);
+  for (const [x, w, a] of [[60, 34, 0.55], [110, 10, 0.4], [250, 60, 0.4]]) { const f = g.createLinearGradient(x, 0, x + w, 0); f.addColorStop(0, '#fff0'); f.addColorStop(0.5, `rgba(255,255,255,${a})`); f.addColorStop(1, '#fff0'); g.fillStyle = f; g.fillRect(x, -20, w, 320); }
+  return new THREE.CanvasTexture(c);
+}
+
+export function ringMesh(scene) { 
+  const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.07, 8, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffc857', transparent: true, depthWrite: false, depthTest: false }));
+  m.renderOrder = 8; m.visible = false; scene.add(m);
+  return m;
+}
+export function motes(scene, n) {
+  const g = new THREE.BufferGeometry(), a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) a.set([(hash(i, 1) - 0.5) * 60, 1 + hash(i, 2) * 10, (hash(i, 3) - 0.5) * 9], i * 3);
+  g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff3cf', size: 0.09, transparent: true, opacity: 0.55, depthWrite: false }));
+  scene.add(m);
+  return m;
+}
+export function room() { 
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 256; c.height = 256;
+  const f = g.createLinearGradient(0, 0, 0, 256); f.addColorStop(0, '#dcebc6'); f.addColorStop(0.35, '#a9c58a'); f.addColorStop(0.7, '#8fa56c'); f.addColorStop(1, '#75854f');
+  g.fillStyle = f; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 26; i++) { const x = hash(i, 1) * 256, y = hash(i, 2) * 90, r = 10 + hash(i, 3) * 26, q = g.createRadialGradient(x, y, r * 0.6, x, y, r); q.addColorStop(0, 'rgba(255,255,225,.20)'); q.addColorStop(1, 'rgba(255,255,225,0)'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+
+
+const svg = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
+const cork = '<defs><filter id="n"><feTurbulence baseFrequency=".5" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .2  0 0 0 0 .08  0 0 0 .9 -.38"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>';
+
+const tag = 'M14 5 H66 A9 9 0 0 0 84 5 Q95 6 95 16 V84 Q95 95 84 95 H16 Q5 95 5 84 V16 Q5 5 14 5Z';
+export const UI = {
+  tag: svg(100, 100, `${cork}<path d="${tag}" fill="#5a3517" transform="translate(0 3)"/><path d="${tag}" fill="#d9a870"/><path d="${tag}" fill="#000" filter="url(#n)"/><path d="${tag}" fill="none" stroke="#f3d3a3" stroke-width="2"/>`),
+  dish: svg(300, 100, '<ellipse cx="150" cy="60" rx="146" ry="36" fill="#2b1a0e" opacity=".45"/><ellipse cx="150" cy="54" rx="146" ry="36" fill="#f4ead6"/><ellipse cx="150" cy="51" rx="130" ry="28" fill="#dccbaa"/><ellipse cx="150" cy="54" rx="130" ry="27" fill="#eadcc0"/>'),
+  mist: svg(100, 100, '<g stroke="#4b2c14" stroke-width="4" stroke-linejoin="round"><path d="M34 42 H66 L74 84 Q74 92 66 92 H34 Q26 92 26 84Z" fill="#8fd6ea"/><path d="M29 66 H71 L74 84 Q74 92 66 92 H34 Q26 92 26 84Z" fill="#4aa9cf"/><path d="M40 42 V26 H26 V12 H66 Q72 12 72 20 V26 H60 V42Z" fill="#f2b93f"/></g><g fill="#5cc0e4"><circle cx="13" cy="10" r="5"/><circle cx="8" cy="24" r="4"/><circle cx="17" cy="33" r="4"/></g>'),
+  module: svg(100, 100, '<g stroke="#4b2c14" stroke-width="4.500" stroke-linejoin="round"><path d="M10 24 L24 12 H78 V64 L64 78 H10Z" fill="#cfeef2"/><path d="M10 50 H64 V78 H10Z" fill="#8a5a34"/><path d="M64 50 L78 38 V64 L64 78Z" fill="#6b4224"/><path d="M10 24 H64 V78 M64 24 L78 12" fill="none"/></g><circle cx="73" cy="73" r="23" fill="#58923a" stroke="#fff7e6" stroke-width="4"/><path d="M73 60 V86 M60 73 H86" stroke="#fff7e6" stroke-width="7" stroke-linecap="round"/>'),
+  brush: svg(100, 100, '<g stroke="#4b2c14" stroke-width="4" stroke-linejoin="round"><path d="M58 8 Q70 2 74 14 L56 50 L42 43Z" fill="#c9762f"/><path d="M36 40 L62 53 L57 64 L30 51Z" fill="#e9bd55"/><path d="M30 51 L57 64 Q56 84 34 94 Q30 84 20 90 Q22 78 10 80 Q26 70 30 51Z" fill="#f6e6c4"/></g>'),
+  whole: svg(100, 100, '<g fill="none" stroke="#fff7e6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 27 V9 H27 M73 9 H91 V27 M91 73 V91 H73 M27 91 H9 V73"/></g><g stroke="#4b2c14" stroke-width="4.500" stroke-linejoin="round"><rect x="23" y="26" width="54" height="48" rx="3" fill="#cfeef2"/><path d="M23 44 H77 V71 Q77 74 74 74 H26 Q23 74 23 71Z" fill="#8a5a34"/><path d="M50 44 V54 Q50 62 40 62 M50 54 Q52 64 62 64" fill="none" stroke="#e8c48d" stroke-width="6" stroke-linecap="round"/></g>'),
+  
+  seek: svg(100, 100, '<path d="M60 60 L88 88" stroke="#4b2c14" stroke-width="17" stroke-linecap="round"/><path d="M60 60 L87 87" stroke="#c9762f" stroke-width="9" stroke-linecap="round"/><circle cx="41" cy="41" r="28" fill="#cfeef2" stroke="#4b2c14" stroke-width="7"/><path d="M26 38 Q29 26 41 25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'),
+  trail: svg(100, 100, '<path d="M10 84 Q24 48 46 60 Q66 70 74 44" fill="none" stroke="#4b2c14" stroke-width="13" stroke-linecap="round" stroke-dasharray="1 19"/><path d="M58 38 L78 8 L94 40Z" fill="#f2b93f" stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"/>'),
+  leaf: svg(100, 100, '<path d="M12 90 C10 36 40 10 90 10 C90 62 62 88 12 90Z" fill="#58923a" stroke="#24501d" stroke-width="6" stroke-linejoin="round"/><path d="M12 90 Q42 56 72 30 M34 66 V44 M46 54 H70" fill="none" stroke="#cfe6a8" stroke-width="5" stroke-linecap="round"/>'),
+  hole: svg(100, 100, '<path d="M6 72 Q22 38 50 38 Q78 38 94 72 Q78 88 50 88 Q22 88 6 72Z" fill="#8a5a34" stroke="#4b2c14" stroke-width="5"/><ellipse cx="50" cy="64" rx="24" ry="12" fill="#2b170a"/><path d="M50 6 V36 M37 24 L50 38 L63 24" fill="none" stroke="#4b2c14" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'),
+  shield: svg(100, 100, '<path d="M50 8 Q68 20 88 20 Q90 70 50 93 Q10 70 12 20 Q32 20 50 8Z" fill="#c9762f" stroke="#4b2c14" stroke-width="6" stroke-linejoin="round"/><path d="M50 22 Q62 30 75 31 Q75 63 50 79Z" fill="#f2b93f"/>'),
+  earth: svg(100, 100, '<g fill="#8a5a34" stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"><path d="M8 84 Q6 62 26 60 Q34 42 54 48 Q74 44 78 62 Q96 66 92 84Z"/><path d="M44 30 L56 14 L70 22 L66 36Z"/><path d="M20 40 L28 28 L38 38Z"/></g>'),
+  care: svg(100, 100, '<path d="M50 88 C8 58 6 34 22 22 C36 12 48 22 50 32 C52 22 64 12 78 22 C94 34 92 58 50 88Z" fill="#d9564a" stroke="#6d1f17" stroke-width="6" stroke-linejoin="round"/>'),
+  garden: svg(100, 100, '<path d="M12 82 Q6 60 26 58 Q24 34 48 38 Q62 22 74 42 Q94 44 86 64 Q96 82 80 84Z" fill="#fff7e6" stroke="#4b2c14" stroke-width="5"/><path d="M34 68 Q40 60 48 68 M56 56 Q64 48 70 58" fill="none" stroke="#bfa678" stroke-width="5" stroke-linecap="round"/>'),
+  broom: svg(100, 100, '<path d="M84 10 L52 50" stroke="#4b2c14" stroke-width="13" stroke-linecap="round"/><path d="M84 10 L52 50" stroke="#c9762f" stroke-width="6" stroke-linecap="round"/><path d="M42 42 L64 60 Q58 86 26 92 Q18 84 8 70 Q32 64 42 42Z" fill="#e9bd55" stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"/>'),
+  rest: svg(100, 100, '<path d="M66 12 A40 40 0 1 0 90 66 A32 32 0 0 1 66 12Z" fill="#f2b93f" stroke="#4b2c14" stroke-width="6" stroke-linejoin="round"/>'),
+  back: svg(100, 100, '<path d="M46 24 L20 50 L46 76 V60 H80 V40 H46Z" fill="#fff7e6" stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"/>'),
+  loud: svg(100, 100, '<path d="M10 38 H28 L52 16 V84 L28 62 H10Z" fill="#fff7e6" stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"/><g fill="none" stroke-linecap="round"><path d="M64 36 Q74 50 64 64 M77 25 Q95 50 77 75" stroke="#4b2c14" stroke-width="13"/><path d="M64 36 Q74 50 64 64 M77 25 Q95 50 77 75" stroke="#f2b93f" stroke-width="5.500"/></g>'),
+  quiet: svg(100, 100, '<path d="M10 38 H28 L52 16 V84 L28 62 H10Z" fill="#fff7e6" stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"/><g fill="none" stroke-linecap="round"><path d="M65 38 L89 62 M89 38 L65 62" stroke="#4b2c14" stroke-width="14"/><path d="M65 38 L89 62 M89 38 L65 62" stroke="#e8694a" stroke-width="6.500"/></g>'),
+  tank: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"><path d="M10 50 Q50 10 90 50 Q50 90 10 50Z" fill="#fff7e6"/><circle cx="50" cy="50" r="16" fill="#58923a"/><circle cx="50" cy="50" r="6" fill="#1d1108" stroke="none"/><circle cx="56" cy="44" r="4" fill="#fff" stroke="none"/></g>'),
+  ant: svg(100, 60, '<g fill="#a8481f" stroke="#4b1c0a" stroke-width="3"><path d="M38 34 L26 56 M46 34 L46 57 M54 34 L68 56" fill="none" stroke-width="4"/><path d="M76 20 Q84 4 96 10" fill="none" stroke-width="4"/><ellipse cx="22" cy="28" rx="18" ry="14"/><ellipse cx="50" cy="28" rx="14" ry="9"/><circle cx="74" cy="26" r="14"/></g><circle cx="79" cy="24" r="4.500" fill="#1d1108"/><circle cx="80.500" cy="22.500" r="1.500" fill="#fff"/>'),
+};

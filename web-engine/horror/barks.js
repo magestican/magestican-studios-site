@@ -507,7 +507,7 @@ export function say(b, trigger, { who = 'xander', force = false, speaker = null 
     b.lastSpeaker = pick.speaker;
   } else {
     const pool = XANDER_LINES
-      .filter((l) => l.trigger === trigger)
+      .filter((l) => l.trigger === trigger || (trigger === 'paper' && ABOUT_PAPER.includes(l.id)))
       .filter((l) => !(l.once && b.fired.has(l.id)))
       .filter((l) => (b.t - (b.said.get(l.id) ?? -1e9)) > BARKS.perLine);
     if (!pool.length) return null;
@@ -517,9 +517,12 @@ export function say(b, trigger, { who = 'xander', force = false, speaker = null 
   b.said.set(pick.id, b.t);
   if (pick.once) b.fired.add(pick.id);
   b.quietUntil = b.t + BARKS.hold + BARKS.gap;
-  b.current = { text: pick.text, until: b.t + BARKS.hold, who, speaker: pick.speaker || 'xander', id: pick.id };
+  b.current = { text: pick.text, until: b.t + BARKS.hold, who, speaker: pick.speaker || 'xander', id: pick.id, trigger: pick.trigger || null };
   return pick;
 }
+
+
+export const ABOUT_PAPER = Object.freeze(['idle5', 'idle2', 'idle6', 'idle9', 'idle12', 'idle13']);
 
 
 
@@ -548,6 +551,22 @@ export function combatSay(b, trigger) {
   const line = say(b, trigger);
   if (line) b.combatUntil = b.t + BARKS.combatEvery;
   return line;
+}
+
+
+const UNDER_A_BITE = Object.freeze(['hurt', 'lowHealth']);
+
+
+
+
+
+
+export function breakOff(b) {
+  const c = currentBark(b);
+  if (!c || c.who !== 'xander' || UNDER_A_BITE.includes(c.trigger)) return false;
+  b.current = null;
+  b.quietUntil = b.t;
+  return true;
 }
 
 

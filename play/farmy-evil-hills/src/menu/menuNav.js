@@ -30,8 +30,8 @@ export const SCREEN_FIRST = Object.freeze({
 
 
 
-export function backAction(screen) {
-  if (screen === 'boot') return { act: 'options' };
+export function backAction(screen, page = 'home') {
+  if (page !== 'home') return { act: 'home' };
   if (screen === 'paused') return { act: 'resume' };
   return { act: 'none' };
 }
@@ -71,9 +71,9 @@ export function stepFocus(at, step, n) {
 
 
 
-export function keyAction(screen, key, onField = null) {
+export function keyAction(screen, key, onField = null, page = 'home') {
   if (!screen) return { act: 'pass' };
-  if (key === 'Escape') return backAction(screen);
+  if (key === 'Escape') return backAction(screen, page);
   const word = navKey(key);
   if (!word) return { act: 'pass' };
   if (onField === 'text') return { act: 'pass' };
@@ -86,20 +86,9 @@ export function keyAction(screen, key, onField = null) {
 
 
 
-
 export function bootKeyStarts(code, focusedTag) {
   if (code !== 'Enter' && code !== 'Space') return false;
   return !['BUTTON', 'SUMMARY', 'INPUT', 'SELECT', 'TEXTAREA', 'A', 'LABEL'].includes(focusedTag || '');
-}
-
-
-
-
-
-
-
-export function bootClickStarts(inOptions) {
-  return !inOptions;
 }
 
 
@@ -147,12 +136,12 @@ export function padPresses(state, held, now) {
 
 
 
-export function padAction(screen, word) {
+export function padAction(screen, word, page = 'home') {
   if (screen === 'film') return (word === 'confirm' || word === 'back' || word === 'menu') ? { act: 'skip' } : { act: 'none' };
   if (!screen) return word === 'menu' ? { act: 'pause' } : { act: 'none' };
   if (DIRS.has(word)) return { act: 'step', arg: STEP[word] };
   if (word === 'confirm') return { act: 'press' };
-  if (word === 'back') return backAction(screen);
+  if (word === 'back') return backAction(screen, page);
   if (word === 'menu') return screen === 'paused' ? { act: 'resume' } : { act: 'press' };
   return { act: 'none' };
 }

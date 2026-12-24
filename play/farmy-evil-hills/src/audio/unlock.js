@@ -142,7 +142,8 @@ export const audio = (() => {
       if (ctx) return ctx;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
-      ctx = new AC();
+      
+      ctx = window.__fehCtx || new AC();
       master = ctx.createGain(); master.gain.value = 1; master.connect(ctx.destination);
       music = ctx.createGain(); music.gain.value = BUS.music; music.connect(master);
       sfx = ctx.createGain(); sfx.gain.value = BUS.sfx; sfx.connect(master);

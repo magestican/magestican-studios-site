@@ -1,0 +1,356 @@
+
+
+import * as THREE from 'three';
+import { LEAVES } from '../sim/species.js';
+import { roomFill } from '../sim/colony.js';
+import { paleness } from '../keeper.js';
+import { biteSpots, heightAt, nextBite, rims, widthAt } from './leafBites.js';
+import { bothShot, dropSpot, FOV, groundAt, leafYaw, overHeap, pose, project, rideShot, steady, tankBox, under } from './layout.js';
+import { stepOn } from './legs.js';
+import { JAWS } from './models.js';
+import { AntPool, BIT, Bits, leafColour, leafInside, leafMesh, motes, paintLeaf, pieceMesh, PIECE_TOP, ringMesh, room } from './standins.js';
+import { send } from './cost.js';
+import { CLEAR, HomeStandin, inCone, Places, seeThrough } from './homeStandin.js';
+
+const SMALL = 26; 
+const MOST = 640; 
+const UP = new THREE.Vector3(0, 1, 0), FLAT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+const V3 = (a) => new THREE.Vector3(...a);
+const s_ = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); }; 
+const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+
+
+
+const toward = (p) => [Math.max(-1.1, Math.min(1.1, Math.atan2(-p.z, p.x - 0.33))), Math.max(-0.7, Math.min(0.5, Math.atan2(p.y - 0.42, Math.max(0.35, Math.hypot(p.x - 0.33, p.z)))))];
+const HOLD = [0.88, 0.37], TILT = -0.12; 
+const LOAD = { earth: 0.25, waste: 0.22, tuft: 0.21, bit: 0.19 };
+const placeOf = (a) => `${a.zone}${a.leaf || ''}${a.path && a.onPath ? 'p' : ''}`;
+const BLEND = ['x', 'y', 'z', 'nx', 'ny', 'tx', 'ty', 'k', 'face', 'h'];
+
+export class Tank {
+  constructor(canvas, { still = false, renderer = null } = {}) { 
+    this.still = still;
+    const r = this.renderer = renderer ?? new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
+    const s = this.scene = new THREE.Scene(); s.background = room();
+    this.camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(FOV), 1, 1, 1200);
+
+    this.sky = new THREE.HemisphereLight('#e6f1ff', '#a98256', 1.5); s.add(this.sky);
+    const sun = this.sun = new THREE.DirectionalLight('#fff1d2', 2.6);
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05; sun.shadow.radius = 5;
+    s.add(sun, sun.target);
+    this.lamp = new THREE.PointLight('#ffb45c', 60, 0, 1.6); s.add(this.lamp);
+
+    this.nest = new HomeStandin(s); this.places = new Places(s);
+    this.pool = new AntPool(s, MOST);
+    this.pieces = pieceMesh(s, MOST + 40);
+    this.bits = new Bits(s, 900); this.falls = []; 
+    this.dust = motes(s, 60);
+    this.target = ringMesh(s); 
+    this.rings = Array.from({ length: 6 }, () => ({ mesh: ringMesh(s), t: 1 }));
+    this.leaves = new Map(); this.rec = new Map(); 
+    this.t = 0; this.fills = {};
+    this.orbit = null; this.sunAt = new THREE.Vector3(16, 30, 40);
+    this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.v = new THREE.Vector3(); this.w = new THREE.Vector3(); this.c = new THREE.Color();
+  }
+
+  resize(w, h, dpr) {
+    this.w_ = w; this.h_ = h;
+    this.dots = Math.min(dpr, 2); this.renderer.setPixelRatio(this.dots); this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+  }
+
+  
+  before(colony) {
+    for (const a of colony.ants) {
+      const r = this.rec.get(a.id) ?? this.meet(a);
+      r.place = placeOf(a); for (const k of BLEND) r[k] = a[k];
+    }
+  }
+  meet(a) {
+    const r = { phase: a.id * 1.3, q: new THREE.Quaternion(), p: new THREE.Vector3(), root: new THREE.Matrix4(), moving: 0, edge: 0, born: this.t, ready: false };
+    this.rec.set(a.id, r);
+    return r;
+  }
+
+  
+  sync(colony, k, dt) {
+    const c = colony, t = this.t += dt;
+    this.home = c.home;
+    this.nest.update(c); this.nest.arrive(dt);
+    this.fills = Object.fromEntries(c.rooms.map((id) => [id, c.home.room(id).kind === 'garden' ? Math.max(0.0001, roomFill(c, id)) : 0]));
+    this.nest.grow(this.fills, paleness(c));
+    this.nest.nursery(c.brood, c.species.stages, this.fills, t, this.still);
+    this.nest.heap(c.waste, c.rooms);
+    this.nest.weather(dt);
+    if (!this.still) this.nest.breathe(t);
+    this.drawLeaves(c, dt);
+    this.drawAnts(c, k, dt);
+    this.dust.visible = !this.still;
+    if (!this.still) { this.dust.position.x = (this.orbit?.x ?? 0) + Math.sin(t * 0.05) * 2; this.dust.position.y = Math.sin(t * 0.09) * 0.6; }
+    for (const r of this.rings) if (r.t < 1) {
+      r.t = Math.min(1, r.t + dt / 0.7);
+      r.mesh.visible = r.t < 1; r.mesh.scale.setScalar(r.size * (0.3 + r.t)); r.mesh.material.opacity = 1 - r.t;
+    }
+  }
+
+  drawAnts(c, k, dt) {
+    const pool = this.pool, castes = c.species.castes, ease = 1 - Math.exp(-dt * 11);
+    pool.begin(); this.bits.begin();
+    let pieces = 0;
+    const piece = (kind, m) => { this.pieces.setMatrixAt(pieces, m); this.pieces.setColorAt(pieces++, this.c.set(leafColour(kind))); };
+    const see = { home: c.home, fills: this.fills, leaf: (id) => c.leaves.find((l) => l.id === id), tops: (id) => this.leaves.get(id)?.tops };
+    const throne = pose(this.nest.queen(c), see);
+    this.queen = { p: throne.p, size: 1.75 };
+    this.root(throne, 1.75, null, 1);
+    const fed = c.ants.some((a) => a.act?.kind === 'queen');
+    pool.add(this.m2, this.t * 0.6, { queen: true, moving: this.still ? 0 : 0.12, head: 0.95, feel: [0.15 + Math.sin(this.t * (fed ? 6 : 1.4)) * 0.2, 0.15 + Math.sin(this.t * (fed ? 5.3 : 1.7) + 1) * 0.2], nod: Math.sin(this.t * 0.8) * 0.06, turn: Math.sin(this.t * 0.37) * 0.25 });
+    this.scraps(c, see, piece);
+    const riders = [], alive = new Set();
+    for (const a of c.ants) {
+      alive.add(a.id);
+      const r = this.rec.get(a.id) ?? this.meet(a);
+      if (a.zone === 'leaf') { riders.push([a, r]); continue; }
+      const now = { ...a }, size = castes[a.caste].scale, was = this.w.copy(r.p);
+      if (r.place === placeOf(a)) { for (const b of BLEND) if (r[b] !== undefined && a[b] !== undefined) now[b] = r[b] + (a[b] - r[b]) * k; now.h = lerpAngle(r.h, a.h, k); }
+      const at = pose(now, see);
+      r.where = a.zone === 'arena' ? 'arena' : a.path && a.onPath ? 'tunnel' : 'room'; r.leaf = a.leaf; r.at = at; r.size = size;
+      if (r.ready && !this.inView(at.p)) { r.p.set(...at.p); r.away = true; continue; } 
+      r.away = false;
+      const grown = size * Math.min(1, 0.35 + (this.t - r.born) * 0.4);
+      this.root(at, grown, r, r.ready ? ease : 1);
+      const walked = r.ready ? was.distanceTo(r.p) : 0;
+      r.ready = true;
+      r.moving += ((walked > dt * 0.25 ? 1 : 0) - r.moving) * Math.min(1, dt * 9);
+      r.edge += ((at.edge ?? 0) - r.edge) * Math.min(1, dt * 9);
+      r.phase += stepOn(Math.min(walked, 0.6), size, r.edge);
+      r.root.copy(this.m2);
+      const look = this.manner(c, a, r, see, dt);
+      if (!pool.add(this.m2, r.phase, { ...look, moving: r.moving, edge: r.edge, shade: 0.88 + (a.id % 7) * 0.045, soldier: a.caste === 'major', head: a.caste === 'major' ? 1.25 : a.caste === 'minim' ? 0.95 : 1.05 })) continue;
+      this.jaws(c, a, r, see, size);
+      if (a.carry) {
+        const g = LEAVES[a.carry].size * 0.14 + 0.72;
+        this.m.makeRotationZ(TILT + Math.sin(r.phase * 0.5) * 0.05).scale(this.v.setScalar(g)).setPosition(...HOLD, 0); r.high = g * PIECE_TOP;
+        this.m.premultiply(r.root);
+        const other = a.act?.kind === 'pass' && this.rec.get(a.act.with);
+        if (other?.ready && !other.away) { 
+          const done = 1 - a.act.t / a.act.span, f = a.act.role === 'does' ? Math.min(0.5, Math.max(0, done - 0.15) * 1.43) : Math.max(0, 0.5 - Math.max(0, done - 0.5) * 1.43);
+          this.v.set(...HOLD, 0).applyMatrix4(other.root); this.w.setFromMatrixPosition(this.m).lerp(this.v, f); this.m.setPosition(this.w);
+        }
+        piece(a.carry, this.m);
+      }
+    }
+    for (const [a, r] of riders) {
+      const on = this.rec.get(a.on);
+      if (!on?.ready || on.away) { if (on?.at) { r.at = on.at; r.where = on.where; r.p.copy(on.p); } continue; }
+      const s = castes[a.caste].scale;
+      this.m.makeScale(s, s, s).setPosition(HOLD[0] - Math.sin(TILT) * (on.high ?? 1), HOLD[1] + Math.cos(TILT) * (on.high ?? 1), 0).premultiply(on.root);
+      r.root.copy(this.m); r.p.setFromMatrixPosition(this.m); r.q.copy(on.q); r.at = on.at; r.size = s; r.ready = true; r.moving = 0; r.where = on.where;
+      pool.add(r.root, r.phase, { moving: 0, head: 1.05, turn: Math.sin(this.t * 1.3 + a.id) * 0.7, nod: 0.15, feel: [Math.sin(this.t * 3 + a.id) * 0.2, Math.sin(this.t * 2.6 + a.id * 2) * 0.2] });
+    }
+    this.fall(dt);
+    pool.end(); this.bits.end();
+    this.pieces.count = pieces; send(this.pieces);
+    if (this.rec.size > alive.size) for (const id of this.rec.keys()) if (!alive.has(id)) this.rec.delete(id);
+  }
+  
+  manner(c, a, r, see, dt) {
+    const t = this.t, s = a.id, act = a.act, idle = Math.sin(t * 1.1 + s * 2) * 0.16 * (1 - r.moving * 0.5);
+    let nod = Math.sin(t * 1.7 + s) * 0.07, turn = idle, narrow = 0.15, reach = 0, grip = 0, dip = [Math.sin(t * 2.3 + s) * 0.16 + 0.1, Math.sin(t * 2.9 + s * 1.7) * 0.16 + 0.1], quick = 9;
+    if (a.carry) { nod = 0.3; turn = 0; } else if (a.load) nod = 0.12;
+    if (a.state === 'cut') { const b = Math.sin(t * 7 + s); nod = -0.2 + b * 0.12; turn = b * 0.3; reach = 1; grip = 1; quick = 30; }
+    if (a.state === 'bite') { nod = 0.05 + Math.sin(t * 9 + s) * 0.24; turn = Math.sin(t * 5.3 + s) * 0.5; narrow = 0.8; reach = 0.55; quick = 30; }
+    if (a.startle > 0) { nod = 0.45; turn = Math.sin(t * 16 + s) * 0.25; dip = [-0.5, -0.5]; quick = 30; }
+    const o = act?.with ? this.rec.get(act.with) : null, body = act?.kind === 'groom' && act.role === 'does';
+    const goal = o?.ready ? this.w.set(body ? 0.1 : 0.62, body ? 0.55 : 0.42, 0).applyMatrix4(o.root) : act?.at ? this.spot(c, a, act, see) : null;
+    if (goal) {
+      const [y, n] = toward(goal.applyMatrix4(this.m.copy(r.root).invert()));
+      turn = a.carry ? y * 0.4 : y; nod = a.carry ? 0.3 : n;
+      const tap = (k, amp) => 0.25 + Math.sin(t * k + s) * amp;
+      if (act.kind === 'greet' || act.kind === 'feel' || act.kind === 'pass') { narrow = 0.9; dip = [tap(15, 0.32), 0.25 - Math.sin(t * 15 + s) * 0.32]; reach = act.kind === 'pass' ? 0.5 : 0; }
+      else if (act.kind === 'groom' && act.role === 'has') { nod = 0.28; turn *= 0.35; narrow = 0; dip = [0.75, 0.75]; } 
+      else if (act.kind === 'groom' || act.kind === 'queen') { narrow = 0.8; reach = 0.45; nod += Math.sin(t * 8 + s) * 0.16; turn += Math.sin(t * 2.1 + s) * 0.3; dip = [tap(9, 0.15), tap(8, 0.15)]; }
+      else if (act.kind === 'clip') { narrow = 0.7; reach = 0.7; grip = 1; nod = -0.3 + Math.sin(t * 9 + s) * 0.14; }
+      else { nod = -0.35 + Math.sin(t * 5 + s) * 0.1; narrow = 0.7; } 
+      quick = Math.max(quick, 14);
+    } else if (act?.kind === 'clean') { 
+      const left = Math.sin(t * 1.9 + s) > 0; reach = 1; narrow = 0.75; nod = -0.3; turn = left ? 0.3 : -0.3; dip = left ? [0.2, 1 + Math.sin(t * 7) * 0.2] : [1 + Math.sin(t * 7) * 0.2, 0.2];
+    } else if (act) { nod = -0.4 + Math.sin(t * 6 + s) * 0.14; narrow = 0.6; reach = act.kind === 'pluck' || act.kind === 'plant' ? 0.6 : 0; } 
+    const h = r.held ??= { nod, turn, narrow, reach, grip, feel: dip.slice() }, k = 1 - Math.exp(-dt * quick);
+    h.nod += (nod - h.nod) * k; h.turn += (turn - h.turn) * k; h.narrow += (narrow - h.narrow) * k; h.reach += (reach - h.reach) * k; h.grip += (grip - h.grip) * k; h.rub = t * 1.4 + s * 0.37;
+    for (const i of [0, 1]) h.feel[i] += (dip[i] - h.feel[i]) * Math.min(1, k * 2);
+    return h;
+  }
+  
+  spot(c, a, act, see) {
+    const { x, z } = act.at, p = a.zone === 'arena' ? [x, groundAt(c.home, x, z), z] : pose({ zone: 'nest', x, y: c.home.room(a.room)?.y ?? a.y, z, nx: 0, ny: 1, h: 0 }, see).p;
+    return this.w.set(p[0], p[1] + (act.kind === 'queen' ? 0.7 : 0.12), p[2]);
+  }
+  
+  jaws(c, a, r, see, size) {
+    const hex = a.load === 'bit' ? leafColour(a.bit) : BIT[a.load], at = this.v2 ??= new THREE.Vector3();
+    if (a.load) {
+      at.copy(JAWS).applyMatrix4(this.pool.skull); r.jaw = (r.jaw ?? new THREE.Vector3()).copy(at);
+      this.bits.add(at, LOAD[a.load] * Math.sqrt(size), hex, s_(a.id)); r.hex = hex; r.load = a.load;
+    } else if (r.load) { this.falls.push({ p: r.jaw.clone(), y: r.at.p[1] + 0.1, v: 0, t: 0, size: LOAD[r.load] * Math.sqrt(size), hex: r.hex }); r.load = null; }
+    if (a.state !== 'bite' && a.act?.kind !== 'clip') return;
+    const dig = a.state === 'bite', n = dig ? 6 : 3;
+    for (let i = 0; i < n; i++) {
+      const u = this.t * (dig ? 1.25 : 1) + i / n + a.id * 0.37, f = u % 1, q = Math.floor(u) * 7 + i;
+      at.set(1.15 + s_(q) * 0.25, 0.75 + s_(q + 0.3) * 0.5, (s_(q + 0.6) - 0.5) * 1.1).applyMatrix4(r.root);
+      at.y -= f * f * 1.5 * size; at.z += (s_(q) - 0.5) * f * 0.8; at.y = Math.max(at.y, r.at.p[1] + 0.05);
+      this.bits.add(at, (0.05 + s_(q + 0.8) * 0.085) * (f > 0.85 ? (1 - f) / 0.15 : 1), dig ? (i % 2 ? BIT.earth : BIT.dust) : '#9ccc5a', q);
+    }
+  }
+  
+  fall(dt) {
+    for (const f of this.falls) {
+      f.t += dt; f.v += 26 * dt; f.p.y = Math.max(f.y, f.p.y - f.v * dt);
+      this.bits.add(f.p, f.size * Math.min(1, (2.4 - f.t) / 1.6), f.hex, f.size * 40);
+    }
+    if (this.falls.length) this.falls = this.falls.filter((f) => f.t < 2.4).slice(-80);
+  }
+  
+  scraps(c, see, piece) {
+    for (const s of c.scraps) {
+      const { p } = pose({ zone: 'nest', x: s.x, y: c.home.room(s.room).y, z: s.z, nx: 0, ny: 1, h: s.h }, see);
+      if (!this.inView(p)) continue;
+      const g = (LEAVES[s.kind].size * 0.14 + 0.72) * Math.sqrt(s.left / s.of), low = Math.min(1, s.t / 3);
+      this.q.setFromEuler(new THREE.Euler(-Math.PI / 2 + 0.22, 0, s.h, 'YXZ'));
+      this.m.compose(this.w.set(p[0], p[1] + 0.16, p[2]), this.q, this.v.setScalar(g * low)).multiply(new THREE.Matrix4().makeTranslation(0, -0.65, 0));
+      piece(s.kind, this.m);
+    }
+  }
+  
+  root({ p, f, u }, size, r, ease) {
+    const F = V3(f), U = V3(u), S = new THREE.Vector3().crossVectors(F, U);
+    this.q.setFromRotationMatrix(this.m.makeBasis(F, U, S));
+    if (r) { r.q.slerp(this.q, ease); r.p.lerp(V3(p), Math.min(1, ease * 2.2)); }
+    this.m2 = (this.m2 ?? new THREE.Matrix4()).compose(r ? r.p : V3(p), r ? r.q : this.q, this.v.setScalar(size));
+  }
+
+  drawLeaves(c, dt) {
+    const seen = new Set();
+    for (const l of c.leaves) {
+      seen.add(l.id);
+      let v = this.leaves.get(l.id);
+      if (!v) {
+        const canvas = paintLeaf(l.kind);
+        v = { mesh: leafMesh(canvas, l.kind), canvas, ...biteSpots(LEAVES[l.kind].pieces, leafInside(l.kind)), gone: new Set(), tops: null, drop: this.t < 0.2 ? 1 : 0 };
+        v.stalk = v.mesh.children[0]; v.whole = { value: 0 }; for (const o of [v.mesh, v.stalk]) seeThrough(o.material, undefined, undefined, v.whole); v.high = heightAt(l.kind, 1); v.kind = l.kind; v.yaw = leafYaw(l); this.scene.add(v.mesh); this.leaves.set(l.id, v);
+      }
+      const total = LEAVES[l.kind].pieces;
+      if (v.gone.size < total - l.left) {
+        const cutter = c.ants.filter((a) => a.leaf === l.id && a.state === 'down').sort((a, b) => b.k - a.k)[0], side = cutter?.side ?? 1;
+        const g = v.canvas.getContext('2d');
+        g.save(); g.globalCompositeOperation = 'destination-out';
+        while (v.gone.size < Math.min(total, total - l.left)) {
+          const i = nextBite(v.spots, v.gone, side), s = v.spots[i];
+          v.gone.add(i);
+          g.beginPath(); g.arc(s.x, s.y, v.r, 0, 7); g.fill();
+        }
+        g.restore(); v.mesh.material.map.needsUpdate = true;
+      }
+      if (v.eaten !== v.gone.size) { v.eaten = v.gone.size; v.want = rims(l.kind, v.spots, v.gone, v.r); v.tops ??= v.want.map((q) => ({ ...q, w: q.w.slice() })); }
+      const soft = Math.min(1, dt * 4);
+      v.tops.forEach((q, i) => { q.top += (v.want[i].top - q.top) * soft; q.w.forEach((x, j) => { q.w[j] += (v.want[i].w[j] - x) * soft; }); }); 
+      v.drop = Math.min(1, v.drop + dt / 0.9);
+      const f = 1 - v.drop; 
+      v.mesh.position.set(l.x, groundAt(c.home, l.x, l.y) + f * f * 9, l.y);
+      v.mesh.rotation.set(Math.cos(f * 7) * f * 0.4, v.yaw + f * 2, Math.sin(f * 9) * f * 0.5);
+    }
+    for (const [id, v] of this.leaves) if (!seen.has(id)) { this.scene.remove(v.mesh); v.mesh.geometry.dispose(); v.mesh.material.map.dispose(); v.mesh.material.dispose(); v.stalk.geometry.dispose(); v.stalk.material.dispose(); this.leaves.delete(id); }
+  }
+
+  
+  daylight(hour) {
+    const day = Math.max(0, Math.sin(((hour - 5.5) / 13.5) * Math.PI)), low = hour < 5.5 || hour > 19 ? 0 : day;
+    const a = ((hour - 12.5) / 7) * 0.9;
+    this.sunAt.set(Math.max(-1, Math.min(1, a)) * 26, 30, 42); 
+    this.sun.color.set('#ff9d57').lerp(this.c.set('#fff3da'), Math.min(1, low * 1.6)); if (!low) this.sun.color.set('#8fb0ff');
+    this.sun.intensity = low ? 1.3 + 1.5 * low : 0.75;
+    this.sky.intensity = low ? 0.9 + 0.75 * low : 0.62; this.sky.color.set(low ? '#eef4ff' : '#7f98d8');
+    this.lamp.intensity = low ? 25 : 170;
+    this.scene.backgroundIntensity = low ? 0.55 + 0.45 * low : 0.16;
+  }
+
+  
+  lens(inset) { return { w: this.w_, h: this.h_, inset }; }
+  ride(ant, yaw, close = false) {
+    const r = this.rec.get(ant.id);
+    if (!r?.at) return null;
+    const size = r.size ?? 1, shot = { ...rideShot(r.at, size, r.where, yaw, this.lens()), id: ant.id };
+    if (r.where === 'arena') Object.assign(shot, overHeap(this.home, r.at, size, shot));
+    const mate = ant.act?.with && this.rec.get(ant.act.with), o = ant.act?.kind === 'queen' ? this.queen : mate?.at ? { p: mate.at.p, size: mate.size ?? 1 } : null;
+    if (o && Math.hypot(...o.p.map((v, i) => v - r.at.p[i])) < 5) return bothShot(shot, r.at, size, o, o.size, this.lens());
+    if (close) { const [x, y, z] = r.at.f, k = 0.6 * size; Object.assign(shot, { x: shot.x + x * k, y: shot.y + y * k, z: shot.z + z * k, dist: shot.dist * 0.62 }); } 
+    return shot;
+  }
+  
+  thinLeaf(v, may, dt) {
+    v.mesh.updateMatrixWorld();
+    const hit = may && [0, 0.2, 0.4, 0.6, 0.8, 1].some((k) => [-0.8, 0, 0.8].some((s) => inCone(this.v.set(s * widthAt(v.kind, k * v.high), k * v.high, 0).applyMatrix4(v.mesh.matrixWorld), this.camera.position)));
+    v.whole.value += ((hit ? 1 : 0) - v.whole.value) * Math.min(1, dt * 6); if (!hit && v.whole.value < 0.02) v.whole.value = 0;
+    v.mesh.castShadow = v.stalk.castShadow = v.whole.value < 0.5;
+  }
+  aim(shot, dt, speed) {
+    if (!shot) return;
+    const beside = shot.id && this.rec.get(shot.id), open = beside?.at && (beside.where === 'arena' || beside.at.p[1] > -1.2); 
+    if (open) CLEAR.at.value.set(beside.p.x, beside.p.y + 0.5 * beside.size, beside.p.z, beside.p.y + 0.12);
+    CLEAR.size.value += ((open ? 2.6 * Math.max(0.7, beside.size) : 0) - CLEAR.size.value) * Math.min(1, dt * 6); if (CLEAR.size.value < 0.05 && !open) CLEAR.size.value = 0;
+    this.nest.unshade(open ? beside.p : null);
+    for (const [id, v] of this.leaves) this.thinLeaf(v, open && beside.leaf !== id, dt); 
+    CLEAR.ground.value = beside?.where === 'arena' ? 0 : CLEAR.size.value; 
+    const o = this.orbit, k = o && !this.still ? 1 - Math.exp(-dt * speed) : 1;
+    if (!o) this.orbit = { ...shot };
+    else {
+      const along = shot.id && o.id === shot.id; 
+      for (const p of ['x', 'y', 'z']) { if (along) o[p] += shot[p] - this.last[p]; o[p] += (shot[p] - o[p]) * k; }
+      for (const p of ['yaw', 'tilt']) o[p] += (shot[p] - o[p]) * k;
+      o.dist *= (shot.dist / o.dist) ** k; o.id = shot.id;
+    }
+    this.last = shot;
+    const c = this.view = steady(this.orbit, tankBox(this.home)), cam = this.camera;
+    const far = (this.h_ * this.dots) / (2 * Math.tan(FOV / 2) * c.dist) < SMALL;
+    if (far !== this.far) { this.far = far; this.pool.detail(far); this.pieces.geometry = far ? this.pieces.far : this.pieces.near; this.nest.detail(far); }
+    cam.position.set(...c.p); cam.up.copy(UP); cam.lookAt(this.v.set(...c.p).add(this.w.set(...c.fwd))); cam.updateMatrixWorld();
+    
+    const { x, y, yaw } = this.orbit, reach = Math.min(95, Math.max(16, c.dist * 0.42)), S = this.sun.shadow.camera;
+    this.sun.target.position.set(x, y, 0); this.sun.position.copy(this.sunAt).multiplyScalar(1 + reach / 40).applyAxisAngle(UP, yaw).add(this.sun.target.position);
+    if (Math.abs(reach - (this.reach ?? 0)) > reach * 0.04) { this.reach = reach; Object.assign(S, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 420 }); S.updateProjectionMatrix(); }
+    this.lamp.position.set(x + Math.sin(yaw) * 17, Math.min(4, y + 6), Math.cos(yaw) * 17);
+  }
+
+  
+  inView(point) {
+    if (!this.view) return true;
+    const p = project(point, this.view, this.lens()), m = 40 + (this.h_ * 2.2) / (0.51 * Math.max(1, p.z));
+    return p.z > 0 && p.x > -m && p.x < this.w_ + m && p.y > -m && p.y < this.h_ + m;
+  }
+  
+  under(px, py) { return this.view && under(px, py, this.view, this.lens()); }
+  
+  dropAt(px, py) { return dropSpot(px, py, this.view, this.lens(), this.home); }
+  
+  find(id) { const r = this.rec.get(id); return r?.ready && this.view ? { x: r.p.x, y: r.p.y + 0.4 * r.size, z: r.p.z, size: 0.9 * r.size + 0.5 } : null; }
+  
+  antsOnScreen(colony) {
+    return colony.ants.map((a) => {
+      const r = this.rec.get(a.id);
+      if (!r?.ready) return { id: a.id, z: -1, x: 0, y: 0 };
+      const v = project([r.p.x, r.p.y, r.p.z], this.view, this.lens());
+      return { id: a.id, x: v.x, y: v.y, z: v.z, bonus: a.carry ? 8 : 0 };
+    });
+  }
+  onScreen(x, y, z = 0) { return project([x, y, z], this.view, this.lens()); }
+  showTarget(at, size) { 
+    this.target.visible = !!at;
+    if (at) { this.target.position.set(at.x, 0.4, at.y); this.target.scale.setScalar(size * 0.6 * (1 + Math.sin(this.t * 6) * 0.06)); }
+  }
+  ring(x, y, z = 0, size = 1.6) { 
+    const r = this.rings.reduce((a, b) => (a.t > b.t ? a : b));
+    r.t = 0; r.size = size; r.mesh.position.set(x, y, z); r.mesh.quaternion.copy(this.camera.quaternion).multiply(FLAT);
+  }
+  draw() { this.renderer.render(this.scene, this.camera); }
+}

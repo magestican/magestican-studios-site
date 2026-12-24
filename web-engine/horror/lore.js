@@ -40,9 +40,11 @@
 
 
 
+
 export const LORE_CHAPTERS = Object.freeze([
   {
     id: 'ch1',
+    voice: 'memo',
     title: 'MEMO - YIELD PROGRAMME NINE',
     text: 'From the desk of Regional Operations. Head office has approved '
       + 'Programme Nine for the Hesper-4 stock decks, effective this rotation. '
@@ -54,6 +56,7 @@ export const LORE_CHAPTERS = Object.freeze([
   },
   {
     id: 'ch2',
+    voice: 'invoice',
     title: 'FEED INVOICE - PERIOD FOURTEEN',
     text: 'Consolidated Agricultural Supply, invoice for period fourteen. '
       + 'Standard pellet, forty pallets. Electrolyte mix, six drums. Line 11: '
@@ -66,6 +69,7 @@ export const LORE_CHAPTERS = Object.freeze([
   },
   {
     id: 'ch3',
+    voice: 'circular',
     title: 'SAFETY CIRCULAR 31',
     text: 'Effective immediately, hand contact with stock is not permitted on '
       + 'any deck. This replaces Circular 28, which permitted contact with '
@@ -77,6 +81,7 @@ export const LORE_CHAPTERS = Object.freeze([
   },
   {
     id: 'ch4',
+    voice: 'incident',
     title: 'INCIDENT REPORT 44-C',
     text: 'Handler Aldous reports an injury to the left hand, sustained during '
       + 'the feed cycle on stock deck two. The injury is consistent with '
@@ -89,6 +94,7 @@ export const LORE_CHAPTERS = Object.freeze([
   },
   {
     id: 'ch5',
+    voice: 'memo',
     title: 'MEMO - MEDICAL BAY',
     text: 'The medical bay is unstaffed this rotation and will remain '
       + 'unstaffed. Nurse Okafor\'s contract was not renewed following her '
@@ -101,6 +107,7 @@ export const LORE_CHAPTERS = Object.freeze([
   },
   {
     id: 'ch6',
+    voice: 'rotation',
     title: 'NOTICE OF ROTATION',
     text: 'All administrative staff are rotated to the surface office '
       + 'effective the next lift cycle, per the continuity plan. This is a '
@@ -127,4 +134,15 @@ export function chapterFor(level) {
   const n = LORE_CHAPTERS.length;
   const lv = Number.isFinite(level) ? Math.floor(level) : 1;
   return LORE_CHAPTERS[(((lv - 1) % n) + n) % n];
+}
+
+
+export function sentencesOf(text) {
+  return String(text).split(/(?<=[.?]) (?=[A-Z])/);
+}
+
+
+export function titleSaid(ch) {
+  return `${ch.title[0]}${ch.title.slice(1).toLowerCase()}.`.replace(' - ', '. ')
+    .replace(/\. ([a-z])/g, (m, c) => `. ${c.toUpperCase()}`).replace('44-c', '44 C');
 }

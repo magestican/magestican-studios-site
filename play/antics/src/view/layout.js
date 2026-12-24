@@ -1,0 +1,246 @@
+
+
+
+
+
+import { MODULE, moundOf, openness, openPlaces } from '../sim/home.js';
+import { leafHeight } from '../sim/colony.js';
+import { bowAt, rimAt, widthAt } from './leafBites.js';
+
+export { moundOf };
+export const FOV = 0.5;
+export const TILT_MAX = 0.349; 
+export const GLASS = MODULE.d / 2; 
+const T = Math.tan(FOV / 2), ANT = 1.9, HEADROOM = MODULE.air + 0.9, FOOT = 1.8;
+
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+
+
+const heapK = (heap) => 1 - Math.exp(-heap / 9);
+export const heapWidth = (heap) => 4.4 + 2.6 * heapK(heap);
+
+
+export const holeAt = (mouth) => mouth.hole.x + (mouth.away ? -0.3 : 0.3);
+
+export const inHole = (mouth, x, z) => (Math.abs(x - holeAt(mouth)) / 2.05) ** 3 + (Math.abs(z) / 2.15) ** 3 - 1;
+
+function besideHole(home, x, z) {
+  for (const m of home.mouths) { const f = inHole(m, x, z); if (f < 0) { const c = holeAt(m), k = Math.max(0.2, 1 + f) ** (-1 / 3); return [c + (x - c) * k, z * k]; } }
+  return [x, z];
+}
+
+export function groundAt(home, x, z) {
+  let h = 0;
+  for (const mouth of home.mouths) {
+    const { heap = 2 } = mouth, d = Math.hypot(x - holeAt(mouth), z * 0.9), k = heapK(heap), wide = heapWidth(heap);
+    if (d < wide) h = Math.max(h, (0.3 + 1.35 * k) * smooth((d - 1.95) / (1.1 + 0.8 * k)) * smooth((wide - d) / (2.4 + 1.2 * k)));
+  }
+  return h;
+}
+
+
+export function shaftArch(home, mouth, parts) { 
+  const open = (x) => openness(x, -0.05, parts) < 0, from = mouth.hole.x;
+  let a = from, b = from;
+  while (a > from - 4 && open(a - 0.05)) a -= 0.05;
+  while (b < from + 4 && open(b + 0.05)) b += 0.05;
+  const mid = (a + b) / 2, half = (b - a) / 2, high = clamp(Math.min(...[-1, 0, 1].map((s) => groundAt(home, mid + s * half * 0.6, GLASS))) - 0.4, 0, 0.9);
+  return (x) => (half > 0.2 ? high * Math.sqrt(Math.max(0, 1 - ((x - mid) / half) ** 2)) : 0);
+}
+
+
+export const shaftRoof = (home, arch, x, z, t, deep = 0.9) => (arch(x) ? (t === 0 ? arch(x) : t === 1 ? -0.3 : clamp(groundAt(home, x, z) - deep, -0.3, arch(x))) : 0);
+
+export function gardenAt(room, x, z, fill) {
+  if (!(fill > 0)) return 0;
+  const m = moundOf(room), k = Math.sqrt(clamp(fill, 0, 1)), qx = (x - m.x) / (m.hw * (0.62 + 0.38 * k)), qz = z / m.hz;
+  if (Math.abs(qx) >= 1 || Math.abs(qz) >= 1) return 0;
+  return m.h * (0.42 + 0.58 * k) * (1 - Math.abs(qx) ** 2.6) * Math.sqrt(1 - qz ** 6);
+}
+export const leafYaw = (leaf) => 0.45 * Math.sin(leaf.h);
+
+
+function onSlope(p, f, up, rise) {
+  const e = 0.25, h = rise(p[0], p[2]), hx = (rise(p[0] + e, p[2]) - rise(p[0] - e, p[2])) / (2 * e), hz = (rise(p[0], p[2] + e) - rise(p[0], p[2] - e)) / (2 * e);
+  const u = norm([up[0] - hx * up[1], up[1], -hz * 0.6]); 
+  return { p: [p[0], p[1] + h, p[2]], f: norm(add(f, u, -dot(f, u))), u };
+}
+
+
+
+const JAWS = 0.6; 
+function onRim(a, leaf, tops) {
+  const rim = tops?.[a.side > 0 ? 1 : 0], top = rim ? rim.top : leafHeight(leaf), y = clamp(a.k, 0, 1) * (top - JAWS * smooth((top - 1.2) / 1.5)), s = a.side;
+  const wide = rim ? (h) => rimAt(rim, h) : (h) => widthAt(leaf.kind, h); 
+  const w = wide(y), e = 0.35, lean = clamp((wide(Math.min(top, y + e)) - wide(Math.max(0, y - e))) / (2 * e), -1, 1);
+  const l = Math.hypot(1, lean);
+  const near = smooth((y - top + JAWS + 1) / 1), jx = Math.max(0, wide(top) - 0.2) - w, jy = Math.max(0.2, top - y), jl = Math.hypot(jx, jy); 
+  let tx = (lean / l) * (1 - near) + (jx / jl) * near, ty = (1 / l) * (1 - near) + (jy / jl) * near; const tl = Math.hypot(tx, ty); tx /= tl; ty /= tl;
+  const t = [s * tx, ty], n = [s * ty, -tx];
+  const way = a.state === 'down' ? -1 : 1, yaw = leafYaw(leaf), c = Math.cos(yaw), z = Math.sin(yaw);
+  let out = s * Math.max(w, 0.7 * (1 - 2 * y)), foot = y; const face = s * (a.face ?? way); 
+  const low = 1 - smooth((top - 1.3) / 0.9), k = clamp(a.k, 0, 1);
+  if (low > 0) { 
+    const up = 0.12 + 0.5 * k, mix = (p, q) => p + (q - p) * low;
+    foot = mix(y, 0.25 * k); out = s * mix(Math.abs(out), wide(Math.min(top, 0.75)) + 0.55 * Math.cos(up));
+    const x = mix(t[0], -s * Math.cos(up)), h = mix(t[1], Math.sin(up)), L = Math.hypot(x, h) || 1;
+    t[0] = x / L; t[1] = h / L; n[0] = s * t[1]; n[1] = -s * t[0];
+  }
+  
+  const edge = smooth(y / 0.6) * (1 - low), off = bowAt(out, y) + (0.53 + (0.06 - 0.53) * edge) * face, roll = 0.6 * edge * face, C = Math.cos(roll), S = Math.sin(roll);
+  return { p: [leaf.x + out * c + off * z, foot, leaf.y - out * z + off * c], f: [t[0] * way * c, t[1] * way, -t[0] * way * z], u: [n[0] * c * C + z * S, n[1] * C, -n[0] * z * C + c * S], edge };
+}
+
+
+export function pose(a, see) {
+  if (a.leaf) { const l = see.leaf(a.leaf); if (l) { const at = onRim(a, l, see.tops?.(a.leaf)); if (see.home) at.p[1] += groundAt(see.home, l.x, l.y); return at; } } 
+  if (a.zone === 'arena') { const [x, z] = besideHole(see.home, a.x, a.y); return onSlope([x, 0, z], [Math.cos(a.h), 0, Math.sin(a.h)], [0, 1, 0], (x, z) => groundAt(see.home, x, z)); }
+  const walking = a.path && a.onPath, f = walking ? [a.tx ?? 1, a.ty ?? 0, 0] : [Math.cos(a.h), 0, Math.sin(a.h)], up = norm([a.nx, a.ny, 0]);
+  const flat = smooth((up[1] - 0.75) / 0.2), room = flat && see.home.rooms.find((r) => see.fills[r.id] > 0 && Math.abs(r.x - a.x) < r.hw && Math.abs(r.y - a.y) < 0.8);
+  if (!room) return { p: [a.x, a.y, a.z], f: norm(add(f, up, -dot(f, up))), u: up };
+  return onSlope([a.x, a.y, a.z], f, up, (x, z) => gardenAt(room, x, z, see.fills[room.id]) * flat);
+}
+
+
+
+export const tankBox = (home) => ({ x0: home.x0 - 1.5, x1: home.x1 + 1.5, y0: home.bottom - FOOT, y1: MODULE.air + 1, z: GLASS + 1.5 });
+
+
+export function steady(o, box) {
+  const tilt = clamp(o.tilt, 0, TILT_MAX), out = [Math.sin(o.yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(o.yaw) * Math.cos(tilt)];
+  let dist = o.dist;
+  const p = add([o.x, o.y, o.z ?? 0], out, dist);
+  if (p[0] > box.x0 && p[0] < box.x1 && p[1] > box.y0 && p[1] < box.y1 && Math.abs(p[2]) < box.z) { 
+    const way = (v, d, lo, hi) => (d > 1e-9 ? (hi - v) / d : d < -1e-9 ? (lo - v) / d : Infinity);
+    dist += Math.min(way(p[0], out[0], box.x0, box.x1), way(p[1], out[1], box.y0, box.y1), way(p[2], out[2], -box.z, box.z)) + 0.01;
+  }
+  const fwd = out.map((v) => -v), right = norm(cross(fwd, [0, 1, 0]));
+  return { p: add([o.x, o.y, o.z ?? 0], out, dist), fwd, right, up: cross(right, fwd), dist };
+}
+
+const scaleAt = (lens, dist) => lens.h / (2 * dist * T); 
+const freeW = (lens) => Math.max(80, lens.w - lens.inset.left - lens.inset.right), freeH = (lens) => Math.max(80, lens.h - lens.inset.top - lens.inset.bottom);
+
+const fitDist = (lens, w, h) => Math.max((w * lens.h) / freeW(lens), (h * lens.h) / freeH(lens)) / (2 * T) + GLASS;
+
+const lift = (lens, dist) => (lens.inset.bottom - lens.inset.top) / 2 / scaleAt(lens, dist);
+
+
+function restBase(home, lens) {
+  const whole = fitDist(lens, home.x1 - home.x0 + 1, HEADROOM - home.bottom + FOOT), dist = Math.min(whole, (lens.h * ANT) / (17 * 2 * T));
+  const w = freeW(lens) / scaleAt(lens, dist), h = freeH(lens) / scaleAt(lens, dist), tall = HEADROOM - home.bottom + FOOT;
+  const mid = (lo, hi, want, room) => (hi - lo <= room + 2 ? (lo + hi) / 2 : clamp(want, lo + room / 2, hi - room / 2));
+  return { whole, dist, tall, x: mid(home.x0, home.x1, 0, w), y: tall <= h + 2 ? (HEADROOM + home.bottom - FOOT) / 2 : HEADROOM - h / 2 };
+}
+
+export function restShot(home, lens, view) {
+  const b = restBase(home, lens), dist = clamp(b.dist / view.zoom, 13, b.whole * 1.15);
+  return { x: clamp(b.x + view.x, home.x0 + 2, home.x1 - 2), y: clamp(b.y + view.y, home.bottom + 2, 6) - lift(lens, dist), z: 0, yaw: view.yaw, tilt: clamp(view.tilt, 0, TILT_MAX), dist };
+}
+
+export function tidyView(home, lens, v) {
+  const b = restBase(home, lens), zoom = clamp(v.zoom, b.dist / (b.whole * 1.15), b.dist / 13);
+  return { ...v, zoom, tilt: clamp(v.tilt, 0, TILT_MAX), x: clamp(v.x, home.x0 + 2 - b.x, home.x1 - 2 - b.x), y: clamp(v.y, home.bottom + 2 - b.y, 6 - b.y) };
+}
+
+export function turnView(home, lens, v, dx, dy) {
+  const b = restBase(home, lens), cm = 1 / scaleAt(lens, b.dist / v.zoom), closer = b.tall > freeH(lens) * cm * 1.05;
+  return tidyView(home, lens, { ...v, yaw: v.yaw - (dx / Math.min(lens.w, 900)) * Math.PI, ...(closer ? { y: v.y + dy * cm } : { tilt: v.tilt + dy * 0.0016 }) });
+}
+
+export function moveView(home, lens, v, dx, dy) {
+  const cm = 1 / scaleAt(lens, restBase(home, lens).dist / v.zoom);
+  return tidyView(home, lens, { ...v, x: v.x - dx * cm * Math.cos(v.yaw), y: v.y + dy * cm });
+}
+
+export function viewOf(home, lens, v, x, y, zoom) {
+  const b = restBase(home, lens);
+  return tidyView(home, lens, { ...v, x: x - b.x, y: y - b.y, zoom });
+}
+
+export const closeShot = (home, x, y, high, yaw = 0, tilt = 0.08) => ({ x, y, z: 0, yaw, tilt: clamp(tilt, 0, TILT_MAX), dist: high / (2 * T) });
+const PLUS = 7.5; 
+
+
+export function joinShot(home, lens, yaw = 0, slide = 0, from = 0) {
+  const places = [...openPlaces(home.modules), ...home.modules], xs = places.map(([c]) => c * MODULE.w), low = Math.max(...places.map(([, r]) => r + 1)) * MODULE.h;
+  const x0 = Math.min(...xs) - PLUS, x1 = Math.max(...xs) + PLUS, all = fitDist(lens, x1 - x0 + 1, low + MODULE.air), dist = Math.min(all, (lens.h * MODULE.w) / ((lens.w < lens.h ? 112 : 40) * 2 * T));
+  const first = dist < all ? openPlaces(home.modules).map(([c]) => c * MODULE.w).reduce((a, b) => (Math.abs(b - from) < Math.abs(a - from) ? b : a)) : (x0 + x1) / 2;
+  return { x: clamp(first + slide, x0, x1), y: (MODULE.air - low) / 2 - lift(lens, dist), z: 0, yaw, tilt: 0.06, dist };
+}
+
+export function throughGlass(yaw, most) { const pane = Math.round(yaw / Math.PI) * Math.PI; return pane + clamp(yaw - pane, -most, most); }
+
+
+export function rideShot(at, size, where, yaw, lens) {
+  const s = Math.max(0.7, size), through = throughGlass(yaw, 0.12), wall = Math.max(0, -Math.sign(Math.sin(through)) * at.u[0]);
+  const most = where === 'tunnel' ? 0.12 * Math.max(0, 1 - 2 * wall) : where === 'arena' ? 0.6 : 0.45;
+  return { x: at.p[0] + at.u[0] * 0.6 * s, y: at.p[1] + at.u[1] * 0.6 * s, z: at.p[2], yaw: throughGlass(yaw, most), tilt: where === 'tunnel' ? 0.03 : where === 'arena' ? 0.12 : 0.09, dist: ((lens.w > lens.h ? 8.5 : 11.5) * s) / (2 * T) };
+}
+
+export function overHeap(home, at, size, shot) {
+  const [x, , z] = at.p, y = at.p[1] + 0.6 * Math.max(0.7, size), sx = Math.sin(shot.yaw), sz = Math.cos(shot.yaw);
+  let tilt = shot.tilt;
+  for (let d = 0.2; d < 14; d += 0.2) {
+    const h = groundAt(home, x + sx * d, z + sz * d);
+    if (Math.abs(z + sz * d) > GLASS) break;
+    if (h > 0) tilt = Math.max(tilt, Math.atan2(h + 0.1 - y, d));
+  }
+  return { ...shot, tilt: Math.min(tilt, TILT_MAX) };
+}
+
+export function bothShot(shot, a, sizeA, b, sizeB, lens) {
+  const mid = a.p.map((v, i) => (v + b.p[i]) / 2), big = Math.max(sizeA, sizeB);
+  const wide = Math.abs((b.p[0] - a.p[0]) * Math.cos(shot.yaw) - (b.p[2] - a.p[2]) * Math.sin(shot.yaw)) + 1.5 * (sizeA + sizeB);
+  return { ...shot, x: mid[0], y: mid[1] + 0.55 * big, z: mid[2], dist: Math.max(shot.dist, (wide * lens.h) / lens.w / (2 * T) + 1.5, (wide * 0.8) / (2 * T)) };
+}
+
+
+
+
+export function project(point, cam, lens) {
+  const d = add(point, cam.p, -1), z = dot(d, cam.fwd), k = lens.h / (2 * T * z);
+  return { x: lens.w / 2 + dot(d, cam.right) * k, y: lens.h / 2 - dot(d, cam.up) * k, z };
+}
+const ray = (px, py, cam, lens) => add(add(cam.fwd, cam.right, ((2 * px - lens.w) / lens.h) * T), cam.up, (1 - (2 * py) / lens.h) * T);
+
+export function under(px, py, cam, lens) {
+  const d = ray(px, py, cam, lens), t = Math.abs(d[2]) > 0.05 ? -cam.p[2] / d[2] : -1;
+  if (t <= 0) return null;
+  const p = add(cam.p, d, t);
+  return { x: p[0], y: p[1], zone: p[1] < 0 ? 'nest' : 'arena' };
+}
+
+
+export function dropSpot(px, py, cam, lens, home) {
+  const d = ray(px, py, cam, lens), x0 = home.x0 + 2.5, x1 = home.x1 - 2.5, z0 = -1.6, z1 = 2.2;
+  const t = d[1] < -1e-6 ? -cam.p[1] / d[1] : -1, hit = t > 0 ? add(cam.p, d, t) : null;
+  const on = hit && Math.abs(hit[2]) < GLASS, mid = cam.p[0] + cam.fwd[0] * cam.dist;
+  const want = { x: on ? hit[0] : clamp(mid, x0, x1), y: on ? hit[2] : 0.3 };
+  const n = norm(cross(cam.up, ray(px, lens.h / 2, cam, lens))), far = (x, z) => n[0] * (x - cam.p[0]) - n[1] * cam.p[1] + n[2] * (z - cam.p[2]); 
+  let best = null, top = Infinity;
+  const look = (x, y) => { x = clamp(x, x0, x1); y = clamp(y, z0, z1); const s = Math.abs(far(x, y)) * 1000 + Math.hypot(x - want.x, y - want.y); if (s < top) { top = s; best = { x, y }; } };
+  for (let i = 0; i <= 20; i++) {
+    const z = z0 + ((z1 - z0) * i) / 20, x = x0 + ((x1 - x0) * i) / 20;
+    if (Math.abs(n[0]) > 1e-3) look(-far(0, z) / n[0], z);
+    if (Math.abs(n[2]) > 1e-3) look(x, -far(x, 0) / n[2]);
+  }
+  if (on && Math.abs(n[0]) > 1e-3) look(-far(0, clamp(hit[2], z0, z1)) / n[0], hit[2]);
+  return best;
+}
+
+
+export function pickNearest(points, x, y, reach) {
+  let best = null, top = reach;
+  for (const p of points) {
+    const d = Math.hypot(p.x - x, p.y - y) - (p.bonus ?? 0);
+    if (p.z > 0 && d < top) { top = d; best = p; }
+  }
+  return best;
+}

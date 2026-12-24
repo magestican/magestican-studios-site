@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "6260e90d-20261224T073138Z",
+ "buildId": "ae2e43cf-20261224T153406Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -100,7 +100,7 @@
    "ageNote": "Frequent and intense horror themes: body horror, dread, jump scares and sustained tension. This is the game the pack is rated for.",
    "order": 2,
    "addedAt": "2026-08-31",
-   "bytes": 10574019
+   "bytes": 12967376
   },
   {
    "id": "farmykart",
@@ -1225,6 +1225,39 @@
    "bytes": 7665992
   },
   {
+   "id": "antics",
+   "statsId": "antics",
+   "title": "Antics",
+   "tagline": "Your ant hill: give the ants a leaf and watch them carry it home, piece by piece.",
+   "description": "An ant colony game that runs in your browser: a glass tank of leafcutter ants that live by themselves. Drag a leaf onto the sand and a parade carries it down to their garden. Tap any ant to ride beside her, while Dr. Twig says one short true thing about what you see.",
+   "dir": "play/antics",
+   "path": "play/antics/index.html",
+   "query": "",
+   "webUrl": "https://magesticanstudios.com/antics.html",
+   "orientation": "any",
+   "players": "1",
+   "online": false,
+   "offline": false,
+   "cover": "assets/covers/antics-16x9.webp",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "shots": [
+    "assets/shots/antics/0.webp",
+    "assets/shots/antics/1.webp",
+    "assets/shots/antics/2.webp"
+   ],
+   "accent": "#c4572b",
+   "glyph": "antics",
+   "pack": "family",
+   "age": 4,
+   "ageNote": null,
+   "order": 40,
+   "addedAt": "2026-12-24",
+   "bytes": 13462451
+  },
+  {
    "id": "farmy-five",
    "statsId": "farmy-five",
    "title": "Guesswise",
@@ -1252,7 +1285,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 41,
+   "order": 42,
    "addedAt": "2026-09-21",
    "bytes": 8613
   },
@@ -1284,7 +1317,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 42,
+   "order": 43,
    "addedAt": "2026-09-21",
    "bytes": 8397
   },
@@ -1316,7 +1349,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 43,
+   "order": 44,
    "addedAt": "2026-09-21",
    "bytes": 8628
   },
@@ -1348,7 +1381,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 44,
+   "order": 45,
    "addedAt": "2026-09-21",
    "bytes": 8585
   }
