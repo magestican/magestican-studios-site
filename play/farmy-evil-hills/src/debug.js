@@ -44,6 +44,7 @@ import { settleSfx, sparkSfx } from './audio/synth.js';
 
 
 import { hitReact, locomotion } from '../../../web-engine/horror/creatureAnim.js';
+import { boltFrame } from '../../../web-engine/horror/shotLine.js';
 import { tape } from './audio/music.js';
 import { hazardsDebug, hazardDamageTaken, hazardsVision } from './world/hazardsRuntime.js';
 import { beatsDebug, openingDebug, beatsFired } from './world/beatsRuntime.js';
@@ -461,6 +462,8 @@ export function createDebug(ctx) {
     
     
     freshCreature(kind) { return spawnCreature(kind); },
+    
+    addCreature(kind, x, z) { return ctx.addChicken(z, x, kind); },
     
     
     
@@ -1431,14 +1434,7 @@ export function createDebug(ctx) {
       const fx = dx / dist; const fz = dz / dist;
       const rx = fz; const rz = -fx;
       const bh = { porker: PORKER_HEIGHT_M, cow: COW_HEIGHT_M }[b.kind] ?? CHICKEN_H;
-      const toLocal = (wx, wy, wz) => {
-        const ox = wx - b.x; const oz = wz - b.z;
-        return {
-          x: (ox * rx + oz * rz) / bh,
-          y: wy / bh,
-          z: (ox * fx + oz * fz) / bh,
-        };
-      };
+      const toLocal = boltFrame(b, ctx.player);
       const side = ((ctx.player.x - b.x) * rx + (ctx.player.z - b.z) * rz) >= 0 ? 1 : -1;
       const lx = b.x + rx * side * 0.062 * bh;
       const lz = b.z + rz * side * 0.062 * bh;

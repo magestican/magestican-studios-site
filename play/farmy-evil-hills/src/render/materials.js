@@ -18,7 +18,7 @@
 
 
 import * as THREE from 'three';
-import { lookVertex, lookFragment, lookModeUniforms, FOG, NO_HAIR, edgeOn, edgeOff } from '../../../../web-engine/horror/lookShader.mjs';
+import { lookVertex, lookFragment, lookModeUniforms, FOG, NEAR_DARK, NO_HAIR, edgeOn, edgeOff, glowOn } from '../../../../web-engine/horror/lookShader.mjs';
 
 
 export const LOOK_MATS = [];
@@ -28,6 +28,7 @@ export function lookUniforms() {
   return {
     uFogNear: { value: FOG.near },
     uFogFar: { value: FOG.far },
+    uNearDark: { value: NEAR_DARK.most },
     uPrelit: { value: 1 },
     uLocal: { value: new THREE.Vector3(1, 1, 1) },
     uRim: { value: new THREE.Vector3(0, 0, 0) },
@@ -62,6 +63,7 @@ export function setLookMode(mode) {
     if (!U || !U.uFogNear) continue;
     U.uFogNear.value = u.uFogNear;
     U.uFogFar.value = u.uFogFar;
+    U.uNearDark.value = u.uNearDark;
     U.uPrelit.value = u.uPrelit;
     if (U.uDim) U.uDim.value = u.uDim;
   }
@@ -84,20 +86,25 @@ export function lookState() {
 
 
 
-export function litMover(mesh, sample, { rim = false } = {}) {
+
+export function litMover(mesh, sample, { rim = false, glow = null } = {}) {
   const white = new THREE.Vector3(1, 1, 1);
   mesh.onBeforeRender = (renderer, scene, camera, geometry, material) => {
     const u = material.uniforms && material.uniforms.uLocal;
     if (!u || currentMode === 'intro') return;   
     sample(u.value, mesh);
+    material.uniforms.uNearDark.value = 0;   
     if (rim) edgeOn(material.uniforms, geometry, u.value);
+    const lit = glow && glow();
+    if (lit) glowOn(material.uniforms, lit);
     material.uniformsNeedUpdate = true;
   };
   mesh.onAfterRender = (renderer, scene, camera, geometry, material) => {
     const u = material.uniforms && material.uniforms.uLocal;
     if (!u) return;
     u.value.copy(white);
-    if (rim) edgeOff(material.uniforms);
+    material.uniforms.uNearDark.value = currentMode === 'intro' ? 0 : NEAR_DARK.most;
+    if (rim || glow) edgeOff(material.uniforms);
     material.uniformsNeedUpdate = true;
   };
   return mesh;

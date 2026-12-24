@@ -82,6 +82,9 @@ export const HEAD_PIVOT = [0.02, 0, CZ.head.lo];
 export const PZ = { legs: { lo: 0.0, hi: 0.44 }, torso: { lo: 0.40, hi: 0.80 }, arms: { lo: 0.52, hi: 0.80 }, head: { lo: 0.80, hi: 1.0 } };
 
 export const PORKER_RIG = {
+  
+  
+  seat: { in: 0.07, down: 0.05 },
   bodyPivot: [0.04, 0, (PZ.torso.lo + PZ.torso.hi) / 2],
   headPivot: [0.15, 0, PZ.head.lo],
   headParts: ['head', 'earL', 'earR', 'eyeL', 'eyeR', 'snout'],
@@ -450,11 +453,12 @@ export function applyChickenPose(rig, pose) {
   
   
   
-  if (pose.sway) rig.body.rotation.z += pose.sway;
+  const F = pose.front;
   if (pose.tentacleWhip) {
     const whip = pose.tentacleWhip;
-    if (rig.named.tentacleL) rig.named.tentacleL.rotation.x = whip * 0.9;
-    if (rig.named.tentacleR) rig.named.tentacleR.rotation.x = -whip * 0.9;
+    const root = whip * (1 - (F ? F.over : 0));   
+    if (rig.named.tentacleL) rig.named.tentacleL.rotation.x = root * 0.9;
+    if (rig.named.tentacleR) rig.named.tentacleR.rotation.x = -root * 0.9;
     
     
     
@@ -474,15 +478,33 @@ export function applyChickenPose(rig, pose) {
   
   
   
-  if (pose.swing) {
-    rig.body.rotation.z = pose.swing * 0.55;
-    if (armL) armL.rotation.z = -pose.swing * 0.42;
-    if (armR) armR.rotation.z = -pose.swing * 0.42;
-  } else if (rig.body.rotation.z) {
-    rig.body.rotation.z = 0;
-    if (armL) armL.rotation.z = 0;
-    if (armR) armR.rotation.z = 0;
+  
+  
+  const turn = pose.swing || 0;
+  rig.body.rotation.z = turn * 0.55 + (pose.sway || 0) + (F ? F.twist : 0);
+  if (armL) armL.rotation.z = -turn * 0.42;
+  if (armR) armR.rotation.z = -turn * 0.42;
+  
+  if (F) {
+    rig.body.rotation.x += F.roll;
+    rig.body.position.y += F.shift * HGT;
+    rig.body.position.z += (F.lift + F.hop) * HGT;
+    for (const leg of [rig.named.legL, rig.named.legR]) if (leg) leg.position.z += F.hop * HGT;
+    rig.head.rotation.z += F.headYaw;
+    rig.head.position.z -= F.headDrop * HGT;
+    if (armL) { armL.rotation.x -= F.outL; armL.rotation.y -= F.foreL; }
+    if (armR) { armR.rotation.x += F.outR; armR.rotation.y -= F.foreR; }
   }
+  const seat = rig.cfg.seat;
+  if (seat && !pose.crawl) {
+    for (const [m, key, side, out, fore] of [[armL, armKeyL, -1, F?.outL, F?.foreL], [armR, armKeyR, 1, F?.outR, F?.foreR]]) {
+      if (!m) continue;
+      const k = Math.min(1, Math.hypot(out || 0, fore || 0) / 0.8);
+      m.position.y = ((P[key][1] - BP[1]) - side * seat.in * k) * rig.scale;
+      m.position.z = ((P[key][2] - BP[2]) - seat.down * k) * rig.scale;
+    }
+  }
+  rig.head.rotation.x = F ? F.headRoll : 0;
   if (rig.named.tail) rig.named.tail.rotation.y = -pose.tailFlick + pose.mutantLag * 0.1;
   
   if (pose.clip) {

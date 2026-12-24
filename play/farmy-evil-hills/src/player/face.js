@@ -1237,14 +1237,16 @@ export function makePortrait(headGeo, shouldersGeo, faces, bodyMat) {
   
   const _litMats = [faceMat, bodyMat].filter((m) => m && m.uniforms && m.uniforms.uLocal);
   const _kept = _litMats.map(() => new THREE.Vector3());
+  const _near = _litMats.map(() => 0);   
   const withPortraitLight = (draw) => {
     _litMats.forEach((m, i) => {
       _kept[i].copy(m.uniforms.uLocal.value);
       m.uniforms.uLocal.value.setScalar(PORTRAIT_LIGHT);
+      _near[i] = m.uniforms.uNearDark.value; m.uniforms.uNearDark.value = 0;
       m.uniformsNeedUpdate = true;
     });
     try { draw(); } finally {
-      _litMats.forEach((m, i) => { m.uniforms.uLocal.value.copy(_kept[i]); m.uniformsNeedUpdate = true; });
+      _litMats.forEach((m, i) => { m.uniforms.uLocal.value.copy(_kept[i]); m.uniforms.uNearDark.value = _near[i]; m.uniformsNeedUpdate = true; });
     }
   };
 

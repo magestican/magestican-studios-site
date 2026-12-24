@@ -9,9 +9,10 @@ import { CARTS, CRITTERS, DIRT, thingById } from './things.js';
 import * as S from './scrub.js';
 import * as R from './replay.js';
 import { T } from './strings.js';
-import { FIT, FIT_BOTTOM, lumpBox, plankSpan, shelfSlots } from './layout.js';
+import { FIT, FIT_BOTTOM, lumpBox, plankSpan, shelfSlots, stageTop } from './layout.js';
 import { ghostPaint } from './ghost.js';
 import { ART_READY, artFor, artUrl, critterKey, paintPic, preloadArt, thingKey } from './art.js';
+import { drawPlace, tapPal } from './places.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
@@ -698,8 +699,14 @@ canvas.addEventListener('pointerdown', (e) => {
   
   const x = e.clientX;
   const y = e.clientY;
-  R.firstTap([() => tapCritter(x, y), () => tapGem(x, y), () => tapThing(x, y)]);
+  R.firstTap([() => tapCritter(x, y), () => tapGem(x, y), () => tapThing(x, y), () => tapPlacePal(x, y)]);
 });
+
+function tapPlacePal(x, y) {
+  const kind = tapPal(x, y, now);
+  if (kind) sfx.play(fleeFor(CRITTERS[kind].move));
+  return !!kind;
+}
 canvas.addEventListener('pointermove', (e) => {
   const p = state.pointer;
   if (!p || p.id !== e.pointerId) return;
@@ -1100,6 +1107,15 @@ function stepAct(l, pt, cx, cy) {
 
 function drawBackground() {
   const cart = state.lump ? state.lump.cart : CARTS[progress.cart];
+  if (state.screen === 'play') {
+    
+    const b = box();
+    const happy = state.phase === 'shine' || state.phase === 'ready' || state.phase === 'act';
+    if (drawPlace(ctx, cart.id, { W, H, top: b.base - b.s * 0.07, b, shelf: stageTop(H) - 12, dpr: DPR, now, reduceMotion, wash: cart.wash, happy })) {
+      drawWallShelf(cart, true);
+      return;
+    }
+  }
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, cart.sky[0]);
   sky.addColorStop(1, cart.sky[1]);
@@ -1213,7 +1229,7 @@ function shelfGhost(thing, size, ink) {
   return c;
 }
 const dockEl = $('site-dock');
-function drawWallShelf(cart) {
+function drawWallShelf(cart, board = false) {
   const l = state.lump;
   if (!l) return;
   const slots = shelfSlots(W, H, cart.things.length, box(), dockEl.childElementCount > 0);
@@ -1221,6 +1237,19 @@ function drawWallShelf(cart) {
   const ci = CARTS.indexOf(cart);
   const order = ci === progress.cart ? S.cartOrder(ci, progress.round, progress.seed) : cart.things;
   const doneUpTo = ci === progress.cart ? progress.index : 0;
+  
+  
+  if (board) {
+    const { x, w } = plankSpan(slots);
+    const y = slots[0].y - slots[0].size - 6;
+    ctx.fillStyle = cart.sky[1];
+    ctx.strokeStyle = cart.table;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x + 2, y, w - 4, slots[0].y + 8 - y, 12);
+    ctx.fill();
+    ctx.stroke();
+  }
   
   const rows = new Map();
   for (const sl of slots) rows.set(sl.row, [...(rows.get(sl.row) || []), sl]);

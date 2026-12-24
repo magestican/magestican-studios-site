@@ -269,6 +269,7 @@ export function cutCable(f) {
 
 
 
+
 function roundPost(h, him, posts) {
   const dx = him.x - h.x; const dz = him.z - h.z;
   const len = Math.hypot(dx, dz) || 1;
@@ -279,9 +280,16 @@ function roundPost(h, him, posts) {
     if (along <= 0 || along >= len || along >= near) continue;
     
     if (Math.abs((q.x - h.x) * dz - (q.z - h.z) * dx) / len >= (len > HORSE.stand ? clear : q.r + 0.2)) continue;
-    near = along; first = { x: q.x - Math.sign(q.x) * (clear + 0.15), z: q.z };
+    near = along; first = q;
   }
-  return first ?? him;
+  if (!first) return him;
+  
+  const open = -Math.sign(first.x) || 1; const ring = first.r + HORSE.girth + 0.15;
+  const angle = (p) => Math.atan2(p.z - first.z, (p.x - first.x) * open);
+  const from = angle(h); const left = angle(him) - from;
+  const on = Math.acos(Math.min(1, ring / Math.hypot(h.x - first.x, h.z - first.z))) + 0.5;
+  const a = from + Math.max(-on, Math.min(on, left));
+  return { x: first.x + Math.cos(a) * ring * open, z: first.z + Math.sin(a) * ring };
 }
 
 
@@ -311,6 +319,75 @@ export function tramples(h, him) {
   const ahead = dx * Math.sin(h.yaw) + dz * Math.cos(h.yaw);
   const side = dx * Math.cos(h.yaw) - dz * Math.sin(h.yaw);
   return ahead > 0 && ahead < HORSE.trample && Math.abs(side) < HORSE.shoulder;
+}
+
+
+
+
+export const CHARGE = Object.freeze({
+  away: 5.8,     
+  pace: 3.2,     
+  run: 0.5,      
+  swing: 0.5,    
+  enough: 1.3,   
+  least: 3.4,    
+});
+
+
+
+
+
+
+export function chargeHorse(h, him, dt, speed, posts = [], clear = (p) => p) {
+  if (!(speed > 0) || !(dt > 0)) return { x: h.x, z: h.z, yaw: h.yaw, metres: 0, moved: 0, back: 0, run: 0, stood: 0, blow: false };
+  const gone = (p) => Math.hypot(p.x - h.x, p.z - h.z);
+  if (h.back > 0) {
+    const dx = him.x - h.x; const dz = him.z - h.z;
+    const off = Math.atan2(dx, dz) - h.yaw;
+    const rate = HORSE.turnStand * dt;
+    const yaw = h.yaw + Math.max(-rate, Math.min(rate, Math.atan2(Math.sin(off), Math.cos(off))));
+    const step = CHARGE.pace * dt;
+    
+    const to = roundPost(h, { x: h.x - Math.sin(yaw) * 4, z: h.z - Math.cos(yaw) * 4 }, posts);
+    const far = Math.hypot(to.x - h.x, to.z - h.z) || 1;
+    const sx = ((to.x - h.x) / far) * step;
+    const x = Math.max(-HORSE.lane, Math.min(HORSE.lane, h.x + sx));
+    
+    const lost = Math.max(0, Math.abs(sx) - Math.abs(x - h.x));
+    const z = h.z + ((to.z - h.z) / far) * step - (Math.sign(dz) || 1) * lost;
+    const end = Math.max(-1, Math.min(ARENA.length + 1, z));
+    
+    const aside = end === z ? x : Math.max(-HORSE.lane, Math.min(HORSE.lane, x - (Math.sign(dx) || 1) * step));
+    const p = clear({ x: aside, z: end });
+    const moved = gone(p);
+    const gap = Math.hypot(him.x - p.x, him.z - p.z);
+    const done = gap >= CHARGE.away || (h.back >= CHARGE.enough && (gap >= CHARGE.least || moved < step / 2));
+    return { x: p.x, z: p.z, yaw, metres: 0, moved: -moved, back: done ? 0 : h.back + dt, run: 0, stood: 0, blow: false };
+  }
+  const to = steerHorse(h, him, dt, speed, posts);
+  const p = clear({ x: to.x, z: to.z });
+  const metres = gone(p);
+  const at = { x: p.x, z: p.z, yaw: to.yaw };
+  const stood = metres > speed * dt * 0.25 ? 0 : (h.stood || 0) + dt;
+  const run = stood > CHARGE.swing ? 0 : (h.run || 0) + (stood ? 0 : metres);   
+  const reach = tramples(at, him);
+  const blow = reach && run >= CHARGE.run;
+  return { ...at, metres, moved: metres, run, stood, blow, back: reach && !blow && to.metres === 0 ? dt : 0 };
+}
+
+
+export function boltOnHide(p, d, circles, range) {
+  let near = null;
+  for (const c of circles || []) {
+    const along = (c.x - p.x) * d.x + (c.z - p.z) * d.z;
+    const side = (c.x - p.x) * d.z - (c.z - p.z) * d.x;
+    if (Math.abs(side) >= c.r) continue;
+    const at = along - Math.sqrt(c.r * c.r - side * side);
+    if (at > 0 && at < range && (near === null || at < near.d)) {
+      near = { d: at, n: { x: (p.x + d.x * at - c.x) / c.r, z: (p.z + d.z * at - c.z) / c.r } };
+    }
+  }
+  return near;
 }
 
 

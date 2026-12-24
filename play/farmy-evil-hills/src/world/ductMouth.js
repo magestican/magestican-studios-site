@@ -17,8 +17,8 @@ export const DUCT_MOUTH = Object.freeze({
 });
 
 
-export function ductMouthGeometry() {
-  const M = DUCT_MOUTH;
+export function ductMouthGeometry({ w = DUCT_MOUTH.w, h = DUCT_MOUTH.h } = {}) {
+  const M = { ...DUCT_MOUTH, w, h };
   const pos = []; const col = [];
   const quad = (a, b, c, d, s) => {
     for (const p of [a, b, c, a, c, d]) { pos.push(p[0], p[1], 0); col.push(s, s, s); }

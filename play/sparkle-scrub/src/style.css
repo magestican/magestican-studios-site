@@ -143,14 +143,7 @@ button {
   
 
 
-  #hud #dots {
-    gap: 9px;
-    position: absolute;
-    left: 50%;
-    top: calc(max(12px, env(safe-area-inset-top)) + 62px);
-    transform: translateX(-50%);
-  }
-  #hud #dots i { width: 10px; height: 10px; border-width: 2px; }
+  #hud #dots { display: none; }
   #hud #shelf-btn { margin-left: auto; }
 }
 
@@ -445,6 +438,30 @@ body[data-screen="shelf"] #site-dock, #site-dock:empty { display: none; }
   #shelf-go { min-height: 64px; }
   #bubble-picks .pick { width: 52px; height: 52px; }
   #bubble-picks .pick canvas { width: 44px; height: 44px; }
+}
+
+
+
+
+
+@media (max-height: 640px) and (min-aspect-ratio: 4/3) {
+  .shelf-top, .shelf-body { max-width: 860px; }
+  .shelf-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto auto auto 1fr; gap: 4px 20px; }
+  #shelf-rows { grid-column: 1; grid-row: 1 / -1; align-self: center; }
+  #shelf-rows .slot { height: clamp(18px, calc((100vh - 300px) / 4), 52px); font-size: clamp(10px, calc((100vh - 300px) / 7), 24px); }
+  .shelf-body h3, #critter-book, #bubble-picks { grid-column: 2; }
+  .shelf-body h3 { grid-row: 2; }
+  #critter-book { grid-row: 3; }
+  .shelf-body #bubbles-head { grid-row: 4; }
+  #bubble-picks { grid-row: 5; }
+}
+
+
+@media (max-height: 460px) and (min-aspect-ratio: 4/3) {
+  .shelf-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #bubble-picks { gap: 6px; } 
+  #shelf-go { position: absolute; top: max(16px, env(safe-area-inset-top)); right: var(--gut); min-height: 56px; font-size: 24px; }
+  #shelf-rows .slot { height: clamp(18px, calc((100vh - 240px) / 4), 52px); font-size: clamp(10px, calc((100vh - 240px) / 7), 24px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

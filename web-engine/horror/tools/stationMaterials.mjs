@@ -172,11 +172,6 @@ export const RECIPES = {
     seam(s, { from: [0, y1], to: [size - 1, y1], dark: G.dark, light: G.lit });
     grime(s, { seed: seed + 2, strength: 0.4, freq: 1 / R(size, 0.13) });
     quantise(s, [...P.stops, ...ramp(pal.trim).stops]);
-    const rnd = mulberry32(seed + 9);
-    const splats = 1 + Math.floor(rnd() * 2);
-    for (let i = 0; i < splats; i += 1) {
-      blood(s, { x: R(size, 0.15 + rnd() * 0.7), y: R(size, 0.15 + rnd() * 0.5), r: R(size, 0.03 + rnd() * 0.05), seed: seed + 20 + i, drips: 2 });
-    }
     return s;
   },
   
@@ -218,8 +213,6 @@ export const RECIPES = {
     } else if (litter === 'water') {
       noise(s, [WATER_STOPS[1], WATER_STOPS[2], null, null, null, null], { seed: seed + 5, freq: 1 / R(size, 0.2), spread: 1.4 });
     }
-    const rnd = mulberry32(seed + 7);
-    for (let i = 0; i < 2; i += 1) blood(s, { x: R(size, rnd()), y: R(size, rnd()), r: R(size, 0.025 + rnd() * 0.04), seed: seed + 30 + i, drips: 0 });
     return s;
   },
   
@@ -235,8 +228,6 @@ export const RECIPES = {
     scratches(s, F.hi, { seed: seed + 1, count: R(size, 0.12), minLen: R(size, 0.02), maxLen: R(size, 0.06), angle: 0.2, jitter: 0.1 });
     grime(s, { seed: seed + 2, strength: 0.36, freq: 1 / R(size, 0.14) });
     quantise(s, P);
-    const rnd = mulberry32(seed + 5);
-    for (let i = 0; i < 3; i += 1) blood(s, { x: R(size, rnd()), y: R(size, rnd()), r: R(size, 0.03 + rnd() * 0.05), seed: seed + 40 + i, drips: 0 });
     return s;
   },
   

@@ -15,7 +15,11 @@ import { FADE } from '../../../../web-engine/horror/propFade.js';
 
 export const HEAD = Object.freeze({ r: 0.1, h: 1.9 });
 
-const GONE = Object.freeze({ ...FADE, alpha: 0 });
+
+
+
+
+const GONE = Object.freeze({ ...FADE, alpha: 0, near: 0.42, back: 14 });
 
 
 export const createHead = (mesh) => ({ mesh, circles: [{ x: 0, z: 0, r: HEAD.r }], h: HEAD.h, focus: [], fade: GONE });

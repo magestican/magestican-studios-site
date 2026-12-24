@@ -35,13 +35,14 @@
 import * as THREE from 'three';
 import {
   HAZARD, placeHazards, stepHazard, interactHazard, shootHazard, footprint, hazardBlockers,
-  hazardLive, fireInner,
+  hazardLive,
 } from '../../../../web-engine/horror/hazards.js';
 import { damage } from '../../../../web-engine/horror/health.js';
 import { say } from '../../../../web-engine/horror/barks.js';
 import { HALL_H } from '../constants.js';
 import { makeLeak, makeWire } from './hazards.js';
 import { makeSteam } from './steam.js';
+import { makeFire } from './fire.js';
 import { sfxSheet } from '../audio/sheets.js';
 import { audio } from '../audio/unlock.js';
 import { sparkSfx, creakSfx, breathSfx } from '../audio/synth.js';
@@ -170,9 +171,6 @@ function radialTex(key, stops, size = 64, wrap = false) {
   TEX[key] = t;
   return t;
 }
-const flameTex = () => radialTex('flame', [
-  [0, 'rgba(255,240,190,1)'], [0.25, 'rgba(255,170,60,0.95)'], [0.6, 'rgba(230,80,20,0.55)'], [1, 'rgba(120,20,0,0)'],
-]);
 
 
 
@@ -223,6 +221,24 @@ const spriteMat = (map, colour, opacity, additive) => new THREE.MeshBasicMateria
 });
 
 
+
+
+
+
+
+export const LENS_CLEAR = Object.freeze({ from: 1.2, to: 4.2 });
+export function clearOfLens(mat, { from, to } = LENS_CLEAR) {
+  mat.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vFromLens;\nvoid main() {')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvFromLens = length(mvPosition.xyz);');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vFromLens;\nvoid main() {')
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>\ngl_FragColor.a *= smoothstep(${from.toFixed(2)}, ${to.toFixed(2)}, vFromLens);`);
+  };
+  mat.customProgramCacheKey = () => `clearOfLens ${from} ${to}`;
+  return mat;
+}
+
+
 function standing(w, hgt, x, y, z, yaw, material) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, hgt), material);
   m.position.set(x, y, z);
@@ -239,30 +255,10 @@ const at = (h, u, v) => ({ x: h.x + h.dir.x * u + h.lat.x * v, z: h.z + h.dir.z 
 
 
 function buildFire(ctx, e) {
-  const h = e.h;
-  const g = e.group;
   
-  
-  
-  const scorch = rectMesh(expandRect(h, 0.3, 0.2), 0.008,
-    new THREE.MeshBasicMaterial({ color: 0x0a0806, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
-  const glow = rectMesh(expandRect(h, 0.5, 0.35), 0.02, spriteMat(flameTex(), 0xff8a2a, 0.4, true));
-  g.add(scorch, glow);
-  
-  
-  
-  const v = h.side * (h.half + fireInner(h)) / 2;
-  const yaw = yawOf(h.dir);
-  const flames = [];
-  for (const u of [-1.0, 0, 1.0]) {
-    const p = at(h, u, v);
-    const mat = spriteMat(flameTex(), 0xffa040, 0.85, true);
-    const a = standing(1.15, 1.5, p.x, 0.62, p.z, yaw, mat);
-    const b = standing(1.15, 1.5, p.x, 0.62, p.z, yaw + Math.PI / 2, mat);
-    g.add(a, b);
-    flames.push({ a, b, mat, seed: u * 1.7 + h.progress });
-  }
-  e.fx = { scorch, glow, flames };
+  const fire = makeFire(e.h);
+  e.group.add(fire.floor, fire.flames);
+  e.fx = { fire };
 }
 
 function buildGas(ctx, e) {
@@ -273,7 +269,7 @@ function buildGas(ctx, e) {
   
   
   
-  const mat = spriteMat(hazeTex(), 0xb8c47a, 0.32, false);
+  const mat = clearOfLens(spriteMat(hazeTex(), 0xb8c47a, 0.32, false));
   const along = standing(h.band, HALL_H * 0.92, h.x, HALL_H * 0.46, h.z, yaw + Math.PI / 2, mat);
   const planes = [along];
   for (const u of [-h.band / 3, 0, h.band / 3]) {
@@ -519,10 +515,6 @@ function onEvent(ctx, rt, e, ev) {
   }
 }
 
-function flicker(t, seed) {
-  return 0.72 + 0.28 * Math.sin(t * 23 + seed) * Math.sin(t * 7.3 + seed * 2) + 0.12 * Math.sin(t * 41 + seed * 3);
-}
-
 const steamLight = new THREE.Vector3();
 
 
@@ -533,19 +525,7 @@ function animate(ctx, rt, e, dt) {
   if (!fx) return;
   if (ctx.look) ctx.look.setHazard(e.id, strength(e.h));
   switch (e.kind) {
-    case 'fire': {
-      const k = e.h.s.intensity;
-      fx.glow.material.opacity = 0.42 * k * flicker(t, 1.1) + (k > 0 ? 0.05 : 0.02);
-      for (const fl of fx.flames) {
-        const s = k * (0.55 + 0.45 * flicker(t, fl.seed));
-        fl.a.scale.set(0.85 + 0.25 * Math.sin(t * 9 + fl.seed), s, 1);
-        fl.b.scale.set(0.85 + 0.25 * Math.cos(t * 8 + fl.seed), s, 1);
-        fl.a.position.y = fl.b.position.y = 0.62 * s + 0.05;
-        fl.mat.opacity = k > 0 ? 0.55 + 0.4 * flicker(t, fl.seed + 0.5) : 0;
-        fl.a.visible = fl.b.visible = k > 0.02;
-      }
-      break;
-    }
+    case 'fire': fx.fire.step(dt, e.h.s.intensity, !!(ctx.access && ctx.access.reducedMotion)); break;
     case 'gas': {
       const d = e.h.s.density;
       fx.mat.opacity = 0.5 * d * (0.85 + 0.15 * Math.sin(t * 0.9));

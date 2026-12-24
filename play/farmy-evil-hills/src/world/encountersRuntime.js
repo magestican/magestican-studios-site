@@ -52,7 +52,7 @@ export function waitsForTheScreen(ctx, en, dt) {
   const p = ctx.player; const g = en.gm.gate;
   const here = progressAt(ctx.deck, p.x, p.z);
   if (en.e.k >= 1) a.waited += dt;
-  return holdsBack({ here, p: a.p, dist: Math.hypot(g.x - p.x, g.z - p.z), seen: inShot(ctx.deck, here, g), waited: a.waited });
+  return holdsBack({ here, p: a.p, dist: Math.hypot(g.x - p.x, g.z - p.z), seen: inShot(ctx.deck, here, g, ctx.camera?.aspect), waited: a.waited });
 }
 
 
@@ -130,7 +130,7 @@ export function stepEncounters(ctx, dt, wait = false) {
     hold: idle && (wait || notNow(ctx)),
     dists: (gi) => { const g = ctx.gateMeshes[gi].gate; return Math.hypot(g.x - p.x, g.z - p.z); },
     
-    sees: (gi, seconds) => inShot(ctx.deck, walkedOn(ctx.deck, here, rt.pace * seconds), ctx.gateMeshes[gi].gate),
+    sees: (gi, seconds) => inShot(ctx.deck, walkedOn(ctx.deck, here, rt.pace * seconds), ctx.gateMeshes[gi].gate, ctx.camera?.aspect),
   });
   rt.stage = r.s;
   

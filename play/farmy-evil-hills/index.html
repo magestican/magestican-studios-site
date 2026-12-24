@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="efa21549-20261223T154913Z">
+<meta name="build" content="3d07fd6e-20261224T024731Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -127,8 +127,10 @@
 
 
 
-  #hint { transition: opacity 2.5s linear; }
+  
+  #hint { opacity: .45; transition: opacity 2.5s linear; }
   body.taught #hint { display: none; }
+  body.keysAside:not(.reloadCall) #hint { opacity: 0; transition: opacity .3s linear; }   
   
   body.taught.reloadCall #hint, body.reloadCall #hint { display: block; opacity: .9; color: #ffd27a; }
 
@@ -974,11 +976,23 @@
 
 
 
+    @media (orientation: portrait) {
+      body.touchUi:not(.struggling):not(.coopSplit) #lanes { bottom: calc(var(--barH) + 6px); padding-bottom: 0;
+        padding-left: calc(18px + var(--stickSize) + 6px); padding-right: calc(20px + var(--fireSize) + 6px); }
+      body.touchUi:not(.struggling):not(.coopSplit):not(.introMode) #vox { max-width: 100%; padding: 3px 5px; letter-spacing: 0; text-wrap: balance; }
+      body.touchUi:not(.struggling):not(.coopSplit) #msg { max-width: 100%; text-wrap: balance; }
+    }
+    
+
+
+
     #hint { display: none !important; }
     
     #mapScreen { right: 8px; top: 34px; bottom: auto; }
     
     body.mapLeft:not(.coopSplit) #mapScreen { right: auto; left: 60px; top: 8px; animation: mapSide .18s ease-out; }
+    
+    body.mapLow:not(.coopSplit) #mapScreen { right: auto; left: 8px; top: auto; bottom: calc(var(--miniBottom) + var(--miniSize) + 8px); animation: mapSide .18s ease-out; }
     
     #map { width: 128px; height: 79px; background: rgba(0, 14, 11, .88); }
     
@@ -1148,7 +1162,7 @@
   #haze { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 0;
     transition: opacity .25s linear;
     background: radial-gradient(ellipse 60% 52% at 50% 48%,
-      rgba(150,165,80,0.12) 0%, rgba(140,155,70,0.5) 55%, rgba(120,135,55,0.92) 100%); }
+      rgba(130,145,70,0.05) 0%, rgba(95,110,42,0.26) 55%, rgba(44,54,14,0.78) 100%); }   
 </style>
   <script type="module" src="/web-engine/library/openHook.js?play=farmy-evil-hills"></script>
 </head>
@@ -1225,7 +1239,7 @@
 
   <div class="hud" id="vox"></div>
   <div class="hud" id="hint" style="display:none;font-size:11px;letter-spacing:.06em;
-    opacity:.45;white-space:nowrap;text-shadow:0 1px 4px #000">
+    white-space:nowrap;text-shadow:0 1px 4px #000">
     <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp;&middot;&nbsp;
     <kbd>SHIFT</kbd> run &nbsp;&middot;&nbsp; <b>click</b> fire &nbsp;&middot;&nbsp;
     <kbd>R</kbd> reload &nbsp;&middot;&nbsp;
@@ -1480,9 +1494,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=efa21549-20261223T154913Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=3d07fd6e-20261224T024731Z"></script>
 
-<script type="module" src="./src/main.js?v=efa21549-20261223T154913Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=efa21549-20261223T154913Z"></script>
+<script type="module" src="./src/main.js?v=3d07fd6e-20261224T024731Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=3d07fd6e-20261224T024731Z"></script>
 </body>
 </html>

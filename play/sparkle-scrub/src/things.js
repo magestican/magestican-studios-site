@@ -48,7 +48,7 @@ const T = (id, name, glyph, act, critters, extra = {}) => Object.freeze({ id, na
 export const CARTS = Object.freeze([
   Object.freeze({
     id: 'garden', place: 'garden cart table', dirt: 'mud',
-    sky: ['#bfe6ff', '#e9f7ff'], table: '#b98a5a',
+    wash: 'rgba(233,247,255,0.22)', sky: ['#bfe6ff', '#e9f7ff'], table: '#b98a5a',
     things: Object.freeze([
       T('toy-car', thingName('toy-car'), '\u{1F697}', 'zoom', [{ kind: 'ladybird', at: [0.28, 0.42] }, { kind: 'worm', at: [0.72, 0.7] }]),
       T('piglet', thingName('piglet'), '\u{1F437}', 'shake', [{ kind: 'beetle', at: [0.3, 0.3] }, { kind: 'snail', at: [0.7, 0.72] }]),
@@ -60,7 +60,7 @@ export const CARTS = Object.freeze([
   }),
   Object.freeze({
     id: 'attic', place: 'attic cart table', dirt: 'dust',
-    sky: ['#f3dcb8', '#fff4e2'], table: '#9c7350',
+    wash: 'rgba(255,244,226,0.2)', sky: ['#f3dcb8', '#fff4e2'], table: '#9c7350',
     things: Object.freeze([
       T('crown', thingName('crown'), '\u{1F451}', 'spin', [{ kind: 'mouse', at: [0.3, 0.68] }, { kind: 'cricket', at: [0.7, 0.4] }]),
       T('kitten', thingName('kitten'), '\u{1F431}', 'shake', [{ kind: 'butterfly', at: [0.3, 0.3] }, { kind: 'beetle', at: [0.7, 0.7] }]),
@@ -72,7 +72,7 @@ export const CARTS = Object.freeze([
   }),
   Object.freeze({
     id: 'beach', place: 'beach cart table', dirt: 'sand',
-    sky: ['#9fdcff', '#e8fbff'], table: '#c9a777',
+    wash: 'rgba(232,251,255,0.2)', sky: ['#9fdcff', '#e8fbff'], table: '#c9a777',
     things: Object.freeze([
       T('sailboat', thingName('sailboat'), '\u{26F5}', 'sail', [{ kind: 'crab', at: [0.3, 0.72] }, { kind: 'shrimp', at: [0.66, 0.4] }]),
       T('turtle', thingName('turtle'), '\u{1F422}', 'shake', [{ kind: 'crab', at: [0.7, 0.65] }, { kind: 'chick', at: [0.3, 0.35] }]),
@@ -84,7 +84,7 @@ export const CARTS = Object.freeze([
   }),
   Object.freeze({
     id: 'pond', place: 'pond cart table', dirt: 'goo',
-    sky: ['#c8ecd2', '#f0fbf2'], table: '#8a9a7a',
+    wash: 'rgba(240,251,242,0.22)', sky: ['#c8ecd2', '#f0fbf2'], table: '#8a9a7a',
     things: Object.freeze([
       T('train', thingName('train'), '\u{1F682}', 'zoom', [{ kind: 'frog', at: [0.3, 0.7] }, { kind: 'snail', at: [0.7, 0.35] }]),
       T('duck', thingName('duck'), '\u{1F986}', 'shake', [{ kind: 'fish', at: [0.65, 0.7] }, { kind: 'lizard', at: [0.3, 0.4] }]),

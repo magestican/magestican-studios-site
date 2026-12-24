@@ -42,6 +42,7 @@ import {
 import { createCoopSession, createLoopback } from '../../../web-engine/horror/coopSession.js';
 import { bodyAt, pickTarget, creatureFromCre } from '../../../web-engine/horror/coopWire.js';
 import { resolveHit, applyDamage, statusOf } from '../../../web-engine/horror/dismemberment.js';
+import { boltFrame } from '../../../web-engine/horror/shotLine.js';
 import { WEAPONS } from '../../../web-engine/horror/weapons.js';
 import { puppetHears } from './creatures/puppet.js';
 import { createNet, fehPresence, joinCodeInUrl, forgetRoomCode } from './net.js';
@@ -160,16 +161,8 @@ export function createCoopRuntime(ctx) {
       const oz = shot.from[1] ?? shot.from.z;
       const dist = Math.hypot(b.x - ox, b.z - oz) || 1e-6;
       
-      
-      
-      
       const bh = b.height || heightOf(b.kind);
-      const fx = (ox - b.x) / dist; const fz = (oz - b.z) / dist;
-      const rx = fz; const rz = -fx;
-      const toLocal = (wx, wy, wz) => {
-        const dx = wx - b.x; const dz = wz - b.z;
-        return { x: (dx * rx + dz * rz) / bh, y: wy / bh, z: (dx * fx + dz * fz) / bh };
-      };
+      const toLocal = boltFrame(b, { x: ox, z: oz });
       const muzzleY = 1.30;
       const aimY = 0.5 * bh;
       const OVERSHOOT = 1.8;

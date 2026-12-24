@@ -54,13 +54,24 @@ function paintMouth(gm, colour, k) {
   if (!gm.mouth) return;
   const c = gm.mouth.material.color;
   c.setHex(HOLE_LIGHT.dark);
-  const s = k * (gm.gate.kind === 'duct' ? 0.7 : 0.12);
+  const s = k * (gm.gate.kind === 'duct' ? 0.7 : 0.42);
   c.setRGB(c.r + colour[0] * s, c.g + colour[1] * s, c.b + colour[2] * s);
 }
 
 
 export function lightHole(ctx, gm) {
-  gm.light = { t: 0, i: ctx.look ? ctx.look.fixtures.findIndex((f) => f.gate === gm.gate) : -1 };
+  const i = ctx.look ? ctx.look.fixtures.findIndex((f) => f.gate === gm.gate) : -1;
+  gm.light = { t: 0, i, k: 0, colour: i < 0 ? COLOURS.sodium : ctx.look.fixtures[i].colour };
+}
+
+
+
+
+
+
+export function glowOf(gm) {
+  const l = gm && gm.light;
+  return l ? { colour: l.colour, k: l.k } : null;
 }
 
 
@@ -71,6 +82,7 @@ export function stepHoleLights(ctx, dt, { calm = false } = {}) {
     if (!gm.light) continue;
     const { i } = gm.light;
     gm.light.t += dt;
+    gm.light.k = holeLevel(gm.light.t, true);
     const over = i < 0 || gm.light.t >= HOLE_LIGHT.hold + HOLE_LIGHT.fade;
     if (i >= 0) {
       const k = holeLevel(gm.light.t, calm);

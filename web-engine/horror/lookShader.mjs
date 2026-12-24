@@ -65,6 +65,18 @@ export const FOG = Object.freeze({ near: 9, far: 24 });
 export const LOOK_SHADE = Object.freeze({ keyTerm: 0.30, introDim: 0.95 });
 
 
+
+
+
+
+
+export const NEAR_DARK = Object.freeze({ from: 2.8, full: 1, most: 0.85 });
+
+export function nearDark(depth, k = NEAR_DARK) {
+  return k.most * Math.min(1, Math.max(0, (k.from - depth) / (k.from - k.full)));
+}
+
+
 export function fogFactor(depth, near = FOG.near, far = FOG.far) {
   const f = (depth - near) / Math.max(far - near, 0.001);
   return f < 0 ? 0 : f > 1 ? 1 : f;
@@ -102,6 +114,7 @@ export const INJECT = Object.freeze({
     'varying float vFog;',
     'uniform float uFogNear;',
     'uniform float uFogFar;',
+    'uniform float uNearDark;',
     'uniform float uPrelit;',
     'uniform vec3 uLocal;',
     'uniform vec3 uRim;',
@@ -113,7 +126,7 @@ export const INJECT = Object.freeze({
   
   
   
-  fog: '  vFog = clamp((clip.w - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);',
+  fog: `  vFog = max(clamp((clip.w - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0), uNearDark * clamp((${NEAR_DARK.from.toFixed(2)} - clip.w) / ${(NEAR_DARK.from - NEAR_DARK.full).toFixed(2)}, 0.0, 1.0));`,
   fold: '  vColor = aColor * (vShade + uPrelit) * uLocal;',
   shadeOne: '  vShade = 1.0;',
   
@@ -154,6 +167,14 @@ export function edgeOn(u, geometry, l) {
   u.uLift.value.set(...HAIR_LIFT);
   u.uLiftFrom.value = hairFrom(geometry);
 }
+
+
+export const GLOW = Object.freeze({ rim: 1.1, lift: 0.16 });
+export function glowOn(u, { colour: [r, g, b], k }) {
+  u.uRim.value.set(r * k * GLOW.rim, g * k * GLOW.rim, b * k * GLOW.rim);
+  u.uLift.value.set(r * k * GLOW.lift, g * k * GLOW.lift, b * k * GLOW.lift);
+  u.uLiftFrom.value = 0;
+}
 export function edgeOff(u) {
   u.uRim.value.set(0, 0, 0);
   u.uLiftFrom.value = NO_HAIR;
@@ -191,8 +212,8 @@ export function lookFragment(kind = 'colour') {
 
 
 export function lookModeUniforms(mode, fog = FOG) {
-  if (mode === 'intro') return { uFogNear: 9000, uFogFar: 9001, uPrelit: 0, uDim: LOOK_SHADE.introDim };
-  if (mode === 'game') return { uFogNear: fog.near, uFogFar: fog.far, uPrelit: 1, uDim: LOOK_SHADE.keyTerm };
+  if (mode === 'intro') return { uFogNear: 9000, uFogFar: 9001, uNearDark: 0, uPrelit: 0, uDim: LOOK_SHADE.introDim };
+  if (mode === 'game') return { uFogNear: fog.near, uFogFar: fog.far, uNearDark: NEAR_DARK.most, uPrelit: 1, uDim: LOOK_SHADE.keyTerm };
   throw new Error(`lookShader: unknown look mode "${mode}"`);
 }
 

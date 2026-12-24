@@ -86,6 +86,11 @@ function torso(n = 7) {
     [0.48, 0.150, 0.175, 0.104],
     [0.74, 0.120, 0.150, 0.132],   
     [1.00, 0.088, 0.108, 0.145],   
+    
+    
+    
+    [1.10, 0.066, 0.076, 0.156],
+    [1.17, 0.030, 0.034, 0.160],
   ].map(([t, rx, ry, cx]) => ring(lo + h * t, rx, ry, n, { cx }));
   return stackMesh(rings, { capFirst: true, capLast: true });
 }

@@ -175,7 +175,7 @@ function porkerParts(seed) {
   });
 
   const leg = createSheet(P, P, h.by.shadow);
-  gradient(leg, h, { axis: 'y', from: 3, to: 1, dither: true });
+  coat(leg, seed + 13, (up) => (up > 0.5 ? [h.by.shadow, h.by.base, h.by.base] : [h.by.dark, h.by.shadow, h.by.base]));   
   speckle(leg, h.by.dark, { seed: seed + 9, density: 0.12 });
   grime(leg, { seed: seed + 10, strength: 0.5, freq: 1 / 6 });
 
@@ -290,15 +290,37 @@ function horseParts(seed) {
   dither(neck, l.by.shadow, l.by.deep, 0.5, [0, Math.round(P * 0.90), P, P]);
 
   
+  
   const leg = createSheet(P, P, l.by.shadow);
-  gradient(leg, l, { axis: 'y', from: 3, to: 1, dither: true });
-  grime(leg, { seed: seed + 4, strength: 0.3, freq: 1 / 5 });
+  coat(leg, seed + 4, (up) => (up > 0.62 ? [l.by.shadow, l.by.base, l.by.lit]
+    : up > 0.4 ? [l.by.deep, l.by.shadow, l.by.base] : [l.by.deep, l.by.shadow, l.by.shadow]));
+  for (let y = 0; y < Math.round(P * 0.07); y += 1) for (let x = 0; x < P; x += 1) set(leg, x, y, to15(l.by.lit));   
 
   const tail = createSheet(P, P, l.by.deep);
   stripes(tail, [[l.by.deep, 2], [l.by.shadow, 1]], { axis: 'x' });
   noise(tail, [l.by.deep, l.by.shadow], { seed: seed + 5, freq: 0.8 });
 
   return { barrel, neck, leg, tail };
+}
+
+
+
+
+
+
+
+const LEG = Object.freeze({ round: 0.13, up: 0.34 });
+function coat(sheet, seed, tones) {
+  const W = sheet.width; const H = sheet.height;
+  const n = (x, y) => valueNoise(x * LEG.round, y * LEG.up, seed) * 0.75 + valueNoise(x * LEG.round * 2.3, y * LEG.up * 2.3, seed + 31) * 0.25;
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const turn = x / W;   
+      const v = n(x, y) * (1 - turn) + n(x - W, y) * turn;
+      const [dark, mid, light] = tones(y / H + (v - 0.5) * 0.3);
+      set(sheet, x, y, to15(v < 0.4 ? dark : v < 0.62 ? mid : light));
+    }
+  }
 }
 
 

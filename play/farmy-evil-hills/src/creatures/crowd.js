@@ -122,8 +122,11 @@ export function crowdPose(pose, kind, k) {
   if (!(k > 0) || pose.crawl) return pose;
   const lean = WAIT.lean[kind] ?? 0;
   const ease = (from, to) => from + (to - from) * k;
+  
+  const front = pose.front && Object.fromEntries(Object.entries(pose.front).map(([n, v]) => [n, ease(v, v * WAIT.keep)]));
   return {
     ...pose,
+    ...(front && { front }),
     torsoPitch: ease(pose.torsoPitch, lean + (pose.torsoPitch - lean) * WAIT.keep),
     headThrust: ease(pose.headThrust, Math.min(pose.headThrust, 0)),
     headPitch: ease(pose.headPitch, pose.headPitch * WAIT.keep),

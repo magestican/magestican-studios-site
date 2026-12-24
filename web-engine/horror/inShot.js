@@ -26,8 +26,8 @@ import { corners, insideLevel, routeLength, routePointAt } from './level.js';
 
 
 export const LENSES = Object.freeze([
-  Object.freeze({ aspect: 390 / 620, mobile: true, touchBand: 0.36 }),
-  Object.freeze({ aspect: 390 / 844, mobile: true, touchBand: 0.31 }),
+  Object.freeze({ aspect: 390 / 620, mobile: true, touchBand: 0.28 }),
+  Object.freeze({ aspect: 390 / 844, mobile: true, touchBand: 0.235 }),
   Object.freeze({ aspect: 1440 / 860, mobile: false }),
 ]);
 
@@ -74,7 +74,17 @@ export const onScreen = (m, edge = IN_SHOT.edge) => m.clear && m.depth > IN_SHOT
   && Math.abs(m.x) < edge && Math.abs(m.y) < edge;
 
 
-export const inShot = (plan, s, g) => lenses(plan, s).every((l) => onScreen(mouthOn(plan, l.cam, l.aspect, g)));
+
+
+
+
+
+export function inShot(plan, s, g, aspect = null) {
+  const far = (l) => Math.abs(Math.log(l.aspect / aspect));
+  const all = lenses(plan, s);
+  const ask = aspect ? [all.reduce((a, b) => (far(b) < far(a) ? b : a))] : all;
+  return ask.every((l) => onScreen(mouthOn(plan, l.cam, l.aspect, g)));
+}
 
 
 

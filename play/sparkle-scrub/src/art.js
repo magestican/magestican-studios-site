@@ -5,7 +5,7 @@
 
 
 
-export const ART_VERSION = 'r3';
+export const ART_VERSION = 'r4';
 
 
 
@@ -20,7 +20,10 @@ export const ART_READY = Object.freeze(new Set([
   
   'ladybird', 'snail', 'beetle', 'worm', 'frog', 'caterpillar', 'butterfly', 'mouse', 'cricket', 'crab', 'shrimp',
   'chick', 'lizard', 'fish',
-].map((kind) => `critters/${kind}`))));
+].map((kind) => `critters/${kind}`), [
+  
+  'places/garden', 'places/attic', 'places/beach', 'places/pond',
+])));
 
 export const thingKey = (id) => `things/${id}`;
 export const critterKey = (kind) => `critters/${kind}`;

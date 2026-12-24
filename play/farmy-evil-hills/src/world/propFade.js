@@ -11,7 +11,17 @@
 
 
 
+
+
+
+
+
+
 import { hidesAny, stepAlpha } from '../../../../web-engine/horror/propFade.js';
+
+
+
+export const PASS = Object.freeze({ veil: 40, colour: 41 });
 
 function fadedCopy(m) {
   const c = m.clone();
@@ -22,9 +32,26 @@ function fadedCopy(m) {
   return c;
 }
 
-function setAlpha(c, a) {
+
+function veilOf(o, copy) {
+  if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) return null;
+  const m = copy.clone();
+  if (copy.uniforms) m.uniforms = copy.uniforms;
+  m.colorWrite = false;
+  m.depthWrite = true;
+  const v = o.clone(false);
+  v.position.set(0, 0, 0); v.quaternion.identity(); v.scale.set(1, 1, 1); v.updateMatrix();
+  v.material = m;
+  v.renderOrder = PASS.veil;
+  v.userData = { veil: true };
+  v.raycast = () => {};   
+  return v;
+}
+
+function setAlpha(c, a, alone) {
   
-  c.depthWrite = a > 0.5;
+  
+  c.depthWrite = alone && a > 0.5;
   if (c.uniforms && c.uniforms.uAlpha) c.uniforms.uAlpha.value = a;
   else c.opacity = c.userData.baseOpacity * a;
 }
@@ -34,11 +61,25 @@ function partsOf(prop) {
     prop.fadeParts = [];
     prop.mesh.traverse((o) => {
       
-      if (!(o.isMesh || o.isLine) || !o.material || Array.isArray(o.material)) return;
-      prop.fadeParts.push({ mesh: o, orig: o.material, copy: fadedCopy(o.material) });
+      if (!(o.isMesh || o.isLine) || !o.material || Array.isArray(o.material) || o.userData.veil) return;
+      const copy = fadedCopy(o.material);
+      prop.fadeParts.push({ mesh: o, orig: o.material, order: o.renderOrder, copy, veil: veilOf(o, copy) });
     });
   }
   return prop.fadeParts;
+}
+
+
+function wear(q, a) {
+  const faded = a < 1;
+  q.mesh.material = faded ? q.copy : q.orig;
+  q.mesh.renderOrder = faded ? PASS.colour : q.order;
+  if (faded) setAlpha(q.copy, a, !q.veil);
+  if (!q.veil) return;
+  if (!faded) { q.veil.removeFromParent(); return; }
+  if (q.veil.parent !== q.mesh) q.mesh.add(q.veil);
+  q.veil.geometry = q.mesh.geometry;
+  q.veil.visible = a > 0.01;   
 }
 
 
@@ -51,14 +92,9 @@ export function fadeProps(props, eye, him, dt, skip = null) {
   for (const p of props) {
     if (!p.circles) continue;
     const was = p.alpha ?? 1;
-    const a = stepAlpha(was, p.mesh !== skip && hidesAny(eye, seen, p), dt, p.fade);
+    const a = stepAlpha(was, p.mesh !== skip && hidesAny(eye, seen, p, p.fade), dt, p.fade);
     if (a === was) continue;
     p.alpha = a;
-    const parts = partsOf(p);
-    if (a >= 1) {
-      for (const q of parts) q.mesh.material = q.orig;
-    } else {
-      for (const q of parts) { q.mesh.material = q.copy; setAlpha(q.copy, a); }
-    }
+    for (const q of partsOf(p)) wear(q, a);
   }
 }

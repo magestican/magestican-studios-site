@@ -39,6 +39,14 @@ export const AIM_LATCH = Object.freeze({
   releaseRange: 1.18,  
 });
 
+
+
+
+
+
+
+export const gunWanted = ({ aimed, firing, sinceShot }) => !!aimed || !!firing || sinceShot < AIM_LATCH.dropDelay;
+
 export function createAimLatch() {
   return { up: false, u: 0, lost: 0 };
 }

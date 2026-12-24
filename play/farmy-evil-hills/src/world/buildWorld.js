@@ -24,7 +24,8 @@ import {
   isBossDeck, actFor, actCardFor,
 } from '../../../../web-engine/horror/acts.js';
 import { panelFade } from '../../../../web-engine/horror/doorFade.js';
-import { CRACKED, crackTriangles, tornHole } from '../../../../web-engine/horror/crackedWall.js';
+import { spillBlood } from './bloodMesh.js';
+import { CRACKED, TONGUE, crackTriangles, throatTriangles, tongueTriangles } from '../../../../web-engine/horror/crackedWall.js';
 import { createDirector } from '../../../../web-engine/horror/director.js';
 import { stockBench, recoveredAt } from '../../../../web-engine/horror/workbench.js';
 import { enemyPosts } from '../../../../web-engine/horror/enemyPosts.js';
@@ -35,7 +36,7 @@ import { buildDeck } from './deck.js';
 import { dressDeck, archetypeFor } from '../../../../web-engine/horror/archetypes.js';
 import { REST, restDoor } from '../../../../web-engine/horror/restArea.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
-import { kitFor, buildProp, buildPillar, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor } from './kit.js';
+import { kitFor, buildProp, buildPillar, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor, readyGeometry } from './kit.js';
 import { buildLook } from './look.js';
 import { holeFixture } from './holeLight.js';
 import { ductMouthGeometry } from './ductMouth.js';
@@ -874,6 +875,7 @@ if (ctx.isBoss) {
   
   
   
+  spillBlood(ctx, seed, deckGates);   
   for (const d of ctx.debrisPool) { d.live = false; d.settled = false; if (d.mesh) d.mesh.visible = false; }
   
   
@@ -936,12 +938,20 @@ if (ctx.isBoss) {
         ck.position.set(0, 1.0, 0.062); crackG.add(ck);
         gg.add(crackG);
         
-        const burstHole = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(tornHole(at).map(([hx, hy]) => new THREE.Vector2(hx, hy)))),
-          new THREE.MeshBasicMaterial({ color: 0x050807 }));
-        burstHole.position.set(0, 0.95, 0.065);
+        const burstHole = new THREE.Group(); const holeY = 0.93;
+        const throat = throatTriangles(at); const tg = new THREE.BufferGeometry();
+        tg.setAttribute('position', new THREE.Float32BufferAttribute(throat.position, 3));
+        tg.setAttribute('color', new THREE.Float32BufferAttribute(throat.shade.flatMap((q) => [q, q, q]), 3));
+        const inside = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: 0x050807, vertexColors: true }));
+        
+        const fold = tongueTriangles(at, TONGUE.foot - holeY); const fg = new THREE.BufferGeometry();
+        fg.setAttribute('position', new THREE.Float32BufferAttribute(fold, 3));
+        fg.setAttribute('uv', new THREE.Float32BufferAttribute(fold.filter((q, k) => k % 3 < 2), 2));
+        burstHole.add(inside, new THREE.Mesh(readyGeometry(fg), ctx.kit.mat.steel));
+        burstHole.position.set(0, holeY, 0.065);
         burstHole.visible = false;
         gg.add(burstHole);
-        ctx.gateMeshes.push({ gate: g, group: gg, mouth: burstHole, cracks: crackG, hole: burstHole, mesh: gg, ...panelFade(g) });
+        ctx.gateMeshes.push({ gate: g, group: gg, mouth: inside, cracks: crackG, hole: burstHole, mesh: gg, ...panelFade(g) });
       }
       ctx.deckGroup.add(gg);
     }

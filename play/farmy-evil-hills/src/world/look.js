@@ -168,18 +168,11 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
       entry.step = (dt) => haze.step(dt, entry.level);
       sprites.push(haze);
     } else if (h.kind === 'fire') {
-      const flames = makeFlames({ corners: fp.corners, count: 64, colour: 0xff7a1c });
-      group.add(flames.points);
-      const scorch = new THREE.Mesh(new THREE.PlaneGeometry(h.length + 0.6, h.half + 0.5), new THREE.MeshBasicMaterial({ color: 0x0a0806, transparent: true, opacity: 0.7, depthWrite: false }));
+      
       const cx = fp.corners.reduce((s, c) => s + c.x, 0) / 4; const cz = fp.corners.reduce((s, c) => s + c.z, 0) / 4;
-      scorch.position.set(cx, 0.014, cz); scorch.rotation.x = -Math.PI / 2; scorch.rotation.z = h.axis === 'z' ? 0 : Math.PI / 2;
-      scorch.userData.noBake = true;
-      group.add(scorch);
       const fi = fixtures.length;
-      fixtures.push({ x: cx, y: 0.7, z: cz, colour: [1, 0.48, 0.11], radius: 2.4, intensity: 3.4, cutoff: 3, flicker: true, dead: false, kind: 'fire', run: h.run, progress: h.progress, seed: (level * 4099 + fi * 17) >>> 0, phase: 0 });
+      fixtures.push({ x: cx, y: 0.7, z: cz, colour: [1, 0.38, 0.07], radius: 2.8, intensity: 2.8, cutoff: 3.6, flicker: true, dead: false, kind: 'fire', run: h.run, progress: h.progress, seed: (level * 4099 + fi * 17) >>> 0, phase: 0 });
       entry.fixture = fi;
-      entry.step = (dt) => flames.step(dt, entry.level);
-      sprites.push(flames);
     } else if (h.kind === 'electric') {
       const puddle = new THREE.Mesh(readyGeometry(new THREE.CircleGeometry(h.puddleR, 10)), kit.mat.water);
       puddle.position.set(h.x, 0.012, h.z); puddle.rotation.x = -Math.PI / 2;
@@ -424,36 +417,6 @@ function makeHaze({ corners, count, colour, opacity, size, y0, y1 }) {
         pos[i * 3] = corners[0].x + ax * u + bx * v;
         pos[i * 3 + 1] = y0 + (y1 - y0) * ((hash2(i, 9.9) + t * 0.04) % 1);
         pos[i * 3 + 2] = corners[0].z + az * u + bz * v;
-      }
-      geo.attributes.position.needsUpdate = true;
-    },
-  };
-}
-
-
-function makeFlames({ corners, count, colour }) {
-  const pos = new Float32Array(count * 3);
-  const life = new Float32Array(count);
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const mat = new THREE.PointsMaterial({ color: colour, size: 0.38, sizeAttenuation: true, transparent: true, opacity: 0.85, depthWrite: false, map: sparkSprite(), blending: THREE.AdditiveBlending });
-  const points = new THREE.Points(geo, mat);
-  points.frustumCulled = false;
-  const ax = corners[1].x - corners[0].x; const az = corners[1].z - corners[0].z;
-  const bx = corners[3].x - corners[0].x; const bz = corners[3].z - corners[0].z;
-  for (let i = 0; i < count; i += 1) life[i] = hash2(i * 2.2, 6.6);
-  return {
-    points,
-    step(dt, level) {
-      mat.opacity = 0.85 * Math.max(0, Math.min(1, level));
-      for (let i = 0; i < count; i += 1) {
-        life[i] += dt * (1.4 + hash2(i, 1.2) * 0.8);
-        if (life[i] > 1) life[i] -= 1;
-        const t = life[i];
-        const u = hash2(i * 3.1, 7.7); const v = hash2(i * 1.7, 8.8);
-        pos[i * 3] = corners[0].x + ax * u + bx * v + Math.sin(t * 9 + i) * 0.08;
-        pos[i * 3 + 1] = 0.05 + t * t * 1.1 * level;
-        pos[i * 3 + 2] = corners[0].z + az * u + bz * v + Math.cos(t * 7 + i) * 0.08;
       }
       geo.attributes.position.needsUpdate = true;
     },

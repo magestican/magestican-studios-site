@@ -394,6 +394,8 @@ export const AIM = Object.freeze({
   hairH: 1.88,
   at: Object.freeze({ d: 5, w: 0.4 }),   
   near: 2,            
+  beside: 0.5,        
+  choose: 0.4,        
   swing: 1.4,         
   
   
@@ -409,7 +411,9 @@ export const AIM = Object.freeze({
 
 
 
-export const HOLD = Object.freeze({ x: 0.78, xTall: 0.66, xPair: 0.9, y: 0.8, headY: 1.6, minDist: 0.25 });
+
+
+export const HOLD = Object.freeze({ x: 0.78, xTall: 0.55, xPair: 0.9, y: 0.8, headY: 1.6, minDist: 0.25 });
 
 
 
@@ -543,10 +547,11 @@ export function grabAim(aHead, aLow, band, tMin, tMax, aChest = -Infinity) {
 
 
 export const PHONE = Object.freeze({
-  band: 0.31,      
+  band: 0.24,      
   bandNoTouch: 0.1, 
   gap: 0.02,
   topRoom: 0.06,
+  down: 0.3,       
   headTop: 1.85,
   
   
@@ -557,6 +562,15 @@ export const PHONE = Object.freeze({
   
   fovMax: 86,
 });
+
+
+
+
+
+
+
+
+export const TALL = Object.freeze({ back: 0.8, minFrameHeight: 0.38 });
 
 
 export function phoneLift(placement, player, aspect, band) {
@@ -583,7 +597,7 @@ export function phoneFit(placement, player, aspect, band) {
   const t1 = Math.max(t0, Math.min(t0 * ((hat.y - feet.y) / (top - floor)), Math.tan((PHONE.fovMax * DEG) / 2)));
   const s = t0 / t1;
   return {
-    shift: clamp(Math.min(floor - feet.y * s, top - hat.y * s), 0, 1),
+    shift: clamp(Math.min(floor - feet.y * s, top - hat.y * s), -PHONE.down, 1),
     fov: t1 > t0 ? (2 * Math.atan(t1)) / DEG : placement.fov,
   };
 }
@@ -652,6 +666,7 @@ export const LOOK = Object.freeze({
   side: 0.7,       
   aimDist: 5.5,    
   topRoom: 0.03,   
+  edge: 0.92,      
   floor: 0.07,     
   waistH: 0.9,     
 });
@@ -673,15 +688,16 @@ export function lookFit(placement, player, look, aspect, band) {
   const f = { x: placement.target.x - placement.eye.x, z: placement.target.z - placement.eye.z };
   const m = Math.hypot(f.x, f.z) || 1;
   const w = lookWeight(player, look, { x: f.x / m, z: f.z / m });
-  return w > 0 ? openFor(placement, player, look, () => w, aspect, band) : placement;
+  return w > 0 ? openFor(placement, player, look, () => w, aspect, band, aspect < 1 ? LOOK.edge : 0) : placement;
 }
 
 
-function openFor(placement, player, look, weigh, aspect, band) {
+function openFor(placement, player, look, weigh, aspect, band, edge = 0) {
   const at = (x, y, z) => projectPoint(placement, { x, y, z }, aspect);
   const high = at(look.x, look.top, look.z);
   const ceil = 1 - 2 * LOOK.topRoom;
-  if (!(high.depth > 0.5) || high.y <= ceil) return placement;
+  const side = edge ? Math.abs(high.x) / edge : 0;   
+  if (!(high.depth > 0.5) || (high.y <= ceil && side <= 1)) return placement;
   const s0 = placement.shift || 0;
   
   const feet = at(player.x, 0, player.z).y;
@@ -694,7 +710,7 @@ function openFor(placement, player, look, weigh, aspect, band) {
   }
   
   const t0 = Math.tan((placement.fov * DEG) / 2);
-  const t1 = clamp(t0 * ((high.y - low) / (ceil - floor)), t0, Math.max(t0, Math.tan((PHONE.fovMax * DEG) / 2)));
+  const t1 = clamp(t0 * Math.max((high.y - low) / (ceil - floor), side), t0, Math.max(t0, Math.tan((PHONE.fovMax * DEG) / 2)));
   const k = t0 / t1;
   const shift = Math.min(ceil - (high.y - s0) * k, s0);
   const w = weigh(k, high);
@@ -1190,13 +1206,42 @@ export function roundHim(level, eye, head, player, clear = ORBIT.clear, pad = DO
   
   
   
+  const ring = alongRing(level, eye, head, player, clear, pad);
+  if (ring && ring.long) return ring.at;
   for (const side of [1, -1]) {
-    for (const r of [clear * 2, clear * 1.3, clear]) {
+    for (const r of [clear * 2, clear * 1.3]) {
       const w = { x: player.x + nx * side * r, y: head.y, z: player.z + nz * side * r };
       if (eyeInside(level, w.x, w.z, pad)) return w;
     }
   }
-  return head;
+  return ring ? ring.at : head;
+}
+
+
+
+
+
+
+
+
+
+const RING_STEP = 0.9;   
+function alongRing(level, eye, head, player, clear, pad) {
+  const from = Math.atan2(eye.z - player.z, eye.x - player.x);
+  const to = Math.atan2(head.z - player.z, head.x - player.x);
+  const off = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  const at = (a, r) => ({ x: player.x + Math.cos(a) * r, y: head.y, z: player.z + Math.sin(a) * r });
+  const free = (w) => eyeInside(level, w.x, w.z, pad);
+  const other = off - (Math.sign(off) || 1) * 2 * Math.PI;
+  for (const arc of [off, other]) {
+    const n = Math.max(1, Math.ceil(Math.abs(arc) / 0.2)); let open = true;
+    for (let i = 1; i <= n && open; i += 1) open = free(at(from + (arc * i) / n, clear));
+    if (!open) continue;
+    const a = from + Math.sign(arc) * Math.min(RING_STEP, Math.abs(arc));
+    const wide = at(a, clear * 1.3);
+    return { at: free(wide) ? wide : at(a, clear), long: arc !== off };
+  }
+  return null;
 }
 
 
@@ -1423,13 +1468,21 @@ export function orbitPlacement(level, player, state, cfg = DOLLY, dt = 0) {
 
 
 
-function shoulderFor(level, player, r, cfg, state, step) {
+
+
+
+
+
+
+function shoulderFor(level, player, r, cfg, state, step, f, back) {
   const room = (k) => clampInsideLevel(level, player,
     { x: player.x + r.x * k * step, z: player.z + r.z * k * step }, cfg.eyePad, 0.03).dist;
   
   const was = state && state.shoulderLeft ? -1 : 1;
   const mine = room(was); const other = room(-was);
-  const side = mine < step - 0.02 && other > mine + 0.05 ? -was : was;
+  const hides = (k) => offSegment(player, { x: player.x - f.x * back + r.x * k * step, z: player.z - f.z * back + r.z * k * step }, cfg.beside) < AIM.beside;
+  const swap = cfg.beside && !(state && state.aimT > AIM.choose) && other >= step - 0.02 && hides(was) && !hides(-was);
+  const side = swap || (mine < step - 0.02 && other > mine + 0.05) ? -was : was;
   if (state) state.shoulderLeft = side < 0;
   return side * (side === was ? mine : other);
 }
@@ -1499,7 +1552,7 @@ export function aimPlacement(level, player, cfg = DOLLY, state = null, dt = 0) {
   
   const it = cfg.aimAt || AIM.at; const d = Math.max(AIM.near, it.d);
   const step = lerp(clamp((AIM.body * (d + back) + (it.w / 2) * back) / d, AIM.shoulder, AIM.side), AIM.shoulder, rock);
-  const shoulder = shoulderFor(level, player, r, cfg, state, step);
+  const shoulder = shoulderFor(level, player, r, cfg, state, step, f, back);
   const want = swingFor(level, player, {
     x: player.x - f.x * back + r.x * shoulder,
     z: player.z - f.z * back + r.z * shoulder,
@@ -1748,9 +1801,12 @@ function killGoal(level, player, goal, cfg, state, dt, band) {
 
 function withOpts(opts) {
   if (!opts) return DOLLY;
+  const o = { ...DOLLY, ...opts };
+  
+  const tall = o.mobile && o.aspect < 1;
   return {
-    ...DOLLY,
-    ...opts,
+    ...o,
+    ...(tall ? { back: o.back * TALL.back, minFrameHeight: TALL.minFrameHeight } : null),
     fovH: { ...DOLLY.fovH, ...(opts.fovH || {}) },
     rates: { ...DOLLY.rates, ...(opts.rates || {}) },
   };
@@ -1846,6 +1902,7 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   const forced = mode && mode !== 'auto' ? mode : null;
   const aiming = forced ? forced === 'aim' : !!cfg.aiming;
   const base = forced && forced !== 'aim' ? forced : baseMode(level, player, cfg);
+  state.aimT = aiming ? (state.aimT || 0) + dt : 0;   
   if (base === 'fixed' && !cfg.fixed) throw new Error('cameraFor: mode "fixed" needs opts.fixed = { eye, target, fov }');
 
   const vx = player.vx || 0; const vz = player.vz || 0;

@@ -6,6 +6,7 @@
 
 import { promptFor } from '../../../../web-engine/horror/struggle.js';
 import { tape } from '../audio/music.js';
+import { countLine, keysAside } from './countLine.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -106,9 +107,9 @@ export const hud = {
     
     
     
-    $('count').textContent = s.remaining
-      ? `DECK ${s.deckNo} \u00b7 ${s.remaining} HUNTING`
-      : `DECK ${s.deckNo} \u00b7 CLEAR`;
+    
+    $('count').textContent = countLine(s.deckNo, s.remaining, s.inView);
+    document.body.classList.toggle('keysAside', keysAside(s.deckNo, s.remaining, s.inView));
     $('flash').style.opacity = s.flash ? '0.30' : '0';
 
     

@@ -38,8 +38,9 @@ export const SWAYERS = Object.freeze({
 
 
 
+
 export const HANGING = Object.freeze({
-  near: 1.2,
+  near: 2,
   heatLamp: { r: 0.2, reach: 0.72 },
   meatHook: { r: 0.08, reach: 1.12 },
   hangingCarcass: { r: 0.28, reach: 2.62 },

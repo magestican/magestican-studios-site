@@ -46,6 +46,7 @@
 
 
 import { BESTIARY, DRAG_SPEED } from './dismemberment.js';
+import { REEL, frontRead, kickReel } from './frontRead.js';
 import { COW_HOLD } from './anim/cowHoldTrack.js';
 
 export const HEIGHT_M = Object.freeze({
@@ -94,6 +95,9 @@ export function emptyChickenAnim(seed = 0) {
     interruptGuardT: 0,  
     dying: false,        
     bleedLeft: 0,        
+    reelT: 0,            
+    reelSide: 0,         
+    reelAmt: 0,
     react: null,         
   };
 }
@@ -228,10 +232,17 @@ export function hitReact(a, species = 'chicken', limb = 'torso', amount = 1, dir
   const group = limbGroupOf(limb);
   const n = kickStagger(a, amount, dir);
   n.hitStopT = HIT.stopSeconds;
+  Object.assign(n, kickReel(a, String(limb), amount, dir));
   n.react = { species, group, limb, interrupted: false, slowed: false };
   if (group === 'legs') {
     n.slowT = HIT.legSlow.seconds;
     n.react.slowed = true;
+  }
+  
+  if (a.state === 'dormant') {
+    n.state = 'alert';
+    n.t = 0;
+    n.react.woke = true;
   }
   if (a.state === 'windup' && HIT.interruptGroups.includes(group) && !((a.interruptGuardT || 0) > 0)) {
     n.state = 'recover';
@@ -313,6 +324,7 @@ export function stepChicken(a, dt, dist, opt = {}) {
       n.state = 'down';
       n.t = 0;
       n.staggerT = 0;
+      n.reelT = 0;
       n.slowT = 0;
       n.gait = a.gait;
       return { anim: n, speed: 0, canLatch: false, vulnerable: false, event: 'down' };
@@ -410,6 +422,7 @@ export function stepChicken(a, dt, dist, opt = {}) {
   
   
   n.staggerT = Math.max(0, (a.staggerT || 0) - dt / STAGGER.seconds);
+  n.reelT = Math.max(0, (a.reelT || 0) - dt / REEL.seconds);
   
   n.slowT = Math.max(0, (a.slowT || 0) - dt);
   n.interruptGuardT = Math.max(0, (a.interruptGuardT || 0) - dt);
@@ -698,8 +711,8 @@ export function chickenPose(a, opt = {}) {
     const swing = Math.sin(ph * TAU) * 0.85 * legAmp;
     
     
-    const lift = ph < 0.5 ? Math.sin(ph * TAU) * 0.085 * legAmp : 0;
-    return { swing, lift, fold: Math.max(0, Math.sin(ph * TAU)) * 0.6 * legAmp };
+    const air = Math.max(0, -Math.cos(ph * TAU));
+    return { swing, lift: air * 0.085 * legAmp, fold: air * 0.6 * legAmp };
   };
 
   
@@ -719,9 +732,14 @@ export function chickenPose(a, opt = {}) {
   }
 
   
+  if (s === 'strike') for (const leg of [legL, legR]) leg.lift += Math.max(0, bodyLift * B.lift);
+
   
   
-  const headBob = -bodyLift * 0.78 + Math.sin((a.gait - 0.125) * TAU) * 0.012 * legAmp;
+  
+  
+  
+  const headBob = -bodyLift * B.lift * 0.78 + Math.sin((a.gait - 0.125) * TAU) * 0.012 * legAmp;
 
   
   
@@ -766,6 +784,8 @@ export function chickenPose(a, opt = {}) {
 
   return {
     swing,
+    
+    front: frontRead(a, species, T, B.hand, legsLost > 0),
     torsoPitch: (hold ? hold.lean : B.base) + torsoPitch * B.pitch,
     bodyLift: hold ? hold.lift : bodyLift * B.lift,
     bodyRoll: bodyRoll * B.pitch,
@@ -927,6 +947,10 @@ export const PROFILES = Object.freeze({ chicken: CHICKEN, porker: PORKER, cow: C
 
 
 
+
+
+export const STRIDES_PER_M = Object.freeze({ chicken: 1.35, porker: 0.62, cow: 0.55 });
+
 export const LOCOMOTION = Object.freeze({
   chicken: Object.freeze({
     walk: Object.freeze({ speedScale: 1, lungeScale: 1, heightScale: 1, cycleHz: 1.35 * SPEED.stalk, canLatch: true }),
@@ -946,10 +970,10 @@ export const LOCOMOTION = Object.freeze({
     }),
   }),
   porker: Object.freeze({
-    walk: Object.freeze({ speedScale: 1, lungeScale: 1, heightScale: 1, cycleHz: 1.35 * PORKER.speed.stalk, canLatch: true }),
+    walk: Object.freeze({ speedScale: 1, lungeScale: 1, heightScale: 1, cycleHz: STRIDES_PER_M.porker * PORKER.speed.stalk, canLatch: true }),
     limp: Object.freeze({
       speedScale: 0.6, lungeScale: 0.6, heightScale: 0.95,
-      cycleHz: 1.35 * 1.8 * 0.6 * PORKER.speed.stalk, canLatch: true, asymmetric: true,
+      cycleHz: STRIDES_PER_M.porker * 1.8 * 0.6 * PORKER.speed.stalk, canLatch: true, asymmetric: true,
     }),
     drag: Object.freeze({
       speedScale: 1.6 / PORKER.speed.stalk,   
@@ -963,10 +987,10 @@ export const LOCOMOTION = Object.freeze({
     }),
   }),
   cow: Object.freeze({
-    walk: Object.freeze({ speedScale: 1, lungeScale: 1, heightScale: 1, cycleHz: 1.35 * COW.speed.stalk, canLatch: true }),
+    walk: Object.freeze({ speedScale: 1, lungeScale: 1, heightScale: 1, cycleHz: STRIDES_PER_M.cow * COW.speed.stalk, canLatch: true }),
     limp: Object.freeze({
       speedScale: DRAG_SPEED, lungeScale: 0, heightScale: 0.90,
-      cycleHz: 1.35 * 1.8 * DRAG_SPEED * COW.speed.stalk, canLatch: true, asymmetric: true, canLunge: false,
+      cycleHz: STRIDES_PER_M.cow * 1.8 * DRAG_SPEED * COW.speed.stalk, canLatch: true, asymmetric: true, canLunge: false,
     }),
     down: Object.freeze({ speedScale: 0, lungeScale: 0, heightScale: 0.25, cycleHz: 0, canLatch: false, bleedOut: 0 }),
   }),
