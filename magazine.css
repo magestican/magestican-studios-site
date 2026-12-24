@@ -200,7 +200,7 @@ a.mag-tag:hover { border-color: var(--ink, #1c1a17); color: var(--ink, #1c1a17);
   margin: 26px 0;
   padding: 4px 0 4px 20px;
   border-left: 4px solid var(--line, #d9d2c1);
-  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  font-family: var(--serif, Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif);
   font-size: 21px;
   line-height: 1.4;
   color: var(--ink, #1c1a17);

@@ -22,6 +22,7 @@
 
 
 
+import { closeJoints } from '../../../../web-engine/horror/xanderBend.js';
 import { solve, ARCH } from '../../../../web-engine/ps1/animeRig.mjs';
 import { gaitPose, standPose, gripOf, cycleTravel, STRUGGLE_CYCLE, DEATH_CLIP_TIME } from '../../../../web-engine/horror/gait.js';
 
@@ -253,7 +254,7 @@ const A = { ...ARCH.renji, hair: 'sleek', jaw: ARCH.renji.jaw, brow: ARCH.renji.
   const o = {
     flip: false, seg: XANDER_SEG, spans: XANDER_SPANS, depths: XANDER_DEPTHS,
   };
-  const built = buildFighter(K, {
+  const built = closeJoints(buildFighter(K, {
     segments: segmentsOf(K, o), torso: xanderTorso(torsoBoxOf(K, o)),
     
     
@@ -274,7 +275,7 @@ const A = { ...ARCH.renji, hair: 'sleek', jaw: ARCH.renji.jaw, brow: ARCH.renji.
     
     
     hands: gripOf(pose),
-  });
+  }));   
   
   
   

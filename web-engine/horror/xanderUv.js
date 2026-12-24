@@ -39,6 +39,7 @@
 
 import { BODY_UV } from '../ps1/ps1Mesh.mjs';
 import { HEAD_UV } from '../ps1/ps1Head.mjs';
+import { HEM_T } from './xanderRig.js';
 
 
 
@@ -58,11 +59,11 @@ export const XANDER_UV_MAP = Object.freeze({
   torso: { part: 'torso', chart: BODY_UV.torso },
   pelvis: { part: 'pelvis', chart: BODY_UV.torso },
   trapezius: { part: 'trap', chart: BODY_UV.shoulder },
-  upperArm: { part: 'sleeve', chart: BODY_UV.upperArm },
+  upperArm: { part: 'sleeve', chart: BODY_UV.upperArm, vIn: [-0.05, 1] },
   foreArm: { part: 'skin', chart: BODY_UV.foreArm },
   neck: { part: 'skin', chart: BODY_UV.neck },
   thigh: { part: 'leg', chart: BODY_UV.thigh, v: [0, 0.5] },
-  shin: { part: 'leg', chart: BODY_UV.shin, vIn: [0, 0.91], v: [0.5, 1] },
+  shin: { part: 'leg', chart: BODY_UV.shin, vIn: [0, HEM_T], v: [0.5, 1] },
   hand: { part: 'hand', chart: BODY_UV.hand },
   foot: { part: 'boot', chart: BODY_UV.foot },
   footCuff: { part: 'cuff', chart: BODY_UV.foot },

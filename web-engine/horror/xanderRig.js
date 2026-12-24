@@ -241,7 +241,13 @@ export const XANDER_RIG = Object.freeze({
 
 
 
-export const XANDER_SPANS = Object.freeze({ shoulder: 0.224, hip: 0.150 });
+
+
+
+
+
+
+export const XANDER_SPANS = Object.freeze({ shoulder: 0.240, hip: 0.108 });
 
 
 
@@ -320,11 +326,14 @@ export const XANDER_DEPTHS = Object.freeze({ chest: 0.150, waist: 0.120, pelvis:
 
 
 
+
+
+
 export const XANDER_SEG = Object.freeze({
-  upperArm: [0.064, 0.064],
+  upperArm: [0.071, 0.071],
   foreArm: [0.058, 0.058],
-  thigh: [0.104, 0.106],
-  shin: [0.074, 0.076],
+  thigh: [0.110, 0.124],
+  shin: [0.096, 0.112],
   neck: [0.058, 0.061],
 });
 
@@ -548,28 +557,49 @@ export const XANDER_FOOT = Object.freeze({
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+export const HEM_T = 0.86;
 export const XANDER_LIMB_PROFILE = Object.freeze({
   
+  
+  upperArm: Object.freeze([
+    Object.freeze([-0.05, 0.62, 0.50, 0.00, 0.45]),
+    Object.freeze([0.05, 0.98, 0.94, 0.00, 0.12]),
+    Object.freeze([0.20, 1.04, 1.04, 0.04, 0.00]),
+    Object.freeze([1.00, 0.84, 0.88, -0.04, 0.00]),
+    Object.freeze([0.97, 0.60, 0.62, -0.04, 0.00]), 
+  ]),
+  
+  foreArm: Object.freeze([
+    Object.freeze([0.00, 0.78, 0.78, 0.00, 0.00]),
+    Object.freeze([0.24, 0.96, 0.95, 0.08, 0.00]),
+    Object.freeze([1.00, 0.56, 0.62, 0.00, 0.00]),
+  ]),
   thigh: Object.freeze([
-    
-    
-    Object.freeze([0.03, 0.72, 0.95, 0.10, 0.25]),  
-    Object.freeze([0.20, 0.94, 0.95, 0.08, 0.00]),  
-    Object.freeze([0.32, 0.84, 0.87, 0.00, 0.00]),  
-    Object.freeze([0.72, 0.68, 0.74, -0.12, 0.00]), 
-    Object.freeze([1.00, 0.58, 0.62, -0.06, 0.00]), 
+    Object.freeze([0.00, 0.80, 0.82, 0.08, 0.00]),  
+    Object.freeze([0.10, 0.98, 0.99, 0.10, 0.00]),  
+    Object.freeze([0.20, 1.00, 1.02, 0.08, 0.00]),  
+    Object.freeze([0.45, 0.95, 0.98, 0.00, 0.00]),  
+    Object.freeze([1.00, 0.85, 0.90, -0.05, 0.00]), 
   ]),
   shin: Object.freeze([
-    Object.freeze([0.00, 0.85, 0.83, -0.10, 0.00]), 
-    Object.freeze([0.14, 0.90, 0.88, 0.20, 0.00]),  
-    Object.freeze([0.30, 1.00, 0.97, 0.40, 0.14]),  
-    Object.freeze([0.55, 0.84, 0.83, 0.22, 0.10]),  
-    Object.freeze([0.91, 0.54, 0.56, 0.03, 0.02]),  
-    
-    
-    
-    
-    
+    Object.freeze([0.00, 0.97, 1.00, -0.05, 0.00]),
+    Object.freeze([0.14, 0.97, 0.98, 0.08, 0.00]),
+    Object.freeze([0.30, 1.00, 0.96, 0.20, 0.00]),  
+    Object.freeze([0.55, 0.92, 0.92, 0.12, 0.00]),
+    Object.freeze([HEM_T, 0.88, 0.92, 0.00, 0.00]), 
+    Object.freeze([HEM_T - 0.03, 0.70, 0.66, 0.00, 0.00]), 
   ]),
 });
 
@@ -611,9 +641,9 @@ export const XANDER_LIMB_PROFILE = Object.freeze({
 
 
 const HIP_BALL = Object.freeze({
-  k: 0.62,
+  k: 0.80,
   along: 0.75,
-  ball: Object.freeze({ sides: 8, squash: 1, rings: Object.freeze([0.60, 0, -0.60]) }),
+  ball: Object.freeze({ sides: 6, squash: 1, rings: Object.freeze([0.60, 0, -0.60]) }),
 });
 
 
@@ -623,15 +653,36 @@ const HIP_BALL = Object.freeze({
 
 
 
-const HIP_BREADTH = 0.216;
-export const xanderTorso = (box) => ({ ...box, bottomW: Math.max(box.bottomW, HIP_BREADTH) });
+const HIP_BREADTH = 0.212;
+
+
+
+
+
+
+
+const TRUNK_RINGS = Object.freeze({
+  ringW: Object.freeze({ 3: 0.182, 4: HIP_BREADTH, 5: 0.150, 6: 0.040 }),
+  ringD: Object.freeze({ 5: 0.112, 6: 0.050 }),
+});
+export const xanderTorso = (box) => ({ ...box, topW: XANDER_SPANS.shoulder * 1.04, bottomW: HIP_BREADTH, ...TRUNK_RINGS });
+
+const SHOULDER_BALL = Object.freeze({ sides: 6, squash: 0.90, rings: Object.freeze([0.62, 0.05]) });
+
+const ELBOW_BALL = Object.freeze({ sides: 6, squash: 0.92 });
 
 export function xanderJoints(list) {
   const out = [];
   for (const j of list) {
     if (/^ankle\d$/.test(j.part)) continue;
     if (/^hip\d$/.test(j.part)) out.push({ ...j, r: j.r * HIP_BALL.k, along: HIP_BALL.along, ball: HIP_BALL.ball });
-    else out.push(/^knee\d$/.test(j.part) ? { ...j, r: j.r * (0.50 / 0.64) } : j);
+    
+    else if (/^knee\d$/.test(j.part)) out.push({ ...j, r: j.r * (0.46 / 0.64) });
+    
+    else if (/^shoulder\d$/.test(j.part)) out.push({ ...j, r: j.r * 0.66, along: 0.45, ball: SHOULDER_BALL });
+    
+    else if (/^elbow\d$/.test(j.part)) out.push({ ...j, r: j.r * 0.80, ball: ELBOW_BALL });
+    else out.push(j);
   }
   return out;
 }

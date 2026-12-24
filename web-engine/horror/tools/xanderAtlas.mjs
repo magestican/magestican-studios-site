@@ -213,6 +213,13 @@ function torsoPanel(seed) {
   }
   
   
+  for (const x0 of [50, 67]) {
+    patch(s, { rect: { x: x0, y: WAIST + 5, w: 11, h: 10 }, colour: D.base, light: D.lit, dark: D.dark });
+    seam(s, { from: [x0 + 1, WAIST + 7], to: [x0 + 9, WAIST + 7], dark: D.shadow });
+  }
+  seam(s, { from: [64, WAIST + 2], to: [64, H - 1], dark: D.deep });
+  
+  
   
   
   blit(s, leather, 0, WAIST - 2, { x: 0, y: 40, w: W, h: 4 });
@@ -236,11 +243,6 @@ function pelvisPanel(seed) {
   seam(s, { from: [0, 0], to: [0, H - 1], dark: D.dark });
   stitches(s, { from: [2, 1], to: [2, H - 3], light: TH.shadow, dash: 1, gap: 3 });
   
-  
-  
-  for (const x0 of [22, 34]) {
-    patch(s, { rect: { x: x0, y: 5, w: 8, h: 10 }, colour: D.base, light: D.lit, dark: D.dark, stitch: { light: TH.base, dark: TH.dark } });
-  }
   seam(s, { from: [32, 0], to: [32, H - 1], dark: D.deep });
   
   for (const x of [16, 48]) seam(s, { from: [x, 0], to: [x, H - 1], dark: D.deep });

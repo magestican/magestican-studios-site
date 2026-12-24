@@ -853,10 +853,14 @@ export function torsoSectionsFrom(box, opts = {}) {
     [1.17, 0.80 * bw, 0.92 * bw, 1.00],
     [1.32, 0.44 * bw, 0.62 * bw, 1.00],
   ];
-  return rows.map(([t, wm, dm, tw]) => ({
+  
+  
+  
+  const { ringW = {}, ringD = {} } = box;
+  return rows.map(([t, wm, dm, tw], i) => ({
     c: lerp3(box.top, box.bottom, t),
-    w: Math.max(base * wm, t >= 1.0 && t < 1.2 ? hipFloor : 0),
-    d: lerp(topD, botD, Math.min(1, t)) * dm,
+    w: ringW[i] ?? Math.max(base * wm, t >= 1.0 && t < 1.2 ? hipFloor : 0),
+    d: ringD[i] ?? lerp(topD, botD, Math.min(1, t)) * dm,
     yaw: lerp(topYaw, botYaw, tw),
   }));
 }

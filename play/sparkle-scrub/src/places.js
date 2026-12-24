@@ -88,6 +88,24 @@ let cache = null;
 let hopAt = -9;
 let last = null; 
 
+
+
+function palmFoot(g, at, px) {
+  const [x, y] = at(0.952, 0.572);
+  const rx = px * 0.066;
+  const ry = px * 0.024;
+  g.save();
+  g.translate(x, y);
+  g.scale(1, ry / rx);
+  const f = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+  f.addColorStop(0, 'rgb(255,246,170)');
+  f.addColorStop(0.82, 'rgb(253,240,168)');
+  f.addColorStop(1, 'rgba(248,234,170,0)');
+  g.fillStyle = f;
+  g.fillRect(-rx, -rx, rx * 2, rx * 2);
+  g.restore();
+}
+
 function still(id, im, W, H, top, dpr, wash) {
   const key = `${id}:${W}x${H}@${dpr}:${Math.round(top)}`;
   if (cache && cache.key === key && cache.im === im) return cache;
@@ -102,6 +120,7 @@ function still(id, im, W, H, top, dpr, wash) {
   const fit = placeFit(W, H, top, iw, ih);
   const cut = ih * LINE;
   g.drawImage(im, 0, 0, iw, cut, fit.x0, fit.y0, iw * fit.k, top - fit.y0);
+  if (id === 'beach') palmFoot(g, (u, v) => onScreen(fit, iw, ih, u, v), iw * fit.k);
   
   g.fillStyle = wash;
   g.fillRect(0, 0, W, top);
@@ -121,7 +140,8 @@ export function drawPlace(g, id, { W, H, top, b, shelf, dpr, now, reduceMotion, 
   const at = (u, v) => onScreen(s.fit, s.iw, s.ih, u, v);
   const px = s.iw * s.fit.k; 
   g.save();
-  if (!reduceMotion) LIFE[id](g, { t, at, px, W, H, top });
+  
+  if (!reduceMotion) { g.save(); LIFE[id](g, { t, at, px, W, H, top }); g.restore(); }
   drawPal(g, id, palSpot(id, { W, H, fit: s.fit, iw: s.iw, ih: s.ih, b, shelf }), { t, at, reduceMotion, happy });
   g.restore();
   return true;
@@ -185,7 +205,7 @@ const blob = (g, x, y, rx, ry, rgb, a) => {
 const dash = (g, x, y, w, h, style) => { g.fillStyle = style; g.beginPath(); g.ellipse(x, y, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill(); };
 
 
-const BEACH_FRONT = [[0.243, 0.536, 0.078, 0.078], [0.688, 0.56, 0.046, 0.05], [0.8, 0.56, 0.1, 0.12], [0.95, 0.5, 0.026, 0.068]];
+const BEACH_FRONT = [[0.243, 0.536, 0.078, 0.078], [0.688, 0.56, 0.046, 0.05], [0.8, 0.56, 0.1, 0.12], [0.952, 0.54, 0.066, 0.056]];
 
 const LIFE = {
   

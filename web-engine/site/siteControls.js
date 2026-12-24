@@ -472,8 +472,21 @@ export function applyCss(doc, win, css) {
 
 
 
+
 export function placeHost(doc, host) {
-  const dock = doc.querySelector('[data-mg-dock]');
+  let dock = doc.querySelector('[data-mg-dock]');
+  const header = dock ? null : doc.querySelector('.site-header');
+  if (header) {
+    
+    dock = header.querySelector('.studio-tools');
+    if (!dock) {
+      dock = doc.createElement('div');
+      dock.className = 'studio-tools';
+      dock.setAttribute('data-live', '0');
+      header.appendChild(dock);
+    }
+    dock.setAttribute('data-mg-dock', '');
+  }
   if (dock) {
     host.dataset.docked = '1';
     dock.insertBefore(host, dock.firstChild);

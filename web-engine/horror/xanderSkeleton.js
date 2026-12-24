@@ -11,6 +11,7 @@
 
 
 
+import { BEND, bendShare } from './xanderBend.js';
 import { spotAt, turnAt } from './xanderPose.js';
 
 const X = [1, 0, 0];
@@ -103,13 +104,22 @@ function weightsOf(name, v, J) {
   if (/^shoulder/.test(name)) return [B.chest, B[`upperArm${i}`], 0.2];
   if (/^elbow/.test(name)) return [B[`upperArm${i}`], B[`foreArm${i}`], 0.5];
   if (/^(wrist|hand)/.test(name)) return one(B[`hand${i}`]);
-  if (/^foreArm/.test(name)) return one(B[`foreArm${i}`]);
+  if (/^foreArm/.test(name)) return [B[`foreArm${i}`], B[`upperArm${i}`], bendShare('elbow', J.elbow[i][2] - v[2])];
+  if (/^upperArm/.test(name) && v[2] - J.elbow[i][2] < BEND.elbow.reach) {
+    return [B[`upperArm${i}`], B[`foreArm${i}`], bendShare('elbow', v[2] - J.elbow[i][2])];
+  }
   
   if (/^upperArm/.test(name)) return [B.chest, B[`upperArm${i}`], 0.15 + 0.85 * smooth(-0.04, 0.19, J.shoulder[i][2] - v[2])];
   if (/^hip/.test(name)) return [B.hips, B[`thigh${i}`], 0.5];
-  if (/^thigh/.test(name)) return one(B[`thigh${i}`]);
+  
+  
+  if (/^thigh/.test(name)) {
+    const mid_ = (J.hip[i][2] + J.knee[i][2]) / 2;
+    if (v[2] > mid_) return [B[`thigh${i}`], B.hips, bendShare('hip', J.hip[i][2] - v[2])];
+    return [B[`thigh${i}`], B[`shin${i}`], bendShare('knee', v[2] - J.knee[i][2])];
+  }
   if (/^knee/.test(name)) return [B[`thigh${i}`], B[`shin${i}`], 0.5];
-  if (/^shin/.test(name)) return one(B[`shin${i}`]);
+  if (/^shin/.test(name)) return [B[`shin${i}`], B[`thigh${i}`], bendShare('knee', J.knee[i][2] - v[2])];
   if (/^footCuff/.test(name)) return [B[`shin${i}`], B[`foot${i}`], 0.5];
   if (/^foot/.test(name)) return [B[`foot${i}`], B[`toe${i}`], smooth(J.ball[i][0] - 0.03, J.ball[i][0] + 0.03, v[0])];
   throw new Error(`xanderSkeleton: no bone for the part ${name}`);
