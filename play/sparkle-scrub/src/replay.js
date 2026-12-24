@@ -128,3 +128,39 @@ export function pickBubble(p, id) {
 export function newlyOpened(before, after) {
   return BUBBLES.filter((b) => b.at > before && b.at <= after);
 }
+
+
+
+
+export const POP_REACH = 20;
+
+export const POP_WAIT_S = 9;
+
+
+export function dropAt(d) {
+  const k = Math.min(1, Math.max(0, (d.t - d.delay) / 0.3));
+  return {
+    out: d.t >= d.delay,
+    x: d.x + (d.tx - d.x) * k,
+    y: d.y + (d.ty - d.y) * k - Math.sin(k * Math.PI) * 60,
+    r: d.r * (0.4 + 0.6 * k),
+  };
+}
+
+
+
+export function bubblesHit(drops, x, y, px = x, py = y) {
+  const dx = x - px;
+  const dy = y - py;
+  const len2 = dx * dx + dy * dy;
+  const hit = [];
+  for (const d of drops) {
+    const p = dropAt(d);
+    if (!p.out || d.popped || d.fade) continue;
+    const k = len2 ? Math.min(1, Math.max(0, ((p.x - px) * dx + (p.y - py) * dy) / len2)) : 0;
+    const gap = Math.hypot(px + dx * k - p.x, py + dy * k - p.y) - p.r;
+    if (gap < POP_REACH) hit.push({ d, gap, x: p.x, y: p.y, r: p.r });
+  }
+  hit.sort((a, b) => a.gap - b.gap);
+  return len2 ? hit : hit.slice(0, 1);
+}

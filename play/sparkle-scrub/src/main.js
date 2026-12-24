@@ -25,6 +25,7 @@ const music = createTrackMusic({ game: 'sparkle-scrub', manifestUrl: new URL('..
 const rubGap = createGap(RUB_GAP_MS);
 const fleeGap = createGap(110); 
 const wipeGap = createGap(140);
+const popGap = createGap(60);
 
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
@@ -680,14 +681,26 @@ function readCell(l, px, py) {
   return l.grid.clean[i] ? 0 : l.grid.init[i];
 }
 
-function wipeAt(x, y) {
-  for (const d of state.drops) {
-    if (d.t < d.delay + 0.3) continue;
-    if (Math.hypot(d.tx - x, d.ty - y) < d.r + 34 && d.a > 0) {
-      d.a = Math.max(0, d.a - 0.22);
-      if (wipeGap(now)) sfx.play('wipe', 0.95 + Math.random() * 0.1);
+
+function popBubbles(x, y, px = x, py = y) {
+  const hit = R.bubblesHit(state.drops, x, y, px, py);
+  for (const { d, x: bx, y: by, r } of hit) {
+    d.popped = true;
+    d.a = 0;
+    state.lastPop = now;
+    const n = reduceMotion ? 3 : 7;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
+      const v = 70 + Math.random() * 90;
+      addParticle({ kind: 'sud', hue: 205, x: bx + Math.cos(a) * r * 0.6, y: by + Math.sin(a) * r * 0.6, r: 3 + Math.random() * 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, g: 260, life: 0, max: 0.45 + Math.random() * 0.2 });
     }
   }
+  if (hit.length) {
+    if (x === px && y === py) { if (popGap(now)) sfx.play('pop', 0.9 + Math.random() * 0.25); }
+    else if (wipeGap(now)) { sfx.play('wipe', 0.95 + Math.random() * 0.1); sfx.play('pop', 0.9 + Math.random() * 0.25); }
+    buzz(8);
+  }
+  return hit.length > 0;
 }
 
 canvas.addEventListener('pointerdown', (e) => {
@@ -699,13 +712,22 @@ canvas.addEventListener('pointerdown', (e) => {
   
   const x = e.clientX;
   const y = e.clientY;
-  R.firstTap([() => tapCritter(x, y), () => tapGem(x, y), () => tapThing(x, y), () => tapPlacePal(x, y)]);
+  R.firstTap([() => popBubbles(x, y), () => tapCritter(x, y), () => tapGem(x, y), () => tapPlacePal(x, y), () => tapThing(x, y)]);
 });
 
 function tapPlacePal(x, y) {
-  const kind = tapPal(x, y, now);
-  if (kind) sfx.play(fleeFor(CRITTERS[kind].move));
-  return !!kind;
+  const got = tapPal(x, y, now);
+  if (got) caughtOne(got);
+  return !!got;
+}
+
+function caughtOne({ kind, x, y, size, golden = false }) {
+  const first = R.catchCritter(progress, kind, golden);
+  saveProgress();
+  flyTo(x, y, 'critter-count', { pic: critterPic(kind), size, golden });
+  burstAt(x, y, golden || first ? 16 : 9, golden);
+  sfx.play('catch', golden ? 1.15 : 1);
+  buzz(15);
 }
 canvas.addEventListener('pointermove', (e) => {
   const p = state.pointer;
@@ -713,7 +735,7 @@ canvas.addEventListener('pointermove', (e) => {
   const x = e.clientX;
   const y = e.clientY;
   if (state.phase === 'scrub') scrubAt(x, y, p.x, p.y);
-  if (state.phase === 'wipe' || state.phase === 'act' || state.phase === 'exit') wipeAt(x, y);
+  popBubbles(x, y, p.x, p.y);
   p.x = x;
   p.y = y;
 });
@@ -733,12 +755,7 @@ function tapCritter(x, y) {
     if (Math.hypot(c.x - x, c.y - y) < R.catchRadius(c.size)) {
       c.caught = true;
       c.gone = true;
-      const first = R.catchCritter(progress, c.kind, c.golden);
-      saveProgress();
-      flyTo(c.x, c.y, 'critter-count', { pic: critterPic(c.kind), size: c.size, golden: c.golden });
-      burstAt(c.x, c.y, c.golden || first ? 16 : 9, c.golden);
-      sfx.play('catch', c.golden ? 1.15 : 1);
-      buzz(15);
+      caughtOne(c);
       hit = true;
     }
   }
@@ -974,7 +991,8 @@ function update(dt) {
     l.rot = Math.sin(now / 160) * 0.06; 
     l.y = cy - Math.abs(Math.sin(now / 260)) * 14;
     const left = state.drops.filter((d) => d.a > 0.05).length;
-    if (left === 0 || pt > 9) { for (const d of state.drops) d.fade = true; setPhase('exit'); l.exitFrom = { x: l.x, y: l.y, scale: l.scale }; }
+    const idle = Math.min(pt, (now - (state.lastPop || 0)) / 1000);
+    if (left === 0 || idle > R.POP_WAIT_S) { for (const d of state.drops) d.fade = true; setPhase('exit'); l.exitFrom = { x: l.x, y: l.y, scale: l.scale }; }
   } else if (state.phase === 'exit') {
     if (LEAVES.has(l.thing.act)) { if (pt > 0.15) completeThing(); }
     else {
@@ -1023,7 +1041,7 @@ function update(dt) {
     d.t += dt;
     if (d.fade) d.a = Math.max(0, d.a - dt * 2.5);
   }
-  state.drops = state.drops.filter((d) => d.a > 0.01 || d.t < d.delay + 0.3);
+  state.drops = state.drops.filter((d) => !d.popped && d.a > 0.01);
 }
 
 function cleanCells(l, newly) {
@@ -1456,11 +1474,8 @@ function drawCritters() {
 
 function drawDrops() {
   for (const d of state.drops) {
-    const k = Math.min(1, Math.max(0, (d.t - d.delay) / 0.3));
-    if (d.t < d.delay) continue;
-    const x = d.x + (d.tx - d.x) * k;
-    const y = d.y + (d.ty - d.y) * k - Math.sin(k * Math.PI) * 60;
-    const r = d.r * (0.4 + 0.6 * k);
+    const { out, x, y, r } = R.dropAt(d); 
+    if (!out || d.popped) continue;
     ctx.save();
     ctx.globalAlpha = d.a;
     const grd = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);

@@ -9,6 +9,7 @@
 
 
 import { artFor, critterKey, paintPic } from './art.js';
+import { catchRadius } from './replay.js';
 
 export const LINE = 0.778; 
 
@@ -85,7 +86,9 @@ export function palAt(id, t, still) {
 
 const ease = (x) => x * x * (3 - 2 * x);
 let cache = null; 
-let hopAt = -9;
+
+export const PAL_AWAY_S = 6;
+let caught = null; 
 let last = null; 
 
 
@@ -152,11 +155,11 @@ function drawPal(g, id, spot, { t, at, reduceMotion, happy }) {
   const { size } = spot;
   const x = spot.x + p.go * spot.run;
   const y = spot.y + p.lift * size;
-  const since = t - hopAt;
-  let hop = since < 0.5 ? Math.sin((since / 0.5) * Math.PI) : 0;
-  if (happy && !reduceMotion) hop = Math.max(hop, Math.abs(Math.sin(t * 5)) * 0.6);
-  const show = happy || since < 1.2 ? 1 : p.show;
-  last = show > 0.5 ? { id, x, y, r: Math.max(26, size * 0.6) } : null;
+  const hop = happy && !reduceMotion ? Math.abs(Math.sin(t * 5)) * 0.6 : 0;
+  
+  const back = caught && caught.id === id ? Math.min(1, Math.max(0, (t - caught.at - PAL_AWAY_S) / 0.6)) : 1;
+  const show = Math.min(back, happy ? 1 : p.show);
+  last = show > 0.5 ? { id, x, y: y - hop * size * 0.6, size } : null;
   if (show <= 0) return;
   g.save();
   g.globalAlpha = 1;
@@ -176,7 +179,7 @@ function drawPal(g, id, spot, { t, at, reduceMotion, happy }) {
   g.fillStyle = 'rgba(40,30,60,0.16)'; 
   if (id !== 'garden') { g.beginPath(); g.ellipse(x + slide, y + size * 0.42, size * 0.4 * (1 - hop * 0.4), size * 0.08, 0, 0, Math.PI * 2); g.fill(); }
   g.translate(x + slide, y - hop * size * 0.6);
-  g.scale(-(id === 'attic' && spot.trunk ? -p.dir : p.dir) * flap, 1 + p.bob); 
+  g.scale(-(id === 'attic' && spot.trunk ? -p.dir : p.dir) * flap * back, (1 + p.bob) * back); 
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   paintPic(g, { key: critterKey(PLACES[id].pal), glyph: '' }, 0, 0, size, 'sans-serif');
@@ -184,10 +187,14 @@ function drawPal(g, id, spot, { t, at, reduceMotion, happy }) {
 }
 
 
+
+
 export function tapPal(x, y, now) {
-  if (!last || Math.hypot(x - last.x, y - last.y) > last.r) return null;
-  hopAt = now / 1000;
-  return PLACES[last.id].pal;
+  if (!last || Math.hypot(x - last.x, y - last.y) > catchRadius(last.size)) return null;
+  const got = { kind: PLACES[last.id].pal, x: last.x, y: last.y, size: last.size };
+  caught = { id: last.id, at: now / 1000 };
+  last = null;
+  return got;
 }
 
 const blob = (g, x, y, rx, ry, rgb, a) => {

@@ -9,7 +9,7 @@
 
 export const SFX_TAKES = Object.freeze({
   rub_dust: 3, rub_mud: 3, rub_sand: 3, rub_goo: 3, squeak: 3, glint: 4, shine: 2,
-  scurry: 3, hop: 2, flutter: 2, shake: 2, wipe: 3,
+  scurry: 3, hop: 2, flutter: 2, shake: 2, wipe: 3, pop: 4,
   whoosh: 2, launch: 2, hatch: 1, ring: 2, twirl: 2, roll: 2, row: 1,
   catch: 3, gem: 2, unlock: 1, 
 });
