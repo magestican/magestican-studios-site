@@ -98,3 +98,42 @@ export function fadeProps(props, eye, him, dt, skip = null) {
     for (const q of partsOf(p)) wear(q, a);
   }
 }
+
+
+
+
+
+
+export function createLensFade() {
+  let alphas = new Map();   
+  let looked = [];
+  let worn = [];
+  return {
+    look(eye, dt, sets) {
+      const next = new Map();
+      looked = [];
+      for (const [props, him, skip = null] of sets) {
+        const seen = Array.isArray(him) ? him : [him];
+        for (const p of props) {
+          if (!p?.circles || !p.mesh) continue;
+          looked.push(p);
+          const a = stepAlpha(alphas.get(p) ?? 1, p.mesh !== skip && hidesAny(eye, seen, p, p.fade), dt, p.fade);
+          if (a < 1) next.set(p, a);
+        }
+      }
+      alphas = next;
+    },
+    on() {
+      for (const p of looked) {
+        const a = alphas.get(p) ?? 1;
+        if (a === (p.alpha ?? 1)) continue;
+        for (const q of partsOf(p)) wear(q, a);
+        worn.push(p);
+      }
+    },
+    off() {
+      for (const p of worn) for (const q of partsOf(p)) wear(q, p.alpha ?? 1);
+      worn = [];
+    },
+  };
+}

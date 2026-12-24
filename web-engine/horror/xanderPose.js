@@ -74,6 +74,12 @@ export function mixPose(out, a, b, t) {
 }
 
 
+export function layLeftArm(out, b, t) {
+  if (t > 0) for (const bone of ['upper_arm.L', 'forearm.L']) { const k = turnAt[bone]; mixTurn(out, k, out, k, b, k, t); }
+  return out;
+}
+
+
 export function layUpper(out, b, t) {
   if (t <= 0) return out;
   for (const bone of UPPER) { const k = turnAt[bone]; mixTurn(out, k, out, k, b, k, t); }

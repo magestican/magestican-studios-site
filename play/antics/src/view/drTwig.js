@@ -40,8 +40,8 @@ export function reach(now, goal, dt, still = false) {
 
 
 export class Twig {
-  constructor(figure, say, base = 'assets/look/twig/') {
-    Object.assign(this, { figure, say, said: 0, talk: 0, arm: { out: 0, angle: HANGS }, clip: 'idle', at: 0, drawn: '' });
+  constructor(figure, say, boxOf, base = 'assets/look/twig/') {
+    Object.assign(this, { figure, say, boxOf, said: 0, talk: 0, arm: { out: 0, angle: HANGS }, clip: 'idle', at: 0, drawn: '' });
     this.still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(STAGE[2] * K); canvas.height = Math.round(STAGE[3] * K);
@@ -64,7 +64,7 @@ export class Twig {
     this.at += dt;
     let goal = null;
     if (line && to) {
-      const b = this.figure.getBoundingClientRect(), px = b.width / FIGURE[2];
+      const b = this.boxOf(this.figure), px = b.width / FIGURE[2];
       goal = armTo({ x: b.x + (SHOULDER[0] - FIGURE[0]) * px, y: b.y + (SHOULDER[1] - FIGURE[1]) * px }, to);
     }
     this.arm = reach(this.arm, goal, dt, still);

@@ -40,11 +40,12 @@ import {
   spawnFor, directorBudget, creatureDamageFor, CHARACTERS,
 } from '../../../web-engine/horror/coop.js';
 import { createCoopSession, createLoopback } from '../../../web-engine/horror/coopSession.js';
-import { bodyAt, pickTarget, creatureFromCre } from '../../../web-engine/horror/coopWire.js';
+import { bodyAt, pickTarget, creatureFromCre, shortestAngle } from '../../../web-engine/horror/coopWire.js';
 import { resolveHit, applyDamage, statusOf } from '../../../web-engine/horror/dismemberment.js';
 import { boltFrame } from '../../../web-engine/horror/shotLine.js';
 import { WEAPONS } from '../../../web-engine/horror/weapons.js';
 import { puppetHears } from './creatures/puppet.js';
+import { bossFacts } from './creatures/horseFight.js';
 import { GRAB_GRACE } from '../../../web-engine/horror/health.js';
 import { createNet, fehPresence, joinCodeInUrl, forgetRoomCode } from './net.js';
 import { spokenFehCode } from '../../../web-engine/horror/coopCode.js';
@@ -126,7 +127,7 @@ export function createCoopRuntime(ctx) {
   
 
   const hostHooks = {
-    creatures: () => ctx.birds.map(factsOf),
+    creatures: () => ctx.birds.map((b, i) => ({ ...factsOf(b, i), fight: bossFacts(b, ctx.fight) })),
     pickups: () => ctx.pickups.map((p) => ({ x: p.x, z: p.z, taken: !!p.taken, ammo: p.ammo })),
     ride: () => (ctx.ride ? { phase: ctx.ride.phase, door: ctx.ride.door, rise: ctx.ride.rise } : null),
 
@@ -154,6 +155,10 @@ export function createCoopRuntime(ctx) {
       
       
       if (shot.by === (session?.id ?? null)) return null;
+      const ox = shot.from[0] ?? shot.from.x;
+      const oz = shot.from[1] ?? shot.from.z;
+      
+      if (ctx.cutRock && ctx.cutRock({ x: ox, z: oz }, shot.yaw)) return null;
       const facts = ctx.birds.map(factsOf);
       const spec = WEAPONS[shot.wid] || WEAPONS.boltDriver;
       const idx = pickTarget(facts, shot, { range: spec.range ?? 12, halfAngle: 0.35 });
@@ -161,8 +166,6 @@ export function createCoopRuntime(ctx) {
       const b = ctx.birds[idx];
       if (!b || !b.creature) return null;
       stats.shotsResolved += 1;
-      const ox = shot.from[0] ?? shot.from.x;
-      const oz = shot.from[1] ?? shot.from.z;
       const dist = Math.hypot(b.x - ox, b.z - oz) || 1e-6;
       
       const bh = b.height || heightOf(b.kind);
@@ -300,6 +303,9 @@ export function createCoopRuntime(ctx) {
     },
 
     
+    hurt: (msg) => { if (ctx.takeBlow) ctx.takeBlow(creatureDamageFor(msg.who, meId(), msg.dmg)); },
+
+    
     down: (msg) => {
       stats.downs += 1;
       if (msg.who !== meId()) { paintStatus(); return; }
@@ -359,25 +365,31 @@ export function createCoopRuntime(ctx) {
     b.puppet = true;
     const now = lastNow;
     const prev = puppets.get(i);
-    const fromPose = prev ? poseAt(prev, now) : { x: f.x, z: f.z };
+    const to = { x: f.x, z: f.z, yaw: f.fight?.yaw };
+    const fromPose = prev ? poseAt(prev, now) : to;
     
     
     
     
-    puppets.set(i, { from: fromPose, to: { x: f.x, z: f.z }, t0: now, t1: now + 100 });
+    puppets.set(i, { from: fromPose, to, t0: now, t1: now + 100 });
     b.alive = !!f.alive;
     b.latched = !!f.latched;
     b.latchTo = f.latched || null;
     if (b.anim) b.anim = puppetHears(b.anim, f.state);
     b.severedWire = f.severed || [];
     b.quarry = f.quarry || null;
+    if (f.fight) b.fightWire = f.fight;   
     return b;
   }
 
   const poseAt = (p, now) => {
     const span = Math.max(1, p.t1 - p.t0);
     const a = Math.max(0, Math.min(1, (now - p.t0) / span));
-    return { x: p.from.x + (p.to.x - p.from.x) * a, z: p.from.z + (p.to.z - p.from.z) * a };
+    return {
+      x: p.from.x + (p.to.x - p.from.x) * a,
+      z: p.from.z + (p.to.z - p.from.z) * a,
+      yaw: p.from.yaw == null || p.to.yaw == null ? p.to.yaw : p.from.yaw + shortestAngle(p.from.yaw, p.to.yaw) * a,
+    };
   };
 
   function adoptCreatures(list) {
@@ -783,20 +795,9 @@ export function createCoopRuntime(ctx) {
     },
 
     
-
-
-
-
-    damageFor(b, amount) {
-      if (!session || !api.active) return amount;
-      const to = b?.latchTo ?? null;
-      
-      
-      
-      
-      
-      if (to == null) return amount;
-      return creatureDamageFor(to, session.id, amount);
+    hurt(who, dmg, i) {
+      if (!session || mode !== 'host') return;
+      session.hurt(who, dmg, i);
     },
 
     

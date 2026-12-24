@@ -36,7 +36,7 @@ import {
 } from './coop.js';
 import {
   MSG, HOST_ONLY, STATE_MS, CREATURE_MS, CHECKSUM_MS,
-  helloMsg, seatMsg, stateMsg, shotMsg, hitMsg, grabMsg, freeMsg, creMsg, entMsg, liftMsg,
+  helloMsg, seatMsg, stateMsg, shotMsg, hitMsg, grabMsg, freeMsg, hurtMsg, creMsg, entMsg, liftMsg,
   downMsg, reviveMsg, beatMsg, overMsg, syncMsg, sumMsg, resyncMsg,
   isForeign, createWorld, applyState, dropBody, applyCreatures, applyGrab, applyFree, applySync,
   adoptSeats, rosterChecksum, checkSum, bodyAt,
@@ -261,6 +261,7 @@ export function createCoopSession({
         emit('free', msg);
         return true;
       }
+      case MSG.HURT: if (isHost) return false; emit('hurt', msg); return true;
       case MSG.CRE: if (isHost) return false; world = applyCreatures(world, msg); return true;
       case MSG.ENT: emit('ent', msg); return true;
       case MSG.LIFT: {
@@ -400,6 +401,13 @@ export function createCoopSession({
       out(msg);
       if (victim === id) latchedBy = null;
       emit('free', msg);
+    },
+    
+    hurt(who, dmg, creature) {
+      if (!isHost) return;
+      const msg = hurtMsg({ who, dmg, creature });
+      out(msg);
+      emit('hurt', msg);
     },
     entrance(gate, species) {
       if (!isHost) return;

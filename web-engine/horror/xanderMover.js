@@ -11,9 +11,14 @@
 
 
 
-import { emptyPose, layUpper, mixPose, sampleClip, spotAt } from './xanderPose.js';
 
-const GAITS = Object.freeze(['walk', 'run', 'back']);
+
+import { emptyPose, layLeftArm, layUpper, mixPose, sampleClip, spotAt } from './xanderPose.js';
+
+const GAITS = Object.freeze(['walk', 'run', 'back', 'hurt', 'limp']);
+
+const landsAt = (clip, i) => (i === 0 ? 0 : clip.right ?? 0.5);
+const dutyOf = (clip, i) => (i === 0 ? clip.duty : clip.dutyRight ?? clip.duty);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrap = (p) => ((p % 1) + 1) % 1;
 const turnTo = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -29,6 +34,8 @@ export const MOVER = Object.freeze({
   nearby: 0.04,       
   nearbyTurn: 0.26,   
   mostTurn: 1.0,      
+  hurting: 0.5,       
+  toWall: 0.3,        
 });
 
 
@@ -37,14 +44,15 @@ export const MOVER = Object.freeze({
 
 
 export function createMover({ clips, scale, anklesOf }) {
-  const P = emptyPose(); const A = emptyPose(); const W = emptyPose();
-  const weight = { walk: 0, run: 0, back: 0 };
+  const P = emptyPose(); const A = emptyPose(); const W = emptyPose(); const H = emptyPose();
+  const weight = Object.fromEntries(GAITS.map((g) => [g, 0]));
   const stride = Object.fromEntries(GAITS.map((g) => [g, Math.abs(clips[g].speed) * clips[g].seconds * scale]));
   const speedOf = Object.fromEntries(GAITS.map((g) => [g, Math.abs(clips[g].speed) * scale]));
   const feet = [0, 1].map(() => ({
     down: true, held: false, x: 0, z: 0, turn: 0, slip: 0, air: 0, off: [0, 0, 0], offTurn: 0, shown: null,
   }));
   let phase = 0; let time = 0; let amp = 1; let going = false; let step = null; let last = null; let lastFoot = 1; let raised = 0; let shooting = 0;
+  let wound = 0; let grave = 0; let wall = 0; let reach = 0;   
 
   
   function gaitPose(out, ph) {
@@ -86,9 +94,13 @@ export function createMover({ clips, scale, anklesOf }) {
       time += dt;
 
       
-      const want = o.moving ? (o.backing ? 'back' : (o.running ? 'run' : 'walk')) : null;
+      const bad = o.wound || 0;   
+      const want = o.moving ? (o.backing ? 'back' : (o.running ? 'run' : (['walk', 'hurt', 'limp'][bad]))) : null;
       const starting = !!want && !going; going = !!want;
       const by = fresh ? 1 : dt / MOVER.blend;
+      const slow = fresh ? 1 : dt / MOVER.hurting;
+      wound = clamp(wound + clamp((bad ? 1 : 0) - wound, -slow, slow), 0, 1);
+      grave = clamp(grave + clamp((bad > 1 ? 1 : 0) - grave, -slow, slow), 0, 1);
       const moved = GAITS.reduce((a, g) => a + weight[g], 0);
       for (const g of GAITS) weight[g] = clamp(weight[g] + clamp((g === want ? 1 : 0) - weight[g], -by, by), 0, 1);
       if (want) {
@@ -104,9 +116,9 @@ export function createMover({ clips, scale, anklesOf }) {
         const carry = (now[0] >= now[1]) === (want !== 'back') ? 0 : 1;
         const clip = clips[want]; let best = 1e9;
         for (let k = 0; k <= 16; k += 1) {
-          const p = (k / 16) * clip.duty * 0.7;
-          const d = Math.abs(placed(sampleClip(clip, p + carry * 0.5, W))[carry][0] - now[carry]);
-          if (d < best) { best = d; phase = wrap(p + carry * 0.5); }
+          const p = (k / 16) * dutyOf(clip, carry) * 0.7 + landsAt(clip, carry);
+          const d = Math.abs(placed(sampleClip(clip, p, W))[carry][0] - now[carry]);
+          if (d < best) { best = d; phase = wrap(p); }
         }
         step = null;
         for (let i = 0; i < 2; i += 1) feet[i].down = i === carry;
@@ -114,12 +126,25 @@ export function createMover({ clips, scale, anklesOf }) {
 
       
       sampleClip(clips.idle, time / clips.idle.seconds, P);
+      if (wound > 0) {
+        sampleClip(clips.hurt_idle, time / clips.hurt_idle.seconds, H);
+        if (grave > 0) mixPose(H, H, sampleClip(clips.limp_idle, time / clips.limp_idle.seconds, W), ease(grave));
+        mixPose(P, P, H, ease(wound));
+      }
       const share = clamp(gaitPose(A, phase), 0, 1);
       if (share > 0) mixPose(P, P, A, ease(share));
+      
+      if (wound > 0 && weight.back > 0) layUpper(P, H, ease(wound) * ease(weight.back));
       
       raised = clamp(raised + clamp((o.shot ? 1 : o.aim || 0) - raised, -by, o.shot ? by * 3 : by), 0, 1);
       shooting = clamp(shooting + clamp((o.shot ? 1 : 0) - shooting, -by, by * 3), 0, 1);
       const aim = raised * (1 - weight.run * (1 - shooting));
+      
+      const near = wound > 0 && want !== 'run' ? o.wall || 0 : 0; const go = fresh ? 1 : dt / MOVER.toWall;
+      
+      if (near > 0) reach = wall > 0 ? reach + clamp(near - reach, -go, go) : near;
+      wall = clamp(wall + (near > 0 ? go : -go), 0, 1);
+      if (wall > 0) layLeftArm(P, sampleClip(clips.wall, time / clips.wall.seconds, W), ease(wall) * reach);
       if (aim > 0) layUpper(P, sampleClip(clips.aim, time / clips.aim.seconds, W), ease(aim));
 
       
@@ -133,10 +158,11 @@ export function createMover({ clips, scale, anklesOf }) {
             if (!f.down && f.shown) f.off = f.shown.map((v, k) => v - at[i][k]);
           }
         }
-        const duty = mixed((g) => clips[g].duty);
         let roll = null;
         for (let i = 0; i < 2; i += 1) {
-          const f = feet[i]; const p = wrap(phase + i * 0.5); const down = p < duty;
+          const f = feet[i]; const p = wrap(phase - mixed((g) => landsAt(clips[g], i))); const duty = mixed((g) => dutyOf(clips[g], i));
+          
+          const down = p < duty || (f.down && p > 0.93);
           if (down && !f.down) {
             
             hold(f, [at[i][0] + f.off[0], at[i][1] + f.off[1]], head + f.offTurn);

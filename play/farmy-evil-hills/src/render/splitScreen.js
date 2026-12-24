@@ -147,7 +147,7 @@ let splitFrame = 0;
 
 export function renderSplit({
   renderer, scene, cameras, width, height, gutter = SPLIT.gutter,
-  partnerEveryNth = SPLIT.partnerEveryNth,
+  partnerEveryNth = SPLIT.partnerEveryNth, before = null, after = null,
 }) {
   const views = splitViewports(width, height, cameras.length, gutter);
   splitFrame += 1;
@@ -174,7 +174,9 @@ export function renderSplit({
     renderer.setScissor(v.x, v.y, v.w, v.h);
     
     
+    if (before) before(i);   
     renderer.render(scene, cam);
+    if (after) after(i);
   }
   renderer.setScissorTest(false);
   renderer.setViewport(0, 0, Math.max(1, Math.floor(width)), Math.max(1, Math.floor(height)));

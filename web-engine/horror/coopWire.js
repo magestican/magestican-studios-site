@@ -42,6 +42,7 @@
 
 
 
+
 export const GAME_ID = 'feh';
 
 export const WIRE_VERSION = 1;
@@ -71,12 +72,13 @@ export const MSG = Object.freeze({
   SYNC: 'sync',
   SUM: 'sum',
   RESYNC: 'resync',
+  HURT: 'hurt',
 });
 
 
 export const HOST_ONLY = Object.freeze(new Set([
   MSG.SEAT, MSG.HIT, MSG.GRAB, MSG.FREE, MSG.CRE, MSG.ENT, MSG.LIFT,
-  MSG.DOWN, MSG.REVIVE, MSG.BEAT, MSG.OVER, MSG.SYNC, MSG.SUM,
+  MSG.DOWN, MSG.REVIVE, MSG.BEAT, MSG.OVER, MSG.SYNC, MSG.SUM, MSG.HURT,
 ]));
 
 
@@ -176,6 +178,17 @@ export const grabMsg = ({ victim, creature }) => stamp({ t: MSG.GRAB, victim, cr
 export const freeMsg = ({ victim, creature }) => stamp({ t: MSG.FREE, victim, creature });
 
 
+export const hurtMsg = ({ who, dmg, creature }) => stamp({ t: MSG.HURT, who, dmg, creature });
+
+
+
+const BOULDERS = ['hung', 'falling', 'landed', 'rewinding'];
+const packFight = (f) => [q3(f.yaw), Math.max(0, BOULDERS.indexOf(f.boulder)), q2(f.t), q2(f.tired), f.blown ? 1 : 0, f.dead ? 1 : 0];
+const readFight = (h) => ({
+  yaw: h[0], boulder: BOULDERS[h[1]] ?? 'hung', t: h[2], tired: h[3], blown: !!h[4], dead: !!h[5],
+});
+
+
 
 
 
@@ -191,6 +204,7 @@ export function creMsg(i, c) {
     latched: c.latched ?? null,
     d: Array.isArray(c.severed) ? [...c.severed] : [],
     ...(c.quarry ? { q: c.quarry } : {}),   
+    ...(c.fight ? { h: packFight(c.fight) } : {}),
   });
 }
 
@@ -337,7 +351,9 @@ export function creatureFacts(c, i) {
 
 
 
-export const creatureFromCre = (msg) => ({ ...creatureFacts(msg, msg.i), x: msg.p?.[0] ?? 0, z: msg.p?.[1] ?? 0 });
+export const creatureFromCre = (msg) => ({
+  ...creatureFacts(msg, msg.i), x: msg.p?.[0] ?? 0, z: msg.p?.[1] ?? 0, ...(Array.isArray(msg.h) ? { fight: readFight(msg.h) } : {}),
+});
 
 
 export function applyCreatures(world, msg) {

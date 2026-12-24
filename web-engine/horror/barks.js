@@ -92,6 +92,7 @@ import { actFor } from './acts.js';
 
 
 
+
 export const XANDER_LINES = Object.freeze([
   
   { id: 'rusty', trigger: 'firstShot', once: 1, text: 'Oh god. I am rusty.' },
@@ -129,14 +130,16 @@ export const XANDER_LINES = Object.freeze([
   { id: 'kill12', trigger: 'kill', weight: 0.6, text: 'I used to name them. I have stopped.' },
 
   
-  { id: 'hurt1', trigger: 'hurt', text: 'Get OFF -' },
-  { id: 'hurt2', trigger: 'hurt', text: 'That is going to need a tetanus.' },
+  
+  
+  { id: 'hurt1', trigger: 'hurt', held: 'any', text: 'Get OFF -' },
+  { id: 'hurt2', trigger: 'hurt', held: 'never', text: 'That is going to need a tetanus.' },
   { id: 'hurt3', trigger: 'hurt', text: 'Nobody is coming. I checked.' },
-  { id: 'hurt4', trigger: 'hurt', text: 'Through the shirt. Through the actual shirt.' },
-  { id: 'hurt5', trigger: 'hurt', text: 'Not the leg. I need the leg.' },
-  { id: 'hurt6', trigger: 'hurt', text: 'Get off me. Get off, get -' },
+  { id: 'hurt4', trigger: 'hurt', held: 'never', text: 'Through the shirt. Through the actual shirt.' },
+  { id: 'hurt5', trigger: 'hurt', held: 'boot', text: 'Not the leg. I need the leg.' },
+  { id: 'hurt6', trigger: 'hurt', held: 'any', text: 'Get off me. Get off, get -' },
   { id: 'hurt7', trigger: 'hurt', text: 'Right. That one I felt.' },
-  { id: 'hurt8', trigger: 'hurt', text: 'Teeth. It has teeth now.' },
+  { id: 'hurt8', trigger: 'hurt', held: 'any', text: 'Teeth. It has teeth now.' },
   { id: 'low1', trigger: 'lowHealth', text: 'Right. Right. I am fine. I am fine.' },
   { id: 'low2', trigger: 'lowHealth', text: 'I am not paid enough to bleed.' },
   { id: 'low3', trigger: 'lowHealth', text: 'Medical bay is unstaffed. Of course it is.' },
@@ -491,13 +494,16 @@ function drawPa(b, speaker = null) {
 }
 
 
+const fits = (l, held) => !l.held || (l.held === 'never' ? !held : !!held && (l.held === 'any' || l.held === held));
 
 
 
 
 
 
-export function say(b, trigger, { who = 'xander', force = false, speaker = null } = {}) {
+
+
+export function say(b, trigger, { who = 'xander', force = false, speaker = null, held = null } = {}) {
   if (!force && b.t < b.quietUntil) return null;
   let pick;
   if (who === 'pa') {
@@ -508,6 +514,8 @@ export function say(b, trigger, { who = 'xander', force = false, speaker = null 
   } else {
     const pool = XANDER_LINES
       .filter((l) => l.trigger === trigger || (trigger === 'paper' && ABOUT_PAPER.includes(l.id)))
+      .filter((l) => fits(l, held))
+      .filter((l) => b.man !== 'doyle' || !XANDER_ONLY.includes(l.id))
       .filter((l) => !(l.once && b.fired.has(l.id)))
       .filter((l) => (b.t - (b.said.get(l.id) ?? -1e9)) > BARKS.perLine);
     if (!pool.length) return null;
@@ -519,6 +527,26 @@ export function say(b, trigger, { who = 'xander', force = false, speaker = null 
   b.quietUntil = b.t + BARKS.hold + BARKS.gap;
   b.current = { text: pick.text, until: b.t + BARKS.hold, who, speaker: pick.speaker || 'xander', id: pick.id, trigger: pick.trigger || null };
   return pick;
+}
+
+
+
+
+
+
+export const XANDER_ONLY = Object.freeze([
+  'ammo5', 'idle2', 'idle20', 'see5', 'see6', 'hurt3', 'safe3', 'idle4', 'idle7', 'idle8', 'idle13',
+]);
+
+
+
+
+
+export function speakAs(b, man) {
+  b.man = man;
+  if (man !== 'doyle' || !b.current || !XANDER_ONLY.includes(b.current.id)) return false;
+  b.current = null;
+  return true;
 }
 
 
@@ -546,9 +574,9 @@ export function stepBarks(b, dt, { busy = false } = {}) {
 }
 
 
-export function combatSay(b, trigger) {
+export function combatSay(b, trigger, { held = null } = {}) {
   if (b.t < b.combatUntil) return null;
-  const line = say(b, trigger);
+  const line = say(b, trigger, { held });
   if (line) b.combatUntil = b.t + BARKS.combatEvery;
   return line;
 }

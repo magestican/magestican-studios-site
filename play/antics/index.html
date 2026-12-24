@@ -110,7 +110,6 @@
     #ghost, #hint { position: fixed; left: 0; top: 0; width: 104px; height: 104px; pointer-events: none; filter: drop-shadow(0 12px 6px #0005); }
     #hint { opacity: 0; }
     .dragging #hint { visibility: hidden; }
-    [data-mode="home"]:not(.fed) #hint { animation: fly 3.2s 1.2s infinite ease-in-out; }
 
     #tool { position: fixed; left: 0; top: 0; width: 110px; height: 110px; margin: -55px; opacity: 0; pointer-events: none; }
     #tool.mist { background: var(--ui-mist) center / contain no-repeat; } #tool.brush { background: var(--ui-brush) center / contain no-repeat; }
@@ -142,7 +141,6 @@
     @keyframes beckon { 0%, 60%, 100% { transform: none; } 70% { transform: scale(1.05) rotate(-1.5deg); } 82% { transform: scale(1.05) rotate(1.5deg); } }
     @keyframes no { 25% { transform: translateX(-9px) rotate(-24deg); } 75% { transform: translateX(9px) rotate(-24deg); } }
     @keyframes come { from { transform: translateY(120px); } }
-    @keyframes fly { 0% { opacity: 0; transform: translate(var(--fx), var(--fy)) translate(-50%, -50%) rotate(-24deg); } 15% { opacity: 0.9; } 65%, 80% { opacity: 0.9; transform: translate(var(--tx), var(--ty)) translate(-50%, -50%) rotate(-10deg); } 95%, 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) translate(-50%, -50%) scale(0.85); } }
     @keyframes spray { 0% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 80px)); } 20%, 80% { opacity: 1; transform: translate(calc(var(--x) + 60px), var(--y)) rotate(-8deg); } 35%, 65% { transform: translate(calc(var(--x) + 60px), var(--y)) rotate(6deg); } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 80px)); } }
     @keyframes sweep { 0% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)); } 20%, 85% { opacity: 1; } 30%, 70% { transform: translate(calc(var(--x) - 40px), var(--y)) rotate(-18deg); } 50%, 85% { transform: translate(calc(var(--x) + 30px), var(--y)) rotate(14deg); } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)); } }
     @media (min-width: 780px), (max-height: 480px) { :root { --band: 0px; --past: 196px; } #say { bottom: 14px; max-width: min(320px, calc(100vw - var(--past) - 372px)); } }
@@ -153,7 +151,7 @@
       #twig { --tall: 330px; left: 24px; } #say { bottom: 164px; max-width: 460px; font-size: 22px; padding: 4px 12px; border-width: 18px; }
     }
     @media (max-height: 480px) { #dish { height: 72px; } .leaf, .leaf img { height: 66px; } .leaf img { width: 66px; } #twig { --tall: 150px; } :root { --past: 152px; } #say { font-size: 16px; bottom: 8px; } #start { width: 50vh; } }
-    @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: 0.01s !important; transition-duration: 0.01s !important; } [data-mode="home"]:not(.fed) #hint { animation: none; } #start, .one .leaf img { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: 0.01s !important; transition-duration: 0.01s !important; } #start, .one .leaf img { animation: none; } }
   </style>
 </head>
 <body data-mode="title">
@@ -184,7 +182,7 @@
     <h1><b>Antics</b><span>your ant hill</span></h1>
     <button id="start" type="button"><span>Start</span></button>
   </div>
-  <script type="module" src="src/game.js?v=ae2e43cf-20261224T153406Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=ae2e43cf-20261224T153406Z"></script>
+  <script type="module" src="src/game.js?v=cf49448b-20261224T172905Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=cf49448b-20261224T172905Z"></script>
 </body>
 </html>

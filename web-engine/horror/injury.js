@@ -28,7 +28,6 @@ export const INJURY = Object.freeze({
   
   dangerThreshold: 0.25,
   dangerMoveScale: 0.65,
-  limpBias: 0.62,
   
   
   
@@ -79,17 +78,21 @@ export function wallSupport(level, x, z, reach = INJURY.touchReach) {
     const a = (i / 8) * Math.PI * 2;
     const dx = Math.cos(a);
     const dz = Math.sin(a);
-    if (insideLevel(level, x + dx * reach, z + dz * reach, 0.05)) continue;
-    
-    let lo = 0;
-    let hi = reach;
-    for (let r = 0; r < 5; r += 1) {
-      const mid = (lo + hi) / 2;
-      if (insideLevel(level, x + dx * mid, z + dz * mid, 0.05)) lo = mid;
-      else hi = mid;
-    }
-    const dist = (lo + hi) / 2;
-    if (!best || dist < best.dist) best = { dx, dz, dist };
+    const dist = wallAlong(level, x, z, dx, dz, reach);
+    if (dist !== null && (!best || dist < best.dist)) best = { dx, dz, dist };
   }
   return best;
+}
+
+
+export function wallAlong(level, x, z, dx, dz, reach = INJURY.touchReach) {
+  if (insideLevel(level, x + dx * reach, z + dz * reach, 0.05)) return null;
+  let lo = 0;
+  let hi = reach;
+  for (let r = 0; r < 5; r += 1) {
+    const mid = (lo + hi) / 2;
+    if (insideLevel(level, x + dx * mid, z + dz * mid, 0.05)) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
 }

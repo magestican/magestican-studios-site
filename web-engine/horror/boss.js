@@ -396,6 +396,13 @@ export const KILL_HOLD = 1.8;
 export const CABLE_REACH = 9;
 
 
+export function atCable(p, yaw, rock) {
+  if (Math.hypot(p.x - rock.x, p.z - rock.z) >= CABLE_REACH) return false;
+  const off = Math.atan2(-(rock.x - p.x), rock.z - p.z) - yaw;
+  return Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < 0.5;
+}
+
+
 
 
 

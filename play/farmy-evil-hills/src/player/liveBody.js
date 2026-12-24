@@ -4,10 +4,9 @@
 
 
 
-
 import * as THREE from 'three';
 import { bindSkeleton, jointsOf, anklesOf, solveBody, drawBody, gripBody, palmOf, carriedBy, BONE } from '../../../../web-engine/horror/xanderSkeleton.js';
-import { emptyPose, openClip, sampleShot, sampleClip } from '../../../../web-engine/horror/xanderPose.js';
+import { emptyPose, layLeftArm, openClip, sampleShot, sampleClip } from '../../../../web-engine/horror/xanderPose.js';
 import { createMover } from '../../../../web-engine/horror/xanderMover.js';
 import { MOVES, HELD, STRUCK, REST } from '../../../../web-engine/horror/anim/xanderMoves.js';
 import { FILM_CLIPS } from '../../../../web-engine/horror/anim/xanderFilm.js';
@@ -16,7 +15,7 @@ import { solve } from '../../../../web-engine/ps1/animeRig.mjs';
 import { standPose } from '../../../../web-engine/horror/gait.js';
 
 
-export const LIVE_CLIPS = Object.freeze(new Set(['idle', 'walk', 'walkaim', 'sprint', 'shuffle', 'stepoff', 'aim', 'fire']));
+export const LIVE_CLIPS = Object.freeze(new Set(['idle', 'walk', 'walkaim', 'sprint', 'shuffle', 'stepoff', 'aim', 'fire', 'hurtidle']));
 export const FADE = 0.14;
 
 export const FILM_FADE = 0.34;
@@ -42,6 +41,24 @@ export function createLiveBody(bake, headMid) {
   }, J, REST);
   shut.dispose();
   const clips = Object.fromEntries(Object.entries(MOVES).map(([k, v]) => [k, openClip(v)]));
+  
+
+
+
+  const FAR = 1.4;
+  const outAt = Array.from({ length: 15 }, (_, k) => {
+    solveBody(S, layLeftArm(sampleClip(clips.hurt_idle, 0, emptyPose()), sampleClip(clips.wall, 0, emptyPose()), (k / 14) * FAR));
+    return palmOf(S, 0)[1];
+  });
+  
+  const PALM_ON = 0.03;
+  
+  const toWall = (d) => {
+    if (d === null || d === undefined) return 0;
+    const k = outAt.findIndex((v) => v >= d + PALM_ON);
+    if (k <= 0) return 0;
+    return ((k - 1 + (d + PALM_ON - outAt[k - 1]) / (outAt[k] - outAt[k - 1])) / 14) * FAR;
+  };
   const mover = createMover({ clips, scale: S.scale, anklesOf: (P) => anklesOf(S, P) });
   const geo = bind;
   const posA = geo.attributes.position; const norA = geo.attributes.normal;
@@ -97,7 +114,7 @@ export function createLiveBody(bake, headMid) {
   const upload = () => { posA.needsUpdate = true; norA.needsUpdate = true; };
 
   return {
-    geo, head, mover, S,
+    geo, head, mover, S, toWall,
     
     get share() { return share; },
     
@@ -107,7 +124,7 @@ export function createLiveBody(bake, headMid) {
     move(dt, o) {
       if (source !== 'live') mover.reset();
       change('live', left ? FILM_FADE : source === 'hold boot' ? RISE_FADE : FADE); shown = null;
-      const m = mover.update(dt, left ? { ...o, from: left } : o); left = null;
+      const m = mover.update(dt, { ...o, wall: toWall(o.wallLeft), from: left || undefined }); left = null;
       solveBody(S, m.pose, { ankles: m.ankles, footTurn: m.footTurn, look: o.look || 0, kick: o.kick || 0 });
       gripBody(S, GRIP.slack + (GRIP.held - GRIP.slack) * m.aim);
       drawBody(S, posA.array, norA.array);

@@ -11,8 +11,12 @@ import { Tank } from './view/tank.js';
 import { loadModels } from './view/models.js';
 import { createTeacher, look, more, taughtList, tell } from './teacher.js';
 import { spotOf, Twig } from './view/drTwig.js';
+import { boxOnStage, flight, toStage } from './view/stage.js';
 
-const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id), canvas = $('tank');
+
+const finger = (e) => toStage(canvas.getBoundingClientRect(), e.clientX, e.clientY);
+const boxOf = (el) => boxOnStage(canvas.getBoundingClientRect(), el.getBoundingClientRect());
 const q = cheats(location.search);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const store = (() => { try { return window.localStorage; } catch { return { getItem: () => null, setItem() {} }; } })();
@@ -23,14 +27,14 @@ const FRONT = { x: 0, y: 0, zoom: 1, yaw: 0, tilt: 0.2 };
 const FAR = 13;
 const DEEP = new Set(['ride', 'watch', 'join']); 
 const g = {
-  mode: opened.fresh ? 'title' : 'home', 
+  mode: opened.given === 0 ? 'title' : 'home', 
   given: opened.given, dish: dishFor(opened.given), care: {}, ride: 0,
   view: { ...FRONT }, spin: 0, slide: 0, drag: null, fingers: new Map(), shot: 0, quiet: 0, turned: 0, from: 0, line: null, ringed: 0,
 };
 await loadModels();
-const tank = new Tank($('tank'), { still: still.matches });
+const tank = new Tank(canvas, { still: still.matches });
 const sound = pageSound({ read: () => readMuted('antics.muted'), write: (m) => writeMuted('antics.muted', m) });
-const teacher = createTeacher({ taught: opened.taught }), twig = new Twig($('twig'), $('say'));
+const teacher = createTeacher({ taught: opened.taught }), twig = new Twig($('twig'), $('say'), boxOf);
 
 
 
@@ -110,17 +114,19 @@ $('dish').addEventListener('pointerdown', (e) => {
   const b = e.target.closest('.leaf');
   if (!b || g.drag) return;
   e.preventDefault();
-  g.drag = { id: e.pointerId, slot: Number(b.dataset.slot), kind: b.dataset.kind, x0: e.clientX, y0: e.clientY, far: false, b };
+  const p = finger(e);
+  g.drag = { id: e.pointerId, slot: Number(b.dataset.slot), kind: b.dataset.kind, x0: p.x, y0: p.y, far: false, b };
   b.setPointerCapture(e.pointerId);
 });
 addEventListener('pointermove', (e) => {
   const d = g.drag;
   if (!d || e.pointerId !== d.id) return;
-  if (!d.far && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { d.far = true; ghost.src = leafArt[d.kind]; ghost.hidden = false; d.b.classList.add('lifted'); document.body.classList.add('dragging'); }
+  const p = finger(e);
+  if (!d.far && Math.hypot(p.x - d.x0, p.y - d.y0) > 8) { d.far = true; ghost.src = leafArt[d.kind]; ghost.hidden = false; d.b.classList.add('lifted'); document.body.classList.add('dragging'); }
   if (!d.far) return;
   const lift = e.pointerType === 'mouse' ? 0 : 46; 
-  ghost.style.transform = `translate(${e.clientX}px, ${e.clientY - lift}px) translate(-50%, -50%) rotate(-24deg)`;
-  d.at = e.clientY < $('bar').getBoundingClientRect().top ? tank.dropAt(e.clientX, e.clientY - lift) : null; 
+  ghost.style.transform = `translate(${p.x}px, ${p.y - lift}px) translate(-50%, -50%) rotate(-24deg)`;
+  d.at = p.y < boxOf($('bar')).y ? tank.dropAt(p.x, p.y - lift) : null; 
   tank.showTarget(d.at, LEAVES[d.kind].size);
 });
 function drop(e, given) {
@@ -154,25 +160,26 @@ function puff(kind) {
 
 
 
-const canvas = $('tank'), lens = () => tank.lens(inset);
+const lens = () => tank.lens(inset);
 const fly = (x, y, zoom) => { g.view = viewOf(colony.home, lens(), g.view, x, y, zoom); };
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', (e) => {
   if (g.mode === 'title') return;
   canvas.setPointerCapture(e.pointerId);
   g.spin = 0;
-  g.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, move: e.button === 2 || e.shiftKey, t: performance.now() });
+  const { x, y } = finger(e);
+  g.fingers.set(e.pointerId, { x, y, x0: x, y0: y, move: e.button === 2 || e.shiftKey, t: performance.now() });
   g.pinched = g.fingers.size > 1;
 });
 canvas.addEventListener('pointermove', (e) => {
   const f = g.fingers.get(e.pointerId);
   if (!f || g.mode === 'watch') return;
-  const dx = e.clientX - f.x, dy = e.clientY - f.y, home = colony.home, o = [...g.fingers].find(([id]) => id !== e.pointerId)?.[1];
+  const { x, y } = finger(e), dx = x - f.x, dy = y - f.y, home = colony.home, o = [...g.fingers].find(([id]) => id !== e.pointerId)?.[1];
   if (g.mode === 'join') g.slide -= dx * 0.4;
   else if (o && g.mode === 'home') {
-    zoomBy(Math.hypot(e.clientX - o.x, e.clientY - o.y) / Math.max(20, Math.hypot(f.x - o.x, f.y - o.y)));
+    zoomBy(Math.hypot(x - o.x, y - o.y) / Math.max(20, Math.hypot(f.x - o.x, f.y - o.y)));
     g.view = moveView(home, lens(), g.view, dx / 2, dy / 2);
-  } else if (f.far || Math.hypot(e.clientX - f.x0, e.clientY - f.y0) > 8) {
+  } else if (f.far || Math.hypot(x - f.x0, y - f.y0) > 8) {
     f.far = true;
     if (f.move && g.mode === 'home') g.view = moveView(home, lens(), g.view, dx, dy);
     else {
@@ -181,17 +188,18 @@ canvas.addEventListener('pointermove', (e) => {
       g.spin = 0.6 * g.spin + 0.4 * ((g.view.yaw - was) / Math.max(0.004, (now - f.t) / 1000)); f.t = now;
     }
   }
-  f.x = e.clientX; f.y = e.clientY;
+  f.x = x; f.y = y;
 });
 canvas.addEventListener('pointerup', (e) => {
   const f = g.fingers.get(e.pointerId);
   g.fingers.delete(e.pointerId);
   if (!f) return;
   if (performance.now() - f.t > 80 || still.matches) g.spin = 0; 
-  if (!g.pinched && Math.hypot(e.clientX - f.x0, e.clientY - f.y0) <= 10) { g.spin = 0; touchTank(e.clientX, e.clientY); }
+  const { x, y } = finger(e);
+  if (!g.pinched && Math.hypot(x - f.x0, y - f.y0) <= 10) { g.spin = 0; touchTank(x, y); }
 });
 canvas.addEventListener('pointercancel', (e) => { g.fingers.delete(e.pointerId); g.spin = 0; });
-canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (g.mode === 'home') zoomBy(Math.exp(-e.deltaY * 0.0012), e.clientX, e.clientY); }, { passive: false });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = finger(e); if (g.mode === 'home') zoomBy(Math.exp(-e.deltaY * 0.0012), p.x, p.y); }, { passive: false });
 function zoomBy(k, px, py) { 
   const at = px === undefined ? null : tank.under(px, py), was = g.view.zoom, o = tank.orbit;
   g.view = tidyView(colony.home, lens(), { ...g.view, zoom: was * k });
@@ -326,7 +334,7 @@ function talk(t, dt) {
   const line = g.line = look(teacher, t, scene()), found = line?.find(), at = spot(found);
   let to = null;
   if (at) to = tank.onScreen(at.x, at.y, at.z);
-  else if (found?.control) { const b = controlOf(found.control).getBoundingClientRect(); if (b.width) to = { x: b.x + b.width / 2, y: b.y + b.height / 2, z: 1 }; }
+  else if (found?.control) { const b = boxOf(controlOf(found.control)); if (b.width) to = { x: b.x + b.width / 2, y: b.y + b.height / 2, z: 1 }; }
   twig.show(line, to?.z > 0 ? to : null, dt);
   if (!line) g.ringed = 0; else if (at && g.mode === 'home' && t > g.ringed) { g.ringed = t + 2.6; tank.ring(at.x, at.y, at.z, at.size); } 
 }
@@ -362,8 +370,16 @@ drawDish(); resize();
 if (opened.news) news(opened.news);
 if (q.tank) setMode('watch');
 { 
-  const p = () => { const b = $('dish').querySelector('.leaf')?.getBoundingClientRect(); if (!b || g.given) return; const to = tank.onScreen(FAR, 2); $('hint').style.cssText = `--fx:${b.x + b.width / 2}px;--fy:${b.y + b.height / 2}px;--tx:${to.x}px;--ty:${to.y}px`; $('hint').src = leafArt.bramble; };
-  setInterval(p, 500);
+  const hint = $('hint'); let trip = null, way = '';
+  hint.src = leafArt.bramble;
+  setInterval(() => {
+    const leaf = g.given || g.mode !== 'home' || still.matches ? null : $('dish').querySelector('.leaf');
+    if (!leaf) { trip?.cancel(); trip = null; way = ''; return; }
+    const b = boxOf(leaf), keys = flight({ x: b.x + b.width / 2, y: b.y + b.height / 2 }, tank.onScreen(FAR, 2)), now = JSON.stringify(keys);
+    if (now === way) return;
+    way = now;
+    if (trip) trip.effect.setKeyframes(keys); else trip = hint.animate(keys, { duration: 3200, delay: 1200, iterations: Infinity });
+  }, 250);
 }
 requestAnimationFrame(frame);
 globalThis.__antics = { colony, tank, g, q, sound }; 

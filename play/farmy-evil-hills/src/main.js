@@ -26,7 +26,7 @@ import { ductMouthGeometry } from './world/ductMouth.js';
 
 import {
   gaitPose, firePose, deathPose, standPose, settleStep, SETTLE_TIME, aimPose,
-  aimedGait, woundedGait, wallLeanPose, dangerGait, forearmLeanPose, limpWarp,
+  aimedGait,
   stepOffPose, stepOffDist, STEP_OFF_LOAD, support, flinchAdd, FLINCH_TIME,
   turnStep, TURN_RATE_MIN, reachPose, REACH_TIME, idleShift,
 } from '../../../web-engine/horror/gait.js';
@@ -38,8 +38,9 @@ import { buildPorker, PORKER_HEIGHT_M } from '../../../web-engine/ps1/creatures/
 import { buildCow, COW_HEIGHT_M } from '../../../web-engine/ps1/creatures/cow.mjs';
 import { buildHorse, HORSE_HEIGHT_M } from '../../../web-engine/ps1/creatures/horse.mjs';
 import {
-  ARENA, HORSE as BOSS_HORSE, chargeHorse, boltOnHide, createBossFight, stepBossFight, cutCable, bossLevel, pillars, killShot, CABLE_REACH,
+  ARENA, HORSE as BOSS_HORSE, chargeHorse, boltOnHide, createBossFight, stepBossFight, cutCable, atCable, bossLevel, pillars, killShot, CABLE_REACH, KILL_HOLD,
 } from '../../../web-engine/horror/boss.js';
+import { fatigueFraction } from '../../../web-engine/horror/chaseFatigue.js';
 import {
   emptyChickenAnim, stepChicken, chickenPose, stepHorseGait, horsePose, deathTwitch,
   PORKER, COW,
@@ -108,7 +109,7 @@ import { createStruggle, VERB_FOR, promptFor, keyToken } from '../../../web-engi
 
 
 import {
-  createBarks, say, stepBarks, combatSay, currentBark, newDeck, breakOff,
+  createBarks, speakAs, say, stepBarks, combatSay, currentBark, newDeck, breakOff,
 } from '../../../web-engine/horror/barks.js';
 import { atHisBack } from '../../../web-engine/horror/aboutFace.js';
 import { aimedAt, boltFrame, hearsShot, outranks } from '../../../web-engine/horror/shotLine.js';
@@ -124,7 +125,7 @@ import { createFatigue, tickFatigue } from '../../../web-engine/horror/chaseFati
 import { createEntrance, stepEntrance, isProtectedPhase, emergeAt } from '../../../web-engine/horror/entrance.js';
 import { budgetOf, createDirector, stepDirector, returnToDirector } from '../../../web-engine/horror/director.js';
 import { createBench, stockBench, benchOffers, benchSwap, nextOffer, recoveredAt } from '../../../web-engine/horror/workbench.js';
-import { INJURY, isInjured, isDanger, nextStumbleAt, wallSupport } from '../../../web-engine/horror/injury.js';
+import { INJURY, isInjured, isDanger, nextStumbleAt, wallAlong, wallSupport } from '../../../web-engine/horror/injury.js';
 import { restTravel, restPose } from '../../../web-engine/horror/groundPoses.js';
 import {
   ACCESS_KEYS, resolveAccess, shakeScale, flashScale, flashGap, struggleMode, textScale,
@@ -147,6 +148,7 @@ import { initAnalytics, trackEvent } from 'arbelo/analytics';
 import { latchHold, CHICKEN_BODY, holdShape, faceHim, holdTwist, HOLD_TURN, heldLow, fistsWorld, flungAway } from './creatures/latchHold.js';
 import { puppetGait, puppetStep } from './creatures/puppet.js';
 import { heldNear, preyOf } from './creatures/prey.js';
+import { chargeInSight, guestFight, guestPace, inItsWay, runView } from './creatures/horseFight.js';
 import { crowdStop, crowdBackoff, crowdSidestep, crowdRingSlide, crowdPose, crowdWaitStep, CROWD_WAIT_M, halfBody, overHim, overStep } from './creatures/crowd.js';
 import { CCOL, CHICKEN_H, HALL_H, HALL_W, HCOL, LIFT_FLOORS, PCOL, WCOL, XANDER_H, clamp, hash2 } from './constants.js';
 
@@ -181,7 +183,7 @@ import {
 } from '../../../web-engine/horror/creatureUv.js';
 import { FLASH_MATS, grimeTexture, panel, texturedMaterial } from './world/textures.js';
 import { buildDeck, pushOutOfPillars } from './world/deck.js';
-import { fadeProps } from './world/propFade.js';
+import { createLensFade, fadeProps } from './world/propFade.js';
 import { markBystanders } from './creatures/bystanders.js';
 import { liftSign } from './world/liftCar.js';
 import { rockInSight } from '../../../web-engine/horror/arenaBoulder.js';
@@ -469,6 +471,8 @@ export function boot(canvas, hud) {
     get blowComing() { return !!shaken; },
     get mateFends() { return (b) => !!mateShaken && mateShaken.b === b; },
     get goDown() { return goDown; },
+    get takeBlow() { return takeBlow; },
+    get cutRock() { return cutRock; },
     get getUp() { return getUp; },
     get coopOver() { return coopOver; },
     get setRidePhase() { return setRidePhase; },
@@ -923,35 +927,6 @@ export function boot(canvas, hud) {
   
   
   
-  const woundedWalkGeo = [];
-  const woundedWallWalkGeo = [];
-  for (let i = 0; i < WALK_FRAMES; i += 1) {
-    woundedWalkGeo.push(bake(woundedGait(walkPose(i / WALK_FRAMES, 'walk'), false)));
-    woundedWallWalkGeo.push(bake(woundedGait(walkPose(i / WALK_FRAMES, 'walk'), true)));
-  }
-  
-  
-  
-  const dangerWalkGeo = [];
-  const dangerWallWalkGeo = [];
-  for (let i = 0; i < WALK_FRAMES; i += 1) {
-    const wp = limpWarp(i / WALK_FRAMES, INJURY.limpBias);
-    dangerWalkGeo.push(bake(dangerGait(walkPose(wp, 'walk'), false)));
-    dangerWallWalkGeo.push(bake(dangerGait(walkPose(wp, 'walk'), true)));
-  }
-  const FOREARM_FRAMES = 10;
-  const forearmLeanGeo = [];
-  for (let i = 0; i < FOREARM_FRAMES; i += 1) {
-    forearmLeanGeo.push(bake(forearmLeanPose((i / FOREARM_FRAMES) * (1 / 0.83))));
-  }
-  const dangerIdleGeo = [];
-  for (let i = 0; i < IDLE_FRAMES; i += 1) {
-    dangerIdleGeo.push(bake(dangerGait(standPose((i / (IDLE_FRAMES - 1)) * (Math.PI / 0.9)))));
-  }
-  
-  
-  
-  
   
   
   
@@ -977,11 +952,6 @@ export function boot(canvas, hud) {
       lean: (base.lean ?? 0) - 0.02 * k,
     }));
   }
-  const WALLLEAN_FRAMES = 10;
-  const wallLeanGeo = [];
-  for (let i = 0; i < WALLLEAN_FRAMES; i += 1) {
-    wallLeanGeo.push(bake(wallLeanPose((i / WALLLEAN_FRAMES) * (1 / 0.9))));
-  }
   
   
   
@@ -1001,10 +971,8 @@ export function boot(canvas, hud) {
   const seatPitch = [restPose(false).pitch, restPose(true).pitch];
   const seatLift = [restPose(false).lift, restPose(true).lift];
   const idleGeo = [];
-  const woundedIdleGeo = [];
   for (let i = 0; i < IDLE_FRAMES; i += 1) {
     idleGeo.push(bake(standPose((i / (IDLE_FRAMES - 1)) * (Math.PI / 0.9))));
-    woundedIdleGeo.push(bake(woundedGait(standPose((i / (IDLE_FRAMES - 1)) * (Math.PI / 0.9)))));
   }
   const xGeo = idleGeo[0];
 
@@ -1471,6 +1439,9 @@ export function boot(canvas, hud) {
 
 
   let coopCamState = null;
+  
+  const lensFades = [createLensFade(), createLensFade()];
+  let coopFades = [];
   let coopCamState2 = null;
   const coopCamera = new THREE.PerspectiveCamera(62, 1, 0.05, 200);
   const coopCamera2 = new THREE.PerspectiveCamera(62, 1, 0.05, 200);
@@ -1818,6 +1789,7 @@ export function boot(canvas, hud) {
 
 
   function coopCameraList(dtCam) {
+    coopFades = [];
     if (!coopNet || !coopNet.active || !deck) return null;
     const seats = coopNet.seatBodies();
     if (seats.length < 2) return null;
@@ -1830,27 +1802,45 @@ export function boot(canvas, hud) {
       
       shutBay: !liftCar || liftCar.kind !== 'arrival',
     };
-    const placeFor = (body, state) => {
+    const placeFor = (body, state, half) => {
       const mate = seats.find((s) => s.body !== body)?.body;
       opts.mate = mate ? { x: mate.x, z: mate.z } : null;
       opts.frameAspect = (canvas.width || 960) / halfH;
       const p = { x: body.x, z: body.z, yaw: body.yaw || 0, vx: 0, vz: 0 };
       const st = state || createCameraState(deck, p, 'auto', opts);
-      return { state: st, pl: cameraFor(deck, p, 'auto', st, dtCam, opts) };
+      const pl = cameraFor(deck, p, 'auto', st, dtCam, opts);
+      const who = seats.find((s) => s.body === body);
+      coopFades[half] = lensFades[half];
+      coopFades[half].look(pl.eye, dtCam, inHisWay(p, who.mine ? null : who.id, !!body.hidden));
+      return { state: st, pl };
     };
     if (coopNet.watching) {
-      const a = placeFor(seats[0].body, coopCamState);
+      const a = placeFor(seats[0].body, coopCamState, 0);
       coopCamState = a.state; applyPlacement(coopCamera, a.pl);
-      const b = placeFor(seats[1].body, coopCamState2);
+      const b = placeFor(seats[1].body, coopCamState2, 1);
       coopCamState2 = b.state; applyPlacement(coopCamera2, b.pl);
       return [coopCamera, coopCamera2];
     }
     const other = seats.find((s) => !s.mine);
     if (!other) return null;
-    const b = placeFor(other.body, coopCamState);
+    const b = placeFor(other.body, coopCamState, 1);
     coopCamState = b.state;
     applyPlacement(coopCamera, b.pl);
     return [camera, coopCamera];
+  }
+
+  
+  function inHisWay(man, id, hiding) {
+    const u = deckGroup.userData;
+    const horse = isBoss ? birds.find((b) => b.kind === 'horse') : null;
+    const seen = chargeInSight(horse, man) ? [man, horse] : man;
+    const locker = hiding ? lockers.find((l) => Math.hypot(man.x - l.x, man.z - l.z) < 1.05) : null;
+    const holder = birds.find((b) => b.alive && b.latched && (id ? b.latchTo === id : b === player.latchedBy)) || null;
+    return [
+      [props, man, locker?.mesh], [arenaPillars, seen], [wires, seen], [u.doors, man], [swingers, man], [gateMeshes, man],
+      [pickups, man], [[u.bench, u.shelf, u.restSign], man], [boulder ? [rockFade.rock, rockFade.cable] : [], man],
+      [isBoss ? birds : markBystanders(birds, holder, bodyHeightOf), man],
+    ];
   }
 
   
@@ -1962,6 +1952,20 @@ export function boot(canvas, hud) {
   }
 
   
+  function puppetHorse(b, at, dtP, nowS) {
+    fight = guestFight(fight, b.fightWire, dtP);
+    b.fightWire = null;
+    if (b.down) { layHorse(b, fight.boulderT); return; }
+    const from = b.drawnAt || { x: at.x, z: at.z };
+    b.x = at.x; b.z = at.z; b.yaw = at.yaw ?? b.yaw ?? 0;
+    b.drawnAt = { x: b.x, z: b.z };
+    const { moved, pace } = guestPace(b, from, dtP);
+    b.paceShown = pace;
+    bossSpeaks(b, fight.fatigue.gaveUp, Math.hypot(player.x - b.x, player.z - b.z));
+    drawHorse(b, moved, pace, dtP, nowS);
+  }
+
+  
 
 
 
@@ -1981,6 +1985,7 @@ export function boot(canvas, hud) {
     
     if (b.mesh && b.kick > 0) { flyOff(b, dtP); b.goneTill = nowS + 1; return; }
     if (b.mesh && b.goneTill > nowS) { b.mesh.visible = false; return; }
+    if (at && b.mesh && fight && b.kind === 'horse' && (b.fightWire || fight.heard)) { puppetHorse(b, at, dtP, nowS); return; }
     if (at) { b.x = at.x; b.z = at.z; }
     if (!b.mesh) return;
     b.mesh.visible = !!b.alive;
@@ -2484,6 +2489,9 @@ export function boot(canvas, hud) {
   let walkArmsShown = false;
   let wasGaitBranch = false;
   let wallRoll = 0;
+  const HAND_UP = 1.1;   
+  
+  const WALL_HAND = false;
   let bankRoll = 0;
   
   
@@ -3174,6 +3182,105 @@ export function boot(canvas, hud) {
     intro = null;
     introDone = true;
     if (introOnDone) { const fcb = introOnDone; introOnDone = null; fcb(); }
+  }
+
+  
+  function bossSpeaks(b, blown, dist) {
+    
+    
+    
+    
+    
+    if (coopDownT > 0) {  } else if (fight.dead) hud.msg('IT IS DOWN');
+    else if (fight.boulder === 'rewinding') hud.msg('THE BOULDER IS SPENT');
+    else if (blown) hud.msg('IT IS BLOWN');
+    else hud.msg(liftSign(bossHoldsLift(), liftMetres()).says ? 'THE LIFT IS LOCKED  -  THE HORSE IS STILL UP' : '');
+    if (fight.event === 'blown') porkVoice(b, 'die', dist);
+    else if (fight.event === 'recovered') porkVoice(b, 'alert', dist);
+    
+    else if (fight.event === 'crushed' || fight.event === 'missed') { shake = Math.max(shake, 0.9); if (!rockSfx.play(fight.event)) hitSfx(); landRock(fight.event); }
+  }
+  
+  function drawHorse(b, moved, pace, dt, now) {
+    
+    
+    
+    
+    
+    
+    const tired = fight.dead ? 0 : fatigueFraction(fight.fatigue);
+    
+    
+    
+    
+    
+    
+    
+    
+    b.gallopGait = moved < 0 ? ((b.gallopGait || 0) + 1 - stepHorseGait(0, dt, pace, tired)) % 1
+      : stepHorseGait(b.gallopGait || 0, dt, pace, tired);
+    const hp = horsePose(b.gallopGait, pace / BOSS_HORSE.speed, tired);
+    const sag = (k, ph) => nodNeck(b.rig, k, hp.neckPump + tired * (0.30 + 0.22 * Math.sin(now * (1.3 + ph) + ph * 2)));
+    sag('C', 0); sag('L', 0.7); sag('R', 1.4);
+    applyHorsePose(b.rig, hp, tired * 0.16);
+    
+    b.rig.body.scale.set(1, 1 + Math.sin(now * (3 + tired * 5)) * 0.02 * (0.4 + tired), 1);
+
+    if (fight.dead && !b.down) {
+      b.alive = false;
+      
+      if (fight.boulderT < KILL_HOLD) fight.diedAt = { x: player.x, z: player.z };   
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      if (isFinalDeck(level)) bossWonIn = 0.9;
+      else { hud.msg('IT IS DOWN  -  THE WAY UP IS OPEN'); actCardT = 4.5; }
+    }
+    b.mesh.position.set(b.x, 0, b.z);
+    b.mesh.visible = true;
+    
+    if (b.shade) { b.shade.visible = true; b.shade.position.set(b.x, 0.02, b.z); }
+    
+    
+    
+    b.mesh.rotation.z = b.yaw + Math.PI + CREATURE_FACE;
+    
+    b.h = 2.1;
+    b.fade = HORSE_FADE;
+    if (fight.dead) startFall(b);
+    b.circles = fight.dead ? [] : [-0.8, 0, 0.8].map((k) => ({ x: b.x + Math.sin(b.yaw) * k, z: b.z + Math.cos(b.yaw) * k, r: 0.55 }));
+  }
+  
+  function cutRock(from, yaw) {
+    if (!isBoss || !fight || fight.boulder !== 'hung' || !atCable(from, yaw, deck.boulder)) return false;
+    fight = cutCable(fight);
+    if (!rockSfx.play('cut')) hitSfx();
+    return true;
+  }
+  
+  function takeBlow(dmg) {
+    if (player.dead) return;
+    if (dmg > 0 && coopDownT <= 0) player.vitals.health -= dmg;
+    shake = Math.max(shake, dmg > 0 ? 0.8 : 0.25);
+    hitSfx();
+  }
+  
+  function trampled(b, who, now) {
+    const id = who ? who.id : 'me';
+    b.hitAt = b.hitAt || {};
+    if (now - (b.hitAt[id] ?? -9) < 1.5) return;
+    b.hitAt[id] = now;
+    const dmg = 16 * INJURY.enemyDamageScale;
+    if (who) coopNet.hurt(who.id, dmg, birds.indexOf(b)); else takeBlow(dmg);
   }
 
   
@@ -4341,13 +4448,8 @@ export function boot(canvas, hud) {
       
       if (isBoss && fight && fight.boulder === 'hung') {
         const b0 = deck.boulder;
-        const near = Math.hypot(player.x - b0.x, player.z - b0.z) < CABLE_REACH;
-        const bearing = Math.atan2(-(b0.x - player.x), b0.z - player.z);
-        let off = bearing - player.yaw;
-        off = Math.atan2(Math.sin(off), Math.cos(off));
-        if (near && Math.abs(off) < 0.5) {
-          fight = cutCable(fight);
-          if (!rockSfx.play('cut')) hitSfx();
+        if (atCable(player, player.yaw, b0)) {
+          if (!coopNet || !coopNet.guest) cutRock(player, player.yaw);
           shotEnd = [b0.x, ARENA.boulderHeight + ARENA.boulderR + 0.2, b0.z];   
         }
       }
@@ -5071,7 +5173,7 @@ export function boot(canvas, hud) {
       if (b.kick > 0) { flyOff(b, dt); continue; }
       
       
-      const man = b.kind === 'horse' ? null : preyOf(b, men);
+      const man = preyOf(b.kind === 'horse' ? runView(b) : b, men);
       const quarry = man && !man.me ? man : player;
       b.quarry = man ? man.id : null;
       const held = quarry === player ? !!player.struggle : man.held;
@@ -5162,25 +5264,14 @@ export function boot(canvas, hud) {
         bossHorseSpeed = step.speed;
         bossMoved = 0;
 
-        
-        
-        
-        
-        if (fight.dead) hud.msg('IT IS DOWN');
-        else if (fight.boulder === 'rewinding') hud.msg('THE BOULDER IS SPENT');
-        else if (step.blown) hud.msg('IT IS BLOWN');
-        else hud.msg(liftSign(bossHoldsLift(), liftMetres()).says ? 'THE LIFT IS LOCKED  -  THE HORSE IS STILL UP' : '');
-        if (fight.event === 'blown') porkVoice(b, 'die', dist);
-        else if (fight.event === 'recovered') porkVoice(b, 'alert', dist);
-        
-        else if (fight.event === 'crushed' || fight.event === 'missed') { shake = Math.max(shake, 0.9); if (!rockSfx.play(fight.event)) hitSfx(); landRock(fight.event); }
+        bossSpeaks(b, step.blown, ear);
 
         
         
         b.yaw = b.yaw ?? Math.atan2(dx, dz);
         let to = null;
-        if (!fight.dead && step.speed > 0 && !player.dead) {
-          to = chargeHorse(b, player, dt, step.speed, arenaPillars, (p) => pushOutOfPillars(arenaPillars, p, BOSS_HORSE.girth));
+        if (!fight.dead && step.speed > 0 && !player.dead && (man || !men || !men.length)) {   
+          to = chargeHorse(b, quarry, dt, step.speed, arenaPillars, (p) => pushOutOfPillars(arenaPillars, p, BOSS_HORSE.girth));
           
           
           bossMoved = to.metres;
@@ -5198,72 +5289,16 @@ export function boot(canvas, hud) {
         
         
         
+        
+        if (to) for (const m of inItsWay(b, men, man, to.run)) trampled(b, m, now);
         if (to && to.blow && b.cool <= 0) {
           b.cool = 1.6;
           b.run = 0;
-          
-          
-          
-          
-          player.vitals.health -= coopNet
-            ? coopNet.damageFor(b, 16 * INJURY.enemyDamageScale)
-            : 16 * INJURY.enemyDamageScale;
-          shake = Math.max(shake, 0.8);
-          hitSfx();
+          trampled(b, man, now);
         }
         b.cool -= dt;
 
-        
-        
-        
-        
-        
-        const tired = step.exhaustion ?? 0;
-        
-        
-        
-        
-        
-        
-        
-        
-        b.gallopGait = to && to.moved < 0 ? ((b.gallopGait || 0) + 1 - stepHorseGait(0, dt, pace, tired)) % 1
-          : stepHorseGait(b.gallopGait || 0, dt, pace, tired);
-        const hp = horsePose(b.gallopGait, pace / BOSS_HORSE.speed, tired);
-        const sag = (k, ph) => nodNeck(b.rig, k, hp.neckPump + tired * (0.30 + 0.22 * Math.sin(now * (1.3 + ph) + ph * 2)));
-        sag('C', 0); sag('L', 0.7); sag('R', 1.4);
-        applyHorsePose(b.rig, hp, tired * 0.16);
-        
-        b.rig.body.scale.set(1, 1 + Math.sin(now * (3 + tired * 5)) * 0.02 * (0.4 + tired), 1);
-
-        if (fight.dead && b.alive) {
-          b.alive = false;
-          fight.diedAt = { x: player.x, z: player.z };   
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          if (isFinalDeck(level)) bossWonIn = 0.9;
-          else { hud.msg('IT IS DOWN  -  THE WAY UP IS OPEN'); actCardT = 4.5; }
-        }
-        b.mesh.position.set(b.x, 0, b.z);
-        
-        
-        
-        b.mesh.rotation.z = b.yaw + Math.PI + CREATURE_FACE;
-        
-        b.h = 2.1;
-        b.fade = HORSE_FADE;
-        if (fight.dead) startFall(b);
-        b.circles = fight.dead ? [] : [-0.8, 0, 0.8].map((k) => ({ x: b.x + Math.sin(b.yaw) * k, z: b.z + Math.cos(b.yaw) * k, r: 0.55 }));
+        drawHorse(b, to ? to.moved : 0, pace, dt, now);
         continue;
       }
 
@@ -5650,7 +5685,7 @@ export function boot(canvas, hud) {
         beginGrapple(player.vitals, b.kind, grabGrace(player.vitals, b.kind));
         
         
-        combatSay(barks, 'hurt');
+        combatSay(barks, 'hurt', { held: heldLow(b.kind, loco ? loco.heightScale : 1) ? 'boot' : 'throat' });
       }
       b.cool -= dt;
 
@@ -6006,7 +6041,9 @@ export function boot(canvas, hud) {
     
     const sight = sightOf(player, aimLatch.up, aimSpot);   
     fadeProps(props, place.eye, sight, dtCam, hideLocker ? hideLocker.mesh : null);
-    const inSight = killNow ? [player, killNow] : player;   
+    const horse = isBoss ? birds.find((b) => b.kind === 'horse') : null;
+    const charge = chargeInSight(horse, player) ? horse : null;   
+    const inSight = [player, killNow, charge].filter(Boolean);   
     fadeProps(arenaPillars, place.eye, inSight, dtCam);
     fadeProps(wires, place.eye, inSight, dtCam);
     fadeProps(deckGroup.userData.doors, place.eye, sight, dtCam);
@@ -6360,16 +6397,8 @@ export function boot(canvas, hud) {
       
       
       
-      
-      
-      
-      const woundedSet = injuredNow && !running && !walkArmsShown && !useShuffle
-        ? (dangerNow
-          ? (wallTouch ? dangerWallWalkGeo : dangerWalkGeo)
-          : (wallTouch ? woundedWallWalkGeo : woundedWalkGeo))
-        : null;
-      const set = woundedSet || (useShuffle ? shuffleGeo
-        : (running ? sprintGeo : (walkArmsShown ? walkAimGeo : walkGeo)));
+      const set = useShuffle ? shuffleGeo
+        : (running ? sprintGeo : (walkArmsShown ? walkAimGeo : walkGeo));
       const n = useShuffle ? SHUFFLE_FRAMES
         : (running ? SPRINT_FRAMES : WALK_FRAMES);
       const stride = running ? SPRINT_STRIDE : STRIDE;
@@ -6426,8 +6455,7 @@ export function boot(canvas, hud) {
       
       
       poseClip = stepping ? 'stepoff'
-        : (woundedSet ? `wounded${dangerNow ? 'D' : ''}${wallTouch ? 'W' : ''}`
-          : (useShuffle ? 'shuffle' : (running ? 'sprint' : (walkArmsShown ? 'walkaim' : 'walk'))));
+        : (useShuffle ? 'shuffle' : (running ? 'sprint' : (walkArmsShown ? 'walkaim' : 'walk')));
       if (stepping) {
         
         
@@ -6538,24 +6566,9 @@ export function boot(canvas, hud) {
       }
     } else if (injuredNow) {
       
-      
       walkPhase = 0;
       wasGaitBranch = false;
-      if (wallLeanClose) {
       poseClip = 'hurtidle';
-        
-        
-        const set2 = dangerNow ? forearmLeanGeo : wallLeanGeo;
-        const n2 = dangerNow ? FOREARM_FRAMES : WALLLEAN_FRAMES;
-        const fl2 = Math.floor(now * 9) % n2;
-        if (xander.geometry !== set2[fl2]) xander.geometry = set2[fl2];
-      } else {
-        const span = IDLE_FRAMES * 2 - 2;
-        const k = Math.floor((now / IDLE_TIME) * span) % span;
-        const fi = k < IDLE_FRAMES ? k : span - k;
-        const idleSet = dangerNow ? dangerIdleGeo : woundedIdleGeo;
-        if (xander.geometry !== idleSet[fi]) xander.geometry = idleSet[fi];
-      }
     } else if (talkT >= 0 && !injuredNow) {
       
       walkPhase = 0;
@@ -6658,12 +6671,15 @@ export function boot(canvas, hud) {
         const at = fistsWorld(player, to);
         it.mesh.position.set(at.x, to.y, at.z);
       }
-    } else if (!player.dead && !(studio && studio.clip) && LIVE_CLIPS.has(poseClip) && !injuredNow) {
+    } else if (!player.dead && !(studio && studio.clip) && LIVE_CLIPS.has(poseClip)) {
       const v = dt > 0 ? lastMoved / dt : 0;
       const kick = shotKick();
+      const wallOut = injuredNow && deck ? wallAlong(deck, player.x, player.z, Math.cos(player.yaw), Math.sin(player.yaw)) : null;
       liveNow = him.move(dt, {
         x: player.x, z: player.z, yaw: player.yaw, ground: groundNow, speed: v, moving: v > 0.25,
         running: !!sprintNow, backing: groundNow < 0, aim: gunLatch.u, look: -headLook,
+        wound: dangerNow ? 2 : (injuredNow ? 1 : 0),
+        wallLeft: !WALL_HAND || wallOut === null ? null : wallOut - Math.sin(wallRoll) * HAND_UP,   
         shot: fireT < FIRE_TIME * 1.6, kick: kick * Math.min(1.4, feelOf(player.weapon.id).kick / 0.05),
       });
       lean = 0; bob = 0; bakedStep = 0;
@@ -6723,12 +6739,7 @@ export function boot(canvas, hud) {
         
         
         
-        
-        
-        const gd = dangerNow ? gaitPose(limpWarp(ph2, INJURY.limpBias), 'walk') : g;
-        posed = (injuredNow && !sprintNow && !walkArmsShown)
-          ? (dangerNow ? dangerGait(gd, wallTouch) : woundedGait(g, wallTouch))
-          : ((walkArmsShown && !sprintNow) ? aimedGait(g, aimPose(ph2 * (1 / 0.9))) : g);
+        posed = (walkArmsShown && !sprintNow) ? aimedGait(g, aimPose(ph2 * (1 / 0.9))) : g;
       } else if (settle > 0) {
         
         
@@ -6737,9 +6748,7 @@ export function boot(canvas, hud) {
         
         
         const g = gaitPose(walkPhase, wasTurnStep ? 'shuffle' : 'walk');
-        posed = (injuredNow && !wasTurnStep && !walkArmsShown)
-          ? (dangerNow ? dangerGait(g, wallTouch) : woundedGait(g, wallTouch))
-          : ((walkArmsShown && !wasTurnStep) ? aimedGait(g, aimPose(walkPhase * (1 / 0.9))) : g);
+        posed = (walkArmsShown && !wasTurnStep) ? aimedGait(g, aimPose(walkPhase * (1 / 0.9))) : g;
       } else if (!player.dead && gunLatch.u > 0.001) {
         
         
@@ -6759,10 +6768,6 @@ export function boot(canvas, hud) {
         const kT2 = Math.sin(Math.PI * (talkT / TALK_TIME));
         const q = Math.round(kT2 * (TALK_FRAMES - 1)) / (TALK_FRAMES - 1);
         posed = raiseMix(standPose(0), { ...standPose(0), ...TALK_TO }, q);
-      } else if (injuredNow) {
-        posed = wallLeanClose
-          ? (dangerNow ? forearmLeanPose(now) : wallLeanPose(now))
-          : (dangerNow ? dangerGait(standPose(now)) : woundedGait(standPose(now)));
       } else posed = standPose(now);
       if (studioPose) posed = studioPose;
       
@@ -7568,6 +7573,7 @@ export function boot(canvas, hud) {
     const barkSpotted = !player.dead
       && birds.some((b) => b.alive && b.anim && b.anim.state !== 'dormant'
         && Math.hypot(b.x - player.x, b.z - player.z) < 16);
+    if (speakAs(barks, coopNet?.guest ? 'doyle' : 'xander')) voxSheet.hush();   
     stepBarks(barks, dt, {
       busy: barkSpotted || !!player.struggle || !!player.latchedBy || player.dead || dread.quiet,
     });
@@ -7692,7 +7698,7 @@ export function boot(canvas, hud) {
       let y = bp.y;
       if (fight.boulder === 'falling') {
         
-        const u = fight.boulderT / BOSS_HORSE.rockFall;
+        const u = Math.min(1, fight.boulderT / BOSS_HORSE.rockFall);   
         y = bp.y - (bp.y - floorY) * u * u;
       } else if (fight.boulder === 'landed') {
         y = floorY;
@@ -8194,7 +8200,8 @@ export function boot(canvas, hud) {
       camera.updateProjectionMatrix();
     }
     splitOn = !!splitCams;
-    if (splitCams) renderSplit({ renderer, scene, cameras: splitCams, width: canvas.width, height: canvas.height });
+    if (splitCams) renderSplit({ renderer, scene, cameras: splitCams, width: canvas.width, height: canvas.height,
+      before: (i) => coopFades[i]?.on(), after: (i) => coopFades[i]?.off() });
     else renderer.render(scene, camera);
     if (coopHud) paintCoopHud();
     frameCount += 1;
