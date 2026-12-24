@@ -205,7 +205,10 @@ const blob = (g, x, y, rx, ry, rgb, a) => {
 const dash = (g, x, y, w, h, style) => { g.fillStyle = style; g.beginPath(); g.ellipse(x, y, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill(); };
 
 
-const BEACH_FRONT = [[0.243, 0.536, 0.078, 0.078], [0.688, 0.56, 0.046, 0.05], [0.8, 0.56, 0.1, 0.12], [0.952, 0.54, 0.066, 0.056]];
+const BEACH_FRONT = [[0.243, 0.536, 0.078, 0.078], [0.688, 0.56, 0.046, 0.05], [0.8, 0.56, 0.1, 0.12]];
+
+
+const BEACH_DRY_FROM = 0.76;
 
 const LIFE = {
   
@@ -264,6 +267,10 @@ const LIFE = {
       g.ellipse(hx, hy, hole[2] * px, hole[3] * px, 0, 0, Math.PI * 2);
       g.clip('evenodd');
     }
+    g.beginPath();
+    g.rect(x0 - px, y0 - px, px * 3, px * 3);
+    g.rect(at(BEACH_DRY_FROM, 0)[0], y0 - px, px, px * 3);
+    g.clip('evenodd');
     g.beginPath();
     g.moveTo(x0, y0);
     g.lineTo(x1, y0);

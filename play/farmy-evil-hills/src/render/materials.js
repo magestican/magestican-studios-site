@@ -34,6 +34,7 @@ export function lookUniforms() {
     uRim: { value: new THREE.Vector3(0, 0, 0) },
     uLift: { value: new THREE.Vector3(0, 0, 0) },
     uLiftFrom: { value: NO_HAIR },
+    uCrown: { value: 0 },
   };
 }
 

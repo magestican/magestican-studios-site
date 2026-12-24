@@ -120,6 +120,7 @@ export const INJECT = Object.freeze({
     'uniform vec3 uRim;',
     'uniform vec3 uLift;',
     'uniform float uLiftFrom;',
+    'uniform float uCrown;',
     'varying vec3 vRim;',
   ],
   
@@ -133,7 +134,7 @@ export const INJECT = Object.freeze({
   
   
   
-  rim: '  vRim = uRim * pow(1.0 - abs(dot(n, normalize((modelViewMatrix * vec4(position, 1.0)).xyz))), 1.5) * (0.4 + 0.6 * max(0.0, wn.y)) + (float(gl_VertexID) >= uLiftFrom ? uLift : vec3(0.0));',
+  rim: '  vRim = uRim * pow(1.0 - abs(dot(n, normalize((modelViewMatrix * vec4(position, 1.0)).xyz))), 1.5) * (0.4 + 0.6 * max(0.0, wn.y)) + (float(gl_VertexID) >= uLiftFrom ? uLift * mix(1.0, 0.1 + 4.0 * max(0.0, wn.y), uCrown) : vec3(0.0));',
   rimDecl: 'varying vec3 vRim;',
   rimAdd: '  c += vRim;',
   fragDecl: 'varying float vFog;',
@@ -154,7 +155,13 @@ export const rimAt = (l) => 0.33 + 0.67 * Math.min(1, Math.max(0, (l.x + l.y + l
 
 
 
-export const HAIR_LIFT = Object.freeze([0.14, 0.11, 0.06]);
+
+
+
+
+export const HAIR_LIFT = Object.freeze([0.17, 0.125, 0.06]);
+
+export const crownShare = (up) => 0.1 + 4 * Math.max(0, up);
 
 export const NO_HAIR = 1e9;
 
@@ -166,6 +173,7 @@ export function edgeOn(u, geometry, l) {
   u.uRim.value.set(RIM[0] * k, RIM[1] * k, RIM[2] * k);
   u.uLift.value.set(...HAIR_LIFT);
   u.uLiftFrom.value = hairFrom(geometry);
+  u.uCrown.value = 1;
 }
 
 
@@ -174,10 +182,12 @@ export function glowOn(u, { colour: [r, g, b], k }) {
   u.uRim.value.set(r * k * GLOW.rim, g * k * GLOW.rim, b * k * GLOW.rim);
   u.uLift.value.set(r * k * GLOW.lift, g * k * GLOW.lift, b * k * GLOW.lift);
   u.uLiftFrom.value = 0;
+  u.uCrown.value = 0;
 }
 export function edgeOff(u) {
   u.uRim.value.set(0, 0, 0);
   u.uLiftFrom.value = NO_HAIR;
+  u.uCrown.value = 0;
 }
 
 

@@ -1185,7 +1185,7 @@ export function fixedPlacement(level, cfg = DOLLY) {
 
 
 
-export function roundHim(level, eye, head, player, clear = ORBIT.clear, pad = DOLLY.eyePad) {
+export function roundHim(level, eye, head, player, clear = ORBIT.clear, pad = DOLLY.eyePad, memo = null) {
   if (Math.hypot(head.x - player.x, head.z - player.z) < clear) return head;
   const dx = head.x - eye.x; const dz = head.z - eye.z;
   const L2 = dx * dx + dz * dz;
@@ -1206,15 +1206,19 @@ export function roundHim(level, eye, head, player, clear = ORBIT.clear, pad = DO
   
   
   
-  const ring = alongRing(level, eye, head, player, clear, pad);
+  const ring = alongRing(level, eye, head, player, clear, pad, memo);
   if (ring && ring.long) return ring.at;
   for (const side of [1, -1]) {
     for (const r of [clear * 2, clear * 1.3]) {
       const w = { x: player.x + nx * side * r, y: head.y, z: player.z + nz * side * r };
       if (eyeInside(level, w.x, w.z, pad)) return w;
     }
+    
+    
+    
+    if (ring) return ring.at;
   }
-  return ring ? ring.at : head;
+  return head;
 }
 
 
@@ -1225,23 +1229,33 @@ export function roundHim(level, eye, head, player, clear = ORBIT.clear, pad = DO
 
 
 
+const RING_SHORT = 0.8;  
 const RING_STEP = 0.9;   
-function alongRing(level, eye, head, player, clear, pad) {
+function alongRing(level, eye, head, player, clear, pad, memo) {
   const from = Math.atan2(eye.z - player.z, eye.x - player.x);
   const to = Math.atan2(head.z - player.z, head.x - player.x);
   const off = Math.atan2(Math.sin(to - from), Math.cos(to - from));
   const at = (a, r) => ({ x: player.x + Math.cos(a) * r, y: head.y, z: player.z + Math.sin(a) * r });
   const free = (w) => eyeInside(level, w.x, w.z, pad);
   const other = off - (Math.sign(off) || 1) * 2 * Math.PI;
-  for (const arc of [off, other]) {
-    const n = Math.max(1, Math.ceil(Math.abs(arc) / 0.2)); let open = true;
-    for (let i = 1; i <= n && open; i += 1) open = free(at(from + (arc * i) / n, clear));
-    if (!open) continue;
-    const a = from + Math.sign(arc) * Math.min(RING_STEP, Math.abs(arc));
-    const wide = at(a, clear * 1.3);
-    return { at: free(wide) ? wide : at(a, clear), long: arc !== off };
+  
+  const keep = memo && memo.ringWay;
+  
+  
+  let best = null;
+  for (const arc of keep && Math.sign(other) === keep ? [other, off] : [off, other]) {
+    const n = Math.max(1, Math.ceil(Math.abs(arc) / 0.2)); let i = 0;
+    while (i < n && free(at(from + (arc * (i + 1)) / n, clear))) i += 1;
+    const left = Math.abs(arc) * (1 - i / n);
+    if (left < RING_SHORT && (!best || left < best.left - 1e-6)) best = { arc, left, go: Math.abs(arc) - left };
+    if (!left) break;
   }
-  return null;
+  if (!best) return null;
+  const a = from + Math.sign(best.arc) * Math.min(RING_STEP, best.go);
+  
+  const wide = [1.3, 1.2, 1.1].map((k) => at(a, clear * k)).find(free);
+  if (memo) memo.ringWay = Math.sign(best.arc);
+  return { at: wide || at(a, clear), long: best.arc !== off };
 }
 
 
@@ -2052,7 +2066,8 @@ export function cameraFor(level, player, mode, state, dt, opts) {
       }
     }
     if (base !== 'fixed') {
-      const round = roundHim(level, state.eye, head, player);
+      const round = roundHim(level, state.eye, head, player, ORBIT.clear, DOLLY.eyePad, grabbing ? state : null);
+      if (round === head || !grabbing) state.ringWay = 0;
       
       
       const lead = { x: round.x + vx / cfg.rates.eye, z: round.z + vz / cfg.rates.eye };
