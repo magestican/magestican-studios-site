@@ -21,4 +21,9 @@ export function countLine(deckNo, hunting, seen) {
   return seen ? `DECK ${deckNo}` : `DECK ${deckNo} \u00b7 CLEAR`;
 }
 
-export const keysAside = (deckNo, hunting, seen) => deckNo > 1 && (hunting > 0 || !!seen);
+
+
+
+
+export const AT_HIS_FEET = 3;
+export const keysAside = (deckNo, hunting, seen, aimD = null) => (deckNo > 1 && (hunting > 0 || !!seen)) || (aimD !== null && aimD < AT_HIS_FEET);

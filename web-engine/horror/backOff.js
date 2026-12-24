@@ -18,7 +18,30 @@ export const BACK_OFF = Object.freeze({
 });
 
 
+
+
+
+
+export function throughRoomWall(level, a, b) {
+  const dx = b.x - a.x; const dz = b.z - a.z;
+  for (const m of level.rooms || []) {
+    for (const [wall, from, step, lo, hi, across, slope] of [
+      [m.x0, a.x, dx, m.z0, m.z1, a.z, dz], [m.x1, a.x, dx, m.z0, m.z1, a.z, dz],
+      [m.z0, a.z, dz, m.x0, m.x1, a.x, dx], [m.z1, a.z, dz, m.x0, m.x1, a.x, dx]]) {
+      if ((from - wall) * (from + step - wall) >= 0) continue;   
+      const at = across + slope * ((wall - from) / step);
+      if (at <= lo || at >= hi) continue;
+      const door = from === a.x && step === dx && slope === dz && Math.abs(m.door.x - wall) < 1e-6
+        && Math.abs(at - m.door.z) < m.door.w / 2;
+      if (!door) return true;
+    }
+  }
+  return false;
+}
+
+
 export function openBetween(level, a, b, step = 0.3) {
+  if (throughRoomWall(level, a, b)) return false;
   const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / step));
   for (let i = 1; i < n; i += 1) {
     if (!insideLevel(level, a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, 0)) return false;

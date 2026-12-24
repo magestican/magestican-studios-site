@@ -126,11 +126,13 @@ export class Bits {
 
 
 
+
+
 const saw = (t) => { const f = t - Math.floor(t); return f < 0.72 ? f / 0.72 : (1 - f) / 0.28; };
 const LEAF_LOOK = { 
   bramble: { teeth: (t) => 1.05 * (1 - 0.09 * saw(t * 11)), a: '#5da63a', b: '#2f7429', vein: '#b7dd84' },
   rose: { teeth: (t) => 1.04 * (1 - 0.07 * saw(t * 14)), a: '#4d9460', b: '#256143', vein: '#a9d8a4' },
-  oak: { teeth: (t) => 1.13 * (0.76 + 0.24 * Math.cos(t * 27)), a: '#9cb53c', b: '#5f8426', vein: '#e4eba0' },
+  oak: { teeth: (t) => 1.03 * (1 - 0.32 * (1 - Math.abs(Math.sin(t * 5 * Math.PI))) ** 2), a: '#9cb53c', b: '#5f8426', vein: '#e4eba0' },
   petal: { teeth: () => 1, a: '#ff9fb8', b: '#e85b86', vein: '#ffd7e1' },
   mint: { teeth: (t) => 1.05 * (1 - 0.1 * Math.abs(Math.sin(t * 26))), a: '#8fdcb4', b: '#4fb08a', vein: '#e0fff0' },
 };

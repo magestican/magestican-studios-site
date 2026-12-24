@@ -9,32 +9,8 @@
 
 
 import * as THREE from 'three';
-import { boxGeo, cylGeo, quadGeo } from './kit.js';
+import { cylGeo, quadGeo, heap } from './geo.js';
 import { bindSheet } from '../render/textures.js';
-
-const M = new THREE.Matrix4(); const Q = new THREE.Quaternion(); const E = new THREE.Euler();
-const ONE = new THREE.Vector3(1, 1, 1); const P = new THREE.Vector3(); const C = new THREE.Color();
-
-
-function heap(material) {
-  const parts = [];
-  const put = (geo, x, y, z, { rx = 0, ry = 0, rz = 0, hex = null } = {}) => {
-    geo.applyMatrix4(M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), ONE));
-    if (hex !== null) { const a = geo.attributes.aColor; C.set(hex); for (let i = 0; i < a.count; i += 1) a.setXYZ(i, C.r, C.g, C.b); }
-    parts.push(geo);
-  };
-  const mesh = () => {
-    const g = new THREE.BufferGeometry();
-    for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ['aColor', 3]]) {
-      const all = new Float32Array(parts.reduce((n, q) => n + q.attributes[name].array.length, 0));
-      let at = 0; for (const q of parts) { all.set(q.attributes[name].array, at); at += q.attributes[name].array.length; }
-      g.setAttribute(name, new THREE.BufferAttribute(all, size));
-    }
-    for (const q of parts) q.dispose();
-    return new THREE.Mesh(g, material);
-  };
-  return { put, mesh, box: (w, h, d, x, y, z, o = {}) => put(boxGeo(w, h, d, o.tile || 0.5), x, y, z, o) };
-}
 
 export const SHELF = Object.freeze({ w: 1.5, h: 2.05, d: 0.5, boards: [0.1, 0.62, 1.1, 1.7, 2.025], screen: { y: 1.43, z: 0.262 } });
 

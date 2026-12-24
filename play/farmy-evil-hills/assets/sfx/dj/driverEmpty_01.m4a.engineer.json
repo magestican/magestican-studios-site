@@ -1,7 +1,11 @@
 {
  "file": "driverEmpty_01.m4a",
  "sha256": "37190c99f4aa1faa678b7591d78d867b16e644ce723ee044b0b6194ed20940c1",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "dull knock of 70 ms with two short metal lines at 300 Hz and 900 Hz, no air behind it",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.2,

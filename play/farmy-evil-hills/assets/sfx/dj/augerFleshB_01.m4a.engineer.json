@@ -1,7 +1,11 @@
 {
  "file": "augerFleshB_01.m4a",
  "sha256": "778dd63e359a87bb04d4017c058c23fbc231f5f4ce4bf6294082215bc9734f84",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "one hard spike at 10 ms then a quick fall, darkest of the four, gone by 80 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.15,

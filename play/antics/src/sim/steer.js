@@ -1,7 +1,7 @@
 
 
 
-import { WALK_Z } from './home.js';
+import { besideHole, WALK_Z } from './home.js';
 import { clamp } from './moves.js';
 
 export const SPACE = 0.72; 
@@ -37,7 +37,7 @@ const wrap = (h) => Math.atan2(Math.sin(h), Math.cos(h));
 
 export function lookRound(c, low) {
   const { castes } = c.species;
-  c.home.out = c.ants.filter((a) => a.zone === 'arena' && (!a.leaf || low.has(a))).map((a) => ({ a, x: a.x, y: a.y, vx: a.leaf ? 0 : a.vx ?? 0, vy: a.leaf ? 0 : a.vy ?? 0, r: castes[a.caste].scale * SPACE }));
+  c.home.out = c.ants.filter((a) => a.zone === 'arena' && (!a.leaf || low.has(a))).map((a) => [a, besideHole(c.home, a.x, a.y)]).map(([a, [x, y]]) => ({ a, x, y, vx: a.leaf ? 0 : a.vx ?? 0, vy: a.leaf ? 0 : a.vy ?? 0, r: castes[a.caste].scale * SPACE }));
 }
 
 
@@ -45,10 +45,10 @@ export function steer(c, a, tx, ty, speed, dt, { past = 0, not = 0 } = {}) {
   const dx = tx - a.x, dy = ty - a.y, left = Math.hypot(dx, dy), step = speed * dt;
   if (left <= Math.max(step, past)) { if (!past) { a.x = tx; a.y = ty; } return true; }
   const want = Math.atan2(dy, dx), r = c.species.castes[a.caste].scale * SPACE, T = Math.min(LOOK, (left + 0.4) / speed);
-  const near = [];
+  const near = [], [mx, my] = besideHole(c.home, a.x, a.y);
   for (const o of c.home.out ?? []) {
     if (o.a === a || o.a.id === not) continue;
-    const px = o.x - a.x, py = o.y - a.y;
+    const px = o.x - mx, py = o.y - my;
     if (px * px + py * py < 26) near.push({ px, py, vx: o.vx, vy: o.vy, n: r + o.r });
   }
   const still = (s, n) => { const px = s.x - a.x, py = s.y - a.y; if (Math.hypot(px, py) < n + speed * T) near.push({ px, py, vx: 0, vy: 0, n }); };

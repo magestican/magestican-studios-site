@@ -57,6 +57,7 @@ import {
 } from '../../../web-engine/horror/packBehaviour.js';
 import { KEY_DIR, FILL_DIR } from '../../../web-engine/ps1/ps1Shader.mjs';
 import { secondBeast } from './creatures/secondBeast.js';
+import { gunColours, gunLight } from './render/gunLook.js';
 import { lookShaders, lookUniforms, registerLookMaterial, setLookMode, litMover } from './render/materials.js';
 import { FOG } from '../../../web-engine/horror/lookShader.mjs';
 import { PS1_SNAP } from '../../shared/ps1Render/ps1Material.js';
@@ -71,7 +72,7 @@ import { lockZoom } from '../../shared/input/zoomLock.js';
 
 
 import { SIGN, cameraFor, createCameraState, sealedView, stickBasis } from '../../../web-engine/horror/dollyCamera.js';
-import { hudBandOf, grabBandOf, grabKeyLight, keyFor, keyShare, rockLight } from './render/grabFrame.js';
+import { aimKey, aimedBy, hudBandOf, grabBandOf, grabKeyLight, keyFor, keyShare, rockLight } from './render/grabFrame.js';
 import { touchBandOf } from './render/phoneFrame.js';
 import { bodyOnGlass, createMapSide, MAP_SIDE, stepMapSide } from './render/mapSide.js';
 import { createHead, hairWithHead, headAt, sightOf } from './render/closeLens.js';
@@ -114,7 +115,7 @@ import {
 import { atHisBack } from '../../../web-engine/horror/aboutFace.js';
 import { aimedAt, boltFrame, hearsShot, outranks } from '../../../web-engine/horror/shotLine.js';
 import { createAimLatch, stepAimLatch, gunWanted, acquires, releases, raiseMix } from '../../../web-engine/horror/aimLatch.js';
-import { INTRO, INTRO_ACTING, INTRO_SHOTS, createIntro, stepIntro, introFade, introCam, introFov } from '../../../web-engine/horror/intro.js';
+import { INTRO, callClock, INTRO_SHOTS, createIntro, stepIntro, introFade, introCam, introFov } from '../../../web-engine/horror/intro.js';
 import { isBossDeck, rosterFor, actCardFor, actFor, isFinalDeck } from '../../../web-engine/horror/acts.js';
 import { gatesFor, OPENING_FIRE, openingDue } from '../../../web-engine/horror/gates.js';
 
@@ -183,7 +184,7 @@ import {
 } from '../../../web-engine/horror/creatureUv.js';
 import { FLASH_MATS, grimeTexture, panel, texturedMaterial } from './world/textures.js';
 import { buildDeck, pushOutOfPillars } from './world/deck.js';
-import { createLensFade, fadeProps } from './world/propFade.js';
+import { createLensFade, createMan, fadeProps, manAt } from './world/propFade.js';
 import { markBystanders } from './creatures/bystanders.js';
 import { liftSign } from './world/liftCar.js';
 import { rockInSight } from '../../../web-engine/horror/arenaBoulder.js';
@@ -202,6 +203,7 @@ import { weaponSfx } from './audio/weaponSfx.js';
 import { introMusic } from './audio/introMusic.js';
 import { makeIntroStage, INTRO_SET, INTRO_EARTH, INTRO_FALL, INTRO_SUN } from './render/introStage.js';
 import { makeIntroPlaces, plates } from './render/introPlaces.js';
+import { makeIntroHens } from './render/introHens.js';
 import { makeIntroShadow } from './render/introShadow.js';
 import { TRANSIT_REST } from '../../../web-engine/horror/introPlates.js';
 import { introSfx } from './audio/introSfx.js';
@@ -991,20 +993,10 @@ export function boot(canvas, hud) {
   const gunGeo = (() => {
     const built = buildBoltDriver();
     const pos = []; const col = []; const idx = [];
-    
-    
-    
-    const GCOL = {
-      receiver: 0x4a4f52, nose: 0x5b6165, guard: 0x2f3335,
-      bottle: 0x6a5f4a, magazine: 0x3d4143, grip: 0x241f1c, trigger: 0x2a2d2f,
-    };
     for (const p of built.parts) {
       const base = pos.length / 3;
-      const c = new THREE.Color(GCOL[p.name] ?? 0x4a4f52);
-      for (let i = 0; i < p.mesh.positions.length; i += 3) {
-        pos.push(p.mesh.positions[i], p.mesh.positions[i + 1], p.mesh.positions[i + 2]);
-        col.push(c.r, c.g, c.b);
-      }
+      pos.push(...p.mesh.positions);
+      col.push(...gunColours(p.name, p.mesh, (hex) => new THREE.Color(hex)));   
       for (const i of p.mesh.indices) idx.push(base + i);
     }
     const g = new THREE.BufferGeometry();
@@ -1015,7 +1007,7 @@ export function boot(canvas, hud) {
     return g;
   })();
   const gun = new THREE.Mesh(gunGeo, mat);
-  litMover(gun, (out) => (look ? look.lightAt(out, player.x, 1.1, player.z) : out.set(1, 1, 1)));
+  litMover(gun, (out) => gunLight(look ? look.lightAt(out, player.x, 1.1, player.z) : out.set(1, 1, 1)));
   gun.visible = false;
 
   
@@ -1233,6 +1225,8 @@ export function boot(canvas, hud) {
     const k = fireT < 0.03 ? fireT / 0.03 : Math.max(0, 1 - (fireT - 0.03) / Math.max(0.05, FIRE_TIME - 0.03));
     return k * k;
   };
+  
+  const MUZZLE_OUT = 1.0; const MUZZLE_UP = 1.43;
   const GUN_GRIP = new THREE.Vector3(-0.05, 0, -0.078);   
   const gunWas = new THREE.Vector3(); const gunGrip = new THREE.Vector3();
   let struggleAt = 0;                          
@@ -1623,7 +1617,7 @@ export function boot(canvas, hud) {
     g.visible = false;
     
     const tool = new THREE.Mesh(gunGeo, mat);
-    litMover(tool, (out) => (look ? look.lightAt(out, g.position.x, 1.1, g.position.z) : out.set(1, 1, 1)));
+    litMover(tool, (out) => gunLight(look ? look.lightAt(out, g.position.x, 1.1, g.position.z) : out.set(1, 1, 1)));
     tool.rotation.y = 0.02;
     tool.visible = false;
     body.add(tool);
@@ -1631,6 +1625,8 @@ export function boot(canvas, hud) {
     scene.add(g);
     return g;
   })();
+  
+  const twoMen = { me: createMan(xander), mate: createMan(partnerBody.userData.body) };
 
   
 
@@ -1840,6 +1836,9 @@ export function boot(canvas, hud) {
       [props, man, locker?.mesh], [arenaPillars, seen], [wires, seen], [u.doors, man], [swingers, man], [gateMeshes, man],
       [pickups, man], [[u.bench, u.shelf, u.restSign], man], [boulder ? [rockFade.rock, rockFade.cable] : [], man],
       [isBoss ? birds : markBystanders(birds, holder, bodyHeightOf), man],
+      
+      [[manAt(twoMen.me, coopNet.watching || (hisHead.alpha ?? 1) < 1 ? null : player, player.dead || coopDownT > 0),
+        manAt(twoMen.mate, id === coopNet.partnerId() ? null : partnerBody.position, !!partnerFall)], man],
     ];
   }
 
@@ -2993,7 +2992,7 @@ export function boot(canvas, hud) {
   let introCapUntil = 0;
   let introActs = null;
   let introRefs = null;
-  let introPlaces = null; let introShadow = null;   
+  let introPlaces = null; let introHens = null; let introShadow = null;   
   const INTRO_PLACE = { transit: 'space', crash: 'venus', wreck: 'venus' };
   
   
@@ -3059,7 +3058,6 @@ export function boot(canvas, hud) {
       introSfx.play(e.effect, { gain: e.gain ?? 1 });
     } else if (e.kind === 'act') {
       if (e.act === 'walk') introActs.walking = 0;
-      else if (e.act === 'toRadio') introActs.toRadio = 0;
       else if (e.act === 'board') { introActs.walking = -1; xRig.visible = false; }
       else if (e.act === 'ignite') introActs.ignite = 0;
       else if (e.act === 'shake') introActs.shake = 1;
@@ -3074,6 +3072,11 @@ export function boot(canvas, hud) {
         xRig.visible = true;
         xRig.position.set(o.x + 2.4, 0, o.z + 1.4);
         xRig.rotation.y = 0.6;
+      }
+      if (e.shotId === 'call') {
+        
+        const o = INTRO_SET.call;
+        xRig.position.set(o.x + 0.95, 0, o.z + 2.65); xRig.rotation.y = Math.atan2(1.6 - 0.95, 3.4 - 2.65);
       }
       if (e.shotId === 'ship') {
         
@@ -3096,7 +3099,7 @@ export function boot(canvas, hud) {
     introMusic.begin();
     introSfx.begin();
     introActs = {
-      walking: -1, ignite: -1, shake: 0, impact: 0, walkDist: 0, toRadio: -1, atRadio: false,
+      walking: -1, ignite: -1, shake: 0, impact: 0, walkDist: 0,
     };
     const built = buildIntroStage();
     introStage = built.stage;
@@ -3133,22 +3136,9 @@ export function boot(canvas, hud) {
     xRig.position.set(o.x + 0.9, 0, o.z + 1.5);
     xRig.rotation.y = -Math.atan2(-(2.9 - 0.9), 1.2 - 1.5);
     
-    
-    
-    introRefs.hens = [];
-    const flock = birds.filter((b) => b.kind === 'chicken' && b.mesh).slice(0, 2);
-    [[2.0, 0.7, -1.2], [2.75, 1.8, 2.6], [2.15, 1.75, -2.2], [1.6, 1.95, -0.6], [2.8, 0.55, 0.9]].forEach(([hx, hz, turn], i) => {
-      const b = flock[i % Math.max(1, flock.length)];
-      if (!b) return;
-      const m = i < flock.length ? b.mesh : b.mesh.clone();
-      m.visible = true;
-      m.position.set(o.x + hx, 0, o.z + hz);
-      m.rotation.y = turn;
-      if (i >= flock.length) { scene.add(m); m.userData.introExtra = true; }
-      introRefs.hens.push(m);
-    });
+    introHens = makeIntroHens(scene, () => chickenRig(chickenParts, (n) => CCOL[n] ?? 0xb9b07a, CHICKEN_H, creatureMats.chicken || mat), o);
     introActing = makeIntroActing({ him, xander, moon: introRefs.moon, mat });
-    introShadow = makeIntroShadow(introStage, [xRig, introActing.put, ...introRefs.hens]);
+    introShadow = makeIntroShadow(introStage, [xRig, introActing.put, ...introHens.roots]);
     introAt = null;
     window.addEventListener('keydown', introSkipPress);
     window.addEventListener('pointerdown', introTap);
@@ -3161,8 +3151,8 @@ export function boot(canvas, hud) {
     if (introPlaces) { introPlaces.dispose(); introPlaces = null; }
     if (introShadow) { introShadow.dispose(); introShadow = null; }
     if (introActing) { introActing.dispose(); introActing = null; }
+    if (introHens) { introHens.dispose(); introHens = null; }
     if (introStage) {
-      for (const m of introRefs.hens || []) { m.rotation.x = 0; if (m.userData.introExtra) scene.remove(m); }
       scene.remove(introStage);
       
       
@@ -3435,31 +3425,9 @@ export function boot(canvas, hud) {
       }
     }
     if (shotId === 'moonFarm' || shotId === 'call' || shotId === 'ship') {
-      
-      (introRefs.hens || []).forEach((m, i) => {
-        
-        const beat = (now * (0.42 + i * 0.05) + i * 0.37) % 1;
-        m.rotation.x = beat < 0.55 ? Math.abs(Math.sin(beat * 17)) * 0.34 : 0;
-      });
+      if (introHens) introHens.tick(now);
     }
     if (shotId === 'call') {
-      
-      
-      
-      if (introActs.toRadio >= 0) {
-        const o2 = INTRO_SET.call;
-        const from2 = { x: o2.x + 0.9, z: o2.z + 1.5 };
-        const to2 = { x: o2.x + 0.95, z: o2.z + 2.65 };   
-        const total2 = Math.hypot(to2.x - from2.x, to2.z - from2.z);
-        introActs.toRadio = Math.min(1, introActs.toRadio + (dt * 0.85) / total2);
-        const k2 = introActs.toRadio;
-        xRig.position.set(from2.x + (to2.x - from2.x) * k2, 0, from2.z + (to2.z - from2.z) * k2);
-        
-        const goes = -Math.atan2(-(to2.x - from2.x), to2.z - from2.z); const faces = -Math.atan2(-(1.6 - 0.95), 3.4 - 2.65);
-        const u2 = Math.min(1, Math.max(0, (k2 - 0.55) / 0.45));
-        xRig.rotation.y = goes + Math.atan2(Math.sin(faces - goes), Math.cos(faces - goes)) * u2 * u2 * (3 - 2 * u2);
-        if (k2 >= 1) { introActs.toRadio = -1; introActs.atRadio = true; }
-      }
     }
     if (shotId === 'call' && introRefs.lamp) {
       const ringing = Math.sin(now * 9) > 0;
@@ -3583,7 +3551,7 @@ export function boot(canvas, hud) {
     if (cutTo && shotId !== 'moonFarm') him.cut();
     introActing.begin(shotId);
     if (shotId === 'title' || shotId === 'moonFarm') introActing.farm(dt, intro.t);
-    else if (introActs.atRadio && shotId === 'call') introActing.call(dt, intro.tShot - INTRO_ACTING.callAt);
+    else if (shotId === 'call') introActing.call(dt, callClock(intro.tShot));
     else if (shotId === 'wreck' && intro.tShot < RISE_ENDS) introActing.rise(dt, intro.tShot);
     else {
       const went = cutTo ? 0 : Math.hypot(introAt.x - was.x, introAt.z - was.z);
@@ -3593,7 +3561,7 @@ export function boot(canvas, hud) {
         running: false, backing: false, aim: 0, look: 0, shot: false, kick: 0,
       });
     }
-    if (shotId === 'call') introActing.settle(intro.t);
+    if (shotId === 'call') introActing.settle(intro.t + 3);   
     neck.position.copy(him.head.at); neck.quaternion.copy(him.head.turn);
     him.headAfter(neck);
     xander.geometry = him.geo;
@@ -4930,12 +4898,15 @@ export function boot(canvas, hud) {
           
           onShotWorld(muzzle, { x: dirX, z: dirZ }, wallAt || hide ? shotEnd : null);
         }
-        if (tracers) { tracers.fire(muzzle, shotEnd); shotStats.bolts += 1; }
+        
+        const out = shotEnd ? Math.max(0.34, Math.min(MUZZLE_OUT, Math.hypot(shotEnd[0] - player.x, shotEnd[2] - player.z) - 0.2)) : MUZZLE_OUT;
+        const tip = [player.x - Math.sin(player.yaw) * out, lowNow ? 0.72 : MUZZLE_UP, player.z + Math.cos(player.yaw) * out];
+        if (tracers) { tracers.fire(tip, shotEnd); shotStats.bolts += 1; }
         
         if (swingers.length && shotEnd) swingStats.shot += shotPastSwingers(swingers, muzzle[0], muzzle[2], shotEnd[0], shotEnd[2]);
         
         
-        if (feelNow.shell) { casings.eject(muzzle, player.yaw); fireStats.shells += 1; }
+        if (feelNow.shell) { casings.eject([muzzle[0], lowNow ? 0.72 : MUZZLE_UP, muzzle[2]], player.yaw); fireStats.shells += 1; }
       }
     }
 
@@ -5365,6 +5336,8 @@ export function boot(canvas, hud) {
         locomotion: loco,
         legsLost: (mob && typeof mob === 'object') ? mob.legsLost : 0,
         giveUp: b.fatigue.gaveUp,
+        
+        mayTake: b.cool <= 0 && !(quarry === player && player.vitals.breather > 0),
       });
       b.anim = r.anim;
       
@@ -6035,8 +6008,12 @@ export function boot(canvas, hud) {
     const place = cameraFor(deck, camPlayer, camWant, camState, dtCam, camOpts);
     
     
+    const mateAims = splitOn && !player.struggle ? aimedBy(coopNet?.seatBodies().find((s) => !s.mine)?.body, birds) : null;   
     for (const b of birds) {
-      if (b.mesh) b.mesh.userData.keyU = keyShare(b.mesh.userData.keyU || 0, player.struggle && b === player.latchedBy ? camState.grab || 0 : null, !!shaken && shaken.b === b, dtCam);
+      if (!b.mesh) continue;
+      const was = b.mesh.userData.keyU || 0;
+      const share = keyShare(was, player.struggle && b === player.latchedBy ? camState.grab || 0 : null, !!shaken && shaken.b === b, dtCam);
+      b.mesh.userData.keyU = aimKey(was, share, aimLatch.up && b === target && b.alive ? aimAt.d : (mateAims?.b === b ? mateAims.d : null), dtCam);   
     }
     camMode = place.mode;
     heldWay = null;
@@ -6054,7 +6031,8 @@ export function boot(canvas, hud) {
     fadeProps(deckGroup.userData.doors, place.eye, sight, dtCam);
     fadeProps(swingers, place.eye, player, dtCam);   
     fadeProps(gateMeshes, place.eye, player, dtCam);   
-    if (!splitOn) fadeProps([headAt(hisHead, player)], place.eye, player, dtCam);   
+    fadeProps([headAt(hisHead, splitOn ? null : player)], place.eye, player, dtCam);   
+    fadeProps([manAt(twoMen.mate, partnerBody.visible ? partnerBody.position : null, !!partnerFall)], place.eye, player, dtCam);   
     fadeProps(pickups, place.eye, player, dtCam);   
     if (deckGroup.userData.bench) fadeProps([deckGroup.userData.bench, deckGroup.userData.shelf], place.eye, sight, dtCam);   
     if (deckGroup.userData.restSign) fadeProps([deckGroup.userData.restSign], place.eye, player, dtCam);
@@ -6852,9 +6830,9 @@ export function boot(canvas, hud) {
         
         
         FLASH_WORLD.set(
-          player.x - Math.sin(player.yaw) * 0.34,
-          aimLowNow ? 0.72 : 1.16,
-          player.z + Math.cos(player.yaw) * 0.34,
+          player.x - Math.sin(player.yaw) * MUZZLE_OUT,
+          aimLowNow ? 0.72 : MUZZLE_UP,
+          player.z + Math.cos(player.yaw) * MUZZLE_OUT,
         );
         for (const fm of FLASH_MATS) {
           if (!fm.uniforms.uFlash) continue;
@@ -8241,6 +8219,7 @@ export function boot(canvas, hud) {
       
       inView: birds.some((b) => b.alive && b.mesh.visible && !entrances.some((q) => q.b === b && q.e.phase === 'telegraph')
         && plainToSee(b)),
+      aimD: aimLatch.up && aimAt ? aimAt.d : null,   
       ammo: player.weapon.ammo,
       
       

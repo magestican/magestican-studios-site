@@ -233,7 +233,7 @@ export function buildWorld(ctx, seed) {
   
   ctx.swingers = [];
   const placeProp = (p, parent) => {
-    const g = buildProp(p.name, p, ctx.kit);
+    const g = buildProp(p.name, p, ctx.kit, ctx.mat);
     const y = p.place === 'ceiling' ? HALL_H : 0;
     g.position.set(p.x, y, p.z);
     g.rotation.y = p.yaw || 0;

@@ -26,6 +26,7 @@ const ease = (u) => { const t = clamp(u, 0, 1); return t * t * (3 - 2 * t); };
 
 export const MOVER = Object.freeze({
   blend: 0.16,        
+  lower: 0.6,         
   letGo: 0.28,        
   letGoTurn: 0.9,     
   stepTime: 0.24,     
@@ -51,7 +52,7 @@ export function createMover({ clips, scale, anklesOf }) {
   const feet = [0, 1].map(() => ({
     down: true, held: false, x: 0, z: 0, turn: 0, slip: 0, air: 0, off: [0, 0, 0], offTurn: 0, shown: null,
   }));
-  let phase = 0; let time = 0; let amp = 1; let going = false; let step = null; let last = null; let lastFoot = 1; let raised = 0; let shooting = 0;
+  let phase = 0; let time = 0; let amp = 1; let going = false; let step = null; let last = null; let lastFoot = 1; let raised = 0; let shooting = 0; let aim = 0;
   let wound = 0; let grave = 0; let wall = 0; let reach = 0;   
 
   
@@ -138,7 +139,9 @@ export function createMover({ clips, scale, anklesOf }) {
       
       raised = clamp(raised + clamp((o.shot ? 1 : o.aim || 0) - raised, -by, o.shot ? by * 3 : by), 0, 1);
       shooting = clamp(shooting + clamp((o.shot ? 1 : 0) - shooting, -by, by * 3), 0, 1);
-      const aim = raised * (1 - weight.run * (1 - shooting));
+      
+      
+      aim = Math.max(raised * (1 - weight.run * (1 - shooting)), fresh ? 0 : aim - by * MOVER.lower);
       
       const near = wound > 0 && want !== 'run' ? o.wall || 0 : 0; const go = fresh ? 1 : dt / MOVER.toWall;
       

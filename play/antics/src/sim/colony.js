@@ -4,7 +4,7 @@
 
 
 
-import { along, buildHome, linkTo, onFloor, openPlaces, queenAt, WALK_Z } from './home.js';
+import { along, besideHole, buildHome, linkTo, onFloor, openPlaces, queenAt, WALK_Z } from './home.js';
 import { BUSH, DIG, LEAFCUTTER, LEAVES, LEAVES_PER_COLUMN, WASTE_ROOM_AT } from './species.js';
 import { clamp, emit, overFloor, rand, sendTo, stroll, TAU } from './moves.js';
 import { atFace, bite, digAway, digNext, followFace, hire, planDig } from './digging.js';
@@ -265,6 +265,15 @@ function held(a, dt) {
   return a.jam < 2.2;
 }
 
+
+function floorWay(c, a, x, z, d) {
+  if (a.room === FIRST) {
+    const q = queenAt(c), from = a.z - q.z, to = z - q.z, end = 1.45 + 0.9 * c.species.castes[a.caste].scale; 
+    const at = from * to < 0 ? a.x + ((x - a.x) * from) / (from - to) - q.x : Infinity; 
+    if (Math.abs(at) < end - 0.05) { const way = (e) => Math.abs(q.x + e - a.x) + Math.abs(x - q.x - e), e = way(-end) < way(end) ? -end : end; overFloor(a, q.x + e, q.z + Math.sign(from) * 0.05, d); return false; }
+  }
+  return overFloor(a, x, z, d);
+}
 function inNest(c, a, dt) {
   if (a.startle > 0) { a.startle -= dt; a.act = null; return; }
   if (acting(c, a, dt)) return;
@@ -279,7 +288,7 @@ function inNest(c, a, dt) {
     if (held(a, dt)) return;
     const p = a.path.pts;
     if (!a.onPath) { 
-      if (overFloor(a, p[0].x, laneOf(a, p[0].way), speed * dt)) a.onPath = true;
+      if (floorWay(c, a, p[0].x, laneOf(a, p[0].way), speed * dt)) a.onPath = true;
       return;
     }
     moveAlong(a, Math.min(a.path.len, a.s + speed * dt), dt);
@@ -287,7 +296,7 @@ function inNest(c, a, dt) {
     return;
   }
   if ((a.wait -= dt) > 0) {
-    if (a.state === 'stroll' && !held(a, dt) && (overFloor(a, a.gx, a.gz, speed * (a.plan?.kind === 'tell' ? 1 : a.plan ? 0.7 : 0.35) * dt) || (a.bump && ((a.jam += 3 * dt) > 4 || Math.hypot(a.gx - a.x, a.gz - a.z) < 1.5)))) { 
+    if (a.state === 'stroll' && !held(a, dt) && (floorWay(c, a, a.gx, a.gz, speed * (a.plan?.kind === 'tell' ? 1 : a.plan ? 0.7 : 0.35) * dt) || (a.bump && ((a.jam += 3 * dt) > 4 || Math.hypot(a.gx - a.x, a.gz - a.z) < 1.5)))) { 
       a.state = 'work'; if (a.plan) arrived(c, a); }
     return;
   }
@@ -348,9 +357,10 @@ function arrive(c, a, dt) {
 
 const CELL = 2.6;
 
+export const QUEEN = 1.75; 
 function crowd(c, dt) { 
   const met = [];
-  const depth = (a) => (a.zone === 'nest' ? a.z : a.y), high = (a) => (a.zone === 'nest' ? a.y : 0);
+  const high = (a) => (a.zone === 'nest' ? a.y : 0), at = (a) => (a.zone === 'arena' ? besideHole(c.home, a.x, a.y) : [a.x, a.z]); 
   const castes = c.species.castes, low = new Map(); 
   const aloft = (a) => a.zone === 'leaf' || (a.leaf > 0 && !low.has(a));
   for (const a of c.ants) if (a.leaf) {
@@ -362,7 +372,7 @@ function crowd(c, dt) {
   for (const a of c.ants) {
     a.block = a.bump = false;
     if (aloft(a)) continue;
-    const k = key(Math.floor(a.x / CELL), Math.floor(high(a) / CELL), a.zone), list = cells.get(k);
+    const k = key(Math.floor(at(a)[0] / CELL), Math.floor(high(a) / CELL), a.zone), list = cells.get(k);
     if (list) list.push(a); else cells.set(k, [a]);
   }
   const shift = (a, dx, dz) => {
@@ -375,10 +385,10 @@ function crowd(c, dt) {
   const toward = (a, dx, dy, dz) => (a.path && a.onPath ? (a.tx ?? 0) * dx + (a.ty ?? 0) * dy : Math.cos(a.h) * dx + Math.sin(a.h) * dz);
   for (const a of c.ants) {
     if (aloft(a)) continue;
-    const i0 = Math.floor(a.x / CELL), j0 = Math.floor(high(a) / CELL), ra = castes[a.caste].scale * SPACE;
+    const i0 = Math.floor(at(a)[0] / CELL), j0 = Math.floor(high(a) / CELL), ra = castes[a.caste].scale * SPACE;
     for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (const b of cells.get(key(i, j, a.zone)) ?? []) {
       if (b.id <= a.id) continue;
-      const dx = b.x - a.x, dy = high(b) - high(a), dz = depth(b) - depth(a), d = Math.hypot(dx, dy, dz) || 0.01, need = ra + castes[b.caste].scale * SPACE, open = a.zone === 'arena';
+      const [ax, az] = at(a), [bx, bz] = at(b), dx = bx - ax, dy = high(b) - high(a), dz = bz - az, d = Math.hypot(dx, dy, dz) || 0.01, need = ra + castes[b.caste].scale * SPACE, open = a.zone === 'arena';
       if (d >= Math.max(need * (open ? 2.2 : 1.5), a.onPath && b.onPath ? 2.6 : 0)) continue;
       if (a.leaf && b.leaf) continue;
       if (dt && !a.leaf && !b.leaf && walking(a) && walking(b)) { 
@@ -400,7 +410,7 @@ function crowd(c, dt) {
       const lies = (o) => ({ x: o.x, z: o.z, h: o.path && o.onPath ? (o.tx < 0 ? Math.PI : 0) : o.h, s: castes[o.caste].scale }), A = lies(a), B = lies(b), hit = overlap(A, B);
       if (!hit) continue;
       const left = (o) => (o.path ? (o.onPath ? -2 : Math.abs(o.path.pts[0].x - o.x)) : o.act ? 500 : 1000 + (walking(o) ? 1 + Math.abs(o.gx - o.x) : 0)), la = left(a), lb = left(b), fixed = Math.min(la, lb) === -2, wa = la === lb ? 0.5 : la > lb ? (fixed ? 1 : 0.85) : fixed ? 0 : 0.15, push = hit.deep * 0.8;
-      if (hit.deep > 0.15) for (const [o, p] of [[a, b], [b, a]]) if (o.path && p.act?.kind === 'groom') p.act = null; 
+      if (hit.deep > 0.15) for (const [o, p] of [[a, b], [b, a]]) if (o.path && p.act?.kind === 'groom') { const s = c.ants.find((q) => q.id === p.act.with); if (s?.act?.with === p.id) s.act = null; p.act = null; } 
       for (const [o, O, s, w] of [[a, A, 1, wa], [b, B, -1, 1 - wa]]) {
         const C = Math.cos(O.h), S = Math.sin(O.h), x = s * hit.x, z = s * hit.z, f = C * x + S * z;
         let k = 0; 
@@ -412,8 +422,12 @@ function crowd(c, dt) {
   const q = queenAt(c); 
   for (const a of c.ants) {
     if (a.zone !== 'nest' || a.room !== FIRST || (a.path && a.onPath)) continue;
-    const dx = a.x - q.x, dz = a.z - q.z, d = Math.hypot(dx / 2.2, dz / 1.3);
-    if (d < 1) shift(a, (dx || 0.1) * (1 - d) * 0.3, (dz || 0.1) * (1 - d) * 0.6);
+    const s = castes[a.caste].scale, hit = overlap({ x: q.x, z: q.z, h: 0, s: QUEEN }, { x: a.x, z: a.z, h: a.h, s });
+    if (a.state === 'stroll' && !a.plan && Math.abs(a.gx - q.x) < 1.1 + s && Math.abs(a.gz - q.z) < 0.5 + s) a.gz = q.z + (a.z < q.z ? -1 : 1) * (0.5 + s); 
+    if (!hit) continue;
+    const by = !a.act && walking(a) ? hit.deep * 0.5 : 0, side = (v) => (v < 0 ? -by : by); 
+    if (by) a.bump = true; 
+    shift(a, hit.x * hit.deep * 0.5 + side(a.x - q.x) * Math.abs(hit.z), hit.z * hit.deep * 0.5 + side(a.z - q.z) * Math.abs(hit.x));
   }
   return met;
 }

@@ -1,7 +1,11 @@
 {
  "file": "prodShotA_01.m4a",
  "sha256": "7bc7cd4c5f7e1bed020cba5f44e1fd0eaded442f3f320dec920fe5b9ef733208",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "contact snap with a line at 250 Hz, a pause, then eight sparks of even strength to 265 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.4,

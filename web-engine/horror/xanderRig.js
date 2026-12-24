@@ -587,18 +587,18 @@ export const XANDER_LIMB_PROFILE = Object.freeze({
     Object.freeze([1.00, 0.56, 0.62, 0.00, 0.00]),
   ]),
   thigh: Object.freeze([
-    Object.freeze([0.00, 0.80, 0.82, 0.08, 0.00]),  
-    Object.freeze([0.10, 0.98, 0.99, 0.10, 0.00]),  
-    Object.freeze([0.20, 1.00, 1.02, 0.08, 0.00]),  
-    Object.freeze([0.45, 0.95, 0.98, 0.00, 0.00]),  
-    Object.freeze([1.00, 0.85, 0.90, -0.05, 0.00]), 
+    Object.freeze([0.00, 0.80, 0.82, 0.08, 0.22]),  
+    Object.freeze([0.10, 0.98, 0.99, 0.10, 0.22]),  
+    Object.freeze([0.20, 1.00, 1.02, 0.08, 0.20]),  
+    Object.freeze([0.45, 0.94, 0.96, 0.00, 0.17]),  
+    Object.freeze([1.00, 0.84, 0.86, -0.05, 0.13]), 
   ]),
   shin: Object.freeze([
-    Object.freeze([0.00, 0.97, 1.00, -0.05, 0.00]),
-    Object.freeze([0.14, 0.97, 0.98, 0.08, 0.00]),
-    Object.freeze([0.30, 1.00, 0.96, 0.20, 0.00]),  
-    Object.freeze([0.55, 0.92, 0.92, 0.12, 0.00]),
-    Object.freeze([HEM_T, 0.88, 0.92, 0.00, 0.00]), 
+    Object.freeze([0.00, 0.96, 0.95, -0.05, 0.14]),
+    Object.freeze([0.14, 0.96, 0.94, 0.08, 0.13]),
+    Object.freeze([0.30, 0.99, 0.93, 0.20, 0.11]),  
+    Object.freeze([0.55, 0.92, 0.90, 0.12, 0.07]),
+    Object.freeze([HEM_T, 0.88, 0.90, 0.00, 0.03]), 
     Object.freeze([HEM_T - 0.03, 0.70, 0.66, 0.00, 0.00]), 
   ]),
 });
@@ -653,7 +653,7 @@ const HIP_BALL = Object.freeze({
 
 
 
-const HIP_BREADTH = 0.212;
+const HIP_BREADTH = 0.204;
 
 
 
@@ -671,17 +671,31 @@ const SHOULDER_BALL = Object.freeze({ sides: 6, squash: 0.90, rings: Object.free
 
 const ELBOW_BALL = Object.freeze({ sides: 6, squash: 0.92 });
 
+
+
+
+
+
+
+
+
+
+const setIn = (j, name, ring) => {
+  const [, , , , medial] = XANDER_LIMB_PROFILE[name][ring];
+  return [0, -Math.sign(j.centre[1]) * medial * (XANDER_SEG[name][1] / 2), 0];
+};
+
 export function xanderJoints(list) {
   const out = [];
   for (const j of list) {
     if (/^ankle\d$/.test(j.part)) continue;
-    if (/^hip\d$/.test(j.part)) out.push({ ...j, r: j.r * HIP_BALL.k, along: HIP_BALL.along, ball: HIP_BALL.ball });
+    if (/^hip\d$/.test(j.part)) out.push({ ...j, shift: setIn(j, 'thigh', 0), r: j.r * HIP_BALL.k, along: HIP_BALL.along, ball: HIP_BALL.ball });
     
-    else if (/^knee\d$/.test(j.part)) out.push({ ...j, r: j.r * (0.46 / 0.64) });
+    else if (/^knee\d$/.test(j.part)) out.push({ ...j, shift: setIn(j, 'shin', 0), r: j.r * (0.46 / 0.64) });
     
     else if (/^shoulder\d$/.test(j.part)) out.push({ ...j, r: j.r * 0.66, along: 0.45, ball: SHOULDER_BALL });
     
-    else if (/^elbow\d$/.test(j.part)) out.push({ ...j, r: j.r * 0.80, ball: ELBOW_BALL });
+    else if (/^elbow\d$/.test(j.part)) out.push({ ...j, r: j.r * 0.64, ball: ELBOW_BALL });
     else out.push(j);
   }
   return out;

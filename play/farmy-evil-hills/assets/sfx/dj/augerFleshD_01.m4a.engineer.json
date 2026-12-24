@@ -1,7 +1,11 @@
 {
  "file": "augerFleshD_01.m4a",
  "sha256": "374beaf06d4a645e2fbc7a4a73965f91be3604a4868a41211f4084f8bc732ec8",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "short bite with two peaks at 10 and 20 ms, very little under 100 Hz",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.14,

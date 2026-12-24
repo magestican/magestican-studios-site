@@ -1,7 +1,11 @@
 {
  "file": "flareEmpty_01.m4a",
  "sha256": "eab7fe1a4eb2074c5af286b5a537d8e28fec1d80721d3b31d1a496614e76a3ae",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "hammer at 0 with a line at 350 Hz, a small rattle at 140 and 180 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.26,

@@ -1,7 +1,11 @@
 {
  "file": "driverShotA_01.m4a",
  "sha256": "852510a51ab77ad3f9b57dc88e152f5230c85de84267a7d858d150da6581fb29",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "piston block of 40 ms, a gap to 90, then the air let out until 250 with highs fading",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.4,

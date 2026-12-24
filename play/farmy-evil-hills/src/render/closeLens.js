@@ -26,7 +26,7 @@ export const createHead = (mesh) => ({ mesh, circles: [{ x: 0, z: 0, r: HEAD.r }
 
 
 export function headAt(head, him) {
-  head.circles[0].x = him.x; head.circles[0].z = him.z;
+  head.circles[0].x = him ? him.x : Infinity; head.circles[0].z = him ? him.z : Infinity;
   return head;
 }
 

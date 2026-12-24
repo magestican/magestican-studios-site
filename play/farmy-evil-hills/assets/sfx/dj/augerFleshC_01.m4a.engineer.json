@@ -1,7 +1,11 @@
 {
  "file": "augerFleshC_01.m4a",
  "sha256": "8cc07bc9c8278cb477ba4da5be90c36a02bbf5f65a55ef6c182791b64fc19082",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "starts at once with a low knock near 100 Hz under it, fades by 110 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.15,

@@ -1,7 +1,11 @@
 {
  "file": "driverReload_01.m4a",
  "sha256": "34b27cdf4c73816fcfb4011c29a33f12487a777feb532cab14a1f4452da48612",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "magazine clack at 40 to 170 ms, six bolt clicks 360 to 700, lock at 890, air filling 1010 to 1300, thud at 1330",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 1.5,

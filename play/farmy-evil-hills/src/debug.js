@@ -1183,6 +1183,8 @@ export function createDebug(ctx) {
         archetype: d.archetype, kit: d.kit.key, kitProps: d.kit.props.slice(),
         props: d.props.length, placed: ctx.props.length, solids: ctx.solidProps.length,
         rooms: d.rooms.map((r) => ({ kind: r.room.kind, template: r.template, props: r.props.length })),
+        
+        at: [[null, d.props], ...d.rooms.map((r) => [r.template, r.props])].flatMap(([room, l]) => l.map((p) => ({ name: p.name, x: +p.x.toFixed(2), z: +p.z.toFixed(2), yaw: +(p.yaw || 0).toFixed(2), room }))),
         fixtures: d.lights.fixtures.length, spacing: +d.lights.spacing.toFixed(2),
         hazardDamage: hazardDamageTaken(ctx), beatsFired: beatsFired(ctx),
       };

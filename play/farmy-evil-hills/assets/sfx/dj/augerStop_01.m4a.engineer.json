@@ -1,7 +1,11 @@
 {
  "file": "augerStop_01.m4a",
- "sha256": "6927ce5f6dd29ae4fa5a94a7eea5f5f26e808c0b092d69272e238361194f55d4",
- "looked": null,
+ "sha256": "5f630a3d14490f30b5da6705aee1e2a2853db79f051fd16bea9ff1c144f0b708",
+ "looked": {
+  "ship": true,
+  "seen": "loud at 0, falls steadily, motor teeth get wider apart, last grains drop from 450 to 750 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.85,

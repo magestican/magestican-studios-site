@@ -1,7 +1,11 @@
 {
  "file": "prodFleshB_01.m4a",
  "sha256": "7db013adaf62fc16d10b18ca8dd0099fd8ce56caa407c15149307660d1bf8e40",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "even sparks every 25 ms, each weaker from 150 ms on",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.32,

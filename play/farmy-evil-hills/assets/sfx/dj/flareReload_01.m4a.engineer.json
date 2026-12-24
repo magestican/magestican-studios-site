@@ -1,7 +1,11 @@
 {
  "file": "flareReload_01.m4a",
  "sha256": "371a7a55f778863cbcf559d8d90e7fa679ac716d53c1463061cca6c306f11456",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "breaks open at 45 and 110 ms, old case out 520 to 900, new one slides in 1180 to 1390, shut at 1990",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 2.2,

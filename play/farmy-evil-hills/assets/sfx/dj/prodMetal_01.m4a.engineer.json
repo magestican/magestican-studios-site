@@ -1,7 +1,11 @@
 {
  "file": "prodMetal_01.m4a",
  "sha256": "5f4dfcdfab6a389ca30cf93771d1ae5b41e4f08ef00bd987d19142475ee1ac9a",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "sparks in the first 140 ms over plate lines at 350 to 2000 Hz that ring to 330 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.38,

@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { LEAVES } from '../sim/species.js';
-import { roomFill } from '../sim/colony.js';
+import { QUEEN, roomFill } from '../sim/colony.js';
 import { paleness } from '../keeper.js';
 import { biteSpots, heightAt, nextBite, rims, widthAt } from './leafBites.js';
 import { bothShot, dropSpot, FOV, groundAt, leafYaw, overHeap, pose, project, rideShot, steady, tankBox, under } from './layout.js';
@@ -10,7 +10,7 @@ import { stepOn } from './legs.js';
 import { JAWS } from './models.js';
 import { AntPool, BIT, Bits, leafColour, leafInside, leafMesh, motes, paintLeaf, pieceMesh, PIECE_TOP, ringMesh, room } from './standins.js';
 import { send } from './cost.js';
-import { CLEAR, HomeStandin, inCone, Places, seeThrough } from './homeStandin.js';
+import { CLEAR, coneFor, fade, HomeStandin, inCone, Places, seeThrough } from './homeStandin.js';
 
 const SMALL = 26; 
 const MOST = 640; 
@@ -116,8 +116,8 @@ export class Tank {
     this.leafOf.clear(); for (const l of c.leaves) this.leafOf.set(l.id, l);
     const see = { home: c.home, fills: this.fills, leaf: (id) => this.leafOf.get(id), tops: (id) => this.leaves.get(id)?.tops };
     const throne = pose(this.nest.queen(c), see);
-    this.queen = { p: throne.p, size: 1.75 };
-    this.root(throne, 1.75, null, 1);
+    this.queen = { p: throne.p, size: QUEEN };
+    this.root(throne, QUEEN, null, 1);
     const fed = c.ants.some((a) => a.act?.kind === 'queen');
     pool.add(this.m2, this.t * 0.6, { queen: true, moving: this.still ? 0 : 0.12, head: 0.95, feel: [0.15 + Math.sin(this.t * (fed ? 6 : 1.4)) * 0.2, 0.15 + Math.sin(this.t * (fed ? 5.3 : 1.7) + 1) * 0.2], nod: Math.sin(this.t * 0.8) * 0.06, turn: Math.sin(this.t * 0.37) * 0.25 });
     this.scraps(c, see, piece);
@@ -304,18 +304,20 @@ export class Tank {
   
   thinLeaf(v, may, dt) {
     v.mesh.updateMatrixWorld();
-    const hit = may && [0, 0.2, 0.4, 0.6, 0.8, 1].some((k) => [-0.8, 0, 0.8].some((s) => inCone(this.v.set(s * widthAt(v.kind, k * v.high), k * v.high, 0).applyMatrix4(v.mesh.matrixWorld), this.camera.position)));
-    v.whole.value += ((hit ? 1 : 0) - v.whole.value) * Math.min(1, dt * 6); if (!hit && v.whole.value < 0.02) v.whole.value = 0;
-    v.mesh.castShadow = v.stalk.castShadow = v.whole.value < 0.5;
+    const hit = may && [0, 0.2, 0.4, 0.6, 0.8, 1].some((k) => [-0.8, 0, 0.8].some((s) => inCone(this.v.set(s * widthAt(v.kind, k * v.high), k * v.high, 0).applyMatrix4(v.mesh.matrixWorld), this.camera.position, CLEAR.at.value, coneFor(v))));
+    fade({ whole: v.whole, all: [v.mesh, v.stalk] }, hit, dt);
   }
   aim(shot, dt, speed) {
     if (!shot) return;
     const beside = shot.id && this.rec.get(shot.id), open = beside?.at && (beside.where === 'arena' || beside.at.p[1] > -1.2); 
-    if (open) CLEAR.at.value.set(beside.p.x, beside.p.y + 0.5 * beside.size, beside.p.z, beside.p.y + 0.12);
+    if (beside?.at) { const [x, y, z] = beside.at.u; CLEAR.at.value.set(beside.p.x, beside.p.y + 0.5 * beside.size, beside.p.z, beside.p.y + 0.12); CLEAR.up.value.set(x, y, z, 0.12 - 0.5 * beside.size * y); }
     CLEAR.size.value += ((open ? 2.6 * Math.max(0.7, beside.size) : 0) - CLEAR.size.value) * Math.min(1, dt * 6); if (CLEAR.size.value < 0.05 && !open) CLEAR.size.value = 0;
-    this.nest.unshade(open ? beside.p : null);
+    CLEAR.roots.value += ((beside?.at ? 2.2 * Math.max(0.7, beside.size) : 0) - CLEAR.roots.value) * Math.min(1, dt * 6); if (CLEAR.roots.value < 0.05 && !beside) CLEAR.roots.value = 0; 
+    this.nest.thinWhole(this.camera.position, open, dt);
     for (const [id, v] of this.leaves) this.thinLeaf(v, open && beside.leaf !== id, dt); 
-    CLEAR.ground.value = beside?.where === 'arena' ? 0 : CLEAR.size.value; 
+    
+    CLEAR.ground.value = beside?.where !== 'arena' ? CLEAR.size.value : CLEAR.ground.value + ((shot.behind ? 0.5 * CLEAR.size.value : 0) - CLEAR.ground.value) * Math.min(1, dt * 6);
+    if (CLEAR.ground.value < 0.05) CLEAR.ground.value = 0;
     const o = this.orbit, k = o && !this.still ? 1 - Math.exp(-dt * speed) : 1;
     if (!o) this.orbit = { ...shot };
     else {

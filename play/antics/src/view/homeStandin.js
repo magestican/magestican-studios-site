@@ -8,12 +8,12 @@ import { BUSH } from '../sim/species.js';
 import { gardenAt, GLASS, groundAt, heapWidth, holeAt, inHole, moundOf, shaftArch, shaftRoof } from './layout.js';
 import { clip, near, soilGrid, soilKey } from './soil.js';
 import { crossings, strands } from './strands.js';
+import { Garden } from './garden.js';
 import { manyShadows, send } from './cost.js';
 import { fit, screw, tableTop } from './models.js';
 import { col as ink, hash, merge, noise, paint, paintLeaf, rod, streaks } from './standins.js';
 
 const { w: W, h: H, air: AIR } = MODULE;
-const LOBES = 420; 
 const CRUMBS = 260; 
 const EARTH = GLASS - 0.12; 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -34,14 +34,15 @@ function rootTube(line) {
   }
   return geo;
 }
-const grainMap = () => { 
+export const grainMap = () => { 
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 1024; g.scale(2, 2);
   g.fillStyle = '#d6d2cc'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 5200; i++) { const v = hash(i, 1), s = 1 + hash(i, 2) * 3; g.fillStyle = v > 0.5 ? `rgba(255,250,240,${v * 0.35})` : `rgba(40,22,10,${0.3 - v * 0.3})`; g.beginPath(); g.ellipse(hash(i, 3) * 512, hash(i, 4) * 512, s * 0.6, s * (0.35 + hash(i, 9) * 0.25), hash(i, 10) * 3, 0, 7); g.fill(); } 
-  for (let i = 0; i < 34; i++) {
-    const x = 20 + hash(i, 5) * 472, y = 20 + hash(i, 6) * 472, r = 4 + hash(i, 7) ** 2 * 13, a = hash(i, 8) * 3;
-    g.fillStyle = 'rgba(30,16,8,.5)'; g.beginPath(); g.ellipse(x + 1, y + 3, r * 1.1, r * 0.85, a, 0, 7); g.fill();
-    g.fillStyle = ['#fff6e2', '#f2d9b4', '#e8e4dc'][i % 3]; g.beginPath(); g.ellipse(x, y, r, r * 0.75, a, 0, 7); g.fill();
+  for (let i = 0; i < 34; i++) { 
+    const x = 20 + hash(i, 5) * 472, y = 20 + hash(i, 6) * 472, r = 1.8 + hash(i, 7) ** 2 * 2.2, a = hash(i, 8) * 3;
+    g.fillStyle = ['#efe4ce', '#ebdabf', '#e6e1d7'][i % 3]; g.beginPath();
+    for (let j = 0; j < 6; j++) { const t = a + (j / 6) * Math.PI * 2, d = r * (0.76 + hash(i * 7 + j, 15) * 0.4); g.lineTo(x + Math.cos(t) * d, y + Math.sin(t) * d * 0.75); }
+    g.closePath(); g.fill();
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
@@ -141,9 +142,16 @@ export function groundGeometry(home, colN, parts) {
 }
 
 
-export const CLEAR = { at: { value: new THREE.Vector4() }, size: { value: 0 }, ground: { value: 0 } };
+export const CLEAR = { at: { value: new THREE.Vector4() }, size: { value: 0 }, ground: { value: 0 }, roots: { value: 0 }, up: { value: new THREE.Vector4(0, 1, 0, 0) } }; 
 
 
+
+export const coneFor = (v) => CLEAR.size.value * (v.whole.value > 0.3 ? 1.35 : 1);
+
+export function fade(v, hit, dt) {
+  v.whole.value += ((hit ? 1 : 0) - v.whole.value) * Math.min(1, dt * 6); if (!hit && v.whole.value < 0.02) v.whole.value = 0;
+  for (const o of v.all) o.castShadow = v.whole.value < 0.5;
+}
 
 export function inCone(p, lens, at = CLEAR.at.value, size = CLEAR.size.value) {
   const to = [lens.x - at.x, lens.y - at.y, lens.z - at.z], far = Math.hypot(...to), d = [p.x - at.x, p.y - at.y, p.z - at.z];
@@ -152,27 +160,31 @@ export function inCone(p, lens, at = CLEAR.at.value, size = CLEAR.size.value) {
 }
 const NONE = { value: 0 }; 
 const FEET = 'vClear.y > uClearAt.w', VAULT = 'abs(vClear.z) > 2.2'; 
+const SOLE = 'dot(vClear - uClearAt.xyz, uClearUp.xyz) > uClearUp.w'; 
+const BIT = `(${FEET})`; 
+const CLEAN = [SOLE, BIT];
 export function seeThrough(mat, size = CLEAR.size, where = 'true', whole = NONE) {
+  if (whole !== NONE) where = 'false'; 
   mat.customProgramCacheKey = () => `clear ${where}`; 
 
   mat.onBeforeCompile = (s) => {
-    s.uniforms.uClearAt = CLEAR.at; s.uniforms.uClearSize = size; s.uniforms.uWhole = whole;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClear;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 clearAt = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nclearAt = instanceMatrix * clearAt;\n#endif\nvClear = (modelMatrix * clearAt).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vClear; uniform vec4 uClearAt; uniform float uClearSize, uWhole;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+    s.uniforms.uClearAt = CLEAR.at; s.uniforms.uClearUp = CLEAR.up; s.uniforms.uClearSize = size; s.uniforms.uWhole = whole;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClear;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 clearAt = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nclearAt = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); // a crumb goes whole, by its middle\n#endif\nvClear = (modelMatrix * clearAt).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vClear; uniform vec4 uClearAt, uClearUp; uniform float uClearSize, uWhole;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      float grain = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
+      if (uWhole > grain) discard;
       if (uClearSize > 0.0 && ${where}) {
         vec3 toLens = cameraPosition - uClearAt.xyz; float far = length(toLens); toLens /= far;
         float along = dot(vClear - uClearAt.xyz, toLens), wide = uClearSize * (1.0 - along / far);
         float off = length(vClear - uClearAt.xyz - toLens * along) / max(wide, 0.001);
-        float grain = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
-        if (uWhole > grain) discard;
-        if (along > uClearSize * 0.35 && smoothstep(0.6, 1.0, off) * 1.02 <= grain + 0.01) discard;
+        if (along > uClearSize * 0.35 && ${CLEAN.includes(where) ? 'off < 0.96' : 'smoothstep(0.92, 1.0, off) * 1.02 <= grain + 0.01'}) discard;
       }`);
   };
   return mat;
 }
 
 const MATS = {};
-const mats = () => { if (!MATS.soil) { Object.assign(MATS, build()); for (const k of ['plain', 'leaf', 'metal']) seeThrough(MATS[k]); seeThrough(MATS.crumb, CLEAR.size, FEET); seeThrough(MATS.shaft, CLEAR.ground, VAULT); MATS.ground = seeThrough(MATS.soil.clone(), CLEAR.ground, FEET); MATS.ground.side = THREE.DoubleSide; 
+const mats = () => { if (!MATS.soil) { Object.assign(MATS, build()); for (const k of ['plain', 'leaf', 'metal']) seeThrough(MATS[k]); seeThrough(MATS.crumb, CLEAR.size, BIT); seeThrough(MATS.shaft, CLEAR.ground, VAULT); MATS.roots = seeThrough(MATS.plain.clone(), CLEAR.roots, SOLE); MATS.ground = seeThrough(MATS.soil.clone(), CLEAR.ground, FEET); MATS.ground.side = THREE.DoubleSide; 
   } return MATS; };
 const build = () => ({
   soil: new THREE.MeshStandardMaterial({ vertexColors: true, map: grainMap(), roughness: 0.96 }),
@@ -181,8 +193,6 @@ const build = () => ({
   shaft: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }),
   plain: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }),
   metal: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.45 }),
-  garden: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
-  lobe: new THREE.MeshStandardMaterial({ roughness: 0.95 }),
   glass: new THREE.MeshBasicMaterial({ map: streaks(), color: '#eafcff', transparent: true, opacity: 0.13, depthWrite: false }),
   crumb: new THREE.MeshStandardMaterial({ roughness: 0.97 }),
   leaf: (() => { const map = new THREE.CanvasTexture(paintLeaf('bramble', 256)); map.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6 }); })(),
@@ -195,19 +205,15 @@ function flats(list) {
   return out;
 }
 
-
-const LOBE = { near: new THREE.IcosahedronGeometry(1, 1), far: new THREE.IcosahedronGeometry(1, 0) };
-LOBE.far.setAttribute('normal', LOBE.far.attributes.position.clone());
-
 class Module {
   constructor(scene, home, colN, row, arrives) {
-    Object.assign(this, { col: colN, row, key: '', dug: { rooms: [], tunnels: [] }, t: arrives ? 0 : 1, sway: [] });
+    Object.assign(this, { col: colN, row, key: '', dug: { rooms: [], tunnels: [] }, t: arrives ? 0 : 1, sway: [], grown: [] });
     this.from = row ? new THREE.Vector3(0, -30, 0) : new THREE.Vector3((colN < 0 ? -1 : 1) * 40, 0, 0);
     this.group = new THREE.Group(); scene.add(this.group);
     const M = mats(), cx = colN * W, top = row ? -row * H : AIR, low = -(row + 1) * H;
     const put = (geo, mat, cast = true, receive = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = receive; this.group.add(m); return m; };
     this.soil = put(new THREE.BufferGeometry(), M.soil);
-    this.roots = put(new THREE.BufferGeometry(), M.plain);
+    this.roots = put(new THREE.BufferGeometry(), M.roots);
     
     
     put(new THREE.PlaneGeometry(W, H).translate(cx, low + H / 2, -EARTH + 0.02), M.cave, false, false);
@@ -250,34 +256,37 @@ class Module {
     const M = mats(), m = mirrored(colN, 0) ? -1 : 1, cx = colN * W;
     const plant = (x, z, n, high, size) => {
       const g = new THREE.Group(); g.position.set(x, 0, z); this.group.add(g);
-      const stems = [], blades = [], at = new THREE.Object3D();
+      const stems = [], blades = [], at = new THREE.Object3D(), marks = [], whole = { value: 0 }, own = (mat) => seeThrough(mat.clone(), undefined, undefined, whole); 
       for (let i = 0; i < n; i++) {
         const a = i * 2.4 + x, h = high * (0.45 + 0.55 * hash(i, x)), r = 0.4 + h * 0.4, px = Math.cos(a) * r, pz = clamp(Math.sin(a) * r * 0.5, -4.3 - z, 4.3 - z);
         stems.push(rod([0, -0.1, 0], [px, h, pz], 0.09, 0.04, '#5b7a34'));
         at.position.set(px, h, pz); 
         at.rotation.set(-0.5 + hash(i, 4) * 0.9, (hash(i, 5) - 0.5) * 0.9, px >= 0 ? 0.5 - hash(i, 6) * 0.9 : Math.PI - 0.5 + hash(i, 6) * 0.9); at.updateMatrix();
+        for (const k of [0.35, 0.7]) marks.push(new THREE.Vector3(px * k, h * k, pz * k));
+        for (const [a, b] of [[0, 0], [0.9, 0], [1.7, 0], [0.9, 0.6], [0.9, -0.6]]) marks.push(new THREE.Vector3(a * size, b * size, 0).applyMatrix4(at.matrix));
         blades.push(new THREE.PlaneGeometry(size * 2, size * 2).translate(size * 0.85, 0, 0).applyMatrix4(at.matrix));
       }
-      const l = new THREE.Mesh(flats(blades), M.leaf); l.castShadow = l.receiveShadow = true; g.add(l); 
-      const s = new THREE.Mesh(merge(stems), M.plain); s.castShadow = true; g.add(s);
-      this.sway.push(g);
+      const l = new THREE.Mesh(flats(blades), own(M.leaf)); l.castShadow = l.receiveShadow = true; g.add(l); 
+      const s = new THREE.Mesh(merge(stems), own(M.plain)); s.castShadow = true; g.add(s);
+      this.sway.push(g); this.grown.push({ g, whole, marks, all: [l, s], wide: Math.max(...marks.map((p) => p.length())) });
     };
     if (!colN) plant(BUSH.x, BUSH.y, 9, 6, 1.5);
     for (const [k, x, n, h] of [[1, -5, 5, 2], [2, 8, 5, 1.5], [3, 16, 4, 1.4]]) plant(cx + (x + (hash(colN, k) - 0.5) * 1.6) * m, hash(colN, k + 9) > 0.4 ? -4.1 : 4.1, n, h, 0.8);
   }
   
   joins(has) {
-    const { col: c, row: r } = this, x0 = (c - 0.5) * W, x1 = (c + 0.5) * W, top = r ? -r * H : AIR, low = -(r + 1) * H, z = GLASS + 0.15, bits = [], bar = (kind, w, h, d, x, y, z) => bits.push(fit(kind, w, h, d).translate(x, y, z));
+    const { col: c, row: r } = this, x0 = (c - 0.5) * W, x1 = (c + 0.5) * W, top = r ? -r * H : AIR, low = -(r + 1) * H, z = GLASS + 0.15, bits = [], posts = [], marks = [], bar = (kind, w, h, d, x, y, z, to = bits) => to.push(fit(kind, w, h, d).translate(x, y, z));
     this.ends = [-1, 1].filter((s) => !has(c + s, r));
     for (const s of [-1, 1]) {
       const x = s < 0 ? x0 : x1, open = !has(c + s, r);
       if (!open && s < 0) continue; 
       for (const f of [-1, 1]) {
-        if (open) bar('wood', 0.7, top - low, 0.7, x - s * 0.1, (top + low) / 2, f * z); else bar('brass', 0.32, top - low, 0.2, x, (top + low) / 2, f * z);
+        if (open) bar('wood', 0.7, top - low, 0.7, x - s * 0.1, (top + low) / 2, f * z, posts); else bar('brass', 0.32, top - low, 0.2, x, (top + low) / 2, f * z, posts);
+        for (let y = low; y <= top; y += 0.7) marks.push(new THREE.Vector3(x - 0.3, y, f * z), new THREE.Vector3(x + 0.3, y, f * z));
         for (const y of [top - 1.2, low + 1.2]) { 
           const at = x - (open ? s * 0.1 : 0), out = open ? 0.36 : 0.22;
-          bar('clip', open ? 1 : 1.7, 1, 0.34, at, y, f * (z + out));
-          for (const k of open ? [0] : [-0.5, 0.5]) bits.push(screw(at + k, y, f * (z + out + 0.2), 0.34, f));
+          bar('clip', open ? 1 : 1.7, 1, 0.34, at, y, f * (z + out), posts);
+          for (const k of open ? [0] : [-0.5, 0.5]) posts.push(screw(at + k, y, f * (z + out + 0.2), 0.34, f));
         }
       }
       if (open && !r) bar('wood', 0.5, 0.5, 2 * z, x - s * 0.1, top, 0);
@@ -289,6 +298,8 @@ class Module {
     }
     if (!this.frame) { this.frame = new THREE.Mesh(new THREE.BufferGeometry(), mats().metal); this.frame.castShadow = this.frame.receiveShadow = true; this.group.add(this.frame); }
     this.frame.geometry.dispose(); this.frame.geometry = merge(bits); this.key = '';
+    if (!this.posts) { const whole = { value: 0 }, mesh = new THREE.Mesh(new THREE.BufferGeometry(), seeThrough(mats().metal.clone(), undefined, undefined, whole)); mesh.receiveShadow = true; this.group.add(mesh); this.posts = { g: this.group, whole, all: [mesh] }; this.grown.push(this.posts); } 
+    const [mesh] = this.posts.all; mesh.geometry.dispose(); mesh.visible = posts.length > 0; if (posts.length) mesh.geometry = merge(posts); this.posts.marks = marks;
   }
   dig(all) {
     const parts = near(all, this.col, this.row), key = soilKey(parts);
@@ -305,7 +316,7 @@ class Module {
     if (rods.length) { this.roots.geometry.dispose(); this.roots.geometry = merge(rods); }
     return true;
   }
-  drop() { this.group.traverse((o) => o.geometry?.dispose()); this.group.removeFromParent(); }
+  drop() { this.group.traverse((o) => o.geometry?.dispose()); for (const p of this.grown) for (const o of p.all) o.material.dispose(); this.group.removeFromParent(); }
 }
 
 export class HomeStandin {
@@ -318,7 +329,7 @@ export class HomeStandin {
     this.table = new THREE.Mesh(tableTop(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })); this.table.receiveShadow = true; scene.add(this.table);
     this.legs = new THREE.Mesh(new THREE.BufferGeometry(), mats().plain); this.legs.castShadow = true; scene.add(this.legs);
   }
-  detail(far) { this.far = far; for (const g of this.gardens.values()) g.lobes.geometry = far ? LOBE.far : LOBE.near; }
+  detail(far) { this.far = far; for (const g of this.gardens.values()) g.detail(far); }
   
   update(colony) {
     const { home } = colony;
@@ -341,7 +352,16 @@ export class HomeStandin {
     this.soon = 1;
   }
   
-  unshade(p) { for (const m of this.modules.values()) for (const g of m.sway) { const on = !p || Math.hypot(g.position.x - p.x, g.position.z - p.z) > 9; for (const o of g.children) o.castShadow = on; } }
+  thinWhole(lens, may, dt) {
+    const c = CLEAR.at.value, v = this.v ??= new THREE.Vector3(), far = Math.hypot(lens.x - c.x, lens.y - c.y, lens.z - c.z) || 1;
+    for (const m of this.modules.values()) for (const p of m.grown) {
+      if (!may && !p.whole.value) continue;
+      p.g.updateMatrixWorld(); v.setFromMatrixPosition(p.g.matrixWorld);
+      const k = clamp(((v.x - c.x) * (lens.x - c.x) + (v.y - c.y) * (lens.y - c.y) + (v.z - c.z) * (lens.z - c.z)) / far / far, 0, 1); 
+      const near = may && (!p.wide || Math.hypot(v.x - c.x - (lens.x - c.x) * k, v.y - c.y - (lens.y - c.y) * k, v.z - c.z - (lens.z - c.z) * k) < p.wide + coneFor(p));
+      fade(p, near && p.marks.some((q) => inCone(v.copy(q).applyMatrix4(p.g.matrixWorld), lens, c, coneFor(p))), dt);
+    }
+  }
   arrive(dt) { 
     for (const m of this.modules.values()) if (m.t < 1 || m.group.position.lengthSq()) { m.t = Math.min(1, m.t + dt / 1.1); const f = (1 - m.t) ** 3; m.group.position.copy(m.from).multiplyScalar(f); }
   }
@@ -349,46 +369,10 @@ export class HomeStandin {
 
   grow(fills, pale) {
     for (const r of this.home.rooms) {
-      const fill = fills[r.id] ?? 0;
-      if (!(fill > 0)) continue;
-      let g = this.gardens.get(r.id);
-      if (!g) {
-        const m = moundOf(r), geo = new THREE.PlaneGeometry(m.hw * 2, m.hz * 2, 56, 56).rotateX(-Math.PI / 2);
-        geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3));
-        g = { r, mesh: new THREE.Mesh(geo, mats().garden), lobes: new THREE.InstancedMesh(this.far ? LOBE.far : LOBE.near, mats().lobe, LOBES), key: '' };
-        g.lobes.receiveShadow = true; 
-        this.scene.add(g.lobes);
-        g.mesh.position.set(m.x, r.y, 0); g.mesh.castShadow = g.mesh.receiveShadow = true; this.scene.add(g.mesh); this.gardens.set(r.id, g);
-      }
-      const key = `${fill.toFixed(2)}|${pale.toFixed(1)}`;
-      if (key === g.key) continue;
-      g.key = key;
-      const p = g.mesh.geometry.attributes.position, c = g.mesh.geometry.attributes.color, out = new THREE.Color(), cx = g.mesh.position.x;
-      const cream = ink('#fff3d6').lerp(ink('#cfc6b4'), pale), pit = ink('#9a8150').lerp(ink('#8d8474'), pale), green = ink('#8fbf4f').lerp(ink('#a79f72'), pale);
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i) + cx, z = p.getZ(i), h = gardenAt(r, x, z, fill), fluff = noise(x * 6, z * 6); 
-        p.setY(i, h > 0.05 ? h * 0.72 - 0.1 : -0.3);
-        out.copy(pit).multiplyScalar(0.7 + fluff * 0.3);
-        c.setXYZ(i, out.r, out.g, out.b);
-      }
-      p.needsUpdate = c.needsUpdate = true; g.mesh.geometry.computeVertexNormals(); g.mesh.geometry.computeBoundingSphere();
-      this.lobe(g, fill, cream, green);
+      if (!(fills[r.id] > 0)) continue;
+      if (!this.gardens.has(r.id)) this.gardens.set(r.id, new Garden(this.scene, r, this.far));
+      this.gardens.get(r.id).grow(fills[r.id], pale);
     }
-  }
-  
-  lobe({ r, lobes }, fill, cream, green) {
-    const m = moundOf(r), M = new THREE.Matrix4(), out = new THREE.Color();
-    let n = 0;
-    for (let i = 0; i < LOBES; i++) {
-      const u = ((i * 0.7548777) % 1) * 2 - 1, v = ((i * 0.5698403) % 1) * 2 - 1, x = m.x + u * m.hw, skirt = i % 3 === 0, z = skirt ? Math.sign(v) * m.hz * 0.95 : v * m.hz * 0.97; 
-      const h = gardenAt(r, x, z, fill) * (skirt ? hash(i, 6) : 1); 
-      const size = h > 0.12 || (skirt && h > 0) ? (0.34 + hash(i, r.x) * 0.3) * Math.min(1, 0.5 + h * 0.4) : 0;
-      if (!size) continue;
-      M.makeScale(size, size * 0.9, size).setPosition(x, r.y + h - size * 0.78, z); lobes.setMatrixAt(n, M);
-      out.copy(cream).multiplyScalar(0.8 + hash(i, 4) * 0.22).lerp(green, h > 1 && hash(i, 9) > 0.86 ? 0.7 : 0);
-      lobes.setColorAt(n++, out);
-    }
-    lobes.count = n; send(lobes); lobes.computeBoundingSphere();
   }
   
   nursery(brood, stages, fills, t, still) {

@@ -1,7 +1,11 @@
 {
  "file": "boltFleshA_01.m4a",
  "sha256": "f9b3f8e42b3cdd09f6e6f77a25b64fbf85cf96185bb928af59a93cbaac63a9e3",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "three close peaks in the first 60 ms, broad, low end strong, gone by 100 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.23,

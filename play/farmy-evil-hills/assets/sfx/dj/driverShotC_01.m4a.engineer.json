@@ -1,7 +1,11 @@
 {
  "file": "driverShotC_01.m4a",
  "sha256": "3920c351f5e8e51844b64e364d4896531ccfaa65fa2b821e090232362e0f42d9",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "shortest piston block, the longest air tail, from 100 to 320 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.42,

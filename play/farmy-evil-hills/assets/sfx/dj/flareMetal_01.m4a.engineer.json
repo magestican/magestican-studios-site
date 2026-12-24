@@ -1,7 +1,11 @@
 {
  "file": "flareMetal_01.m4a",
  "sha256": "78f9a808a451e2e0797bac571528ebe686041aa08f0330133e7af8f8aa62ca98",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "hit with plate lines at 300 and 600 Hz, a bounce at 240, sparks until 650 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.8,

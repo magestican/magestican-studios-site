@@ -1,7 +1,11 @@
 {
  "file": "boltMetalC_01.m4a",
  "sha256": "50b0f8c9adfcbdeeac6117a7292404402bd8c8eea25dee68ae0f0d490d7f9d10",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "hit of 50 ms with the lowest line at 400 Hz, one soft bounce at 148 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.32,

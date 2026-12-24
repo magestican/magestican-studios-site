@@ -21,9 +21,14 @@ import * as THREE from 'three';
 import { stationKit, RECIPES } from '../../../../web-engine/horror/tools/stationMaterials.mjs';
 import { paintMaterial } from '../../../../web-engine/ps1/materials.mjs';
 import { bindSheet, texturedMaterial } from './textures.js';
+import { readyGeometry, boxGeo, cylGeo, quadGeo } from './geo.js';
+import { ROOM_KIT } from './roomKit.js';
+import { PLANT_KIT } from './plantKit.js';
 import { pillarShaft } from '../../../../web-engine/horror/arenaPillar.js';
 import { boulderShape, boulderStrap, stoneSheet } from '../../../../web-engine/horror/arenaBoulder.js';
 import { lockerPaint, tintSheet, steelShade, LOCKER_DOOR } from '../../../../web-engine/horror/steelLook.js';
+
+export { readyGeometry, boxGeo, cylGeo, quadGeo };
 
 const KITS = new Map();
 
@@ -75,45 +80,6 @@ export function kitTextureCount(kit) { return Object.keys(kit.tex).length + (kit
 
 
 
-
-export function readyGeometry(geo, colour = null) {
-  const n = geo.attributes.position.count;
-  const col = new Float32Array(n * 3);
-  if (colour === null) col.fill(1);
-  else {
-    const c = new THREE.Color(colour);
-    for (let i = 0; i < n; i += 1) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-  }
-  geo.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
-  if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2));
-  if (!geo.attributes.normal) geo.computeVertexNormals();
-  return geo;
-}
-
-
-export function boxGeo(w, h, d, tile = 1) {
-  const g = new THREE.BoxGeometry(w, h, d).toNonIndexed();
-  const uv = g.attributes.uv;
-  
-  const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
-  for (let f = 0; f < 6; f += 1) {
-    const [fw, fh] = dims[f];
-    for (let k = 0; k < 6; k += 1) {
-      const i = f * 6 + k;
-      uv.setXY(i, uv.getX(i) * (fw / tile), uv.getY(i) * (fh / tile));
-    }
-  }
-  return readyGeometry(g);
-}
-
-
-export function cylGeo(rTop, rBot, h, segs = 8, tile = 1, { open = false } = {}) {
-  const g = new THREE.CylinderGeometry(rTop, rBot, h, segs, 1, open).toNonIndexed();
-  const uv = g.attributes.uv;
-  const circ = Math.PI * (rTop + rBot);
-  for (let i = 0; i < uv.count; i += 1) uv.setXY(i, uv.getX(i) * (circ / tile), uv.getY(i) * (h / tile));
-  return readyGeometry(g);
-}
 
 
 
@@ -188,16 +154,6 @@ export function hangCable(cable, top, foot) {
   cable.scale.y = Math.max(0.01, top - foot);
 }
 
-
-export function quadGeo(w, h, tile = 1, { stretch = false } = {}) {
-  const g = new THREE.PlaneGeometry(w, h).toNonIndexed();
-  if (!stretch) {
-    const uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i += 1) uv.setXY(i, uv.getX(i) * (w / tile), uv.getY(i) * (h / tile));
-  }
-  return readyGeometry(g);
-}
-
 const mesh = (geo, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); return m; };
 
 
@@ -219,23 +175,6 @@ const wallBehind = (spec) => spec.back ?? (spec.r || 0.4) + 0.06;
 
 
 
-
-
-
-const SIMPLE = {
-  strawBale: ['straw', 0.95, 0.5, 0.5, 0.6],
-  feedSack: ['hessian', 0.55, 0.7, 0.4, 0.5],
-  chickenCrate: ['wood', 0.7, 0.6, 0.5, 0.5],
-  offalBin: ['steel', 0.7, 0.8, 0.6, 0.7],
-  sandbag: ['hessian', 0.7, 0.5, 0.5, 0.5],
-  bodyBag: ['vinyl', 1.8, 0.3, 0.6, 0.6],
-  filingCabinet: ['steel', 0.5, 1.5, 0.6, 0.7],
-  medCabinet: ['steel', 0.6, 1.6, 0.4, 0.7],
-  sink: ['steel', 0.6, 0.9, 0.5, 0.7],
-  switchboard: ['steel', 0.4, 1.8, 0.24, 0.6],
-  scaldTank: ['steel', 1.0, 1.3, 1.0, 0.8],
-  fuelDrum: null,   
-};
 
 const BUILDERS = {
   barrel(k, spec) {
@@ -339,21 +278,6 @@ const BUILDERS = {
     }
     g.add(mesh(cylGeo(0.16, 0.12, 0.24, 8, 0.5), k.mat.steel, 0, -0.37, 0));
     g.add(mesh(cylGeo(0.165, 0.165, 0.03, 8, 0.3), k.mat.rust, 0, -0.26, 0));
-    return g;
-  },
-  hangingCarcass(k) {
-    const g = BUILDERS.meatHook(k);
-    const body = mesh(boxGeo(0.5, 1.5, 0.32, 0.5), k.mat.hide, 0, -1.82, 0);
-    body.rotation.z = 0.06;
-    g.add(body);
-    return g;
-  },
-  conveyorSection(k, spec) {
-    const len = spec.len || 2.4; const h = spec.h || 0.9;
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(len, 0.18, 0.7, 0.6), k.mat.rubber, 0, h - 0.09, 0));
-    g.add(mesh(boxGeo(len, 0.1, 0.78, 0.6), k.mat.steel, 0, h - 0.23, 0));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(boxGeo(0.07, h - 0.28, 0.07, 0.3), k.mat.steel, sx * (len / 2 - 0.15), (h - 0.28) / 2, sz * 0.3));
     return g;
   },
   chute(k, spec) {
@@ -476,13 +400,6 @@ const BUILDERS = {
     for (let i = 0; i < 2; i += 1) { const w = mesh(cylGeo(0.12, 0.12, 0.05, 8, 0.3), k.mat.rubber, -0.47, 0.18 + i * 0.16, (i - 0.5) * 0.8); w.rotation.z = Math.PI / 2; g.add(w); }
     return g;
   },
-  desk(k, spec) {
-    const len = spec.len || 1.4; const h = spec.h || 0.75;
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(len, 0.05, 0.7, 0.6), k.mat.wood, 0, h - 0.025, 0));
-    for (const sx of [-1, 1]) g.add(mesh(boxGeo(0.4, h - 0.05, 0.62, 0.6), k.mat.steel, sx * (len / 2 - 0.22), (h - 0.05) / 2, 0));
-    return g;
-  },
   chair(k) {
     const g = new THREE.Group();
     g.add(mesh(boxGeo(0.44, 0.05, 0.44, 0.5), k.mat.steel, 0, 0.45, 0));
@@ -490,41 +407,11 @@ const BUILDERS = {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(boxGeo(0.04, 0.45, 0.04, 0.3), k.mat.steel, sx * 0.19, 0.225, sz * 0.19));
     return g;
   },
-  noticeBoard(k) {
-    const g = new THREE.Group();
-    const b = mesh(quadGeo(1.2, 0.9, 1.0, { stretch: true }), k.mat.hessian, 0, 1.5, 0.03);
-    g.add(b);
-    g.add(mesh(boxGeo(1.26, 0.04, 0.04, 0.3), k.mat.wood, 0, 1.97, 0.02));
-    g.add(mesh(boxGeo(1.26, 0.04, 0.04, 0.3), k.mat.wood, 0, 1.03, 0.02));
-    return g;
-  },
   canteenTable(k, spec) {
     const len = spec.len || 1.6; const h = spec.h || 0.75;
     const g = new THREE.Group();
     g.add(mesh(boxGeo(len, 0.05, 0.8, 0.6), k.mat.wood, 0, h - 0.025, 0));
     for (const sx of [-1, 1]) g.add(mesh(boxGeo(0.06, h - 0.05, 0.7, 0.4), k.mat.steel, sx * (len / 2 - 0.2), (h - 0.05) / 2, 0));
-    return g;
-  },
-  vendingMachine(k) {
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(0.8, 1.9, 0.7, 0.7), k.mat.steel, 0, 0.95, 0));
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.0), new THREE.MeshBasicMaterial({ color: 0x1d2a2a, fog: true }));
-    pane.position.set(-0.1, 1.15, 0.351);
-    g.add(pane);
-    return g;
-  },
-  urn(k) {
-    const g = new THREE.Group();
-    g.add(mesh(cylGeo(0.22, 0.25, 0.6, 8, 0.5), k.mat.steel, 0, 0.3, 0));
-    g.add(mesh(cylGeo(0.05, 0.05, 0.1, 6, 0.3), k.mat.brass, 0, 0.65, 0));
-    return g;
-  },
-  bunk(k, spec) {
-    const len = spec.len || 1.9;
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(len, 0.08, 0.85, 0.6), k.mat.steel, 0, 0.5, 0));
-    g.add(mesh(boxGeo(len - 0.1, 0.16, 0.78, 0.6), k.mat.hessian, 0, 0.62, 0));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(boxGeo(0.05, 0.5, 0.05, 0.3), k.mat.steel, sx * (len / 2 - 0.05), 0.25, sz * 0.4));
     return g;
   },
   ivStand(k) {
@@ -535,35 +422,7 @@ const BUILDERS = {
     g.add(mesh(boxGeo(0.14, 0.24, 0.06, 0.3), k.mat.vinyl, 0.12, 1.54, 0));
     return g;
   },
-  generator(k, spec) {
-    const h = spec.h || 1.4;
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(1.5, h * 0.7, 0.9, 0.7), k.mat.rust, 0, h * 0.35, 0));
-    const drum = mesh(cylGeo(0.3, 0.3, 1.2, 8, 0.5), k.mat.steel, 0, h * 0.7 + 0.28, 0);
-    drum.rotation.z = Math.PI / 2;
-    g.add(drum);
-    g.add(mesh(boxGeo(0.5, 0.4, 0.4, 0.4), k.mat.steel, 0.4, h * 0.7 + 0.2, -0.3));
-    return g;
-  },
-  toolBench(k, spec) {
-    const len = spec.len || 1.6; const h = spec.h || 0.9;
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(len, 0.08, 0.7, 0.6), k.mat.wood, 0, h - 0.04, 0));
-    for (const sx of [-1, 1]) g.add(mesh(boxGeo(0.08, h - 0.08, 0.6, 0.4), k.mat.steel, sx * (len / 2 - 0.1), (h - 0.08) / 2, 0));
-    g.add(mesh(boxGeo(0.5, 0.1, 0.3, 0.4), k.mat.steel, -0.3, h + 0.05, 0));
-    return g;
-  },
-  freezerRack(k, spec) {
-    const len = spec.len || 1.8; const h = spec.h || 2.0;
-    const g = new THREE.Group();
-    for (const y of [0.3, 0.9, 1.5]) g.add(mesh(boxGeo(len, 0.05, 0.6, 0.6), k.mat.steel, 0, y, 0));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(boxGeo(0.05, h, 0.05, 0.3), k.mat.steel, sx * (len / 2 - 0.05), h / 2, sz * 0.28));
-    g.add(mesh(boxGeo(0.5, 0.3, 0.4, 0.4), k.mat.hide, -0.3, 1.07, 0));
-    g.add(mesh(boxGeo(0.4, 0.25, 0.35, 0.4), k.mat.hide, 0.4, 0.44, 0.05));
-    return g;
-  },
 };
-
 
 
 
@@ -578,22 +437,16 @@ export function lockerDoor(k) {
   return g;
 }
 
-export const PROP_NAMES = Object.freeze([...Object.keys(SIMPLE), ...Object.keys(BUILDERS)]);
+
+export const PROP_NAMES = Object.freeze([...Object.keys(ROOM_KIT), ...Object.keys(PLANT_KIT), 'fuelDrum', ...Object.keys(BUILDERS)]);
 
 
 
 
 
 
-export function buildProp(name, spec, kit) {
-  if (BUILDERS[name]) return BUILDERS[name](kit, spec || {});
-  const s = SIMPLE[name];
-  if (s === null) return BUILDERS.barrel(kit, spec || {});
-  if (!s) return BUILDERS.barrel(kit, spec || {});
-  const [material, w0, h0, d0, tile] = s;
-  const w = spec && spec.len ? spec.len : w0;
-  const h = spec && spec.h ? spec.h : h0;
-  const g = new THREE.Group();
-  g.add(mesh(boxGeo(w, h, d0, tile), kit.mat[material], 0, h / 2, 0));
-  return g;
+export function buildProp(name, spec, kit, flat) {
+  const built = ROOM_KIT[name] || PLANT_KIT[name];
+  if (built) return built(kit, spec || {}, flat);
+  return (BUILDERS[name] || BUILDERS.barrel)(kit, spec || {});   
 }

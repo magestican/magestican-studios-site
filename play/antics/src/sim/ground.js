@@ -222,6 +222,7 @@ export const ON_LEAF = 8;
 const CLIMB = 0.6; 
 const BODY = 1.9; 
 const LOW = 0.7; 
+const NARROW = 1.25; 
 export const FOOT = { x: 0.7, y: 0.53 }; 
 
 export const leafHeight = (l) => 0.6 + 1.7 * LEAVES[l.kind].size * (l.left / LEAVES[l.kind].pieces);
@@ -229,6 +230,10 @@ export const leafHeight = (l) => 0.6 + 1.7 * LEAVES[l.kind].size * (l.left / LEA
 
 const SCRAP = 1.6;
 export const isScrap = (l) => leafHeight(l) < SCRAP;
+
+
+const levelWith = (c, a, l, n, turn) => leafHeight(l) - n * BODY < NARROW
+  && c.ants.filter((o) => o.leaf === l.id && o.side !== a.side && o.state !== 'down').sort((p, q) => p.turn - q.turn)[n]?.turn < turn;
 
 
 function before(c, a, l, side) {
@@ -257,7 +262,7 @@ function queue(c, a, l, dt, speed) {
   const { side } = a.place, n = before(c, a, l, side), p = placeAt(l, side, n);
   if (!steer(c, a, clamp(p.x, c.home.x0 + 1.4, c.home.x1 - 1.4), p.y, speed, dt)) return;
   const up = leafHeight(l), on = n ? 0 : c.ants.reduce((m, o) => m + (o.leaf === l.id && (isScrap(l) || o.side === side) && o.state !== 'down'), 0);
-  if (!n && (!on || up - on * BODY >= LOW)) Object.assign(a, { state: 'climb', leaf: l.id, side, k: 0, face: 1, low: isScrap(l), turn: c.nextId++, place: null, been: l.id });
+  if (!n && (!on || (up - on * BODY >= LOW && !levelWith(c, { side }, l, on, Infinity)))) Object.assign(a, { state: 'climb', leaf: l.id, side, k: 0, face: 1, low: isScrap(l), turn: c.nextId++, place: null, been: l.id });
 }
 function onLeaf(c, a, dt, speed) { 
   const l = c.leaves.find((x) => x.id === a.leaf);
@@ -271,9 +276,10 @@ function onLeaf(c, a, dt, speed) {
   if (!l.left) { a.state = 'down'; return; }
   const first = c.ants.reduce((n, o) => n + (o.leaf === l.id && (o.side === a.side || up < SCRAP) && o.state !== 'down' && o.turn < a.turn), 0);
   if (a.state === 'climb') {
-    const upTo = 1 - (first * BODY) / up; 
+    const off = first && (up - first * BODY < LOW || levelWith(c, a, l, first, a.turn)); 
+    const upTo = off ? 0 : 1 - (first * BODY) / up; 
     a.k = upTo >= a.k ? Math.min(upTo, a.k + d) : Math.max(upTo, a.k - d * (2 + 0.4 * first)); 
-    if (first && upTo * up < LOW && a.k <= Math.max(0, upTo)) { Object.assign(a, { state: 'seek', leaf: 0, k: 0, x: l.x + a.side * FOOT.x, y: l.y + a.side * FOOT.y, go: 0.5 }); return; } 
+    if (off && a.k <= 0) { Object.assign(a, { state: 'seek', leaf: 0, k: 0, x: l.x + a.side * FOOT.x, y: l.y + a.side * FOOT.y, go: 0.5 }); return; }
     if (!first && a.k >= 1) { a.state = 'cut'; a.wait = 4 + rand(c) * 3; }
     return;
   }

@@ -28,19 +28,9 @@
 
 
 
+
+
 import { emptyMesh, pushQuadOut } from '../ps1Mesh.mjs';
-
-
-
-
-
-
-
-
-
-
-
-const L = 0.52;
 
 
 
@@ -92,6 +82,9 @@ function tiltedBox(m, c, h, angle) {
 }
 
 
+const BORE_Z = 0.012;
+
+
 
 
 
@@ -101,26 +94,22 @@ function tiltedBox(m, c, h, angle) {
 export function buildBoltDriver() {
   const parts = [
     
-    { name: 'receiver', mesh: box(emptyMesh(), [L * 0.06, 0, 0], [L * 0.30, 0.032, 0.036]) },
+    { name: 'receiver', mesh: box(emptyMesh(), [0.02, 0, 0], [0.17, 0.026, 0.034]) },
     
+    { name: 'nose', mesh: box(emptyMesh(), [0.40, 0, BORE_Z], [0.22, 0.013, 0.014]) },
     
+    { name: 'guard', mesh: box(emptyMesh(), [0.63, 0, BORE_Z], [0.016, 0.024, 0.026]) },
     
-    { name: 'nose', mesh: box(emptyMesh(), [L * 0.46, 0, -0.004], [L * 0.115, 0.017, 0.019]) },
+    { name: 'bottle', mesh: box(emptyMesh(), [0.33, 0, -0.026], [0.13, 0.021, 0.021]) },
     
+    { name: 'magazine', mesh: tiltedBox(emptyMesh(), [0.10, 0, -0.085], [0.028, 0.014, 0.055], 0.2) },
     
-    { name: 'guard', mesh: box(emptyMesh(), [L * 0.575, 0, -0.006], [L * 0.02, 0.030, 0.032]) },
+    { name: 'grip', mesh: tiltedBox(emptyMesh(), [-0.05, 0, -0.078], [0.022, 0.017, 0.050], -0.25) },
     
+    { name: 'trigger', mesh: box(emptyMesh(), [0.0, 0, -0.045], [0.02, 0.010, 0.012]) },
     
-    { name: 'bottle', mesh: box(emptyMesh(), [L * -0.02, 0, 0.052], [L * 0.24, 0.026, 0.026]) },
-    
-    
-    { name: 'magazine', mesh: tiltedBox(emptyMesh(), [L * 0.26, 0, -0.062], [0.052, 0.016, 0.030], -0.38) },
-    
-    
-    { name: 'grip', mesh: tiltedBox(emptyMesh(), [L * -0.10, 0, -0.078], [0.030, 0.022, 0.056], 1.27) },
-    
-    
-    { name: 'trigger', mesh: box(emptyMesh(), [L * -0.03, 0, -0.044], [0.022, 0.012, 0.014]) },
+    { name: 'stock', mesh: tiltedBox(emptyMesh(), [-0.26, 0, -0.022], [0.12, 0.013, 0.018], 0.12) },
+    { name: 'butt', mesh: box(emptyMesh(), [-0.37, 0, -0.045], [0.016, 0.020, 0.058]) },
   ].filter((p) => p.mesh && p.mesh.indices && p.mesh.indices.length);
 
   return { parts, tris: parts.reduce((n, p) => n + p.mesh.tris, 0) };
@@ -128,7 +117,7 @@ export function buildBoltDriver() {
 
 
 export function muzzlePoint() {
-  return [L * 0.595, 0, -0.006];
+  return [0.646, 0, BORE_Z];
 }
 
 

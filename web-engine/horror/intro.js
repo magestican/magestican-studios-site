@@ -60,6 +60,8 @@ export const INTRO = Object.freeze({
 
 export const FEED_THROWS = Object.freeze([0.98, 4.76, 8.7]);
 export const INTRO_ACTING = Object.freeze({ callAt: 1.5, riseAt: 0.35 });
+
+export const callClock = (t) => (t < 2 * INTRO_ACTING.callAt ? (t * t) / (4 * INTRO_ACTING.callAt) : t - INTRO_ACTING.callAt);
 const TITLE_SECONDS = 2.8;
 const at2 = (film) => +(film - TITLE_SECONDS).toFixed(2);   
 
@@ -99,16 +101,17 @@ export const INTRO_SHOTS = Object.freeze([
       { at: 3.9, kind: 'sfx', effect: 'hensAgain', gain: 0.6 },   
       { at: 4.7, kind: 'xander', voxId: 'xi2', dur: 1.41, text: 'Earth looks good from here.' },
       { at: at2(FEED_THROWS[2]), kind: 'sfx', effect: 'feed', gain: 0.45 },
+      { at: 6.05, kind: 'sfx', effect: 'phone', gain: 0.8 },   
     ],
   },
   {
     id: 'call',
     dur: 12.6,
     
-    cam: { from: [3.95, 1.5, 3.5], to: [3.35, 1.5, 3.35], look: [1.4, 1.22, 2.95], fov: 50 },
+    
+    
+    cam: { from: [3.95, 1.5, 3.5], to: [3.35, 1.5, 3.35], look: [1.4, 1.08, 2.95], fov: 50, wide: 43 },   
     cues: [
-      { at: 0.2, kind: 'act', act: 'toRadio' },   
-      { at: 0.2, kind: 'sfx', effect: 'phone', gain: 0.8 },
       { at: 1.05, kind: 'sfx', effect: 'lineOpen', gain: 0.3 },   
       { at: 1.2, kind: 'agency', voxId: 'agency1', dur: 2.91, text: 'Agency dispatch calling Luna-9.' },
       { at: 4.6, kind: 'xander', voxId: 'xi3', dur: 1.21, text: 'It is my day off.' },

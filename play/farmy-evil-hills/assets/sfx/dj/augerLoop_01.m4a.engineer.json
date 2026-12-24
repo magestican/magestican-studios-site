@@ -1,7 +1,11 @@
 {
  "file": "augerLoop_01.m4a",
- "sha256": "82c98e0d69138c601c3f0f171087724d3b8f7fb32c901fbd8b032cd3f159ab9b",
- "looked": null,
+ "sha256": "b48f250f2b1158a74c6c8b491f1a42fa855318bd5899cc9ce22f391c01cab1db",
+ "looked": {
+  "ship": true,
+  "seen": "level for all 3 s, a soft swell eight times a second, motor line at 2.5 kHz and at 100 Hz, grain specks above",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 3.0,

@@ -393,7 +393,10 @@ export const AIM = Object.freeze({
   edge: 1.5,          
   hairH: 1.88,
   at: Object.freeze({ d: 5, w: 0.4 }),   
-  near: 2,            
+  
+  
+  
+  near: 1,            
   beside: 0.5,        
   choose: 0.4,        
   swing: 1.4,         
@@ -1567,14 +1570,29 @@ function swingFor(level, player, want, cfg, state) {
 
 
 
+function aimStand(it, d) {
+  const h = it.w / 2; let back = AIM.dist; let step = AIM.side;
+  for (let i = 0; i < 4; i += 1) {
+    const lean = 1 + (Math.hypot(step, d + back) / (d + back) - 1) * clamp(2 - d, 0, 1);   
+    back = Math.min(AIM.dist, ((AIM.side / lean - AIM.body) * d) / (AIM.body + h));
+    step = clamp((lean * (AIM.body * (d + back) + h * back)) / d, AIM.shoulder, AIM.side);
+  }
+  return { back, step };
+}
+
+
+
+
+
+
 export function aimPlacement(level, player, cfg = DOLLY, state = null, dt = 0) {
   const f = facingOf(player.yaw);
   const r = rightOf(f);
   const rock = lookWeight(player, cfg.look, f);
-  const back = lerp(AIM.dist, LOOK.aimDist, rock);   
-  
   const it = cfg.aimAt || AIM.at; const d = Math.max(AIM.near, it.d);
-  const step = lerp(clamp((AIM.body * (d + back) + (it.w / 2) * back) / d, AIM.shoulder, AIM.side), AIM.shoulder, rock);
+  const stand = aimStand(it, d);
+  const back = lerp(stand.back, LOOK.aimDist, rock);   
+  const step = lerp(stand.step, AIM.shoulder, rock);
   const shoulder = shoulderFor(level, player, r, cfg, state, step, f, back);
   const want = swingFor(level, player, {
     x: player.x - f.x * back + r.x * shoulder,

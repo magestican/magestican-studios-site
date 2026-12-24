@@ -1,7 +1,13 @@
 {
  "file": "augerReload_01.m4a",
- "sha256": "aab459cf75433fe1beab881fa7a4797610e051092f03a946db899ef91fd00555",
- "looked": null,
+ "sha256": "07cddf85af015aa46ff46c845d6a2ca133c4e9b126ff2019679e293793b694ab",
+ "looked": {
+  "ship": true,
+  "seen": "lid click at 0, grain poured from 250 to 1450 ms and thinning to 2000, lid shut at 2250, motor from 2650, clunk at 3225",
+  "defects": [
+   "the grain thins out early and it is silent before the lid (1450 to 2250 ms): stays because a sack runs empty like that and the lid only falls after the last grain"
+  ]
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 3.4,

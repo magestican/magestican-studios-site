@@ -1,7 +1,11 @@
 {
  "file": "augerMetalB_01.m4a",
  "sha256": "0e3522f151de8231a2be6a88c73919991a0f6c958dfa835a60c3fec28ee3b3d3",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "quiet scrape that swells at 20 ms, bright line shorter than in A, low part at 250 Hz",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.15,

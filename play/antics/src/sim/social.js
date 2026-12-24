@@ -30,6 +30,7 @@ function gapTo(c, a, b) {
   return touching(size(c, a), size(c, b), (Math.cos(b.h) * (a.x - b.x) + Math.sin(b.h) * (deep(a) - deep(b))) / d);
 }
 function begin(c, a, kind, more = {}) {
+  for (const o of c.ants) if (o.act?.with === a.id) o.act = null; 
   a.act = { kind, with: 0, t: SPAN[kind], span: SPAN[kind], ...more };
   emit(c, 'act', { kind, id: a.id, with: a.act.with });
 }

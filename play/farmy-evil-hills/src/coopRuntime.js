@@ -42,6 +42,7 @@ import {
 import { createCoopSession, createLoopback } from '../../../web-engine/horror/coopSession.js';
 import { bodyAt, pickTarget, creatureFromCre, shortestAngle } from '../../../web-engine/horror/coopWire.js';
 import { resolveHit, applyDamage, statusOf } from '../../../web-engine/horror/dismemberment.js';
+import { clearShot } from '../../../web-engine/horror/backOff.js';
 import { boltFrame } from '../../../web-engine/horror/shotLine.js';
 import { WEAPONS } from '../../../web-engine/horror/weapons.js';
 import { puppetHears } from './creatures/puppet.js';
@@ -159,7 +160,9 @@ export function createCoopRuntime(ctx) {
       const oz = shot.from[1] ?? shot.from.z;
       
       if (ctx.cutRock && ctx.cutRock({ x: ox, z: oz }, shot.yaw)) return null;
-      const facts = ctx.birds.map(factsOf);
+      
+      const seen = (b) => b.entering || !ctx.deck?.runs || clearShot(ctx.deck, { x: ox, z: oz }, b);
+      const facts = ctx.birds.map((b, i) => { const f = factsOf(b, i); return f.alive && !seen(b) ? { ...f, alive: false } : f; });
       const spec = WEAPONS[shot.wid] || WEAPONS.boltDriver;
       const idx = pickTarget(facts, shot, { range: spec.range ?? 12, halfAngle: 0.35 });
       if (idx < 0) return null;

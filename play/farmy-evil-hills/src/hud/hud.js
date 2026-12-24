@@ -102,7 +102,7 @@ export const hud = {
     
     
     $('count').textContent = countLine(s.deckNo, s.remaining, s.inView);
-    document.body.classList.toggle('keysAside', keysAside(s.deckNo, s.remaining, s.inView));
+    document.body.classList.toggle('keysAside', keysAside(s.deckNo, s.remaining, s.inView, s.aimD));
     $('flash').style.opacity = s.flash ? '0.30' : '0';
 
     

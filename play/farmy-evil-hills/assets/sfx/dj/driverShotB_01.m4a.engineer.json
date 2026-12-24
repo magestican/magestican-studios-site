@@ -1,7 +1,11 @@
 {
  "file": "driverShotB_01.m4a",
  "sha256": "326144fd0b0d1c46b71e1d7d02e06f2e9e6b28fe17b9a9ace976c7c50ca2a9a7",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "piston block of 30 ms with a second knock at 40, shorter air from 90 to 200",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.39,

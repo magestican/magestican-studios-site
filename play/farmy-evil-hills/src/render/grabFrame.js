@@ -48,7 +48,13 @@ export function grabBandOf(prompt, bar, picture) {
 export const KEY = Object.freeze({ floor: 1.45, max: 2.2 });
 
 export const KEY_PALE = Object.freeze({ floor: 0.95, max: 2.2 });
-export const keyFor = (kind) => (kind === 'cow' ? KEY_PALE : KEY);
+
+
+
+
+
+export const KEY_STRAW = Object.freeze({ floor: 1.7, max: 2.2, chroma: 0.25 });
+export const keyFor = (kind) => ({ cow: KEY_PALE, chicken: KEY_STRAW }[kind] || KEY);
 
 
 
@@ -61,6 +67,37 @@ export function keyShare(was, lens, struck, dt) {
   if (lens !== null) return lens;
   const less = Math.max(0, was - dt / KEY_FADE);
   return struck ? Math.max(Math.min(was, KEY_BLOW), less) : less;
+}
+
+
+
+
+export const KEY_AIM = Object.freeze({ most: 0.6, near: 3, far: 8, rise: 3 });   
+
+
+export function aimKey(was, share, d, dt) {
+  if (d === null) return share;
+  const want = KEY_AIM.most * Math.max(0, Math.min(1, (KEY_AIM.far - d) / (KEY_AIM.far - KEY_AIM.near)));
+  return Math.max(share, Math.min(want, was + KEY_AIM.rise * dt));
+}
+
+
+
+
+
+
+export const MATE_SIGHT = Math.cos(0.35);
+export function aimedBy(body, birds) {
+  if (!body || !body.aim) return null;
+  let best = null;
+  for (const b of birds) {
+    if (!b.alive || !b.mesh || !b.mesh.visible) continue;
+    const dx = b.x - body.x; const dz = b.z - body.z; const d = Math.hypot(dx, dz);
+    if (d > KEY_AIM.far || (best && d >= best.d)) continue;
+    if (d > 0.3 && (-Math.sin(body.yaw) * dx + Math.cos(body.yaw) * dz) / d < MATE_SIGHT) continue;
+    best = { b, d };
+  }
+  return best;
 }
 
 
@@ -91,7 +128,8 @@ export function grabKeyLight(out, u, key = KEY) {
   const lum = 0.2126 * out.x + 0.7152 * out.y + 0.0722 * out.z;
   const want = Math.min(key.max, Math.max(lum, key.floor));
   const s = lum > 1e-4 ? want / lum : 0;
-  const lifted = lum > 1e-4 ? [out.x * s, out.y * s, out.z * s] : [want, want, want];
+  const hue = key.chroma ?? 1;
+  const lifted = [out.x, out.y, out.z].map((v) => (lum > 1e-4 ? want + (v * s - want) * hue : want));
   out.x += (lifted[0] - out.x) * k;
   out.y += (lifted[1] - out.y) * k;
   out.z += (lifted[2] - out.z) * k;

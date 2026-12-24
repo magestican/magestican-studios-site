@@ -17,7 +17,9 @@
 import { projectPoint } from '../../../../web-engine/horror/dollyCamera.js';
 
 export const MAP_SIDE = Object.freeze({
-  after: 0.12,    
+  
+  
+  after: 0.8,
   home: 1.2,      
   left: 60, top0: 8,   
   up: 34,         
@@ -57,6 +59,7 @@ export const createMapSide = () => ({ at: 0, left: false, third: false, t: 0, sp
 
 
 
+
 export function stepMapSide(st, spot, bodies, dt, up = false, low = null) {
   if (!st.at && spot) st.spot = spot;
   const q = st.spot;
@@ -71,8 +74,9 @@ export function stepMapSide(st, spot, bodies, dt, up = false, low = null) {
   const to = places.findIndex((p, i) => i !== st.at && !over(p, MAP_SIDE.pad));     
   const go = to >= 0 && (here || to < st.at);
   st.t = go ? st.t + Math.max(0, dt) : 0;
-  if (go && st.t > (here ? MAP_SIDE.after : MAP_SIDE.home)) { st.at = to; st.t = 0; }
-  st.ghost = here && to < 0;
+  const moved = go && st.t > (here ? MAP_SIDE.after : MAP_SIDE.home);
+  if (moved) { st.at = to; st.t = 0; }
+  st.ghost = here && !moved;   
   st.left = st.at === 1; st.third = st.at === 2;
   return st.left;
 }

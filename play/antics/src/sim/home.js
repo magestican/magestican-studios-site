@@ -36,6 +36,17 @@ const JOINTS = {
 };
 export const HOLE = { x: 3.2, r: 1.4 }; 
 
+
+export const holeAt = (mouth) => mouth.hole.x + (mouth.away ? -0.3 : 0.3);
+
+export const inHole = (mouth, x, z) => (Math.abs(x - holeAt(mouth)) / 2.05) ** 3 + (Math.abs(z) / 2.15) ** 3 - 1;
+
+
+export function besideHole(home, x, z) {
+  for (const m of home.mouths) { const f = inHole(m, x, z); if (f < 0) { const c = holeAt(m), k = Math.max(0.001, 1 + f) ** (-1 / 3) ; return [c + (x - c) * k, z * k]; } }
+  return [x, z];
+}
+
 export const mirrored = (col, row) => ((col + row) & 1) !== 0;
 export const roomId = (col, row, k) => `${col}.${row}${k}`;
 export const mouthId = (col) => `mouth${col}`;
@@ -282,14 +293,15 @@ export const linkTo = (home, id, dug) => home.edgesAt(id).find((e) => !e.way && 
 
 
 
+
 export function roots(parts) {
   const out = [];
   for (const { pts, from, to } of parts.tunnels) {
     let run = [];
     for (let i = from; i < to; i++) {
-      const p = pts[i], bare = p.y < -0.6 && openness(p.x - p.nx * 0.45, p.y - p.ny * 0.45, parts) < -0.12;
+      const p = pts[i], bare = p.y < -0.6 && openness(p.x - p.nx * 0.3, p.y - p.ny * 0.3, parts) < -0.02;
       if (bare) run.push(p);
-      if ((!bare || i === to - 1) && run.length) { if (run.length > 1) out.push(run); run = []; }
+      if ((!bare || i === to - 1) && run.length) { if (run.length > 1 && run.some((q) => openness(q.x - q.nx * 0.45, q.y - q.ny * 0.45, parts) < -0.12)) out.push(run); run = []; }
     }
   }
   return out;

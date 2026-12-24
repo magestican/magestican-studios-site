@@ -71,6 +71,12 @@ export const RANGE = Object.freeze({
   contact: 0.95,   
 });
 
+
+
+
+
+export const ARM_M = 2.0;
+
 export const SPEED = Object.freeze({
   stalk: 6.2,      
   strike: 11.5,    
@@ -390,6 +396,13 @@ export function stepChicken(a, dt, dist, opt = {}) {
     case 'strike':
       speed = S.strike;
       canLatch = dist <= R.contact;
+      
+      if (R.arm && !(L && (L.mode === 'crawl' || L.mode === 'drag'))) {
+        const scale = L ? (L.lungeScale ?? L.speedScale ?? 1) : 1;
+        
+        canLatch = dist - S.strike * scale * Math.min(dt, Math.max(0, T.strike - a.t)) <= R.contact;
+        speed = armHold(dist, a.t, dt, { T, R, L, strike: S.strike, scale, mayTake: opt.mayTake !== false });
+      }
       if (n.t >= T.strike) { n.state = 'recover'; n.t = 0; event = 'recover'; }
       break;
 
@@ -480,6 +493,19 @@ export function holdFrame(clip, t) {
   const out = { k: u * u * (3 - 2 * u) };
   clip.fields.forEach((f, j) => { out[f] = from[j] + (to[j] - from[j]) * (at - i); });
   return out;
+}
+
+
+
+
+
+export function armHold(dist, t, dt, { T, R, L, strike, scale, mayTake = true }) {
+  const full = strike * scale;
+  const left = Math.max(0, T.strike - t);
+  if (mayTake && dist - full * left <= R.contact) return strike;
+  const back = 1.1 * (L ? (L.speedScale ?? 1) : 1) * T.windup;
+  const arm = Math.min(R.arm, R.contact + full * T.strike - back - 0.05);
+  return Math.min(strike, Math.max(0, dist - arm) / Math.max(1e-6, dt * (scale || 1)));
 }
 
 
@@ -862,7 +888,7 @@ export const PORKER = Object.freeze({
   
   
   
-  range: { wake: 19, lunge: 2.9, contact: 1.45 },
+  range: { wake: 19, lunge: 2.9, contact: 1.45, arm: ARM_M },
   speed: { stalk: 2.15, strike: 6.4, drift: 0.3 },
 });
 
@@ -892,7 +918,7 @@ export const PORKER = Object.freeze({
 export const COW = Object.freeze({
   species: 'cow',
   timing: { alert: 1.2, windup: 0.70, strike: 0.28, recover: 1.15 },
-  range: { wake: 22, lunge: 3.4, contact: 1.9 },
+  range: { wake: 22, lunge: 3.4, contact: 1.9, arm: ARM_M },
   speed: { stalk: 1.7, strike: 5.0, drift: 0.25 },
   
   

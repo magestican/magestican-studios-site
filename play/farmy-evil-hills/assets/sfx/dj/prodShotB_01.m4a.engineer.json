@@ -1,7 +1,11 @@
 {
  "file": "prodShotB_01.m4a",
  "sha256": "f40f6a3f70cb7ddb93da9decb4a5c0576326c55832e5b45380ef5d5ee6132e0d",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "snap in three bursts to 50 ms, a pause, two sparks, a pause, four weaker ones",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.42,

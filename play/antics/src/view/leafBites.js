@@ -11,7 +11,7 @@ const SHAPE = {
   bramble: (t) => 0.58 * Math.sin(Math.PI * t ** 0.75) ** 0.8,
   rose: (t) => 0.67 * Math.sin(Math.PI * t ** 0.85) ** 0.7,
   oak: (t) => 0.55 * Math.sin(Math.PI * t ** 1.25) ** 0.6,
-  petal: (t) => 0.78 * t ** 0.8 * Math.sqrt(Math.max(0, 1 - ((t - 0.62) / 0.4) ** 2 * (t > 0.62 ? 1 : 0))),
+  petal: (t) => 0.68 * Math.sin(Math.PI * t ** 1.25) ** 0.72,
   mint: (t) => 0.55 * Math.sin(Math.PI * t ** 0.8) ** 0.7,
 };
 export const leafWidth = (kind, t) => (t <= 0 || t >= 1 ? 0 : SHAPE[kind](t));
@@ -22,6 +22,7 @@ export const heightAt = (kind, x) => STALK + (x - BASE) * unitOf(kind);
 export const widthAt = (kind, y) => Math.max(0.07, leafWidth(kind, (y - STALK) / (LONG * unitOf(kind))) * unitOf(kind));
 
 export const bowAt = (x, y) => 0.07 * x * x + 0.013 * y * y;
+export const bowSlope = [0.14, 0.026]; 
 
 
 export function biteSpots(pieces, inside) {

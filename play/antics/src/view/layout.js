@@ -3,10 +3,10 @@
 
 
 
-import { MODULE, moundOf, openness, openPlaces } from '../sim/home.js';
+import { besideHole, holeAt, inHole, MODULE, moundOf, openness, openPlaces } from '../sim/home.js';
 import { leafHeight } from '../sim/colony.js';
 import { FOOT as CLIMB_FROM, isScrap } from '../sim/ground.js';
-import { bowAt, rimAt, STALK, widthAt } from './leafBites.js';
+import { bowAt, bowSlope, heightAt, rimAt, STALK, widthAt } from './leafBites.js';
 
 export { moundOf };
 export const FOV = 0.5;
@@ -23,18 +23,9 @@ const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 
 
+export { holeAt, inHole };
 const heapK = (heap) => 1 - Math.exp(-heap / 9);
 export const heapWidth = (heap) => 4.4 + 2.6 * heapK(heap);
-
-
-export const holeAt = (mouth) => mouth.hole.x + (mouth.away ? -0.3 : 0.3);
-
-export const inHole = (mouth, x, z) => (Math.abs(x - holeAt(mouth)) / 2.05) ** 3 + (Math.abs(z) / 2.15) ** 3 - 1;
-
-function besideHole(home, x, z) {
-  for (const m of home.mouths) { const f = inHole(m, x, z); if (f < 0) { const c = holeAt(m), k = Math.max(0.2, 1 + f) ** (-1 / 3); return [c + (x - c) * k, z * k]; } }
-  return [x, z];
-}
 
 export function groundAt(home, x, z) {
   let h = 0;
@@ -96,7 +87,7 @@ function onRim(a, leaf, tops) {
     const on = smooth(y / 0.9); 
     t[0] = t[0] * on - s * 0.95 * (1 - on); t[1] = t[1] * on + 0.31 * (1 - on); const tn = Math.hypot(t[0], t[1]); t[0] /= tn; t[1] /= tn;
     const hx = Math.abs(out) - 0.9 * t[0] * s, hy = foot - 0.9 * t[1];
-    free = smooth((hx - (hy > STALK ? wide(hy) : 0.3) - 0.1) / 0.4) * smooth((k * top - 0.7) / 0.6);
+    free = smooth((hx - (hy > STALK ? wide(hy) : 0.3) - 0.1) / 0.4) * smooth((k * top - 0.7) / 0.6) * smooth((heightAt(leaf.kind, 0.96) - top) / 0.8); 
     const by = k * top, bx = Math.max(0.1, wide(by) - 0.1 * k), L = Math.hypot(bx, Math.max(0, by - STALK)), rx = bx / L, ry = Math.max(0, by - STALK) / L;
     foot += (by - 0.7 * ry - foot) * free; out += (s * (bx - 0.7 * rx) - out) * free;
     out = s * Math.max(s * out, 0.53 * near * smooth(top - 4)); 
@@ -105,10 +96,12 @@ function onRim(a, leaf, tops) {
   }
   n[0] = s * t[1]; n[1] = -s * t[0];
   
-  const edge = scrap ? 0 : smooth(y / 0.6) * (1 - free), off = bowAt(out, foot) + face * (0.53 - 0.47 * edge - 0.48 * free);
+  const edge = scrap ? 0 : smooth(y / 0.6) * (1 - free), off = bowAt(out, foot) + face * (0.53 - 0.47 * edge - 0.48 * free) + (face > 0 ? 0.06 * free : 0); 
   const uz = face * (free + (1 - free) * Math.sin(0.6 * edge)), flat = Math.sqrt(1 - uz * uz); 
-  n[0] *= flat; n[1] *= flat;
-  return { p: [leaf.x + out * c + off * z, foot, leaf.y - out * z + off * c], f: [t[0] * way * c, t[1] * way, -t[0] * way * z], u: norm([n[0] * c + uz * z, n[1], uz * c - n[0] * z]), edge };
+  
+  const on = scrap ? 0 : edge + free, sx = bowSlope[0] * out * on, sy = bowSlope[1] * foot * on, turned = ([X, Y, Z]) => [X * c + Z * z, Y, -X * z + Z * c];
+  const f = norm([t[0] * way, t[1] * way, (t[0] * sx + t[1] * sy) * way]), side = [n[0], n[1], n[0] * sx + n[1] * sy], up = norm(add(side, f, -dot(side, f))), off3 = norm([-sx, -sy, 1]);
+  return { p: [leaf.x + out * c + off * z, foot, leaf.y - out * z + off * c], f: turned(f), u: turned(norm(up.map((v, i) => v * flat + off3[i] * uz))), edge };
 }
 
 
@@ -215,14 +208,14 @@ export function rideShot(at, size, where, yaw, lens) {
 }
 
 export function overHeap(home, at, size, shot) {
-  const [x, , z] = at.p, y = at.p[1] + 0.6 * Math.max(0.7, size), sx = Math.sin(shot.yaw), sz = Math.cos(shot.yaw);
+  const [x, , z] = at.p, y = at.p[1] + 0.25 * Math.max(0.7, size), sx = Math.sin(shot.yaw), sz = Math.cos(shot.yaw);
   let tilt = shot.tilt;
   for (let d = 0.2; d < 14; d += 0.2) {
     const h = groundAt(home, x + sx * d, z + sz * d);
     if (Math.abs(z + sz * d) > GLASS) break;
     if (h > 0) tilt = Math.max(tilt, Math.atan2(h + 0.1 - y, d));
   }
-  return { ...shot, tilt: Math.min(tilt, TILT_MAX) };
+  return { ...shot, tilt: Math.min(tilt, TILT_MAX), behind: tilt > TILT_MAX };
 }
 
 export function bothShot(shot, a, sizeA, b, sizeB, lens) {

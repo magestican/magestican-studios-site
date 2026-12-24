@@ -2134,7 +2134,9 @@ export function buildFighter(K, opts = {}) {
     j.centre = at;
     
     
-    add1(`${j.part}Ball`, jointBall(add(at, mul(dir, (j.along ?? spec[1]) * j.r)), j.r, {
+    
+    const seat = add(j.shift ? add(at, j.shift) : at, mul(dir, (j.along ?? spec[1]) * j.r));
+    add1(`${j.part}Ball`, jointBall(seat, j.r, {
       ...cfg, ...j.ball, axis: dir,
     }));
   }

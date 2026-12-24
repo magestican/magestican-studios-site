@@ -1,7 +1,11 @@
 {
  "file": "augerFleshA_01.m4a",
  "sha256": "1ebda99ec0077ab685b4b2c5c795d7a64f0b03b0be46885f89a484d36de7c31a",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "the longest chew, two bumps at 15 and 60 ms, body around 1 kHz, gone by 120 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 0.15,

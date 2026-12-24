@@ -38,15 +38,27 @@ function stretch(run, own) {
   for (const p of run) { now = own.includes(p) ? [...now, p] : []; if (now.length > best.length) best = now; }
   return best;
 }
+const SHARED = 0.7; 
 
 export function crossings(runs) {
   const laid = [], out = [];
   for (const run of [...runs].sort((a, b) => b.length - a.length)) {
-    const own = run.filter((p) => laid.every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 0.7));
-    const mine = own.length >= run.length / 2 ? run : own.some((p) => laid.every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 2)) ? stretch(run, own) : []; 
+    const own = run.filter((p) => laid.every((q) => Math.hypot(p.x - q.x, p.y - q.y) > SHARED));
+    const mine = own.length >= run.length / 2 ? run : own.some((p) => laid.every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 0.9)) ? stretch(run, own) : []; 
     if (mine.length < 2) continue;
-    out.push(mine); laid.push(...mine);
+    const kept = mine.map((p) => ({ ...p })); out.push(kept); laid.push(...kept);
   }
+  
+  
+  const by = new Map(); 
+  for (const p of runs.flat()) {
+    let near = null, d = SHARED;
+    for (const run of out) run.forEach((q, i) => { const e = Math.hypot(p.x - q.x, p.y - q.y); if (e < d) { d = e; near = [run, i]; } });
+    if (!near) continue;
+    const q = near[0][near[1]], b = by.get(q) ?? [q.x, q.x, q.y, q.y];
+    by.set(q, [Math.min(b[0], p.x), Math.max(b[1], p.x), Math.min(b[2], p.y), Math.max(b[3], p.y)]);
+  }
+  for (const [q, [x0, x1, y0, y1]] of by) { q.x = (x0 + x1) / 2; q.y = (y0 + y1) / 2; }
   return out;
 }
 
@@ -55,6 +67,7 @@ export function crossings(runs) {
 
 
 const CARRY = [[-2.9, -1.15, 0.26, 0.3], [2.9, 1.15, 0.2, 0.7], [-1.15, -2.9, 0.12, 0.3, [0, 0]], [1.15, 2.9, 0.15, 0.7, [1, 1]], [-3.5, 3.4, 0.07, 0.5, [0, 1]]], FAR = 3;
+const MORE = [0, 5, 2, 4, 1]; 
 const SIDE = [[0, 0.3, -1], [3, 0.7, 1], [1, 0.5, 0]]; 
 
 
@@ -70,8 +83,8 @@ export function strands(run, parts) {
     const lead = into?.map((o, end) => (carry[o].open[end] > FAR ? carry[o] : null)) ?? [], none = { pts: [], open: 0 };
     const leans = [(h(4) - 0.5) * 1.6, (h(6) - 0.5) * 1.6], [start, end] = [head, tail].map((o, e) => {
       if (lead[e]) return none;
-      const own = onward(o, leans[e], Math.floor(h(5 + 2 * e) * 4));
-      return into && own.open > FAR ? onward(o, carry[into[e]].leans[e], Math.floor(h(5 + 2 * e) * 4)) : own; 
+      const own = onward(o, leans[e], MORE[(k + 2 * e) % 5]);
+      return into && own.open > FAR ? onward(o, carry[into[e]].leans[e], MORE[(k + 2 * e) % 5]) : own; 
     }), pre = start.pts, post = end.pts;
     const way = [ 
       ...pre.map((p, i) => ({ ...p, nx: run[0].nx, ny: run[0].ny, d: -STEP * (i + 1), in: (i + 1) / pre.length })).reverse(),

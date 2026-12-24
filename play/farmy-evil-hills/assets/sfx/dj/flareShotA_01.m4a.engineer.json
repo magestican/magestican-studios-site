@@ -1,7 +1,11 @@
 {
  "file": "flareShotA_01.m4a",
  "sha256": "9de7565b35411763a6d7f9c6a8331a96cc72a5906d95b2d642b856e17822b696",
- "looked": null,
+ "looked": {
+  "ship": true,
+  "seen": "pop of 40 ms down to the lowest band, then the burning flight whose highs sink until 1150 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
  "seconds": 1.25,

@@ -17,11 +17,14 @@
 
 
 
+import * as THREE from 'three';
 import { hidesAny, stepAlpha } from '../../../../web-engine/horror/propFade.js';
 
 
 
 export const PASS = Object.freeze({ veil: 40, colour: 41 });
+
+export const MAN_PASS = Object.freeze({ veil: 39.1, colour: 39.2 });
 
 function fadedCopy(m) {
   const c = m.clone();
@@ -33,7 +36,7 @@ function fadedCopy(m) {
 }
 
 
-function veilOf(o, copy) {
+function veilOf(o, copy, order) {
   if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) return null;
   const m = copy.clone();
   if (copy.uniforms) m.uniforms = copy.uniforms;
@@ -42,7 +45,9 @@ function veilOf(o, copy) {
   const v = o.clone(false);
   v.position.set(0, 0, 0); v.quaternion.identity(); v.scale.set(1, 1, 1); v.updateMatrix();
   v.material = m;
-  v.renderOrder = PASS.veil;
+  
+  Object.defineProperty(v, 'geometry', { get: () => o.geometry });
+  v.renderOrder = order;
   v.userData = { veil: true };
   v.raycast = () => {};   
   return v;
@@ -58,12 +63,14 @@ function setAlpha(c, a, alone) {
 
 function partsOf(prop) {
   if (!prop.fadeParts) {
+    const pass = prop.man ? MAN_PASS : PASS;
     prop.fadeParts = [];
     prop.mesh.traverse((o) => {
       
       if (!(o.isMesh || o.isLine) || !o.material || Array.isArray(o.material) || o.userData.veil) return;
+      if (prop.man && o.material.blending === THREE.AdditiveBlending) return;   
       const copy = fadedCopy(o.material);
-      prop.fadeParts.push({ mesh: o, orig: o.material, order: o.renderOrder, copy, veil: veilOf(o, copy) });
+      prop.fadeParts.push({ mesh: o, orig: o.material, order: o.renderOrder, pass, copy, veil: veilOf(o, copy, pass.veil) });
     });
   }
   return prop.fadeParts;
@@ -73,12 +80,11 @@ function partsOf(prop) {
 function wear(q, a) {
   const faded = a < 1;
   q.mesh.material = faded ? q.copy : q.orig;
-  q.mesh.renderOrder = faded ? PASS.colour : q.order;
+  q.mesh.renderOrder = faded ? q.pass.colour : q.order;
   if (faded) setAlpha(q.copy, a, !q.veil);
   if (!q.veil) return;
   if (!faded) { q.veil.removeFromParent(); return; }
   if (q.veil.parent !== q.mesh) q.mesh.add(q.veil);
-  q.veil.geometry = q.mesh.geometry;
   q.veil.visible = a > 0.01;   
 }
 
@@ -97,6 +103,19 @@ export function fadeProps(props, eye, him, dt, skip = null) {
     p.alpha = a;
     for (const q of partsOf(p)) wear(q, a);
   }
+}
+
+
+
+
+
+export const createMan = (mesh) => ({ mesh, circles: [], h: 1.8, man: true });
+
+
+export function manAt(man, at, lying = false) {
+  man.circles = at ? [{ x: at.x, z: at.z, r: 0.3 }] : [];
+  man.h = lying ? 0.5 : 1.8;
+  return man;
 }
 
 

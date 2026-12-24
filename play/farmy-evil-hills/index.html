@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="e6d8d583-20261224T180820Z">
+<meta name="build" content="2e66d461-20261224T221310Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -132,7 +132,7 @@
 
 
   
-  #hint { opacity: .45; transition: opacity 2.5s linear; }
+  #hint { font-size: 11px; opacity: .45; transition: opacity 2.5s linear; }
   body.taught #hint { display: none; }
   body.keysAside:not(.reloadCall) #hint { opacity: 0; transition: opacity .3s linear; }   
   
@@ -559,6 +559,7 @@
   #mapScreen .br1 { left: 0; bottom: 0; border-left: 2px solid var(--ink-dim); border-bottom: 2px solid var(--ink-dim); }
   #mapScreen .br2 { right: 0; bottom: 0; border-right: 2px solid var(--ink-dim); border-bottom: 2px solid var(--ink-dim); }
   
+  #mapScreen { transition: opacity .15s linear; }
   body.mapGhost #mapScreen { opacity: .25; }   
   body.mapUp:not(.coopSplit) #mapScreen { top: 34px; bottom: auto; animation: mapSide .18s ease-out; }
   @keyframes mapSide { from { opacity: 0; } to { opacity: 1; } }
@@ -715,6 +716,24 @@
     background: rgba(3, 10, 9, .72); padding: 3px 10px; border-radius: 3px; box-sizing: border-box;
     display: none; }
   #vox.pa { color: var(--ink-dim); letter-spacing: .16em; }
+
+  
+
+
+  @media (min-width: 1280px) and (min-height: 700px) and (pointer: fine) {
+    body:not(.coopSplit) { --barH: 82px; --figH: 58px; --ctrlTop: 82px; --voxSize: 18px; }
+    
+
+    body:not(.coopSplit):not(.struggling) #lanes { bottom: 10px; }
+    body:not(.coopSplit) #vox { max-width: calc(100vw - 640px); text-wrap: balance; }
+    body:not(.coopSplit) #hint { font-size: 14px; }
+    body:not(.coopSplit) #hint kbd { font-size: 13px; }
+    body:not(.coopSplit) #count { font-size: 14px; }
+    body:not(.coopSplit) .row, body:not(.coopSplit) #wpRange, body:not(.coopSplit) #tapeMini { font-size: 12px; }
+    body:not(.coopSplit) .row .k { width: 20px; }
+    body:not(.coopSplit) .row .t { width: 84px; }
+    body:not(.coopSplit) .row .v { width: 32px; }
+  }
 
 #tapeMini { display: flex; align-items: center; gap: 5px; margin-top: 5px;
     font: 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--ink-dim);
@@ -989,7 +1008,15 @@
     body.coopSplit:not(.struggling) #coopNote { font-size: 13px; letter-spacing: .02em; }
   }
   @media (max-height: 480px) and (min-aspect-ratio: 4/5), (max-width: 700px) and (min-aspect-ratio: 4/5) {
-    body.coopSplit:not(.struggling):not(.introMode) #lanes { left: 10px; right: auto; width: 33vw; }
+    body.coopSplit:not(.struggling):not(.introMode) #lanes { left: 10px; right: auto; width: 33vw;
+      bottom: calc(50% + var(--barH) + 10px); }   
+  }
+  
+
+
+
+  @media (max-height: 480px) and (min-aspect-ratio: 4/5) {
+    body.coopSplit #menuBtn { left: auto; right: 190px; }
   }
   @media (max-aspect-ratio: 4/5) {
     body.coopSplit:not(.struggling):not(.introMode) #lanes { bottom: calc(50% + 5px); left: 256px; right: 190px; }
@@ -1335,7 +1362,7 @@
   
 
   <div class="hud" id="vox"></div>
-  <div class="hud" id="hint" style="display:none;font-size:11px;letter-spacing:.06em;
+  <div class="hud" id="hint" style="display:none;letter-spacing:.06em;
     white-space:nowrap;text-shadow:0 1px 4px #000">
     <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp;&middot;&nbsp;
     <kbd>SHIFT</kbd> run &nbsp;&middot;&nbsp; <b>click</b> fire &nbsp;&middot;&nbsp;
@@ -1636,9 +1663,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=e6d8d583-20261224T180820Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=2e66d461-20261224T221310Z"></script>
 
-<script type="module" src="./src/main.js?v=e6d8d583-20261224T180820Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=e6d8d583-20261224T180820Z"></script>
+<script type="module" src="./src/main.js?v=2e66d461-20261224T221310Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=2e66d461-20261224T221310Z"></script>
 </body>
 </html>
