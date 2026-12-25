@@ -9,6 +9,12 @@ export const legs = () => T;
 
 export const stepOn = (gone, size, edge = 0) => (2 * Math.PI * gone) / ((T.stride + (T.edge.stride - T.stride) * edge) * size);
 
+
+export const OUT = 0.9;
+
+
+export const stoop = (feet) => Math.max(-0.16, Math.min(0.25, (feet[1] + feet[3]) / 4));
+
 const mix = (out, a, b, f) => { for (let i = 0; i < 5; i++) out[i] = a[i] + (b[i] - a[i]) * f; return out; };
 const at = (out, rows, loops, k) => {
   const n = rows.length, u = (loops - Math.floor(loops)) * n, i = Math.floor(u) % n;

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "ed852946-20261225T074132Z",
+ "buildId": "906bef22-20261225T104001Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -100,7 +100,7 @@
    "ageNote": "Frequent and intense horror themes: body horror, dread, jump scares and sustained tension. This is the game the pack is rated for.",
    "order": 2,
    "addedAt": "2026-08-31",
-   "bytes": 14636522
+   "bytes": 14658517
   },
   {
    "id": "farmykart",
@@ -1130,7 +1130,7 @@
    "statsId": "scribble-slurp",
    "title": "Scribble Slurp",
    "tagline": "Everyone paints a secret picture, then the bell rings and the Slurpies drink everyone else's.",
-   "description": "A drawing game for 2 to 12 painters that runs in your browser: everyone paints a secret picture on one big page, then a bell rings and every painter steers a paint-drinking Slurpy over the other pictures. The last picture with some paint left wins. Play against CPU painters or with friends in a room.",
+   "description": "A drawing game for 2 to 12 painters that runs in your browser. You've got one minute to paint a lovely picture on one enormous sheet of paper. Then the bell rings, and everybody else's thirsty teapot tries to drink it. Play against computer painters, or make a room and send your friends the link.",
    "dir": "play/scribble-slurp",
    "path": "play/scribble-slurp/index.html",
    "query": "",
@@ -1163,7 +1163,7 @@
    "statsId": "emberrise",
    "title": "Emberrise",
    "tagline": "Bounce the last ember of the old sun up a falling city and reach the dawn before the Dusk catches you.",
-   "description": "A climbing platformer that runs in your browser: the ember bounces by itself and you steer it up chimneys, bell shafts and a collapsing spire, chaining higher bounces to heat it white while the Dusk rises below. Four climbs, then an endless Night Climb.",
+   "description": "A climbing platformer that runs in your browser. The sun dropped a spark down a chimney, and the sun can't rise without it. You're the spark. Bounce up the chimneys, the bell shafts and a spire that picks tonight to fall down, with the dark rising like water underneath you.",
    "dir": "play/emberrise",
    "path": "play/emberrise/index.html",
    "query": "",
@@ -1196,7 +1196,7 @@
    "statsId": "sparkle-scrub",
    "title": "Sparkle Scrub",
    "tagline": "Rub the mud off a lump with one finger and see what shines underneath.",
-   "description": "A cleaning game for children from three to eight that runs in your browser: rub a muddy lump with one finger until the thing inside shines, then watch it come alive while the little critters from the dirt run off. Four carts, 24 things, no timer and nothing to lose.",
+   "description": "A cleaning game for kids that runs in your browser. A filthy lump rolls onto the table and nobody says what it is. Rub the mud off with one finger and find out: it might be a rocket, a puppy or a dragon egg with somebody in it. For children from three to eight. No clock, no points, no way to lose.",
    "dir": "play/sparkle-scrub",
    "path": "play/sparkle-scrub/index.html",
    "query": "",
@@ -1229,7 +1229,7 @@
    "statsId": "antics",
    "title": "Antics",
    "tagline": "Your ant hill: give the ants a leaf and watch them carry it home, piece by piece.",
-   "description": "An ant colony game that runs in your browser: a glass tank of leafcutter ants that live by themselves. Drag a leaf onto the sand and a parade carries it down to their garden. Tap any ant to ride beside her, while Dr. Twig says one short true thing about what you see.",
+   "description": "An ant colony game that runs in your browser. Put a leaf on the sand: one ant finds it, runs home to tell her sisters, and up they come to cut it to pieces and carry it down to the garden. Tap any ant and walk beside her. The colony can't die, even if you forget all about it.",
    "dir": "play/antics",
    "path": "play/antics/index.html",
    "query": "",
@@ -1255,14 +1255,14 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-12-25",
-   "bytes": 13557529
+   "bytes": 13564553
   },
   {
    "id": "mages-story",
    "statsId": "mages-story",
    "title": "Mages Story",
    "tagline": "Climb the Serpent Tower and free the creatures of light, one door at a time.",
-   "description": "A tower climbing fantasy game that runs in your browser. A sleepless traveller with a great key opens eleven doors, and behind each one waits a creature made of small lights. Read what it is about to do, get out of the way and swing. It is still being made, and it has no sound yet.",
+   "description": "A tower climbing fantasy game that runs in your browser. A sleepless man gave his name away for a key, and the key opens a tower with one wish at the top. A creature made of small lights waits behind every door. Step aside, let it miss, then swing. It is still being made, and it has no sound yet.",
    "dir": "play/mages-story",
    "path": "play/mages-story/index.html",
    "query": "",
@@ -1288,7 +1288,7 @@
    "ageNote": null,
    "order": 41,
    "addedAt": "2026-12-25",
-   "bytes": 14335013
+   "bytes": 14337008
   },
   {
    "id": "farmy-five",

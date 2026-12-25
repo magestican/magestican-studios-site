@@ -366,11 +366,20 @@ export function stickBasis(live, state) {
   const fx = Math.sin(state.frame); const fz = Math.cos(state.frame);
   return { fx, fz, rx: -fz, rz: fx };
 }
-function stepFrame(state, cfg, dt, orbit) {
-  if (!cfg.held) { state.frame = null; return; }
+function stepFrame(state, cfg, dt, orbit, passing) {
+  if (!cfg.held) { state.frame = null; state.through = null; return; }
   const live = Math.atan2(state.target.x - state.eye.x, state.target.z - state.eye.z);
   const to = orbit ? Math.atan2(state.dir.x, state.dir.z) : live;
   const was = Number.isFinite(state.frame) ? state.frame : live;
+  
+  
+  if (passing) state.through = { ...cfg.held };
+  const t = state.through;
+  if (t && (passing || (orbit && t.x * cfg.held.x + t.z * cfg.held.z > 0.94 * Math.hypot(t.x, t.z) * Math.hypot(cfg.held.x, cfg.held.z)))) {
+    state.frame = was;
+    return;
+  }
+  state.through = null;
   const off = Math.atan2(Math.sin(to - was), Math.cos(to - was));
   state.frame = !orbit && Math.abs(off) < 0.02 ? live : was + off * (1 - Math.exp(-(orbit ? BACK.settle : BACK.settle * 3) * dt));
 }
@@ -1337,6 +1346,37 @@ export function clampInsideLevel(level, from, eye, pad = DOLLY.eyePad, step = OR
 
 
 
+
+
+
+const DOOR = Object.freeze({ from: 1.7, wide: 0.3, into: 0.7, deep: 1, past: 1.5, turn: 8, off: 2.4 });
+function doorAhead(level, player, past = 0) {
+  const vx = player.vx || 0; const speed = Math.hypot(vx, player.vz || 0);
+  if (speed < 0.3) return null;
+  for (const { door, side } of level.rooms) {
+    const deep = (player.x - door.x) * side;
+    if (deep > past || deep < -DOOR.from || vx * side < DOOR.into * speed) continue;
+    if (Math.abs(player.z - door.z) < door.w / 2 + DOOR.wide) return { x: door.x + side * DOOR.deep, z: door.z, side };
+  }
+  return null;
+}
+
+
+function toTheDoor(level, eye, player) {
+  const cell = cellAt(level, player.x, player.z);
+  if (!cell || cell.kind !== 'room' || cellAt(level, eye.x, eye.z)) return null;
+  const { door, side } = level.rooms[cell.i];
+  if (clampInsideLevel(level, eye, player, 0.1, 0.05).dist > Math.hypot(player.x - eye.x, player.z - eye.z) - 0.1) return null;
+  const facing = Math.abs(eye.z - door.z) < door.w / 2 - 0.3;
+  return { x: door.x + side * (facing ? 0.6 : -DOOR.off), y: eye.y, z: door.z };
+}
+
+
+
+
+
+
+
 export function dollyPlacement(level, player, state = null, cfg = DOLLY) {
   const p = routeProgress(level, player.x, player.z);
   
@@ -1360,10 +1400,12 @@ export function dollyPlacement(level, player, state = null, cfg = DOLLY) {
     const b = routePoint(level, p, cfg.ease);
     return { x: him.x + a.x - b.x, z: him.z + a.z - b.z };
   })();
+  const inside = level.boss ? null : doorAhead(level, player);
   for (;;) {
     c = routePoint(level, s, cfg.ease);
     r = rightOf(routeTangent(level, s, cfg.ease));
-    ex = c.x + r.x * cfg.lateral; ez = c.z + r.z * cfg.lateral;
+    const l = inside ? Math.abs(cfg.lateral) * (r.x * inside.side > 0 ? -1 : 1) : cfg.lateral;   
+    ex = c.x + r.x * l; ez = c.z + r.z * l;
     
     
     if (!cfg.sightStep || s >= p - cfg.sightNear) break;
@@ -1373,7 +1415,7 @@ export function dollyPlacement(level, player, state = null, cfg = DOLLY) {
     
     const seen = (q) => clampInsideLevel(level, { x: ex, z: ez }, q, cfg.sightPad, 0.1).dist
       >= Math.hypot(q.x - ex, q.z - ez) - 0.3;
-    if (seen(him) && seen(ahead)) break;
+    if (seen(him) && seen(ahead) && (!inside || seen(inside))) break;
     s = Math.min(s + cfg.sightStep, p - cfg.sightNear);
   }
   const lead = state ? state.lead : { x: 0, z: 0 };
@@ -1395,6 +1437,12 @@ export function dollyPlacement(level, player, state = null, cfg = DOLLY) {
     mode: 'dolly',
     sightAdvanced,
   };
+}
+
+
+function leftBehind(level, player, eye) {
+  return !!cellAt(level, player.x, player.z) && !cellAt(level, eye.x, eye.z)
+    && clampInsideLevel(level, player, eye, 0.1, 0.05).dist < Math.hypot(eye.x - player.x, eye.z - player.z) - 0.1;
 }
 
 
@@ -1436,6 +1484,9 @@ export function orbitPlacement(level, player, state, cfg = DOLLY, dt = 0) {
     const mid = behindShoulder(0);
     if (mid.c.dist > c.dist + 0.3) ({ s: shoulder, c } = mid);
   }
+  
+  
+  if (leftBehind(level, player, c)) ({ s: shoulder, c } = behindShoulder(0));
   if (c.dist < ORBIT.minDist && state && state.orbitEye
     && eyeInside(level, state.orbitEye.x, state.orbitEye.z, cfg.eyePad)) {
     c = state.orbitEye;
@@ -1982,13 +2033,16 @@ export function cameraFor(level, player, mode, state, dt, opts) {
     z: approach(state.lead.z, vz * k, cfg.rates.lead, dt),
   };
   
+  const passing = !level.boss && !!state.eye && !cellAt(level, state.eye.x, state.eye.z) && !!doorAhead(level, player, DOOR.past);
+  
   
   if (moving && dt > 0) {
     const a0 = Math.atan2(state.dir.z, state.dir.x);
     const a1 = Math.atan2(vz, vx);
     let d = a1 - a0;
     d = Math.atan2(Math.sin(d), Math.cos(d));
-    const a = a0 + d * (1 - Math.exp(-cfg.rates.orbit * (base === 'orbit' ? turnFor(Math.cos(d)) : 1) * dt));
+    const rate = passing ? DOOR.turn : cfg.rates.orbit * (base === 'orbit' ? turnFor(Math.cos(d)) : 1);
+    const a = a0 + d * (1 - Math.exp(-rate * dt));
     state.dir = { x: Math.cos(a), z: Math.sin(a) };
   }
   
@@ -2096,6 +2150,7 @@ export function cameraFor(level, player, mode, state, dt, opts) {
       head = { x: p.x + dir * into.x * 0.6, y: goal.eye.y, z: p.z + dir * into.z * 0.6 };
       if (!ce && cell.kind === 'room') head = alongTheHall(level, state.eye, p, into, cfg) || head;
     }
+    if (base === 'orbit') head = toTheDoor(level, state.eye, player) || head;
     
     
     
@@ -2229,7 +2284,7 @@ export function cameraFor(level, player, mode, state, dt, opts) {
     && aimHidden(level, state.eye, player, at) && !aimHidden(level, aimEye, player, at);
   state.corner = approach(state.corner || 0, behind ? 1 : 0, SWING.rate, dt);
   if (base !== 'fixed') state.target = holdHim(state, player, cfg.aspect, state.hold, state.corner);   
-  if (dt > 0) stepFrame(state, cfg, dt, base === 'orbit');
+  if (dt > 0) stepFrame(state, cfg, dt, base === 'orbit', passing);
   state.mode = goal.mode;
   state.frames += 1;
   return {

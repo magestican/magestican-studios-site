@@ -4,8 +4,8 @@
 
 import * as THREE from 'three';
 import { bowAt, bowSlope, heightAt, leafWidth, STALK, unitOf } from './leafBites.js';
-import { manyShadows, send } from './cost.js';
-import { legs, poseLeg } from './legs.js';
+import { goesAlone, manyShadows, send, thinsAlone } from './cost.js';
+import { legs, OUT, poseLeg } from './legs.js';
 import { antPart, FEELER, KNEE, leafPiece, NECK } from './models.js';
 
 export const STANDIN = true;
@@ -49,11 +49,11 @@ const KEEP = 0.025;
 export class AntPool {
   constructor(scene, max) {
     this.max = max;
-    const skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05 });
-    const bare = skin.clone(); 
+    const paint = () => thinsAlone(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05 })), skin = paint();
+    const bare = paint(); 
     const make = (geo, n, coloured = true) => {
       const m = new THREE.InstancedMesh(geo('near'), coloured ? skin : bare, n);
-      m.near = m.geometry; m.far = geo('far');
+      m.near = m.geometry; m.far = geo('far'); goesAlone(m, [m.near, m.far]);
       manyShadows(m, coloured); m.frustumCulled = false; m.count = 0;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(m);
@@ -63,7 +63,7 @@ export class AntPool {
     this.queen = make(antPart.queen, 1, false);
     this.parts = [this.body, this.head, this.soldier, this.thighs, this.shins, this.feelers, this.queen];
     this.m = new THREE.Matrix4(); this.a = new THREE.Matrix4(); this.b = new THREE.Matrix4(); this.e = new THREE.Euler();
-    this.skull = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.foot = new THREE.Vector3(); this.face = new THREE.Vector3(); this.hip = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.tint = new THREE.Color();
+    this.skull = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.foot = new THREE.Vector3(); this.face = new THREE.Vector3(); this.hip = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.turn = new THREE.Quaternion(); this.tint = new THREE.Color();
   }
   
   detail(far) { for (const m of this.parts) m.geometry = far ? m.far : m.near; }
@@ -75,13 +75,14 @@ export class AntPool {
     const i = this.n;
     if (i >= this.max) return false;
     this.n++;
-    const shade = this.tint.setScalar(o.shade ?? 1);
+    const shade = this.tint.setScalar(o.shade ?? 1), gone = o.gone ?? 0;
+    this.body.gone.array[i] = gone; for (const m of [this.thighs, this.shins]) m.gone.array.fill(gone, i * 6, i * 6 + 6); this.feelers.gone.array.fill(gone, i * 2, i * 2 + 2);
     if (o.queen) { this.queen.setMatrixAt(0, root); this.queens = 1; this.body.setMatrixAt(i, this.m.makeScale(0, 0, 0)); } else this.body.setMatrixAt(i, root);
     this.body.setColorAt(i, shade);
     this.q.setFromEuler(this.e.set(0, o.turn ?? 0, o.nod ?? 0));
     const h = o.head ?? 1;
     const heads = o.soldier ? this.soldier : this.head, at = o.soldier ? this.soldiers++ : this.heads++;
-    heads.setMatrixAt(at, this.skull.multiplyMatrices(root, this.a.compose(NECK, this.q, this.v.set(h, h, h)))); heads.setColorAt(at, shade);
+    heads.setMatrixAt(at, this.skull.multiplyMatrices(root, this.a.compose(NECK, this.q, this.v.set(h, h, h)))); heads.setColorAt(at, shade); heads.gone.array[at] = gone;
     for (const s of [0, 1]) {
       const side = s ? -1 : 1;
       this.a.makeRotationFromEuler(this.e.set(0, -side * (0.42 - 0.3 * (o.narrow ?? 0)), -(o.feel?.[s] ?? 0), 'YXZ')).setPosition(FEELER.x, FEELER.y, FEELER.z * side);
@@ -89,7 +90,8 @@ export class AntPool {
     }
     const T = legs();
     for (let k = 0; k < 6; k++) { 
-      const knee = poseLeg(this.q, k, phase, o), far = T.far[k];
+      const far = T.far[k]; let knee = poseLeg(this.q, k, phase, o);
+      if (o.feet?.some((v) => v)) knee = this.reachFor(k, knee, far, o.feet, o.lift ?? 0, k < 2 ? 1 - (o.reach ?? 0) : 1);
       this.a.makeRotationFromQuaternion(this.q).setPosition(...T.hips[k]).premultiply(root);
       if (o.blade && o.edge > 0.5) this.keepSide(root, k, o.blade, knee, far, o.edge);
       this.thighs.setMatrixAt(i * 6 + k, this.m.copy(this.a).scale(this.v.set(1, 1, far)));
@@ -97,6 +99,19 @@ export class AntPool {
       this.shins.setMatrixAt(i * 6 + k, this.m.multiplyMatrices(this.a, this.b));
     }
     return true;
+  }
+  
+
+  reachFor(k, knee, far, feet, lift, how) {
+    const T = legs(), a = this.hip.set(KNEE.x, KNEE.y, KNEE.z * far), sx = T.foot[0] - KNEE.x, sy = T.foot[1] - KNEE.y, sz = (T.foot[2] - KNEE.z) * far;
+    const foot = (bend, to) => to.set(a.x + sx, a.y + sy * Math.cos(bend) - sz * Math.sin(bend), a.z + sy * Math.sin(bend) + sz * Math.cos(bend));
+    const was = foot(knee, this.foot).applyQuaternion(this.q), x = was.x + T.hips[k][0], n = x > 0 ? 0 : 2, t = (x / OUT) ** 2 * how;
+    const want = this.face.set(was.x + feet[n] * t, was.y + feet[n + 1] * t - lift * how, was.z);
+    
+    const A = a.lengthSq() + sx * sx + sy * sy + sz * sz + 2 * a.x * sx, B = 2 * (a.y * sy + a.z * sz), C = 2 * (a.z * sy - a.y * sz), R = Math.hypot(B, C), at = Math.atan2(C, B);
+    const off = Math.atan2(Math.sin(knee - at), Math.cos(knee - at)), bend = at + Math.sign(off || 1) * Math.acos(Math.max(-1, Math.min(0.995, (want.lengthSq() - A) / R)));
+    this.q.premultiply(this.turn.setFromUnitVectors(foot(bend, this.v).applyQuaternion(this.q).normalize(), want.normalize()));
+    return bend;
   }
   
 
@@ -198,8 +213,8 @@ export function leafMesh(canvas, kind) {
 const STALKS = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
 export const PIECE_TOP = 1.16; 
 export function pieceMesh(scene, max) { 
-  const near = leafPiece('near'), m = new THREE.InstancedMesh(near, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }), max);
-  m.near = near; m.far = leafPiece('far');
+  const near = leafPiece('near'), m = new THREE.InstancedMesh(near, thinsAlone(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 })), max);
+  m.near = near; m.far = leafPiece('far'); goesAlone(m, [m.near, m.far]);
   manyShadows(m); m.frustumCulled = false; m.count = 0;
   scene.add(m);
   return m;

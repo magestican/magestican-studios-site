@@ -142,7 +142,7 @@ export function solid(lines) {
   return out;
 }
 export const BODY = [-1.1, -0.6, -0.1, 0.4, 0.9, 1.4].flatMap((f) => [0.35, 0.75].map((u) => [f, u])); 
-const NEAR = 7, SPARE = 1, MOST_HID = 2; 
+const NEAR = 7, SPARE = 1, MOST_HID = 8, BACK_HID = 6; 
 const dot = (o, p, v) => (o.x - p[0]) * v[0] + (o.y - p[1]) * v[1] + (o.z - p[2]) * v[2];
 
 export function covers(root, her, lens) {
@@ -162,13 +162,18 @@ export const carries = (root, { p, f, u, size: s = 1 }) => root.pts.some((o) => 
 
 
 
-export function going(list, her, lens) {
-  const own = new Map(list.map((o) => [o, covers(o, her, lens)])), stem = (o) => [o, ...o.on.flatMap(stem)], hid = new Set(), stay = new Set();
-  const all = list.map((o) => { const with_ = stem(o); return { o, with_, by: [...new Set(with_.flatMap((q) => own.get(q)))], bears: carries(o, her), gone: with_.some((q) => q.gone > 0) }; })
-    .sort((a, b) => b.bears - a.bears || (a.bears ? a.by.length - b.by.length || a.gone - b.gone : a.gone - b.gone || a.by.length - b.by.length));
-  all.forEach(({ with_, by, bears, gone }, i) => {
-    const more = by.filter((n) => !hid.has(n)).length;
-    if ((bears && !i && by.length <= MOST_HID) || !by.length || (gone ? !more : hid.size + more <= SPARE)) for (const q of with_) { stay.add(q); for (const n of own.get(q)) hid.add(n); }
+
+
+
+export function going(list, her, lens, others = []) {
+  const own = new Map(list.map((o) => [o, covers(o, her, lens)])), stem = (o) => [o, ...o.on.flatMap(stem)], hid = new Set(), stay = new Set(), held = new Set();
+  const all = list.map((o) => { const with_ = stem(o); return { with_, by: [...new Set(with_.flatMap((q) => own.get(q)))], bears: carries(o, her), under: [her, ...others].filter((a) => carries(o, a)), gone: with_.some((q) => q.gone > 0) }; })
+    .sort((a, b) => a.gone - b.gone || b.bears - a.bears || a.by.length - b.by.length);
+  all.forEach(({ with_, by, bears, under, gone }) => {
+    const little = hid.size + by.filter((n) => !hid.has(n)).length <= SPARE;
+    const floor = bears && !held.has(her) && by.length <= (gone ? BACK_HID : MOST_HID); 
+    if (!(floor || (gone ? little && under.some((a) => !held.has(a)) : little || !by.length))) return;
+    for (const a of under) held.add(a); for (const q of with_) { stay.add(q); for (const n of own.get(q)) hid.add(n); }
   });
   return new Set(list.filter((o) => !stay.has(o)));
 }

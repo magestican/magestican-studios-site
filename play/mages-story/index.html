@@ -4,13 +4,13 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Magestican Studios">
   <meta property="og:title" content="Mages Story - a tower climbing fantasy game">
-  <meta property="og:description" content="A sleepless traveller with a great key frees creatures made of light, one door at a time. Free, with no download and no account. Still being made.">
+  <meta property="og:description" content="A sleepless man gave his name away for a key. The key opens a tower with one wish at the top. Free in your browser, and still being made.">
   <meta property="og:url" content="https://magesticanstudios.com/play/mages-story/">
   <meta property="og:image" content="https://magesticanstudios.com/assets/og/mages-story.jpg">
   <meta property="og:image:alt" content="Mages Story gameplay screenshot">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mages Story - a tower climbing fantasy game">
-  <meta name="twitter:description" content="A sleepless traveller with a great key frees creatures made of light, one door at a time. Free, with no download and no account. Still being made.">
+  <meta name="twitter:description" content="A sleepless man gave his name away for a key. The key opens a tower with one wish at the top. Free in your browser, and still being made.">
   <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/mages-story.jpg">
   <style data-immersive-shell>
   html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
@@ -86,7 +86,7 @@ body button:focus-visible::after{content:'';position:absolute;left:12%;right:12%
 <canvas id="c" aria-hidden="true"></canvas>
 <main id="stage"></main>
 <p id="say" class="w" role="status"></p>
-<div id="boot" data-lost="A piece of the tower is missing. Try the door again." data-draw="This browser cannot draw the swarm. Open the tower in another one."><p role="status">The door grinds open</p><button type="button" hidden>Push the door again</button></div>
+<div id="boot" data-lost="A part of the tower did not arrive. Try the door again." data-draw="This browser cannot draw the tower. Open Mages Story in another one."><p role="status">The door is opening</p><button type="button" hidden>Try the door again</button></div>
 <script>
 
 function holds(why, again) {
@@ -95,7 +95,7 @@ function holds(why, again) {
   push.hidden = false; push.focus(); push.onclick = () => { push.hidden = true; line.textContent = was; again(); };
 }
 </script>
-<script type="module" src="screens.js?v=ed852946-20261225T074132Z" onerror="holds('lost', () => location.reload())"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=ed852946-20261225T074132Z"></script>
+<script type="module" src="screens.js?v=906bef22-20261225T104001Z" onerror="holds('lost', () => location.reload())"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=906bef22-20261225T104001Z"></script>
 </body>
 </html>

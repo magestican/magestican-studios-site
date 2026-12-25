@@ -3,7 +3,7 @@
 
 
 
-import { besideHole, holeAt, inHole, MODULE, moundOf, openness, openPlaces } from '../sim/home.js';
+import { along, besideHole, holeAt, inHole, MODULE, moundOf, openness, openPlaces } from '../sim/home.js';
 import { leafHeight } from '../sim/colony.js';
 import { FOOT as CLIMB_FROM, isScrap } from '../sim/ground.js';
 import { bowAt, bowSlope, heightAt, rimAt, STALK, widthAt } from './leafBites.js';
@@ -112,6 +112,17 @@ export function pose(a, see) {
   const flat = smooth((up[1] - 0.75) / 0.2), room = flat && see.home.rooms.find((r) => see.fills[r.id] > 0 && Math.abs(r.x - a.x) < r.hw && Math.abs(r.y - a.y) < 0.8);
   if (!room) return { p: [a.x, a.y, a.z], f: norm(add(f, up, -dot(f, up))), u: up };
   return onSlope([a.x, a.y, a.z], f, up, (x, z) => gardenAt(room, x, z, see.fills[room.id]) * flat);
+}
+
+
+
+export function footing(a, see, { p, f, u }, out, size = 1) {
+  const o = along(a.path, a.s, a.hint), face = o.tx * f[0] + o.ty * f[1], here = a.s + (p[0] - o.x) * o.tx + (p[1] - o.y) * o.ty; 
+  return [1, -1].flatMap((way) => {
+    const s = here + way * Math.sign(face) * out * size; if (s < 0 || s > a.path.len) return [0, 0]; 
+    const q = along(a.path, s, a.hint), d = add(pose({ zone: 'nest', path: a.path, onPath: true, x: q.x, y: q.y, z: p[2], nx: q.nx, ny: q.ny, tx: q.tx, ty: q.ty }, see).p, p, -1);
+    return [dot(d, f) / size - way * out, dot(d, u) / size].map((v) => v * face * face); 
+  });
 }
 
 

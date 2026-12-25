@@ -14,7 +14,11 @@ export function flattenAlong(sun, out = new THREE.Matrix4()) {
 }
 
 
-export function makeIntroShadow(parent, roots) {
+
+export const SOFT = 0.02;
+
+
+export function makeIntroShadow(parent, roots, soft = []) {
   
   const mat = new THREE.MeshBasicMaterial({
     color: 0x05070d, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide, fog: false,
@@ -24,9 +28,11 @@ export function makeIntroShadow(parent, roots) {
   for (const root of roots) {
     root.traverse((o) => {
       if (!o.isMesh || o.material.transparent) return;
-      const m = new THREE.Mesh(o.geometry, mat);
-      m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 1;
-      group.add(m); pairs.push([o, m]);
+      for (const side of soft.includes(o) ? [0, -SOFT, SOFT] : [0]) {
+        const m = new THREE.Mesh(o.geometry, mat);
+        m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 1;
+        group.add(m); pairs.push([o, m, side]);
+      }
     });
   }
   parent.add(group);
@@ -37,10 +43,12 @@ export function makeIntroShadow(parent, roots) {
       if (!sun) return;
       flattenAlong(sun.dir, flat); mat.opacity = sun.shadow; mat.color.setHex(sun.shade);
       for (const root of roots) root.updateMatrixWorld(true);
-      for (const [o, m] of pairs) {
+      const [sx, , sz] = sun.dir; const flatRay = Math.hypot(sx, sz);
+      for (const [o, m, side] of pairs) {
         m.visible = seen(o);
         m.geometry = o.geometry;   
         m.matrix.multiplyMatrices(flat, o.matrixWorld);
+        m.matrix.elements[12] -= (side * sz) / flatRay; m.matrix.elements[14] += (side * sx) / flatRay;
       }
     },
     dispose() { parent.remove(group); mat.dispose(); },   

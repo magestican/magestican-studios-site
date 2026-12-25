@@ -240,9 +240,9 @@ const SCREENS = {
     v.ink(i => { for (let n = 0; n < 700; n++) { const a = I.rand(0, TAU), r = h * Math.random() ** .5; i.dot(Math.cos(a) * r, Math.sin(a) * r, i.tint(r, a * 60, { colors: [WARM, CYAN, VIOLET] }), I.rand(.5, 1.6), I.rand(.2, 1.2) * (1 - r / h), Math.random(), [0, 0]); } }, () => { const t = (v.age - (v.hit ?? -9)) / .7, [x, y] = on(...pick); return { x, y, t: clamp(t * 1.6), alpha: t >= 0 && t < 1 ? 1 - t : 0 }; });
     v.ink(i => i.path(I.arc(0, 0, h * .12), GREY, 1.6, .7, 1, .8, .7), () => { const t = (v.age - (v.dull ?? -9)) / .45, [x, y] = on(...pick); return { x, y, s: .5 + t, alpha: t < 1 ? 1.3 * (1 - t) : 0 }; });      
 
-    const tip = (key, y) => { v.tip?.remove(); v.tip = v.words(say(key), d ? 720 : 195, y, d ? 27 : 20, { room: d ? 520 : 320 }); }, hint = `instruction-${nation}`;
+    const tip = (key, y) => { v.tip?.remove(); v.tip = v.words(say(key), d ? 720 : 195, y, d ? 27 : 20, { room: d ? 1000 : 320 }); }, hint = `instruction-${nation}`;
     
-    if (first || (own && act.life === 3)) { const high = own ? 50 : 0; if (d) v.dark(720, 808 + high, 300, 48, .6); const behind = d && v.under.at(-1); v.learnt = () => { v.tip?.remove(); v.tip2?.remove(); v.under = v.under.filter(u => u !== behind); }; tip(own ? hint : 'instruction-first', d ? (first ? 790 : 808) + high : 176); if (d && first && !finger) v.tip2 = v.words(say('instruction-walk'), 720, 834 + high, 22, { color: '#b9c6e2' }); }
+    if (first || (own && act.life === 3)) { const high = own ? 50 : 0; v.dark(d ? 720 : 195, d ? 808 + high : 190, d ? 500 : 240, d ? 48 : 50, .7); const behind = v.under.at(-1); v.learnt = () => { v.tip?.remove(); v.tip2?.remove(); v.under = v.under.filter(u => u !== behind); }; tip(own ? hint : 'instruction-first', d ? (first ? 790 : 808) + high : 176); if (d && first && !finger) v.tip2 = v.words(say('instruction-walk'), 720, 834 + high, 22, { color: '#b9c6e2' }); }
     v.swing = () => {
       if (him.swing < SWUNG || over) return; const w = act.way(him.x); if (own && w.do === 'strike') him.face = w.x < him.x ? -1 : 1; him.swing = 0;
       if (act.swing(him.x) !== 'hit') { v.dull = v.age; v.fling = false; pick = [him.x + him.face * px(h * .7), feet(him.x) - px(h * .45)]; return; }
@@ -299,12 +299,12 @@ const SCREENS = {
     const pay = () => { if (got >= 0) return; const b = buy(state, sells); if (!b.ok) return tell(T.cur === 'mana' ? 'error-poor' : 'error-poor-coin'); state = b.s; got = v.age; tell('toast-key'); setTimeout(() => { if (!v.gone) leave(); }, moving() ? 1500 : 900); };
     const leave = () => go('hall', doorsLeft(state).indexOf(sells)); let kx, ky, kh; v.back = leave;
     if (d) {
-      v.dark(x, 450, 250, 420, .74); v.letters(say(`name-${tribe}`), x, 82, 44, T.c, { span: 160 }); v.words(say(`message-${tribe}`), x, 150, 27, { room: 370 });
+      v.dark(x, 450, 250, 420, .74); v.letters(say(`name-${tribe}`), x, 82, 44, T.c, { span: 160 }); v.line = v.words(say(`message-${tribe}`), x, 150, 27, { room: 370 });
       [kx, ky, kh] = [X(x), Y(262), 286 * q]; v.ink(i => I.HANG[tribe](i, X(x), Y(236), 330 * q)); const w = T.cur === 'spirit' ? 118 : 74;
       v.ink(i => I.VESSEL[T.cur](i, X(x - w), Y(604), 50, clamp(state[T.cur] / price))); v.words(say(`label-${T.cur}`, state[T.cur]), x - w + 36, 604, 29, { anchor: 'l', color: T.col });
       v.door(sells, x, 790, 138, 'button-buy-key', pay, { size: 27, room: 300 }); v.back = leave; v.constructor.prototype.back.call(v, x, 866, 'button-leave', leave, 20);
     } else {
-      v.dark(195, 664, 300, 210, .84); v.letters(say(`name-${tribe}`), 195, 44, tribe === 'scavengers' ? 28 : 34, T.c, { span: 160 }); v.dark(195, 446, 260, 50, .7); v.words(say(`message-${tribe}`), 195, 432, 22, { room: 340 });
+      v.dark(195, 664, 300, 210, .84); v.letters(say(`name-${tribe}`), 195, 44, tribe === 'scavengers' ? 28 : 34, T.c, { span: 160 }); v.dark(195, 446, 260, 50, .7); v.line = v.words(say(`message-${tribe}`), 195, 432, 22, { room: 340 });
       [kx, ky, kh] = [X(98), Y(536), 176 * q]; v.ink(i => I.HANG[tribe](i, X(98), Y(516), 206 * q));
       v.ink(i => I.VESSEL[T.cur](i, X(222), Y(520), 34, clamp(state[T.cur] / price))); v.words(say(`label-${T.cur}`, state[T.cur]), 250, 520, tribe === 'scavengers' ? 18 : 22, { anchor: 'l', color: T.col, room: 130, lead: 1.1 });
       v.door(sells, 284, 690, 116, 'button-buy-key', pay, { size: 22, room: 150 }); v.constructor.prototype.back.call(v, 195, 808, 'button-leave', leave, 19);
@@ -394,8 +394,9 @@ function go(name, arg) {
   requestAnimationFrame(() => requestAnimationFrame(() => v.el.classList.remove('off'))); return v;
 }
 function cross(to) { ghost = { cam, dream, a: 1, v: came }; cam = to ? { ...to } : null; if (to) { dream = moving() ? Math.min(1, to.dream) : 0; dim = to.dim; } }
-let quiet = 0; function tell(key) { const e = $('say'), s = d ? 28 : 21; e.textContent = say(key); e.style.cssText = `font-size:${Math.max(15, s * k)}px;top:${(d ? SH * .5 : SH * .425) * k}px;max-width:${Math.min(520, SW - 40) * k}px;color:#ffe9b0`; e.classList.add('on'); clearTimeout(quiet); quiet = setTimeout(hush, 3400); }
-function hush() { $('say').classList.remove('on'); }
+let quiet = 0; function tell(key) { const e = $('say'), s = d ? 28 : 21; e.textContent = say(key); e.style.cssText = `font-size:${Math.max(15, s * k)}px;top:${(d ? SH * .5 : SH * .425) * k}px;max-width:${Math.min(520, SW - 40) * k}px;color:#ffe9b0`; hush(); const l = view?.line; if (l) { for (const p of ['left', 'top', 'fontSize', 'lineHeight', 'maxWidth']) e.style[p] = l.style[p]; e.style.margin = 0; l.style.visibility = 'hidden'; } e.classList.add('on'); clearTimeout(quiet); quiet = setTimeout(hush, 3400); }
+
+function hush() { $('say').classList.remove('on'); if (view?.line) view.line.style.visibility = ''; }
 
 
 const glass = () => canvas.getBoundingClientRect();
@@ -456,7 +457,7 @@ function read() {
 
 function listen() {
   let long = 0, from = [0, 0]; const enough = () => clearTimeout(long);
-  addEventListener('pointerdown', e => { enough(); from = [e.clientX, e.clientY]; if (view.name === 'title' && !card) long = setTimeout(() => { if (view.name === 'title' && !card) weigh(); }, 1500); });
+  addEventListener('pointerdown', e => { enough(); from = [e.clientX, e.clientY]; if (view.name === 'title' && !card && !e.target.closest?.('button:not([aria-hidden])')) long = setTimeout(() => { if (view.name === 'title' && !card) weigh(); }, 1500); });
   addEventListener('pointermove', e => { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 24) enough(); }); for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, enough); addEventListener('contextmenu', e => e.preventDefault());
   let t = null; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(resize, 120); });
   document.addEventListener('visibilitychange', () => { last = performance.now(); held.clear(); meter?.hold(); });

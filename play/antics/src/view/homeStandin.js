@@ -404,10 +404,10 @@ export class HomeStandin {
     }
   }
   
-  clearRoots(lens, her, dt) {
+  clearRoots(lens, her, dt, others = []) {
     const near = [];
     if (her) for (const m of this.modules.values()) for (const set of m.sets ?? []) if (set.some((o) => o.line.some((q) => Math.hypot(q.x - her.p[0], q.y - her.p[1]) < 7))) near.push(...set);
-    const go = near.length ? going(near, her, lens) : null;
+    const go = near.length ? going(near, her, lens, others) : null;
     for (const m of this.modules.values()) for (const o of (m.sets ?? []).flat()) { const to = go?.has(o) ? 1 : 0; if (o.gone !== to) { o.gone = to ? Math.min(1, o.gone + dt * 3) : Math.max(0, o.gone - dt * 3); m.shrink(o); } }
   }
   arrive(dt) { 

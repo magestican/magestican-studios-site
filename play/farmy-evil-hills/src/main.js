@@ -3215,7 +3215,7 @@ export async function boot(canvas, hud) {
     
     introHens = makeIntroHens(scene, () => chickenRig(chickenParts, (n) => CCOL[n] ?? 0xb9b07a, CHICKEN_H, creatureMats.chicken || mat), o);
     introActing = makeIntroActing({ him, xander, moon: introRefs.moon, mat });
-    introShadow = makeIntroShadow(introStage, [xRig, introActing.put, ...introHens.roots]);
+    introShadow = makeIntroShadow(introStage, [xRig, introActing.put, ...introHens.roots], [xander]);
     introAt = null;
     window.addEventListener('keydown', introSkipPress);
     window.addEventListener('pointerdown', introTap);
@@ -3623,6 +3623,9 @@ export async function boot(canvas, hud) {
 
     
     
+    
+    
+    xTilt.rotation.set(0, 0, 0); xRig.rotation.x = 0;
     const was = introAt; const cutTo = !was || was.shot !== shotId;
     introAt = { shot: shotId, x: xRig.position.x, z: xRig.position.z };
     if (cutTo && shotId !== 'moonFarm') him.cut();

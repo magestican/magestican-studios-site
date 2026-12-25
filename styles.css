@@ -1068,7 +1068,8 @@ code {
 .offline-progress { display: block; width: 100%; height: 12px; margin-bottom: 12px; }
 .offline-progress[hidden] { display: none; }
 .offline-status { min-height: 1.5em; }
-.offline-pack + .site-footer { border-top: 0; padding-top: 22px; }
+.offline-status:empty { display: none; }
+.offline-pack + .site-footer { border-top: 0; padding-top: 0; }
 @media (max-width: 600px) {
   .offline-main, .offline-remove { width: 100%; }
 }
@@ -1175,13 +1176,14 @@ pre.five-results { min-height: 2em; }
   margin-top: 20px; padding-top: 16px;
   border-top: 1px solid var(--ink-faint);
   font-size: 18px; line-height: 1.5;
-  display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px;
+  
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); column-gap: 16px;
 }
 .site-footer .mg-network a {
-  display: inline-flex; align-items: center; min-height: 48px;
-  text-decoration: underline; text-underline-offset: 2px; white-space: nowrap;
+  display: flex; align-items: center; min-height: 48px;
+  text-decoration: underline; text-underline-offset: 2px;
 }
-.mg-network__dot { opacity: .6; }
+.mg-network__dot { display: none; }
 
 
 .mg-directory__group, main section.mg-directory__group:last-child { margin: 32px 0; }
@@ -1733,7 +1735,9 @@ body:has(.feature) main { padding-top: 0; }
   .about-short p { margin: 0 0 14px; }
 }
 @media (max-width: 599px) {
-  .site-map-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
+  .site-map-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); grid-auto-flow: dense; }
+  
+  .site-map-list li:is([data-sitemap="zelakas"], [data-sitemap="magic-mirror-moves"]) { grid-column: 1 / -1; }
 }
 
 
