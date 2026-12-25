@@ -17,7 +17,7 @@ const TEACH_FRAMES = 3000;
 let taught = 0;
 
 export const hud = {
-  fatal(text) { const b = $('boot'); if (b) { b.style.display = 'flex'; b.innerHTML = `<div style="max-width:46ch">${text}</div>`; } },
+  fatal(text) { const b = $('boot'); if (b) { b.style.display = 'flex'; b.classList.remove('waking'); b.innerHTML = `<div style="max-width:46ch">${text}<button class="menuBtn primary" type="button" style="margin-top:20px" onclick="location.reload()">TRY AGAIN</button></div>`; } },
   lift(toLevel) {
     
     

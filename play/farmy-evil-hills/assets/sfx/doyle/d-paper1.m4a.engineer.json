@@ -1,0 +1,13 @@
+{
+ "file": "d-paper1.m4a",
+ "sha256": "bf736cad79c0dda0973e61268d1ee2c00c6d28838650e68391cfa93b32e7f658",
+ "looked": {
+  "ship": true,
+  "seen": "one sentence without a gap, creaky at the end, over at 1.75 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.95
+}

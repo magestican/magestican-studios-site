@@ -1,0 +1,13 @@
+{
+ "file": "d-shot1.m4a",
+ "sha256": "3fa956bc8eab623cebf97af01bbcb8893e5b6d4d796cd124bbe54ee1c83f45dc",
+ "looked": {
+  "ship": true,
+  "seen": "one sentence to 1.7 s, a pause of 400 ms, then God help me to 3.2 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.37
+}

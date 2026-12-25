@@ -1,0 +1,13 @@
+{
+ "file": "d-shot2.m4a",
+ "sha256": "c44a014978021c0eb12766483674a6d70ce4ce42eb2aa5fe598ab30d75dbe071",
+ "looked": {
+  "ship": true,
+  "seen": "It kicks to 0.7 s, a pause, then the longer sentence ending in ks at 2.95 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.14
+}

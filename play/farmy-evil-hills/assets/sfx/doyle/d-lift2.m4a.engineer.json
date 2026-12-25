@@ -1,0 +1,13 @@
+{
+ "file": "d-lift2.m4a",
+ "sha256": "cc5ef9f50d97c8420cc121d4fc016c41a1736f3e08b99bb10a9e1b2c58f9ca13",
+ "looked": {
+  "ship": true,
+  "seen": "two sentences with a gap from 1.4 to 1.8 s, the last t separate at 3.1 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.32
+}

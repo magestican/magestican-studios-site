@@ -1,0 +1,13 @@
+{
+ "file": "d-see4.m4a",
+ "sha256": "4207a447497f3709bb2fd8cd12d1b60a771cfb72e0fc873feb304f83069b8b52",
+ "looked": {
+  "ship": true,
+  "seen": "one quick sentence, the last word separate at 0.9 s with its t at 1.2 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.43
+}

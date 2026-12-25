@@ -1,0 +1,13 @@
+{
+ "file": "d-kill2.m4a",
+ "sha256": "e3a8acd528ecc70d513870145b54b8fe05ee5fe5507f00cd47c6e83637763541",
+ "looked": {
+  "ship": true,
+  "seen": "one low sentence without a gap, fading from 1.4 s to 1.65 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.83
+}

@@ -3,7 +3,7 @@
 
 
 import * as THREE from 'three';
-import { bowAt, heightAt, leafWidth, unitOf } from './leafBites.js';
+import { bowAt, bowSlope, heightAt, leafWidth, STALK, unitOf } from './leafBites.js';
 import { manyShadows, send } from './cost.js';
 import { legs, poseLeg } from './legs.js';
 import { antPart, FEELER, KNEE, leafPiece, NECK } from './models.js';
@@ -45,6 +45,7 @@ export const rod = (a, b, r0, r1, hex) => {
 
 
 
+const KEEP = 0.025; 
 export class AntPool {
   constructor(scene, max) {
     this.max = max;
@@ -62,7 +63,7 @@ export class AntPool {
     this.queen = make(antPart.queen, 1, false);
     this.parts = [this.body, this.head, this.soldier, this.thighs, this.shins, this.feelers, this.queen];
     this.m = new THREE.Matrix4(); this.a = new THREE.Matrix4(); this.b = new THREE.Matrix4(); this.e = new THREE.Euler();
-    this.skull = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.tint = new THREE.Color();
+    this.skull = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.foot = new THREE.Vector3(); this.face = new THREE.Vector3(); this.hip = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.tint = new THREE.Color();
   }
   
   detail(far) { for (const m of this.parts) m.geometry = far ? m.far : m.near; }
@@ -90,11 +91,29 @@ export class AntPool {
     for (let k = 0; k < 6; k++) { 
       const knee = poseLeg(this.q, k, phase, o), far = T.far[k];
       this.a.makeRotationFromQuaternion(this.q).setPosition(...T.hips[k]).premultiply(root);
+      if (o.blade && o.edge > 0.5) this.keepSide(root, k, o.blade, knee, far, o.edge);
       this.thighs.setMatrixAt(i * 6 + k, this.m.copy(this.a).scale(this.v.set(1, 1, far)));
       this.b.makeRotationX(knee).setPosition(KNEE.x, KNEE.y, KNEE.z * far).scale(this.v);
       this.shins.setMatrixAt(i * 6 + k, this.m.multiplyMatrices(this.a, this.b));
     }
     return true;
+  }
+  
+
+
+  keepSide(root, k, blade, knee, far, edge) {
+    const T = legs(), c = Math.cos(blade.yaw), s = Math.sin(blade.yaw), e = root.elements, sin = Math.sin(knee), cos = Math.cos(knee);
+    const [fx, fy, fz] = T.foot, y = fy - KNEE.y, z = (fz - KNEE.z) * far;
+    const foot = this.foot.set(fx, KNEE.y + y * cos - z * sin, KNEE.z * far + y * sin + z * cos).applyMatrix4(this.a);
+    const dx = foot.x - blade.x, dz = foot.z - blade.z, out = dx * c - dz * s, up = foot.y - blade.y;
+    if (up < STALK) return; 
+    const sx = bowSlope[0] * out, sy = bowSlope[1] * up, n = this.face.set(-sx * c + s, -sy, sx * s + c).normalize();
+    const side = (k % 2 ? -1 : 1) * Math.sign(e[8] * n.x + e[9] * n.y + e[10] * n.z), short = KEEP - (dx * s + dz * c - bowAt(out, up)) * side;
+    if (!(short > 0) || short > 0.3) return;
+    const hip = this.hip.setFromMatrixPosition(this.a), leg = foot.sub(hip), axis = leg.cross(n), arm = axis.length();
+    if (arm < 0.05) return;
+    this.b.makeRotationAxis(axis.divideScalar(arm), (side * short * Math.min(1, (edge - 0.5) * 2.5)) / arm);
+    this.a.setPosition(0, 0, 0).premultiply(this.b).setPosition(hip);
   }
   end() {
     this.body.count = this.n; this.head.count = this.heads; this.soldier.count = this.soldiers; this.thighs.count = this.shins.count = this.n * 6; this.feelers.count = this.n * 2; this.queen.count = this.queens;

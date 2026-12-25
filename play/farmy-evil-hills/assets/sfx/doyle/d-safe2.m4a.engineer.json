@@ -1,0 +1,13 @@
+{
+ "file": "d-safe2.m4a",
+ "sha256": "055667e29b9178c1bef087f9d83776aef0ec46c7047ae89d57522cdc77df444d",
+ "looked": {
+  "ship": true,
+  "seen": "There's my mug to 1 s, a pause, then an arch and falling words to 2.55 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.72
+}

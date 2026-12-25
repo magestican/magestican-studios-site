@@ -1,0 +1,13 @@
+{
+ "file": "d-ammo2.m4a",
+ "sha256": "a16d36e697154933ba100c9d585fd511def3698f6763424f5d08c869e46538da",
+ "looked": {
+  "ship": true,
+  "seen": "one quick sentence, the s of myself at 1.0 s and its f fading to 1.45 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.65
+}

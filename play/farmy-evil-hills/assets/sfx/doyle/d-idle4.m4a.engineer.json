@@ -1,0 +1,13 @@
+{
+ "file": "d-idle4.m4a",
+ "sha256": "3d32bb529dd9dbf3ff83c881463b553552e308b2139b3e685b5d3e52bb6b3189",
+ "looked": {
+  "ship": true,
+  "seen": "three phrases with gaps at 1.4 and 2.75 s: signed, four drums, no label",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.07
+}

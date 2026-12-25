@@ -1,0 +1,13 @@
+{
+ "file": "d-cough2.m4a",
+ "sha256": "5f130bb202613867d8bc437fb4c098ba3bde02713ce680ae701c00e1ca843d4f",
+ "looked": {
+  "ship": true,
+  "seen": "a sentence to 1.1 s, a breath, a pause, then the longer sentence from 1.9 to 3.3 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.57
+}

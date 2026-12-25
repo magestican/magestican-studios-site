@@ -1,0 +1,13 @@
+{
+ "file": "d-see7.m4a",
+ "sha256": "99e83f4adb3ff109ffa0cdc24ada07c7e73a4b21459fd801e2f8793b73ced8e5",
+ "looked": {
+  "ship": true,
+  "seen": "a breath, five words, then twice with its long s to 1.95 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.13
+}

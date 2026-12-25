@@ -1,0 +1,13 @@
+{
+ "file": "d-see5.m4a",
+ "sha256": "82cf5919da487c9db3bad2ed99ccf24df757c6756bf880096d00455215bbfd23",
+ "looked": {
+  "ship": true,
+  "seen": "one sentence, a short stop at 1.45 s before didn't I, ending at 2.1 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.27
+}

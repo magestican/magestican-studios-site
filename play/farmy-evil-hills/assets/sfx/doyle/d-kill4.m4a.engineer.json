@@ -1,0 +1,13 @@
+{
+ "file": "d-kill4.m4a",
+ "sha256": "3bc64d41c0a109dcac624a695db38c46d4f573b32912adefa977ed87782187f8",
+ "looked": {
+  "ship": true,
+  "seen": "one quick sentence starting and ending in hiss, no gap, over at 1.4 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.55
+}

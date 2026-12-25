@@ -1,0 +1,13 @@
+{
+ "file": "d-see2.m4a",
+ "sha256": "61eb8021b1375345dd4dbbbfad9a683f041ce5d76700bc48b216175cb01d9e6b",
+ "looked": {
+  "ship": true,
+  "seen": "one sentence without a gap, falling to the t at 1.8 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.99
+}

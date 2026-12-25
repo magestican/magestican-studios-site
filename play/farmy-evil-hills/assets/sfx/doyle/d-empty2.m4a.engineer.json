@@ -1,0 +1,13 @@
+{
+ "file": "d-empty2.m4a",
+ "sha256": "736e0508486f2a1364f72b2f3ddd548ccc814f3cc5eb3c841a73d034570b3fb7",
+ "looked": {
+  "ship": true,
+  "seen": "one sentence with its last t at 1.2 s, then a faint breath at 1.5 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.83
+}

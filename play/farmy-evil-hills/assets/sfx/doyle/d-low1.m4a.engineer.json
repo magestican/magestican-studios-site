@@ -1,0 +1,13 @@
+{
+ "file": "d-low1.m4a",
+ "sha256": "2cee6316b828329b15be680490dd04e5213dadb052f1a895c583aa73a9e149dc",
+ "looked": {
+  "ship": true,
+  "seen": "one sentence that loses its strength after 1 s and ends at 1.85 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.04
+}

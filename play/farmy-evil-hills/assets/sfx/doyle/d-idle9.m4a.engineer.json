@@ -1,0 +1,13 @@
+{
+ "file": "d-idle9.m4a",
+ "sha256": "3b713ecb05f26a1ee17a346942a28221a311b56f68879e0167bb7adb83cf2941",
+ "looked": {
+  "ship": true,
+  "seen": "a breath, then one run that gets quieter from 1.7 s to its end at 2.4 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.57
+}

@@ -44,7 +44,7 @@
 
 
 import { prelight, flickerSchedule } from '../ps1/prelight.mjs';
-import { insideLevel, runRect } from './level.js';
+import { insideTest, runRect } from './level.js';
 
 export const LIGHT = Object.freeze({
   mount: 0.22,
@@ -304,6 +304,7 @@ const inRectPad = (r, x, z, pad) => x >= r.x0 + pad && x <= r.x1 - pad && z >= r
 export function visibilityFor(plan, { step = 0.25, pad = 0.2, skirt = 0.45 } = {}) {
   const rects = plan.runs.map(runRect);
   const roomRects = [...plan.rooms, ...(plan.halls || [])].map((m) => ({ x0: m.x0, x1: m.x1, z0: m.z0, z1: m.z1 }));
+  const inside = insideTest(plan, pad);
   const loose = -0.03;
   const sameBox = (ax, az, bx, bz) => {
     for (const r of rects) if (inRectPad(r, ax, az, loose) && inRectPad(r, bx, bz, loose)) return true;
@@ -320,7 +321,7 @@ export function visibilityFor(plan, { step = 0.25, pad = 0.2, skirt = 0.45 } = {
       const t = i / n;
       const along = t * d;
       if (along < skirt || d - along < skirt) continue;
-      if (!insideLevel(plan, ax + (bx - ax) * t, az + (bz - az) * t, pad)) return false;
+      if (!inside(ax + (bx - ax) * t, az + (bz - az) * t)) return false;
     }
     return true;
   };

@@ -133,9 +133,23 @@ export function remapMeshUvs(name, mesh, rects, map = XANDER_UV_MAP) {
 
 
 
+const landed = new WeakMap();
+const same = (a, b) => { if (a === b) return true; if (a.length !== b.length) return false; for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false; return true; };
+
+
+
 
 
 
 export function atlasUvs(parts, rects, map = XANDER_UV_MAP) {
-  return parts.map((p) => ({ ...p, mesh: { ...p.mesh, uvs: remapMeshUvs(p.name, p.mesh, rects, map) } }));
+  let known = map === XANDER_UV_MAP ? landed.get(rects) : null;
+  if (!known) { known = new Map(); if (map === XANDER_UV_MAP) landed.set(rects, known); }
+  return parts.map((p) => {
+    let k = known.get(p.name);
+    if (!k || !same(k.uvs, p.mesh.uvs) || !same(k.indices, p.mesh.indices)) {
+      k = { uvs: p.mesh.uvs, indices: p.mesh.indices, out: remapMeshUvs(p.name, p.mesh, rects, map) };
+      known.set(p.name, k);
+    }
+    return { ...p, mesh: { ...p.mesh, uvs: k.out.slice() } };
+  });
 }

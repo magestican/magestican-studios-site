@@ -8,6 +8,7 @@
 
 
 import { audio } from './unlock.js';
+import { DOYLE_LINES } from '../../../../web-engine/horror/barks.js';
 
 
 
@@ -69,6 +70,23 @@ export const voxSheet = (() => {
   let lastId = null;
   let his = null;       
   let theirs = null;    
+  const doyle = new Map();   
+  let doyleAsked = false;
+  let doyleFailed = null;
+
+  
+
+  function loadDoyle() {
+    const ctx = doyleAsked ? null : audio.ensure();
+    if (!ctx) return;
+    doyleAsked = true;
+    for (const { id } of DOYLE_LINES) {
+      fetch(new URL(`../../assets/sfx/doyle/${id}.m4a`, import.meta.url))
+        .then((r) => { if (!r.ok) throw new Error(`${id}.m4a ${r.status}`); return r.arrayBuffer(); })
+        .then((a) => ctx.decodeAudioData(a)).then((buf) => { doyle.set(id, buf); })
+        .catch((e) => { doyleFailed = String(e?.message || e); });
+    }
+  }
 
   async function load() {
     const ctx = audio.ensure();
@@ -93,11 +111,12 @@ export const voxSheet = (() => {
 
   function speak(id, gain = 0.85, seconds = Infinity) {
     const ctx = audio.ensure();
-    if (!ctx || !audio.running || !buffer || !manifest) return 0;
-    const clip = manifest.clips[id];
+    if (!ctx || !audio.running) return 0;
+    const own = doyle.get(id);
+    const clip = own ? { offset: 0, duration: own.duration } : buffer && manifest?.clips[id];
     if (!clip) return 0;
     const src = ctx.createBufferSource();
-    src.buffer = buffer;
+    src.buffer = own || buffer;
     const g = ctx.createGain();
     g.gain.value = gain;
     src.connect(g);
@@ -105,7 +124,7 @@ export const voxSheet = (() => {
     const heard = Math.min(seconds, clip.duration);
     if (heard < clip.duration) g.gain.setTargetAtTime(0, ctx.currentTime + heard - 0.03, 0.01);   
     src.start(ctx.currentTime + 0.01, clip.offset, heard);
-    if (id.startsWith('x_')) his = g.gain; else theirs = g.gain;
+    if (/^(x_|d-)/.test(id)) his = g.gain; else theirs = g.gain;
     played += 1;
     lastId = id;
     return heard;
@@ -125,8 +144,10 @@ export const voxSheet = (() => {
 
   return {
     load,
+    loadDoyle,
     speak,
     hush,
+    get doyle() { return { ready: doyle.size, failure: doyleFailed }; },
     silence,
     get ready() { return !!buffer; },
     get failure() { return failed; },

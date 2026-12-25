@@ -1,0 +1,13 @@
+{
+ "file": "d-hurt2.m4a",
+ "sha256": "f1692a96f718bf55e598204acfaca3272e077b2aea30f01ef8983fe40131c4d9",
+ "looked": {
+  "ship": true,
+  "seen": "one long run to 1.2 s, a gap, then a short run that stops at 2.2 s, as the cut off line should",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.4
+}

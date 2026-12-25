@@ -1,0 +1,13 @@
+{
+ "file": "d-idle3.m4a",
+ "sha256": "a58c53351dce80573b5d1067fa6249d42028ce28082cbc516fd59a3aca1e2c57",
+ "looked": {
+  "ship": true,
+  "seen": "a breath, one steady run to 1.95 s, a gap, then in a nice voice ending in a long s at 3.5 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.72
+}

@@ -1,0 +1,13 @@
+{
+ "file": "d-empty1.m4a",
+ "sha256": "e052570d15fd7520350cb3a0cd19a5dd50bdc833e08fc80065d30c8b4df74e22",
+ "looked": {
+  "ship": true,
+  "seen": "Empty in two blocks to 0.45 s, a pause, then six words ending in the s of is at 2.55 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.77
+}

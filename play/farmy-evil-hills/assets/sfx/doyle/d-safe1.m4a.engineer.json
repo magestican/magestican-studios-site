@@ -1,0 +1,13 @@
+{
+ "file": "d-safe1.m4a",
+ "sha256": "703bd5c63847f6136a76162f93420517b2e409da92a9da537bb2279027122c63",
+ "looked": {
+  "ship": true,
+  "seen": "Door's shut to 0.8 s, a pause, then five quick words to 2.15 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.34
+}

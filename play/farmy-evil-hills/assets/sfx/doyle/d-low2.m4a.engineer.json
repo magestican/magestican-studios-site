@@ -1,0 +1,13 @@
+{
+ "file": "d-low2.m4a",
+ "sha256": "0493595f64e42d26259022cde4e3e2c7eb5727b683b8556f354601dbcd11f520",
+ "looked": {
+  "ship": true,
+  "seen": "Not here Doyle to 0.85 s, breaths in the pause, then the second sentence to 2.6 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.78
+}

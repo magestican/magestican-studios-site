@@ -1,0 +1,13 @@
+{
+ "file": "d-paper2.m4a",
+ "sha256": "826611d64896949ee6ea3476f28794e7babacbf1f28811e2e5d911fe31a7f0ed",
+ "looked": {
+  "ship": true,
+  "seen": "three phrases with gaps at 0.85 and 2.0 s, the last I filed it, then a breath",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.46
+}

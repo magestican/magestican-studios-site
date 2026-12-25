@@ -1,0 +1,13 @@
+{
+ "file": "d-hurt5.m4a",
+ "sha256": "b2a3a73758d8df014fb808fd2ad83bb6263060a4018a56e6d29afa389186d3c0",
+ "looked": {
+  "ship": true,
+  "seen": "Fair enough to 0.8 s, a gap, then four words falling to 2.2 s, two faint ticks in the tail",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.64
+}

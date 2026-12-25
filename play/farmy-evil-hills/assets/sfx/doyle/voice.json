@@ -1,0 +1,264 @@
+{
+ "name": "evil-hills-doyle",
+ "voice": "bm_george",
+ "lang": "en-gb",
+ "speed": 1.0,
+ "engine": "chatterbox-0.1.4 (ref kokoro-v1.0 bm_george, exaggeration 0.5, cfg_weight 0.3, seed 5150, tempo 1.0, ref ref.wav, acted Doyle)",
+ "lines": {
+  "d-shot1": {
+   "file": "d-shot1.m4a",
+   "ms": 3369,
+   "text": "I issued this for fence posts. God help me."
+  },
+  "d-shot2": {
+   "file": "d-shot2.m4a",
+   "ms": 3137,
+   "text": "It kicks. I never told anyone it kicks."
+  },
+  "d-see1": {
+   "file": "d-see1.m4a",
+   "ms": 2300,
+   "text": "Oh no. What did we feed you?"
+  },
+  "d-see2": {
+   "file": "d-see2.m4a",
+   "ms": 1991,
+   "text": "You were half that size when I left."
+  },
+  "d-see3": {
+   "file": "d-see3.m4a",
+   "ms": 3021,
+   "text": "I booked you in. Pen and number."
+  },
+  "d-see4": {
+   "file": "d-see4.m4a",
+   "ms": 1428,
+   "text": "Don't look at me like that."
+  },
+  "d-see5": {
+   "file": "d-see5.m4a",
+   "ms": 2270,
+   "text": "I left that gate on the latch, didn't I?"
+  },
+  "d-see6": {
+   "file": "d-see6.m4a",
+   "ms": 2546,
+   "text": "All right. I've seen you."
+  },
+  "d-see7": {
+   "file": "d-see7.m4a",
+   "ms": 2133,
+   "text": "Here's one I counted twice."
+  },
+  "d-kill1": {
+   "file": "d-kill1.m4a",
+   "ms": 1916,
+   "text": "Sorry. I am, though."
+  },
+  "d-kill2": {
+   "file": "d-kill2.m4a",
+   "ms": 1826,
+   "text": "That was mine to see to."
+  },
+  "d-kill3": {
+   "file": "d-kill3.m4a",
+   "ms": 2862,
+   "text": "I'll write it up. Properly, this time."
+  },
+  "d-kill4": {
+   "file": "d-kill4.m4a",
+   "ms": 1550,
+   "text": "Should've been done weeks ago."
+  },
+  "d-kill5": {
+   "file": "d-kill5.m4a",
+   "ms": 1792,
+   "text": "Rest now. Go on."
+  },
+  "d-hurt1": {
+   "file": "d-hurt1.m4a",
+   "ms": 2772,
+   "text": "Let go. Please, let go -"
+  },
+  "d-hurt2": {
+   "file": "d-hurt2.m4a",
+   "ms": 2398,
+   "text": "It's got hold of me. It's got -"
+  },
+  "d-hurt3": {
+   "file": "d-hurt3.m4a",
+   "ms": 2407,
+   "text": "My foot. It's got my foot -"
+  },
+  "d-hurt7": {
+   "file": "d-hurt7.m4a",
+   "ms": 2328,
+   "text": "I can't - I can't shift it."
+  },
+  "d-hurt8": {
+   "file": "d-hurt8.m4a",
+   "ms": 2426,
+   "text": "I've got its head. I've got -"
+  },
+  "d-hurt4": {
+   "file": "d-hurt4.m4a",
+   "ms": 2061,
+   "text": "I'm up. I'm still up."
+  },
+  "d-hurt5": {
+   "file": "d-hurt5.m4a",
+   "ms": 2638,
+   "text": "Fair enough. I had that coming."
+  },
+  "d-hurt6": {
+   "file": "d-hurt6.m4a",
+   "ms": 1422,
+   "text": "That'll want a stitch."
+  },
+  "d-low1": {
+   "file": "d-low1.m4a",
+   "ms": 2036,
+   "text": "I told them plasters would do."
+  },
+  "d-low2": {
+   "file": "d-low2.m4a",
+   "ms": 2780,
+   "text": "Not here, Doyle. Not on this floor."
+  },
+  "d-low3": {
+   "file": "d-low3.m4a",
+   "ms": 2599,
+   "text": "Bit further. Just a bit further."
+  },
+  "d-ammo1": {
+   "file": "d-ammo1.m4a",
+   "ms": 3140,
+   "text": "The spare crate's in my garage. I know."
+  },
+  "d-ammo2": {
+   "file": "d-ammo2.m4a",
+   "ms": 1647,
+   "text": "I cut this order myself."
+  },
+  "d-ammo3": {
+   "file": "d-ammo3.m4a",
+   "ms": 2908,
+   "text": "There's few left. I packed them, I'd know."
+  },
+  "d-empty1": {
+   "file": "d-empty1.m4a",
+   "ms": 2775,
+   "text": "Empty. That's my stock count, that is."
+  },
+  "d-empty2": {
+   "file": "d-empty2.m4a",
+   "ms": 1828,
+   "text": "That's the last of it."
+  },
+  "d-safe1": {
+   "file": "d-safe1.m4a",
+   "ms": 2343,
+   "text": "Door's shut. I'll check it again."
+  },
+  "d-safe2": {
+   "file": "d-safe2.m4a",
+   "ms": 2719,
+   "text": "There's my mug. Nobody's moved it."
+  },
+  "d-safe3": {
+   "file": "d-safe3.m4a",
+   "ms": 2539,
+   "text": "Sit down. Your hands are going."
+  },
+  "d-safe4": {
+   "file": "d-safe4.m4a",
+   "ms": 2057,
+   "text": "I used to lock this room at six."
+  },
+  "d-lift1": {
+   "file": "d-lift1.m4a",
+   "ms": 2301,
+   "text": "I swore I'd never get back in this."
+  },
+  "d-lift2": {
+   "file": "d-lift2.m4a",
+   "ms": 3319,
+   "text": "Eleven of us rode up. It's rated for eight."
+  },
+  "d-lift3": {
+   "file": "d-lift3.m4a",
+   "ms": 2277,
+   "text": "I didn't look down, last time."
+  },
+  "d-lift4": {
+   "file": "d-lift4.m4a",
+   "ms": 2886,
+   "text": "There was room for him. There was."
+  },
+  "d-idle1": {
+   "file": "d-idle1.m4a",
+   "ms": 3588,
+   "text": "I got as far as the car park, then I turned round."
+  },
+  "d-idle2": {
+   "file": "d-idle2.m4a",
+   "ms": 3410,
+   "text": "There was a leaving cake. I had two slices."
+  },
+  "d-idle3": {
+   "file": "d-idle3.m4a",
+   "ms": 3722,
+   "text": "I read the rotation notice out. In a nice voice."
+  },
+  "d-idle4": {
+   "file": "d-idle4.m4a",
+   "ms": 4073,
+   "text": "I signed for the drums. Four drums, no label."
+  },
+  "d-idle5": {
+   "file": "d-idle5.m4a",
+   "ms": 4160,
+   "text": "I handed my pass in at the lift. Said thank you."
+  },
+  "d-idle6": {
+   "file": "d-idle6.m4a",
+   "ms": 2309,
+   "text": "I had his number. I could've rung."
+  },
+  "d-idle7": {
+   "file": "d-idle7.m4a",
+   "ms": 4029,
+   "text": "They doubled the feed. I just said, which pallet?"
+  },
+  "d-idle8": {
+   "file": "d-idle8.m4a",
+   "ms": 3106,
+   "text": "I keep walking to the stores. My feet do it."
+  },
+  "d-idle9": {
+   "file": "d-idle9.m4a",
+   "ms": 2572,
+   "text": "I told my sister I'd left nothing down here."
+  },
+  "d-paper1": {
+   "file": "d-paper1.m4a",
+   "ms": 1948,
+   "text": "That's my signature at the bottom."
+  },
+  "d-paper2": {
+   "file": "d-paper2.m4a",
+   "ms": 3463,
+   "text": "I filed that one. I didn't read it, I filed it."
+  },
+  "d-cough1": {
+   "file": "d-cough1.m4a",
+   "ms": 2578,
+   "text": "Kh - don't breathe it in. Don't."
+  },
+  "d-cough2": {
+   "file": "d-cough2.m4a",
+   "ms": 3574,
+   "text": "That's the old line. I had a note about that line."
+  }
+ }
+}

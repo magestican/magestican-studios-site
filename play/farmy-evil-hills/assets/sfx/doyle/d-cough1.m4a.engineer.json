@@ -1,0 +1,13 @@
+{
+ "file": "d-cough1.m4a",
+ "sha256": "63aee8c9a2fbdce61cdaa5b9f79e37aced84cf147f6e902ffc16f004f1524499",
+ "looked": {
+  "ship": true,
+  "seen": "a short rough syllable to 0.25 s with a k after it, the warning once to 1.35 s, a pause, Don't with its t at 2.3 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.58
+}

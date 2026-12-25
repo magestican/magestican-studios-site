@@ -141,7 +141,7 @@ export class Tank {
       r.phase += stepOn(Math.min(walked, 0.6), size, r.edge);
       r.root.copy(this.m2);
       const look = this.manner(c, a, r, see, dt);
-      if (!pool.add(this.m2, r.phase, { ...look, moving: r.moving, edge: r.edge, shade: 0.88 + (a.id % 7) * 0.045, soldier: a.caste === 'major', head: a.caste === 'major' ? 1.25 : a.caste === 'minim' ? 0.95 : 1.05 })) continue;
+      if (!pool.add(this.m2, r.phase, { ...look, moving: r.moving, edge: r.edge, blade: this.bladeOf(a), shade: 0.88 + (a.id % 7) * 0.045, soldier: a.caste === 'major', head: a.caste === 'major' ? 1.25 : a.caste === 'minim' ? 0.95 : 1.05 })) continue;
       this.jaws(c, a, r, see, size);
       if (a.carry) {
         const g = LEAVES[a.carry].size * 0.14 + 0.72;
@@ -244,13 +244,16 @@ export class Tank {
     this.m2 = (this.m2 ?? new THREE.Matrix4()).compose(r ? r.p : V3(p), r ? r.q : this.q, this.v.setScalar(size));
   }
 
+  
+  bladeOf(a) { const v = a.leaf && this.leaves.get(a.leaf); return v && v.drop >= 1 ? { x: v.mesh.position.x, y: v.mesh.position.y, z: v.mesh.position.z, yaw: v.yaw } : null; }
+
   drawLeaves(c, dt) {
     const seen = new Set();
     for (const l of c.leaves) {
       seen.add(l.id);
       let v = this.leaves.get(l.id);
       if (!v) {
-        const canvas = paintLeaf(l.kind);
+        const canvas = paintLeaf(l.kind, 512);
         v = { mesh: leafMesh(canvas, l.kind), canvas, ...biteSpots(LEAVES[l.kind].pieces, leafInside(l.kind)), gone: new Set(), tops: null, drop: this.t < 0.2 ? 1 : 0 };
         v.stalk = v.mesh.children[0]; v.whole = { value: 0 }; for (const o of [v.mesh, v.stalk]) seeThrough(o.material, undefined, undefined, v.whole); v.high = heightAt(l.kind, 1); v.kind = l.kind; v.yaw = leafYaw(l); this.scene.add(v.mesh); this.leaves.set(l.id, v);
       }

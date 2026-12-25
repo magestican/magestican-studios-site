@@ -1,0 +1,13 @@
+{
+ "file": "d-low3.m4a",
+ "sha256": "a219fb15169d09adeeecefbc6b9d48658d8e83ef37265a942052f1b6b36164cf",
+ "looked": {
+  "ship": true,
+  "seen": "two soft words, a breath, a pause, then the longer second phrase to 2.4 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.6
+}

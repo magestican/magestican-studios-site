@@ -1,0 +1,13 @@
+{
+ "file": "d-lift1.m4a",
+ "sha256": "2e1cfe4ce7e182a4d0726adacbe096b7db3243e694ecf79ff8d0f84966976c88",
+ "looked": {
+  "ship": true,
+  "seen": "one sentence that starts strong and is a murmur by 1.6 s, ending in a soft s at 2.1 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.3
+}

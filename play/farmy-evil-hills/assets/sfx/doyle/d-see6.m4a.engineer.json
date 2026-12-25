@@ -1,0 +1,13 @@
+{
+ "file": "d-see6.m4a",
+ "sha256": "16bca6628ac652cc062bca44daf0036b8b06466c7d1f3428a0a10a7f3e6fbb9b",
+ "looked": {
+  "ship": true,
+  "seen": "half a second of breath, All right, a pause, then the second sentence to 2.35 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.55
+}

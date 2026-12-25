@@ -110,7 +110,7 @@ import { createStruggle, VERB_FOR, promptFor, keyToken } from '../../../web-engi
 
 
 import {
-  createBarks, speakAs, say, stepBarks, combatSay, currentBark, newDeck, breakOff,
+  createBarks, speakAs, clipOf, say, stepBarks, combatSay, currentBark, newDeck, breakOff,
 } from '../../../web-engine/horror/barks.js';
 import { atHisBack } from '../../../web-engine/horror/aboutFace.js';
 import { aimedAt, boltFrame, hearsShot, outranks } from '../../../web-engine/horror/shotLine.js';
@@ -246,6 +246,9 @@ import { installMenuInput } from './menu/menuInput.js';
 import { installMenuPages } from './menu/menuPages.js';
 import { installPapers, readSpot } from './hud/papers.js';
 import { installOnePress } from './menu/onePress.js';
+import { breath } from './menu/breath.js';
+import { kitFor } from './world/kit.js';
+import { archetypeFor } from '../../../web-engine/horror/archetypes.js';
 
 
 let menuPages = null;
@@ -260,7 +263,7 @@ import { emptyTrigger, wantsReload, hintFor, fireLabel, reloadCall, lockerHint }
 
 
 
-export function boot(canvas, hud) {
+export async function boot(canvas, hud) {   
   let renderer;
   try {
     
@@ -812,6 +815,7 @@ export function boot(canvas, hud) {
   
   
   
+  await breath();   
   const bodyParts = xanderTexturedParts();
   const headBuilt = xanderHeadGeometry();
   const allParts = [...bodyParts, { name: 'head', mesh: headBuilt.mesh }];
@@ -854,6 +858,7 @@ export function boot(canvas, hud) {
   
   
   
+  await breath();   
   const sprintGeo = [];
   for (let i = 0; i < SPRINT_FRAMES; i += 1) sprintGeo.push(bake(walkPose(i / SPRINT_FRAMES, 'sprint')));
   
@@ -890,6 +895,7 @@ export function boot(canvas, hud) {
       talkGeo.push(bake(raiseMix(standPose(0), { ...standPose(0), ...TALK_TO }, i / (TALK_FRAMES - 1))));
     }
   }
+  await breath();   
   const walkAimGeo = [];
   for (let i = 0; i < WALK_FRAMES; i += 1) {
     walkAimGeo.push(bake(aimedGait(
@@ -920,6 +926,7 @@ export function boot(canvas, hud) {
   
   
   
+  await breath();   
   const shuffleGeo = [];
   for (let i = 0; i < SHUFFLE_FRAMES; i += 1) {
     shuffleGeo.push(bake(walkPose(i / SHUFFLE_FRAMES, 'shuffle')));
@@ -973,6 +980,7 @@ export function boot(canvas, hud) {
   const seatGeo = [bake(restPose(false).pose), bake(restPose(true).pose)];
   const seatPitch = [restPose(false).pitch, restPose(true).pitch];
   const seatLift = [restPose(false).lift, restPose(true).lift];
+  await breath();   
   const idleGeo = [];
   for (let i = 0; i < IDLE_FRAMES; i += 1) {
     idleGeo.push(bake(standPose((i / (IDLE_FRAMES - 1)) * (Math.PI / 0.9))));
@@ -2042,7 +2050,11 @@ export function boot(canvas, hud) {
   
   
   coopNet = createCoopRuntime(ctx);
+  await breath();   
+  kitFor(archetypeFor(1), 1);
+  await breath();
   buildWorld(1);
+  await breath();   
   
   ride = parkedOpen();
   syncLiftColliders();
@@ -7572,6 +7584,7 @@ export function boot(canvas, hud) {
       && birds.some((b) => b.alive && b.anim && b.anim.state !== 'dormant'
         && Math.hypot(b.x - player.x, b.z - player.z) < 16);
     if (speakAs(barks, coopNet?.guest ? 'doyle' : 'xander')) voxSheet.hush();   
+    if (coopNet?.guest) voxSheet.loadDoyle();   
     stepBarks(barks, dt, {
       busy: barkSpotted || !!player.struggle || !!player.latchedBy || player.dead || dread.quiet,
     });
@@ -7593,7 +7606,7 @@ export function boot(canvas, hud) {
           
           
           
-          const dv = voxSheet.speak(`x_${cb.id}`);
+          const dv = voxSheet.speak(clipOf(cb));
           if (dv > 0 && barks.current) {
             barks.current.until = Math.max(barks.current.until, barks.t + dv + 0.3);
             barks.quietUntil = Math.max(barks.quietUntil, barks.t + dv + 0.7);
@@ -7604,8 +7617,7 @@ export function boot(canvas, hud) {
     if (barkSpotted && !barkSpottedWas) {
       
       
-      
-      say(barks, barks.fired.has('see1') ? 'sight' : 'firstSight');
+      if (!say(barks, 'firstSight')) say(barks, 'sight');
     }
     barkSpottedWas = barkSpotted;
     
@@ -8739,7 +8751,7 @@ function joinFromUrl() {
   } catch { return null; }
 }
 
-function start() {
+async function start() {
   lockZoom();
   
   
@@ -8861,7 +8873,9 @@ function start() {
   
   
   try {
-    const api = boot($('game'), hud);
+    await breath();
+    const api = await boot($('game'), hud);
+    await breath();
     
     if (!(api.progress && api.progress() || {}).seenIntro) { introMusic.load(); introSfx.load(); plates.load(); }
     window.__feh = api;

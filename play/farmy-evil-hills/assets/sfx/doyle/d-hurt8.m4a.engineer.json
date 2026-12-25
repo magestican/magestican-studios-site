@@ -1,0 +1,13 @@
+{
+ "file": "d-hurt8.m4a",
+ "sha256": "ba5f033f8af647d4860d20eaa06b6a03d94df371f3dde6b40c24f6efccbd32f8",
+ "looked": {
+  "ship": true,
+  "seen": "three words and its head to 0.95 s, a gap, then I've got ending on a short t at 2.25 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.43
+}

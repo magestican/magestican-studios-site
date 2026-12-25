@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="b2efbdc2-20261225T004839Z">
+<meta name="build" content="acf2a69c-20261225T015238Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -449,6 +449,7 @@
   #boot.waking .menuBtn.primary::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 34%; will-change: transform;
     background: linear-gradient(90deg, rgba(224,165,38,0), rgba(224,165,38,.4), rgba(224,165,38,0));
     animation: feh-sweep 1.5s linear infinite; }
+  #boot.waking #againBtn.primary { filter: none; } #boot.waking #againBtn.primary::after { display: none; }   
   #boot.waking .menuBtn.armed { color: #fff; filter: brightness(1.35); outline: 3px solid #e0a526; outline-offset: 2px; }
   #boot.waking .menuBtn.primary.armed { filter: brightness(.95); }
   
@@ -1511,6 +1512,7 @@
           
           <button id="startBtn" class="menuBtn primary" type="button">Start</button>
           <div id="bootNote" role="status">The station is waking up</div>
+          <button id="againBtn" class="menuBtn" style="display:none" type="button">TRY AGAIN</button>
           <button id="friendBtn" class="menuBtn" type="button" data-open="friend">PLAY WITH A FRIEND &middot; SPLIT SCREEN</button>
         </div>
         <div id="bootRow" class="menuRow">
@@ -1618,8 +1620,18 @@
       id('contBtn').classList.add('primary'); id('startBtn').classList.remove('primary'); id('startBtn').textContent = 'NEW RUN';
     }
     try { if (sessionStorage.getItem('feh.open') === 'friend' || /[?&]join=/.test(location.search)) page('friend'); sessionStorage.removeItem('feh.open'); } catch (e) {  }
+    
+
+    var word = function (t) { if (!boot.classList.contains('waking')) return; id('bootNote').textContent = t; id('againBtn').style.display = ''; };
+    var shown = function (on) { var b = deck ? [id('contBtn'), id('startBtn')] : [id('startBtn')]; b.forEach(function (x) { x.style.display = on ? '' : 'none'; }); };
+    var dead = function () { if (!boot.classList.contains('waking')) return; word('The station did not come up'); shown(false); id('againBtn').classList.add('primary'); };
+    var broke = function () { setTimeout(dead, 6000); };
+    window.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName ? t.tagName === 'SCRIPT' && /src\/main\.js/.test(t.src) : true) broke(); }, true);
+    window.addEventListener('unhandledrejection', broke);
+    setTimeout(word, 25000, 'Still waking up. Slow line?');
     boot.addEventListener('click', function (e) {
       if (!boot.classList.contains('waking')) return;
+      if (e.target.closest('#againBtn')) { location.reload(); return; }
       try { var AC = window.AudioContext || window.webkitAudioContext; if (!window.__fehCtx) window.__fehCtx = new AC(); window.__fehCtx.resume(); } catch (x) {  }
       var b = e.target.closest('button'); if (!b) return;
       if (kept) kept.classList.remove('armed');
@@ -1630,7 +1642,7 @@
     }, true);
     window.__fehWaking = {
       get kept() { return kept; },
-      done: function () { var b = kept; kept = null; boot.classList.remove('waking'); if (b) { b.classList.remove('armed'); b.click(); } },
+      done: function () { var b = kept; kept = null; boot.classList.remove('waking'); id('againBtn').style.display = 'none'; shown(true); if (b) { b.classList.remove('armed'); b.click(); } },
     };
   }());
   </script>
@@ -1663,9 +1675,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=b2efbdc2-20261225T004839Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=acf2a69c-20261225T015238Z"></script>
 
-<script type="module" src="./src/main.js?v=b2efbdc2-20261225T004839Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=b2efbdc2-20261225T004839Z"></script>
+<script type="module" src="./src/main.js?v=acf2a69c-20261225T015238Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=acf2a69c-20261225T015238Z"></script>
 </body>
 </html>

@@ -229,6 +229,72 @@ export const XANDER_LINES = Object.freeze([
 
 
 
+export const DOYLE_LINES = Object.freeze([
+  { id: 'd-shot1', trigger: 'firstShot', once: 1, text: 'I issued this for fence posts. God help me.' },
+  { id: 'd-shot2', trigger: 'firstShot', once: 1, text: 'It kicks. I never told anyone it kicks.' },
+  { id: 'd-see1', trigger: 'firstSight', once: 1, text: 'Oh no. What did we feed you?' },
+  { id: 'd-see2', trigger: 'sight', text: 'You were half that size when I left.' },
+  { id: 'd-see3', trigger: 'sight', text: 'I booked you in. Pen and number.' },
+  { id: 'd-see4', trigger: 'sight', text: "Don't look at me like that." },
+  { id: 'd-see5', trigger: 'sight', text: "I left that gate on the latch, didn't I?" },
+  { id: 'd-see6', trigger: 'sight', text: "All right. I've seen you." },
+  { id: 'd-see7', trigger: 'sight', text: "Here's one I counted twice." },
+  { id: 'd-kill1', trigger: 'kill', text: 'Sorry. I am, though.' },
+  { id: 'd-kill2', trigger: 'kill', text: 'That was mine to see to.' },
+  { id: 'd-kill3', trigger: 'kill', text: "I'll write it up. Properly, this time." },
+  { id: 'd-kill4', trigger: 'kill', text: "Should've been done weeks ago." },
+  { id: 'd-kill5', trigger: 'kill', text: 'Rest now. Go on.' },
+  { id: 'd-hurt1', trigger: 'hurt', held: 'any', text: 'Let go. Please, let go -' },
+  { id: 'd-hurt2', trigger: 'hurt', held: 'any', text: "It's got hold of me. It's got -" },
+  { id: 'd-hurt3', trigger: 'hurt', held: 'boot', text: "My foot. It's got my foot -" },
+  { id: 'd-hurt7', trigger: 'hurt', held: 'any', text: "I can't - I can't shift it." },
+  { id: 'd-hurt8', trigger: 'hurt', held: 'throat', text: "I've got its head. I've got -" },
+  { id: 'd-hurt4', trigger: 'hurt', text: "I'm up. I'm still up." },
+  { id: 'd-hurt5', trigger: 'hurt', held: 'never', text: 'Fair enough. I had that coming.' },
+  { id: 'd-hurt6', trigger: 'hurt', held: 'never', text: "That'll want a stitch." },
+  { id: 'd-low1', trigger: 'lowHealth', text: 'I told them plasters would do.' },
+  { id: 'd-low2', trigger: 'lowHealth', text: 'Not here, Doyle. Not on this floor.' },
+  { id: 'd-low3', trigger: 'lowHealth', text: 'Bit further. Just a bit further.' },
+  { id: 'd-ammo1', trigger: 'lowAmmo', text: "The spare crate's in my garage. I know." },
+  { id: 'd-ammo2', trigger: 'lowAmmo', text: 'I cut this order myself.' },
+  { id: 'd-ammo3', trigger: 'lowAmmo', text: "There's few left. I packed them, I'd know." },
+  { id: 'd-empty1', trigger: 'empty', text: "Empty. That's my stock count, that is." },
+  { id: 'd-empty2', trigger: 'empty', text: "That's the last of it." },
+  { id: 'd-safe1', trigger: 'safe', text: "Door's shut. I'll check it again." },
+  { id: 'd-safe2', trigger: 'safe', text: "There's my mug. Nobody's moved it." },
+  { id: 'd-safe3', trigger: 'safe', text: 'Sit down. Your hands are going.' },
+  { id: 'd-safe4', trigger: 'safe', text: 'I used to lock this room at six.' },
+  { id: 'd-lift1', trigger: 'lift', once: 1, text: "I swore I'd never get back in this." },
+  { id: 'd-lift2', trigger: 'lift', text: "Eleven of us rode up. It's rated for eight." },
+  { id: 'd-lift3', trigger: 'lift', text: "I didn't look down, last time." },
+  { id: 'd-lift4', trigger: 'lift', text: 'There was room for him. There was.' },
+  { id: 'd-idle1', trigger: 'idle', text: 'I got as far as the car park, then I turned round.' },
+  { id: 'd-idle2', trigger: 'idle', text: 'There was a leaving cake. I had two slices.' },
+  { id: 'd-idle3', trigger: 'idle', text: 'I read the rotation notice out. In a nice voice.' },
+  { id: 'd-idle4', trigger: 'idle', text: 'I signed for the drums. Four drums, no label.' },
+  { id: 'd-idle5', trigger: 'idle', text: 'I handed my pass in at the lift. Said thank you.' },
+  { id: 'd-idle6', trigger: 'idle', text: "I had his number. I could've rung." },
+  { id: 'd-idle7', trigger: 'idle', text: 'They doubled the feed. I just said, which pallet?' },
+  { id: 'd-idle8', trigger: 'idle', text: 'I keep walking to the stores. My feet do it.' },
+  { id: 'd-idle9', trigger: 'idle', text: "I told my sister I'd left nothing down here." },
+  { id: 'd-paper1', trigger: 'paper', text: "That's my signature at the bottom." },
+  { id: 'd-paper2', trigger: 'paper', text: "I filed that one. I didn't read it, I filed it." },
+  { id: 'd-cough1', trigger: 'cough', text: "Kh - don't breathe it in. Don't." },
+  { id: 'd-cough2', trigger: 'cough', text: "That's the old line. I had a note about that line." },
+]);
+
+
+const LINES_OF = Object.freeze({ xander: XANDER_LINES, doyle: DOYLE_LINES });
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -394,6 +460,7 @@ export function createBarks(seed = 1) {
     quietUntil: 0,
     combatUntil: 0,
     idleAt: BARKS.idleEvery[0],
+    man: 'xander',        
     current: null,        
     
     
@@ -512,10 +579,9 @@ export function say(b, trigger, { who = 'xander', force = false, speaker = null,
     b.deckSaid.add(pick.id);
     b.lastSpeaker = pick.speaker;
   } else {
-    const pool = XANDER_LINES
+    const pool = LINES_OF[b.man]
       .filter((l) => l.trigger === trigger || (trigger === 'paper' && ABOUT_PAPER.includes(l.id)))
       .filter((l) => fits(l, held))
-      .filter((l) => b.man !== 'doyle' || !XANDER_ONLY.includes(l.id))
       .filter((l) => !(l.once && b.fired.has(l.id)))
       .filter((l) => (b.t - (b.said.get(l.id) ?? -1e9)) > BARKS.perLine);
     if (!pool.length) return null;
@@ -525,7 +591,7 @@ export function say(b, trigger, { who = 'xander', force = false, speaker = null,
   b.said.set(pick.id, b.t);
   if (pick.once) b.fired.add(pick.id);
   b.quietUntil = b.t + BARKS.hold + BARKS.gap;
-  b.current = { text: pick.text, until: b.t + BARKS.hold, who, speaker: pick.speaker || 'xander', id: pick.id, trigger: pick.trigger || null };
+  b.current = { text: pick.text, until: b.t + BARKS.hold, who, speaker: pick.speaker || b.man, id: pick.id, trigger: pick.trigger || null };
   return pick;
 }
 
@@ -534,20 +600,15 @@ export function say(b, trigger, { who = 'xander', force = false, speaker = null,
 
 
 
-export const XANDER_ONLY = Object.freeze([
-  'ammo5', 'idle2', 'idle20', 'see5', 'see6', 'hurt3', 'safe3', 'idle4', 'idle7', 'idle8', 'idle13',
-]);
-
-
-
-
-
 export function speakAs(b, man) {
   b.man = man;
-  if (man !== 'doyle' || !b.current || !XANDER_ONLY.includes(b.current.id)) return false;
+  if (b.current?.who !== 'xander' || b.current.speaker === man) return false;
   b.current = null;
   return true;
 }
+
+
+export const clipOf = (c) => (c.speaker === 'xander' ? `x_${c.id}` : c.id);
 
 
 export const ABOUT_PAPER = Object.freeze(['idle5', 'idle2', 'idle6', 'idle9', 'idle12', 'idle13']);

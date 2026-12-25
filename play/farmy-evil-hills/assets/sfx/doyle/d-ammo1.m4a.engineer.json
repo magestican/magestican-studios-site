@@ -1,0 +1,13 @@
+{
+ "file": "d-ammo1.m4a",
+ "sha256": "5ef4036e6fef667c79b0cb1f2da225922c7081b8b3adb01be10a2822f4a63f18",
+ "looked": {
+  "ship": true,
+  "seen": "a faint breath, one run to 1.8 s, a pause of 600 ms, then I know once, as one arch from 2.4 to 2.9 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.14
+}

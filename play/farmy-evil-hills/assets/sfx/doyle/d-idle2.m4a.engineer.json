@@ -1,0 +1,13 @@
+{
+ "file": "d-idle2.m4a",
+ "sha256": "11d41e8bb65354b3d2444af2b8e2451af0fc6ce18282a9bd323bb845809ac412",
+ "looked": {
+  "ship": true,
+  "seen": "a soft first sentence to 1.2 s, a breath, then a louder second one to 3.2 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.41
+}

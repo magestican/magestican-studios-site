@@ -1,0 +1,13 @@
+{
+ "file": "d-kill5.m4a",
+ "sha256": "bfde7bb1c89a1f8ad2fa471f1a9498bd9d401fe3c18c9283ce983e18fe603c72",
+ "looked": {
+  "ship": true,
+  "seen": "Rest now to 0.8 s, a gap, then Go on on one arch to 1.6 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.79
+}

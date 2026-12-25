@@ -1,0 +1,13 @@
+{
+ "file": "d-lift3.m4a",
+ "sha256": "cdb722e438fe8fdc5bfd745a77b3153fdb4eb85a8abd0ad405041cc994482e4b",
+ "looked": {
+  "ship": true,
+  "seen": "a breath, a phrase to 1.2 s, breath noise through the pause, then last time to 2.1 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.28
+}

@@ -1,0 +1,13 @@
+{
+ "file": "d-idle6.m4a",
+ "sha256": "d2eb98c2ae2780be991506c85709c37618674e9816bc37acbfd4f50f5435a5a8",
+ "looked": {
+  "ship": true,
+  "seen": "two short sentences, 0.05 to 0.95 s and 1.35 to 2.15 s, with a clean gap",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.31
+}

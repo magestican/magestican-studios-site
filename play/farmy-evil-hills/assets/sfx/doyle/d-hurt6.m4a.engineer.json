@@ -1,0 +1,13 @@
+{
+ "file": "d-hurt6.m4a",
+ "sha256": "c2026f1bcc9728658a3cbbc099c05d7157c3237291a0141622a9af730ed4bc8f",
+ "looked": {
+  "ship": true,
+  "seen": "one unbroken run with a strong low band to 0.65 s, then stitch with its hiss ending at 1.25 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.42
+}

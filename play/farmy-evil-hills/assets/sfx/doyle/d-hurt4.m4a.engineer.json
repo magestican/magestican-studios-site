@@ -1,0 +1,13 @@
+{
+ "file": "d-hurt4.m4a",
+ "sha256": "b072b9e6f77d6e46a94e0ff6f4f713b6cd11d91975a2b5cc189f267736e6ac59",
+ "looked": {
+  "ship": true,
+  "seen": "a short phrase to 0.35 s, a gap, then still up held level to 1.7 s and a faint click at 1.85 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.06
+}

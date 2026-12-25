@@ -1,0 +1,13 @@
+{
+ "file": "d-hurt1.m4a",
+ "sha256": "9e63105217146a06c938a731f972f3b5b8a0444c9363d88068c00f2816bdedee",
+ "looked": {
+  "ship": true,
+  "seen": "two calls then a gap of 400 ms and two more, each pitch arc rising and falling: Let go. Please, let go",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.77
+}

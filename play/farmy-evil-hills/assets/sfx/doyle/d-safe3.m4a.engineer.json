@@ -1,0 +1,13 @@
+{
+ "file": "d-safe3.m4a",
+ "sha256": "c79dbb3ece5c97dc40c7d4610a6b2e1b364e45bbc8c228bf12565852e6d7ee86",
+ "looked": {
+  "ship": true,
+  "seen": "Sit down to 0.8 s, a pause, then four words fading to 2.35 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.54
+}

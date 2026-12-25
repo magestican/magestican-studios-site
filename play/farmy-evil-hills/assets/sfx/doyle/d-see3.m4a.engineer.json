@@ -1,0 +1,13 @@
+{
+ "file": "d-see3.m4a",
+ "sha256": "832608a91e490a16eeadd5172049f7ccf32da5192c24f5fc1bd0ce044f65b1a3",
+ "looked": {
+  "ship": true,
+  "seen": "four words to 1.15 s, a pause, then pen and number to 2.65 s and a breath",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.02
+}

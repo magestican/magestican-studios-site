@@ -559,6 +559,43 @@ export function insideLevel(level, x, z, pad = 0.4) {
 
 
 
+export function insideTest(level, pad = 0.4) {
+  const p = Math.min(pad, 0.25);
+  const list = [];
+  const add = (r, px, pz) => list.push(r.x0 + px, r.x1 - px, r.z0 + pz, r.z1 - pz);
+  for (const run of level.runs) add(runRect(run), pad, pad);
+  for (const b of level.bays || []) {
+    add(b, pad, pad);
+    const f = b.car.face; const R = BAY_MOUTH.reach + 1.2;
+    const ox = b.car.x + f.x * R; const oz = b.car.z + f.z * R;
+    if (f.x !== 0) add({ x0: Math.min(b.car.x, ox), x1: Math.max(b.car.x, ox), z0: b.z0, z1: b.z1 }, p, pad);
+    else add({ x0: b.x0, x1: b.x1, z0: Math.min(b.car.z, oz), z1: Math.max(b.car.z, oz) }, pad, p);
+  }
+  for (const h of level.halls || []) {
+    add(h, pad, pad);
+    add({ x0: h.open.x - 0.8, x1: h.open.x + 0.8, z0: h.open.z0, z1: h.open.z1 }, p, pad);
+  }
+  for (const m of level.rooms) {
+    add(m, pad, pad);
+    const d = m.door;
+    add({ x0: d.x - 0.7, x1: d.x + 0.7, z0: d.z - d.w / 2, z1: d.z + d.w / 2 }, p, p);
+  }
+  const R4 = Float64Array.from(list); const n = R4.length;
+  let hit = 0;   
+  return (x, z) => {
+    if (n && x >= R4[hit] && x <= R4[hit + 1] && z >= R4[hit + 2] && z <= R4[hit + 3]) return true;
+    for (let i = 0; i < n; i += 4) {
+      if (x >= R4[i] && x <= R4[i + 1] && z >= R4[i + 2] && z <= R4[i + 3]) { hit = i; return true; }
+    }
+    return false;
+  };
+}
+
+
+
+
+
+
 
 
 

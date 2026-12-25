@@ -118,16 +118,17 @@ export function prelight(vertices, normals, fixtures, { ambient = 0.12, visible 
       const dx = f.x - px; const dy = f.y - py; const dz = f.z - pz;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (d >= f.range) continue;
-      if (visible) {
-        from[0] = px; from[1] = py; from[2] = pz; to[0] = f.x; to[1] = f.y; to[2] = f.z;
-        if (!visible(from, to)) continue;
-      }
       let lam = 1;
       if (N) {
         const nx = N[i * 3]; const ny = N[i * 3 + 1]; const nz = N[i * 3 + 2];
         const nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
         lam = d > 1e-9 ? Math.max(0, (nx * dx + ny * dy + nz * dz) / (nl * d)) : 1;
         if (lam <= 0) continue;
+      }
+      
+      if (visible) {
+        from[0] = px; from[1] = py; from[2] = pz; to[0] = f.x; to[1] = f.y; to[2] = f.z;
+        if (!visible(from, to)) continue;
       }
       const q = d / f.radius;
       const att = 1 / (1 + q * q);

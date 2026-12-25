@@ -1,0 +1,13 @@
+{
+ "file": "d-lift4.m4a",
+ "sha256": "e52919901fe45ed3ba0541cb3692161295c38fb9ab4fa020cc29c4de6c3f5494",
+ "looked": {
+  "ship": true,
+  "seen": "a breath, a wavering first sentence to 1.5 s, a breath, then There was to 2.7 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.89
+}
