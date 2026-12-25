@@ -12,7 +12,8 @@ export const WANT = 120;
 export const REST = 60; 
 export const FIRST = 20; 
 export const GRACE = 3; 
-export const FLIES = { from: 5, rest: 90, stay: 35, gone: 1.1 }; 
+
+export const FLIES = { from: 3, first: 150, rest: 90, stay: 35, gone: 1.1 };
 
 const digs = (a) => a.load === 'earth' || a.state === 'bite';
 const outside = (c) => c.ants.filter((a) => a.carry && a.zone === 'arena');
@@ -30,7 +31,7 @@ export const FINDS = {
 export const IDS = Object.keys(FINDS);
 
 export function createPlay({ found = [] } = {}) {
-  return { t: 0, found: new Set(found.filter((id) => FINDS[id])), ask: null, rested: FIRST - REST, right: new Map(), last: {}, flies: null, flown: -FLIES.rest / 2, shooed: 0 };
+  return { t: 0, found: new Set(found.filter((id) => FINDS[id])), ask: null, rested: FIRST - REST, right: new Map(), last: {}, flies: null, flown: FLIES.first - FLIES.rest, shooed: 0 };
 }
 export const foundList = (P) => [...P.found];
 
@@ -113,6 +114,7 @@ function swarm(P, c, sees = () => true) {
     if (P.t - P.flown < FLIES.rest) return null;
     const out = outside(c).filter(sees);
     if (outside(c).length < FLIES.from || out.length < 2) return null;
+    out.sort((a, b) => a.x - b.x); 
     const n = 3 + (Math.floor(P.t) % 2);
     P.flies = { since: P.t, all: Array.from({ length: n }, (_, i) => ({ id: i + 1, over: out[Math.floor((i * out.length) / n)].id, x: out[0].x, z: out[0].y, gone: 0, side: i % 2 ? 1 : -1 })) };
     for (const f of P.flies.all) land(f, c);

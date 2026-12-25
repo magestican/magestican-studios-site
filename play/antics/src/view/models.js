@@ -8,6 +8,7 @@ const PARTS = {
   'worker-near': ['body', 'head', 'thigh', 'shin', 'feeler'], 'worker-far': ['body', 'head', 'thigh', 'shin', 'feeler'],
   'soldier-near': ['head'], 'soldier-far': ['head'], 'queen-near': ['body'], 'queen-far': ['body'],
   'leaf-near': ['leaf'], 'leaf-far': ['leaf'], tank: ['wood', 'brass', 'clip', 'screw', 'base'], table: ['top'],
+  'plant-bush': ['stem', 'blade'], 'plant-low': ['stem', 'blade'], 'crumb-near': ['crumb'], 'crumb-far': ['crumb'], 'stone-near': ['stone'],
 };
 const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 const ARRAY = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
@@ -26,6 +27,7 @@ export function readGlb(bytes) {
     const { attributes: a, indices, material } = m.primitives[0], g = new THREE.BufferGeometry(), four = list(a.COLOR_0), three = new Float32Array((four.length / 4) * 3);
     for (let i = 0; i < three.length / 3; i++) c.setRGB(four[i * 4], four[i * 4 + 1], four[i * 4 + 2], THREE.SRGBColorSpace).toArray(three, i * 3); 
     g.setAttribute('position', new THREE.BufferAttribute(list(a.POSITION), 3)); g.setAttribute('normal', new THREE.BufferAttribute(list(a.NORMAL), 3)); g.setAttribute('color', new THREE.BufferAttribute(three, 3));
+    if (a.TEXCOORD_0 !== undefined) g.setAttribute('uv', new THREE.BufferAttribute(list(a.TEXCOORD_0), 2));
     g.setIndex(new THREE.BufferAttribute(list(indices), 1));
     out[j.materials[material].name] = g;
   }
@@ -70,8 +72,10 @@ export const antPart = {
 };
 
 
-export function leafPiece(d) {
-  const g = model(`leaf-${d}`, 'leaf'), c = g.attributes.color.array;
+export const leafPiece = (d) => plain(model(`leaf-${d}`, 'leaf'));
+
+function plain(g) {
+  const c = g.attributes.color.array;
   for (const k of [0, 1, 2]) {
     const all = Array.from({ length: c.length / 3 }, (_, i) => c[i * 3 + k]).sort((a, b) => a - b), blade = all[all.length >> 1];
     for (let i = k; i < c.length; i += 3) c[i] = Math.min(2.2, c[i] / blade);
@@ -103,3 +107,15 @@ export function screw(x, y, z, wide, way) {
   return (way < 0 ? g.rotateY(Math.PI) : g).translate(x, y, z);
 }
 export const tableTop = () => model('table', 'top');
+
+
+
+export const crumb = (d) => plain(model(`crumb-${d}`, 'crumb'));
+export const stone = () => plain(model('stone-near', 'stone'));
+
+export function plantOf(file, high) {
+  const stem = model(file, 'stem'), blade = plain(model(file, 'blade')), c = blade.attributes.color.array; blade.computeBoundingBox();
+  for (let i = 0; i < c.length; i++) c[i] = Math.min(1, c[i] * 0.62); 
+  const k = high / blade.boundingBox.max.y;
+  return { stem: stem.scale(k, k, k), blade: blade.scale(k, k, k) };
+}

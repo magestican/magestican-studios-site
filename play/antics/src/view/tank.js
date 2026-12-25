@@ -1,20 +1,24 @@
 
 
 import * as THREE from 'three';
+import { SOWN_LASTS } from '../sim/social.js';
 import { LEAVES } from '../sim/species.js';
 import { QUEEN, roomFill } from '../sim/colony.js';
 import { paleness } from '../keeper.js';
 import { biteSpots, heightAt, nextBite, rims, widthAt } from './leafBites.js';
 import { passer } from './before.js';
-import { bothShot, dropSpot, footing, FOV, groundAt, leafYaw, nearBig, overHeap, pose, project, rideShot, steady, tankBox, under } from './layout.js';
+import { bothShot, dropSpot, footing, FOV, GLASS, groundAt, leafYaw, nearBig, overHeap, pose, project, rideShot, steady, tankBox, under } from './layout.js';
 import { OUT, stepOn, stoop } from './legs.js';
 import { HOW, leftOf, standing } from './manners.js';
 import { JAWS } from './models.js';
 import { AntPool, BIT, Bits, HEAPED, leafColour, leafInside, leafMesh, motes, paintLeaf, pieceMesh, PIECE_TOP, ringMesh, room } from './standins.js';
+import { cover } from './pictures.js';
 import { send } from './cost.js';
 import { CLEAR, coneFor, fade, HomeStandin, inCone, Places, seeThrough } from './homeStandin.js';
 
 const SMALL = 26; 
+const MARK = 24; 
+const HOP = 0.45, HIGH = 0.9; 
 const MOST = 640; 
 const UP = new THREE.Vector3(0, 1, 0), FLAT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
 const V3 = (a) => new THREE.Vector3(...a);
@@ -25,6 +29,7 @@ const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) 
 
 const toward = (p) => [Math.max(-1.1, Math.min(1.1, Math.atan2(-p.z, p.x - 0.33))), Math.max(-0.7, Math.min(0.5, Math.atan2(p.y - 0.42, Math.max(0.35, Math.hypot(p.x - 0.33, p.z)))))];
 const HOLD = [0.88, 0.37], TILT = -0.12; 
+const FUNGUS = new THREE.Color('#e3d3a4'); 
 const LOAD = { earth: 0.25, waste: 0.22, tuft: 0.21, bit: 0.19, pebble: 0.23 };
 const placeOf = (a) => `${a.zone}${a.leaf || ''}${a.path && a.onPath ? 'p' : ''}`;
 
@@ -43,6 +48,8 @@ function blend(o, was, k) {
   o.tx = mix(was.tx, o.tx, k); o.ty = mix(was.ty, o.ty, k); o.k = mix(was.k, o.k, k); o.face = mix(was.face, o.face, k); o.h = lerpAngle(was.h, o.h, k);
 }
 
+
+const paleOf = (t, born) => (born > 1 ? Math.max(0, Math.min(1, 3 - (t - born) / 30)) : 0);
 export class Tank {
   constructor(canvas, { still = false, renderer = null } = {}) { 
     this.still = still;
@@ -64,10 +71,11 @@ export class Tank {
     this.bits = new Bits(s, 1300); this.falls = []; 
     this.dust = motes(s, 60);
     this.target = ringMesh(s); 
+    this.marker = ringMesh(s); 
     this.rings = Array.from({ length: 6 }, () => ({ mesh: ringMesh(s), t: 1 }));
     this.leaves = new Map(); this.rec = new Map(); 
     this.t = 0; this.fills = {}; this.now = seenAs(); this.leafOf = new Map();
-    this.orbit = null; this.sunAt = new THREE.Vector3(16, 30, 40);
+    this.mix = new THREE.Color(); this.orbit = null; this.sunAt = new THREE.Vector3(16, 30, 40);
     this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.v = new THREE.Vector3(); this.w = new THREE.Vector3(); this.c = new THREE.Color();
   }
 
@@ -75,6 +83,7 @@ export class Tank {
     this.w_ = w; this.h_ = h;
     this.dots = Math.min(dpr, 2); this.renderer.setPixelRatio(this.dots); this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    cover(this.scene.background, w, h, [0.3, 0.6]); 
   }
 
   
@@ -97,7 +106,7 @@ export class Tank {
     this.nest.update(c); this.nest.arrive(dt);
     this.fills = Object.fromEntries(c.rooms.map((id) => [id, c.home.room(id).kind === 'garden' ? Math.max(0.0001, roomFill(c, id)) : 0]));
     this.nest.grow(this.fills, paleness(c));
-    this.nest.nursery(c.brood, c.species.stages, this.fills, t, this.still);
+    this.nest.nursery(c.brood, c.species.stages, this.fills, t, this.still, c.ants, dt);
     this.nest.heap(c.waste, c.rooms);
     this.nest.weather(dt);
     if (!this.still) this.nest.breathe(t);
@@ -109,6 +118,15 @@ export class Tank {
       r.t = Math.min(1, r.t + dt / 0.7);
       r.mesh.visible = r.t < 1; r.mesh.scale.setScalar(r.size * (0.3 + r.t)); r.mesh.material.opacity = 1 - r.t;
     }
+  }
+
+  
+  mark(at, size, dt) {
+    const m = this.marker;
+    if (!at || !this.view) { m.visible = false; m.userData.born = 0; return; }
+    const born = m.userData.born = Math.min(1, (m.userData.born || 0) + dt / 0.35), px = Math.abs(this.onScreen(at.x, at.y + 1, at.z).y - this.onScreen(at.x, at.y, at.z).y) || 1;
+    m.visible = true; m.position.set(at.x, at.y, at.z); m.quaternion.copy(this.camera.quaternion).multiply(FLAT);
+    m.scale.setScalar(Math.max(size, MARK / px) * (this.still ? 1 : 1.6 - 0.6 * born + Math.sin(this.t * 4) * 0.05)); m.material.opacity = 0.85 * born;
   }
 
   drawAnts(c, k, dt) {
@@ -127,7 +145,7 @@ export class Tank {
     pool.add(this.m2, this.t * 0.6, { queen: true, moving: this.still ? 0 : 0.12, head: 0.95, feel: [0.15 + Math.sin(this.t * (fed ? 6 : 1.4)) * 0.2, 0.15 + Math.sin(this.t * (fed ? 5.3 : 1.7) + 1) * 0.2], nod: Math.sin(this.t * 0.8) * 0.06 * (1 - T.bow) + T.nod + T.bow * Math.sin(this.t * 7) * 0.1, turn: Math.sin(this.t * 0.37) * 0.25 * (1 - T.bow) + T.turn });
     this.queen.jaws = (this.queenJaws ??= new THREE.Vector3()).copy(JAWS).applyMatrix4(pool.skull);
     for (const p of c.home.litter ?? []) this.pebble(c, p);
-    this.scraps(c, see, piece);
+    this.scraps(c, see, piece); this.sown(c, see);
     const riders = [], alive = new Set();
     for (const a of c.ants) {
       alive.add(a.id);
@@ -151,11 +169,11 @@ export class Tank {
       const act = HOW[a.act?.kind], up = act?.({ t: this.t, s: a.id, done: 1 - a.act.t / a.act.span, y: 0, n: 0 }).rear ?? 0; r.rear = (r.rear ?? 0) + (up - (r.rear ?? 0)) * Math.min(1, dt * 7);
       const feet = Math.abs(r.rear) > 0.004 ? standing(r.feet, r.rear) : r.feet; if (feet !== r.feet) this.m2.multiply(this.m.makeRotationZ(r.rear));
       const lift = stoop(r.feet); this.w.setFromMatrixColumn(this.m2, 1).multiplyScalar(lift); for (const i of [0, 1, 2]) this.m2.elements[12 + i] += this.w.getComponent(i);
-      if (r.hop > 0) { r.hop -= dt / 0.35; this.m2.elements[13] += Math.sin(Math.PI * Math.max(0, r.hop)) * 0.45 * size; } 
+      if (r.hop < HOP) { r.hop += dt; if (r.hop > 0) this.m2.elements[13] += HIGH * Math.sin(Math.PI * Math.min(1, r.hop / HOP)); }
       r.root.copy(this.m2);
       const look = this.manner(c, a, r, see, dt);
       if (r.gone > 0.97) { r.high = a.carry ? (LEAVES[a.carry].size * 0.14 + 0.72) * PIECE_TOP : 1; r.load = null; continue; } 
-      if (!pool.add(this.m2, r.phase, { ...look, feet, lift, gone: r.gone, moving: r.moving, edge: r.edge, blade: this.bladeOf(a), shade: 0.88 + (a.id % 7) * 0.045, soldier: a.caste === 'major', head: a.caste === 'major' ? 1.25 : a.caste === 'minim' ? 0.95 : 1.05 })) continue;
+      if (!pool.add(this.m2, r.phase, { ...look, feet, lift, gone: r.gone, moving: r.moving, edge: r.edge, blade: this.bladeOf(a), shade: 0.88 + (a.id % 7) * 0.045, pale: paleOf(this.t, r.born), soldier: a.caste === 'major', head: a.caste === 'major' ? 1.25 : a.caste === 'minim' ? 0.95 : 1.05 })) continue;
       if (r.gone < 0.5) this.jaws(c, a, r, see, size); else r.load = null;
       if (a.carry) {
         const g = LEAVES[a.carry].size * 0.14 + 0.72;
@@ -273,6 +291,15 @@ export class Tank {
     }
   }
   
+  sown(c, see) {
+    for (const s of c.sown) {
+      const { p } = pose({ zone: 'nest', x: s.x, y: c.home.room(s.room).y, z: s.z, nx: 0, ny: 1, h: 0 }, see);
+      if (!this.inView(p)) continue;
+      const age = SOWN_LASTS - s.t, white = Math.max(0, Math.min(1, (age - 8) / 30)), size = (0.17 + 0.13 * white) * Math.min(1, age * 2) * Math.min(1, s.t / 5);
+      this.bits.add(this.w.set(p[0], p[1] + size * 0.5, p[2]), size, this.mix.set(leafColour(s.kind)).lerp(FUNGUS, white), s.x * 40);
+    }
+  }
+  
   root({ p, f, u }, size, r, ease) {
     const F = V3(f), U = V3(u), S = new THREE.Vector3().crossVectors(F, U);
     this.q.setFromRotationMatrix(this.m.makeBasis(F, U, S));
@@ -362,30 +389,32 @@ export class Tank {
   }
   aim(shot, dt, speed) {
     if (!shot) return;
-    const beside = shot.id && this.rec.get(shot.id), open = beside?.at && (beside.where === 'arena' || beside.at.p[1] > -1.2); 
+    const beside = shot.id && this.rec.get(shot.id), her = beside || (shot.with && this.rec.get(shot.with)), open = beside?.at && (beside.where === 'arena' || beside.at.p[1] > -1.2); 
     if (beside?.at) CLEAR.at.value.set(beside.p.x, beside.p.y + 0.5 * beside.size, beside.p.z, beside.p.y + 0.12);
     CLEAR.size.value += ((open ? 2.6 * Math.max(0.7, beside.size) : 0) - CLEAR.size.value) * Math.min(1, dt * 6); if (CLEAR.size.value < 0.05 && !open) CLEAR.size.value = 0;
     this.nest.thinWhole(this.camera.position, open, dt);
     const stands = (r) => ({ p: r.p.toArray(), f: r.at.f, u: r.at.u, size: r.size });
     const [lx, ly, lz] = steady(shot, tankBox(this.home)).p; 
     this.passers(shot, [lx, ly, lz], dt);
-    this.nest.clearRoots({ x: lx, y: ly, z: lz }, beside?.at ? stands(beside) : null, dt, beside?.at ? [...this.rec.values()].filter((r) => r !== beside && r.where === 'tunnel' && r.at && r.p.distanceTo(beside.p) < 14).map(stands) : []); 
+    this.nest.clearRoots({ x: lx, y: ly, z: lz }, her?.at ? stands(her) : null, dt, her?.at ? [...this.rec.values()].filter((r) => r !== her && r.where === 'tunnel' && r.at && r.p.distanceTo(her.p) < 14).map(stands) : []); 
     for (const [id, v] of this.leaves) this.thinLeaf(v, open && beside.leaf !== id, dt); 
     
-    CLEAR.ground.value = beside?.where !== 'arena' ? CLEAR.size.value : CLEAR.ground.value + ((shot.behind ? 0.5 * CLEAR.size.value : 0) - CLEAR.ground.value) * Math.min(1, dt * 6);
-    if (CLEAR.ground.value < 0.05) CLEAR.ground.value = 0;
+    const out = beside?.where === 'arena', cut = !out ? 1 : shot.behind ? 0.6 : 0; 
+    this.cut = (this.cut ?? 1) + (cut - (this.cut ?? 1)) * Math.min(1, dt * 6);
+    CLEAR.ground.value = this.cut < 0.05 ? 0 : CLEAR.size.value * this.cut;
+    CLEAR.hole.value = 1 - Math.min(1, CLEAR.ground.value / 1.5); 
     const o = this.orbit, k = o && !this.still ? 1 - Math.exp(-dt * speed) : 1;
     if (!o) this.orbit = { ...shot };
     else {
-      const along = shot.id && o.id === shot.id; 
+      const along = (shot.id && o.id === shot.id) || (shot.with && o.with === shot.with); 
       for (const p of ['x', 'y', 'z']) { if (along) o[p] += shot[p] - this.last[p]; o[p] += (shot[p] - o[p]) * k; }
       for (const p of ['yaw', 'tilt']) o[p] += (shot[p] - o[p]) * k;
-      o.dist *= (shot.dist / o.dist) ** k; o.id = shot.id;
+      o.dist *= (shot.dist / o.dist) ** k; o.id = shot.id; o.with = shot.with;
     }
     this.last = shot;
     const c = this.view = steady(this.orbit, tankBox(this.home)), cam = this.camera;
     const far = (this.h_ * this.dots) / (2 * Math.tan(FOV / 2) * c.dist) < SMALL;
-    if (far !== this.far) { this.far = far; this.pool.detail(far); this.pieces.geometry = far ? this.pieces.far : this.pieces.near; this.nest.detail(far); }
+    if (far !== this.far) { this.far = far; this.pool.detail(far); this.pieces.geometry = far ? this.pieces.far : this.pieces.near; this.nest.detail(far); this.bits.detail(far); }
     cam.position.set(...c.p); cam.up.copy(UP); cam.lookAt(this.v.set(...c.p).add(this.w.set(...c.fwd))); cam.updateMatrixWorld();
     
     const { x, y, yaw } = this.orbit, reach = Math.min(95, Math.max(16, c.dist * 0.42)), S = this.sun.shadow.camera;
@@ -406,7 +435,7 @@ export class Tank {
   dropAt(px, py) { return dropSpot(px, py, this.view, this.lens(), this.home); }
   
   find(id) { const r = this.rec.get(id); return r?.ready && this.view ? { x: r.p.x, y: r.p.y + 0.4 * r.size, z: r.p.z, size: 0.9 * r.size + 0.5 } : null; }
-  hop(id) { const r = this.rec.get(id); if (r && !this.still && !(r.hop > 0)) r.hop = 1; }
+  hop(id) { const r = this.rec.get(id); if (r && !this.still && !(r.hop < HOP)) r.hop = 0; } 
   
   antsOnScreen(colony) {
     return colony.ants.map((a) => {
@@ -420,6 +449,12 @@ export class Tank {
   showTarget(at, size) { 
     this.target.visible = !!at;
     if (at) { this.target.position.set(at.x, 0.4, at.y); this.target.scale.setScalar(size * 0.6 * (1 + Math.sin(this.t * 6) * 0.06)); }
+  }
+  
+  jolt(x, y) {
+    if (this.still) return;
+    for (const r of this.rec.values()) { const d = Math.hypot(r.p.x - x, r.p.y - y); if (r.ready && !r.away && d < 6) r.hop = -d * 0.05; }
+    for (let i = 0; i < 9; i++) this.falls.push({ p: new THREE.Vector3(x + (s_(i + this.t) - 0.5) * 1.6, y + s_(i * 3 + this.t) * 0.8, GLASS + 0.4), y: y - 60, v: -5 - s_(i * 7 + this.t) * 5, t: 0.4, size: 0.12 + s_(i * 5) * 0.14, hex: i % 2 ? BIT.earth : BIT.dust });
   }
   ring(x, y, z = 0, size = 1.6) { 
     const r = this.rings.reduce((a, b) => (a.t > b.t ? a : b));

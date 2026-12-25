@@ -1,14 +1,12 @@
 
 
 
-
 import * as THREE from 'three';
 import { bowAt, bowSlope, heightAt, leafWidth, STALK, unitOf } from './leafBites.js';
 import { goesAlone, manyShadows, send, thinsAlone } from './cost.js';
 import { legs, OUT, poseLeg } from './legs.js';
-import { antPart, FEELER, KNEE, leafPiece, NECK } from './models.js';
-
-export const STANDIN = true;
+import { antPart, crumb, FEELER, KNEE, leafPiece, NECK } from './models.js';
+import { picture, texture } from './pictures.js';
 
 
 
@@ -46,6 +44,10 @@ export const rod = (a, b, r0, r1, hex) => {
 
 
 const KEEP = 0.025; 
+const PALE = [0.6, 3.8, 3.2];
+
+
+export const tintOf = (out, shade, pale) => out.setRGB(shade * (1 + PALE[0] * pale), shade * (1 + PALE[1] * pale), shade * (1 + PALE[2] * pale));
 export class AntPool {
   constructor(scene, max) {
     this.max = max;
@@ -59,15 +61,18 @@ export class AntPool {
       scene.add(m);
       return m;
     };
-    this.body = make(antPart.body, max); this.head = make(antPart.head, max); this.soldier = make(antPart.soldier, max); this.thighs = make(antPart.thigh, max * 6, false); this.shins = make(antPart.shin, max * 6, false); this.feelers = make(antPart.feeler, max * 2);
+    this.body = make(antPart.body, max); this.head = make(antPart.head, max); this.soldier = make(antPart.soldier, max); this.thighs = make(antPart.thigh, max * 6); this.shins = make(antPart.shin, max * 6); this.feelers = make(antPart.feeler, max * 2);
     this.queen = make(antPart.queen, 1, false);
     this.parts = [this.body, this.head, this.soldier, this.thighs, this.shins, this.feelers, this.queen];
     this.m = new THREE.Matrix4(); this.a = new THREE.Matrix4(); this.b = new THREE.Matrix4(); this.e = new THREE.Euler();
-    this.skull = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.foot = new THREE.Vector3(); this.face = new THREE.Vector3(); this.hip = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.turn = new THREE.Quaternion(); this.tint = new THREE.Color();
+    this.skull = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.foot = new THREE.Vector3(); this.face = new THREE.Vector3(); this.hip = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.turn = new THREE.Quaternion(); this.tint = new THREE.Color(); this.pales = [];
   }
   
   detail(far) { for (const m of this.parts) m.geometry = far ? m.far : m.near; }
-  begin() { this.n = 0; this.queens = 0; this.heads = 0; this.soldiers = 0; }
+  begin() {
+    for (const i of this.pales) this.paintLegs(i, 1, 1, 1);
+    this.pales.length = 0; this.n = 0; this.queens = 0; this.heads = 0; this.soldiers = 0;
+  }
   
 
 
@@ -75,7 +80,8 @@ export class AntPool {
     const i = this.n;
     if (i >= this.max) return false;
     this.n++;
-    const shade = this.tint.setScalar(o.shade ?? 1), gone = o.gone ?? 0;
+    const shade = tintOf(this.tint, o.shade ?? 1, o.pale ?? 0), gone = o.gone ?? 0;
+    if (o.pale > 0) { this.paintLegs(i, shade.r, shade.g, shade.b); this.pales.push(i); }
     this.body.gone.array[i] = gone; for (const m of [this.thighs, this.shins]) m.gone.array.fill(gone, i * 6, i * 6 + 6); this.feelers.gone.array.fill(gone, i * 2, i * 2 + 2);
     if (o.queen) { this.queen.setMatrixAt(0, root); this.queens = 1; this.body.setMatrixAt(i, this.m.makeScale(0, 0, 0)); } else this.body.setMatrixAt(i, root);
     this.body.setColorAt(i, shade);
@@ -99,6 +105,10 @@ export class AntPool {
       this.shins.setMatrixAt(i * 6 + k, this.m.multiplyMatrices(this.a, this.b));
     }
     return true;
+  }
+  
+  paintLegs(i, r, g, b) {
+    for (const { instanceColor: { array } } of [this.thighs, this.shins]) for (let k = i * 18; k < i * 18 + 18; k += 3) { array[k] = r; array[k + 1] = g; array[k + 2] = b; }
   }
   
 
@@ -140,14 +150,13 @@ export class AntPool {
 export const BIT = { earth: '#b98352', waste: '#6f5b3c', tuft: '#fff6df', dust: '#d9ae78', pebble: '#a49a8c' };
 export class Bits {
   constructor(scene, max) {
-    const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position; 
-    for (let i = 0; i < p.count; i++) { const k = 0.82 + hash(Math.round(p.getX(i) * 9), Math.round(p.getY(i) * 9 + p.getZ(i) * 31)) * 0.36; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }
-    g.computeVertexNormals();
+    this.near = crumb('near'); this.far = crumb('far');
     this.max = max; this.n = 0; this.m = new THREE.Matrix4(); this.c = new THREE.Color(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); this.v = new THREE.Vector3();
-    this.mesh = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.95 }), max);
+    this.mesh = new THREE.InstancedMesh(this.near, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), max);
     manyShadows(this.mesh).receiveShadow = true; this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(this.mesh);
   }
+  detail(far) { this.mesh.geometry = far ? this.far : this.near; }
   begin() { this.n = 0; }
   add(at, size, hex, turn = 0, shade = 1) {
     if (this.n >= this.max || !(size > 0)) return;
@@ -171,37 +180,23 @@ export const HEAPED = { tuft: ['#e6d9b6', '#f1e7cb', '#d6c59b'], waste: ['#5f4a2
 
 
 const saw = (t) => { const f = t - Math.floor(t); return f < 0.72 ? f / 0.72 : (1 - f) / 0.28; };
-const LEAF_LOOK = { 
+export const LEAF_LOOK = { 
   bramble: { teeth: (t) => 1.05 * (1 - 0.09 * saw(t * 11)), a: '#5da63a', b: '#2f7429', vein: '#b7dd84' },
-  rose: { teeth: (t) => 1.04 * (1 - 0.07 * saw(t * 14)), a: '#4d9460', b: '#256143', vein: '#a9d8a4' },
+  rose: { teeth: (t) => 1.04 * (1 - 0.07 * saw(t * 14)), a: '#4c8c3f', b: '#22592a', vein: '#a9cf8c' },
   oak: { teeth: (t) => 1.03 * (1 - 0.32 * (1 - Math.abs(Math.sin(t * 5 * Math.PI))) ** 2), a: '#9cb53c', b: '#5f8426', vein: '#e4eba0' },
   petal: { teeth: () => 1, a: '#ff9fb8', b: '#e85b86', vein: '#ffd7e1' },
-  mint: { teeth: (t) => 1.05 * (1 - 0.1 * Math.abs(Math.sin(t * 26))), a: '#8fdcb4', b: '#4fb08a', vein: '#e0fff0' },
+  mint: { teeth: (t) => 1.05 * (1 - 0.1 * Math.abs(Math.sin(t * 26))), a: '#a2d07c', b: '#579a4c', vein: '#e2f2c0' },
 };
 const wide = (kind, t) => leafWidth(kind, t) * LEAF_LOOK[kind].teeth(t);
 export const leafColour = (kind) => LEAF_LOOK[kind].a;
 export function leafInside(kind) {
   return (x, y) => { const t = (x + 0.88) / 1.84; return t > 0 && t < 1 && Math.abs(y) < wide(kind, t); };
 }
+
 export function paintLeaf(kind, size = 256) {
-  const L = LEAF_LOOK[kind], c = document.createElement('canvas'), g = c.getContext('2d');
+  const c = document.createElement('canvas');
   c.width = c.height = size;
-  g.translate(size / 2, size / 2); g.scale(size / 2, size / 2);
-  const at = (t) => -0.88 + 1.84 * t;
-  g.strokeStyle = L.b; g.lineWidth = 0.05; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(-0.99, 0.02); g.lineTo(-0.8, 0); g.stroke();
-  g.beginPath(); g.moveTo(at(0), 0);
-  for (let i = 0; i <= 160; i++) g.lineTo(at(i / 160), -wide(kind, i / 160));
-  for (let i = 160; i >= 0; i--) g.lineTo(at(i / 160), wide(kind, i / 160));
-  g.closePath();
-  const f = g.createLinearGradient(0, -0.7, 0, 0.7);
-  f.addColorStop(0, L.a); f.addColorStop(0.49, L.b); f.addColorStop(0.51, L.a); f.addColorStop(1, L.b);
-  g.fillStyle = f; g.fill(); g.save(); g.clip();
-  g.strokeStyle = L.vein; g.globalAlpha = 0.75; g.lineWidth = 0.035;
-  g.beginPath(); g.moveTo(-0.9, 0); g.quadraticCurveTo(0, 0.03, 0.95, 0); g.stroke();
-  g.lineWidth = 0.016;
-  for (let i = 1; i < 8; i++) for (const s of [-1, 1]) { const x = at(i / 8.6); g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 0.14, 0.2 * s, x + 0.3, 0.7 * s); g.stroke(); }
-  g.restore();
+  c.getContext('2d').drawImage(picture(`leaf-${kind}`), 0, 0, size, size);
   return c;
 }
 
@@ -248,14 +243,8 @@ export function motes(scene, n) {
   scene.add(m);
   return m;
 }
-export function room() { 
-  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 256; c.height = 256;
-  const f = g.createLinearGradient(0, 0, 0, 256); f.addColorStop(0, '#dcebc6'); f.addColorStop(0.35, '#a9c58a'); f.addColorStop(0.7, '#8fa56c'); f.addColorStop(1, '#75854f');
-  g.fillStyle = f; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 26; i++) { const x = hash(i, 1) * 256, y = hash(i, 2) * 90, r = 10 + hash(i, 3) * 26, q = g.createRadialGradient(x, y, r * 0.6, x, y, r); q.addColorStop(0, 'rgba(255,255,225,.20)'); q.addColorStop(1, 'rgba(255,255,225,0)'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
+
+export const room = () => texture('room');
 
 
 

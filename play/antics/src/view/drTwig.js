@@ -3,14 +3,19 @@
 
 
 
+
+import { whiteOf } from '../sim/home.js';
+import { VOICE_SECONDS } from '../voiceLength.js';
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 
 export function spotOf(colony, found) {
   if (!found) return null;
   const { home } = colony;
+  if (found.at) return found.at;
   if (found.leaf) { const l = colony.leaves.find((o) => o.id === found.leaf); return l ? { x: l.x, y: 2.4, z: l.y, size: 3 } : null; }
-  if (found.room) { const r = home.rooms.find((o) => o.id === found.room); return r ? { x: r.x, y: r.y + r.h * 0.45, z: 0, size: Math.max(2.2, Math.min(r.hw, r.h) * 0.8) } : null; }
+  if (found.room) { const r = home.rooms.find((o) => o.id === found.room); return r?.kind === 'garden' ? whiteOf(r) : r ? { x: r.x, y: r.y + r.h * 0.45, z: 0, size: Math.max(2.2, Math.min(r.hw, r.h) * 0.8) } : null; }
   if (found.mouth !== undefined) { const m = home.mouths[found.mouth]; return m ? { x: m.x, y: 0.8, z: 0, size: 3 } : null; }
   return null;
 }
@@ -27,7 +32,6 @@ export function pointing(b, to) {
   const s = shoulderOf(b), angle = armTo(s, to), a = (angle * Math.PI) / 180, long = ((ARM.w - ARM.pivot[0]) * b.width) / FIGURE[2];
   return { angle, tip: { x: s.x + long * Math.cos(a), y: s.y + long * Math.sin(a) } };
 }
-export const talkFor = (text) => clamp(text.length * 0.075, 0.6, 3.4);
 
 
 export const FIGURE = [180, 88, 476, 928], STAGE = [150, 60, 930, 956], SHOULDER = [545, 640];
@@ -43,6 +47,9 @@ export function reach(now, goal, dt, still = false) {
   const step = dt / FADE, near = down && angle < HANGS - 25; 
   return { angle, out: clamp(now.out + (down ? (near ? 0 : -step) : step), 0, 1) };
 }
+
+
+export const talks = (line, speech, left) => !!line && (speech === 'on' || (speech === 'off' && left > 0));
 
 
 function words(say, line) {
@@ -67,14 +74,14 @@ export class Twig {
     this.art = Object.fromEntries(['rest-idle', 'rest-talk', 'point-idle', 'point-talk', 'arm'].map((n) => { const i = new Image(); i.decoding = 'async'; i.src = `${base}${n}.webp`; return [n, i]; }));
   }
   
-  show(line, to, dt) {
+  show(line, to, dt, speech = 'off') {
     if ((line?.said ?? 0) !== this.said) {
       this.said = line?.said ?? 0;
       this.say.hidden = !line;
-      if (line) { words(this.say, line); this.talk = talkFor(line.text); this.say.classList.remove('new'); void this.say.offsetWidth; this.say.classList.add('new'); }
+      if (line) { words(this.say, line); this.talk = VOICE_SECONDS[line.id] ?? 2; this.say.classList.remove('new'); void this.say.offsetWidth; this.say.classList.add('new'); }
     }
     this.talk = line ? this.talk - dt : 0;
-    const clip = this.talk > 0 ? 'talk' : 'idle', still = !!this.still?.matches;
+    const clip = talks(line, speech, this.talk) ? 'talk' : 'idle', still = !!this.still?.matches;
     if (clip !== this.clip) { this.clip = clip; this.at = 0; this.figure.classList.toggle('talks', clip === 'talk'); }
     this.at += dt;
     let goal = null;

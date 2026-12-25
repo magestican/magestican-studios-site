@@ -22,3 +22,16 @@ export function flight(from, to) {
     { offset: 1, opacity: 0, transform: at(to, 'rotate(-10deg)') },
   ];
 }
+
+export const STICKER = 52; 
+
+
+export function stickerSpot(it, { w, h, top = 20, bottom = 20 }) {
+  const room = STICKER + 6, x0 = room, x1 = w - room, y0 = Math.min(top + room, h / 2), y1 = Math.max(y0, h - bottom - room);
+  const keep = (v, a, b) => Math.max(a, Math.min(b, v)), x = keep(it.x, x0, x1), y = keep(it.y, y0, y1), up = it.y - it.ry - room;
+  if (up >= y0) return { x, y: Math.min(up, y1) };
+  const side = it.x > w / 2 ? -1 : 1, beside = [side, -side].map((s) => it.x + s * (it.rx + room)).find((v) => v >= x0 && v <= x1);
+  if (beside !== undefined) return { x: beside, y };
+  const under = it.y + it.ry + room;
+  return under <= y1 ? { x, y: Math.max(under, y0) } : { x: side < 0 ? x0 : x1, y: y0 }; 
+}

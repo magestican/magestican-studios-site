@@ -4,12 +4,12 @@
 
 
 
-import { along, besideHole, buildHome, heapAt, linkTo, onFloor, openPlaces, queenAt, WALK_Z } from './home.js';
+import { along, besideCradle, besideHole, broodAt, buildHome, heapAt, linkTo, onFloor, openPlaces, queenAt, WALK_Z } from './home.js';
 import { BUSH, DIG, LEAFCUTTER, LEAVES, LEAVES_PER_COLUMN, WASTE_ROOM_AT } from './species.js';
 import { clamp, emit, overFloor, rand, sendTo, stroll, TAU } from './moves.js';
 import { atFace, bite, digAway, digNext, followFace, hire, planDig } from './digging.js';
-import { acting, answer, arrived, busyAtHome, calmDown, dump, knock, layDown, meet, pause, runDown } from './social.js';
-import { apart, heldBack, inView, nurse, roomForNurse, serves } from './chores.js';
+import { inTheWay, acting, answer, arrived, busyAtHome, calmDown, dump, knock, layDown, meet, pause, runDown } from './social.js';
+import { apart, beforeHer, heldBack, inView, nurse, roomForNurse, serves } from './chores.js';
 import { aGarden, doorRooms, FIRST, gardenRooms, gardensBy, spotIn, wasteRooms } from './places.js';
 import { dismount, errand, FOOT, grown, herLeaf, inArena, leafHeight, outOfDoors, paceOf, roomInCrew, scentMap } from './ground.js';
 import { lookRound, overlap, SPACE } from './steer.js';
@@ -27,11 +27,12 @@ export function createColony(seed = 1, species = LEAFCUTTER) {
     garden: species.start.garden, store: 0, water: 1, waste: 0,
     modules: [[0, 0]], rooms: species.start.rooms.map((k) => `0.0${k}`), dig: null, ways: [], dugWays: 0, wayIn: 15, heaps: {},
     brood: [], layIn: species.lay.first, refused: [],
-    leaves: [], scraps: [], nextId: 1, bushIn: BUSH.first,
+    leaves: [], scraps: [], sown: [], nextId: 1, bushIn: BUSH.first,
     ants: [], events: [], delivered: 0,
   };
   settleIn(c);
   for (const caste of ['minim', 'media']) for (let i = 0; i < species.start[caste]; i++) addAnt(c, caste);
+  c.brood = species.start.brood.map(([age, left]) => ({ id: c.nextId++, age, span: left / (1 - age) }));
   settle(c); 
   return c;
 }
@@ -93,7 +94,8 @@ function settle(c) {
     if (a.zone !== 'nest' || a.carry) continue;
     const f = free.reduce((p, q) => (room(q, a) > room(p, a) ? q : p));
     f.n--;
-    Object.assign(a, { room: f.r.id, ...spotIn(c, f.r), y: f.r.y, nx: 0, ny: 1, h: rand(c) * TAU, state: 'rest', wait: rand(c) * 8, path: null, goal: null });
+    a.room = f.r.id;
+    Object.assign(a, { ...clearSpot(c, a, f.r), y: f.r.y, nx: 0, ny: 1, h: rand(c) * TAU, state: 'rest', wait: rand(c) * 8, path: null, goal: null });
   }
   for (let i = 0; i < 40; i++) crowd(c, 0);
 }
@@ -150,7 +152,7 @@ function household(c, dt, away) {
   c.water = Math.max(0, c.water - dt / (36 * 3600));
   c.waste = Math.max(0, c.waste - dt * 0.0004);
 
-  const planted = Math.min(c.store, count(c, 'minim') * sp.gardenPerGardener * ok * dt, Math.max(0, gardenCap(c) - c.garden));
+  const planted = Math.min(c.store, count(c, 'minim') * sp.gardenPerGardener * (c.garden < sp.young.garden ? sp.young.times : 1) * ok * dt, Math.max(0, gardenCap(c) - c.garden));
   if (planted > 0) {
     c.store -= planted; c.garden += planted;
     c.waste = Math.min(60, c.waste + planted * sp.wastePerPiece);
@@ -170,10 +172,12 @@ function household(c, dt, away) {
   for (const b of c.brood) b.age += (dt * ok) / b.span; 
   for (let i = c.brood.length - 1; i >= 0; i--) {
     if (c.brood[i].age < 1) continue;
-    c.brood.splice(i, 1);
+    const r0 = c.home.rooms[0], cradle = broodAt(c.home, c.brood.splice(i, 1)[0]);
+    const at = besideCradle(c.home, cradle, c.brood, c.ants.filter((o) => o.zone === 'nest' && o.room === r0.id && !(o.path && o.onPath)), roomFill(c, r0.id));
     const caste = nextCaste(c), first = !count(c, caste);
-    addAnt(c, caste);
-    emit(c, 'hatch', { caste, first });
+    const a = addAnt(c, caste);
+    Object.assign(a, { x: onFloor(c.home.rooms[0], at.x), z: clamp(at.z, -WALK_Z, WALK_Z), wait: 24, h: at.x < r0.x ? 0.15 : Math.PI - 0.15 }); 
+    emit(c, 'hatch', { id: a.id, caste, first, x: at.x, z: at.z });
   }
 
   planDig(c, c.dig?.job === 'room' ? null : nextRoom(c), dt * ok);
@@ -267,11 +271,23 @@ function held(a, dt) {
 }
 
 
+const beforeQueen = (c, a) => 0.5 + c.species.castes[a.caste].scale; 
+const besideQueen = (c, a) => 1.45 + 0.9 * c.species.castes[a.caste].scale; 
+
+function laneBy(c, a, x, y, lane) {
+  const q = queenAt(c);
+  return Math.abs(y - q.y) < 3 && Math.abs(x - q.x) < besideQueen(c, a) + 4.5 ? Math.max(lane, q.z + beforeQueen(c, a)) : lane;
+}
+
 function floorWay(c, a, x, z, d) {
   if (a.room === FIRST) {
-    const q = queenAt(c), from = a.z - q.z, to = z - q.z, end = 1.45 + 0.9 * c.species.castes[a.caste].scale; 
-    const at = from * to < 0 ? a.x + ((x - a.x) * from) / (from - to) - q.x : Infinity; 
-    if (Math.abs(at) < end - 0.05) { const way = (e) => Math.abs(q.x + e - a.x) + Math.abs(x - q.x - e), e = way(-end) < way(end) ? -end : end; overFloor(a, q.x + e, q.z + Math.sign(from) * 0.05, d); return false; }
+    const q = queenAt(c), end = besideQueen(c, a), front = beforeQueen(c, a), u = a.x - q.x, v = a.z - q.z, U = x - q.x, inside = (e) => Math.abs(e) < end - 0.05;
+    const V = inside(U) && z < q.z ? front : z - q.z; 
+    const corner = (e, w) => { overFloor(a, q.x + e, q.z + w, d); return false; };
+    if (inside(u) && v < 0) return corner(u < 0 ? -end : end, 0.05); 
+    const at = (e) => v + ((V - v) * clamp((e - u) / (U - u || 1), 0, 1)); 
+    if ((inside(u) || inside(U) || u * U < 0) && Math.min(at(0.05 - end), at(end - 0.05)) < 0) return corner(Math.sign(v < front - 0.1 ? u : U) * end, front);
+    z = q.z + V;
   }
   return overFloor(a, x, z, d);
 }
@@ -281,7 +297,7 @@ function inNest(c, a, dt) {
   const speed = paceOf(c, a) * (a.carry ? c.species.ladenDown : 1);
   if (a.state === 'bite') {
     bite(c, a, dt, comfort(c));
-    moveAlong(a, Math.min(a.path.len, a.s + (a.state === 'bite' ? speed * 0.5 * dt : 0)), dt);
+    moveAlong(c, a, Math.min(a.path.len, a.s + (a.state === 'bite' ? speed * 0.5 * dt : 0)), dt);
     return;
   }
   if (a.state === 'walk') {
@@ -290,25 +306,25 @@ function inNest(c, a, dt) {
     const p = a.path.pts;
     if (!a.onPath) { 
       if (heldBack(c, a, p[0].x, laneOf(a, p[0].way))) return;
-      if (floorWay(c, a, p[0].x, laneOf(a, p[0].way), speed * dt)) a.onPath = true;
+      if (floorWay(c, a, p[0].x, laneBy(c, a, p[0].x, p[0].y, laneOf(a, p[0].way)), speed * dt)) a.onPath = true;
       return;
     }
     if (pause(c, a)) return;
-    moveAlong(a, Math.min(a.path.len, a.s + speed * dt), dt);
+    moveAlong(c, a, Math.min(a.path.len, a.s + speed * dt), dt);
     if (a.s >= a.path.len) arrive(c, a, dt);
     return;
   }
   if (a.state === 'stroll' && heldBack(c, a, a.gx, a.gz)) return; 
   if ((a.wait -= dt) > 0) {
-    if (a.state === 'stroll' && !held(a, dt) && (floorWay(c, a, a.gx, a.gz, speed * (a.plan?.kind === 'tell' || inView(c, a) || serves(a) ? 1 : a.plan ? 0.7 : 0.35) * dt) || (a.bump && ((a.jam += 3 * dt) > 4 || Math.hypot(a.gx - a.x, a.gz - a.z) < 1.5)))) { 
-      a.state = 'work'; if (a.plan) arrived(c, a); }
+    if (a.state === 'stroll' && !held(a, dt) && (floorWay(c, a, a.gx, a.gz, speed * (a.plan?.kind === 'tell' || inView(c, a) || serves(a) || beforeHer(c, a, a.x, a.z) ? 1 : a.plan ? 0.7 : 0.35) * dt) || (a.bump && ((a.jam += 3 * dt) > 4 || Math.hypot(a.gx - a.x, a.gz - a.z) < 1.5)))) { 
+      a.state = 'work'; if (a.plan) arrived(c, a); else if (inTheWay(c, a, a.x, a.z)) a.wait = Math.min(a.wait, 0.5); } 
     return;
   }
   decide(c, a);
 }
 
-function moveAlong(a, s, dt) {
-  const q = along(a.path, s, a.hint), lane = laneOf(a, q.way) * (q.y > -2.5 ? 0.55 : 1); 
+function moveAlong(c, a, s, dt) {
+  const q = along(a.path, s, a.hint), lane = laneBy(c, a, q.x, q.y, laneOf(a, q.way) * (q.y > -2.5 ? 0.55 : 1)); 
   Object.assign(a, { s, hint: q.i, x: q.x, y: q.y, nx: q.nx, ny: q.ny, tx: q.tx, ty: q.ty, h: q.tx >= 0 ? 0 : Math.PI });
   a.z += clamp(lane - a.z, -1.2 * dt, 1.2 * dt);
 }
@@ -323,6 +339,14 @@ function elsewhere(c, a) {
 const trailDoor = (c) => c.home.mouths.find((m) => m.id === c.trail) ?? null;
 
 const farFromLeaf = (c, a) => { const m = a.caste === 'media' && grown(c) && c.leaves.length ? trailDoor(c) : null; return !!m && !gardensBy(c, m).some((r) => r.id === a.room); };
+
+
+function clearSpot(c, a, room) {
+  const on = (v, step, half, mid = 0) => mid + ((((v - mid) / half + 1) / 2 + step) % 1) * 2 * half - half; 
+  let p = spotIn(c, room);
+  for (let i = 0; i < 12 && inTheWay(c, a, p.x, p.z); i++) p = { x: on(p.x, 0.618, room.hw * 0.9, room.x), z: on(p.z, 0.755, WALK_Z - 0.2) };
+  return p;
+}
 function decide(c, a) {
   if (a.digs) { digNext(c, a); return; }
   a.plan = null; a.load = null;
@@ -340,7 +364,7 @@ function decide(c, a) {
     const id = elsewhere(c, a);
     if (id && id !== a.room) return sendTo(c, a, id);
   }
-  const p = apart(c, a, () => spotIn(c, room), 5);
+  const p = apart(c, a, () => clearSpot(c, a, room), 5);
   stroll(a, p.x, p.z, (1.5 + rand(c) * 3.5) * a.who.patience);
 }
 
@@ -438,7 +462,7 @@ function crowd(c, dt) {
   for (const a of c.ants) {
     if (a.zone !== 'nest' || a.room !== FIRST || (a.path && a.onPath)) continue;
     const s = castes[a.caste].scale, hit = overlap({ x: q.x, z: q.z, h: 0, s: QUEEN }, { x: a.x, z: a.z, h: a.h, s });
-    if (a.state === 'stroll' && !a.plan && Math.abs(a.gx - q.x) < 1.1 + s && Math.abs(a.gz - q.z) < 0.5 + s) a.gz = q.z + (a.z < q.z ? -1 : 1) * (0.5 + s); 
+    if (a.state === 'stroll' && !a.plan && Math.abs(a.gx - q.x) < 1.1 + s && a.gz < q.z + 0.5 + s) a.gz = q.z + Math.max(2, 0.5 + s); 
     if (!hit) continue;
     const by = !a.act && walking(a) ? hit.deep * 0.5 : 0, side = (v) => (v < 0 ? -by : by); 
     if (by) a.bump = true; 
@@ -452,7 +476,7 @@ const WHERE = { arena: inArena, nest: inNest, leaf: () => {} };
 
 
 export function save(c) {
-  const { species, scent, home, events, ants, hireIn, scraps, ...rest } = c;
+  const { species, scent, home, events, ants, hireIn, scraps, sown, ...rest } = c;
   return JSON.stringify({ ...rest, speciesId: species.id, ants: ants.map((a) => ({ id: a.id, caste: a.caste, who: pack(a.who) })) });
 }
 
@@ -462,7 +486,7 @@ export function load(text, species = LEAFCUTTER) {
   try { d = JSON.parse(text); } catch { return null; }
   if (!d || d.v !== 2 || d.speciesId !== species.id || !Array.isArray(d.ants) || !d.ants.length || !d.modules?.length) return null;
   const { ants, speciesId, ...rest } = d;
-  const c = { ...createColony(1, species), ...rest, species, ants: [], events: [], scraps: [], scent: null, home: null };
+  const c = { ...createColony(1, species), ...rest, species, ants: [], events: [], scraps: [], sown: [], scent: null, home: null };
   settleIn(c);
   if (!c.rooms.every((id) => c.home.room(id))) return null;
   for (const s of ants) if (species.castes[s.caste]) addAnt(c, s.caste, s.id, s.who ?? null);

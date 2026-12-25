@@ -156,13 +156,55 @@ export function moundOf(room) {
   return { x: room.x + (first ? 0.9 : room.id.endsWith('b') ? -0.8 : 0) * room.m, hw: 4.4, hz: 4.8, h: 3 };
 }
 
+export function gardenAt(room, x, z, fill) {
+  if (!(fill > 0)) return 0;
+  const m = moundOf(room), k = Math.sqrt(clamp(fill, 0, 1)), qx = (x - m.x) / (m.hw * (0.62 + 0.38 * k)), qz = z / m.hz;
+  if (Math.abs(qx) >= 1 || Math.abs(qz) >= 1) return 0;
+  return m.h * (0.42 + 0.58 * k) * (1 - Math.abs(qx) ** 2.6) * Math.sqrt(1 - qz ** 6);
+}
+
+export const whiteOf = (r) => ({ x: moundOf(r).x, y: r.y + 1.2, z: 2, size: 2.4 });
+
 export const queenAt = (c) => { const r = c.home.rooms[0]; return { x: r.x - 5.2 * r.m, y: r.y, z: -2.5, m: r.m }; };
 
 export const heapAt = (r) => ({ x: r.x + r.m * (r.hw * 0.62 - 1), z: -1.7, rx: 1.9, rz: 1.6 });
 
 export function broodAt(home, b) {
-  const ang = b.id * 2.4, d = 0.42 * Math.sqrt((b.id % 34) + 0.4);
-  return { x: moundOf(home.rooms[0]).x + Math.cos(ang) * d * 0.9, z: Math.sin(ang) * d * 1.5, ang };
+  const ang = b.id * 2.4, d = 1.2 * (((b.id + 9) % 34) + 0.4) ** 0.3; 
+  return { x: moundOf(home.rooms[0]).x + Math.cos(ang) * d * 1.15, z: 1 + Math.sin(ang) * d * 0.8, h: Math.sin(b.id * 5.3) * 0.5 };
+}
+
+
+
+export function besideCradle(home, cradle, brood, there = [], fill = 0) {
+  const r = home.rooms[0], steep = (x, z) => Math.abs(gardenAt(r, x + 0.5, z, fill) - gardenAt(r, x - 0.5, z, fill)); 
+  const lies = brood.map((b) => broodAt(home, b)), before = (o, x, z, wide) => Math.abs(o.x - x) < wide && o.z > z - 0.9;
+  let best = null;
+  for (let z = -WALK_Z; z <= WALK_Z - 0.3; z += 0.4) for (let x = cradle.x - 2; x <= cradle.x + 2; x += 0.5) {
+    const cost = 24 * Math.max(0, steep(x, z) - 0.55)  + Math.hypot(x - cradle.x, z - cradle.z) + 20 * lies.filter((o) => before(o, x, z, 1.5)).length + 4 * there.filter((o) => before(o, x, z, 1.8)).length;
+    if (!best || cost < best.cost) best = { x, z, cost };
+  }
+  return { x: best.x, z: best.z };
+}
+
+
+export function besideGrub(home, b, brood, gap, from, there = []) {
+  const own = broodAt(home, b), lies = brood.filter((o) => o !== b).map((o) => broodAt(home, o));
+  let best = null;
+  for (let k = 0; k < 24; k++) {
+    const t = (k * Math.PI) / 12, x = own.x + Math.cos(t) * gap, z = clamp(own.z + Math.sin(t) * gap, -WALK_Z, WALK_Z);
+    const cost = Math.hypot(x - from.x, z - from.z) * 0.1 + 2 * Math.abs(Math.sin(t)) + (z < own.z - 0.1 ? 6 : 0)  + 5 * lies.filter((o) => Math.abs(o.x - x) < 0.95 && o.z > z && o.z - z < 1.8).length + 2 * lies.filter((o) => Math.hypot(o.x - x, o.z - z) < 0.5).length + 3 * there.filter((o) => Math.hypot(o.x - x, o.z - z) < 1).length;
+    if (!best || cost < best.cost) best = { x, z, cost };
+  }
+  return best;
+}
+
+
+
+export function inView(home, brood, x, z, s) {
+  const q = queenAt({ home }), dx = Math.abs(x - q.x), dz = z - q.z; 
+  if (dx < 1.2 + 0.62 * s && dz > -0.6 && dz < 1.9) return false;
+  return !brood.some((b) => { const o = broodAt(home, b); return Math.abs(o.x - x) < 0.6 && o.z - z > 0.25 && o.z - z < 1.6; });
 }
 
 
@@ -232,20 +274,36 @@ export function along(path, s, hint = 0) {
 
 
 
+const ROUND = 2.6; 
 
-export function openness(x, y, parts) {
-  let d = Infinity;
+
+
+export function openness(x, y, parts, worn = true) {
+  let d = Infinity, gx = 0, gy = 0;
+  const all = []; 
+  const put = (v, ux, uy, l) => { if (v > d + ROUND) return; l ||= 1; ux /= l; uy /= l; all.push(v, ux, uy); if (v < d) { d = v; gx = ux; gy = uy; } };
   for (const { r, k, x: cx = r.x } of parts.rooms) {
-    const hw = r.hw * k, h = r.h * k;
-    const q = (Math.abs((x - cx) / hw) ** 2.4 + Math.max(0, (y - r.y) / h) ** 2.4) ** (1 / 2.4);
-    d = Math.min(d, Math.max((q - 1) * Math.min(hw, h), r.y - y));
+    const hw = r.hw * k, h = r.h * k, dx = Math.abs((x - cx) / hw), dy = Math.max(0, (y - r.y) / h);
+    const q = (dx ** 2.4 + dy ** 2.4) ** (1 / 2.4), roof = (q - 1) * Math.min(hw, h), floor = r.y - y, v = Math.max(roof, floor);
+    if (floor > roof) put(v, 0, -1, 1);
+    else { const ux = (Math.sign(x - cx) * dx ** 1.4) / hw, uy = dy ** 1.4 / h; put(v, ux, uy, Math.sqrt(ux * ux + uy * uy)); }
   }
   for (const { pts, from, to } of parts.tunnels) {
-    let best = Infinity;
-    for (let i = from; i < to; i++) { const p = pts[i], a = x - p.x - p.nx * TUNNEL, b = y - p.y - p.ny * TUNNEL, q = a * a + b * b; if (q < best) best = q; }
-    d = Math.min(d, Math.sqrt(best) - TUNNEL);
+    let best = Infinity, at = null;
+    for (let i = from; i < to; i++) { const p = pts[i], a = x - p.x - p.nx * TUNNEL, b = y - p.y - p.ny * TUNNEL, q = a * a + b * b; if (q < best) { best = q; at = p; } }
+    if (at) { const l = Math.sqrt(best); put(l - TUNNEL, x - at.x - at.nx * TUNNEL, y - at.y - at.ny * TUNNEL, l); }
   }
-  return d;
+  if (!worn || Math.abs(d) > ROUND) return d;
+  let off = 0; 
+  for (let i = 0; i < all.length; i += 3) { const near = ROUND - (all[i] - d); if (near > 0) off = Math.max(off, near * near * Math.min(1, 1 - (gx * all[i + 1] + gy * all[i + 2]))); }
+  return off > 1e-6 ? d - (off / (4 * ROUND)) * clamp((footAt(x, y, parts) - 0.6) / 1.4, 0, 1) : d;
+}
+
+export function footAt(x, y, parts) {
+  let q = Infinity;
+  for (const { r, k, x: cx = r.x } of parts.rooms) { const a = Math.max(0, Math.abs(x - cx) - r.hw * k), b = y - r.y; q = Math.min(q, a * a + b * b); }
+  for (const { pts, from, to } of parts.tunnels) for (let i = from; i < to; i++) { const a = x - pts[i].x, b = y - pts[i].y; q = Math.min(q, a * a + b * b); }
+  return Math.sqrt(q);
 }
 const REACH = 0.45, END = 0.88; 
 const roomK = (done) => clamp((done - 0.35) / 0.6, 0, 1), denK = (w) => (0.5 + 0.5 * w.wide) * clamp((w.done - END) / (1 - END), 0, 1);

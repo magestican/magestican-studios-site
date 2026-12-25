@@ -76,14 +76,14 @@ let MATS = null;
 const mats = () => (MATS ??= { mound: fluffy(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide })), bit: fluffy(new THREE.MeshStandardMaterial({ roughness: 0.95 })) });
 
 
-const crumb = (detail) => {
-  const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position;
+const crumb = (g) => {
+  const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], k = 0.62 + 0.6 * hash(Math.round(x * 50) + Math.round(z * 50) * 3, Math.round(y * 50)); p.setXYZ(i, x * k, y * k, z * k); }
   const n = p.clone(); for (let i = 0; i < n.count; i++) { const l = Math.hypot(n.getX(i), n.getY(i), n.getZ(i)); n.setXYZ(i, n.getX(i) / l, n.getY(i) / l, n.getZ(i) / l); }
   g.setAttribute('normal', n);
   return g;
 };
-const CRUMB = { near: crumb(1), far: crumb(0) };
+const CRUMB = { near: crumb(new THREE.IcosahedronGeometry(1, 1)), far: crumb(new THREE.OctahedronGeometry(1.15)) }; 
 
 
 const faces = (step) => {

@@ -5,6 +5,8 @@
 
 
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
+import { createVoice } from './voice.js';
+import { VOICE_SECONDS } from './voiceLength.js';
 import { readyEarly } from '../../../web-engine/brand/uiSound.js';
 
 
@@ -17,6 +19,9 @@ export const BEDS = Object.freeze({ room: 60, night: 60, nest: 45 });
 
 
 export const BED_LAP = 0.25;
+
+
+export const AIR = 0.3;
 
 
 
@@ -43,10 +48,10 @@ export function bedLevels({ ants, span, deep, hour }) {
 
 export function createBeds({ context, load }) {
   const gains = {};
-  let ctx = null, awake = false;
+  let ctx = null, awake = false, all = null, low = false;
   async function start(name) {
     const gain = gains[name] = ctx.createGain();
-    gain.gain.value = 0; gain.connect(ctx.destination);
+    gain.gain.value = 0; gain.connect(all);
     try {
       const src = ctx.createBufferSource();
       src.buffer = await ctx.decodeAudioData(await load(name));
@@ -55,8 +60,10 @@ export function createBeds({ context, load }) {
     } catch { setTimeout(() => { delete gains[name]; }, 10000); } 
   }
   return {
-    wake() { awake = true; ctx ??= context(); ctx?.resume()?.catch?.(() => {}); },
+    wake() { awake = true; if (!ctx && (ctx = context())) { all = ctx.createGain(); all.gain.value = AIR; all.connect(ctx.destination); } ctx?.resume()?.catch?.(() => {}); },
     rest() { awake = false; ctx?.suspend()?.catch?.(() => {}); },
+    
+    duck(is) { if (all && is !== low) all.gain.setTargetAtTime(is ? AIR / 2 : AIR, ctx.currentTime, 0.15); low = is; },
     set(levels) {
       if (!awake || !ctx) return;
       for (const [name, v] of Object.entries(levels)) {
@@ -70,10 +77,16 @@ export function createBeds({ context, load }) {
 
 
 
-export function createMusic({ element, url, now = () => performance.now() }) {
-  let el = null, awake = false, playing = false, ended = 0;
+export function createMusic({ element, url, now = () => performance.now(), later = (f, ms) => setTimeout(f, ms) }) {
+  let goal = 1, moving = false, el = null, awake = false, playing = false, ended = 0;
   const over = () => { playing = false; ended = now(); };
   const go = () => { el.play()?.catch?.(() => {}); }; 
+  const step = () => { 
+    const d = goal - el.volume;
+    moving = Math.abs(d) > 0.01;
+    el.volume = moving ? el.volume + Math.sign(d) * Math.min(Math.abs(d), 0.06) : goal;
+    if (moving) later(step, 30);
+  };
   const begin = (name) => { playing = true; el.src = url(name); go(); };
   return {
     wake() {
@@ -81,6 +94,8 @@ export function createMusic({ element, url, now = () => performance.now() }) {
       if (!el) { el = element(); el.onended = el.onerror = over; begin('home'); } else if (playing && el.paused) go();
     },
     rest() { awake = false; el?.pause(); },
+    
+    duck(is) { goal = is ? 0.45 : 1; if (el && !moving) step(); },
     set(carrying) {
       if (!awake || playing) return;
       const name = carrying >= MUSIC.parade.from ? 'parade' : 'home';
@@ -90,11 +105,11 @@ export function createMusic({ element, url, now = () => performance.now() }) {
 }
 
 
-export function createSound({ sfx, ui, beds, music, read, write, now = () => performance.now(), later = (f, ms) => setTimeout(f, ms) }) {
+export function createSound({ sfx, ui, beds, music, voice, read, write, now = () => performance.now(), later = (f, ms) => setTimeout(f, ms) }) {
   const last = {}, fresh = new Set();
   let touched = false, away = false, muted = read();
   const on = () => touched && !away && !muted;
-  const settle = () => { if (touched) for (const p of [beds, music]) if (on()) p.wake(); else p.rest(); };
+  const settle = () => { if (touched) for (const p of [beds, music, voice]) if (on()) p.wake(); else p.rest(); };
   function play(cue, far = false) {
     const t = now();
     if (!on() || t - (last[cue] ?? -1e9) < (CUE_GAP_MS[cue] ?? 0) * (far ? FAR_GAP : 1)) return;
@@ -102,6 +117,9 @@ export function createSound({ sfx, ui, beds, music, read, write, now = () => per
   }
   return {
     play,
+    
+    say: (id) => { voice.say(id); },
+    speech: () => voice.state(),
     press: (name) => { if (on()) ui.play(name); },
     
     event(e, at = {}) {
@@ -127,13 +145,14 @@ export function pageSound({ read, write }) {
   const ext = (() => { try { return new Audio().canPlayType('audio/ogg; codecs="opus"') ? 'ogg' : 'm4a'; } catch { return 'm4a'; } })();
   const ui = kit('ui', UI_TAKES);
   if (!read()) readyEarly(ui.urls.start[0]); 
+  let clock; 
+  const context = () => { if (clock === undefined) { const C = globalThis.AudioContext ?? globalThis.webkitAudioContext; clock = C ? new C() : null; } return clock; };
+  const load = (dir) => async (n) => { const r = await fetch(new URL(`../assets/${dir}/${n}.${ext}`, import.meta.url)); if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); };
+  const beds = createBeds({ context, load: load('ambience') });
+  const music = createMusic({ element: () => new Audio(), url: (m) => new URL(`../assets/music/${m}.${ext}`, import.meta.url).href });
   return createSound({
     sfx: kit('sfx', SFX_TAKES), ui,
-    beds: createBeds({
-      context: () => { const C = globalThis.AudioContext ?? globalThis.webkitAudioContext; return C ? new C() : null; },
-      load: async (b) => { const r = await fetch(new URL(`../assets/ambience/${b}.${ext}`, import.meta.url)); if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); },
-    }),
-    music: createMusic({ element: () => new Audio(), url: (m) => new URL(`../assets/music/${m}.${ext}`, import.meta.url).href }),
+    beds, music, voice: createVoice({ context, load: load('voice'), has: (id) => id in VOICE_SECONDS, first: 'leaf', duck: (is) => { beds.duck(is); music.duck(is); } }),
     read, write,
   });
 }

@@ -123,26 +123,33 @@ export function atFace(c, s) {
   return { x: q.x + q.m * Math.cos(0.32) * d, z: q.z + Math.sin(0.32) * d };
 }
 export const served = (c) => { c.home.feast = EVERY; };
-const FEW = { media: 0, minor: 2, minim: 40, major: 9 }; 
+const FEW = { media: 0, minor: 2, minim: 70, major: 9 }; 
 
 const spare = (a) => free(a) || (a.room === FIRST && !(a.startle > 0) && !a.leaf && (ownTime(a) || (!a.act && !!a.plan && ['eat', 'weed', 'sip', 'aside', 'clean', 'sniff'].includes(a.plan.what ?? a.plan.kind))));
+const PATIENCE = 8; 
+
+const toCome = (c, a) => (a.path ? (a.path.len - (a.s ?? 0)) / c.species.castes[a.caste].speed : Infinity);
+
+const onWay = (c, a) => a.caste === 'media' && !!a.path && a.goal === FIRST && !a.carry && !a.load && !a.act && !a.plan && !(a.startle > 0);
 export function feast(c, dt) {
   c.home.feast = (c.home.feast ?? 3) - dt;
   if ((c.home.asked = (c.home.asked ?? 0) - dt) > 0) return;
   c.home.asked = 0.5;
-  const sent = c.ants.find(serves), slow = !!sent?.chore && sent.room !== FIRST && c.home.feast < 0; 
+  const sent = c.ants.find(serves), slow = !!sent?.chore && sent.room !== FIRST && c.home.feast < 0 && toCome(c, sent) > PATIENCE; 
   if (sent && !slow) return;
   const waited = new Set(c.ants.map((o) => o.plan?.with ?? 0));
   let best = null, least = Infinity;
   for (const a of c.ants) {
-    if (a.zone !== 'nest' || a.path || a.digs || a.call || a.tell || !spare(a) || waited.has(a.id) || (slow && a.room !== FIRST)) continue;
-    const walk = (a.room === FIRST ? 0 : ((pathBetween(c.home, a.room, FIRST, c.rooms)?.len ?? Infinity) / c.species.castes[a.caste].speed) * 1.8) + 9, cost = walk + FEW[a.caste] + (a.knows ? 12 : 0);
+    const comes = onWay(c, a);
+    if (a.zone !== 'nest' || (a.path && !comes) || a.digs || a.call || a.tell || !(comes || spare(a)) || waited.has(a.id) || (slow && a.room !== FIRST)) continue;
+    const walk = (comes ? toCome(c, a) : a.room === FIRST ? 0 : ((pathBetween(c.home, a.room, FIRST, c.rooms)?.len ?? Infinity) / c.species.castes[a.caste].speed) * 1.8) + 9, cost = walk + FEW[a.caste] + (a.knows ? 12 : 0);
     if (cost < least) { least = cost; best = { a, walk }; }
   }
   if (!best || c.home.feast > best.walk) return;
   if (slow) sent.chore = null;
   const { a } = best, f = atFace(c, size(c, a)), has = (a.act?.kind === 'eat' && a.act.t > a.act.span * 0.6) || (a.plan?.kind === 'eat' && a.load === 'tuft');
   Object.assign(a, { act: null, plan: null, shy: 25 }); 
+  if (a.path) { a.chore = 'serve'; return; }
   if (has) go(c, a, { kind: 'serve', what: 'serve' }, f.x, f.z, 0); else Object.assign(a, { load: null, chore: 'serve', wait: 0, state: 'work' }); 
 }
 

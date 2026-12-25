@@ -77,14 +77,14 @@ function fits(line, fork, side, all, box, joins) {
     if (p.ny < -0.12) return false;
     if (x < box.x0 + TUNNEL || x > box.x1 - TUNNEL || y < box.y0 + TUNNEL || y > box.y1 - TUNNEL) return false;
     if (all.gardens.some((g) => p.y < g.y - 0.3 && Math.hypot(Math.max(0, Math.abs(x - g.x) - g.hw), Math.max(0, g.y - SLAB - y)) < TUNNEL)) return false;
-    if (openness(x, y, all) < Math.min(TUNNEL + WALL, 0.55 * s - 1.6, 0.55 * left - 1.6)) return false;
+    if (openness(x, y, all, false) < Math.min(TUNNEL + WALL, 0.55 * s - 1.6, 0.55 * left - 1.6)) return false;
   }
   return true;
 }
 function denFits(end, all, box) {
   for (let k = 0; k <= 12; k++) {
     const a = (k / 12) * Math.PI, x = end.x + Math.cos(a) * DEN.hw, y = end.y + Math.sin(a) * DEN.h;
-    if (x < box.x0 || x > box.x1 || y > box.y1 || openness(x, y, all) < WALL) return false;
+    if (x < box.x0 || x > box.x1 || y > box.y1 || openness(x, y, all, false) < WALL) return false;
   }
   return end.y > box.y0;
 }

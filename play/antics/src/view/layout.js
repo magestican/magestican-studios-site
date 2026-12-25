@@ -3,7 +3,7 @@
 
 
 
-import { along, besideHole, holeAt, inHole, MODULE, moundOf, openness, openPlaces } from '../sim/home.js';
+import { along, besideHole, gardenAt, holeAt, inHole, MODULE, moundOf, openness, openPlaces } from '../sim/home.js';
 import { leafHeight } from '../sim/colony.js';
 import { FOOT as CLIMB_FROM, isScrap } from '../sim/ground.js';
 import { bowAt, bowSlope, heightAt, rimAt, STALK, widthAt } from './leafBites.js';
@@ -23,7 +23,7 @@ const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 
 
-export { holeAt, inHole };
+export { gardenAt, holeAt, inHole };
 const heapK = (heap) => 1 - Math.exp(-heap / 9);
 export const heapWidth = (heap) => 4.4 + 2.6 * heapK(heap);
 
@@ -48,13 +48,6 @@ export function shaftArch(home, mouth, parts) {
 
 
 export const shaftRoof = (home, arch, x, z, t, deep = 0.9) => (arch(x) ? (t === 0 ? arch(x) : t === 1 ? -0.3 : clamp(groundAt(home, x, z) - deep, -0.3, arch(x))) : 0);
-
-export function gardenAt(room, x, z, fill) {
-  if (!(fill > 0)) return 0;
-  const m = moundOf(room), k = Math.sqrt(clamp(fill, 0, 1)), qx = (x - m.x) / (m.hw * (0.62 + 0.38 * k)), qz = z / m.hz;
-  if (Math.abs(qx) >= 1 || Math.abs(qz) >= 1) return 0;
-  return m.h * (0.42 + 0.58 * k) * (1 - Math.abs(qx) ** 2.6) * Math.sqrt(1 - qz ** 6);
-}
 export const leafYaw = (leaf) => 0.45 * Math.sin(leaf.h);
 
 const BROAD = 1.3; 
@@ -167,7 +160,7 @@ function restBase(home, lens) {
 }
 
 const BELOW = 2;
-const lowest = (home, lens, dist) => { const foot = home.bottom - FOOT; return Math.max(home.bottom + 2, Math.min((HEADROOM + foot) / 2, foot - BELOW + freeH(lens) / scaleAt(lens, dist) / 2)); };
+const lowest = (home, lens, dist) => { const foot = home.bottom - FOOT; return Math.max(home.bottom + 2, Math.min((HEADROOM + foot) / 2 - 1e-6, foot - BELOW + freeH(lens) / scaleAt(lens, dist) / 2)); }; 
 
 export function restShot(home, lens, view) {
   const b = restBase(home, lens), dist = clamp(b.dist / view.zoom, 13, b.whole * 1.15);
@@ -195,6 +188,35 @@ export function viewOf(home, lens, v, x, y, zoom) {
 }
 
 
+
+export function sightView(home, lens, v, x, y, near = 1, z = 0) {
+  const scale = Math.max(45, freeH(lens) / 11) * near;
+  return viewOf(home, lens, { ...v, tilt: TILT_MAX }, x, y - z * Math.tan(TILT_MAX), restBase(home, lens).dist / (lens.h / (2 * scale * T)));
+}
+
+export function wholeView(home, lens, v) {
+  const b = restBase(home, lens);
+  return viewOf(home, lens, v, (home.x0 + home.x1) / 2, (HEADROOM + home.bottom - FOOT) / 2, ((home.modules.length > 1 ? 0.96 : 1) * b.dist) / b.whole); 
+}
+
+export function moduleView(home, lens, v, c, r) {
+  const b = restBase(home, lens), top = r ? 1 - r * MODULE.h : HEADROOM, low = -(r + 1) * MODULE.h - FOOT, zoom = (0.95 * b.dist) / fitDist(lens, MODULE.w + 1, top - low);
+  return viewOf(home, lens, v, within(home.x0 - 1.5, home.x1 + 1.5, c * MODULE.w, freeW(lens) / scaleAt(lens, b.dist / zoom - GLASS)), (top + low) / 2, zoom);
+}
+
+export function moduleAt(modules, { x, y, zone }) {
+  const down = zone === 'nest' ? -y : 0, off = ([c, r]) => Math.hypot(Math.max(0, Math.abs(x - c * MODULE.w) - MODULE.w / 2), Math.max(0, r * MODULE.h - down, down - (r + 1) * MODULE.h));
+  return modules.reduce((a, b) => (off(b) < off(a) ? b : a));
+}
+
+
+export function leafView(home, lens, v, x) {
+  const b = restBase(home, lens), near = v.zoom > 1, zoom = Math.min(v.zoom, 1), room = freeW(lens) / scaleAt(lens, b.dist / zoom);
+  const side = Math.max(0, room / 2 - 4), mid = near ? x : clamp(b.x + v.x, x - side, x + side);
+  return tidyView(home, lens, { ...v, zoom, y: 0, x: within(home.x0, home.x1, mid, room, 2) - b.x });
+}
+
+
 export function joinedView(home, lens, v, c, r) {
   const b = restBase(home, lens), top = 4, low = -(r + 1) * MODULE.h - FOOT, zoom = r ? Math.min(1, b.dist / fitDist(lens, 1, top - low)) : 1;
   const room = freeW(lens) / scaleAt(lens, b.dist / zoom - GLASS - ((r ? top - low : 0) / 2) * Math.sin(v.tilt)), x = within(home.x0 - 0.5, home.x1 + 0.5, c * MODULE.w, room); 
@@ -216,21 +238,23 @@ export function joinShot(home, lens, yaw = 0, slide = 0, from = 0) {
 export function throughGlass(yaw, most) { const pane = Math.round(yaw / Math.PI) * Math.PI; return pane + clamp(yaw - pane, -most, most); }
 
 
+const TINY = 0.5; 
 export function rideShot(at, size, where, yaw, lens) {
-  const s = Math.max(0.7, size), through = throughGlass(yaw, 0.12), wall = Math.max(0, -Math.sign(Math.sin(through)) * at.u[0]);
+  const s = Math.max(TINY, size), through = throughGlass(yaw, 0.12), wall = Math.max(0, -Math.sign(Math.sin(through)) * at.u[0]);
   const most = where === 'tunnel' ? 0.12 * Math.max(0, 1 - 2 * wall) : where === 'arena' ? 0.6 : 0.45;
   return { x: at.p[0] + at.u[0] * 0.6 * s, y: at.p[1] + at.u[1] * 0.6 * s, z: at.p[2], yaw: throughGlass(yaw, most), tilt: where === 'tunnel' ? 0.03 : where === 'arena' ? 0.12 : 0.09, dist: ((lens.w > lens.h ? 8.5 : 11.5) * s) / (2 * T) };
 }
 
+
 export function overHeap(home, at, size, shot) {
-  const [x, , z] = at.p, y = at.p[1] + 0.25 * Math.max(0.7, size), sx = Math.sin(shot.yaw), sz = Math.cos(shot.yaw);
+  const [x, , z] = at.p, s = Math.max(TINY, size), y = at.p[1] + 0.6 * s, sx = Math.sin(shot.yaw), sz = Math.cos(shot.yaw);
   let tilt = shot.tilt;
   for (let d = 0.2; d < 14; d += 0.2) {
     const h = groundAt(home, x + sx * d, z + sz * d);
     if (Math.abs(z + sz * d) > GLASS) break;
-    if (h > 0) tilt = Math.max(tilt, Math.atan2(h + 0.1 - y, d));
+    if (h > 0) tilt = Math.max(tilt, Math.atan2(h + 0.1 - y, d), d < 0.9 * s ? 0 : Math.atan2(h - at.p[1], d));
   }
-  return { ...shot, tilt: Math.min(tilt, TILT_MAX), behind: tilt > TILT_MAX };
+  return { ...shot, tilt: Math.min(tilt, TILT_MAX), behind: tilt > TILT_MAX + 0.02 };
 }
 
 export function bothShot(shot, a, sizeA, b, sizeB, lens) {

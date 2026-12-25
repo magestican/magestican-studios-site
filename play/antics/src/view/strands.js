@@ -9,7 +9,8 @@ const STEP = 0.4, UNDER = -0.8;
 const buried = (p, parts) => p.y < UNDER && openness(p.x, p.y, parts) >= DEEP;
 const TURNS = [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.35, -1.35, 1.8, -1.8, 2.3, -2.3, Math.PI];
 const MOST = Math.round(REACH / STEP);
-const TRIES = TURNS.flatMap((turn) => Array.from({ length: MOST }, (_, i) => ({ turn, n: i + 1 })));
+const APART = 1; 
+const FURTHER = [2, 2, 2, 2, 6]; 
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 const ease = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 
@@ -23,14 +24,22 @@ function openings(end, before, parts) {
 
 
 
-function onward({ way, at, earth }, lean, more) {
+
+function onward({ way, at, earth }, lean, more, taken, further) {
   
   const cost = ({ turn, n }) => n * STEP + Math.abs(turn - lean) * 0.9 + 4 * Math.max(0, Math.sin(way + turn) - 0.4);
-  const found = TRIES.map((o) => ({ ...o, cost: cost(o) })).sort((a, b) => a.cost - b.cost).find(({ turn, n }) => earth(turn, n));
-  if (!found) return { pts: [], open: 0 };
-  let n = found.n;
-  while (n < Math.min(found.n + more, MOST) && earth(found.turn, n + 1)) n++;
-  return { pts: Array.from({ length: n }, (_, i) => at(found.turn, i + 1)), open: found.n };
+  const crowd = (p) => taken.reduce((s, q) => s + Math.max(0, 1 - Math.hypot(p.x - q.x, p.y - q.y) / APART), 0);
+  
+  const ways = TURNS.flatMap((turn) => { let n = 1; while (n <= MOST && !earth(turn, n)) n++; return n > MOST ? [] : [{ turn, first: n, c: cost({ turn, n }) }]; });
+  const alone = ways.reduce((a, w) => (a && a.c <= w.c ? a : w), null); 
+  let best = null;
+  for (const { turn, first, c } of ways) for (let n = first; n <= Math.min(first + 5, MOST) && earth(turn, n); n++) {
+    if (first > alone.first + further) continue;
+    const all = c + 0.15 * Math.abs(n - first - more) + 2.5 * crowd(at(turn, n));
+    if (!best || all < best.all) best = { all, turn, n, first };
+  }
+  if (!best) return { pts: [], open: 0 };
+  return { pts: Array.from({ length: best.n }, (_, i) => at(best.turn, i + 1)), open: best.first };
 }
 
 function stretch(run, own) {
@@ -58,7 +67,7 @@ export function crossings(runs) {
     const q = near[0][near[1]], b = by.get(q) ?? [q.x, q.x, q.y, q.y];
     by.set(q, [Math.min(b[0], p.x), Math.max(b[1], p.x), Math.min(b[2], p.y), Math.max(b[3], p.y)]);
   }
-  for (const [q, [x0, x1, y0, y1]] of by) { q.x = (x0 + x1) / 2; q.y = (y0 + y1) / 2; }
+  for (const [q, [x0, x1, y0, y1]] of by) { q.lift = Math.hypot(x1 - x0, y1 - y0) / 2; q.x = (x0 + x1) / 2; q.y = (y0 + y1) / 2; }
   return out;
 }
 
@@ -81,23 +90,25 @@ export function strands(run, parts) {
   const n = run.length, last = n - 1, seed = run[0].x + run[0].y * 1.7, flip = hash(seed, 1) > 0.5 ? -1 : 1, s = [0];
   for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(run[i].x - run[i - 1].x, run[i].y - run[i - 1].y));
   const len = s[last], head = openings(run[0], run[1], parts), tail = openings(run[last], run[last - 1], parts);
-  const carry = [];
+  const carry = [], ends = [[], []];
   CARRY.forEach(([from, to, thick, mid, into], k) => {
     const h = (i) => hash(seed, k * 7 + i), grow = h(2) > 0.5 ? 0.35 : -0.35;
     const centre = len * (mid + (h(3) - 0.5) * 0.3), wide = k > 3 ? Math.max(5, len * 1.2) : Math.max(2, len * 0.6);
     const lead = into?.map((o, end) => (carry[o].open[end] > FAR ? carry[o] : null)) ?? [], none = { pts: [], open: 0 };
     const leans = [(h(4) - 0.5) * 1.6, (h(6) - 0.5) * 1.6], [start, end] = [head, tail].map((o, e) => {
       if (lead[e]) return none;
-      const own = onward(o, leans[e], MORE[(k + 2 * e) % 5]);
-      return into && own.open > FAR ? onward(o, carry[into[e]].leans[e], MORE[(k + 2 * e) % 5]) : own; 
+      const grown = (lean) => onward(o, lean, MORE[(k + 2 * e) % 5], ends[e], FURTHER[k]), own = grown(leans[e]);
+      const got = into && k < 4 && own.open > FAR ? grown(carry[into[e]].leans[e]) : own; if (got.pts.length) ends[e].push(got.pts.at(-1));
+      return got; 
     }), pre = start.pts, post = end.pts;
     const way = [ 
       ...pre.map((p, i) => ({ ...p, nx: run[0].nx, ny: run[0].ny, d: -STEP * (i + 1), in: (i + 1) / pre.length })).reverse(),
-      ...run.map((p, i) => ({ x: p.x, y: p.y, nx: p.nx, ny: p.ny, d: s[i] })),
+      ...run.map((p, i) => ({ x: p.x, y: p.y, nx: p.nx, ny: p.ny, d: s[i], lift: p.lift })),
       ...post.map((p, i) => ({ ...p, nx: run[last].nx, ny: run[last].ny, d: len + STEP * (i + 1), in: (i + 1) / post.length }))];
     const line = way.map((p, i) => {
       const over = ease((p.d - centre) / wide + 0.5), r = thick * (1 + grow * (1 - (2 * i) / (way.length - 1)));
-      const low = (1 - (p.in ?? 0)) * (r + 0.02 + (k > 1 ? 0.2 * Math.sin(Math.PI * over) : 0) + Math.sin(i * 0.8 + k * 2.1) * 0.02); 
+      const under = (1 - (p.in ?? 0)) * (r + 0.02 + (k > 1 ? 0.2 * Math.sin(Math.PI * over) : 0) + Math.sin(i * 0.8 + k * 2.1) * 0.02); 
+      const low = Math.max(0, under - (p.lift ?? 0)); 
       return { x: p.x - p.nx * low, y: p.y - p.ny * low, z: flip * (from + (to - from) * over) + Math.sin(p.d * 0.9 + k * 1.7 + seed) * 0.22, r, w: k > 3 ? r : r + (BACK - r) * (1 - ease((p.in ?? 0) * 1.4)) };
     });
     const join = (o, i, dir) => { 

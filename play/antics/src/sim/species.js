@@ -19,7 +19,10 @@ export const LEAFCUTTER = {
   ],
   
   
-  start: { minim: 9, media: 15, garden: 66, rooms: ['a', 'b'] },
+  
+  
+  
+  start: { minim: 9, media: 15, garden: 26, rooms: ['a', 'b'], brood: [[0.78, 95], [0.66, 170], [0.58, 260], [0.5, 330], [0.42, 420], [0.36, 500], [0.2, 700], [0.05, 900]] },
   
   
   family: { full: 4, more: 8 },
@@ -35,6 +38,7 @@ export const LEAFCUTTER = {
   larvaCost: 2, 
   upkeep: 0.6 / 86400, 
   gardenPerGardener: 0.012, 
+  young: { garden: 60, times: 3 }, 
   tripSeconds: 55, 
   wastePerPiece: 0.12,
 };

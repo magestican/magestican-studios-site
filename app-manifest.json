@@ -1,8 +1,8 @@
 {
   "$comment": "Read by the Magestican Studios iOS apps to update their bundled games without an App Store release. See multi-game-madness/app/lib/services/game_updater.dart.",
-  "buildId": "9cc82357-20261225T220455Z",
-  "builtAt": "2026-12-25T22:04:55Z",
-  "fileCount": 13226,
+  "buildId": "a475ae5d-20261225T230302Z",
+  "builtAt": "2026-12-25T23:03:02Z",
+  "fileCount": 13266,
   "files": {
     "assets/apple-touch-icon.png": {
       "bytes": 10629,
@@ -1638,7 +1638,7 @@
     },
     "play/farmyshoot/index.html": {
       "bytes": 71984,
-      "sha256": "4e50662e729a42ffa1aadfe4817ff35baf437887ec2431e2121f91a9767f719e"
+      "sha256": "4b1685a8ee2e184db95f0e0b6b1b1aa74f6d2f80e2610ddbd735fc79a3c07485"
     },
     "play/farmyshoot/src/audio/announcerVoice.js": {
       "bytes": 8781,
@@ -2238,7 +2238,7 @@
     },
     "play/farmykart/index.html": {
       "bytes": 83548,
-      "sha256": "9289f3f996e58ffe947fa667b107924a89c9c37eeb413e1115f1675a167a675a"
+      "sha256": "dd0d8e5d12b0a8420a36fca6ba802db1f0010b040f77bbeb9d58aab042234137"
     },
     "play/farmykart/src/audio/music.js": {
       "bytes": 13073,
@@ -4206,7 +4206,7 @@
     },
     "play/farmy-evil-hills/index.html": {
       "bytes": 95605,
-      "sha256": "3a8e67776b1f9a59d933bcfea6ef70d2b2d16938a6439a8779b81d0a307d701b"
+      "sha256": "198671004d1cf6e6cab13ea9b8b6ab5405f9915adac3cdf8ddce5b50d89d995d"
     },
     "play/farmy-evil-hills/src/audio/dreadSfx.js": {
       "bytes": 1013,
@@ -4694,7 +4694,7 @@
     },
     "play/farmy-uprising/index.html": {
       "bytes": 63917,
-      "sha256": "2ed0d50fe796baba03a6e253c2a1a823f937b6b6cd6a73df34b98f45b25a4e8b"
+      "sha256": "cfbe9e3c781cca1c1b94e272faf0260caa8084c8ec117021b9ffed40ba512501"
     },
     "play/farmy-uprising/src/animSprites.js": {
       "bytes": 1143,
@@ -5930,7 +5930,7 @@
     },
     "play/zelakas/index.html": {
       "bytes": 22716,
-      "sha256": "a2d6aef9008fd7fda2a8afefb856254de63828ae2f876b16e2843e5c66b567b9"
+      "sha256": "ef05d71a85826216a19de6e10fbe8dfd422f208c37f7767893970cf68f0370c6"
     },
     "play/zelakas/shell.js": {
       "bytes": 2948,
@@ -5998,7 +5998,7 @@
     },
     "play/2d-fighter-ex/index.html": {
       "bytes": 14862,
-      "sha256": "6594a340ddf3545218735a16f5dd0ca1ff1604dfa12afe841bc593b39dff30ef"
+      "sha256": "46b9dad3fa4048ebfbc491d5665d5d807cc9fdbed3dce87bee06a6596826d674"
     },
     "play/2d-fighter-ex/src/animeRig.mjs": {
       "bytes": 60,
@@ -6866,7 +6866,7 @@
     },
     "play/farmy-crosswords/index.html": {
       "bytes": 8656,
-      "sha256": "13fcaa4faa3c1606f21da500c5fd682ceb64c8c14f50e1b7988d255daa2880f3"
+      "sha256": "72fcaef4d0dcc9a6a1b1eec11b8219aa8cb96476520e26274908455e09edc6c9"
     },
     "play/farmy-crosswords/src/a11y.js": {
       "bytes": 1510,
@@ -6950,19 +6950,19 @@
     },
     "play/guesswise/index.html": {
       "bytes": 8371,
-      "sha256": "c4bf891d228183e12203411a06dc4464aadb36969b066d2f52d115d2749a65ca"
+      "sha256": "ed9f9637fde4c66e70b8007f217798ad28d6ada373fa423f1bdc3a5037e65dfa"
     },
     "play/combword/index.html": {
       "bytes": 8145,
-      "sha256": "9ce82fbcc66faf8e16acc5856bbc313970a8910715b434a0d16d264fc189076d"
+      "sha256": "0f0b9126fa7e233b42418022d413ef19373884b297018714bf2e3d6cf1dc96c2"
     },
     "play/groupseek/index.html": {
       "bytes": 8186,
-      "sha256": "e549ced70a3f3579a1215621362931a25821917370dbd6f1aa2a14575c44f563"
+      "sha256": "010390385b7ef8908f89b427a27c9b279884c4ea15abd3563cb276c3f102ddb2"
     },
     "play/gridseek/index.html": {
       "bytes": 8338,
-      "sha256": "80f2c437a519d645cadddd83aa07c47a0892fe20fe475115e9493c94c1762031"
+      "sha256": "99cefc843781c7239385e85c2720424400244c6c942e5730949b35c3e96a37f8"
     },
     "play/farmy-tiles/assets/ui/back.wav": {
       "bytes": 12392,
@@ -7022,7 +7022,7 @@
     },
     "play/farmy-tiles/index.html": {
       "bytes": 8218,
-      "sha256": "850a4d6a77d7923a4811ac5b5b8d57094727176fb099222cfce0ea47bc3e9d41"
+      "sha256": "d2d66fbf72c45132f0be7d76035720160eb9a3410863a5129b73ee00f290e8cb"
     },
     "play/farmy-tiles/src/a11y.js": {
       "bytes": 1514,
@@ -7130,7 +7130,7 @@
     },
     "play/farmy-ludo/index.html": {
       "bytes": 8013,
-      "sha256": "17da7c7662ea8f18a15f8b03dfb5a9a0e9019c545f51fe8b9866614994a70b7c"
+      "sha256": "7ff1730b1c76bac277b8cadb8f316831fdceed1d7c46cec4860aefb00156012e"
     },
     "play/farmy-ludo/src/a11y.js": {
       "bytes": 1510,
@@ -7226,7 +7226,7 @@
     },
     "play/farmy-chess/index.html": {
       "bytes": 8219,
-      "sha256": "b5ff8048d848966b32d2e56f27a2f3e51dbaa5f041fd1c1dace546ffadf5801b"
+      "sha256": "89b4ec0abc10e8e8c6004a56b6b56586056c2feb293f34fc259ba2165fd60736"
     },
     "play/farmy-chess/src/a11y.js": {
       "bytes": 1563,
@@ -7330,7 +7330,7 @@
     },
     "play/farmy-checkers/index.html": {
       "bytes": 8197,
-      "sha256": "19b42beaacad59f7888e7a598a51f8672556e3842f5bb64edfba0994072cdc46"
+      "sha256": "378a18fe5c6e068fb35968e2e5f2a468f63d177ff44e831ae8c8b0737d8d34a4"
     },
     "play/farmy-checkers/src/a11y.js": {
       "bytes": 1531,
@@ -7514,7 +7514,7 @@
     },
     "play/minesweeper/index.html": {
       "bytes": 15821,
-      "sha256": "0f9ac77966c0514efb2503b6e5430d57d67c416790714e0ab8c31ac137cbc54e"
+      "sha256": "4525f01af56c9227dbce96573ae1c5f3fbdd1ca950bd633cd4fa2906f13d3bf5"
     },
     "play/minesweeper/src/main.js": {
       "bytes": 45009,
@@ -7762,7 +7762,7 @@
     },
     "play/lamplighters/index.html": {
       "bytes": 9648,
-      "sha256": "cc197e6016ab4b0b39779e1863a247c36e0b4dd3cc4139e7b7f9c2ea8cbd5445"
+      "sha256": "1dd262e4278a18a2eef4f93cc10ee2d973f867bc4a34d6ba75a3af06a10b96fb"
     },
     "play/lamplighters/src/blockScene.js": {
       "bytes": 32492,
@@ -8654,7 +8654,7 @@
     },
     "play/fossick/index.html": {
       "bytes": 10937,
-      "sha256": "d0b925cb9a6d3a577a628cc92dda6034a72265e3fbef66cd3ec93085ea6b80a2"
+      "sha256": "4b9e5de083ea966623744fc84a12bd1e0f59d3f59217ab27d17780a3c2a8a4f8"
     },
     "play/fossick/src/appBridge.js": {
       "bytes": 698,
@@ -10086,7 +10086,7 @@
     },
     "play/clashwell/index.html": {
       "bytes": 9481,
-      "sha256": "6f1c2f123667eb14e4cc84211e77365fccb34cfe4e9cbf5d38434f8e363c906d"
+      "sha256": "98fd20187e83fe577d8ba00fa1c918c556e34659701d254c236c5bc0a2490f81"
     },
     "play/clashwell/src/art.js": {
       "bytes": 3048,
@@ -14342,7 +14342,7 @@
     },
     "play/abc-jam/index.html": {
       "bytes": 12532,
-      "sha256": "c46d2664715105a20b74533ef9e9808058924b35d228117b1732ee6ca38708b8"
+      "sha256": "26c28dc1862b3d9149619f5cdf16971315fc5c12c1e0f86afeeb8a03a56f8dae"
     },
     "play/abc-jam/src/content.js": {
       "bytes": 5191,
@@ -15542,7 +15542,7 @@
     },
     "play/polarity-shmup/index.html": {
       "bytes": 40984,
-      "sha256": "3bcdd258c16323b09b5635fced725a69a5e199e45213c5103b05f85354952c34"
+      "sha256": "bc6388fe64b554a8e97ccd78dcf251a11e4106124a6cfef9971baaebb8868cf4"
     },
     "play/polarity-shmup/src/attract.js": {
       "bytes": 1649,
@@ -16490,7 +16490,7 @@
     },
     "play/tiny-throttle/index.html": {
       "bytes": 19660,
-      "sha256": "c68523b545440a4dffdd007e66b17a7883edf41ebadc6f4ac513bd226031f7b4"
+      "sha256": "bc651356da8447be1f62b36f26fec4d048968c618030be53a9983ba4220d8074"
     },
     "play/tiny-throttle/src/antennaWhip.js": {
       "bytes": 1779,
@@ -16962,7 +16962,7 @@
     },
     "play/glassbreak/index.html": {
       "bytes": 35909,
-      "sha256": "336ea57227bf79f04cbae65a820b5df0b56d2b8c40de23f4499509d637f6416f"
+      "sha256": "2da4563488e3a4144a785a0722fb4b675a7c609ab15928b00090af81dea8f2f6"
     },
     "play/glassbreak/src/backdrops.js": {
       "bytes": 447,
@@ -17422,7 +17422,7 @@
     },
     "play/emberrise/index.html": {
       "bytes": 19545,
-      "sha256": "10a20f56f59a78aafa098dab224e4ce2c1499891849f04ebb4d264d1e3159632"
+      "sha256": "3df904f1e349207b82141f65ccc04a30b1db8cae98a0228bcec86573582f4337"
     },
     "play/emberrise/src/ambience.js": {
       "bytes": 2772,
@@ -17678,7 +17678,7 @@
     },
     "play/glowtail/index.html": {
       "bytes": 17591,
-      "sha256": "3aa49337870cb9fa06c12db5c030f8267402b229f380fe8f6cf142af98ecb308"
+      "sha256": "127b9ae38b8cea4bdfb4995c5e5b6951b32c2cd28959792d450392f7e4690d88"
     },
     "play/glowtail/src/cube.js": {
       "bytes": 5969,
@@ -17946,7 +17946,7 @@
     },
     "play/scribble-slurp/index.html": {
       "bytes": 10643,
-      "sha256": "ee15daa6e94075d0fc8b30d8874522110caf54e9078988d53cd3cd69d0e1b59d"
+      "sha256": "d0159e8a7605426498cd79b3e7284a0a67b470d4293e71f4a9dc22c825796794"
     },
     "play/scribble-slurp/src/bristles.js": {
       "bytes": 805,
@@ -18854,7 +18854,7 @@
     },
     "play/sparkle-scrub/index.html": {
       "bytes": 9707,
-      "sha256": "287fc896926b19ae256715c4f21ec1cbec6735db60240af9fda5f68d641d146b"
+      "sha256": "dac9170062f7f5eaaae7bff028435a54a2aaf312e6073d72c7d4cbc1803aad22"
     },
     "play/sparkle-scrub/src/art.js": {
       "bytes": 1891,
@@ -18976,6 +18976,14 @@
       "bytes": 226742,
       "sha256": "c6b4bf60448230fcca2a35abd80ec9edf03339046ccf6324aa77ba2048fe2f7e"
     },
+    "play/antics/assets/models/crumb-far.glb": {
+      "bytes": 1976,
+      "sha256": "6690160cb710c3a78fe7483896d0bdcf03b44b768d98a989e0ebbde710755532"
+    },
+    "play/antics/assets/models/crumb-near.glb": {
+      "bytes": 4144,
+      "sha256": "b704931b52133623d224fe25e188caf200fe63c0ae9441f3e9c717ac2f4a518a"
+    },
     "play/antics/assets/models/leaf-far.glb": {
       "bytes": 4736,
       "sha256": "e69aef246c19a6baefc0fad58f8557c872ee8b042135e1124bef3c448e3398c9"
@@ -18983,6 +18991,14 @@
     "play/antics/assets/models/leaf-near.glb": {
       "bytes": 36004,
       "sha256": "2c06c5253b02555601a8f36b6f4aab6bb8ed0dd3da9e4feba5fb8c1c96ab779a"
+    },
+    "play/antics/assets/models/plant-bush.glb": {
+      "bytes": 57456,
+      "sha256": "a361105fb1f7e17dd4c2b8012c47a27936a023371bbbeee9ac444dd62661d5da"
+    },
+    "play/antics/assets/models/plant-low.glb": {
+      "bytes": 36508,
+      "sha256": "0df00ed2b3ceaea3615dc75978e142615cab2ec5cc90554f2f62eb99e85888ea"
     },
     "play/antics/assets/models/queen-far.glb": {
       "bytes": 16412,
@@ -18999,6 +19015,10 @@
     "play/antics/assets/models/soldier-near.glb": {
       "bytes": 89264,
       "sha256": "130142bf380ff616856089065d06a0477f1b3f9101d74591f57c2de96400194e"
+    },
+    "play/antics/assets/models/stone-near.glb": {
+      "bytes": 12792,
+      "sha256": "add21eb00328332c682e6f6954f7746371034f65c755858346674efeb323babf"
     },
     "play/antics/assets/models/table.glb": {
       "bytes": 72876,
@@ -19035,6 +19055,130 @@
     "play/antics/assets/music/parade.ogg": {
       "bytes": 1171483,
       "sha256": "fb5b3e38c6264e4e72f188f20a7723843084815f54f9b4c05acc56dfdfd4bb75"
+    },
+    "play/antics/assets/nature/earth-normal.webp": {
+      "bytes": 153766,
+      "sha256": "e3f671570e29c3ad617a07bee7137e5818a4479354f524c907d1f2486256d07a"
+    },
+    "play/antics/assets/nature/earth.webp": {
+      "bytes": 290098,
+      "sha256": "4b3a6a367b15c870d00fe25f89e633b822e7ac2b00d3fcd0e3abdf2d17eabab5"
+    },
+    "play/antics/assets/nature/leaf-bramble.webp": {
+      "bytes": 30686,
+      "sha256": "ed55e8095732128915db60715c3a48535e211ce62f82a03fa45d88c9eb0b07ce"
+    },
+    "play/antics/assets/nature/leaf-mint.webp": {
+      "bytes": 29806,
+      "sha256": "b9ebdcde2a9a2a4b518190fe70f40bc856cc75d64243c9272b1f8175dd0eedec"
+    },
+    "play/antics/assets/nature/leaf-oak.webp": {
+      "bytes": 29358,
+      "sha256": "36ab352644bd61ffcd47ae81838cd14762f78163b07fdc9814412efee73bd560"
+    },
+    "play/antics/assets/nature/leaf-petal.webp": {
+      "bytes": 11502,
+      "sha256": "8267b740be96da86376233dbc01733cdc1f8d768040bebc7d678d5dcdfe74eb8"
+    },
+    "play/antics/assets/nature/leaf-rose.webp": {
+      "bytes": 30332,
+      "sha256": "36b48f8076392c4ab15a651ee6842720deb1952915833e35e3239794ff682ad1"
+    },
+    "play/antics/assets/nature/room.webp": {
+      "bytes": 9598,
+      "sha256": "9cd65012212818cb38c9e0805b3ceac795da10b15906b2ec23652c1034809748"
+    },
+    "play/antics/assets/nature/sand-normal.webp": {
+      "bytes": 166916,
+      "sha256": "42cbbf8d53e2510bed79f3ffc6cd8e65d394e4cebee6d6816364b6c33eb524f5"
+    },
+    "play/antics/assets/nature/sand.webp": {
+      "bytes": 102206,
+      "sha256": "56894697acbd86585fd56825b80c1cd55925d2c6ed8d1fa123a2f5d85abc7c20"
+    },
+    "play/antics/assets/nature/sign-ant.webp": {
+      "bytes": 8064,
+      "sha256": "ec56c6c5d94a5749e3e0ae1e8a6efe7d86c6e11e37c02c96e7e4d523224aeb53"
+    },
+    "play/antics/assets/nature/sign-back.webp": {
+      "bytes": 2624,
+      "sha256": "3b9064aa5f4d3b463206425f0baddf5b7d5c0a66fb2ee6285ae8807e02819270"
+    },
+    "play/antics/assets/nature/sign-broom.webp": {
+      "bytes": 5346,
+      "sha256": "9a61d46bf8da292b423c8b66f776ba7ff30b5603d1ef38846d57eeaf4e0c1909"
+    },
+    "play/antics/assets/nature/sign-brush.webp": {
+      "bytes": 5096,
+      "sha256": "0f2a9c4911cb6f46c97f3f99da9d69b4611c413ee6b547f2b384f52167181fc3"
+    },
+    "play/antics/assets/nature/sign-care.webp": {
+      "bytes": 4560,
+      "sha256": "b33ba985da6ed05782f85902c1b8f667117c1ab8e8fc5ebb436a49aaa7cfc012"
+    },
+    "play/antics/assets/nature/sign-earth.webp": {
+      "bytes": 6840,
+      "sha256": "b6352b273a7671eab1b6d358ffb669ec38f31b1f2d4e26966a887da7991aa241"
+    },
+    "play/antics/assets/nature/sign-garden.webp": {
+      "bytes": 6208,
+      "sha256": "6d2c9967bf0750e37da421200748d07297d9255672687eb4ca3c7e5455d76c10"
+    },
+    "play/antics/assets/nature/sign-go.webp": {
+      "bytes": 3744,
+      "sha256": "41458f48b18cfe774bb063e1ae4e7f21750f716d790f7d2e5855534829af325c"
+    },
+    "play/antics/assets/nature/sign-hole.webp": {
+      "bytes": 6774,
+      "sha256": "6712b6b7b9f25123fe01120517b33a878627d1b831b79a3333185f63de070d5d"
+    },
+    "play/antics/assets/nature/sign-leaf.webp": {
+      "bytes": 5886,
+      "sha256": "0264116123491365f584234b9b3f53809504122dbd5ae79cc641ebd8ad549db4"
+    },
+    "play/antics/assets/nature/sign-loud.webp": {
+      "bytes": 6762,
+      "sha256": "57c03b4c11e00adbac415f9f8d8975d61ea594669c34df62671d0d2fa159b313"
+    },
+    "play/antics/assets/nature/sign-mist.webp": {
+      "bytes": 5386,
+      "sha256": "243aa64c93e09c62ad074240d55dfaaf9e711beea9e21d8e7ac5962c82c20837"
+    },
+    "play/antics/assets/nature/sign-module.webp": {
+      "bytes": 6694,
+      "sha256": "f09a96fabf4e1ec0c9e7c90bf2b5826488d3bc6b190829eb2eae7b0c90d95a8f"
+    },
+    "play/antics/assets/nature/sign-pause.webp": {
+      "bytes": 4476,
+      "sha256": "537cfcc867fcc70d6a4e06bf4687be5b417f73aa255607fd2f37088f82bca4ac"
+    },
+    "play/antics/assets/nature/sign-quiet.webp": {
+      "bytes": 5576,
+      "sha256": "b0b7c9c87da42c3bdabaae39fcbe77132bec2bcee5a44340e29c487d4c867e82"
+    },
+    "play/antics/assets/nature/sign-rest.webp": {
+      "bytes": 5264,
+      "sha256": "edcf88c6bc98586cc0c28b3c9535d450afbb21382a7384413e41cce53190eb6d"
+    },
+    "play/antics/assets/nature/sign-seek.webp": {
+      "bytes": 5004,
+      "sha256": "6d92befea04364bf3697ec1144b3fca02281eac0e6a2df0a0bf4926f82d77b17"
+    },
+    "play/antics/assets/nature/sign-shield.webp": {
+      "bytes": 5868,
+      "sha256": "88b36177b3a887ded5e96c70252ea0b5d84f8d6b688af27af873b3d1b59c7e0b"
+    },
+    "play/antics/assets/nature/sign-tank.webp": {
+      "bytes": 4444,
+      "sha256": "ed3206d3dbb0f87dceacf20d8980cee6077afc2fbead0a8836500f361ef4608d"
+    },
+    "play/antics/assets/nature/sign-trail.webp": {
+      "bytes": 4638,
+      "sha256": "adc2a12bbe42381663a007e1aafb35eadc960cff1c5e4b4c10a1bc478ddd8ea9"
+    },
+    "play/antics/assets/nature/sign-whole.webp": {
+      "bytes": 7302,
+      "sha256": "b22c856b3f52a9d89eb1fcd279c323fac04f62b48a747b65fa284db116a6d98c"
     },
     "play/antics/assets/sfx/brush.wav": {
       "bytes": 132344,
@@ -19169,44 +19313,48 @@
       "sha256": "45ec2aa3911dea26cef838cbb4625f84a6eafcc2b5c2fc8d21e0cc39a4010bb8"
     },
     "play/antics/index.html": {
-      "bytes": 21516,
-      "sha256": "30ac238ee3b556fde718f50dfa57503b79b30d60af04fdafcb81f742ea46aed0"
+      "bytes": 22588,
+      "sha256": "12d3ff8ebc7a729713cf026354cb45f69b6061f0adcf8fcfadb52e92436a86e2"
     },
     "play/antics/src/game.js": {
-      "bytes": 28191,
-      "sha256": "be7cf9893c3757126ffcd8f9236ef9cc67698855a65d515a7023eea6cca611ff"
+      "bytes": 35068,
+      "sha256": "12853a6351156bdf62d15e6d60db3fb5f05531110af98cebb0800c63c6fae40e"
     },
     "play/antics/src/keeper.js": {
       "bytes": 6482,
       "sha256": "b98e7a7af0644756543f8aed39e4e173b1fc0ef0d9ec0eeec0351573fb1e6e46"
     },
+    "play/antics/src/kid.js": {
+      "bytes": 1612,
+      "sha256": "83e5f2425c6bb8fa8efcd0a6492eb41f9e4ef7298d83ddf97a8d633073a280c3"
+    },
     "play/antics/src/play.js": {
-      "bytes": 5866,
-      "sha256": "49e8bd781725100769731e2099f3d740e76129c7771b8fd75ba2a88e17c2a06a"
+      "bytes": 5923,
+      "sha256": "6c888c6555eb893c0e86aa52a44f44937ac4ad3302f439ec7f098361b85ebe95"
     },
     "play/antics/src/sim/chores.js": {
-      "bytes": 11019,
-      "sha256": "857b56857c321b62411ca0ed0b9659fee7d510ec613a678911b540f2650b37c8"
+      "bytes": 11443,
+      "sha256": "32012e4c0b245e8f901aa9334cfede65be4448da6ec01794ec0b34608e9b7c73"
     },
     "play/antics/src/sim/colony.js": {
-      "bytes": 21385,
-      "sha256": "4a4eb8cd411680058f6423034c7cdd52a97fb12c47cf9ffd6fcf7b237667ca81"
+      "bytes": 23042,
+      "sha256": "f3b155cdd868891eb7623eef4f9a8c0a7a67607b8f5dabf766e42903041db23f"
     },
     "play/antics/src/sim/digging.js": {
       "bytes": 6950,
       "sha256": "51fbd323f8ed65a6a7f79f1cbbabe4705af20b0426f08ff10068ac58b3d3d675"
     },
     "play/antics/src/sim/ground.js": {
-      "bytes": 16240,
-      "sha256": "48155befdefce784d3422b014efb4b0599181562b54a1176405f01f65b04095b"
+      "bytes": 16422,
+      "sha256": "79d90a6b7dac4aa31fabc069342de61b1487c57ac92c54c52d13b7d7b77920ef"
     },
     "play/antics/src/sim/help.js": {
       "bytes": 1046,
       "sha256": "742c206b194b8d0a371eaad4dcfb1e25a5fd338991cd3a19e8f181fe0708f9f0"
     },
     "play/antics/src/sim/home.js": {
-      "bytes": 14507,
-      "sha256": "156477f537e9615a4457341115a9fbf12f80d696d32c4da713e89fff445618d1"
+      "bytes": 18036,
+      "sha256": "8c90af654136be354b3e526489b1a618a96ed90302edfa94f807fb917eb2c816"
     },
     "play/antics/src/sim/moves.js": {
       "bytes": 1197,
@@ -19217,32 +19365,32 @@
       "sha256": "f5e4b63b96482180b2f8022f3ec942daff1fbd83507f7814ee3ed68e11d1ec34"
     },
     "play/antics/src/sim/social.js": {
-      "bytes": 20611,
-      "sha256": "5447c3ff3b1c0a1d6903351e649d58498ad95b3f5abeff4e6f7915a8ae148560"
+      "bytes": 23457,
+      "sha256": "03f6a4d18c946bcf78f86e129d98fc9c08758ff78db783405d194a9564de3fa5"
     },
     "play/antics/src/sim/species.js": {
-      "bytes": 1471,
-      "sha256": "439683627857f91c399e83034dd8841ad483cdc7f0b7fcf4134af0f3096b0ba4"
+      "bytes": 1626,
+      "sha256": "c4f15897bded2cbceb900fda1f0bd988c931ec3cb9e9deeabf5418d083b7aa14"
     },
     "play/antics/src/sim/steer.js": {
       "bytes": 4813,
       "sha256": "bff500b8fce123ad3970a774da1814964218fc37b6d7d8b7165ab267e1b0e8d6"
     },
     "play/antics/src/sim/ways.js": {
-      "bytes": 4745,
-      "sha256": "42f2786c268d43603f489a1f2a2bb714733f73fdc0bb4b98d053f5329ff5dd8f"
+      "bytes": 4759,
+      "sha256": "26fafee5e4ce0e9cdc23b6f1e20e301fe770f36aa6221f15667eeceb3f9de1f5"
     },
     "play/antics/src/sim/who.js": {
       "bytes": 1957,
       "sha256": "edfaebd1e5df70874133300b03370588408da905534d7b3246d7b3beaf752304"
     },
     "play/antics/src/sound.js": {
-      "bytes": 5461,
-      "sha256": "9a0b62ef1ab330a8a71e8fbe24ff837ac7bc9248ea1ec15e6a6982c3dbc83eb2"
+      "bytes": 6528,
+      "sha256": "74c38822f308c1002c3ed4d642af87f2e7346d1776c3b64876b9769d290b66af"
     },
     "play/antics/src/teacher.js": {
-      "bytes": 13792,
-      "sha256": "cac22017145515998c16d9227062e0d877e9d11d519401fb8160ee59b297cc49"
+      "bytes": 22053,
+      "sha256": "bb2613f55e68347e0f22801e5a7a3933d4426c5b8ba85e69044384b5fe50d039"
     },
     "play/antics/src/view/before.js": {
       "bytes": 1523,
@@ -19253,24 +19401,24 @@
       "sha256": "4724ac29896a9856eeb3b05e05f1eab878711cc8879d634d7ffc848de1f71bf6"
     },
     "play/antics/src/view/drTwig.js": {
-      "bytes": 5313,
-      "sha256": "87f77036d02e20d723b0eb424f4d168ea0d5ba70d80bd96f7bf02e2d2f8787ad"
+      "bytes": 5558,
+      "sha256": "c113178092618567c7635488d341644044c5431e07e9d31dd296037a7431bc7c"
     },
     "play/antics/src/view/flies.js": {
-      "bytes": 2769,
-      "sha256": "2da49a0f7c663f2c50b6b1d62fb7a7637b51699eb1ecc59109766b9f0de8298f"
+      "bytes": 4605,
+      "sha256": "bdfa54d48d24e0b230ca9ead72c2083cd75c3b7bff73ec154fb38ba2c87beab7"
     },
     "play/antics/src/view/garden.js": {
-      "bytes": 9365,
-      "sha256": "641cfc14c1bbb89f270951511edacde06def39154b16efbae2a1c923c87613e3"
+      "bytes": 9382,
+      "sha256": "93ec020b4f0234e722140b2a3d7d0fac0ffa6954e0ea7c884680ab807138fc09"
     },
     "play/antics/src/view/homeStandin.js": {
-      "bytes": 34697,
-      "sha256": "5d78c3ba2d105ab0fb94985da5b25285fb28ba9b97c59ffe458a4f892b07a9f7"
+      "bytes": 40018,
+      "sha256": "893138cf4a2017e9f04e03deb54d5e013e64092ed62ac21b2458b5e9d839365a"
     },
     "play/antics/src/view/layout.js": {
-      "bytes": 16268,
-      "sha256": "e517ec34e8b669aab5b572446d6dd1026f6c0296c32f666a0937a70112c0d0f1"
+      "bytes": 17607,
+      "sha256": "d98aea891c63b512bed3e70a3c675c65d5b0a9a8b59c270bddc555884892a9e6"
     },
     "play/antics/src/view/leafBites.js": {
       "bytes": 3055,
@@ -19285,28 +19433,40 @@
       "sha256": "75208321c042b4a27414c1706cceddb4693dc260b69fe249950d3a9b23723fca"
     },
     "play/antics/src/view/models.js": {
-      "bytes": 5130,
-      "sha256": "a9f2d74db04caa416a1a7ec73acdc85aa8daaa79648f8ce0eb8f6cfba7651a22"
+      "bytes": 5896,
+      "sha256": "05e65750e681c94d959f7a25786afa4e97f2f5312aa487349a3445156f3f2fac"
+    },
+    "play/antics/src/view/pictures.js": {
+      "bytes": 1985,
+      "sha256": "2a2262b03303c6e5ab3e3b111013b52dc0ca2e6788e61a614e6a69f38ec7e541"
     },
     "play/antics/src/view/soil.js": {
       "bytes": 3466,
       "sha256": "7b5750bcbd3b5a358022310115e4a23200ee2ba259144eba657c5e4b90fb3cbc"
     },
     "play/antics/src/view/stage.js": {
-      "bytes": 857,
-      "sha256": "ae216c4cd66281158fe27667c0f7b76dd36342b1ec012968a1c4fbbadecead2b"
+      "bytes": 1577,
+      "sha256": "e4258a702f7264bd0a7606f4177be6acc6da48e1018b758f39d4b99c7b37fcd4"
     },
     "play/antics/src/view/standins.js": {
-      "bytes": 24720,
-      "sha256": "c2a0542aa6f8943ec1a7346b2711d0b1fae68469551fad60aa22eb0fc0775e7d"
+      "bytes": 23487,
+      "sha256": "79551a7c759236bc236015fd6db4294c8b8d46cd33729a8fc6ab9cf3c9d9a3c3"
     },
     "play/antics/src/view/strands.js": {
-      "bytes": 10492,
-      "sha256": "40ca0617d6a7d39dadb835f1e776c6f9d20a5c259c481fc6affbbbeb1b2fb47a"
+      "bytes": 11167,
+      "sha256": "fb52fe6168a1a5d61411b55e461956866e0ba7f0df3d5d46858186397303e47d"
     },
     "play/antics/src/view/tank.js": {
-      "bytes": 29597,
-      "sha256": "a22f35aa2ba6d8a5058c3dacbd346a94a947b1d2827038ebff04d7a792076bd9"
+      "bytes": 31798,
+      "sha256": "6f1d77b9fe47dc4fe51446cdc4f2f98aa76f12cb439a742f00b5e5ff6a2df10f"
+    },
+    "play/antics/src/voice.js": {
+      "bytes": 1684,
+      "sha256": "8b3ada14aa12edcb07dc0aad84184c6f73874d5a9b7f1fbf9754f49b83b03bfe"
+    },
+    "play/antics/src/voiceLength.js": {
+      "bytes": 34,
+      "sha256": "aaf844e798c5539007f69b79fa104a7beeefa2f7b063e7025a903afceb4be6fc"
     },
     "play/titan-bash/assets/faces/bulwark/face_bulwark.webp": {
       "bytes": 56682,
@@ -19550,7 +19710,7 @@
     },
     "play/titan-bash/index.html": {
       "bytes": 13700,
-      "sha256": "24a58a978442cbbb3c089fad122c02934dcaa9b440617bba9204af8d32622297"
+      "sha256": "9f41bdf780706e8809b03aa088735063a2248d117b20e11293db0f3212d0da34"
     },
     "play/titan-bash/src/camera.js": {
       "bytes": 5392,
@@ -23682,7 +23842,7 @@
     },
     "play/mossbeard/index.html": {
       "bytes": 10039,
-      "sha256": "477c3c6169bb926cae649b24623dff4d0bc712fc5ac7794c66b7cf422f5ea03e"
+      "sha256": "947eb54b6b6085b3401edd5bc4efe38634dd6207a1f0e3ab0cd03f3104311df8"
     },
     "play/mossbeard/src/ambience.js": {
       "bytes": 4105,
@@ -23974,7 +24134,7 @@
     },
     "play/gomoku/index.html": {
       "bytes": 14401,
-      "sha256": "cd71d3f513ff5fcee735be3a73d90bf8f5d5faf7968cd5c8bb67d9b83472bb4a"
+      "sha256": "fdd42f104bd4269d801d350428b4dd4f3ceedd8a24a13da20b3f26e29e41c881"
     },
     "play/gomoku/src/main.js": {
       "bytes": 34495,
@@ -24126,7 +24286,7 @@
     },
     "play/word-chain/index.html": {
       "bytes": 15098,
-      "sha256": "73466690581555b677893c7608be4ce8d541ebc78ddf8699cd4da457b47ea009"
+      "sha256": "ed8f00837285ed2d99a1409152aeb19f2722fe3dbb51320992710f9b80943b92"
     },
     "play/word-chain/src/main.js": {
       "bytes": 39608,
@@ -24302,7 +24462,7 @@
     },
     "play/truco/index.html": {
       "bytes": 14421,
-      "sha256": "09758c63da9f2494e9bf56ccb2c57d3e461cf2b94f9c12cef1f85cf0ba074cf9"
+      "sha256": "48bfe4bfe4e516898f23a7414d5b558f9fb354c58a820a450a5018169616f49b"
     },
     "play/truco/src/main.js": {
       "bytes": 47725,
@@ -24498,7 +24658,7 @@
     },
     "play/buraco/index.html": {
       "bytes": 15656,
-      "sha256": "9cab6441cf45eed4dd6a6fe64e32c1af10b631ddd3eb295e5c7adaf233661152"
+      "sha256": "96ec31246c23be5984607fa03645bea154797daae04cb7e97c80b7e938bfa4b7"
     },
     "play/buraco/src/main.js": {
       "bytes": 53511,
@@ -24686,7 +24846,7 @@
     },
     "play/conga/index.html": {
       "bytes": 14182,
-      "sha256": "2a0320a5d6c101689486909d77689b23cb4d9c7a7bfa00ad5b51d70dc927149e"
+      "sha256": "5797d1cc5d5168ed2d82cbea701e8783e48f8ca846e30c1aa9dafe5e36d1ddfe"
     },
     "play/conga/src/main.js": {
       "bytes": 53087,
@@ -24922,7 +25082,7 @@
     },
     "play/koikoi/index.html": {
       "bytes": 14014,
-      "sha256": "d2d189e676d1324a93e549f42425c693258e7140fd91de1e919acb2e96101456"
+      "sha256": "2e5a67aba699a18e84d3c03dd3f3fc326fd76536e47cad68c904e30cf40d7937"
     },
     "play/koikoi/src/main.js": {
       "bytes": 49329,
@@ -25050,7 +25210,7 @@
     },
     "play/shogi/index.html": {
       "bytes": 15072,
-      "sha256": "ceec74cd7ef2e2438e2cff5d1266c86f67096b78b741abbe67bb7a85c081508e"
+      "sha256": "2586961757cbc5818fcd7c8a74f64e46aa445124f177fd3321fa4b75f01fb593"
     },
     "play/shogi/src/main.js": {
       "bytes": 44005,
@@ -25170,7 +25330,7 @@
     },
     "play/xiangqi/index.html": {
       "bytes": 15226,
-      "sha256": "034bd75eafb616bbf3333e014ce4cd4d84a1546b16b4f35beb12efa8d85f35df"
+      "sha256": "a1646868af8f91a87f749b0f0d0711e973393ace071a24f035170b79ebe80074"
     },
     "play/xiangqi/src/guide.js": {
       "bytes": 878,
@@ -25298,7 +25458,7 @@
     },
     "play/go/index.html": {
       "bytes": 17049,
-      "sha256": "705afc5c222ee0f094c2e16a5e9c7de47d89337ac116d12831c09af4569d14f1"
+      "sha256": "7c5ebca282631a9fc3f0c8798573725f86bd54bccb75c784f10c8fb63cffe5aa"
     },
     "play/go/src/confirm.js": {
       "bytes": 162,
@@ -25334,7 +25494,7 @@
     },
     "play/silk-and-seam/index.html": {
       "bytes": 6463,
-      "sha256": "3651637a936581b5ba722028e98235507f0701148286e7ed11ba9dbd7a35f68a"
+      "sha256": "99cfce438ce74e4d15b18bdce2d11ac4eb4af4ef5ffc5c166fd726b9d440fbdb"
     },
     "play/silk-and-seam/css/scene-frames.css": {
       "bytes": 3171,
@@ -25714,7 +25874,7 @@
     },
     "play/dachis/index.html": {
       "bytes": 23995,
-      "sha256": "ccb2facaaed86f70a01ff12b734f353c67d15e4659a0077a13a8ad022c38fa57"
+      "sha256": "63536326ca1b53042d4833b6f470f706e210670a953a9bd08d52843424323413"
     },
     "play/dachis/css/game.css": {
       "bytes": 65322,
@@ -27750,7 +27910,7 @@
     },
     "play/space-95/index.html": {
       "bytes": 26328,
-      "sha256": "f82dfa7d75cb42a03922fe97c96b699af274b3ff230f131518b26beb5135a8a2"
+      "sha256": "d34a50c5936c55fa0169ad0a81c9284d58a922bcfe7db6a4e3013de288049eb1"
     },
     "play/space-95/css/bolt.css": {
       "bytes": 842,
@@ -43710,7 +43870,7 @@
     },
     "play/magic-mirror-moves/index.html": {
       "bytes": 13204,
-      "sha256": "053a95d17c8577993b18539889d73a8a82f6bd1a13abab6baed072c9f68bde09"
+      "sha256": "1e47894025faaac78b2ef9835a8c93ac8acec0823e415acac44a8a8a22d6c348"
     },
     "play/magic-mirror-moves/css/game.css": {
       "bytes": 14570,
@@ -45074,7 +45234,7 @@
     },
     "play/rex-rampage/index.html": {
       "bytes": 4248,
-      "sha256": "8de757c9abb8abeb28d98b3484f4664efb569f1ef322f9021cdabf2f4a997dcc"
+      "sha256": "73d4fc25170d4c554b9bdd10a71ca3a30f8d3a8de49128ded5e3de3d023db5b1"
     },
     "play/rex-rampage/css/game.css": {
       "bytes": 9979,
@@ -47234,7 +47394,7 @@
     },
     "play/mages-story/index.html": {
       "bytes": 7599,
-      "sha256": "dd81c227d8a7fbfeea28a0e88fc0e5e69cffa504ec53f8977c321dd94b30ba71"
+      "sha256": "ccda55e1676afa3dca77458ffd7f41454f818ce66c196f19e7e68e63b561be8d"
     },
     "play/mages-story/ink.js": {
       "bytes": 13943,
@@ -48886,7 +49046,7 @@
     },
     "web-engine/progress/probe.html": {
       "bytes": 485,
-      "sha256": "3f34c77b33c9828eb3adce507be0685b59ab17264bbf7bd2164b8e3136407765"
+      "sha256": "330947067d4d0aa670daacab9794177ab4941e7a5d67f4dfc9b10da4c6855659"
     },
     "web-engine/progress/ranks.js": {
       "bytes": 681,
@@ -49782,7 +49942,7 @@
     },
     "play/farmy-moon-life/index.html": {
       "bytes": 72628,
-      "sha256": "98678da9fca0c9083cc48d4a6807c375d5a9a39de5d818ac00e1cb1f193303c0"
+      "sha256": "e6b33773f1fc902d88ad69632e68d28429f520b8fa08405e79496779d0e9e21c"
     },
     "play/farmy-moon-life/src/install/icon-192.png": {
       "bytes": 1839,
@@ -50174,7 +50334,7 @@
     },
     "play/round-moon/index.html": {
       "bytes": 15080,
-      "sha256": "6972931c889f3b0916e50964e8e0abd33386c29b4fc8ef921d202e7a1e9d02bb"
+      "sha256": "248f63204dc1a56aaf40924941ed1119f9ff02d66d4f0a0798bb723d7c38676b"
     },
     "play/round-moon/LilitaOne.ttf": {
       "bytes": 28092,
@@ -51426,107 +51586,107 @@
     },
     "play/farmyshoot/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/farmykart/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/farmy-evil-hills/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/zelakas/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/2d-fighter-ex/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/farmy-crosswords/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/farmy-tiles/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/farmy-ludo/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/farmy-chess/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/minesweeper/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/lamplighters/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/fossick/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/gomoku/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/word-chain/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/truco/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/buraco/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/conga/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/koikoi/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/shogi/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/xiangqi/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/go/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/farmy-checkers/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/guesswise/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/combword/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/groupseek/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "play/gridseek/version.json": {
       "bytes": 72,
-      "sha256": "ed7395bce7b9f51979659e00fefb105e5407872671e15c15f0e1c726a568ae46"
+      "sha256": "2d1782aee529744d401a3acfd035e92c948a02eade526ee9919063ac68923438"
     },
     "assets/badges/first-steps.svg": {
       "bytes": 764,
@@ -52906,7 +53066,7 @@
     },
     "catalogue.json": {
       "bytes": 43815,
-      "sha256": "85f8f3f64bdea4e9aef81e4727dd8a55df85d5970edc242fbd7eaff7bac20f92"
+      "sha256": "5c6b73d73ffd756ae35e4a72b624c8bc27a064f7bb90c6704344ac55fef5675e"
     }
   }
 }

@@ -249,6 +249,7 @@ function onGuard(c, a, dt, speed) {
 export const ON_LEAF = 8;
 const CLIMB = 0.6; 
 const BODY = 1.9; 
+const PAST = 1.4; 
 const LOW = 0.7; 
 const NARROW = 1.25; 
 export const FOOT = { x: 0.7, y: 0.53 }; 
@@ -298,7 +299,8 @@ function onLeaf(c, a, dt, speed) {
   const up = leafHeight(l), d = (speed * CLIMB * dt) / up;
   if (a.state === 'down') {
     a.face = Math.max(-1, a.face - 4 * dt); 
-    if ((a.k -= d) <= 0) Object.assign(a, { state: 'home', leaf: 0, x: l.x + a.side * FOOT.x, y: l.y - a.side * FOOT.y, h: a.side > 0 ? 0 : Math.PI, go: 0.5 });
+    const by = c.ants.some((o) => o !== a && o.leaf === l.id && o.side === a.side && o.state !== 'down' && Math.abs(o.k - a.k) * up < BODY * 0.6);
+    if ((a.k -= by ? d * PAST : d) <= 0) Object.assign(a, { state: 'home', leaf: 0, x: l.x + a.side * FOOT.x, y: l.y - a.side * FOOT.y, h: a.side > 0 ? 0 : Math.PI, go: 0.5 });
     return;
   }
   if (!l.left) { a.state = 'down'; return; }
