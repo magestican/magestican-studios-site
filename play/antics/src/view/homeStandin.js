@@ -195,7 +195,7 @@ const build = () => ({
   metal: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.45 }),
   glass: new THREE.MeshBasicMaterial({ map: streaks(), color: '#eafcff', transparent: true, opacity: 0.13, depthWrite: false }),
   crumb: new THREE.MeshStandardMaterial({ roughness: 0.97 }),
-  leaf: (() => { const map = new THREE.CanvasTexture(paintLeaf('bramble', 256)); map.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6 }); })(),
+  leaf: (() => { const map = new THREE.CanvasTexture(paintLeaf('bramble', 256)); map.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.6 }); })(),
 });
 
 

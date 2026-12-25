@@ -171,7 +171,7 @@ export function leafMesh(canvas, kind) {
     uv.setXY(i, (up + 1) / 2, (1 - side) / 2); p.setXYZ(i, x, y, bowAt(x, y));
   }
   geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.55 }));
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.55 }));
   const stalk = new THREE.Mesh(rod([0, -0.1, 0], [0, heightAt(kind, -0.7), 0.02], 0.1, 0.07, LEAF_LOOK[kind].b), STALKS.clone()); 
   m.add(stalk); m.castShadow = m.receiveShadow = stalk.castShadow = true;
   return m;

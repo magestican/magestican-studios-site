@@ -26,6 +26,7 @@ import { currentBark, say } from '../../../web-engine/horror/barks.js';
 import { flashScale, shakeScale, struggleMode } from '../../../web-engine/horror/access.js';
 import { gunSfx, sfxSheet, voxSheet } from './audio/sheets.js';
 import { dreadSfx } from './audio/dreadSfx.js';
+import { pieceDebug, pieceJump } from './world/setPiecesRuntime.js';
 import { weaponSfx } from './audio/weaponSfx.js';
 import { rockSfx } from './audio/rockSfx.js';
 import { introMusic } from './audio/introMusic.js';
@@ -1173,6 +1174,9 @@ export function createDebug(ctx) {
     
     get stage() { return encountersDebug(ctx); },
     toScene(i) { return encountersJump(ctx, i); },
+    
+    get setPiece() { return pieceDebug(); },
+    toSetPiece(back) { return pieceJump(ctx, back); },
     
     get dread() { return suspenseDebug(ctx); },
     toTell(i) { return suspenseJump(ctx, i); },

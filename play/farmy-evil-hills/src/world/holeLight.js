@@ -77,7 +77,8 @@ export function glowOf(gm) {
 
 export function stepHoleLights(ctx, dt, { calm = false } = {}) {
   const { look } = ctx;
-  if (!look) return;
+  
+  if (!look || ctx.player?.away) return;
   for (const gm of ctx.gateMeshes) {
     if (!gm.light) continue;
     const { i } = gm.light;

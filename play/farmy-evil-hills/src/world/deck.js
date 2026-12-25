@@ -196,6 +196,11 @@ export function buildDeck(scene, level, opts = {}) {
     const yaw = Math.atan2(dx, dz);              
 
     const count = Math.max(1, Math.round(span / SEG));
+    
+    const cuts = (opts.holes || []).map((q) => {
+      const u = (q.x - run.x0) * dx + (q.z - run.z0) * dz;
+      return { a: u - q.long / 2, b: u + q.long / 2, off: Math.abs((q.x - run.x0) * px + (q.z - run.z0) * pz), side: q.side, ledge: q.ledge };
+    }).filter((c) => c.off < HALFW && c.a > t0 && c.b < t1);
     for (let k = 0; k < count; k += 1) {
       const a = t0 + (k / count) * span;
       const b = t0 + ((k + 1) / count) * span;
@@ -204,9 +209,23 @@ export function buildDeck(scene, level, opts = {}) {
       const cx = run.x0 + dx * mid;
       const cz = run.z0 + dz * mid;
 
-      add(W, segLen, pick(floors, i * 9 + k, 0.1), 2.2, (m) => {
-        m.rotation.x = -Math.PI / 2; m.rotation.z = -yaw; m.position.set(cx, 0, cz);
-      });
+      
+      const floorMat = pick(floors, i * 9 + k, 0.1);
+      const lay = (u0, u1, w = W, lat = 0) => {
+        if (u1 - u0 < 0.01) return;
+        const u = (u0 + u1) / 2;
+        add(w, u1 - u0, floorMat, 2.2, (m) => {
+          m.rotation.x = -Math.PI / 2; m.rotation.z = -yaw;
+          m.position.set(run.x0 + dx * u + px * lat, 0, run.z0 + dz * u + pz * lat);
+        });
+      };
+      const cut = cuts.find((c) => c.b > a && c.a < b);
+      if (!cut) lay(a, b);
+      else {
+        const u0 = Math.max(a, cut.a); const u1 = Math.min(b, cut.b);
+        lay(a, u0); lay(u1, b);
+        lay(u0, u1, cut.ledge, -cut.side * (HALFW - cut.ledge / 2));
+      }
       add(W, segLen, pick(ceils, i * 9 + k, 0.4), 2.2, (m) => {
         m.rotation.x = Math.PI / 2; m.rotation.z = yaw; m.position.set(cx, H, cz);
       });

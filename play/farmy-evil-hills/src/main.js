@@ -230,6 +230,7 @@ import { stepHazards, interactHazards, shootHazards } from './world/hazardsRunti
 import { stepBeats } from './world/beatsRuntime.js';
 import { glowOf, lightHole, stepHoleLights } from './world/holeLight.js';
 import { holeIsStaged, sceneRunning, stepEncounters, waitsForTheScreen } from './world/encountersRuntime.js';
+import { pieceBelow, pieceBody, pieceSave, pieceShot, setPlayed, stepPiece } from './world/setPiecesRuntime.js';
 import { dreadNow, stageWaits, heardPlace, showDread, stepSuspense, wallsWait } from './world/suspenseRuntime.js';
 
 
@@ -2601,19 +2602,20 @@ export function boot(canvas, hud) {
   
   
   function floorSurface() {
+    if (pieceBelow()) return 'wet';
     const a = dressing && dressing.archetype;
     return (a && FLOOR_SURFACE[a]) || 'deck';
   }
 
   function runState() {
-    return {
+    return pieceSave({
       deck: level,
       health: player.vitals.health,
       stamina: player.vitals.stamina ?? 100,
       ammo: player.weapon?.ammo ?? 0,
       weapon: player.weapon?.id ?? '',
       x: player.x, z: player.z, yaw: player.yaw,
-    };
+    });
   }
 
   function readLocalSave() {
@@ -3918,7 +3920,7 @@ export function boot(canvas, hud) {
       
       
       
-      const speed = ((player.struggle || kickT < offBy.out || reachT < REACH_TIME || player.staggerT > 0) ? 0 : (sprintNow ? 5.5 : 2.4 * (backing ? BACK_OFF.speed : 1))) * slow;
+      const speed = ((player.struggle || kickT < offBy.out || reachT < REACH_TIME || player.staggerT > 0 || player.scripted) ? 0 : (sprintNow ? 5.5 : 2.4 * (backing ? BACK_OFF.speed : 1))) * slow;
       
       
       
@@ -4133,7 +4135,8 @@ export function boot(canvas, hud) {
     
     
     
-    if (director && !player.dead && deck && deck.exit && !(coopNet && coopNet.guest)) {
+    
+    if (director && !player.dead && !player.away && !player.scripted && deck && deck.exit && !(coopNet && coopNet.guest)) {
       const progress = Math.min(1, Math.hypot(player.x - deck.start.x, player.z - deck.start.z)
         / (Math.hypot(deck.exit.x - deck.start.x, deck.exit.z - deck.start.z) || 1));
       lastRouteProgress = progress;
@@ -4173,7 +4176,7 @@ export function boot(canvas, hud) {
     
     
     openingCooldown = Math.max(0, openingCooldown - dt);
-    if (openingPending.length && !player.dead) {
+    if (openingPending.length && !player.dead && !player.away && !player.scripted) {
       
       
       
@@ -5987,6 +5990,8 @@ export function boot(canvas, hud) {
         car: liftCar, player, aspect: camera.aspect, band: camOpts.touchBand, side: liftShotCorner,
       });
     } else liftShotCorner = 0;
+    const pieceLens = player.dead ? null : pieceShot(camera.aspect);   
+    if (pieceLens) { camWant = 'fixed'; camOpts.fixed = pieceLens; camOpts.rates = pieceLens.rates; }
     if (player.dead && lastShot) { camWant = 'fixed'; camOpts.fixed = lastShot; camOpts.rates = DEATH_SHOT.rates; }
     
     
@@ -6641,7 +6646,11 @@ export function boot(canvas, hud) {
     
     
     liveNow = null;
-    if (poseClip === 'kick' && !(studio && studio.clip)) {
+    const inPiece = player.dead ? null : pieceBody();   
+    if (inPiece) {
+      him.play(dt, 'rise', inPiece.seconds, inPiece.grip);
+      lean = 0; bob = 0; bakedStep = 0;
+    } else if (poseClip === 'kick' && !(studio && studio.clip)) {
       liveNow = offBy.clip === 'boot' ? him.hold(dt, blowPhase(offBy, kickT), 'boot') : him.strike(dt, kickT, 'kick');
       player.holdPalms = liveNow.palms;   
     } else if (poseClip === 'struggle' && !(studio && studio.clip)) {
@@ -6800,6 +6809,7 @@ export function boot(canvas, hud) {
       
       
       gun.visible = !player.dead && !shaking() && (!him.letting || fireT < FIRE_TIME) && (ready || !!target || (!!liveNow && liveNow.aim > 0.3));
+      if (inPiece) gun.visible = false;   
       
       
       
@@ -6960,7 +6970,7 @@ export function boot(canvas, hud) {
     const ahead = show ? show.ahead : 0;
     xRig.position.set(
       player.x - Math.sin(player.yaw) * ahead,
-      show ? show.lift : bob + restRigLift * XANDER_H,
+      inPiece ? inPiece.y : (show ? show.lift : bob + restRigLift * XANDER_H),
       player.z + Math.cos(player.yaw) * ahead,
     );
     
@@ -7001,7 +7011,7 @@ export function boot(canvas, hud) {
       else { blobs[2].position.set(fwdX * 0.04, 0.02, fwdZ * 0.04); blobs[2].scale.setScalar(0.36); }
       shadowMats[2].opacity = 0.17 + (show ? 0.2 * show.u : 0);
       shadowRig.position.set(player.x, 0, player.z);
-      shadowRig.visible = !hidden;
+      shadowRig.visible = !hidden && !(inPiece && inPiece.y);
 
       
       
@@ -7325,7 +7335,7 @@ export function boot(canvas, hud) {
     
     
     neck.rotation.set(0, 0, show ? -headLook * (1 - show.u) + show.headTurn : -headLook);
-    if (liveNow) { neck.position.copy(him.head.at); neck.quaternion.copy(him.head.turn); }
+    if (liveNow || inPiece) { neck.position.copy(him.head.at); neck.quaternion.copy(him.head.turn); }
     him.headAfter(neck);
 
     
@@ -7387,6 +7397,7 @@ export function boot(canvas, hud) {
     
     
     if (!(coopNet && coopNet.guest)) { stepBeats(ctx, dt); stepEncounters(ctx, dt, stageWaits()); stepSuspense(ctx, dt); }
+    if (!(coopNet && coopNet.guest)) stepPiece(ctx, dt);   
 
     
     if (impacts) impacts.step(dt);
@@ -7539,6 +7550,10 @@ export function boot(canvas, hud) {
     
     const dread = dreadNow();
     showDread(dread.shut);
+    if (player.away || player.scripted) {   
+      paIn = Math.max(paIn, 9);
+      if (barks.current?.who === 'pa') { barks.current = null; voxSheet.silence(); }
+    }
     if (!dread.quiet) paIn -= dt;
     if (paIn <= 0 && !player.dead) {
       paIn = 22 + Math.random() * 26;
@@ -8169,7 +8184,9 @@ export function boot(canvas, hud) {
       
       
       
-      drawMap(mapCv, player, birds, EXIT, level, deck, mb, mapRise(ride, MAP.deckGap));
+      
+      if (pieceBelow()) mapCv.getContext('2d').clearRect(0, 0, mapCv.width, mapCv.height);
+      else drawMap(mapCv, player, birds, EXIT, level, deck, mb, mapRise(ride, MAP.deckGap));
     }
 
     
@@ -8484,6 +8501,7 @@ export function boot(canvas, hud) {
       const save = normaliseSave(raw);
       if (!save) return null;
       level = Math.max(1, save.deck);
+      setPlayed(save.pieces);
       buildWorld(level);
       ride = parkedOpen();
       syncLiftColliders();

@@ -20,7 +20,8 @@ function bloodMaterial() {
 export function spillBlood(ctx, seed, gates) {
   const { deck } = ctx; const { runs } = deck;
   const marks = placeMarks(deck, seed, {
-    taken: (x, z) => gates.some((g) => g.kind !== 'drop' && Math.hypot(g.x - x, g.z - z) < MARKS.clearOfGate)
+    
+    taken: (x, z) => (ctx.deckGroup.userData.holes || []).some((q) => Math.hypot(q.x - x, q.z - z) < 1.9) || gates.some((g) => g.kind !== 'drop' && Math.hypot(g.x - x, g.z - z) < MARKS.clearOfGate)
       || deck.rooms.some((m) => Math.hypot(m.door.x - x, m.door.z - z) < m.door.w * 0.75 + 0.6) || !!hallMouthAt(deck, x, z, 0.3),
     
     lens: (i, t, len, nx, nz) => innerCorner(runs, i, t < 5, t > len - 5, nx, nz),

@@ -49,6 +49,7 @@ import { buildHazards, hazardList } from './hazardsRuntime.js';
 import { buildBeats } from './beatsRuntime.js';
 import { buildEncounters } from './encountersRuntime.js';
 import { buildSuspense } from './suspenseRuntime.js';
+import { buildPiece, leavePiece, layPiece, clearOfPiece } from './setPiecesRuntime.js';
 import { claims, stagedFor } from '../../../../web-engine/horror/encounters.js';
 
 
@@ -63,6 +64,7 @@ import { claims, stagedFor } from '../../../../web-engine/horror/encounters.js';
 const crateFade = (x, z, h) => ({ h, base: Math.max(0, h - 0.5), beside: FADE.beside, circles: [{ x, z, r: 0.24 }] });
 
 export function buildWorld(ctx, seed) {
+  leavePiece(ctx);   
   if (ctx.deckGroup) {
     ctx.deckGroup.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     ctx.scene.remove(ctx.deckGroup);
@@ -102,7 +104,11 @@ export function buildWorld(ctx, seed) {
   const arch = archetypeFor(seed);
   ctx.dressing = ctx.isBoss ? null : dressDeck(ctx.deck, seed);
   ctx.kit = kitFor(arch, seed);
-  ({ strips: ctx.strips, ceilingPieces: ctx.ceilingPieces, doors: ctx.deckGroup.userData.doors } = buildDeck(ctx.deckGroup, ctx.deck, { kit: ctx.kit, dressing: ctx.dressing }));
+  
+  const piece = ctx.isBoss ? null : layPiece(ctx.deck, seed);
+  ctx.deckGroup.userData.holes = piece ? [piece.hole] : [];
+  if (piece) ctx.dressing = clearOfPiece(ctx.dressing, piece);
+  ({ strips: ctx.strips, ceilingPieces: ctx.ceilingPieces, doors: ctx.deckGroup.userData.doors } = buildDeck(ctx.deckGroup, ctx.deck, { kit: ctx.kit, dressing: ctx.dressing, holes: ctx.deckGroup.userData.holes }));
   const extraFixtures = [];
   const finishLook = () => {
     if (ctx.look) ctx.look.dispose();
@@ -766,6 +772,7 @@ if (ctx.isBoss) {
   buildBeats(ctx, seed);
   buildEncounters(ctx, []);
   buildSuspense(ctx, seed, []);
+  buildPiece(ctx, seed, null);
   return;
 }
 
@@ -923,6 +930,7 @@ if (ctx.isBoss) {
   buildBeats(ctx, seed);
   buildEncounters(ctx, scenes);
   buildSuspense(ctx, seed, scenes);   
+  buildPiece(ctx, seed, piece);
 
   
   

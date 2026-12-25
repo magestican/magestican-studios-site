@@ -33,6 +33,8 @@
 
 
 
+import { knownPieces } from './setPieces.js';
+
 export const SAVE_VERSION = 1;
 
 
@@ -63,6 +65,7 @@ export function makeSave(run, atMs) {
     x: num(run?.x, 0),
     z: num(run?.z, 0),
     yaw: num(run?.yaw, 0),
+    pieces: knownPieces(run?.pieces),   
     seenIntro: true,   
   };
 }

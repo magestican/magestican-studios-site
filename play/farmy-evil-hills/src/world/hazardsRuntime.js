@@ -87,6 +87,7 @@ export function playerHasControl(ctx) {
   if (bootEl && bootEl.style.display !== 'none') return false;     
   if (ctx.intro && !ctx.intro.done) return false;                   
   if (ctx.ride && RIDING.has(ctx.ride.phase)) return false;         
+  if (ctx.player?.away || ctx.player?.scripted) return false;       
   return true;
 }
 
