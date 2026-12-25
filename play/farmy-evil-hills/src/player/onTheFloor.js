@@ -72,7 +72,12 @@ export const kneelAt = (s) => s.t;
 
 const CHEST = 1.28;
 
-const BESIDE = 1.25;
+
+
+
+const ROUND = 30 * Math.PI / 180;
+
+const BESIDE = 1.35;
 
 export const KNEEL_CLEAR = 1.1;
 const LONG = 1.6;
@@ -93,8 +98,10 @@ export function kneelSpot(helper, lies, open = () => true) {
   const chest = { x: lies.x + fx * CHEST, z: lies.z + fz * CHEST };
   const off = (helper.x - lies.x) * fz - (helper.z - lies.z) * fx;
   const first = off >= 0 ? 1 : -1;
+  const up = BESIDE * Math.sin(ROUND);
   for (const side of [first, -first]) {
-    const at = { x: chest.x + fz * BESIDE * side, z: chest.z - fx * BESIDE * side };
+    const out = BESIDE * Math.cos(ROUND) * side;
+    const at = { x: chest.x + fz * out + fx * up, z: chest.z - fx * out + fz * up };
     if (open(at)) return { ...at, yaw: Math.atan2(-(chest.x - at.x), chest.z - at.z) };
   }
   return { x: helper.x, z: helper.z, yaw: Math.atan2(-(chest.x - helper.x), chest.z - helper.z) };

@@ -1,0 +1,13 @@
+{
+ "file": "barsGo_01.m4a",
+ "sha256": "56e6f5d89f48d2f81a9b3ba82529d421153165b0840f633bcbdf3b38278b564f",
+ "looked": {
+  "ship": true,
+  "seen": "A tearing rise for 90 ms, then the low end arrives with the drop at 90 ms; separate bright strikes at 250, 455 and 650 ms, each lower than the one before, over a long low ring that is gone by 1.8 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.9,
+ "chain": "sfx"
+}

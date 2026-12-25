@@ -1,0 +1,13 @@
+{
+ "file": "ladderRungD_01.m4a",
+ "sha256": "23e97e46791972024eb7c6ff4f38c6c88e389299b408c45ba83350c8fb580066",
+ "looked": {
+  "ship": true,
+  "seen": "One contact, brighter than the others and shorter: 150 ms; the second rattle it had at 170 ms is gone.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.42,
+ "chain": "sfx"
+}

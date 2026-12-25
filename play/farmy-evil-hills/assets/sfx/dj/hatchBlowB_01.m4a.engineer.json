@@ -1,0 +1,13 @@
+{
+ "file": "hatchBlowB_01.m4a",
+ "sha256": "b88d5650be6ea4328bcbb696b7cdb5b3710728d4506b447a6a6bce47b99537c9",
+ "looked": {
+  "ship": true,
+  "seen": "Like A but lower and duller at the top, with its rattle at 215 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.9,
+ "chain": "sfx"
+}

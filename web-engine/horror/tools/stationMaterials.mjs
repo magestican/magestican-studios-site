@@ -117,6 +117,8 @@ export function text(sheet, str, { x = 0, y = 0, scale = 1, colour, shadow = nul
 
 const HAZARD_YELLOW = [214, 172, 44];
 const HAZARD_BLACK = [28, 26, 22];
+
+const STEEL_STOPS = [[74, 79, 86], [98, 103, 111], [107, 113, 121], [115, 121, 130], [123, 129, 138], [131, 137, 146], [140, 146, 155]];
 const WATER_STOPS = [[6, 9, 14], [12, 17, 24], [20, 28, 38], [34, 46, 58]];
 
 export const RECIPES = {
@@ -404,6 +406,37 @@ export const RECIPES = {
     return s;
   },
   
+
+
+
+  brushedSteel(size, seed) {
+    const s = createSheet(size, size); const T = STEEL_STOPS;
+    const rnd = mulberry32(seed + 1);
+    
+    const waves = [[1, 1], [1, -2], [2, 1], [3, -1], [2, 3]].map(([u, v]) => [u, v, rnd() * Math.PI * 2]);
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        let n = 0;
+        for (const [u, v, ph] of waves) n += Math.sin((u * x + v * y) / size * Math.PI * 2 + ph);
+        set(s, x, y, T[n < -1.9 ? 2 : n > 1.9 ? 4 : 3]);
+      }
+    }
+    let len = 1;
+    for (let i = 0; i < size * 6; i += 1) {
+      
+      const y = (i >> 1) % size; const x0 = Math.floor(rnd() * size); const d = i % 2 ? 1 : -1;
+      if (d < 0) len = R(size, 0.06 + rnd() * 0.16);
+      for (let x = x0; x < x0 + len; x += 1) {
+        const p = get(s, x % size, y); const at = T.findIndex((c) => c[0] === p[0]);
+        set(s, x % size, y, T[Math.max(1, Math.min(5, at + d))]);
+      }
+    }
+    speckle(s, T[0], { seed: seed + 2, density: 0.006 });
+    
+    scratches(s, T[6], { seed: seed + 3, count: R(size, 0.1), minLen: R(size, 0.06), maxLen: R(size, 0.2), angle: 0, jitter: 0.02 });
+    return s;
+  },
+  
   water(size, seed) {
     const s = createSheet(size, size);
     noise(s, WATER_STOPS, { seed, freq: 1 / R(size, 0.2), spread: 1.3 });
@@ -465,7 +498,7 @@ export function stationKit(arch, { size = 128, seed = 1, deckNo = 1 } = {}) {
     rubber: RECIPES.rubberBelt(small, seed + 14),
     water: RECIPES.water(size, seed + 15),
     vinyl: RECIPES.vinyl(small, seed + 16),
-    steel: paintMaterial('steel', { size: small, seed: seed + 17 }),
+    steel: RECIPES.brushedSteel(small, seed + 17),
     rust: paintMaterial('rust', { size: small, seed: seed + 18 }),
     concrete: paintMaterial('concrete', { size: small, seed: seed + 19 }),
     straw: paintMaterial('straw', { size: small, seed: seed + 20 }),

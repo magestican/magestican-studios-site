@@ -11,7 +11,8 @@ export function rand(c) {
   x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
   return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
 }
-export const emit = (c, type, data = {}) => { if (c.events.length < 200) c.events.push({ type, ...data }); };
+
+export const emit = (c, type, data = {}) => { if (c.events.length < (type === 'act' ? 100 : 200)) c.events.push({ type, ...data }); };
 
 export const turn = (h, to, k) => h + Math.atan2(Math.sin(to - h), Math.cos(to - h)) * k;
 

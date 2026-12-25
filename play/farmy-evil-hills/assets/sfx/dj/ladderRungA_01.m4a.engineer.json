@@ -1,0 +1,13 @@
+{
+ "file": "ladderRungA_01.m4a",
+ "sha256": "4d9e9db8e06632cabaaab2e9932a0f11a4d02c3bdf3e00f3170922d40af01a86",
+ "looked": {
+  "ship": true,
+  "seen": "One full contact at 0 that falls steadily to 0.3 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.42,
+ "chain": "sfx"
+}

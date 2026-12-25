@@ -1,0 +1,13 @@
+{
+ "file": "roofStepC_01.m4a",
+ "sha256": "cbb5cf1cc245686f59a8b3bdd144eafa5c524fc58950de7b18865bc5fa6f16c4",
+ "looked": {
+  "ship": true,
+  "seen": "One thud with a small tick at 45 ms, tail to 0.35 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.52,
+ "chain": "sfx"
+}

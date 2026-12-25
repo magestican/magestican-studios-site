@@ -145,6 +145,9 @@ button {
 
   #hud #dots { display: none; }
   #hud #shelf-btn { margin-left: auto; }
+  
+
+  #hud #hud-voice { position: absolute; right: var(--gut); top: var(--stage-top, 150px); }
 }
 
 #dots {
@@ -188,10 +191,16 @@ button {
 }
 
 
-.sound-btn { color: var(--ink); }
-.sound-btn .slash { display: none; }
-.sound-btn.off .wave { display: none; }
-.sound-btn.off .slash { display: inline; }
+
+.sound-btn, .voice-btn { color: var(--ink); }
+:is(.sound-btn, .voice-btn) .slash { display: none; }
+:is(.sound-btn, .voice-btn).off .wave { display: none; }
+:is(.sound-btn, .voice-btn).off .slash { display: inline; }
+#title-voice {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: calc(var(--gut) + 62px);
+}
 #title-sound {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));

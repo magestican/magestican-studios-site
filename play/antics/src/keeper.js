@@ -89,15 +89,18 @@ export const WORDS = {
   greet: ['Saying hello', 'ant'], tells: ['Telling a sister', 'ant'], passDoes: ['Handing on a leaf', 'leaf'], passHas: ['Taking the leaf', 'leaf'], feelDoes: ['Checking who comes', 'shield'], feelHas: ['Being checked', 'shield'],
   groomDoes: ['Washing a sister', 'care'], groomHas: ['Being washed', 'care'], clean: ['Washing herself', 'care'], queen: ['Washing the queen', 'care'], pluck: ['Picking fungus', 'garden'], brood: ['Feeding a larva', 'care'],
   give: ['Bringing the leaf', 'leaf'], clip: ['Cutting it small', 'leaf'], plant: ['Planting leaf', 'garden'], waste: ['Taking out waste', 'broom'], rest: ['Having a rest', 'rest'],
+  serve: ['Feeding the queen', 'care'], eat: ['Eating fungus', 'garden'], sip: ['Drinking leaf juice', 'leaf'], rinse: ['Licking a leaf', 'leaf'], weed: ['Pulling out a weed', 'garden'], sort: ['Tidying the trash', 'broom'], heave: ['Clearing the trail', 'shield'], sniff: ['Smelling the air', 'seek'],
   minim: ['Gardener', 'garden'], media: ['Leaf cutter', 'leaf'], minor: ['Trail guard', 'shield'], major: ['Soldier', 'shield'],
 };
-const HOLDS = { earth: 'earth', waste: 'waste', tuft: 'brood', bit: 'plant' }, PLANS = { tell: 'tells', groom: 'groomDoes', queen: 'queen', brood: 'pluck', clip: 'clip', plant: 'plant' };
-const OUT = { scout: 'scout', trail: 'trail', fetch: 'fetch', ride: 'ride', look: 'look', dig: 'back' };
+const HOLDS = { earth: 'earth', waste: 'waste', tuft: 'brood', bit: 'plant', pebble: 'heave' }, PLANS = { eat: 'eat', tell: 'tells', groom: 'groomDoes', queen: 'queen', brood: 'pluck', clip: 'clip', plant: 'plant', sip: 'sip', weed: 'weed', sort: 'sort', serve: 'serve' };
+const OUT = { scout: 'scout', trail: 'trail', fetch: 'fetch', ride: 'ride', look: 'look', dig: 'back', clear: 'heave' };
 
 export function reasonOf(a) {
-  if (a.act) { const { kind, role } = a.act; return WORDS[kind] ? kind : kind === 'dump' ? 'waste' : kind + (role === 'has' ? 'Has' : 'Does'); }
+  if (a.act) { const { kind, role } = a.act; return WORDS[kind] ? kind : kind === 'dump' ? (a.zone === 'arena' ? 'heave' : 'waste') : kind + (role === 'has' ? 'Has' : 'Does'); }
   if (a.zone === 'leaf') return 'rider';
   if (a.state === 'bite') return 'dig';
+  if (a.load === 'tuft' && a.plan?.kind === 'serve') return 'serve';
+  if (a.plan?.kind === 'eat') return 'eat';
   if (HOLDS[a.load]) return HOLDS[a.load];
   if (a.carry) return 'carry';
   if (a.leaf) return a.state === 'cut' ? 'cut' : 'climb';
@@ -107,6 +110,7 @@ export function reasonOf(a) {
   if (a.zone === 'arena' && a.state === 'home') return 'empty';
   if (a.why === 'guard') return a.post ? 'post' : 'patrol';
   if (a.why) return OUT[a.why];
+  if (a.plan?.kind === 'pick') return a.plan.what === 'serve' ? 'serve' : 'pluck';
   if (a.plan) return PLANS[a.plan.kind] ?? a.caste;
   return a.state === 'rest' && !a.path ? 'rest' : a.caste;
 }

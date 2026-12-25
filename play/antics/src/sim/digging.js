@@ -10,6 +10,7 @@ import { DIG } from './species.js';
 import { clamp, emit, rand, sendTo } from './moves.js';
 import { steer } from './steer.js';
 import { growWay } from './ways.js';
+import { ownTime } from './social.js';
 
 const HEAP = { room: 3, way: 1, widen: 0.5, fill: -1 }; 
 const wayOf = (c) => c.ways.find((w) => w.id === c.dig.id);
@@ -81,11 +82,11 @@ export function hire(c) {
   let short = diggersWanted(c) - c.ants.reduce((n, a) => n + !!a.digs, 0);
   if (short <= 0) return;
   const { from } = facePath(c.home, c.rooms, digNow(c));
-  const idle = c.ants.filter((a) => a.zone === 'nest' && !a.digs && !a.path && !a.carry && !a.load && !a.act && !a.plan && (a.caste === 'media' || a.caste === 'minor') && pathBetween(c.home, a.room, from, c.rooms));
+  const idle = c.ants.filter((a) => a.zone === 'nest' && !a.digs && !a.path && !a.carry && ((!a.load && !a.act && !a.plan) || ownTime(a)) && (a.caste === 'media' || a.caste === 'minor') && pathBetween(c.home, a.room, from, c.rooms));
   idle.sort((a, b) => (b.who.likes === 'dig') - (a.who.likes === 'dig') || !!a.knows - !!b.knows || (b.caste === 'minor') - (a.caste === 'minor') || (b.room === from) - (a.room === from) || a.id - b.id);
   const fans = c.ants.some((a) => a.who.likes === 'dig' && !a.digs && a.zone === 'nest' && !a.carry && !a.knows && a.caste !== 'major');
   if (fans && idle[0]?.who.likes !== 'dig' && (c.dig.asked = (c.dig.asked ?? 0) + 1) < 15) return; 
-  for (const a of idle.slice(0, short)) { a.digs = true; a.wait = Math.min(a.wait, 0.5); }
+  for (const a of idle.slice(0, short)) { Object.assign(a, { digs: true, act: null, plan: null, load: null }); a.wait = Math.min(a.wait, 0.5); } 
 }
 
 

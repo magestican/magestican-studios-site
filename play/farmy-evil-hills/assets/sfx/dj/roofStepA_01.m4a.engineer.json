@@ -1,0 +1,13 @@
+{
+ "file": "roofStepA_01.m4a",
+ "sha256": "6fb783a20dbc0bb6ab94ce18a5d371609c6ce61a65dc13bb6a62ae100faa451e",
+ "looked": {
+  "ship": true,
+  "seen": "One low thud with a body of 60 ms and a dark tail to 0.35 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.52,
+ "chain": "sfx"
+}

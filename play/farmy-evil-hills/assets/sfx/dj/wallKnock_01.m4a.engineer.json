@@ -1,0 +1,13 @@
+{
+ "file": "wallKnock_01.m4a",
+ "sha256": "d4cc6105d1c3a744d7b21769b5473577106dc0d24e194ae2a41f91c8fbab21e3",
+ "looked": {
+  "ship": true,
+  "seen": "The shoulder at 0, the back at 65 ms a little lower, then a faint rub of cloth above 1 kHz from 120 to 430 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.7,
+ "chain": "sfx"
+}

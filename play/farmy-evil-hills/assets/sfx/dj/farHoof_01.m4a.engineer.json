@@ -1,0 +1,13 @@
+{
+ "file": "farHoof_01.m4a",
+ "sha256": "ab46d6e5e290ce34e9ad6d464192b25ba50c15bdc402a917e70ecedde648b144",
+ "looked": {
+  "ship": true,
+  "seen": "One dull thud, nothing above 2 kHz, tallest in the first 60 ms and then a long dark hall tail to 1.2 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.3,
+ "chain": "sfx"
+}

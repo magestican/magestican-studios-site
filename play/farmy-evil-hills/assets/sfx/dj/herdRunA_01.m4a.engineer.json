@@ -1,0 +1,13 @@
+{
+ "file": "herdRunA_01.m4a",
+ "sha256": "25355c443038a1078f6975c657b14acf230f5ca3d05de12162a2372da4edabd4",
+ "looked": {
+  "ship": true,
+  "seen": "Seven separate feet of unequal height between 0 and 490 ms, none evenly spaced, the last one dying by 0.68 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.76,
+ "chain": "sfx"
+}

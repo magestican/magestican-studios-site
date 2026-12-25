@@ -8,8 +8,9 @@ import { biteSpots, heightAt, nextBite, rims, widthAt } from './leafBites.js';
 import { passer } from './before.js';
 import { bothShot, dropSpot, footing, FOV, groundAt, leafYaw, nearBig, overHeap, pose, project, rideShot, steady, tankBox, under } from './layout.js';
 import { OUT, stepOn, stoop } from './legs.js';
+import { HOW, leftOf, standing } from './manners.js';
 import { JAWS } from './models.js';
-import { AntPool, BIT, Bits, leafColour, leafInside, leafMesh, motes, paintLeaf, pieceMesh, PIECE_TOP, ringMesh, room } from './standins.js';
+import { AntPool, BIT, Bits, HEAPED, leafColour, leafInside, leafMesh, motes, paintLeaf, pieceMesh, PIECE_TOP, ringMesh, room } from './standins.js';
 import { send } from './cost.js';
 import { CLEAR, coneFor, fade, HomeStandin, inCone, Places, seeThrough } from './homeStandin.js';
 
@@ -24,14 +25,14 @@ const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) 
 
 const toward = (p) => [Math.max(-1.1, Math.min(1.1, Math.atan2(-p.z, p.x - 0.33))), Math.max(-0.7, Math.min(0.5, Math.atan2(p.y - 0.42, Math.max(0.35, Math.hypot(p.x - 0.33, p.z)))))];
 const HOLD = [0.88, 0.37], TILT = -0.12; 
-const LOAD = { earth: 0.25, waste: 0.22, tuft: 0.21, bit: 0.19 };
+const LOAD = { earth: 0.25, waste: 0.22, tuft: 0.21, bit: 0.19, pebble: 0.23 };
 const placeOf = (a) => `${a.zone}${a.leaf || ''}${a.path && a.onPath ? 'p' : ''}`;
 
 
 const LEVEL = [0, 0, 0, 0]; 
-const seenAs = () => ({ zone: '', leaf: 0, side: 0, state: '', low: undefined, path: null, onPath: false, x: 0, y: 0, z: 0, nx: 0, ny: 0, tx: 0, ty: 0, k: 0, face: undefined, h: 0 });
+const seenAs = () => ({ zone: '', caste: '', leaf: 0, side: 0, state: '', low: undefined, path: null, onPath: false, x: 0, y: 0, z: 0, nx: 0, ny: 0, tx: 0, ty: 0, k: 0, face: undefined, h: 0 });
 function note(o, a) {
-  o.zone = a.zone; o.leaf = a.leaf; o.side = a.side; o.state = a.state; o.low = a.low; o.path = a.path; o.onPath = a.onPath;
+  o.zone = a.zone; o.caste = a.caste; o.leaf = a.leaf; o.side = a.side; o.state = a.state; o.low = a.low; o.path = a.path; o.onPath = a.onPath;
   o.x = a.x; o.y = a.y; o.z = a.z; o.nx = a.nx; o.ny = a.ny; o.tx = a.tx; o.ty = a.ty; o.k = a.k; o.face = a.face; o.h = a.h;
   return o;
 }
@@ -60,7 +61,7 @@ export class Tank {
     this.nest = new HomeStandin(s); this.places = new Places(s);
     this.pool = new AntPool(s, MOST);
     this.pieces = pieceMesh(s, MOST + 40);
-    this.bits = new Bits(s, 900); this.falls = []; 
+    this.bits = new Bits(s, 1300); this.falls = []; 
     this.dust = motes(s, 60);
     this.target = ringMesh(s); 
     this.rings = Array.from({ length: 6 }, () => ({ mesh: ringMesh(s), t: 1 }));
@@ -120,8 +121,12 @@ export class Tank {
     const throne = pose(this.nest.queen(c), see);
     this.queen = { p: throne.p, size: QUEEN };
     this.root(throne, QUEEN, null, 1);
-    const fed = c.ants.some((a) => a.act?.kind === 'queen');
-    pool.add(this.m2, this.t * 0.6, { queen: true, moving: this.still ? 0 : 0.12, head: 0.95, feel: [0.15 + Math.sin(this.t * (fed ? 6 : 1.4)) * 0.2, 0.15 + Math.sin(this.t * (fed ? 5.3 : 1.7) + 1) * 0.2], nod: Math.sin(this.t * 0.8) * 0.06, turn: Math.sin(this.t * 0.37) * 0.25 });
+    const fed = c.ants.some((a) => a.act?.kind === 'queen' || a.act?.kind === 'serve'), meal = c.ants.find((a) => a.act?.kind === 'serve' && a.act.t < a.act.span * 0.88), T = this.table ??= { bow: 0, turn: 0 }, soon = 1 - Math.exp(-dt * 5);
+    const [side, down] = meal && this.rec.get(meal.id)?.jaw ? toward(this.w.copy(this.rec.get(meal.id).jaw).applyMatrix4(this.m.copy(this.m2).invert())) : [0, 0]; 
+    T.bow += ((meal ? 1 : 0) - T.bow) * soon; T.turn += (side - T.turn) * soon; T.nod = (T.nod ?? 0) + ((meal ? down : 0) - (T.nod ?? 0)) * soon;
+    pool.add(this.m2, this.t * 0.6, { queen: true, moving: this.still ? 0 : 0.12, head: 0.95, feel: [0.15 + Math.sin(this.t * (fed ? 6 : 1.4)) * 0.2, 0.15 + Math.sin(this.t * (fed ? 5.3 : 1.7) + 1) * 0.2], nod: Math.sin(this.t * 0.8) * 0.06 * (1 - T.bow) + T.nod + T.bow * Math.sin(this.t * 7) * 0.1, turn: Math.sin(this.t * 0.37) * 0.25 * (1 - T.bow) + T.turn });
+    this.queen.jaws = (this.queenJaws ??= new THREE.Vector3()).copy(JAWS).applyMatrix4(pool.skull);
+    for (const p of c.home.litter ?? []) this.pebble(c, p);
     this.scraps(c, see, piece);
     const riders = [], alive = new Set();
     for (const a of c.ants) {
@@ -132,7 +137,7 @@ export class Tank {
       if (r.place === placeOf(a)) blend(now, r.was, k);
       const at = pose(now, see);
       r.where = a.zone === 'arena' ? 'arena' : a.path && a.onPath ? 'tunnel' : 'room'; r.leaf = a.leaf; r.leafUp = !!a.carry; r.at = at; r.size = size;
-      if (r.ready && !this.inView(at.p)) { r.p.set(...at.p); r.away = true; continue; } 
+      if (r.ready && !this.inView(at.p)) { r.p.set(...at.p); r.away = true; r.load = null; continue; } 
       r.away = false;
       const grown = size * Math.min(1, 0.35 + (this.t - r.born) * 0.4);
       this.root(at, grown, r, r.ready ? ease : 1);
@@ -143,12 +148,14 @@ export class Tank {
       r.phase += stepOn(Math.min(walked, 0.6), size, r.edge);
       const way = r.where === 'tunnel' ? footing(a, see, this.stands(r), OUT, size) : LEVEL, soon = first ? 1 : Math.min(1, dt * 14);
       if (r.where === 'tunnel' || r.feet !== LEVEL) { r.feet = r.feet.map((v, i) => v + (way[i] - v) * soon); if (way === LEVEL && r.feet.every((v) => Math.abs(v) < 0.002)) r.feet = LEVEL; }
+      const act = HOW[a.act?.kind], up = act?.({ t: this.t, s: a.id, done: 1 - a.act.t / a.act.span, y: 0, n: 0 }).rear ?? 0; r.rear = (r.rear ?? 0) + (up - (r.rear ?? 0)) * Math.min(1, dt * 7);
+      const feet = Math.abs(r.rear) > 0.004 ? standing(r.feet, r.rear) : r.feet; if (feet !== r.feet) this.m2.multiply(this.m.makeRotationZ(r.rear));
       const lift = stoop(r.feet); this.w.setFromMatrixColumn(this.m2, 1).multiplyScalar(lift); for (const i of [0, 1, 2]) this.m2.elements[12 + i] += this.w.getComponent(i);
       if (r.hop > 0) { r.hop -= dt / 0.35; this.m2.elements[13] += Math.sin(Math.PI * Math.max(0, r.hop)) * 0.45 * size; } 
       r.root.copy(this.m2);
       const look = this.manner(c, a, r, see, dt);
       if (r.gone > 0.97) { r.high = a.carry ? (LEAVES[a.carry].size * 0.14 + 0.72) * PIECE_TOP : 1; r.load = null; continue; } 
-      if (!pool.add(this.m2, r.phase, { ...look, feet: r.feet, lift, gone: r.gone, moving: r.moving, edge: r.edge, blade: this.bladeOf(a), shade: 0.88 + (a.id % 7) * 0.045, soldier: a.caste === 'major', head: a.caste === 'major' ? 1.25 : a.caste === 'minim' ? 0.95 : 1.05 })) continue;
+      if (!pool.add(this.m2, r.phase, { ...look, feet, lift, gone: r.gone, moving: r.moving, edge: r.edge, blade: this.bladeOf(a), shade: 0.88 + (a.id % 7) * 0.045, soldier: a.caste === 'major', head: a.caste === 'major' ? 1.25 : a.caste === 'minim' ? 0.95 : 1.05 })) continue;
       if (r.gone < 0.5) this.jaws(c, a, r, see, size); else r.load = null;
       if (a.carry) {
         const g = LEAVES[a.carry].size * 0.14 + 0.72;
@@ -185,7 +192,11 @@ export class Tank {
     if (a.startle > 0) { nod = 0.45; turn = Math.sin(t * 16 + s) * 0.25; dip = [-0.5, -0.5]; quick = 30; }
     const o = act?.with ? this.rec.get(act.with) : null, body = act?.kind === 'groom' && act.role === 'does';
     const goal = o?.ready ? this.w.set(0.62, body ? 0.5 : 0.42, 0).applyMatrix4(o.root) : act?.at ? this.spot(c, a, act, see) : null;
-    if (goal) {
+    const how = HOW[act?.kind];
+    if (how) {
+      const [y, n] = goal ? toward(goal.applyMatrix4(this.m.copy(r.root).invert())) : [0, 0], h = how({ t, s, done: 1 - act.t / act.span, y, n });
+      ({ nod, turn, narrow, dip } = h); reach = h.reach ?? 0; grip = h.grip ?? 0; quick = h.quick ?? 14;
+    } else if (goal) {
       const [y, n] = toward(goal.applyMatrix4(this.m.copy(r.root).invert()));
       turn = a.carry ? y * 0.4 : y; nod = a.carry ? 0.3 : n;
       const tap = (k, amp) => 0.25 + Math.sin(t * k + s) * amp;
@@ -205,6 +216,7 @@ export class Tank {
   }
   
   spot(c, a, act, see) {
+    if (act.kind === 'serve') return this.w.copy(this.queenJaws);
     const { x, z } = act.at, p = a.zone === 'arena' ? [x, groundAt(c.home, x, z), z] : pose({ zone: 'nest', x, y: c.home.room(a.room)?.y ?? a.y, z, nx: 0, ny: 1, h: 0 }, see).p;
     return this.w.set(p[0], p[1] + (act.kind === 'queen' ? 0.7 : 0.12), p[2]);
   }
@@ -213,8 +225,14 @@ export class Tank {
     const hex = a.load === 'bit' ? leafColour(a.bit) : BIT[a.load], at = this.v2 ??= new THREE.Vector3();
     if (a.load) {
       at.copy(JAWS).applyMatrix4(this.pool.skull); r.jaw = (r.jaw ?? new THREE.Vector3()).copy(at);
-      this.bits.add(at, LOAD[a.load] * Math.sqrt(size), hex, s_(a.id)); r.hex = hex; r.load = a.load;
-    } else if (r.load) { this.falls.push({ p: r.jaw.clone(), y: r.at.p[1] + 0.1, v: 0, t: 0, size: LOAD[r.load] * Math.sqrt(size), hex: r.hex }); r.load = null; }
+      const food = a.act?.kind === 'eat' || a.act?.kind === 'serve', left = food ? leftOf(a.act) : 1;
+      if (a.act?.kind === 'serve') at.lerp(this.queenJaws, 0.55); 
+      r.big = LOAD[a.load] * Math.sqrt(size) * Math.cbrt(left); if (HEAPED[a.load]) this.bits.heap(at, LOAD[a.load] * 1.15 * Math.sqrt(size), HEAPED[a.load], s_(a.id), left); else this.bits.add(at, r.big, hex, s_(a.id)); r.hex = hex; r.load = a.load;
+    } else if (r.load) { if (r.big > 0.02) this.falls.push({ p: r.jaw.clone(), y: this.landing(c, a, r, see) + 0.1, v: 0, t: 0, size: r.big, hex: r.hex }); r.load = null; }
+    if (a.act?.kind === 'weed') { 
+      const done = 1 - a.act.t / a.act.span; at.copy(JAWS).applyMatrix4(this.pool.skull); at.y -= (1 - done) * 0.16 * size;
+      this.bits.heap(at, LOAD.waste * Math.sqrt(size) * (0.9 + 0.35 * done), HEAPED.weed, s_(a.id));
+    }
     if (a.state !== 'bite' && a.act?.kind !== 'clip') return;
     const dig = a.state === 'bite', n = dig ? 6 : 3;
     for (let i = 0; i < n; i++) {
@@ -223,6 +241,17 @@ export class Tank {
       at.y -= f * f * 1.5 * size; at.z += (s_(q) - 0.5) * f * 0.8; at.y = Math.max(at.y, r.at.p[1] + 0.05);
       this.bits.add(at, (0.05 + s_(q + 0.8) * 0.085) * (f > 0.85 ? (1 - f) / 0.15 : 1), dig ? (i % 2 ? BIT.earth : BIT.dust) : '#9ccc5a', q);
     }
+  }
+  
+  landing(c, a, r, see) {
+    const { x, z } = r.jaw, room = r.where === 'room' && c.home.room(a.room);
+    return r.where === 'arena' ? groundAt(c.home, x, z) : room ? pose({ zone: 'nest', x: Math.max(room.x - room.hw * 0.98, Math.min(room.x + room.hw * 0.98, x)), y: room.y, z, nx: 0, ny: 1, h: 0 }, see).p[1] : r.at.p[1];
+  }
+  
+  pebble(c, p) {
+    const f = Math.min(1, p.t / 0.55), hop = p.t > 0.55 && p.t < 0.85 ? Math.sin(((p.t - 0.55) / 0.3) * Math.PI) * 0.5 : 0;
+    const up = c.ants.find((a) => a.heaves === p.id && a.act?.kind === 'heave'), high = up ? Math.max(0, 0.6 - up.act.t / up.act.span) * 1.4 * c.species.castes[up.caste].scale * 0.7 : 0; 
+    this.bits.add(this.w.set(p.x, groundAt(c.home, p.x, p.y) + p.size * 0.6 + (1 - f * f) * 7 + hop + high, p.y), p.size, BIT.pebble, p.id * 1.7);
   }
   
   fall(dt) {
@@ -308,7 +337,7 @@ export class Tank {
     if (!r?.at) return null;
     const size = r.size ?? 1, shot = { ...rideShot(r.at, size, r.where, yaw, this.lens()), id: ant.id, with: ant.act?.with ?? ant.on };
     if (r.where === 'arena') Object.assign(shot, overHeap(this.home, r.at, size, shot));
-    const mate = ant.act?.with && this.rec.get(ant.act.with), o = ant.act?.kind === 'queen' ? this.queen : mate?.at ? { p: mate.at.p, size: mate.size ?? 1 } : null;
+    const mate = ant.act?.with && this.rec.get(ant.act.with), o = ['queen', 'serve'].includes(ant.act?.kind) || ant.plan?.kind === 'serve' ? this.queen : mate?.at ? { p: mate.at.p, size: mate.size ?? 1 } : null;
     if (o && Math.hypot(...o.p.map((v, i) => v - r.at.p[i])) < 5) return bothShot(shot, r.at, size, o, o.size, this.lens());
     const q = this.queen, near = q && r.where !== 'arena' ? nearBig(r.at.p, q.p) : 0; 
     if (near) { const both = bothShot(shot, r.at, size, q, q.size, this.lens()); for (const p of ['x', 'y', 'z', 'dist']) shot[p] += (both[p] - shot[p]) * near; if (near > 0.5) return shot; }

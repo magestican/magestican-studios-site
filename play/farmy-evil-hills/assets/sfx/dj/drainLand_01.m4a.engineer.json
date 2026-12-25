@@ -1,0 +1,13 @@
+{
+ "file": "drainLand_01.m4a",
+ "sha256": "64831995e12beee5e36a6346ca81a0ddf58c419f4373898d7e0ea41b3fcfb12c",
+ "looked": {
+  "ship": true,
+  "seen": "The body at 0, the tallest and widest; a lower splash at 300 ms with a falling low pitch; the plate at 480 ms, thinner; one small high ring at 760 ms; quiet by 1.3 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.7,
+ "chain": "sfx"
+}

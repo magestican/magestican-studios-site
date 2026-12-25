@@ -27,10 +27,12 @@ import { buildDeck } from './deck.js';
 import { buildLook } from './look.js';
 import { boxGeo, quadGeo } from './geo.js';
 import { cue, playerHasControl } from './hazardsRuntime.js';
+import { setPieceSfx } from '../audio/setPieceSfx.js';
 import { grit, notNow, sceneRunning } from './encountersRuntime.js';
 import {
   buildLiftHatch, createLiftPiece, liftAim, liftIsQuiet, liftPieceDebug, liftPieceShot, liftRidesOn, shootLiftPiece, stepLiftPiece,
 } from './liftPiece.js';
+import { clearOfPens, createHerdPiece, herdPieceDebug, herdPieceShot, leaveHerdPiece, penPlaces, shootHerdPiece, stepHerdPiece } from './herdPiece.js';
 
 const S = { rt: null, played: [] };
 const rtOf = (ctx) => (S.rt && S.rt.ctx === ctx ? S.rt : null);
@@ -38,6 +40,8 @@ const rtOf = (ctx) => (S.rt && S.rt.ctx === ctx ? S.rt : null);
 const floorOf = () => (S.rt && S.rt.piece.id === 'floor' ? S.rt : null);
 
 const liftOf = () => (S.rt && S.rt.lift ? S.rt.lift : null);
+
+const herdOf = () => (S.rt && S.rt.herd ? S.rt.herd : null);
 
 const DEEP = 3;           
 const PLATE = 0.05;       
@@ -64,10 +68,12 @@ const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k
 
 
 export function layPiece(plan, seed) {
-  if (SET_PIECES[seed]?.id !== 'floor') return placePiece(plan, seed);   
+  const id = SET_PIECES[seed]?.id;
+  if (id !== 'floor' && id !== 'herd') return placePiece(plan, seed);   
   const { scenes, gates } = stagedFor(plan, seed);
   const hs = placeHazards(plan, seed, seed, claims({ gates, scenes }));
   const beats = beatsFor(seed, plan, { hazards: hs }).map((b) => b.progress); const hazards = hs.map((h) => h.progress);
+  if (id === 'herd') { const laid = placePiece(plan, seed, { scenes, hazards }); return laid && { ...laid, pens: penPlaces(plan, laid.sites, gates) }; }
   const tells = approachesFor(plan, seed, scenes, { beats, hazards }).approaches.map((a) => a.at);
   return placePiece(plan, seed, { scenes, hazards, beats, tells });
 }
@@ -76,7 +82,8 @@ export function layPiece(plan, seed) {
 const past = (out, m) => ({ x: out.x + out.dir.x * m, z: out.z + out.dir.z * m });
 
 
-export function clearOfPiece(dressing, { hole, out }) {
+export function clearOfPiece(dressing, { hole, out, pens, sites }, plan) {
+  if (pens) return clearOfPens(plan, dressing, pens, sites);
   if (!hole) return dressing;
   const by = (p) => {
     const u = (p.x - hole.x) * hole.dir.x + (p.z - hole.z) * hole.dir.z;
@@ -156,9 +163,11 @@ export function buildPiece(ctx, seed, piece) {
   const lid = buildLiftHatch(ctx, S.played.includes('lift'));   
   if (!piece) return;
   const done = S.played.includes(piece.id);
+  if (!done) setPieceSfx.load(piece.id);
   if (piece.id === 'lift') { S.rt = { ctx, piece, seed, lift: createLiftPiece(ctx, lid, done) }; return; }
+  if (piece.id === 'herd') { S.rt = { ctx, piece, seed, herd: createHerdPiece(ctx, piece, done) }; return; }
   const rt = {
-    ctx, piece, seed, set: createSet(piece, done), here: 0, black: 0, from: null, up: null, below: null, hen: null, woke: false, breath: 0, drip: 0, t: 0, rising: null,
+    ctx, piece, seed, set: createSet(piece, done), here: 0, black: 0, from: null, up: null, below: null, hen: null, woke: false, breath: 0, drip: 0, air: null, t: 0, rising: null,
   };
   S.rt = rt;
   buildHole(ctx, rt); buildHatch(ctx, rt);
@@ -262,11 +271,14 @@ function goBelow(ctx, rt) {
   rt.hen = ctx.addChicken(plan.hen.z, plan.hen.x, 'chicken');
   rt.hen.notBefore = BEND;   
   rt.woke = false;
+  rt.air = setPieceSfx.loop('drainAir', { gain: 1, fadeIn: 0.8 });
 }
 
 
 function comeUp(ctx, rt) {
   if (!rt.up) return;
+  if (rt.air) rt.air.stop(0.25);
+  rt.air = null;
   for (const b of ctx.birds.splice(0)) for (const o of [b.mesh, b.shade]) if (o && o.parent) o.parent.remove(o);
   const { birds, ...was } = rt.up;
   Object.assign(ctx, was, { camState: null });
@@ -282,6 +294,7 @@ function comeUp(ctx, rt) {
 export function leavePiece(ctx) {
   const rt = rtOf(ctx);
   if (rt) {
+    if (rt.herd) leaveHerdPiece(ctx, rt.herd);
     comeUp(ctx, rt);
     ctx.player.away = false; ctx.player.scripted = false;
     showBlack(0); showMap(true);
@@ -315,27 +328,39 @@ function showBlack(v) {
 
 const jolt = (ctx, k) => { ctx.shake = Math.max(ctx.shake, k); };
 const atHole = (rt, effect, more) => cue(effect, { x: rt.piece.hole.x, z: rt.piece.hole.z, ...more });
+const ownAtHole = (rt, effect) => setPieceSfx.play(effect, { x: rt.piece.hole.x, z: rt.piece.hole.z });
 const standing = (p) => ({ x: p.x, z: p.z, yaw: p.yaw });
 
+const RUNGS = Object.freeze([0, 0.28, 0.56, 0.82]);   
+
 const CUES = {
-  creak: (ctx, rt) => { atHole(rt, 'metalGroan', { gain: 0.8, rate: 1.15 }); },
-  deeper: (ctx, rt) => { atHole(rt, 'metalGroan', { gain: 1, rate: 0.8 }); jolt(ctx, 0.1); },
-  bolt: (ctx, rt) => { atHole(rt, 'ricochet', { gain: 0.5, rate: 0.6 }); },
+  creak: (ctx, rt) => { if (!ownAtHole(rt, 'plateCreak')) atHole(rt, 'metalGroan', { gain: 0.8, rate: 1.15 }); },
+  deeper: (ctx, rt) => { if (!ownAtHole(rt, 'plateSag')) atHole(rt, 'metalGroan', { gain: 1, rate: 0.8 }); jolt(ctx, 0.1); },
+  bolt: (ctx, rt) => { if (!ownAtHole(rt, 'boltGone')) atHole(rt, 'ricochet', { gain: 0.5, rate: 0.6 }); },
   tear: (ctx, rt) => {
-    atHole(rt, 'breach', { gain: 1, rate: 0.75 }); atHole(rt, 'metalGroan', { gain: 1, rate: 0.65 }); jolt(ctx, 0.32);
+    if (!ownAtHole(rt, 'floorTear')) { atHole(rt, 'breach', { gain: 1, rate: 0.75 }); atHole(rt, 'metalGroan', { gain: 1, rate: 0.65 }); }
+    jolt(ctx, 0.32);
     grit(ctx, rt.piece.hole.x, rt.piece.hole.z, 3);
     rt.from = standing(ctx.player);
     S.played = knownPieces([...S.played, rt.piece.id]);
   },
-  land: (ctx) => { cue('bodyFallLarge', { gain: 1, rate: 0.85 }); cue('debrisFall', { gain: 0.7, when: 0.12 }); jolt(ctx, 0.5); },
+  land: (ctx) => {
+    if (!setPieceSfx.play('drainLand')) { cue('bodyFallLarge', { gain: 1, rate: 0.85 }); cue('debrisFall', { gain: 0.7, when: 0.12 }); }
+    jolt(ctx, 0.5);
+  },
   stand: (ctx, rt) => { rt.rising = { t: 0, ...standing(ctx.player) }; },
-  climb: (ctx, rt) => { cue('chainRattle', { gain: 0.5 }); rt.from = standing(ctx.player); rt.rising = null; ctx.camState = null; },
+  climb: (ctx, rt) => {
+    const rungs = RUNGS.map((when) => setPieceSfx.play('ladderRung', { when }));
+    if (!rungs[0]) cue('chainRattle', { gain: 0.5 });
+    rt.from = standing(ctx.player); rt.rising = null; ctx.camState = null;
+  },
   hatch: (ctx, rt) => {
     comeUp(ctx, rt);
     const { out } = rt.piece;
     Object.assign(ctx.player, { ...past(out, KNEELS), yaw: yawTo(out.dir) });
     rt.mouth.visible = true; jolt(ctx, 0.18);
-    cue('doorLeaf', { x: out.x, z: out.z, gain: 1, rate: 0.8 });
+    
+    if (!setPieceSfx.play('hatchThrow')) cue('doorLeaf', { x: out.x, z: out.z, gain: 1, rate: 0.8 });
   },
   over: (ctx, rt) => { lieOpen(rt); },
 };
@@ -365,6 +390,7 @@ function movePlates(rt, dt) {
 export function stepPiece(ctx, dt) {
   const rt = rtOf(ctx);
   if (rt && rt.lift) { stepLiftPiece(ctx, rt.lift, dt, () => { S.played = knownPieces([...S.played, 'lift']); }); showMap(liftRidesOn(rt.lift)); return; }
+  if (rt && rt.herd) { stepHerdPiece(ctx, rt.herd, dt, () => { S.played = knownPieces([...S.played, 'herd']); }); return; }
   if (!rt || rt.set.phase === 'done') return;
   const p = ctx.player; rt.t += dt;
   if (p.dead) { p.scripted = false; showBlack(0); showMap(true); return; }
@@ -431,7 +457,7 @@ function stepInside(ctx, rt, dt) {
   if (rt.drip <= 0) {
     rt.drip = 1.3 + Math.random() * 2.4;
     const q = routePointAt(plan, Math.random() * plan.length);
-    cue('toeWet', { x: q.x, z: q.z, gain: 0.5, rate: 1.5 + Math.random() * 0.5 });
+    if (!setPieceSfx.play('drainDrip', { x: q.x, z: q.z, rate: 0.9 + Math.random() * 0.25 })) cue('toeWet', { x: q.x, z: q.z, gain: 0.5, rate: 1.5 + Math.random() * 0.5 });
   }
   if (rt.woke || !hen || !hen.alive) return;
   rt.breath -= dt;
@@ -480,6 +506,7 @@ const CUT = Object.freeze({ eye: 60, target: 60, fov: 60 });
 
 export function pieceShot(aspect, corner = 0) {
   if (liftOf()) return liftPieceShot(S.rt.ctx, liftOf(), aspect, corner);
+  if (herdOf()) return herdPieceShot(S.rt.ctx, herdOf(), aspect);
   const rt = floorOf();
   if (!rt || !holdsHim(rt.set)) return null;
   const { phase, t } = rt.set; const tall = aspect < 1; const fov = tall ? 66 : 52;
@@ -513,7 +540,10 @@ export const rideIsQuiet = () => !!liftOf() && liftIsQuiet(S.rt.ctx, liftOf());
 
 export const pieceAim = () => (liftOf() ? liftAim(S.rt.ctx, liftOf()) : null);
 
-export const shootPiece = (from, yaw) => (liftOf() ? shootLiftPiece(S.rt.ctx, liftOf(), from, yaw) : null);
+export const shootPiece = (from, yaw) => {
+  if (herdOf()) return shootHerdPiece(S.rt.ctx, herdOf(), from, yaw);
+  return liftOf() ? shootLiftPiece(S.rt.ctx, liftOf(), from, yaw) : null;
+};
 
 
 export function pieceSave(run) {
@@ -531,6 +561,7 @@ export function pieceDebug() {
   const rt = S.rt;
   if (!rt) return { played: S.played.slice() };
   if (rt.lift) return { id: 'lift', played: S.played.slice(), below: false, ...liftPieceDebug(rt.lift) };
+  if (rt.herd) return { id: 'herd', played: S.played.slice(), below: false, ...herdPieceDebug(rt.herd) };
   const { piece, set } = rt;
   return {
     id: piece.id, phase: set.phase, t: +set.t.toFixed(2), said: set.said.slice(), played: S.played.slice(), below: !!rt.up, black: +rt.black.toFixed(2),
@@ -542,7 +573,7 @@ export function pieceDebug() {
 export function pieceJump(ctx, back = 1.5) {
   const rt = rtOf(ctx);
   if (!rt || rt.lift || rt.up) return null;
-  const q = routePointAt(ctx.deck, rt.piece.warnFrom - back);
+  const q = routePointAt(ctx.deck, (rt.herd ? rt.piece.sites[0].from : rt.piece.warnFrom) - back);
   if (!insideLevel(ctx.deck, q.x, q.z, 0.4)) return null;
   Object.assign(ctx.player, { x: q.x, z: q.z, yaw: yawTo(q.dir) }); ctx.camState = null;
   return { x: q.x, z: q.z };

@@ -1,0 +1,13 @@
+{
+ "file": "plateCreak_01.m4a",
+ "sha256": "5c1590ec021ab8b50f2d37c691dbc058d795d729910f404d59232331a8105eb4",
+ "looked": {
+  "ship": true,
+  "seen": "A quiet bowed pitch near 230 Hz that swells by 100 ms, thickens with a creak at 200 to 380 ms and lets go by 0.85 s. No hit.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.1,
+ "chain": "sfx"
+}

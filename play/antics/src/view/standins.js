@@ -137,7 +137,7 @@ export class AntPool {
 }
 
 
-export const BIT = { earth: '#b98352', waste: '#6f5b3c', tuft: '#fff6df', dust: '#d9ae78' };
+export const BIT = { earth: '#b98352', waste: '#6f5b3c', tuft: '#fff6df', dust: '#d9ae78', pebble: '#a49a8c' };
 export class Bits {
   constructor(scene, max) {
     const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position; 
@@ -154,8 +154,16 @@ export class Bits {
     this.mesh.setMatrixAt(this.n, this.m.compose(at, this.q.setFromEuler(this.e.set(turn, turn * 1.7, 0)), this.v.setScalar(size)));
     this.mesh.setColorAt(this.n++, this.c.set(hex).multiplyScalar(shade));
   }
+  
+  heap(at, size, hexes, turn, left = 1) {
+    const n = Math.ceil(HEAP.length * left), v = this.at ??= new THREE.Vector3(), C = Math.cos(turn * 6), S = Math.sin(turn * 6);
+    for (let i = 0; i < n; i++) { const [x, y, z, k] = HEAP[i]; this.add(v.set(at.x + (x * C - z * S) * size, at.y + y * size, at.z + (x * S + z * C) * size), size * k, hexes[i % hexes.length], turn + i * 2.4); }
+  }
   end() { this.mesh.count = this.n; send(this.mesh); }
 }
+const HEAP = [[0, 0, 0, 0.62], [0.62, 0.12, 0.2, 0.44], [-0.55, -0.1, 0.34, 0.47], [0.1, 0.6, -0.16, 0.42], [-0.3, 0.38, 0.5, 0.36], [0.34, -0.42, 0.46, 0.4]]; 
+
+export const HEAPED = { tuft: ['#e6d9b6', '#f1e7cb', '#d6c59b'], waste: ['#5f4a2e', '#7a6440', '#4b3a24'], weed: ['#4c4526', '#64592f', '#3a331f'] };
 
 
 

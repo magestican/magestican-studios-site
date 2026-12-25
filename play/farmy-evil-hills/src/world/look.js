@@ -313,6 +313,12 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
     
     override(i, k) { overrides[i] = k; last[i] = -1; },
     
+    breakLamp(i) {
+      overrides[i] = 0.04; last[i] = -1; fixtures[i].dead = true;
+      for (const l of lamps) if (l.i === i) l.dead = true;
+      paintLamps();
+    },
+    
 
 
 

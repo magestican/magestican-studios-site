@@ -1,0 +1,13 @@
+{
+ "file": "cableSlip_01.m4a",
+ "sha256": "bfbc67467a2b3e0ed7fee3fd076cf48761cbb71821000aac95109f46e7f358e8",
+ "looked": {
+  "ship": true,
+  "seen": "A band of rasp 0.4 s long with even ticks up the top; it is there at once, its low edge falls away toward the end and it closes in the last 40 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.43,
+ "chain": "sfx"
+}

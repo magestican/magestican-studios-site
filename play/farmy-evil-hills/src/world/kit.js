@@ -24,6 +24,7 @@ import { bindSheet, texturedMaterial } from './textures.js';
 import { readyGeometry, boxGeo, cylGeo, quadGeo } from './geo.js';
 import { ROOM_KIT } from './roomKit.js';
 import { PLANT_KIT } from './plantKit.js';
+import { PLAIN_KIT } from './plainKit.js';
 import { pillarShaft } from '../../../../web-engine/horror/arenaPillar.js';
 import { boulderShape, boulderStrap, stoneSheet } from '../../../../web-engine/horror/arenaBoulder.js';
 import { lockerPaint, tintSheet, steelShade, LOCKER_DOOR } from '../../../../web-engine/horror/steelLook.js';
@@ -296,22 +297,6 @@ const BUILDERS = {
     g.add(mesh(boxGeo(0.7, 0.32, 0.63, 0.5), k.mat.hide, 0, 0.16, 0.15));
     return g;
   },
-  steelTable(k, spec) {
-    const len = spec.len || 1.6; const h = spec.h || 0.9;
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(len, 0.06, 0.7, 0.7), k.mat.steel, 0, h - 0.03, 0));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(boxGeo(0.05, h - 0.06, 0.05, 0.3), k.mat.steel, sx * (len / 2 - 0.1), (h - 0.06) / 2, sz * 0.28));
-    g.add(mesh(boxGeo(0.4, 0.12, 0.3, 0.4), k.mat.hide, len * 0.2, h + 0.06, 0.05));
-    return g;
-  },
-  hoseReel(k) {
-    const g = new THREE.Group();
-    const reel = mesh(cylGeo(0.3, 0.3, 0.26, 10, 0.5), k.mat.rubber, 0, 0.62, 0);
-    reel.rotation.x = Math.PI / 2;
-    g.add(reel);
-    g.add(mesh(boxGeo(0.1, 0.62, 0.36, 0.4), k.mat.steel, 0, 0.31, -0.02));
-    return g;
-  },
   
   
   steamElbow(k, spec) {
@@ -339,15 +324,6 @@ const BUILDERS = {
     const q = mesh(quadGeo(1.1, 1.1, 0.55), k.mat.grille, 0, 0.012, 0);
     q.rotation.x = -Math.PI / 2;
     g.add(q);
-    return g;
-  },
-  carcassTrolley(k, spec) {
-    const h = spec.h || 1.4;
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(0.8, 0.06, 0.55, 0.5), k.mat.steel, 0, 0.14, 0));
-    for (const sx of [-1, 1]) g.add(mesh(boxGeo(0.05, h, 0.05, 0.3), k.mat.steel, sx * 0.36, h / 2, 0));
-    g.add(mesh(boxGeo(0.8, 0.05, 0.05, 0.3), k.mat.steel, 0, h - 0.02, 0));
-    g.add(mesh(boxGeo(0.42, 1.0, 0.28, 0.5), k.mat.hide, 0.05, h - 0.55, 0));
     return g;
   },
   floodPool(k, spec) {
@@ -393,35 +369,6 @@ const BUILDERS = {
     }
     return g;
   },
-  overturnedTrolley(k) {
-    const g = new THREE.Group();
-    const body = mesh(boxGeo(0.9, 0.5, 1.2, 0.6), k.mat.steel, 0, 0.25, 0);
-    g.add(body);
-    for (let i = 0; i < 2; i += 1) { const w = mesh(cylGeo(0.12, 0.12, 0.05, 8, 0.3), k.mat.rubber, -0.47, 0.18 + i * 0.16, (i - 0.5) * 0.8); w.rotation.z = Math.PI / 2; g.add(w); }
-    return g;
-  },
-  chair(k) {
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(0.44, 0.05, 0.44, 0.5), k.mat.steel, 0, 0.45, 0));
-    g.add(mesh(boxGeo(0.44, 0.45, 0.05, 0.5), k.mat.steel, 0, 0.7, -0.2));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(boxGeo(0.04, 0.45, 0.04, 0.3), k.mat.steel, sx * 0.19, 0.225, sz * 0.19));
-    return g;
-  },
-  canteenTable(k, spec) {
-    const len = spec.len || 1.6; const h = spec.h || 0.75;
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(len, 0.05, 0.8, 0.6), k.mat.wood, 0, h - 0.025, 0));
-    for (const sx of [-1, 1]) g.add(mesh(boxGeo(0.06, h - 0.05, 0.7, 0.4), k.mat.steel, sx * (len / 2 - 0.2), (h - 0.05) / 2, 0));
-    return g;
-  },
-  ivStand(k) {
-    const g = new THREE.Group();
-    g.add(mesh(cylGeo(0.02, 0.02, 1.7, 6, 0.3), k.mat.steel, 0, 0.85, 0));
-    g.add(mesh(cylGeo(0.25, 0.25, 0.03, 8, 0.3), k.mat.steel, 0, 0.015, 0));
-    g.add(mesh(boxGeo(0.24, 0.025, 0.025, 0.3), k.mat.steel, 0.09, 1.67, 0));   
-    g.add(mesh(boxGeo(0.14, 0.24, 0.06, 0.3), k.mat.vinyl, 0.12, 1.54, 0));
-    return g;
-  },
 };
 
 
@@ -438,7 +385,7 @@ export function lockerDoor(k) {
 }
 
 
-export const PROP_NAMES = Object.freeze([...Object.keys(ROOM_KIT), ...Object.keys(PLANT_KIT), 'fuelDrum', ...Object.keys(BUILDERS)]);
+export const PROP_NAMES = Object.freeze([...Object.keys(ROOM_KIT), ...Object.keys(PLANT_KIT), ...Object.keys(PLAIN_KIT), 'fuelDrum', ...Object.keys(BUILDERS)]);
 
 
 
@@ -446,7 +393,7 @@ export const PROP_NAMES = Object.freeze([...Object.keys(ROOM_KIT), ...Object.key
 
 
 export function buildProp(name, spec, kit, flat) {
-  const built = ROOM_KIT[name] || PLANT_KIT[name];
+  const built = ROOM_KIT[name] || PLANT_KIT[name] || PLAIN_KIT[name];
   if (built) return built(kit, spec || {}, flat);
   return (BUILDERS[name] || BUILDERS.barrel)(kit, spec || {});   
 }

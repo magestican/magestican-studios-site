@@ -1,0 +1,13 @@
+{
+ "file": "carGroan_01.m4a",
+ "sha256": "8d2c12844e07c55618dd38a190477e00ae4acb8b87a97af4a9b739890c26a028",
+ "looked": {
+  "ship": true,
+  "seen": "No hit: swells in over 100 ms and holds a wavering low pitch near 200 Hz with a few partials over it, then sinks from 800 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.2,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "roofStepB_01.m4a",
+ "sha256": "92c23bd51eb5cee5e638fe0e4eb9c86b34672c12821c26dfc2a27c5fb96472ca",
+ "looked": {
+  "ship": true,
+  "seen": "One thud, quicker and rounder than A.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.52,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "drainDripC_01.m4a",
+ "sha256": "928529ebaf2d3d59537aa1bcf4acc425ad23d11c060f60ba12286edde282e171",
+ "looked": {
+  "ship": true,
+  "seen": "The highest and shortest drop, near 1.3 kHz, with the thinnest tail.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.8,
+ "chain": "sfx"
+}

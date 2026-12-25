@@ -1,0 +1,13 @@
+{
+ "file": "floorTear_01.m4a",
+ "sha256": "94bee0cacba38277465bdec4d0a2762f93a5884e1aa8404ddacf8a5358b5e0fd",
+ "looked": {
+  "ship": true,
+  "seen": "A tear that rises for 90 ms, the fold with all its low end from 90 to 400 ms as the tallest part, then a low drag at about a third of that which stops at 1.07 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.12,
+ "chain": "sfx"
+}

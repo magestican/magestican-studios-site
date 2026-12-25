@@ -2,7 +2,7 @@
 
 
 import * as THREE from 'three';
-import { dugParts, mirrored, MODULE, openness, roots } from '../sim/home.js';
+import { dugParts, heapAt, mirrored, MODULE, openness, roots } from '../sim/home.js';
 import { queenAt } from '../sim/colony.js';
 import { BUSH } from '../sim/species.js';
 import { gardenAt, GLASS, groundAt, heapWidth, holeAt, inHole, moundOf, shaftArch, shaftRoof } from './layout.js';
@@ -437,15 +437,17 @@ export class HomeStandin {
     this.brood.count = n; send(this.brood);
   }
   heap(waste, open) { 
-    const rooms = this.home.rooms.filter((r) => r.kind === 'waste' && open.includes(r.id)), each = rooms.length ? Math.min(Math.floor(240 / rooms.length), Math.round(waste * 1.6)) : 0;
+    const rooms = this.home.rooms.filter((r) => r.kind === 'waste' && open.includes(r.id)), each = rooms.length ? Math.min(Math.floor(240 / rooms.length), Math.round(waste * 2.5)) : 0;
     if (`${each}|${rooms.length}` === this.heapKey) return;
     this.heapKey = `${each}|${rooms.length}`;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();
     let n = 0;
-    for (const r of rooms) for (let i = 0; i < each; i++) {
-      const f = i / 90, out = 1 - f, x = r.x + r.m * (r.hw * 0.62 - hash(i, 2) * 3.2 * out), z = (hash(i, 7) - 0.5) * 8 * (0.35 + 0.65 * out), k = 0.22 + hash(i, 3) * 0.24;
-      this.waste.setMatrixAt(n++, m.compose(v.set(x, r.y + 0.15 + f * 1.7, z), q.setFromEuler(new THREE.Euler(i, i * 2, i * 3)), s.setScalar(k)));
-    }
+    for (const r of rooms) { const h = heapAt(r), laid = []; for (let i = 0; i < each; i++) { 
+      const ang = hash(i, 2) * Math.PI * 2, out = hash(i, 7), k = 0.17 + hash(i, 3) * 0.15, x = h.x + Math.cos(ang) * out * (h.rx - k), z = h.z + Math.sin(ang) * out * (h.rz - k);
+      const y = laid.reduce((top, o) => { const d = Math.hypot(o.x - x, o.z - z), far = (o.k + k) * 0.8; return d < far ? Math.max(top, o.y + Math.sqrt(far * far - d * d)) : top; }, k * 0.7);
+      laid.push({ x, y, z, k });
+      this.waste.setMatrixAt(n++, m.compose(v.set(x, r.y + y, z), q.setFromEuler(new THREE.Euler(i, i * 2, i * 3)), s.setScalar(k)));
+    } }
     this.waste.count = n; this.waste.instanceMatrix.needsUpdate = true;
   }
   mist() { this.wet = 1; }

@@ -53,7 +53,8 @@ export const COOP = Object.freeze({
   downedFor: 20,
   
   
-  reviveReach: 2.0,
+  
+  reviveReach: 2.5,
   reviveHold: 2.5,
   
   

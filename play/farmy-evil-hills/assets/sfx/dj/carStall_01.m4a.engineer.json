@@ -1,0 +1,13 @@
+{
+ "file": "carStall_01.m4a",
+ "sha256": "e3e136e6b88ab779d52913e062e63309d517ff79c4186253b7bab41a4bf29e50",
+ "looked": {
+  "ship": true,
+  "seen": "A bright bite of 250 ms at the start over a groan near 200 Hz that dies by 1.2 s, then one small separate clunk at 1.25 to 1.65 s: the car settling.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 2.0,
+ "chain": "sfx"
+}

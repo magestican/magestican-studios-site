@@ -1,0 +1,13 @@
+{
+ "file": "roofStepD_01.m4a",
+ "sha256": "04f568dd383ad51775150da0108d6d8dbf8df8b1051ef24c4c0ee09cf241fbb3",
+ "looked": {
+  "ship": true,
+  "seen": "One thud with the shortest body of the four.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.52,
+ "chain": "sfx"
+}

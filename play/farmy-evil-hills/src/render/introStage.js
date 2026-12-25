@@ -20,10 +20,49 @@ export const INTRO_FALL = { from: [15, 14, -10], to: [1.6, 1.0, -1.7], time: 2.7
 
 
 
+
 export const INTRO_SUN = {
-  moon: { dir: [-0.42, 0.42, 0.72], shadow: 0.62, shade: 0x05070d },
-  venus: { dir: [-0.72, 0.3, 0.1], shadow: 0.45, shade: 0x140804 },
+  moon: { dir: [-0.42, 0.42, 0.72], shadow: 0.62, shade: 0x05070d, painted: [0.54, 0.47, 0.43] },
+  venus: { dir: [-0.72, 0.3, 0.1], shadow: 0.45, shade: 0x140804, painted: [0.62, 0.51, 0.44] },
 };
+
+
+
+
+function fire(hot, cool, power, fall) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false,
+    uniforms: { uHot: { value: new THREE.Color(hot) }, uCool: { value: new THREE.Color(cool) }, uPower: { value: power }, uFall: { value: fall } },
+    vertexShader: `varying vec3 vN; varying vec3 vE; varying float vUp;
+void main() {
+  vec4 p = modelViewMatrix * vec4(position, 1.0);
+  vN = normalize(normalMatrix * normal); vE = normalize(-p.xyz); vUp = uv.y;
+  gl_Position = projectionMatrix * p;
+}`,
+    fragmentShader: `precision highp float;
+uniform vec3 uHot; uniform vec3 uCool; uniform float uPower; uniform float uFall;
+varying vec3 vN; varying vec3 vE; varying float vUp;
+void main() {
+  float through = max(dot(normalize(vN), normalize(vE)), 0.0); float up = 1.0 - vUp * uFall;
+  gl_FragColor = vec4(mix(uCool, uHot, through * up) * uPower * through * up, 1.0);
+}`,
+  });
+}
+
+export function exhaust(basic, knots = [0.75, 1.1]) {
+  const group = new THREE.Group(); group.position.y = 0.3;
+  const cone = (r, h, m) => { const g = new THREE.ConeGeometry(r, h, 14, 6, true); g.rotateX(Math.PI); g.translate(0, -h / 2, 0); const c = basic(new THREE.Mesh(g, m)); c.renderOrder = 2; group.add(c); return c; };   
+  const flame = cone(0.72, 2.9, fire(0xffb45a, 0xff6a20, 1.3, 1)); const core = cone(0.36, 1.9, fire(0xfff4d0, 0xffa040, 1, 1));
+  const mach = knots.map((y, i) => {
+    const r = 0.16 - i * 0.06; const g = new THREE.SphereGeometry(1, 10, 8); g.scale(r, r * 1.3, r);
+    const d = basic(new THREE.Mesh(g, fire(0xdfeeff, 0x6fa8ff, 0.9, 0))); d.position.y = -y; d.renderOrder = 2; group.add(d); return d;
+  });
+  const flicker = (rnd = Math.random) => {
+    flame.scale.y = 0.8 + rnd() * 0.4; core.scale.y = 0.75 + rnd() * 0.4;
+    for (const d of mach) d.scale.setScalar(0.8 + rnd() * 0.4);
+  };
+  return { group, flame, core, mach, flicker };
+}
 
 
 export function radioLampGlass(r = 0.075) {
@@ -285,8 +324,6 @@ export function makeIntroStage({ mat }) {
     lamp.position.set(1.6, 1.565, 3.4); moon.add(lamp);
     const collar = basic(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.045, 12).toNonIndexed(), new THREE.MeshBasicMaterial({ color: 0x555b58 })));
     collar.position.set(1.6, 1.545, 3.4); moon.add(collar);
-    
-    for (const m of [lamp, collar]) m.userData.wasPainted = new THREE.BoxGeometry(0.14, 0.14, 0.14).toNonIndexed().translate(0, 1.6 - m.position.y, 0);
     refs.lamp = lamp;
     
     const radioPool = basic(new THREE.Mesh(softDisc(1.25), softMat(0x9df5d9, 0.05)));
@@ -322,26 +359,7 @@ export function makeIntroStage({ mat }) {
     rocket.position.set(-3.2, 0, -2.6); moon.add(rocket);
     refs.rocket = rocket;
     refs.rocketBits = rocketR.bits;
-    const flame = basic(new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.6, 8),
-      new THREE.MeshBasicMaterial({ color: 0xffb361 })));
-    flame.rotation.x = Math.PI; flame.position.set(-3.2, -0.4, -2.6);
-    flame.visible = false; moon.add(flame);
-    refs.flame = flame;
-    const flameCore = basic(new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.1, 8),
-      new THREE.MeshBasicMaterial({ color: 0xfff2c8 })));
-    flameCore.rotation.x = Math.PI; flameCore.position.set(-3.2, -0.3, -2.6);
-    flameCore.visible = false; moon.add(flameCore);
-    refs.flameCore = flameCore;
-    
-    
-    refs.mach = [];
-    for (const [my, mr, mh] of [[-0.95, 0.2, 0.5], [-1.35, 0.15, 0.4]]) {
-      const md = basic(new THREE.Mesh(new THREE.ConeGeometry(mr, mh, 7),
-        new THREE.MeshBasicMaterial({ color: 0x9cc8ff })));
-      md.rotation.x = Math.PI; md.position.set(-3.2, my, -2.6);
-      md.visible = false; moon.add(md);
-      refs.mach.push(md);
-    }
+    refs.exhaust = exhaust(basic); refs.exhaust.group.visible = false; rocket.add(refs.exhaust.group);
     
     
     const padGlow = basic(new THREE.Mesh(softDisc(4.2, 32), softMat(0xffc27a, 0)));
@@ -416,11 +434,7 @@ export function makeIntroStage({ mat }) {
       new THREE.MeshBasicMaterial({ map: venusTex })));
     venus.position.set(-9, 3.4, -14); transit.add(venus); refs.venus = venus;
     
-    const tFlame = basic(new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.7, 7),
-      new THREE.MeshBasicMaterial({ color: 0xffc27a })));
-    tFlame.rotation.z = -Math.PI / 2;
-    transit.add(tFlame);
-    refs.tFlame = tFlame;
+    refs.tFlame = exhaust(basic); shipSmall.add(refs.tFlame.group);
     
     
     refs.streaks = [];
@@ -481,16 +495,13 @@ export function makeIntroStage({ mat }) {
     {
       const fallR = introRocket(basic, 'transit');
       const fall = fallR.group; fall.visible = false; venusSet.add(fall);
-      const burn = basic(new THREE.Mesh(new THREE.ConeGeometry(0.75, 3.2, 9), new THREE.MeshBasicMaterial({ color: 0xff9a40 })));
-      burn.rotation.x = Math.PI; burn.position.y = -1.4; fall.add(burn);
-      const core = basic(new THREE.Mesh(new THREE.ConeGeometry(0.38, 2.0, 9), new THREE.MeshBasicMaterial({ color: 0xfff0c0 })));
-      core.rotation.x = Math.PI; core.position.y = -0.9; fall.add(core);
+      const burn = exhaust(basic); burn.group.scale.set(1.3, 1.9, 1.3); fall.add(burn.group);
       const puffs = [];
       for (let i = 0; i < 16; i += 1) {
         const p = basic(new THREE.Mesh(softDisc(1.25), softMat(i % 3 ? 0x3a2c26 : 0xe0702a, 0)));
         venusSet.add(p); puffs.push(p);
       }
-      refs.fall = { ship: fall, burn, core, puffs };
+      refs.fall = { ship: fall, burn, puffs };
     }
     
     for (const [dx2, dz2, ds2, dr2] of [[3.4, -2.6, 0.5, 0.7], [5.8, -3.8, 0.4, 2.1], [2.2, -0.2, 0.3, 1.2], [7.4, -4.6, 0.55, 0.3], [1.4, -2.9, 0.35, 2.8]]) {
@@ -518,11 +529,19 @@ export function makeIntroStage({ mat }) {
     ember.position.set(1.5, 0.07, -0.65); ember.rotation.x = -Math.PI / 2;
     venusSet.add(ember); refs.landed.push(ember);
     refs.ember = ember;
-    const sparkBit = basic(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08),
-      new THREE.MeshBasicMaterial({ color: 0xbfe8ff })));
-    sparkBit.position.set(1.6, 1.3, -0.6); sparkBit.visible = false;
-    venusSet.add(sparkBit);
-    refs.sparkBit = sparkBit;
+    
+    
+    {
+      const line = new THREE.CatmullRomCurve3([[1.0, 0.03, 0.3], [0.96, -0.2, 0.31], [0.76, -0.33, 0.33], [0.52, -0.36, 0.34]].map((p) => new THREE.Vector3(...p)));
+      refs.cable = basic(new THREE.Mesh(new THREE.TubeGeometry(line, 10, 0.022, 5), new THREE.MeshBasicMaterial({ color: 0x3a2418 })));
+      const spark = new THREE.Group(); spark.position.copy(line.getPoint(1)); spark.visible = false; wreck.add(refs.cable, spark);
+      const halo = softMat(0x7fc4ff, 0.6); halo.blending = THREE.AdditiveBlending; spark.add(basic(new THREE.Mesh(softDisc(0.17), halo)));
+      for (const [turn, long] of [[0.4, 0.13], [1.5, 0.08], [2.5, 0.1]]) {
+        const ray = basic(new THREE.Mesh(new THREE.PlaneGeometry(long, 0.012), new THREE.MeshBasicMaterial({ color: 0xe6f6ff, transparent: true, depthWrite: false, side: THREE.DoubleSide })));
+        ray.rotation.z = turn; ray.position.z = 0.005; spark.add(ray);
+      }
+      refs.sparkBit = spark;
+    }
     stage.add(venusSet);
     refs.transit = transit; refs.venusSet = venusSet;
 

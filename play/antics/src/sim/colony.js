@@ -4,11 +4,12 @@
 
 
 
-import { along, besideHole, buildHome, linkTo, onFloor, openPlaces, queenAt, WALK_Z } from './home.js';
+import { along, besideHole, buildHome, heapAt, linkTo, onFloor, openPlaces, queenAt, WALK_Z } from './home.js';
 import { BUSH, DIG, LEAFCUTTER, LEAVES, LEAVES_PER_COLUMN, WASTE_ROOM_AT } from './species.js';
 import { clamp, emit, overFloor, rand, sendTo, stroll, TAU } from './moves.js';
 import { atFace, bite, digAway, digNext, followFace, hire, planDig } from './digging.js';
-import { acting, answer, arrived, busyAtHome, calmDown, dump, knock, layDown, meet, runDown, inTheWay } from './social.js';
+import { acting, answer, arrived, busyAtHome, calmDown, dump, knock, layDown, meet, pause, runDown } from './social.js';
+import { apart, heldBack, inView, nurse, roomForNurse, serves } from './chores.js';
 import { aGarden, doorRooms, FIRST, gardenRooms, gardensBy, spotIn, wasteRooms } from './places.js';
 import { dismount, errand, FOOT, grown, herLeaf, inArena, leafHeight, outOfDoors, paceOf, roomInCrew, scentMap } from './ground.js';
 import { lookRound, overlap, SPACE } from './steer.js';
@@ -288,15 +289,18 @@ function inNest(c, a, dt) {
     if (held(a, dt)) return;
     const p = a.path.pts;
     if (!a.onPath) { 
+      if (heldBack(c, a, p[0].x, laneOf(a, p[0].way))) return;
       if (floorWay(c, a, p[0].x, laneOf(a, p[0].way), speed * dt)) a.onPath = true;
       return;
     }
+    if (pause(c, a)) return;
     moveAlong(a, Math.min(a.path.len, a.s + speed * dt), dt);
     if (a.s >= a.path.len) arrive(c, a, dt);
     return;
   }
+  if (a.state === 'stroll' && heldBack(c, a, a.gx, a.gz)) return; 
   if ((a.wait -= dt) > 0) {
-    if (a.state === 'stroll' && !held(a, dt) && (floorWay(c, a, a.gx, a.gz, speed * (a.plan?.kind === 'tell' ? 1 : a.plan ? 0.7 : 0.35) * dt) || (a.bump && ((a.jam += 3 * dt) > 4 || Math.hypot(a.gx - a.x, a.gz - a.z) < 1.5)))) { 
+    if (a.state === 'stroll' && !held(a, dt) && (floorWay(c, a, a.gx, a.gz, speed * (a.plan?.kind === 'tell' || inView(c, a) || serves(a) ? 1 : a.plan ? 0.7 : 0.35) * dt) || (a.bump && ((a.jam += 3 * dt) > 4 || Math.hypot(a.gx - a.x, a.gz - a.z) < 1.5)))) { 
       a.state = 'work'; if (a.plan) arrived(c, a); }
     return;
   }
@@ -324,19 +328,20 @@ function decide(c, a) {
   a.plan = null; a.load = null;
   if (a.call && answer(c, a)) return;
   if (busyAtHome(c, a, true) || errand(c, a)) return;
+  const hers = nurse(a) && roomForNurse(c); 
+  if (hers && a.room !== FIRST && rand(c) < 0.6) return sendTo(c, a, FIRST);
   if (busyAtHome(c, a)) return;
   const room = c.home.room(a.room), here = c.ants.reduce((n, o) => n + (o.zone === 'nest' && o.room === a.room && !o.path), 0);
-  if (here > (room.ants || 4) * 0.8 && rand(c) < 0.5) { 
+  if (here > (room.ants || 4) * 0.8 && !(nurse(a) && a.room === FIRST) && rand(c) < 0.5) { 
     const r = aGarden(c);
     if (r.id !== a.room) return sendTo(c, a, r.id);
   }
-  if (rand(c) < (farFromLeaf(c, a) ? 0.6 : 0.12)) { 
+  if (!(nurse(a) && a.room === FIRST) && rand(c) < (farFromLeaf(c, a) ? 0.6 : a.who.likes === 'clean' && room.kind !== 'waste' ? 0.25 : 0.12)) { 
     const id = elsewhere(c, a);
     if (id && id !== a.room) return sendTo(c, a, id);
   }
-  let p = spotIn(c, room);
-  for (let i = 0; i < 4 && inTheWay(c, a, p.x, p.z); i++) p = spotIn(c, room);
-  stroll(a, p.x, p.z, (3 + rand(c) * 7) * a.who.patience);
+  const p = apart(c, a, () => spotIn(c, room), 5);
+  stroll(a, p.x, p.z, (1.5 + rand(c) * 3.5) * a.who.patience);
 }
 
 function arrive(c, a, dt) {
@@ -410,7 +415,7 @@ function crowd(c, dt) {
       
       const lies = (o) => ({ x: o.x, z: o.z, h: o.path && o.onPath ? (o.tx < 0 ? Math.PI : 0) : o.h, s: castes[o.caste].scale }), A = lies(a), B = lies(b), hit = overlap(A, B);
       if (!hit) continue;
-      const left = (o) => (o.path ? (o.onPath ? -2 : Math.abs(o.path.pts[0].x - o.x)) : o.act ? 500 : 1000 + (walking(o) ? 1 + Math.abs(o.gx - o.x) : 0)), la = left(a), lb = left(b), fixed = Math.min(la, lb) === -2, wa = la === lb ? 0.5 : la > lb ? (fixed ? 1 : 0.85) : fixed ? 0 : 0.15, push = hit.deep * 0.8;
+      const left = (o) => (o.path ? (o.onPath ? -2 : Math.abs(o.path.pts[0].x - o.x)) : o.act ? (o.act.kind === 'serve' ? -1 : 500) : o.plan?.kind === 'serve' ? 1 : 1000 + (walking(o) ? 1 + Math.abs(o.gx - o.x) : 0)), la = left(a), lb = left(b), fixed = Math.min(la, lb) === -2, wa = la === lb ? 0.5 : la > lb ? (fixed ? 1 : 0.85) : fixed ? 0 : 0.15, push = hit.deep * 0.8;
       if (hit.deep > 0.15) for (const [o, p] of [[a, b], [b, a]]) if (o.path && p.act?.kind === 'groom') { const s = c.ants.find((q) => q.id === p.act.with); if (s?.act?.with === p.id) s.act = null; p.act = null; } 
       for (const [o, O, s, w] of [[a, A, 1, wa], [b, B, -1, 1 - wa]]) {
         const C = Math.cos(O.h), S = Math.sin(O.h), x = s * hit.x, z = s * hit.z, f = C * x + S * z;
@@ -419,6 +424,15 @@ function crowd(c, dt) {
         shift(o, (S * k - x) * push * w, (-C * k - z) * push * w);
       }
     }
+  }
+  for (const a of c.ants) { 
+    if (a.zone !== 'nest' || (a.path && a.onPath) || !(c.waste > 1)) continue;
+    const r = c.home.room(a.room); if (r.kind !== 'waste') continue;
+    const h = heapAt(r), s = castes[a.caste].scale * 0.6, rx = h.rx + s, rz = h.rz + s, k = Math.abs(a.x - h.x) / rx;
+    if (k >= 1) continue;
+    const front = h.z + rz * Math.sqrt(1 - k * k);
+    if (a.state === 'stroll' && Math.abs(a.gx - h.x) < rx) a.gz = Math.max(a.gz, h.z + rz * Math.sqrt(1 - ((a.gx - h.x) / rx) ** 2));
+    if (a.z < front) { if (walking(a)) a.bump = true; shift(a, 0, Math.min(front - a.z, 0.12)); }
   }
   const q = queenAt(c); 
   for (const a of c.ants) {

@@ -57,10 +57,11 @@ export function gardenAt(room, x, z, fill) {
 }
 export const leafYaw = (leaf) => 0.45 * Math.sin(leaf.h);
 
+const BROAD = 1.3; 
 
-function onSlope(p, f, up, rise) {
-  const e = 0.25, h = rise(p[0], p[2]), hx = (rise(p[0] + e, p[2]) - rise(p[0] - e, p[2])) / (2 * e), hz = (rise(p[0], p[2] + e) - rise(p[0], p[2] - e)) / (2 * e);
-  const u = norm([up[0] - hx * up[1], up[1], -hz * 0.6]); 
+function onSlope(p, f, up, rise, big = 0) {
+  const e = big || 0.25, sides = big && Math.max(...[-1, 1].map((s) => (rise(p[0] - f[2] * s * big, p[2] + f[0] * s * big) + rise(p[0], p[2])) / 2)), h = Math.max(sides, rise(p[0], p[2])), hx = (rise(p[0] + e, p[2]) - rise(p[0] - e, p[2])) / (2 * e), hz = (rise(p[0], p[2] + e) - rise(p[0], p[2] - e)) / (2 * e);
+  const u = norm([up[0] - hx * up[1], up[1], -hz * (big ? 1 : 0.6)]); 
   return { p: [p[0], p[1] + h, p[2]], f: norm(add(f, u, -dot(f, u))), u };
 }
 
@@ -107,7 +108,7 @@ function onRim(a, leaf, tops) {
 
 export function pose(a, see) {
   if (a.leaf) { const l = see.leaf(a.leaf); if (l) { const at = onRim(a, l, see.tops?.(a.leaf)); if (see.home) at.p[1] += groundAt(see.home, l.x, l.y); return at; } } 
-  if (a.zone === 'arena') { const [x, z] = besideHole(see.home, a.x, a.y); return onSlope([x, 0, z], [Math.cos(a.h), 0, Math.sin(a.h)], [0, 1, 0], (x, z) => groundAt(see.home, x, z)); }
+  if (a.zone === 'arena') { const [x, z] = besideHole(see.home, a.x, a.y); return onSlope([x, 0, z], [Math.cos(a.h), 0, Math.sin(a.h)], [0, 1, 0], (x, z) => groundAt(see.home, x, z), a.caste === 'major' ? BROAD : 0); }
   const walking = a.path && a.onPath, f = walking ? [a.tx ?? 1, a.ty ?? 0, 0] : [Math.cos(a.h), 0, Math.sin(a.h)], up = norm([a.nx, a.ny, 0]);
   const flat = smooth((up[1] - 0.75) / 0.2), room = flat && see.home.rooms.find((r) => see.fills[r.id] > 0 && Math.abs(r.x - a.x) < r.hw && Math.abs(r.y - a.y) < 0.8);
   if (!room) return { p: [a.x, a.y, a.z], f: norm(add(f, up, -dot(f, up))), u: up };

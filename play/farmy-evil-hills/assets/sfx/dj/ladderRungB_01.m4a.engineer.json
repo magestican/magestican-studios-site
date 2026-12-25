@@ -1,0 +1,13 @@
+{
+ "file": "ladderRungB_01.m4a",
+ "sha256": "c5ef4347eba6cafdcbbef3d82f44c95f346ee51d101fd21589cb76faf5adb9f4",
+ "looked": {
+  "ship": true,
+  "seen": "One contact, rounder and a little lower than A, to 0.3 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.42,
+ "chain": "sfx"
+}

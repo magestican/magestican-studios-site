@@ -1,0 +1,13 @@
+{
+ "file": "drainAir_01.m4a",
+ "sha256": "2a0e5b60416720827fb310c39039a615ec196d27ed681b8799fea7be68d38ea8",
+ "looked": {
+  "ship": true,
+  "seen": "An even band of air from 100 Hz to 2 kHz for the whole 8 s; the gust the earlier render had at 7.4 s is gone.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 9.0,
+ "chain": "sfx"
+}

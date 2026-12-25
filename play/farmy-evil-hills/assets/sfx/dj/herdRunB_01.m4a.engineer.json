@@ -1,0 +1,13 @@
+{
+ "file": "herdRunB_01.m4a",
+ "sha256": "3ddb72b655d131d6ffac8edc2b435ff27d9990d7709dcd62ae0281120b174f97",
+ "looked": {
+  "ship": true,
+  "seen": "Feet at other times than A, tallest at 330 ms, the gaps uneven.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.76,
+ "chain": "sfx"
+}

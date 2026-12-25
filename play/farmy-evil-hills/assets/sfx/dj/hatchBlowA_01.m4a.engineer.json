@@ -1,0 +1,13 @@
+{
+ "file": "hatchBlowA_01.m4a",
+ "sha256": "bbeab549f9ec3ba25ec635b207b9873a7f0e36eba148337f330881c356d149cd",
+ "looked": {
+  "ship": true,
+  "seen": "A wide hit at 0 that falls steadily, a small rattle at 190 ms, gone by 0.7 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.9,
+ "chain": "sfx"
+}

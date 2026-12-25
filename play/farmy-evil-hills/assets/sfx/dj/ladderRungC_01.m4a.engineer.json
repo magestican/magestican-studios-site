@@ -1,0 +1,13 @@
+{
+ "file": "ladderRungC_01.m4a",
+ "sha256": "e588b0bbc1c3f41be18b10adae916afad3646571e76bfd6313ac2ba4b66a1688",
+ "looked": {
+  "ship": true,
+  "seen": "Two close peaks within 20 ms, hand and boot, the sharpest of the four.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.42,
+ "chain": "sfx"
+}

@@ -274,10 +274,6 @@ export const ORBIT = Object.freeze({
   
   
   
-  minDist: 0.3,
-  
-  
-  
   clear: 0.6,
 });
 
@@ -294,7 +290,12 @@ export const ORBIT = Object.freeze({
 export const BACK = Object.freeze({
   room: 1.3,      
   soon: 0.25,
+  going: 1.2,     
   rate: 4,        
+  free: 2.6,      
+  freeRate: 8,
+  crush: 0.36,    
+  crushAhead: 0.28,   
   settle: 3,      
   most: 150,      
   leaf: 0.9, post: 0.3,   
@@ -319,24 +320,60 @@ function keepIn(level, player, more = 0) {
 }
 
 
+
+
+
+
+function stepFree(level, player, state, cfg, dt) {
+  if (Math.hypot(player.vx || 0, player.vz || 0) > 0.3 || !state.eye) { state.free = null; return; }
+  const keep = keepIn(level, player);
+  const roomAt = (a, within) => clampInsideLevel(level, player,
+    { x: player.x - Math.cos(a) * BACK.free, z: player.z - Math.sin(a) * BACK.free }, cfg.eyePad, ORBIT.step, within).dist;
+  const now = Math.atan2(state.dir.z, state.dir.x);
+  if (!Number.isFinite(state.free)) {
+    const goal = state.orbitEye;   
+    const f = facingOf(player.yaw); const ahead = f.x * state.dir.x + f.z * state.dir.z > 0.8;
+    if (!goal || Math.hypot(goal.x - player.x, goal.z - player.z) >= (ahead ? BACK.crushAhead : BACK.crush)) return;
+    const lens = Math.atan2(player.z - state.eye.z, player.x - state.eye.x);
+    let best = 0;
+    for (const within of keep ? [keep, null] : [null]) {
+      for (let i = 0; i < 36 && best < BACK.free - 0.05; i += 1) {
+        const a = lens + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 10 * DEG;
+        const d = roomAt(a, within);
+        if (d > best + 0.05) { best = d; state.free = a; state.keepIn = within; }
+      }
+      if (best >= BACK.room) break;
+    }
+    if (!Number.isFinite(state.free)) return;
+  }
+  const off = Math.atan2(Math.sin(state.free - now), Math.cos(state.free - now));
+  const a = now + clamp(off, -BACK.freeRate * dt, BACK.freeRate * dt);
+  state.dir = { x: Math.cos(a), z: Math.sin(a) };
+}
+
+
 function stepSwing(level, player, state, cfg, dt, orbit) {
   const was = state.swing || 0;
   if (!cfg.held) {
     if (was) state.dir = turned(state.dir, was);
     state.swing = 0;
+    if (orbit) stepFree(level, player, state, cfg, dt);
     return;
   }
+  state.free = null;
   const { x, z } = cfg.held; const m = Math.hypot(x, z) || 1;
   let want = 0; state.keepIn = null;
   if (orbit && (was || (x * state.dir.x + z * state.dir.z) / m < -0.3)) {
     const need = BACK.room + BACK.soon * Math.hypot(player.vx || 0, player.vz || 0);
     const find = (within) => {
-      const roomAt = (a) => {
+      const roomAt = (a, from = player) => {
         const d = turned(state.dir, a);
-        return clampInsideLevel(level, player, { x: player.x - d.x * need, z: player.z - d.z * need }, cfg.eyePad, ORBIT.step, within).dist;
+        return clampInsideLevel(level, from, { x: from.x - d.x * need, z: from.z - d.z * need }, cfg.eyePad, ORBIT.step, within).dist;
       };
       
-      const side = Math.sign(was) || (roomAt(Math.PI / 2) >= roomAt(-Math.PI / 2) ? 1 : -1);
+      
+      const to = clampInsideLevel(level, player, { x: player.x + x / m * BACK.going, z: player.z + z / m * BACK.going }, cfg.eyePad, ORBIT.step, within);
+      const side = Math.sign(was) || (roomAt(Math.PI / 2, to) >= roomAt(-Math.PI / 2, to) ? 1 : -1);
       let best = roomAt(0); let at = 0;
       for (let a = 10; a <= BACK.most && best < need - 0.05; a += 10) {
         const d = roomAt(a * side * DEG);
@@ -1475,6 +1512,8 @@ export function orbitPlacement(level, player, state, cfg = DOLLY, dt = 0) {
     const s = clampInsideLevel(level, player, { x: player.x + r.x * l, z: player.z + r.z * l }, cfg.eyePad, ORBIT.step, keep);
     return { s, c: clampInsideLevel(level, s, { x: s.x - dir.x * cfg.back, z: s.z - dir.z * cfg.back }, cfg.eyePad, ORBIT.step, keep) };
   };
+  
+  
   let { s: shoulder, c } = behindShoulder(cfg.lateral);
   const narrow = Math.min(cfg.lateral, c.dist * cfg.closeSide);
   if (narrow < cfg.lateral) ({ s: shoulder, c } = behindShoulder(narrow));
@@ -1487,10 +1526,6 @@ export function orbitPlacement(level, player, state, cfg = DOLLY, dt = 0) {
   
   
   if (leftBehind(level, player, c)) ({ s: shoulder, c } = behindShoulder(0));
-  if (c.dist < ORBIT.minDist && state && state.orbitEye
-    && eyeInside(level, state.orbitEye.x, state.orbitEye.z, cfg.eyePad)) {
-    c = state.orbitEye;
-  }
   
   
   

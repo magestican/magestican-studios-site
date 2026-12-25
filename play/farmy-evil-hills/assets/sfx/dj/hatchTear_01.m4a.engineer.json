@@ -1,0 +1,13 @@
+{
+ "file": "hatchTear_01.m4a",
+ "sha256": "ce6f0c7c6dee3681abc272f680242424c13122389b4195c9f6d26c1345c376b0",
+ "looked": {
+  "ship": true,
+  "seen": "A tear of 400 ms that thickens, then the slam with the low end at 400 ms, two small rattles at 560 and 660 ms and a scrape dying by 1.25 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.4,
+ "chain": "sfx"
+}

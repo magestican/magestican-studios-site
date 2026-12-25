@@ -43,7 +43,8 @@ export function makeTakes(takes, { out = audio, get = (url) => fetch(url), rando
 
 
 
-  function start(effect, { gain = 0.95, dest = null, loop = false, fadeIn = 0, rate = 1, offset = 0, duration = 0, fadeOut = 0.03 } = {}) {
+
+  function start(effect, { gain = 0.95, dest = null, loop = false, when = 0, fadeIn = 0, rate = 1, offset = 0, duration = 0, fadeOut = 0.03 } = {}) {
     const ctx = out.ensure();
     if (!takes[effect] || !ctx || !out.running) return null;
     const up = takes[effect].filter((f) => buffers.has(f));
@@ -59,12 +60,12 @@ export function makeTakes(takes, { out = audio, get = (url) => fetch(url), rando
     const g = ctx.createGain();
     g.gain.value = gain;
     if (fadeIn) {
-      g.gain.setValueAtTime(0, ctx.currentTime);
-      g.gain.linearRampToValueAtTime(gain, ctx.currentTime + fadeIn);
+      g.gain.setValueAtTime(0, ctx.currentTime + when);
+      g.gain.linearRampToValueAtTime(gain, ctx.currentTime + when + fadeIn);
     }
     src.connect(g);
     g.connect(dest || out.sfxBus);
-    const at = ctx.currentTime + 0.002;
+    const at = ctx.currentTime + 0.002 + when;
     if (duration) {
       g.gain.setValueAtTime(gain, at + duration - fadeOut);
       g.gain.linearRampToValueAtTime(0, at + duration);

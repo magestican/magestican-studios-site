@@ -156,7 +156,9 @@ export function moundOf(room) {
   return { x: room.x + (first ? 0.9 : room.id.endsWith('b') ? -0.8 : 0) * room.m, hw: 4.4, hz: 4.8, h: 3 };
 }
 
-export const queenAt = (c) => { const r = c.home.rooms[0]; return { x: r.x - 5.2 * r.m, y: r.y, z: 0.5, m: r.m }; };
+export const queenAt = (c) => { const r = c.home.rooms[0]; return { x: r.x - 5.2 * r.m, y: r.y, z: -2.5, m: r.m }; };
+
+export const heapAt = (r) => ({ x: r.x + r.m * (r.hw * 0.62 - 1), z: -1.7, rx: 1.9, rz: 1.6 });
 
 export function broodAt(home, b) {
   const ang = b.id * 2.4, d = 0.42 * Math.sqrt((b.id % 34) + 0.4);

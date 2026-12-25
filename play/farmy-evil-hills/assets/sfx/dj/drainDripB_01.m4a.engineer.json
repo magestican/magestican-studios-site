@@ -1,0 +1,13 @@
+{
+ "file": "drainDripB_01.m4a",
+ "sha256": "265534cf01d6c4fa63b00a4abe87b3d0bf600a26db47cba3c4699fe91446036d",
+ "looked": {
+  "ship": true,
+  "seen": "The lowest of the three drops, near 700 Hz; a short rise and a thin tail to 0.7 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.8,
+ "chain": "sfx"
+}

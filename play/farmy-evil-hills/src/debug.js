@@ -26,6 +26,7 @@ import { currentBark, say } from '../../../web-engine/horror/barks.js';
 import { flashScale, shakeScale, struggleMode } from '../../../web-engine/horror/access.js';
 import { gunSfx, sfxSheet, voxSheet } from './audio/sheets.js';
 import { dreadSfx } from './audio/dreadSfx.js';
+import { setPieceSfx } from './audio/setPieceSfx.js';
 import { pieceDebug, pieceJump } from './world/setPiecesRuntime.js';
 import { weaponSfx } from './audio/weaponSfx.js';
 import { rockSfx } from './audio/rockSfx.js';
@@ -354,6 +355,7 @@ export function createDebug(ctx) {
     get introSfx() { return { ready: introSfx.ready, failure: introSfx.failure, played: introSfx.played }; },
     
     get dreadSfx() { return { ready: dreadSfx.ready, failure: dreadSfx.failure, byEffect: dreadSfx.byEffect }; },
+    get setPieceSfx() { return setPieceSfx.byPiece; },
     get weaponSfx() { return { ready: weaponSfx.ready, failure: weaponSfx.failure, byEffect: weaponSfx.byEffect, motor: weaponSfx.motor }; },
     get rockSfx() { return { ready: rockSfx.ready, failure: rockSfx.failure, byEffect: rockSfx.byEffect }; },
     
@@ -642,7 +644,8 @@ export function createDebug(ctx) {
       ctx.player.x = m.x; ctx.player.z = m.z;
       return { x: m.x, z: m.z };
     },
-    clearOfProp(x, z) { return clearOfProps(ctx.solidProps, x, z); },
+    
+    clearOfProp(x, z) { return insideLevel(ctx.deck, x, z, 0.4) && clearOfProps(ctx.solidProps, x, z); },
     
     
     

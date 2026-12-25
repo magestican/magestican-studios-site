@@ -1,0 +1,13 @@
+{
+ "file": "carSlam_01.m4a",
+ "sha256": "fe31fe0ec3bb209628e8df08958848cf05a20cf0dcd784c68ee137c5a001f6fd",
+ "looked": {
+  "ship": true,
+  "seen": "Tallest at the first instant over the whole width, down to a third by 300 ms, a small rattle at 220 ms, then only the low ring to 1.2 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.5,
+ "chain": "sfx"
+}

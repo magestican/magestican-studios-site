@@ -1,0 +1,13 @@
+{
+ "file": "boltGone_01.m4a",
+ "sha256": "14f6c43512c2778283bc5f09a4bda12e8846ca70324d75fb1df5242290731080",
+ "looked": {
+  "ship": true,
+  "seen": "One short pitched snap at 0, 0.45 s of nothing, then two soft far rings at 560 and 880 ms, the second lower and quieter, dying by 1.45 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.5,
+ "chain": "sfx"
+}

@@ -9,7 +9,7 @@ import { CARTS, CRITTERS, DIRT, thingById } from './things.js';
 import * as S from './scrub.js';
 import * as R from './replay.js';
 import { T, critterName, thingName } from './strings.js';
-import { createKeeper, takeFact } from './voice.js';
+import { createKeeper, sessionHeard, takeFact } from './voice.js';
 import { FIT, FIT_BOTTOM, lumpBox, plankSpan, shelfSlots, stageTop, wordSpot } from './layout.js';
 import { ghostPaint } from './ghost.js';
 import { ART_READY, artFor, artUrl, critterKey, paintPic, preloadArt, thingKey } from './art.js';
@@ -63,11 +63,15 @@ const progress = loadProgress();
 
 
 
+const VOICE_KEY = 'sparkle-scrub:voice'; 
+let voiceOn = true;
+try { voiceOn = localStorage.getItem(VOICE_KEY) !== '0'; } catch {  }
 const spoken = []; 
 const keeper = createKeeper({
   baseUrl: new URL('../assets/voice/', import.meta.url),
   version: new URL(import.meta.url).searchParams.get('v') || '',
-  on: uiSoundOn,
+  on: () => voiceOn && uiSoundOn(),
+  heard: sessionHeard(() => sessionStorage),
   nextFact: (kind) => { const n = takeFact(progress, kind); saveProgress(); return n; },
   onLine: (id, ms) => { spoken.push(id); music.duck(0.25, ms * 2); },
 });
@@ -87,6 +91,7 @@ function layout() {
   canvas.height = Math.round(H * DPR);
   canvas.style.width = `${W}px`;
   canvas.style.height = `${H}px`;
+  hudEl.style.setProperty('--stage-top', `${stageTop(H)}px`);
 }
 
 function box(ar = state.lump ? state.lump.ar : 1) {
@@ -420,7 +425,7 @@ const spotInDirt = (lump, at) => [(lump.off + at[0] * lump.T) / lump.D, (lump.of
 function showScreen(name) {
   state.screen = name;
   state.word = null;
-  if (name === 'title') keeper.stop();
+  if (name === 'title') keeper.hush();
   titleEl.hidden = name !== 'title';
   hudEl.hidden = name !== 'play';
   shelfEl.hidden = name !== 'shelf';
@@ -1768,6 +1773,25 @@ for (const b of document.querySelectorAll('.sound-btn')) {
   });
 }
 drawSound();
+
+
+function drawVoice() {
+  for (const b of document.querySelectorAll('.voice-btn')) {
+    b.setAttribute('aria-pressed', String(voiceOn));
+    b.setAttribute('aria-label', T.voice);
+    b.classList.toggle('off', !voiceOn);
+  }
+}
+for (const b of document.querySelectorAll('.voice-btn')) {
+  b.addEventListener('click', () => {
+    voiceOn = !voiceOn;
+    try { localStorage.setItem(VOICE_KEY, voiceOn ? '1' : '0'); } catch {  }
+    drawVoice();
+    ui.play('sound');
+    if (!voiceOn) keeper.stop();
+  });
+}
+drawVoice();
 
 followSound(music, uiSoundOn());
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.screen !== 'title') showScreen('title'); });

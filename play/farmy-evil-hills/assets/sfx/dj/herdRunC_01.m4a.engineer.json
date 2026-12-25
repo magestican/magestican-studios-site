@@ -1,0 +1,13 @@
+{
+ "file": "herdRunC_01.m4a",
+ "sha256": "8d69d8355749e6ebac6f40a7e85a8bbd3002978b40abbade9b77a39458f60047",
+ "looked": {
+  "ship": true,
+  "seen": "A close pair first, then gaps that differ from A and B, the last pair at 460 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.76,
+ "chain": "sfx"
+}

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "906bef22-20261225T104001Z",
+ "buildId": "9cc82357-20261225T220455Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -100,7 +100,7 @@
    "ageNote": "Frequent and intense horror themes: body horror, dread, jump scares and sustained tension. This is the game the pack is rated for.",
    "order": 2,
    "addedAt": "2026-08-31",
-   "bytes": 14658517
+   "bytes": 15316092
   },
   {
    "id": "farmykart",
@@ -713,14 +713,14 @@
    "statsId": "space-95",
    "title": "Space 95",
    "tagline": "A 9-to-5 survey job on a giant planet: run, jump and find its secrets.",
-   "description": "A 2.5D platformer: Jo and the android Bolt survey the giant planet Galaxa Z one shift at a time. Run, jump, glide, ride a train and fly a plane. Free, no download.",
+   "description": "A platformer that runs in your browser. Jo Halley has an ordinary job on a planet where the ants are as big as people. Climb a trunk, sail a puddle, drive a toy train and get chased home by a shoe, over 20 shifts, alone or with a friend as Bolt the android.",
    "dir": "play/space-95",
    "path": "play/space-95/index.html",
    "query": "",
    "webUrl": "https://magesticanstudios.com/space-95.html",
    "orientation": "landscape",
    "players": "1-2",
-   "online": false,
+   "online": true,
    "offline": true,
    "cover": "assets/covers/space-95-16x9.webp",
    "focus": [
@@ -738,7 +738,7 @@
    "ageNote": null,
    "order": 24,
    "addedAt": "2026-10-23",
-   "bytes": 338139723
+   "bytes": 338139745
   },
   {
    "id": "magic-mirror-moves",
@@ -809,7 +809,7 @@
    "statsId": "lamplighters",
    "title": "Lamplighters",
    "tagline": "A picture logic duel: two crews race to light one hidden picture.",
-   "description": "A picture logic duel that runs in your browser: two crews race to light the same hidden picture on one night-time tower, at the same moment, with no turns. Three tower sizes, three rival crews, or a friend in a room.",
+   "description": "A picture logic duel that runs in your browser. Two crews stand on one dark tower and race to light the same hidden picture. Get a window wrong and you freeze, and your rival learns something for free. 23 towers, three computer crews, or a friend in a room.",
    "dir": "play/lamplighters",
    "path": "play/lamplighters/index.html",
    "query": "",
@@ -841,7 +841,7 @@
    "statsId": "fossick",
    "title": "Fossick",
    "tagline": "An excavation puzzle: tap the rock away until the treasure stands clear.",
-   "description": "An excavation puzzle that runs in your browser: a little treasure sits inside a stack of tiny stone cubes, and you turn the stack and tap the rock away until it stands clear.",
+   "description": "An excavation puzzle that runs in your browser. There's a treasure inside every block of rock, and three cracks will break it. Tap the rock away a cube at a time, turn the block gently, and stop when it creaks. Sell what you find for better tools and a ticket to Egypt, or dig with up to 14 friends.",
    "dir": "play/fossick",
    "path": "play/fossick/index.html",
    "query": "",
@@ -866,14 +866,14 @@
    "ageNote": null,
    "order": 28,
    "addedAt": "2026-11-04",
-   "bytes": 7984992
+   "bytes": 7984986
   },
   {
    "id": "clashwell",
    "statsId": "clashwell",
    "title": "Clashwell",
    "tagline": "A falling-gem duel: every gem you stack turns into a punch at the other well.",
-   "description": "A falling-gem duel that runs in your browser: two wells stand side by side with a fighter above each, and every gem you stack turns into a punch your fighter throws at the other well.",
+   "description": "A falling-gem duel that runs in your browser. Fill a row and your small round fighter throws a jab; pop four gems of one colour and it's a combo. Hit back while your rival is still winding up and the two attacks meet in a Clash. Play the computer, or send a friend the link to a room.",
    "dir": "play/clashwell",
    "path": "play/clashwell/index.html",
    "query": "",
@@ -905,7 +905,7 @@
    "statsId": "abc-jam",
    "title": "ABC Jam",
    "tagline": "An alphabet game where every letter a child presses sings and plays the next note of a song.",
-   "description": "An alphabet and typing game for children of about three to seven: every letter a child presses is read aloud and plays a note, so typing the alphabet plays a song. Five modes, from the ABC Parade to spelling whole words, with no clock and no lose screen.",
+   "description": "An alphabet and typing game for young children that runs in your browser. In Free Jam every letter plays a note that fits the music, so thumping the keyboard turns into a song. A wizard reads the letters aloud, dinosaurs hatch out of eggs with letters on them, and the bombs in Block Tower cost nothing at all.",
    "dir": "play/abc-jam",
    "path": "play/abc-jam/index.html",
    "query": "",
@@ -937,7 +937,7 @@
    "statsId": "flipwake",
    "title": "Flipwake",
    "tagline": "A vertical shooter where your ship flips between amber and violet and swallows the bullets of its own colour.",
-   "description": "A vertical shooter that runs in your browser: your ship flies up the screen through waves of amber and violet bullets, and with one button it flips between those two colours. Five stages, alone or with up to three friends.",
+   "description": "A vertical shooter that runs in your browser. Your ship is amber or violet, and it reclaims every bullet of its own colour, so you flip and fly straight into the fire. Five stages, four pilots to bring home, and up to three friends beside you.",
    "dir": "play/polarity-shmup",
    "path": "play/polarity-shmup/index.html",
    "query": "",
@@ -962,21 +962,21 @@
    "ageNote": null,
    "order": 31,
    "addedAt": "2026-11-17",
-   "bytes": 40122775
+   "bytes": 40122733
   },
   {
    "id": "tiny-throttle",
    "statsId": "tiny-throttle",
    "title": "Tiny Throttle",
-   "tagline": "Race a toy RC car round a giant kitchen, along the worktop and over the sink.",
-   "description": "A toy-car racer that runs in your browser: you drive a small RC car round a kitchen built at toy scale, up onto the worktop, past cans and boxes, and along a track bridge off the counter. One kitchen track, four laps, eleven bot cars to beat.",
+   "tagline": "Top speed along the kitchen worktop, in a car that would fit in a shoebox.",
+   "description": "A toy car racing game that runs in your browser. Race along the kitchen worktop, behind the sofas, over the garden pool and up the slide in a car that would fit in a shoebox. Four tracks, eight things to throw at each other, and up to twelve friends online.",
    "dir": "play/tiny-throttle",
    "path": "play/tiny-throttle/index.html",
    "query": "",
    "webUrl": "https://magesticanstudios.com/tiny-throttle.html",
    "orientation": "any",
-   "players": "1",
-   "online": false,
+   "players": "1-12",
+   "online": true,
    "offline": false,
    "cover": "assets/covers/tiny-throttle-16x9.webp",
    "focus": [
@@ -994,14 +994,14 @@
    "ageNote": null,
    "order": 32,
    "addedAt": "2026-11-19",
-   "bytes": 9254366
+   "bytes": 9254362
   },
   {
    "id": "glimmercoil",
    "statsId": "glimmercoil",
    "title": "Glimmercoil",
    "tagline": "The grid snake of the old phone games, drawn in light: a glowing eel that circles whole shoals.",
-   "description": "A snake game that runs in your browser: you steer a glowing eel round a grid, grow with every bite, and close your body into a ring round a shoal to swallow it all at once. Five depths of the sea, or the endless Classic board.",
+   "description": "A snake game drawn in light that runs in your browser. You're a glowing eel, and every mote you eat makes you a square longer. Swim right round a shoal and it goes down in one gulp. Then you sink, through the Kelp Forest and past the jellyfish, to a depth where you steer by your own glow.",
    "dir": "play/glowtail",
    "path": "play/glowtail/index.html",
    "query": "",
@@ -1026,14 +1026,14 @@
    "ageNote": null,
    "order": 33,
    "addedAt": "2026-11-24",
-   "bytes": 12295005
+   "bytes": 12295025
   },
   {
    "id": "ringtitans",
    "statsId": "ringtitans",
    "title": "Ringtitans",
    "tagline": "Up to eight friends on one screen, phones as controllers: pilot a giant Titan and ring every rival's Bell.",
-   "description": "A giant robot party game that runs in your browser: up to eight friends in one room each pilot a Titan on one shared screen, with their phones as controllers. Dash, slam and run hot on the Red Line across three arenas; CPU pilots fill every empty seat.",
+   "description": "A giant robot party game that runs in your browser. Up to eight friends sit in one room, their phones turn into cockpits, and everybody tries to ring everybody else's Bell. Computer pilots take the empty seats, and whoever's winning starts to glow.",
    "dir": "play/titan-bash",
    "path": "play/titan-bash/index.html",
    "query": "",
@@ -1065,7 +1065,7 @@
    "statsId": "glassbreak",
    "title": "Emberpane",
    "tagline": "Keep the last ember of the old sun in the air and break the stained-glass windows to let the daylight out.",
-   "description": "A brick breaker that runs in your browser: bounce a living ember off a brass deflector, tint it to pass through glass of its own colour, and shatter 45 stained-glass windows across five acts and five bosses. Play alone or with up to three friends over a link.",
+   "description": "A stained-glass brick breaker that runs in your browser. Vesper has locked the city's daylight inside its windows, and Maud has given you the last spark of the sun to break them with. The windows come down the street at you while you do it. Play alone, or bring up to three friends.",
    "dir": "play/glassbreak",
    "path": "play/glassbreak/index.html",
    "query": "",
@@ -1090,14 +1090,14 @@
    "ageNote": null,
    "order": 35,
    "addedAt": "2026-11-24",
-   "bytes": 8556527
+   "bytes": 8556529
   },
   {
    "id": "mossbeard",
    "statsId": "mossbeard",
    "title": "Lullabough",
    "tagline": "You are an old gnome wizard, and every spell you cast costs you one of your own memories.",
-   "description": "A point-and-click adventure that runs in your browser: you are Mossbeard, a very old and very small gnome wizard, and every spell you cast costs you one of your own memories. Walk him through eight painted rooms and work out how to make a broken bell ring again.",
+   "description": "A point-and-click adventure that runs in your browser. The Lullaby Bell didn't ring, a grey fog called the Hush is making everybody forget their names, and Mossbeard, a very small and very old wizard, slept right through it. Help him wake the bell. Every spell he casts costs him a memory.",
    "dir": "play/mossbeard",
    "path": "play/mossbeard/index.html",
    "query": "",
@@ -1222,7 +1222,7 @@
    "ageNote": null,
    "order": 39,
    "addedAt": "2026-12-17",
-   "bytes": 8624310
+   "bytes": 8445697
   },
   {
    "id": "antics",
@@ -1255,7 +1255,7 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-12-25",
-   "bytes": 13564553
+   "bytes": 13590671
   },
   {
    "id": "mages-story",
@@ -1294,8 +1294,8 @@
    "id": "farmy-five",
    "statsId": "farmy-five",
    "title": "Guesswise",
-   "tagline": "Six guesses at a five-letter word, 227 of them.",
-   "description": "Six guesses at a five-letter word, in letters you can read across the room, with no clock anywhere near them. 227 words, and none of them locked.",
+   "tagline": "Put down any word you like, and the game tells you what it knows.",
+   "description": "Somewhere in here is a word of five letters. You've got six guesses and a cup of tea, and nobody is timing you.",
    "dir": "play/guesswise",
    "path": "play/guesswise/index.html",
    "query": "",
@@ -1320,14 +1320,14 @@
    "ageNote": null,
    "order": 43,
    "addedAt": "2026-09-21",
-   "bytes": 8613
+   "bytes": 8443
   },
   {
    "id": "farmy-hive",
    "statsId": "farmy-hive",
    "title": "Combword",
-   "tagline": "Seven letters, the middle one compulsory, 53 hives.",
-   "description": "Seven letters, the middle one compulsory, and as long as you like to find the words in them. Fifty-three hives, 1,338 words.",
+   "tagline": "You know there's another word in there.",
+   "description": "Here are seven letters: A, F, G, I, M, N and R. You'll have FARM before you've sat down.",
    "dir": "play/combword",
    "path": "play/combword/index.html",
    "query": "",
@@ -1352,14 +1352,14 @@
    "ageNote": null,
    "order": 44,
    "addedAt": "2026-09-21",
-   "bytes": 8397
+   "bytes": 8217
   },
   {
    "id": "farmy-herds",
    "statsId": "farmy-herds",
    "title": "Groupseek",
-   "tagline": "Sixteen words, four secret groups, 90 sets.",
-   "description": "Sixteen words, four secret groups of four, and four mistakes to spend finding them. 90 sets, none of them locked. There is no timer anywhere in the game.",
+   "tagline": "Sixteen words, four secret groups, four words in each, and every word has just one home.",
+   "description": "A calf is a baby cow. It's also the back of your leg. So which one did we mean?",
    "dir": "play/groupseek",
    "path": "play/groupseek/index.html",
    "query": "",
@@ -1384,14 +1384,14 @@
    "ageNote": null,
    "order": 45,
    "addedAt": "2026-09-21",
-   "bytes": 8628
+   "bytes": 8258
   },
   {
    "id": "farmy-furrows",
    "statsId": "farmy-furrows",
    "title": "Gridseek",
-   "tagline": "A themed grid where every letter belongs to a word, 96 grids.",
-   "description": "A grid with a theme, where every letter belongs to a word - and you draw the words with your hand. 96 grids, 788 words. There is no timer anywhere in the game.",
+   "tagline": "Words don't march in straight lines here.",
+   "description": "Forty-eight letters in a block, and it looks as if somebody dropped them. Nobody did. By the end you'll have used every one.",
    "dir": "play/gridseek",
    "path": "play/gridseek/index.html",
    "query": "",
@@ -1416,7 +1416,7 @@
    "ageNote": null,
    "order": 46,
    "addedAt": "2026-09-21",
-   "bytes": 8585
+   "bytes": 8410
   }
  ]
 }

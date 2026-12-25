@@ -1,0 +1,13 @@
+{
+ "file": "drainDripA_01.m4a",
+ "sha256": "0320af026858c443b0bab73d1b42a54ae6c577e04a746a5961e2c6f896312aec",
+ "looked": {
+  "ship": true,
+  "seen": "A click with a rising pitch near 1 kHz in the first 50 ms, then a thin tail on the same pitch to 0.7 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.8,
+ "chain": "sfx"
+}

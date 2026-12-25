@@ -1446,7 +1446,7 @@ export async function boot(canvas, hud) {
     floor = stepFloor(floor, dt, floorDown, DEATH_TIME);
     if (floor && floor.up !== null && was.up === null) {
       
-      floorMoved = clearRun(player, player.yaw, RISE_CLIP.ahead * XANDER_H, deckMove);
+      floorMoved = clearRun(player, player.yaw, RISE_CLIP.ahead * XANDER_H, walkMove);
       him.carry(deathShow[DEATH_FRAMES - 1], floorMoved);
       player.x -= Math.sin(player.yaw) * floorMoved; player.z += Math.cos(player.yaw) * floorMoved;
     }
@@ -1538,6 +1538,8 @@ export async function boot(canvas, hud) {
   
   const lensView = () => ({ x: camTarget.x - camEye.x, z: camTarget.z - camEye.z });
   const deckMove = (p, dx, dz) => moveInLevel(deck, p, dx, dz, 0.3, solidProps);
+  
+  const walkMove = (p, dx, dz) => moveInLevel(deck, p, dx, dz, 0.4, solidProps);
   
   function standOff(b) {
     const taken = birds.filter((q) => q !== b && q.alive && q.offTo).map((q) => ({ ...q.offTo, r: reachOf(q.kind) }));
@@ -1728,7 +1730,7 @@ export async function boot(canvas, hud) {
     let px = at.x; let pz = at.z; let went = 0;
     if (up) {
       const { lay } = r.gait; const k = clamp((r.u - 0.75) / 0.25, 0, 1);
-      went = clearRun(lay, yaw, RISE_CLIP.ahead * XANDER_H, deckMove);
+      went = clearRun(lay, yaw, RISE_CLIP.ahead * XANDER_H, walkMove);
       const ux = lay.x - Math.sin(yaw) * went; const uz = lay.z + Math.cos(yaw) * went;
       px = ux + (at.x - ux) * k; pz = uz + (at.z - uz) * k;
     }
@@ -3074,7 +3076,7 @@ export async function boot(canvas, hud) {
   
   
   let introAt = null; let introActing = null;
-  const _fallDir = new THREE.Vector3(); const _fallUp = new THREE.Vector3(0, 1, 0);
+  const _fallDir = new THREE.Vector3(); const _fallUp = new THREE.Vector3(0, 1, 0); const _sparkTurn = new THREE.Quaternion();
   
   
   
@@ -3187,10 +3189,10 @@ export async function boot(canvas, hud) {
       const R = introRefs; const from = R.shipSmall.position.clone();
       R.shipSmall.position.fromArray(TRANSIT_REST);
       introStage.updateMatrixWorld(true);
-      introPlaces = makeIntroPlaces({ renderer, own: mat, origin: { moon: INTRO_SET.moonFarm, space: INTRO_SET.transit, venus: INTRO_SET.crash } });
+      introPlaces = makeIntroPlaces({ renderer, own: mat, sun: INTRO_SUN, origin: { moon: INTRO_SET.moonFarm, space: INTRO_SET.transit, venus: INTRO_SET.crash } });
       introPlaces.dress('moon', R.moon, { bodies: [{ mesh: R.earth, hex: 0x3f6ea8, at: INTRO_EARTH }] });
-      introPlaces.dress('space', R.transit, { bodies: [{ mesh: R.venus, hex: 0xc8935a }], sky: false, unpainted: [R.tFlame] });
-      introPlaces.dress('venus', R.venusSet, { skip: R.fall.ship, late: R.landed });
+      introPlaces.dress('space', R.transit, { bodies: [{ mesh: R.venus, hex: 0xc8935a }], sky: false });
+      introPlaces.dress('venus', R.venusSet, { skip: R.fall.ship, late: R.landed, unpainted: [R.cable] });
       introPlaces.borrow(R.fall.ship, R.shipSmall, 'transit', INTRO_SET.transit);
       R.shipSmall.position.copy(from);
     }
@@ -3462,7 +3464,7 @@ export async function boot(canvas, hud) {
     for (const s of introRefs.stars.children) s.visible = shotId === 'transit' || (!INTRO_PLACE[shotId] && !s.userData.low);
     introPlaces.show(INTRO_PLACE[shotId] || 'moon', shotId);
     if (shotId === 'crash') {
-      const F = INTRO_FALL; const { ship, burn, core, puffs } = introRefs.fall;
+      const F = INTRO_FALL; const { ship, burn, puffs } = introRefs.fall;
       const spot = (sec, out) => {
         const u = Math.min(1, Math.max(0, sec / F.time)); const k = 0.45 * u + 0.55 * u * u;
         for (let a = 0; a < 3; a += 1) out[a] = F.from[a] + (F.to[a] - F.from[a]) * k;
@@ -3474,7 +3476,7 @@ export async function boot(canvas, hud) {
       ship.quaternion.setFromUnitVectors(_fallUp, _fallDir);
       ship.rotateY(intro.tShot * 1.4);   
       ship.visible = intro.tShot < F.time;
-      burn.scale.set(1, 0.7 + Math.random() * 0.7, 1); core.scale.set(1, 0.7 + Math.random() * 0.6, 1);
+      burn.flicker();
       
       const p = [0, 0, 0];
       puffs.forEach((q, i) => {
@@ -3523,25 +3525,13 @@ export async function boot(canvas, hud) {
         xRig.position.set(from.x + (to.x - from.x) * wk, 0, from.z + (to.z - from.z) * wk);
         xRig.rotation.y = -Math.atan2(-(to.x - from.x), to.z - from.z);
       }
-      if (introActs.ignite >= 0 && introRefs.flame && introRefs.rocket) {
+      if (introActs.ignite >= 0 && introRefs.exhaust && introRefs.rocket) {
         introActs.ignite += dt;
-        const fl = introRefs.flame;
-        fl.visible = true;
-        fl.scale.set(1, 0.8 + Math.random() * 0.6, 1);
-        const core = introRefs.flameCore;
-        if (core) { core.visible = true; core.scale.set(1, 0.7 + Math.random() * 0.7, 1); }
-        if (introActs.ignite > 0.6) {
-          const risen = (introActs.ignite - 0.6);
-          introRefs.rocket.position.y = risen * risen * 2.2;
-          fl.position.y = -0.4 + introRefs.rocket.position.y;
-          if (core) core.position.y = -0.3 + introRefs.rocket.position.y;
-        }
-        for (const md of introRefs.mach || []) {
-          md.visible = introActs.ignite > 0.25;
-          md.scale.set(1, 0.7 + Math.random() * 0.6, 1);
-          md.position.y = md.userData.baseY ?? (md.userData.baseY = md.position.y);
-          md.position.y = md.userData.baseY + (introRefs.rocket ? introRefs.rocket.position.y : 0);
-        }
+        
+        introRefs.exhaust.group.visible = true; introRefs.exhaust.flicker();
+        for (const md of introRefs.exhaust.mach) md.visible = introActs.ignite > 0.25;
+        const risen = Math.max(0, introActs.ignite - 0.6);
+        introRefs.rocket.position.y = risen * risen * 2.2;
         if (introRefs.padGlow) {
           
           const clear2 = Math.max(0, 1 - (introRefs.rocket ? introRefs.rocket.position.y : 0) / 4);
@@ -3580,14 +3570,14 @@ export async function boot(canvas, hud) {
       sh2.position.x -= dt * 1.05;
       sh2.position.y = 0.6 + Math.sin(now * 0.8) * 0.1;
       sh2.rotation.z = Math.PI / 2 + Math.sin(now * 1.3) * 0.035;
-      if (introRefs.tFlame) {
-        introRefs.tFlame.position.set(sh2.position.x + 0.34, sh2.position.y, sh2.position.z);
-        introRefs.tFlame.scale.set(1, 0.7 + Math.random() * 0.7, 1);
-        introRefs.tFlame.visible = Math.random() > 0.08;
-      }
+      introRefs.tFlame.flicker(); introRefs.tFlame.group.visible = Math.random() > 0.08;
     }
     if (shotId === 'wreck') {
-      if (introRefs.sparkBit) introRefs.sparkBit.visible = Math.random() < 0.09;
+      if (introRefs.sparkBit) {
+        const sp = introRefs.sparkBit; sp.visible = Math.random() < 0.09;
+        sp.quaternion.copy(sp.parent.getWorldQuaternion(_sparkTurn).invert()).multiply(camera.quaternion);
+        sp.scale.setScalar(0.7 + Math.random() * 0.6);
+      }
       
       if (introRefs.smoke) {
         for (const sm of introRefs.smoke) {
@@ -8648,7 +8638,7 @@ export async function boot(canvas, hud) {
       
       
       
-      if (insideLevel(deck, save.x, save.z, 0.3)) {
+      if (insideLevel(deck, save.x, save.z, 0.4)) {   
         player.x = save.x; player.z = save.z; player.yaw = save.yaw;
       } else {
         player.x = deck.start.x; player.z = deck.start.z;

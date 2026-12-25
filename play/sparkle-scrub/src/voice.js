@@ -12,6 +12,9 @@
 
 
 
+
+
+
 import { ALL_THINGS, CRITTERS } from './things.js';
 
 export const FACTS_EACH = 2;
@@ -35,6 +38,18 @@ export function takeFact(progress, kind) {
   return n;
 }
 
+
+export function sessionHeard(storage, key = 'sparkle-scrub-heard') {
+  let ids = new Set();
+  try { ids = new Set(JSON.parse(storage().getItem(key)) || []); } catch {  }
+  const keep = () => { try { storage().setItem(key, JSON.stringify([...ids])); } catch {  } };
+  return {
+    has: (id) => ids.has(id),
+    add(id) { ids.add(id); keep(); },
+    delete(id) { ids.delete(id); keep(); },
+  };
+}
+
 const NAMES_WAITING = 2; 
 const GRACE_MS = 6000; 
 
@@ -46,8 +61,9 @@ const GRACE_MS = 6000;
 
 
 
+
 export function createKeeper({
-  baseUrl, version = '', on, nextFact, onLine = () => {},
+  baseUrl, version = '', on, nextFact, onLine = () => {}, heard = new Set(),
   makeAudio = () => new Audio(),
   fetchJson = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)),
   warm = (u) => { fetch(u).catch(() => {}); },
@@ -81,8 +97,19 @@ export function createKeeper({
     while (!playing && queue.length) {
       if (!on()) { queue = []; return; }
       const next = queue.shift();
-      say(next, next.role === 'fact' ? factId(next.kind, nextFact(next.kind)) : next.id);
+      const id = next.role === 'fact' ? newFact(next.kind) : next.id;
+      if (id && !heard.has(id)) say(next, id);
     }
+  }
+
+  
+  function newFact(kind) {
+    if (factIds(kind).every((id) => heard.has(id))) return null;
+    for (let i = 0; i < FACTS_EACH; i++) {
+      const id = factId(kind, nextFact(kind));
+      if (!heard.has(id)) return id;
+    }
+    return null;
   }
 
   function say(item, id) {
@@ -90,25 +117,43 @@ export function createKeeper({
     if (!ln) return;
     const t = ++turn;
     const done = () => { if (t === turn && playing) { playing = null; pump(); } };
+    
+    const lost = () => {
+      if (t !== turn || !playing) return;
+      heard.delete(id);
+      halt();
+      pump();
+    };
     playing = item;
+    heard.add(id);
     try {
       const a = element();
       let clocked = false;
+      let reached = 0;
+      
+      
+      const check = () => {
+        if (t !== turn) return;
+        const at = (a.currentTime || 0) * 1000;
+        if (a.ended || a.paused || at <= reached) { done(); return; }
+        reached = at;
+        setTimer(check, Math.max(0, ln.ms - at) + 400);
+      };
       a.onended = done;
-      a.onerror = done;
+      a.onerror = () => { if (clocked) done(); else lost(); };
       
       a.onplaying = () => {
         if (clocked || t !== turn) return;
         clocked = true;
         unlocked = true;
-        setTimer(done, ln.ms + 400);
+        setTimer(check, ln.ms + 400);
       };
-      setTimer(() => { if (!clocked) done(); }, ln.ms + GRACE_MS);
+      setTimer(() => { if (!clocked) lost(); }, ln.ms + GRACE_MS);
       a.src = at(ln.file);
       
-      a.play()?.catch?.((e) => { if (e?.name !== 'AbortError') done(); });
+      a.play()?.catch?.((e) => { if (e?.name !== 'AbortError') lost(); });
       onLine(id, ln.ms);
-    } catch { done(); }
+    } catch { lost(); }
   }
 
   const ready = Promise.resolve()
@@ -120,22 +165,21 @@ export function createKeeper({
     ready,
     
     meet(kind) {
-      if (!on()) return;
-      if (playing?.role === 'fact') halt();
-      const waiting = queue.filter((q) => q.role !== 'fact').slice(1 - NAMES_WAITING);
-      queue = [...waiting, { role: 'name', id: nameId(kind) }, { role: 'fact', kind }];
+      const id = nameId(kind);
+      if (!on() || [id, ...factIds(kind)].every((x) => heard.has(x))) return;
+      const waiting = queue.filter((q) => q.role !== 'fact' && q.id !== id).slice(1 - NAMES_WAITING);
+      queue = [...waiting, { role: 'name', id }, { role: 'fact', kind }];
       pump();
     },
     
     thing(id, { tapped = false } = {}) {
-      if (!on()) return;
-      if (tapped) {
-        queue = [];
-        if (playing && playing.role !== 'name') halt();
-      }
+      if (!on() || heard.has(thingId(id))) return;
+      if (tapped) queue = [];
       queue.push({ role: 'thing', id: thingId(id) });
       pump();
     },
+    
+    hush() { queue = []; },
     
     stop() {
       queue = [];
@@ -160,7 +204,7 @@ export function createKeeper({
     prepare(thing, pal) {
       const kinds = [...new Set([...thing.critters.map((c) => c.kind), ...(pal ? [pal] : [])])];
       const ids = [thingId(thing.id), ...kinds.flatMap((k) => [nameId(k), ...factIds(k)])];
-      return ready.then(() => { if (on()) for (const i of ids) if (lines[i]) warm(at(lines[i].file)); });
+      return ready.then(() => { if (on()) for (const i of ids) if (lines[i] && !heard.has(i)) warm(at(lines[i].file)); });
     },
   };
 }

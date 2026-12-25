@@ -1,0 +1,13 @@
+{
+ "file": "plateSag_01.m4a",
+ "sha256": "7a87cf7a06375998abf7466cd6e10ed999f8d8510c25db8ee66ae4b0d1398fa3",
+ "looked": {
+  "ship": true,
+  "seen": "Slow start, a lower pitch from 200 ms that wavers and widens between 420 and 800 ms, then sinks to 1.4 s.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.7,
+ "chain": "sfx"
+}

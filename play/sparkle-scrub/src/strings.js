@@ -49,6 +49,7 @@ export const T = Object.freeze({
   notFound: 'Not found yet',
   notMet: 'Not met yet',
   sound: 'Sound',
+  voice: 'Voice',
   bubbleShut: 'More gems open this',
 
   

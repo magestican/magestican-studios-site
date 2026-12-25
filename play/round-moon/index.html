@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Magestican Studios">
+  <meta property="og:title" content="Farmy Moon Life: the round moon">
+  <meta property="og:url" content="https://magesticanstudios.com/play/round-moon/">
+  <meta property="og:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <meta property="og:image:alt" content="Farmy Moon Life: the round moon">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Farmy Moon Life: the round moon">
+  <meta name="twitter:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <style data-immersive-shell>
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable=""], [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  </style>
+  <script data-immersive-shell>
+  (function () {
+    var stop = function (e) { e.preventDefault(); };
+    // iOS pinch: Safari ignores user-scalable=no, so cancel its gesture events.
+    document.addEventListener('gesturestart', stop, { passive: false });
+    document.addEventListener('gesturechange', stop, { passive: false });
+    document.addEventListener('gestureend', stop, { passive: false });
+    // Two fingers moving = a pinch; cancelling the default stops the zoom, the game still gets the touches.
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    // Ctrl + wheel / trackpad pinch on a desktop browser.
+    window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    var editable = function (t) {
+      return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+    };
+    document.addEventListener('selectstart', function (e) { if (!editable(e.target)) e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) { if (!editable(e.target)) e.preventDefault(); }, { passive: false });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });
+  })();
+  </script>
+<meta charset="utf-8">
+<title>Farmy Moon Life: the round moon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://magesticanstudios.com/play/round-moon/">
+<meta name="theme-color" content="#24398f">
+<link rel="icon" href="data:,">
+<link id="bodies" rel="preload" as="fetch" crossorigin href="bodies.bin">
+<link id="skins" rel="preload" as="fetch" crossorigin href="skins.bin">
+<link rel="preload" as="font" type="font/ttf" crossorigin href="LilitaOne.ttf">
+<style>
+@font-face { font-family: Lilita; src: url(LilitaOne.ttf); font-display: block; }
+:root { --ink: #1f3a8f; --cream: #fff8ea; --paper: #fbf0da; --apricot: #f2a06a; --edge: max(14px, env(safe-area-inset-left)); }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: #24398f; overscroll-behavior: none; }
+body { font: 400 18px/1.2 Lilita, system-ui, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#screens, .screen { position: fixed; inset: 0; pointer-events: none; }
+.screen { visibility: hidden; opacity: 0; transition: opacity .18s, visibility 0s .18s; }
+.screen.on { visibility: visible; opacity: 1; transition: opacity .2s; }
+.screen.on button, .screen.on .say { pointer-events: auto; }
+.wash { position: fixed; inset: 0; background: radial-gradient(circle at 50% 50%, #fff4dfcc, #ffeccf77 60%, #ffeccf33); opacity: 0; transition: opacity .25s; }
+[data-open=pause] .wash, [data-open=bag] .wash { opacity: 1; }
+
+
+body::before { content: ""; position: fixed; left: 50%; top: 49%; width: min(69vw, 41vh); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: radial-gradient(circle at 34% 28%, #fff4cf 0, #ffdba0 22%, #f3b092 46%, #a184c4 72%, #5a68bd 100%); box-shadow: 0 0 70px #ffd9a044; }
+@media (orientation: landscape) { body::before { left: 70%; top: 52%; width: min(44vw, 78vh); } }
+
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+.saucer { position: relative; width: var(--d, 96px); display: grid; justify-items: center; outline: 0; transition: transform .09s; }
+.china { display: block; width: var(--d, 96px); height: var(--d, 96px); filter: drop-shadow(0 4px 3px #1f2a5c55); transition: filter .09s, transform .09s; }
+.face { position: absolute; top: 0; width: var(--d, 96px); height: var(--d, 96px); display: grid; place-items: center; transition: transform .09s; }
+.face > svg { width: 50%; height: 50%; overflow: visible; }
+
+.name { position: relative; margin-top: 3px; padding: 4px 9px 3px; border-radius: 3px 3px 6px 6px; background: var(--cream); box-shadow: 0 0 0 2px var(--ink), 0 3px 4px #1f2a5c44; font-size: clamp(14px, calc(var(--d) * .16), 19px); line-height: 1.05; text-align: center; white-space: nowrap; color: var(--ink); }
+.name::before { content: ""; position: absolute; left: 50%; top: -9px; width: 2px; height: 8px; background: var(--ink); }
+.saucer:hover .china, .saucer:focus-visible .china { transform: translateY(-3px) rotate(-3deg); filter: drop-shadow(0 8px 5px #1f2a5c66) drop-shadow(0 0 0 #fff); }
+.saucer:focus-visible .face { transform: translateY(-3px); }
+.saucer:focus-visible::before { content: ""; position: absolute; top: -5px; width: calc(var(--d) + 10px); height: calc(var(--d) + 10px); border-radius: 50%; border: 5px solid var(--apricot); }
+.saucer:active .china, .saucer:active .face { transform: translateY(3px) scale(.95); filter: drop-shadow(0 1px 1px #1f2a5c66); }
+.note { position: absolute; right: 2%; bottom: 4%; min-width: 30px; padding: 4px 8px 3px; border-radius: 99px; background: var(--ink); color: var(--cream); font-weight: 400; font-size: 16px; line-height: 1; text-align: center; }
+.none .face > svg { opacity: .38; } .none .note { opacity: .75; }
+[aria-disabled=true] .note { background: #7d83a8; }
+.owned .note { background: #2d8a68; }
+.big { --d: 150px; } .small { --d: 66px; }
+
+
+.logo { font-weight: 400; color: var(--cream); line-height: .86; text-align: center; letter-spacing: .005em; filter: drop-shadow(0 6px 0 #14245f) drop-shadow(0 10px 14px #0d184688); }
+.logo span { display: block; paint-order: stroke; -webkit-text-stroke: .13em var(--ink); }
+.logo span:first-child { font-size: .62em; color: #ffd08a; transform: rotate(-4deg); margin-bottom: .06em; }
+.title { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(44px, calc(env(safe-area-inset-top) + 24px)) 20px max(34px, calc(env(safe-area-inset-bottom) + 20px)); }
+.title .logo { font-size: min(21vw, 128px); }
+.title .big .name { font-size: 30px; padding: 6px 18px 4px; margin-top: 4px; }
+
+
+.dial { position: absolute; left: 50%; margin-left: calc(var(--d) / -2); top: max(14px, env(safe-area-inset-top)); --d: 84px; }
+.dial .ring { position: absolute; top: 0; width: var(--d); height: var(--d); transform: rotate(-90deg); fill: none; }
+.ring .under { stroke: #dfcdb0; stroke-width: 7; }
+.ring .fill { stroke: var(--apricot); stroke-width: 7; stroke-linecap: butt; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.dial .ball { position: absolute; top: 24%; width: 52%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#ffeebc 0 38%, #f6b8a0 50%, #6c7fd0 62%); border: 3px solid var(--ink); }
+.dial .walker { position: absolute; top: calc(var(--d) * .13); height: calc(var(--d) * .74); width: 14px; }
+.dial .walker i { position: absolute; top: 0; left: 0; width: 14px; height: 14px; border-radius: 50%; background: #e8566e; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--ink); }
+.dial .mark { position: absolute; top: -9px; width: 25px; height: 25px; } .dial .mark svg { width: 100%; }
+.dial[data-phase=whistling] .china { filter: drop-shadow(0 0 9px #ffc27a); }
+.hud > .corner { position: absolute; top: max(14px, env(safe-area-inset-top)); left: var(--edge); }
+.hud > .corner.end { left: auto; right: var(--edge); }
+.hud .corner .name { display: none; }
+.hint { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 100px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 10px 20px 9px; border-radius: 99px; background: var(--cream); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--ink), 0 4px 8px #1f2a5c44; text-align: center; opacity: 0; transition: opacity .2s; }
+.hint.on { opacity: 1; }
+.hands { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(26px, calc(env(safe-area-inset-bottom) + 16px)); display: flex; align-items: flex-end; gap: 16px; }
+.hands .jump { --d: 92px; } .hands .act { --d: 108px; display: none; } .hands .act.on { display: grid; }
+.stick { position: fixed; left: -58px; top: -58px; width: 116px; height: 116px; border-radius: 50%; border: 5px solid #fffaf0cc; background: #1f3a8f22; opacity: 0; pointer-events: none; transition: opacity .12s; display: grid; place-items: center; }
+.stick.on { opacity: 1; } .stick i { width: 50px; height: 50px; border-radius: 50%; background: var(--cream); box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 7px var(--ink); }
+@media (hover: hover) and (pointer: fine) { .hands .jump { --d: 74px; } }
+
+
+.tray { --t: min(94vw, 78vh, 640px); display: grid; place-items: center; align-content: center; gap: 18px; }
+.lacquer { position: relative; width: var(--t); height: var(--t); border-radius: 50%; background: radial-gradient(circle at 38% 26%, #ffffff30, transparent 34%), radial-gradient(circle, #b3473f 0 84%, #8f3036 86% 90%, #d2685a 92% 95%, #7f2830 98%); box-shadow: 0 16px 30px #3b16264d, inset 0 0 0 calc(var(--t) * .012) #f0b98a55; transition: transform .26s cubic-bezier(.2, .8, .3, 1); transform: translateY(40px); }
+.lacquer::after { content: ""; position: absolute; inset: 9.5%; border-radius: 50%; border: 2.5px solid #f3c48f; opacity: .55; pointer-events: none; }
+.tray.on .lacquer { transform: none; }
+.mid, .seat { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 0; height: 0; z-index: 1; }
+.seat { --d: calc(var(--t) * .215); transform: translate(calc(var(--x) * var(--t) * .34), calc(var(--y) * var(--t) * .34 - var(--t) * .012)); }
+.mid > *, .seat > * { position: absolute; left: 0; top: 0; translate: -50% -50%; width: max-content; }
+.seat .face, .mid .face { left: 50%; margin-left: calc(var(--d) / -2); }
+.seat .saucer:focus-visible::before, .mid .saucer:focus-visible::before { left: 50%; margin-left: calc(var(--d) / -2 - 5px); }
+.mid .big { --d: calc(var(--t) * .24); }
+.count { display: grid; justify-items: center; color: var(--cream); font-size: calc(var(--t) * .075); width: max-content; }
+.count svg { width: calc(var(--t) * .17); height: calc(var(--t) * .17); padding: calc(var(--t) * .02); background: var(--cream); border-radius: 50%; box-shadow: 0 0 0 calc(var(--t) * .01) #f3c48f; margin-bottom: 4px; }
+.say { max-width: calc(100vw - 32px); padding: 12px 24px 11px; border-radius: 99px; background: var(--cream); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--ink), 0 4px 8px #1f2a5c44; font-size: 21px; text-align: center; }
+.leave .name { display: none; }
+.tray .leave, .map .leave { position: absolute; left: var(--edge); top: max(14px, env(safe-area-inset-top)); }
+[data-screen=shop] { align-content: end; padding-bottom: max(16px, env(safe-area-inset-bottom)); --t: min(94vw, 56vh, 560px); }
+@media (orientation: landscape) {
+  .title { align-items: center; justify-content: center; gap: 46px; right: 52%; }
+  .title .logo { font-size: min(9.500vw, 22vh, 170px); }
+  .title .big { --d: min(190px, 30vh); }
+  [data-screen=shop] { left: 48%; align-content: center; padding: 0; --t: min(48vw, 78vh, 620px); }
+  [data-screen=shop] .leave { left: calc(var(--edge) - 92.300vw * .52); }
+  .hint { top: auto; bottom: max(22px, env(safe-area-inset-bottom)); }
+}
+
+
+.moth { position: absolute; z-index: 2; left: 87%; top: 8%; width: 13%; min-width: 44px; aspect-ratio: 1; pointer-events: none; animation: visit 17s linear infinite; }
+.moth svg { width: 100%; overflow: visible; filter: drop-shadow(0 3px 2px #3b162655); }
+.moth .wing { transform-origin: 32px 32px; animation: flap 2.6s ease-in-out infinite; }
+@keyframes flap { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.62); } }
+@keyframes visit { 0%, 18% { transform: translate(190%, -330%) rotate(-50deg); opacity: 0; } 21% { opacity: 1; } 27% { transform: translate(-60%, -90%) rotate(20deg); } 31%, 72% { transform: rotate(34deg); opacity: 1; } 78% { transform: translate(70%, -120%) rotate(60deg); opacity: 1; } 84%, 100% { transform: translate(260%, -300%) rotate(70deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .moth, .moth .wing { animation: none; } }
+[data-calm="1"] .moth, [data-calm="1"] .moth .wing { animation: none; }
+
+
+.pins { position: absolute; inset: 0; }
+.pin { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: opacity .15s; }
+.pin.far { opacity: 0; }
+.pin i { position: absolute; left: -27px; top: -62px; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50% 50% 50% 8px; rotate: -45deg; background: var(--cream); box-shadow: inset 0 0 0 4px var(--ink), 0 5px 6px #0d184655; }
+.pin svg { width: 32px; height: 32px; rotate: 45deg; }
+.pin span { position: absolute; top: 8px; translate: -50% 0; white-space: nowrap; color: var(--cream); paint-order: stroke; -webkit-text-stroke: 5px var(--ink); }
+.map .hint { top: auto; bottom: max(34px, env(safe-area-inset-bottom)); }
+
+.flies { position: fixed; inset: 0; pointer-events: none; } .flies i { position: absolute; left: 0; top: 0; width: 44px; height: 44px; }
+@media (prefers-reduced-motion: reduce) { .lacquer, .saucer, .china, .face { transition: none; } .lacquer { transform: none; } }
+</style>
+</head>
+<body>
+<canvas></canvas>
+<div class="stick" aria-hidden="true"><i></i></div>
+<main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Farmy Moon Life"><span>Farmy</span><span>Moon Life</span></h1></section></main>
+<noscript>This game needs JavaScript.</noscript>
+<script type="module" src="moon.js?v=9cc82357-20261225T220455Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=9cc82357-20261225T220455Z"></script>
+</body>
+</html>
