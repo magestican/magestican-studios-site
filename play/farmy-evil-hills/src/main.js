@@ -60,7 +60,7 @@ import { secondBeast } from './creatures/secondBeast.js';
 import { gunColours, gunLight } from './render/gunLook.js';
 import { lookShaders, lookUniforms, registerLookMaterial, setLookMode, litMover } from './render/materials.js';
 import { FOG } from '../../../web-engine/horror/lookShader.mjs';
-import { PS1_SNAP } from '../../shared/ps1Render/ps1Material.js';
+import { SNAP_GRID, turnSnapGrid } from './render/snapGrid.js';
 
 
 
@@ -220,6 +220,7 @@ import { PA_KINDS, mumbleSay, mumbleState, paVoice } from './audio/mumble.js';
 import {
   feh_track, loadAccess, loadProgress, loadSettings, saveAccess, saveProgress, saveSettings,
 } from './save/progress.js';
+import { filmPlays, RETRY_KEY } from './save/filmPlays.js';
 import { tape } from './audio/music.js';
 import { $, hud } from './hud/hud.js';
 import { inPlainView } from './hud/countLine.js';
@@ -229,6 +230,7 @@ import { hangCable } from './world/kit.js';
 import { stepHazards, interactHazards, shootHazards } from './world/hazardsRuntime.js';
 import { stepBeats } from './world/beatsRuntime.js';
 import { glowOf, lightHole, stepHoleLights } from './world/holeLight.js';
+import { stepGoodsLights } from './world/goodsLight.js';
 import { holeIsStaged, sceneRunning, stepEncounters, waitsForTheScreen } from './world/encountersRuntime.js';
 import { pieceBelow, pieceBody, pieceSave, pieceShot, setPlayed, stepPiece } from './world/setPiecesRuntime.js';
 import { dreadNow, stageWaits, heardPlace, showDread, stepSuspense, wallsWait } from './world/suspenseRuntime.js';
@@ -514,7 +516,7 @@ export async function boot(canvas, hud) {
   }
   const mat = new THREE.ShaderMaterial({
     uniforms: {
-      uRes: { value: new THREE.Vector2(PS1_SNAP.x, PS1_SNAP.y) },
+      uRes: { value: SNAP_GRID },
       uKey: { value: new THREE.Vector3(...KEY_DIR) },
       uFill: { value: new THREE.Vector3(...FILL_DIR) },
       uAlpha: { value: 1 },
@@ -2092,6 +2094,7 @@ export async function boot(canvas, hud) {
   
   renderer.setSize(canvas.clientWidth || 960, canvas.clientHeight || 540, false);
   camera.aspect = (canvas.clientWidth || 960) / (canvas.clientHeight || 540);
+  turnSnapGrid(camera.aspect);
   camera.updateProjectionMatrix();
 
   
@@ -3445,7 +3448,7 @@ export async function boot(canvas, hud) {
     }
     if (shotId === 'call' && introRefs.lamp) {
       const ringing = Math.sin(now * 9) > 0;
-      introRefs.lamp.material.color.setHex(ringing ? 0x9df5d9 : 0x2a4a3e);
+      introRefs.lamp.material.color.setHex(ringing ? 0x9df5d9 : 0x5f9482);
       
       if (introRefs.radioPool) introRefs.radioPool.material.opacity = ringing ? 0.42 : 0.08;
     }
@@ -7355,6 +7358,7 @@ export async function boot(canvas, hud) {
     if (canvas.width !== w || canvas.height !== h) {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
+      turnSnapGrid(camera.aspect);
       camera.updateProjectionMatrix();
     }
 
@@ -7368,6 +7372,7 @@ export async function boot(canvas, hud) {
     
     
     const stillWorld = !!(calm || access.reducedMotion);
+    stepGoodsLights(ctx, now, dt, { calm: stillWorld });
     stepHoleLights(ctx, dt, { calm: stillWorld });
     if (look) look.step(now, dt, { calm: stillWorld });
     
@@ -7750,15 +7755,18 @@ export async function boot(canvas, hud) {
       
       
       
-      if (it.ammo) player.weapon.reserve += 24;
+      
+      if (it.ammo) player.weapon.reserve += it.n ?? 24;
       
       
       
       
       
       else if (it.medkit) player.vitals.health = MAX_HEALTH;
-      else player.vitals.health = Math.min(MAX_HEALTH, player.vitals.health + 35);
+      else player.vitals.health = Math.min(MAX_HEALTH, player.vitals.health + (it.n ?? 35));
       liftChime();
+      
+      if (it.room && actCardT <= 0) { hud.msg(it.ammo ? `+${it.n} BOLTS` : 'FIRST AID'); actCardT = 1.6; }
     }
     for (const it of pickups) {
       if (it.taken) continue;
@@ -8198,7 +8206,7 @@ export async function boot(canvas, hud) {
       
       
       if (pieceBelow()) mapCv.getContext('2d').clearRect(0, 0, mapCv.width, mapCv.height);
-      else drawMap(mapCv, player, birds, EXIT, level, deck, mb, mapRise(ride, MAP.deckGap));
+      else drawMap(mapCv, player, birds, EXIT, level, deck, mb, mapRise(ride, MAP.deckGap), pickups);
     }
 
     
@@ -8779,7 +8787,7 @@ async function start() {
     $('tapeMini').classList.toggle('on', tape.audible);
     $('tapeCap').textContent = playing ? tape.sideName : 'OFF';
   });
-  $('again').addEventListener('click', () => window.location.reload());
+  $('again').addEventListener('click', () => { try { sessionStorage.setItem(RETRY_KEY, '1'); } catch {  } window.location.reload(); });
   $('qteBtn').addEventListener('pointerdown', (e) => {
     e.preventDefault();
     const st = window.__feh && window.__feh.player && window.__feh.player.struggle;
@@ -8877,7 +8885,10 @@ async function start() {
     const api = await boot($('game'), hud);
     await breath();
     
-    if (!(api.progress && api.progress() || {}).seenIntro) { introMusic.load(); introSfx.load(); plates.load(); }
+    let retry = false;
+    try { retry = !!sessionStorage.getItem(RETRY_KEY); sessionStorage.removeItem(RETRY_KEY); } catch {  }
+    
+    introMusic.load(); introSfx.load(); plates.load();
     window.__feh = api;
     if (api) {
       let started = false;
@@ -8892,6 +8903,7 @@ async function start() {
       let resumeDeck = 0;
       
       let resumeSave = null;
+      let canContinue = false;   
       
       
       
@@ -8944,9 +8956,7 @@ async function start() {
         
         
         
-        
-        
-        const seen = api.progress && api.progress() && api.progress().seenIntro;
+        const seen = !!(api.progress && api.progress() && api.progress().seenIntro);
         
         
         
@@ -8954,7 +8964,7 @@ async function start() {
         
         let inRoom = false;
         try { inRoom = !!(api.debug && api.debug.coop.active); } catch { inRoom = false; }
-        if (api.beginIntro && !seen && !resumeDeck && !inRoom) {
+        if (api.beginIntro && filmPlays({ seen, retry, continues: canContinue, resumes: !!resumeDeck, inRoom })) {
           
           
           
@@ -8997,7 +9007,8 @@ async function start() {
         
         let saved = null;
         try { saved = normaliseSave(localStorage.getItem(SAVE_KEY)); } catch { saved = null; }
-        if (saved || (prog && prog.deck > 1)) {
+        canContinue = !!(saved || (prog && prog.deck > 1));
+        if (canContinue) {
           const btn = $('contBtn');
           const num = $('contDeck');
           if (btn && num) {
@@ -9019,7 +9030,7 @@ async function start() {
           }
         }
         
-        $('bootNote').textContent = saved ? describeSave(saved, Date.now()) : (prog && prog.seenIntro ? '' : 'Opens with a short film');
+        $('bootNote').textContent = saved ? describeSave(saved, Date.now()) : (retry && prog && prog.seenIntro ? '' : 'Opens with a short film');
       }
       
       

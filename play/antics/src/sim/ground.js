@@ -18,7 +18,7 @@ const STEP_ON = 5;
 const FULL = 40; 
 
 
-export const paceOf = (c, a) => c.species.castes[a.caste].speed * a.who.pace;
+export const paceOf = (c, a) => c.species.castes[a.caste].speed * a.who.pace * (a.brisk > c.t ? 1.5 : 1);
 
 
 
@@ -69,6 +69,10 @@ export function errand(c, a) {
   const go = (why, mouth) => { if (!mouth || !sendTo(c, a, mouth.id)) return false; Object.assign(a, { why, at: null, round: null, place: null }); return true; };
   const l = herLeaf(c, a) ?? nextLeaf(c, a);
   if (a.caste === 'media' && c.store < FULL) {
+    if (l && a.been !== l.id && !grown(c)) { 
+      const out = c.home.told = (c.home.told ?? []).filter((t) => c.t - t < 20), cutters = c.ants.filter((o) => o.caste === 'media');
+      if (out.length + cutters.filter((o) => o.why === 'trail' && o.zone === 'nest' && o.path && o.goal?.startsWith('mouth')).length >= Math.ceil(cutters.length / 3)) return false; 
+    }
     if (l) return go(a.been === l.id ? 'fetch' : 'trail', a.been === l.id ? wayOut(c, a, l) : c.home.mouths.find((m) => m.id === a.by) ?? leafDoor(c, l.x)); 
     const doors = openMouths(c), at = (m) => c.ants.reduce((n, o) => n + (o.why === 'scout' && (o.zone === 'nest' ? o.goal : o.by) === m.id), 0);
     const quiet = !c.leaves.some((o) => wanted(c, o) && crew(c, o)), far = pathBetween(c.home, a.room, nearestMouth(c, a.x).id, c.rooms)?.len > 32;
@@ -91,6 +95,7 @@ export function errand(c, a) {
 export function outOfDoors(c, a, m, dt) {
   a.door = (a.door ?? 0) + dt;
   if (a.door < 4 && (c.home.out ?? []).some((o) => Math.hypot(o.x - m.x, o.y - a.z) < o.r + 0.75)) return false;
+  if (a.why === 'trail' && !a.digs) (c.home.told ??= []).push(c.t);
   Object.assign(a, { door: 0, zone: 'arena', x: m.x, y: a.z, h: m.away, vx: 0, vy: 0, go: 0.5, state: a.digs ? 'heap' : 'seek', why: a.digs ? 'dig' : a.call ? 'look' : a.why, by: m.id, wait: 90 + 60 * a.who.patience, at: null, path: null, goal: null });
   return true;
 }

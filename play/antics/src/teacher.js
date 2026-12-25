@@ -37,6 +37,21 @@ export const LINES = {
   turn: { kind: 'need', text: 'Slide a finger. The tank turns.', tip: true, when: (s) => s.colony.delivered > 0, done: (s) => s.turned, find: () => null },
   zoom: { kind: 'need', text: 'Tap twice to look closer.', tip: true, when: (s) => s.colony.delivered > 0, done: (s) => s.zoom > 1.4, find: first },
 
+  help: { kind: 'need', text: 'Tap her. Help her along!', mode: 'ride', when: (s) => s.helpable, done: (s) => s.helped, find: (s) => ({ ant: s.ride }) },
+  flies: { kind: 'need', text: 'Tap the flies. Shoo!', when: (s) => s.flies > 0, done: () => false, find: (s) => (s.flies ? { flies: true } : null) }, 
+
+  
+  findQueen: { kind: 'find', seek: 'queen', text: 'Find the queen!' },
+  findLeaf: { kind: 'find', seek: 'leaf', text: 'Find an ant with a leaf!' },
+  findGarden: { kind: 'find', seek: 'garden', text: 'Find the fluffy garden!' },
+  findDigger: { kind: 'find', seek: 'digger', text: 'Find an ant who digs!' },
+  findGuard: { kind: 'find', seek: 'guard', text: 'Find a tiny guard on a leaf!' },
+  findWash: { kind: 'find', seek: 'wash', text: 'Find an ant in the bath!' },
+  findSoldier: { kind: 'find', seek: 'soldier', text: 'Find a big soldier!' },
+  foundHer: { kind: 'praise', text: 'You found her!' },
+  foundIt: { kind: 'praise', text: 'You found it!' },
+  shooed: { kind: 'praise', text: 'All gone! The ants are safe.' },
+
   cut: { kind: 'live', text: 'Snip! Her jaws cut the leaf.', ant: (c, a) => a.state === 'cut' },
   carry: { kind: 'live', text: 'Here comes a leaf! Follow her.', ant: (c, a) => a.carry && a.zone === 'arena' },
   guard: { kind: 'live', text: 'A tiny guard rides on top!', ant: (c, a) => a.carry && a.rider },
@@ -90,7 +105,7 @@ export const LINES = {
   rideMajor: { kind: 'ride', text: 'The biggest ants guard the nest.', ant: (c, a) => a.caste === 'major' && !a.digs },
 };
 const OF = (kind) => Object.keys(LINES).filter((id) => LINES[id].kind === kind);
-const NEEDS = OF('need'), LIVE = OF('live'), FACTS = OF('fact'), RIDE = OF('ride');
+const NEEDS = OF('need'), LIVE = OF('live'), FACTS = OF('fact'), RIDE = OF('ride'), FIND = Object.fromEntries(OF('find').map((id) => [LINES[id].seek, id]));
 
 export function createTeacher({ taught = [] } = {}) {
   const T = { taught: new Set(taught), line: null, since: 0, ended: -Infinity, n: 0, last: {}, met: new Set(), wanted: {}, news: {}, looked: -Infinity };
@@ -146,7 +161,7 @@ function need(T, now, s) {
     if (T.taught.has(id) || (l.mode ?? 'home') !== s.mode || !l.when(s)) continue;
     if (now - (T.last[id] ?? -Infinity) < (l.stays ? 0 : ASK + LATER)) continue;
     if (l.tip && (now - T.ended < QUIET || now - (T.tipped ?? -Infinity) < TIP)) continue;
-    return { id, find: l.control ? () => ({ control: l.control }) : () => l.find(s) };
+    return { id, find: l.control ? () => ({ control: l.control }) : l.mode === 'ride' ? follow(s, s.ride) : () => l.find(s) };
   }
   return null;
 }
@@ -168,23 +183,29 @@ function learn(T, s) {
 function say(T, now, o, s) {
   const l = LINES[o.id];
   if (o.own) T.met.add(s.ride);
-  T.line = { id: o.id, kind: l.kind, text: l.text, close: !!l.close, find: o.find, said: ++T.n, mode: s.mode, ride: s.ride };
+  T.line = { id: o.id, kind: l.kind, text: l.text, seek: l.seek, close: !!l.close, find: o.find, said: ++T.n, mode: s.mode, ride: s.ride };
   T.since = now; T.last[o.id] = now; if (l.tip) T.tipped = now;
 }
 function hush(T, now) { T.line = null; T.ended = now; }
 
 
+
 export function look(T, now, s) {
-  if (s.mode === 'title' || s.mode === 'watch' || s.mode === 'pause') { if (T.line) hush(T, now); T.mode = s.mode; return null; }
+  if (s.mode === 'title' || s.mode === 'watch' || s.mode === 'pause' || s.mode === 'album') { if (T.line) hush(T, now); T.mode = s.mode; return null; }
   learn(T, s);
   if (T.line && (T.line.mode !== s.mode || T.line.ride !== s.ride)) { 
     if (s.mode === 'ride' && T.line.id !== 'ride' && T.line.find()?.ant === s.ride) Object.assign(T.line, { mode: s.mode, ride: s.ride });
     else { hush(T, now); T.ended = now - QUIET + 1.5; }
   }
+  const { ask } = s, sought = ask && s.mode === 'home' ? FIND[ask.id] : null;
+  if (T.line && sought && ask.now && !ask.spoken && T.line.id !== sought) hush(T, -Infinity); 
   const on = T.line && LINES[T.line.id];
-  if (on) {
+  if (on?.kind === 'find') {
+    if (T.line.id === sought) return T.line; 
+    hush(T, now);
+  } else if (on) {
     const age = now - T.since, open = on.kind === 'need' && !T.taught.has(T.line.id) && (on.mode ?? 'home') === s.mode;
-    if (on.control && !open && !s.down) { hush(T, now); return null; } 
+    if ((on.control || on.mode === 'ride') && !open && !s.down) { hush(T, now); return null; } 
     if (age < HOLD || s.down) return T.line;
     if (open && (on.stays || age < ASK)) return T.line;
     hush(T, now);
@@ -193,12 +214,18 @@ export function look(T, now, s) {
   T.looked = now;
   const quiet = now - T.ended;
   if (quiet < PAUSE) return T.line;
-  const next = need(T, now, s)
+  const next = (sought && ask.now && !ask.spoken ? finding(sought, s) : null)
+    ?? need(T, now, s)
+    ?? (sought && (ask.spoken || quiet >= QUIET) ? finding(sought, s) : null)
     ?? (s.mode === 'ride' ? (quiet >= QUIET || (quiet >= 1.5 && !T.met.has(s.ride))) && pick(T, now, riding(T, now, s)) : null)
     ?? (s.mode === 'home' ? (quiet >= QUIET && pick(T, now, live(T, now, s))) || (quiet >= FACT && pick(T, now, facts(T, now, s))) : null);
   if (next) say(T, now, next, s);
   return T.line;
 }
+
+const finding = (id, s) => ({ id, find: () => s.ask.find?.() ?? null });
+
+export function cheer(T, now, id, s, find = () => null) { say(T, now, { id, find }, s); return T.line; }
 
 
 export function more(T, now, s) {

@@ -26,6 +26,19 @@ export const INTRO_SUN = {
 };
 
 
+export function radioLampGlass(r = 0.075) {
+  const g = new THREE.LatheGeometry([[r, 0], [r, 0.05], [r * 0.93, 0.085], [r * 0.68, 0.118], [r * 0.32, 0.136], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y)), 12).toNonIndexed();
+  const at = g.attributes.position; const col = new Float32Array(at.count * 3);
+  for (let i = 0; i < at.count; i += 1) {
+    
+    const side = (at.getX(i) * 0.8 - at.getZ(i) * 0.6) / r; const v = Math.max(0.42, Math.min(1, 0.5 + at.getY(i) * 3.1 + side * 0.22));
+    col[i * 3] = v; col[i * 3 + 1] = v; col[i * 3 + 2] = v;
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}
+
+
 export function makeIntroStage({ mat }) {
   
   
@@ -265,9 +278,15 @@ export function makeIntroStage({ mat }) {
       at(introPaint(new THREE.BoxGeometry(0.42, 0.06, 0.38).toNonIndexed(), 0xb04a3a), 0, 1.5, 0);
       at(introPaint(new THREE.CylinderGeometry(0.012, 0.018, 1.1, 5).toNonIndexed(), 0xc8ccd0), -0.1, 2.05, 0.1);
     }
-    const lampM = new THREE.MeshBasicMaterial({ color: 0x2a4a3e });
-    const lamp = basic(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), lampM));
-    lamp.position.set(1.6, 1.6, 3.4); moon.add(lamp);
+    const lampM = new THREE.MeshBasicMaterial({ color: 0x5f9482, vertexColors: true });
+    
+    
+    const lamp = basic(new THREE.Mesh(radioLampGlass(), lampM));
+    lamp.position.set(1.6, 1.565, 3.4); moon.add(lamp);
+    const collar = basic(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.045, 12).toNonIndexed(), new THREE.MeshBasicMaterial({ color: 0x555b58 })));
+    collar.position.set(1.6, 1.545, 3.4); moon.add(collar);
+    
+    for (const m of [lamp, collar]) m.userData.wasPainted = new THREE.BoxGeometry(0.14, 0.14, 0.14).toNonIndexed().translate(0, 1.6 - m.position.y, 0);
     refs.lamp = lamp;
     
     const radioPool = basic(new THREE.Mesh(softDisc(1.25), softMat(0x9df5d9, 0.05)));

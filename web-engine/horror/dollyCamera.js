@@ -1164,6 +1164,21 @@ export function portalOf(level, cell) {
 
 
 
+const HALL_STEP = 1.5;   
+function alongTheHall(level, eye, door, into, cfg) {
+  const front = { x: door.x - into.x * 1.2, z: door.z - into.z * 1.2 };
+  if (clampInsideLevel(level, front, eye, cfg.eyePad).dist > Math.hypot(eye.x - front.x, eye.z - front.z) - 0.35) return null;
+  const s = routeProgress(level, eye.x, eye.z); const to = routeProgress(level, front.x, front.z);
+  const at = routePointAt(level, s + clamp(to - s, -HALL_STEP, HALL_STEP));
+  return { x: at.x, y: eye.y, z: at.z };
+}
+
+
+
+
+
+
+
 
 
 
@@ -2079,6 +2094,7 @@ export function cameraFor(level, player, mode, state, dt, opts) {
         : { x: -(level.bays[cell.i].car.face || { x: 0, z: -1 }).x, z: -(level.bays[cell.i].car.face || { x: 0, z: -1 }).z };
       const dir = cg ? 1 : -1;
       head = { x: p.x + dir * into.x * 0.6, y: goal.eye.y, z: p.z + dir * into.z * 0.6 };
+      if (!ce && cell.kind === 'room') head = alongTheHall(level, state.eye, p, into, cfg) || head;
     }
     
     

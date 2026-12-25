@@ -29,6 +29,7 @@ const SLAB = 1.3;
 const TAG_H = 13;
 const TAG_PX = 9.5;
 const ME = 5;              
+const GOOD = 8;            
 const C = {
   side: '#0a2a25',
   edge: '#58c9b3',
@@ -37,6 +38,8 @@ const C = {
   lift: '#6ff0d8',
   rest: '#25b06b',
   restTag: '#128048',
+  bolts: '#ffc24a',
+  aid: '#ffffff',
 };
 
 const TRAILS = new WeakMap();   
@@ -58,7 +61,7 @@ function panelOf(cv) {
   return s;
 }
 
-export function drawMap(cv, player, birds, exit, level, deck, bearing, rise = 0) {
+export function drawMap(cv, player, birds, exit, level, deck, bearing, rise = 0, goods = []) {
   const { g, W, H } = panelOf(cv);
   g.clearRect(0, 0, W, H);
   const lens = mapLens(W, H);
@@ -124,6 +127,23 @@ export function drawMap(cv, player, birds, exit, level, deck, bearing, rise = 0)
 
   
   
+  const marks = [];
+  if (!rise) {
+    for (const m of deck.rooms) {
+      const left = goods.filter((q) => q.room === m && !q.taken);
+      const q = left.length ? p((m.x0 + m.x1) / 2, 0, (m.z0 + m.z1) / 2) : null;
+      if (!q) continue;
+      left.forEach((it, i) => {
+        const x = q[0] + (i - (left.length - 1) / 2) * (GOOD + 1); const y = q[1];
+        if (x < GOOD / 2 || x > W - GOOD / 2 || y < GOOD / 2 || y > H - GOOD / 2) return;
+        drawGood(g, x, y, it.ammo);
+        marks.push({ x, y, w: GOOD, h: GOOD });
+      });
+    }
+  }
+
+  
+  
   for (const b of birds) {
     if (!b.alive || Math.hypot(b.x - player.x, b.z - player.z) > MAP.range) continue;
     const q = p(b.x, 0, b.z);
@@ -164,12 +184,19 @@ export function drawMap(cv, player, birds, exit, level, deck, bearing, rise = 0)
     
     
     
-    const taken = [{ x: lens.cx, y: lens.cy, w: 2 * ME, h: 2 * ME }];
+    const taken = [{ x: lens.cx, y: lens.cy, w: 2 * ME, h: 2 * ME }, ...marks];
     if (rest) { stepAside(rest, taken, H); taken.push({ ...rest, h: TAG_H }); }
     stepAside(lift, taken, H);
     drawTag(g, lift, C.lift, '#02201a');
     if (rest) drawTag(g, rest, C.restTag, '#ffffff');
   }
+}
+
+
+function drawGood(g, x, y, ammo) {
+  const bar = (w, h, c) => { g.fillStyle = c; g.fillRect(x - w / 2, y - h / 2, w, h); };
+  if (ammo) { bar(6, 8, '#02100c'); bar(4, 6, C.bolts); bar(4, 1, '#02100c'); return; }
+  bar(8, 4, '#02100c'); bar(4, 8, '#02100c'); bar(6, 2, C.aid); bar(2, 6, C.aid);
 }
 
 

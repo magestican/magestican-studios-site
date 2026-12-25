@@ -92,7 +92,8 @@ export function acting(c, a, dt) {
   if (a.path && a.onPath) { 
     const mid = (deep(a) + deep(b)) / 2;
     a.z += clamp(mid + (Math.sign(deep(a) - deep(b)) || 1) * 0.3 - a.z, -3 * dt, 3 * dt);
-  } else if (!(act.kind === 'groom' && act.role === 'has')) { 
+  } else if (act.kind === 'groom' && act.role === 'has') { a.h = turn(a.h, Math.atan2(b.z - a.z, b.x - a.x), 0.2); 
+  } else {
     const to = b ? { x: b.x, z: deep(b) } : act.at;
     const d = to ? Math.hypot(to.x - a.x, to.z - deep(a)) : 0;
     if (d > 0.05) a.h = turn(a.h, Math.atan2(to.z - deep(a), to.x - a.x), 0.2);
@@ -158,7 +159,7 @@ export function busyAtHome(c, a, first = false) {
     if (a.room === FIRST) {
       const { egg, larva } = c.species.stages, grubs = c.brood.filter((b) => b.age >= egg && b.age < egg + larva);
       if (grubs.length && rand(c) < (a.who.likes === 'brood' ? 0.6 : 0.25)) { a.plan = { kind: 'brood', brood: grubs[Math.floor(rand(c) * grubs.length)].id }; begin(c, a, 'pluck'); return true; }
-      if (rand(c) < (a.who.likes === 'queen' ? 0.7 : 0.35)) { const q = queenAt(c), at = rand(c) * Math.PI * 2; return go(c, a, { kind: 'queen' }, q.x + Math.cos(at) * 2.1, q.z + Math.sin(at) * 1.1, 0); }
+      if (rand(c) < (a.who.likes === 'queen' ? 0.7 : 0.35)) { const q = queenAt(c), at = rand(c) * Math.PI;  return go(c, a, { kind: 'queen' }, q.x + Math.cos(at) * 2.1, q.z + Math.sin(at) * 1.1, 0); }
     }
   }
   const j = rand(c);
@@ -166,9 +167,50 @@ export function busyAtHome(c, a, first = false) {
   if (j > 0.88) { begin(c, a, 'clean'); return true; }
   return false;
 }
+
+
+export const AIR = 1.1; 
+
+export function level(room, x, far = 0) {
+  if (Math.abs(x - room.x) + far * 0.6 > room.hw) return false; 
+  const m = moundOf(room);
+  return room.kind !== 'garden' || Math.abs(x - m.x) - far > m.hw;
+}
+
+export function bath(c, a, b, { x: bx, z } = b) {
+  const r = c.home.room(b.room), sa = size(c, a), sb = size(c, b), gap = touching(sa, sb, 1), q = queenAt(c);
+  for (const s of a.x < bx ? [-1, 1] : [1, -1]) {
+    const x = bx + s * gap;
+    if (onFloor(r, x) !== x || onFloor(r, bx) !== bx || !level(r, x, sa * 0.6) || !level(r, bx, sb * 0.6)) continue;
+    const lo = Math.min(x - sa * 0.6, bx - sb * 0.6) - AIR, hi = Math.max(x + sa * 0.6, bx + sb * 0.6) + AIR;
+    if (r.id === FIRST && q.x + 1.6 > lo && q.x - 1.6 < hi) continue;
+    if (!c.ants.some((o) => o !== a && o !== b && o.zone === 'nest' && o.room === b.room && !(o.path && o.onPath) && o.x > lo && o.x < hi)) return { x, z };
+  }
+  return null;
+}
 function washSister(c, a) {
-  const b = c.ants.find((o) => o !== a && o.zone === 'nest' && o.room === a.room && atRest(o) && Math.hypot(o.x - a.x, o.z - a.z) < 7);
-  return !!b && go(c, a, { kind: 'groom', with: b.id }, b.x, b.z, gapTo(c, a, b));
+  const far = (o) => Math.hypot(o.x - a.x, o.z - a.z);
+  const all = c.ants.filter((o) => o !== a && o.zone === 'nest' && o.room === a.room && atRest(o)).sort((p, q) => far(p) - far(q));
+  for (const b of all) {
+    const at = bath(c, a, b);
+    if (!at) continue;
+    Object.assign(b, { state: 'rest', wait: Math.max(b.wait, 7) }); 
+    return go(c, a, { kind: 'groom', with: b.id }, at.x, at.z, 0);
+  }
+  const b = all[0], r = c.home.room(a.room); 
+  for (let i = 0; b && i < 6; i++) {
+    const to = { x: onFloor(r, r.x + (rand(c) * 2 - 1) * r.hw), z: (rand(c) * 2 - 1) * 2.5 }, at = bath(c, a, b, to);
+    if (!at) continue;
+    stroll(b, to.x, to.z, 16);
+    return go(c, a, { kind: 'groom', with: b.id, until: c.t + 14 }, at.x, at.z, 0);
+  }
+  return false;
+}
+
+export function inTheWay(c, a, x, z) {
+  const q = queenAt(c);
+  if (a.room === FIRST && z < q.z && Math.abs(x - q.x) < 2.6) return true;
+  return c.ants.some((o) => o !== a && o.act?.kind === 'groom' && o.room === a.room && Math.abs(o.x - x) < size(c, o) * 0.6 + size(c, a) * 0.6 + AIR);
 }
 
 function tellSister(c, a) {
@@ -203,7 +245,8 @@ export function arrived(c, a) {
   a.plan = null; a.wait = Math.min(a.wait, 0.4);
   if (plan.kind === 'groom') {
     const b = c.ants.find((o) => o.id === plan.with);
-    if (b && b.zone === 'nest' && b.room === a.room && atRest(b) && Math.hypot(b.x - a.x, b.z - a.z) < 3) together(c, 'groom', a, b);
+    if (b?.state === 'stroll' && b.room === a.room && free(b) && c.t < plan.until) { go(c, a, plan, a.x, a.z, 0); return; } 
+    if (b && b.zone === 'nest' && b.room === a.room && atRest(b) && Math.hypot(b.x - a.x, b.z - a.z) < 3 && bath(c, a, b)) together(c, 'groom', a, b);
   } else if (plan.kind === 'tell') {
     const b = c.ants.find((o) => o.id === plan.with);
     if (!b || b.zone !== 'nest' || b.room !== a.room || !atRest(b) || b.knows || Math.hypot(b.x - a.x, b.z - a.z) > 3) return;

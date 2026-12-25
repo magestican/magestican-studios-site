@@ -9,7 +9,7 @@
 
 import * as THREE from 'three';
 import { KEY_DIR, FILL_DIR } from '../../../../web-engine/ps1/ps1Shader.mjs';
-import { PS1_SNAP } from '../../../shared/ps1Render/ps1Material.js';
+import { SNAP_GRID } from '../render/snapGrid.js';
 import { hash2 } from '../constants.js';
 import { cellsAlong } from './liftCar.js';
 import { lookShaders, lookUniforms, registerLookMaterial } from '../render/materials.js';
@@ -149,7 +149,7 @@ export const FLASH_MATS = [];
 export function texturedMaterial(map, { side = THREE.FrontSide } = {}) {
   const m = new THREE.ShaderMaterial({
     uniforms: {
-      uRes: { value: new THREE.Vector2(PS1_SNAP.x, PS1_SNAP.y) },
+      uRes: { value: SNAP_GRID },
       uKey: { value: new THREE.Vector3(...KEY_DIR) },
       uFill: { value: new THREE.Vector3(...FILL_DIR) },
       uAlpha: { value: 1 },

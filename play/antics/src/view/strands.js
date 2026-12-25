@@ -67,8 +67,13 @@ export function crossings(runs) {
 
 
 const CARRY = [[-2.9, -1.15, 0.26, 0.3], [2.9, 1.15, 0.2, 0.7], [-1.15, -2.9, 0.12, 0.3, [0, 0]], [1.15, 2.9, 0.15, 0.7, [1, 1]], [-3.5, 3.4, 0.07, 0.5, [0, 1]]], FAR = 3;
+
+
+const BACK = 0.8;
+const CLINGS = 0.6; 
 const MORE = [0, 5, 2, 4, 1]; 
 const SIDE = [[0, 0.3, -1], [3, 0.7, 1], [1, 0.5, 0]]; 
+
 
 
 
@@ -92,12 +97,12 @@ export function strands(run, parts) {
       ...post.map((p, i) => ({ ...p, nx: run[last].nx, ny: run[last].ny, d: len + STEP * (i + 1), in: (i + 1) / post.length }))];
     const line = way.map((p, i) => {
       const over = ease((p.d - centre) / wide + 0.5), r = thick * (1 + grow * (1 - (2 * i) / (way.length - 1)));
-      const low = (1 - (p.in ?? 0)) * (r + 0.06 + (k > 1 ? 0.2 * Math.sin(Math.PI * over) : 0) + Math.sin(i * 0.8 + k * 2.1) * 0.05); 
-      return { x: p.x - p.nx * low, y: p.y - p.ny * low, z: flip * (from + (to - from) * over) + Math.sin(p.d * 0.9 + k * 1.7 + seed) * 0.22, r };
+      const low = (1 - (p.in ?? 0)) * (r + 0.02 + (k > 1 ? 0.2 * Math.sin(Math.PI * over) : 0) + Math.sin(i * 0.8 + k * 2.1) * 0.02); 
+      return { x: p.x - p.nx * low, y: p.y - p.ny * low, z: flip * (from + (to - from) * over) + Math.sin(p.d * 0.9 + k * 1.7 + seed) * 0.22, r, w: k > 3 ? r : r + (BACK - r) * (1 - ease((p.in ?? 0) * 1.4)) };
     });
     const join = (o, i, dir) => { 
       const p = line[dir < 0 ? 0 : line.length - 1], q = o.line[i];
-      return Array.from({ length: FAR }, (_, j) => { const w = ease((j + 1) / FAR), a = o.line[i + dir * (j + 1)]; return { x: a.x + (p.x - q.x) * (1 - w), y: a.y + (p.y - q.y) * (1 - w), z: a.z + (p.z - q.z) * (1 - w), r: p.r * (1 - 0.25 * (j + 1)) }; });
+      return Array.from({ length: FAR }, (_, j) => { const w = ease((j + 1) / FAR), a = o.line[i + dir * (j + 1)]; return { x: a.x + (p.x - q.x) * (1 - w), y: a.y + (p.y - q.y) * (1 - w), z: a.z + (p.z - q.z) * (1 - w), r: p.r * (1 - 0.25 * (j + 1)), w: p.w + (p.r * 0.25 - p.w) * w }; });
     };
     const before = lead[0] ? join(lead[0], lead[0].first, -1).reverse() : [], after = lead[1] ? join(lead[1], lead[1].first + last, 1) : [];
     carry.push({ line: [...before, ...line, ...after], first: pre.length + before.length, open: [start.open, end.open], leans });
@@ -109,11 +114,16 @@ export function strands(run, parts) {
   }
   for (const [k, share, to] of SIDE) { 
     const i = Math.floor(n * share), from = on(k, i), a = run[Math.max(0, i - 1)], b = run[Math.min(last, i + 1)], dir = to || (hash(seed, 50) > 0.5 ? 1 : -1);
-    const way = Math.atan2((b.y - a.y) * dir, (b.x - a.x) * dir), down = Math.cos(way) >= 0 ? -1 : 1, off = (hash(seed, k + 60) - 0.5) * 2.4;
+    const way = Math.atan2((b.y - a.y) * dir, (b.x - a.x) * dir), down = Math.cos(way) * run[i].ny >= Math.sin(way) * run[i].nx ? -1 : 1, off = (hash(seed, k + 60) - 0.5) * 2.4;
     const at = (turn, j) => { const w = way + down * turn * Math.min(1, j / 3); return { x: from.x + Math.cos(w) * STEP * j, y: from.y + Math.sin(w) * STEP * j }; };
     let best = null;
     for (const turn of [0.5, 0.9, 1.3, 1.7]) for (let j = 2; j < (best?.j ?? 9); j++) if (buried(at(turn, j), parts)) best = { turn, j };
     if (best) out.push([{ ...from, r: 0.09 }, ...Array.from({ length: best.j }, (_, j) => ({ ...at(best.turn, j + 1), z: from.z + (off * (j + 1)) / best.j, r: 0.09 * (1 - (0.6 * (j + 1)) / best.j) }))]);
+  }
+  for (const [i, line] of out.entries()) for (const way of [1, -1]) { 
+    const at = (j) => line[way > 0 ? j : line.length - 1 - j], end = at(0);
+    if (out.some((l, o) => o !== i && l.some((q) => Math.hypot(end.x - q.x, end.y - q.y, end.z - q.z) < 0.05))) continue; 
+    for (let j = 0; j < line.length; j++) { const e = openness(at(j).x, at(j).y, parts); if (e < -CLINGS) break; at(j).dust = ease((e + CLINGS) / CLINGS); }
   }
   return out;
 }

@@ -326,7 +326,7 @@ const SCREENS = {
       const [lx, ly] = d ? [1310, finger ? 560 : 790] : [196, 764], x = X(lx), y = Y(ly), left = () => room.letters; v.dark(lx, ly, 56, 44, .5); card = v.card = v.under.at(-1); v.ink(i => i.path([[x - 40, y - 27], [x + 40, y - 27], [x + 40, y + 27], [x - 40, y + 27], [x - 40, y - 27]], PALE, 1.8, .7, .9, .4, .8), () => ({ alpha: left().length ? 1 : 0 }));
       for (const n of left()) v.ink(i => sign(i, n, 20, WARM), () => ({ x, y, alpha: left()[0] === n ? 1 : 0 })); left().forEach((_, i) => v.ink(a => a.path([[x - 34 + 17 * i, y + 38], [x - 24 + 17 * i, y + 38]], PALE, 1.2, .8, 1, .3, .9), () => ({ alpha: i < left().length - 1 ? .9 : 0 })));
     }
-    v.dark(d ? 720 : 195, d ? 844 : 212, d ? 420 : 240, d ? 46 : 50, 0); const shade = v.under.at(-1); let line, seen = null, pressed = -9;
+    v.dark(d ? 720 : 195, d ? 844 : 190, d ? 420 : 240, d ? 46 : 50, 0); const shade = v.under.at(-1); let line, seen = null, pressed = -9;
     if (d && !finger && !handed) { v.dark(720, 98, 340, 36, .7); const behind = v.under.at(-1), tip = v.words(say('instruction-hand'), 720, 98, 22, { color: '#b9c6e2', room: 700 }); v.learnt = () => { tip.remove(); behind[4] = 0; }; }
     v.press = v.swing = () => { if (v.age - pressed < .18 || v.a < .9) return; pressed = v.age; const talks = room.talk.now; if (room.hand(him.x) && (room.talk.now === talks || !talks)) { handed = true; v.learnt?.(); } }; const thumb = thumbs(v, 'button-hand', HAND);
     v.tick = dt => {
@@ -334,7 +334,7 @@ const SCREENS = {
       const run = room.held ? 0 : steps(wants() + thumb.way, 9), was = him.x; him.x = clamp(him.x + run * WALK * dt, room.lo, room.hi); if (run) him.face = Math.sign(run); him.hurt -= dt; body.tick(dt, { went: Math.abs(him.x - was) / u, hurt: .8 - him.hurt, still: !moving() });
       if (v.a > .9 && !v.left) { const e = room.tick(dt, him.x, run !== 0); if (e?.put !== undefined) him.x = e.put; if (e?.bite) { state.swarm = Math.max(1, state.swarm - 1); him.hurt = .8; } if (room.done) { v.left = true; further(); return; } }
       const g = room.guide(him.x), e = moving() ? 1 - Math.exp(-dt * 7) : 1; flies.forEach((f, i) => { const [x, y, r] = seat(f, i, g); f.x = mix(f.x, x, e); f.y = mix(f.y, y, e); f.turn = r; }); S.tick(dt);
-      const now = room.talk.now; shade[4] = now ? .8 : 0; if (now === seen) return; seen = now; line?.remove(); line = now && v.words(now.text, d ? 720 : 195, d ? 840 : 196, d ? 28 : 21, { room: d ? 860 : 340, color: now.who === 'HE' ? WARM : now.who === 'CLERK' ? GOLD : now.who === 'PAPER' ? PALE : '#a9ecff' });
+      const now = room.talk.now; shade[4] = now ? .8 : 0; if (now === seen) return; seen = now; line?.remove(); line = now && v.words(now.text, d ? 720 : 195, d ? 840 : 174, d ? 28 : 21, { room: d ? 860 : 340, color: now.who === 'HE' ? WARM : now.who === 'CLERK' ? GOLD : now.who === 'PAPER' ? PALE : '#a9ecff' });
     };
     hush();
   },
@@ -397,8 +397,10 @@ function cross(to) { ghost = { cam, dream, a: 1, v: came }; cam = to ? { ...to }
 let quiet = 0; function tell(key) { const e = $('say'), s = d ? 28 : 21; e.textContent = say(key); e.style.cssText = `font-size:${Math.max(15, s * k)}px;top:${(d ? SH * .5 : SH * .425) * k}px;max-width:${Math.min(520, SW - 40) * k}px;color:#ffe9b0`; e.classList.add('on'); clearTimeout(quiet); quiet = setTimeout(hush, 3400); }
 function hush() { $('say').classList.remove('on'); }
 
+
+const glass = () => canvas.getBoundingClientRect();
 function size() {
-  const w = innerWidth, h = innerHeight; d = w > h * .8; [W0, H0] = d ? [1440, 900] : [390, 844]; k = d ? Math.max(.6, Math.min(w / 1440, h / 900)) : w / 390; SW = w / k; SH = h / k; q = Math.min(1, SH / H0);
+  const { width: w, height: h } = glass(); d = w > h * .8; [W0, H0] = d ? [1440, 900] : [390, 844]; k = d ? Math.max(.6, Math.min(w / 1440, h / 900)) : w / 390; SW = w / k; SH = h / k; q = Math.min(1, SH / H0);
   const r = Math.min(devicePixelRatio || 1, 2) * thin; gl.size(Math.round(w * r), Math.round(h * r), SW, SH);
 }
 let thin = 1, few = 1, slowest = 0, last = 0, beat = 0;
@@ -467,9 +469,9 @@ function listen() {
     else if ((n === 'Enter' || n === ' ') && document.activeElement === document.body) { e.preventDefault(); (view.options[view.on]?.e || view.el.querySelector('button:not([data-hud])'))?.click(); }
   });
   addEventListener('keyup', e => held.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key)); addEventListener('blur', () => held.clear());
-  const at = e => { gl.touch[0] = e.clientX / k; gl.touch[1] = e.clientY / k; }; let x0 = null;
+  const at = e => { const b = glass(); gl.touch[0] = (e.clientX - b.left) / k; gl.touch[1] = (e.clientY - b.top) / k; }, mine = e => document.body.contains(e.target); let x0 = null;      
   addEventListener('pointermove', e => { at(e); gl.touch[2] = Math.min(1, gl.touch[2] + .12); });
-  addEventListener('pointerdown', e => { at(e); gl.touch[2] = 1; x0 = e.clientX; if (view.plays && !(e.target instanceof HTMLButtonElement) && ((d && !finger) || e.clientX > innerWidth / 2)) view.press(); });
+  addEventListener('pointerdown', e => { if (!mine(e)) return; at(e); gl.touch[2] = 1; x0 = e.clientX; if (view.plays && !(e.target instanceof HTMLButtonElement) && ((d && !finger) || gl.touch[0] > SW / 2)) view.press(); });
   addEventListener('pointerup', e => { if (x0 !== null && view.swipe && Math.abs(e.clientX - x0) > 40) { const v = view; v.swipe(e.clientX < x0 ? 1 : -1); const no = c => c.stopImmediatePropagation(); addEventListener('click', no, true); setTimeout(() => removeEventListener('click', no, true), 60); }      
   x0 = null; });
 }
@@ -483,7 +485,7 @@ async function start() {
   for (;;) try { await need(); break; } catch (e) { console.warn('lost', e); await new Promise(ok => holds('lost', ok)); }
   size(); listen(); if (by) wave(by[1]); else go('title'); $('boot').style.opacity = 0; last = performance.now(); requestAnimationFrame(frame);
   
-  window.tower = { go, get view() { return view; }, get state() { return state; }, set state(s) { state = s; }, get there() { return !!places[view?.cam?.name]?.now; }, get fps() { return 1 / slowest; }, get few() { return [few, thin]; }, fresh, felled };
+  window.tower = { go, get view() { return view; }, get state() { return state; }, set state(s) { state = s; }, get touch() { return [gl.touch[0] * k, gl.touch[1] * k]; }, get there() { return !!places[view?.cam?.name]?.now; }, get fps() { return 1 / slowest; }, get few() { return [few, thin]; }, fresh, felled };
   await Promise.all(rest); document.body.dataset.ready = 1; if (location.hash === '#meter' || new URLSearchParams(location.search).has('meter')) offer();
 }
 start().catch(e => { console.error(e); if (!view) holds('lost', () => location.reload()); });

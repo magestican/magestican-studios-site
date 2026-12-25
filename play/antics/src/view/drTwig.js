@@ -45,6 +45,15 @@ export function reach(now, goal, dt, still = false) {
 }
 
 
+function words(say, line) {
+  say.classList.toggle('asks', !!line.seek);
+  if (!line.seek) { say.textContent = line.text; return; }
+  const sign = document.createElement('i'), text = document.createElement('span');
+  sign.style.setProperty('--icon', `var(--ui-find_${line.seek})`); text.textContent = line.text;
+  say.replaceChildren(sign, text);
+}
+
+
 export class Twig {
   constructor(figure, say, boxOf, base = 'assets/look/twig/') {
     Object.assign(this, { figure, say, boxOf, said: 0, talk: 0, arm: { out: 0, angle: HANGS }, clip: 'idle', at: 0, drawn: '' });
@@ -62,7 +71,7 @@ export class Twig {
     if ((line?.said ?? 0) !== this.said) {
       this.said = line?.said ?? 0;
       this.say.hidden = !line;
-      if (line) { this.say.textContent = line.text; this.talk = talkFor(line.text); this.say.classList.remove('new'); void this.say.offsetWidth; this.say.classList.add('new'); }
+      if (line) { words(this.say, line); this.talk = talkFor(line.text); this.say.classList.remove('new'); void this.say.offsetWidth; this.say.classList.add('new'); }
     }
     this.talk = line ? this.talk - dt : 0;
     const clip = this.talk > 0 ? 'talk' : 'idle', still = !!this.still?.matches;

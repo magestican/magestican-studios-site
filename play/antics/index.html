@@ -100,8 +100,9 @@
     
     #say::before, #say::after { content: ""; position: absolute; left: -36px; bottom: 6px; width: 28px; height: 28px; background: var(--panel) 2% 45% / 420px; clip-path: polygon(0 78%, 100% 0, 100% 100%); }
     #say::after { left: -25px; bottom: 11px; width: 27px; height: 18px; background: var(--panel) 50% 50% / 420px; }
+    #say.asks { display: flex; align-items: center; gap: 6px; } #say i { flex: none; width: 48px; height: 48px; background: var(--icon) center / contain no-repeat; }
     #say.new { animation: speak 0.3s; }
-    body:is([data-mode="title"], [data-mode="watch"], [data-mode="pause"]) :is(#twig, #say) { transform: translateY(130%); opacity: 0; visibility: hidden; }
+    body:is([data-mode="title"], [data-mode="watch"], [data-mode="pause"], [data-mode="album"]) :is(#twig, #say) { transform: translateY(130%); opacity: 0; visibility: hidden; }
     @media (max-width: 899px), (max-height: 699px) { #bar { padding-left: 104px; justify-content: flex-end; } }
     #bar #tools { position: absolute; left: var(--by); bottom: var(--up); display: flex; gap: var(--gap); transition: opacity 0.3s; pointer-events: none; }
     #tools .tag { width: var(--care); height: var(--care); pointer-events: auto; }
@@ -114,7 +115,7 @@
     #top > * { pointer-events: auto; }
     #top .tag { width: 56px; height: 56px; }
     #back { --icon: var(--ui-back); } #home { --icon: var(--ui-whole); } #next { --icon: var(--ui-ant); } #watch { --icon: var(--ui-tank); }
-    #ear, #menu { margin-left: auto; } #menu { --icon: var(--ui-pause); } :is(#speaker, #sound) { --icon: var(--ui-loud); } :is(#speaker, #sound)[data-muted="1"] { --icon: var(--ui-quiet); } #speaker { display: block; } #go { --icon: var(--ui-go); }
+    #ear, #album { margin-left: auto; } #menu { --icon: var(--ui-pause); } :is(#speaker, #sound) { --icon: var(--ui-loud); } :is(#speaker, #sound)[data-muted="1"] { --icon: var(--ui-quiet); } #speaker { display: block; } #go { --icon: var(--ui-go); }
     .label { display: flex; align-items: center; gap: 8px; margin: 0; border: solid transparent; border-width: 0 20px; border-image: var(--button) 0 12% fill stretch; padding: 0 0 3px; min-height: 56px; white-space: nowrap; filter: drop-shadow(0 3px 3px #0005); }
     .label i { flex: none; width: 46px; height: 28px; background: var(--ui-ant) center / contain no-repeat; }
     #job { min-width: 0; margin: 0; } #job i { width: 32px; height: 32px; background-image: var(--icon); }
@@ -137,13 +138,21 @@
     #paper { width: min(330px, 100%); padding: 0 0 52px; display: flex; flex-direction: column; align-items: center; gap: 16px; border: 0 solid transparent; border-image: var(--panel) 14.4% 20% fill / 66px stretch; margin-top: 96px; }
     #paper .sign { width: 104%; margin: -96px 0 4px; }
     #ears { display: contents; }
+    
+    #book { position: fixed; inset: 0; display: grid; place-items: center; padding: 12px 16px; background: #1c1007b0; transition: opacity 0.2s; }
+    #sheet { width: min(350px, 100%); padding: 44px 24px 38px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; border: 0 solid transparent; border-image: var(--panel) 14.4% 20% fill / 40px stretch; }
+    #sheet .sticker { width: 84px; height: 84px; } #sheet .sticker::before { inset: 15%; } #sheet .sticker:not(.got)::before { filter: grayscale(1) brightness(1.25); opacity: 0.55; }
+    #sheet .no { animation: shy 0.4s; } #shut { --icon: var(--ui-back); }
+    #prize { position: fixed; left: -52px; top: -52px; width: 104px; height: 104px; opacity: 0; pointer-events: none; z-index: 2; } #prize::before { inset: 15%; }
+    #album { --icon: var(--ui-album); } #album.new { animation: nudge 0.8s; }
 
     
     body:not([data-mode="pause"]) #pause { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
+    body:not([data-mode="album"]) #book { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
     body:not([data-mode="title"]) #title { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
     body:not([data-mode="home"]) #tools { opacity: 0; visibility: hidden; }
     body:not([data-mode="home"]) #bar { transform: translateY(130%); opacity: 0; visibility: hidden; }
-    body:not([data-mode="home"]) :is(#watch, #home, #menu), body:not([data-mode="ride"]) :is(#next, #job) { display: none; }
+    body:not([data-mode="home"]) :is(#watch, #home, #menu, #album), body:not([data-mode="ride"]) :is(#next, #job) { display: none; }
     body:not([data-mode="ride"], [data-mode="join"]) #back, body:not([data-mode="title"]) #ear { display: none; }
     body[data-mode="watch"] { cursor: none; }
 
@@ -154,6 +163,7 @@
     @keyframes wobble { 0%, 60%, 100% { transform: rotate(-24deg); } 70% { transform: rotate(-36deg) scale(1.06); } 82% { transform: rotate(-12deg) scale(1.06); } }
     @keyframes beckon { 0%, 60%, 100% { transform: none; } 70% { transform: scale(1.05) rotate(-1.5deg); } 82% { transform: scale(1.05) rotate(1.5deg); } }
     @keyframes no { 25% { transform: translateX(-9px) rotate(-24deg); } 75% { transform: translateX(9px) rotate(-24deg); } }
+    @keyframes shy { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
     @keyframes come { from { transform: translateY(120px); } }
     @keyframes spray { 0% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 80px)); } 20%, 80% { opacity: 1; transform: translate(calc(var(--x) + 60px), var(--y)) rotate(-8deg); } 35%, 65% { transform: translate(calc(var(--x) + 60px), var(--y)) rotate(6deg); } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 80px)); } }
     @keyframes sweep { 0% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)); } 20%, 85% { opacity: 1; } 30%, 70% { transform: translate(calc(var(--x) - 40px), var(--y)) rotate(-18deg); } 50%, 85% { transform: translate(calc(var(--x) + 30px), var(--y)) rotate(14deg); } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)); } }
@@ -164,6 +174,7 @@
       #bar { display: grid; grid-template-columns: 1fr minmax(0, 470px) 1fr; } #bar #tools { position: static; padding: 0 0 calc(var(--up) - 12px) calc(var(--by) - var(--edge)); }
       #dish { grid-column: 2; padding: 0 64px; height: 146px; } .leaf { max-width: 126px; height: 114px; } .leaf img { width: 80px; }
       #top .tag { width: 68px; height: 68px; } .label { min-height: 68px; font-size: 21px; }
+      #sheet { width: 570px; gap: 18px; padding: 58px 44px 52px; } #sheet .sticker { width: 104px; height: 104px; }
       #paper { width: 420px; gap: 22px; padding-bottom: 66px; } #paper .plate { width: 290px; font-size: 34px; } #title { padding-top: 20px; } #start { width: 330px; font-size: 48px; }
       #say { bottom: 164px; max-width: 460px; font-size: 22px; padding: 4px 12px; border-width: 18px; }
     }
@@ -177,6 +188,7 @@
       #say, [data-mode="ride"] #say { left: max(8px, env(safe-area-inset-left)); bottom: 188px; max-width: 200px; font-size: 16px; transform-origin: 40px 100%; }
       #say::before { left: 26px; bottom: -36px; transform: rotate(-90deg); } #say::after { left: 26px; bottom: -20px; transform: rotate(-90deg); }
       #title { right: auto; padding: 8px 0 8px var(--edge); justify-content: center; gap: 4px; } #title h1 { width: min(46vw, 96vh); } #start { width: 170px; font-size: 28px; }
+      #sheet { width: auto; max-width: 480px; padding: 28px 24px; gap: 10px; } #sheet .sticker { width: 76px; height: 76px; }
       #paper { width: auto; margin: 0; padding: 40px 56px; } #paper .sign { display: none; } }
     @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: 0.01s !important; transition-duration: 0.01s !important; } #start, .one .leaf img { animation: none; } }
   </style>
@@ -190,6 +202,7 @@
     <div id="news" class="label" role="status" hidden><i></i><span id="newsAnts"></span></div>
     <button id="next" class="tag" type="button" aria-label="Another ant" style="margin-left:auto"></button>
     <div id="ear"></div>
+    <button id="album" class="tag" type="button" aria-label="Things to find"></button>
     <button id="menu" class="tag" type="button" aria-label="Pause"></button>
     <button id="watch" class="tag" type="button" aria-label="Just watch"></button>
   </div>
@@ -217,7 +230,11 @@
       <div id="ears"></div>
     </div>
   </div>
-  <script type="module" src="src/game.js?v=acf2a69c-20261225T015238Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=acf2a69c-20261225T015238Z"></script>
+  <div id="book" role="dialog" aria-modal="true" aria-label="Things to find">
+    <div id="sheet"><button id="shut" class="tag sticker got" type="button" aria-label="Back"></button></div>
+  </div>
+  <div id="prize" class="tag" aria-hidden="true"></div>
+  <script type="module" src="src/game.js?v=6031035b-20261225T053558Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=6031035b-20261225T053558Z"></script>
 </body>
 </html>

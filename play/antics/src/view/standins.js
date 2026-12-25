@@ -25,10 +25,10 @@ export const paint = (geo, hex) => {
   return geo;
 };
 
-export function merge(list) {
+export function merge(list, more = []) { 
   const parts = list.map((g) => (g.index ? g.toNonIndexed() : g));
   const out = new THREE.BufferGeometry();
-  for (const [name, size] of [['position', 3], ['normal', 3], ['color', 3]]) {
+  for (const [name, size] of [['position', 3], ['normal', 3], ['color', 3], ...more]) {
     const a = new Float32Array(parts.reduce((n, g) => n + g.attributes.position.count, 0) * size);
     let at = 0;
     for (const g of parts) { a.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
@@ -237,6 +237,8 @@ export function room() {
 
 
 const svg = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
+const ANT = '<g fill="#a8481f" stroke="#4b1c0a" stroke-width="3"><path d="M38 34 L26 56 M46 34 L46 57 M54 34 L68 56" fill="none" stroke-width="4"/><path d="M76 20 Q84 4 96 10" fill="none" stroke-width="4"/><ellipse cx="22" cy="28" rx="18" ry="14"/><ellipse cx="50" cy="28" rx="14" ry="9"/><circle cx="74" cy="26" r="14"/></g><circle cx="79" cy="24" r="4.500" fill="#1d1108"/><circle cx="80.500" cy="22.500" r="1.500" fill="#fff"/>';
+const put = (body, x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${body}</g>`;
 export const UI = {
   mist: svg(100, 100, '<g stroke="#4b2c14" stroke-width="4" stroke-linejoin="round"><path d="M34 42 H66 L74 84 Q74 92 66 92 H34 Q26 92 26 84Z" fill="#8fd6ea"/><path d="M29 66 H71 L74 84 Q74 92 66 92 H34 Q26 92 26 84Z" fill="#4aa9cf"/><path d="M40 42 V26 H26 V12 H66 Q72 12 72 20 V26 H60 V42Z" fill="#f2b93f"/></g><g fill="#5cc0e4"><circle cx="13" cy="10" r="5"/><circle cx="8" cy="24" r="4"/><circle cx="17" cy="33" r="4"/></g>'),
   module: svg(100, 100, '<g stroke="#4b2c14" stroke-width="4.500" stroke-linejoin="round"><path d="M10 24 L24 12 H78 V64 L64 78 H10Z" fill="#cfeef2"/><path d="M10 50 H64 V78 H10Z" fill="#8a5a34"/><path d="M64 50 L78 38 V64 L64 78Z" fill="#6b4224"/><path d="M10 24 H64 V78 M64 24 L78 12" fill="none"/></g><circle cx="73" cy="73" r="23" fill="#58923a" stroke="#fff7e6" stroke-width="4"/><path d="M73 60 V86 M60 73 H86" stroke="#fff7e6" stroke-width="7" stroke-linecap="round"/>'),
@@ -259,5 +261,14 @@ export const UI = {
   loud: svg(100, 100, '<path d="M10 38 H28 L52 16 V84 L28 62 H10Z" fill="#c9762f" stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"/><g fill="none" stroke-linecap="round"><path d="M64 36 Q74 50 64 64 M77 25 Q95 50 77 75" stroke="#4b2c14" stroke-width="13"/><path d="M64 36 Q74 50 64 64 M77 25 Q95 50 77 75" stroke="#f2b93f" stroke-width="5.500"/></g>'),
   quiet: svg(100, 100, '<path d="M10 38 H28 L52 16 V84 L28 62 H10Z" fill="#c9762f" stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"/><g fill="none" stroke-linecap="round"><path d="M65 38 L89 62 M89 38 L65 62" stroke="#4b2c14" stroke-width="14"/><path d="M65 38 L89 62 M89 38 L65 62" stroke="#e8694a" stroke-width="6.500"/></g>'),
   tank: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"><path d="M10 50 Q50 10 90 50 Q50 90 10 50Z" fill="#fff7e6"/><circle cx="50" cy="50" r="16" fill="#58923a"/><circle cx="50" cy="50" r="6" fill="#1d1108" stroke="none"/><circle cx="56" cy="44" r="4" fill="#fff" stroke="none"/></g>'),
-  ant: svg(100, 60, '<g fill="#a8481f" stroke="#4b1c0a" stroke-width="3"><path d="M38 34 L26 56 M46 34 L46 57 M54 34 L68 56" fill="none" stroke-width="4"/><path d="M76 20 Q84 4 96 10" fill="none" stroke-width="4"/><ellipse cx="22" cy="28" rx="18" ry="14"/><ellipse cx="50" cy="28" rx="14" ry="9"/><circle cx="74" cy="26" r="14"/></g><circle cx="79" cy="24" r="4.500" fill="#1d1108"/><circle cx="80.500" cy="22.500" r="1.500" fill="#fff"/>'),
+  ant: svg(100, 60, ANT),
+  
+  find_queen: svg(100, 100, `<ellipse cx="24" cy="62" rx="24" ry="19" fill="#a8481f" stroke="#4b1c0a" stroke-width="3"/>${put(ANT, 4, 36)}<path d="M60 40 L56 14 L68 26 L77 8 L85 26 L97 16 L92 42Z" fill="#f2b93f" stroke="#4b2c14" stroke-width="4" stroke-linejoin="round"/>`),
+  find_leaf: svg(100, 100, `${put(ANT, 0, 42)}<path d="M76 54 C38 46 26 22 30 4 C64 0 92 18 76 54Z" fill="#58923a" stroke="#24501d" stroke-width="5" stroke-linejoin="round"/><path d="M74 50 Q58 26 38 12" fill="none" stroke="#cfe6a8" stroke-width="4" stroke-linecap="round"/>`),
+  find_digger: svg(100, 100, `<path d="M0 100 V84 Q26 78 50 84 T100 82 V100Z" fill="#8a5a34"/>${put(ANT, -4, 28)}<path d="M80 60 L92 50 L100 62 L95 76 L82 75Z" fill="#8a5a34" stroke="#4b2c14" stroke-width="4" stroke-linejoin="round"/>`),
+  find_guard: svg(100, 100, `<path d="M8 94 C4 46 38 34 94 38 C94 76 60 98 8 94Z" fill="#58923a" stroke="#24501d" stroke-width="5" stroke-linejoin="round"/><path d="M12 92 Q44 66 78 50" fill="none" stroke="#cfe6a8" stroke-width="4" stroke-linecap="round"/>${put(ANT, 32, 14, 0.58)}`),
+  find_wash: svg(100, 100, `${put(ANT, 2, 44, 0.94)}<g fill="#cfeef2" stroke="#4aa9cf" stroke-width="4"><circle cx="22" cy="46" r="13"/><circle cx="46" cy="38" r="16"/><circle cx="70" cy="46" r="12"/><circle cx="60" cy="16" r="8"/><circle cx="30" cy="16" r="6"/></g>`),
+  find_soldier: svg(100, 100, `<g fill="#a8481f" stroke="#4b1c0a" stroke-width="4"><path d="M28 62 L16 90 M38 62 L40 92 M46 62 L60 90" fill="none" stroke-width="5"/><ellipse cx="14" cy="56" rx="13" ry="11"/><ellipse cx="36" cy="54" rx="13" ry="10"/><path d="M50 26 Q66 10 84 24 Q94 40 86 60 Q68 74 52 60 Q42 42 50 26Z"/></g><path d="M80 58 Q100 56 98 78 Q90 70 78 70Z M66 68 Q72 88 90 84 Q80 78 78 68Z" fill="#4b1c0a"/><circle cx="76" cy="38" r="6" fill="#1d1108"/><circle cx="78" cy="36" r="2" fill="#fff"/>`),
+  album: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"><path d="M50 22 Q30 10 8 16 V82 Q30 76 50 88 Q70 76 92 82 V16 Q70 10 50 22Z" fill="#fff7e6"/><path d="M50 22 V88" fill="none"/></g><path d="M18 60 C18 42 30 32 42 32 C42 50 34 60 18 60Z" fill="#58923a"/><path d="M72 30 L77 42 L88 43 L79 51 L82 63 L72 56 L62 63 L65 51 L56 43 L67 42Z" fill="#f2b93f" stroke="#4b2c14" stroke-width="3" stroke-linejoin="round"/>'),
 };
+UI.find_garden = UI.garden;

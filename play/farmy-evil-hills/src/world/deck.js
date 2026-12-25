@@ -21,6 +21,7 @@ import { quadGeo, boxGeo, cylGeo, readyGeometry } from './kit.js';
 
 import { inwardYaw } from '../../../../web-engine/horror/facing.mjs';
 import { hallMouthAt, innerCorner } from '../../../../web-engine/horror/level.js';
+import { doorsInWall, wallPieces } from '../../../../web-engine/horror/doorWall.js';
 
 
 
@@ -175,6 +176,7 @@ export function buildDeck(scene, level, opts = {}) {
   const RUN_WALL_H = Math.max(WALL_H, level.height);
   const HALFW = W / 2;
   const SEG = 3.2;                 
+  const LINTEL = WALL_H - 0.3;     
 
   
   const doors = level.rooms.map((m) => ({ x: m.door.x, z: m.door.z, w: m.door.w }));
@@ -233,13 +235,17 @@ export function buildDeck(scene, level, opts = {}) {
       for (const sgn of [-1, 1]) {
         const wx = cx + px * HALFW * sgn;
         const wz = cz + pz * HALFW * sgn;
-        if (inDoor(wx, wz)) continue;              
         if (hallMouthAt(level, wx, wz, 0.3)) continue;   
         const bare = innerCorner(level.runs, i, k === 0, k === count - 1, px * sgn, pz * sgn);   
-        add(segLen, RUN_WALL_H, pick(bare ? bareWalls : walls, i * 9 + k, sgn > 0 ? 0.9 : 0.2), 2.2, (m) => {
+        const mat = pick(bare ? bareWalls : walls, i * 9 + k, sgn > 0 ? 0.9 : 0.2);
+        const lay2 = (u0, u1, y0) => add(u1 - u0, RUN_WALL_H - y0, mat, 2.2, (m) => {
+          const u = (u0 + u1) / 2;
           m.rotation.y = inwardYaw(px * sgn, pz * sgn);
-          m.position.set(wx, RUN_WALL_H / 2, wz);
+          m.position.set(run.x0 + dx * u + px * HALFW * sgn, (RUN_WALL_H + y0) / 2, run.z0 + dz * u + pz * HALFW * sgn);
         });
+        const open = doorsInWall(level, run, px * sgn, pz * sgn);   
+        for (const p of wallPieces(a, b, open)) lay2(p.a, p.b, 0);
+        for (const o of open) if (Math.min(b, o.b) - Math.max(a, o.a) > 0.02) lay2(Math.max(a, o.a), Math.min(b, o.b), LINTEL);
       }
     }
 
@@ -348,6 +354,10 @@ export function buildDeck(scene, level, opts = {}) {
         p2.rotation.y = m.side > 0 ? Math.PI / 2 : -Math.PI / 2;
       });
     }
+    add(m.door.w, WALL_H - LINTEL, tex, 2.6, (p2) => {
+      p2.position.set(near, (WALL_H + LINTEL) / 2, m.door.z);
+      p2.rotation.y = m.side > 0 ? Math.PI / 2 : -Math.PI / 2;
+    });
     if (kit) {
       
       

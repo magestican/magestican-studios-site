@@ -8,7 +8,7 @@ import { along, besideHole, buildHome, linkTo, onFloor, openPlaces, queenAt, WAL
 import { BUSH, DIG, LEAFCUTTER, LEAVES, LEAVES_PER_COLUMN, WASTE_ROOM_AT } from './species.js';
 import { clamp, emit, overFloor, rand, sendTo, stroll, TAU } from './moves.js';
 import { atFace, bite, digAway, digNext, followFace, hire, planDig } from './digging.js';
-import { acting, answer, arrived, busyAtHome, calmDown, dump, knock, layDown, meet, runDown } from './social.js';
+import { acting, answer, arrived, busyAtHome, calmDown, dump, knock, layDown, meet, runDown, inTheWay } from './social.js';
 import { aGarden, doorRooms, FIRST, gardenRooms, gardensBy, spotIn, wasteRooms } from './places.js';
 import { dismount, errand, FOOT, grown, herLeaf, inArena, leafHeight, outOfDoors, paceOf, roomInCrew, scentMap } from './ground.js';
 import { lookRound, overlap, SPACE } from './steer.js';
@@ -334,7 +334,8 @@ function decide(c, a) {
     const id = elsewhere(c, a);
     if (id && id !== a.room) return sendTo(c, a, id);
   }
-  const p = spotIn(c, room);
+  let p = spotIn(c, room);
+  for (let i = 0; i < 4 && inTheWay(c, a, p.x, p.z); i++) p = spotIn(c, room);
   stroll(a, p.x, p.z, (3 + rand(c) * 7) * a.who.patience);
 }
 

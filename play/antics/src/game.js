@@ -9,8 +9,11 @@ import { aside, closeShot, joinedView, joinShot, moundOf, moveView, pickNearest,
 import { paintLeaf, UI } from './view/standins.js';
 import { Tank } from './view/tank.js';
 import { loadModels } from './view/models.js';
-import { createTeacher, look, more, taughtList, tell } from './teacher.js';
+import { cheer, createTeacher, LINES, look, more, taughtList, tell } from './teacher.js';
 import { spotOf, Twig } from './view/drTwig.js';
+import { atWork, help } from './sim/help.js';
+import { buzzing, createPlay, flyAt, foundList, IDS, leads, queenSpot, shoo, spoken, tapped, think, want, rights } from './play.js';
+import { Flies } from './view/flies.js';
 import { boxOnStage, flight, toStage } from './view/stage.js';
 
 const $ = (id) => document.getElementById(id), canvas = $('tank');
@@ -21,18 +24,19 @@ const q = cheats(location.search);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const store = (() => { try { return window.localStorage; } catch { return { getItem: () => null, setItem() {} }; } })();
 
-const opened = q.any ? { colony: cheatColony(q), fresh: false, given: 1, news: null } : reopen(store, Date.now(), (Date.now() % 1e6) + 1);
+const opened = q.any ? { colony: cheatColony(q), fresh: false, given: 1, found: [], news: null } : reopen(store, Date.now(), (Date.now() % 1e6) + 1);
 const colony = opened.colony;
 const FRONT = { x: 0, y: 0, zoom: 1, yaw: 0, tilt: 0.2 };
 const FAR = 13;
-const DEEP = new Set(['ride', 'watch', 'join', 'pause']); 
+const DEEP = new Set(['ride', 'watch', 'join', 'pause', 'album']); 
 const g = {
   mode: opened.given === 0 ? 'title' : 'home', 
   given: opened.given, dish: dishFor(opened.given), care: {}, ride: 0,
-  view: { ...FRONT }, spin: 0, slide: 0, drag: null, fingers: new Map(), shot: 0, quiet: 0, turned: 0, from: 0, line: null, ringed: 0,
+  view: { ...FRONT }, spin: 0, slide: 0, drag: null, fingers: new Map(), shot: 0, quiet: 0, turned: 0, from: 0, line: null, ringed: 0, helped: false, helpedOn: 0, beat: 0, nearAt: -1e9, touched: 0, wanted: 0, missed: 9,
 };
 await loadModels();
 const tank = new Tank(canvas, { still: still.matches });
+const play = createPlay({ found: opened.found }), flies = new Flies(tank.scene); 
 const sound = pageSound({ read: () => readMuted('antics.muted'), write: (m) => writeMuted('antics.muted', m) });
 const teacher = createTeacher({ taught: opened.taught }), twig = new Twig($('twig'), $('say'), boxOf);
 
@@ -79,6 +83,7 @@ function setMode(mode, push = true) {
   tank.places.show(mode === 'join' ? openPlaces(colony.modules) : null);
   if (mode === 'watch') { g.shot = 0; g.quiet = 0; }
   document.body.dataset.mode = mode;
+  if (mode === 'album') { drawBook(); $('shut').focus({ preventScroll: true }); } else if (was === 'album') $('album').focus({ preventScroll: true });
   if (mode === 'pause') $('go').focus({ preventScroll: true }); else if (was === 'pause') $('menu').focus({ preventScroll: true });
   awake(mode === 'watch');
 }
@@ -169,7 +174,7 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', (e) => {
   if (g.mode === 'title') return;
   canvas.setPointerCapture(e.pointerId);
-  g.spin = 0;
+  g.spin = 0; g.touched = performance.now();
   const { x, y } = finger(e);
   g.fingers.set(e.pointerId, { x, y, x0: x, y0: y, move: e.button === 2 || e.shiftKey, t: performance.now() });
   g.pinched = g.fingers.size > 1;
@@ -212,13 +217,82 @@ function zoomBy(k, px, py) {
 function touchTank(x, y) {
   if (g.mode === 'watch') { sound.press('back'); leave(); return; }
   if (g.mode === 'join') { joinAt(x, y); return; }
+  const buzz = pickNearest(flies.onScreen(play, tank, still.matches), x, y, 34);
+  if (buzz) { shooOff(buzz.id); return; }
+  if (foundAt(x, y)) return;
   const at = tank.under(x, y), was = g.tapped, now = performance.now();
+  if (now - g.nearAt < 450) return; 
+  if (play.ask?.spoken && g.mode === 'home' && g.view.zoom < 1.6 && at) { sound.press('tap'); g.nearAt = now; g.tapped = null; fly(at.x, at.y, NEAR); return; } 
   g.tapped = { t: now, x, y };
   if (was && now - was.t < 330 && Math.hypot(x - was.x, y - was.y) < 40 && at && g.mode === 'home') { fly(at.x, at.y, g.view.zoom > 2 ? 1 : 3); return; }
+  const her = g.mode === 'ride' && colony.ants.find((o) => o.id === g.ride), spot = her && tank.find(her.id), p = spot && tank.onScreen(spot.x, spot.y, spot.z);
+  if (p && (Math.hypot(p.x - x, p.y - y) < 60 || Math.hypot(innerWidth / 2 - x, innerHeight / 2 - y) < 60)) { helpHer(her, spot); return; }
   const hit = pickNearest(tank.antsOnScreen(colony), x, y, 22);
   if (hit) { rideWith(hit.id); return; }
   if (at) { sound.play('knock'); tap(colony, at.zone, at.x, at.y); tank.ring(at.x, at.y); }
 }
+
+
+const clock = () => performance.now() / 1000;
+
+function foundAt(x, y) {
+  if (!play.ask) return false;
+  const near = tank.antsOnScreen(colony).map((a) => ({ id: a.id, d: a.z > 0 ? Math.hypot(a.x - x, a.y - y) : Infinity })).filter((a) => a.d < 34).sort((a, b) => a.d - b.d).map((a) => a.id);
+  const s = queenSpot(colony), q1 = tank.onScreen(s.x, s.y, s.z), q2 = tank.onScreen(s.x, s.y + s.size, s.z), at = tank.under(x, y);
+  const room = at && colony.rooms.find((id) => { const r = colony.home.room(id); return Math.abs(at.x - r.x) < r.hw && at.y > r.y - 0.5 && at.y < r.y + r.h; });
+  const got = tapped(play, colony, { ants: near, queen: q1.z > 0 && Math.hypot(q1.x - x, q1.y - y) < Math.max(34, Math.abs(q2.y - q1.y)), room });
+  if (!got) return false;
+  sound.play('hatch');
+  g.line = cheer(teacher, clock(), got.id === 'garden' ? 'foundIt' : 'foundHer', scene(), () => got.at); g.ringed = 0;
+  prize(got.id, x, y); remember();
+  return true;
+}
+const NEAR = 2.4; 
+
+
+function comeNear() {
+  if (!play.ask?.now || !play.ask.spoken || play.ask.shown || g.mode !== 'home' || g.fingers.size || g.drag || g.touched > g.wanted) return;
+  const all = rights(play, colony), near = !all[0]?.ant || g.view.zoom > 1.6;
+  if (!all.length) return;
+  if (near && all.some(sees)) { g.missed = 0; return; }
+  if (++g.missed < 3) return; 
+  g.missed = 0;
+  const x = middle(), at = all.map(spot).filter(Boolean).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+  if (at) fly(at.x + (colony.delivered % 2 ? 1.2 : -1.2), at.y, Math.max(NEAR, g.view.zoom));
+}
+
+function prize(id, x, y) {
+  const el = $('prize'), b = boxOf($('album')), X = Math.max(60, Math.min(innerWidth - 60, x)), Y = Math.max(70, Math.min(innerHeight - 190, y));
+  const to = b.width ? { x: b.x + b.width / 2, y: b.y + b.height / 2 } : { x: X, y: Y }, at = (p, k) => `translate(${p.x}px, ${p.y}px) scale(${k})`, here = { x: X, y: Y };
+  el.style.setProperty('--icon', `var(--ui-find_${id})`);
+  el.animate(still.matches ? [{ transform: at(here, 1), opacity: 1 }, { transform: at(here, 1), opacity: 1, offset: 0.9 }, { transform: at(here, 1), opacity: 0 }]
+    : [{ transform: at(here, 0.3), opacity: 0 }, { transform: at(here, 1.15), opacity: 1, offset: 0.14 }, { transform: at(here, 1), opacity: 1, offset: 0.62 }, { transform: at(to, 0.5), opacity: 1, offset: 0.96 }, { transform: at(to, 0.5), opacity: 0 }], { duration: 2400, easing: 'ease-in-out' });
+  setTimeout(() => { const a = $('album'); a.classList.remove('new'); void a.offsetWidth; a.classList.add('new'); }, 2300);
+}
+function helpHer(a, at) {
+  const what = help(colony, a), cue = { cut: 'snip', bite: 'crumb', act: 'greet' }[what];
+  g.helped = true; g.helpedOn = a.id;
+  sound.press('tap'); if (cue) sound.play(cue);
+  tank.hop(a.id); tank.ring(at.x, at.y, at.z, at.size * 0.7);
+}
+function shooOff(id) {
+  const f = play.flies.all.find((o) => o.id === id), p = flyAt(play, f, still.matches), left = shoo(play, id);
+  sound.press('tap'); sound.play('brush'); tank.ring(p.x, p.y, p.z, 1.6);
+  if (left === 'all') { g.line = cheer(teacher, clock(), 'shooed', scene()); sound.play('delivered'); }
+}
+function drawBook() {
+  $('sheet').replaceChildren(...IDS.map((id) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = `tag sticker${play.found.has(id) ? ' got' : ''}`; b.style.setProperty('--icon', `var(--ui-find_${id})`);
+    b.setAttribute('aria-label', LINES[`find${id[0].toUpperCase()}${id.slice(1)}`].text);
+    b.onclick = () => { if (want(play, colony, id)) { g.wanted = performance.now(); g.missed = 9; sound.press('start'); leave(); return; } sound.press('tap'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); }; 
+    return b;
+  }), $('shut'));
+}
+$('album').onclick = () => { sound.press('tap'); setMode('album'); };
+$('shut').onclick = () => { sound.press('back'); leave(); };
+$('book').onclick = (e) => { if (e.target === $('book')) $('shut').click(); }; 
+
 
 function joinAt(x, y) {
   const spots = openPlaces(colony.modules).map(([c, r]) => ({ c, r, ...tank.onScreen(c * MODULE.w, -(r + 0.5) * MODULE.h) }));
@@ -284,7 +358,7 @@ function watchShot(t) {
 
 
 const hourNow = () => { if (q.hour !== null) return q.hour; const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
-function remember() { if (!q.any) keep(store, colony, { given: g.given, taught: taughtList(teacher) }, Date.now()); }
+function remember() { if (!q.any) keep(store, colony, { given: g.given, taught: taughtList(teacher), found: foundList(play) }, Date.now()); }
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   sound.hidden(document.hidden);
@@ -306,15 +380,16 @@ function frame(ms) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (ms - last) / 1000 || 0.016), t = ms / 1000;
   last = ms;
-  if (g.mode === 'pause') { talk(t, dt); tank.aim(shot(t), dt, 4.2); tank.draw(); g.frames++; return; } 
+  if (g.mode === 'pause' || g.mode === 'album') { talk(t, dt); tank.aim(shot(t), dt, 4.2); tank.draw(); g.frames++; return; } 
   owed = Math.min(owed + dt * q.speed, 1.5);
   while (owed >= STEP) { tank.before(colony); step(colony); owed -= STEP; }
   for (const e of takeEvents(colony)) react(e);
-  tank.sync(colony, owed / STEP, dt);
+  think(play, colony, dt, { mode: g.mode, down: g.fingers.size > 0 || !!g.drag, sees: overAnt, shows: sees });
+  tank.sync(colony, owed / STEP, dt); flies.draw(play, tank, dt, still.matches);
   if (g.mode === 'watch') g.shot += dt;
   if (g.spin && !g.fingers.size) { g.view = { ...g.view, yaw: g.view.yaw + g.spin * dt }; g.spin *= Math.exp(-dt * 3); if (Math.abs(g.spin) < 0.02) g.spin = 0; }
   tank.aim(shot(t), dt, g.mode === 'ride' ? 3.2 : g.mode === 'watch' ? 0.7 : g.fingers.size ? 14 : 4.2);
-  if (Math.floor(t) !== shown.sec) { shown.sec = Math.floor(t); tank.daylight(hourNow()); air(); }
+  if (Math.floor(t) !== shown.sec) { shown.sec = Math.floor(t); tank.daylight(hourNow()); air(); comeNear(); }
   controls();
   talk(t, dt);
   tank.draw();
@@ -331,16 +406,21 @@ function react(e) {
 
 
 
-const spot = (found) => (found?.ant ? tank.find(found.ant) : spotOf(colony, found));
+const spot = (found) => (found?.ant ? tank.find(found.ant) : found?.queen ? queenSpot(colony) : found?.flies ? swarmSpot() : spotOf(colony, found));
+
+const overAnt = (a) => [-4, 5.5].every((d) => { const p = tank.onScreen(a.x + d, 4, a.y); return p.z > 0 && p.x > 14 && p.x < innerWidth - 14 && p.y > 76 && p.y < innerHeight - inset.bottom; }); 
+const swarmSpot = () => { const f = buzzing(play)[0]; return f ? { ...flyAt(play, f, still.matches), size: 2.2 } : null; };
 
 function sees(found) {
   const at = spot(found), p = at && tank.onScreen(at.x, at.y, at.z);
   return !!p && p.z > 0 && p.x > inset.left + 4 && p.x < innerWidth - inset.right - 4 && p.y > 60 && p.y < innerHeight - inset.bottom;
 }
-const scene = () => ({ colony, mode: g.mode, ride: g.ride, given: g.given, care: g.care, zoom: g.view.zoom, turned: g.turned > 0.5, down: g.fingers.size > 0 || !!g.drag, sees });
+const scene = () => ({ colony, mode: g.mode, ride: g.ride, given: g.given, care: g.care, zoom: g.view.zoom, turned: g.turned > 0.5, down: g.fingers.size > 0 || !!g.drag, sees,
+  ask: play.ask && { ...play.ask, find: () => leads(play, colony) }, flies: buzzing(play).length, helped: g.helped, helpable: atWork(colony.ants.find((o) => o.id === g.ride) ?? {}) });
 const controlOf = (name) => (name === 'dish' ? $('dish').querySelector('.leaf') : $(name));
 function talk(t, dt) {
   const line = g.line = look(teacher, t, scene()), found = line?.find(), at = spot(found);
+  if (line?.seek) spoken(play);
   let to = null;
   if (at) to = tank.onScreen(at.x, at.y, at.z);
   else if (found?.control) { const b = boxOf(controlOf(found.control)); if (b.width) to = { x: b.x + b.width / 2, y: b.y + b.height / 2, z: 1 }; }
@@ -348,11 +428,14 @@ function talk(t, dt) {
   const asked = found?.control ?? ''; 
   if (shown.asked !== asked) { shown.asked = asked; for (const k of ['mist', 'brush', 'module']) $(k).classList.toggle('asked', k === asked); }
   if (!line) g.ringed = 0; else if (at && g.mode === 'home' && t > g.ringed) { g.ringed = t + 2.6; tank.ring(at.x, at.y, at.z, at.size); } 
+  const her = g.mode === 'ride' && g.helpedOn !== g.ride && t > g.beat && colony.ants.find((o) => o.id === g.ride), work = her && atWork(her) && tank.find(her.id);
+  if (work) { g.beat = t + 1.8; tank.ring(work.x, work.y, work.z, work.size); } 
 }
 $('twig').onclick = () => { sound.press('tap'); more(teacher, performance.now() / 1000, scene()); g.ringed = 0; };
 $('say').onclick = () => { 
   const found = g.line?.find(), at = spot(found);
   sound.press('tap');
+  if (g.line?.seek && play.ask) { play.ask.shown = true; g.ringed = 0; const way = spot(leads(play, colony)); if (way) fly(way.x, way.y, Math.max(3, g.view.zoom)); return; }
   if (found?.control) { const b = controlOf(found.control); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); b.addEventListener('animationend', () => b.classList.remove('no'), { once: true }); return; }
   if (g.mode !== 'home') return;
   if (found?.ant) rideWith(found.ant); else if (at) fly(at.x, at.y, 3);
@@ -393,4 +476,4 @@ if (q.tank) setMode('watch');
   }, 250);
 }
 requestAnimationFrame(frame);
-globalThis.__antics = { colony, tank, g, q, sound }; 
+globalThis.__antics = { colony, tank, g, q, sound, play }; 

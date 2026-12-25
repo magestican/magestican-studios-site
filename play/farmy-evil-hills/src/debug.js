@@ -55,7 +55,7 @@ import { suspenseDebug, suspenseJump } from './world/suspenseRuntime.js';
 import * as THREE from 'three';
 import { FLASH_MATS } from './world/textures.js';
 import { ps1Vertex, FRAGMENT, KEY_DIR, FILL_DIR } from '../../../web-engine/ps1/ps1Shader.mjs';
-import { PS1_SNAP } from '../../shared/ps1Render/ps1Material.js';
+import { SNAP_GRID } from './render/snapGrid.js';
 
 
 
@@ -249,7 +249,7 @@ export function createDebug(ctx) {
     if (flatSrc === src) throw new Error('xanderSkinSample: could not find the vShade line in ps1Vertex - the shader changed');
     const mk = () => new THREE.ShaderMaterial({
       uniforms: {
-        uRes: { value: new THREE.Vector2(PS1_SNAP.x, PS1_SNAP.y) },
+        uRes: { value: SNAP_GRID },
         uKey: { value: new THREE.Vector3(...KEY_DIR) },
         uFill: { value: new THREE.Vector3(...FILL_DIR) },
         uAlpha: { value: 1 }, uMap: { value: null },

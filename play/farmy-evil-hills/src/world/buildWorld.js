@@ -40,6 +40,8 @@ import { kitFor, buildProp, buildPillar, buildBoulder, buildCable, hangCable, bo
 import { recordsShelf, firstAidCase, boltCrate, workBench } from './restKit.js';
 import { buildLook } from './look.js';
 import { holeFixture } from './holeLight.js';
+import { goodsFixture, goodsGlint, goodsLantern } from './goodsLight.js';
+import { roomGoods } from '../../../../web-engine/horror/roomGoods.js';
 import { ductMouthGeometry } from './ductMouth.js';
 import { SWAYERS, hangFade, makeSwing, hangersAlong } from '../../../../web-engine/horror/sway.js';
 import { buildDrift, driftSources } from './drift.js';
@@ -94,6 +96,7 @@ export function buildWorld(ctx, seed) {
   ctx.wires = [];
   ctx.lockers = [];
   ctx.pickups = [];
+  ctx.goodsLamps = [];
 
   
   
@@ -314,15 +317,23 @@ export function buildWorld(ctx, seed) {
   
   
   
+  
   ctx.pickups = [];
-  for (const m of ctx.deck.rooms) {
-    if (m.contents !== 'item') continue;
-    const cx = (m.x0 + m.x1) / 2; const cz = (m.z0 + m.z1) / 2;
-    const ammo = hash2(cx, cz) > 0.45;
-    const box = ammo ? boltCrate(ctx.kit, ctx.mat) : firstAidCase(ctx.kit, ctx.mat);
-    box.position.set(cx, 0.15, cz);
-    ctx.deckGroup.add(box);
-    ctx.pickups.push({ mesh: box, x: cx, z: cz, ammo, taken: false, ...crateFade(cx, cz, 0.3) });
+  ctx.goodsLamps = [];
+  for (const { room, goods, lamp } of roomGoods(ctx.deck, hash2)) {
+    for (const { x, z, ammo, n } of goods) {
+      const box = ammo ? boltCrate(ctx.kit, ctx.mat) : firstAidCase(ctx.kit, ctx.mat);
+      const glint = goodsGlint(sparkSprite());
+      box.add(glint);
+      box.position.set(x, 0.15, z);
+      ctx.deckGroup.add(box);
+      
+      ctx.pickups.push({ mesh: box, x, z, ammo, n, room, glint, keep: goods.length > 1 ? 0.45 : 0.9, taken: false, ...crateFade(x, z, 0.3) });
+    }
+    const lantern = goodsLantern(ctx.kit, lamp, ctx.kit.arch.lights.kind, sparkSprite());
+    ctx.deckGroup.add(lantern);
+    ctx.goodsLamps.push({ room, lantern, k: 1 });
+    extraFixtures.push(goodsFixture(lamp, room, ctx.kit.arch.lights.kind));
   }
 
   
@@ -493,7 +504,7 @@ export function buildWorld(ctx, seed) {
     const keep = [];
     if (ctx.library) keep.push({ x: ctx.library.x, z: ctx.library.z, r: 1.2 });
     if (ctx.workbench) keep.push({ x: ctx.workbench.x, z: ctx.workbench.z, r: 1.0 });
-    for (const q of ctx.pickups) keep.push({ x: q.x, z: q.z, r: 0.9 });
+    for (const q of ctx.pickups) keep.push({ x: q.x, z: q.z, r: q.keep ?? 0.9 });
     for (const room of ctx.dressing.rooms) {
       for (const p of room.props) {
         if (keep.some((k) => Math.hypot(k.x - p.x, k.z - p.z) < k.r + (p.r || 0.3))) continue;

@@ -154,14 +154,17 @@ function restBase(home, lens) {
   return { whole, dist, tall, x: within(home.x0, home.x1, 0, w, 2), y: tall <= h + 2 ? (HEADROOM + home.bottom - FOOT) / 2 : HEADROOM - h / 2 };
 }
 
+const BELOW = 2;
+const lowest = (home, lens, dist) => { const foot = home.bottom - FOOT; return Math.max(home.bottom + 2, Math.min((HEADROOM + foot) / 2, foot - BELOW + freeH(lens) / scaleAt(lens, dist) / 2)); };
+
 export function restShot(home, lens, view) {
   const b = restBase(home, lens), dist = clamp(b.dist / view.zoom, 13, b.whole * 1.15);
-  return aside(lens, { x: clamp(b.x + view.x, home.x0 + 2, home.x1 - 2), y: clamp(b.y + view.y, home.bottom + 2, 6) - lift(lens, dist), z: 0, yaw: view.yaw, tilt: clamp(view.tilt, 0, TILT_MAX), dist });
+  return aside(lens, { x: clamp(b.x + view.x, home.x0 + 2, home.x1 - 2), y: clamp(b.y + view.y, lowest(home, lens, dist), 6) - lift(lens, dist), z: 0, yaw: view.yaw, tilt: clamp(view.tilt, 0, TILT_MAX), dist });
 }
 
 export function tidyView(home, lens, v) {
   const b = restBase(home, lens), zoom = clamp(v.zoom, b.dist / (b.whole * 1.15), b.dist / 13);
-  return { ...v, zoom, tilt: clamp(v.tilt, 0, TILT_MAX), x: clamp(v.x, home.x0 + 2 - b.x, home.x1 - 2 - b.x), y: clamp(v.y, home.bottom + 2 - b.y, 6 - b.y) };
+  return { ...v, zoom, tilt: clamp(v.tilt, 0, TILT_MAX), x: clamp(v.x, home.x0 + 2 - b.x, home.x1 - 2 - b.x), y: clamp(v.y, lowest(home, lens, b.dist / zoom) - b.y, 6 - b.y) };
 }
 
 export function turnView(home, lens, v, dx, dy) {
@@ -223,6 +226,8 @@ export function bothShot(shot, a, sizeA, b, sizeB, lens) {
   const wide = Math.abs((b.p[0] - a.p[0]) * Math.cos(shot.yaw) - (b.p[2] - a.p[2]) * Math.sin(shot.yaw)) + 1.5 * (sizeA + sizeB);
   return { ...shot, x: mid[0], y: mid[1] + 0.55 * big, z: mid[2], dist: Math.max(shot.dist, (wide * lens.h) / lens.w / (2 * T) + 1.5, (wide * 0.8) / (2 * T)) };
 }
+
+export const nearBig = (p, q) => clamp((5 - Math.hypot(p[0] - q[0], (p[1] - q[1]) * 2, (p[2] - q[2]) * 0.5)) / 1.6, 0, 1);
 
 
 

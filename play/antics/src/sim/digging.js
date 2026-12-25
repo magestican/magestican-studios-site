@@ -119,6 +119,14 @@ export function bite(c, a, dt, ok) {
 }
 
 
+export function workOnFace(c, a, seconds) {
+  const s = Math.min(seconds, a.wait - 0.05);
+  if (s <= 0 || !followFace(c, a)) return;
+  workOn(c, s / (DIG.bite * crumbs(c)));
+  a.wait -= s;
+}
+
+
 export function atHeap(c, a, dt, speed) {
   const m = c.home.mouths.reduce((p, q) => (Math.abs(q.x - a.x) < Math.abs(p.x - a.x) ? q : p));
   if (a.state === 'heap') {

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "acf2a69c-20261225T015238Z",
+ "buildId": "6031035b-20261225T053558Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -100,7 +100,7 @@
    "ageNote": "Frequent and intense horror themes: body horror, dread, jump scares and sustained tension. This is the game the pack is rated for.",
    "order": 2,
    "addedAt": "2026-08-31",
-   "bytes": 14124858
+   "bytes": 14133529
   },
   {
    "id": "farmykart",
@@ -1255,7 +1255,40 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-12-25",
-   "bytes": 13524120
+   "bytes": 13554620
+  },
+  {
+   "id": "mages-story",
+   "statsId": "mages-story",
+   "title": "Mages Story",
+   "tagline": "Climb the Serpent Tower and free the creatures of light, one door at a time.",
+   "description": "A tower climbing fantasy game that runs in your browser. A sleepless traveller with a great key opens eleven doors, and behind each one waits a creature made of small lights. Read what it is about to do, get out of the way and swing. It is still being made, and it has no sound yet.",
+   "dir": "play/mages-story",
+   "path": "play/mages-story/index.html",
+   "query": "",
+   "webUrl": "https://magesticanstudios.com/mages-story.html",
+   "orientation": "any",
+   "players": "1",
+   "online": false,
+   "offline": false,
+   "cover": "assets/covers/mages-story-16x9.webp",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "shots": [
+    "assets/shots/mages-story/0.webp",
+    "assets/shots/mages-story/1.webp",
+    "assets/shots/mages-story/2.webp"
+   ],
+   "accent": "#17b8b8",
+   "glyph": "mages-story",
+   "pack": "mature",
+   "age": 10,
+   "ageNote": null,
+   "order": 41,
+   "addedAt": "2026-12-25",
+   "bytes": 14335013
   },
   {
    "id": "farmy-five",
@@ -1285,7 +1318,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 42,
+   "order": 43,
    "addedAt": "2026-09-21",
    "bytes": 8613
   },
@@ -1317,7 +1350,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 43,
+   "order": 44,
    "addedAt": "2026-09-21",
    "bytes": 8397
   },
@@ -1349,7 +1382,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 44,
+   "order": 45,
    "addedAt": "2026-09-21",
    "bytes": 8628
   },
@@ -1381,7 +1414,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 45,
+   "order": 46,
    "addedAt": "2026-09-21",
    "bytes": 8585
   }

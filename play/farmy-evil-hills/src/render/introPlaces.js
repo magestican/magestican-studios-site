@@ -41,7 +41,17 @@ bool rim(sampler2D depth, vec2 uv, float d) {
   return d - near > 0.12 + d * 0.03 + min(d * d * 0.006, 8.0);
 }
 vec2 spot(vec4 p) { return clamp(p.xy / max(p.w, 0.001) * 0.5 + 0.5, 0.004, 0.996); }
+// THE GROUND AT THE LENS'S OWN FEET LIES OUTSIDE THE PAINTING. [LL-197] On a tall phone the camera starts behind the painter and
+// sees nearer ground than they did; the last row of paint was drawn out into stripes there. The last strip is folded back
+// and forth instead: ground stays ground, and there is no seam where it begins.
+float fold(float x) {
+  float past = max(-x, x - 1.0); if (past <= 0.0) return x;
+  float in_ = 0.12 - abs(mod(past, 0.24) - 0.12);
+  return x < 0.0 ? in_ : 1.0 - in_;
+}
 vec3 painted() {
+  vec2 raw = vPlate.xy / max(vPlate.w, 0.001) * 0.5 + 0.5;
+  if (uOcc > 0.5 && uOcc < 1.5 && vPlate.w > 0.0 && (raw.y < 0.0 || raw.x < 0.0 || raw.x > 1.0)) return texture2D(uPaint, clamp(vec2(fold(raw.x), fold(raw.y)), 0.004, 0.996)).rgb;
   vec2 uv = spot(vPlate); float d = vPlate.w; float gap = d - at(uDepth, uv);
   if (uOcc < 0.5 || !(other(gap, d) || rim(uDepth, uv, d))) return texture2D(uPaint, uv).rgb;
   // Another shot's painter stood elsewhere and may have seen it.
@@ -136,10 +146,12 @@ void main() { gl_Position = uPlate * uRest * vec4(aRest, 1.0); }`,
     return m;
   };
   const v = new THREE.Vector3();
-  const rest = (mesh, matrix) => {
-    const p = mesh.geometry.attributes.position; const a = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i += 1) {
-      v.fromBufferAttribute(p, i);
+  
+  const rest = (mesh, matrix, was) => {
+    const n = mesh.geometry.attributes.position.count; const p = (was || mesh.geometry).attributes.position; const a = new Float32Array(n * 3);
+    if (p.count > n) throw new Error('the painted shape has more corners than the mesh that carries it');
+    for (let i = 0; i < n; i += 1) {
+      v.fromBufferAttribute(p, Math.min(i, p.count - 1));   
       if (matrix) v.applyMatrix4(matrix);
       v.toArray(a, i * 3);
     }
@@ -168,7 +180,7 @@ void main() { gl_Position = uPlate * uRest * vec4(aRest, 1.0); }`,
         rest(o, o.matrixWorld); o.material = m; o.userData.painted = true; list.push({ mesh: o, dm, late: isLate });
       } else if (o.isMesh && o.visible && !o.material.transparent && !unpainted.includes(o) && !bodies.some((b) => b.mesh === o)) {
         
-        rest(o, o.matrixWorld); list.push({ mesh: o, dm, late: isLate });
+        rest(o, o.matrixWorld, o.userData.wasPainted); list.push({ mesh: o, dm, late: isLate });
       }
       o.children.forEach((c) => visit(c, isLate));
     };

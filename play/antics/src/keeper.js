@@ -42,9 +42,9 @@ export function reopen(storage, now, seed) {
   let d = null;
   try { d = JSON.parse(storage.getItem(SAVE_KEY)); } catch {  }
   const colony = d && load(d.colony);
-  if (!colony) return { colony: createColony(seed), fresh: true, given: 0, taught: [], news: null };
+  if (!colony) return { colony: createColony(seed), fresh: true, given: 0, taught: [], found: [], news: null };
   const away = Math.max(0, (now - d.at) / 1000 || 0);
-  return { colony, fresh: false, given: d.given || 0, taught: Array.isArray(d.taught) ? d.taught : [], news: away > 60 ? catchUp(colony, away) : null };
+  return { colony, fresh: false, given: d.given || 0, taught: Array.isArray(d.taught) ? d.taught : [], found: Array.isArray(d.found) ? d.found : [], news: away > 60 ? catchUp(colony, away) : null };
 }
 
 

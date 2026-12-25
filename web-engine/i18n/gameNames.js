@@ -119,6 +119,8 @@ export const GAME_NAMES = Object.freeze({
   
   
   antics: { en: 'Antics', es: 'Antics: Colonia de Hormigas', pt: 'Antics: Colônia de Formigas', tl: 'Antics: Ant Colony', ja: 'Antics アリの巣観察', ko: 'Antics 개미 키우기', id: 'Antics: Koloni Semut', vi: 'Antics: Nuôi Kiến' },
+  
+  'mages-story': { en: 'Mages Story', es: 'Mages Story: Juego de Fantasía', pt: 'Mages Story: Jogo de Fantasia', tl: 'Mages Story: Larong Pantasya', ja: 'Mages Story 塔登りファンタジーゲーム', ko: 'Mages Story 탑 오르기 판타지 게임', id: 'Mages Story: Game Fantasi', vi: 'Mages Story: Trò chơi giả tưởng' },
   emberrise: { en: 'Emberrise', es: 'Emberrise: Juego de plataformas', pt: 'Emberrise: Jogo de plataforma', tl: 'Emberrise: Laro ng Pag-akyat', ja: 'Emberrise 登りアクションゲーム', ko: 'Emberrise 오르기 플랫폼 게임', id: 'Emberrise: Game Platformer Memanjat', vi: 'Emberrise: Trò chơi leo tháp' },
   glassbreak: { en: 'Emberpane', es: 'Emberpane: Rompe ladrillos', pt: 'Emberpane: Quebra-tijolos', tl: 'Emberpane: Laro ng Pagbasag ng Laryo', ja: 'Emberpane ブロック崩し', ko: 'Emberpane 벽돌깨기', id: 'Emberpane: Game Pemecah Bata', vi: 'Emberpane: Trò chơi phá gạch' },
   'tiny-throttle': { en: 'Tiny Throttle', es: 'Tiny Throttle: Carreras de coches RC', pt: 'Tiny Throttle: Corrida de carrinhos RC', tl: 'Tiny Throttle: Karera ng RC na Kotse', ja: 'Tiny Throttle ラジコンレース', ko: 'Tiny Throttle RC카 레이싱', id: 'Tiny Throttle: Balap Mobil RC', vi: 'Tiny Throttle: Đua xe điều khiển' },
