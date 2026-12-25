@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Magestican Studios">
+  <meta property="og:title" content="Mages Story">
+  <meta property="og:url" content="https://magesticanstudios.com/play/mages-story/">
+  <meta property="og:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <meta property="og:image:alt" content="Mages Story">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mages Story">
+  <meta name="twitter:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <style data-immersive-shell>
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable=""], [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  </style>
+  <script data-immersive-shell>
+  (function () {
+    var stop = function (e) { e.preventDefault(); };
+    // iOS pinch: Safari ignores user-scalable=no, so cancel its gesture events.
+    document.addEventListener('gesturestart', stop, { passive: false });
+    document.addEventListener('gesturechange', stop, { passive: false });
+    document.addEventListener('gestureend', stop, { passive: false });
+    // Two fingers moving = a pinch; cancelling the default stops the zoom, the game still gets the touches.
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    // Ctrl + wheel / trackpad pinch on a desktop browser.
+    window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    var editable = function (t) {
+      return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+    };
+    document.addEventListener('selectstart', function (e) { if (!editable(e.target)) e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) { if (!editable(e.target)) e.preventDefault(); }, { passive: false });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });
+  })();
+  </script>
+  <meta name="robots" content="noindex">
+<meta charset="utf-8">
+<title>Mages Story</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preload" href="assets/fell.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Cinzel;src:url(assets/cinzel.woff2) format('woff2');font-display:block}
+@font-face{font-family:Fell;src:url(assets/fell.woff2) format('woff2');font-display:block}
+html,body{margin:0;height:100%;background:#070b18;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;font-family:Fell,Georgia,serif;color:#f3ead2;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas,#stage{position:absolute;inset:0;width:100%;height:100%}
+#stage{overflow:hidden}
+.view{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
+.view.off{opacity:0}
+.view *{margin:0;font-weight:400}
+.w{position:absolute;width:max-content;text-align:center;text-wrap:balance;text-shadow:0 0 3px #050a18,0 0 7px #050a18,0 0 14px #050a18cc,0 0 22px #050a1899}
+.w.on{color:#ffe9b0}
+h1,h2,.h{font-kerning:none;position:absolute;font-family:Cinzel,serif;line-height:1;white-space:nowrap;-webkit-background-clip:text;background-clip:text;color:transparent}
+button{position:absolute;background:none;border:0;padding:0;font:inherit;color:inherit;pointer-events:auto;cursor:pointer;outline:none;touch-action:none}
+button:focus-visible::after{content:'';position:absolute;left:12%;right:12%;bottom:-3px;height:2px;border-radius:2px;background:radial-gradient(closest-side,#ffe9b0,#ffd06000)}
+#say{position:absolute;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .3s;pointer-events:none}
+#say.on{opacity:1}
+#boot{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;box-sizing:border-box;text-align:center;text-wrap:balance;font-size:22px;line-height:1.3;transition:opacity .5s;pointer-events:none}
+#boot p{margin:0;max-width:420px}
+#boot button{position:relative;min-width:110px;min-height:52px;padding:0 12px;font-size:24px;color:#ffe9b0;border-bottom:2px solid #4fdcff99}
+#boot button[hidden]{display:none}
+#meter{position:absolute;inset:0;touch-action:none}
+#meter .count{position:absolute;left:0;right:0;bottom:8%;margin:0;text-align:center;font-size:18px;text-shadow:0 0 4px #050a18,0 0 12px #050a18}
+#meter.full{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;box-sizing:border-box;text-align:center;background:#050a18f8}
+#meter.full>*{margin:0;max-width:440px}
+#meter h2{position:static;white-space:normal;font-weight:400;font-size:30px;line-height:1.15;color:#ffe9b0;background:none}
+#meter p{font-size:19px;line-height:1.35;text-wrap:balance}
+#meter .grid{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;font-size:18px;line-height:1.2}
+#meter .big{font-size:92px;line-height:1.05;color:#ffd060}
+#meter .mid{font-size:40px;margin-top:14px;color:#8fe6ff}
+#meter p.small{font-size:16px;color:#b9c6e2}
+#meter footer{display:flex;gap:28px}
+#meter button{position:static;min-width:110px;min-height:52px;font-size:24px;color:#ffe9b0;border-bottom:2px solid #4fdcff99}
+@media(min-width:800px) and (min-height:700px){#meter .count{bottom:8px}#meter.full{zoom:1.35}}
+</style>
+  <link rel="canonical" href="https://magesticanstudios.com/play/mages-story/">
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main id="stage"></main>
+<p id="say" class="w" role="status"></p>
+<div id="boot" data-lost="A piece of the tower is missing. Try the door again." data-draw="This browser cannot draw the swarm. Open the tower in another one."><p role="status">The door grinds open</p><button type="button" hidden>Push the door again</button></div>
+<script>
+
+function holds(why, again) {
+  const boot = document.getElementById('boot'), line = boot.querySelector('p'), push = boot.querySelector('button'), was = line.textContent;
+  boot.style.opacity = 1; line.textContent = boot.dataset[why]; if (!again) return;
+  push.hidden = false; push.focus(); push.onclick = () => { push.hidden = true; line.textContent = was; again(); };
+}
+</script>
+<script type="module" src="screens.js?v=b2efbdc2-20261225T004839Z" onerror="holds('lost', () => location.reload())"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=b2efbdc2-20261225T004839Z"></script>
+</body>
+</html>

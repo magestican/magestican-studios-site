@@ -1,0 +1,530 @@
+{
+ "stair-1": [
+  [
+   "PORTER",
+   "Mind the step. Mind the next one too. They're all wet."
+  ],
+  [
+   "HE",
+   "You're under water."
+  ],
+  [
+   "PORTER",
+   "Only at high tide, sir."
+  ],
+  [
+   "PORTER",
+   "Stand under an arch when it comes. Arches keep a bit of air."
+  ]
+ ],
+ "stair-2": [
+  [
+   "TYPIST",
+   "You're dripping on the minutes."
+  ],
+  [
+   "HE",
+   "Everything is dripping on the minutes."
+  ],
+  [
+   "TYPIST",
+   "Not on purpose."
+  ],
+  [
+   "TYPIST",
+   "It goes out along the street and has a think. Then it comes back."
+  ]
+ ],
+ "stair-3": [
+  [
+   "PLUMBER",
+   "This flight never dries by itself. You have to ask the pump."
+  ],
+  [
+   "HE",
+   "How do I ask it?"
+  ],
+  [
+   "PLUMBER",
+   "Turn the wheel. The more you turn, the longer it holds its breath."
+  ]
+ ],
+ "stair-4": [
+  [
+   "PLUMBER",
+   "Long corridor, this. One wheel won't see you through."
+  ],
+  [
+   "HE",
+   "Who put them so far apart?"
+  ],
+  [
+   "PLUMBER",
+   "Somebody dry."
+  ]
+ ],
+ "stair-5": [
+  [
+   "TRAY",
+   "Tea for the third floor. Walk with me if you're going that way."
+  ],
+  [
+   "HE",
+   "Doesn't it get cold?"
+  ],
+  [
+   "TRAY",
+   "It gets salty. Nobody has sent it back so far."
+  ],
+  [
+   "TRAY",
+   "Two sugars for the corner desk. He's been stirring since spring."
+  ]
+ ],
+ "stair-6": [
+  [
+   "TRAY",
+   "I turn round halfway. She'll see you to the street."
+  ],
+  [
+   "FILES",
+   "Hop across, then. I haven't got all tide."
+  ],
+  [
+   "HE",
+   "How long have you been carrying those?"
+  ],
+  [
+   "FILES",
+   "Since they were dry."
+  ]
+ ],
+ "stair-caught": [
+  [
+   "PORTER",
+   "Back you come. It does that to everybody."
+  ]
+ ],
+ "stair-lift": [
+  [
+   "PORTER",
+   "Hold your hat, sir. Visitors go up with the tide."
+  ],
+  [
+   "HE",
+   "They're all still at their desks."
+  ],
+  [
+   "PORTER",
+   "Where else would they be? It's only Tuesday."
+  ]
+ ],
+ "office-in": [
+  [
+   "CLERK",
+   "You can't stand there. It comes over every quarter of an hour."
+  ],
+  [
+   "CLERK",
+   "Name?"
+  ],
+  [
+   "HE",
+   "I sold it."
+  ],
+  [
+   "CLERK",
+   "I'll put 'caller'."
+  ],
+  [
+   "CLERK",
+   "Callers wait. Or they make themselves useful."
+  ],
+  [
+   "CLERK",
+   "That's lost property on the bench. The shelf remembers what lay on it."
+  ],
+  [
+   "CLERK",
+   "Weigh the thing, then find the gap that sags as far."
+  ]
+ ],
+ "office-unweighed": [
+  [
+   "CLERK",
+   "What does it come to? I can't put 'some'."
+  ]
+ ],
+ "office-wrong": [
+  [
+   "CLERK",
+   "That gap held something else. It's very particular."
+  ]
+ ],
+ "office-collar": [
+  [
+   "CLERK",
+   "One dog collar. The dog comes in to visit it."
+  ],
+  [
+   "HE",
+   "You keep all this for people?"
+  ],
+  [
+   "CLERK",
+   "They'll be back for it. It's only been the one flood."
+  ],
+  [
+   "CLERK",
+   "Three more. You're tidy, for a man with no name."
+  ]
+ ],
+ "office-boot": [
+  [
+   "CLERK",
+   "Left boot. He hopped out and said he'd be five minutes."
+  ]
+ ],
+ "office-umbrella": [
+  [
+   "CLERK",
+   "Umbrella. She'll be kicking herself."
+  ]
+ ],
+ "office-buttons": [
+  [
+   "CLERK",
+   "Buttons. Four hundred and six. I had a quiet winter."
+  ]
+ ],
+ "office-street": [
+  [
+   "HE",
+   "What happened to the street?"
+  ],
+  [
+   "CLERK",
+   "The hill came down on the river. We used to have beeches on it."
+  ],
+  [
+   "HE",
+   "And then?"
+  ],
+  [
+   "CLERK",
+   "Then we had the beeches. There is a form for that."
+  ]
+ ],
+ "office-two": [
+  [
+   "CLERK",
+   "Next tray. That wide gap held two things, side by side, for years."
+  ],
+  [
+   "CLERK",
+   "They'd notice if you parted them."
+  ]
+ ],
+ "office-glove": [
+  [
+   "CLERK",
+   "One glove. The other one is out looking for it."
+  ]
+ ],
+ "office-flute": [
+  [
+   "CLERK",
+   "Flute. He only knew the one tune. It's very quiet now."
+  ]
+ ],
+ "office-iron": [
+  [
+   "CLERK",
+   "Flat iron. It made that dent itself. Nobody else fits."
+  ]
+ ],
+ "office-lady": [
+  [
+   "LADY",
+   "Is this where I left it? It's coming down sideways out here."
+  ],
+  [
+   "CLERK",
+   "Well, don't stand there. Give the lady what she wants."
+  ]
+ ],
+ "office-hopper": [
+  [
+   "LADY",
+   "There it is. Now I'm only wet from below."
+  ],
+  [
+   "HOPPER",
+   "Five minutes, I said. And here I am."
+  ],
+  [
+   "CLERK",
+   "I never doubted it."
+  ]
+ ],
+ "office-asked": [
+  [
+   "CLERK",
+   "That isn't what was asked for. I wrote it down."
+  ]
+ ],
+ "office-belt": [
+  [
+   "HOPPER",
+   "That's the one. I'd know that hole anywhere."
+  ],
+  [
+   "CLERK",
+   "That leaves the gap on my sill. What's that on your belt?"
+  ],
+  [
+   "HE",
+   "It's mine. I bought it."
+  ],
+  [
+   "CLERK",
+   "Then it won't mind the scales."
+  ]
+ ],
+ "office-heavy": [
+  [
+   "HE",
+   "It never weighed that much on me."
+  ],
+  [
+   "CLERK",
+   "Things do, once they're written down."
+  ]
+ ],
+ "office-fits": [
+  [
+   "CLERK",
+   "That's ours. We lent it to a man, for marking trees."
+  ],
+  [
+   "CLERK",
+   "It was due back on the Friday."
+  ],
+  [
+   "CLERK",
+   "What did you give for it?"
+  ],
+  [
+   "HE",
+   "A name. I'm told it was a good one."
+  ],
+  [
+   "CLERK",
+   "And what do you want with a seal?"
+  ],
+  [
+   "HE",
+   "It's a key. There's a wish, at the top."
+  ],
+  [
+   "CLERK",
+   "We had it in with the dog licences."
+  ],
+  [
+   "CLERK",
+   "So any of us could have gone. Any time."
+  ],
+  [
+   "CLERK",
+   "Take it, then. Handle first. But it's going to be done properly."
+  ],
+  [
+   "CLERK",
+   "I'll leave a space for your name on the receipt."
+  ],
+  [
+   "CLERK",
+   "I need both hands for the ledger. Somebody has to take the post."
+  ]
+ ],
+ "office-post": [
+  [
+   "HE",
+   "Five letters. In this?"
+  ],
+  [
+   "CLERK",
+   "The roofs are dry on top. Look for the sign on the glass."
+  ]
+ ],
+ "post-in": [
+  [
+   "CLERK",
+   "Don't let them get wet. They've been wet."
+  ]
+ ],
+ "post-wet": [
+  [
+   "HE",
+   "It'll dry. Only the address ran."
+  ]
+ ],
+ "post-fish": [
+  [
+   "FISHWIFE",
+   "Post! And here's me with my arms in the sink."
+  ],
+  [
+   "FISHWIFE",
+   "She says there was a wish going. Up there, on our own key."
+  ],
+  [
+   "HE",
+   "What would you have asked for?"
+  ],
+  [
+   "FISHWIFE",
+   "A scuttle of coal. A big one, mind. I'm not made of stone."
+  ],
+  [
+   "FISHWIFE",
+   "Here, I'll put the ironing board across for you."
+  ]
+ ],
+ "post-bell": [
+  [
+   "SEXTON",
+   "Is it a bill?"
+  ],
+  [
+   "HE",
+   "It's a letter."
+  ],
+  [
+   "SEXTON",
+   "They all start as letters."
+  ],
+  [
+   "HE",
+   "If you'd had one wish?"
+  ],
+  [
+   "SEXTON",
+   "Something for the stove. The sort that comes in sacks and blacks your hands."
+  ],
+  [
+   "SEXTON",
+   "Mind the board. It's holding up the shed."
+  ]
+ ],
+ "post-coming": [
+  [
+   "KNITTER",
+   "Coming. It's the stairs. Keep knocking, it helps."
+  ]
+ ],
+ "post-snail": [
+  [
+   "KNITTER",
+   "There. As a rule nobody waits."
+  ],
+  [
+   "HE",
+   "What would you wish for?"
+  ],
+  [
+   "KNITTER",
+   "New knees. No. They're good knees in a warm room."
+  ],
+  [
+   "KNITTER",
+   "A bucket for the grate, then. Full, if they're asking."
+  ],
+  [
+   "KNITTER",
+   "Next door only shows on wet glass. Let the water come, then look."
+  ]
+ ],
+ "post-star": [
+  [
+   "BAKER",
+   "Read it to me, would you? My hands are all flour."
+  ],
+  [
+   "HE",
+   "It says there was a wish. What would yours be?"
+  ],
+  [
+   "BAKER",
+   "Something to burn that isn't a chair. I'm down to two chairs."
+  ]
+ ],
+ "post-leaf": [
+  [
+   "GIRL",
+   "You found me! I kept moving so you'd have to look."
+  ],
+  [
+   "HE",
+   "You've got one wish. Quick."
+  ],
+  [
+   "GIRL",
+   "Mum says it has to be sensible."
+  ],
+  [
+   "GIRL",
+   "Coal, then. But one lump for the snowman."
+  ]
+ ],
+ "post-moon": [
+  [
+   "LODGER",
+   "Not me. Nobody writes to me, and I like it."
+  ]
+ ],
+ "post-cup": [
+  [
+   "COOK",
+   "Wrong house. If it's about the soup, I'm out."
+  ]
+ ],
+ "post-feather": [
+  [
+   "TENANT",
+   "She's moved. I'm the damp."
+  ]
+ ],
+ "post-dark": [
+  [
+   "VOICE",
+   "Somebody's in here, but it isn't who you want."
+  ]
+ ],
+ "post-out": [
+  [
+   "CLERK",
+   "All five? Well. We'd have gone all that way up and asked for coal."
+  ],
+  [
+   "CLERK",
+   "That's the whale turning. You want to be on the ridge."
+  ]
+ ],
+ "dark-in": [
+  [
+   "CLERK",
+   "One moment. I'm on the last line."
+  ]
+ ],
+ "dark-receipt": [
+  [
+   "PAPER",
+   "Received: one key, nine ounces, warm, from"
+  ],
+  [
+   "PAPER",
+   "Returned in good order to"
+  ]
+ ]
+}
