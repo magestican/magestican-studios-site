@@ -1,0 +1,204 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+import * as THREE from 'three';
+import { LIFT, carLocal, carWorld } from '../../../../web-engine/horror/lift.js';
+import { LIFT_STOP, canBeShot, createStop, hatchBent, reachOf, ridesOn, stepStop } from '../../../../web-engine/horror/liftStop.js';
+import { PORKER, chickenPose } from '../../../../web-engine/horror/creatureAnim.js';
+import { liftHum } from '../audio/synth.js';
+import { applyChickenPose } from '../creatures/rigs.js';
+import { startLight } from './beatsRuntime.js';
+import { boxGeo } from './geo.js';
+import { grit } from './encountersRuntime.js';
+import { cue } from './hazardsRuntime.js';
+
+
+export const HATCH_AT = Object.freeze({ u: 0.98, v: 0, size: 0.9 });   
+const TORN = 1.6;           
+const FEET = Object.freeze({ up: 4.75, down: 3.6 });   
+const THICK = 1.7;          
+const STEPS_U = Object.freeze([-1.2, -0.6, 0, 0.6]);
+const LAMP = Object.freeze({ dip: 0.35, dead: 0.05 });   
+const SPARE = Object.freeze({ off: 0x1c1508, on: 0xff9a2e });   
+const LENS = Object.freeze({ u: -1.39, v: 1.2, y: 0.72, from: 1 });   
+const NEAR = 0.7;           
+const CRIES = Object.freeze([0.75, 2.2, 3.7]);
+
+const smooth = (v) => { const k = Math.max(0, Math.min(1, v)); return k * k * (3 - 2 * k); };
+const hatchOf = (ctx) => carWorld(ctx.liftCar, HATCH_AT.u, HATCH_AT.v);
+
+
+
+
+
+
+export function buildLiftHatch(ctx, torn) {
+  if (!ctx.liftGroup) return null;
+  const m = ctx.kit.mat; const w = HATCH_AT.size; const top = LIFT.height;
+  const g = new THREE.Group(); g.position.set(HATCH_AT.v, 0, LIFT.depth / 2 + 0.1 - HATCH_AT.u); ctx.liftGroup.add(g);
+  
+  const add = (geo, mat, light, parent = g) => {
+    if (geo.attributes.aColor) geo.attributes.aColor.array.fill(light);
+    const o = new THREE.Mesh(geo, mat); parent.add(o); return o;
+  };
+  
+  const dark = add(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ color: 0x010202, fog: false }), 1);
+  dark.rotation.x = Math.PI / 2; dark.position.y = top - 0.012;
+  for (const [x, z, a, b] of [[0, -w / 2, w + 0.14, 0.09], [0, w / 2, w + 0.14, 0.09], [-w / 2, 0, 0.09, w], [w / 2, 0, 0.09, w]]) {
+    add(boxGeo(a, 0.05, b, 0.5), m.rust, 0.8).position.set(x, top - 0.025, z);
+  }
+  const spare = add(new THREE.BoxGeometry(0.34, 0.09, 0.05), new THREE.MeshBasicMaterial({ color: SPARE.off, fog: false }), 1);
+  spare.position.set(0.95, top - 0.2, HATCH_AT.u - 1.46);
+  
+  const lid = new THREE.Group(); lid.position.set(0, top - 0.04, -w / 2 + 0.03); g.add(lid);
+  add(boxGeo(w - 0.08, 0.03, w - 0.08, 0.8), m.steel, 0.95, lid).position.z = (w - 0.08) / 2;
+  const grip = add(boxGeo(0.26, 0.03, 0.05, 0.5), m.rust, 0.7, lid); grip.position.set(0, -0.03, w - 0.24);
+  lid.rotation.x = torn ? TORN : 0; lid.userData.spare = spare.material;
+  return lid;
+}
+
+
+export function createLiftPiece(ctx, lid, done) {
+  const L = { stop: createStop(done), lid, hog: null, hit: false, corner: 0, cries: 0, t: 0, lamp: 1 };
+  if (done || !ctx.liftCar) return L;
+  const at = hatchOf(ctx);
+  const b = ctx.addChicken(at.z, at.x, 'porker');
+  ctx.birds.splice(ctx.birds.indexOf(b), 1);
+  b.mesh.visible = false;
+  if (b.shade && b.shade.parent) b.shade.parent.remove(b.shade);
+  L.hog = b;
+  return L;
+}
+
+function dropHog(L) {
+  if (L.hog && L.hog.mesh.parent) L.hog.mesh.parent.remove(L.hog.mesh);
+  L.hog = null;
+}
+
+
+
+
+
+const jolt = (ctx, k) => { ctx.shake = Math.max(ctx.shake, k); };
+const roofStep = (i) => (ctx) => {
+  const at = carWorld(ctx.liftCar, STEPS_U[i], HATCH_AT.v);
+  cue('hoofClop', { ...at, gain: 1, rate: 0.55 }); cue('wallThud', { ...at, gain: 0.45, rate: 0.6 });
+  jolt(ctx, 0.07); grit(ctx, at.x, at.z, 1);
+};
+const blow = (k) => (ctx, L, at) => {
+  cue('wallThud', { ...at, gain: 1, rate: 0.75 }); cue('metalGroan', { ...at, gain: 0.7, rate: 1.1 }); jolt(ctx, k); grit(ctx, at.x, at.z, 2);
+};
+
+const CUES = {
+  dip: (ctx, L, at) => { startLight(ctx, 'emergency', 0.4); cue('metalGroan', { ...at, gain: 0.8, rate: 0.7 }); jolt(ctx, 0.08); },
+  
+  stop: (ctx, L, at) => { startLight(ctx, 'emergency', 60); liftHum(false); cue('metalGroan', { ...at, gain: 1, rate: 0.55 }); jolt(ctx, 0.3); },
+  step1: roofStep(0), step2: roofStep(1), step3: roofStep(2), step4: roofStep(3),
+  blow1: blow(0.18), blow2: blow(0.24),
+  tear: (ctx, L, at) => { cue('breach', { ...at, gain: 1, rate: 0.8 }); cue('porkerAlert', { ...at, gain: 1, rate: 0.85, when: 0.1 }); jolt(ctx, 0.4); grit(ctx, at.x, at.z, 4); },
+  hurt: (ctx, L, at) => { cue('porkerHurt', { ...at, gain: 1 }); },
+  slip: (ctx, L, at) => { cue('chainRattle', { ...at, gain: 1, rate: 0.9 }); jolt(ctx, 0.2); },
+  slam: (ctx, L, at) => { cue('bodyFallLarge', { gain: 1, rate: 0.7 }); cue('porkerAlert', { ...at, gain: 0.4, rate: 0.75, when: 0.15 }); jolt(ctx, 0.5); },
+  lamp: (ctx) => { startLight(ctx, 'emergency', 0.01); liftHum(true); },
+  over: (ctx, L) => { dropHog(L); },
+};
+
+
+function poseHog(ctx, L) {
+  const { hog, stop } = L; const k = reachOf(stop);
+  hog.mesh.visible = k > 0;
+  if (!hog.mesh.visible) return;
+  const at = hatchOf(ctx); const p = ctx.player; const t = L.t; const root = hog.rig.root;
+  const wild = stop.phase === 'inside' ? smooth((stop.t - LIFT_STOP.through) / 0.4) : 0;
+  root.position.set(at.x, FEET.up + (FEET.down - FEET.up) * k + 0.05 * wild * Math.sin(t * 5.1), at.z);
+  const near = Math.hypot(p.x - at.x, p.z - at.z) < 0.15;
+  if (!near) L.yaw = Math.atan2(p.z - at.z, p.x - at.x);
+  root.rotation.set(Math.PI / 2, 0, (L.yaw || 0) + 0.16 * wild * Math.sin(t * 2.7));
+  
+  const pose = chickenPose({ ...hog.anim, state: 'strike', t: PORKER.timing.strike * 0.45 }, PORKER);
+  applyChickenPose(hog.rig, { ...pose, torsoPitch: 0.08, bodyLift: 0, headThrust: 0, headPitch: -0.62 + 0.12 * wild * Math.sin(t * 7.3) });
+  const { armL, armR } = hog.rig.named;
+  
+  const grab = (phase) => -2 + 0.62 * wild * (0.5 + 0.5 * Math.sin(t * 6.3 + phase));
+  for (const [arm, phase] of [[armL, 0], [armR, Math.PI * 0.8]]) if (arm) { arm.rotation.y = grab(phase); arm.scale.set(1, THICK, 1.25); }
+}
+
+
+function lightCar(ctx, L) {
+  const { phase, t } = L.stop;
+  const dead = !ridesOn(L.stop) && !(phase === 'out' && t >= LIFT_STOP.lamp);
+  const to = dead ? LAMP.dead : (phase === 'warn' && t < 0.4 ? LAMP.dip : 1);
+  if (to === L.lamp) return;
+  L.lamp = to;
+  if (ctx.look) ctx.look.shadeLamp(ctx.liftCar.x, ctx.liftCar.z, to);
+  if (L.lid) L.lid.userData.spare.color.setHex(dead ? SPARE.on : SPARE.off);
+}
+
+
+export function stepLiftPiece(ctx, L, dt, torn) {
+  if (L.stop.phase === 'done' || !ctx.liftCar) return;
+  L.t += dt;
+  const riding = ctx.ride && ctx.ride.phase === 'riding';
+  const r = stepStop(L.stop, dt, { ride: riding ? ctx.ride.t : null, coop: !!(ctx.coopNet && ctx.coopNet.active), hit: L.hit });
+  L.stop = r.s; L.hit = false;
+  lightCar(ctx, L);
+  const at = hatchOf(ctx);
+  for (const c of r.cues) CUES[c](ctx, L, at);
+  if (r.cues.includes('tear')) torn();
+  const { phase, t } = L.stop;
+  if (phase === 'done') { dropHog(L); return; }   
+  if (L.lid && phase !== 'idle' && phase !== 'warn') {
+    const want = hatchBent(L.stop) * TORN;
+    
+    const swing = phase === 'inside' ? 0.3 * Math.exp(-t * 2.5) * Math.sin(t * 9) : 0;
+    L.lid.rotation.x += (want + swing - L.lid.rotation.x) * Math.min(1, dt * 16);
+  }
+  if (phase === 'inside' && L.cries < CRIES.length && t >= CRIES[L.cries]) { L.cries += 1; cue('porkerAttack', { ...at, gain: 0.9, rate: 0.85 + 0.07 * L.cries }); }
+  if (L.hog) poseHog(ctx, L);
+}
+
+
+
+
+
+
+export const liftRidesOn = (L) => ridesOn(L.stop);
+
+export const liftIsQuiet = (ctx, L) => L.stop.phase !== 'done' && !(ctx.coopNet && ctx.coopNet.active);
+
+
+export const liftAim = (ctx, L) => (ctx.liftCar && canBeShot(L.stop) ? { ...hatchOf(ctx), y: 2.1 } : null);
+
+
+export function shootLiftPiece(ctx, L, from, yaw) {
+  const at = liftAim(ctx, L);
+  if (!at) return null;
+  const dx = at.x - from.x; const dz = at.z - from.z; const off = Math.atan2(-dx, dz) - yaw;
+  
+  if (Math.hypot(dx, dz) > 0.5 && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) > NEAR) return null;
+  L.hit = true;
+  return [at.x, at.y, at.z];
+}
+
+
+export function liftPieceShot(ctx, L, aspect, corner) {
+  const { phase, t } = L.stop;
+  if (!ctx.liftCar || !(phase === 'inside' || phase === 'out' || (phase === 'moment' && t >= LENS.from))) return null;
+  if (!L.corner) L.corner = corner || (carLocal(ctx.liftCar, ctx.player.x, ctx.player.z).v > 0.25 ? -1 : 1);
+  const tall = aspect < 1; const eye = carWorld(ctx.liftCar, LENS.u, LENS.v * L.corner); const to = carWorld(ctx.liftCar, 0.35, 0.1 * L.corner);
+  
+  return { eye: { ...eye, y: LENS.y }, target: { ...to, y: tall ? 1.45 : 1.75 }, fov: tall ? 86 : 78, rates: { eye: 2.6, target: 2.6, fov: 2.6 } };
+}
+
+
+export const liftPieceDebug = (L) => ({ phase: L.stop.phase, t: +L.stop.t.toFixed(2), said: L.stop.said.slice(), hog: !!L.hog && L.hog.mesh.visible });

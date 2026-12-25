@@ -1,0 +1,13 @@
+{
+ "file": "stepWetRun_01.m4a",
+ "sha256": "030efea0c7527a9a46c755f928faceef71d9ac48d0937cf8e7b4fd9348d6c6f6",
+ "looked": {
+  "ship": true,
+  "seen": "eight hard short taps with spots of water at 1 to 5 kHz in the 150 ms after each",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 4.8,
+ "chain": "sfx"
+}

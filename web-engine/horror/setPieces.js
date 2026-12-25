@@ -7,11 +7,13 @@
 
 
 
+
 import { progressAt, routeLength, routePointAt } from './level.js';
 
 
 export const SET_PIECES = Object.freeze({
   2: Object.freeze({ id: 'floor', coop: false }),
+  10: Object.freeze({ id: 'lift', coop: false }),   
 });
 
 export const FLOOR = Object.freeze({
@@ -50,6 +52,7 @@ const stretches = (plan) => {
 export function placePiece(plan, level, { scenes = [], hazards = [], beats = [], tells = [] } = {}) {
   const piece = SET_PIECES[level];
   if (!piece) return null;
+  if (piece.id !== 'floor') return piece;   
   const start = progressAt(plan, plan.start.x, plan.start.z); const end = routeLength(plan);
   
   const on = (x, z) => progressAt(plan, x, z);

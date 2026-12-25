@@ -1,0 +1,339 @@
+{
+ "name": "scrub-keeper",
+ "voice": "wash-stall-keeper",
+ "lang": "en-gb",
+ "speed": 1,
+ "engine": "qwen3-tts-12hz-1.7b (wash-stall-keeper, design, seed 7101)",
+ "lines": {
+  "name-ladybird": {
+   "file": "name-ladybird.m4a",
+   "ms": 1323,
+   "text": "Ladybird!"
+  },
+  "name-snail": {
+   "file": "name-snail.m4a",
+   "ms": 1217,
+   "text": "Snail!"
+  },
+  "name-beetle": {
+   "file": "name-beetle.m4a",
+   "ms": 803,
+   "text": "Beetle!"
+  },
+  "name-worm": {
+   "file": "name-worm.m4a",
+   "ms": 852,
+   "text": "Worm!"
+  },
+  "name-frog": {
+   "file": "name-frog.m4a",
+   "ms": 1036,
+   "text": "Frog!"
+  },
+  "name-caterpillar": {
+   "file": "name-caterpillar.m4a",
+   "ms": 1000,
+   "text": "Caterpillar!"
+  },
+  "name-butterfly": {
+   "file": "name-butterfly.m4a",
+   "ms": 1354,
+   "text": "Butterfly!"
+  },
+  "name-mouse": {
+   "file": "name-mouse.m4a",
+   "ms": 1041,
+   "text": "Mouse!"
+  },
+  "name-cricket": {
+   "file": "name-cricket.m4a",
+   "ms": 732,
+   "text": "Cricket!"
+  },
+  "name-crab": {
+   "file": "name-crab.m4a",
+   "ms": 770,
+   "text": "Crab!"
+  },
+  "name-shrimp": {
+   "file": "name-shrimp.m4a",
+   "ms": 815,
+   "text": "Shrimp!"
+  },
+  "name-chick": {
+   "file": "name-chick.m4a",
+   "ms": 629,
+   "text": "Chick!"
+  },
+  "name-lizard": {
+   "file": "name-lizard.m4a",
+   "ms": 684,
+   "text": "Newt!"
+  },
+  "name-fish": {
+   "file": "name-fish.m4a",
+   "ms": 729,
+   "text": "Fish!"
+  },
+  "fact-ladybird-1": {
+   "file": "fact-ladybird-1.m4a",
+   "ms": 2812,
+   "text": "It has six legs, like every insect."
+  },
+  "fact-ladybird-2": {
+   "file": "fact-ladybird-2.m4a",
+   "ms": 2975,
+   "text": "Its bright colours tell birds it tastes yucky."
+  },
+  "fact-snail-1": {
+   "file": "fact-snail-1.m4a",
+   "ms": 2805,
+   "text": "It has thousands of tiny teeth."
+  },
+  "fact-snail-2": {
+   "file": "fact-snail-2.m4a",
+   "ms": 2627,
+   "text": "It can hide right inside its shell."
+  },
+  "fact-beetle-1": {
+   "file": "fact-beetle-1.m4a",
+   "ms": 2497,
+   "text": "Its wings hide under a hard case."
+  },
+  "fact-beetle-2": {
+   "file": "fact-beetle-2.m4a",
+   "ms": 2713,
+   "text": "It has six legs, so it's an insect!"
+  },
+  "fact-worm-1": {
+   "file": "fact-worm-1.m4a",
+   "ms": 2074,
+   "text": "It has no legs at all."
+  },
+  "fact-worm-2": {
+   "file": "fact-worm-2.m4a",
+   "ms": 2312,
+   "text": "It breathes through its skin."
+  },
+  "fact-frog-1": {
+   "file": "fact-frog-1.m4a",
+   "ms": 2451,
+   "text": "It began life as a tadpole."
+  },
+  "fact-frog-2": {
+   "file": "fact-frog-2.m4a",
+   "ms": 2527,
+   "text": "It catches bugs with its sticky tongue."
+  },
+  "fact-caterpillar-1": {
+   "file": "fact-caterpillar-1.m4a",
+   "ms": 2752,
+   "text": "One day it will grow wings and fly."
+  },
+  "fact-caterpillar-2": {
+   "file": "fact-caterpillar-2.m4a",
+   "ms": 2623,
+   "text": "It eats and eats, mostly leaves."
+  },
+  "fact-butterfly-1": {
+   "file": "fact-butterfly-1.m4a",
+   "ms": 1692,
+   "text": "It tastes with its feet!"
+  },
+  "fact-butterfly-2": {
+   "file": "fact-butterfly-2.m4a",
+   "ms": 2982,
+   "text": "It drinks from flowers with a curly tongue."
+  },
+  "fact-mouse-1": {
+   "file": "fact-mouse-1.m4a",
+   "ms": 2456,
+   "text": "Its front teeth never stop growing."
+  },
+  "fact-mouse-2": {
+   "file": "fact-mouse-2.m4a",
+   "ms": 2070,
+   "text": "It feels its way with its whiskers."
+  },
+  "fact-cricket-1": {
+   "file": "fact-cricket-1.m4a",
+   "ms": 2158,
+   "text": "Its ears are on its front legs."
+  },
+  "fact-cricket-2": {
+   "file": "fact-cricket-2.m4a",
+   "ms": 2904,
+   "text": "It sings by rubbing its wings together."
+  },
+  "fact-crab-1": {
+   "file": "fact-crab-1.m4a",
+   "ms": 1692,
+   "text": "It runs sideways!"
+  },
+  "fact-crab-2": {
+   "file": "fact-crab-2.m4a",
+   "ms": 2725,
+   "text": "It has ten legs, counting its claws."
+  },
+  "fact-shrimp-1": {
+   "file": "fact-shrimp-1.m4a",
+   "ms": 2263,
+   "text": "It shoots backwards to get away."
+  },
+  "fact-shrimp-2": {
+   "file": "fact-shrimp-2.m4a",
+   "ms": 3013,
+   "text": "It has ten legs, just like a crab."
+  },
+  "fact-chick-1": {
+   "file": "fact-chick-1.m4a",
+   "ms": 2791,
+   "text": "It breaks out with a special egg tooth."
+  },
+  "fact-chick-2": {
+   "file": "fact-chick-2.m4a",
+   "ms": 2542,
+   "text": "It can walk soon after it hatches."
+  },
+  "fact-lizard-1": {
+   "file": "fact-lizard-1.m4a",
+   "ms": 2108,
+   "text": "It can grow a lost leg back."
+  },
+  "fact-lizard-2": {
+   "file": "fact-lizard-2.m4a",
+   "ms": 2624,
+   "text": "It lives in water and on land."
+  },
+  "fact-fish-1": {
+   "file": "fact-fish-1.m4a",
+   "ms": 1996,
+   "text": "It breathes with gills."
+  },
+  "fact-fish-2": {
+   "file": "fact-fish-2.m4a",
+   "ms": 2469,
+   "text": "It feels ripples with its sides."
+  },
+  "thing-toy-car": {
+   "file": "thing-toy-car.m4a",
+   "ms": 1162,
+   "text": "Toy car!"
+  },
+  "thing-piglet": {
+   "file": "thing-piglet.m4a",
+   "ms": 745,
+   "text": "Piglet!"
+  },
+  "thing-rocket": {
+   "file": "thing-rocket.m4a",
+   "ms": 820,
+   "text": "Rocket!"
+  },
+  "thing-dragon-egg": {
+   "file": "thing-dragon-egg.m4a",
+   "ms": 1190,
+   "text": "Dragon egg!"
+  },
+  "thing-robot": {
+   "file": "thing-robot.m4a",
+   "ms": 971,
+   "text": "Robot!"
+  },
+  "thing-puppy": {
+   "file": "thing-puppy.m4a",
+   "ms": 916,
+   "text": "Puppy!"
+  },
+  "thing-crown": {
+   "file": "thing-crown.m4a",
+   "ms": 869,
+   "text": "Crown!"
+  },
+  "thing-kitten": {
+   "file": "thing-kitten.m4a",
+   "ms": 687,
+   "text": "Kitten!"
+  },
+  "thing-teddy": {
+   "file": "thing-teddy.m4a",
+   "ms": 1037,
+   "text": "Teddy bear!"
+  },
+  "thing-alarm-clock": {
+   "file": "thing-alarm-clock.m4a",
+   "ms": 1094,
+   "text": "Alarm clock!"
+  },
+  "thing-owl": {
+   "file": "thing-owl.m4a",
+   "ms": 959,
+   "text": "Owl!"
+  },
+  "thing-carousel-horse": {
+   "file": "thing-carousel-horse.m4a",
+   "ms": 1584,
+   "text": "Carousel horse!"
+  },
+  "thing-sailboat": {
+   "file": "thing-sailboat.m4a",
+   "ms": 1261,
+   "text": "Sailboat!"
+  },
+  "thing-turtle": {
+   "file": "thing-turtle.m4a",
+   "ms": 968,
+   "text": "Turtle!"
+  },
+  "thing-diamond": {
+   "file": "thing-diamond.m4a",
+   "ms": 1100,
+   "text": "Diamond!"
+  },
+  "thing-kite": {
+   "file": "thing-kite.m4a",
+   "ms": 657,
+   "text": "Kite!"
+  },
+  "thing-penguin": {
+   "file": "thing-penguin.m4a",
+   "ms": 955,
+   "text": "Penguin!"
+  },
+  "thing-trumpet": {
+   "file": "thing-trumpet.m4a",
+   "ms": 764,
+   "text": "Trumpet!"
+  },
+  "thing-train": {
+   "file": "thing-train.m4a",
+   "ms": 1579,
+   "text": "Toy train!"
+  },
+  "thing-duck": {
+   "file": "thing-duck.m4a",
+   "ms": 751,
+   "text": "Duck!"
+  },
+  "thing-ufo": {
+   "file": "thing-ufo.m4a",
+   "ms": 1889,
+   "text": "Flying saucer!"
+  },
+  "thing-trophy": {
+   "file": "thing-trophy.m4a",
+   "ms": 1009,
+   "text": "Trophy!"
+  },
+  "thing-elephant": {
+   "file": "thing-elephant.m4a",
+   "ms": 1580,
+   "text": "Baby elephant!"
+  },
+  "thing-saxophone": {
+   "file": "thing-saxophone.m4a",
+   "ms": 1335,
+   "text": "Saxophone!"
+  }
+ }
+}

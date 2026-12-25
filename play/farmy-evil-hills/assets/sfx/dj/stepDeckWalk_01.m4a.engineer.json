@@ -1,0 +1,13 @@
+{
+ "file": "stepDeckWalk_01.m4a",
+ "sha256": "39bb98fdea43e4ac65ca10b8126537aee01c93caa62b4dc60e94481dab786473",
+ "looked": {
+  "ship": true,
+  "seen": "eight single hits with a sharp front and even decay, level lines of the plate near 1 kHz; steps 4 and 8 carry a faint toe drag above 5 kHz",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 4.8,
+ "chain": "sfx"
+}

@@ -109,7 +109,7 @@ export function buildWorld(ctx, seed) {
   ctx.kit = kitFor(arch, seed);
   
   const piece = ctx.isBoss ? null : layPiece(ctx.deck, seed);
-  ctx.deckGroup.userData.holes = piece ? [piece.hole] : [];
+  ctx.deckGroup.userData.holes = piece && piece.hole ? [piece.hole] : [];
   if (piece) ctx.dressing = clearOfPiece(ctx.dressing, piece);
   ({ strips: ctx.strips, ceilingPieces: ctx.ceilingPieces, doors: ctx.deckGroup.userData.doors } = buildDeck(ctx.deckGroup, ctx.deck, { kit: ctx.kit, dressing: ctx.dressing, holes: ctx.deckGroup.userData.holes }));
   const extraFixtures = [];

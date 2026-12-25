@@ -1,0 +1,13 @@
+{
+ "file": "stepGrateWalk_01.m4a",
+ "sha256": "8d03b55f7fed8650ef323cf34927e7ff226a58fcc288a3ab316c10489d5aeb0f",
+ "looked": {
+  "ship": true,
+  "seen": "eight narrow hits, brighter than the deck walk, with thin ringing lines below 1 kHz; faint toe drag on steps 4 and 8",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 4.8,
+ "chain": "sfx"
+}

@@ -285,7 +285,7 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
   const recombineAll = () => { for (const s of surfaces) recombine(s); };
   const paintLamps = () => {
     for (const l of lamps) {
-      const k = l.dead ? 0.1 : (0.2 + 0.8 * Math.min(1, levels[l.i])) * (mode.scale < 0.2 ? 0.15 : 1);
+      const k = (l.shade ?? 1) * (l.dead ? 0.1 : (0.2 + 0.8 * Math.min(1, levels[l.i])) * (mode.scale < 0.2 ? 0.15 : 1));
       l.mat.color.setRGB(l.colour.r * k * mode.tint[0], l.colour.g * k * mode.tint[1], l.colour.b * k * mode.tint[2]);
     }
   };
@@ -303,6 +303,12 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
       modeName = name; mode = m;
       recombineAll(); paintLamps();
       return modeName;
+    },
+    
+    shadeLamp(x, z, k) {
+      const far = (l) => Math.hypot(fixtures[l.i].x - x, fixtures[l.i].z - z);
+      const l = lamps.reduce((a, b) => (!a || far(b) < far(a) ? b : a), null);
+      if (l && far(l) < 1) { l.shade = k; paintLamps(); }
     },
     
     override(i, k) { overrides[i] = k; last[i] = -1; },

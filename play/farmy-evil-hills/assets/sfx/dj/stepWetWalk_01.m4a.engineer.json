@@ -1,0 +1,13 @@
+{
+ "file": "stepWetWalk_01.m4a",
+ "sha256": "9eb151d88051867410b3e8563126fa43c30fa25dd03c01928c0e26e0cce8e79d",
+ "looked": {
+  "ship": true,
+  "seen": "eight hard taps, shorter than the run, water spots after them; steps 4 and 8 carry the toe drag, plainest on step 4; the second tap the first render had on step 2 is gone",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 4.8,
+ "chain": "sfx"
+}

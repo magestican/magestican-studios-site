@@ -1,0 +1,13 @@
+{
+ "file": "stepStrawWalk_01.m4a",
+ "sha256": "9dff35bdd305ab539504ac7999b70a90054f4f7fbb7fd9c920f3b058171c2f55",
+ "looked": {
+  "ship": true,
+  "seen": "eight soft landings, no sharp tap, broad rustle between 1 and 8 kHz; the double swell the first render had on step 1 is gone",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 4.8,
+ "chain": "sfx"
+}

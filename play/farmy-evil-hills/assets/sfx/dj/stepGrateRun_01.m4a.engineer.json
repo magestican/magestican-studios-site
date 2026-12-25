@@ -1,0 +1,13 @@
+{
+ "file": "stepGrateRun_01.m4a",
+ "sha256": "1904e32d5ce2f9e52aa606ba5d240e8b9a1398b444fb4b5ddb6590048a87d428",
+ "looked": {
+  "ship": true,
+  "seen": "eight wide landings that stay lit up to 8 kHz for 200 ms: the loose bars keep rattling after the boot, on steps 3, 4 and 6 nearly as tall as the contact",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 4.8,
+ "chain": "sfx"
+}

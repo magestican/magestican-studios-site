@@ -16,6 +16,8 @@ export const DOYLE_DYE = Object.freeze({
   '151a29': '1a1c14', '222c47': '2c2f22', '2f4068': '41452f', '3a4f7d': '545a3e', '5a6f9c': '757b5a', '8a9cc0': '9da383',
 });
 
+import { freshKneel, kneelAt, RISE_CLIP, riseAt, stepFloor, stepKneel, TEND_CLIP } from './player/onTheFloor.js';
+
 const hex2 = (v) => v.toString(16).padStart(2, '0');
 
 
@@ -36,9 +38,13 @@ export const RUN_SPEED = 3.2;
 
 export const STILL_SPEED = 0.15;
 
+export const HELP_SPEED = 0.6;
+
 const JUMP = 1.5;
 
-export const freshGait = () => ({ x: null, z: null, phase: 0, speed: 0, deathT: 0, clock: 0, off: null, offT: 0, won: false });
+export const freshGait = () => ({ x: null, z: null, phase: 0, speed: 0, deathT: 0, clock: 0, off: null, offT: 0, won: false, floor: null, lay: null, kneel: freshKneel() });
+
+
 
 
 
@@ -56,11 +62,12 @@ export function stepPartnerGait(g, body, dt, { stride, sprintStride, deathTime, 
   
   const raw = dt > 0 ? d / dt : 0;
   const speed = g.speed + (raw - g.speed) * Math.min(1, dt * 12);
-  const next = { x: body.x, z: body.z, phase: g.phase, speed, deathT: 0, clock: 0, off: null, offT: 0, won: !!body.won };
-  if (body.down) {
-    next.deathT = Math.min(deathTime, g.deathT + dt);
-    next.phase = 0;
-    return { gait: next, clip: 'death', u: next.deathT / deathTime };
+  const next = { x: body.x, z: body.z, phase: g.phase, speed, deathT: 0, clock: 0, off: null, offT: 0, won: !!body.won, floor: stepFloor(g.floor, dt, !!body.down, deathTime), lay: null, kneel: freshKneel() };
+  if (next.floor) {
+    const lies = next.floor.up === null;
+    next.phase = 0; next.deathT = next.floor.t;
+    next.lay = lies || !g.lay ? { x: body.x, z: body.z } : g.lay;
+    return lies ? { gait: next, clip: 'death', u: next.deathT / deathTime } : { gait: next, clip: 'rise', u: riseAt(next.floor) / RISE_CLIP.seconds };
   }
   if (body.held) {
     next.phase = 0;
@@ -74,6 +81,8 @@ export function stepPartnerGait(g, body, dt, { stride, sprintStride, deathTime, 
   if (off && offT < off.time && !(offT >= off.out && speed > STILL_SPEED)) {
     return { gait: { ...next, phase: 0, clock: g.clock, off, offT }, clip: 'off', u: offT / off.time };
   }
+  next.kneel = stepKneel(g.kneel, dt, !!body.help && speed < HELP_SPEED, !!body.helped);
+  if (next.kneel.k > 0 && speed < HELP_SPEED) return { gait: { ...next, phase: 0 }, clip: 'tend', u: kneelAt(next.kneel) / TEND_CLIP.seconds };
   if (speed < STILL_SPEED) {
     next.phase = 0;
     if (body.aim) return { gait: next, clip: 'aim', u: 0 };

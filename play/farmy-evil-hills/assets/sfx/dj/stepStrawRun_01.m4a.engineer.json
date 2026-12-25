@@ -1,0 +1,13 @@
+{
+ "file": "stepStrawRun_01.m4a",
+ "sha256": "129aee4f66dbda1c319de7ddfd38db0933373d4b431360ff3443917ec2e10715",
+ "looked": {
+  "ship": true,
+  "seen": "eight landings with a broad rustle up to 8 kHz that lasts as long as the step; step 8 has a small rustle peak at its end",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 4.8,
+ "chain": "sfx"
+}

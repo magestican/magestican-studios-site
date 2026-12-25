@@ -18,7 +18,7 @@
 
 
 import * as THREE from 'three';
-import { hidesAny, stepAlpha } from '../../../../web-engine/horror/propFade.js';
+import { FADE, hidesAny, stepAlpha } from '../../../../web-engine/horror/propFade.js';
 
 
 
@@ -109,7 +109,11 @@ export function fadeProps(props, eye, him, dt, skip = null) {
 
 
 
-export const createMan = (mesh) => ({ mesh, circles: [], h: 1.8, man: true });
+
+
+export const MAN_FADE = Object.freeze({ ...FADE, alpha: 0.45 });
+export const createMan = (mesh) => ({ mesh, circles: [], h: 1.8, man: true, fade: MAN_FADE });
+
 
 
 export function manAt(man, at, lying = false) {

@@ -20,7 +20,7 @@ import { claims, stagedFor } from '../../../../web-engine/horror/encounters.js';
 import { approachesFor } from '../../../../web-engine/horror/suspense.js';
 import { insideLevel, progressAt, routePointAt } from '../../../../web-engine/horror/level.js';
 import {
-  FALL, createSet, drainPlan, holdsHim, holeSolid, isBelow, knownPieces, placePiece, stepSet,
+  FALL, SET_PIECES, createSet, drainPlan, holdsHim, holeSolid, isBelow, knownPieces, placePiece, stepSet,
 } from '../../../../web-engine/horror/setPieces.js';
 import { HALL_W } from '../constants.js';
 import { buildDeck } from './deck.js';
@@ -28,9 +28,16 @@ import { buildLook } from './look.js';
 import { boxGeo, quadGeo } from './geo.js';
 import { cue, playerHasControl } from './hazardsRuntime.js';
 import { grit, notNow, sceneRunning } from './encountersRuntime.js';
+import {
+  buildLiftHatch, createLiftPiece, liftAim, liftIsQuiet, liftPieceDebug, liftPieceShot, liftRidesOn, shootLiftPiece, stepLiftPiece,
+} from './liftPiece.js';
 
 const S = { rt: null, played: [] };
 const rtOf = (ctx) => (S.rt && S.rt.ctx === ctx ? S.rt : null);
+
+const floorOf = () => (S.rt && S.rt.piece.id === 'floor' ? S.rt : null);
+
+const liftOf = () => (S.rt && S.rt.lift ? S.rt.lift : null);
 
 const DEEP = 3;           
 const PLATE = 0.05;       
@@ -57,6 +64,7 @@ const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k
 
 
 export function layPiece(plan, seed) {
+  if (SET_PIECES[seed]?.id !== 'floor') return placePiece(plan, seed);   
   const { scenes, gates } = stagedFor(plan, seed);
   const hs = placeHazards(plan, seed, seed, claims({ gates, scenes }));
   const beats = beatsFor(seed, plan, { hazards: hs }).map((b) => b.progress); const hazards = hs.map((h) => h.progress);
@@ -69,6 +77,7 @@ const past = (out, m) => ({ x: out.x + out.dir.x * m, z: out.z + out.dir.z * m }
 
 
 export function clearOfPiece(dressing, { hole, out }) {
+  if (!hole) return dressing;
   const by = (p) => {
     const u = (p.x - hole.x) * hole.dir.x + (p.z - hole.z) * hole.dir.z;
     return Math.abs(u) < hole.long / 2 + 1 && Math.hypot(p.x - hole.x, p.z - hole.z) < HALL_W + 1;
@@ -144,8 +153,10 @@ function lieOpen(rt) {
 export function buildPiece(ctx, seed, piece) {
   if (seed === 1) S.played = [];   
   S.rt = null;
+  const lid = buildLiftHatch(ctx, S.played.includes('lift'));   
   if (!piece) return;
   const done = S.played.includes(piece.id);
+  if (piece.id === 'lift') { S.rt = { ctx, piece, seed, lift: createLiftPiece(ctx, lid, done) }; return; }
   const rt = {
     ctx, piece, seed, set: createSet(piece, done), here: 0, black: 0, from: null, up: null, below: null, hen: null, woke: false, breath: 0, drip: 0, t: 0, rising: null,
   };
@@ -353,6 +364,7 @@ function movePlates(rt, dt) {
 
 export function stepPiece(ctx, dt) {
   const rt = rtOf(ctx);
+  if (rt && rt.lift) { stepLiftPiece(ctx, rt.lift, dt, () => { S.played = knownPieces([...S.played, 'lift']); }); showMap(liftRidesOn(rt.lift)); return; }
   if (!rt || rt.set.phase === 'done') return;
   const p = ctx.player; rt.t += dt;
   if (p.dead) { p.scripted = false; showBlack(0); showMap(true); return; }
@@ -445,7 +457,7 @@ export function risen(t) {
 
 
 export function pieceBody() {
-  const rt = S.rt;
+  const rt = floorOf();
   if (!rt) return null;
   if (rt.rising) return { y: 0, seconds: risen(FALL.up + rt.rising.t), grip: [0.3, 0.3] };
   if (!holdsHim(rt.set)) return null;
@@ -466,8 +478,9 @@ export function pieceBody() {
 const CUT = Object.freeze({ eye: 60, target: 60, fov: 60 });
 
 
-export function pieceShot(aspect) {
-  const rt = S.rt;
+export function pieceShot(aspect, corner = 0) {
+  if (liftOf()) return liftPieceShot(S.rt.ctx, liftOf(), aspect, corner);
+  const rt = floorOf();
   if (!rt || !holdsHim(rt.set)) return null;
   const { phase, t } = rt.set; const tall = aspect < 1; const fov = tall ? 66 : 52;
   
@@ -494,8 +507,17 @@ export function pieceShot(aspect) {
 }
 
 
+export const rideGoesOn = () => !liftOf() || liftRidesOn(liftOf());
+
+export const rideIsQuiet = () => !!liftOf() && liftIsQuiet(S.rt.ctx, liftOf());
+
+export const pieceAim = () => (liftOf() ? liftAim(S.rt.ctx, liftOf()) : null);
+
+export const shootPiece = (from, yaw) => (liftOf() ? shootLiftPiece(S.rt.ctx, liftOf(), from, yaw) : null);
+
+
 export function pieceSave(run) {
-  const rt = S.rt; const all = { ...run, pieces: S.played.slice() };
+  const rt = floorOf(); const all = { ...run, pieces: S.played.slice() };
   if (!rt || (!rt.up && !holdsHim(rt.set))) return all;
   const { out } = rt.piece;
   return { ...all, ...past(out, CLEAR), yaw: yawTo(out.dir) };
@@ -508,6 +530,7 @@ export const setPlayed = (list) => { S.played = knownPieces(list); };
 export function pieceDebug() {
   const rt = S.rt;
   if (!rt) return { played: S.played.slice() };
+  if (rt.lift) return { id: 'lift', played: S.played.slice(), below: false, ...liftPieceDebug(rt.lift) };
   const { piece, set } = rt;
   return {
     id: piece.id, phase: set.phase, t: +set.t.toFixed(2), said: set.said.slice(), played: S.played.slice(), below: !!rt.up, black: +rt.black.toFixed(2),
@@ -518,7 +541,7 @@ export function pieceDebug() {
 
 export function pieceJump(ctx, back = 1.5) {
   const rt = rtOf(ctx);
-  if (!rt || rt.up) return null;
+  if (!rt || rt.lift || rt.up) return null;
   const q = routePointAt(ctx.deck, rt.piece.warnFrom - back);
   if (!insideLevel(ctx.deck, q.x, q.z, 0.4)) return null;
   Object.assign(ctx.player, { x: q.x, z: q.z, yaw: yawTo(q.dir) }); ctx.camState = null;

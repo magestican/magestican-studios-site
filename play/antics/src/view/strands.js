@@ -127,3 +127,48 @@ export function strands(run, parts) {
   }
   return out;
 }
+
+
+
+
+
+
+export function solid(lines) {
+  const out = lines.map((line, i) => ({
+    line, pts: line.slice(1).flatMap((b, j) => [0, 0.25, 0.5, 0.75].map((k) => { const a = line[j], m = (f) => f(a) + (f(b) - f(a)) * k; return { x: m((p) => p.x), y: m((p) => p.y), z: m((p) => p.z), r: m((p) => p.r + 0.2 * (p.dust ?? 0)), w: m((p) => (p.w ?? p.r) + 0.2 * (p.dust ?? 0)) }; })), 
+    on: lines.flatMap((l, o) => (o < i && [line[0], line.at(-1)].some((e) => l.some((q) => Math.hypot(e.x - q.x, e.y - q.y, e.z - q.z) < 0.02)) ? [o] : [])),
+  }));
+  for (const o of out) o.on = o.on.map((k) => out[k]);
+  return out;
+}
+export const BODY = [-1.1, -0.6, -0.1, 0.4, 0.9, 1.4].flatMap((f) => [0.35, 0.75].map((u) => [f, u])); 
+const NEAR = 7, SPARE = 1, MOST_HID = 2; 
+const dot = (o, p, v) => (o.x - p[0]) * v[0] + (o.y - p[1]) * v[1] + (o.z - p[2]) * v[2];
+
+export function covers(root, her, lens) {
+  const { p, f, u } = her, s = her.size ?? 1, near = root.pts.filter((o) => Math.hypot(o.x - p[0], o.y - p[1]) < NEAR), out = [];
+  if (near.length) BODY.forEach(([a, b], n) => {
+    const g = [0, 1, 2].map((k) => p[k] + s * (a * f[k] + b * u[k])), d = [lens.x - g[0], lens.y - g[1], lens.z - g[2]], far = Math.hypot(...d);
+    if (near.some((o) => {
+      const e = [(o.x - g[0]) / o.r, (o.y - g[1]) / o.r, (o.z - g[2]) / o.w], q = [d[0] / far / o.r, d[1] / far / o.r, d[2] / far / o.w], t = (e[0] * q[0] + e[1] * q[1] + e[2] * q[2]) / (q[0] ** 2 + q[1] ** 2 + q[2] ** 2);
+      return t > 0.05 && t < far && Math.hypot(e[0] - t * q[0], e[1] - t * q[1], e[2] - t * q[2]) < 1;
+    })) out.push(n);
+  });
+  return out;
+}
+
+export const carries = (root, { p, f, u, size: s = 1 }) => root.pts.some((o) => o.w > 0.3 && Math.abs(o.z - p[2]) < o.w + 0.5 * s && Math.abs(dot(o, p, f)) < 1.2 * s && Math.abs(dot(o, p, u)) < 0.4);
+
+
+
+
+export function going(list, her, lens) {
+  const own = new Map(list.map((o) => [o, covers(o, her, lens)])), stem = (o) => [o, ...o.on.flatMap(stem)], hid = new Set(), stay = new Set();
+  const all = list.map((o) => { const with_ = stem(o); return { o, with_, by: [...new Set(with_.flatMap((q) => own.get(q)))], bears: carries(o, her), gone: with_.some((q) => q.gone > 0) }; })
+    .sort((a, b) => b.bears - a.bears || (a.bears ? a.by.length - b.by.length || a.gone - b.gone : a.gone - b.gone || a.by.length - b.by.length));
+  all.forEach(({ with_, by, bears, gone }, i) => {
+    const more = by.filter((n) => !hid.has(n)).length;
+    if ((bears && !i && by.length <= MOST_HID) || !by.length || (gone ? !more : hid.size + more <= SPARE)) for (const q of with_) { stay.add(q); for (const n of own.get(q)) hid.add(n); }
+  });
+  return new Set(list.filter((o) => !stay.has(o)));
+}

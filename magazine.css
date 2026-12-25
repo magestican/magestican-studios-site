@@ -262,6 +262,7 @@ a.mag-tag:hover { border-color: var(--ink, #1c1a17); color: var(--ink, #1c1a17);
 .rev-contents li { margin-bottom: 8px; }
 
 .rev-game {
+  scroll-margin-top: 72px; 
   padding: 30px 0 6px;
   border-top: 1px dashed var(--line, #d9d2c1);
 }

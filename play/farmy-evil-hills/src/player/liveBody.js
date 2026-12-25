@@ -135,7 +135,7 @@ export function createLiveBody(bake, headMid) {
       change('live', left ? FILM_FADE : source === 'hold boot' ? RISE_FADE : FADE); shown = null;
       const out = toWall(o.wallLeft, more);
       const m = mover.update(dt, { ...o, wall: out, from: left || undefined }); left = null;
-      solveBody(S, m.pose, { ankles: m.ankles, footTurn: m.footTurn, look: o.look || 0, kick: o.kick || 0 });
+      solveBody(S, m.pose, { ankles: m.ankles, footTurn: m.footTurn, look: o.look || 0, kick: o.kick || 0, raise: o.raise || 0 });
       press(dt, o.wallLeft, m.aim > 0 || o.running ? 0 : out);
       gripBody(S, GRIP.slack + (GRIP.held - GRIP.slack) * m.aim);
       drawBody(S, posA.array, norA.array);
@@ -168,11 +168,40 @@ export function createLiveBody(bake, headMid) {
     
     strike(dt, seconds, name = 'kick') { change(`strike ${name}`); hit(seconds, name); return owned(dt); },
     
+
+
+
+    rise(dt, seconds, name = 'rise') {
+      change(`film ${name}`, FILM_FADE);
+      const P = sampleShot(film[name], seconds, acted); const boots = anklesOf(S, P);
+      solveBody(S, P); gripBody(S, GRIP.slack);
+      const o = owned(dt); left = boots; return o;
+    },
+    
+
+
+
+
+    carry(c, moved = 0) {
+      const s = Math.sin(c.pitch); const k = Math.cos(c.pitch);
+      const p = posA.array; const n = norA.array;
+      for (let i = 0; i < p.length; i += 3) {
+        const x = p[i]; const z = p[i + 2]; const a = n[i]; const b = n[i + 2];
+        p[i] = x * k + z * s + c.ahead - moved; p[i + 2] = z * k - x * s + c.lift;
+        n[i] = a * k + b * s; n[i + 2] = b * k - a * s;
+      }
+      const { x, z } = head.at;
+      head.at.x = x * k + z * s + c.ahead - moved; head.at.z = z * k - x * s + c.lift;
+      head.turn.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), c.pitch));
+      source = 'lies'; shown = null; fade = span; upload();
+    },
+    
     holdSeconds: (name) => held[name].seconds,
     strikeSeconds: (name) => struck[name].seconds,
     
     holdFrame(phase, name) { fight(phase, name); return frameNow(); },
     strikeFrame(seconds, name = 'kick') { hit(seconds, name); return frameNow(); },
+    riseFrame(seconds, name = 'rise') { solveBody(S, sampleShot(film[name], seconds, acted)); gripBody(S, GRIP.slack); return frameNow(); },
     
     cut() { source = null; left = null; fade = span; mover.reset(); },
     

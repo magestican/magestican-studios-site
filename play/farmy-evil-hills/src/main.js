@@ -177,6 +177,7 @@ import { dyeSheet, freshGait, stepPartnerGait } from './coopBody.js';
 import {
   bodyLine, carried, clearSpot, DEATH_CARD_AT, DEATH_CLEAR_MPS, deathCarry, deathFrame, deathYaw, gapTo, reachOf, startDeath, stepToSpot, horseHead, clearRun, letFall,
 } from './player/deathScene.js';
+import { clearOf, freshHelp, kneelAt, mustSee, RISE_CLIP, riseAt, stepFloor, stepHelp, TEND_CLIP } from './player/onTheFloor.js';
 import { deathShot, DEATH_SHOT, faceSide } from '../../../web-engine/horror/deathShot.js';
 import { paintBestiary } from '../../../web-engine/horror/tools/creatureAtlas.mjs';
 import {
@@ -199,6 +200,7 @@ import { SHEET_VOICE, chickVoice, porkVoice, sheetVoice } from './creatures/voic
 import { audio, installAudioUnlock } from './audio/unlock.js';
 import { gunSfx, sfxSheet, voxSheet } from './audio/sheets.js';
 import { rockSfx } from './audio/rockSfx.js';
+import { stepSfx } from './audio/stepSfx.js';
 import { weaponSfx } from './audio/weaponSfx.js';
 import { introMusic } from './audio/introMusic.js';
 import { makeIntroStage, INTRO_SET, INTRO_EARTH, INTRO_FALL, INTRO_SUN } from './render/introStage.js';
@@ -232,7 +234,7 @@ import { stepBeats } from './world/beatsRuntime.js';
 import { glowOf, lightHole, stepHoleLights } from './world/holeLight.js';
 import { stepGoodsLights } from './world/goodsLight.js';
 import { holeIsStaged, sceneRunning, stepEncounters, waitsForTheScreen } from './world/encountersRuntime.js';
-import { pieceBelow, pieceBody, pieceSave, pieceShot, setPlayed, stepPiece } from './world/setPiecesRuntime.js';
+import { pieceAim, pieceBelow, pieceBody, pieceSave, pieceShot, rideGoesOn, rideIsQuiet, setPlayed, shootPiece, stepPiece } from './world/setPiecesRuntime.js';
 import { dreadNow, stageWaits, heardPlace, showDread, stepSuspense, wallsWait } from './world/suspenseRuntime.js';
 
 
@@ -1435,6 +1437,26 @@ export async function boot(canvas, hud) {
   
   let coopDownT = 0;
   
+  
+  let floor = null; let floorDown = false; let floorFall = null; let floorMoved = 0;
+  
+  let help = freshHelp(); let kneeling = false;
+  function layFloor(dt) {
+    const was = floor;
+    floor = stepFloor(floor, dt, floorDown, DEATH_TIME);
+    if (floor && floor.up !== null && was.up === null) {
+      
+      floorMoved = clearRun(player, player.yaw, RISE_CLIP.ahead * XANDER_H, deckMove);
+      him.carry(deathShow[DEATH_FRAMES - 1], floorMoved);
+      player.x -= Math.sin(player.yaw) * floorMoved; player.z += Math.cos(player.yaw) * floorMoved;
+    }
+    document.body.classList.toggle('floored', !!floor);
+  }
+  
+  const manSeen = (at, yaw, lies) => ({ x: at.x, z: at.z, line: lies ? bodyLine(at, yaw, XANDER_H) : null });
+  const meSeen = () => manSeen(player, player.yaw, floor && floor.up === null);
+  const mateSeen = () => (partnerBody.visible ? manSeen(partnerBody.position, -partnerBody.rotation.y, !!partnerFall) : null);
+  
 
 
 
@@ -1459,7 +1481,7 @@ export async function boot(canvas, hud) {
     
     if (!b) return 'no-creature';
     if (player.dead) return 'dead';
-    if (coopDownT > 0) return 'downed';
+    if (floor) return 'downed';
     if (player.struggle) return 'already-struggling';
     player.latchedBy = b;
     player.struggle = createStruggle({
@@ -1503,10 +1525,13 @@ export async function boot(canvas, hud) {
       b.latched = false; b.latchTo = null;
     }
     endStruggleWith();
+    if (floor && floor.up !== null) him.cut();
+    floorFall = startDeath(player, XANDER_H, deckMove, lensView(), b && b.kind !== 'chicken' ? { x: b.x, z: b.z, r: reachOf(b.kind) } : null);
+    floorDown = true; floor = stepFloor(floor, 0, true, DEATH_TIME);
     hud.msg('YOU ARE DOWN');
   }
   function getUp(hp) {
-    coopDownT = 0;
+    coopDownT = 0; floorDown = false;
     player.vitals.health = Math.max(1, hp || 30);
     hud.msg('');
   }
@@ -1537,7 +1562,11 @@ export async function boot(canvas, hud) {
     
     
     endStruggleWith();
-    lastFall = startDeath(player, XANDER_H, deckMove, lensView(), b && b.kind !== 'chicken' ? { x: b.x, z: b.z, r: reachOf(b.kind) } : null);
+    
+    const lay = floor && floor.up === null ? floor : null;
+    if (lay) { deathT = lay.t; deadFor = lay.t; }
+    floor = null; floorDown = false; document.body.classList.remove('floored');
+    lastFall = lay ? floorFall : startDeath(player, XANDER_H, deckMove, lensView(), b && b.kind !== 'chicken' ? { x: b.x, z: b.z, r: reachOf(b.kind) } : null);
     
     lastLine = bodyLine(player, lastFall.yaw0 + lastFall.turn, XANDER_H);
     
@@ -1587,6 +1616,7 @@ export async function boot(canvas, hud) {
   function placePlayerAt(p) {
     if (!p) return;
     player.x = p.x; player.z = p.z;
+    if (floor && !floorDown) { floor = null; document.body.classList.remove('floored'); }
     if (typeof p.yaw === 'number') player.yaw = p.yaw;
     camState = null;
     coopCamState = null;
@@ -1605,7 +1635,13 @@ export async function boot(canvas, hud) {
   const partnerMat = texturedMaterial(doyleTex);
   let partnerGait = freshGait();
   let mateShaken = null;     
-  let partnerFall = null;
+  let partnerFall = null;   
+  let partnerLayYaw = 0;
+  
+  let riseGeo = null; let tendGeo = null;
+  const RISE_FRAMES = 48;
+  const riseFrames = () => (riseGeo ||= Array.from({ length: RISE_FRAMES }, (_, i) => him.riseFrame((i / (RISE_FRAMES - 1)) * RISE_CLIP.seconds)));
+  const tendFrames = () => (tendGeo ||= Array.from({ length: RISE_FRAMES }, (_, i) => him.riseFrame((i / (RISE_FRAMES - 1)) * TEND_CLIP.seconds, 'tend')));
   const partnerBody = (() => {
     const g = new THREE.Group();
     const tilt = new THREE.Group();
@@ -1643,9 +1679,10 @@ export async function boot(canvas, hud) {
 
 
 
-  function layShadow(q, show, r, fx, fz) {
-    const lo = show ? carried(show, 0, 0.12, XANDER_H).fore : 0;
-    const hi = show ? carried(show, 0, 0.86, XANDER_H).fore : 0;
+
+  function layShadow(q, show, r, fx, fz, rising = 1, back = 0) {
+    const lo = show ? (carried(show, 0, 0.12, XANDER_H).fore - back) * rising : 0;
+    const hi = show ? (carried(show, 0, 0.86, XANDER_H).fore - back) * rising : 0;
     const mid = (lo + hi) / 2;
     q.position.set(fx * mid, 0.02, fz * mid);
     q.scale.set(r, 1, r + Math.abs(hi - lo) * 0.5);
@@ -1670,19 +1707,31 @@ export async function boot(canvas, hud) {
     }
     const set = {
       idle: idleGeo, walk: walkGeo, sprint: sprintGeo, death: deathGeo, aim: aimGeo, walkAim: walkAimGeo,
+      rise: r.clip === 'rise' ? riseFrames() : null, tend: r.clip === 'tend' ? tendFrames() : null,
       struggle: partnerBody.userData.holdLow ? bootGeo : holdGeo, off: off?.clip === 'boot' ? bootGeo : kickGeo,
     }[r.clip];
     const falling = r.clip === 'death';
     
     const f = falling ? deathFrame(r.u * DEATH_TIME, DEATH_FRAMES)
-      : r.clip === 'off' && off.clip === 'kick' ? Math.round(r.u * (set.length - 1))
+      : r.clip === 'rise' || r.clip === 'tend' || (r.clip === 'off' && off.clip === 'kick') ? Math.round(r.u * (set.length - 1))
         : Math.min(set.length - 1, Math.floor((r.clip === 'off' ? blowPhase(off, r.gait.offT) : r.u) * set.length));
     if (body.geometry !== set[f]) body.geometry = set[f];
     
     const show = falling ? deathShow[f] : null;
     if (!show) partnerFall = null;
     else if (!partnerFall) partnerFall = startDeath({ x: at.x, z: at.z, yaw: at.yaw || 0 }, XANDER_H, deckMove, lensView());
-    const yaw = show ? deathYaw(partnerFall, r.u) : (at.yaw || 0);
+    
+    if (show) partnerLayYaw = coopNet.local ? deathYaw(partnerFall, r.u) : (at.yaw || 0);
+    const up = r.gait.floor && r.gait.floor.up !== null;
+    const yaw = show || (up && coopNet.local) ? partnerLayYaw : (at.yaw || 0);
+    
+    let px = at.x; let pz = at.z; let went = 0;
+    if (up) {
+      const { lay } = r.gait; const k = clamp((r.u - 0.75) / 0.25, 0, 1);
+      went = clearRun(lay, yaw, RISE_CLIP.ahead * XANDER_H, deckMove);
+      const ux = lay.x - Math.sin(yaw) * went; const uz = lay.z + Math.cos(yaw) * went;
+      px = ux + (at.x - ux) * k; pz = uz + (at.z - uz) * k;
+    }
     
     const u = f / set.length;
     
@@ -1690,6 +1739,8 @@ export async function boot(canvas, hud) {
     partnerBody.userData.palms = fight ? fight.palms : null;
     const pose = show?.pose || {
       idle: () => standPose(0),
+      rise: () => standPose(0),
+      tend: () => standPose(0),
       struggle: () => standPose(0),
       off: () => standPose(0),
       aim: () => ({ ...standPose(0), ...aimPose(0) }),
@@ -1706,8 +1757,8 @@ export async function boot(canvas, hud) {
     tilt.rotation.z = 0;
     
     tilt.position.set(0, show ? show.lift : 0, show ? show.ahead : 0);
-    layShadow(blob, show, 0.42, 0, 1);
-    partnerBody.position.set(at.x, 0, at.z);
+    layShadow(blob, show || (up ? deathShow[DEATH_FRAMES - 1] : null), 0.42, 0, 1, up ? Math.max(0, 1 - r.u / 0.6) : 1, went);
+    partnerBody.position.set(px, 0, pz);
     
     partnerBody.rotation.y = -yaw;
     
@@ -1837,19 +1888,25 @@ export async function boot(canvas, hud) {
   }
 
   
-  function inHisWay(man, id, hiding) {
+  function inHisWay(him1, id, hiding) {
+    let man = him1;
     const u = deckGroup.userData;
     const horse = isBoss ? birds.find((b) => b.kind === 'horse') : null;
-    const seen = chargeInSight(horse, man) ? [man, horse] : man;
-    const locker = hiding ? lockers.find((l) => Math.hypot(man.x - l.x, man.z - l.z) < 1.05) : null;
+    
+    const isMate = !!id && id === coopNet.partnerId() && !coopNet.watching;
+    const more = isMate && partnerBody.visible ? mustSee(mateSeen(), meSeen()).slice(1) : [];
+    const pair = more.length > (partnerFall ? 2 : 0);
+    if (more.length) man = [man, ...more];
+    const seen = chargeInSight(horse, [].concat(man)[0]) ? [].concat(man, horse) : man;
+    const locker = hiding ? lockers.find((l) => Math.hypot(him1.x - l.x, him1.z - l.z) < 1.05) : null;
     const holder = birds.find((b) => b.alive && b.latched && (id ? b.latchTo === id : b === player.latchedBy)) || null;
     return [
       [props, man, locker?.mesh], [arenaPillars, seen], [wires, seen], [u.doors, man], [swingers, man], [gateMeshes, man],
       [pickups, man], [[u.bench, u.shelf, u.restSign], man], [boulder ? [rockFade.rock, rockFade.cable] : [], man],
       [isBoss ? birds : markBystanders(birds, holder, bodyHeightOf), man],
       
-      [[manAt(twoMen.me, coopNet.watching || (hisHead.alpha ?? 1) < 1 ? null : player, player.dead || coopDownT > 0),
-        manAt(twoMen.mate, id === coopNet.partnerId() ? null : partnerBody.position, !!partnerFall)], man],
+      [[manAt(twoMen.me, pair || coopNet.watching || (hisHead.alpha ?? 1) < 1 ? null : player, player.dead || !!floor),
+        manAt(twoMen.mate, id === coopNet.partnerId() ? null : partnerBody.position, !!(partnerFall || partnerGait.floor))], man],
     ];
   }
 
@@ -2151,7 +2208,7 @@ export async function boot(canvas, hud) {
   
   
   const doReload = () => {
-    if (player.dead || player.struggle) return false;
+    if (player.dead || player.struggle || floor) return false;
     if (startReload(player.weapon)) {
       if (!weaponSfx.reload(player.weapon.id)) sfxSheet.play('settle', { gain: 0.55, rate: 0.85 });
       hud.msg('RELOADING');
@@ -2213,6 +2270,8 @@ export async function boot(canvas, hud) {
       coopNet.setHoldE(true);
       if (!e.repeat) coopNet.pressE();
     }
+    
+    if (e.code === 'KeyE' && (floor || (partnerFall && Math.hypot(player.x - partnerBody.position.x, player.z - partnerBody.position.z) <= COOP.reviveReach))) return;
     
     if (e.code === 'KeyE' && nearLibrary && !e.repeat && !paused
       && !(nearBench && Math.hypot(player.x - workbench.x, player.z - workbench.z) < Math.hypot(player.x - library.x, player.z - library.z))) {
@@ -2494,6 +2553,7 @@ export async function boot(canvas, hud) {
   
   
   let aimBearing = 0;
+  let gunRaise = 0;      
   let mapSide = createMapSide(); let mapTall = null;   
   let aimAt = null;      
   let aimSpot = null;     
@@ -3278,7 +3338,7 @@ export async function boot(canvas, hud) {
   
   function takeBlow(dmg) {
     if (player.dead) return;
-    if (dmg > 0 && coopDownT <= 0) player.vitals.health -= dmg;
+    if (dmg > 0 && !floor) player.vitals.health -= dmg;
     shake = Math.max(shake, dmg > 0 ? 0.8 : 0.25);
     hitSfx();
   }
@@ -3704,7 +3764,7 @@ export async function boot(canvas, hud) {
     const resting = (p) => !!safeRoom && p.x > safeRoom.x0 && p.x < safeRoom.x1 && p.z > safeRoom.z0 && p.z < safeRoom.z1;
     return coopNet.seatBodies(nowMs).map((s) => ({
       id: s.id, me: s.mine, x: s.body.x, z: s.body.z,
-      out: s.down || (s.mine ? player.dead || inSafe || coopDownT > 0 : resting(s.body)),
+      out: s.down || (s.mine ? player.dead || inSafe || !!floor : !!partnerGait.floor || resting(s.body)),
       hidden: s.mine ? hidden : s.body.hidden,
       held: s.mine ? !!player.struggle : s.body.held || birds.some((b) => b.alive && b.latched && b.latchTo === s.id),
     }));
@@ -3769,6 +3829,8 @@ export async function boot(canvas, hud) {
           held: mate?.body.state === 'struggle',
           won: mate?.body.state === 'fend',
           aim: !!mate?.body.aim,
+          help: !!mate?.body.holdE && floorDown && Math.hypot(pb.x - player.x, pb.z - player.z) <= COOP.reviveReach && clearOf(pb, { x: player.x, z: player.z, yaw: player.yaw }),
+          helped: !floorDown,
         }, dt);
       } else { partnerGait = freshGait(); mateShaken = null; }
     }
@@ -3810,6 +3872,7 @@ export async function boot(canvas, hud) {
     
     
     if (coopDownT > 0) coopDownT = Math.max(0, coopDownT - dt);
+    if (floor) layFloor(dt);
 
     
     
@@ -3857,9 +3920,11 @@ export async function boot(canvas, hud) {
 
     lastMoved = 0;
     groundNow = 0;
-    if (player.dead || player.struggle) backing = false;
+    if (player.dead || player.struggle || floor) backing = false;
+    kneeling = false;
+    if (player.dead || player.struggle || floor || fireHeld) help = freshHelp();
     camVel = { x: 0, z: 0 };
-    if (!player.dead && !hidden && coopDownT <= 0 && !watching) {
+    if (!player.dead && !hidden && !floor && !watching) {
       
       
       
@@ -3918,6 +3983,15 @@ export async function boot(canvas, hud) {
       const pressing = mv.mag > 0;
       heldWay = pressing ? { x: mv.dx, z: mv.dz } : null;   
       
+      if (!player.struggle && !fireHeld) {
+        const lies = coopNet && coopNet.active && partnerFall ? { x: partnerBody.position.x, z: partnerBody.position.z, yaw: -partnerBody.rotation.y } : null;
+        help = stepHelp(help, dt, player, lies, {
+          on: !!lies && coopNet.holdingE && Math.hypot(player.x - lies.x, player.z - lies.z) <= COOP.reviveReach,
+          off: pressing, open: (s) => insideLevel(deck, s.x, s.z, 0.4),
+        });
+        kneeling = help.kneel.k > (pressing ? 0.3 : 0);
+      }
+      
       backing = pressing && !player.struggle && backsOff(backing, {
         level: deck, player, target, dx: mv.dx, dz: mv.dz, run: sprint, firing: fireHeld,
       });
@@ -3935,7 +4009,7 @@ export async function boot(canvas, hud) {
       
       
       
-      const speed = ((player.struggle || kickT < offBy.out || reachT < REACH_TIME || player.staggerT > 0 || player.scripted) ? 0 : (sprintNow ? 5.5 : 2.4 * (backing ? BACK_OFF.speed : 1))) * slow;
+      const speed = help.go ? help.go.speed : ((kneeling || player.struggle || kickT < offBy.out || reachT < REACH_TIME || player.staggerT > 0 || player.scripted) ? 0 : (sprintNow ? 5.5 : 2.4 * (backing ? BACK_OFF.speed : 1))) * slow;
       
       
       
@@ -3946,6 +4020,11 @@ export async function boot(canvas, hud) {
       
       
       let dx = 0; let dz = 0;
+      if (help.go) {
+        dx = help.go.x; dz = help.go.z;
+        if (!kneeling) player.yaw = steerYaw(player.yaw, dx, dz, false, dt);
+      }
+      if (help.yaw !== null) player.yaw = steerYaw(player.yaw, -Math.sin(help.yaw), Math.cos(help.yaw), false, dt);
       if (pressing) {
         
         
@@ -4287,27 +4366,31 @@ export async function boot(canvas, hud) {
     
     
     
-    const rockAim = !!fight && !fight.dead && fight.boulder === 'hung' && !player.dead && !!killHorse()
+    const rockAim = !!fight && !fight.dead && fight.boulder === 'hung' && !player.dead && !floor && !!killHorse()
       && Math.hypot(player.x - deck.boulder.x, player.z - deck.boulder.z) < CABLE_REACH;
-    if (rockAim) {
-      aimBearing = Math.atan2(-(deck.boulder.x - player.x), deck.boulder.z - player.z);
+    
+    const aimHere = rockAim ? deck.boulder : (player.dead || floor ? null : pieceAim());
+    if (aimHere) {
+      aimBearing = Math.atan2(-(aimHere.x - player.x), aimHere.z - player.z);
       if (Math.hypot(camVel.x, camVel.z) < 0.1) {
-        player.yaw = steerYaw(player.yaw, deck.boulder.x - player.x, deck.boulder.z - player.z, false, dt);
+        player.yaw = steerYaw(player.yaw, aimHere.x - player.x, aimHere.z - player.z, false, dt);
       }
     }
+    const over = aimHere && aimHere.y ? Math.min(0.95, Math.atan2(aimHere.y - 1.3, Math.max(0.3, Math.hypot(aimHere.x - player.x, aimHere.z - player.z)))) : 0;
+    gunRaise += (over - gunRaise) * Math.min(1, dt * 8);
     const bearingTo = (b) => {
       const off = Math.atan2(-(b.x - player.x), b.z - player.z) - player.yaw;
       return Math.atan2(Math.sin(off), Math.cos(off));
     };
     const range = player.weapon.spec?.range ?? 18;
-    if (player.dead || player.struggle) target = null;
+    if (player.dead || player.struggle || floor) target = null;
     if (target && (!target.alive
       || releases(Math.hypot(target.x - player.x, target.z - player.z), bearingTo(target), range)
       || !clearShot(deck, player, target))) {
       target = null;
     }
     
-    if (!player.dead && !player.struggle) {
+    if (!player.dead && !player.struggle && !floor) {
       let best = Infinity; const held = target;
       for (const b of birds) {
         if (!b.alive || b.kind === 'horse') continue;
@@ -4316,13 +4399,13 @@ export async function boot(canvas, hud) {
         best = d; target = b;
       }
     }
-    about = rockAim ? null : atHisBack({
+    about = aimHere || floor || kneeling ? null : atHisBack({
       level: deck, player, target, animals: birds, firing: fireHeld, sinceShot: fireT, dx: heldWay ? heldWay.x : 0, dz: heldWay ? heldWay.z : 0, range,
     });
     if (about) player.yaw = steerYaw(player.yaw, about.x - player.x, about.z - player.z, false, dt);
     
-    aimLatch = stepAimLatch(aimLatch, dt, !player.dead && (!!target || rockAim));
-    gunLatch = stepAimLatch(gunLatch, dt, !player.dead && !player.struggle && !hidden
+    aimLatch = stepAimLatch(aimLatch, dt, !player.dead && !floor && (!!target || !!aimHere));
+    gunLatch = stepAimLatch(gunLatch, dt, !player.dead && !player.struggle && !floor && !kneeling && !hidden
       && gunWanted({ aimed: aimLatch.up, firing: fireHeld, sinceShot: fireT }));
 
     
@@ -4337,7 +4420,7 @@ export async function boot(canvas, hud) {
     
     
     
-    if (player.struggle || player.dead) { if (cancelReload(player.weapon)) weaponSfx.dropReload(); }
+    if (player.struggle || player.dead || floor) { if (cancelReload(player.weapon)) weaponSfx.dropReload(); }
     else {
       const rl = stepReload(player.weapon, wallDt);
       if (rl.done) {
@@ -4351,7 +4434,7 @@ export async function boot(canvas, hud) {
     
     
     
-    const trigFree = (!player.struggle || player.weapon.spec?.breaksGrapple) && !player.dead && !hidden;
+    const trigFree = (!player.struggle || player.weapon.spec?.breaksGrapple) && !player.dead && !floor && !hidden;
     
     
     if (!trigFree) dropClicks(trigger);
@@ -4424,7 +4507,7 @@ export async function boot(canvas, hud) {
       
       
       
-      say(barks, 'firstShot');
+      if (!rideIsQuiet()) say(barks, 'firstShot');   
 
       
       
@@ -4440,6 +4523,12 @@ export async function boot(canvas, hud) {
           if (!coopNet || !coopNet.guest) cutRock(player, player.yaw);
           shotEnd = [b0.x, ARENA.boulderHeight + ARENA.boulderR + 0.2, b0.z];   
         }
+      }
+      const inHatch = shootPiece(player, player.yaw);   
+      if (inHatch) {
+        shotEnd = inHatch;
+        impacts.burst(...inHatch, { x: -Math.sin(player.yaw), z: Math.cos(player.yaw) });
+        if (!weaponSfx.hit('flesh', player.weapon.id, inHatch[0], inHatch[2])) hitSfx();
       }
       
       
@@ -4865,7 +4954,7 @@ export async function boot(canvas, hud) {
       if (fireT === 0) {
         const muzzle = [
           player.x - Math.sin(player.yaw) * 0.34,
-          lowNow ? 0.72 : 1.16,
+          lowNow ? 0.72 : 1.16 + 0.55 * Math.sin(gunRaise),
           player.z + Math.cos(player.yaw) * 0.34,
         ];
         if (!shotEnd) {
@@ -5303,7 +5392,7 @@ export async function boot(canvas, hud) {
       
       
       
-      const unseen = (quarry === player && (player.dead || inSafe || coopDownT > 0
+      const unseen = (quarry === player && (player.dead || inSafe || !!floor
         || (hidden && b.anim.state !== 'stalk' && b.anim.state !== 'strike' && b.anim.state !== 'windup')))
         
         
@@ -5632,7 +5721,7 @@ export async function boot(canvas, hud) {
       if (ride && carIsSafe(ride, liftCar, quarry.x, quarry.z)) continue;
       
       const canHave = man && !man.me ? !man.held && coopNet.partnerGrace(nowMs) <= 0
-        : !player.struggle && coopDownT <= 0 && player.vitals.breather <= 0;
+        : !player.struggle && !floor && player.vitals.breather <= 0;
       if (r.canLatch && !b.latched && !player.dead && canHave && b.cool <= 0
         && !(coopNet && coopNet.watching)) {
         
@@ -6005,7 +6094,7 @@ export async function boot(canvas, hud) {
         car: liftCar, player, aspect: camera.aspect, band: camOpts.touchBand, side: liftShotCorner,
       });
     } else liftShotCorner = 0;
-    const pieceLens = player.dead ? null : pieceShot(camera.aspect);   
+    const pieceLens = player.dead ? null : pieceShot(camera.aspect, liftShotCorner);   
     if (pieceLens) { camWant = 'fixed'; camOpts.fixed = pieceLens; camOpts.rates = pieceLens.rates; }
     if (player.dead && lastShot) { camWant = 'fixed'; camOpts.fixed = lastShot; camOpts.rates = DEATH_SHOT.rates; }
     
@@ -6041,28 +6130,32 @@ export async function boot(canvas, hud) {
     camTarget = place.target;
     
     
-    const sight = sightOf(player, aimLatch.up, aimSpot);   
+    
+    const more = mustSee(meSeen(), mateSeen()).slice(1);
+    const pair = more.length > (floor && floor.up === null ? 2 : 0);
+    const mine = more.length ? [player, ...more] : player;
+    const sight = [].concat(sightOf(player, aimLatch.up, aimSpot), more);   
     fadeProps(props, place.eye, sight, dtCam, hideLocker ? hideLocker.mesh : null);
     const horse = isBoss ? birds.find((b) => b.kind === 'horse') : null;
     const charge = chargeInSight(horse, player) ? horse : null;   
-    const inSight = [player, killNow, charge].filter(Boolean);   
+    const inSight = [player, killNow, charge, ...more].filter(Boolean);   
     fadeProps(arenaPillars, place.eye, inSight, dtCam);
     fadeProps(wires, place.eye, inSight, dtCam);
     fadeProps(deckGroup.userData.doors, place.eye, sight, dtCam);
-    fadeProps(swingers, place.eye, player, dtCam);   
-    fadeProps(gateMeshes, place.eye, player, dtCam);   
+    fadeProps(swingers, place.eye, mine, dtCam);   
+    fadeProps(gateMeshes, place.eye, mine, dtCam);   
     fadeProps([headAt(hisHead, splitOn ? null : player)], place.eye, player, dtCam);   
-    fadeProps([manAt(twoMen.mate, partnerBody.visible ? partnerBody.position : null, !!partnerFall)], place.eye, player, dtCam);   
-    fadeProps(pickups, place.eye, player, dtCam);   
+    fadeProps([manAt(twoMen.mate, partnerBody.visible && !pair ? partnerBody.position : null, !!(partnerFall || partnerGait.floor))], place.eye, player, dtCam);   
+    fadeProps(pickups, place.eye, mine, dtCam);   
     if (deckGroup.userData.bench) fadeProps([deckGroup.userData.bench, deckGroup.userData.shelf], place.eye, sight, dtCam);   
-    if (deckGroup.userData.restSign) fadeProps([deckGroup.userData.restSign], place.eye, player, dtCam);
+    if (deckGroup.userData.restSign) fadeProps([deckGroup.userData.restSign], place.eye, mine, dtCam);
     
     if (boulder) {
       const hung = rockInSight(boulder.position, ARENA.boulderR, ARENA.height);
-      fadeProps([Object.assign(rockFade.rock, hung.rock), Object.assign(rockFade.cable, hung.cable)], place.eye, player, dtCam);
+      fadeProps([Object.assign(rockFade.rock, hung.rock), Object.assign(rockFade.cable, hung.cable)], place.eye, mine, dtCam);
     }
-    if (isBoss) fadeProps(birds, place.eye, player, dtCam);   
-    else fadeProps(markBystanders(birds, player.struggle && player.latchedBy, bodyHeightOf), place.eye, player, dtCam);   
+    if (isBoss) fadeProps(birds, place.eye, mine, dtCam);   
+    else fadeProps(markBystanders(birds, player.struggle && player.latchedBy, bodyHeightOf), place.eye, mine, dtCam);   
     placeMap(place, dtCam);
     
     
@@ -6213,7 +6306,7 @@ export async function boot(canvas, hud) {
     
     
     
-    const moving = !player.dead && !player.struggle && lastMoved > 0.02;
+    const moving = !player.dead && !player.struggle && !floor && !kneeling && lastMoved > 0.02;
     
     
     
@@ -6227,7 +6320,7 @@ export async function boot(canvas, hud) {
     dYaw = Math.atan2(Math.sin(dYaw), Math.cos(dYaw));
     
     if (shaking() && kickT >= offBy.out && (moving || fireT < FIRE_TIME)) kickT = 99;
-    const turning = !player.dead && !player.struggle && !moving
+    const turning = !player.dead && !player.struggle && !floor && !kneeling && !moving
       && !shaking() && reachT >= REACH_TIME && fireT >= FIRE_TIME
       && dt > 0 && Math.abs(dYaw) / dt > TURN_RATE_MIN;
     let lean = 0;
@@ -6323,6 +6416,16 @@ export async function boot(canvas, hud) {
       const was = deadFor;
       deadFor += dt;
       if (was < DEATH_CARD_AT && deadFor >= DEATH_CARD_AT) { hud.dead(); reportRun('died'); }
+    } else if (floor && floor.up === null) {
+      
+      poseClip = 'death';
+      const f = deathFrame(floor.t, DEATH_FRAMES);
+      if (xander.geometry !== deathGeo[f]) xander.geometry = deathGeo[f];
+      show = deathShow[f];
+      fall = show.pitch;
+      player.yaw = deathYaw(floorFall, floor.t / DEATH_TIME);
+    } else if (floor) {
+      poseClip = 'rise';
     } else if (player.struggle) {
       const drive = player.struggle.progress ?? 0;
       poseClip = 'struggle';
@@ -6347,6 +6450,8 @@ export async function boot(canvas, hud) {
       
       
       poseClip = 'kick';
+    } else if (kneeling) {
+      poseClip = 'kneel';
     } else if (fireT < FIRE_TIME) {
       const f = Math.min(FIRE_FRAMES - 1, Math.floor((fireT / FIRE_TIME) * FIRE_FRAMES));
       poseClip = 'fire';
@@ -6613,6 +6718,7 @@ export async function boot(canvas, hud) {
         
         
         stepoff: stepOffGeo,
+        ...(studio.clip === 'rise' ? { rise: riseFrames() } : {}),
       };
       const set = SETS[studio.clip] || [xGeo];
       const f = Math.max(0, Math.min(set.length - 1, Math.floor((studio.phase ?? 0) * set.length)));
@@ -6643,7 +6749,7 @@ export async function boot(canvas, hud) {
       studioPose = studio.clip === 'idle'
         ? standPose(0)
         : studio.clip === 'death' ? show.pose
-        : ['kick', 'struggle', 'boot'].includes(studio.clip) ? standPose(0)
+        : ['kick', 'struggle', 'boot', 'rise'].includes(studio.clip) ? standPose(0)
           : studio.clip === 'reach' ? reachPose(phEnd * REACH_TIME)
             
             
@@ -6665,6 +6771,9 @@ export async function boot(canvas, hud) {
     if (inPiece) {
       him.play(dt, 'rise', inPiece.seconds, inPiece.grip);
       lean = 0; bob = 0; bakedStep = 0;
+    } else if (poseClip === 'rise' || poseClip === 'kneel') {
+      liveNow = poseClip === 'rise' ? him.rise(dt, riseAt(floor)) : him.rise(dt, kneelAt(help.kneel), 'tend');
+      lean = 0; bob = 0; bakedStep = 0;
     } else if (poseClip === 'kick' && !(studio && studio.clip)) {
       liveNow = offBy.clip === 'boot' ? him.hold(dt, blowPhase(offBy, kickT), 'boot') : him.strike(dt, kickT, 'kick');
       player.holdPalms = liveNow.palms;   
@@ -6684,18 +6793,18 @@ export async function boot(canvas, hud) {
       const wallOut = injuredNow && deck ? wallAlong(deck, player.x, player.z, Math.cos(player.yaw), Math.sin(player.yaw)) : null;
       liveNow = him.move(dt, {
         x: player.x, z: player.z, yaw: player.yaw, ground: groundNow, speed: v, moving: v > 0.25,
-        running: !!sprintNow, backing: groundNow < 0, aim: gunLatch.u, look: -headLook,
+        running: !!sprintNow, backing: groundNow < 0, aim: gunLatch.u, look: -headLook, raise: gunRaise * gunLatch.u,
         wound: dangerNow ? 2 : (injuredNow ? 1 : 0),
         wallLeft: !WALL_HAND || wallOut === null ? null : wallOut - Math.sin(wallRoll) * HAND_UP,   
         shot: fireT < FIRE_TIME * 1.6, kick: kick * Math.min(1.4, feelOf(player.weapon.id).kick / 0.05),
       });
       lean = 0; bob = 0; bakedStep = 0;
-      for (const e of liveNow.events) { footSfx(e.x, e.z, !!sprintNow && moving, floorSurface()); stepCount += 1; }
+      for (const e of liveNow.events) { footSfx(e.x, e.z, !!sprintNow && moving, floorSurface(), e.foot, e.soft); stepCount += 1; }
     } else {
       if (xander.geometry !== him.geo) bakedNow = xander.geometry;
       him.show(dt, bakedNow, !!studio);
     }
-    if (bakedStep) { footSfx(player.x, player.z, bakedStep === 2, floorSurface()); stepCount += 1; }
+    if (bakedStep) { footSfx(player.x, player.z, bakedStep === 2, floorSurface(), stepCount % 2); stepCount += 1; }
     xander.geometry = him.geo;
 
     
@@ -6714,7 +6823,8 @@ export async function boot(canvas, hud) {
       
       
       
-      if (player.dead) posed = show.pose;
+      if (player.dead || poseClip === 'death') posed = show.pose;
+      else if (poseClip === 'rise' || poseClip === 'kneel') posed = standPose(0);
       else if (player.struggle || shaking()) posed = standPose(0);   
       else if (fireT < FIRE_TIME) posed = firePose(fireT);
       else if (reachT < REACH_TIME) posed = reachPose(reachT);
@@ -6799,7 +6909,7 @@ export async function boot(canvas, hud) {
       gun.rotation.z = ready ? 0 : -0.25;
       if (liveNow) {
         
-        gun.rotation.y = 0.02 + 0.76 * (1 - liveNow.aim); gun.rotation.z = 0;
+        gun.rotation.y = 0.02 + 0.76 * (1 - liveNow.aim) - gunRaise * gunLatch.u; gun.rotation.z = 0;
         gun.position.sub(gunGrip.copy(GUN_GRIP).applyEuler(gun.rotation));
       }
       
@@ -6823,7 +6933,7 @@ export async function boot(canvas, hud) {
       
       
       
-      gun.visible = !player.dead && !shaking() && (!him.letting || fireT < FIRE_TIME) && (ready || !!target || (!!liveNow && liveNow.aim > 0.3));
+      gun.visible = !player.dead && !floor && !kneeling && !shaking() && (!him.letting || fireT < FIRE_TIME) && (ready || !!target || (!!liveNow && liveNow.aim > 0.3));
       if (inPiece) gun.visible = false;   
       
       
@@ -6911,7 +7021,7 @@ export async function boot(canvas, hud) {
     
     
     let flinchRollAdd = 0;
-    if (!studio && !player.dead && flinchT < FLINCH_TIME) {
+    if (!studio && !player.dead && !floor && flinchT < FLINCH_TIME) {
       
       
       
@@ -6941,7 +7051,7 @@ export async function boot(canvas, hud) {
     
     
     let idleRoll = 0;
-    if (!studio && !player.dead && !player.struggle && !moving && !turning) {
+    if (!studio && !player.dead && !player.struggle && !floor && !kneeling && !moving && !turning) {
       const sh = idleShift(now);
       lean += sh.lean;
       bob += sh.bob;
@@ -7023,6 +7133,7 @@ export async function boot(canvas, hud) {
       
       
       if (show) layShadow(blobs[2], show, 0.42, fwdX, fwdZ);
+      else if (floor) layShadow(blobs[2], deathShow[DEATH_FRAMES - 1], 0.42, fwdX, fwdZ, Math.max(0, 1 - riseAt(floor) / RISE_CLIP.seconds / 0.6), floorMoved);
       else { blobs[2].position.set(fwdX * 0.04, 0.02, fwdZ * 0.04); blobs[2].scale.setScalar(0.36); }
       shadowMats[2].opacity = 0.17 + (show ? 0.2 * show.u : 0);
       shadowRig.position.set(player.x, 0, player.z);
@@ -7269,7 +7380,7 @@ export async function boot(canvas, hud) {
     };
     let seen = Infinity;
     for (const b of birds) {
-      if (player.dead) break; 
+      if (player.dead || floor) break; 
       if (!b.alive) continue;
       const d = Math.hypot(b.x - player.x, b.z - player.z);
       if (d >= seen || d > 26) continue;
@@ -7311,12 +7422,12 @@ export async function boot(canvas, hud) {
         }
       }
       
-      const heard = !player.dead && heardPlace();
+      const heard = !player.dead && !floor && heardPlace();
       if (heard) wantLook = clamp(torsoTo(heard) * 0.9, -1.08, 1.08);
     }
     
     
-    if (moving || turning || player.dead || player.struggle || target
+    if (moving || turning || player.dead || player.struggle || floor || kneeling || target
         || shaking() || reachT < REACH_TIME || fireT < FIRE_TIME) {
       if (stillFor > 0) { stillFor = 0; glanceAt = 10 + Math.random() * 4; }
     } else {
@@ -7477,6 +7588,7 @@ export async function boot(canvas, hud) {
     {
       const el = document.getElementById('deckCard');
       if (el) {
+        if (!rideGoesOn()) deckCardT = Math.min(deckCardT, 0.9);   
         deckCardT = Math.max(0, deckCardT - dt);
         
         el.style.opacity = Math.min(1, deckCardT / 0.9).toFixed(3);
@@ -7568,6 +7680,10 @@ export async function boot(canvas, hud) {
     const dread = dreadNow();
     showDread(dread.shut);
     if (player.away || player.scripted) {   
+      paIn = Math.max(paIn, 9);
+      if (barks.current?.who === 'pa') { barks.current = null; voxSheet.silence(); }
+    }
+    if (rideIsQuiet()) {   
       paIn = Math.max(paIn, 9);
       if (barks.current?.who === 'pa') { barks.current = null; voxSheet.silence(); }
     }
@@ -7782,7 +7898,7 @@ export async function boot(canvas, hud) {
       
       
       
-      if (!player.dead && !player.struggle && reachT >= REACH_TIME
+      if (!player.dead && !player.struggle && !floor && !kneeling && reachT >= REACH_TIME
           && Math.hypot(player.x - it.x, player.z - it.z) < 0.9) {
         it.taken = true;
         reachT = 0;
@@ -7956,7 +8072,7 @@ export async function boot(canvas, hud) {
         
         || (!!coopCamState && cellAt(deck, coopCamera.position.x, coopCamera.position.z)?.kind === 'bay'));
       const away = toCar > LIFT.clearRadius && (!lensInCar || toCar > LIFT.clearRadius + 6);
-      ride = stepLift(ride, dt, { near, inside: coopInside, away, locked: bossHoldsLift() });
+      ride = stepLift(ride, rideGoesOn() ? dt : 0, { near, inside: coopInside, away, locked: bossHoldsLift() });
       
       
       
@@ -8110,7 +8226,7 @@ export async function boot(canvas, hud) {
         liftHum(true);
         
         
-        say(barks, 'lift');
+        if (!rideIsQuiet()) say(barks, 'lift');   
       } else if (ride.event === 'arrive') {
         liftHum(false);
         
@@ -8778,6 +8894,7 @@ async function start() {
   
   try { sfxSheet.load(); } catch {  }
   weaponSfx.load();   
+  stepSfx.load('straw');   
   try { voxSheet.load(); } catch {  }
   
   

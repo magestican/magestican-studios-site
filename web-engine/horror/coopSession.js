@@ -216,6 +216,22 @@ export function createCoopSession({
     }
   }
 
+  
+
+
+
+  function guestStep(dt, nowMs, local) {
+    if (!isSeated(coop, id) || isDown(coop, id)) return;
+    for (const who of Object.keys(coop.down)) {
+      const a = bodyAt(world.bodies[who], nowMs); const b = local?.body;
+      if (who === id || !a || !b) continue;
+      const dist = Math.hypot(a.x - b.x, a.z - b.z);
+      const r = stepRevive(coop, dt, { who, by: id, dist, holding: !!local.holdE, presses: local.presses ?? 0 });
+      if (!r.revived) coop = r.coop;
+      if (dist <= COOP.reviveReach) emit('reviveProgress', { who, by: id, progress: r.progress });
+    }
+  }
+
   function receive(msg, from) {
     if (isForeign(msg)) { emit('foreign', msg, from); return false; }
     if (!isHost && hostId && HOST_ONLY.has(msg.t) && from !== hostId) return false;
@@ -354,7 +370,7 @@ export function createCoopSession({
         pressesPending = 0;
         nextState = nowMs + STATE_MS;
       }
-      if (isHost) hostStep(dt, nowMs, local);
+      if (isHost) hostStep(dt, nowMs, local); else guestStep(dt, nowMs, local);
     },
 
     

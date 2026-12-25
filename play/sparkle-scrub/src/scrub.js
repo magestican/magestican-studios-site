@@ -112,7 +112,8 @@ export const STORE_KEY = 'sparkle-scrub:v1';
 
 export function freshProgress() {
   
-  return { cart: 0, index: 0, round: 0, cleaned: {}, critters: {}, seed: 1, gems: 0, golden: {} };
+  
+  return { cart: 0, index: 0, round: 0, cleaned: {}, critters: {}, seed: 1, gems: 0, golden: {}, facts: {} };
 }
 
 
@@ -137,6 +138,9 @@ export function parseProgress(text) {
   if (typeof raw.bubble === 'string' && raw.bubble.length < 20) p.bubble = raw.bubble;
   if (raw.golden && typeof raw.golden === 'object') {
     for (const [k, v] of Object.entries(raw.golden)) if (CRITTERS[k] && v === 1) p.golden[k] = 1;
+  }
+  if (raw.facts && typeof raw.facts === 'object') {
+    for (const [k, n] of Object.entries(raw.facts)) if (CRITTERS[k] && (n === 1 || n === 2)) p.facts[k] = n;
   }
   return p;
 }

@@ -10,6 +10,7 @@
 
 import { audio } from './unlock.js';
 import { gunSfx, sfxSheet } from './sheets.js';
+import { stepSfx } from './stepSfx.js';
 
 export function sparkSfx(x, z) {
   const ctx = audio.ensure();
@@ -554,69 +555,35 @@ export function meatSfx(x, z) {
 
 
 
-
-
-
-
-
-
-
-
 export const FLOOR_SURFACE = Object.freeze({ stock: 'straw', processing: 'wet', dark: 'grate' });
 
-const SURFACE_SET = Object.freeze({
-  deck: { heel: 'heelDeck', toe: 'toeDeck' },
-  grate: { heel: 'heelGrate', toe: 'toeGrate' },
-  wet: { heel: 'heelWet', toe: 'toeWet' },
-  straw: { heel: 'heelStraw', toe: 'toeStraw' },
+
+
+
+
+
+export const STEP_LEVEL = 0.11;
+
+
+const FLOOR_TRIM = Object.freeze({
+  deck: { walk: 0.9, run: 1.01 },
+  straw: { walk: 0.95, run: 1.15 },
+  wet: { walk: 0.76, run: 1 },
+  grate: { walk: 0.94, run: 1.04 },
 });
 
 
-
-
-
-export const STEP_LEVEL = 0.35;
-
-export function footSfx(x, z, running, surface = 'deck') {
+export function footSfx(x, z, running, surface = 'deck', foot = 0, soft = false) {
   const ctx = audio.ensure();
   if (!ctx || !audio.running) return;
   const out = audio.at(x, z);
   if (!out) return;
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  const set = SURFACE_SET[surface] || SURFACE_SET.deck;
-  const rate = (running ? 0.94 : 1.0) * (0.94 + Math.random() * 0.12);
-  if (sfxSheet.play(set.heel, {
+  const trim = (FLOOR_TRIM[surface] || FLOOR_TRIM.deck)[running ? 'run' : 'walk'];
+  if (stepSfx.step(surface, running, foot, {
     dest: out,
-    gain: STEP_LEVEL * (running ? 1.0 : 0.62) * (0.9 + Math.random() * 0.2),
-    rate,
-  })) {
-    sfxSheet.play(set.toe, {
-      dest: out,
-      when: running ? 0.055 : 0.085,
-      gain: STEP_LEVEL * (running ? 0.62 : 0.4) * (0.9 + Math.random() * 0.2),
-      rate: rate * (0.97 + Math.random() * 0.06),
-    });
-    return;
-  }
+    gain: STEP_LEVEL * trim * (soft ? 0.6 : 1) * (0.9 + Math.random() * 0.2),
+  })) return;
+  
   const t = ctx.currentTime + 0.005;
   const v = 0.9 + Math.random() * 0.25;
   const hard = running ? 1.5 : 1;

@@ -316,10 +316,10 @@ export class Tank {
   aim(shot, dt, speed) {
     if (!shot) return;
     const beside = shot.id && this.rec.get(shot.id), open = beside?.at && (beside.where === 'arena' || beside.at.p[1] > -1.2); 
-    if (beside?.at) { const [x, y, z] = beside.at.u; CLEAR.at.value.set(beside.p.x, beside.p.y + 0.5 * beside.size, beside.p.z, beside.p.y + 0.12); CLEAR.up.value.set(x, y, z, 0.12 - 0.5 * beside.size * y); }
+    if (beside?.at) CLEAR.at.value.set(beside.p.x, beside.p.y + 0.5 * beside.size, beside.p.z, beside.p.y + 0.12);
     CLEAR.size.value += ((open ? 2.6 * Math.max(0.7, beside.size) : 0) - CLEAR.size.value) * Math.min(1, dt * 6); if (CLEAR.size.value < 0.05 && !open) CLEAR.size.value = 0;
-    CLEAR.roots.value += ((beside?.at ? 2.1 * Math.max(0.7, beside.size) : 0) - CLEAR.roots.value) * Math.min(1, dt * 6); if (CLEAR.roots.value < 0.05 && !beside) CLEAR.roots.value = 0; 
     this.nest.thinWhole(this.camera.position, open, dt);
+    this.nest.clearRoots(this.camera.position, beside?.at ? { p: beside.p.toArray(), f: beside.at.f, u: beside.at.u, size: beside.size } : null, dt); 
     for (const [id, v] of this.leaves) this.thinLeaf(v, open && beside.leaf !== id, dt); 
     
     CLEAR.ground.value = beside?.where !== 'arena' ? CLEAR.size.value : CLEAR.ground.value + ((shot.behind ? 0.5 * CLEAR.size.value : 0) - CLEAR.ground.value) * Math.min(1, dt * 6);
@@ -336,7 +336,7 @@ export class Tank {
     const c = this.view = steady(this.orbit, tankBox(this.home)), cam = this.camera;
     const far = (this.h_ * this.dots) / (2 * Math.tan(FOV / 2) * c.dist) < SMALL;
     if (far !== this.far) { this.far = far; this.pool.detail(far); this.pieces.geometry = far ? this.pieces.far : this.pieces.near; this.nest.detail(far); }
-    cam.position.set(...c.p); cam.up.copy(UP); cam.lookAt(this.v.set(...c.p).add(this.w.set(...c.fwd))); cam.updateMatrixWorld(); CLEAR.lens.value.copy(cam.position);
+    cam.position.set(...c.p); cam.up.copy(UP); cam.lookAt(this.v.set(...c.p).add(this.w.set(...c.fwd))); cam.updateMatrixWorld();
     
     const { x, y, yaw } = this.orbit, reach = Math.min(95, Math.max(16, c.dist * 0.42)), S = this.sun.shadow.camera;
     this.sun.target.position.set(x, y, 0); this.sun.position.copy(this.sunAt).multiplyScalar(1 + reach / 40).applyAxisAngle(UP, yaw).add(this.sun.target.position);

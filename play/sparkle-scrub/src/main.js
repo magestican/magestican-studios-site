@@ -8,13 +8,15 @@
 import { CARTS, CRITTERS, DIRT, thingById } from './things.js';
 import * as S from './scrub.js';
 import * as R from './replay.js';
-import { T } from './strings.js';
-import { FIT, FIT_BOTTOM, lumpBox, plankSpan, shelfSlots, stageTop } from './layout.js';
+import { T, critterName, thingName } from './strings.js';
+import { createKeeper, takeFact } from './voice.js';
+import { FIT, FIT_BOTTOM, lumpBox, plankSpan, shelfSlots, stageTop, wordSpot } from './layout.js';
 import { ghostPaint } from './ghost.js';
 import { ART_READY, artFor, artUrl, critterKey, paintPic, preloadArt, thingKey } from './art.js';
-import { drawPlace, tapPal } from './places.js';
+import { drawPlace, PLACES, tapPal } from './places.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
+import { silentWavDataUrl } from '../../shared/audio/iosUnlock.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
 import { MENU_CUES, MENU_TAKES, MUSIC_LEVEL, MUSIC_TRACKS, RUB_GAP_MS, SFX_TAKES, actFor, createGap, fleeFor, followSound, rubFor } from './sound.js';
 
@@ -57,6 +59,22 @@ function saveProgress() {
   try { localStorage.setItem(S.STORE_KEY, JSON.stringify(progress)); } catch {  }
 }
 const progress = loadProgress();
+
+
+
+
+const spoken = []; 
+const keeper = createKeeper({
+  baseUrl: new URL('../assets/voice/', import.meta.url),
+  version: new URL(import.meta.url).searchParams.get('v') || '',
+  on: uiSoundOn,
+  nextFact: (kind) => { const n = takeFact(progress, kind); saveProgress(); return n; },
+  onLine: (id, ms) => { spoken.push(id); music.duck(0.25, ms * 2); },
+});
+for (const type of ['click', 'touchend', 'pointerup']) {
+  window.addEventListener(type, () => { if (uiSoundOn()) keeper.unlock(silentWavDataUrl()); }, true);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) keeper.stop(); });
 
 
 
@@ -120,6 +138,7 @@ const state = {
   lastGlint: 0,
   lastBuzz: 0,
   confetti: [],
+  word: null, 
 };
 
 function setPhase(p) {
@@ -400,6 +419,8 @@ const spotInDirt = (lump, at) => [(lump.off + at[0] * lump.T) / lump.D, (lump.of
 
 function showScreen(name) {
   state.screen = name;
+  state.word = null;
+  if (name === 'title') keeper.stop();
   titleEl.hidden = name !== 'title';
   hudEl.hidden = name !== 'play';
   shelfEl.hidden = name !== 'shelf';
@@ -430,6 +451,7 @@ function nextLump() {
   state.lump.y = cy;
   setPhase('enter');
   sfx.play('roll');
+  keeper.prepare(thing, PLACES[cart.id].pal);
   if (params.get('cheat') === 'almost' && !state.usedAlmost) { state.usedAlmost = true; cheatAlmost(); }
   updateHud();
 }
@@ -485,6 +507,8 @@ function finishScrub() {
     state.stars.push({ x: sp.x, y: sp.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0, max: 0.9 + Math.random() * 0.5, size: 8 + Math.random() * 10, gold: Math.random() < 0.6 });
   }
   sfx.play('shine');
+  keeper.thing(l.thing.id);
+  showWord(thingName(l.thing.id), W / 2, H); 
   buzz(30);
 }
 
@@ -727,6 +751,8 @@ function caughtOne({ kind, x, y, size, golden = false }) {
   flyTo(x, y, 'critter-count', { pic: critterPic(kind), size, golden });
   burstAt(x, y, golden || first ? 16 : 9, golden);
   sfx.play('catch', golden ? 1.15 : 1);
+  keeper.meet(kind);
+  showWord(critterName(kind), x, y);
   buzz(15);
 }
 canvas.addEventListener('pointermove', (e) => {
@@ -904,6 +930,41 @@ function drawFlyers() {
     else drawGem(0, 0, f.size, f.gem, 1);
     ctx.restore();
   }
+}
+
+
+
+const WORD_S = 1.5;
+const WORD_FONT = '"Fredoka","Arial Rounded MT Bold",system-ui,sans-serif';
+function showWord(text, x, y) {
+  state.word = { text, x, y, at: now };
+}
+function drawWord() {
+  const w = state.word;
+  if (!w) return;
+  const t = (now - w.at) / 1000;
+  if (t > WORD_S) { state.word = null; return; }
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.font = `700 100px ${WORD_FONT}`;
+  const p = wordSpot(W, H, w.x, w.y, ctx.measureText(w.text).width / 100 + 0.3); 
+  const grow = reduceMotion ? 1 : t < 0.18 ? 0.5 + (t / 0.18) * 0.6 : 1 + Math.max(0, 0.1 - (t - 0.18) * 0.8);
+  ctx.globalAlpha = Math.min(1, t / 0.08, (WORD_S - t) / 0.25);
+  ctx.translate(p.x, p.y);
+  ctx.scale(grow, grow);
+  ctx.font = `700 ${p.size}px ${WORD_FONT}`;
+  
+  ctx.strokeStyle = '#fff8ec';
+  ctx.lineWidth = p.size * 0.3;
+  ctx.strokeText(w.text, 0, 0);
+  ctx.strokeStyle = '#3a2a5c';
+  ctx.lineWidth = p.size * 0.16;
+  ctx.strokeText(w.text, 0, 0);
+  ctx.fillStyle = '#ff4f9a';
+  ctx.fillText(w.text, 0, 0);
+  ctx.restore();
 }
 
 
@@ -1579,6 +1640,7 @@ function frame(t) {
     drawFlyers();
     drawHint();
     drawReadyHint();
+    drawWord();
   }
   if (state.screen === 'shelf') drawConfetti();
   requestAnimationFrame(frame);
@@ -1587,9 +1649,19 @@ function frame(t) {
 
 
 
+
+let headTimer = 0;
+function headWord(word, usual) {
+  clearTimeout(headTimer);
+  $('shelf-head').textContent = word;
+  headTimer = setTimeout(() => { $('shelf-head').textContent = usual; }, WORD_S * 1000);
+}
+
 function openShelf(cartDone = false) {
+  clearTimeout(headTimer);
+  const usual = cartDone ? T.cartDone : T.shelf;
   showScreen('shelf');
-  $('shelf-head').textContent = cartDone ? T.cartDone : T.shelf;
+  $('shelf-head').textContent = usual;
   $('shelf-go').textContent = cartDone ? T.nextCart : T.keepGoing;
   const rows = $('shelf-rows');
   rows.innerHTML = '';
@@ -1602,7 +1674,7 @@ function openShelf(cartDone = false) {
       slot.className = progress.cleaned[t.id] ? 'slot got' : 'slot';
       slot.setAttribute('aria-label', progress.cleaned[t.id] ? t.name : T.notFound);
       fillSlot(slot, progress.cleaned[t.id], thingKey(t.id), t.glyph);
-      slot.addEventListener('click', () => { ui.play('slot'); slot.classList.remove('wiggle'); void slot.offsetWidth; slot.classList.add('wiggle'); });
+      slot.addEventListener('click', () => { ui.play('slot'); slot.classList.remove('wiggle'); void slot.offsetWidth; slot.classList.add('wiggle'); if (progress.cleaned[t.id]) { keeper.thing(t.id, { tapped: true }); headWord(t.name, usual); } });
       row.appendChild(slot);
     }
     rows.appendChild(row);
@@ -1611,9 +1683,14 @@ function openShelf(cartDone = false) {
   book.innerHTML = '';
   for (const [kind, info] of Object.entries(CRITTERS)) {
     const n = progress.critters[kind] || 0;
-    const s = document.createElement('span');
     
-    s.className = n ? (progress.golden[kind] ? 'met golden' : 'met') : '';
+    const s = document.createElement(n ? 'button' : 'span');
+    if (n) {
+      s.type = 'button';
+      s.addEventListener('click', () => { ui.play('slot'); s.classList.remove('wiggle'); void s.offsetWidth; s.classList.add('wiggle'); keeper.meet(kind); headWord(info.name, usual); });
+    }
+    
+    s.className = n ? (progress.golden[kind] ? 'bug met golden' : 'bug met') : 'bug';
     fillSlot(s, n, critterKey(kind), info.glyph);
     s.title = n ? `${info.name} x${n}` : T.notMet;
     s.setAttribute('aria-label', n ? info.name : T.notMet);
@@ -1687,6 +1764,7 @@ for (const b of document.querySelectorAll('.sound-btn')) {
     drawSound();
     ui.play('sound');
     followSound(music, uiSoundOn());
+    if (!uiSoundOn()) keeper.stop();
   });
 }
 drawSound();
@@ -1709,7 +1787,7 @@ requestAnimationFrame((t) => { now = t; requestAnimationFrame(frame); });
 
 
 window.__scrub = {
-  state, progress,
+  state, progress, spoken,
   
   lumpFor(id) { const t = thingById(id); return t ? makeLump(t, CARTS.find((c) => c.things.includes(t))) : null; },
   

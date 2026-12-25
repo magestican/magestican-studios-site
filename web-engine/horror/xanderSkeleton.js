@@ -212,9 +212,10 @@ export function solveBody(S, P, o = {}) {
   const h = spot(P, 'hips'); const h0 = mid(S.rest['thigh.L'], S.rest['thigh.R']);
   const hips = [h[0] * k, h[1] * k, base[B.hips][2] + (h[2] - h0[2]) * k];
   const qHips = turnOf(P, 'spine');
-  const back = (o.kick || 0) * -0.06; const nod = (v) => [0, Math.sin(v / 2), 0, Math.cos(v / 2)];
-  const qChest = qmul(nod(back), turnOf(P, 'spine.003')); const thrown = nod(back * 2.6);
-  const shoved = nod(back * -2.2);   
+  const back = (o.kick || 0) * -0.06; const lift = o.raise || 0; const nod = (v) => [0, Math.sin(v / 2), 0, Math.cos(v / 2)];
+  
+  const qChest = qmul(nod(back - lift * 0.2), turnOf(P, 'spine.003')); const thrown = nod(back * 2.6 - lift);
+  const shoved = nod(back * -2.2 - lift);   
   const ankles = o.ankles || anklesOf(S, P);
   const reach = (S.thighLen + S.shinLen) * 0.998;
   const hipAt = (i) => add(hips, qrot(qHips, sub(J.hip[i], base[B.hips])));
@@ -227,7 +228,7 @@ export function solveBody(S, P, o = {}) {
   place[B.chest] = add(hips, qrot(qmix(qHips, qChest, 0.5), sub(base[B.chest], base[B.hips])));
   const inChest = (v) => add(place[B.chest], qrot(qChest, sub(v, base[B.chest])));
   place[B.head] = inChest(J.neck);
-  turn[B.head] = qmul(turnOf(P, 'spine.006'), about(o.look || 0));
+  turn[B.head] = qmul(nod(lift * -0.5), qmul(turnOf(P, 'spine.006'), about(o.look || 0)));
   for (let i = 0; i < 2; i += 1) {
     const s = SIDE[i];
     const up = qmul(shoved, qmul(turnOf(P, `upper_arm.${s}`), S.armTurn[i]));

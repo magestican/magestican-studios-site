@@ -19,6 +19,25 @@ export const T = Object.freeze({
   bubbles: 'Bubble colours',
 
   
+  
+  fact: Object.freeze({
+    ladybird: Object.freeze({ 1: 'It has six legs, like every insect.', 2: 'Its bright colours tell birds it tastes yucky.' }),
+    snail: Object.freeze({ 1: 'It has thousands of tiny teeth.', 2: 'It can hide right inside its shell.' }),
+    beetle: Object.freeze({ 1: 'Its wings hide under a hard case.', 2: 'It has six legs, so it\'s an insect!' }),
+    worm: Object.freeze({ 1: 'It has no legs at all.', 2: 'It breathes through its skin.' }),
+    frog: Object.freeze({ 1: 'It began life as a tadpole.', 2: 'It catches bugs with its sticky tongue.' }),
+    caterpillar: Object.freeze({ 1: 'One day it will grow wings and fly.', 2: 'It eats and eats, mostly leaves.' }),
+    butterfly: Object.freeze({ 1: 'It tastes with its feet!', 2: 'It drinks from flowers with a curly tongue.' }),
+    mouse: Object.freeze({ 1: 'Its front teeth never stop growing.', 2: 'It feels its way with its whiskers.' }),
+    cricket: Object.freeze({ 1: 'Its ears are on its front legs.', 2: 'It sings by rubbing its wings together.' }),
+    crab: Object.freeze({ 1: 'It runs sideways!', 2: 'It has ten legs, counting its claws.' }),
+    shrimp: Object.freeze({ 1: 'It shoots backwards to get away.', 2: 'It has ten legs, just like a crab.' }),
+    chick: Object.freeze({ 1: 'It breaks out with a special egg tooth.', 2: 'It can walk soon after it hatches.' }),
+    lizard: Object.freeze({ 1: 'It can grow a lost leg back.', 2: 'It lives in water and on land.' }),
+    fish: Object.freeze({ 1: 'It breathes with gills.', 2: 'It feels ripples with its sides.' }),
+  }),
+
+  
   play: 'Scrub!',
   shelfOpen: 'Shine Shelf',
   keepGoing: 'Keep scrubbing!',

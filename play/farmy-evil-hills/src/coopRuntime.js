@@ -510,6 +510,7 @@ export function createCoopRuntime(ctx) {
     get code() { return code; },
     get spoken() { return code ? spokenFehCode(code) : null; },
     get stats() { return { ...stats, sent: session?.sent?.messages ?? 0 }; },
+    get holdingE() { return holdE; },
     get revivePrompt() { return revivePrompt; },
     partnerId,
     creatureAt,
@@ -712,7 +713,7 @@ export function createCoopRuntime(ctx) {
           id: pid,
           seat: seatOf(c, pid),
           mine: false,
-          body: pose ? { ...pose, hp: raw?.hp ?? 0, ammo: raw?.ammo, state: raw?.state, aim: !!raw?.flags?.aim, hidden: !!raw?.flags?.hidden, held: !!raw?.flags?.latched } : null,
+          body: pose ? { ...pose, hp: raw?.hp ?? 0, ammo: raw?.ammo, state: raw?.state, aim: !!raw?.flags?.aim, hidden: !!raw?.flags?.hidden, held: !!raw?.flags?.latched, holdE: !!raw?.flags?.holdE } : null,
           down: isDown(c, pid),
         };
       }).filter((s) => !!s.body);

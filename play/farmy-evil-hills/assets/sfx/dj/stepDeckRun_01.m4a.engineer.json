@@ -1,0 +1,13 @@
+{
+ "file": "stepDeckRun_01.m4a",
+ "sha256": "fbe75e3c03e878b5ad496a78aba4998d3b940fc2309bb1b84789663193cf2b56",
+ "looked": {
+  "ship": true,
+  "seen": "eight broad landings on the 600 ms grid, energy lit from 100 Hz to 1 kHz, each ringing about 190 ms, then silence; the heaviest and darkest of the set",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 4.8,
+ "chain": "sfx"
+}

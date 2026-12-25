@@ -80,3 +80,16 @@ export function plankSpan(rowSlots) {
   const right = Math.max(...rowSlots.map((s) => s.x + s.size / 2)) + PLANK_LIP;
   return { x: left, w: right - left };
 }
+
+
+
+export function wordSpot(W, H, x, y, em) {
+  const size = Math.min(Math.max(44, Math.min(84, Math.min(W, H) * 0.15)), (W - 2 * GUTTER) / em);
+  const half = (size * em) / 2;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  return {
+    size,
+    x: clamp(x, GUTTER + half, W - GUTTER - half),
+    y: clamp(y - 36 - size / 2, stageTop(H) + size / 2, H - GUTTER - size / 2),
+  };
+}
