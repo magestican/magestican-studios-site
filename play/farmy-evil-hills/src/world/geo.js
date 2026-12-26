@@ -56,8 +56,13 @@ const M = new THREE.Matrix4(); const Q = new THREE.Quaternion(); const E = new T
 const ONE = new THREE.Vector3(1, 1, 1); const P = new THREE.Vector3(); const C = new THREE.Color();
 
 
+
+
+
 export function heap(material) {
-  const parts = [];
+  const parts = []; const alive = [];
+  const corners = () => parts.reduce((n, q) => n + q.attributes.position.count, 0);
+  const live = (kind, at, seed, build, amp = 1) => { const from = corners(); build(); alive.push({ kind, at, seed, amp, from, to: corners() }); };
   const put = (geo, x, y, z, { rx = 0, ry = 0, rz = 0, hex = null } = {}) => {
     geo.applyMatrix4(M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), ONE));
     if (hex !== null) { const a = geo.attributes.aColor; C.set(hex); for (let i = 0; i < a.count; i += 1) a.setXYZ(i, C.r, C.g, C.b); }
@@ -71,7 +76,8 @@ export function heap(material) {
       g.setAttribute(name, new THREE.BufferAttribute(all, size));
     }
     for (const q of parts) q.dispose();
-    return new THREE.Mesh(g, material);
+    const m = new THREE.Mesh(g, material); if (alive.length) m.userData.live = alive;
+    return m;
   };
-  return { put, mesh, box: (w, h, d, x, y, z, o = {}) => put(boxGeo(w, h, d, o.tile || 0.5), x, y, z, o) };
+  return { put, mesh, live, box: (w, h, d, x, y, z, o = {}) => put(boxGeo(w, h, d, o.tile || 0.5), x, y, z, o) };
 }

@@ -53,14 +53,21 @@ export const PLAIN_KIT = {
   },
 
   
+
+
+
   hoseReel(k, spec, flat) {
-    const steel = heap(k.mat.steel); const a = heap(flat); const y = 0.62; const RED = 0xa8362a; const HOSE = [0x3d4f47, 0x34443d];
-    steel.box(0.12, 0.62, 0.05, 0, 0.31, -0.155, { tile: 0.4 }); steel.box(0.36, 0.03, 0.34, 0, 0.015, -0.01, { tile: 0.4 }); steel.box(0.05, 0.4, 0.04, 0, 0.21, 0.155, { tile: 0.4 }); steel.box(0.05, 0.26, 0.04, 0, 0.51, 0.155, { tile: 0.4 });
+    const steel = heap(k.mat.steel); const a = heap(flat); const y = 0.62; const RED = 0xa8362a; const HOSE = [0xe2d3a2, 0xb9a672];
+    steel.box(0.6, 0.94, 0.012, 0, 0.51, -0.174, { tile: 0.8, hex: 0xf2f4f4 });
+    for (const s of [-1, 1]) { a.box(0.6, 0.035, 0.008, 0, 0.51 + s * 0.45, -0.164, { hex: RED }); a.box(0.035, 0.87, 0.008, s * 0.28, 0.51, -0.164, { hex: RED }); }
+    steel.box(0.12, 0.62, 0.05, 0, 0.31, -0.143, { tile: 0.4 }); steel.box(0.36, 0.03, 0.34, 0, 0.015, -0.01, { tile: 0.4 }); steel.box(0.05, 0.4, 0.04, 0, 0.21, 0.155, { tile: 0.4 }); steel.box(0.05, 0.26, 0.04, 0, 0.51, 0.155, { tile: 0.4 });
     for (let i = 0; i < 4; i += 1) { const q = cylGeo(i === 2 ? 0.232 : 0.245, i === 2 ? 0.232 : 0.245, 0.048, 12, 0.4); q.rotateX(HALF); a.put(q, 0, y, -0.078 + i * 0.052, { hex: HOSE[i % 2] }); }
     for (const s of [-1, 1]) {
       const z = s * 0.115;
       for (let i = 0; i < 12; i += 1) { const t = (i / 12) * Math.PI * 2; a.box(0.152, 0.03, 0.022, Math.sin(t) * 0.284, y + Math.cos(t) * 0.284, z, { rz: -t, hex: RED }); }
-      for (let i = 0; i < 3; i += 1) a.box(0.028, 0.55, 0.014, 0, y, z, { rz: (i / 3) * Math.PI + 0.26, hex: RED });
+      
+      const cheek = cylGeo(0.15, 0.15, 0.012, 12, 0.4); cheek.rotateX(HALF); a.put(cheek, 0, y, z, { hex: 0x8a2a20 });
+      for (let i = 0; i < 2; i += 1) a.box(0.036, 0.55, 0.016, 0, y, z, { rz: (i / 2) * Math.PI + 0.5, hex: RED });
       const hub = cylGeo(0.055, 0.055, 0.03, 9, 0.3); hub.rotateX(HALF); a.put(hub, 0, y, z + s * 0.012, { hex: METAL });
     }
     a.box(0.022, 0.16, 0.018, 0.05, y + 0.055, 0.185, { rz: -0.75, hex: METAL }); { const q = cylGeo(0.016, 0.016, 0.08, 6, 0.3); q.rotateX(HALF); a.put(q, 0.108, y + 0.112, 0.225, { hex: DARK }); }

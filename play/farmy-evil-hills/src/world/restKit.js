@@ -34,6 +34,24 @@ function screenPage() {
 }
 
 
+const TYPED = [
+  { kind: 'type', at: [0.18, 0, 0.002], seed: 0, amp: 1, from: 6, to: 12 },
+  { kind: 'blink', at: [-0.09, 0, 0.002], seed: 0, amp: 1, from: 12, to: 18 },
+];
+function tube() {
+  const px = (x) => (x / 64 - 0.5) * 0.64; const py = (y) => (0.5 - y / 42) * 0.42;
+  const bit = (x0, x1, y0, y1, u, v) => {
+    const q = quadGeo(px(x1) - px(x0), py(y0) - py(y1), 1, { stretch: true }); q.translate((px(x0) + px(x1)) / 2, (py(y0) + py(y1)) / 2, 0.002);
+    for (let i = 0; i < 6; i += 1) q.attributes.uv.setXY(i, (u + 0.5) / 64, 1 - (v + 0.5) / 42);
+    return q;
+  };
+  const all = [quadGeo(0.64, 0.42, 1, { stretch: true }), bit(4, 50, 31, 34, 1, 1), bit(22, 25, 34, 36, 6, 4)];
+  const g = new THREE.BufferGeometry();
+  for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(all.flatMap((q) => [...q.attributes[name].array]), size));
+  return g;
+}
+
+
 export function recordsShelf(k, flat) {
   const { w, h, d, boards } = SHELF; const g = new THREE.Group();
   const steel = heap(k.mat.steel); const back = heap(k.mat.lockerPaint || k.mat.steel); const ink = heap(flat);
@@ -82,9 +100,10 @@ export function recordsShelf(k, flat) {
   ink.box(0.2, 0.012, 0.2, 0.5, 1.127, 0.17, { hex: PAPER });
   ink.box(0.2, 0.17, 0.006, 0.5, 1.045, 0.268, { rx: -0.06, hex: PAPER });
 
-  const scr = new THREE.Mesh(quadGeo(0.64, 0.42, 1, { stretch: true }), new THREE.MeshBasicMaterial({ color: 0x6ff0d8, map: screenPage() }));
+  const scr = new THREE.Mesh(tube(), new THREE.MeshBasicMaterial({ color: 0x6ff0d8, map: screenPage() }));
   scr.position.set(0, SHELF.screen.y, SHELF.screen.z - 0.02);
   g.add(steel.mesh(), back.mesh(), ink.mesh(), scr);
+  scr.userData.live = TYPED;
   g.userData.screen = scr;
   return g;
 }

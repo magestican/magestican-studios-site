@@ -10,6 +10,7 @@
 import { loadLibrary, updateLibrary, defaultStorage, LIBRARY_EVENT } from '/web-engine/library/libraryStore.js';
 import { LIBRARY_KEY, setFav, favourites } from '/web-engine/library/libraryModel.js';
 import { matches, shelvesFor } from '/web-engine/library/shelves.js';
+import { wireAges, inAgeOrder, pageOf } from './ageFilter.js';
 import { localDayNumber } from '/web-engine/account/dayKey.js';
 
 
@@ -23,6 +24,7 @@ const today = () => localDayNumber(Date.now());
 const str = (k) => $(`#portal-strings [data-k="${k}"]`)?.textContent ?? '';
 const tiles = $$('.tile');
 const byId = new Map(tiles.map((t) => [t.dataset.game, t]));
+const idOfPage = new Map(tiles.map((t) => [pageOf(t.querySelector('h3 a')?.getAttribute('href')), t.dataset.game]));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 
@@ -80,6 +82,8 @@ function paintHearts() {
 }
 
 let chip = 'all';
+let ages = null; 
+let band = null; 
 function applyFilter() {
   const q = $('#game-search')?.value ?? '';
   const f = favSet();
@@ -90,12 +94,12 @@ function applyFilter() {
       
       text: $$('h3, .t-genre', t).map((e) => e.textContent).join(' '),
       chips: (t.dataset.chips ?? '').split(' '),
-    }, q, chip, f);
+    }, q, chip, f) && (!band || band.includes(t.dataset.game));
     t.hidden = !ok;
     if (ok) shown += 1;
   }
   
-  document.documentElement.classList.toggle('is-filtering', chip !== 'all' || q.trim() !== '');
+  document.documentElement.classList.toggle('is-filtering', chip !== 'all' || q.trim() !== '' || band !== null);
   const nm = $('.no-match');
   if (nm) {
     nm.hidden = shown > 0;
@@ -112,8 +116,11 @@ function wireChips() {
       if (!b) return;
       chip = b.dataset.chip;
       for (const c of $$('.chip', row)) c.setAttribute('aria-pressed', String(c === b));
+      
+      if (chip === 'all') ages?.clear();
       applyFilter();
-      if (chip !== 'all') $('#games')?.scrollIntoView({ block: 'start' });
+      
+      if (chip !== 'all') $(band ? '.ages' : '#games')?.scrollIntoView({ block: 'start' });
     });
   }
   const s = $('#game-search');
@@ -126,6 +133,23 @@ function wireChips() {
       if (s.value.trim() !== '' && games?.getBoundingClientRect().top < 0) games.scrollIntoView({ block: 'start' });
     });
   }
+}
+
+function wireAgeRow() {
+  const row = $('.ages');
+  if (!row) return;
+  const grid = tiles[0]?.parentElement;
+  ages = wireAges({
+    row,
+    more: $('.age-more'),
+    onChange: (next) => {
+      if (!next && !band) return;
+      band = next && next.map((page) => idOfPage.get(page)).filter(Boolean);
+      
+      if (grid) for (const id of inAgeOrder([...byId.keys()], band)) if (byId.has(id)) grid.append(byId.get(id));
+      applyFilter();
+    },
+  });
 }
 
 
@@ -187,6 +211,7 @@ try {
   renderShelves();
   paintHearts();
   wireChips();
+  wireAgeRow();
   wireHearts();
   wireBanner();
   window.addEventListener(LIBRARY_EVENT, () => { renderShelves(); paintHearts(); applyFilter(); });

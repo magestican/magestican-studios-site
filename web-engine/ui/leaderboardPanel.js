@@ -692,6 +692,8 @@ export function mountLeaderboard({
   fetchTop = fetchTopPlayers,
   fetchTotalsFn = fetchTotals,
   limit = BOARD_LIMIT,
+  
+  when = null,
 } = {}) {
   if (!doc || !doc.body) return null;
   injectLeaderboardStyles(doc);
@@ -855,6 +857,9 @@ export function mountLeaderboard({
   
   
   
-  loadGlobal();
+  
+  
+  
+  if (showChip) { if (when) when.then(loadGlobal); else loadGlobal(); }
   return api;
 }

@@ -37,7 +37,7 @@ export const CUE_GAP_MS = Object.freeze({
 
 export function trackFor({ mode = 'title', phase = null, results = false } = {}) {
   if (results || mode === 'title' || mode === 'results') return 'menu';
-  if (mode === 'quiet') return 'draw';
+  if (mode === 'quiet' || mode === 'tug') return 'draw';
   if (phase === 'draw') return 'draw';
   return 'slurp';
 }
@@ -67,6 +67,12 @@ export function cueFor(e, me = 0) {
     case 'smpop': return e.seat === undefined || e.seat === me ? (e.fly ? 'whoosh' : 'smudgiePop') : null;
     default: return null;
   }
+}
+
+
+const TUG_CUES = Object.freeze({ ink: 'paint', gulp: 'slurp', hiccup: 'hiccup', slip: 'whoosh', poke: 'gurgle', creep: 'smudgieAppear' });
+export function tugCue(e) {
+  return TUG_CUES[e?.type] ?? null;
 }
 
 

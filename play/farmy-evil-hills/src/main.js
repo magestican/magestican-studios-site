@@ -76,7 +76,7 @@ import { aimKey, aimedBy, hudBandOf, grabBandOf, grabKeyLight, keyFor, keyShare,
 import { touchBandOf } from './render/phoneFrame.js';
 import { bodyOnGlass, createMapSide, MAP_SIDE, stepMapSide } from './render/mapSide.js';
 import { createHead, hairWithHead, headAt, sightOf } from './render/closeLens.js';
-import { moveBasis, moveVector, steerYaw, aimBasis } from '../../../web-engine/horror/moveFrame.js';
+import { moveBasis, moveVector, steerYaw, aimBasis, MOVE } from '../../../web-engine/horror/moveFrame.js';
 import { BACK_OFF, backsOff, clearShot, phaseAfter, bootLands } from '../../../web-engine/horror/backOff.js';
 import { chapterFor } from '../../../web-engine/horror/lore.js';
 import { stepSwingers, shotPastSwingers, tiltOf } from '../../../web-engine/horror/sway.js';
@@ -100,7 +100,7 @@ import {
   spawn as spawnCreature, resolveHit, applyDamage, mobilityOf, statusOf, legAimHeight, centreMassHeight,
 } from '../../../web-engine/horror/dismemberment.js';
 import {
-  readyWeapon, tickWeapon, canFire, fire, WEAPONS, feelOf,
+  readyWeapon, tickWeapon, canFire, fire, isDry, WEAPONS, feelOf,
   needsReload, startReload, stepReload, cancelReload,
   createTrigger, pressTrigger, releaseTrigger, dropClicks, stepTrigger,
   HIT_STOP_SLOW, KNOCK_SECONDS, CAM_PUNCH_S,
@@ -113,6 +113,7 @@ import {
   createBarks, speakAs, clipOf, say, stepBarks, combatSay, currentBark, newDeck, breakOff,
 } from '../../../web-engine/horror/barks.js';
 import { atHisBack } from '../../../web-engine/horror/aboutFace.js';
+import { BLOW, blowShare, blowTarget, blowing, dropBlow, landBlow, readyBlow, squareTo, startBlow, stepBlow, toolLine, toolShare } from '../../../web-engine/horror/toolBlow.js';
 import { aimedAt, boltFrame, hearsShot, outranks } from '../../../web-engine/horror/shotLine.js';
 import { createAimLatch, stepAimLatch, gunWanted, acquires, releases, raiseMix } from '../../../web-engine/horror/aimLatch.js';
 import { INTRO, callClock, INTRO_SHOTS, createIntro, stepIntro, introFade, introCam, introFov } from '../../../web-engine/horror/intro.js';
@@ -148,6 +149,7 @@ import { initAnalytics, trackEvent } from 'arbelo/analytics';
 
 import { latchHold, CHICKEN_BODY, holdShape, faceHim, holdTwist, HOLD_TURN, heldLow, fistsWorld, flungAway } from './creatures/latchHold.js';
 import { puppetGait, puppetStep } from './creatures/puppet.js';
+import { stepApart } from './creatures/apart.js';
 import { heldNear, preyOf } from './creatures/prey.js';
 import { chargeInSight, guestFight, guestPace, inItsWay, runView } from './creatures/horseFight.js';
 import { crowdStop, crowdBackoff, crowdSidestep, crowdRingSlide, crowdPose, crowdWaitStep, CROWD_WAIT_M, halfBody, overHim, overStep } from './creatures/crowd.js';
@@ -262,6 +264,7 @@ import { onAnyTouch, stickRuns } from './player/touchInput.js';
 
 
 import { stepPad } from './player/padPlay.js';
+import { restock } from '../../../web-engine/horror/roomGoods.js';
 import { emptyTrigger, wantsReload, hintFor, fireLabel, reloadCall, lockerHint } from './hud/controlHints.js';
 
 
@@ -2940,6 +2943,26 @@ export async function boot(canvas, hud) {
   let settle = 0;
 
   let fireT = 99;        
+  let clickT = 99;       
+  const blow = readyBlow();   
+  const strikeable = (b) => !!b.creature && clearShot(deck, player, b);
+  
+  function blowLands() {
+    if (coopNet && coopNet.active) coopNet.reportShot({ from: [player.x, player.z], yaw: player.yaw, wid: BLOW.id });
+    const b = blowTarget(player, player.yaw, birds, { open: strikeable });
+    if (!b) return;
+    const bh = { porker: PORKER_HEIGHT_M, cow: COW_HEIGHT_M }[b.kind] ?? CHICKEN_H;
+    shake = Math.max(shake, 0.22); hitStopNow(BLOW.hitStop); reticHitT = 0;
+    if (!weaponSfx.hit('flesh', BLOW.id, b.x, b.z)) meatSfx(b.x, b.z);
+    impacts.burst(b.x, Math.max(0.15, centreMassHeight(b.kind) * bh), b.z, { x: -Math.sin(player.yaw), z: Math.cos(player.yaw) });
+    if (coopNet && coopNet.guest) return;
+    const r = landBlow(b, player, bh);
+    if (b.anim?.react?.woke) { b.notBefore = 0; b.fatigue = createFatigue(b.kind); }
+    const squeal = { chicken: 'squealChicken', porker: 'squealPorker', cow: 'squealCow' }[b.kind]; const dest = audio.at(b.x, b.z);
+    if (squeal && dest) sfxSheet.play(squeal, { dest, gain: 0.7 });
+    if (decals) decals.put(b.x, b.z, bh * 0.5, 0.15);
+    if (r.killed) maybeBleedOut(b, bh, r.id === 'leg-l' ? -1 : 1);
+  }
   
   
   let kickT = 99;        
@@ -3267,7 +3290,7 @@ export async function boot(canvas, hud) {
     if (coopDownT > 0) {  } else if (fight.dead) hud.msg('IT IS DOWN');
     else if (fight.boulder === 'rewinding') hud.msg('THE BOULDER IS SPENT');
     else if (blown) hud.msg('IT IS BLOWN');
-    else hud.msg(liftSign(bossHoldsLift(), liftMetres()).says ? 'THE LIFT IS LOCKED  -  THE HORSE IS STILL UP' : '');
+    else if (actCardT <= 0) hud.msg(liftSign(bossHoldsLift(), liftMetres()).says ? 'THE LIFT IS LOCKED  -  THE HORSE IS STILL UP' : '');
     if (fight.event === 'blown') porkVoice(b, 'die', dist);
     else if (fight.event === 'recovered') porkVoice(b, 'alert', dist);
     
@@ -3948,7 +3971,7 @@ export async function boot(canvas, hud) {
       
       
       
-      stickFrame = aimBasis(stickFrame, stickBasis(moveBasis(camEye, camTarget), camState), aimLatch.up ? target : null, player, dt);
+      stickFrame = aimBasis(stickFrame, stickBasis(moveBasis(camEye, camTarget), camState), aimLatch.up ? target : null, player, dt, Math.hypot(fwd, strafe) > MOVE.deadzone);
       const basis = stickFrame.basis;
       const mv = moveVector(basis, fwd, strafe);
       const pressing = mv.mag > 0;
@@ -4028,6 +4051,11 @@ export async function boot(canvas, hud) {
       
       
       moved = pushOutOfPillars(arenaPillars, moved, 0.42);
+      
+      if (!player.struggle && !player.scripted) moved = stepApart(player, moved, birds, dt, {
+        moveIt: (b, x, z) => (insideLevel(deck, b.x, b.z, 0) ? moveInLevel(deck, b, x, z, CREATURE_PAD, solidProps) : b),
+        moveHim: walkMove, still: !!(coopNet && coopNet.guest),
+      });
       lastMoved = Math.hypot(moved.x - player.x, moved.z - player.z);
       
       
@@ -4377,10 +4405,14 @@ export async function boot(canvas, hud) {
     
     aimLatch = stepAimLatch(aimLatch, dt, !player.dead && !floor && (!!target || !!aimHere));
     gunLatch = stepAimLatch(gunLatch, dt, !player.dead && !player.struggle && !floor && !kneeling && !hidden
-      && gunWanted({ aimed: aimLatch.up, firing: fireHeld, sinceShot: fireT }));
+      && gunWanted({ aimed: aimLatch.up, firing: fireHeld, sinceShot: Math.min(fireT, clickT) }));
 
     
-    fireT += dt;
+    if (player.struggle || player.dead || floor || hidden) dropBlow(blow);
+    if (blowing(blow) && !blow.landed && blow.at?.alive) { const to = squareTo(player, blow.at); player.yaw = steerYaw(player.yaw, to.x, to.z, false, dt); }
+    if (stepBlow(blow, dt)) blowLands();
+    
+    fireT += dt; clickT += dt;
     kickT += dt;
     reachT += dt;
     flinchT += dt;
@@ -4421,7 +4453,18 @@ export async function boot(canvas, hud) {
       doReload();
     } else if (mayFire && !canFire(player.weapon) && player.weapon.ammo <= 0) {
       
-      if (fireT > Math.min(0.4, 1 / (player.weapon.spec?.fireRate ?? 1.6))) { if (!weaponSfx.empty(player.weapon.id)) dryClickSfx(); fireT = 0; }
+      
+      
+      if (Math.min(fireT, clickT) > Math.min(0.4, 1 / (player.weapon.spec?.fireRate ?? 1.6))) {
+        
+        const first = blow.t > 3;
+        if (startBlow(blow, blowTarget(player, player.yaw, birds, { open: strikeable, extra: 0.4, all: true }))) {
+          dropClicks(trigger);
+          if (first) { if (!weaponSfx.empty(player.weapon.id)) dryClickSfx(); }
+          weaponSfx.shot(BLOW.id);
+          clickT = 0; hud.msg('NO BOLTS'); actCardT = 1.2;
+        }
+      }
     }
     
     
@@ -5534,17 +5577,19 @@ export async function boot(canvas, hud) {
       
       
       
+      const stop = crowdStop(b.kind, held, !unseen);
       const walking = b.retreat
         ? (b.retreat.phase === 'approach' && sdist > 0.01)
         
         
-        : (seek && toTarget > crowdStop(b.kind, held) && sdist > 0.01);
+        : (seek && toTarget > stop && sdist > 0.01);
       if (!b.latched && !player.dead && r.speed !== 0 && walking && !reeling) {
         
         
         
         
-        const move = r.speed * cdt;
+        
+        const move = Math.min(r.speed * cdt, b.retreat ? Infinity : toTarget - stop);
         let stepX = (sdx / sdist) * move;
         let stepZ = (sdz / sdist) * move;
         
@@ -6423,7 +6468,7 @@ export async function boot(canvas, hud) {
       poseClip = 'kick';
     } else if (kneeling) {
       poseClip = 'kneel';
-    } else if (fireT < FIRE_TIME) {
+    } else if (fireT < FIRE_TIME || blowing(blow)) {
       const f = Math.min(FIRE_FRAMES - 1, Math.floor((fireT / FIRE_TIME) * FIRE_FRAMES));
       poseClip = 'fire';
       if (xander.geometry !== fireGeo[f]) xander.geometry = fireGeo[f];
@@ -6738,9 +6783,9 @@ export async function boot(canvas, hud) {
     
     
     liveNow = null;
-    const inPiece = player.dead ? null : pieceBody(moving || fireT < FIRE_TIME || !BRACES_FROM.has(poseClip));   
+    const inPiece = player.dead ? null : pieceBody(moving || fireT < FIRE_TIME || blowing(blow) || !BRACES_FROM.has(poseClip));   
     if (inPiece) {
-      if (inPiece.hold) liveNow = him.hold(dt, inPiece.phase, inPiece.hold, inPiece.turn);
+      if (inPiece.hold) liveNow = him.hold(dt, inPiece.phase, inPiece.hold, inPiece.turn, inPiece.lean);
       else him.play(dt, 'rise', inPiece.seconds, inPiece.grip);
       lean = 0; bob = 0; bakedStep = 0;
     } else if (poseClip === 'rise' || poseClip === 'kneel') {
@@ -6768,7 +6813,8 @@ export async function boot(canvas, hud) {
         running: !!sprintNow, backing: groundNow < 0, aim: gunLatch.u, look: -headLook, raise: gunRaise * gunLatch.u,
         wound: dangerNow ? 2 : (injuredNow ? 1 : 0),
         wallLeft: !WALL_HAND || wallOut === null ? null : wallOut - Math.sin(wallRoll) * HAND_UP,   
-        shot: fireT < FIRE_TIME * 1.6, kick: kick * Math.min(1.4, feelOf(player.weapon.id).kick / 0.05),
+        blow: { t: blow.t, share: blowShare(blow) },
+        shot: fireT < FIRE_TIME * 1.6 || blowing(blow), kick: kick * Math.min(1.4, feelOf(player.weapon.id).kick / 0.05),
       });
       lean = 0; bob = 0; bakedStep = 0;
       for (const e of liveNow.events) { footSfx(e.x, e.z, !!sprintNow && moving, floorSurface(), e.foot, e.soft); stepCount += 1; }
@@ -6882,7 +6928,13 @@ export async function boot(canvas, hud) {
       if (liveNow) {
         
         gun.rotation.y = 0.02 + 0.76 * (1 - liveNow.aim) - gunRaise * gunLatch.u; gun.rotation.z = 0;
-        gun.position.sub(gunGrip.copy(GUN_GRIP).applyEuler(gun.rotation));
+        const swung = liveNow.palms ? toolShare(blow) : 0;   
+        if (swung > 0) {
+          const line = toolLine(liveNow.palms[1], liveNow.palms[0]);
+          gun.rotation.y += (line.pitch - gun.rotation.y) * swung; gun.rotation.z += (line.turn - gun.rotation.z) * swung;
+        }
+        gunGrip.copy(GUN_GRIP); gunGrip.x -= BLOW.choke.back * swung; gunGrip.z += BLOW.choke.up * swung;
+        gun.position.sub(gunGrip.applyEuler(gun.rotation));
       }
       
       if (him.share < 1) gun.position.lerpVectors(gunWas, gun.position, him.share); else gunWas.copy(gun.position);
@@ -6905,7 +6957,8 @@ export async function boot(canvas, hud) {
       
       
       
-      gun.visible = !player.dead && !floor && !kneeling && !shaking() && (!him.letting || fireT < FIRE_TIME) && (ready || !!target || (!!liveNow && liveNow.aim > 0.3));
+      
+      gun.visible = !player.dead && !floor && !kneeling && !shaking() && (!player.struggle || !!player.weapon.spec?.breaksGrapple) && (!him.letting || fireT < FIRE_TIME) && (ready || !!target || (!!liveNow && liveNow.aim > 0.3));
       if (inPiece) gun.visible = false;   
       
       
@@ -7475,6 +7528,11 @@ export async function boot(canvas, hud) {
       if (partnerBody.visible) focus.push({ x: partnerBody.position.x, z: partnerBody.position.z });
       airDrift.step(dt, { focus, split: splitOn, calm: stillWorld, camera, look, heightPx: canvas.height || 900 });
     }
+    
+    if (deckGroup.userData.idle) {
+      const focus = [player]; if (partnerBody.visible) focus.push(partnerBody.position);
+      deckGroup.userData.idle.step(dt, { focus, split: splitOn, calm: stillWorld, stillAir: !!(look && look.stillAir), camera, look, heightPx: canvas.height || 900 });
+    }
 
     
     if (rockFx && rockFx.step(dt, { split: splitOn, camera, look, heightPx: canvas.height || 900 })) shake = Math.max(shake, 0.9);
@@ -7854,9 +7912,10 @@ export async function boot(canvas, hud) {
       else player.vitals.health = Math.min(MAX_HEALTH, player.vitals.health + (it.n ?? 35));
       liftChime();
       
-      if (it.room && actCardT <= 0) { hud.msg(it.ammo ? `+${it.n} BOLTS` : 'FIRST AID'); actCardT = 1.6; }
+      if (it.arena || (it.room && actCardT <= 0)) { hud.msg(it.ammo ? `+${it.n} BOLTS` : 'FIRST AID'); actCardT = 1.6; }
     }
     for (const it of pickups) {
+      if (restock(it, isDry(player.weapon) && pendingPickup !== it, dt)) it.mesh.visible = true;   
       if (it.taken) continue;
       
       

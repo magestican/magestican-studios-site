@@ -21,6 +21,15 @@ const OFFICE = 0x8398a2; const OFFICE_FRONT = 0x9db1ba;
 export const pick = (spec, n) => (Math.abs(Math.round((spec.x || 0) * 31) + Math.round((spec.z || 0) * 17)) % n);
 export const group = (...heaps) => { const g = new THREE.Group(); for (const h of heaps) g.add(h.mesh()); return g; };
 
+export const flies = (a, n, spec, rx, y, rz) => {
+  for (let i = 0; i < n; i += 1) {
+    const x = rx * Math.cos(i * 2.4); const z = rz * Math.sin(i * 2.4);
+    a.live('fly', [x, y, z], pick(spec, 7) + i * 1.9, () => a.box(0.016, 0.011, 0.014, x, y, z, { hex: 0x0c0a08 }), 0.26);
+  }
+};
+
+export const steaming = (g, y, r) => { g.userData.wisp = { y, r }; return g; };
+
 export const roll = (len, rL, rR, ry, rz, segs = 8, tile = 0.5) => {
   const q = cylGeo(rL, rR, len, segs, tile); q.rotateY(Math.PI / segs); q.rotateZ(HALF); q.scale(1, ry, rz); return q;
 };
@@ -56,7 +65,8 @@ export const ROOM_KIT = {
       const bar = (u, y, bw, bh) => a.box(bw, bh, 0.02, x0 + dir * u * c, y, d / 2 - 0.01 + u * s, { ry: -dir * ang, hex: 0xcfd1c3 });
       bar(0.015, 1.155, 0.03, 0.78); bar(L - 0.015, 1.155, 0.03, 0.78); bar(L / 2, 1.53, L, 0.03); bar(L / 2, 0.78, L, 0.03);
     };
-    frame(-(w / 2 - 0.03), 0); frame(w / 2 - 0.03, pick(spec, 2) ? 0.9 : 0);
+    frame(-(w / 2 - 0.03), 0);
+    if (pick(spec, 2)) a.live('door', [w / 2 - 0.03, 1.15, d / 2 - 0.01], pick(spec, 6), () => frame(w / 2 - 0.03, 0.9), 0.16); else frame(w / 2 - 0.03, 0);
     
     const glass = [0x7a4a22, 0x3f6f58, 0x7a4a22, 0xcfc8ae, 0x466a86, 0x7a4a22];
     for (let i = 0; i < 9; i += 1) {
@@ -117,7 +127,7 @@ export const ROOM_KIT = {
     a.box(w - 0.06, h * 0.62, 0.014, 0, h * 0.62, z + 0.005, { hex: 0x33393a });
     for (const s of [-1, 1]) {
       const dial = cylGeo(0.062, 0.062, 0.02, 9, 0.3); dial.rotateX(HALF); a.put(dial, s * 0.085, h * 0.86, z + 0.02, { hex: 0xd2cdb6 });
-      a.box(0.008, 0.055, 0.006, s * 0.085 + 0.01, h * 0.86 + 0.012, z + 0.033, { rz: s * 0.7 - 0.2, hex: 0x9c2f22 });
+      a.live('needle', [s * 0.085, h * 0.86 - 0.01, z + 0.033], pick(spec, 6) + s, () => a.box(0.008, 0.055, 0.006, s * 0.085 + 0.01, h * 0.86 + 0.012, z + 0.033, { rz: s * 0.7 - 0.2, hex: 0x9c2f22 }), 0.5);
     }
     for (let r = 0; r < 2; r += 1) for (let i = 0; i < 5; i += 1) {
       const off = (i * 3 + r + pick(spec, 7)) % 4 === 0;
@@ -165,6 +175,7 @@ for (let i = 0; i < 4; i += 1) {
       a.box(0.024, top, 0.03, x, h + 0.02 + top / 2, -0.1, { rx: -0.12, hex: 0xd8cdb0 }); a.box(0.024, 0.09, 0.028, x, h + 0.035 + top, -0.075, { rx: 0.85, hex: 0xe2d8bd });
     }
     for (const [x, len] of [[0.05, 0.34], [0.12, 0.2], [-0.2, 0.26]]) a.box(0.035, len, 0.005, x, h - 0.09 - len / 2, d / 2 - 0.017, { hex: 0x5c1d17 });
+    flies(a, 7, spec, 0.24, h + 0.06, 0.16);
     return group(steel, meat, a);
   },
 
@@ -207,6 +218,7 @@ for (let i = 0; i < 4; i += 1) {
     a.box(0.05, 0.016, 0.03, 0.43, topAt(0.2) + 0.004, 0.01, { hex: 0xc9a040 });
     a.box(0.16, 0.006, 0.09, -0.3, 0.268, 0.09, { rx: 0.35, hex: PAPER });                          
     for (const x of [-0.45, 0.35]) a.box(0.05, 0.02, 0.62, x, 0.02, 0, { hex: 0x2f3334 });
+    flies(a, 5, spec, 0.4, 0.29, 0.05);
     return group(bag, a);
   },
 
@@ -222,10 +234,10 @@ for (let i = 0; i < 4; i += 1) {
     steel.box(w - 0.06, 0.04, d - 0.06, 0, foot + 0.02, 0); a.box(w - 0.1, 0.02, d - 0.1, 0, h - 0.16, 0, { hex: 0x6a6f5c });
     for (let i = 0; i < 6; i += 1) a.put(stand(0.05 + (i % 3) * 0.03, 0.05 + (i % 3) * 0.03, 0.012, 0.8, 7), -0.3 + ((i * 3) % 6) * 0.12, h - 0.147, -0.3 + i * 0.11, { hex: i % 2 ? 0x8d917a : 0x59412f });   
     for (let i = 0; i < 7; i += 1) for (const y of [foot + 0.08, h - 0.14]) a.box(0.028, 0.028, 0.014, -0.42 + i * 0.14, y, d / 2 + 0.005, { hex: 0x6f7573 });
-    const face = cylGeo(0.075, 0.075, 0.03, 10, 0.3); face.rotateX(HALF); a.put(face, -0.26, h * 0.68, d / 2 + 0.015, { hex: 0xd2cdb6 }); a.box(0.008, 0.06, 0.006, -0.25, h * 0.68 + 0.012, d / 2 + 0.033, { rz: -0.8, hex: 0x9c2f22 });
+    const face = cylGeo(0.075, 0.075, 0.03, 10, 0.3); face.rotateX(HALF); a.put(face, -0.26, h * 0.68, d / 2 + 0.015, { hex: 0xd2cdb6 }); a.live('needle', [-0.26, h * 0.68, d / 2 + 0.033], pick(spec, 6), () => a.box(0.008, 0.06, 0.006, -0.25, h * 0.68 + 0.012, d / 2 + 0.033, { rz: -0.8, hex: 0x9c2f22 }), 0.5);
     a.box(0.06, 0.06, 0.1, 0.27, h * 0.45, d / 2 + 0.04, { hex: 0x6f7573 }); for (const r of [0, 1, 2]) a.box(0.2, 0.022, 0.022, 0.27, h * 0.45, d / 2 + 0.09, { rz: r * (Math.PI / 3), hex: 0xa5392a });
     a.box(0.012, 0.3, 0.006, -0.26, h * 0.68 - 0.24, d / 2 + 0.003, { hex: 0x5c3a24 });
-    return group(steel, a);
+    return steaming(group(steel, a), h - 0.1, 0.3);
   },
 
   
@@ -258,11 +270,19 @@ for (let i = 0; i < 4; i += 1) {
         const x = -0.265 + i * 0.127; a.box(0.04, 0.012, 0.004, x, y - 0.001, z - 0.008, { hex: 0xe0c050 });
         if ((i * 3 + r * 5 + gone + (i >> 1)) % 3 === 0) continue;
         a.put(cylGeo(0.036, 0.036, 0.12, 5, 0.3), x, y + 0.07, z - 0.037, { hex: goods[(r * 2 + (i > 1 ? 1 : 0)) % 5] });
-        a.put(cylGeo(0.032, 0.036, 0.012, 5, 0.3), x, y + 0.136, z - 0.037, { hex: METAL }); a.box(0.04, 0.035, 0.004, x, y + 0.075, z - 0.003, { hex: PAPER });
+        a.box(0.052, 0.012, 0.052, x, y + 0.136, z - 0.037, { hex: METAL }); a.box(0.04, 0.035, 0.004, x, y + 0.075, z - 0.003, { hex: PAPER });
       }
     }
     a.box(w - 0.12, 0.13, 0.008, 0, h - 0.1, z + 0.003, { hex: 0xb7402c }); for (let i = 0; i < 5; i += 1) a.box(0.07, 0.06, 0.005, -0.22 + i * 0.11, h - 0.1, z + 0.009, { hex: PAPER });
     a.box(0.13, 0.28, 0.012, w / 2 - 0.1, 1.2, z + 0.004, { hex: 0x2b3032 }); for (let i = 0; i < 6; i += 1) a.box(0.03, 0.03, 0.01, w / 2 - 0.125 + (i % 2) * 0.05, 1.28 - Math.floor(i / 2) * 0.05, z + 0.013, { hex: METAL }); a.box(0.05, 0.01, 0.01, w / 2 - 0.1, 1.09, z + 0.013, { hex: METAL });
+    
+    for (const s of [-1, 1]) {
+      const x = s * (w / 2 + 0.003); a.box(0.006, h - 0.72, d - 0.2, x, 1.2, -0.04, { hex: 0x8e3324 });
+      const sun = cylGeo(0.19, 0.19, 0.006, 8, 0.3); sun.rotateZ(HALF); a.put(sun, x + s * 0.003, 1.26, -0.04, { hex: 0xc79a3a });
+      a.box(0.006, 0.36, 0.16, x + s * 0.007, 1.2, -0.04, { rx: s * 0.12, hex: 0x4a6f86 }); a.box(0.006, 0.12, 0.162, x + s * 0.01, 1.2, -0.04, { rx: s * 0.12, hex: PAPER });
+      for (const f of [-1, 1]) steel.box(0.014, h - 0.1, 0.035, x, 0.05 + h / 2, -0.04 + f * (d / 2 - 0.06), { hex: 0xffffff });
+      for (let i = 0; i < 2; i += 1) a.box(0.006, 0.035, 0.36, x, 0.28 + i * 0.09, -0.04, { hex: DARK });
+    }
     a.box(0.46, 0.15, 0.012, -0.08, 0.32, z + 0.002, { hex: 0x101314 }); a.box(0.46, 0.07, 0.016, -0.08, 0.365, z + 0.012, { rx: -0.35, hex: 0x40474a });
     return group(steel, a);
   },
@@ -290,6 +310,6 @@ for (let i = 0; i < 4; i += 1) {
     for (let i = 0; i < 3; i += 1) a.box(0.04, 0.07, 0.04, Math.cos(i * 2.1 + 0.5) * 0.17, 0.035, Math.sin(i * 2.1 + 0.5) * 0.17, { hex: 0x2b2e2f });
     a.box(0.05, 0.04, 0.05, 0, 0.6, 0, { hex: 0x2b2422 }); a.box(0.03, 0.03, 0.12, 0, 0.17, 0.25, { hex: 0xb08a3c }); a.box(0.03, 0.06, 0.03, 0, 0.145, 0.3, { hex: 0xb08a3c }); a.box(0.08, 0.018, 0.018, 0, 0.2, 0.29, { hex: 0x2b2422 });
     a.box(0.022, 0.24, 0.016, 0.07, 0.32, 0.2, { hex: 0x6f4a22 }); for (const s of [-1, 1]) a.box(0.05, 0.1, 0.03, s * 0.225, 0.4, 0, { hex: 0x2b2422 });
-    return group(steel, a);
+    return steaming(group(steel, a), 0.6, 0.02);
   },
 };

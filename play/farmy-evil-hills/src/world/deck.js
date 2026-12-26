@@ -12,7 +12,7 @@ import { LEAF_OPEN, doorFade } from '../../../../web-engine/horror/doorFade.js';
 import * as THREE from 'three';
 import { WALL_H, hash2 } from '../constants.js';
 import { grimeTexture, panel, texturedMaterial } from './textures.js';
-import { quadGeo, boxGeo, cylGeo, readyGeometry } from './kit.js';
+import { quadGeo, boxGeo, cylGeo, readyGeometry, hallFrame } from './kit.js';
 import { TURN, turnWall } from './deckMarks.js';
 
 
@@ -409,17 +409,10 @@ export function buildDeck(scene, level, opts = {}) {
       p2.rotation.y = h.side > 0 ? -Math.PI / 2 : Math.PI / 2;
     });
     if (kit) {
-      const x = h.open.x;
-      for (const z of [h.z0 + 0.11, h.z1 - 0.11]) {
-        const post = new THREE.Mesh(boxGeo(0.22, H, 0.22, 0.4), kit.mat.steel);
-        post.position.set(x, H / 2, z);
-        post.userData.section = `hall${hi}`;
-        scene.add(post);
-      }
-      const beam = new THREE.Mesh(boxGeo(0.26, 0.34, hd, 0.4), kit.mat.steel);
-      beam.position.set(x, H - 0.17, cz);
-      beam.userData.section = `hall${hi}`;
-      scene.add(beam);
+      const frame = hallFrame(kit, hd, H);   
+      frame.position.set(h.open.x, 0, cz);
+      frame.traverse((o) => { o.userData.section = `hall${hi}`; });
+      scene.add(frame);
     }
   });
 

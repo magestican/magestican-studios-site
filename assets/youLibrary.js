@@ -22,7 +22,7 @@ try {
     list.innerHTML = rows.map(({ id, hours }) => {
       const g = byId.get(id);
       const sub = tab === 'most' && hours > 0 ? `<small>${hours} h</small>` : '';
-      return `<a class="mini" href="${esc(g.playUrl)}"><img src="./${esc(g.cover960)}" width="160" height="90" loading="lazy" decoding="async" alt=""><span>${esc(g.name)}</span>${sub}</a>`;
+      return `<a class="mini" href="${esc(g.playUrl)}"><img src="./${esc(g.cover480)}" width="160" height="90" loading="lazy" decoding="async" alt=""><span>${esc(g.name)}</span>${sub}</a>`;
     }).join('');
     empty.hidden = rows.length > 0;
   };

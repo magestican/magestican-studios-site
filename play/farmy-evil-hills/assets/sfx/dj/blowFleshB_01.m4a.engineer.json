@@ -1,0 +1,13 @@
+{
+ "file": "blowFleshB_01.m4a",
+ "sha256": "8826c8fa3124fd0b25a66ff9da003159cc7ce3398cf50355f72144943d4bdd47",
+ "looked": {
+  "ship": true,
+  "seen": "The same thump, with a brighter patch at 15 to 30 ms (the dull crack) that A does not have; gone by 235 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.34,
+ "chain": "sfx"
+}

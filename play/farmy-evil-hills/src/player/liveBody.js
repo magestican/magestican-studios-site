@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { bindSkeleton, jointsOf, anklesOf, solveBody, drawBody, gripBody, palmOf, carriedBy, turnBody, BONE } from '../../../../web-engine/horror/xanderSkeleton.js';
-import { emptyPose, layLeftArm, mirrorPose, openClip, sampleShot, sampleClip } from '../../../../web-engine/horror/xanderPose.js';
+import { emptyPose, layLeftArm, layUpper, mirrorPose, mixPose, openClip, sampleShot, sampleClip } from '../../../../web-engine/horror/xanderPose.js';
 import { createMover } from '../../../../web-engine/horror/xanderMover.js';
 import { MOVES, HELD, STRUCK, REST } from '../../../../web-engine/horror/anim/xanderMoves.js';
 import { FILM_CLIPS } from '../../../../web-engine/horror/anim/xanderFilm.js';
@@ -81,17 +81,19 @@ export function createLiveBody(bake, headMid) {
   const head = { at: new THREE.Vector3().copy(headMid), turn: new THREE.Quaternion() };
   const mid = [headMid.x, headMid.y, headMid.z];
   let source = null; let shown = null; let span = FADE; let fade = FADE; let share = 1; let fought = false;
-  const film = Object.fromEntries(Object.entries(FILM_CLIPS).map(([k, v]) => [k, openClip(v)])); const acted = emptyPose(); let left = null;
+  const film = Object.fromEntries(Object.entries(FILM_CLIPS).map(([k, v]) => [k, openClip(v)])); const acted = emptyPose(); const onHisLegs = emptyPose(); let left = null;
 
   const opened = (set) => Object.fromEntries(Object.entries(set).map(([k, v]) => [k, openClip(v)]));
   const held = opened(HELD); const struck = opened(STRUCK); const climb = createClimb(S, held.ladder); const climbOut = createHatchOut(S, struck.hatch);
   
 
 
-  const fight = (phase, name = 'off', turn = 0) => {
+  const fight = (phase, name = 'off', turn = 0, lean = 1) => {
+    
     
     if (name === 'braceL' || name === 'braceR') {
-      const P = sampleClip(held.brace, phase, acted);
+      let P = sampleClip(held.brace, phase, acted);
+      if (lean < 1) P = mixPose(P, layUpper(sampleClip(clips.idle, 0, onHisLegs), P, 1), P, lean);
       solveBody(S, name === 'braceL' ? P : mirrorPose(P)); gripBody(S, GRIP.open); turnBody(S, turn); return;
     }
     
@@ -102,6 +104,8 @@ export function createLiveBody(bake, headMid) {
   };
   
   const hit = (seconds, name) => { solveBody(S, sampleShot(struck[name], seconds, acted)); gripBody(S, GRIP.held); };
+  
+  const swing = (P, o) => { if (o && o.share > 0) layUpper(P, sampleShot(struck.blow, o.t, acted), o.share); };
   
   const owned = (dt) => {
     shown = null; left = null;
@@ -153,6 +157,7 @@ export function createLiveBody(bake, headMid) {
       change('live', left ? FILM_FADE : source === 'hold boot' ? RISE_FADE : FADE); shown = null;
       const out = toWall(o.wallLeft, more);
       const m = mover.update(dt, { ...o, wall: out, from: left || undefined }); left = null;
+      swing(m.pose, o.blow);
       solveBody(S, m.pose, { ankles: m.ankles, footTurn: m.footTurn, look: o.look || 0, kick: o.kick || 0, raise: o.raise || 0 });
       press(dt, o.wallLeft, m.aim > 0 || o.running ? 0 : out);
       gripBody(S, GRIP.slack + (GRIP.held - GRIP.slack) * m.aim);
@@ -160,7 +165,7 @@ export function createLiveBody(bake, headMid) {
       head.at.fromArray(carriedBy(S, BONE.head, mid)); head.turn.fromArray(S.turn[BONE.head]);
       blend(dt); upload();
       return {
-        hand: palmOf(S, TOOL_HAND), aim: m.aim, events: m.events, down: m.down,
+        hand: palmOf(S, TOOL_HAND), palms: [palmOf(S, 0), palmOf(S, 1)], aim: m.aim, events: m.events, down: m.down,
         feet: m.ankles.map((a, i) => [a[0], a[1], Math.max(0, a[2] - J.ankle[i][2])]),
       };
     },
@@ -183,7 +188,7 @@ export function createLiveBody(bake, headMid) {
 
 
     
-    hold(dt, phase, name = 'off', turn = 0) { change(`hold ${name}`, name.startsWith('hatch') || name === 'land' ? 0 : FADE); fight(phase, name, turn); return owned(dt); },
+    hold(dt, phase, name = 'off', turn = 0, lean = 1) { change(`hold ${name}`, name.startsWith('hatch') || name === 'land' ? 0 : FADE); fight(phase, name, turn, lean); return owned(dt); },
     
     strike(dt, seconds, name = 'kick') { change(`strike ${name}`); hit(seconds, name); return owned(dt); },
     

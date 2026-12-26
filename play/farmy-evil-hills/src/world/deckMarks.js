@@ -44,7 +44,8 @@ export const MARKS = Object.freeze({
       const x = -0.6 + i * 0.15; const y = 1.96 - r * 0.17;
       a.box(0.014, 0.014, 0.05, x, y, 0.07, { hex: METAL });
       if (r * 9 + i > 22 + (n * 5) % 11) continue;     
-      a.box(0.085, 0.1, 0.014, x, y - 0.06, 0.082, { hex: COL[(r + (n % 3)) % 3], rz: ((i * 7 + r * 3 + n) % 5 - 2) * 0.07 });
+      
+      a.live('hang', [x, y, 0.082], n - i * 0.45 - r * 0.2, () => a.box(0.085, 0.1, 0.014, x, y - 0.06, 0.082, { hex: COL[(r + (n % 3)) % 3], rz: ((i * 7 + r * 3 + n) % 5 - 2) * 0.07 }), 0.3);
     }
     s.box(0.8, 0.05, 0.12, 0, 2.3, 0.1);
     const tube = glow(new THREE.BoxGeometry(0.72, 0.03, 0.05), 0xeef4ff); tube.position.set(0, 2.265, 0.12);
@@ -56,10 +57,12 @@ export const MARKS = Object.freeze({
     for (const [cx, cy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.box(0.34, 0.14, 0.05, cx * 0.38, 1.75 + cy * 0.38, 0.09, { rz: cx * cy * -HALF / 2 });
     const sky = glow(new THREE.PlaneGeometry(0.94, 0.94), 0x6fa8e8, 0.75); sky.position.set(0, 1.75, 0.012);
     a.put(disc(0.1, 0.07, 10), 0, 1.75, 0.065, { hex: DARK });
-    for (let i = 0; i < 5; i += 1) {
-      const t = n * 0.7 + i * Math.PI * 0.4;
-      a.box(0.34, 0.2, 0.012, Math.cos(t) * 0.25, 1.75 + Math.sin(t) * 0.25, 0.075, { rz: t, hex: 0x343a3a });
-    }
+    a.live('fan', [0, 1.75, 0.075], n, () => {
+      for (let i = 0; i < 5; i += 1) {
+        const t = n * 0.7 + i * Math.PI * 0.4;
+        a.box(0.34, 0.2, 0.012, Math.cos(t) * 0.25, 1.75 + Math.sin(t) * 0.25, 0.075, { rz: t, hex: 0x343a3a });
+      }
+    });
     for (let i = -2; i <= 2; i += 1) a.box(0.94, 0.014, 0.014, 0, 1.75 + i * 0.17, 0.112, { hex: DARK });
     return [sky];
   } },
@@ -70,7 +73,9 @@ export const MARKS = Object.freeze({
     for (let i = 0; i < 6; i += 1) {
       const off = i === (n % 3) + 2; const rz = off ? -0.42 : ((i * 13 + n * 7) % 7 - 3) * 0.035;
       const y = 0.95 + i * 0.235 - (off ? 0.1 : 0); const len = 1.45 + ((i * 5 + n) % 4) * 0.08;
-      a.box(len, 0.17, 0.035, off ? 0.08 : 0, y, 0.045 + (i % 2) * 0.03, { rz, hex: TONE[(i + n) % 4] });
+      const board = () => a.box(len, 0.17, 0.035, off ? 0.08 : 0, y, 0.045 + (i % 2) * 0.03, { rz, hex: TONE[(i + n) % 4] });
+      
+      if (off) a.live('creak', [0.08 - (len / 2 - 0.09) * Math.cos(rz), y - (len / 2 - 0.09) * Math.sin(rz), 0.045], n, board, 0.14); else board();
       for (const e of off ? [-1] : [-1, 1]) a.box(0.03, 0.03, 0.02, e * (len / 2 - 0.09) * Math.cos(rz), y + e * (len / 2 - 0.09) * Math.sin(rz), 0.1, { hex: METAL });
     }
     a.box(0.14, 1.5, 0.04, (n % 2 ? 1 : -1) * 0.3, 1.5, 0.12, { rz: 0.05, hex: TONE[n % 4] });
@@ -83,17 +88,13 @@ export const MARKS = Object.freeze({
     for (let i = 0; i < 8; i += 1) { const t = i * Math.PI / 4 + 0.2; a.put(disc(0.022, 0.03, 6), Math.cos(t) * 0.45, 1.72 + Math.sin(t) * 0.45, 0.14, { hex: DARK }); }
     const out = [];
     
-    const BAND = [0x6a3410, 0x9a5216, 0xc87a22, 0xf0a93c, 0xffd070, 0xe89a34, 0xa85e1c, 0x5e3212];
-    BAND.forEach((hex, i) => {
-      const y1 = 0.42 - i * 0.105; const p = [];
-      for (let k = 0; k < 4; k += 1) {
-        const ya = y1 - k * 0.02625; const yb = ya - 0.02625;
-        const xa = Math.sqrt(Math.max(0, 0.1764 - ya * ya)); const xb = Math.sqrt(Math.max(0, 0.1764 - yb * yb));
-        p.push(-xa, ya, 0, -xb, yb, 0, xb, yb, 0, -xa, ya, 0, xb, yb, 0, xa, ya, 0);
-      }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-      const m = glow(g, hex, 0.9); m.position.set(0, 1.72, 0.02); out.push(m);
-    });
+    const p = []; const R = 0.42; const ROWS = 16; const COLS = 8;
+    for (let r = 0; r < ROWS; r += 1) for (let c = 0; c < COLS; c += 1) {
+      const ya = R - (r * 2 * R) / ROWS; const yb = ya - (2 * R) / ROWS; const at = (y, k) => Math.sqrt(Math.max(0, R * R - y * y)) * ((2 * k) / COLS - 1);
+      p.push(at(ya, c), ya, 0, at(yb, c), yb, 0, at(yb, c + 1), yb, 0, at(ya, c), ya, 0, at(yb, c + 1), yb, 0, at(ya, c + 1), ya, 0);
+    }
+    const sky = new THREE.BufferGeometry(); sky.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    const pane = glow(sky, 0xc87a22, 0.9); pane.position.set(0, 1.72, 0.02); pane.userData.live = { kind: 'cloud', seed: n, amp: R }; out.push(pane);
     a.box(0.03, 0.84, 0.03, 0, 1.72, 0.05, { hex: DARK, rz: n % 2 ? HALF : 0 });
     return out;
   } },
@@ -106,6 +107,11 @@ export const MARKS = Object.freeze({
     for (let i = 0; i < 11; i += 1) a.box(0.01, 0.5, 0.01, -0.4 + i * 0.08, 1.88, 0.155, { hex: METAL });
     for (let i = 0; i < 14; i += 1) a.box(0.03, 0.018, 0.022, -0.4 + ((i * 37 + n * 11) % 80) / 100, 1.655 + (i % 3) * 0.008, 0.05 + (i % 4) * 0.03, { hex: 0x0c0a08 });
     a.box(0.02, 0.6, 0.02, 0.44, 2.45, 0.02, { hex: DARK });
+    
+    for (let i = 0; i < 7; i += 1) {
+      const x = -0.36 + ((i * 29 + n * 7) % 72) / 100; const y = 1.68 + ((i * 17) % 30) / 100;
+      a.live('fly', [x, y, 0.14], n + i * 1.9, () => a.box(0.016, 0.011, 0.014, x, y, 0.14, { hex: 0x0c0a08 }), 0.28);
+    }
     return tubes;
   } },
   
@@ -119,7 +125,7 @@ export const MARKS = Object.freeze({
       s.put(disc(0.155, 0.07), x, 1.95, 0.05); s.put(cylGeo(0.018, 0.018, 0.4, 6, 0.4), x, 1.6, 0.06);
       const face = glow(new THREE.CircleGeometry(0.13, 14), 0xffe0a8); face.position.set(x, 1.95, 0.1); out.push(face);
       for (let k = 0; k < 7; k += 1) { const t = -0.6 + k * 0.72; a.box(0.03, 0.009, 0.004, x + Math.cos(t) * 0.105, 1.95 + Math.sin(t) * 0.105, 0.108, { rz: t, hex: k < 2 ? RED : DARK }); }
-      const t = -0.5 + ((n + i * 2) % 4) * 0.35; a.box(0.12, 0.014, 0.006, x + Math.cos(t) * 0.05, 1.95 + Math.sin(t) * 0.05, 0.115, { rz: t, hex: DARK });
+      const t = -0.5 + ((n + i * 2) % 4) * 0.35; a.live('needle', [x, 1.95, 0.115], n * 1.3 + i * 2.1, () => a.box(0.12, 0.014, 0.006, x + Math.cos(t) * 0.05, 1.95 + Math.sin(t) * 0.05, 0.115, { rz: t, hex: DARK }), 0.45);
     });
     return out;
   } },
@@ -134,8 +140,11 @@ export const MARKS = Object.freeze({
     const C = [0x1c1c20, RED, 0x1c1c20, YELLOW, 0x2c3a4c];
     for (let i = 0; i < 5; i += 1) {
       const x = -0.4 + i * 0.17; const l = 0.45 + ((i * 7 + n * 3) % 5) * 0.12;
-      a.box(0.028, 0.3, 0.028, x, 1.9, 0.09, { rx: -0.35, hex: C[i] }); a.box(0.028, l, 0.028, x + 0.01, 1.78 - l / 2, 0.14, { rz: ((i + n) % 3 - 1) * 0.09, hex: C[i] });
-      a.box(0.02, 0.05, 0.02, x + 0.01, 1.76 - l, 0.14, { hex: 0xc8763a });
+      a.box(0.028, 0.3, 0.028, x, 1.9, 0.09, { rx: -0.35, hex: C[i] });
+      a.live('hang', [x + 0.01, 1.78, 0.14], n + i * 1.1, () => {
+        a.box(0.028, l, 0.028, x + 0.01, 1.78 - l / 2, 0.14, { rz: ((i + n) % 3 - 1) * 0.09, hex: C[i] });
+        a.box(0.02, 0.05, 0.02, x + 0.01, 1.76 - l, 0.14, { hex: 0xc8763a });
+      }, 0.16);
     }
     return [inside];
   } },
@@ -148,9 +157,13 @@ export const MARKS = Object.freeze({
       a.box(0.6, 0.48, 0.1, x, y, 0.1, { hex: 0x1a1c20 });
       if (kind === 3) { a.box(0.5, 0.38, 0.006, x, y, 0.16, { hex: 0x050608 }); for (const t of [0.5, 1.9, 2.7]) a.box(0.36, 0.008, 0.004, x, y, 0.168, { rz: t, hex: 0x8a98a8 }); continue; }
       const face = glow(new THREE.PlaneGeometry(0.5, 0.38), 0x4aa4d8, kind === 2 ? 0.35 : 0.75); face.position.set(x, y, 0.16); out.push(face);
-      const mark = (w, h, u, v, k = 1) => { const m = glow(new THREE.PlaneGeometry(w, h), 0xc8f0ff, k); m.position.set(x + u, y + v, 0.17); out.push(m); };
-      if (kind === 2) mark(0.5, 0.02, 0, 0.03);
-      else { for (let k = 0; k < 5; k += 1) mark(0.012, 0.16, -0.2 + k * 0.1, -0.03, 0.6); for (const v of [0.03, -0.07]) mark(0.44, 0.012, 0, v, 0.6); mark(0.1, 0.03, -0.18, 0.15); }
+      const mark = (w, h, u, v, k = 1) => { const m = glow(new THREE.PlaneGeometry(w, h), 0xc8f0ff, k); m.position.set(x + u, y + v, 0.17); out.push(m); return m; };
+      const roll = (m, amp) => { m.userData.live = { kind: 'roll', seed: n + i * 0.37, amp }; };
+      if (kind === 2) roll(mark(0.5, 0.02, 0, 0), 0.13);
+      else { for (let k = 0; k < 5; k += 1) mark(0.012, 0.16, -0.2 + k * 0.1, -0.03, 0.6); for (const v of [0.03, -0.07]) mark(0.44, 0.012, 0, v, 0.6); mark(0.1, 0.03, -0.18, 0.15);
+        
+        const bar = mark(0.5, 0.035, 0, 0, 0.8); bar.position.z += 0.002; roll(bar, 0.165);
+        const red = glow(new THREE.PlaneGeometry(0.035, 0.035), 0xff3a22); red.position.set(x + 0.2, y + 0.15, 0.17); red.userData.live = { kind: 'blink', seed: i * 0.25, amp: 1 }; out.push(red); }
     }
     return out;
   } },
@@ -165,8 +178,8 @@ export const MARKS = Object.freeze({
         a.put(cylGeo(0.09, 0.09, 0.46, 9, 0.4), x, 1.45, 0.1, { hex: 0x2c4a66 }); a.put(cylGeo(0.035, 0.05, 0.08, 7, 0.4), x, 1.72, 0.1, { hex: METAL });
         a.put(disc(0.09, 0.05, 9), x + 0.02, 1.88, 0.09, { hex: DARK });
       } else {
-        a.box(0.05, 0.03, 0.05, x, 1.9, 0.04, { hex: DARK }); a.box(0.018, 0.3, 0.018, x + 0.06, 1.74, 0.04, { rz: 0.25, hex: DARK });
-        a.box(0.018, 0.86, 0.1, x - 0.215, 1.52, 0.15, { rz: (n + i) % 2 ? 0.1 : 0, hex: 0x7a5a12 });   
+        a.box(0.05, 0.03, 0.05, x, 1.9, 0.04, { hex: DARK }); a.live('hang', [x + 0.06, 1.89, 0.04], n + i, () => a.box(0.018, 0.3, 0.018, x + 0.06, 1.74, 0.04, { rz: 0.25, hex: DARK }), 0.25);
+        a.live('door', [x - 0.215, 1.52, 0.1], n + i * 1.7, () => a.box(0.018, 0.86, 0.1, x - 0.215, 1.52, 0.15, { rz: (n + i) % 2 ? 0.1 : 0, hex: 0x7a5a12 }), 0.4);   
       }
     }
     a.box(1.42, 0.11, 0.02, 0, 2.16, 0.02, { hex: PAPER }); for (let k = 0; k < 9; k += 1) a.box(0.09, 0.05, 0.006, -0.55 + k * 0.137, 2.16, 0.033, { hex: RED });
@@ -274,14 +287,15 @@ export function clearSigns(signs, panels, wide = 1.5) {
 
 
 function oneGlass(list) {
-  const pos = []; const col = [];
+  const pos = []; const col = []; const live = [];
   for (const m of list) {
     m.updateMatrix(); const q = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrix); const c = m.material.color;
+    const from = pos.length / 3; if (m.userData.live) live.push({ ...m.userData.live, at: m.position.toArray(), from, to: from + q.attributes.position.count });
     pos.push(...q.attributes.position.array); for (let i = 0; i < q.attributes.position.count; i += 1) col.push(c.r, c.g, c.b);
     m.geometry.dispose(); m.material.dispose(); q.dispose();
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  const one = glow(g, 0xffffff); one.material.vertexColors = true;
+  const one = glow(g, 0xffffff); one.material.vertexColors = true; if (live.length) one.userData.live = live;
   return one;
 }
 

@@ -14,6 +14,7 @@
 
 
 import { CHICKEN_BODY } from './latchHold.js';
+import { APART } from './apart.js';
 
 export const FREE_STOP = 0.35;
 
@@ -34,8 +35,9 @@ const AIR = 0.03;
 
 export const BACKOFF_MPS = 1.2;
 
-export function crowdStop(kind, held) {
-  if (!held) return FREE_STOP;
+
+export function crowdStop(kind, held, him = false) {
+  if (!held) return (him && APART[kind]) || FREE_STOP;
   return KNEE_FWD + (HALF[kind] ?? HALF.chicken) + AIR;
 }
 

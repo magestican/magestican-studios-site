@@ -46,6 +46,24 @@ export function goodsIn(m, roll) {
 }
 
 
+
+
+
+export const ARENA_GOODS = Object.freeze({ n: 16, x: 1.75, z: 27.5, y: 0.5, back: 2.5 });
+
+
+
+
+
+export function restock(it, dry, dt) {
+  if (!it.restocks || !it.taken || !dry) { it.dryFor = 0; return false; }
+  it.dryFor = (it.dryFor || 0) + Math.max(0, dt);
+  if (it.dryFor < ARENA_GOODS.back) return false;
+  it.dryFor = 0; it.taken = false;
+  return true;
+}
+
+
 export function roomGoods(plan, hash) {
   return plan.rooms.filter((m) => m.kind === 'back').map((room) => ({
     room,

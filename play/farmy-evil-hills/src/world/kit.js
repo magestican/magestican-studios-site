@@ -25,11 +25,12 @@ import { readyGeometry, boxGeo, cylGeo, quadGeo } from './geo.js';
 import { ROOM_KIT } from './roomKit.js';
 import { PLANT_KIT } from './plantKit.js';
 import { PLAIN_KIT } from './plainKit.js';
+import { STEEL_KIT, lockerDoor, hallFrame } from './steelKit.js';
 import { pillarShaft } from '../../../../web-engine/horror/arenaPillar.js';
 import { boulderShape, boulderStrap, stoneSheet } from '../../../../web-engine/horror/arenaBoulder.js';
-import { lockerPaint, tintSheet, steelShade, LOCKER_DOOR } from '../../../../web-engine/horror/steelLook.js';
+import { lockerPaint, tintSheet, steelShade } from '../../../../web-engine/horror/steelLook.js';
 
-export { readyGeometry, boxGeo, cylGeo, quadGeo };
+export { readyGeometry, boxGeo, cylGeo, quadGeo, lockerDoor, hallFrame };
 
 const KITS = new Map();
 
@@ -184,21 +185,6 @@ const BUILDERS = {
     g.add(mesh(cylGeo(r, r, h, 8, 0.6), k.mat.rust, 0, h / 2, 0));
     
     for (const y of [h * 0.28, h * 0.72]) g.add(mesh(cylGeo(r + 0.012, r + 0.012, 0.05, 8, 0.3), k.mat.steel, 0, y, 0));
-    return g;
-  },
-  locker(k, spec) {
-    
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(0.72, spec.h || 2.0, 0.42, 0.7), k.mat.lockerPaint || k.mat.steel, 0, (spec.h || 2.0) / 2, 0));
-    return g;
-  },
-  feedHopper(k, spec) {
-    const h = spec.h || 1.9;
-    const g = new THREE.Group();
-    g.add(mesh(cylGeo(0.45, 0.16, h * 0.55, 8, 0.6), k.mat.rust, 0, h * 0.55 / 2 + 0.25, 0));
-    g.add(mesh(boxGeo(0.95, h * 0.4, 0.9, 0.7), k.mat.steel, 0, h * 0.55 + 0.25 + h * 0.2, 0));
-    for (const sx of [-1, 1]) g.add(mesh(boxGeo(0.06, h * 0.6, 0.06, 0.3), k.mat.steel, sx * 0.4, h * 0.3, 0.3));
-    g.add(mesh(boxGeo(0.5, 0.18, 0.5, 0.5), k.mat.hessian, 0, 0.09, 0.15));
     return g;
   },
   waterTrough(k, spec) {
@@ -372,20 +358,7 @@ const BUILDERS = {
 };
 
 
-
-
-
-export function lockerDoor(k) {
-  const { leaf, vent, handle } = LOCKER_DOOR;
-  const g = new THREE.Group();
-  g.add(mesh(boxGeo(leaf.w, leaf.h, leaf.d, 0.7), k.mat.lockerPaint || k.mat.steel));
-  g.add(mesh(quadGeo(vent.w, vent.h, 1, { stretch: true }), k.mat.grille, vent.x, vent.y, leaf.d / 2 + 0.003));
-  g.add(mesh(boxGeo(handle.w, handle.h, handle.d, 0.3), k.mat.steel, handle.x, handle.y, leaf.d / 2 + handle.d / 2));
-  return g;
-}
-
-
-export const PROP_NAMES = Object.freeze([...Object.keys(ROOM_KIT), ...Object.keys(PLANT_KIT), ...Object.keys(PLAIN_KIT), 'fuelDrum', ...Object.keys(BUILDERS)]);
+export const PROP_NAMES = Object.freeze([...Object.keys(ROOM_KIT), ...Object.keys(PLANT_KIT), ...Object.keys(PLAIN_KIT), ...Object.keys(STEEL_KIT), 'fuelDrum', ...Object.keys(BUILDERS)]);
 
 
 
@@ -393,7 +366,7 @@ export const PROP_NAMES = Object.freeze([...Object.keys(ROOM_KIT), ...Object.key
 
 
 export function buildProp(name, spec, kit, flat) {
-  const built = ROOM_KIT[name] || PLANT_KIT[name] || PLAIN_KIT[name];
+  const built = ROOM_KIT[name] || PLANT_KIT[name] || PLAIN_KIT[name] || STEEL_KIT[name];
   if (built) return built(kit, spec || {}, flat);
   return (BUILDERS[name] || BUILDERS.barrel)(kit, spec || {});   
 }

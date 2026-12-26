@@ -77,6 +77,18 @@ export function nearDark(depth, k = NEAR_DARK) {
 }
 
 
+
+
+
+
+export const FLASH_CEILING = 1;
+
+export function flashShade(d, k = FLASH_CEILING) {
+  const shot = 6 / (1 + d * d * 0.3);
+  return shot / (1 + (shot / k) ** 6) ** (1 / 6);
+}
+
+
 export function fogFactor(depth, near = FOG.near, far = FOG.far) {
   const f = (depth - near) / Math.max(far - near, 0.001);
   return f < 0 ? 0 : f > 1 ? 1 : f;
@@ -98,6 +110,7 @@ export const ANCHORS = Object.freeze({
   clip: '  vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
   fold: '  vColor = aColor;',
   precision: 'precision mediump float;',
+  flash: '  vShade += uFlash * lam * 6.0 / (1.0 + fd * fd * 0.30);',
   quant: '  c = floor(clamp(c, 0.0, 1.0) * 31.0 + 0.5) / 31.0;',
   texSample: '  vec3 c = texture2D(uMap, vUv).rgb * vShade;',
 });
@@ -130,6 +143,10 @@ export const INJECT = Object.freeze({
   fog: `  vFog = max(clamp((clip.w - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0), uNearDark * clamp((${NEAR_DARK.from.toFixed(2)} - clip.w) / ${(NEAR_DARK.from - NEAR_DARK.full).toFixed(2)}, 0.0, 1.0));`,
   fold: '  vColor = aColor * (vShade + uPrelit) * uLocal;',
   shadeOne: '  vShade = 1.0;',
+  flash: [
+    '  float shot = lam * 6.0 / (1.0 + fd * fd * 0.30);',
+    `  vShade += uFlash * shot / pow(1.0 + pow(shot / ${FLASH_CEILING.toFixed(2)}, 6.0), 1.0 / 6.0);`,
+  ],
   
   
   
@@ -197,6 +214,7 @@ export function lookVertex(opt = {}) {
   s = replaceLine(s, ANCHORS.clip, [ANCHORS.clip, INJECT.fog], 'the clip line');
   s = replaceLine(s, ANCHORS.fold, [INJECT.fold, INJECT.shadeOne, INJECT.rim], 'vColor = aColor');
   s = replaceLine(s, ANCHORS.cull, [INJECT.behind], 'the culled corner');
+  if (s.includes('uFlashPos')) s = replaceLine(s, ANCHORS.flash, INJECT.flash, 'the muzzle light');
   return s;
 }
 

@@ -47,13 +47,13 @@
   <meta name="twitter:description" content="Everyone paints a secret picture on one big page, then the paint-drinking Slurpies roll out. The last picture with paint left wins.">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#f4ead6">
-  <link rel="stylesheet" href="./src/style.css?v=f42e25ea-20261226T064522Z">
+  <link rel="stylesheet" href="./src/style.css?v=212f262f-20261226T101006Z">
 </head>
 <body>
   <canvas id="board" aria-label="The Big Page"></canvas>
 
   <header id="hud" hidden>
-    <button class="round" id="home-btn" type="button" aria-label="Home">&#8962;</button>
+    <button class="round" id="home-btn" type="button" aria-label="Home"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h12V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
     <span id="twist-icon" role="img" hidden></span>
     <button id="clock" type="button" aria-live="polite" disabled></button>
     <span id="seats"></span>
@@ -81,12 +81,15 @@
     <div class="brand">
     <h1>Scribble<br>Slurp</h1>
     <div class="bristles" aria-hidden="true"><img class="cast" src="./assets/cast/bristle_rosa.webp" alt="" width="241" height="256"><img class="cast" src="./assets/cast/bristle_pip.webp" alt="" width="256" height="197"><img class="cast" src="./assets/cast/bristle_bo.webp" alt="" width="256" height="170"></div>
-    <p class="sub">Paint a secret picture. Then slurp everyone else's!</p>
+    <p class="sub">Draw it, grab it and don't let go!</p>
     </div>
     <div class="menu">
-    <button class="big" id="play-btn" type="button">Play<small id="play-sub"></small></button>
+    <button class="big" id="play-btn" type="button">Play<small>One or two people, one screen</small></button>
     <button class="mid" id="friends-btn" type="button">Play with friends</button>
-    <button class="mid" id="quiet-btn" type="button">Quiet Painting</button>
+    <div class="pair">
+    <button class="mid" id="fair-btn" type="button">Scribble Fair<small id="fair-sub"></small></button>
+    <button class="mid" id="quiet-btn" type="button">Quiet Painting<small>just you, no clock</small></button>
+    </div>
     <button class="ghost" id="more-btn" type="button" aria-expanded="false" aria-controls="more">More</button>
     <div id="more" hidden>
       <div class="opt"><span>Painters</span>
@@ -142,8 +145,8 @@
   </section>
 
   
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=f42e25ea-20261226T064522Z"></script>
-  <script type="module" src="./src/main.js?v=f42e25ea-20261226T064522Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=f42e25ea-20261226T064522Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=212f262f-20261226T101006Z"></script>
+  <script type="module" src="./src/main.js?v=212f262f-20261226T101006Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=212f262f-20261226T101006Z"></script>
 </body>
 </html>

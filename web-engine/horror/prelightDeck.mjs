@@ -66,6 +66,12 @@ export const LIGHT = Object.freeze({
   
   bounce: Object.freeze({ x: 0.3, z: 0.2, up: 0.25 }),
   gain: 2,
+  
+  
+  
+  
+  
+  white: Object.freeze({ knee: 1.1, top: 1.5 }),
   intensity: Object.freeze({ sodium: 8.0, fluorescent: 7.0, emergency: 12.0 }),
   room: Object.freeze({ radius: 2.2, intensity: 6.0, mount: 0.25 }),
   
@@ -386,10 +392,18 @@ export function bakeSurface(positions, normals, fixtures, { visible = null, ambi
         c[j] = Math.min(gain, c[j] * k);
         if (c[j] > 0.004) any = true;
       }
+      const j = v * 3; const w = whiteShare(c[j], c[j + 1], c[j + 2]);
+      if (w < 1) { c[j] *= w; c[j + 1] *= w; c[j + 2] *= w; }
     }
     if (any) parts.push({ f: fi, contrib: c, own: !!f.own });
   }
   return { n, ambient, gain, parts };
+}
+
+
+export function whiteShare(r, g, b) {
+  const w = Math.min(r, g, b); const { knee, top } = LIGHT.white;
+  return w <= knee ? 1 : (knee + (top - knee) * (1 - Math.exp(-(w - knee) / (top - knee)))) / w;
 }
 
 
@@ -440,7 +454,10 @@ export function sampleLight(x, y, z, fixtures, levels, { ambient = LIGHT.ambient
     const att = 1 / (1 + q * q);
     const w = 1 - (d / range) * (d / range);
     const s = f.intensity * att * w * k * (f.shade ? shadeAt(f, x, y, z) : 1);
-    r += f.colour[0] * s * m.tint[0]; g += f.colour[1] * s * m.tint[1]; b += f.colour[2] * s * m.tint[2];
+    if (gain === Infinity) { r += f.colour[0] * s * m.tint[0]; g += f.colour[1] * s * m.tint[1]; b += f.colour[2] * s * m.tint[2]; continue; }   
+    
+    const full = k > 0 ? s / k : 0; const p = Math.min(gain, f.colour[0] * full); const q2 = Math.min(gain, f.colour[1] * full); const t = Math.min(gain, f.colour[2] * full);
+    const e = whiteShare(p, q2, t) * k; r += p * e * m.tint[0]; g += q2 * e * m.tint[1]; b += t * e * m.tint[2];
   }
   return [Math.min(gain, r), Math.min(gain, g), Math.min(gain, b)];
 }

@@ -47,6 +47,10 @@ function markCurrentNavLink() {
 function stickyHeader() {
   const header = document.querySelector('.site-header');
   if (!header) return () => {};
+  
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`)).observe(header);
+  }
   let stuck = false;
   return () => {
     const should = window.scrollY > 6;

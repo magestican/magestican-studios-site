@@ -23,6 +23,7 @@ import { BRISTLES } from './bristles.js';
 import { MINE, SLURPY_ART, bigPageFit, bigPageMark, boardTabShows, drawOrder, drawnPose, poseOffPage, slurpyLook, slurpyPlace, slurpyPose, slurpyShape } from './mine.js';
 import { figureSize, hideIfBroken, loadCast, slurpyArt } from './cast.js';
 import { SLURPY_FRAME } from './slurpies12.js';
+import { TUG_SEATS, createMineMode } from './mineMode.js';
 import { createStretchPad, createStretchPicture } from './stretchPad.js';
 import { leadPx, steerPoint, touchReserve } from './steer.js';
 import { screenTransform } from './screen.js';
@@ -30,7 +31,7 @@ import { CAM_ZOOM, cameraOn, cameraTarget, easeView, edgeHint, nearestDrinkable 
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
-import { CUE_FILE, SFX_TAKES, MENU_CUES, MUSIC_TRACKS, createCueGate, cueFor, followSound, trackFor } from './sound.js';
+import { CUE_FILE, SFX_TAKES, MENU_CUES, MUSIC_TRACKS, createCueGate, cueFor, followSound, trackFor, tugCue } from './sound.js';
 import { MSG, createMirror, createOutbox, fairSize, gridsMessage, packSeats, readScrub } from './room.js';
 import { PREFIX, canLink, createGuestLink, createHostLink, joinCodeFrom, linkFor } from './net.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
@@ -68,6 +69,7 @@ const ctx = cv.getContext('2d');
 
 const settings = loadSettings();
 let mode = 'title'; 
+let tugMode = null; 
 let match = null;
 let bots = [];
 let pieces = []; 
@@ -113,6 +115,8 @@ function saveSettings() {
 const params = new URLSearchParams(location.search);
 let lastTwist = ''; 
 let cheatOnce = params.get('cheat') || '';
+
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 
 
@@ -216,7 +220,7 @@ function syncSetup() {
   $('seats-n').textContent = String(settings.seats);
   for (const b of document.querySelectorAll('[data-draw]')) b.setAttribute('aria-pressed', String(Number(b.dataset.draw) === settings.drawSec));
   for (const b of document.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed', String(b.dataset.level === settings.level));
-  $('play-sub').textContent = `with ${settings.seats - 1} CPU painter${settings.seats > 2 ? 's' : ''}`;
+  $('fair-sub').textContent = `with ${settings.seats - 1} CPU painter${settings.seats > 2 ? 's' : ''}`;
 }
 
 function toTitle() {
@@ -225,7 +229,9 @@ function toTitle() {
   showTwist(''); 
   setTwistIcon('');
   quiet = null;
+  tugMode = null;
   $('hud').hidden = true;
+  $('hud').classList.remove('bare');
   $('tools').hidden = true;
   show('title');
   syncSetup();
@@ -284,6 +290,25 @@ function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, s
     ringNow(match);
     if (cheat === 'slurp') match.cfg.bellSec = 0.05;
   }
+}
+
+
+
+function mineBox() {
+  
+  return { w: innerWidth, h: innerHeight, top: Math.max(0, cv.getBoundingClientRect().top) };
+}
+function startMine() {
+  me = 0;
+  mode = 'tug';
+  show('none');
+  $('tools').hidden = true;
+  $('hud').hidden = false;
+  $('hud').classList.add('bare');
+  setTwistIcon('');
+  tugMode = createMineMode({ ...mineBox(), reduced: reducedMotion(), cue: (e) => { const c = tugCue(e); if (c) cue(c); } });
+  syncMusic();
+  sfx.play('page');
 }
 
 function startQuiet() {
@@ -543,6 +568,12 @@ function toPage(px, py) {
 }
 
 function onDown(ev) {
+  if (mode === 'tug') {
+    ev.preventDefault();
+    try { cv.setPointerCapture(ev.pointerId); } catch {  }
+    tugMode.down(ev.pointerId, ev.clientX, ev.clientY);
+    return;
+  }
   if (mode !== 'fair' && mode !== 'quiet') return;
   ev.preventDefault();
   
@@ -572,6 +603,7 @@ function onDown(ev) {
 }
 
 function onMove(ev) {
+  if (mode === 'tug') { tugMode.move(ev.pointerId, ev.clientX, ev.clientY); return; }
   if (!pointer || ev.pointerId !== pointer.id) return;
   const p = toPage(ev.clientX, ev.clientY);
   if (mode === 'fair' && match.phase === 'slurp') { pointer.held = heldOf(ev); const q = slurpPoint(ev); aimMine(q.x, q.y); return; }
@@ -748,6 +780,7 @@ function gulpMine(x, y) {
 }
 
 function onUp(ev) {
+  if (mode === 'tug') { tugMode.up(ev.pointerId); return; }
   if (!pointer || ev.pointerId !== pointer.id) return;
   if (pointer.grab && pointer.lx !== undefined) {
     
@@ -810,7 +843,8 @@ drawSound();
 
 for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, () => syncMusic(), { once: true, capture: true });
 
-$('play-btn').addEventListener('click', () => { ui.play('start'); startFair(); });
+$('play-btn').addEventListener('click', () => { ui.play('start'); startMine(); });
+$('fair-btn').addEventListener('click', () => { ui.play('start'); startFair(); });
 $('quiet-btn').addEventListener('click', () => { ui.play('start'); startQuiet(); });
 $('more-btn').addEventListener('click', () => {
   ui.play('tap');
@@ -1606,6 +1640,7 @@ function render(now, dt) {
   ctx.clearRect(0, 0, cv.width, cv.height);
   
   ctx.setTransform(...screenTransform(dpr(), cv.getBoundingClientRect()));
+  if (mode === 'tug') { tugMode.draw(ctx, slurpyArt(castArt, TUG_SEATS), drawSlurpyFrame); return; }
   if (mode === 'quiet') {
     const f = fitRect(PIECE_W, PIECE_H);
     view = f;
@@ -1755,6 +1790,10 @@ function frame(now) {
     if (room?.role === 'host') hostSend(now, phaseWas);
     updateHud();
     syncToolsIfPhaseChanged();
+  } else if (mode === 'tug') {
+    const b = mineBox();
+    tugMode.resize(b.w, b.h, b.top); 
+    tugMode.step(dt);
   } else if (mode === 'quiet') {
     acc += dt;
     while (acc >= DT) {
@@ -1789,9 +1828,9 @@ syncSetup();
 const joinCode = joinCodeFrom(location.search);
 if (joinCode && canLink()) joinRoom(joinCode); 
 else if (params.get('cheat') === 'quiet') startQuiet();
+else if (params.get('cheat') === 'mine') startMine();
 else if (params.get('cheat')) startFair();
 
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 var titlePad = createStretchPad({ host: $('title'), colours: BRISTLES.map((b) => b.shades[0]), reduced: reducedMotion });
 titlePad.active(!$('title').hidden);
 $('pad-clear').addEventListener('click', () => titlePad.clear());
@@ -1800,4 +1839,4 @@ document.documentElement.dataset.ready = '1';
 requestAnimationFrame(frame);
 
 
-window.__scribble = { get match() { return match; }, get quiet() { return quiet; }, get view() { return view; }, get cam() { return cam; }, get titlePad() { return titlePad; }, get winPic() { return winPic; }, get pageSize() { return match && pageSize(match.page.n, match.page.shape); }, BLOT };
+window.__scribble = { get tug() { return tugMode?.tug ?? null; }, get match() { return match; }, get quiet() { return quiet; }, get view() { return view; }, get cam() { return cam; }, get titlePad() { return titlePad; }, get winPic() { return winPic; }, get pageSize() { return match && pageSize(match.page.n, match.page.shape); }, BLOT };

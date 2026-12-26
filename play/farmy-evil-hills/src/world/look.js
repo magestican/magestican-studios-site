@@ -234,13 +234,23 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
       const run = deck.runs[f.run];
       g.rotation.y = Math.atan2(run.x1 - run.x0, run.z1 - run.z0) + Math.PI / 2;
     }
+    
+    if (f.dead && (f.kind === 'fluorescent' || f.kind === 'emergency')) {
+      const [half, tip] = f.kind === 'fluorescent' ? [0.62, 0.24] : [0.14, 0.75];
+      const hung = new THREE.Group();
+      for (const o of [...g.children]) { o.position.x += half; hung.add(o); }
+      hung.position.x = -half; hung.rotation.z = -tip; g.add(hung);
+      const drop = 2 * half * Math.sin(tip);
+      const wire = new THREE.Mesh(boxGeo(0.018, drop, 0.018, 0.4), kit.mat.steel);
+      wire.position.set(-half + 2 * half * Math.cos(tip) - 0.03, -drop / 2, 0); g.add(wire);
+    }
     face.userData.noBake = true;
     group.add(g);
     lamps.push({ i, mat, face, colour: c, dead: f.dead, level: 1 });
   });
 
   
-  const dust = makeDust(fixtures.filter((f) => (f.kind === arch.lights.kind || f.kind === 'bay') && f.intensity > 0), H);
+  const dust = makeDust(fixtures.filter((f) => (f.kind === arch.lights.kind || ['bay', 'room', 'safe'].includes(f.kind)) && f.intensity > 0), H);
   if (dust) group.add(dust.points);
 
   

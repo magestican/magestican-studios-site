@@ -34,16 +34,18 @@ import { CREATURE_FACE } from '../creatures/rigs.js';
 import { texturedMaterial, grimeTexture, panel } from './textures.js';
 import { buildDeck } from './deck.js';
 import { dressDeck, archetypeFor } from '../../../../web-engine/horror/archetypes.js';
-import { REST, restDoor } from '../../../../web-engine/horror/restArea.js';
+import { REST, hungBeside, restDoor, shelfSpot } from '../../../../web-engine/horror/restArea.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { kitFor, buildProp, buildPillar, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor, readyGeometry } from './kit.js';
 import { recordsShelf, firstAidCase, boltCrate, workBench } from './restKit.js';
 import { buildLook } from './look.js';
+import { buildIdle } from './idle.js';
 import { holeFixture } from './holeLight.js';
 import { goodsFixture, goodsGlint, goodsLantern } from './goodsLight.js';
 import { lightRoom, lightSign } from './roomLights.js';
 import { clearSigns, hangMarks, marksFor } from './deckMarks.js';
-import { roomGoods } from '../../../../web-engine/horror/roomGoods.js';
+import { floorLampsFor, standFloorLamps } from './deadLamps.js';
+import { ARENA_GOODS, GOODS_LAMP, roomGoods } from '../../../../web-engine/horror/roomGoods.js';
 import { ductMouthGeometry } from './ductMouth.js';
 import { SWAYERS, hangFade, makeSwing, hangersAlong } from '../../../../web-engine/horror/sway.js';
 import { buildDrift, driftSources } from './drift.js';
@@ -122,6 +124,9 @@ export function buildWorld(ctx, seed) {
       deck: ctx.deck, dressing: ctx.dressing, level: seed, kit: ctx.kit, group: ctx.deckGroup,
       extraFixtures, placed: hazardList(ctx), isBoss: ctx.isBoss,
     });
+    
+    if (ctx.deckGroup.userData.idle) ctx.deckGroup.userData.idle.dispose();
+    ctx.deckGroup.userData.idle = buildIdle(ctx.deckGroup);
   };
 
   
@@ -282,7 +287,7 @@ export function buildWorld(ctx, seed) {
   const makeLocker = (p) => {
     const g = placeProp(p, ctx.deckGroup);
     const hinge = new THREE.Group();
-    const door = lockerDoor(ctx.kit);
+    const door = lockerDoor(ctx.kit, p, ctx.mat);
     door.position.x = -0.33;
     hinge.add(door);
     hinge.position.set(0.35, 1.0, 0.235);
@@ -419,8 +424,7 @@ export function buildWorld(ctx, seed) {
     
     
     {
-      const lx = cx + ctx.safeRoom.side * 0.8;
-      const lz = ctx.safeRoom.z1 - 0.32;
+      const { x: lx, z: lz } = shelfSpot(ctx.safeRoom);
       const shelfGroup = new THREE.Group(); ctx.deckGroup.add(shelfGroup);
       
       const shelf = recordsShelf(ctx.kit, ctx.mat);
@@ -510,7 +514,8 @@ export function buildWorld(ctx, seed) {
     for (const q of ctx.pickups) keep.push({ x: q.x, z: q.z, r: q.keep ?? 0.9 });
     for (const room of ctx.dressing.rooms) {
       const stood = [];
-      for (const p of room.props) {
+      for (const q of room.props) {
+        const p = room.room === ctx.safeRoom ? hungBeside(q, room.room) : q;
         if (keep.some((k) => Math.hypot(k.x - p.x, k.z - p.z) < k.r + (p.r || 0.3))) continue;
         stood.push({ p, g: placeProp(p, ctx.deckGroup) });
       }
@@ -717,6 +722,15 @@ export function buildWorld(ctx, seed) {
   ctx.cable = null;
   ctx.arenaPillars = [];
   if (ctx.isBoss) {
+    
+    
+    const { x, z, y, n } = ARENA_GOODS;
+    const over = { x: ARENA.width / 2 - GOODS_LAMP.out, side: 1, y: GOODS_LAMP.y, z };
+    ctx.deckGroup.add(goodsLantern(ctx.kit, over, ctx.kit.arch.lights.kind, sparkSprite()));
+    extraFixtures.push(goodsFixture(over, null, ctx.kit.arch.lights.kind));
+    const crate = boltCrate(ctx.kit, ctx.mat); const glint = goodsGlint(sparkSprite());
+    crate.add(glint); crate.position.set(x, y, z); ctx.deckGroup.add(crate);
+    ctx.pickups.push({ mesh: crate, x, z, ammo: true, n, glint, baseY: y, bob: 0.06, arena: true, restocks: true, taken: false, ...crateFade(x, z, y + 0.3) });
     const bp = ctx.deck.boulder;
     ctx.boulder = buildBoulder(ARENA.boulderR, ctx.kit);
     ctx.boulder.position.set(bp.x, bp.y, bp.z);
@@ -963,6 +977,8 @@ if (ctx.isBoss) {
       ...near(piece ? [piece, piece.hole] : [], 2.4)];
     ctx.deckMarks = marksFor(ctx.deck, ctx.dressing, seed, keep);
     extraFixtures.push(...hangMarks(ctx.deckMarks, ctx.kit, ctx.mat, ctx.deckGroup));
+    
+    extraFixtures.push(...standFloorLamps(floorLampsFor(ctx.deck, ctx.dressing, ctx.deckMarks, keep), ctx.kit.arch.name, ctx.mat, ctx.deckGroup));
   }
   
   

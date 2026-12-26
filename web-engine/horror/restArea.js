@@ -86,3 +86,12 @@ export function restMix(heard) {
   const h = Math.min(1, Math.max(0, heard));
   return { tape: 1 - h, rest: h, cutoff: h === 1 ? 14000 : 700 };
 }
+
+
+export const shelfSpot = (room) => ({ x: (room.x0 + room.x1) / 2 + room.side * 0.8, z: room.z1 - 0.32 });
+
+
+
+
+
+export const hungBeside = (p, room) => (p.name === 'noticeBoard' ? { ...p, x: shelfSpot(room).x - room.side * 1.55 } : p);

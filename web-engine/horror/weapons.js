@@ -619,6 +619,11 @@ export function cancelReload(state) {
   return was;
 }
 
+
+export function isDry(state) {
+  return state.spec.ammoPerShot > 0 && !(state.reloading > 0) && state.ammo < state.spec.ammoPerShot && !(state.reserve > 0);
+}
+
 export function tickWeapon(state, dt) {
   const d = Math.max(0, dt);
   state.cooldown = Math.max(0, state.cooldown - d);

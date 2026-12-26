@@ -1,0 +1,13 @@
+{
+ "file": "blowSwingB_01.m4a",
+ "sha256": "f69e69febf9f11096a2391894c87699569d0e19b2aa1ae796cf3148511ecb647",
+ "looked": {
+  "ship": true,
+  "seen": "A rattle from 5 to 65 ms, silence from 85 to 108 ms, then the swell, strongest later than in A (190 to 290 ms), gone by 418 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.44,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "blowSwingA_01.m4a",
+ "sha256": "408c29e06987afa7cc9cf60930c9704bb365d648838b9e4d9c941a074fb4682b",
+ "looked": {
+  "ship": true,
+  "seen": "A short knock at 20 ms, near silence at 85 ms, then a soft broad swell of air strongest at 160 to 250 ms that sinks in pitch and is gone by 395 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.42,
+ "chain": "sfx"
+}

@@ -165,7 +165,10 @@ export const RECIPES = {
     fill(s, G.base);
     noise(s, [null, G.shadow, null, null, G.lit], { seed, freq: 1 / R(size, 0.05), spread: 1.2 });
     const y0 = R(size, 0.36); const y1 = R(size, 0.62);
-    fill(s, T.base, { x: 0, y: y0, w: size, h: y1 - y0 });
+    
+    
+    const pale = 0.3 * T.base[0] + 0.59 * T.base[1] + 0.11 * T.base[2] > 150;
+    fill(s, pale ? T.shadow : T.base, { x: 0, y: y0, w: size, h: y1 - y0 });
     
     shade(s, G.base, 0.45, { x: 0, y: y0, w: size, h: R(size, 0.03) });
     shade(s, G.base, 0.45, { x: 0, y: y1 - R(size, 0.03), w: size, h: R(size, 0.03) });

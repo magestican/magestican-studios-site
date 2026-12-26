@@ -45,6 +45,7 @@ import { resolveHit, applyDamage, statusOf } from '../../../web-engine/horror/di
 import { clearShot } from '../../../web-engine/horror/backOff.js';
 import { boltFrame } from '../../../web-engine/horror/shotLine.js';
 import { WEAPONS } from '../../../web-engine/horror/weapons.js';
+import { BLOW, blowTarget, landBlow } from '../../../web-engine/horror/toolBlow.js';
 import { puppetHears } from './creatures/puppet.js';
 import { bossFacts } from './creatures/horseFight.js';
 import { GRAB_GRACE } from '../../../web-engine/horror/health.js';
@@ -158,6 +159,17 @@ export function createCoopRuntime(ctx) {
       if (shot.by === (session?.id ?? null)) return null;
       const ox = shot.from[0] ?? shot.from.x;
       const oz = shot.from[1] ?? shot.from.z;
+      
+      
+      if (shot.wid === BLOW.id) {
+        const at = { x: ox, z: oz };
+        const b = blowTarget(at, shot.yaw, ctx.birds, { extra: 0.3, open: (it) => !!it.creature && (!ctx.deck?.runs || clearShot(ctx.deck, at, it)) });
+        if (!b) return null;
+        stats.shotsResolved += 1;
+        const bh = b.height || heightOf(b.kind); const r = landBlow(b, at, bh);
+        if (r.killed && ctx.creatureDeath) ctx.creatureDeath(b, bh, r.id === 'leg-l' ? -1 : 1);
+        return { target: ctx.birds.indexOf(b), limb: r.id, dmg: BLOW.spec.limbDamage, killed: r.killed };
+      }
       
       if (ctx.cutRock && ctx.cutRock({ x: ox, z: oz }, shot.yaw)) return null;
       

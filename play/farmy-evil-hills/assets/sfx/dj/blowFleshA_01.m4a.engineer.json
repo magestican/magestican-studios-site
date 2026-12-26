@@ -1,0 +1,13 @@
+{
+ "file": "blowFleshA_01.m4a",
+ "sha256": "7cce805f5d6589f08e72507b75f13f57e2717f05067333d269cbe479dc8905a6",
+ "looked": {
+  "ship": true,
+  "seen": "Full width at once, strongest at 80 to 250 Hz for the first 45 ms, falls steadily, the top gone by 190 ms and the low end by 230 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.34,
+ "chain": "sfx"
+}

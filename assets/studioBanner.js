@@ -45,6 +45,7 @@ import { headerTools } from './headerDock.js';
 const MUSIC_SRC = '/play/shared/audio/lofi.js';
 const MUSIC_BTN_SRC = '/play/shared/ui/musicButton.js';
 const LIVE_SRC = '/play/shared/ui/liveBadge.js';
+const PERSON_SRC = '/web-engine/site/whenPerson.js';
 
 
 
@@ -230,10 +231,13 @@ export async function mountStudioBanner(doc = globalThis.document) {
   
   
   if (document.documentElement.hasAttribute('data-tracks-nothing')) return tools;
-  try {
-    const { mountLiveBadge } = await import(LIVE_SRC);
-    mountLiveBadge({ host: tools });
-  } catch {  }
+  
+  
+  
+  import(PERSON_SRC)
+    .then(({ whenPerson }) => whenPerson().then(() => import(LIVE_SRC)))
+    .then(({ mountLiveBadge }) => mountLiveBadge({ host: tools }))
+    .catch(() => {  });
 
   return tools;
 }

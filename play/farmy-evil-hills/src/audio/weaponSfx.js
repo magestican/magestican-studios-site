@@ -32,6 +32,8 @@ export const WEAPON_SOUNDS = Object.freeze({
     empty: ['augerEmpty_01.m4a'], reload: ['augerReload_01.m4a'],
     flesh: cuts('augerFlesh', 'ABCD'), metal: cuts('augerMetal', 'AB'),
   },
+  
+  toolBlow: { shot: cuts('blowSwing', 'AB'), flesh: cuts('blowFlesh', 'AB') },
 });
 
 export const WEAPON_TAKES = Object.freeze(Object.fromEntries(Object.entries(WEAPON_SOUNDS)

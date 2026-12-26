@@ -40,7 +40,7 @@ const LAMP_OUT = 0.04;
 const SAFE = 1.15;          
 const THROWN = 0.25;        
 
-const BRACE = Object.freeze({ after: 0.3, turn: 0.28, to: 0.35, by: 1.2, seconds: 2 });
+const BRACE = Object.freeze({ after: 0.3, turn: 0.28, to: 0.35, by: 1.2, seconds: 2, open: 0.8, wall: 1.1 });   
 const HEARD = 12;           
 const FALL = Object.freeze({ before: 3.4, turn: 0.55, still: 1.5, from: 3.5 });   
 const BOLT = Object.freeze({ far: 14, off: 0.12 });
@@ -312,7 +312,8 @@ export function herdBody(ctx, H, busy = false) {
   const { dir } = routePointAt(ctx.deck, H.here);   
   const x = b.side * dir.z + BRACE.to * dir.x; const z = -b.side * dir.x + BRACE.to * dir.z;
   const off = p.yaw - Math.atan2(-x, z); const k = Math.min(1, b.t / BRACE.turn);
-  return { y: 0, hold: b.side < 0 ? 'braceL' : 'braceR', phase: b.t / BRACE.seconds, turn: Math.atan2(Math.sin(off), Math.cos(off)) * k * k * (3 - 2 * k) };
+  return { y: 0, hold: b.side < 0 ? 'braceL' : 'braceR', phase: b.t / BRACE.seconds, turn: Math.atan2(Math.sin(off), Math.cos(off)) * k * k * (3 - 2 * k),
+    lean: Math.max(0, Math.min(1, (Math.abs(H.across) - BRACE.open) / (BRACE.wall - BRACE.open))) };
 }
 
 

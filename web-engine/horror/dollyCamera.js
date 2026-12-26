@@ -639,6 +639,18 @@ export const TALL = Object.freeze({ back: 0.8, minFrameHeight: 0.38 });
 export const ROOM = Object.freeze({ share: 0.42 });
 
 
+
+
+
+
+
+
+export const DOORWAY = Object.freeze({ done: 0.93, wide: 0.66, let: 0.5 });
+export function lensAt(d, share, least, most) {
+  return clamp((2 * Math.atan(PHONE.headTop / (2 * share * Math.max(0.3, d)))) / DEG, least, most);
+}
+
+
 export function phoneLift(placement, player, aspect, band) {
   return phoneFit(placement, player, aspect, band).shift;
 }
@@ -1407,6 +1419,31 @@ function doorAhead(level, player, past = 0) {
 }
 
 
+
+
+
+
+
+
+const LEAVE = Object.freeze({ into: 0.7, clear: 1, back: 0.3, near: 0.3 });
+function leaving(level, player, state) {
+  const vx = player.vx || 0; const speed = Math.hypot(vx, player.vz || 0); const was = state.leaving || null;
+  if (level.boss) return null;
+  for (const { door, side } of was ? [was] : level.rooms) {
+    const deep = (player.x - door.x) * side;
+    if (deep < -LEAVE.clear || Math.abs(player.z - door.z) > door.w / 2 + DOOR.wide) continue;
+    if (was) { if (speed < 0.3 || -vx * side > LEAVE.back * speed) return was; continue; }
+    const cell = speed < 0.3 || -vx * side < LEAVE.into * speed ? null : cellAt(level, player.x, player.z);
+    if (cell?.kind !== 'room' || level.rooms[cell.i].door !== door) continue;
+    
+    
+    const { eye } = state;
+    return { door, side, lens: !!eye && (!cellAt(level, eye.x, eye.z) || ((eye.x - door.x) * side < deep - 0.3 && Math.abs(eye.z - door.z) < door.w / 2)) };
+  }
+  return null;
+}
+
+
 function toTheDoor(level, eye, player) {
   const cell = cellAt(level, player.x, player.z);
   if (!cell || cell.kind !== 'room' || cellAt(level, eye.x, eye.z)) return null;
@@ -1445,7 +1482,9 @@ export function dollyPlacement(level, player, state = null, cfg = DOLLY) {
     const b = routePoint(level, p, cfg.ease);
     return { x: him.x + a.x - b.x, z: him.z + a.z - b.z };
   })();
-  const inside = level.boss ? null : doorAhead(level, player);
+  const out = state && state.leaving && state.leaving.lens ? state.leaving : null;   
+  const inside = level.boss ? null : out ? { x: out.door.x, z: out.door.z, side: out.side } : doorAhead(level, player);
+  const nearest = out ? LEAVE.near : cfg.sightNear;   
   for (;;) {
     c = routePoint(level, s, cfg.ease);
     r = rightOf(routeTangent(level, s, cfg.ease));
@@ -1453,7 +1492,7 @@ export function dollyPlacement(level, player, state = null, cfg = DOLLY) {
     ex = c.x + r.x * l; ez = c.z + r.z * l;
     
     
-    if (!cfg.sightStep || s >= p - cfg.sightNear) break;
+    if (!cfg.sightStep || s >= p - nearest) break;
     
     
     
@@ -1461,7 +1500,7 @@ export function dollyPlacement(level, player, state = null, cfg = DOLLY) {
     const seen = (q) => clampInsideLevel(level, { x: ex, z: ez }, q, cfg.sightPad, 0.1).dist
       >= Math.hypot(q.x - ex, q.z - ez) - 0.3;
     if (seen(him) && seen(ahead) && (!inside || seen(inside))) break;
-    s = Math.min(s + cfg.sightStep, p - cfg.sightNear);
+    s = Math.min(s + cfg.sightStep, p - nearest);
   }
   const lead = state ? state.lead : { x: 0, z: 0 };
   
@@ -2061,7 +2100,9 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   if (cfg.shutBay) level = sealedView(level);
   const forced = mode && mode !== 'auto' ? mode : null;
   const aiming = forced ? forced === 'aim' : !!cfg.aiming;
-  const base = forced && forced !== 'aim' ? forced : baseMode(level, player, cfg);
+  let base = forced && forced !== 'aim' ? forced : baseMode(level, player, cfg);
+  if (dt > 0) state.leaving = forced && forced !== 'aim' ? null : leaving(level, player, state);
+  if (base === 'orbit' && state.leaving && state.leaving.lens) base = 'dolly';   
   state.aimT = aiming ? (state.aimT || 0) + dt : 0;   
   if (base === 'fixed' && !cfg.fixed) throw new Error('cameraFor: mode "fixed" needs opts.fixed = { eye, target, fov }');
 
@@ -2112,7 +2153,14 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   
   
   const band = Number.isFinite(cfg.touchBand) ? cfg.touchBand : (cfg.mobile ? PHONE.band : PHONE.bandNoTouch);
-  const share = () => (base === 'orbit' && !cfg.half ? lerp(ROOM.share, 1, state.aim) : 1);   
+  
+  if (base === 'fixed' || level.boss) state.doorway = 0;
+  else if (base === 'orbit' || passing) state.doorway = 1;
+  else if (state.doorway > 0 && (state.doorway < 1 || !state.eye || (!cellAt(level, state.eye.x, state.eye.z)
+    && Math.hypot(state.eye.x - player.x, state.eye.z - player.z) > DOORWAY.done * Math.hypot(shot.eye.x - player.x, shot.eye.z - player.z)))) {
+    state.doorway = Math.max(0, state.doorway - dt / DOORWAY.let);
+  }
+  const share = () => (state.doorway > 0 && !cfg.half ? lerp(1, ROOM.share, state.doorway * (1 - state.aim)) : 1);   
   const framed = (pl) => (base === 'fixed' ? { ...pl, shift: 0 }
     : signFit(lookFit({ ...pl, ...phoneFit(pl, player, cfg.aspect, band, share()) }, player, cfg.look, cfg.aspect, band),
       player, cfg.sign, cfg.aspect, band, 1 - state.aim));
@@ -2315,7 +2363,16 @@ export function cameraFor(level, player, mode, state, dt, opts) {
     const tcap = cfg.maxTargetSpeed * dt;
     if (tl > tcap) { const f = tcap / tl; tx *= f; ty *= f; tz *= f; }
     state.target = { x: state.target.x + tx, y: state.target.y + ty, z: state.target.z + tz };
-    state.fov = approach(state.fov, goal.fov, cfg.rates.fov, dt);
+    
+    const own = state.doorway > 0 && !cfg.mate && !cfg.half && !(state.kill > 0) ? state.doorway * (1 - state.aim) * (1 - state.grab) : 0;
+    let lens = goal.fov;
+    if (own > 0) {
+      const tall = cfg.aspect < 1; const least = fovFor(cfg, base); const most = tall ? PHONE.fovMax : WIDE.fovMax;
+      const at = (e) => lensAt(Math.hypot(e.x - player.x, e.z - player.z), tall ? ROOM.share : DOORWAY.wide, least, most);
+      
+      lens = clamp(goal.fov + (at(state.eye) - at(goal.eye)) * own, least, Math.max(most, goal.fov));
+    }
+    state.fov = approach(state.fov, lens, cfg.rates.fov, dt);
     
     state.shift = approach(state.shift || 0, goal.shift || 0, cfg.rates.fov, dt);
   }
@@ -2328,7 +2385,7 @@ export function cameraFor(level, player, mode, state, dt, opts) {
     && aimHidden(level, state.eye, player, at) && !aimHidden(level, aimEye, player, at);
   state.corner = approach(state.corner || 0, behind ? 1 : 0, SWING.rate, dt);
   if (base !== 'fixed') state.target = holdHim(state, player, cfg.aspect, state.hold, state.corner);   
-  if (dt > 0) stepFrame(state, cfg, dt, base === 'orbit', passing);
+  if (dt > 0) stepFrame(state, cfg, dt, base === 'orbit', passing || !!state.leaving);
   state.mode = goal.mode;
   state.frames += 1;
   return {

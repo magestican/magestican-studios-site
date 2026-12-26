@@ -143,6 +143,13 @@ export function drawMap(cv, player, birds, exit, level, deck, bearing, rise = 0,
   }
 
   
+  for (const it of rise ? [] : goods) {
+    const q = it.arena && !it.taken ? p(it.x, 0, it.z) : null;
+    if (!q || q[0] < GOOD / 2 || q[0] > W - GOOD / 2 || q[1] < GOOD / 2 || q[1] > H - GOOD / 2) continue;
+    drawGood(g, q[0], q[1], it.ammo); marks.push({ x: q[0], y: q[1], w: GOOD, h: GOOD });
+  }
+
+  
   
   for (const b of birds) {
     if (!b.alive || Math.hypot(b.x - player.x, b.z - player.z) > MAP.range) continue;

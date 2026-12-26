@@ -1425,6 +1425,7 @@ export function createDebug(ctx) {
     
     driftStats() { return ctx.airDrift ? ctx.airDrift.stats() : null; },
     airDrift() { return ctx.airDrift; },
+    idleStats() { const q = ctx.deckGroup.userData.idle; return q ? q.stats() : null; },
     swingStats() { return { count: ctx.swingers.length, names: ctx.swingers.map((w) => w.name), ...ctx.swingStats, tilts: ctx.swingers.slice(0, 8).map((w) => +Math.hypot(w.g.rotation.x, w.g.rotation.z).toFixed(4)), at: ctx.swingers.slice(0, 8).map((w) => [+w.x.toFixed(2), +w.z.toFixed(2)]) }; },
     
     
