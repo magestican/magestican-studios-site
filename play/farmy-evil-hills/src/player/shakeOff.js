@@ -11,7 +11,7 @@
 
 
 
-import { BLOWS, latchHold } from '../creatures/latchHold.js';
+import { BLOWS, heldLow, latchHold } from '../creatures/latchHold.js';
 
 export { BLOWS };
 
@@ -46,6 +46,15 @@ export const shakeOff = (low, phase, loop) => (low ? blowFrom(phase, loop) : KIC
 
 
 export const blowPhase = (off, t) => (off.phase + (Math.min(t, off.out) * LAST_RATE) / off.loop) % 1;
+
+
+
+
+
+
+
+
+export const heldLowNow = (kind, heightScale, off) => (off ? off.clip === 'boot' : heldLow(kind, heightScale));
 
 
 const PULL = 0.1;

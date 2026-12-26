@@ -36,6 +36,8 @@ const THICK = 1.7;
 const STEPS_U = Object.freeze([-1.2, -0.6, 0, 0.6]);
 const LAMP = Object.freeze({ dip: 0.35, dead: 0.05 });   
 const SPARE = Object.freeze({ off: 0x1c1508, on: 0xff9a2e });   
+
+const WALLS = Object.freeze({ lit: [1, 1, 1], dip: [0.5, 0.5, 0.5], dead: [0.82, 0.44, 0.2] });
 const LENS = Object.freeze({ u: -1.39, v: 1.2, y: 0.72, from: 1 });   
 const NEAR = 0.7;           
 const CRIES = Object.freeze([0.75, 2.2, 3.7]);
@@ -77,7 +79,15 @@ export function buildLiftHatch(ctx, torn) {
   const brace = add(boxGeo(0.07, 0.05, d * 1.28, 0.5), m.rust, 0.65, lid); brace.position.z = d / 2; brace.rotation.y = Math.PI / 4;
   const grip = add(boxGeo(0.26, 0.03, 0.05, 0.5), m.rust, 0.7, lid); grip.position.set(0, -0.045, w - 0.24);
   hangLid(lid, torn ? TORN : 0); lid.userData.spare = spare.material;
+  ctx.liftGroup.userData.light = new THREE.Vector3(1, 1, 1);
+  ctx.liftGroup.traverse((o) => { if (o.isMesh) ownLight(o, ctx.liftGroup.userData.light); });
   return lid;
+}
+
+
+function ownLight(mesh, light) {
+  const put = (v) => (r, s, c, g, mat) => { const u = mat.uniforms && mat.uniforms.uLocal; if (u) { u.value.copy(v); mat.uniformsNeedUpdate = true; } };
+  mesh.onBeforeRender = put(light); mesh.onAfterRender = put(new THREE.Vector3(1, 1, 1));
 }
 
 
@@ -161,6 +171,8 @@ function lightCar(ctx, L) {
   L.lamp = to;
   if (ctx.look) ctx.look.shadeLamp(ctx.liftCar.x, ctx.liftCar.z, to);
   if (L.lid) L.lid.userData.spare.color.setHex(dead ? SPARE.on : SPARE.off);
+  const light = ctx.liftGroup && ctx.liftGroup.userData.light;
+  if (light) light.fromArray(dead ? WALLS.dead : (to < 1 ? WALLS.dip : WALLS.lit));
 }
 
 

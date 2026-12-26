@@ -76,8 +76,9 @@ import { aimKey, aimedBy, hudBandOf, grabBandOf, grabKeyLight, keyFor, keyShare,
 import { touchBandOf } from './render/phoneFrame.js';
 import { bodyOnGlass, createMapSide, MAP_SIDE, stepMapSide } from './render/mapSide.js';
 import { createHead, hairWithHead, headAt, sightOf } from './render/closeLens.js';
+import { createKeeper, keepLens, keepMan } from './render/goodNumbers.js';
 import { moveBasis, moveVector, steerYaw, aimBasis, MOVE } from '../../../web-engine/horror/moveFrame.js';
-import { BACK_OFF, backsOff, clearShot, phaseAfter, bootLands } from '../../../web-engine/horror/backOff.js';
+import { BACK_OFF, backsOff, clearShot, phaseAfter, bootLands, throughDoor } from '../../../web-engine/horror/backOff.js';
 import { chapterFor } from '../../../web-engine/horror/lore.js';
 import { stepSwingers, shotPastSwingers, tiltOf } from '../../../web-engine/horror/sway.js';
 import { MAP } from '../../../web-engine/horror/minimap.js';
@@ -112,7 +113,7 @@ import { createStruggle, VERB_FOR, promptFor, keyToken } from '../../../web-engi
 import {
   createBarks, speakAs, clipOf, say, stepBarks, combatSay, currentBark, newDeck, breakOff,
 } from '../../../web-engine/horror/barks.js';
-import { atHisBack } from '../../../web-engine/horror/aboutFace.js';
+import { atHisBack, squaresUp } from '../../../web-engine/horror/aboutFace.js';
 import { BLOW, blowShare, blowTarget, blowing, dropBlow, landBlow, readyBlow, squareTo, startBlow, stepBlow, toolLine, toolShare } from '../../../web-engine/horror/toolBlow.js';
 import { aimedAt, boltFrame, hearsShot, outranks } from '../../../web-engine/horror/shotLine.js';
 import { createAimLatch, stepAimLatch, gunWanted, acquires, releases, raiseMix } from '../../../web-engine/horror/aimLatch.js';
@@ -164,7 +165,7 @@ import { CCOL, CHICKEN_H, HALL_H, HALL_W, HCOL, LIFT_FLOORS, PCOL, WCOL, XANDER_
 import { mountSoundToggle, readMuted, syncSoundToggles, writeMuted } from '../../shared/ui/muteButton.js';
 import { partsToGeometry } from './render/geometry.js';
 import { BRACES_FROM, createLiveBody, LIVE_CLIPS } from './player/liveBody.js';
-import { KICK, shakeOff, blowPhase, onItsWay } from './player/shakeOff.js';
+import { KICK, shakeOff, blowPhase, heldLowNow, onItsWay } from './player/shakeOff.js';
 import { makeIntroActing, RISE_ENDS } from './render/introActing.js';
 import { makePortrait, xanderFaceSheet, xanderHeadGeometry } from './player/face.js';
 import {
@@ -233,7 +234,7 @@ import { createDebug } from './debug.js';
 import { buildWorld as buildWorldImpl } from './world/buildWorld.js';
 import { hangCable } from './world/kit.js';
 import { stepHazards, interactHazards, shootHazards } from './world/hazardsRuntime.js';
-import { stepBeats } from './world/beatsRuntime.js';
+import { stepBeats, stepLight } from './world/beatsRuntime.js';
 import { glowOf, lightHole, stepHoleLights } from './world/holeLight.js';
 import { stepGoodsLights } from './world/goodsLight.js';
 import { holeIsStaged, sceneRunning, stepEncounters, waitsForTheScreen } from './world/encountersRuntime.js';
@@ -321,6 +322,7 @@ export async function boot(canvas, hud) {
     get cable() { return cable; }, set cable(v) { cable = v; },
     get camera() { return camera; },
     get camEye() { return camEye; },
+    get numbers() { return numbers; },
     get camMode() { return camMode; },
     get camState() { return camState; }, set camState(v) { camState = v; },
     get camTarget() { return camTarget; },
@@ -1943,12 +1945,12 @@ export async function boot(canvas, hud) {
   function placeHeld(b, loco, now) {
     
     
-    const low = heldLow(b.kind, loco ? loco.heightScale : 1);
     
     
     
     
     const mates = mateShaken && mateShaken.b === b ? mateShaken : null;   
+    const low = heldLowNow(b.kind, loco ? loco.heightScale : 1, shaken && shaken.b === b ? shaken.off : mates && mates.off);   
     const held = (coopNet && (mates || (b.latchTo && coopNet.partnerId() === b.latchTo)))
       ? coopNet.partnerBody() : null;
     if (held) partnerBody.userData.holdLow = low; else player.holdLow = low;
@@ -2533,6 +2535,7 @@ export async function boot(canvas, hud) {
   
   
   let camState = null;
+  const numbers = createKeeper();   
   let camMode = 'dolly';
   let heldWay = null;
   
@@ -2559,6 +2562,7 @@ export async function boot(canvas, hud) {
   
   
   let aimBearing = 0;
+  let squaring = false;   
   let gunRaise = 0;      
   let mapSide = createMapSide(); let mapTall = null;   
   let aimAt = null;      
@@ -4023,7 +4027,9 @@ export async function boot(canvas, hud) {
         
         
         
-        dx = mv.dx; dz = mv.dz;
+        
+        const way = backing ? throughDoor(deck, player, mv.dx, mv.dz, target) : mv;
+        dx = way.dx; dz = way.dz;
         
         
         
@@ -4402,6 +4408,10 @@ export async function boot(canvas, hud) {
       level: deck, player, target, animals: birds, firing: fireHeld, sinceShot: fireT, dx: heldWay ? heldWay.x : 0, dz: heldWay ? heldWay.z : 0, range,
     });
     if (about) player.yaw = steerYaw(player.yaw, about.x - player.x, about.z - player.z, false, dt);
+    
+    squaring = squaresUp(squaring, player, target, !about && !heldWay && !aimHere && !floor && !kneeling && !hidden
+      && !player.dead && !player.struggle && !player.scripted && !blowing(blow) && !(player.staggerT > 0));
+    if (squaring) player.yaw = steerYaw(player.yaw, target.x - player.x, target.z - player.z, false, dt);
     
     aimLatch = stepAimLatch(aimLatch, dt, !player.dead && !floor && (!!target || !!aimHere));
     gunLatch = stepAimLatch(gunLatch, dt, !player.dead && !player.struggle && !floor && !kneeling && !hidden
@@ -5961,6 +5971,7 @@ export async function boot(canvas, hud) {
     if (target && target.alive) aimSpot = { x: target.x, z: target.z, kind: target.kind }; else if (!aimLatch.up) aimSpot = null;
     if (target && target.alive) aimAt = { d: Math.hypot(target.x - player.x, target.z - player.z), w: AIM_WIDTH[target.kind] ?? AIM_WIDTH.chicken };
     else if (!aimLatch.up) aimAt = null;
+    keepMan(numbers, player);
     placeCamera(menuUp ? wallDt : dt);
     function restSign(room) { const s = restDoor(room).sign; return { x: s.x, z: s.z, top: s.y + s.size / 2 + 0.03, low: s.y - s.size / 2, half: s.size / 2 }; }
     
@@ -6129,15 +6140,17 @@ export async function boot(canvas, hud) {
     const camPlayer = { x: player.x, z: player.z, yaw: aimLatch.up ? aimBearing : player.yaw, vx: camVel.x, vz: camVel.z };
     
     
-    if (!camState) camState = createCameraState(deck, camPlayer, camWant, camOpts);
-    const place = cameraFor(deck, camPlayer, camWant, camState, dtCam, camOpts);
+    
+    const lens = keepLens(numbers, camState, () => createCameraState(deck, camPlayer, camWant, camOpts),
+      (st) => cameraFor(deck, camPlayer, camWant, st, dtCam, camOpts));
+    const { place } = lens; camState = lens.state;
     
     
     const mateAims = splitOn && !player.struggle ? aimedBy(coopNet?.seatBodies().find((s) => !s.mine)?.body, birds) : null;   
     for (const b of birds) {
       if (!b.mesh) continue;
       const was = b.mesh.userData.keyU || 0;
-      const share = keyShare(was, player.struggle && b === player.latchedBy ? camState.grab || 0 : null, !!shaken && shaken.b === b, dtCam);
+      const share = keyShare(was, player.struggle && b === player.latchedBy ? camState?.grab || 0 : null, !!shaken && shaken.b === b, dtCam);
       b.mesh.userData.keyU = aimKey(was, share, aimLatch.up && b === target && b.alive ? aimAt.d : (mateAims?.b === b ? mateAims.d : null), dtCam);   
     }
     camMode = place.mode;
@@ -7542,8 +7555,6 @@ export async function boot(canvas, hud) {
     
     
     
-    
-    
     stepHazards(ctx, dt);
     
     
@@ -7556,6 +7567,7 @@ export async function boot(canvas, hud) {
     
     if (!(coopNet && coopNet.guest)) { stepBeats(ctx, dt); stepEncounters(ctx, dt, stageWaits()); stepSuspense(ctx, dt); }
     if (!(coopNet && coopNet.guest)) stepPiece(ctx, dt);   
+    stepLight(ctx, dt);   
 
     
     if (impacts) impacts.step(dt);

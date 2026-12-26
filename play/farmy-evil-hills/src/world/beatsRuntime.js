@@ -53,7 +53,6 @@ import { audio } from '../audio/unlock.js';
 import { creakSfx } from '../audio/synth.js';
 import { paVoice, PA_KINDS } from '../audio/mumble.js';
 import { tape } from '../audio/music.js';
-import { FLASH_MATS } from './textures.js';
 import { cue, hazardList, playerHasControl } from './hazardsRuntime.js';
 
 
@@ -71,6 +70,7 @@ const ANCHOR_PASS_M = 6;
 const calm = () => typeof window !== 'undefined' && window.matchMedia
   && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const still = (ctx) => calm() || !!(ctx.access && ctx.access.reducedMotion);
 
 
 
@@ -82,47 +82,36 @@ const calm = () => typeof window !== 'undefined' && window.matchMedia
 
 
 
+export const BLINKS = Object.freeze({ every: 1.6, out: Object.freeze([[0, 0.14], [0.45, 0.62], [1.0, 1.3]]) });
 
+
+export function lightModeAt(kind, t, steady = false) {
+  if (kind === 'out' || kind === 'drop') return 'out';
+  if (kind === 'emergency') return 'emergency';
+  if (kind !== 'flicker') return 'normal';
+  if (steady) return 'dim';
+  const at = t % BLINKS.every;
+  return BLINKS.out.some(([a, b]) => at >= a && at < b) ? 'out' : 'normal';
+}
 
 
 export function startLight(ctx, kind, seconds) {
   const rt = rtOf(ctx);
   if (!rt) return;
-  
-  
-  const bases = rt.light ? rt.light.bases : new Map();
-  if (!rt.light) for (const m of FLASH_MATS) if (m.uniforms && m.uniforms.uDim) bases.set(m, m.uniforms.uDim.value);
-  rt.light = { kind, left: seconds, total: seconds, bases, at: rt.t };
+  rt.light = { kind, left: seconds, t: 0 };
   rt.lightEvents.push({ kind, seconds, at: +rt.t.toFixed(2) });
+  if (ctx.coopNet && ctx.coopNet.light) ctx.coopNet.light(kind, seconds);   
 }
 
-function stepLight(ctx, rt, dt) {
-  const L = rt.light;
+
+export function stepLight(ctx, dt) {
+  const rt = rtOf(ctx);
+  const L = rt && rt.light;
   if (!L) return;
-  L.left -= dt;
+  L.left -= dt; L.t += dt;
   const over = L.left <= 0;
-  const square = Math.sin(rt.t * 9 * Math.PI * 2) > -0.2;
-  const flickerOn = calm() ? false : square;
-  for (const [m, base] of L.bases) {
-    let v = base;
-    if (!over) {
-      if (L.kind === 'out') v = Math.min(base, 0.2);
-      else if (L.kind === 'emergency' || L.kind === 'drop') v = Math.min(base, L.kind === 'drop' ? 0.2 : 0.35);
-      else if (L.kind === 'flicker') v = flickerOn ? base : Math.min(base, 0.25);
-    }
-    m.uniforms.uDim.value = v;
-  }
-  for (const st of ctx.strips) {
-    if (!st.mat || !st.mat.uniforms || !st.mat.uniforms.uAlpha) continue;
-    let a = 1;
-    if (!over) {
-      if (L.kind === 'out' || L.kind === 'drop') a = 0.03;
-      else if (L.kind === 'emergency') a = 0.3;
-      else if (L.kind === 'flicker') a = flickerOn ? 1 : 0.15;
-    }
-    st.mat.uniforms.uAlpha.value = a;
-  }
   if (over) rt.light = null;
+  if (ctx.look) ctx.look.setMode(over ? 'normal' : lightModeAt(L.kind, L.t, still(ctx)));
 }
 
 
@@ -351,16 +340,18 @@ function buildIntercom(ctx, e) {
   e.piece = { g, lampMat, w };
 }
 
-function buildFixturePiece(ctx, e) {
+
+
+function hungLampFor(ctx, e) {
   const { x, z } = e.beat;
   let best = null; let bd = 8;
-  for (const st of ctx.strips) {
-    if (!st.mesh) continue;
-    const d = Math.hypot(st.mesh.position.x - x, st.mesh.position.z - z);
-    if (d < bd) { bd = d; best = st; }
+  for (const l of ctx.look ? ctx.look.lamps : []) {
+    const f = ctx.look.fixtures[l.i];
+    if (!l.face || l.dead || !(f.run >= 0)) continue;
+    const d = Math.hypot(f.x - x, f.z - z);
+    if (d < bd) { bd = d; best = l; }
   }
-  if (!best) return;
-  e.piece = { strip: best, homeY: best.mesh.position.y, homeRy: best.mesh.rotation.y };
+  if (best) e.piece = { lamp: best.i, hangs: best.face.parent };
 }
 
 function buildDrip(ctx, e) {
@@ -397,7 +388,6 @@ function buildPiece(ctx, e) {
     case 'locker': buildLockerPiece(ctx, e); break;
     case 'duct': buildDuctPiece(ctx, e); break;
     case 'intercom': buildIntercom(ctx, e); break;
-    case 'lightFixture': buildFixturePiece(ctx, e); break;
     case 'ceilingDrip': buildDrip(ctx, e); break;
     case 'dragTrail': buildDragTrail(ctx, e); break;
     default: break;
@@ -511,6 +501,7 @@ function fire(ctx, rt, e) {
       e.perf = { wails: 0 };
       break;
     case 'fixtureSwing':
+      hungLampFor(ctx, e);
       cue('creak', { x: b.x, z: b.z, gain: 0.8, rate: 0.8, fallback: () => creakSfx(b.x, b.z) });
       break;
     default: break;
@@ -641,11 +632,12 @@ function perform(ctx, rt, e, dt) {
       break;
     }
     case 'fixtureSwing': {
-      const s = p.strip; if (!s) { e.done = true; break; }
-      const k = Math.max(0, 1 - t / b.duration);
-      s.mesh.rotation.y = p.homeRy + Math.sin(rt.t * 4.2) * 0.22 * k;
-      s.mesh.position.y = p.homeY - Math.abs(Math.sin(rt.t * 4.2)) * 0.06 * k;
-      if (t >= b.duration) { s.mesh.rotation.y = p.homeRy; s.mesh.position.y = p.homeY; e.done = true; }
+      if (!p.hangs) { e.done = true; break; }
+      
+      const k = still(ctx) ? 0 : Math.max(0, 1 - t / b.duration); const sway = Math.sin(t * 4.2) * k;
+      p.hangs.rotation.x = sway * 0.42; p.hangs.rotation.z = Math.sin(t * 3.1) * 0.16 * k;
+      if (t >= b.duration) { p.hangs.rotation.x = 0; p.hangs.rotation.z = 0; e.done = true; }
+      if (!ctx.look.fixtures[p.lamp].dead) ctx.look.override(p.lamp, e.done ? null : 1 - 0.45 * Math.abs(sway));   
       break;
     }
     default:
@@ -791,7 +783,6 @@ export function stepBeats(ctx, dt) {
     }
   }
   stepOpening(ctx, rt, dt);
-  stepLight(ctx, rt, dt);
 }
 
 

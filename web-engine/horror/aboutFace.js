@@ -13,6 +13,7 @@
 
 import { BACK_OFF, clearShot } from './backOff.js';
 import { outranks } from './shotLine.js';
+import { wrapAngle, yawFor } from './moveFrame.js';
 
 export const ABOUT = Object.freeze({
   reach: 7,        
@@ -35,4 +36,16 @@ export function atHisBack({ level, player, target, animals, firing, sinceShot, d
     near = d; best = b;
   }
   return best;
+}
+
+
+
+
+
+
+export const SQUARE = Object.freeze({ start: 0.12, done: 0.03 });
+export function squaresUp(was, player, target, still) {
+  if (!still || !target || !target.alive) return false;
+  const off = wrapAngle(yawFor(target.x - player.x, target.z - player.z) - player.yaw);
+  return Math.abs(off) > (was ? SQUARE.done : SQUARE.start);
 }

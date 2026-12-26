@@ -171,7 +171,7 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
       
       const cx = fp.corners.reduce((s, c) => s + c.x, 0) / 4; const cz = fp.corners.reduce((s, c) => s + c.z, 0) / 4;
       const fi = fixtures.length;
-      fixtures.push({ x: cx, y: 0.7, z: cz, colour: [1, 0.38, 0.07], radius: 2.8, intensity: 2.8, cutoff: 3.6, flicker: true, dead: false, kind: 'fire', run: h.run, progress: h.progress, seed: (level * 4099 + fi * 17) >>> 0, phase: 0 });
+      fixtures.push({ x: cx, y: 0.7, z: cz, colour: [1, 0.38, 0.07], radius: 2.8, intensity: 2.8, cutoff: 3.6, flicker: true, dead: false, kind: 'fire', own: true, run: h.run, progress: h.progress, seed: (level * 4099 + fi * 17) >>> 0, phase: 0 });
       entry.fixture = fi;
     } else if (h.kind === 'electric') {
       const puddle = new THREE.Mesh(readyGeometry(new THREE.CircleGeometry(h.puddleR, 10)), kit.mat.water);
@@ -297,8 +297,9 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
   const recombineAll = () => { for (const s of surfaces) recombine(s); };
   const paintLamps = () => {
     for (const l of lamps) {
-      const k = (l.shade ?? 1) * (l.dead ? 0.1 : (0.2 + 0.8 * Math.min(1, levels[l.i])) * (mode.scale < 0.2 ? 0.15 : 1));
-      l.mat.color.setRGB(l.colour.r * k * mode.tint[0], l.colour.g * k * mode.tint[1], l.colour.b * k * mode.tint[2]);
+      const m = fixtures[l.i].own ? LIGHT_MODES.normal : mode;
+      const k = (l.shade ?? 1) * (l.dead ? 0.1 : (0.2 + 0.8 * Math.min(1, levels[l.i])) * (m.scale < 0.2 ? 0.15 : 1));
+      l.mat.color.setRGB(l.colour.r * k * m.tint[0], l.colour.g * k * m.tint[1], l.colour.b * k * m.tint[2]);
     }
   };
   recombineAll();
@@ -314,6 +315,7 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
       if (!m || name === modeName) return modeName;
       modeName = name; mode = m;
       recombineAll(); paintLamps();
+      if (dust) dust.points.material.opacity = 0.6 * m.scale;   
       return modeName;
     },
     

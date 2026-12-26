@@ -26,7 +26,7 @@ import { SLURPY_FRAME } from './slurpies12.js';
 import { TUG_SEATS, createMineMode } from './mineMode.js';
 import { createStretchPad, createStretchPicture } from './stretchPad.js';
 import { leadPx, steerPoint, touchReserve } from './steer.js';
-import { screenTransform } from './screen.js';
+import { screenBox, screenTransform } from './screen.js';
 import { CAM_ZOOM, cameraOn, cameraTarget, easeView, edgeHint, nearestDrinkable } from './camera.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
@@ -296,7 +296,7 @@ function startFair({ n = settings.seats, humans = new Set([0]), mirror = null, s
 
 function mineBox() {
   
-  return { w: innerWidth, h: innerHeight, top: Math.max(0, cv.getBoundingClientRect().top) };
+  return screenBox(cv.getBoundingClientRect());
 }
 function startMine() {
   me = 0;

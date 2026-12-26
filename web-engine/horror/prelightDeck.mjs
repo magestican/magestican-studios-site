@@ -183,7 +183,8 @@ export function shadeAt(f, x, y, z) {
 
 export const LIGHT_MODES = Object.freeze({
   normal: Object.freeze({ scale: 1, tint: Object.freeze([1, 1, 1]), ambient: 1 }),
-  out: Object.freeze({ scale: 0.04, tint: Object.freeze([1, 1, 1]), ambient: 0.5 }),
+  out: Object.freeze({ scale: 0.04, tint: Object.freeze([1, 1, 1]), ambient: 1 }),   
+  dim: Object.freeze({ scale: 0.45, tint: Object.freeze([1, 1, 1]), ambient: 0.75 }),   
   emergency: Object.freeze({ scale: 0.55, tint: Object.freeze([1, 0.22, 0.2]), ambient: 0.7 }),
 });
 

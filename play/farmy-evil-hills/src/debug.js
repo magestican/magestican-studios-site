@@ -50,7 +50,7 @@ import { hitReact, locomotion } from '../../../web-engine/horror/creatureAnim.js
 import { boltFrame } from '../../../web-engine/horror/shotLine.js';
 import { tape } from './audio/music.js';
 import { hazardsDebug, hazardDamageTaken, hazardsVision } from './world/hazardsRuntime.js';
-import { beatsDebug, openingDebug, beatsFired } from './world/beatsRuntime.js';
+import { beatsDebug, openingDebug, beatsFired, startLight } from './world/beatsRuntime.js';
 import { encountersDebug, encountersJump } from './world/encountersRuntime.js';
 import { suspenseDebug, suspenseJump } from './world/suspenseRuntime.js';
 import * as THREE from 'three';
@@ -290,6 +290,8 @@ export function createDebug(ctx) {
     
     
     get cameraEye() { return { ...ctx.camEye }; },
+    
+    get badNumber() { return { times: ctx.numbers.times, first: ctx.numbers.first }; },
     get cameraTarget() { return { ...ctx.camTarget }; },
     
     
@@ -1173,6 +1175,8 @@ export function createDebug(ctx) {
     
     get vision() { return hazardsVision(ctx); },
     get beats() { return beatsDebug(ctx); },
+    
+    lightEvent(kind, seconds = 5) { startLight(ctx, kind, seconds); return kind; },
     get openingRule() { return openingDebug(ctx); },
     
     get stage() { return encountersDebug(ctx); },

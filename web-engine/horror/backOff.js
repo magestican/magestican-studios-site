@@ -72,6 +72,34 @@ export function backsOff(was, { level, player, target, dx, dz, run, firing }) {
 }
 
 
+
+
+
+
+
+
+export const DOOR_BACK = Object.freeze({ near: 1.7, gone: 2.3, slack: 0.25, out: 0.3, straight: 0.9 });
+export function throughDoor(level, player, dx, dz, it = null) {
+  const m = Math.hypot(dx, dz); const own = { dx, dz }; const D = DOOR_BACK;
+  const share = (v, none, all) => Math.min(1, Math.max(0, (v - none) / (all - none)));
+  if (!(m > 1e-6)) return own;
+  for (const { door, side, x0, x1, z0, z1 } of level.rooms || []) {
+    if (player.x < x0 || player.x > x1 || player.z < z0 || player.z > z1) continue;
+    const out = (-dx * side) / m; const deep = (player.x - door.x) * side; const aside = player.z - door.z;
+    if (out <= D.out) return own;
+    const miss = Math.max(Math.abs(aside), Math.abs(aside + (dz / m) * (deep / out)));
+    const away = it ? (dx * (player.x - it.x) + dz * (player.z - it.z)) / (m * Math.max(1e-6, Math.hypot(player.x - it.x, player.z - it.z))) : 0;
+    const k = Math.max(share(miss, D.gone, D.near), share(away, D.straight, 0.98)) * share(out, D.out, 0.5) * share(miss, D.slack / 2, D.slack * 1.5);
+    if (k === 0) return own;
+    const tx = -side * Math.max(0.15, deep);
+    const tz = -Math.sign(aside) * Math.max(0, Math.abs(aside) - D.slack); const t = Math.hypot(tx, tz);
+    const wx = (dx / m) * (1 - k) + (tx / t) * k; const wz = (dz / m) * (1 - k) + (tz / t) * k; const w = Math.hypot(wx, wz);
+    return w > 1e-6 ? { dx: (wx / w) * m, dz: (wz / w) * m } : own;
+  }
+  return own;
+}
+
+
 export const phaseAfter = (phase, ground, stride) => (((phase + ground / stride) % 1) + 1) % 1;
 
 

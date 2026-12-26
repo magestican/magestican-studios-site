@@ -49,6 +49,7 @@ import { BLOW, blowTarget, landBlow } from '../../../web-engine/horror/toolBlow.
 import { puppetHears } from './creatures/puppet.js';
 import { bossFacts } from './creatures/horseFight.js';
 import { GRAB_GRACE } from '../../../web-engine/horror/health.js';
+import { startLight } from './world/beatsRuntime.js';
 import { createNet, fehPresence, joinCodeInUrl, forgetRoomCode } from './net.js';
 import { spokenFehCode } from '../../../web-engine/horror/coopCode.js';
 
@@ -271,6 +272,11 @@ export function createCoopRuntime(ctx) {
     },
     foreign: () => { stats.foreign += 1; },
     ent: () => { stats.entSeen += 1; },
+    
+    beat: (msg) => {
+      const [what, kind, s] = String(msg.id).split(':');
+      if (what === 'light' && mode !== 'host') startLight(ctx, kind, Math.min(60, +s || 0));
+    },
 
     
 
@@ -841,6 +847,11 @@ export function createCoopRuntime(ctx) {
     entrance(gate, species) {
       if (!session || mode !== 'host') return;
       session.entrance(gate, species);
+    },
+    
+    light(kind, seconds) {
+      if (!session || mode !== 'host') return;
+      session.beat(`light:${kind}:${seconds}`);
     },
 
     leave() {

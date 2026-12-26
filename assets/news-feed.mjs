@@ -14,10 +14,12 @@
 
 
 
+
 export const MAX_NEWS = 12;
 export const MAX_TITLE = 90;
 
 export const NEWS = Object.freeze([
+  { at: '2026-12-26', game: 'bluesong', page: 'play/bluesong/', title: 'Finsong is here, a dolphin made of lights who sings to wake ten sea friends' },
   { at: '2026-12-25', page: 'games-for-kids.html', title: 'Games for kids now have a page of their own, sorted by age from 3 to 12' },
   { at: '2026-12-25', game: 'mages-story', page: 'mages-story.html', title: 'Mages Story is open while we build it, a tower with a creature of light behind each door' },
   { at: '2026-12-25', game: 'antics', page: 'antics.html', title: 'Antics is here, a living ant hill where one leaf starts a whole parade home' },

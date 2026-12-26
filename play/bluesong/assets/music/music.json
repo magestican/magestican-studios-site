@@ -1,0 +1,14 @@
+{
+ "sampleRate": 48000,
+ "loopSamples": 4608000,
+ "loopSeconds": 96.0,
+ "tracks": [
+  {
+   "id": "bluesong-bgm-luminous-sea-score-1",
+   "side": "A",
+   "title": "Lanterns Below",
+   "file": "lanterns-below.m4a",
+   "loopSamples": 4608000
+  }
+ ]
+}

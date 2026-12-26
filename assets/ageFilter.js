@@ -14,7 +14,7 @@ export const ageOf = (address, ids) => {
 };
 
 
-export const pageOf = (href) => String(href ?? '').split(/[?#]/)[0].split('/').pop().replace(/\.html$/, '');
+export const pageOf = (href) => String(href ?? '').split(/[?#]/)[0].replace(/\/$/, '').split('/').pop().replace(/\.html$/, '');
 
 
 export const inAgeOrder = (ids, band) => (band ? [...band, ...ids.filter((id) => !band.includes(id))] : [...ids]);
