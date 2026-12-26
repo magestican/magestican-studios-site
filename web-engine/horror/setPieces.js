@@ -36,7 +36,7 @@ export const FLOOR = Object.freeze({
 });
 
 
-export const FALL = Object.freeze({ tip: 0.35, gone: 0.85, land: 1.15, up: 2.5, top: 1, climb: 2.5 });
+export const FALL = Object.freeze({ tip: 0.35, gone: 0.85, land: 1.15, up: 2.5, top: 1.15, climb: 2.5 });
 
 
 const stretches = (plan) => {

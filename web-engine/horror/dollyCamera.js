@@ -631,12 +631,20 @@ export const PHONE = Object.freeze({
 export const TALL = Object.freeze({ back: 0.8, minFrameHeight: 0.38 });
 
 
+
+
+
+
+
+export const ROOM = Object.freeze({ share: 0.42 });
+
+
 export function phoneLift(placement, player, aspect, band) {
   return phoneFit(placement, player, aspect, band).shift;
 }
 
 
-export function phoneFit(placement, player, aspect, band) {
+export function phoneFit(placement, player, aspect, band, share = 1) {
   const as = { shift: 0, fov: placement ? placement.fov : 0 };
   if (!(aspect < 1) || !placement || !player) return as;
   const b = clamp(Number.isFinite(band) ? band : PHONE.band, 0, 0.5);
@@ -652,7 +660,7 @@ export function phoneFit(placement, player, aspect, band) {
   const floor = -1 + 2 * (b + PHONE.gap); const top = 1 - 2 * PHONE.topRoom;
   
   const t0 = Math.tan((placement.fov * DEG) / 2);
-  const t1 = Math.max(t0, Math.min(t0 * ((hat.y - feet.y) / (top - floor)), Math.tan((PHONE.fovMax * DEG) / 2)));
+  const t1 = Math.max(t0, Math.min(t0 * ((hat.y - feet.y) / Math.min(top - floor, 2 * share)), Math.tan((PHONE.fovMax * DEG) / 2)));
   const s = t0 / t1;
   return {
     shift: clamp(Math.min(floor - feet.y * s, top - hat.y * s), -PHONE.down, 1),
@@ -2104,8 +2112,9 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   
   
   const band = Number.isFinite(cfg.touchBand) ? cfg.touchBand : (cfg.mobile ? PHONE.band : PHONE.bandNoTouch);
+  const share = () => (base === 'orbit' && !cfg.half ? lerp(ROOM.share, 1, state.aim) : 1);   
   const framed = (pl) => (base === 'fixed' ? { ...pl, shift: 0 }
-    : signFit(lookFit({ ...pl, ...phoneFit(pl, player, cfg.aspect, band) }, player, cfg.look, cfg.aspect, band),
+    : signFit(lookFit({ ...pl, ...phoneFit(pl, player, cfg.aspect, band, share()) }, player, cfg.look, cfg.aspect, band),
       player, cfg.sign, cfg.aspect, band, 1 - state.aim));
   let goal = framed(shot); let tight = false; let aimEye = null;
   if (state.aim > 1e-4) {

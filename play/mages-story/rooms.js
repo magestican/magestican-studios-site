@@ -54,7 +54,7 @@ export const FLIGHTS = [
   { from: 1990, to: 90, bells: 2, meet: 1040 },
 ];
 const LANDING = 150, CLERK = 90;
-export const PUMP = { turn: 1.5, most: 4.6, warn: 1.2 };                       
+export const PUMP = { turn: 1.5, most: 4.6, warn: 1.2, see: .7 };              
 export class Stair extends Room {
   constructor(words, part = 0) { super('stair', words, 0); this.tide = new Tide(); this.seen = -1; this.enter(part); this.x = this.f.from; this.lo = 60; this.hi = 2020; }
   get f() { return FLIGHTS[this.floor]; }
@@ -111,7 +111,7 @@ export class Stair extends Room {
     }
     if (this.f.wheels) {
       const next = this.f.wheels.find(w => s * (w - x) > 40), here = this.wheel(x), stop = next === undefined ? to + 30 * s : next, need = Math.abs(stop - x) / WALK + (next !== undefined && !this.f.air ? 1.3 : .9);
-      return here && this.dry < Math.min(need, PUMP.most - .3) ? { do: 'hand', x: here } : { do: 'go', x: stop };
+      return here && this.dry < Math.min(need, PUMP.most - PUMP.see) ? { do: 'hand', x: here } : { do: 'go', x: stop };
     }
     const mid = ([a, b]) => s > 0 ? Math.min(b - 40, (a + b) / 2 + 40) : Math.max(a + 40, (a + b) / 2 - 40);
     if (this.wet && this.tide.state === 'in') return { do: 'still' };

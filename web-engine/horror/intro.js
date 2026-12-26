@@ -150,7 +150,7 @@ export const INTRO_SHOTS = Object.freeze([
   },
   {
     id: 'crash',
-    dur: 3.2, fadeOut: 0.5,
+    dur: 3.2, fadeOut: 0.09,
     
     
     cam: { from: [-3.4, 1.5, 11], to: [-2.6, 1.4, 10], look: [11, 11, -8], lookTo: [1, 1, -1.2], fov: 48 },

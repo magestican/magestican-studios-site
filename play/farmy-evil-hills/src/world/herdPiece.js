@@ -12,6 +12,7 @@
 
 
 
+
 import * as THREE from 'three';
 import { moveInLevel, progressAt, routePointAt, wallPointAt } from '../../../../web-engine/horror/level.js';
 import {
@@ -36,8 +37,10 @@ const FOURS = Object.freeze({ pitch: 1.72, down: -0.17, on: 0.13, chin: -1.35, l
 
 const HAULED = Object.freeze({ pitch: 1.5, down: -0.1, on: 0.16, chin: -1.15, leg: 0.6, arm: 0.45, bound: 0.05, before: 0.05, tuck: 0.3 });
 const LAMP_OUT = 0.04;
-const SAFE = 1.05;          
+const SAFE = 1.15;          
 const THROWN = 0.25;        
+
+const BRACE = Object.freeze({ after: 0.3, turn: 0.28, to: 0.35, by: 1.2, seconds: 2 });
 const HEARD = 12;           
 const FALL = Object.freeze({ before: 3.4, turn: 0.55, still: 1.5, from: 3.5 });   
 const BOLT = Object.freeze({ far: 14, off: 0.12 });
@@ -284,6 +287,35 @@ function carry(ctx, H, dt) {
 }
 
 
+const stirred = (p, was) => !was || Math.hypot(p.x - was.x, p.z - was.z) > 0.002 || Math.abs(p.yaw - was.yaw) > 0.002;
+
+
+
+
+
+
+function bracing(ctx, H, dt, his) {
+  const p = ctx.player; H.stood = { x: p.x, z: p.z, yaw: p.yaw };
+  H.still = H.throwTo ? BRACE.after : his ? 0 : (H.still || 0) + dt;
+  const comes = H.beasts.some((q) => q.m !== null && q.m > H.here - BRACE.by && !(q.r.hurt && H.fall));
+  if (H.herd.phase !== 'moment' || !H.seen || !comes || H.still < BRACE.after || Math.abs(H.across) > SHOT.wide) { H.brace = null; return; }
+  H.brace = H.brace || { t: 0, side: 1 }; H.brace.t += dt;
+  if (H.throwTo) H.brace.side = H.throwTo.side; else if (Math.abs(H.across) > 0.3 || H.brace.t === dt) H.brace.side = H.across < 0 ? -1 : 1;
+}
+
+
+export function herdBody(ctx, H, busy = false) {
+  const p = ctx.player; const b = H.brace;
+  if (!b || p.dead || !H.stood) return null;
+  if (!H.throwTo && busy) return null;
+  if (!H.throwTo && stirred(p, H.stood)) { H.brace = null; H.still = 0; return null; }
+  const { dir } = routePointAt(ctx.deck, H.here);   
+  const x = b.side * dir.z + BRACE.to * dir.x; const z = -b.side * dir.x + BRACE.to * dir.z;
+  const off = p.yaw - Math.atan2(-x, z); const k = Math.min(1, b.t / BRACE.turn);
+  return { y: 0, hold: b.side < 0 ? 'braceL' : 'braceR', phase: b.t / BRACE.seconds, turn: Math.atan2(Math.sin(off), Math.cos(off)) * k * k * (3 - 2 * k) };
+}
+
+
 export function stepHerdPiece(ctx, H, dt, told) {
   const p = ctx.player;
   if (H.first) {   
@@ -305,7 +337,9 @@ export function stepHerdPiece(ctx, H, dt, told) {
   if (r.cues.includes('bars')) told();
   if (H.herd.phase === 'idle') gruntOn(H, dt);
   if (H.herd.phase === 'moment' || H.herd.phase === 'out') runOn(ctx, H, dt);
+  const his = stirred(p, H.stood); if (H.throwTo) H.still = BRACE.after;
   carry(ctx, H, dt);
+  bracing(ctx, H, dt, his);
 }
 
 
@@ -325,6 +359,7 @@ function runOn(ctx, H, dt) {
     const m = phase === 'moment' ? runnerAt(q.r, t, site) : null;
     if (m === null) { if (q.m !== null) { hide(q.b); q.m = null; } continue; }
     placeBeast(ctx, H, q, m, dt);
+    if (m <= site.corner) H.seen = true;
     if (q.cry < 1 && m - H.here < 5) { q.cry = 1; if (q.r.kind !== 'chicken' || q.r.lane > 0) cue({ porker: 'porkerAlert', cow: 'cowIdle', chicken: 'chickAlert' }[q.r.kind], { x: q.b.x, z: q.b.z, gain: 0.7, rate: 1.1 }); }
     if (q.r.hurt && ((m > H.here && m - H.here < FALL.before) || m < site.end + FALL.from)) {
       
@@ -359,10 +394,13 @@ export function shootHerdPiece(ctx, H, from, yaw) {
 }
 
 
+export const herdInView = (H) => H.herd.phase === 'moment' && !!H.seen;
+
+
 export function leaveHerdPiece(ctx, H) {
   if (H.herd.phase === 'idle' || H.herd.phase === 'done') return;
   ctx.player.away = false; if (ctx.look) ctx.look.stillAir = false;
-  H.throwTo = null; dropBeasts(H, false);
+  H.throwTo = null; H.brace = null; dropBeasts(H, false);
   H.herd = { ...H.herd, phase: 'done' };
 }
 
@@ -384,5 +422,5 @@ export function herdPieceShot(ctx, H, aspect) {
 export const herdPieceDebug = (H) => ({
   phase: H.herd.phase, t: +H.herd.t.toFixed(2), said: H.herd.said.slice(), here: +H.here.toFixed(1), across: +(H.across || 0).toFixed(2), hits: H.herd.hits,
   site: H.herd.site, sites: H.piece.sites.map((s) => [s.from, s.to]), pens: H.pens.length, open: H.pens.filter((p) => p.bars.rotation.x > 1).length,
-  broken: H.broken, fallen: !!H.fall, seen: H.beasts.filter((q) => q.b.mesh.visible).map((q) => [q.r.kind, q.m === null ? null : +q.m.toFixed(1)]),
+  broken: H.broken, fallen: !!H.fall, brace: H.brace ? H.brace.side : 0, seen: H.beasts.filter((q) => q.b.mesh.visible).map((q) => [q.r.kind, q.m === null ? null : +q.m.toFixed(1)]),
 });

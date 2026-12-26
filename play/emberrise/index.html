@@ -50,7 +50,7 @@
   <link rel="apple-touch-icon" href="./assets/brand/icons/apple-touch-icon.png">
   <meta name="theme-color" content="#140b09">
   
-  <link rel="stylesheet" href="assets/brand/skins.css?v=a475ae5d-20261225T230302Z">
+  <link rel="stylesheet" href="assets/brand/skins.css?v=f42e25ea-20261226T064522Z">
   
 
   <link rel="preload" as="image" href="assets/brand/svg/kiln_iron/button_primary-hover.svg">
@@ -206,6 +206,7 @@
       transform: translateX(-50%); z-index: -1; pointer-events: none;
       background: linear-gradient(to bottom, rgba(20, 11, 9, 0) 0, rgba(20, 11, 9, 0.92) 48px, rgba(20, 11, 9, 0.98) 100px); }
     @media (pointer: coarse) { #title .kb { display: none; } }
+    @media (pointer: fine) { #title .touch { display: none; } }
     #title .sub, #title .keys { background: none; box-shadow: none; padding: 0 6px; text-shadow: 0 2px 0 #000, 0 0 8px #000; }
     #title .keys { opacity: 0.85; }
     #title .sub { text-wrap: balance; }
@@ -230,7 +231,7 @@
         <button class="plate" type="button" data-act="story">Story</button>
         <button class="plate" type="button" data-act="settings">Settings</button>
       </div>
-      <p class="keys">Drag anywhere to steer<span class="kb"> &middot; <span class="nw">Arrows / A D</span> &middot; <span class="nw">Space = Flare</span></span></p>
+      <p class="keys"><span class="touch">Drag anywhere to steer</span><span class="kb"><span class="nw">Steer: mouse or arrow keys</span> &middot; <span class="nw">Flare: click or Space</span></span></p>
     </div>
   </section>
 
@@ -313,7 +314,7 @@
   
   <div id="siteDock" data-mg-dock></div>
 
-  <script type="module" src="./src/main.js?v=a475ae5d-20261225T230302Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="./src/main.js?v=f42e25ea-20261226T064522Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=f42e25ea-20261226T064522Z"></script>
 </body>
 </html>

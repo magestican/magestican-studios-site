@@ -13,6 +13,8 @@
 
 
 
+
+
 import * as THREE from 'three';
 import { placeHazards } from '../../../../web-engine/horror/hazards.js';
 import { beatsFor } from '../../../../web-engine/horror/beats.js';
@@ -22,6 +24,8 @@ import { insideLevel, progressAt, routePointAt } from '../../../../web-engine/ho
 import {
   FALL, SET_PIECES, createSet, drainPlan, holdsHim, holeSolid, isBelow, knownPieces, placePiece, stepSet,
 } from '../../../../web-engine/horror/setPieces.js';
+import { AHEAD, BEHIND, FIRST, THERE, WIDE, climbAt, grabsBefore, rungsOf } from '../../../../web-engine/horror/ladderClimb.js';
+import { CLEAR, HATCH, HINGE_Z, LID, hatchY, lidAt } from '../../../../web-engine/horror/hatchOut.js';
 import { HALL_W } from '../constants.js';
 import { buildDeck } from './deck.js';
 import { buildLook } from './look.js';
@@ -30,9 +34,9 @@ import { cue, playerHasControl } from './hazardsRuntime.js';
 import { setPieceSfx } from '../audio/setPieceSfx.js';
 import { grit, notNow, sceneRunning } from './encountersRuntime.js';
 import {
-  buildLiftHatch, createLiftPiece, liftAim, liftIsQuiet, liftPieceDebug, liftPieceShot, liftRidesOn, shootLiftPiece, stepLiftPiece,
+  buildLiftHatch, createLiftPiece, liftAim, liftInView, liftIsQuiet, liftPieceDebug, liftPieceShot, liftRidesOn, shootLiftPiece, stepLiftPiece,
 } from './liftPiece.js';
-import { clearOfPens, createHerdPiece, herdPieceDebug, herdPieceShot, leaveHerdPiece, penPlaces, shootHerdPiece, stepHerdPiece } from './herdPiece.js';
+import { clearOfPens, createHerdPiece, herdBody, herdInView, herdPieceDebug, herdPieceShot, leaveHerdPiece, penPlaces, shootHerdPiece, stepHerdPiece } from './herdPiece.js';
 
 const S = { rt: null, played: [] };
 const rtOf = (ctx) => (S.rt && S.rt.ctx === ctx ? S.rt : null);
@@ -47,15 +51,12 @@ const DEEP = 3;
 const PLATE = 0.05;       
 
 
-const RISE = Object.freeze({ lie: 0.4, stir: 0.3, rate: 1.9, end: 3.6 });
-const LOOK = 0.2;         
-const UNSEEN = -9;        
-const HAUL = 1.15;        
+const GIVES = 0.1;        
+const DOWN = Object.freeze({ speed: 6, rate: 1.9, flat: 0.42 });
+
+
+const RISE = Object.freeze({ lie: 0.6, stir: 0.3, rate: 1.9, end: 3.6 });
 const BEND = 13;          
-const LID = 1.75;         
-const HATCH = 0.95;       
-const KNEELS = 0.37;      
-const CLEAR = 0.95;       
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const smooth = (v) => { const k = clamp01(v); return k * k * (3 - 2 * k); };
@@ -143,17 +144,17 @@ function buildHatch(ctx, rt) {
     const f = new THREE.Mesh(boxGeo(a, 0.035, b, 0.5), m.rust); f.position.set(x, 0.017, z); g.add(f);
   }
   
-  const lid = new THREE.Group(); lid.position.set(-side * w / 2, 0.03, 0); g.add(lid);
+  const lid = new THREE.Group(); lid.position.set(-side * w / 2, HINGE_Z, 0); g.add(lid);
   const slab = new THREE.Mesh(boxGeo(w - 0.04, 0.04, w - 0.04, 0.8), m.steel); slab.position.x = side * w / 2; lid.add(slab);
   rt.lid = lid; rt.mouth = mouth;
 }
 
-const throwLid = (rt, k) => { rt.lid.rotation.z = rt.piece.out.side * LID * k; };
+const throwLid = (rt, open) => { rt.lid.rotation.z = rt.piece.out.side * open; };
 
 
 function lieOpen(rt) {
   for (const p of rt.plates) { p.hinge.visible = p.stays; if (p.stays) p.hinge.rotation.x = p.way * 1.42; }
-  throwLid(rt, 1); rt.mouth.visible = true;
+  throwLid(rt, LID); rt.mouth.visible = true;
 }
 
 
@@ -220,6 +221,9 @@ function strip(stream, edge, y, color, opacity) {
   return o;
 }
 
+
+const ladderZ = (up) => up.z + 0.55 - BEHIND;
+
 function buildDrain(ctx, rt) {
   const plan = drainPlan(HALL_W); const group = new THREE.Group(); const m = ctx.kit.mat; const { lights } = ctx.kit.arch;
   ctx.scene.add(group);
@@ -240,9 +244,9 @@ function buildDrain(ctx, rt) {
     at(boxGeo(0.93, PLATE, 0.98, 2.2), m.floor, land.x + x, 0.09, land.z + z, 0, ry).rotation.z = rz;
   }
   
-  const wall = up.z + 0.55 - 0.12;
-  for (const x of [-0.24, 0.24]) at(boxGeo(0.05, H, 0.05, 0.5), m.brass, up.x + x, H / 2, wall);
-  for (let y = 0.3; y < H; y += 0.31) at(boxGeo(0.48, 0.035, 0.035, 0.4), m.brass, up.x, y, wall);
+  const rungs = ladderZ(up);
+  for (const x of [-WIDE / 2, WIDE / 2]) at(boxGeo(0.05, H, 0.05, 0.5), m.brass, up.x + x, H / 2, rungs);
+  for (const y of rungsOf(H)) at(boxGeo(WIDE, 0.035, 0.035, 0.4), m.brass, up.x, y, rungs);
   at(quadGeo(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffe2a8, fog: false }), up.x, H - 0.012, up.z, Math.PI / 2).userData.noBake = true;
   for (let k = -4; k <= 4; k += 1) at(boxGeo(0.05, 0.05, 1, 0.5), m.steel, up.x + k * 0.115, H - 0.04, up.z);
   
@@ -331,7 +335,7 @@ const atHole = (rt, effect, more) => cue(effect, { x: rt.piece.hole.x, z: rt.pie
 const ownAtHole = (rt, effect) => setPieceSfx.play(effect, { x: rt.piece.hole.x, z: rt.piece.hole.z });
 const standing = (p) => ({ x: p.x, z: p.z, yaw: p.yaw });
 
-const RUNGS = Object.freeze([0, 0.28, 0.56, 0.82]);   
+const RUNGS = Object.freeze(grabsBefore(FALL.top));   
 
 const CUES = {
   creak: (ctx, rt) => { if (!ownAtHole(rt, 'plateCreak')) atHole(rt, 'metalGroan', { gain: 0.8, rate: 1.15 }); },
@@ -357,7 +361,7 @@ const CUES = {
   hatch: (ctx, rt) => {
     comeUp(ctx, rt);
     const { out } = rt.piece;
-    Object.assign(ctx.player, { ...past(out, KNEELS), yaw: yawTo(out.dir) });
+    Object.assign(ctx.player, { ...past(out, CLEAR), yaw: yawTo(out.dir) });
     rt.mouth.visible = true; jolt(ctx, 0.18);
     
     if (!setPieceSfx.play('hatchThrow')) cue('doorLeaf', { x: out.x, z: out.z, gain: 1, rate: 0.8 });
@@ -412,7 +416,7 @@ export function stepPiece(ctx, dt) {
   p.scripted = holdsHim(set);
   rt.black = 0;
   if (set.phase === 'moment') carryDown(rt, p, set.t);
-  else if (set.phase === 'out') carryUp(ctx, rt, p, set.t, dt);
+  else if (set.phase === 'out') carryUp(rt, p, set.t);
   else if (set.phase === 'inside') stepInside(ctx, rt, dt);
   movePlates(rt, dt);
   showBlack(rt.black);
@@ -420,7 +424,7 @@ export function stepPiece(ctx, dt) {
 }
 
 function carryDown(rt, p, t) {
-  if (t >= FALL.gone) { rt.black = 1 - clamp01((t - FALL.land - 0.05) / 0.25); return; }
+  if (t >= FALL.gone) { rt.black = 1 - clamp01((t - FALL.land + 0.16) / 0.1); return; }
   const k = smooth(t / FALL.gone); const { hole } = rt.piece;
   p.x = rt.from.x + (hole.x + hole.dir.x * 0.15 - rt.from.x) * k;
   p.z = rt.from.z + (hole.z + hole.dir.z * 0.15 - rt.from.z) * k;
@@ -428,20 +432,18 @@ function carryDown(rt, p, t) {
   rt.black = clamp01((t - FALL.gone + 0.14) / 0.12);
 }
 
-function carryUp(ctx, rt, p, t, dt) {
+function carryUp(rt, p, t) {
   if (rt.below) {
-    if (t >= LOOK && t - dt < LOOK) ctx.camState = null;
-    const { up } = rt.below.plan; const k = smooth(t / 0.3);
-    p.x = rt.from.x + (up.x - rt.from.x) * k; p.z = rt.from.z + (up.z + 0.1 - rt.from.z) * k;
+    const { up } = rt.below.plan; const k = smooth(t / THERE);
+    p.x = rt.from.x + (up.x - rt.from.x) * k; p.z = rt.from.z + (ladderZ(up) - AHEAD - rt.from.z) * k;
     p.yaw = turnTo(rt.from.yaw, 0, k);
-    
-    rt.black = Math.max(t < LOOK ? clamp01(t / (LOOK - 0.04)) : 1 - clamp01((t - LOOK) / 0.18), clamp01((t - FALL.top + 0.1) / 0.08));
+    rt.black = clamp01((t - FALL.top + 0.1) / 0.08);
   } else {
     const s = t - FALL.top;
     rt.black = 1 - clamp01((s - 0.05) / 0.2);
-    throwLid(rt, smooth(s / 0.35));
+    throwLid(rt, lidAt(s));
     
-    Object.assign(p, past(rt.piece.out, KNEELS + (CLEAR - KNEELS) * smooth((s - 0.55) / 0.35)));
+    Object.assign(p, past(rt.piece.out, CLEAR), { yaw: yawTo(rt.piece.out.dir) });
   }
 }
 
@@ -478,11 +480,12 @@ export const pieceBelow = () => !!S.rt && !!S.rt.up;
 
 export function risen(t) {
   const up = t - FALL.land - RISE.lie;
-  return Math.min(RISE.end, up < 0 ? RISE.stir * clamp01(1 + up / RISE.lie) : RISE.stir + RISE.rate * up);
+  return Math.min(RISE.end, up < 0 ? RISE.stir * clamp01(1 + up / (RISE.lie - DOWN.flat)) : RISE.stir + RISE.rate * up);
 }
 
 
-export function pieceBody() {
+export function pieceBody(busy = false) {
+  if (herdOf()) return herdBody(S.rt.ctx, herdOf(), busy);
   const rt = floorOf();
   if (!rt) return null;
   if (rt.rising) return { y: 0, seconds: risen(FALL.up + rt.rising.t), grip: [0.3, 0.3] };
@@ -491,14 +494,17 @@ export function pieceBody() {
   if (phase === 'moment') {
     if (t < FALL.gone) {
       
-      const f = Math.max(0, t - FALL.tip); const k = smooth(t / FALL.tip);
-      return { y: -0.12 * k - 1.5 * f - 4.9 * f * f, seconds: 2.0 - 0.4 * k, grip: [0.2, 0.2] };
+      const f = Math.max(0, t - GIVES);
+      return { y: -4.9 * f * f, hold: 'fall', phase: t };
     }
+    const down = t - FALL.land;
+    if (down < DOWN.flat) return { y: Math.max(0, -down * DOWN.speed), hold: 'land', phase: Math.max(0, down * DOWN.rate) };
     return { y: 0, seconds: risen(t), grip: [0.3, 0.3] };
   }
-  if (rt.below) return t < LOOK ? null : { y: UNSEEN, seconds: RISE.end, grip: [0, 0] };
+  if (rt.below) { const c = climbAt(t); return c && { ...c, hold: 'ladder' }; }
   const s = t - FALL.top;
-  return { y: -HAUL * (1 - smooth((s - 0.1) / 0.5)), seconds: 1.5 + (3.2 - 1.5) * clamp01((s - 0.65) / (FALL.climb - FALL.top - 0.65)), grip: [0.6, 0.6] };
+  
+  return { y: hatchY(s), hold: rt.piece.out.side < 0 ? 'hatchL' : 'hatchR', phase: s };
 }
 
 const CUT = Object.freeze({ eye: 60, target: 60, fov: 60 });
@@ -523,11 +529,9 @@ export function pieceShot(aspect, corner = 0) {
     return { eye: { x: land.x - 1.15, y: 1.15, z: land.z - (tall ? 2.6 : 2.2) }, target: { x: land.x, y: 0.7, z: land.z + 0.2 }, fov, rates: CUT };
   }
   if (rt.below) {
-    const { up, height } = rt.below.plan;
-    if (t < LOOK) return { eye: { x: up.x - 0.9, y: 1.2, z: up.z - (tall ? 3.2 : 2.7) }, target: { x: up.x, y: 1.3, z: up.z }, fov, rates: CUT };
     
-    const k = (t - LOOK) / (FALL.top - LOOK); const y = 0.95 + (height - 1.4) * k + 0.03 * Math.sin(k * 19);
-    return { eye: { x: up.x + 0.05 * Math.sin(k * 9.5), y, z: up.z - 0.12 }, target: { x: up.x, y: y + 1, z: up.z + 0.24 }, fov: tall ? 74 : 60, rates: CUT };
+    const { up } = rt.below.plan; const y = Math.max(0, (t - FIRST) / (FALL.top - FIRST)) * 0.8;
+    return { eye: { x: up.x - 1.38, y: 1.2 + y * 0.25, z: up.z - (tall ? 1.75 : 2) }, target: { x: up.x, y: 1.05 + y * 0.6, z: up.z + 0.15 }, fov, rates: CUT };
   }
   const { out } = rt.piece;
   return { eye: off(out, tall ? -3.6 : -3.1, 0.7, 1.5), target: { ...past(out, 0.4), y: 0.75 }, fov, rates: CUT };
@@ -539,6 +543,8 @@ export const rideGoesOn = () => !liftOf() || liftRidesOn(liftOf());
 export const rideIsQuiet = () => !!liftOf() && liftIsQuiet(S.rt.ctx, liftOf());
 
 export const pieceAim = () => (liftOf() ? liftAim(S.rt.ctx, liftOf()) : null);
+
+export const pieceInView = () => (liftOf() ? liftInView(liftOf()) : !!herdOf() && herdInView(herdOf()));
 
 export const shootPiece = (from, yaw) => {
   if (herdOf()) return shootHerdPiece(S.rt.ctx, herdOf(), from, yaw);

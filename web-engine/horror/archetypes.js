@@ -372,6 +372,9 @@ export const DRESSING = Object.freeze({
   centreSpacing: 6.0,       
   centreToWall: 2.0,        
                             
+  
+  
+  roomDim: 0.42,
   roomCentreClear: 0.9,     
   
   
@@ -694,7 +697,7 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
     for (const item of keep) solids.push(...item.solids);
     return {
       room: m, template, props: keep, dropped: placed.length - keep.length,
-      light: { x: cx, z: cz, colour: m.kind === 'safe' ? arch.palette.safeLight : arch.lights.colour },
+      light: { x: cx, z: cz, colour: m.kind === 'safe' ? arch.palette.safeLight : arch.lights.colour, k: m.kind === 'safe' ? 1 : DRESSING.roomDim },
     };
   };
   const rooms = plan.rooms.map((m) => dressRoom(m, m.kind === 'safe'

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hoofrise - libreng strategy game sa browser | Magestican Studios</title>
-  <meta name="description" content="Nag-organisa ang mga hayop para mawala ang mga bukid. Libreng 10-minutong strategy game sa browser: humawak ng lupa at pag-agawan ang tubig.">
+  <meta name="description" content="Nagising ang mga hayop at gusto nilang mawala ang mga bukid. Sakupin ang mga pastulan, pag-agawan ang dam, at ingat sa elepante. Libre, sampung minuto.">
   <link rel="icon" href="/favicon.svg">
   <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="https://magesticanstudios.com/tl/farmy-uprising.html">
@@ -36,7 +36,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tl_PH">
   <meta property="og:title" content="Hoofrise - libreng strategy game sa browser, sampung minuto, walang download">
-  <meta property="og:description" content="Nagising ang mga hayop at gusto nilang mawala ang mga bukid. Sampung minuto, isang mapang hinati sa mga sektor, at iskor na sinusukat sa mga segundong hawak mo ang mga ito.">
+  <meta property="og:description" content="Nagising ang mga hayop at gusto nilang mawala ang mga bukid. Sakupin ang mga pastulan, pag-agawan ang dam, at ingat sa elepante. Libre, sampung minuto.">
   <meta property="og:url" content="https://magesticanstudios.com/tl/farmy-uprising.html">
   <meta property="og:image" content="https://magesticanstudios.com/assets/og/farmy-uprising.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -46,7 +46,7 @@
   <meta property="og:site_name" content="Magestican Studios">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Hoofrise - libreng strategy game sa browser mo">
-  <meta name="twitter:description" content="Dalawang panig na ibang-iba ang paraan ng paglalaro, isang ilog na doble ang halaga, at sampung minuto para mas marami kang mahawakan dito kaysa sa kanila.">
+  <meta name="twitter:description" content="Nagising ang mga hayop at gusto nilang mawala ang mga bukid. Sakupin ang mga pastulan, pag-agawan ang dam, at ingat sa elepante. Libre, sampung minuto.">
   <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/farmy-uprising.jpg">
   <meta name="twitter:image:alt" content="Screenshot ng laro ng Hoofrise">
   <script type="application/ld+json">
@@ -55,7 +55,7 @@
   "@type": "VideoGame",
   "name": "Hoofrise",
   "url": "https://magesticanstudios.com/play/farmy-uprising/",
-  "description": "Isang libreng sampung-minutong real-time strategy game sa browser. Ginawang may kamalayan ng Inang Kalikasan ang mga hayop at nag-oorganisa sila; tinatawag ito ng Yield Group na livestock emergency at binabawi nito ang mga alaga nito. Hinati ang mapa sa mga sektor at binabayaran ka sa bawat segundong hawak mo ang isa, kaya land-seconds ang iskor ng laro sa halip na bilang ng napatay. Magkaiba ang istruktura ng dalawang panig: halos agad nakakakuha ng lupa ang Waking Herd at kasimbilis din itong nawawala, habang mabagal kumuha ang Yield Group at hindi na nito ibinabalik. Pareho nilang gusto ang tubig, sa magkasalungat na dahilan. Nalalaro sa phone, desktop o controller nang walang download at walang account.",
+  "description": "Sampung minutong real-time strategy game. Nagising ang mga hayop at gusto nilang mawala ang mga bukid, at panalo ang may hawak ng pinakamaraming lupa nang pinakamatagal. Kalabanin ang computer, o isang kaibigan gamit ang room code.",
   "image": "https://magesticanstudios.com/assets/covers/farmy-uprising-16x9.webp",
   "publisher": {
     "@type": "Organization",
@@ -72,12 +72,13 @@
     "Mobile browser"
   ],
   "playMode": [
-    "SinglePlayer"
+    "SinglePlayer",
+    "MultiPlayer"
   ],
   "numberOfPlayers": {
     "@type": "QuantitativeValue",
     "minValue": 1,
-    "maxValue": 1
+    "maxValue": 2
   },
   "operatingSystem": "Any (browser)",
   "applicationCategory": "Game",
@@ -97,6 +98,7 @@
   }
 }
   </script>
+  <link rel="stylesheet" href="/styles.css?v=f42e25ea-20261226T064522Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -129,33 +131,42 @@
       <img class="cover-master" src="/assets/covers/farmy-uprising-16x9.webp" width="1920" height="1080" srcset="/assets/covers/farmy-uprising-960.webp 960w, /assets/covers/farmy-uprising-16x9.webp 1920w" sizes="(max-width: 800px) 92vw, (max-width: 1120px) calc(100vw - 64px), 1056px" fetchpriority="high" decoding="async" style="object-position: 50% 50%"
            alt="Hoofrise mula sa itaas: isang malaking kawan ng hayop na nagtipon sa berdeng larangan, nasa kanang gilid ang mga gusali ng bukid at nasa ibaba ang command bar">
     </figure>
-    <p class="lede">Ginising ng Inang Kalikasan ang mga hayop. Gusto nilang mawala ang mga bukid, at may sampung minuto sila.</p>
+    <p class="lede">Ginising ng Inang Kalikasan ang mga hayop, at tiningnan nila ang mga bakod. Gusto nilang mawala ang mga bukid. May sampung minuto ka.</p>
     <p class="your-line" data-page="farmy-uprising" hidden></p>
 
     <p><a class="cta" href="/play/farmy-uprising/?lang=tl">Laruin ito sa browser mo &rarr;</a></p>
 
+    <ul class="cover-shots" tabindex="0" aria-label="Mga screenshot ng Hoofrise">
+      <li class="shot-land"><img src="/assets/shots/farmy-uprising/0.webp" width="1920" height="1080" srcset="/assets/shots/farmy-uprising/0-960.webp 960w, /assets/shots/farmy-uprising/0.webp 1920w" sizes="(max-width: 683px) 82vw, 560px" loading="lazy" decoding="async"
+           alt="Hoofrise: dinagsa ng mga manok ang bakuran ng bukid na may silo at pulang traktora, may mga baboy na naghihintay sa kaliwa"></li>
+      <li class="shot-land"><img src="/assets/shots/farmy-uprising/1.webp" width="1920" height="1080" srcset="/assets/shots/farmy-uprising/1-960.webp 960w, /assets/shots/farmy-uprising/1.webp 1920w" sizes="(max-width: 683px) 82vw, 560px" loading="lazy" decoding="async"
+           alt="Hoofrise: mga bibeng lumalangoy sa dam sa paligid ng mga tambo, may mga manok sa magkabilang pampang"></li>
+    </ul>
 
-    <h2>Hindi sa bilang ng napatay ang iskor mo</h2>
-    <p>Hinati ang mapa sa mga sektor. Sa bawat segundong hawak mo ang isa, binabayaran ka nito, at pagkalipas ng sampung minuto, panalo ang may pinakamaraming naipon. Ang iisang patakarang iyon ang nagpapasya sa lahat ng iba pa: mas mahalaga ang pagkuha ng lupa nang maaga kaysa nang huli, ang pananatiling nakatigil ay mabagal na pagkatalo at hindi ligtas na pagpipilian, at ang pastulang inagaw sa iyo ay patuloy kang pinagbabayad hanggang matapos ang laban.</p>
-    <p>Ang hukbong nakipaglaban nang sampung minuto pero hindi kailanman tumayo sa anumang lupa ay natatalo, at dapat lang.</p>
+    <p>Sa lahat ng hayop, mga manok ang nauna. “Gising na kami,” sabi nila. “Kaming lahat. Oo.” Tapos anim sa kanila ang tumakbo sa isang pastulan at tumayo roon, at ngayon, sa iyo na iyon.</p>
+    <p>Iba ang tawag dito ng mga magsasaka. “Sisimulan na ang pagbawi sa mga hayop, over,” sabi ng boses sa radyo, at heto na ang traktora.</p>
 
-    <h2>Dalawang panig na ibang-iba ang laro</h2>
-    <p>Ang <strong>Waking Herd</strong> ay hindi hukbo, isa itong usapang may napagpasyahan. Dumarating ang mga hayop nang grupo-grupo sa halip na isa-isa, mura sila at mabilis, at halos agad silang nakakakuha ng lupa - pero ang lupang iniwan nila ay nagsisimulang manahimik pagkalipas ng labinlimang segundo at neutral na ulit sa loob ng isang minuto. Binabayaran ang Herd para sa bilis. Kinukuha nito ang lahat, walang hinahawakan nang matagal, at nananalo pa rin dahil nasa mas maraming lugar ito kaysa sa iyo.</p>
-    <p>Ang <strong>Yield Group</strong> ay hindi kontrabida, isa itong kumpanyang may tungkuling mag-alaga. Nagdeklara ito ng animal welfare emergency at binabawi nito ang mga tumakas na alaga, gamit ang mga traktora, pound wagon, crop duster at ilang kilometrong electric fence. Mabagal itong kumuha ng lupa pero kapag nakuha na, tapos na - walang makakabawi nito nang hindi nagpapadala ng buong hukbo. Binabayaran ang Yield para sa pasensiya.</p>
+    <h2>Tumayo ka lang doon</h2>
+    <p>Walang nagbibilang kung sino ang panalo sa mga away. Bawat segundong sa iyo ang isang pastulan, binabayaran ka nito, at pagkatapos ng sampung minuto, ang may pinakamalaking nakuha ang panalo. Puwede mong habulin ang isang quad bike sa buong mapa, mahuli ito, makaramdam na ang galing mo, at matalo.</p>
+    <p>Sa mga hayop, ilang segundo lang, sakop mo na ang isang parang. Mawawala rin ito sa iyo, dahil tumakbo na sila sa susunod at mabilis silang makalimutan ng parang. Sa mga magsasaka, mas mabagal ang lahat, pero kanila ang parang hangga't walang nakikipag-agawan, at baka may bakod pa itong de-kuryente. Subukan mo pareho. Ibang sampung minuto iyon.</p>
 
-    <h2>Ang tubig ang tunay na pinagtatalunan</h2>
-    <p>Doble ang halaga ng mga sektor ng tubig, at pareho itong gusto ng dalawang panig sa magkasalungat na dahilan. Naglalagay ang Yield ng pump station sa dam, na malaki ang kita at nilalason ang lahat ng nasa ibaba nito. Naglalagay naman ang Herd ng reedbed sa parehong dam, na naglilinis dito at nagdadala ng mga bibe, at ang mga bibe ay libreng dagdag na kamay. Ang pinakamalaking gusaling pampuntos ng bawat panig ay nangangailangan ng tubig sa kalagayang pilit pinipigilan ng kabila, kaya ang isang catchment ay hindi lang isang beses kinukuha - pinagtatalunan ito sa buong laban.</p>
+    <h2>Sino-sino ang dumarating</h2>
+    <p>Nakakainis ang mga soro. “Mas mabagal sila kaysa sa akala nila,” sabi ng isa tungkol sa mga magsasaka. “Mapapahiya sila rito.”</p>
+    <p>Hindi inimbita ang mga leon, at sasabihin nila iyon sa iyo. At kung makatagal ka, may elepante. “Hindi ako galit sa iyo,” sabi nito sa kung sinong nasa harap niya. “Dadaan lang talaga ako sa kinatatayuan mo.”</p>
 
-    <h2>Dalawang button at isang hinlalaki</h2>
-    <p>Kusang nangyayari ang pangangalap. Kusang naglalakad papunta sa harapan ang mga bagong mandirigma. Ang natitira ay <strong>ATTACK</strong> at <strong>CAPTURE</strong>: tig-isang tap, ipinapadala ang mga unit mo sa pinakamalapit na bagay na sulit kunin mula sa kung saan naroon na ang karamihan ng hukbo mo - at pareho nilang iginuguhit ang lupang pinili nila, kaya alam mo kung ano ang iniisip ng button.</p>
-    <p>Lahat ng naaabot ng hinlalaki ay naaabot din ng mouse at ng controller. Iisang laro ito sa tatlong paraan, hindi isang bersyon para sa phone at isang totoong bersyon.</p>
+    <h2>Tubig lagi ang pinag-aawayan</h2>
+    <p>Doble ang bayad ng tubig, kaya pareho nilang gusto ang dam. Nilalagyan ito ng bomba ng mga magsasaka, at dumudumi ang tubig. Nagtatanim ng tambo ang mga hayop, lumilinaw ang tubig, at nagdadatingan ang mga bibe kahit walang tumawag sa kanila. Tapos babalik ang mga magsasaka na may dalang panibagong bomba. “Umalis kayo sa tubig namin,” sabi ng mga bibe.</p>
+    <p>Pagdating sa dulo, marami ka nang masasabi tungkol sa dam na iyon.</p>
 
-    <h2>Walang account, walang install, walang server</h2>
-    <p>Buksan ang page at pumili ng panig. Walang pagrerehistro, walang ida-download, at tumatakbo ang buong laban sa browser mo. Gumagana ito sa phone at sa work laptop na nagba-block ng lahat ng iba pa.</p>
+    <h2>Bago mo buksan ang tarangkahan</h2>
+    <p>May dalawang malaking button, ATTACK (umatake) at CAPTURE (manakop). Pindutin ang isa at pupunta ang mga hayop mo, o ang mga magsasaka mo, sa pinakamalapit na sulit puntahan, kaya wala kang kailangang pag-aralan muna. Puwede sa phone, computer o controller, at kung tawagin ka sa kalagitnaan, hihintayin ka ng laban.</p>
+    <p>Computer ang hahawak sa kabilang panig, at puwede mong hilinging magdahan-dahan ito. O ipadala ang room code sa kaibigan at tig-isa kayo ng panig. Dalawa ang naglalaban, at puwedeng manood ang iba pang darating. Libre ang Hoofrise, at English lang ang wika nito.</p>
+    <p>Magsimula ka sa mga hayop. “Binibilang ko na sila para sa iyo,” sabi ng soro.</p>
 
     <p><a class="cta" href="/play/farmy-uprising/?lang=tl">Laruin ang Hoofrise &rarr;</a></p>
-
-    <p>Kung mas gusto mong nasa kabilang dulo ng bukid sa gabi, ang <a href="/tl/farmy-evil-hills.html">Evil Hills</a> ang survival horror ng studio na ito - parehong mga hayop, mas kaunting negosasyon.</p>
+    
+    <p class="more-like-this">Iba pang katulad nito: <a href="/tl/2-player-games-online.html">2-player games online</a> &middot; <a href="/tl/multiplayer-browser-games.html">Multiplayer browser games</a></p>
+    
     
     <div class="play-bar" data-page="farmy-uprising">
       <a class="cta cta-primary" href="/play/farmy-uprising/?lang=tl">Laruin na</a>
@@ -178,7 +189,7 @@
     <nav class="mg-network" aria-label="Mga site ng Magestican Studios"><a href="/sites.html">Lahat ng aming site</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/assets/site.js?v=f42e25ea-20261226T064522Z"></script>
   <script>
     
     
@@ -190,8 +201,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/assets/landing.js?v=f42e25ea-20261226T064522Z"></script>
   <p class="lang-note">Nasa Tagalog ang pahinang ito. Nasa English ang mismong mga laro; halos walang text ang chess, checkers at ludo.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=f42e25ea-20261226T064522Z"></script>
 </body>
 </html>

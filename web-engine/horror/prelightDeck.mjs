@@ -265,7 +265,7 @@ export function fixturesFor(dressing, plan, { height = 2.95, seed = 1 } = {}) {
   dressing.rooms.forEach((r, i) => {
     out.push({
       x: r.light.x, y: height - LIGHT.room.mount, z: r.light.z, colour: hexRgb(r.light.colour),
-      radius: LIGHT.room.radius, intensity: LIGHT.room.intensity, cutoff: LIGHT.cutoff,
+      radius: LIGHT.room.radius, intensity: LIGHT.room.intensity * (r.light.k ?? 1), cutoff: LIGHT.cutoff,
       flicker: false, dead: false, kind: r.room.kind === 'safe' ? 'safe' : 'room', run: -1, progress: -1,
       seed: (seed * 7919 + 5000 + i * 131) >>> 0, phase: 0,
     });

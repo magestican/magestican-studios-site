@@ -74,6 +74,16 @@ export function mixPose(out, a, b, t) {
 }
 
 
+export function mirrorPose(P) {
+  const swap = (a, b, n) => { for (let k = 0; k < n; k += 1) { const v = P[a + k]; P[a + k] = P[b + k]; P[b + k] = v; } };
+  for (const s of SPOTS) P[spotAt[s] + 1] *= -1;
+  for (const s of SPOTS) if (s.endsWith('.L')) swap(spotAt[s], spotAt[s.replace('.L', '.R')], 3);
+  for (const b of BONES) { P[turnAt[b]] *= -1; P[turnAt[b] + 2] *= -1; }
+  for (const b of BONES) if (b.endsWith('.L')) swap(turnAt[b], turnAt[b.replace('.L', '.R')], 4);
+  return P;
+}
+
+
 export function layLeftArm(out, b, t) {
   if (t > 0) for (const bone of ['upper_arm.L', 'forearm.L']) { const k = turnAt[bone]; mixTurn(out, k, out, k, b, k, t); }
   return out;

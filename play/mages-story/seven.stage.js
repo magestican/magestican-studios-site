@@ -22,7 +22,7 @@ export const POSE = {
     const down = a.state === 'blow', x = a.aim; return { shift: [clamp((x - 530) * .8, -160, 260), down ? 70 : -30], to: down ? [[x - 48, 690], [x + 48, 700]] : [] };
   },
   rib: a => ({ shift: [0, a.state === 'tell' ? 46 : 0], to: a.state === 'blow' ? [[500, 690], [610, 660]] : [], own: a.state === 'tell' ? .45 : 1, swell: a.state === 'tell' ? -.12 : 0 }),
-  wing: a => ({ shift: a.state === 'gone' ? [0, 0] : [a.hx - 700 - a.dir * 140, 0], face: -a.dir }),
+  wing: a => ({ shift: a.state === 'gone' ? [0, 0] : [clamp(a.hx - 700 - a.dir * 140, ...(a.dir > 0 ? [-570, 125] : [-380, 315])), 0], face: -a.dir }),      
   sun: a => ({ shift: [0, 0], swell: { tell: .13, open: .07, hold: .10 }[a.state] || 0, own: ['tell', 'hold', 'open'].includes(a.state) ? 1.25 : 1 }),
 };
 export const FAST = { eye: [], cog: ['blow'], flame: ['fall', 'blow'], moon: ['blow'], rib: ['blow'], wing: ['tell', 'lead'], sun: [] };

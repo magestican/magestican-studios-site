@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { WALL_H, hash2 } from '../constants.js';
 import { grimeTexture, panel, texturedMaterial } from './textures.js';
 import { quadGeo, boxGeo, cylGeo, readyGeometry } from './kit.js';
+import { TURN, turnWall } from './deckMarks.js';
 
 
 
@@ -315,8 +316,11 @@ export function buildDeck(scene, level, opts = {}) {
         
         if ((sd.x * inDir.x + sd.z * inDir.z) > 0.5) {
           const sg = new THREE.Mesh(quadGeo(0.7, 0.7, 1, { stretch: true }), kit.sign);
-          sg.position.set(jx + sd.x * (HALFW - 0.02), 1.75, jz + sd.z * (HALFW - 0.02));
+          
+          const t = turnWall(a, b, HALFW); const ox = t ? t.ox * TURN.sign : 0; const oz = t ? t.oz * TURN.sign : 0;
+          sg.position.set(jx + sd.x * (HALFW - 0.02) + ox, 1.75, jz + sd.z * (HALFW - 0.02) + oz);
           sg.rotation.y = Math.atan2(sd.x, sd.z) + Math.PI;
+          sg.userData.turn = true;   
           scene.add(sg);
           signs.push(sg);
         }

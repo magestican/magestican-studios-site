@@ -27,10 +27,7 @@ export function screenYToWorld(L, py, camY) {
 
 
 
-export function steerTarget(L, px) {
-  const x = (px - L.offX) / L.scale;
-  return Math.max(0, Math.min(FIELD_W, x));
-}
+export const fieldX = (L, px) => (px - L.offX) / L.scale;
 
 
 

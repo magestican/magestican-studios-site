@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "a475ae5d-20261225T230302Z",
+ "buildId": "f42e25ea-20261226T064522Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -47,7 +47,7 @@
    "statsId": "farmy-uprising",
    "title": "Hoofrise",
    "tagline": "A ten-minute strategy skirmish. Hold ground to score.",
-   "description": "The animals have organised and they want the farms gone. A free ten-minute strategy game: hold ground to score, and fight over the water.",
+   "description": "A ten-minute strategy game that runs in your browser. The animals have woken up and they want the farms gone. Every second you hold a paddock it pays you, and the water pays double. Lead the animals or the farmers, against the computer or one friend.",
    "dir": "play/farmy-uprising",
    "path": "play/farmy-uprising/index.html",
    "query": "",
@@ -61,7 +61,10 @@
     0.5,
     0.5
    ],
-   "shots": [],
+   "shots": [
+    "assets/shots/farmy-uprising/0.webp",
+    "assets/shots/farmy-uprising/1.webp"
+   ],
    "accent": "#55703a",
    "glyph": "farmy-uprising",
    "pack": "family",
@@ -100,7 +103,7 @@
    "ageNote": "Frequent and intense horror themes: body horror, dread, jump scares and sustained tension. This is the game the pack is rated for.",
    "order": 2,
    "addedAt": "2026-08-31",
-   "bytes": 15316092
+   "bytes": 15352843
   },
   {
    "id": "farmykart",
@@ -196,7 +199,7 @@
    "ageNote": null,
    "order": 5,
    "addedAt": "2026-09-04",
-   "bytes": 10241109
+   "bytes": 10241104
   },
   {
    "id": "farmy-chess",
@@ -681,7 +684,7 @@
    "statsId": "dachis",
    "title": "Dachis",
    "tagline": "A kid from 1992 New York falls onto an island of monster friends.",
-   "description": "A 2.5D monster-friend RPG: a kid from 1992 New York falls onto an island of dachis. Real-time battles, a capture ritual on the beat. Free, no download.",
+   "description": "A monster-friend RPG that runs in your browser. New York, 1992: a red hand comes out of an alley wall and pulls you onto an island of dachis, which is short for friends. You do the shouting, they do the fighting. Seven of the eight chapters are in.",
    "dir": "play/dachis",
    "path": "play/dachis/index.html",
    "query": "",
@@ -706,7 +709,7 @@
    "ageNote": null,
    "order": 23,
    "addedAt": "2026-09-30",
-   "bytes": 77964788
+   "bytes": 77964702
   },
   {
    "id": "space-95",
@@ -1189,7 +1192,7 @@
    "ageNote": null,
    "order": 38,
    "addedAt": "2026-12-16",
-   "bytes": 4968729
+   "bytes": 4970595
   },
   {
    "id": "sparkle-scrub",
@@ -1288,7 +1291,7 @@
    "ageNote": null,
    "order": 41,
    "addedAt": "2026-12-25",
-   "bytes": 14337008
+   "bytes": 14303039
   },
   {
    "id": "farmy-five",
@@ -1320,7 +1323,7 @@
    "ageNote": null,
    "order": 43,
    "addedAt": "2026-09-21",
-   "bytes": 8443
+   "bytes": 8438
   },
   {
    "id": "farmy-hive",

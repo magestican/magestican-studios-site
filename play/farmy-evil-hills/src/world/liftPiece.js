@@ -190,18 +190,21 @@ export function stepLiftPiece(ctx, L, dt, torn) {
 
 
 
+const HOLD = LIFT_STOP.slam + 0.35;   
 
 export const liftRidesOn = (L) => ridesOn(L.stop);
 
 export const liftIsQuiet = (ctx, L) => L.stop.phase !== 'done' && !(ctx.coopNet && ctx.coopNet.active);
 
 
-export const liftAim = (ctx, L) => (ctx.liftCar && canBeShot(L.stop) ? { ...hatchOf(ctx), y: 2.35 } : null);
+export const liftAim = (ctx, L) => (ctx.liftCar && (canBeShot(L.stop) || (L.stop.phase === 'out' && L.stop.t < HOLD)) ? { ...hatchOf(ctx), y: 2.35 } : null);
+
+export const liftInView = (L) => !!L.hog && L.hog.mesh.visible;
 
 
 export function shootLiftPiece(ctx, L, from, yaw) {
   const at = liftAim(ctx, L);
-  if (!at) return null;
+  if (!at || !canBeShot(L.stop)) return null;
   const dx = at.x - from.x; const dz = at.z - from.z; const off = Math.atan2(-dx, dz) - yaw;
   
   if (Math.hypot(dx, dz) > 0.5 && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) > NEAR) return null;

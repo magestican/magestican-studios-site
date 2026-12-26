@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { moonScenery, venusScenery, groundGeometry, lumpy } from './introScenery.js';
+import { thrownGround } from './introGround.js';
 
 export const INTRO_SET = {
   title: { x: 0, z: -600 }, moonFarm: { x: 0, z: -600 }, call: { x: 0, z: -600 },
@@ -16,7 +17,10 @@ export const INTRO_EARTH = {
   title: [9, 13, -34], moonFarm: [-36, 11.5, 5.5], call: [-34, 11.5, -4], ship: [-24, 15, -40],
 };
 
-export const INTRO_FALL = { from: [15, 14, -10], to: [1.6, 1.0, -1.7], time: 2.7 };
+
+
+export const SHIP_LONG = 7.9;
+export const INTRO_FALL = { from: [17.5, 16.4, -11.55], to: [5.75, 5.03, -4.27], meets: [0.56, 0, -1.05], time: 2.7 };
 
 
 
@@ -367,23 +371,7 @@ export function makeIntroStage({ mat }) {
     moon.add(padGlow);
     refs.padGlow = padGlow;
     
-    
-    refs.igSmoke = [];
-    for (let i = 0; i < 9; i += 1) {
-      const sq = basic(new THREE.Mesh(softDisc(1.1), softMat(0xd0cdbf, 0)));
-      sq.position.set(-3.2, 0.5, -2.6);
-      sq.rotation.y = 0.9;
-      moon.add(sq);
-      refs.igSmoke.push({ mesh: sq, dir: i * 2.4 + 0.4, seed: (i % 3) * 0.7 + i * 0.12 });
-    }
-    
-    
-    
-    const dust = basic(new THREE.Mesh(new THREE.RingGeometry(0.8, 2.0, 18),
-      new THREE.MeshBasicMaterial({ color: 0xcfd2c2, transparent: true, opacity: 0 })));
-    dust.rotation.x = -Math.PI / 2; dust.position.set(-3.2, 0.06, -2.6);
-    moon.add(dust);
-    refs.dust = dust;
+    refs.sheet = thrownGround('moon', basic, [-3.2, 0.03, -2.6]); moon.add(refs.sheet.group);
     stage.add(moon);
     refs.moon = moon;
 
@@ -501,7 +489,8 @@ export function makeIntroStage({ mat }) {
         const p = basic(new THREE.Mesh(softDisc(1.25), softMat(i % 3 ? 0x3a2c26 : 0xe0702a, 0)));
         venusSet.add(p); puffs.push(p);
       }
-      refs.fall = { ship: fall, burn, puffs };
+      const dirt = thrownGround('venus', basic, [INTRO_FALL.meets[0], 0.03, INTRO_FALL.meets[2]]); venusSet.add(dirt.group);
+      refs.fall = { ship: fall, burn, puffs, dirt };
     }
     
     for (const [dx2, dz2, ds2, dr2] of [[3.4, -2.6, 0.5, 0.7], [5.8, -3.8, 0.4, 2.1], [2.2, -0.2, 0.3, 1.2], [7.4, -4.6, 0.55, 0.3], [1.4, -2.9, 0.35, 2.8]]) {

@@ -3,7 +3,8 @@
 
 import { createState, step, botInput, stars, CLIMBS, DT, NIGHT, NIGHT_INDEX } from './sim.js';
 import { createRenderer } from './render.js';
-import { steerTarget, progress, metres, clock, starText, gaugeBox } from './view.js';
+import { fieldX, progress, metres, clock, starText, gaugeBox } from './view.js';
+import { createSteer, TAP_SLOP } from './steer.js';
 import { initial, go, runs, frozen, veilFor } from './screens.js';
 import { sceneFor } from './story.js';
 import { loadSave, writeSave, recordRun, isUnlocked, continueClimb, isFirstVisit, markSeen, isNightOpen, recordNight } from './save.js';
@@ -49,24 +50,38 @@ let lastRun = 0;
 
 
 const keys = { left: false, right: false };
-let touchX = null; 
+const steer = createSteer(); 
 let flareQueued = false;
 
-function onPointer(ev) {
-  if (!runs(st)) return;
-  touchX = steerTarget(renderer.layout, ev.clientX);
-}
-canvas.addEventListener('pointerdown', (ev) => {
-  onPointer(ev); 
-  try { canvas.setPointerCapture(ev.pointerId); } catch {  }
-});
-canvas.addEventListener('pointermove', (ev) => { if (touchX != null || (ev.pointerType === 'mouse' && ev.buttons)) onPointer(ev); });
-const lift = () => { touchX = null; };
-canvas.addEventListener('pointerup', lift);
-canvas.addEventListener('pointercancel', lift);
-
 const flareBtn = $('flareBtn');
-flareBtn.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); flareQueued = true; });
+const isMouse = (ev) => ev.pointerType === 'mouse';
+let flareTap = null; 
+
+for (const el of [canvas, flareBtn]) {
+  el.addEventListener('pointerdown', (ev) => {
+    if (!runs(st)) return;
+    ev.preventDefault();
+    if (isMouse(ev)) { flareQueued = true; return; } 
+    steer.down(ev.pointerId, fieldX(renderer.layout, ev.clientX), world.ember.x);
+    if (el === flareBtn) flareTap = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+    try { el.setPointerCapture(ev.pointerId); } catch {  }
+  });
+  el.addEventListener('pointermove', (ev) => {
+    if (isMouse(ev)) return;
+    if (flareTap?.id === ev.pointerId && Math.hypot(ev.clientX - flareTap.x, ev.clientY - flareTap.y) > TAP_SLOP) flareTap = null;
+    if (runs(st)) steer.move(ev.pointerId, fieldX(renderer.layout, ev.clientX));
+  });
+  const lift = (ev) => {
+    if (flareTap?.id === ev.pointerId) { if (ev.type === 'pointerup' && runs(st)) flareQueued = true; flareTap = null; }
+    steer.up(ev.pointerId);
+  };
+  el.addEventListener('pointerup', lift);
+  el.addEventListener('pointercancel', lift);
+}
+addEventListener('pointermove', (ev) => { if (isMouse(ev) && runs(st)) steer.point(fieldX(renderer.layout, ev.clientX)); });
+
+function letGo() { keys.left = false; keys.right = false; flareTap = null; flareQueued = false; steer.clear(); }
+addEventListener('blur', letGo);
 
 
 let flareBox = null;
@@ -102,7 +117,7 @@ const BOT = new URLSearchParams(location.search).get('bot') === '1';
 function readInput() {
   if (BOT && world) { const b = botInput(world); flareQueued = false; return { axis: 0, target: b.target, flare: b.flare }; }
   const axis = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-  const input = { axis, target: axis ? null : touchX, flare: flareQueued };
+  const input = { ...steer.read(axis), flare: flareQueued };
   flareQueued = false;
   return input;
 }
@@ -154,14 +169,14 @@ function startRun(index) {
   dawned = false;
   world = createState(index, { seed: 1 + Math.floor(Math.random() * 1e6), difficulty: save.difficulty });
   renderer.reset();
-  touchX = null;
-  flareQueued = false;
+  letGo();
 }
 
 function show() {
   const shown = sectionFor(st.screen);
   for (const id of SCREEN_IDS) $(id).hidden = shown !== id;
   const playing = st.screen === 'play';
+  if (!playing) letGo();
   $('hud').hidden = !(playing || st.screen === 'pause');
   flareBtn.hidden = !playing;
   if (st.screen === 'title') { fillTitle(); measureStage(); }

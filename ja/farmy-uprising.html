@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hoofrise - 無料ブラウザ戦略ゲーム | Magestican Studios</title>
-  <meta name="description" content="動物たちが団結し、農場をなくそうとしています。ブラウザで遊ぶ無料の10分戦略ゲーム: 土地を確保して得点を稼ぎ、水を巡って争いましょう。">
+  <meta name="description" content="動物たちが目を覚まし、農場をなくそうとしています。牧場をとって、ため池をうばい合って、ゾウにはご用心。ブラウザで遊べる10分の無料戦略ゲーム。">
   <link rel="icon" href="/favicon.svg">
   <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="https://magesticanstudios.com/ja/farmy-uprising.html">
@@ -36,7 +36,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:title" content="Hoofrise - 10分の無料ブラウザ戦略ゲーム、ダウンロード不要">
-  <meta property="og:description" content="動物たちが目覚め、農場をなくそうとしています。10分間、セクターに区切られたマップで、確保した秒数が得点になります。">
+  <meta property="og:description" content="動物たちが目を覚まし、農場をなくそうとしています。牧場をとって、ため池をうばい合って、ゾウにはご用心。ブラウザで遊べる10分の無料戦略ゲーム。">
   <meta property="og:url" content="https://magesticanstudios.com/ja/farmy-uprising.html">
   <meta property="og:image" content="https://magesticanstudios.com/assets/og/farmy-uprising.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -46,7 +46,7 @@
   <meta property="og:site_name" content="Magestican Studios">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Hoofrise - ブラウザで遊ぶ無料戦略ゲーム">
-  <meta name="twitter:description" content="全く異なるプレイスタイルの2陣営、2倍の価値を持つ1本の川、そして相手より多く確保するための10分間。">
+  <meta name="twitter:description" content="動物たちが目を覚まし、農場をなくそうとしています。牧場をとって、ため池をうばい合って、ゾウにはご用心。ブラウザで遊べる10分の無料戦略ゲーム。">
   <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/farmy-uprising.jpg">
   <meta name="twitter:image:alt" content="Hoofriseのゲームプレイ画面">
   <script type="application/ld+json">
@@ -55,7 +55,7 @@
   "@type": "VideoGame",
   "name": "Hoofrise",
   "url": "https://magesticanstudios.com/play/farmy-uprising/",
-  "description": "ブラウザで遊ぶ無料の10分リアルタイム戦略ゲーム。母なる自然が動物たちに意識を与え、彼らは団結しています。イールドグループはこれを家畜の緊急事態と呼び、逃げた家畜を回収しようとしています。マップはセクターに分かれており、確保している間は毎秒得点が入るため、撃破数ではなく「確保した土地×秒数」で得点が決まります。両陣営は構造的に異なります: ウェイキングハードはほぼ瞬時に土地を奪いますが同じくらい早く失い、イールドグループはゆっくりと奪いますが決して手放しません。どちらも正反対の理由から水を狙っています。スマホ、パソコン、コントローラーで、ダウンロード不要、アカウント不要でプレイできます。",
+  "description": "10分で決着がつくリアルタイム戦略ゲーム。目を覚ました動物たちは、農場をなくしたくてたまりません。いちばん広い土地を、いちばん長く守ったほうの勝ち。相手はコンピューターか、ルームコードで呼んだ友だちひとり。",
   "image": "https://magesticanstudios.com/assets/covers/farmy-uprising-16x9.webp",
   "publisher": {
     "@type": "Organization",
@@ -72,12 +72,13 @@
     "Mobile browser"
   ],
   "playMode": [
-    "SinglePlayer"
+    "SinglePlayer",
+    "MultiPlayer"
   ],
   "numberOfPlayers": {
     "@type": "QuantitativeValue",
     "minValue": 1,
-    "maxValue": 1
+    "maxValue": 2
   },
   "operatingSystem": "Any (browser)",
   "applicationCategory": "Game",
@@ -97,6 +98,7 @@
   }
 }
   </script>
+  <link rel="stylesheet" href="/styles.css?v=f42e25ea-20261226T064522Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -129,33 +131,42 @@
       <img class="cover-master" src="/assets/covers/farmy-uprising-16x9.webp" width="1920" height="1080" srcset="/assets/covers/farmy-uprising-960.webp 960w, /assets/covers/farmy-uprising-16x9.webp 1920w" sizes="(max-width: 800px) 92vw, (max-width: 1120px) calc(100vw - 64px), 1056px" fetchpriority="high" decoding="async" style="object-position: 50% 50%"
            alt="上から見たHoofrise: 緑の戦場に集まる動物の大群。右端に農場の建物、下にコマンドバー">
     </figure>
-    <p class="lede">母なる自然が動物たちを目覚めさせました。彼らは農場をなくしたいと考えており、持ち時間は10分です。</p>
+    <p class="lede">母なる自然が動物たちを起こしました。動物たちは柵をじろりと見て、決めました。農場には消えてもらおう、と。時間は10分です。</p>
     <p class="your-line" data-page="farmy-uprising" hidden></p>
 
     <p><a class="cta" href="/play/farmy-uprising/?lang=ja">ブラウザでプレイ &rarr;</a></p>
 
+    <ul class="cover-shots" tabindex="0" aria-label="Hoofriseのスクリーンショット">
+      <li class="shot-land"><img src="/assets/shots/farmy-uprising/0.webp" width="1920" height="1080" srcset="/assets/shots/farmy-uprising/0-960.webp 960w, /assets/shots/farmy-uprising/0.webp 1920w" sizes="(max-width: 683px) 82vw, 560px" loading="lazy" decoding="async"
+           alt="Hoofrise: サイロと赤いトラクターのある農場に押し寄せるニワトリの群れ。左ではブタたちが待っている"></li>
+      <li class="shot-land"><img src="/assets/shots/farmy-uprising/1.webp" width="1920" height="1080" srcset="/assets/shots/farmy-uprising/1-960.webp 960w, /assets/shots/farmy-uprising/1.webp 1920w" sizes="(max-width: 683px) 82vw, 560px" loading="lazy" decoding="async"
+           alt="Hoofrise: アシの茂みのまわり、ため池を泳ぐアヒルたち。両岸にはニワトリ"></li>
+    </ul>
 
-    <h2>撃破数では得点になりません</h2>
-    <p>マップはセクターに分かれています。確保している間は毎秒得点が入り、10分後に最も多く貯めた方が勝ちます。このたった1つのルールが他のすべてを決めます: 土地は早く取るほど価値が高く、じっとしていることは安全ではなくゆっくりとした損失であり、奪われた牧草地はその後ずっと損失を生み続けます。</p>
-    <p>10分間戦い続けても何も確保しない軍隊は負けます。それは当然のことです。</p>
+    <p>動物たちの一番手はニワトリです。「起きてるよ」と言います。「みんな。うん」。そして6羽で牧場へかけこみ、その上に立つ。それだけで、そこはもうあなたのものです。</p>
+    <p>農家の人たちに言わせると、話はちがいます。「これより家畜の回収を開始する、どうぞ」。無線から声がして、トラクターがやってきます。</p>
 
-    <h2>全く異なるプレイスタイルの2陣営</h2>
-    <p><strong>ウェイキングハード</strong>は軍隊ではなく、何かを決めた集まりです。動物は個体ではなく群れで現れ、安価で速く、ほぼ瞬時に土地を奪います - しかし立ち去った土地は15秒後には静まり始め、1分以内に中立に戻ります。ハードはテンポで得点を稼ぎます。すべてを奪い、何も守らず、それでも相手より多くの場所にいることで勝利します。</p>
-    <p><strong>イールドグループ</strong>は悪役ではなく、配慮義務を持つ企業です。動物福祉の緊急事態を宣言し、トラクター、捕獲車両、農薬散布機、何キロもの電気柵を使って逃げた家畜を回収しようとしています。土地はゆっくりと確保しますが、一度確保すればそれで終わりです - 軍隊を投入しなければ取り返せません。イールドは忍耐で得点を稼ぎます。</p>
+    <h2>とにかく、上に立つ</h2>
+    <p>けんかに何回勝ったかは、だれも数えていません。牧場は、自分のものになっているあいだ毎秒かせいでくれます。10分たって、たくさんかせいだほうの勝ち。四輪バギーを地図の端から端まで追いかけて、つかまえて、最高の気分になって、負けることもあります。</p>
+    <p>動物を選べば、畑は数秒でとれます。でも、とられるのも早い。みんな次の畑へ走っていってしまうし、畑のほうも動物のことをすぐ忘れます。農家を選ぶと何もかもゆっくり。そのかわり、だれかが奪いに来るまで畑はずっと農家のもので、まわりに電気柵があるかもしれません。両方ためしてみてください。まるで別の10分です。</p>
 
-    <h2>本当の争点は水です</h2>
-    <p>水セクターは2倍の価値があり、両陣営は正反対の理由からそれを狙います。イールドはダムに揚水施設を建て、高い得点を得ますが下流を汚染します。ハードは同じダムに葦原を作り、水を浄化してアヒルを呼び寄せます。アヒルは無償の働き手です。それぞれの最大の得点施設は、相手が阻止しようとする水の状態を必要とするため、集水域は一度奪えば終わりではなく、試合の間ずっと争われ続けます。</p>
+    <h2>やってくる顔ぶれ</h2>
+    <p>キツネは、とにかく感じが悪い。「あの人たち、自分で思ってるより遅いよね」と、農家の人たちを見て言います。「これは恥をかくだろうなあ」</p>
+    <p>ライオンは招待されていません。本人たちがそう言ってきます。そして、じゅうぶん長くもちこたえれば、ゾウが来ます。「おまえに怒っているわけではない」と、目の前のだれかに言います。「おまえの立っているところを、通るだけだ」</p>
 
-    <h2>2つのボタンと親指1本で</h2>
-    <p>資源集めは自動で行われます。新しい戦力も自動で前線へ向かいます。残るのは<strong>攻撃</strong>と<strong>確保</strong>のみ: それぞれ1タップで、軍の主力がいる場所から最も近い価値ある目標にユニットを送ります。どちらのボタンも選んだ土地を表示するので、ボタンが何を考えているかがわかります。</p>
-    <p>親指で操作できることはすべてマウスでもコントローラーでも操作できます。スマホ版と「本物」版の2つがあるのではなく、同じゲームが3通りの方法で遊べるということです。</p>
+    <h2>もめごとは、いつも水</h2>
+    <p>水場のかせぎは2倍なので、どちらもため池をほしがります。農家がポンプをすえると、水がにごる。動物たちがアシを植えると、水が澄んで、だれも呼んでいないのにアヒルがやってくる。そこへ農家が、またポンプを持って戻ってきます。「うちの水から出てって」とアヒルたち。</p>
+    <p>終わるころには、あのため池について言いたいことが山ほどできているはずです。</p>
 
-    <h2>アカウント不要、インストール不要、サーバー不要</h2>
-    <p>ページを開いて陣営を選ぶだけです。登録もダウンロードも不要で、試合全体があなたのブラウザ内で動作します。スマホでも、他をすべてブロックする業務用ノートPCでも動作します。</p>
+    <h2>門を開ける前に</h2>
+    <p>大きなボタンがふたつ、ATTACK(攻撃)とCAPTURE(占領)。どちらかを押せば、動物たちも農家の人たちも、いちばん近くのねらい目へ向かいます。だから、先に覚えることはありません。スマホでも、パソコンでも、コントローラーでも遊べます。途中で呼ばれても、試合はちゃんと待っていてくれます。</p>
+    <p>相手はコンピューターがしてくれます。手かげんも頼めます。友だちにルームコードを送って、動物と農家に分かれるのもいいですね。対戦はふたり、あとから来た人は観戦できます。Hoofriseは無料で、ゲーム内のことばは英語だけです。</p>
+    <p>まずは動物からどうぞ。「きみのために数えておいたよ」と、キツネも言っています。</p>
 
     <p><a class="cta" href="/play/farmy-uprising/?lang=ja">Hoofriseをプレイ &rarr;</a></p>
-
-    <p>夜の農場の逆側に立ちたい方には、同じスタジオによるサバイバルホラー<a href="/ja/farmy-evil-hills.html">Evil Hills</a>があります - 同じ動物たちですが、話し合いの余地はかなり少なくなります。</p>
+    
+    <p class="more-like-this">こちらもおすすめ: <a href="/ja/2-player-games-online.html">2人で遊べるオンラインゲーム</a> &middot; <a href="/ja/multiplayer-browser-games.html">マルチプレイ ブラウザゲーム</a></p>
+    
     
     <div class="play-bar" data-page="farmy-uprising">
       <a class="cta cta-primary" href="/play/farmy-uprising/?lang=ja">今すぐプレイ</a>
@@ -178,7 +189,7 @@
     <nav class="mg-network" aria-label="Magestican Studios のサイト"><a href="/sites.html">サイト一覧</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/assets/site.js?v=f42e25ea-20261226T064522Z"></script>
   <script>
     
     
@@ -190,8 +201,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/assets/landing.js?v=f42e25ea-20261226T064522Z"></script>
   <p class="lang-note">このページは日本語です。ゲーム本体は英語ですが、チェス・チェッカー・ルドーには文字がほとんどありません。</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=f42e25ea-20261226T064522Z"></script>
 </body>
 </html>

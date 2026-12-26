@@ -317,7 +317,10 @@ export const RECIPES = {
   },
   
   sign(size, seed, pal, { line1 = 'DECK', line2 = '01' } = {}) {
-    const P = ramp(pal.trim); const D = P.by;
+    
+    const [tr, tg, tb] = [16, 8, 0].map((q) => (pal.trim >> q) & 255); const k = Math.min(1, 62 / (0.3 * tr + 0.59 * tg + 0.11 * tb));
+    const dark = k > 0.6 ? pal.trim : (Math.round(tr * k) << 16) | (Math.round(tg * k) << 8) | Math.round(tb * k);
+    const P = ramp(dark); const D = P.by;
     const s = createSheet(size, size);
     fill(s, D.deep);
     noise(s, [null, D.shadow, null, null], { seed, freq: 1 / R(size, 0.08), spread: 1.2 });

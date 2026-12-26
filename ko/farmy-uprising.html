@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hoofrise - 무료 브라우저 전략 게임 | Magestican Studios</title>
-  <meta name="description" content="동물들이 뭉쳤고 농장을 없애려 해요. 브라우저에서 즐기는 10분짜리 무료 전략 게임이에요. 땅을 지켜서 점수를 얻고, 물을 두고 싸워보세요.">
+  <meta name="description" content="동물들이 깨어났고, 농장이 사라지길 바라요. 목초지를 차지하고, 저수지를 두고 싸우고, 코끼리를 조심하세요. 브라우저에서 즐기는 10분짜리 무료 전략 게임.">
   <link rel="icon" href="/favicon.svg">
   <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="https://magesticanstudios.com/ko/farmy-uprising.html">
@@ -36,7 +36,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="Hoofrise - 설치 없는 10분짜리 무료 브라우저 전략 게임">
-  <meta property="og:description" content="동물들이 깨어났고 농장을 없애려 해요. 10분, 구역으로 나뉜 맵, 그리고 그 구역을 지킨 시간으로 매겨지는 점수예요.">
+  <meta property="og:description" content="동물들이 깨어났고, 농장이 사라지길 바라요. 목초지를 차지하고, 저수지를 두고 싸우고, 코끼리를 조심하세요. 브라우저에서 즐기는 10분짜리 무료 전략 게임.">
   <meta property="og:url" content="https://magesticanstudios.com/ko/farmy-uprising.html">
   <meta property="og:image" content="https://magesticanstudios.com/assets/og/farmy-uprising.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -46,7 +46,7 @@
   <meta property="og:site_name" content="Magestican Studios">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Hoofrise - 브라우저에서 즐기는 무료 전략 게임">
-  <meta name="twitter:description" content="전혀 다른 방식으로 싸우는 두 진영, 두 배 가치의 강 하나, 그리고 상대보다 더 많이 지켜야 하는 10분이에요.">
+  <meta name="twitter:description" content="동물들이 깨어났고, 농장이 사라지길 바라요. 목초지를 차지하고, 저수지를 두고 싸우고, 코끼리를 조심하세요. 브라우저에서 즐기는 10분짜리 무료 전략 게임.">
   <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/farmy-uprising.jpg">
   <meta name="twitter:image:alt" content="Hoofrise 게임 플레이 화면">
   <script type="application/ld+json">
@@ -55,7 +55,7 @@
   "@type": "VideoGame",
   "name": "Hoofrise",
   "url": "https://magesticanstudios.com/play/farmy-uprising/",
-  "description": "브라우저에서 즐기는 10분짜리 무료 실시간 전략 게임이에요. 대자연이 동물들에게 의식을 주었고 그들은 뭉치고 있어요. Yield Group은 이를 가축 비상사태로 규정하고 도망친 가축들을 되찾고 있어요. 맵은 구역으로 나뉘어 있고 구역을 지킬 때마다 매초 점수가 쌓여요. 그래서 게임 점수는 킬 수가 아니라 땅을 지킨 시간으로 매겨져요. 두 진영은 근본적으로 다르게 움직여요. Waking Herd는 거의 즉시 땅을 점령하지만 그만큼 빠르게 잃고, Yield Group은 천천히 점령하지만 절대 다시 내주지 않아요. 둘 다 물을 원하지만 이유는 정반대예요. 휴대폰, 데스크톱, 컨트롤러 모두에서 설치도 계정도 없이 플레이할 수 있어요.",
+  "description": "10분짜리 실시간 전략 게임. 깨어난 동물들은 농장이 사라지길 바라고, 가장 넓은 땅을 가장 오래 지킨 쪽이 이겨요. 컴퓨터와 겨루거나, 방 코드로 친구 한 명을 부르세요.",
   "image": "https://magesticanstudios.com/assets/covers/farmy-uprising-16x9.webp",
   "publisher": {
     "@type": "Organization",
@@ -72,12 +72,13 @@
     "Mobile browser"
   ],
   "playMode": [
-    "SinglePlayer"
+    "SinglePlayer",
+    "MultiPlayer"
   ],
   "numberOfPlayers": {
     "@type": "QuantitativeValue",
     "minValue": 1,
-    "maxValue": 1
+    "maxValue": 2
   },
   "operatingSystem": "Any (browser)",
   "applicationCategory": "Game",
@@ -97,6 +98,7 @@
   }
 }
   </script>
+  <link rel="stylesheet" href="/styles.css?v=f42e25ea-20261226T064522Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -129,33 +131,42 @@
       <img class="cover-master" src="/assets/covers/farmy-uprising-16x9.webp" width="1920" height="1080" srcset="/assets/covers/farmy-uprising-960.webp 960w, /assets/covers/farmy-uprising-16x9.webp 1920w" sizes="(max-width: 800px) 92vw, (max-width: 1120px) calc(100vw - 64px), 1056px" fetchpriority="high" decoding="async" style="object-position: 50% 50%"
            alt="위에서 본 Hoofrise: 초록 전장에 모인 거대한 동물 무리, 오른쪽 끝에는 농장 건물, 아래에는 명령 막대">
     </figure>
-    <p class="lede">대자연이 동물들을 깨웠어요. 그들은 농장을 없애고 싶어 하고, 주어진 시간은 10분이에요.</p>
+    <p class="lede">대자연이 동물들을 깨웠고, 동물들은 울타리를 한번 쓱 훑어봤어요. 농장이 싹 사라졌으면 좋겠대요. 시간은 10분이에요.</p>
     <p class="your-line" data-page="farmy-uprising" hidden></p>
 
     <p><a class="cta" href="/play/farmy-uprising/?lang=ko">브라우저에서 플레이하기 &rarr;</a></p>
 
+    <ul class="cover-shots" tabindex="0" aria-label="Hoofrise 스크린샷">
+      <li class="shot-land"><img src="/assets/shots/farmy-uprising/0.webp" width="1920" height="1080" srcset="/assets/shots/farmy-uprising/0-960.webp 960w, /assets/shots/farmy-uprising/0.webp 1920w" sizes="(max-width: 683px) 82vw, 560px" loading="lazy" decoding="async"
+           alt="Hoofrise: 저장탑과 빨간 트랙터가 있는 농장 마당을 뒤덮은 닭 떼, 왼쪽에서 기다리는 돼지들"></li>
+      <li class="shot-land"><img src="/assets/shots/farmy-uprising/1.webp" width="1920" height="1080" srcset="/assets/shots/farmy-uprising/1-960.webp 960w, /assets/shots/farmy-uprising/1.webp 1920w" sizes="(max-width: 683px) 82vw, 560px" loading="lazy" decoding="async"
+           alt="Hoofrise: 갈대밭 둘레로 저수지를 헤엄치는 오리들, 양쪽 둑에는 닭들"></li>
+    </ul>
 
-    <h2>점수는 킬 수가 아니에요</h2>
-    <p>맵은 구역으로 나뉘어 있어요. 구역을 지키는 매초마다 점수를 얻고, 10분 뒤 가장 많이 모은 쪽이 승리해요. 이 규칙 하나가 나머지 모든 것을 결정해요. 일찍 차지한 땅이 늦게 차지한 땅보다 값어치가 크고, 가만히 있는 건 안전한 게 아니라 서서히 지는 거예요. 누군가에게 빼앗긴 목초지는 경기 내내 계속 손해를 입혀요.</p>
-    <p>10분 내내 싸우면서도 아무 땅도 지키지 못한 군대는 지게 되고, 그게 맞는 결과예요.</p>
+    <p>동물 중에 맨 먼저 나서는 건 닭이에요. “우리 깼어.” 닭들이 말해요. “전부 다. 응.” 그러더니 여섯 마리가 목초지로 달려가 떡하니 서요. 그럼 이제 거긴 내 땅이에요.</p>
+    <p>농부들은 이걸 다르게 불러요. “가축 회수를 시작한다, 오버.” 무전기에서 목소리가 들리고, 저기 트랙터가 와요.</p>
 
-    <h2>전혀 다른 방식으로 싸우는 두 진영</h2>
-    <p><strong>Waking Herd</strong>는 군대가 아니라 뭔가를 결심한 무리예요. 동물들은 개별이 아니라 떼로 움직이고, 저렴하고 빠르며 거의 즉시 땅을 차지해요. 하지만 떠난 땅은 15초 뒤부터 잠잠해지고 1분 안에 다시 중립으로 돌아가요. Herd는 속도로 승부를 봐요. 모든 걸 차지하지만 아무것도 지키지 않으면서도, 상대보다 더 많은 곳에 있는 것만으로 이겨요.</p>
-    <p><strong>Yield Group</strong>은 악당이 아니라 책임을 다하는 회사예요. 동물 복지 비상사태를 선포하고, 트랙터, 포획 마차, 농약 살포기, 수 킬로미터의 전기 울타리로 도망친 가축을 되찾고 있어요. 땅을 천천히 차지하지만 한번 차지하면 끝이에요. 대규모 병력을 투입하지 않고는 다시 빼앗을 수 없어요. Yield는 인내로 승부를 봐요.</p>
+    <h2>일단 밟고 서기</h2>
+    <p>싸움에서 누가 이기는지는 아무도 안 세요. 목초지는 내 땅인 동안 1초마다 값을 치러 주고, 10분이 끝났을 때 더 많이 받은 쪽이 이겨요. 사륜 오토바이를 지도 끝까지 쫓아가서, 잡고, 기분이 끝내주는데, 질 수도 있어요.</p>
+    <p>동물로 하면 들판 하나쯤 몇 초 만에 차지해요. 뺏기기도 잘해요. 다들 다음 들판으로 뛰어가 버리고, 들판은 동물들을 금방 잊거든요. 농부로 하면 뭐든 느리지만, 누가 와서 싸워 뺏기 전까지 들판은 계속 농부들 것이고, 전기 울타리가 둘러져 있을 수도 있어요. 둘 다 해 보세요. 전혀 다른 10분이에요.</p>
 
-    <h2>진짜 싸움은 물을 두고 벌어져요</h2>
-    <p>물 구역은 가치가 두 배인데, 양쪽 모두 정반대의 이유로 이곳을 원해요. Yield는 저수지에 양수 시설을 지어 높은 점수를 얻지만 하류를 오염시켜요. Herd는 같은 저수지에 갈대밭을 만들어 물을 정화하고 오리를 불러들이는데, 오리는 공짜 일꾼이에요. 양쪽의 가장 큰 득점 건물은 서로가 막으려는 물 상태를 필요로 해요. 그래서 유역은 한 번 점령한다고 끝나는 게 아니라 경기 내내 계속 다투게 돼요.</p>
+    <h2>누가 오냐면</h2>
+    <p>여우들은 정말 얄미워요. “자기들 생각보다 느리다니까.” 한 마리가 농부들을 두고 말해요. “저 사람들, 꽤 창피하겠는데.”</p>
+    <p>사자들은 초대받지 않았어요. 자기들 입으로 그렇게 말해요. 그리고 오래 버티면 코끼리가 와요. “너한테 화난 건 아니야.” 앞에 있는 누군가에게 말해요. “그냥 네가 서 있는 데로 지나갈 거야.”</p>
 
-    <h2>버튼 두 개와 손가락 하나</h2>
-    <p>채집은 자동으로 이루어져요. 새로 생긴 전투원도 스스로 전선으로 걸어가요. 남은 건 <strong>공격</strong>과 <strong>점령</strong> 버튼뿐이에요. 한 번 터치하면 병력 대부분이 있는 곳에서 가장 가까운 가치 있는 목표로 이동해요. 두 버튼 모두 선택한 땅을 화면에 표시해서 버튼이 무슨 생각인지 알 수 있어요.</p>
-    <p>손가락으로 할 수 있는 모든 것은 마우스와 컨트롤러로도 똑같이 할 수 있어요. 휴대폰용 따로, 정식 버전 따로가 아니라 세 가지 방법으로 즐기는 같은 게임이에요.</p>
+    <h2>결국은 늘 물 때문</h2>
+    <p>물은 값을 두 배로 쳐줘서 양쪽 다 저수지를 원해요. 농부들이 펌프를 놓으면 물이 탁해져요. 동물들이 갈대를 심으면 물이 맑아지고, 아무도 안 불렀는데 오리들이 찾아와요. 그러면 농부들이 또 펌프를 들고 돌아오죠. “우리 물에서 나가.” 오리들이 말해요.</p>
+    <p>끝날 때쯤이면 저 저수지에 대해 할 말이 아주 많아질 거예요.</p>
 
-    <h2>계정도, 설치도, 서버도 없어요</h2>
-    <p>페이지를 열고 진영을 고르세요. 가입할 필요도, 다운로드할 필요도 없이 경기 전체가 브라우저에서 진행돼요. 휴대폰에서도, 다른 건 다 막힌 회사 노트북에서도 잘 작동해요.</p>
+    <h2>문을 열기 전에</h2>
+    <p>큰 버튼이 두 개 있어요. ATTACK(공격)과 CAPTURE(점령). 하나를 누르면 내 동물들이, 아니면 내 농부들이 가장 가까운 쓸 만한 목표로 가니까, 미리 배울 게 없어요. 휴대폰, 컴퓨터, 컨트롤러 다 되고, 하다가 누가 부르면 경기가 기다려 줘요.</p>
+    <p>상대편은 컴퓨터가 맡아 주고, 살살 해 달라고 할 수도 있어요. 아니면 친구에게 방 코드를 보내 한 편씩 맡으세요. 한 판에 두 명이고, 더 온 사람은 구경할 수 있어요. Hoofrise는 무료고, 게임은 영어로만 나와요.</p>
+    <p>동물로 시작하세요. “너 대신 내가 세어 뒀어.” 여우가 그러네요.</p>
 
     <p><a class="cta" href="/play/farmy-uprising/?lang=ko">Hoofrise 플레이하기 &rarr;</a></p>
-
-    <p>한밤중의 농장 반대편에 서보고 싶다면, <a href="/ko/farmy-evil-hills.html">Evil Hills</a>가 이 스튜디오의 서바이벌 호러예요. 같은 동물들이지만 협상의 여지는 훨씬 적어요.</p>
+    
+    <p class="more-like-this">이런 것도 있어요: <a href="/ko/2-player-games-online.html">2인 온라인 게임</a> &middot; <a href="/ko/multiplayer-browser-games.html">멀티플레이어 브라우저 게임</a></p>
+    
     
     <div class="play-bar" data-page="farmy-uprising">
       <a class="cta cta-primary" href="/play/farmy-uprising/?lang=ko">지금 플레이</a>
@@ -178,7 +189,7 @@
     <nav class="mg-network" aria-label="Magestican Studios 사이트"><a href="/sites.html">모든 사이트</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/assets/site.js?v=f42e25ea-20261226T064522Z"></script>
   <script>
     
     
@@ -190,8 +201,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/assets/landing.js?v=f42e25ea-20261226T064522Z"></script>
   <p class="lang-note">이 페이지는 한국어입니다. 게임 자체는 영어이지만 체스, 체커, 루도에는 글자가 거의 없습니다.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=f42e25ea-20261226T064522Z"></script>
 </body>
 </html>

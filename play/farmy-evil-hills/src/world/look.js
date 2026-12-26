@@ -195,6 +195,8 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
   const lamps = [];
   const lampMat = (colour) => new THREE.MeshBasicMaterial({ color: colour, fog: false });
   fixtures.forEach((f, i) => {
+    
+    for (const mat of f.glass || []) lamps.push({ i, mat, colour: mat.color.clone(), dead: false, level: 1 });
     if (f.kind === 'prop' || f.kind === 'fire' || f.kind === 'hole') return;
     const c = new THREE.Color(f.colour[0], f.colour[1], f.colour[2]);
     const g = new THREE.Group();

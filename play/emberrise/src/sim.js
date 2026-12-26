@@ -20,11 +20,17 @@ export const SPRING_MUL = 2;
 export const FALL_MAX = 900; 
 
 
-export const ACCEL = 1100;
-export const SKID = 2200;
-export const COAST = 520;
+
+export const ACCEL = 1600;
+export const SKID = 3000;
+export const COAST = 2000;
 export const TOP_VX = 250;
-export const STEER_K = 7; 
+
+
+export const KEY_VX = 300;
+export const STEER_K = 9; 
+export const DRAG_VX = 420; 
+export const DRAG_RATE = 4200; 
 
 
 export const HEAT_MAX = 4;
@@ -353,25 +359,28 @@ export function step(s, input = {}) {
   if (input.target != null) axis = clamp((input.target - e.x) / 36, -1, 1);
   if (Math.abs(axis) > 0.05) s.duskOn = true;
   if (s.t > 3) s.duskOn = true;
-  const top = TOP_VX * (1 + 0.08 * e.heat);
+  const top = KEY_VX * (1 + 0.08 * e.heat);
   if (input.target != null) {
     
     
     
     
-    const want = clamp((input.target - e.x) * STEER_K, -top, top);
+    const want = clamp((input.target - e.x) * STEER_K, -DRAG_VX, DRAG_VX);
     const dv = want - e.vx;
-    const rate = SKID * dt;
+    const rate = DRAG_RATE * dt;
     e.vx += Math.abs(dv) <= rate ? dv : Math.sign(dv) * rate;
   } else if (Math.abs(axis) > 0.05) {
     const reversing = Math.sign(axis) !== Math.sign(e.vx) && Math.abs(e.vx) > 20;
-    e.vx += axis * (reversing ? SKID : ACCEL) * dt;
+    const push = axis * (reversing ? SKID : ACCEL) * dt;
+    
+    if (reversing || Math.abs(e.vx) < top) e.vx = clamp(e.vx + push, -top, top);
   } else {
     const dec = COAST * dt;
     e.vx = Math.abs(e.vx) <= dec ? 0 : e.vx - Math.sign(e.vx) * dec;
   }
-  e.vx = clamp(e.vx, -top * 1.4, top * 1.4);
-  if (Math.abs(e.vx) > top) e.vx -= Math.sign(e.vx) * Math.min(Math.abs(e.vx) - top, 600 * dt);
+  const most = input.target != null ? DRAG_VX : top;
+  e.vx = clamp(e.vx, -most * 1.4, most * 1.4);
+  if (Math.abs(e.vx) > most) e.vx -= Math.sign(e.vx) * Math.min(Math.abs(e.vx) - most, 600 * dt);
 
   
   if (input.flare && s.flare >= 1) {

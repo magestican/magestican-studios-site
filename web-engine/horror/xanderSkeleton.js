@@ -256,11 +256,51 @@ export function solveBody(S, P, o = {}) {
 }
 
 
+export function turnBody(S, yaw) {
+  const q = about(yaw);
+  for (let i = 0; i < S.place.length; i += 1) { S.place[i] = qrot(q, S.place[i]); S.turn[i] = qmul(q, S.turn[i]); }
+}
+
+
 export const carriedBy = (S, bone, v) => add(S.place[bone], qrot(S.turn[bone], sub(v, S.base[bone])));
 
 export function palmOf(S, i) {
   const w = S.J.wrist[i]; const d = unit(sub(w, S.J.elbow[i]));
   return carriedBy(S, BONE.hand0 + i, add(w, mul(d, 0.055)));
+}
+
+
+
+
+export function palmTo(S, i, to, elbowTo = null) {
+  const B = BONE; const up = B.upperArm0 + i; const fore = B.foreArm0 + i; const hand = B.hand0 + i;
+  const from = S.place[up]; const elbow = S.place[fore]; const palm = palmOf(S, i);
+  const a = len(sub(elbow, from)); const b = len(sub(palm, elbow));
+  const way = sub(to, from); const L = Math.max(Math.abs(a - b) * 1.001, Math.min(len(way), (a + b) * 0.998)); const dir = unit(way);
+  const was = sub(elbow, from); const side = elbowTo || was; const out = unit(sub(side, mul(dir, dot(side, dir))));
+  const k = (a * a - b * b + L * L) / (2 * L);
+  const bend = add(from, add(mul(dir, k), mul(out, Math.sqrt(Math.max(0, a * a - k * k)))));
+  const end = add(from, mul(dir, L));
+  const qUp = between(was, sub(bend, from)); const qFore = between(sub(palm, elbow), sub(end, bend));
+  const wrist = sub(S.place[hand], elbow);
+  S.turn[up] = qmul(qUp, S.turn[up]); S.turn[fore] = qmul(qFore, S.turn[fore]); S.turn[hand] = qmul(qFore, S.turn[hand]);
+  S.place[fore] = bend; S.place[hand] = add(bend, qrot(qFore, wrist));
+}
+
+
+
+
+
+export function layPalm(S, i, to, elbowTo, { down, fingers, k = 1 }) {
+  const fore = BONE.foreArm0 + i; const hand = BONE.hand0 + i;
+  const along = sub(S.J.wrist[i], S.J.elbow[i]);   
+  const laid = qmul(fromAxes(fingers, down), inv(fromAxes(along, X)));
+  let ask = to;
+  for (let n = 0; n < 5; n += 1) {
+    palmTo(S, i, ask, elbowTo);
+    S.turn[hand] = qmix(qmul(S.turn[fore], S.handTurn[i]), laid, k);
+    ask = add(ask, sub(to, palmOf(S, i)));
+  }
 }
 export const wristOf = (S, i) => carriedBy(S, BONE.foreArm0 + i, S.J.wrist[i]);
 

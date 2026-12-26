@@ -5,17 +5,21 @@
 
 
 import * as THREE from 'three';
-import { bindSkeleton, jointsOf, anklesOf, solveBody, drawBody, gripBody, palmOf, carriedBy, BONE } from '../../../../web-engine/horror/xanderSkeleton.js';
-import { emptyPose, layLeftArm, openClip, sampleShot, sampleClip } from '../../../../web-engine/horror/xanderPose.js';
+import { bindSkeleton, jointsOf, anklesOf, solveBody, drawBody, gripBody, palmOf, carriedBy, turnBody, BONE } from '../../../../web-engine/horror/xanderSkeleton.js';
+import { emptyPose, layLeftArm, mirrorPose, openClip, sampleShot, sampleClip } from '../../../../web-engine/horror/xanderPose.js';
 import { createMover } from '../../../../web-engine/horror/xanderMover.js';
 import { MOVES, HELD, STRUCK, REST } from '../../../../web-engine/horror/anim/xanderMoves.js';
 import { FILM_CLIPS } from '../../../../web-engine/horror/anim/xanderFilm.js';
 import { humanise, XANDER_SPANS } from '../../../../web-engine/horror/xanderRig.js';
 import { solve } from '../../../../web-engine/ps1/animeRig.mjs';
+import { createClimb } from '../../../../web-engine/horror/ladderClimb.js';
+import { createHatchOut } from '../../../../web-engine/horror/hatchOut.js';
 import { standPose } from '../../../../web-engine/horror/gait.js';
 
 
 export const LIVE_CLIPS = Object.freeze(new Set(['idle', 'walk', 'walkaim', 'sprint', 'shuffle', 'stepoff', 'aim', 'fire', 'hurtidle']));
+
+export const BRACES_FROM = Object.freeze(new Set(['idle', 'hurtidle', 'talk', 'fidget']));
 export const FADE = 0.14;
 
 export const FILM_FADE = 0.34;
@@ -25,7 +29,7 @@ export const RISE_FADE = 0.3;
 export const bindPose = () => ({ ...standPose(0), twist: 0 });
 
 
-export const GRIP = Object.freeze({ slack: 0.55, held: 1 });
+export const GRIP = Object.freeze({ open: 0.25, slack: 0.55, held: 1 });
 
 
 const TOOL_HAND = 1;
@@ -80,9 +84,22 @@ export function createLiveBody(bake, headMid) {
   const film = Object.fromEntries(Object.entries(FILM_CLIPS).map(([k, v]) => [k, openClip(v)])); const acted = emptyPose(); let left = null;
 
   const opened = (set) => Object.fromEntries(Object.entries(set).map(([k, v]) => [k, openClip(v)]));
-  const held = opened(HELD); const struck = opened(STRUCK);
+  const held = opened(HELD); const struck = opened(STRUCK); const climb = createClimb(S, held.ladder); const climbOut = createHatchOut(S, struck.hatch);
   
-  const fight = (phase, name = 'off') => { solveBody(S, sampleClip(held[name], phase, acted)); gripBody(S, GRIP.held); };
+
+
+  const fight = (phase, name = 'off', turn = 0) => {
+    
+    if (name === 'braceL' || name === 'braceR') {
+      const P = sampleClip(held.brace, phase, acted);
+      solveBody(S, name === 'braceL' ? P : mirrorPose(P)); gripBody(S, GRIP.open); turnBody(S, turn); return;
+    }
+    
+    if (name === 'fall' || name === 'land') { solveBody(S, sampleShot(struck[name], phase, acted)); gripBody(S, GRIP.open); return; }
+    if (name === 'ladder') { gripBody(S, climb(phase)); return; }
+    if (name === 'hatchL' || name === 'hatchR') { gripBody(S, climbOut(phase, name === 'hatchL' ? 1 : -1)); return; }
+    solveBody(S, sampleClip(held[name], phase, acted)); gripBody(S, GRIP.held);
+  };
   
   const hit = (seconds, name) => { solveBody(S, sampleShot(struck[name], seconds, acted)); gripBody(S, GRIP.held); };
   
@@ -93,7 +110,8 @@ export function createLiveBody(bake, headMid) {
     const palms = [palmOf(S, 0), palmOf(S, 1)];
     return {
       hand: palms[TOOL_HAND], palms, aim: 0, events: [], down: [true, true],
-      feet: [0, 1].map((i) => { const a = S.place[BONE.foot0 + i]; return [a[0], a[1], Math.max(0, a[2] - J.ankle[i][2])]; }),
+      
+      feet: [0, 1].map((i) => { const a = S.place[BONE.foot0 + i]; const h = a[2] - J.ankle[i][2]; return [a[0], a[1], h < -0.03 ? -h : Math.max(0, h)]; }),
     };
   };
   
@@ -164,7 +182,8 @@ export function createLiveBody(bake, headMid) {
 
 
 
-    hold(dt, phase, name = 'off') { change(`hold ${name}`); fight(phase, name); return owned(dt); },
+    
+    hold(dt, phase, name = 'off', turn = 0) { change(`hold ${name}`, name.startsWith('hatch') || name === 'land' ? 0 : FADE); fight(phase, name, turn); return owned(dt); },
     
     strike(dt, seconds, name = 'kick') { change(`strike ${name}`); hit(seconds, name); return owned(dt); },
     

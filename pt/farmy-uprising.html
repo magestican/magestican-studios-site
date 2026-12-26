@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hoofrise - jogo de estratégia grátis no navegador | Magestican Studios</title>
-  <meta name="description" content="Os animais se organizaram e querem acabar com as fazendas. Um jogo de estratégia grátis de dez minutos no navegador: segure território para pontuar e dispute a água.">
+  <meta name="description" content="Os bichos acordaram e querem o fim das fazendas. Tome os pastos, brigue pelo açude e cuidado com o elefante. Estratégia grátis de dez minutos no navegador.">
   <link rel="icon" href="/favicon.svg">
   <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="https://magesticanstudios.com/pt/farmy-uprising.html">
@@ -36,7 +36,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Hoofrise - jogo de estratégia grátis para navegador, dez minutos, sem baixar">
-  <meta property="og:description" content="Os animais despertaram e querem acabar com as fazendas. Dez minutos, um mapa dividido em setores e uma pontuação medida nos segundos em que você os segura.">
+  <meta property="og:description" content="Os bichos acordaram e querem o fim das fazendas. Tome os pastos, brigue pelo açude e cuidado com o elefante. Estratégia grátis de dez minutos no navegador.">
   <meta property="og:url" content="https://magesticanstudios.com/pt/farmy-uprising.html">
   <meta property="og:image" content="https://magesticanstudios.com/assets/og/farmy-uprising.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -46,7 +46,7 @@
   <meta property="og:site_name" content="Magestican Studios">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Hoofrise - estratégia grátis no navegador">
-  <meta name="twitter:description" content="Dois lados que não jogam nada parecido, um rio que vale o dobro e dez minutos para segurar mais dele do que o outro lado.">
+  <meta name="twitter:description" content="Os bichos acordaram e querem o fim das fazendas. Tome os pastos, brigue pelo açude e cuidado com o elefante. Estratégia grátis de dez minutos no navegador.">
   <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/farmy-uprising.jpg">
   <meta name="twitter:image:alt" content="Captura de tela do jogo Hoofrise">
   <script type="application/ld+json">
@@ -55,7 +55,7 @@
   "@type": "VideoGame",
   "name": "Hoofrise",
   "url": "https://magesticanstudios.com/play/farmy-uprising/",
-  "description": "Um jogo de estratégia em tempo real grátis, de dez minutos, no navegador. A Mãe Natureza deu consciência aos animais e eles estão se organizando; o Yield Group chama isso de emergência pecuária e está recuperando o seu rebanho. O mapa é dividido em setores e cada segundo em que você segura um deles te rende pontos, então o jogo é pontuado em segundos de território, e não em abates. Os dois lados são estruturalmente diferentes: o Waking Herd conquista território quase na hora e o perde com a mesma rapidez, enquanto o Yield Group conquista devagar e nunca devolve. Os dois querem a água, por motivos opostos. Roda no celular, no computador ou com controle, sem baixar e sem conta.",
+  "description": "Um jogo de estratégia em tempo real de dez minutos. Os bichos acordaram e querem o fim das fazendas, e vence quem segurar mais terreno por mais tempo. Jogue contra o computador, ou contra um amigo com um código de sala.",
   "image": "https://magesticanstudios.com/assets/covers/farmy-uprising-16x9.webp",
   "publisher": {
     "@type": "Organization",
@@ -72,12 +72,13 @@
     "Mobile browser"
   ],
   "playMode": [
-    "SinglePlayer"
+    "SinglePlayer",
+    "MultiPlayer"
   ],
   "numberOfPlayers": {
     "@type": "QuantitativeValue",
     "minValue": 1,
-    "maxValue": 1
+    "maxValue": 2
   },
   "operatingSystem": "Any (browser)",
   "applicationCategory": "Game",
@@ -97,6 +98,7 @@
   }
 }
   </script>
+  <link rel="stylesheet" href="/styles.css?v=f42e25ea-20261226T064522Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -129,33 +131,42 @@
       <img class="cover-master" src="/assets/covers/farmy-uprising-16x9.webp" width="1920" height="1080" srcset="/assets/covers/farmy-uprising-960.webp 960w, /assets/covers/farmy-uprising-16x9.webp 1920w" sizes="(max-width: 800px) 92vw, (max-width: 1120px) calc(100vw - 64px), 1056px" fetchpriority="high" decoding="async" style="object-position: 50% 50%"
            alt="Hoofrise visto de cima: um grande rebanho de animais reunido em um campo de batalha verde, com construções da fazenda na borda direita e a barra de comandos embaixo">
     </figure>
-    <p class="lede">A Mãe Natureza despertou os animais. Eles querem acabar com as fazendas, e têm dez minutos.</p>
+    <p class="lede">A Mãe Natureza acordou os bichos, e eles já deram uma boa olhada nas cercas. Querem o fim das fazendas. Você tem dez minutos.</p>
     <p class="your-line" data-page="farmy-uprising" hidden></p>
 
     <p><a class="cta" href="/play/farmy-uprising/?lang=pt">Jogue no seu navegador &rarr;</a></p>
 
+    <ul class="cover-shots" tabindex="0" aria-label="Capturas de tela de Hoofrise">
+      <li class="shot-land"><img src="/assets/shots/farmy-uprising/0.webp" width="1920" height="1080" srcset="/assets/shots/farmy-uprising/0-960.webp 960w, /assets/shots/farmy-uprising/0.webp 1920w" sizes="(max-width: 683px) 82vw, 560px" loading="lazy" decoding="async"
+           alt="Hoofrise: uma multidão de galinhas tomando o pátio de uma fazenda com um silo e um trator vermelho, e porcos esperando à esquerda"></li>
+      <li class="shot-land"><img src="/assets/shots/farmy-uprising/1.webp" width="1920" height="1080" srcset="/assets/shots/farmy-uprising/1-960.webp 960w, /assets/shots/farmy-uprising/1.webp 1920w" sizes="(max-width: 683px) 82vw, 560px" loading="lazy" decoding="async"
+           alt="Hoofrise: patos nadando no açude em volta de um juncal, com galinhas nas duas margens"></li>
+    </ul>
 
-    <h2>Você não é pontuado por abates</h2>
-    <p>O mapa é dividido em setores. Cada segundo em que você segura um deles te rende pontos, e depois de dez minutos vence quem acumulou mais. Essa única regra decide todo o resto: conquistar território cedo vale mais do que conquistar tarde, ficar parado é uma derrota lenta, e não uma posição segura, e um pasto que alguém toma de você continua te custando pelo resto da partida.</p>
-    <p>Um exército que passa dez minutos lutando e nunca fica em cima de nada perde, e deve perder.</p>
+    <p>De todos os bichos, quem sai na frente são as galinhas. “Estamos acordadas”, elas dizem. “Todas nós. Sim.” Aí seis delas correm até um pasto, param em cima dele, e pronto, é seu.</p>
+    <p>Os fazendeiros têm outro nome para isso. “Iniciando recuperação do rebanho, câmbio”, diz uma voz no rádio, e lá vem o trator.</p>
 
-    <h2>Dois lados que não jogam nada parecido</h2>
-    <p>O <strong>Waking Herd</strong> não é um exército, é uma conversa que decidiu alguma coisa. Os animais vêm em bandos, e não um a um, são baratos e rápidos, e conquistam território quase na hora - mas o território que abandonam começa a silenciar quinze segundos depois e volta a ficar neutro em menos de um minuto. O Herd é recompensado pelo ritmo. Toma tudo, não segura nada e vence mesmo assim por estar em mais lugares do que você.</p>
-    <p>O <strong>Yield Group</strong> não é um vilão, é uma empresa com um dever de cuidado. Declarou uma emergência de bem-estar animal e está recuperando os animais fugidos, com tratores, carroças de apreensão, aviões de pulverização e quilômetros de cerca elétrica. Conquista território devagar, e depois aquele território está decidido - ninguém o toma de volta sem empenhar um exército. O Yield é recompensado pela paciência.</p>
+    <h2>É só ficar em cima</h2>
+    <p>Ninguém está contando quem ganha as brigas. Cada segundo que um pasto é seu, ele paga, e quando os dez minutos acabam vence quem recebeu mais. Dá para perseguir um quadriciclo pelo mapa inteiro, alcançar, se sentir o máximo e perder.</p>
+    <p>Jogue com os bichos e você toma um campo em segundos. Também vai perder esse campo, porque eles saem correndo para o próximo e um campo esquece deles depressa. Jogue com os fazendeiros e tudo é mais lento, mas o campo continua deles até alguém ir lá brigar por ele, e pode ter uma cerca elétrica em volta. Experimente os dois. São outros dez minutos.</p>
 
-    <h2>A água é a verdadeira disputa</h2>
-    <p>Setores de água valem o dobro, e os dois lados os querem por motivos opostos. O Yield coloca uma estação de bombeamento numa represa, o que rende bem e envenena tudo rio abaixo. O Herd coloca um juncal na mesma represa, o que a limpa e atrai patos, e patos são mãos de graça. O prédio que mais pontua de cada lado precisa da água no estado que o outro lado está tentando impedir, então uma bacia não é conquistada uma vez só - ela é disputada durante a partida inteira.</p>
+    <h2>Quem aparece</h2>
+    <p>As raposas são insuportáveis. “Eles são mais lentos do que pensam”, diz uma delas sobre os fazendeiros. “Isso vai ser constrangedor para eles.”</p>
+    <p>Os leões não foram convidados, e fazem questão de dizer. E, se você aguentar tempo suficiente, tem um elefante. “Não estou bravo com você”, ele diz para quem estiver na frente. “Eu simplesmente vou passar por onde você está.”</p>
 
-    <h2>Dois botões e um polegar</h2>
-    <p>A coleta acontece sozinha. Novos combatentes vão para a frente de batalha sozinhos. O que sobra é <strong>ATTACK</strong> e <strong>CAPTURE</strong>: um toque cada, que manda as suas unidades para o alvo mais próximo que vale a pena tomar a partir de onde já está o grosso do seu exército - e os dois desenham o território que escolheram, então você sabe o que o botão está pensando.</p>
-    <p>Tudo o que se alcança com o polegar se alcança com o mouse e com o controle. É o mesmo jogo de três jeitos, e não uma versão de celular e uma de verdade.</p>
+    <h2>No fim, é sempre a água</h2>
+    <p>Água paga em dobro, então os dois lados querem o açude. Os fazendeiros instalam uma bomba e a água estraga. Os bichos plantam juncos, a água clareia e começam a chegar patos sem ninguém ter chamado. Aí os fazendeiros voltam com outra bomba. “Fora da nossa água”, dizem os patos.</p>
+    <p>No final você vai ter opiniões fortes sobre esse açude.</p>
 
-    <h2>Sem conta, sem instalar, sem servidor</h2>
-    <p>Abra a página e escolha um lado. Não há cadastro, nada para baixar, e a partida inteira roda no seu navegador. Funciona no celular e num notebook do trabalho que bloqueia todo o resto.</p>
+    <h2>Antes de abrir a porteira</h2>
+    <p>São dois botões grandes, ATTACK (atacar) e CAPTURE (capturar). Aperte um e os seus bichos, ou os seus fazendeiros, vão até a coisa mais próxima que valha a pena, então você não precisa aprender nada antes. Dá para jogar no celular, no computador ou no controle, e se chamarem você no meio, a partida espera.</p>
+    <p>O computador fica com o outro lado, e você pode pedir para ele pegar leve. Ou mande o código da sala para um amigo e cada um fica com um lado. São dois por partida, e quem mais aparecer pode assistir. Hoofrise é grátis e só está em inglês.</p>
+    <p>Comece pelos bichos. “Andei contando eles para você”, diz a raposa.</p>
 
     <p><a class="cta" href="/play/farmy-uprising/?lang=pt">Jogue Hoofrise &rarr;</a></p>
-
-    <p>Se você prefere estar do outro lado de uma fazenda à noite, <a href="/pt/farmy-evil-hills.html">Evil Hills</a> é o survival horror deste estúdio - os mesmos animais, bem menos negociação.</p>
+    
+    <p class="more-like-this">Mais assim: <a href="/pt/2-player-games-online.html">Jogos online para 2 jogadores</a> &middot; <a href="/pt/multiplayer-browser-games.html">Jogos multijogador no navegador</a></p>
+    
     
     <div class="play-bar" data-page="farmy-uprising">
       <a class="cta cta-primary" href="/play/farmy-uprising/?lang=pt">Jogar agora</a>
@@ -178,7 +189,7 @@
     <nav class="mg-network" aria-label="Sites da Magestican Studios"><a href="/sites.html">Todos os nossos sites</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/assets/site.js?v=f42e25ea-20261226T064522Z"></script>
   <script>
     
     
@@ -190,8 +201,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/assets/landing.js?v=f42e25ea-20261226T064522Z"></script>
   <p class="lang-note">Esta página está em português. Os jogos em si estão em inglês; xadrez, damas e ludo quase não têm texto.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=f42e25ea-20261226T064522Z"></script>
 </body>
 </html>

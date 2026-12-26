@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hoofrise - game chiến thuật online miễn phí | Magestican Studios</title>
-  <meta name="description" content="Các con vật đã tổ chức lại và muốn xóa sổ nông trại. Game chiến thuật mười phút, miễn phí, trên trình duyệt: giữ đất ghi điểm, tranh giành nguồn nước.">
+  <meta name="description" content="Bầy thú đã thức dậy và muốn dẹp hết nông trại. Chiếm đồng cỏ, giành cái đập nước, và coi chừng con voi. Game chiến thuật mười phút, miễn phí.">
   <link rel="icon" href="/favicon.svg">
   <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="https://magesticanstudios.com/vi/farmy-uprising.html">
@@ -36,7 +36,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="vi_VN">
   <meta property="og:title" content="Hoofrise - game chiến thuật online miễn phí, mười phút, không cần tải xuống">
-  <meta property="og:description" content="Các con vật đã tỉnh giấc và chúng muốn xóa sổ các nông trại. Mười phút, một bản đồ chia thành nhiều khu vực, và điểm số được tính bằng số giây bạn giữ được các khu vực đó.">
+  <meta property="og:description" content="Bầy thú đã thức dậy và muốn dẹp hết nông trại. Chiếm đồng cỏ, giành cái đập nước, và coi chừng con voi. Game chiến thuật mười phút, miễn phí.">
   <meta property="og:url" content="https://magesticanstudios.com/vi/farmy-uprising.html">
   <meta property="og:image" content="https://magesticanstudios.com/assets/og/farmy-uprising.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -46,7 +46,7 @@
   <meta property="og:site_name" content="Magestican Studios">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Hoofrise - chiến thuật miễn phí ngay trên trình duyệt">
-  <meta name="twitter:description" content="Hai phe chơi hoàn toàn khác nhau, một con sông đáng giá gấp đôi, và mười phút để giữ được nhiều hơn phe kia.">
+  <meta name="twitter:description" content="Bầy thú đã thức dậy và muốn dẹp hết nông trại. Chiếm đồng cỏ, giành cái đập nước, và coi chừng con voi. Game chiến thuật mười phút, miễn phí.">
   <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/farmy-uprising.jpg">
   <meta name="twitter:image:alt" content="Ảnh chụp màn hình trò chơi Hoofrise">
   <script type="application/ld+json">
@@ -55,7 +55,7 @@
   "@type": "VideoGame",
   "name": "Hoofrise",
   "url": "https://magesticanstudios.com/play/farmy-uprising/",
-  "description": "Một game chiến thuật thời gian thực mười phút, miễn phí, ngay trên trình duyệt. Mẹ Tự Nhiên đã khiến các con vật có ý thức và chúng đang tổ chức lại; Yield Group gọi đó là một tình trạng khẩn cấp về gia súc và đang thu hồi đàn vật nuôi của mình. Bản đồ được chia thành nhiều khu vực, và mỗi giây bạn giữ được một khu vực sẽ mang lại điểm cho bạn, nên game được tính điểm theo giây-đất giữ được chứ không theo số kẻ địch hạ được. Hai phe khác nhau về bản chất: Waking Herd chiếm đất gần như tức thì và cũng mất đất nhanh không kém, trong khi Yield Group chiếm đất chậm nhưng không bao giờ mất lại. Cả hai đều muốn nguồn nước, vì những lý do trái ngược nhau. Chơi được trên điện thoại, máy tính hoặc tay cầm, không cần tải xuống và không cần tài khoản.",
+  "description": "Game chiến thuật thời gian thực dài mười phút. Bầy thú đã thức dậy và muốn dẹp hết nông trại, và ai giữ được nhiều đất nhất lâu nhất thì thắng. Đấu với máy, hoặc với một người bạn bằng mã phòng.",
   "image": "https://magesticanstudios.com/assets/covers/farmy-uprising-16x9.webp",
   "publisher": {
     "@type": "Organization",
@@ -72,12 +72,13 @@
     "Mobile browser"
   ],
   "playMode": [
-    "SinglePlayer"
+    "SinglePlayer",
+    "MultiPlayer"
   ],
   "numberOfPlayers": {
     "@type": "QuantitativeValue",
     "minValue": 1,
-    "maxValue": 1
+    "maxValue": 2
   },
   "operatingSystem": "Any (browser)",
   "applicationCategory": "Game",
@@ -97,6 +98,7 @@
   }
 }
   </script>
+  <link rel="stylesheet" href="/styles.css?v=f42e25ea-20261226T064522Z">
   <script type="module">
     import { initAnalytics, trackPlayClicks } from '/web-engine/visits/visits.js';
     try {
@@ -129,33 +131,42 @@
       <img class="cover-master" src="/assets/covers/farmy-uprising-16x9.webp" width="1920" height="1080" srcset="/assets/covers/farmy-uprising-960.webp 960w, /assets/covers/farmy-uprising-16x9.webp 1920w" sizes="(max-width: 800px) 92vw, (max-width: 1120px) calc(100vw - 64px), 1056px" fetchpriority="high" decoding="async" style="object-position: 50% 50%"
            alt="Hoofrise nhìn từ trên cao: một đàn thú lớn tập trung trên chiến trường xanh, các tòa nhà nông trại ở mép phải và thanh lệnh dọc cuối màn hình">
     </figure>
-    <p class="lede">Mẹ Tự Nhiên đã đánh thức các con vật. Chúng muốn xóa sổ các nông trại, và chúng có mười phút.</p>
+    <p class="lede">Mẹ Thiên Nhiên đã đánh thức bầy thú, và chúng đã ngó qua mấy hàng rào. Chúng muốn dẹp hết nông trại. Bạn có mười phút.</p>
     <p class="your-line" data-page="farmy-uprising" hidden></p>
 
     <p><a class="cta" href="/play/farmy-uprising/?lang=vi">Chơi ngay trên trình duyệt &rarr;</a></p>
 
+    <ul class="cover-shots" tabindex="0" aria-label="Ảnh chụp màn hình Hoofrise">
+      <li class="shot-land"><img src="/assets/shots/farmy-uprising/0.webp" width="1920" height="1080" srcset="/assets/shots/farmy-uprising/0-960.webp 960w, /assets/shots/farmy-uprising/0.webp 1920w" sizes="(max-width: 683px) 82vw, 560px" loading="lazy" decoding="async"
+           alt="Hoofrise: một đàn gà tràn vào sân nông trại có tháp ủ và chiếc máy kéo đỏ, bầy heo đợi ở bên trái"></li>
+      <li class="shot-land"><img src="/assets/shots/farmy-uprising/1.webp" width="1920" height="1080" srcset="/assets/shots/farmy-uprising/1-960.webp 960w, /assets/shots/farmy-uprising/1.webp 1920w" sizes="(max-width: 683px) 82vw, 560px" loading="lazy" decoding="async"
+           alt="Hoofrise: vịt bơi trên đập nước quanh bụi sậy, gà đứng ở cả hai bờ"></li>
+    </ul>
 
-    <h2>Bạn không được tính điểm theo số kẻ địch hạ được</h2>
-    <p>Bản đồ được chia thành nhiều khu vực. Mỗi giây bạn giữ được một khu vực, nó sẽ mang lại điểm cho bạn, và sau mười phút ai tích lũy được nhiều điểm nhất sẽ thắng. Chỉ một luật đó quyết định mọi thứ khác: chiếm đất sớm có giá trị hơn chiếm đất muộn, đứng yên là một sự thua chậm chứ không phải an toàn, và một cánh đồng bị ai đó chiếm mất sẽ tiếp tục khiến bạn mất điểm trong suốt phần còn lại của trận đấu.</p>
-    <p>Một đội quân dành cả mười phút để chiến đấu mà không bao giờ đứng trên bất cứ khu vực nào sẽ thua, và điều đó là hợp lý.</p>
+    <p>Trong cả bầy thú, gà đi trước. “Bọn tôi thức rồi,” chúng nói. “Cả bọn. Ừ.” Rồi sáu con chạy tới một đồng cỏ, đứng lên đó, và giờ nó là của bạn.</p>
+    <p>Phía nông dân gọi chuyện này bằng tên khác. “Bắt đầu thu hồi gia súc, hết,” một giọng nói vang lên trong bộ đàm, và máy kéo tới.</p>
 
-    <h2>Hai phe chơi hoàn toàn khác nhau</h2>
-    <p><strong>Waking Herd</strong> không phải một đội quân, đó là một cuộc trò chuyện đã đi đến quyết định. Các con vật xuất hiện theo bầy đàn thay vì từng cá thể, chúng rẻ và nhanh, và chúng chiếm đất gần như tức thì - nhưng vùng đất chúng rời đi sẽ bắt đầu lắng xuống sau mười lăm giây và trở lại trung tính trong vòng một phút. Herd được thưởng vì tốc độ. Nó chiếm mọi thứ, không giữ được gì, nhưng vẫn thắng bằng cách hiện diện ở nhiều nơi hơn đối thủ.</p>
-    <p><strong>Yield Group</strong> không phải kẻ xấu, đó là một công ty có trách nhiệm chăm sóc. Họ đã tuyên bố tình trạng khẩn cấp về phúc lợi động vật và đang thu hồi đàn vật nuôi đã sổng chuồng, với máy kéo, xe chở vật nuôi, máy phun thuốc và hàng km hàng rào điện. Họ chiếm đất chậm nhưng khi đã chiếm xong thì coi như xong hẳn - không ai lấy lại được nếu không huy động cả một đội quân. Yield được thưởng vì sự kiên nhẫn.</p>
+    <h2>Cứ đứng lên đó</h2>
+    <p>Chẳng ai đếm xem ai đánh thắng. Mỗi giây đồng cỏ còn là của bạn, nó trả công cho bạn, và khi hết mười phút, ai được trả nhiều nhất thì thắng. Bạn có thể đuổi một chiếc xe địa hình khắp bản đồ, bắt được nó, thấy mình thật oách, rồi thua.</p>
+    <p>Chơi phe thú thì vài giây là chiếm được một cánh đồng. Mất cũng nhanh, vì chúng đã chạy sang cánh đồng kế tiếp, mà cánh đồng thì mau quên chúng lắm. Chơi phe nông dân thì cái gì cũng chậm hơn, nhưng cánh đồng vẫn là của họ cho tới khi có kẻ đến giành, và có khi quanh đó còn có hàng rào điện. Thử cả hai đi. Mười phút khác hẳn nhau đấy.</p>
 
-    <h2>Nước mới chính là điểm tranh chấp thật sự</h2>
-    <p>Các khu vực có nước đáng giá gấp đôi, và cả hai phe đều muốn chiếm chúng vì những lý do trái ngược nhau. Yield đặt một trạm bơm trên một con đập, mang lại điểm cao nhưng gây ô nhiễm vùng hạ lưu. Herd đặt một bãi sậy trên cùng con đập đó, giúp làm sạch nước và thu hút vịt, mà vịt là những bàn tay làm việc miễn phí. Công trình ghi điểm lớn nhất của mỗi phe đều cần nguồn nước ở trạng thái mà phe kia đang cố ngăn cản, nên một lưu vực sông không chỉ được chiếm một lần - nó bị tranh giành suốt toàn bộ trận đấu.</p>
+    <h2>Những ai sẽ tới</h2>
+    <p>Lũ cáo thì không chịu nổi. “Họ chậm hơn họ tưởng,” một con nói về mấy ông nông dân. “Vụ này họ xấu hổ phải biết.”</p>
+    <p>Sư tử không được mời, và chúng sẽ nói thẳng với bạn như vậy. Còn nếu bạn trụ được đủ lâu thì có voi. “Ta không giận gì ngươi,” nó nói với kẻ đang đứng trước mặt. “Ta chỉ đi ngang qua chỗ ngươi đang đứng thôi.”</p>
 
-    <h2>Hai nút bấm và một ngón tay cái</h2>
-    <p>Việc thu thập tài nguyên diễn ra tự động. Các chiến binh mới tự đi ra tiền tuyến. Những gì còn lại là <strong>TẤN CÔNG</strong> và <strong>CHIẾM ĐẤT</strong>: mỗi nút chỉ cần một cú chạm, gửi các đơn vị của bạn đến mục tiêu gần nhất đáng chiếm tính từ nơi phần lớn quân đội của bạn đang đứng - và cả hai nút đều vẽ ra vùng đất chúng đã chọn, để bạn biết được nút bấm đang "nghĩ" gì.</p>
-    <p>Mọi thứ chạm được bằng ngón tay cái đều thao tác được bằng chuột và bằng tay cầm. Đây là cùng một game theo ba cách chơi, không phải một phiên bản điện thoại và một phiên bản "thật" riêng biệt.</p>
+    <h2>Rốt cuộc lúc nào cũng vì nước</h2>
+    <p>Nước trả công gấp đôi, nên phe nào cũng muốn cái đập. Nông dân đặt máy bơm, thế là nước đục. Bầy thú trồng sậy, nước trong lại, và vịt kéo tới dù chẳng ai gọi. Rồi nông dân quay lại với một cái máy bơm khác. “Ra khỏi nước của bọn tôi,” lũ vịt nói.</p>
+    <p>Chơi xong, thế nào bạn cũng có cả đống ý kiến về cái đập đó.</p>
 
-    <h2>Không tài khoản, không cài đặt, không máy chủ</h2>
-    <p>Mở trang và chọn một phe. Không có gì cần đăng ký, không có gì cần tải xuống, và toàn bộ trận đấu chạy ngay trên trình duyệt của bạn. Game chạy được trên điện thoại và trên một laptop công ty bị khóa hầu hết mọi thứ khác.</p>
+    <h2>Trước khi mở cổng</h2>
+    <p>Có hai nút lớn, ATTACK (tấn công) và CAPTURE (chiếm). Bấm một nút là bầy thú, hoặc đám nông dân của bạn, đi tới mục tiêu đáng giá gần nhất, nên chẳng phải học gì trước. Chơi được trên điện thoại, máy tính hay bằng tay cầm, và nếu giữa chừng có ai gọi thì trận đấu sẽ đợi bạn.</p>
+    <p>Máy sẽ cầm phe bên kia, và bạn có thể bảo nó nhẹ tay. Hoặc gửi mã phòng cho một người bạn, mỗi người một phe. Mỗi trận hai người, ai tới sau thì ngồi xem. Hoofrise miễn phí, và chỉ có tiếng Anh.</p>
+    <p>Hãy bắt đầu với phe thú. “Tôi đếm sẵn cho bạn rồi đây,” con cáo nói.</p>
 
     <p><a class="cta" href="/play/farmy-uprising/?lang=vi">Chơi Hoofrise &rarr;</a></p>
-
-    <p>Nếu bạn muốn trải nghiệm mặt tối hơn của một nông trại vào ban đêm, <a href="/vi/farmy-evil-hills.html">Evil Hills</a> là game kinh dị sinh tồn của studio - cùng những con vật đó, nhưng gần như chẳng còn thương lượng gì nữa.</p>
+    
+    <p class="more-like-this">Xem thêm: <a href="/vi/2-player-games-online.html">Game 2 người chơi online</a> &middot; <a href="/vi/multiplayer-browser-games.html">Game nhiều người chơi trên trình duyệt</a></p>
+    
     
     <div class="play-bar" data-page="farmy-uprising">
       <a class="cta cta-primary" href="/play/farmy-uprising/?lang=vi">Chơi ngay</a>
@@ -178,7 +189,7 @@
     <nav class="mg-network" aria-label="Các trang của Magestican Studios"><a href="/sites.html">Tất cả các trang của chúng tôi</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://workchillout.com/">Work Chill Out</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://music.workchillout.com/">Magestican Music</a><span class="mg-network__dot" aria-hidden="true"> &middot; </span><a href="https://bryanarbelo.com/">Bryan Arbelo</a></nav>
     
   </footer>
-  <script type="module" src="/assets/site.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/assets/site.js?v=f42e25ea-20261226T064522Z"></script>
   <script>
     
     
@@ -190,8 +201,8 @@
       });
     }
   </script>
-  <script type="module" src="/assets/landing.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/assets/landing.js?v=f42e25ea-20261226T064522Z"></script>
   <p class="lang-note">Trang này bằng tiếng Việt. Bản thân các trò chơi bằng tiếng Anh; cờ vua, cờ đam và cờ cá ngựa hầu như không có chữ.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=a475ae5d-20261225T230302Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=f42e25ea-20261226T064522Z"></script>
 </body>
 </html>

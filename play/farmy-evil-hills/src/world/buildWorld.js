@@ -41,6 +41,8 @@ import { recordsShelf, firstAidCase, boltCrate, workBench } from './restKit.js';
 import { buildLook } from './look.js';
 import { holeFixture } from './holeLight.js';
 import { goodsFixture, goodsGlint, goodsLantern } from './goodsLight.js';
+import { lightRoom, lightSign } from './roomLights.js';
+import { clearSigns, hangMarks, marksFor } from './deckMarks.js';
 import { roomGoods } from '../../../../web-engine/horror/roomGoods.js';
 import { ductMouthGeometry } from './ductMouth.js';
 import { SWAYERS, hangFade, makeSwing, hangersAlong } from '../../../../web-engine/horror/sway.js';
@@ -111,7 +113,8 @@ export function buildWorld(ctx, seed) {
   const piece = ctx.isBoss ? null : layPiece(ctx.deck, seed);
   ctx.deckGroup.userData.holes = piece && piece.hole ? [piece.hole] : [];
   if (piece) ctx.dressing = clearOfPiece(ctx.dressing, piece, ctx.deck);
-  ({ strips: ctx.strips, ceilingPieces: ctx.ceilingPieces, doors: ctx.deckGroup.userData.doors } = buildDeck(ctx.deckGroup, ctx.deck, { kit: ctx.kit, dressing: ctx.dressing, holes: ctx.deckGroup.userData.holes }));
+  const built = buildDeck(ctx.deckGroup, ctx.deck, { kit: ctx.kit, dressing: ctx.dressing, holes: ctx.deckGroup.userData.holes });
+  ({ strips: ctx.strips, ceilingPieces: ctx.ceilingPieces, doors: ctx.deckGroup.userData.doors } = built);
   const extraFixtures = [];
   const finishLook = () => {
     if (ctx.look) ctx.look.dispose();
@@ -506,10 +509,13 @@ export function buildWorld(ctx, seed) {
     if (ctx.workbench) keep.push({ x: ctx.workbench.x, z: ctx.workbench.z, r: 1.0 });
     for (const q of ctx.pickups) keep.push({ x: q.x, z: q.z, r: q.keep ?? 0.9 });
     for (const room of ctx.dressing.rooms) {
+      const stood = [];
       for (const p of room.props) {
         if (keep.some((k) => Math.hypot(k.x - p.x, k.z - p.z) < k.r + (p.r || 0.3))) continue;
-        placeProp(p, ctx.deckGroup);
+        stood.push({ p, g: placeProp(p, ctx.deckGroup) });
       }
+      
+      if (room.room.kind !== 'safe') extraFixtures.push(...lightRoom(stood, ctx.kit.arch.name, ctx.mat, room.template.startsWith('hall') ? 2 : 1));
     }
   }
 
@@ -946,6 +952,18 @@ if (ctx.isBoss) {
   
   
   
+  
+  const numbers = built.signs.filter((s) => s.userData.turn);
+  clearSigns(numbers, ctx.gateMeshes.filter((m) => m.cracks).map((m) => m.gate));
+  extraFixtures.push(...numbers.map((s) => lightSign(s, ctx.kit, ctx.deckGroup)));
+  
+  if (ctx.dressing) {
+    const near = (list, r) => list.filter((q) => q && Number.isFinite(q.x) && Number.isFinite(q.z)).map((q) => ({ x: q.x, z: q.z, r }));
+    const keep = [...near(ctx.gateMeshes.map((m) => m.gate), 1.1), ...near(ctx.airDrift ? ctx.airDrift.vents : [], 0.5), ...near(hazardList(ctx), 0.7),
+      ...near(piece ? [piece, piece.hole] : [], 2.4)];
+    ctx.deckMarks = marksFor(ctx.deck, ctx.dressing, seed, keep);
+    extraFixtures.push(...hangMarks(ctx.deckMarks, ctx.kit, ctx.mat, ctx.deckGroup));
+  }
   
   
   for (const gm of ctx.gateMeshes) extraFixtures.push(holeFixture(gm.gate, ctx.kit.arch.lights.kind));   

@@ -161,7 +161,7 @@ import { CCOL, CHICKEN_H, HALL_H, HALL_W, HCOL, LIFT_FLOORS, PCOL, WCOL, XANDER_
 
 import { mountSoundToggle, readMuted, syncSoundToggles, writeMuted } from '../../shared/ui/muteButton.js';
 import { partsToGeometry } from './render/geometry.js';
-import { createLiveBody, LIVE_CLIPS } from './player/liveBody.js';
+import { BRACES_FROM, createLiveBody, LIVE_CLIPS } from './player/liveBody.js';
 import { KICK, shakeOff, blowPhase, onItsWay } from './player/shakeOff.js';
 import { makeIntroActing, RISE_ENDS } from './render/introActing.js';
 import { makePortrait, xanderFaceSheet, xanderHeadGeometry } from './player/face.js';
@@ -203,6 +203,7 @@ import { rockSfx } from './audio/rockSfx.js';
 import { stepSfx } from './audio/stepSfx.js';
 import { weaponSfx } from './audio/weaponSfx.js';
 import { introMusic } from './audio/introMusic.js';
+import { fallen } from './render/introGround.js';
 import { makeIntroStage, INTRO_SET, INTRO_EARTH, INTRO_FALL, INTRO_SUN } from './render/introStage.js';
 import { makeIntroPlaces, plates } from './render/introPlaces.js';
 import { makeIntroHens } from './render/introHens.js';
@@ -234,7 +235,7 @@ import { stepBeats } from './world/beatsRuntime.js';
 import { glowOf, lightHole, stepHoleLights } from './world/holeLight.js';
 import { stepGoodsLights } from './world/goodsLight.js';
 import { holeIsStaged, sceneRunning, stepEncounters, waitsForTheScreen } from './world/encountersRuntime.js';
-import { pieceAim, pieceBelow, pieceBody, pieceSave, pieceShot, rideGoesOn, rideIsQuiet, setPlayed, shootPiece, stepPiece } from './world/setPiecesRuntime.js';
+import { pieceAim, pieceBelow, pieceBody, pieceInView, pieceSave, pieceShot, rideGoesOn, rideIsQuiet, setPlayed, shootPiece, stepPiece } from './world/setPiecesRuntime.js';
 import { dreadNow, stageWaits, heardPlace, showDread, stepSuspense, wallsWait } from './world/suspenseRuntime.js';
 
 
@@ -3138,10 +3139,10 @@ export async function boot(canvas, hud) {
     } else if (e.kind === 'act') {
       if (e.act === 'walk') introActs.walking = 0;
       else if (e.act === 'board') { introActs.walking = -1; xRig.visible = false; }
-      else if (e.act === 'ignite') introActs.ignite = 0;
+      else if (e.act === 'ignite') { introActs.ignite = 0; introActs.shake = 0.3; }
       else if (e.act === 'shake') introActs.shake = 1;
       else if (e.act === 'impact') {
-        introActs.impact = 0.4;
+        introActs.shake = 1.4;   
         introSfx.cut();   
       }
     } else if (e.kind === 'shotStart') {
@@ -3178,7 +3179,7 @@ export async function boot(canvas, hud) {
     introMusic.begin();
     introSfx.begin();
     introActs = {
-      walking: -1, ignite: -1, shake: 0, impact: 0, walkDist: 0,
+      walking: -1, ignite: -1, shake: 0, walkDist: 0,
     };
     const built = buildIntroStage();
     introStage = built.stage;
@@ -3217,7 +3218,8 @@ export async function boot(canvas, hud) {
     
     introHens = makeIntroHens(scene, () => chickenRig(chickenParts, (n) => CCOL[n] ?? 0xb9b07a, CHICKEN_H, creatureMats.chicken || mat), o);
     introActing = makeIntroActing({ him, xander, moon: introRefs.moon, mat });
-    introShadow = makeIntroShadow(introStage, [xRig, introActing.put, ...introHens.roots], [xander]);
+    
+    introShadow = makeIntroShadow(introStage, [xRig, introActing.put, ...introHens.roots, introRefs.fall.ship], [xander]);
     introAt = null;
     window.addEventListener('keydown', introSkipPress);
     window.addEventListener('pointerdown', introTap);
@@ -3447,7 +3449,7 @@ export async function boot(canvas, hud) {
     const cam = introCam(intro);
     let ex = o.x + cam.eye[0]; let ey = cam.eye[1]; let ez = o.z + cam.eye[2];
     const lx = o.x + cam.look[0]; const ly = cam.look[1]; const lz = o.z + cam.look[2];
-    if (introActs.shake > 0) {
+    if (introActs.shake > 0 && !(calm || access.reducedMotion)) {   
       introActs.shake = Math.max(0, introActs.shake - dt * 0.5);
       const sh = introActs.shake * 0.25;
       ex += (Math.random() * 2 - 1) * sh; ey += (Math.random() * 2 - 1) * sh; ez += (Math.random() * 2 - 1) * sh;
@@ -3459,23 +3461,18 @@ export async function boot(canvas, hud) {
     if (introRefs.earth && INTRO_EARTH[shotId]) introRefs.earth.position.fromArray(INTRO_EARTH[shotId]);
     for (const m of introRefs.landed) m.visible = shotId === 'wreck';
     introRefs.fall.ship.visible = shotId === 'crash';
-    if (shotId !== 'crash') for (const q of introRefs.fall.puffs) q.visible = false;
+    if (shotId !== 'crash') { for (const q of introRefs.fall.puffs) q.visible = false; introRefs.fall.dirt.group.visible = false; }
+    if (shotId !== 'ship') introRefs.sheet.group.visible = false;
     introRefs.stars.position.set(o.x, 0, o.z);
     for (const s of introRefs.stars.children) s.visible = shotId === 'transit' || (!INTRO_PLACE[shotId] && !s.userData.low);
     introPlaces.show(INTRO_PLACE[shotId] || 'moon', shotId);
     if (shotId === 'crash') {
-      const F = INTRO_FALL; const { ship, burn, puffs } = introRefs.fall;
-      const spot = (sec, out) => {
-        const u = Math.min(1, Math.max(0, sec / F.time)); const k = 0.45 * u + 0.55 * u * u;
-        for (let a = 0; a < 3; a += 1) out[a] = F.from[a] + (F.to[a] - F.from[a]) * k;
-        return out;
-      };
-      const at = spot(intro.tShot, [0, 0, 0]);
+      const F = INTRO_FALL; const { ship, burn, puffs, dirt } = introRefs.fall;
+      const at = fallen(intro.tShot, F);
       ship.position.fromArray(at);
       _fallDir.set(F.to[0] - F.from[0], F.to[1] - F.from[1], F.to[2] - F.from[2]).normalize();
       ship.quaternion.setFromUnitVectors(_fallUp, _fallDir);
-      ship.rotateY(intro.tShot * 1.4);   
-      ship.visible = intro.tShot < F.time;
+      ship.rotateY(Math.min(intro.tShot, F.time) * 1.4);   
       burn.flicker();
       
       const p = [0, 0, 0];
@@ -3483,12 +3480,15 @@ export async function boot(canvas, hud) {
         const age = (intro.tShot + i * 0.11) % 1.76; const born = intro.tShot - age;
         q.visible = born > 0;
         if (!q.visible) return;
-        spot(born, p);
+        fallen(born, F, p);
         q.position.set(p[0] - _fallDir.x * 3, p[1] - _fallDir.y * 3 + age * 0.5, p[2] - _fallDir.z * 3);
         q.scale.setScalar(0.6 + age * 1.5); q.material.opacity = 0.75 * (1 - age / 1.76);
         q.quaternion.copy(camera.quaternion);
       });
-      camera.lookAt(o.x + at[0] * 0.92, Math.max(1.6, at[1] * 0.9), o.z + at[2]);
+      
+      camera.lookAt(o.x + (at[0] + _fallDir.x * 3.4) * 0.95, Math.max(1.6, (at[1] + _fallDir.y * 3.4) * 0.95) + (ey - cam.eye[1]) * 0.5, o.z + at[2] + _fallDir.z * 3.4);
+      camera.updateMatrixWorld();
+      dirt.step(intro.tShot - F.time, camera);
     }
     audio.listen(lx, lz, { x: ex, y: ey, z: ez }, { x: lx, y: ly, z: lz });
 
@@ -3537,26 +3537,9 @@ export async function boot(canvas, hud) {
           const clear2 = Math.max(0, 1 - (introRefs.rocket ? introRefs.rocket.position.y : 0) / 4);
           introRefs.padGlow.material.opacity = clear2 * (0.3 + Math.random() * 0.25);
         }
-        for (const sq of introRefs.igSmoke || []) {
-          const tIg = introActs.ignite - sq.seed * 0.3;
-          if (tIg > 0 && tIg < 3.2) {
-            const kIg = tIg / 3.2;
-            sq.mesh.material.opacity = 0.4 * (1 - kIg);
-            
-            
-            sq.mesh.position.set(-3.2 + Math.cos(sq.dir) * (0.8 + kIg * 3.2),
-              0.4 + kIg * 0.9, -2.6 + Math.sin(sq.dir) * (0.8 + kIg * 3.2));
-            sq.mesh.quaternion.copy(camera.quaternion);
-            sq.mesh.scale.setScalar(0.7 + kIg * 2.2);
-          } else sq.mesh.material.opacity = 0;
-        }
-        if (introRefs.dust) {
-          
-          
-          const du = Math.min(1, introActs.ignite / 2.8);
-          introRefs.dust.scale.setScalar(0.6 + du * 3.2);
-          introRefs.dust.material.opacity = Math.max(0, 0.65 * (1 - du * du));
-        }
+        
+        camera.updateMatrixWorld();
+        introRefs.sheet.step(introActs.ignite - 0.12, camera, Math.max(0, 1 - introRefs.rocket.position.y / 5));
       }
     }
     if (shotId === 'transit' && introRefs.streaks) {
@@ -3643,7 +3626,7 @@ export async function boot(canvas, hud) {
       if (el && el.textContent) { el.textContent = ''; el.classList.remove('pa'); }
     }
     const f = introFade(intro);
-    if (shotId === 'crash' && introActs.impact <= 0) {
+    if (shotId === 'crash' && intro.tShot < INTRO_FALL.time) {
       
       
       const pulse = 0.10 + Math.abs(Math.sin(now * 6.3)) * 0.14;
@@ -3652,12 +3635,7 @@ export async function boot(canvas, hud) {
       renderer.render(scene, camera);
       return;
     }
-    if (introActs.impact > 0) {
-      introActs.impact = Math.max(0, introActs.impact - dt);
-      gradeEl.style.background = introActs.impact > 0.2 ? `rgba(255,244,230,${(introActs.impact / 0.4).toFixed(3)})` : `rgba(0,0,0,${Math.max(f, 1 - introActs.impact / 0.2).toFixed(3)})`;
-    } else {
-      gradeEl.style.background = `rgba(0,0,0,${f.toFixed(3)})`;
-    }
+    gradeEl.style.background = `rgba(0,0,0,${f.toFixed(3)})`;
     renderer.render(scene, camera);
   }
 
@@ -4029,9 +4007,9 @@ export async function boot(canvas, hud) {
         
         
         
-        if (backing && !about) player.yaw = steerYaw(player.yaw, target.x - player.x, target.z - player.z, false, dt);
+        if (backing && !about) player.yaw = steerYaw(player.yaw, target.x - player.x, target.z - player.z, !!player.scripted, dt);
         else if (!about)
-        player.yaw = steerYaw(player.yaw, dx, dz, !!player.struggle, dt);
+        player.yaw = steerYaw(player.yaw, dx, dz, !!player.struggle || !!player.scripted, dt);   
       }
       
       
@@ -4392,7 +4370,7 @@ export async function boot(canvas, hud) {
         best = d; target = b;
       }
     }
-    about = aimHere || floor || kneeling ? null : atHisBack({
+    about = aimHere || floor || kneeling || player.scripted ? null : atHisBack({
       level: deck, player, target, animals: birds, firing: fireHeld, sinceShot: fireT, dx: heldWay ? heldWay.x : 0, dz: heldWay ? heldWay.z : 0, range,
     });
     if (about) player.yaw = steerYaw(player.yaw, about.x - player.x, about.z - player.z, false, dt);
@@ -6760,9 +6738,10 @@ export async function boot(canvas, hud) {
     
     
     liveNow = null;
-    const inPiece = player.dead ? null : pieceBody();   
+    const inPiece = player.dead ? null : pieceBody(moving || fireT < FIRE_TIME || !BRACES_FROM.has(poseClip));   
     if (inPiece) {
-      him.play(dt, 'rise', inPiece.seconds, inPiece.grip);
+      if (inPiece.hold) liveNow = him.hold(dt, inPiece.phase, inPiece.hold, inPiece.turn);
+      else him.play(dt, 'rise', inPiece.seconds, inPiece.grip);
       lean = 0; bob = 0; bakedStep = 0;
     } else if (poseClip === 'rise' || poseClip === 'kneel') {
       liveNow = poseClip === 'rise' ? him.rise(dt, riseAt(floor)) : him.rise(dt, kneelAt(help.kneel), 'tend');
@@ -8363,7 +8342,7 @@ export async function boot(canvas, hud) {
       remaining: birds.filter((b) => b.alive && b.anim
         && (b.kind === 'horse' || b.anim.state !== 'dormant') && !(b.fatigue && b.fatigue.gaveUp)).length,
       
-      inView: birds.some((b) => b.alive && b.mesh.visible && !entrances.some((q) => q.b === b && q.e.phase === 'telegraph')
+      inView: pieceInView() || birds.some((b) => b.alive && b.mesh.visible && !entrances.some((q) => q.b === b && q.e.phase === 'telegraph')
         && plainToSee(b)),
       aimD: aimLatch.up && aimAt ? aimAt.d : null,   
       ammo: player.weapon.ammo,

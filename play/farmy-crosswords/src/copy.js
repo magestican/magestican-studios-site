@@ -11,7 +11,7 @@
 
 export const COPY = Object.freeze({
   wordle: Object.freeze({
-    line: 'One hidden farm word, six guesses, no clock',
+    line: 'One hidden word, six guesses, no clock',
     help: Object.freeze([
       'Guess the hidden five-letter word in six tries.',
       'Read the colours. Green with a square is right and in place.',
