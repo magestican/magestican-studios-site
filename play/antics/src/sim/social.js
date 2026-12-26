@@ -24,7 +24,7 @@ export const SOWN_LASTS = 50;
 const SOWN = 60;
 
 const deep = (a) => (a.zone === 'arena' ? a.y : a.z);
-export const free = (a) => !a.act && !a.plan && !a.leaf && !(a.startle > 0) && a.zone !== 'leaf';
+export const free = (a) => !a.act && !a.nap && !a.plan && !a.leaf && !(a.startle > 0) && a.zone !== 'leaf';
 export const size = (c, a) => c.species.castes[a.caste].scale;
 export const nose = (c, a) => size(c, a) * 0.95; 
 
@@ -113,8 +113,10 @@ export function acting(c, a, dt) {
     const to = b ? { x: b.x, z: deep(b) } : act.at;
     const d = to ? Math.hypot(to.x - a.x, to.z - deep(a)) : 0;
     if (d > 0.05) a.h = turn(a.h, Math.atan2(to.z - deep(a), to.x - a.x), 0.2);
-    if (act.kind === 'groom') a.z += clamp(b.z - a.z, -0.8 * dt, 0.8 * dt); 
-    if (b && d > 0.05) { 
+    if (act.kind === 'groom' && a.zone === 'nest') { 
+      const r = c.home.room(a.room), gap = touching(size(c, a), size(c, b), 1), near = Math.sign(a.x - b.x) || 1, side = level(r, b.x + near * gap, 0.15) ? near : -near , gx = b.x + side * gap - a.x, gz = b.z - a.z, k = Math.min(1, (1.6 * dt) / (Math.hypot(gx, gz) || 1));
+      a.x = onFloor(r, a.x + gx * k); a.z = clamp(a.z + gz * k, -WALK_Z, WALK_Z);
+    } else if (b && d > 0.05) { 
       const k = clamp(d - gapTo(c, a, b), -1.6 * dt, 0.5 * dt) / d, x = a.x + (to.x - a.x) * k, z = clamp(deep(a) + (to.z - deep(a)) * k, -WALK_Z, WALK_Z);
       if (a.zone === 'arena') { a.x = clamp(x, c.home.x0 + 0.4, c.home.x1 - 0.4); a.y = z; } else { a.x = onFloor(c.home.room(a.room), x); a.z = z; }
     }
@@ -187,6 +189,16 @@ const grubsOf = (c) => { const { egg, larva } = c.species.stages; return c.brood
 function aGrub(c, a, grubs) {
   const some = Array.from({ length: 3 }, () => grubs[Math.floor(rand(c) * grubs.length)]), cost = (b) => placeAt(c, a, b).cost;
   return some.reduce((p, q) => (cost(q) < cost(p) ? q : p)).id;
+}
+
+const behind = (c, a, p, at) => p.z < at.z - 0.15 && Math.abs(p.x - at.x) < size(c, a) * 0.6 + 0.4;
+
+
+function toAnother(c, a, plan) {
+  const been = [...(plan.been ?? []), plan.brood];
+  const to = been.length < 3 && grubsOf(c).filter((b) => !been.includes(b.id)).map((b) => ({ b, p: placeAt(c, a, b) })).filter(({ b, p }) => !behind(c, a, p, broodAt(c.home, b))).sort((m, n) => m.p.cost - n.p.cost)[0];
+  a.jam = 0;
+  if (to) go(c, a, { kind: 'brood', brood: to.b.id, been }, to.p.x, to.p.z, 0); else a.load = null;
 }
 
 export function busyAtHome(c, a, first = false) { 
@@ -292,7 +304,7 @@ export function arrived(c, a) {
   a.plan = null; a.wait = Math.min(a.wait, 0.4);
   if (['brood', 'clip', 'sip', 'queen'].includes(plan.kind) && Math.hypot(a.gx - a.x, a.gz - a.z) > 0.9) { 
     a.jam = 0;
-    if ((plan.again ?? 0) < 4) go(c, a, { ...plan, again: (plan.again ?? 0) + 1 }, a.gx, a.gz, 0); else a.load = null;
+    if ((plan.again ?? 0) < 4) go(c, a, { ...plan, again: (plan.again ?? 0) + 1 }, a.gx, a.gz, 0); else if (plan.kind === 'brood') toAnother(c, a, plan); else a.load = null;
     return;
   }
   if (plan.kind === 'aside') return; 
@@ -339,9 +351,9 @@ export function arrived(c, a) {
     const b = c.brood.find((o) => o.id === plan.brood);
     if (!b) return;
     const at = broodAt(c.home, b), again = (plan.again ?? 0) + 1;
-    const hid = a.z < at.z - 0.15 && Math.abs(a.x - at.x) < size(c, a) * 0.6 + 0.4; 
+    const hid = behind(c, a, a, at); 
     if (hid || Math.hypot(at.x - a.x, at.z - a.z) > nose(c, a) + 0.65) { 
-      if (again > 5) { a.load = null; return; } 
+      if (again > 5) { toAnother(c, a, plan); return; }
       const to = placeAt(c, a, b); go(c, a, { ...plan, again }, to.x, to.z, 0); return;
     }
     begin(c, a, 'brood', { at, brood: b.id });

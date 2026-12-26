@@ -30,6 +30,8 @@ export function lookUniforms() {
     uFogFar: { value: FOG.far },
     uNearDark: { value: NEAR_DARK.most },
     uPrelit: { value: 1 },
+    
+    uSee: { value: new THREE.Vector4(0, 0, 0, 0) },
     uLocal: { value: new THREE.Vector3(1, 1, 1) },
     uRim: { value: new THREE.Vector3(0, 0, 0) },
     uLift: { value: new THREE.Vector3(0, 0, 0) },

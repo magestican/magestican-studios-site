@@ -26,7 +26,8 @@
 
 
 
-import { mergeMeshes, stackMesh, jointBall } from '../ps1Mesh.mjs';
+import { mergeMeshes, jointBall } from '../ps1Mesh.mjs';
+import { solid } from './solid.mjs';
 
 const TAU = Math.PI * 2;
 
@@ -101,7 +102,7 @@ function barrel(n = 8) {
     }
     return { pts, uv };
   });
-  return stackMesh(real, { capFirst: true, capLast: true });
+  return solid(real, { capFirst: true, capLast: true });
 }
 
 
@@ -178,13 +179,16 @@ function neck(k, n = 6) {
   const { q, c, sn, at, t, head } = neckFrame(k);
   const line = NECK_LINE.map(([f, h, rh, rw], i) => across(at(f, h), neckDir(i, c, sn), rh * q.size, rw * q.size, n, i * 0.14));
   const skull = HEAD_LINE.map(([a, rh, rw, drop], i) => across(head(a, -drop, 0), t, rh * q.size, rw * q.size, n, 0.62 + i * 0.076));
-  const ears = [-1, 1].map((e) => stackMesh([
-    across(head(-0.012, 0.030, e * 0.026), [0, 0, 1], 0.012 * q.size, 0.017 * q.size, 4, 0.58),
-    across(head(-0.030, 0.092, e * 0.036), [0, 0, 1], 0.002, 0.003, 4, 0.50),
-  ], { capLast: true }));
+  
+  
+  const ears = [-1, 1].map((e) => {
+    const [root, tip] = [head(-0.012, 0.030, e * 0.026), head(-0.098, 0.058, e * 0.050)];
+    const d = tip.map((v, i) => v - root[i]); const m = Math.hypot(...d); const way = d.map((v) => v / m);
+    return solid([across(root, way, 0.012 * q.size, 0.017 * q.size, 4, 0.58), across(tip, way, 0.002, 0.003, 4, 0.50)], { capFirst: true, capLast: true });
+  });
   return mergeMeshes([
-    stackMesh(line, { capFirst: true, capLast: true }),
-    stackMesh(skull, { capFirst: true, capLast: true }),
+    solid(line, { capFirst: true, capLast: true }),
+    solid(skull, { capFirst: true, capLast: true }),
     ...ears,
   ]);
 }
@@ -206,8 +210,8 @@ function mane(k, n = 4) {
   const lock = [[-0.03, 0.050, 0.014, 0.022], [0.03, 0.060, 0.012, 0.020], [0.085, 0.056, 0.004, 0.006]]
     .map(([a, o, rh, rw], i) => across(head(a, o, 0), t, rh * q.size, rw * q.size, n, i / 2));
   return mergeMeshes([
-    stackMesh(fin, { capFirst: true, capLast: true }),
-    stackMesh(lock, { capFirst: true, capLast: true }),
+    solid(fin, { capFirst: true, capLast: true }),
+    solid(lock, { capFirst: true, capLast: true }),
   ]);
 }
 
@@ -244,10 +248,10 @@ function leg(front, side, n = 5) {
     ring(lo + 0.11, 0.028, 0.030, n, { cx: x - 0.006, cy: y }),
     ring(lo + 0.03, 0.032, 0.036, n, { cx: x + 0.012, cy: y }),
   ];
-  const limb = stackMesh(rings, { capFirst: true, capLast: true });
+  const limb = solid(rings, { capFirst: true, capLast: true });
   
   
-  const hoof = stackMesh([
+  const hoof = solid([
     ring(lo + 0.030, 0.040, 0.042, n, { cx: x + (front ? 0.020 : 0.012), cy: y }),
     ring(lo, 0.044, 0.046, n, { cx: x + (front ? 0.024 : 0.016), cy: y }),
   ], { capLast: true });
@@ -258,7 +262,7 @@ function leg(front, side, n = 5) {
 function tail(n = 4) {
   const { lo, hi } = ZONES.barrel;
   const mid = (lo + hi) / 2;
-  return stackMesh([
+  return solid([
     ring(mid + 0.085, 0.040, 0.034, n, { cx: -0.400 }),
     ring(mid + 0.030, 0.046, 0.044, n, { cx: -0.455 }),
     ring(mid - 0.10, 0.056, 0.058, n, { cx: -0.500 }),

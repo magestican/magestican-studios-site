@@ -31,7 +31,7 @@ export function thinsAlone(mat) {
 
 
 export function send(mesh) {
-  for (const a of [mesh.instanceMatrix, mesh.instanceColor, mesh.geometry.attributes.gone]) {
+  for (const a of [mesh.instanceMatrix, mesh.instanceColor, mesh.geometry.attributes.gone, mesh.geometry.attributes.cuts]) {
     if (!a || !mesh.count) continue;
     a.clearUpdateRanges(); a.addUpdateRange(0, mesh.count * a.itemSize); a.needsUpdate = true;
   }

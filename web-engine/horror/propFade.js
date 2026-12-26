@@ -53,6 +53,12 @@ export const FADE = Object.freeze({
   
   
   
+  
+  gone: 1.5,
+  glass: 3,
+  
+  
+  
   focus: Object.freeze([1.7, 1.15]),
   
   
@@ -103,8 +109,16 @@ export function inTheWay(eye, him, prop, cfg = FADE, his = true) {
 export const hidesAny = (eye, seen, prop, cfg = FADE) => seen.some((q, i) => inTheWay(eye, q, prop, cfg, i === 0));
 
 
-export function stepAlpha(a, blocking, dt, cfg = FADE) {
-  const want = blocking ? cfg.alpha : 1;
+export function leftOf(eye, prop, cfg = FADE) {
+  if (!prop.near && !prop.beside) return cfg.alpha;
+  const d = Math.min(...prop.circles.map((c) => Math.hypot(c.x - eye.x, c.z - eye.z) - c.r));
+  const k = Math.max(0, Math.min(1, (d - cfg.gone) / (cfg.glass - cfg.gone)));
+  return cfg.alpha * k;
+}
+
+
+export function stepAlpha(a, blocking, dt, cfg = FADE, left = cfg.alpha) {
+  const want = blocking ? left : 1;
   const rate = want < a ? cfg.out : cfg.back;
   const next = want + (a - want) * Math.exp(-rate * Math.max(0, dt));
   return Math.abs(next - want) < 0.005 ? want : next;

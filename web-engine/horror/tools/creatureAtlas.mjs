@@ -32,7 +32,7 @@
 
 
 import {
-  atlas, createSheet, palette, gradient, noise, speckle, stripes, grime,
+  atlas, createSheet, palette, gradient, noise, speckle, shade, stripes, grime,
   dither, scratches, seam, stitches, blood, to15, set, valueNoise,
 } from '../../ps1/texturePaint.mjs';
 
@@ -45,7 +45,7 @@ export const CREATURE_SPECIES = Object.freeze(['chicken', 'porker', 'cow', 'hors
 export const CREATURE_ATLAS_PARTS = Object.freeze({
   chicken: Object.freeze(['torso', 'wing', 'neck', 'head', 'leg', 'tail', 'comb']),
   porker: Object.freeze(['torso', 'arm', 'head', 'leg', 'snout', 'ear']),
-  cow: Object.freeze(['torso', 'udder', 'tentacle', 'head', 'leg', 'horn', 'tail']),
+  cow: Object.freeze(['torso', 'udder', 'tentacle', 'head', 'snout', 'leg', 'horn', 'tail', 'eye']),
   horse: Object.freeze(['barrel', 'neck', 'leg', 'tail']),
 });
 
@@ -144,13 +144,14 @@ function porkerParts(seed) {
 
   const torso = createSheet(P, P, h.by.base);
   gradient(torso, h, { axis: 'y', from: 4, to: 2, dither: true });
-  noise(torso, [h.by.deep, h.by.base, h.by.lit], { seed, freq: 0.45, octaves: 2 });
+  round(torso, [h.by.shadow, h.by.base, h.by.base, h.by.lit], seed, 0.22);   
   
   
   
   
-  speckle(torso, h.by.dark, { seed: seed + 1, density: 0.06 });
-  scratches(torso, h.by.dark, { seed: seed + 2, count: 18, minLen: 2, maxLen: 5, angle: -1.35, jitter: 0.5 });
+  
+  speckle(torso, h.by.deep, { seed: seed + 1, density: 0.025 });
+  scratches(torso, h.by.shadow, { seed: seed + 2, count: 12, minLen: 2, maxLen: 5, angle: -1.35, jitter: 0.5 });
   
   seam(torso, { from: [Math.round(P * 0.30), 2], to: [Math.round(P * 0.38), P - 3], dark: b.by.deep, light: h.by.hi });
   stitches(torso, {
@@ -162,12 +163,12 @@ function porkerParts(seed) {
 
   const arm = createSheet(P, P, h.by.lit);
   gradient(arm, h, { axis: 'x', from: 4, to: 2, dither: true });
-  noise(arm, [h.by.shadow, h.by.lit, h.by.hi], { seed: seed + 5, freq: 0.6 });
-  speckle(arm, h.by.deep, { seed: seed + 6, density: 0.06 });
+  round(arm, [h.by.shadow, h.by.base, h.by.lit, h.by.lit], seed + 5, 0.22);
+  speckle(arm, h.by.deep, { seed: seed + 6, density: 0.02 });
   grime(arm, { seed: seed + 7, strength: 0.28 });
 
   const head = createSheet(P, P, h.by.base);
-  noise(head, [h.by.shadow, h.by.base, h.by.lit], { seed: seed + 8, freq: 0.7 });
+  noise(head, [h.by.shadow, h.by.base, h.by.base, h.by.lit], { seed: seed + 8, freq: 0.28, octaves: 2 });
   seam(head, { from: [4, Math.round(P * 0.30)], to: [P - 5, Math.round(P * 0.34)], dark: b.by.deep, light: h.by.hi });
   stitches(head, {
     from: [4, Math.round(P * 0.30)], to: [P - 5, Math.round(P * 0.34)],
@@ -176,17 +177,23 @@ function porkerParts(seed) {
 
   const leg = createSheet(P, P, h.by.shadow);
   coat(leg, seed + 13, (up) => (up > 0.5 ? [h.by.shadow, h.by.base, h.by.base] : [h.by.dark, h.by.shadow, h.by.base]));   
-  speckle(leg, h.by.dark, { seed: seed + 9, density: 0.12 });
+  speckle(leg, h.by.deep, { seed: seed + 9, density: 0.04 });
   grime(leg, { seed: seed + 10, strength: 0.5, freq: 1 / 6 });
 
   const snout = createSheet(P, P, h.by.hi);
   noise(snout, [h.by.lit, h.by.hi], { seed: seed + 11, freq: 1.1 });
   speckle(snout, h.by.shadow, { seed: seed + 12, density: 0.08 });
+  nostrils(snout, h.by.dark);
 
   const ear = createSheet(P, P, h.by.deep);
   gradient(ear, h, { axis: 'y', from: 1, to: 3, dither: true });
 
   return { torso, arm, head, leg, snout, ear };
+}
+
+
+function nostrils(sheet, dark) {
+  for (let y = Math.floor(P * 0.86); y < P; y += 1) for (let x = 0; x < P; x += 1) set(sheet, x, y, to15(dark));
 }
 
 
@@ -215,24 +222,57 @@ function cowParts(seed) {
   patches(torso, seed + 1, 0.52, c.by.black, c.by.blackLit);
   grime(torso, { seed: seed + 2, strength: 0.3, freq: 1 / 8, tint: [1, 0.96, 0.9] });
 
-  const udder = createSheet(P, P, h.by.hi);
-  gradient(udder, h, { axis: 'y', from: 5, to: 3, dither: true });
-  noise(udder, [h.by.lit, h.by.hi], { seed: seed + 3, freq: 0.9 });
   
   
   
-  stripes(udder, [[h.by.lit, 5], [h.by.hi, 2], [h.by.lit, 9]], { axis: 'y', offset: 2 });
-  speckle(udder, b.by.rim, { seed: seed + 4, density: 0.03 });
+  const udder = createSheet(P, P, h.by.lit);
+  const mix = (p, q, t) => p.map((v, k) => v + (q[k] - v) * t);
+  const RAW = mix(h.by.shadow, b.by.fresh, 0.42);
+  for (let y = 0; y < P; y += 1) {
+    for (let x = 0; x < P; x += 1) {
+      const u = y / P; const turn = x / P;
+      const n = valueAt(x, y, seed + 3, 0.17) * (1 - turn) + valueAt(x - P, y, seed + 3, 0.17) * turn;
+      const up = u + (n - 0.5) * 0.30;
+      set(udder, x, y, to15(up > 0.90 ? c.by.white : up > 0.80 ? mix(c.by.white, h.by.hi, 0.6)
+        : u < 0.13 || up < 0.16 ? RAW : up < 0.24 ? mix(RAW, h.by.base, 0.4) : up < 0.34 ? mix(RAW, h.by.lit, 0.72)
+          : n < 0.40 ? mix(h.by.base, h.by.lit, 0.4) : n < 0.64 ? h.by.lit : mix(h.by.lit, h.by.hi, 0.6)));
+    }
+  }
+  
+  for (const [x0, lean, from] of [[4, 0.22, 0.74], [12, -0.26, 0.68], [20, 0.24, 0.76], [28, -0.2, 0.70]]) {
+    for (let y = Math.round(P * from); y > P * 0.32; y -= 1) {
+      set(udder, ((Math.round(x0 + lean * (P * from - y)) % P) + P) % P, y, to15(mix(h.by.base, [120, 110, 138], 0.28)));
+    }
+  }
 
+  
   const tentacle = createSheet(P, P, h.by.lit);
-  gradient(tentacle, h, { axis: 'x', from: 5, to: 3, dither: true });
-  stripes(tentacle, [[h.by.lit, 3], [h.by.hi, 1]], { axis: 'x' });
-  noise(tentacle, [h.by.base, h.by.lit], { seed: seed + 5, freq: 1.0 });
-  speckle(tentacle, b.by.deep, { seed: seed + 6, density: 0.04 });
+  for (let y = 0; y < P; y += 1) {
+    for (let x = 0; x < P; x += 1) {
+      const turn = x / P; const n = valueAt(x, y * 0.55, seed + 5, 0.30) * (1 - turn) + valueAt(x - P, y * 0.55, seed + 5, 0.30) * turn;
+      set(tentacle, x, y, to15(n < 0.26 ? mix(RAW, h.by.base, 0.45) : n < 0.44 ? h.by.base : n < 0.70 ? h.by.lit : h.by.hi));
+    }
+  }
 
   const head = createSheet(P, P, c.by.white);
   noise(head, [c.by.greyLit, c.by.white, c.by.whiteHi], { seed: seed + 7, freq: 0.6 });
   patches(head, seed + 8, 0.46, c.by.black, c.by.blackLit);
+  
+  
+  
+  for (let y = Math.round(P * 0.16); y < P; y += 1) {
+    const v = y / P; const half = 0.05 + 0.11 * Math.max(0, (v - 0.2) / 0.8) + 0.012 * Math.sin(y * 1.9);
+    for (let x = 0; x < P; x += 1) {
+      const off = Math.abs(((x + 0.5) / P) - 0.75);
+      const under = Math.abs(((x + 0.5) / P) - 0.25) < 0.13;
+      const t = off < half ? (off < half * 0.6 ? c.by.whiteHi : c.by.white) : (under || v > 0.86 ? c.by.greyLit : (off < half + 0.04 ? c.by.blackLit : c.by.black));
+      set(head, x, y, to15(t));
+    }
+  }
+
+  const snout = createSheet(P, P, h.by.hi);
+  noise(snout, [h.by.lit, h.by.hi], { seed: seed + 12, freq: 1.1 });
+  nostrils(snout, h.by.dark);
 
   const leg = createSheet(P, P, c.by.whiteHi);
   patches(leg, seed + 9, 0.44, c.by.black, c.by.blackLit);
@@ -245,8 +285,12 @@ function cowParts(seed) {
   const tail = createSheet(P, P, c.by.blackLit);
   noise(tail, [c.by.black, c.by.blackLit, c.by.grey], { seed: seed + 11, freq: 0.7 });
 
+  
+  const eye = createSheet(P, P, c.by.whiteHi);
+  noise(eye, [c.by.white, c.by.whiteHi, c.by.whiteHi], { seed: seed + 13, freq: 0.15 });
+
   return {
-    torso, udder, tentacle, head, leg, horn, tail,
+    torso, udder, tentacle, head, snout, leg, horn, tail, eye,
   };
 }
 
@@ -324,6 +368,17 @@ function coat(sheet, seed, tones) {
 }
 
 
+function round(sheet, tones, seed, freq) {
+  const v = (x, y) => valueAt(x, y, seed, freq) * 0.7 + valueAt(x, y, seed + 31, freq * 2.2) * 0.3;
+  for (let y = 0; y < sheet.height; y += 1) {
+    for (let x = 0; x < sheet.width; x += 1) {
+      const turn = Math.max(0, (x / sheet.width - 0.7) / 0.3); const n = v(x, y) * (1 - turn) + v(x - sheet.width, y) * turn;
+      set(sheet, x, y, to15(tones[Math.max(0, Math.min(tones.length - 1, Math.floor(((n - 0.2) / 0.6) * tones.length)))]));
+    }
+  }
+}
+
+
 
 
 
@@ -334,7 +389,10 @@ function patches(sheet, seed, cut, dark, edge) {
     for (let x = 0; x < sheet.width; x += 1) {
       
       
-      const n = valueAt(x, y, seed, 0.16) * 0.7 + valueAt(x, y, seed + 97, 0.42) * 0.3;
+      
+      const v = (q) => valueAt(q, y, seed, 0.16) * 0.7 + valueAt(q, y, seed + 97, 0.42) * 0.3;
+      const turn = Math.max(0, (x / sheet.width - 0.7) / 0.3);
+      const n = v(x) * (1 - turn) + v(x - sheet.width) * turn;
       inside.push(n < cut);
     }
   }

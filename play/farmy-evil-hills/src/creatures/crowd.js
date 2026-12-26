@@ -126,8 +126,8 @@ export function crowdWaitStep(k, waiting, dt) {
 
 
 export const OVER = Object.freeze({
-  cow: Object.freeze({ cycle: 2.6, up: -0.12, down: 0.85, sniff: 0.09, nod: 0.1, look: 0.35, hang: 0.32 }),
-  porker: Object.freeze({ cycle: 2.6, up: 0.2, down: 0.85, sniff: 0.09, nod: 0.0, look: 0.4, hang: 0.85 }),
+  cow: Object.freeze({ cycle: 2.6, up: -0.12, down: 0.85, sniff: 0.09, nod: 0.03, look: 0.35, hang: 0.32 }),
+  porker: Object.freeze({ cycle: 2.6, up: 0.2, down: 0.87, sniff: 0.09, nod: 0.0, look: 0.4, hang: 0.85 }),
   chicken: Object.freeze({ cycle: 1.7, up: 0.1, down: 0.95, sniff: 0.3, nod: 0.9, look: 0.5, hang: 0 }),
 });
 
@@ -155,6 +155,7 @@ export function overHim(pose, kind, k, t) {
   const to = {
     swing: 0, sway: 0, shoveX: 0, shoveY: 0.012 * weight, bodyLift: 0, bodyRoll: 0.035 * weight, torsoPitch: lean,
     headThrust: 0, headBob: 0, headPitch: O.nod * bent, headYaw: look, tailFlick: 0.12 * Math.sin(t * 2.1), mutantLag: 0,
+    armR: 0,   
     wingFlap: kind === 'chicken' ? 0.05 : lean - O.hang + 0.05 * Math.sin(t * 1.7), breath: 0.02 + 0.012 * Math.sin(t * 2.6),
   };
   const ease = (v, w) => v + (w - v) * k;

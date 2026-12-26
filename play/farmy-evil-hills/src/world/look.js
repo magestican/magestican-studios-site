@@ -32,8 +32,8 @@
 
 import * as THREE from 'three';
 import {
-  fixturesFor, visibilityFor, bakeSurface, combineLight, sampleLight, moverTint, flickerFor, levelsAt, arenaDressing,
-  LIGHT, LIGHT_MODES, transformPoints, transformNormals,
+  fixturesFor, visibilityFor, bakeSurface, combineLight, sampleLight, moverTint, darkOf, floorIn, flickerFor, levelsAt, arenaDressing,
+  LIGHT, LIGHT_MODES, modeFor, transformPoints, transformNormals,
 } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { flickerSchedule } from '../../../../web-engine/ps1/prelight.mjs';
 import { footprint } from '../../../../web-engine/horror/hazards.js';
@@ -297,7 +297,7 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
   const recombineAll = () => { for (const s of surfaces) recombine(s); };
   const paintLamps = () => {
     for (const l of lamps) {
-      const m = fixtures[l.i].own ? LIGHT_MODES.normal : mode;
+      const m = modeFor(fixtures[l.i], mode);
       const k = (l.shade ?? 1) * (l.dead ? 0.1 : (0.2 + 0.8 * Math.min(1, levels[l.i])) * (m.scale < 0.2 ? 0.15 : 1));
       l.mat.color.setRGB(l.colour.r * k * m.tint[0], l.colour.g * k * m.tint[1], l.colour.b * k * m.tint[2]);
     }
@@ -346,10 +346,12 @@ export function buildLook(ctx, { deck, dressing, level, kit, group, extraFixture
 
 
     lightAt(out, x, y, z) {
-      const c = moverTint(sampleLight(x, y, z, fixtures, levels, { visible, mode }));
+      const c = moverTint(sampleLight(x, y, z, fixtures, levels, { visible, mode }), undefined, { floor: floorIn(darkOf(mode)) });
       out.set(c[0], c[1], c[2]);
       return out;
     },
+    
+    dark() { return darkOf(mode); },
     
     fieldAt(x, y, z) { return sampleLight(x, y, z, fixtures, levels, { visible, mode }); },
     

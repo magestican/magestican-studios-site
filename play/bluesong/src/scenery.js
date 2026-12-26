@@ -143,7 +143,7 @@ class Plot {
   }
   giant(d, x, k = 1) {      
     const r = this.r, y = this.low(x, 40, d) - 30, tall = (-70 - 90 * r() - y) * k, w = 26 * d + 3, ph = r() * 9, at = (u) => [Math.sin(u * 5 + ph) * 26 * d + Math.sin(u * 2.1 + ph) * 34 * d, u * tall], kind = Math.floor(r() * 3), step = [150, 165, 135][kind];
-    this.strip(d, x, y, 26, (u) => { const [px, py] = at(u), q = w * (.62 - .4 * u) * .5, c = this.body(d, .9 + .9 * u), e = this.body(d, 1.3 + 1.3 * u); return [px - q, py, px + q, py, c, e, py * .6, py * .6]; });
+    this.strip(d, x, y, 26, (u) => { const [px, py] = at(u), q = w * (.62 - .4 * u) * .5 * Math.min(1, (1 - u) * 5) ** .7, c = this.body(d, .9 + .9 * u), e = this.body(d, 1.3 + 1.3 * u); return [px - q, py, px + q, py, c, e, py * .6, py * .6]; });
     let side = r() < .5 ? 1 : -1, n = Math.floor(r() * 3); const lamps = [];
     for (let h = 110 + r() * 90; h < tall * .97; h += (step + r() * 70) * (.6 + .4 * d)) { const [px, py] = at(h / tall), H = py * .6; this.leaf(d, x, y, px, py, side, (.4 + .6 * d) * (1.1 - .4 * h / tall), kind, H); if (n++ % 3 === 1) lamps.push([px, py, -side, H]); side = -side; }
     for (const [px, py, s, H] of lamps) { const q = r(), c = q < .42 ? C.white : q < .66 ? C.cyan : q < .84 ? [1, .74, .88] : [.80, .72, 1]; this.lantern(d, x, y, px, py, s, (15 + 7 * r()) * (.42 + .58 * d), c, H); }

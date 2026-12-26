@@ -41,7 +41,7 @@ import { damage } from '../../../../web-engine/horror/health.js';
 import { say } from '../../../../web-engine/horror/barks.js';
 import { HALL_H } from '../constants.js';
 import { makeLeak, makeWire } from './hazards.js';
-import { makeSteam } from './steam.js';
+import { makeSteam, steamTint } from './steam.js';
 import { makeFire } from './fire.js';
 import { sfxSheet } from '../audio/sheets.js';
 import { audio } from '../audio/unlock.js';
@@ -558,11 +558,9 @@ function animate(ctx, rt, e, dt) {
       break;
     }
     case 'steam': {
-      
-      const v = (q) => Math.max(0.92, Math.min(1, q));
       const lit = ctx.look ? ctx.look.lightAt(steamLight, e.h.x, 1.1, e.h.z) : steamLight.set(1, 1, 1);
       const mode = f && f.blast ? 'on' : (f && e.h.s.phase === 'hiss' ? 'hiss' : 'off');
-      fx.cloud.step(dt, mode, ctx.camera, [0.96 * v(lit.x), 0.98 * v(lit.y), v(lit.z)]);
+      fx.cloud.step(dt, mode, ctx.camera, steamTint(lit));
       break;
     }
     default: break;

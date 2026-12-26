@@ -674,7 +674,7 @@ export function fire(state, { click = false } = {}) {
 
 
 export function createTrigger() {
-  return { held: false, clicks: 0, clickAge: 0 };
+  return { held: false, clicks: 0, clickAge: 0, hush: 0 };
 }
 
 
@@ -702,12 +702,27 @@ export function dropClicks(t) {
 
 
 
+export const HUSH_S = 0.4;
+export function hushTrigger(t, s = HUSH_S) {
+  t.clicks = 0;
+  t.hush = s;
+  return t;
+}
+
+
+
+
 
 
 
 
 export function stepTrigger(t, state, dt) {
   const d = Math.max(0, dt);
+  if (t.hush > 0) {
+    t.hush -= d;
+    t.clicks = 0;
+    return { fire: false, click: false };
+  }
   if (t.clicks > 0) {
     t.clickAge += d;
     if (t.clickAge > CLICK_BUFFER_S) t.clicks = 0;

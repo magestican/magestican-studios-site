@@ -273,6 +273,21 @@ export const RECIPES = {
     return quantise(s, P);
   },
   
+
+
+
+
+  rustedIron(size, seed) {
+    const P = palette('rust'); const U = P.by; const s = createSheet(size, size);
+    fill(s, U.deep);
+    noise(s, [U.dark, null, null, null, null, U.shadow, U.shadow], { seed, freq: 1 / R(size, 0.3), octaves: 2, spread: 1.4 });
+    scratches(s, U.dark, { seed: seed + 1, count: R(size, 0.16), minLen: R(size, 0.12), maxLen: R(size, 0.5), angle: Math.PI / 2, jitter: 0.03 });
+    scratches(s, U.base, { seed: seed + 2, count: R(size, 0.06), minLen: R(size, 0.05), maxLen: R(size, 0.2), angle: Math.PI / 2, jitter: 0.03 });
+    speckle(s, U.base, { seed: seed + 3, density: 0.008 });
+    grime(s, { seed: seed + 4, strength: 0.22, freq: 1 / R(size, 0.3) });
+    return quantise(s, P);
+  },
+  
   door(size, seed, pal) {
     const P = ramp(pal.trim); const D = P.by; const S = palette('steel').by; const Br = palette('brass').by;
     const s = createSheet(size, size);
@@ -505,7 +520,7 @@ export function stationKit(arch, { size = 128, seed = 1, deckNo = 1 } = {}) {
     water: RECIPES.water(size, seed + 15),
     vinyl: RECIPES.vinyl(small, seed + 16),
     steel: RECIPES.brushedSteel(small, seed + 17),
-    rust: paintMaterial('rust', { size: small, seed: seed + 18 }),
+    rust: RECIPES.rustedIron(small, seed + 18),
     concrete: paintMaterial('concrete', { size: small, seed: seed + 19 }),
     straw: paintMaterial('straw', { size: small, seed: seed + 20 }),
     brass: paintMaterial('brass', { size: small, seed: seed + 21 }),

@@ -9,6 +9,8 @@
 
 
 import { HALL_H } from '../constants.js';
+import { RIM } from '../../../../web-engine/horror/lookShader.mjs';
+import { DARK } from '../../../../web-engine/horror/prelightDeck.mjs';
 
 
 const COLOURS = Object.freeze({
@@ -69,9 +71,10 @@ export function lightHole(ctx, gm) {
 
 
 
-export function glowOf(gm) {
+export function glowOf(gm, dark = 0) {
   const l = gm && gm.light;
-  return l ? { colour: l.colour, k: l.k } : null;
+  if (l && (l.k > 0 || !dark)) return { colour: l.colour, k: l.k };
+  return dark > 0 ? { colour: RIM, k: DARK.edge * dark } : null;   
 }
 
 

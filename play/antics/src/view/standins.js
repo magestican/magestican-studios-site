@@ -52,7 +52,7 @@ export class AntPool {
   constructor(scene, max) {
     this.max = max;
     const paint = () => thinsAlone(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05 })), skin = paint();
-    const bare = paint(); 
+    const bare = this.bare = paint(); 
     const make = (geo, n, coloured = true) => {
       const m = new THREE.InstancedMesh(geo('near'), coloured ? skin : bare, n);
       m.near = m.geometry; m.far = geo('far'); goesAlone(m, [m.near, m.far]);
@@ -67,6 +67,8 @@ export class AntPool {
     this.m = new THREE.Matrix4(); this.a = new THREE.Matrix4(); this.b = new THREE.Matrix4(); this.e = new THREE.Euler();
     this.skull = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.foot = new THREE.Vector3(); this.face = new THREE.Vector3(); this.hip = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.turn = new THREE.Quaternion(); this.tint = new THREE.Color(); this.pales = [];
   }
+  
+  glow(red) { for (const m of [this.body.material, this.bare]) { m.emissive.set('#ff4a26'); m.emissiveIntensity = 0.75 * red; } }
   
   detail(far) { for (const m of this.parts) m.geometry = far ? m.far : m.near; }
   begin() {
@@ -200,20 +202,17 @@ export function paintLeaf(kind, size = 256) {
   return c;
 }
 
-export function leafMesh(canvas, kind) {
-  const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-  const u = unitOf(kind), geo = new THREE.PlaneGeometry(2, 2, 14, 18), p = geo.attributes.position, uv = geo.attributes.uv;
+export const leafMap = (canvas) => { const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return map; };
+export const leafStalk = (kind) => rod([0, -0.1, 0], [0, heightAt(kind, -0.7), 0.02], 0.1, 0.07, LEAF_LOOK[kind].b);
+export function blade(kind, across = 14, along = 18) {
+  const u = unitOf(kind), geo = new THREE.PlaneGeometry(2, 2, across, along), p = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) { 
     const side = p.getX(i), up = p.getY(i), x = side * u, y = heightAt(kind, up);
     uv.setXY(i, (up + 1) / 2, (1 - side) / 2); p.setXYZ(i, x, y, bowAt(x, y));
   }
   geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.55 }));
-  const stalk = new THREE.Mesh(rod([0, -0.1, 0], [0, heightAt(kind, -0.7), 0.02], 0.1, 0.07, LEAF_LOOK[kind].b), STALKS.clone()); 
-  m.add(stalk); m.castShadow = m.receiveShadow = stalk.castShadow = true;
-  return m;
+  return geo;
 }
-const STALKS = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
 export const PIECE_TOP = 1.16; 
 export function pieceMesh(scene, max) { 
   const near = leafPiece('near'), m = new THREE.InstancedMesh(near, thinsAlone(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 })), max);
@@ -249,7 +248,9 @@ export const room = () => texture('room');
 
 
 const svg = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
-const ANT = '<g fill="#a8481f" stroke="#4b1c0a" stroke-width="3"><path d="M38 34 L26 56 M46 34 L46 57 M54 34 L68 56" fill="none" stroke-width="4"/><path d="M76 20 Q84 4 96 10" fill="none" stroke-width="4"/><ellipse cx="22" cy="28" rx="18" ry="14"/><ellipse cx="50" cy="28" rx="14" ry="9"/><circle cx="74" cy="26" r="14"/></g><circle cx="79" cy="24" r="4.500" fill="#1d1108"/><circle cx="80.500" cy="22.500" r="1.500" fill="#fff"/>';
+const TAIL = '<ellipse cx="22" cy="28" rx="18" ry="14"/>', EYE = '<circle cx="79" cy="24" r="4.500" fill="#1d1108"/><circle cx="80.500" cy="22.500" r="1.500" fill="#fff"/>';
+const ant = (tail, eye, feeler = 'M76 20 Q84 4 96 10') => `<g fill="#a8481f" stroke="#4b1c0a" stroke-width="3"><path d="M38 34 L26 56 M46 34 L46 57 M54 34 L68 56" fill="none" stroke-width="4"/><path d="${feeler}" fill="none" stroke-width="4"/>${tail}<ellipse cx="50" cy="28" rx="14" ry="9"/><circle cx="74" cy="26" r="14"/></g>${eye}`, ANT = ant(TAIL, EYE); 
+const FLOOR = 'M3 91 Q22 79 50 79 Q78 79 97 91 Q78 98 50 98 Q22 98 3 91Z'; 
 const put = (body, x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${body}</g>`;
 export const UI = {
   mist: svg(100, 100, '<g stroke="#4b2c14" stroke-width="4" stroke-linejoin="round"><path d="M34 42 H66 L74 84 Q74 92 66 92 H34 Q26 92 26 84Z" fill="#8fd6ea"/><path d="M29 66 H71 L74 84 Q74 92 66 92 H34 Q26 92 26 84Z" fill="#4aa9cf"/><path d="M40 42 V26 H26 V12 H66 Q72 12 72 20 V26 H60 V42Z" fill="#f2b93f"/></g><g fill="#5cc0e4"><circle cx="13" cy="10" r="5"/><circle cx="8" cy="24" r="4"/><circle cx="17" cy="33" r="4"/></g>'),
@@ -275,12 +276,17 @@ export const UI = {
   tank: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"><path d="M10 50 Q50 10 90 50 Q50 90 10 50Z" fill="#fff7e6"/><circle cx="50" cy="50" r="16" fill="#58923a"/><circle cx="50" cy="50" r="6" fill="#1d1108" stroke="none"/><circle cx="56" cy="44" r="4" fill="#fff" stroke="none"/></g>'),
   ant: svg(100, 60, ANT),
   
-  find_queen: svg(100, 100, `<ellipse cx="24" cy="62" rx="24" ry="19" fill="#a8481f" stroke="#4b1c0a" stroke-width="3"/>${put(ANT, 4, 36)}<path d="M60 40 L56 14 L68 26 L77 8 L85 26 L97 16 L92 42Z" fill="#f2b93f" stroke="#4b2c14" stroke-width="4" stroke-linejoin="round"/>`),
-  find_leaf: svg(100, 100, `${put(ANT, 0, 42)}<path d="M76 54 C38 46 26 22 30 4 C64 0 92 18 76 54Z" fill="#58923a" stroke="#24501d" stroke-width="5" stroke-linejoin="round"/><path d="M74 50 Q58 26 38 12" fill="none" stroke="#cfe6a8" stroke-width="4" stroke-linecap="round"/>`),
-  find_digger: svg(100, 100, `<path d="M0 100 V84 Q26 78 50 84 T100 82 V100Z" fill="#8a5a34"/>${put(ANT, -4, 28)}<path d="M80 60 L92 50 L100 62 L95 76 L82 75Z" fill="#8a5a34" stroke="#4b2c14" stroke-width="4" stroke-linejoin="round"/>`),
+  find_queen: svg(100, 100, `${put(ant('<ellipse cx="20" cy="30" rx="24" ry="19"/>', EYE, 'M86 21 Q93 12 98 21'), 8, 42, 0.9)}<path transform="translate(-2 9)" d="M60 40 L56 14 L68 26 L77 8 L85 26 L97 16 L92 42Z" fill="#f2b93f" stroke="#4b2c14" stroke-width="4" stroke-linejoin="round"/>`),
+  find_leaf: svg(100, 100, `${put(ANT, 3, 40, 0.92)}<path d="M76 54 C38 46 26 22 30 4 C64 0 92 18 76 54Z" fill="#58923a" stroke="#24501d" stroke-width="5" stroke-linejoin="round"/><path d="M74 50 Q58 26 38 12" fill="none" stroke="#cfe6a8" stroke-width="4" stroke-linecap="round"/>`),
+  find_digger: svg(100, 100, `<path d="${FLOOR}" fill="#8a5a34"/>${put(ANT, 2, 28, 0.94)}<path d="M80 60 L92 50 L100 62 L95 76 L82 75Z" fill="#8a5a34" stroke="#4b2c14" stroke-width="4" stroke-linejoin="round"/>`),
   find_guard: svg(100, 100, `<path d="M8 94 C4 46 38 34 94 38 C94 76 60 98 8 94Z" fill="#58923a" stroke="#24501d" stroke-width="5" stroke-linejoin="round"/><path d="M12 92 Q44 66 78 50" fill="none" stroke="#cfe6a8" stroke-width="4" stroke-linecap="round"/>${put(ANT, 32, 14, 0.58)}`),
   find_wash: svg(100, 100, `${put(ANT, 2, 44, 0.94)}<g fill="#cfeef2" stroke="#4aa9cf" stroke-width="4"><circle cx="22" cy="46" r="13"/><circle cx="46" cy="38" r="16"/><circle cx="70" cy="46" r="12"/><circle cx="60" cy="16" r="8"/><circle cx="30" cy="16" r="6"/></g>`),
   find_soldier: svg(100, 100, `<g fill="#a8481f" stroke="#4b1c0a" stroke-width="4"><path d="M28 62 L16 90 M38 62 L40 92 M46 62 L60 90" fill="none" stroke-width="5"/><ellipse cx="14" cy="56" rx="13" ry="11"/><ellipse cx="36" cy="54" rx="13" ry="10"/><path d="M50 26 Q66 10 84 24 Q94 40 86 60 Q68 74 52 60 Q42 42 50 26Z"/></g><path d="M80 58 Q100 56 98 78 Q90 70 78 70Z M66 68 Q72 88 90 84 Q80 78 78 68Z" fill="#4b1c0a"/><circle cx="76" cy="38" r="6" fill="#1d1108"/><circle cx="78" cy="36" r="2" fill="#fff"/>`),
+  
+  find_walker: svg(100, 100, `<path d="${FLOOR}" fill="#e8c98f" stroke="#4b2c14" stroke-width="4"/>${put(ANT, 14, 40, 0.8)}<path transform="translate(6 4) scale(0.95)" d="M20 2 a18 18 0 1 0 16 27 a15 15 0 0 1 -16 -27Z" fill="#ffe08a" stroke="#4b2c14" stroke-width="4.2105263157894735" stroke-linejoin="round"/>`),
+  find_nap: svg(100, 100, `<path d="${FLOOR}" fill="#8a5a34"/>${put(ant(TAIL, ''), 0, 42, 0.9)}<path d="M62 62 Q67 68 73 62" fill="none" stroke="#1d1108" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#4aa9cf" stroke-linejoin="round" stroke-linecap="round"><path d="M56 34 H68 L56 47 H69" stroke-width="5"/><path d="M76 12 H92 L76 29 H93" stroke-width="6"/></g><path transform="translate(6 4) scale(0.95)" d="M20 2 a18 18 0 1 0 16 27 a15 15 0 0 1 -16 -27Z" fill="#ffe08a" stroke="#4b2c14" stroke-width="4.2105263157894735" stroke-linejoin="round"/>`),
+  blind: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="14" width="60" height="74" rx="4" fill="#ffe39a"/><path d="M46 14 V88 M16 66 H76" fill="none"/><path d="M12 10 H80 V54 Q63 60 46 54 T12 54Z" fill="#3b559c"/><path d="M89 14 V62" fill="none"/><circle cx="89" cy="70" r="7" fill="#d9564a"/></g><path d="M50 20 a13 13 0 1 0 10 20 a11 11 0 0 1 -10 -20Z" fill="#fff0b8"/><g fill="#fff0b8"><circle cx="26" cy="24" r="3"/><circle cx="28" cy="44" r="2.4"/><circle cx="70" cy="22" r="2.6"/></g>'),
+  lamp: svg(100, 100, '<path d="M22 62 L6 94 H94 L78 62Z" fill="#ffa384"/><g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 6 V22" fill="none" stroke-width="8"/><path d="M36 22 H64 Q82 34 86 60 H14 Q18 34 36 22Z" fill="#c9762f"/><path d="M32 60 Q34 78 50 78 Q66 78 68 60Z" fill="#ff3b22"/></g>'),
   album: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"><path d="M50 22 Q30 10 8 16 V82 Q30 76 50 88 Q70 76 92 82 V16 Q70 10 50 22Z" fill="#fff7e6"/><path d="M50 22 V88" fill="none"/></g><path d="M18 60 C18 42 30 32 42 32 C42 50 34 60 18 60Z" fill="#58923a"/><path d="M72 30 L77 42 L88 43 L79 51 L82 63 L72 56 L62 63 L65 51 L56 43 L67 42Z" fill="#f2b93f" stroke="#4b2c14" stroke-width="3" stroke-linejoin="round"/>'),
 };
 UI.find_garden = UI.garden;

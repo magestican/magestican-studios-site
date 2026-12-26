@@ -22,6 +22,20 @@ export const chargeInSight = (b, man) => !!b && b.alive && !(b.back > 0) && (b.r
   && Math.hypot(b.x - man.x, b.z - man.z) < CHARGE_SEEN;
 
 
+
+
+export const BLOW_SOLID = Object.freeze({ ahead: 0.22, after: 0.28, alpha: 0.92, rate: 18 });   
+
+
+export function inBlow(b, man, now) {
+  if (now - (b.hitAt?.me ?? -9) < BLOW_SOLID.after) return true;
+  const pace = b.paceShown || 0;
+  if (!b.alive || b.back > 0 || !(b.run >= CHARGE.run || (b.run === undefined && pace > HORSE.speed / 2))) return false;
+  const s = HORSE.speed * BLOW_SOLID.ahead;
+  return tramples(b, man) || tramples({ x: b.x + Math.sin(b.yaw) * s, z: b.z + Math.cos(b.yaw) * s, yaw: b.yaw }, man);
+}
+
+
 export function bossFacts(b, fight) {
   if (b.kind !== 'horse' || !fight) return null;
   return {

@@ -26,7 +26,6 @@ import { ROOM_KIT } from './roomKit.js';
 import { PLANT_KIT } from './plantKit.js';
 import { PLAIN_KIT } from './plainKit.js';
 import { STEEL_KIT, lockerDoor, hallFrame } from './steelKit.js';
-import { pillarShaft } from '../../../../web-engine/horror/arenaPillar.js';
 import { boulderShape, boulderStrap, stoneSheet } from '../../../../web-engine/horror/arenaBoulder.js';
 import { lockerPaint, tintSheet, steelShade } from '../../../../web-engine/horror/steelLook.js';
 
@@ -82,27 +81,6 @@ export function kitTextureCount(kit) { return Object.keys(kit.tex).length + (kit
 
 
 
-
-
-
-
-
-
-export function buildPillar(q, height, k) {
-  const g = new THREE.Group();
-  const rBot = q.r * 1.12;
-  
-  const s = pillarShaft({ rTop: q.r, rBot, height, foot: 0.46 });
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(s.position, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(s.normal, 3));
-  geo.setAttribute('uv', new THREE.BufferAttribute(s.uv, 2));
-  g.add(new THREE.Mesh(readyGeometry(geo), k.mat.concrete));
-  const ringAt = (y, h, mat, tile) => g.add(mesh(cylGeo(rBot + 0.03, rBot + 0.03, h, 10, tile), mat, 0, y, 0));
-  ringAt(0.24, 0.48, k.mat.stripes, 1.5);
-  ringAt(height - 0.12, 0.24, k.mat.steel, 0.7);
-  return g;
-}
 
 
 function shapeMesh(s, material) {

@@ -189,6 +189,15 @@ export const LIGHT_MODES = Object.freeze({
 });
 
 
+const LOW_BATTERY = Object.freeze({ scale: 0.3, tint: Object.freeze([1, 1, 1]), ambient: 1 });
+
+export const modeFor = (f, mode) => {
+  if (f.own) return LIGHT_MODES.normal;
+  if (f.battery) return mode === LIGHT_MODES.out ? LOW_BATTERY : LIGHT_MODES.normal;
+  return mode;
+};
+
+
 
 
 
@@ -396,7 +405,7 @@ export function bakeSurface(positions, normals, fixtures, { visible = null, ambi
       const j = v * 3; const w = whiteShare(c[j], c[j + 1], c[j + 2]);
       if (w < 1) { c[j] *= w; c[j + 1] *= w; c[j + 2] *= w; }
     }
-    if (any) parts.push({ f: fi, contrib: c, own: !!f.own });
+    if (any) parts.push({ f: fi, contrib: c, own: !!f.own, battery: !!f.battery });
   }
   return { n, ambient, gain, parts };
 }
@@ -417,7 +426,7 @@ export function combineLight(bake, levels, out, albedo = null, mode = LIGHT_MODE
   const amb = bake.ambient * mode.ambient;
   for (let i = 0; i < n * 3; i += 1) out[i] = amb;
   for (const p of bake.parts) {
-    const m = p.own ? LIGHT_MODES.normal : mode;      
+    const m = modeFor(p, mode);
     const k = (levels ? levels[p.f] : 1) * m.scale;
     if (k <= 0) continue;
     const c = p.contrib;
@@ -443,7 +452,7 @@ export function sampleLight(x, y, z, fixtures, levels, { ambient = LIGHT.ambient
   const from = [x, y, z]; const to = [0, 0, 0];
   for (let i = 0; i < fixtures.length; i += 1) {
     const f = fixtures[i];
-    const m = f.own ? LIGHT_MODES.normal : mode;
+    const m = modeFor(f, mode);
     const k = (levels ? levels[i] : 1) * m.scale;
     if (!(f.intensity > 0) || k <= 0) continue;
     const dx = f.x - x; const dy = f.y - y; const dz = f.z - z;
@@ -555,6 +564,16 @@ export function sampleLight(x, y, z, fixtures, levels, { ambient = LIGHT.ambient
 
 
 export const MOVER = Object.freeze({ chroma: 0.25, knee: 0.62, ceiling: 0.86, floor: 0.30 });
+
+
+
+
+
+
+
+export const DARK = Object.freeze({ from: 0.45, floor: 0.12, key: 0.36, edge: 0.7 });
+export const darkOf = (mode) => Math.max(0, Math.min(1, (DARK.from - mode.scale) / (DARK.from - LIGHT_MODES.out.scale)));
+export const floorIn = (dark) => MOVER.floor + (DARK.floor - MOVER.floor) * dark;
 
 export function moverTint(rgb, out = [0, 0, 0], o = {}) {
   const chroma = o.chroma === undefined ? MOVER.chroma : o.chroma;

@@ -70,7 +70,8 @@ export function cueFor(e, me = 0) {
 }
 
 
-const TUG_CUES = Object.freeze({ ink: 'paint', gulp: 'slurp', hiccup: 'hiccup', slip: 'whoosh', poke: 'gurgle', creep: 'smudgieAppear' });
+const TUG_CUES = Object.freeze({ ink: 'paint', gulp: 'slurp', hiccup: 'hiccup', slip: 'whoosh', poke: 'gurgle', creep: 'smudgieAppear',
+  queasy: 'gurgle', calm: 'blot', letter: 'smudgiePop' }); 
 export function tugCue(e) {
   return TUG_CUES[e?.type] ?? null;
 }

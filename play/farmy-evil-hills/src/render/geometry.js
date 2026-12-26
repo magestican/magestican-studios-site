@@ -10,6 +10,18 @@
 import * as THREE from 'three';
 
 
+const SOFT = new Set(['hair']);
+
+export function softNormals(g, r) {
+  const P = g.attributes.position; const N = g.attributes.normal; const at = new Map();
+  const key = (i) => `${P.getX(i).toFixed(4)},${P.getY(i).toFixed(4)},${P.getZ(i).toFixed(4)}`;
+  for (let i = r.start; i < r.start + r.count; i += 1) {
+    const s = at.get(key(i)) || [0, 0, 0]; s[0] += N.getX(i); s[1] += N.getY(i); s[2] += N.getZ(i); at.set(key(i), s);
+  }
+  for (let i = r.start; i < r.start + r.count; i += 1) { const s = at.get(key(i)); const m = Math.hypot(...s) || 1; N.setXYZ(i, s[0] / m, s[1] / m, s[2] / m); }
+}
+
+
 
 
 
@@ -95,6 +107,7 @@ export function partsToGeometry(parts, colourOf, targetHeight, measureAgainst, k
   }
   g.setIndex(idx);
   g.computeVertexNormals();
+  for (const r of ranges) if (SOFT.has(r.name)) softNormals(g, r);
   g.userData.parts = ranges;
   
   g.userData.unit = { scale: s, lo };

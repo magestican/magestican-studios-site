@@ -86,7 +86,7 @@ export function hire(c) {
   idle.sort((a, b) => (b.who.likes === 'dig') - (a.who.likes === 'dig') || !!a.knows - !!b.knows || (b.caste === 'minor') - (a.caste === 'minor') || (b.room === from) - (a.room === from) || a.id - b.id);
   const fans = c.ants.some((a) => a.who.likes === 'dig' && !a.digs && a.zone === 'nest' && !a.carry && !a.knows && a.caste !== 'major');
   if (fans && idle[0]?.who.likes !== 'dig' && (c.dig.asked = (c.dig.asked ?? 0) + 1) < 15) return; 
-  for (const a of idle.slice(0, short)) { Object.assign(a, { digs: true, act: null, plan: null, load: null }); a.wait = Math.min(a.wait, 0.5); } 
+  for (const a of idle.slice(0, short)) { Object.assign(a, { digs: true, act: null, plan: null, load: null, nap: false }); a.wait = Math.min(a.wait, 0.5); } 
 }
 
 

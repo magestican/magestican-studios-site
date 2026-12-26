@@ -456,6 +456,12 @@ function hairPanel(seed) {
     lock += 1;
   }
   
+  
+  for (let i = 0; i < 34; i += 1) {
+    const x0 = Math.floor(rnd() * W); const y0 = Math.floor(rnd() * H * 0.7); const len = 6 + Math.floor(rnd() * 12);
+    for (let y = y0; y < Math.min(H, y0 + len); y += 1) set(s, (x0 + Math.round((y - y0) * 0.12)) % W, y, i % 5 ? Hh.shadow : Hh.hi);
+  }
+  
   for (let y = H - 3; y < H; y += 1) shade(s, Hh.deep, 0.2 + ((y - (H - 3)) / 3) * 0.6, { x: 0, y, w: W, h: 1 });
   speckle(s, Hh.light, { seed: seed + 21, density: 0.03, rect: { x: 0, y: 0, w: W, h: Math.floor(H * 0.3) } });
   return quantise(s, P);

@@ -3,21 +3,25 @@
 import { addModule, catchUp, count, createColony, hasWaste, load, save, wantsModule } from './sim/colony.js';
 import { openPlaces } from './sim/home.js';
 import { LEAFCUTTER, LEAVES } from './sim/species.js';
+import { DRY, promised } from './sim/water.js';
 
 export const SAVE_KEY = 'antics.v1';
 const KINDS = Object.keys(LEAVES);
 
 
-export function dishFor(given, size = 3) {
+
+export function dishFor(given, size = 3, loves = null) {
   if (given === 0) return [KINDS[0]];
-  return Array.from({ length: size }, (_, i) => KINDS[(given + i) % KINDS.length]);
+  const dish = Array.from({ length: size }, (_, i) => KINDS[(given + i) % KINDS.length]);
+  if (loves && !dish.includes(loves)) dish[size - 1] = loves;
+  return dish;
 }
 
-export function refill(dish, slot, given, size = 3) {
-  if (dish.length < size) return dishFor(given, size);
+export function refill(dish, slot, given, size = 3, loves = null) {
+  if (dish.length < size) return dishFor(given, size, loves);
   const next = dish.slice();
   const free = KINDS.filter((k) => !dish.includes(k));
-  next[slot] = free[given % free.length];
+  next[slot] = loves && !dish.some((k, i) => i !== slot && k === loves) ? loves : free[given % free.length];
   return next;
 }
 
@@ -25,7 +29,7 @@ export function refill(dish, slot, given, size = 3) {
 
 export function care(colony, was = {}) {
   return {
-    mist: colony.water < (was.mist ? 0.95 : 0.6),
+    mist: !colony.drops.length && promised(colony) < (was.mist ? 0.95 : DRY), 
     brush: hasWaste(colony) && colony.waste > (was.brush ? 0.5 : 7),
     module: wantsModule(colony), 
   };
@@ -85,6 +89,7 @@ export function cheatColony({ ants, dry, waste, seed }) {
 export const WORDS = {
   scout: ['Looking for leaves', 'seek'], trail: ['Following the smell', 'trail'], fetch: ['Back to her leaf', 'leaf'], climb: ['Climbing her leaf', 'leaf'], cut: ['Cutting a leaf', 'leaf'],
   carry: ['Taking it home', 'leaf'], empty: ['Going home', 'hole'], post: ['Guarding the door', 'shield'], patrol: ['Guarding the trail', 'shield'], ride: ['Waiting to ride', 'shield'], rider: ['Guarding the leaf', 'shield'],
+  drink: ['Having a drink', 'mist'], thirst: ['Looking for water', 'mist'], walk: ['Out in the dark', 'rest'], nap: ['Having a nap', 'rest'],
   look: ['Who knocked?', 'seek'], dig: ['Digging', 'earth'], earth: ['Carrying earth', 'earth'], back: ['Going to dig', 'earth'],
   greet: ['Saying hello', 'ant'], tells: ['Telling a sister', 'ant'], passDoes: ['Handing on a leaf', 'leaf'], passHas: ['Taking the leaf', 'leaf'], feelDoes: ['Checking who comes', 'shield'], feelHas: ['Being checked', 'shield'],
   groomDoes: ['Washing a sister', 'care'], groomHas: ['Being washed', 'care'], clean: ['Washing herself', 'care'], queen: ['Washing the queen', 'care'], pluck: ['Picking fungus', 'garden'], brood: ['Feeding a larva', 'care'],
@@ -93,7 +98,7 @@ export const WORDS = {
   minim: ['Gardener', 'garden'], media: ['Leaf cutter', 'leaf'], minor: ['Trail guard', 'shield'], major: ['Soldier', 'shield'],
 };
 const HOLDS = { earth: 'earth', waste: 'waste', tuft: 'brood', bit: 'plant', pebble: 'heave' }, PLANS = { eat: 'eat', tell: 'tells', groom: 'groomDoes', queen: 'queen', brood: 'pluck', clip: 'clip', plant: 'plant', sip: 'sip', weed: 'weed', sort: 'sort', serve: 'serve' };
-const OUT = { scout: 'scout', trail: 'trail', fetch: 'fetch', ride: 'ride', look: 'look', dig: 'back', clear: 'heave' };
+const OUT = { scout: 'scout', trail: 'trail', fetch: 'fetch', ride: 'ride', look: 'look', dig: 'back', clear: 'heave', drink: 'drink', thirst: 'thirst', walk: 'walk' };
 
 export function reasonOf(a) {
   if (a.act) { const { kind, role } = a.act; return WORDS[kind] ? kind : kind === 'dump' ? (a.zone === 'arena' ? 'heave' : 'waste') : kind + (role === 'has' ? 'Has' : 'Does'); }
@@ -110,6 +115,7 @@ export function reasonOf(a) {
   if (a.zone === 'arena' && a.state === 'home') return 'empty';
   if (a.why === 'guard') return a.post ? 'post' : 'patrol';
   if (a.why) return OUT[a.why];
+  if (a.nap) return 'nap';
   if (a.plan?.kind === 'pick') return a.plan.what === 'serve' ? 'serve' : 'pluck';
   if (a.plan) return PLANS[a.plan.kind] ?? a.caste;
   return a.state === 'rest' && !a.path ? 'rest' : a.caste;

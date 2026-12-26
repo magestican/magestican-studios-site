@@ -2,8 +2,8 @@
 
 
 import * as THREE from 'three';
-import { broodAt, dugParts, heapAt, mirrored, MODULE, openness, roots } from '../sim/home.js';
-import { queenAt } from '../sim/colony.js';
+import { broodAt, dugParts, heapAt, lowPlants, mirrored, MODULE, openness, roots } from '../sim/home.js';
+import { LAID, queenAt } from '../sim/colony.js';
 import { BUSH } from '../sim/species.js';
 import { gardenAt, GLASS, groundAt, heapWidth, holeAt, inHole, moundOf, shaftArch, shaftRoof } from './layout.js';
 import { clip, near, soilGrid, soilKey } from './soil.js';
@@ -23,7 +23,9 @@ const box = (w, h, d, x, y, z, hex) => paint(new THREE.BoxGeometry(w, h, d).tran
 
 
 
-const LOAM = ink('#4a3220'), CLAY = ink('#7d4d2d'), DEEP = ink('#5a3322'), WALL = ink('#c99f6b'), CAVE = ink('#dcb987'), SHADE = ink('#a87d50'), HOLLOW = ink('#ad8353'); 
+
+
+const LOAM = ink('#6e4a31'), CLAY = ink('#a2663e'), DEEP = ink('#875438'), WALL = ink('#ecc793'), CAVE = ink('#f8deb2'), SHADE = ink('#cfa270'), HOLLOW = ink('#d6ac79'); 
 const ROOTS = ['#8d6b45', '#a27f56', '#7f5e3c', '#96754d', '#6f5233', '#b08c62', '#86643f', '#9c7a50'];
 
 
@@ -312,11 +314,10 @@ class Module {
     this.roots = put(new THREE.BufferGeometry(), M.roots); this.roots.customDepthMaterial = M.rootShade;
     
     
-    put(hollowWall(cx, low, -EARTH + 0.02), M.cave, false, false);
-    put(hollowWall(cx, low, EARTH - 0.02), M.caveBack, false, false);
+    this.sheets = [[put(hollowWall(cx, low, -EARTH + 0.02), M.cave, false, false), 1, -EARTH + 0.02], [put(hollowWall(cx, low, EARTH - 0.02), M.caveBack, false, false), -1, EARTH - 0.02]];
     for (const s of [1, -1]) {
       const pane = put(new THREE.PlaneGeometry(W, top - low).rotateY(s > 0 ? 0 : Math.PI).translate(cx, (top + low) / 2, s * (GLASS + 0.12)), M.glass, false);
-      pane.receiveShadow = false; pane.renderOrder = 5;
+      pane.receiveShadow = false; pane.renderOrder = 5; this.sheets.push([pane, s, s * (GLASS + 0.12)]);
     }
     if (row) return;
     this.ground = put(new THREE.BufferGeometry(), M.ground, false);
@@ -332,6 +333,8 @@ class Module {
     if (stones.length) put(merge(stones), M.plain);
     this.plants(colN);
   }
+  
+  facing(z) { for (const [mesh, side, at] of this.sheets) mesh.visible = (z - at) * side > 0; }
   detail(far) { if (this.crumbs) this.crumbs.geometry = lump(far ? 'far' : 'near'); }
   
   pile(home) {
@@ -350,7 +353,7 @@ class Module {
   }
   
   plants(colN) {
-    const M = mats(), m = mirrored(colN, 0) ? -1 : 1, cx = colN * W;
+    const M = mats();
     const plant = (x, z, file, kind, high) => {
       const g = new THREE.Group(); g.position.set(x, 0, z); if (z < 0) g.rotation.y = Math.PI; this.group.add(g); 
       const whole = { value: 0 }, own = (mat) => seeThrough(mat.clone(), undefined, undefined, whole), { stem, blade } = plantOf(file, high), at = blade.attributes.position, marks = [0.2, 0.5].map((k) => new THREE.Vector3(0, high * k, 0)); 
@@ -361,7 +364,7 @@ class Module {
       this.sway.push(g); this.grown.push({ g, whole, marks, all: [l, s], wide: Math.max(...marks.map((p) => p.length())) });
     };
     if (!colN) plant(BUSH.x, BUSH.y, 'plant-bush', 'bramble', 6.6);
-    for (const [k, x, kind, h] of [[1, -5, 'rose', 2.6], [2, 8, 'mint', 2], [3, 16, 'bramble', 1.8]]) plant(cx + (x + (hash(colN, k) - 0.5) * 1.6) * m, hash(colN, k + 9) > 0.4 ? -4.1 : 4.1, 'plant-low', kind, h);
+    for (const p of lowPlants(colN)) plant(p.x, p.y, 'plant-low', p.kind, p.h);
   }
   
   joins(has) {
@@ -437,6 +440,7 @@ export class HomeStandin {
     this.legs = new THREE.Mesh(new THREE.BufferGeometry(), mats().plain); this.legs.castShadow = true; scene.add(this.legs);
   }
   detail(far) { this.far = far; this.waste.geometry = lump(far ? 'far' : 'near'); for (const m of Object.values(this.brood)) m.geometry = far ? m.far : m.near; for (const list of [this.gardens, this.modules]) for (const g of list.values()) g.detail(far); }
+  facing(z) { for (const m of this.modules.values()) m.facing(z); }
   
   update(colony) {
     const { home } = colony;
@@ -459,11 +463,13 @@ export class HomeStandin {
     this.soon = 1;
   }
   
+
   thinWhole(lens, may, dt) {
     const c = CLEAR.at.value, v = this.v ??= new THREE.Vector3(), far = Math.hypot(lens.x - c.x, lens.y - c.y, lens.z - c.z) || 1;
     for (const m of this.modules.values()) for (const p of m.grown) {
-      if (!may && !p.whole.value) continue;
+      if (!may && !p.whole.value && !this.clearing) continue;
       p.g.updateMatrixWorld(); v.setFromMatrixPosition(p.g.matrixWorld);
+      if (p.wide && this.clearing && v.z > 0 && Math.abs(v.x - this.clearing.x) < this.clearing.wide / 2 + p.wide) { fade(p, true, dt); continue; }
       const k = clamp(((v.x - c.x) * (lens.x - c.x) + (v.y - c.y) * (lens.y - c.y) + (v.z - c.z) * (lens.z - c.z)) / far / far, 0, 1); 
       const near = may && (!p.wide || Math.hypot(v.x - c.x - (lens.x - c.x) * k, v.y - c.y - (lens.y - c.y) * k, v.z - c.z - (lens.z - c.z) * k) < p.wide + coneFor(p));
       fade(p, near && p.marks.some((q) => inCone(v.copy(q).applyMatrix4(p.g.matrixWorld), lens, c, coneFor(p))), dt);
@@ -506,7 +512,7 @@ export class HomeStandin {
     for (const [k, o] of Object.entries(this.brood)) { o.count = put[k]; send(o); }
   }
   heap(waste, open) { 
-    const rooms = this.home.rooms.filter((r) => r.kind === 'waste' && open.includes(r.id)), each = rooms.length ? Math.min(Math.floor(240 / rooms.length), Math.round(waste * 2.5)) : 0;
+    const rooms = this.home.rooms.filter((r) => r.kind === 'waste' && open.includes(r.id)), each = rooms.length ? Math.min(Math.floor(240 / rooms.length), Math.round(waste * LAID)) : 0;
     if (`${each}|${rooms.length}` === this.heapKey) return;
     this.heapKey = `${each}|${rooms.length}`;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();

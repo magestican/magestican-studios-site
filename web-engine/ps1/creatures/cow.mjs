@@ -32,7 +32,8 @@
 
 
 
-import { mergeMeshes, stackMesh, jointBall } from '../ps1Mesh.mjs';
+import { mergeMeshes, jointBall } from '../ps1Mesh.mjs';
+import { solid, ringX, ringY } from './solid.mjs';
 
 const TAU = Math.PI * 2;
 
@@ -83,7 +84,7 @@ function torso(n = 7) {
     [0.80, 0.125, 0.150, -0.108],
     [1.00, 0.095, 0.115, -0.122],   
   ].map(([t, rx, ry, cx]) => ring(lo + h * t, rx, ry, n, { cx }));
-  return stackMesh(rings, { capFirst: true, capLast: true });
+  return solid(rings, { capFirst: true, capLast: true });
 }
 
 
@@ -95,18 +96,36 @@ function torso(n = 7) {
 
 
 
-function head(n = 6) {
-  const { lo, hi } = ZONES.head;
-  const h = hi - lo;
-  const rings = [
-    ring(lo - 0.06, 0.078, 0.086, n, { cx: -0.090 }),     
-    ring(lo + h * 0.30, 0.086, 0.094, n, { cx: -0.020 }), 
-    ring(lo + h * 0.46, 0.080, 0.086, n, { cx: 0.060 }),  
-    ring(lo + h * 0.34, 0.062, 0.062, n, { cx: 0.140 }),  
-    ring(lo + h * 0.24, 0.056, 0.058, n, { cx: 0.215 }),  
-    ring(lo + h * 0.20, 0.050, 0.054, n, { cx: 0.250 }),
-  ];
-  return stackMesh(rings, { capFirst: true, capLast: true });
+function head(n = 8) {
+  
+  
+  
+  const neck = solid([
+    [0.740, 0.078, 0.086, -0.090, 0.00], [0.850, 0.076, 0.088, -0.056, 0.06], [0.925, 0.046, 0.058, -0.040, 0.12],
+  ].map(([z, rx, ry, cx, v]) => { const r = ring(z, rx, ry, 6, { cx }); return { pts: r.pts, uv: r.uv.map(([u]) => [u, v]) }; }), { capFirst: true, capLast: true });
+  const face = solid([
+    [-0.075, 0.046, 0.066, 0.898, 0.14],   
+    [-0.010, 0.066, 0.096, 0.888, 0.28],   
+    [0.050, 0.060, 0.080, 0.866, 0.46],
+    [0.110, 0.048, 0.056, 0.834, 0.70],    
+    [0.162, 0.041, 0.050, 0.804, 1.00],
+  ].map(([x, rz, ry, cz, v]) => ringX(x, rz, ry, n, { cz, v })), { capFirst: true, capLast: true });
+  const jaw = solid([
+    [0.000, 0.024, 0.056, 0.812, 0.30], [0.100, 0.018, 0.042, 0.762, 0.66], [0.186, 0.014, 0.036, 0.724, 0.96], [0.202, 0.007, 0.024, 0.722, 1.00],
+  ].map(([x, rz, ry, cz, v]) => ringX(x, rz, ry, 5, { cz, v })), { capLast: true });
+  return mergeMeshes([neck, face, jaw]);
+}
+
+
+function snout(n = 8) {
+  const nose = solid([
+    [0.158, 0.042, 0.051, 0.804, 0.00], [0.196, 0.042, 0.060, 0.790, 0.35], [0.246, 0.037, 0.056, 0.780, 0.65], [0.262, 0.024, 0.040, 0.778, 0.80],
+  ].map(([x, rz, ry, cz, v]) => ringX(x, rz, ry, n, { cz, v })), { capFirst: true, capLast: true });
+  const holes = [-1, 1].map((s) => solid([
+    ringX(0.244, 0.013, 0.015, 4, { cy: s * 0.032, cz: 0.788, v: 0.92 }), ringX(0.266, 0.009, 0.011, 4, { cy: s * 0.029, cz: 0.786, v: 0.96 }),
+    ringX(0.2665, 0.001, 0.001, 4, { cy: s * 0.029, cz: 0.786, v: 1.00 }),
+  ]));
+  return mergeMeshes([nose, ...holes]);
 }
 
 
@@ -114,24 +133,22 @@ function horn(side, n = 3) {
   const { lo, hi } = ZONES.head;
   const h = hi - lo;
   const y = side * 0.070;
-  return stackMesh([
+  return solid([
     
-    ring(lo + h * 0.27, 0.024, 0.024, n, { cx: -0.024, cy: y * 0.9 }),
-    ring(lo + h * 0.56, 0.018, 0.018, n, { cx: -0.010, cy: y * 1.5 }),
-    ring(lo + h * 0.74, 0.011, 0.011, n, { cx: 0.030, cy: y * 1.7 }),
+    
+    ring(lo + h * 0.62, 0.024, 0.024, n, { cx: -0.046, cy: y * 0.72 }),
+    ring(lo + h * 0.80, 0.018, 0.018, n, { cx: -0.040, cy: y * 1.45 }),
+    ring(lo + h * 0.97, 0.009, 0.009, n, { cx: -0.012, cy: y * 1.60 }),
   ], { capFirst: true, capLast: true });
 }
 
 
-function ear(side, n = 3) {
-  const { lo, hi } = ZONES.head;
-  const h = hi - lo;
-  const y = side * 0.086;
-  return stackMesh([
-    ring(lo + h * 0.27, 0.026, 0.014, n, { cx: -0.030, cy: y * 0.95 }),
-    ring(lo + h * 0.23, 0.036, 0.010, n, { cx: -0.020, cy: y * 1.7 }),
-    ring(lo + h * 0.17, 0.018, 0.007, n, { cx: -0.010, cy: y * 2.1 }),
-  ], { capLast: true });
+function ear(side, n = 4) {
+  return solid([
+    ringY(side * 0.070, 0.014, 0.018, n, { cx: -0.040, cz: 0.905, v: 0.2 }),
+    ringY(side * 0.125, 0.012, 0.034, n, { cx: -0.034, cz: 0.896, v: 0.4 }),
+    ringY(side * 0.176, 0.008, 0.012, n, { cx: -0.026, cz: 0.872, v: 0.6 }),
+  ], { capFirst: true, capLast: true });
 }
 
 
@@ -143,15 +160,20 @@ function ear(side, n = 3) {
 function udder(n = 6) {
   const { lo, hi } = ZONES.udder;
   const h = hi - lo;
-  const bag = stackMesh([
-    ring(lo + h * 0.95, 0.090, 0.130, n, { cx: 0.115 }),
-    ring(lo + h * 0.62, 0.115, 0.160, n, { cx: 0.140 }),
-    ring(lo + h * 0.28, 0.100, 0.140, n, { cx: 0.135 }),
-    ring(lo + h * 0.06, 0.060, 0.085, n, { cx: 0.120 }),
+  const bag = solid([
+    
+    ring(lo + h * 1.14, 0.050, 0.085, n, { cx: 0.030 }),
+    ring(lo + h * 0.95, 0.080, 0.120, n, { cx: 0.095 }),
+    ring(lo + h * 0.62, 0.105, 0.150, n, { cx: 0.128 }),
+    ring(lo + h * 0.32, 0.108, 0.148, n, { cx: 0.138 }),
+    ring(lo + h * 0.10, 0.084, 0.114, n, { cx: 0.138 }),
+    ring(lo - h * 0.02, 0.040, 0.058, n, { cx: 0.134 }),
   ], { capFirst: true, capLast: true });
-  const teats = [-1, 1].map((t) => stackMesh([
-    ring(lo + h * 0.14, 0.020, 0.020, 3, { cx: 0.150, cy: t * 0.062 }),
-    ring(lo - 0.030, 0.014, 0.014, 3, { cx: 0.160, cy: t * 0.070 }),
+  const teats = [-1, 1].map((t) => solid([
+    ring(lo + h * 0.14, 0.032, 0.032, 5, { cx: 0.158, cy: t * 0.062 }),
+    ring(lo - 0.014, 0.021, 0.021, 5, { cx: 0.172, cy: t * 0.070 }),
+    ring(lo - 0.042, 0.018, 0.018, 5, { cx: 0.177, cy: t * 0.073 }),
+    ring(lo - 0.050, 0.008, 0.008, 5, { cx: 0.178, cy: t * 0.074 }),
   ], { capLast: true }));
   return mergeMeshes([bag, ...teats]);
 }
@@ -210,7 +232,7 @@ function tentacleSegment(side, seg, n = 4) {
     const c = tentacleCentre(side, i);
     rings.push(ring(c.z, c.r, c.r, n, { cx: c.x, cy: c.y }));
   }
-  return stackMesh(rings, { capFirst: true, capLast: true });
+  return solid(rings, { capFirst: true, capLast: true });
 }
 
 
@@ -236,10 +258,10 @@ function leg(side, n = 5) {
     ring(lo + 0.075, 0.028, 0.030, n, { cx: 0.006, cy: y }),   
     ring(lo + 0.014, 0.030, 0.034, n, { cx: 0.020, cy: y }),
   ];
-  const shank = stackMesh(rings, { capFirst: true, capLast: true });
+  const shank = solid(rings, { capFirst: true, capLast: true });
   
   
-  const hoof = [1, -1].map((t) => stackMesh([
+  const hoof = [1, -1].map((t) => solid([
     ring(lo + 0.012, 0.020, 0.015, 3, { cx: 0.024, cy: y + t * 0.020 }),
     ring(lo + 0.001, 0.017, 0.012, 3, { cx: 0.062, cy: y + t * 0.024 }),
   ], { capLast: true }));
@@ -249,7 +271,7 @@ function leg(side, n = 5) {
 
 function tail(n = 3) {
   const { lo, hi } = ZONES.torso;
-  return stackMesh([
+  return solid([
     ring(lo + (hi - lo) * 0.12, 0.026, 0.026, n, { cx: -0.130 }),
     ring(lo - 0.070, 0.018, 0.018, n, { cx: -0.190 }),
     ring(lo - 0.190, 0.012, 0.012, n, { cx: -0.205 }),
@@ -259,11 +281,12 @@ function tail(n = 3) {
 
 export function buildCow() {
   const { lo, hi } = ZONES.head;
-  const eyeZ = lo + (hi - lo) * 0.44;
+  const eyeZ = lo + (hi - lo) * 0.47;
   const parts = [
     { name: 'torso', zone: 'torso', mesh: torso() },
     { name: 'udder', zone: 'torso', mesh: udder() },
     { name: 'head', zone: 'head', mesh: head() },
+    { name: 'snout', zone: 'head', mesh: snout() },
     { name: 'hornL', zone: 'head', mesh: horn(-1) },
     { name: 'hornR', zone: 'head', mesh: horn(+1) },
     { name: 'earL', zone: 'head', mesh: ear(-1) },
@@ -291,8 +314,8 @@ export function buildCow() {
     { name: 'tail', zone: 'torso', mesh: tail() },
     
     
-    { name: 'eyeL', zone: 'head', mesh: jointBall([0.050, -0.078, eyeZ], 0.026, { sides: 4 }) },
-    { name: 'eyeR', zone: 'head', mesh: jointBall([0.050, 0.078, eyeZ], 0.026, { sides: 4 }) },
+    { name: 'eyeL', zone: 'head', mesh: jointBall([0.046, -0.074, eyeZ], 0.024, { sides: 6, axis: [1, 0, 0.3] }) },
+    { name: 'eyeR', zone: 'head', mesh: jointBall([0.046, 0.074, eyeZ], 0.024, { sides: 6, axis: [1, 0, 0.3] }) },
   ].filter((p) => p.mesh && p.mesh.indices && p.mesh.indices.length);
 
   return { parts, tris: parts.reduce((n, p) => n + p.mesh.tris, 0) };

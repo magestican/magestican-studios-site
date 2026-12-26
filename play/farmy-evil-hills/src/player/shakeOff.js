@@ -62,7 +62,7 @@ const PULL = 0.1;
 export const TAKE = 0.14;
 
 
-export const NEAR = Object.freeze({ porker: 0.43, cow: 0.27 });
+export const NEAR = Object.freeze({ porker: 0.395, cow: 0.21 });
 
 
 

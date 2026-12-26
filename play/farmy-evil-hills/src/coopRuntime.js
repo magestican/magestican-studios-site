@@ -654,7 +654,7 @@ export function createCoopRuntime(ctx) {
       const body = {
         x: p.x, z: p.z, yaw: p.yaw,
         hp: p.vitals.health,
-        state: p.dead ? 'dead' : (p.struggle ? 'struggle' : (ctx.fending ? 'fend' : 'idle')),
+        state: p.dead ? 'dead' : (p.struggle ? 'struggle' : (ctx.thrown ? 'downed' : (ctx.fending ? 'fend' : 'idle'))),
         weapon: p.weapon?.id ?? 'boltDriver',
         ammo: p.weapon?.ammo ?? 0,
         dead: !!p.dead,

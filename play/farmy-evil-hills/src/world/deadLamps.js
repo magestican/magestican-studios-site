@@ -22,24 +22,34 @@ export const FLOOR_LAMP = Object.freeze({ reach: 2.4, half: 0.42, intensity: Obj
 const COLOUR = Object.freeze({ ...SECOND, processing: 0xff5220 });
 
 
+
+
+
+export function wallSpot(deck, dressing, i, R, marks = [], keep = []) {
+  const half = deck.width / 2; const run = deck.runs[i]; const len = Math.hypot(run.x1 - run.x0, run.z1 - run.z0);
+  const dx = (run.x1 - run.x0) / len; const dz = (run.z1 - run.z0) / len;
+  const along = (p) => (p.x - run.x0) * dx + (p.z - run.z0) * dz;
+  const stood = (dressing.props || []).filter((p) => p.run === i && p.place !== 'ceiling');
+  return (u, side, strict) => {
+    if (u < 0.9 || u > len - 0.9) return null;
+    const nx = -dz * side; const nz = dx * side; const x = run.x0 + dx * u + nx * half; const z = run.z0 + dz * u + nz * half;
+    const beside = (p, r) => (p.x - run.x0) * nx + (p.z - run.z0) * nz > half - 0.95 && Math.abs(along(p) - u) < R + r;
+    if (doorsInWall(deck, run, nx, nz).some((o) => o.a < u + R && o.b > u - R)) return null;
+    if ([-R, 0, R].some((e) => hallMouthAt(deck, x + dx * e, z + dz * e, 0.4)) || !insideLevel(deck, x - nx * 0.5, z - nz * 0.5, 0.2)) return null;
+    if (stood.some((p) => beside(p, Math.max(p.r || 0, (p.len || 0) / 2))) || keep.some((k) => Math.hypot(k.x - x, k.z - z) < k.r + R)) return null;
+    if (strict && marks.some((m) => !m.over && Math.hypot(m.x - x, m.z - z) < m.w / 2 + R)) return null;
+    return { x, z, yaw: Math.atan2(-nx, -nz), run: i, u, side };
+  };
+}
+
+
 export function floorLampsFor(deck, dressing, marks = [], keep = []) {
-  const half = deck.width / 2; const R = FLOOR_LAMP.half; const out = [];
+  const out = [];
   for (const f of dressing?.lights.fixtures || []) {
     if (!f.dead) continue;
     const run = deck.runs[f.run]; const len = Math.hypot(run.x1 - run.x0, run.z1 - run.z0);
-    const dx = (run.x1 - run.x0) / len; const dz = (run.z1 - run.z0) / len;
-    const along = (p) => (p.x - run.x0) * dx + (p.z - run.z0) * dz; const at = along(f);
-    const stood = (dressing.props || []).filter((p) => p.run === f.run && p.place !== 'ceiling');
-    const fits = (u, side, strict) => {
-      if (u < 0.9 || u > len - 0.9) return null;
-      const nx = -dz * side; const nz = dx * side; const x = run.x0 + dx * u + nx * half; const z = run.z0 + dz * u + nz * half;
-      const beside = (p, r) => (p.x - run.x0) * nx + (p.z - run.z0) * nz > half - 0.95 && Math.abs(along(p) - u) < R + r;
-      if (doorsInWall(deck, run, nx, nz).some((o) => o.a < u + R && o.b > u - R)) return null;
-      if ([-R, 0, R].some((e) => hallMouthAt(deck, x + dx * e, z + dz * e, 0.4)) || !insideLevel(deck, x - nx * 0.5, z - nz * 0.5, 0.2)) return null;
-      if (stood.some((p) => beside(p, Math.max(p.r || 0, (p.len || 0) / 2))) || keep.some((k) => Math.hypot(k.x - x, k.z - z) < k.r + R)) return null;
-      if (strict && marks.some((m) => !m.over && Math.hypot(m.x - x, m.z - z) < m.w / 2 + R)) return null;
-      return { x, z, yaw: Math.atan2(-nx, -nz), run: f.run, u };
-    };
+    const at = ((f.x - run.x0) * (run.x1 - run.x0) + (f.z - run.z0) * (run.z1 - run.z0)) / len;
+    const fits = wallSpot(deck, dressing, f.run, FLOOR_LAMP.half, marks, keep);
     let hit = null;
     for (const strict of [true, false]) {
       for (let d = 0; d <= FLOOR_LAMP.reach && !hit; d += 0.2) for (const e of [d, -d]) for (const side of [1, -1]) hit ||= fits(at + e, side, strict);

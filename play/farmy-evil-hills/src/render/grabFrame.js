@@ -13,6 +13,7 @@
 
 
 
+import { DARK } from '../../../../web-engine/horror/prelightDeck.mjs';
 
 
 
@@ -38,6 +39,13 @@ export function grabBandOf(prompt, bar, picture) {
   const under = hudBandOf(prompt, picture);
   if (under == null || !(picture.width > 0)) return under;
   return prompt.right <= picture.left + picture.width * BESIDE ? (hudBandOf(bar, picture) ?? 0) : under;
+}
+
+
+export function promptEdgeOf(prompt, picture) {
+  if (!prompt || !(prompt.height > 0) || !(picture && picture.width > 0)) return null;
+  const edge = (prompt.right - picture.left) / picture.width;
+  return edge <= BESIDE ? edge : null;
 }
 
 
@@ -122,11 +130,30 @@ export function rockLight(out, field, key = ROCK_KEY) {
 
 
 
-export function grabKeyLight(out, u, key = KEY) {
+
+export const HOLD = Object.freeze({ lift: 0.5, him: 0.5 });
+export const darkInHold = (dark, hold) => dark * (1 - HOLD.lift * Math.max(0, Math.min(1, hold || 0)));
+
+
+export function heldLight(out, hold, dark) {
+  const u = Math.max(0, Math.min(1, hold || 0)) * Math.max(0, Math.min(1, dark || 0));
+  const lum = 0.2126 * out.x + 0.7152 * out.y + 0.0722 * out.z;
+  if (u <= 0 || lum >= HOLD.him) return out;
+  const s = lum > 1e-4 ? HOLD.him / lum : 0;
+  for (const c of ['x', 'y', 'z']) out[c] += ((s ? out[c] * s : HOLD.him) - out[c]) * u;
+  return out;
+}
+
+
+
+
+
+
+export function grabKeyLight(out, u, key = KEY, dark = 0) {
   const k = Math.max(0, Math.min(1, u || 0));
   if (k <= 0) return out;
   const lum = 0.2126 * out.x + 0.7152 * out.y + 0.0722 * out.z;
-  const want = Math.min(key.max, Math.max(lum, key.floor));
+  const want = Math.min(key.max, Math.max(lum, key.floor * (1 - (1 - DARK.key) * dark)));
   const s = lum > 1e-4 ? want / lum : 0;
   const hue = key.chroma ?? 1;
   const lifted = [out.x, out.y, out.z].map((v) => (lum > 1e-4 ? want + (v * s - want) * hue : want));

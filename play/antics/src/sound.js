@@ -6,6 +6,7 @@
 
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createVoice } from './voice.js';
+import { dark } from './sim/hours.js';
 import { VOICE_SECONDS } from './voiceLength.js';
 import { readyEarly } from '../../../web-engine/brand/uiSound.js';
 
@@ -28,17 +29,17 @@ export const AIR = 0.3;
 export const MUSIC = Object.freeze({ home: { quiet: 75 }, parade: { quiet: 25, from: 8 } });
 
 
-export const CUE_GAP_MS = Object.freeze({ snip: 900, crumb: 1300, greet: 2200, delivered: 9000, knock: 180, hatch: 1500, leafdown: 120 });
+export const CUE_GAP_MS = Object.freeze({ snip: 900, crumb: 1300, greet: 2200, delivered: 9000, knock: 180, hatch: 1500, leafdown: 120, drip: 1000 });
 const FAR_GAP = 5; 
-const CUE = { crumb: 'crumb', told: 'greet', leaf: 'leafdown', delivered: 'delivered', hatch: 'hatch', room: 'room', module: 'module', mist: 'mist', tidy: 'brush' };
-const SMALL = new Set(['snip', 'crumb', 'greet']), SEEN = new Set([...SMALL, 'scout', 'delivered']);
+const CUE = { crumb: 'crumb', told: 'greet', love: 'greet', leaf: 'leafdown', delivered: 'delivered', hatch: 'hatch', room: 'room', module: 'module', mist: 'mist', water: 'mist', sip: 'drip', tidy: 'brush' };
+const SMALL = new Set(['snip', 'crumb', 'greet', 'drip']), SEEN = new Set([...SMALL, 'scout', 'delivered']);
 const CLOSE = 30; 
 const DRIPS = [2100, 3300, 5200];
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
 
 export function bedLevels({ ants, span, deep, hour }) {
-  const day = clamp(Math.min((hour - 5.5) / 1.5, (20 - hour) / 1.5)), near = clamp((60 - span) / 48);
+  const day = 1 - dark(hour), near = clamp((60 - span) / 48);
   return {
     room: Math.sin((day * Math.PI) / 2), night: day === 1 ? 0 : Math.cos((day * Math.PI) / 2),
     nest: Math.sqrt(clamp(ants / 150)) * (0.3 + 0.7 * near) * (deep ? 1 : 0.45),
@@ -132,7 +133,8 @@ export function createSound({ sfx, ui, beds, music, voice, read, write, now = ()
     },
     air: (state) => { if (on()) { beds.set(bedLevels(state)); music.set(state.carrying); } },
     
-    touched() { touched = true; if (on()) settle(); },
+
+    touched() { const first = !touched; touched = true; if (on()) settle(); return first && on(); },
     hidden(is) { away = is; settle(); },
     isMuted: () => muted,
     setMuted(is) { muted = !!is; write(muted); settle(); },

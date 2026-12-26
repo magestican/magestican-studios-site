@@ -36,7 +36,7 @@ import { buildDeck } from './deck.js';
 import { dressDeck, archetypeFor } from '../../../../web-engine/horror/archetypes.js';
 import { REST, hungBeside, restDoor, shelfSpot } from '../../../../web-engine/horror/restArea.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
-import { kitFor, buildProp, buildPillar, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor, readyGeometry } from './kit.js';
+import { kitFor, buildProp, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor, readyGeometry } from './kit.js';
 import { recordsShelf, firstAidCase, boltCrate, workBench } from './restKit.js';
 import { buildLook } from './look.js';
 import { buildIdle } from './idle.js';
@@ -44,7 +44,9 @@ import { holeFixture } from './holeLight.js';
 import { goodsFixture, goodsGlint, goodsLantern } from './goodsLight.js';
 import { lightRoom, lightSign } from './roomLights.js';
 import { clearSigns, hangMarks, marksFor } from './deckMarks.js';
-import { floorLampsFor, standFloorLamps } from './deadLamps.js';
+import { buildPost, dressHall } from './bossHalls.js';
+import { floorLampsFor, standFloorLamps, FLOOR_LAMP } from './deadLamps.js';
+import { ROUTE, routeLightsFor, standRouteLights } from './routeLights.js';
 import { ARENA_GOODS, GOODS_LAMP, roomGoods } from '../../../../web-engine/horror/roomGoods.js';
 import { ductMouthGeometry } from './ductMouth.js';
 import { SWAYERS, hangFade, makeSwing, hangersAlong } from '../../../../web-engine/horror/sway.js';
@@ -722,6 +724,7 @@ export function buildWorld(ctx, seed) {
   ctx.cable = null;
   ctx.arenaPillars = [];
   if (ctx.isBoss) {
+    extraFixtures.push(...dressHall(ctx.deck, ctx.kit, ctx.mat, ctx.deckGroup));   
     
     
     const { x, z, y, n } = ARENA_GOODS;
@@ -747,7 +750,7 @@ export function buildWorld(ctx, seed) {
     
     
     for (const q of pillars()) {
-      const col = buildPillar(q, ARENA.height, ctx.kit);
+      const col = buildPost(q, ARENA.height, ctx.kit);   
       col.position.set(q.x, 0, q.z);
       ctx.deckGroup.add(col);
       ctx.arenaPillars.push({ ...q, mesh: col, h: ARENA.height, near: FADE.nearWide, circles: [q] });
@@ -978,7 +981,13 @@ if (ctx.isBoss) {
     ctx.deckMarks = marksFor(ctx.deck, ctx.dressing, seed, keep);
     extraFixtures.push(...hangMarks(ctx.deckMarks, ctx.kit, ctx.mat, ctx.deckGroup));
     
-    extraFixtures.push(...standFloorLamps(floorLampsFor(ctx.deck, ctx.dressing, ctx.deckMarks, keep), ctx.kit.arch.name, ctx.mat, ctx.deckGroup));
+    const site = floorLampsFor(ctx.deck, ctx.dressing, ctx.deckMarks, keep);
+    extraFixtures.push(...standFloorLamps(site, ctx.kit.arch.name, ctx.mat, ctx.deckGroup));
+    
+    if (ROUTE.acts.includes(ctx.kit.arch.name)) {
+      const free = [...keep, ...near(site, FLOOR_LAMP.half)];
+      extraFixtures.push(...standRouteLights(routeLightsFor(ctx.deck, ctx.dressing, ctx.deckMarks, free), ctx.mat, ctx.deckGroup));
+    }
   }
   
   

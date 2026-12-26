@@ -326,11 +326,14 @@ export function tramples(h, him) {
 
 export const CHARGE = Object.freeze({
   away: 5.8,     
-  pace: 3.2,     
+  pace: 4.2,     
   run: 0.5,      
   swing: 0.5,    
   enough: 1.3,   
   least: 3.4,    
+  gather: 0.35, 
+  up: 0.75,      
+  dare: 3.9,     
 });
 
 
@@ -338,9 +341,11 @@ export const CHARGE = Object.freeze({
 
 
 
+
 export function chargeHorse(h, him, dt, speed, posts = [], clear = (p) => p) {
-  if (!(speed > 0) || !(dt > 0)) return { x: h.x, z: h.z, yaw: h.yaw, metres: 0, moved: 0, back: 0, run: 0, stood: 0, blow: false };
+  if (!(speed > 0) || !(dt > 0)) return { x: h.x, z: h.z, yaw: h.yaw, metres: 0, moved: 0, back: 0, gather: 0, run: 0, stood: 0, blow: false };
   const gone = (p) => Math.hypot(p.x - h.x, p.z - h.z);
+  if (him.down && !(h.back > 0)) h = Math.hypot(him.x - h.x, him.z - h.z) < CHARGE.least && !(h.gather > 0) ? { ...h, back: dt } : { ...h, gather: CHARGE.up + dt };
   if (h.back > 0) {
     const dx = him.x - h.x; const dz = him.z - h.z;
     const off = Math.atan2(dx, dz) - h.yaw;
@@ -362,7 +367,12 @@ export function chargeHorse(h, him, dt, speed, posts = [], clear = (p) => p) {
     const moved = gone(p);
     const gap = Math.hypot(him.x - p.x, him.z - p.z);
     const done = gap >= CHARGE.away || (h.back >= CHARGE.enough && (gap >= CHARGE.least || moved < step / 2));
-    return { x: p.x, z: p.z, yaw, metres: 0, moved: -moved, back: done ? 0 : h.back + dt, run: 0, stood: 0, blow: false };
+    return { x: p.x, z: p.z, yaw, metres: 0, moved: -moved, back: done ? 0 : h.back + dt, gather: done ? CHARGE.gather : 0, run: 0, stood: 0, blow: false };
+  }
+  if (h.gather > 0 && (h.gather > CHARGE.gather || Math.hypot(him.x - h.x, him.z - h.z) > CHARGE.dare)) {
+    const off = Math.atan2(him.x - h.x, him.z - h.z) - h.yaw; const rate = HORSE.turnStand * dt;
+    const yaw = h.yaw + Math.max(-rate, Math.min(rate, Math.atan2(Math.sin(off), Math.cos(off))));
+    return { x: h.x, z: h.z, yaw, metres: 0, moved: 0, back: 0, gather: Math.max(0, h.gather - dt), run: 0, stood: 0, blow: false };
   }
   const to = steerHorse(h, him, dt, speed, posts);
   const p = clear({ x: to.x, z: to.z });
@@ -372,7 +382,7 @@ export function chargeHorse(h, him, dt, speed, posts = [], clear = (p) => p) {
   const run = stood > CHARGE.swing ? 0 : (h.run || 0) + (stood ? 0 : metres);   
   const reach = tramples(at, him);
   const blow = reach && run >= CHARGE.run;
-  return { ...at, metres, moved: metres, run, stood, blow, back: reach && !blow && to.metres === 0 ? dt : 0 };
+  return { ...at, metres, moved: metres, gather: 0, run, stood, blow, back: reach && !blow && to.metres === 0 ? dt : 0 };
 }
 
 

@@ -8,6 +8,7 @@ export const REACH = 4.4;
 const STEP = 0.4, UNDER = -0.8; 
 const buried = (p, parts) => p.y < UNDER && openness(p.x, p.y, parts) >= DEEP;
 const TURNS = [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.35, -1.35, 1.8, -1.8, 2.3, -2.3, Math.PI];
+const FINE = Array.from({ length: 63 }, (_, i) => ((i + 1) >> 1) * (i % 2 ? 0.1 : -0.1)); 
 const MOST = Math.round(REACH / STEP);
 const APART = 1; 
 const FURTHER = [2, 2, 2, 2, 6]; 
@@ -30,15 +31,17 @@ function onward({ way, at, earth }, lean, more, taken, further) {
   const cost = ({ turn, n }) => n * STEP + Math.abs(turn - lean) * 0.9 + 4 * Math.max(0, Math.sin(way + turn) - 0.4);
   const crowd = (p) => taken.reduce((s, q) => s + Math.max(0, 1 - Math.hypot(p.x - q.x, p.y - q.y) / APART), 0);
   
-  const ways = TURNS.flatMap((turn) => { let n = 1; while (n <= MOST && !earth(turn, n)) n++; return n > MOST ? [] : [{ turn, first: n, c: cost({ turn, n }) }]; });
+  const look = (turns) => turns.flatMap((turn) => { let n = 1; while (n <= MOST && !earth(turn, n)) n++; return n > MOST ? [] : [{ turn, first: n, c: cost({ turn, n }) }]; }), ways = look(TURNS);
   const alone = ways.reduce((a, w) => (a && a.c <= w.c ? a : w), null); 
   let best = null;
-  for (const { turn, first, c } of ways) for (let n = first; n <= Math.min(first + 5, MOST) && earth(turn, n); n++) {
+  const choose = (among) => { for (const { turn, first, c } of among) for (let n = first; n <= Math.min(first + 5, MOST) && earth(turn, n); n++) {
     if (first > alone.first + further) continue;
     const all = c + 0.15 * Math.abs(n - first - more) + 2.5 * crowd(at(turn, n));
     if (!best || all < best.all) best = { all, turn, n, first };
-  }
+  } };
+  choose(ways);
   if (!best) return { pts: [], open: 0 };
+  if (crowd(at(best.turn, best.n)) > 0.6) choose(look(FINE));
   return { pts: Array.from({ length: best.n }, (_, i) => at(best.turn, i + 1)), open: best.first };
 }
 

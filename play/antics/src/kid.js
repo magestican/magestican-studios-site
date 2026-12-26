@@ -9,13 +9,18 @@ const LOST = 12;
 const HOMEWARD = 30; 
 
 
-export function oneCare(need, was = {}) {
-  const order = ['mist', 'brush', 'module'], one = order.find((k) => was[k] && need[k]) ?? order.find((k) => need[k]);
+
+export function oneCare(need, was = {}, given = 1) {
+  const order = ['mist', 'brush', 'module'], one = given > 0 && (order.find((k) => was[k] && need[k]) ?? order.find((k) => need[k]));
   return Object.fromEntries(order.map((k) => [k, k === one]));
 }
 
 
-export const signs = ({ given, delivered, asked = false }) => ({ menu: given > 0, watch: given > 0 && delivered > 0, album: given > 0 && !!asked });
+export const offered = (care, { sight = false, shown = false, asked = '', tidying = false } = {}) => (sight || (shown && !tidying && !care[asked]) ? { mist: false, brush: false, module: false } : care);
+
+
+
+export const signs = ({ given, delivered, asked = false, night = false, blind = false }) => ({ blind: blind || (!night && given > 0 && delivered > 4), lamp: night && given > 0 && delivered > 2, menu: given > 0, watch: given > 0 && delivered > 0, album: given > 0 && !!asked });
 export const lost = (away, quiet) => away && quiet > LOST;
 
 export const turnedAway = (yaw) => Math.abs(Math.sin(yaw / 2)) > 0.15;
@@ -32,11 +37,13 @@ export function roomAt(home, rooms, at) {
   return rooms.map((id) => home.room(id)).find((r) => Math.abs(at.x - r.x) < r.hw + 1 && at.y > r.y - 1.5 && at.y < r.y + r.h + 1) ?? null;
 }
 
+export const rubs = ({ mode, care, room }) => mode === 'home' && !!care.brush && room?.kind === 'waste';
 
 
-export function tapMeans({ given, care, room, ant, elsewhere, drumming, inRoom }) {
+
+export function tapMeans({ given, care, room, ground, ant, elsewhere, drumming, inRoom }) {
   if (!given) return 'leaf';
-  if (care.mist && room?.kind === 'garden') return 'mist';
+  if (care.mist && (ground || room?.kind === 'garden')) return 'mist';
   if (care.brush && room?.kind === 'waste') return 'brush';
   if (drumming) return 'knock';
   if (elsewhere) return 'tank';

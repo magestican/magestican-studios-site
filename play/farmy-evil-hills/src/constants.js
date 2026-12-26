@@ -177,7 +177,8 @@ export const WCOL = {
   hornL: 0xcfc6ad, hornR: 0xcfc6ad, earL: 0x8f8a83, earR: 0x8f8a83,
   tentacleL: 0xc19a92, tentacleR: 0xb98f88,
   legL: 0x6e6a64, legR: 0x6e6a64, tail: 0x6e6a64,
-  eyeL: 0x120f10, eyeR: 0x120f10,
+  eyeL: 0xcfcbb8, eyeR: 0xcfcbb8,   
+  snout: 0xc9a09a,
 };
 
 

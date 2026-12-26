@@ -31,7 +31,8 @@
 
 
 
-import { emptyMesh, mergeMeshes, stackMesh, jointBall } from '../ps1Mesh.mjs';
+import { emptyMesh, mergeMeshes, jointBall } from '../ps1Mesh.mjs';
+import { solid, ringX } from './solid.mjs';
 
 
 
@@ -112,7 +113,7 @@ function torso(n = 6) {
   
   
   const rings = profile.map(([t, rx, ry, cx]) => ring(lo + t * h, rx, ry, n, { cx }));
-  return stackMesh(rings, { capFirst: true, capLast: true });
+  return solid(rings, { capFirst: true, capLast: true });
 }
 
 
@@ -169,12 +170,12 @@ function neckHeadRings(rows, n) {
 
 
 function neck(n = 5) {
-  return stackMesh(neckHeadRings(NECK_HEAD_PROFILE.slice(0, NECK_TOP_ROW + 1), n), { capFirst: true, capLast: true });
+  return solid(neckHeadRings(NECK_HEAD_PROFILE.slice(0, NECK_TOP_ROW + 1), n), { capFirst: true, capLast: true });
 }
 
 
 function skull(n = 5) {
-  return stackMesh(neckHeadRings(NECK_HEAD_PROFILE.slice(NECK_TOP_ROW), n), { capFirst: true, capLast: true });
+  return solid(neckHeadRings(NECK_HEAD_PROFILE.slice(NECK_TOP_ROW), n), { capFirst: true, capLast: true });
 }
 
 
@@ -186,12 +187,12 @@ function skull(n = 5) {
 function beak() {
   const { lo, hi } = ZONES.head;
   const z = lo + (hi - lo) * 0.80;
-  const rings = [
-    ring(z + 0.010, 0.034, 0.030, 5, { cx: 0.150 }),
-    ring(z - 0.004, 0.026, 0.022, 5, { cx: 0.196 }),
-    ring(z - 0.030, 0.010, 0.009, 5, { cx: 0.214 }),  
+  const rings = [   
+    ringX(0.186, 0.026, 0.034, 5, { cz: z + 0.004, v: z - 0.02 }),
+    ringX(0.222, 0.017, 0.022, 5, { cz: z - 0.002, v: z }),
+    ringX(0.250, 0.006, 0.007, 5, { cz: z - 0.026, v: z + 0.02 }),  
   ];
-  return stackMesh(rings, { capFirst: true, capLast: true });
+  return solid(rings, { capFirst: true, capLast: true });
 }
 
 
@@ -202,7 +203,7 @@ function comb() {
     ring(hi + 0.005, 0.012, 0.042, 4, { cx: 0.088 }),
     ring(hi + 0.030, 0.009, 0.030, 4, { cx: 0.060 }),
   ];
-  return stackMesh(rings, { capFirst: true, capLast: true });
+  return solid(rings, { capFirst: true, capLast: true });
 }
 
 
@@ -222,7 +223,7 @@ function leg(side, n = 5) {
     ring(lo + 0.020, 0.012, 0.012, n, { cx: 0.010, cy: y }), 
     ring(lo, 0.011, 0.011, n, { cx: 0.020, cy: y }),
   ];
-  const shank = stackMesh(rings, { capFirst: true, capLast: true });
+  const shank = solid(rings, { capFirst: true, capLast: true });
   
   
   
@@ -230,7 +231,7 @@ function leg(side, n = 5) {
   
   
   
-  const toes = [1, -1].map((t) => stackMesh([
+  const toes = [1, -1].map((t) => solid([
     ring(lo + 0.004, 0.010, 0.010, 3, { cx: 0.020, cy: y + t * 0.024 }),
     ring(lo + 0.002, 0.007, 0.007, 3, { cx: 0.058, cy: y + t * 0.042 }),
   ], { capLast: true }));
@@ -267,7 +268,7 @@ function wing(side, n = 4) {
     ring(lo + h * 0.26, 0.100, 0.030, n, { cx: -0.090, cy: y * 0.99 }),
     ring(lo + h * 0.10, 0.055, 0.020, n, { cx: -0.135, cy: y * 0.90 }),
   ];
-  return stackMesh(rings, { capFirst: true, capLast: true });
+  return solid(rings, { capFirst: true, capLast: true });
 }
 
 
@@ -279,7 +280,7 @@ function tail(n = 4) {
     ring(lo + h * 0.85, 0.038, 0.135, n, { cx: -0.265 }),
     ring(lo + h * 1.05, 0.020, 0.105, n, { cx: -0.300 }),
   ];
-  return stackMesh(rings, { capFirst: true, capLast: true });
+  return solid(rings, { capFirst: true, capLast: true });
 }
 
 

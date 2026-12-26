@@ -23,6 +23,29 @@ export const TEND_RATE = 1.5;
 export const KNEEL_TIME = TEND_CLIP.work[0] / TEND_RATE;
 export const UNKNEEL_TIME = (TEND_CLIP.seconds - TEND_CLIP.work[1]) / TEND_RATE;
 
+
+
+export const THROW = Object.freeze({
+  far: 1.3,       
+  slide: 0.42,    
+  fold: 0.42,     
+  foldIn: 0.1,    
+  rate: 1.5,      
+  lie: 0.25,      
+  hurry: 1.25,    
+  lands: 0.9,     
+});
+
+export const throwAt = (s) => (s < THROW.foldIn ? (THROW.fold * s) / THROW.foldIn : THROW.fold + (s - THROW.foldIn) * THROW.rate);
+
+export const throwSlide = (s) => { const u = Math.max(0, Math.min(1, s / THROW.slide)); return 1 - (1 - u) ** 2; };
+
+export const flung = () => ({ t: 0, up: null, thrown: 0 });
+
+export const thrownFor = (deathTime) => THROW.foldIn + (deathTime - THROW.fold) / THROW.rate + THROW.lie;
+export const throwLasts = (deathTime) => thrownFor(deathTime) + RISE_TIME / THROW.hurry;
+
+
 export const KNEEL_LINGER = 0.4;
 
 
@@ -31,12 +54,30 @@ export const KNEEL_LINGER = 0.4;
 
 export function stepFloor(f, dt, down, deathTime) {
   if (!f) return down ? { t: Math.min(deathTime, dt), up: null } : null;
+  if (f.thrown !== undefined) {
+    
+    if (down) return stepFloor({ t: f.t, up: f.up }, dt, true, deathTime);
+    const s = f.thrown + dt;
+    if (s < thrownFor(deathTime)) return { t: Math.min(deathTime, throwAt(s)), up: null, thrown: s };
+    const up = (f.up ?? 0) + dt * THROW.hurry;
+    return up >= RISE_TIME ? null : { t: deathTime, up, thrown: s };
+  }
   
   if (down && f.up !== null) return { t: f.up < RISE_TIME * 0.4 ? deathTime : 0, up: null };
   if (f.t < deathTime) return { t: Math.min(deathTime, f.t + dt), up: null };
   if (down) return f;
   const up = (f.up ?? 0) + dt;
   return up >= RISE_TIME ? null : { t: f.t, up };
+}
+
+
+
+
+
+export function lyingMiddle(f, moved = 0) {
+  if (!f || f.thrown === undefined) return 0;
+  if (f.up === null) return 0.95 * Math.max(0, Math.min(1, (f.t - THROW.fold) / (THROW.lands - THROW.fold)));
+  return (0.95 - moved) * Math.max(0, 1 - f.up / RISE_TIME);
 }
 
 

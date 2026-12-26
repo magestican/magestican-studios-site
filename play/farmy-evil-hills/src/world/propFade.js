@@ -18,7 +18,7 @@
 
 
 import * as THREE from 'three';
-import { FADE, hidesAny, stepAlpha } from '../../../../web-engine/horror/propFade.js';
+import { FADE, hidesAny, leftOf, stepAlpha } from '../../../../web-engine/horror/propFade.js';
 
 
 
@@ -26,9 +26,9 @@ export const PASS = Object.freeze({ veil: 40, colour: 41 });
 
 export const MAN_PASS = Object.freeze({ veil: 39.1, colour: 39.2 });
 
-function fadedCopy(m) {
+function fadedCopy(m, see) {
   const c = m.clone();
-  if (m.uniforms) c.uniforms = { ...m.uniforms, uAlpha: { value: 1 } };
+  if (m.uniforms) c.uniforms = { ...m.uniforms, uAlpha: { value: 1 }, ...(see ? { uSee: see } : {}) };
   c.transparent = true;
   c.depthWrite = false;
   c.userData.baseOpacity = m.opacity;
@@ -69,7 +69,7 @@ function partsOf(prop) {
       
       if (!(o.isMesh || o.isLine) || !o.material || Array.isArray(o.material) || o.userData.veil) return;
       if (prop.man && o.material.blending === THREE.AdditiveBlending) return;   
-      const copy = fadedCopy(o.material);
+      const copy = fadedCopy(o.material, prop.see);
       prop.fadeParts.push({ mesh: o, orig: o.material, order: o.renderOrder, pass, copy, veil: veilOf(o, copy, pass.veil) });
     });
   }
@@ -98,7 +98,7 @@ export function fadeProps(props, eye, him, dt, skip = null) {
   for (const p of props) {
     if (!p.circles) continue;
     const was = p.alpha ?? 1;
-    const a = stepAlpha(was, p.mesh !== skip && hidesAny(eye, seen, p, p.fade), dt, p.fade);
+    const a = stepAlpha(was, p.mesh !== skip && hidesAny(eye, seen, p, p.fade), dt, p.fade, leftOf(eye, p, p.fade));
     if (a === was) continue;
     p.alpha = a;
     for (const q of partsOf(p)) wear(q, a);
@@ -113,6 +113,16 @@ export function fadeProps(props, eye, him, dt, skip = null) {
 
 export const MAN_FADE = Object.freeze({ ...FADE, alpha: 0.45 });
 export const createMan = (mesh) => ({ mesh, circles: [], h: 1.8, man: true, fade: MAN_FADE });
+
+
+export const WINDOW = Object.freeze({ wide: 0.75, tall: 1.25, mid: 0.95 });
+const MID = new THREE.Vector3(); const TOP = new THREE.Vector3();
+export function windowRound(see, camera, him, w, h) {
+  const c = MID.set(him.x, WINDOW.mid, him.z).project(camera); const t = TOP.set(him.x, WINDOW.mid + 1, him.z).project(camera);
+  const m = Math.hypot((t.x - c.x) * 0.5 * w, (t.y - c.y) * 0.5 * h);   
+  if (c.z > 1 || !(m > 0)) see.value.set(0, 0, 0, 0); else see.value.set((c.x + 1) * 0.5 * w, (c.y + 1) * 0.5 * h, WINDOW.wide * m, WINDOW.tall * m);
+  return see;
+}
 
 
 
@@ -140,7 +150,7 @@ export function createLensFade() {
         for (const p of props) {
           if (!p?.circles || !p.mesh) continue;
           looked.push(p);
-          const a = stepAlpha(alphas.get(p) ?? 1, p.mesh !== skip && hidesAny(eye, seen, p, p.fade), dt, p.fade);
+          const a = stepAlpha(alphas.get(p) ?? 1, p.mesh !== skip && hidesAny(eye, seen, p, p.fade), dt, p.fade, leftOf(eye, p, p.fade));
           if (a < 1) next.set(p, a);
         }
       }

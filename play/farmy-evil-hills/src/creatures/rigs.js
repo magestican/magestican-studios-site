@@ -110,7 +110,10 @@ export const CWZ = { legs: { lo: 0.0, hi: 0.42 }, torso: { lo: 0.38, hi: 0.86 },
 export const COW_RIG = {
   bodyPivot: [-0.02, 0, (CWZ.torso.lo + CWZ.torso.hi) / 2],
   headPivot: [-0.09, 0, CWZ.head.lo - 0.06],
-  headParts: ['head', 'hornL', 'hornR', 'earL', 'earR', 'eyeL', 'eyeR'],
+  
+  
+  faceFloor: 0.10,
+  headParts: ['head', 'snout', 'hornL', 'hornR', 'earL', 'earR', 'eyeL', 'eyeR'],
   legParts: ['legL', 'legR'],
   
   
@@ -136,7 +139,7 @@ export const COW_RIG = {
     torso: [-0.02, 0, (CWZ.torso.lo + CWZ.torso.hi) / 2],
     udder: [-0.02, 0, (CWZ.torso.lo + CWZ.torso.hi) / 2],
     tail: [-0.02, 0, (CWZ.torso.lo + CWZ.torso.hi) / 2],
-    head: [-0.09, 0, CWZ.head.lo - 0.06],
+    head: [-0.09, 0, CWZ.head.lo - 0.06], snout: [-0.09, 0, CWZ.head.lo - 0.06],
     hornL: [-0.09, 0, CWZ.head.lo - 0.06], hornR: [-0.09, 0, CWZ.head.lo - 0.06],
     earL: [-0.09, 0, CWZ.head.lo - 0.06], earR: [-0.09, 0, CWZ.head.lo - 0.06],
     eyeL: [-0.09, 0, CWZ.head.lo - 0.06], eyeR: [-0.09, 0, CWZ.head.lo - 0.06],
@@ -334,7 +337,7 @@ export function applyChickenPose(rig, pose) {
   
   const br = 1 + (pose.breath || 0);
   rig.body.scale.set(1, br, br);
-  rig.head.rotation.y = pose.headPitch;
+  rig.head.rotation.y = rig.cfg.faceFloor === undefined || pose.clip ? pose.headPitch : Math.max(pose.headPitch, rig.cfg.faceFloor - pose.torsoPitch);
   
   rig.head.rotation.z = pose.headYaw || 0;
   rig.head.position.x = ((HP[0] - BP[0]) * rig.scale) + pose.headThrust * HGT;
@@ -364,7 +367,7 @@ export function applyChickenPose(rig, pose) {
   const armR = rig.named[armKeyR];
   if (armL) armL.rotation[armAxis] = -(pose.wingFlap + pose.mutantLag * 0.16);
   if (armR) armR.rotation[armAxis] = (armAxis === 'x' ? 1 : -1)
-    * (pose.wingFlap * 0.86 - pose.mutantLag * 0.22);
+    * (pose.wingFlap * 0.86 - pose.mutantLag * 0.22 + (pose.armR || 0));
 
   
   

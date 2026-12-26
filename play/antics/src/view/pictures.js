@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 
 export const LEAF_KINDS = ['bramble', 'rose', 'oak', 'petal', 'mint'];
-export const SIGNS = ['ant', 'back', 'broom', 'brush', 'care', 'earth', 'garden', 'go', 'hole', 'leaf', 'loud', 'mist', 'module', 'pause', 'quiet', 'rest', 'seek', 'shield', 'tank', 'trail', 'whole'];
+export const SIGNS = ['ant', 'back', 'broom', 'brush', 'care', 'earth', 'garden', 'go', 'hole', 'leaf', 'loud', 'mist', 'module', 'pause', 'quiet', 'rest', 'seek', 'shield', 'tank', 'trail', 'whole',
+  'blind', 'lamp', 'album', 'find_queen', 'find_leaf', 'find_digger', 'find_guard', 'find_wash', 'find_soldier', 'find_walker', 'find_nap'];
 export const PICTURES = ['earth', 'earth-normal', 'sand', 'sand-normal', 'room', ...LEAF_KINDS.map((k) => `leaf-${k}`), ...SIGNS.map((k) => `sign-${k}`)];
 
 export const MEAN = { earth: [0.485, 0.417, 0.327], sand: [0.758, 0.654, 0.487] };
@@ -40,4 +41,4 @@ export function cover(t, w, h, at = [0.5, 0.5]) {
   t.offset.set(...['x', 'y'].map((k, i) => Math.max(0, Math.min(1 - t.repeat[k], at[i] - t.repeat[k] / 2))));
 }
 
-export const signUrls = () => Object.fromEntries(SIGNS.map((k) => [k, `url("${urlOf(`sign-${k}`)}")`]));
+export const signUrls = () => Object.fromEntries([...SIGNS.map((k) => [k, k]), ['find_garden', 'garden']].map(([k, sign]) => [k, `url("${urlOf(`sign-${sign}`)}")`]));

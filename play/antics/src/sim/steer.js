@@ -3,6 +3,7 @@
 
 import { besideHole, WALK_Z } from './home.js';
 import { clamp } from './moves.js';
+import { dropR } from './water.js';
 
 export const SPACE = 0.72; 
 
@@ -53,6 +54,7 @@ export function steer(c, a, tx, ty, speed, dt, { past = 0, not = 0 } = {}) {
   }
   const still = (s, n) => { const px = s.x - a.x, py = s.y - a.y; if (Math.hypot(px, py) < n + speed * T) near.push({ px, py, vx: 0, vy: 0, n }); };
   for (const s of c.home.stones) still(s, s.r + r * 0.6);
+  for (const d of c.drops) if (d.id !== a.drop) still(d, dropR(d) + r * 0.6);
   for (const m of c.home.mouths) still(m.hole, m.hole.r + r * 0.4);
   const X0 = c.home.x0 + 0.4 + GLASS, X1 = c.home.x1 - 0.4 - GLASS, Y = WALK_Z - GLASS;
   let best = want, go = 0, top = Infinity;
@@ -75,7 +77,7 @@ export function steer(c, a, tx, ty, speed, dt, { past = 0, not = 0 } = {}) {
   a.go = clamp(go, (a.go ?? 1) - 7 * dt, (a.go ?? 1) + 4 * dt); 
   const d = step * a.go * Math.max(0.25, Math.cos(best - a.h));
   let x = a.x + Math.cos(a.h) * d, y = a.y + Math.sin(a.h) * d;
-  for (const s of [...c.home.stones, ...c.home.mouths.map((m) => m.hole)]) { 
+  for (const s of [...c.home.stones, ...c.home.mouths.map((m) => m.hole), ...c.drops.map((o) => ({ x: o.x, y: o.y, r: dropR(o) }))]) { 
     const e = Math.hypot(x - s.x, y - s.y);
     if (e < s.r) { x = s.x + ((x - s.x) / (e || 1)) * s.r; y = s.y + ((y - s.y) / (e || 1)) * s.r; }
   }

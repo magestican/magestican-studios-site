@@ -48,6 +48,9 @@ export function besideHole(home, x, z) {
 }
 
 export const mirrored = (col, row) => ((col + row) & 1) !== 0;
+
+
+export const lowPlants = (col) => [[1, -5, 'rose', 2.6], [2, 8, 'mint', 2], [3, 16, 'bramble', 1.8]].map(([k, x, kind, h]) => ({ x: col * MODULE.w + (x + (hash(col, k) - 0.5) * 1.6) * (mirrored(col, 0) ? -1 : 1), y: hash(col, k + 9) > 0.4 ? -4.1 : 4.1, kind, h }));
 export const roomId = (col, row, k) => `${col}.${row}${k}`;
 export const mouthId = (col) => `mouth${col}`;
 
@@ -177,10 +180,10 @@ export function broodAt(home, b) {
 
 
 export function besideCradle(home, cradle, brood, there = [], fill = 0) {
-  const r = home.rooms[0], steep = (x, z) => Math.abs(gardenAt(r, x + 0.5, z, fill) - gardenAt(r, x - 0.5, z, fill)); 
+  const r = home.rooms[0], steep = (x, z) => 2 * Math.abs(gardenAt(r, x + 0.25, z, fill) - gardenAt(r, x - 0.25, z, fill)); 
   const lies = brood.map((b) => broodAt(home, b)), before = (o, x, z, wide) => Math.abs(o.x - x) < wide && o.z > z - 0.9;
   let best = null;
-  for (let z = -WALK_Z; z <= WALK_Z - 0.3; z += 0.4) for (let x = cradle.x - 2; x <= cradle.x + 2; x += 0.5) {
+  for (let z = -WALK_Z; z <= WALK_Z - 0.3; z += 0.4) for (let x = cradle.x - 2.5; x <= cradle.x + 2.5; x += 0.5) {
     const cost = 24 * Math.max(0, steep(x, z) - 0.55)  + Math.hypot(x - cradle.x, z - cradle.z) + 20 * lies.filter((o) => before(o, x, z, 1.5)).length + 4 * there.filter((o) => before(o, x, z, 1.8)).length;
     if (!best || cost < best.cost) best = { x, z, cost };
   }

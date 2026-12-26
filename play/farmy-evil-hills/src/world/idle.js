@@ -67,6 +67,9 @@ export function cloudAt(t, p, x, y, r, out) {
   return out;
 }
 
+
+export const routeGlow = (t, n) => 0.7 + 0.3 * Math.max(0, sin((t / 2.6 - n / 8) * Math.PI * 2)) ** 3;
+
 const REST = { rx: 0, ry: 0, rz: 0, x: 0, y: 0, z: 0, sx: 1, sy: 1 };
 const O = { ...REST };
 export function poseOf(kind, t, seed, amp = 1) {
@@ -89,6 +92,7 @@ export function poseMesh(mesh, t, air = t) {
       for (let i = q.from; i < q.to; i += 1) { cloudAt(air, q.seed, base[i * 3] - hx, base[i * 3 + 1] - hy, q.amp, RGB); at.color.setXYZ(i, RGB[0], RGB[1], RGB[2]); }
       tinted = wider(tinted, q); continue;
     }
+    if (q.kind === 'route') { const k = routeGlow(t, q.seed); for (let i = q.from; i < q.to; i += 1) { const d = i < q.lit ? k : k * q.dim; at.color.setXYZ(i, d, d, d); } tinted = wider(tinted, q); continue; }
     const o = poseOf(q.kind, KINDS[q.kind].air ? air : t, q.seed, q.amp);
     const e = M.compose(P.set(hx + o.x, hy + o.y, hz + o.z), Q.setFromEuler(E.set(o.rx, o.ry, o.rz)), S.set(o.sx, o.sy, 1)).elements;
     for (let i = q.from * 3; i < q.to * 3; i += 3) {

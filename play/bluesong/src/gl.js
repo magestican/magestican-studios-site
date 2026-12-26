@@ -198,23 +198,26 @@ export class GL {
   
   sea(lamp, moonlit, forms = []) {
     const g = this.g, part = this.dpr > 1.4 ? .5 : .66, w = Math.max(2, Math.round(this.canvas.width * part)), h = Math.max(2, Math.round(this.canvas.height * part)), at = this.under = this.small(this.under, w, h, 2), row = this.row = this.small(this.row, w >> 1, h >> 1, 0);
-    const into = (t) => { g.bindFramebuffer(g.FRAMEBUFFER, t.f); g.viewport(0, 0, t.w, t.h); };
+    const into = (t) => { g.bindFramebuffer(g.FRAMEBUFFER, t.m); g.viewport(0, 0, t.w, t.h); };
     into(at); this.water(lamp, moonlit);
     ROWS.forEach((depth, i) => {      
       const some = forms.filter(({ p }) => p.cuts[i]); if (!some.length) return; const haze = HAZE[i];
       if (haze) { into(row); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); }
       for (const { p, awake } of some) this.drawForm(p, awake, i, depth, !!haze);
-      if (haze) { into(at); const u = this.use('veil'); this.nearer(depth); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, row.t); g.bindVertexArray(this.quad.vao); g.uniform1f(u.f, depth); g.uniform1f(u.cover, haze.cover); g.uniform2f(u.blur, haze.blur / row.w, haze.blur / row.h); this.draw(g.TRIANGLE_STRIP, 0, 4); }
+      if (haze) { this.settle(row); into(at); const u = this.use('veil'); this.nearer(depth); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, row.t); g.bindVertexArray(this.quad.vao); g.uniform1f(u.f, depth); g.uniform1f(u.cover, haze.cover); g.uniform2f(u.blur, haze.blur / row.w, haze.blur / row.h); this.draw(g.TRIANGLE_STRIP, 0, 4); }
     });
-    g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, this.canvas.width, this.canvas.height); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, at.t);
+    this.settle(at); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, this.canvas.width, this.canvas.height); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, at.t);
     const u = this.use('lay'); g.bindVertexArray(this.quad.vao); g.disable(g.BLEND); g.uniform1f(u.seed, this.f.time % 1); this.draw(g.TRIANGLE_STRIP, 0, 4); g.enable(g.BLEND);
   }
   
   nearer(depth) { const g = this.g; g.blendColor(0, 0, 0, depth); g.blendFuncSeparate(g.ONE, g.ONE_MINUS_SRC_ALPHA, g.CONSTANT_ALPHA, g.ONE_MINUS_SRC_ALPHA); }
   
+  settle(t) { const g = this.g; g.bindFramebuffer(g.READ_FRAMEBUFFER, t.m); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, t.f); g.blitFramebuffer(0, 0, t.w, t.h, 0, 0, t.w, t.h, g.COLOR_BUFFER_BIT, g.NEAREST); }
+  
   small(at, w, h, unit) {
-    const g = this.g; at ||= { t: g.createTexture(), f: g.createFramebuffer(), w: 0, h: 0 }; if (at.w === w && at.h === h) return at; at.w = w; at.h = h; g.activeTexture(g.TEXTURE0 + unit); g.bindTexture(g.TEXTURE_2D, at.t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null);
-    for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.bindFramebuffer(g.FRAMEBUFFER, at.f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, at.t, 0); g.activeTexture(g.TEXTURE0); return at;
+    const g = this.g; at ||= { t: g.createTexture(), f: g.createFramebuffer(), m: g.createFramebuffer(), s: g.createRenderbuffer(), w: 0, h: 0 }; if (at.w === w && at.h === h) return at; at.w = w; at.h = h; g.activeTexture(g.TEXTURE0 + unit); g.bindTexture(g.TEXTURE_2D, at.t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null);
+    for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.bindFramebuffer(g.FRAMEBUFFER, at.f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, at.t, 0);
+    g.bindRenderbuffer(g.RENDERBUFFER, at.s); g.renderbufferStorageMultisample(g.RENDERBUFFER, 4, g.RGBA8, w, h); g.bindFramebuffer(g.FRAMEBUFFER, at.m); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.RENDERBUFFER, at.s); g.activeTexture(g.TEXTURE0); return at;
   }
   water(lamp, moonlit) { const g = this.g, u = this.use('sea'); g.disable(g.BLEND); g.bindVertexArray(this.quad.vao); g.uniform4fv(u.lamp, lamp); g.uniform1f(u.moonlit, moonlit); g.uniform1f(u.hud, this.f.hud || 0); this.draw(g.TRIANGLE_STRIP, 0, 4); g.enable(g.BLEND); }
   drawForm(p, awake, i, depth, whole) { const g = this.g, u = this.use('form'); if (whole) g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); else this.nearer(depth); g.bindVertexArray(p.vao); g.uniform1f(u.awake, awake); g.uniform1f(u.whole, whole ? 1 : 0); this.draw(g.TRIANGLES, p.cuts.slice(0, i).reduce((a, b) => a + b, 0), p.cuts[i]); }

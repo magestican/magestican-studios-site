@@ -3,7 +3,7 @@
 
 
 
-import { createTug } from '../../../web-engine/scribble/tug.js';
+import { FULL, QUEASY_SEC, createTug } from '../../../web-engine/scribble/tug.js';
 import { BRISTLES } from './bristles.js';
 import { seedDoodles } from './doodles.js';
 import { SLURPY_FRAME } from './slurpies12.js';
@@ -11,11 +11,14 @@ import { SLURPY_FRAME } from './slurpies12.js';
 const PAPER = '#fffdf6';
 const LINE = 11;
 const MAX_BITS = 40;
+const INK = '#3a2a1c', FONT = 'ui-rounded, "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif'; 
+const POP_SEC = 1.8;
+const CREEP_CUE_GAP = 9; 
 
 export const COOL = Object.freeze([0, 2, 6, 4]); 
 export const WARM = Object.freeze([1, 5, 7, 3]); 
 export const SLURPY_R = 33; 
-export const FULL_GROW = 0.022; 
+export const FULL_GROW = 0.0034; 
 export const LEAN = 0.2;
 export const TUG_SEATS = Object.freeze([0, 1]); 
 
@@ -39,6 +42,8 @@ export function createMineMode({ w, h, top = 0, reduced = false, cue = () => {},
   const tug = createTug({ w, h, unit: u, top, reduced, random });
   const turn = { cool: 0, warm: 0 };
   const lean = [0, 0];
+  const pops = []; 
+  let creepCue = 0;
   const bits = []; 
 
   function colourAt(x, y) {
@@ -73,11 +78,18 @@ export function createMineMode({ w, h, top = 0, reduced = false, cue = () => {},
       if (!f.gulp && !f.grips.size) { const a = random() * Math.PI * 2; tug.poke(f, Math.cos(a), Math.sin(a)); }
     }
     for (const e of tug.step(dt)) {
-      cue(e);
+      if (e.type !== 'creep' || t >= creepCue) cue(e);
+      if (e.type === 'creep' && t >= creepCue) creepCue = t + CREEP_CUE_GAP;
       if (e.type === 'gulp') spray(e.x, e.y, e.colour, 9, { to: tug.homes[e.home], life: 0.55 });
-      if (e.type === 'hiccup') spray(tug.homes[e.home].x, tug.homes[e.home].y, TUG_SEATS[e.home], 16, { speed: 320 });
+      if (e.type === 'hiccup') spray(e.x, e.y, e.colour, 7, { speed: 300 });
+      if (e.type === 'letter') {
+        pops.push({ text: e.char, points: e.points, x: e.x, y: e.y, r: e.size, colour: e.colour, turned: e.turned, t: 0 });
+        spray(e.x, e.y, e.colour, 12, { speed: 340, life: 0.7 });
+      }
       if (e.type === 'slip') spray(e.x, e.y, e.colour, 6, { speed: 200, life: 0.35 });
     }
+    for (const o of pops) o.t += dt;
+    while (pops[0]?.t >= POP_SEC) pops.shift();
     for (let i = bits.length - 1; i >= 0; i--) {
       const b = bits[i];
       b.t += dt;
@@ -154,12 +166,23 @@ export function createMineMode({ w, h, top = 0, reduced = false, cue = () => {},
   }
 
   
+  function shelf(s, i) {
+    if (tall()) {
+      const x = s.hx + 48 * u, y = s.hy + (i ? -52 : -6) * u;
+      return { x, y, gap: 16 * u, score: [x + 32 * u, y + (i ? 94 : -28) * u] };
+    }
+    const y = s.hy + 78 * u, mid = s.hx + (i ? 41 : -41) * u;
+    const gap = Math.min(16 * u, (H - 6 * u - y) / 4.6);
+    return { x: mid - 2 * gap, y, gap, score: [mid, s.hy - 104 * u] };
+  }
+
+  
   
   function drawBelly(ctx, s, i) {
+    const at = shelf(s, i);
     s.belly.forEach((f, n) => {
-      const x = tall() ? s.hx + (40 + n * 19) * u : s.hx + (i ? 1 : -1) * 22 * u;
-      const y = tall() ? s.hy + (i ? -24 : 26) * u : s.hy + (98 + n * 21) * u;
-      const r = 8 * u, [main, dark, light] = BRISTLES[f.strokes[0].colour].shades;
+      const x = at.x + (n % 5) * at.gap, y = at.y + Math.floor(n / 5) * at.gap;
+      const r = at.gap * 0.44, [main, dark, light] = BRISTLES[f.strokes[0].colour].shades;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fillStyle = main;
@@ -172,6 +195,46 @@ export function createMineMode({ w, h, top = 0, reduced = false, cue = () => {},
       ctx.fillStyle = light;
       ctx.fill();
     });
+    if (tug.score[i]) words(ctx, String(tug.score[i]), ...at.score, 30 * u, BRISTLES[TUG_SEATS[i]].shades[1]);
+  }
+
+  function words(ctx, text, x, y, size, colour) {
+    ctx.font = `900 ${Math.round(size)}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = size * 0.24; 
+    ctx.strokeStyle = PAPER;
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = colour;
+    ctx.fillText(text, x, y);
+  }
+
+  
+  function drawPops(ctx) {
+    for (const o of pops) {
+      const k = o.t / POP_SEC, grow = reduced ? 1 : Math.min(1, o.t * 6) * (1 + 0.25 * Math.max(0, 1 - o.t * 3));
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (1 - k) * 3);
+      const up = o.r + 26 * u + (reduced ? 0 : 34 * u * (1 - (1 - k) ** 3)); 
+      ctx.translate(clamp(o.x, 70 * u, W - 70 * u), clamp(o.y + (o.turned ? up : -up), T + 30 * u, H - 30 * u));
+      if (o.turned) ctx.rotate(Math.PI);
+      ctx.scale(grow, grow);
+      words(ctx, `${o.text} +${o.points}`, 0, 0, 46 * u, BRISTLES[o.colour].shades[1]);
+      ctx.restore();
+    }
+  }
+
+  
+  function drawSick(ctx, s, i) {
+    if (!s.sick) return;
+    const [x, y] = tug.bodyOf(i), left = clamp(1 - s.sick.t / QUEASY_SEC, 0, 1);
+    const beat = reduced ? 1 : 1 + 0.05 * Math.sin(t * 9), R = 54 * u * beat;
+    ctx.lineWidth = 7 * u;
+    ctx.strokeStyle = 'rgba(58,42,28,0.16)';
+    ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = left > 0 ? '#f2a51f' : '#d8433a';
+    ctx.beginPath(); ctx.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (left || 1)); ctx.stroke();
+    words(ctx, 'Tap me!', clamp(x, 62 * u, W - 62 * u), y + (tall() && i ? 76 : -76) * u, 25 * u, INK);
   }
 
   function drawSlurpy(ctx, s, i, art, drawFrame) {
@@ -179,9 +242,9 @@ export function createMineMode({ w, h, top = 0, reduced = false, cue = () => {},
     const away = Math.hypot(s.x - s.hx, s.y - s.hy) > 6 * u;
     const full = s.belly.length;
     const R = SLURPY_R * u * (1 + FULL_GROW * full);
-    const breath = reduced ? 0 : Math.sin(t * 2.1 + i * 1.9) * 0.025;
+    const breath = reduced ? 0 : s.sick ? 0.05 + Math.sin(t * 11) * 0.07 : Math.sin(t * 2.1 + i * 1.9) * 0.025; 
     
-    const wobble = reduced ? 0 : (full >= 4 ? Math.sin(t * 17) * 0.05 : 0) + (away ? Math.sin(t * 11) * 0.09 : 0);
+    const wobble = reduced ? 0 : (s.sick ? Math.sin(t * 23) * 0.11 : full >= FULL - 5 ? Math.sin(t * 17) * 0.04 : 0) + (away ? Math.sin(t * 11) * 0.09 : 0);
     const hop = Math.sin(Math.min(1, s.hop) * Math.PI) * 16 * u;
     ctx.save();
     ctx.translate(s.x, s.y - hop);
@@ -224,7 +287,8 @@ export function createMineMode({ w, h, top = 0, reduced = false, cue = () => {},
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
-    tug.homes.forEach((s, i) => drawSlurpy(ctx, s, i, art?.get(TUG_SEATS[i]), drawFrame));
+    tug.homes.forEach((s, i) => { drawSlurpy(ctx, s, i, art?.get(TUG_SEATS[i]), drawFrame); drawSick(ctx, s, i); });
+    drawPops(ctx);
     ctx.restore();
   }
 

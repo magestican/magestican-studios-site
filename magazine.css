@@ -246,6 +246,7 @@ a.mag-tag:hover { border-color: var(--ink, #1c1a17); color: var(--ink, #1c1a17);
 
 
 .rev-empty {
+  scroll-margin-top: 100px;
   margin: 0 0 44px;
   padding: 22px 24px;
   background: #fffbf1;
@@ -256,10 +257,19 @@ a.mag-tag:hover { border-color: var(--ink, #1c1a17); color: var(--ink, #1c1a17);
 .rev-empty p { margin: 0 0 12px; max-width: 40em; }
 .rev-empty p:last-child { margin: 0; }
 
+
+.rev-page .mag-crumb { margin-bottom: 8px; }
+.rev-page .mag-masthead { margin: 0 0 24px; padding-bottom: 16px; }
+.rev-page .mag-masthead h1 { margin-bottom: 8px; }
 .rev-contents { margin: 0 0 44px; }
 .rev-contents h2 { font-size: 20px; margin: 0 0 12px; }
-.rev-contents ul { list-style: none; margin: 0; padding: 0; }
-.rev-contents li { margin-bottom: 8px; }
+
+.rev-contents ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 12px; }
+.rev-contents li { margin: 0; min-width: 0; }
+.rev-contents a { display: block; font-weight: 600; line-height: 1.2; line-break: strict; color: var(--ink, #1c1a17); text-decoration: none; }
+.rev-contents a:hover span { text-decoration: underline; }
+.rev-contents img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; margin: 0 0 6px; box-shadow: 0 0 0 1px var(--line, #d9d2c1); }
+@media (min-width: 760px) { .rev-contents ul { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 20px 16px; } }
 
 .rev-game {
   scroll-margin-top: 72px; 
@@ -268,9 +278,15 @@ a.mag-tag:hover { border-color: var(--ink, #1c1a17); color: var(--ink, #1c1a17);
 }
 .rev-game h2 {
   font-size: clamp(24px, 4vw, 32px);
-  margin: 0 0 4px;
+  margin: 0 0 12px;
 }
 .rev-game .mag-meta { margin-bottom: 16px; }
+
+.rev-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 100%; border-radius: 10px; margin: 0 0 16px; }
+@media (min-width: 1000px) {
+  .rev-game { display: flow-root; }
+  .rev-cover { float: right; width: 300px; margin: 4px 0 16px 32px; }
+}
 .rev-game h3 {
   font-size: 19px;
   letter-spacing: 0.05em;
@@ -303,6 +319,8 @@ a.mag-tag:hover { border-color: var(--ink, #1c1a17); color: var(--ink, #1c1a17);
   font-weight: 700;
   text-decoration: none;
 }
+
+.rev-game > p:last-child a { display: inline-block; padding: 8px 0; }
 .rev-play:hover { text-decoration: underline; }
 
 

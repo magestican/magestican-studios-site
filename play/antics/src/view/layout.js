@@ -189,8 +189,9 @@ export function viewOf(home, lens, v, x, y, zoom) {
 
 
 
-export function sightView(home, lens, v, x, y, near = 1, z = 0) {
-  const scale = Math.max(45, freeH(lens) / 11) * near;
+
+export function sightView(home, lens, v, x, y, near = 1, z = 0, wide = 0) {
+  const scale = Math.min(Math.max(45, freeH(lens) / 11) * near, wide ? freeW(lens) / wide : Infinity);
   return viewOf(home, lens, { ...v, tilt: TILT_MAX }, x, y - z * Math.tan(TILT_MAX), restBase(home, lens).dist / (lens.h / (2 * scale * T)));
 }
 
@@ -199,9 +200,21 @@ export function wholeView(home, lens, v) {
   return viewOf(home, lens, v, (home.x0 + home.x1) / 2, (HEADROOM + home.bottom - FOOT) / 2, ((home.modules.length > 1 ? 0.96 : 1) * b.dist) / b.whole); 
 }
 
+
+
+export function freeTop(home, lens, row) {
+  if (home.x1 - home.x0 > MODULE.w + 1) return row.down;
+  const free = { ...lens, inset: { ...lens.inset, top: 20 } }, front = { x: 0, y: 0, zoom: 1, yaw: 0, tilt: 0.2 }, box = tankBox(home);
+  const end = Math.max(...[wholeView(home, free, front), moduleView(home, free, front, 0, 0)].map((v) => project([box.x1, box.y1, GLASS], steady(restShot(home, free, v), box), free).x));
+  return end > lens.w - row.wide ? row.down : 20;
+}
+
+
+const SKY = 5.6;
+
 export function moduleView(home, lens, v, c, r) {
-  const b = restBase(home, lens), top = r ? 1 - r * MODULE.h : HEADROOM, low = -(r + 1) * MODULE.h - FOOT, zoom = (0.95 * b.dist) / fitDist(lens, MODULE.w + 1, top - low);
-  return viewOf(home, lens, v, within(home.x0 - 1.5, home.x1 + 1.5, c * MODULE.w, freeW(lens) / scaleAt(lens, b.dist / zoom - GLASS)), (top + low) / 2, zoom);
+  const b = restBase(home, lens), top = r ? 1 - r * MODULE.h : lens.inset.over ? SKY : HEADROOM, low = -(r + 1) * MODULE.h - FOOT, zoom = ((lens.inset.over ? 1 : 0.95) * b.dist) / fitDist(lens, MODULE.w + 1, top - low), mid = (top + low) / 2;
+  return viewOf(home, lens, v, within(home.x0 - 1.5, home.x1 + 1.5, c * MODULE.w, freeW(lens) / scaleAt(lens, b.dist / zoom - GLASS)), lens.inset.over && !r ? Math.min(mid, top - freeH(lens) / scaleAt(lens, b.dist / zoom) / 2) : mid, zoom);
 }
 
 export function moduleAt(modules, { x, y, zone }) {

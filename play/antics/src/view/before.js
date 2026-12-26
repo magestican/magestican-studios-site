@@ -26,3 +26,6 @@ export function passer(r, other, her, lens, dt) {
   r.clear = hit ? 0 : (r.clear ?? 0) + dt;
   return (r.going = hit || (!!r.going && r.clear < CLEAR_FOR));
 }
+
+
+export const clearFor = (ridden, led) => (ridden?.at ? (ridden.where === 'arena' || ridden.at.p[1] > -1.2 ? ridden : null) : led?.at && led.where === 'arena' ? led : null); 

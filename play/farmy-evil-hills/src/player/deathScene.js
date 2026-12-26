@@ -71,12 +71,27 @@ export function clearRun(p, yaw, far, move) {
 
 export function startDeath(p, height, move, view = null, holder = null) {
   const need = DEATH_REACH * height;
-  const vl = view ? Math.hypot(view.x, view.z) : 0;
-  const along = (turn) => (vl > 1e-6
-    ? Math.abs((-Math.sin(p.yaw + turn) * view.x + Math.cos(p.yaw + turn) * view.z) / vl) : 0);
+  const along = (turn) => intoPicture(p.yaw + turn, view);
   const onIt = (turn) => (holder ? Math.max(0, holder.r - gapTo(holder, bodyLine(p, p.yaw + turn, height))) : 0);
   const cost = (turn) => Math.abs(turn) * 0.25 + Math.max(0, along(turn) - 0.7) * 3 + onIt(turn) * 2;
   return { yaw0: p.yaw, turn: deathTurn((turn) => clearRun(p, p.yaw + turn, need, move), need, cost) };
+}
+
+
+function intoPicture(yaw, view) {
+  const vl = view ? Math.hypot(view.x, view.z) : 0;
+  return vl > 1e-6 ? Math.abs((-Math.sin(yaw) * view.x + Math.cos(yaw) * view.z) / vl) : 0;
+}
+
+
+
+
+
+export function startThrow(p, height, move, away, view = null) {
+  const off = Math.atan2(Math.sin(away - p.yaw), Math.cos(away - p.yaw));
+  const need = DEATH_REACH * height;
+  const cost = (turn) => Math.abs(turn) * 0.5 + Math.max(0, intoPicture(away + turn, view) - 0.7) * 3;
+  return { yaw0: p.yaw, turn: off + deathTurn((turn) => clearRun(p, away + turn, need, move), need, cost) };
 }
 
 

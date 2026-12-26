@@ -820,6 +820,8 @@ export function chickenPose(a, opt = {}) {
     headYaw,
     headBob: clip ? headBob * (1 - clip.k) : headBob,
     wingFlap,
+    
+    armR: hold?.right || 0,
     tailFlick,
     breath,
     
@@ -884,7 +886,9 @@ export const PORKER = Object.freeze({
   
   
   pose: { pitch: 0.42, lift: 0.55, base: 0.52, shove: SHOVE_M.porker / HEIGHT_M.porker,
-    hold: Object.freeze({ lean: 0.05, head: -0.35, reach: 0.02, lift: 0.02, arms: 0.55, squeeze: 0.35 }) },
+    
+    
+    hold: Object.freeze({ lean: 0.05, head: -0.35, reach: 0.02, lift: 0.02, arms: 0.6, right: 0.35, squeeze: 0.15 }) },
   
   
   
@@ -1663,6 +1667,34 @@ export function horsePose(gait, speedFrac, tired = 0) {
     legHR: legAt(GALLOP.beats.legHR, true),
     tailSwish: Math.sin(p + 2.0) * 0.28 * v,
     air,
+  };
+}
+
+
+
+
+
+
+
+
+
+
+
+
+export const THREAT = Object.freeze({ low: 0.34, gather: 0.5, up: 0.3, snap: 0.2, rake: 1.7, tail: 0.5 });
+export function horseThreat(t, { coming = 0, gather = 0, back = 0, tired = 0 } = {}) {
+  const k = 1 - Math.min(1, Math.max(0, tired)) ** 2;
+  const c = coming * k; const g = gather * k; const b = back * k;
+  
+  const snap = (ph) => { const u = (t * 1.35 + ph) % 1; return u < 0.3 ? Math.sin((u / 0.3) * Math.PI) : 0; };
+  const rake = (t * THREAT.rake) % 1;   
+  const lift = rake < 0.45 ? Math.sin((rake / 0.45) * Math.PI) : 0;
+  const drag = rake < 0.45 ? rake / 0.45 : 1 - (rake - 0.45) / 0.55;
+  return {
+    necks: [0, 1 / 3, 2 / 3].map((ph) => THREAT.low * c + THREAT.gather * g - THREAT.up * b - THREAT.snap * snap(ph) * Math.max(c, g)),
+    bodyPitch: 0.05 * g + 0.02 * c - 0.07 * b,
+    paw: { swing: g * (-0.55 * drag + 0.2), lift: 0.1 * g * lift },
+    tail: THREAT.tail * Math.max(c, g, b) * Math.sin(t * 7.3),
   };
 }
 

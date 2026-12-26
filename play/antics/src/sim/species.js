@@ -51,7 +51,7 @@ export const DIG = {
 }; 
 export const WASTE_ROOM_AT = 32; 
 export const BUSH = { x: -15, y: -3.2, first: 900, every: 3 * 3600 }; 
-export const LEAVES_PER_COLUMN = 6;
+export const MOST_LEAVES = 400; 
 
 
 

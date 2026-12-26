@@ -6,6 +6,8 @@
 
 
 import { queenAt } from './sim/home.js';
+import { NAPS_FROM } from './sim/colony.js';
+import { nightOf } from './sim/hours.js';
 
 export const ASK = 40; 
 export const WANT = 120; 
@@ -17,6 +19,7 @@ export const FLIES = { from: 3, first: 150, rest: 90, stay: 35, gone: 1.1 };
 
 const digs = (a) => a.load === 'earth' || a.state === 'bite';
 const outside = (c) => c.ants.filter((a) => a.carry && a.zone === 'arena');
+const night = (c) => nightOf(c) > 0.5;
 const garden = (c) => c.rooms.find((id) => c.home.room(id).kind === 'garden');
 
 export const FINDS = {
@@ -27,8 +30,11 @@ export const FINDS = {
   guard: { is: (c, a) => a.zone === 'leaf', soon: (c) => c.leaves.some((l) => l.left) && c.ants.some((a) => a.caste === 'minim') }, 
   wash: { is: (c, a) => a.act?.kind === 'groom', soon: (c) => c.ants.length >= 12 },
   soldier: { is: (c, a) => a.caste === 'major' },
+  
+  walker: { nightly: true, is: (c, a) => night(c) && a.zone === 'arena' && a.why === 'walk', soon: (c) => night(c) && c.ants.some((a) => a.caste === 'minim') },
+  nap: { nightly: true, is: (c, a) => night(c) && !!a.nap && a.zone === 'nest' && a.state === 'work', soon: (c) => night(c) && c.t > NAPS_FROM && c.ants.length >= 20 },
 };
-export const IDS = Object.keys(FINDS);
+export const IDS = Object.keys(FINDS), NIGHTLY = IDS.filter((id) => FINDS[id].nightly);
 
 export function createPlay({ found = [] } = {}) {
   return { t: 0, found: new Set(found.filter((id) => FINDS[id])), ask: null, rested: FIRST - REST, right: new Map(), last: {}, flies: null, flown: FLIES.first - FLIES.rest, shooed: 0 };

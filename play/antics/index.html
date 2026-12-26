@@ -108,7 +108,10 @@
     #tools .tag { width: var(--care); height: var(--care); pointer-events: auto; }
     
     #place { flex: 0 1 340px; min-width: 0; display: grid; place-items: center; } #place > * { grid-area: 1 / 1; pointer-events: auto; } #bar #place { pointer-events: none; }
-    .astray #dish { visibility: hidden; }
+    .astray:not([data-mode="home"]) #dish { visibility: hidden; }
+    
+    .astray[data-mode="home"] #place { display: flex; gap: 6px; align-items: center; justify-content: center; } .astray[data-mode="home"] #dish { order: 2; flex: 1 1 0; padding: 0 16px; }
+    .astray[data-mode="home"] #home { flex: none; width: 92px; height: 92px; padding: 0; background-image: var(--tag); } .astray[data-mode="home"] #home::before { width: 60px; height: 60px; }
     #home { --icon: var(--ui-whole); width: 190px; height: 96px; aspect-ratio: auto; padding-bottom: 6px; filter: drop-shadow(0 0 7px #fff6c0) drop-shadow(0 0 12px #ffcf3a) drop-shadow(0 5px 4px #0005); animation: breathe 2.6s infinite ease-in-out; }
     #home::before { width: 78px; height: 78px; } #home.asked { animation: beckon 1.5s infinite; } #home.no { animation: nudge 0.8s; }
     #tools .tag { animation: come 0.45s; } #tools .tag.asked { animation: asked 2.6s infinite; filter: drop-shadow(0 0 5px #fff6c0) drop-shadow(0 0 9px #ffcf3a); } #tools .tag.no { animation: nudge 0.8s; }
@@ -133,6 +136,7 @@
     #tool { position: fixed; left: 0; top: 0; width: 110px; height: 110px; margin: -55px; opacity: 0; pointer-events: none; }
     #tool.mist { background: var(--ui-mist) center / contain no-repeat; } #tool.brush { background: var(--ui-brush) center / contain no-repeat; }
     #tool.mist.go { animation: spray 1.6s; } #tool.brush.go { animation: sweep 1.5s; }
+    #tool.rub { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--sway, 0deg)); }
 
     #title { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; pointer-events: none;
       padding: max(44px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); transition: opacity 0.4s; }
@@ -149,6 +153,9 @@
     #sheet .sticker { width: 84px; height: 84px; } #sheet .sticker::before { inset: 15%; } #sheet .sticker:not(.got)::before { filter: grayscale(1) brightness(1.25); opacity: 0.55; }
     #sheet .no { animation: shy 0.4s; } #shut { --icon: var(--ui-back); }
     #prize { position: fixed; left: -52px; top: -52px; width: 104px; height: 104px; opacity: 0; pointer-events: none; z-index: 2; } #prize::before { inset: 15%; }
+    #blind { --icon: var(--ui-blind); } #blind[aria-pressed="true"] { filter: drop-shadow(0 0 5px #bcd0ff) drop-shadow(0 0 10px #6f93ff); } #blind.asked { animation: asked 2.6s infinite; } #blind.no { animation: nudge 0.8s; }
+    .heart { position: fixed; left: -17px; top: -17px; width: 34px; height: 34px; background: var(--ui-care) center / contain no-repeat; pointer-events: none; z-index: 1; filter: drop-shadow(0 0 3px #fff3d0) drop-shadow(0 1px 2px #0006); }
+    #lamp { --icon: var(--ui-lamp); } #lamp[aria-pressed="true"] { filter: drop-shadow(0 0 6px #ff7a5c) drop-shadow(0 0 13px #ff3b22); }
     #album { --icon: var(--ui-album); } #album.new { animation: nudge 0.8s; }
 
     
@@ -157,7 +164,7 @@
     body:not([data-mode="title"]) #title { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
     body:not([data-mode="home"]) #tools { opacity: 0; visibility: hidden; }
     body:not([data-mode="home"], [data-mode="ride"], [data-mode="join"]) #bar { transform: translateY(130%); opacity: 0; visibility: hidden; }
-    body:not([data-mode="home"]) :is(#watch, #menu, #album), body:not([data-mode="ride"]) :is(#next, #job) { display: none; }
+    body:not([data-mode="home"]) :is(#blind, #lamp, #watch, #menu, #album), body:not([data-mode="ride"]) :is(#next, #job) { display: none; }
     body:not([data-mode="title"]) #ear { display: none; }
     body[data-mode="watch"] { cursor: none; }
 
@@ -194,6 +201,9 @@
       .leaf, .one .leaf { position: relative; width: 84px; max-width: none; height: auto; min-height: 0; } .leaf img, .one .leaf img { width: 62px; } #bar #tools { flex-direction: column-reverse; gap: 8px; }
       #say { left: max(8px, env(safe-area-inset-left)); bottom: 188px; max-width: 200px; font-size: 16px; transform-origin: 40px 100%; }
       #say::before { left: 26px; bottom: -36px; transform: rotate(-90deg); } #say::after { left: 26px; bottom: -20px; transform: rotate(-90deg); }
+      
+      #menu { order: -3; } #album { order: -2; } :is(#blind, #lamp) { order: -1; } :is(#album, #album[hidden] + #menu) { margin-left: 0; } #watch { margin-left: auto; }
+      [data-mode="home"] #news { margin-left: auto; } [data-mode="home"] #news:not([hidden]) ~ #watch { display: none; } 
       #title { right: auto; padding: 8px 0 8px var(--edge); justify-content: center; gap: 4px; } #title h1 { width: min(46vw, 96vh); } #start { width: 170px; font-size: 28px; }
       #sheet { width: auto; max-width: 480px; padding: 28px 24px; gap: 10px; } #sheet .sticker { width: 76px; height: 76px; }
       #paper { width: auto; margin: 0; padding: 40px 56px; } #paper .sign { display: none; } }
@@ -207,13 +217,15 @@
     <div id="news" class="label" role="status" hidden><i></i><span id="newsAnts"></span></div>
     <button id="next" class="tag" type="button" aria-label="Another ant" style="margin-left:auto"></button>
     <div id="ear"></div>
+    <button id="blind" class="tag" type="button" aria-label="Pull the blind down" aria-pressed="false" hidden></button>
+    <button id="lamp" class="tag" type="button" aria-label="Red lamp" aria-pressed="false" hidden></button>
     <button id="album" class="tag" type="button" aria-label="Things to find" hidden></button>
     <button id="menu" class="tag" type="button" aria-label="Pause" hidden></button>
     <button id="watch" class="tag" type="button" aria-label="Just watch" hidden></button>
   </div>
   <div id="bar">
     <div id="tools">
-      <button id="mist" class="tag" type="button" aria-label="Mist the nest" hidden></button>
+      <button id="mist" class="tag" type="button" aria-label="Give the ants water" hidden></button>
       <button id="brush" class="tag" type="button" aria-label="Brush the waste away" hidden></button>
       <button id="module" class="tag" type="button" aria-label="Join on another tank" hidden></button>
     </div>
@@ -242,7 +254,7 @@
     <div id="sheet"><button id="shut" class="tag sticker got" type="button" aria-label="Back"></button></div>
   </div>
   <div id="prize" class="tag" aria-hidden="true"></div>
-  <script type="module" src="src/game.js?v=9a95d104-20261226T122918Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=9a95d104-20261226T122918Z"></script>
+  <script type="module" src="src/game.js?v=0f989828-20261226T202421Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=0f989828-20261226T202421Z"></script>
 </body>
 </html>

@@ -11,8 +11,10 @@ import { broodAt, gardenAt, moundOf, queenAt, whiteOf } from './sim/home.js';
 import { atFace } from './sim/chores.js';
 import { size as sizeOf } from './sim/social.js';
 import { special } from './sim/who.js';
+import { nightOf } from './sim/hours.js';
 
 export const HOLD = 7; 
+export const LINGER = 16; 
 export const QUIET = 10; 
 export const AFTER = 16; 
 export const FACT = 25; 
@@ -38,19 +40,21 @@ const working = (c, a) => a.state === 'cut' || a.state === 'bite';
 
 
 export const LINES = {
+  
+  mist: { kind: 'need', text: 'Tap the bottle. The ants are thirsty.', again: true, when: (s) => s.care.mist, control: 'mist' },
+  brush: { kind: 'need', text: 'Rub the trash away! Or tap the brush.', again: true, when: (s) => s.care.brush, control: 'brush' },
+  module: { kind: 'need', text: 'Tap here. The ants need more room.', when: (s) => s.care.module, done: (s) => s.mode === 'join', control: 'module' },
   leaf: { kind: 'need', text: 'Tap the leaf! Give it to the ants.', again: true, stays: (s) => s.given === 0,
     when: (s) => s.given === 0 || (s.whole === true && !s.colony.leaves.length && !s.colony.ants.some((a) => a.carry)), 
     done: (s) => s.given > 0, control: 'dish' },
   wait: { kind: 'need', text: 'Watch. The ants will find your leaf.', when: (s) => s.colony.leaves.length > 0, done: (s) => s.colony.delivered > 0 || cutting(s.colony), find: ({ colony: c }) => (c.leaves[0] ? { leaf: c.leaves[0].id } : null) },
-  mist: { kind: 'need', text: 'Tap the bottle. The garden is dry.', again: true, when: (s) => s.care.mist, control: 'mist' },
-  brush: { kind: 'need', text: 'Tap the brush. Sweep the trash out.', again: true, when: (s) => s.care.brush, control: 'brush' },
-  module: { kind: 'need', text: 'Tap here. The ants need more room.', when: (s) => s.care.module, done: (s) => s.mode === 'join', control: 'module' },
   whole: { kind: 'need', text: 'Tap here. See the whole tank.', again: true, when: (s) => !!s.lost, control: 'home' }, 
   place: { kind: 'need', text: 'Tap a glowing box.', stays: true, mode: 'join', when: () => true, find: () => null },
   ride: { kind: 'need', text: 'Tap an ant. Walk beside her.', tip: true, when: (s) => s.colony.delivered > 0, done: (s) => s.mode === 'ride', loose: true, 
     find: (s) => { const seen = s.colony.ants.filter((o) => inReach(s, { ant: o.id })), a = seen.find((o) => o.carry) ?? seen.find((o) => o.zone === 'arena') ?? seen[0]; return a ? { ant: a.id } : null; } },
   turn: { kind: 'need', text: 'Slide a finger. The tank turns.', tip: true, when: (s) => s.colony.delivered > 0 && s.whole !== false, done: (s) => s.turned, find: () => null },
   zoom: { kind: 'need', text: 'Tap here. Look closer!', tip: true, when: (s) => s.colony.delivered > 0 && s.whole !== false, done: (s) => s.near, find: first },
+  blind: { kind: 'need', text: 'Pull the blind. Make it night!', tip: true, when: (s) => !!s.blind, done: (s) => !!s.blinded, control: 'blind' },
 
   help: { kind: 'need', text: 'Tap her. Help her along!', mode: 'ride', when: (s) => s.helpable, done: (s) => s.helped, find: (s) => ({ ant: s.ride }) },
   flies: { kind: 'need', text: 'Tap the flies. Shoo!', when: (s) => s.flies > 0, done: () => false, find: (s) => (s.flies ? { flies: true } : null) }, 
@@ -63,10 +67,17 @@ export const LINES = {
   findGuard: { kind: 'find', seek: 'guard', text: 'Find a tiny guard on a leaf!' },
   findWash: { kind: 'find', seek: 'wash', text: 'Find an ant in the bath!' },
   findSoldier: { kind: 'find', seek: 'soldier', text: 'Find a big soldier!' },
+  findWalker: { kind: 'find', seek: 'walker', text: 'Find a night walker!' },
+  findNap: { kind: 'find', seek: 'nap', text: 'Find an ant who naps!' },
   foundHer: { kind: 'praise', text: 'You found her!' },
   foundIt: { kind: 'praise', text: 'You found it!' },
   shooed: { kind: 'praise', text: 'All gone! The ants are safe.' },
 
+  
+  newRoom: { kind: 'morning', text: 'Look! The ants dug a new room.' },
+  newAnts: { kind: 'morning', text: 'New sisters! Hello, little ones.' },
+
+  love: { kind: 'live', text: 'Hearts! They love this one.', news: 'love', find: ({ colony: c }) => { const l = c.leaves.find((o) => o.loved && o.kind === c.loves); return l ? { leaf: l.id } : null; } },
   cut: { kind: 'live', text: 'Snip! Her jaws cut the leaf.', ant: (c, a) => a.state === 'cut' },
   carry: { kind: 'live', text: 'Here comes a leaf! Follow her.', ant: (c, a) => a.carry && a.zone === 'arena' },
   guard: { kind: 'live', text: 'A tiny guard rides on top!', ant: (c, a) => a.carry && a.rider },
@@ -78,6 +89,8 @@ export const LINES = {
   larva: { kind: 'live', text: 'Dinner time! She feeds a baby ant.', ant: either(act('brood', 0.4), (c, a) => a.load === 'tuft' && a.plan?.kind === 'brood') },
   dig: { kind: 'live', text: 'New tunnel! See the crumbs?', ant: either((c, a) => a.state === 'bite', (c, a) => a.load === 'earth') },
   waste: { kind: 'live', text: 'Out goes the trash!', ant: (c, a) => a.load === 'waste' },
+  drink: { kind: 'live', text: 'Look, she drinks!', ant: (c, a) => a.state === 'drink' },
+  march: { kind: 'live', text: 'Look! The ants go out at night.', ant: (c, a) => a.why === 'walk' && a.zone === 'arena' && nightOf(c) > 0.5 },
   egg: { kind: 'live', text: 'The queen laid an egg!', news: 'egg', find: ({ colony: c }) => { const ring = eggRing(c); return ring && { at: ring() }; } },
   hatch: { kind: 'live', text: 'A new ant! Hello, little sister.', news: 'hatch', find: ({ colony: c }, T) => { const { id } = T.told.hatch ?? {}; return antOf(c, id) ? { ant: id } : first({ colony: c }); } },
   refused: { kind: 'live', text: 'No thanks! They like another leaf more.', news: 'refused', find: ({ colony: c }) => { const l = c.leaves.find((o) => c.refused?.includes(o.kind)); return l ? { leaf: l.id } : first({ colony: c }); } },
@@ -91,6 +104,10 @@ export const LINES = {
   jaws: { kind: 'fact', text: 'Jaws cut, carry and dig.', find: ({ colony: c }) => { const a = c.ants.find((o) => o.leaf || o.carry || o.load); return a ? { ant: a.id } : null; }, loose: true },
   hill: { kind: 'fact', text: 'Ants carried that whole hill out.', find: mouth },
   trash: { kind: 'fact', text: 'Ants have a room just for trash.', when: room('waste'), find: room('waste') },
+  water: { kind: 'fact', text: 'Small ants fetch water for the nest.', find: mouth },
+  taste: { kind: 'fact', text: 'Which leaf do they love? Try one!', find: () => ({ control: 'dish' }) },
+  night: { kind: 'fact', text: 'At night even more ants go out.', when: (s) => nightOf(s.colony) > 0.5, find: mouth },
+  red: { kind: 'fact', text: 'Ants cannot see red light. We can!', when: (s) => !!s.red, find: mouth },
 
   
   sheFast: { kind: 'she', text: 'This one is speedy!' },
@@ -129,12 +146,34 @@ const NEEDS = OF('need'), LIVE = OF('live'), FACTS = OF('fact'), RIDE = OF('ride
 
 
 const LEAF_FIRST = 120; 
+const SOON = 50; 
 const NEW = 600, HURRY = 300, FEW = 32; 
 const cradle = (c, x, z) => { const r = c.home.rooms[0]; return { x, y: r.y + 1.9, z, size: 1.8 }; }; 
 const born = (c, x, z) => { const r = c.home.rooms[0]; return { x, y: r.y + gardenAt(r, x, z, roomFill(c, r.id)) + 0.3, z, size: 0.6, near: 1.9 }; }; 
-const eats = (a) => a.act?.kind === 'brood' || a.load === 'tuft';
 
-const cutAt = (c, leaf) => c.ants.some((a) => (a.act?.kind === 'clip' ? a.act.scrap === leaf.id && a.act.t > 0.2 : a.plan?.kind === 'clip' && a.plan.scrap === leaf.id && !a.path && Math.hypot(a.x - leaf.x, a.z - leaf.z) < 3));
+export function morningOf(c, news) {
+  const out = [], r = news?.room && c.home.room(news.room);
+  if (r) out.push({ id: 'newRoom', go: { x: r.x, y: r.y + r.h * 0.45, z: 0, size: Math.max(2.2, r.h * 0.6), wide: 2 * r.hw + 8 } }); 
+  if (news?.ants > 0) out.push({ id: 'newAnts', go: cradle(c, moundOf(c.home.rooms[0]).x, 1) });
+  return out;
+}
+
+
+const feedsBaby = (a) => a.act?.kind === 'brood' || (a.zone === 'nest' && !a.path && a.plan?.kind === (a.plan?.what === 'brood' && !a.load && !a.act ? 'pick' : 'brood'));
+const FRESH = 0.9; 
+
+function untilFed() {
+  let id, from = 0, fed = false; 
+  return (c, age) => {
+    const a = age > 2 && !fed && (c.ants.find((o) => o.id === id && o.act?.kind === 'brood') ?? c.ants.find((o) => o.act?.kind === 'brood'));
+    if (a?.id !== id) { id = a?.id; from = age; }
+    fed ||= !!a && age - from >= 2;
+    return !fed;
+  };
+}
+
+const cutAt = (c, leaf, fresh = 0) => c.ants.some((a) => (a.act?.kind === 'clip' ? a.act.scrap === leaf.id && a.act.t > Math.max(0.2, a.act.span * fresh) : a.plan?.kind === 'clip' && a.plan.scrap === leaf.id && !a.path && Math.hypot(a.x - leaf.x, a.z - leaf.z) < 3));
+const JUST = 0.75; 
 
 const comers = (c, leaf) => c.ants.filter((a) => (a.act?.kind === 'clip' ? a.act.scrap : a.plan?.kind === 'clip' && a.plan.scrap) === leaf.id).length;
 
@@ -170,19 +209,19 @@ const SIGHTS = {
   farm: (c, T) => (T.taught.has('saw:share') && T.place ? { ...T.place, x: T.place.farm?.x ?? T.place.x } : null), 
   hatch: (c, T, now) => { const e = heard(T, 'hatch', now), a = e && c.ants.find((o) => o.id === e.id); return e ? (a?.zone === 'nest' && !a.path && a.room === c.rooms[0] ? born(c, a.x, a.z) : born(c, e.x, e.z)) : null; },
   share: (c) => { 
-    const leaf = c.scraps.find((o) => cutAt(c, o) && comers(c, o) > 1 && o.licked && o.left > 2), r = leaf && c.home.room(leaf.room);
+    const leaf = c.scraps.find((o) => cutAt(c, o, JUST) && comers(c, o) > 1 && o.licked && o.left > 2), r = leaf && c.home.room(leaf.room);
     return leaf ? { x: leaf.x + Math.max(-ASIDE, Math.min(ASIDE, ((moundOf(r).x - leaf.x) * 2) / 3)), y: r.y + 1.6, z: 1, size: 2.2, ring: ringAt(c, leaf), farm: farmAt(c, leaf) } : null;
   },
   larva: (c) => {
     const { egg, larva } = c.species.stages, grubs = c.brood.filter((b) => b.age >= egg && b.age < egg + larva).map((b) => broodAt(c.home, b));
     const mid = (k) => grubs.reduce((n, p) => n + p[k], 0) / grubs.length;
-    if (!grubs.length || !c.ants.some(eats)) return null;
+    if (!grubs.length || !c.ants.some((a) => feedsBaby(a) && !(a.act?.kind === 'brood' && a.act.t < a.act.span * FRESH))) return null;
     const at = cradle(c, mid('x'), mid('z'));
-    return { ...at, ring: () => ({ ...at, y: at.y + 1, size: 2.1 }) }; 
+    return { ...at, holds: untilFed(), ring: () => ({ ...at, y: at.y + 1, size: 2.1 }) }; 
   },
   feeds: (c, T) => { 
     if (!T.taught.has('saw:farm') && c.t < LEAF_FIRST) return null; 
-    const q = queenAt(c), near = (a) => { const f = atFace(c, sizeOf(c, a)); return Math.hypot(f.x - a.x, f.z - a.z) < 3; };
+    const q = queenAt(c), near = (a) => { const f = atFace(c, sizeOf(c, a)); const d = Math.hypot(f.x - a.x, f.z - a.z); return d < 3 && d > 1.8; }; 
     const a = c.ants.find((o) => o.zone === 'nest' && !o.path && o.plan?.kind === 'serve' && near(o));
     if (!a) return null;
     const f = atFace(c, sizeOf(c, a)), at = { x: f.x - q.m * 0.4 * sizeOf(c, a), y: q.y + 0.7, z: f.z, size: 1.5 }; 
@@ -194,11 +233,12 @@ const SIGHTS = {
     const q = queenAt(c), at = ring(), both = Math.abs(at.x - q.x) < PHONE;
     return { ...at, x: both ? (at.x + q.x) / 2 : at.x, y: at.y + 0.6, near: both ? 1.1 : 1.5, ring };
   },
+  drink: (c) => { const a = c.ants.find((o) => o.state === 'drink'), d = a && c.drops.find((o) => o.id === a.drop); return d ? { x: d.x, y: 1.2, z: d.y, size: 2 } : null; },
 };
 const left = (T, id) => !!SIGHTS[id] && !T.taught.has(`saw:${id}`);
-const newHome = (s, id) => s.mode === 'home' && s.colony.t < NEW && (s.colony.delivered > 0 || id === 'cut') && s.colony.ants.length <= FEW;
+const newHome = (s, id) => s.mode === 'home' && s.colony.t < NEW && (s.colony.delivered > 0 || id === 'cut' || (id === 'larva' && s.colony.t > SOON)) && s.colony.ants.length <= FEW;
 
-const showing = (T, s) => newHome(s) && !s.own && s.colony.t < HURRY && Object.keys(SIGHTS).some((id) => id !== 'egg' && id !== 'cut' && left(T, id));
+const showing = (T, s) => newHome(s) && !s.own && s.colony.t < HURRY && Object.keys(SIGHTS).some((id) => id !== 'egg' && id !== 'cut' && id !== 'drink' && left(T, id));
 
 function sight(T, now, s) {
   if (s.own || s.quiet < HANDS_OFF || s.flies) return null;
@@ -209,8 +249,51 @@ function sight(T, now, s) {
   return null;
 }
 
-export function createTeacher({ taught = [] } = {}) {
-  const T = { taught: new Set(taught), line: null, since: 0, ended: -Infinity, n: 0, last: {}, met: new Set(), wanted: {}, news: {}, told: {}, place: null, shown: null, far: false, looked: -Infinity };
+
+
+
+
+
+const HALF = 5, UP = 2.3, SEEN = [2, 4, 6, 8]; 
+
+
+
+function goingOut(c, few) {
+  if (nightOf(c) <= 0.5) return null;
+  const doors = c.home.mouths, all = c.ants.filter((a) => a.why === 'walk' && (a.zone === 'arena' || a.path)), leaf = (a) => c.leaves.find((l) => l.id === a.walks);
+  const xAt = (a, t) => { 
+    if (a.zone === 'arena') return a.x + (a.vx ?? 0) * t;
+    const m = doors.find((o) => o.id === a.goal), out = m && t - (a.path.len - a.s) / UP; 
+    return !m || out < -3 ? null : m.x + (leaf(a) ? Math.sign(leaf(a).x - m.x) * UP * Math.max(0, out) : 0);
+  };
+  const there = (x, t) => all.filter((a) => { const at = xAt(a, t); return at !== null && Math.abs(at - x) < HALF; }).length, many = (x) => (there(x, SEEN[0]) < 2 ? 0 : SEEN.reduce((n, t) => n + there(x, t), 0) / SEEN.length);
+  const best = doors.flatMap((m) => [m.x, m.x - 2, m.x + 2]).map((x) => ({ x, n: many(x) })).reduce((p, q) => (q.n > p.n ? q : p), { x: 0, n: 0 });
+  return best.n < few ? null : { x: best.x, y: 0.2, z: 0, size: 2.6, wide: 12, clear: true }; 
+}
+const WAITS = 30; 
+
+function dusk(T, now, s) {
+  const n = T.taught.has('saw:march') ? 0 : nightOf(s.colony);
+  T.duskAt = n > 0 ? T.duskAt ?? now : null; T.darkAt = n > 0.5 ? T.darkAt ?? now : null;
+  return s.mode === 'home' && !s.own && s.colony.delivered > 0 && [T.duskAt, T.darkAt].some((t) => t !== null && now - t < WAITS);
+}
+
+function march(T, now, s) {
+  if (T.taught.has('saw:march') || s.mode !== 'home' || s.own || s.quiet < HANDS_OFF || !s.colony.delivered || s.flies || showing(T, s) || now - T.ended < BETWEEN) return null;
+  const at = goingOut(s.colony, now - (T.darkAt ?? now) < WAITS * 0.6 ? 3.5 : 2); 
+  return at && { id: 'march', find: () => ({ at }), go: at };
+}
+
+const MORNING = 40; 
+
+function morning(T, now, s) {
+  if (s.own || s.mode !== 'home' || now - T.began > MORNING) T.morning = [];
+  const m = T.morning[0];
+  return m && s.quiet >= HANDS_OFF && now - T.began >= PAUSE && now - T.ended >= BETWEEN ? { ...m, find: () => ({ at: m.go }) } : null;
+}
+
+export function createTeacher({ taught = [], morning = [] } = {}) {
+  const T = { taught: new Set(taught), morning, line: null, since: 0, ended: -Infinity, n: 0, last: {}, met: new Set(), wanted: {}, news: {}, told: {}, place: null, shown: null, far: false, looked: -Infinity };
   T.offers = (now, s) => [...live(T, now, s).map((o) => o.id)];
   return T;
 }
@@ -285,7 +368,7 @@ function need(T, now, s) {
     const turn = id === 'ride' && invited(T, s);
     if ((T.taught.has(id) && !l.again) || (l.mode ?? 'home') !== s.mode || !(turn || l.when(s))) continue;
     if (now - (T.last[id] ?? -Infinity) < (stays(l, s) ? 0 : ASK + LATER)) continue;
-    if (l.tip && !turn && (showing(T, s) || now - T.ended < rest(T) || now - (T.tipped ?? -Infinity) < TIP)) continue;
+    if (l.tip && !turn && (showing(T, s) || dusk(T, now, s) || now - T.ended < rest(T) || now - (T.tipped ?? -Infinity) < TIP)) continue;
     const at = turn ? { ant: turn.id } : l.loose && l.find(s); 
     if (l.loose && (!at || !free(s))) continue;
     if (l.loose) return along(s, { id, find: follow(s, at.ant) });
@@ -314,8 +397,10 @@ function say(T, now, o, s) {
   if (o.own) T.met.add(s.ride);
   T.line = { id: o.id, kind: l.kind, text: l.text, seek: l.seek, close: !!l.close, go: o.go ?? null, find: o.find, said: ++T.n, mode: s.mode, ride: s.ride };
   T.since = now; T.last[o.id] = now; if (l.tip) T.tipped = now;
+  if (l.kind === 'morning') T.morning.shift();
   T.shown = o.go && !o.go.follow && SIGHTS[o.id] ? o.id : null;
   if (T.shown) { T.taught.add(`saw:${o.id}`); T.place = o.go; }
+  if (o.id === 'march' && o.go && !o.go.follow) T.taught.add('saw:march');
 }
 
 export function again(T, now) { if (T.line) { T.line.said = ++T.n; T.since = now; } }
@@ -326,7 +411,7 @@ function hush(T, now) { T.far = !!T.line?.go?.follow; T.line = null; T.ended = n
 
 export function look(T, now, s) {
   if (s.mode === 'title' || s.mode === 'watch' || s.mode === 'pause' || s.mode === 'album') { if (T.line) hush(T, now); T.mode = s.mode; return null; }
-  learn(T, s);
+  learn(T, s); T.began ??= now;
   if (T.line && (T.line.mode !== s.mode || T.line.ride !== s.ride)) { 
     if (s.mode === 'ride' && T.line.id !== 'ride' && T.line.find()?.ant === s.ride) Object.assign(T.line, { mode: s.mode, ride: s.ride });
     else { hush(T, now); T.far = false; T.ended = now - QUIET + 1.5; }
@@ -341,7 +426,8 @@ export function look(T, now, s) {
     const age = now - T.since, open = on.kind === 'need' && (on.again ? on.when(s) : !T.taught.has(T.line.id)) && (on.mode ?? 'home') === s.mode;
     if ((on.control || on.mode === 'ride') && !open && !s.down) { hush(T, now); return null; } 
     if (T.line.id === 'wait' && age >= 4 && !s.down && cutting(s.colony)) { hush(T, now); return null; } 
-    if (age < HOLD || s.down) return T.line;
+    const holds = T.line.go?.holds?.(s.colony, age); 
+    if (age < HOLD || s.down || (holds && age < LINGER)) return T.line;
     if (open && (stays(on, s) || age < ASK)) return T.line;
     hush(T, now);
   }
@@ -349,18 +435,24 @@ export function look(T, now, s) {
   T.looked = now;
   const quiet = now - T.ended;
   if (quiet < PAUSE) return T.line;
-  const waits = newHome(s, 'cut') && !s.own && s.colony.delivered === 0 && s.colony.leaves.length > 0 && left(T, 'cut'); 
-  const fromAfar = (o) => !waits && !(newHome(s, o.id) && left(T, o.id)); 
   
   const next = (sought && ask.now && !ask.spoken ? finding(sought, s) : null)
-    ?? need(T, now, s)
-    ?? (sought && ask.spoken && (!s.flies || ask.now) ? finding(sought, s) : null)
-    ?? sight(T, now, s)
-    ?? (sought && quiet >= rest(T) && !s.flies && !showing(T, s) ? finding(sought, s) : null)
-    ?? (s.mode === 'ride' ? (quiet >= QUIET || (quiet >= 1.5 && !T.met.has(s.ride))) && pick(T, now, riding(T, now, s)) : null)
-    ?? (s.mode === 'home' && !s.flies ? (quiet >= rest(T) && pick(T, now, live(T, now, s).filter(fromAfar))) || (quiet >= FACT && !showing(T, s) && pick(T, now, facts(T, now, s))) : null);
+    ?? (T.morning.length ? morning(T, now, s) : null)
+    ?? (T.morning.length ? null : any(T, now, s, sought, ask, quiet));
   if (next) say(T, now, next, s);
   return T.line;
+}
+
+function any(T, now, s, sought, ask, quiet) {
+  const waits = newHome(s, 'cut') && !s.own && s.colony.delivered === 0 && s.colony.leaves.length > 0 && left(T, 'cut'); 
+  const fromAfar = (o) => !waits && !((newHome(s, o.id) && left(T, o.id)) || (o.id === 'march' && !T.taught.has('saw:march'))); 
+  return need(T, now, s)
+    ?? (sought && ask.spoken && (!s.flies || ask.now) ? finding(sought, s) : null)
+    ?? sight(T, now, s)
+    ?? march(T, now, s)
+    ?? (dusk(T, now, s) ? null : sought && quiet >= rest(T) && !s.flies && !showing(T, s) ? finding(sought, s) : null)
+    ?? (s.mode === 'ride' ? (quiet >= QUIET || (quiet >= 1.5 && !T.met.has(s.ride))) && pick(T, now, riding(T, now, s)) : null)
+    ?? (s.mode === 'home' && !s.flies && !dusk(T, now, s) ? (quiet >= rest(T) && pick(T, now, live(T, now, s).filter(fromAfar))) || (quiet >= FACT && !showing(T, s) && pick(T, now, facts(T, now, s))) : null);
 }
 
 const finding = (id, s) => ({ id, find: () => s.ask.find?.() ?? null });

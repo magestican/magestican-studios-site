@@ -8,7 +8,7 @@
 
 
 
-import { createMatch, step, hashMatch } from './match.js';
+import * as firstRules from './match.js';
 
 const clone = (value) => structuredClone(value);
 const NO_KEYS = Object.freeze([]);
@@ -23,7 +23,9 @@ const HASHES_KEPT = 16;
 
 
 
-export function createSession({ seed = 1, match = null, local = [0, 1] } = {}) {
+
+export function createSession({ seed = 1, match = null, local = [0, 1], rules = firstRules } = {}) {
+  const { createMatch, step, hashMatch } = rules;
   let confirmed = match ? clone(match) : createMatch({ seed });
   let present = confirmed.tick;
   const known = [confirmed.tick, confirmed.tick];
