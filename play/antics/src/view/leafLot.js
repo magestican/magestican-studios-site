@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { goesAlone, send, thinsAlone } from './cost.js';
-import { blade, leafMap, leafStalk, paintLeaf } from './standins.js';
+import { blade, LEAF_LOOK, leafMap, leafStalk, paintLeaf } from './standins.js';
 
 const swap = (code, at, more) => code.replace(`#include <${at}>`, `#include <${at}>\n${more}`);
 
@@ -46,7 +46,7 @@ export class LeafLot {
       m.frustumCulled = false; m.count = 0; this.scene.add(m); return m;
     };
     set = [
-      many(blade(kind, 6, 8), new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.55 }), true),
+      many(blade(kind, 6, 8), new THREE.MeshStandardMaterial({ map, color: LEAF_LOOK[kind].tint ?? '#ffffff', alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.55 }), true),
       many(leafStalk(kind), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 })),
     ];
     this.kinds.set(kind, set); return set;

@@ -82,6 +82,7 @@ function onRim(a, leaf, tops) {
     t[0] = t[0] * on - s * 0.95 * (1 - on); t[1] = t[1] * on + 0.31 * (1 - on); const tn = Math.hypot(t[0], t[1]); t[0] /= tn; t[1] /= tn;
     const hx = Math.abs(out) - 0.9 * t[0] * s, hy = foot - 0.9 * t[1];
     free = smooth((hx - (hy > STALK ? wide(hy) : 0.3) - 0.1) / 0.4) * smooth((k * top - 0.7) / 0.6) * smooth((heightAt(leaf.kind, 0.96) - top) / 0.8); 
+    out -= s * 0.7 * Math.max(0, Math.min(0.6, hx - (hy > STALK ? wide(hy) : 0.3) - 0.1)) * near * (1 - free) * smooth(top - 4); 
     const by = k * top, bx = Math.max(0.1, wide(by) - 0.1 * k), L = Math.hypot(bx, Math.max(0, by - STALK)), rx = bx / L, ry = Math.max(0, by - STALK) / L;
     foot += (by - 0.7 * ry - foot) * free; out += (s * (bx - 0.7 * rx) - out) * free;
     out = s * Math.max(s * out, 0.53 * near * smooth(top - 4)); 

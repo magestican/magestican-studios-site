@@ -74,10 +74,11 @@ export function watchFall(w, dt, { killed = null, target = null, free = true, se
 }
 
 
-export const GUN_DIP = Object.freeze({ shoulder: 1.38, near: 0.55, down: -0.8, up: 0.25 });
+export const GUN_DIP = Object.freeze({ shoulder: 1.38, near: 0.55, down: -0.8, low: -0.9, up: 0.25 });
 
-export function gunDip(d, h) {
-  return Math.min(GUN_DIP.up, Math.max(GUN_DIP.down, Math.atan2(h - GUN_DIP.shoulder, Math.max(GUN_DIP.near, d))));
+
+export function gunDip(d, h, side = 0) {
+  return Math.min(GUN_DIP.up, Math.max(GUN_DIP.down + (GUN_DIP.low - GUN_DIP.down) * side, Math.atan2(h - GUN_DIP.shoulder, Math.max(GUN_DIP.near, d))));
 }
 
 

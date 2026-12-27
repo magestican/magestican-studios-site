@@ -13,6 +13,7 @@ const SHAPE = {
   oak: (t) => 0.55 * Math.sin(Math.PI * t ** 1.25) ** 0.6,
   petal: (t) => 0.68 * Math.sin(Math.PI * t ** 1.25) ** 0.72,
   mint: (t) => 0.55 * Math.sin(Math.PI * t ** 0.8) ** 0.7,
+  orange: (t) => LONG * Math.sqrt(t * (1 - t)), 
 };
 export const leafWidth = (kind, t) => (t <= 0 || t >= 1 ? 0 : SHAPE[kind](t));
 
@@ -30,7 +31,7 @@ export function biteSpots(pieces, inside) {
   const pts = [];
   for (let x = -1; x <= 1; x += 0.08) for (let y = -1; y <= 1; y += 0.08) if (inside(x, y)) pts.push({ x, y, d: Infinity });
   const blade = []; 
-  for (let x = -0.88; x <= 1; x += 0.04) for (let y = -0.8; y <= 0.8; y += 0.04) if (inside(x, y)) blade.push({ x, y });
+  for (let x = -0.88; x <= 1; x += 0.04) for (let y = -0.92; y <= 0.92; y += 0.04) if (inside(x, y)) blade.push({ x, y });
   if (!pts.length) return { spots: [], blade, r: 0 };
   const spots = [];
   let next = pts.reduce((a, b) => (Math.hypot(b.x, b.y) > Math.hypot(a.x, a.y) ? b : a));
@@ -48,12 +49,25 @@ export function nextBite({ spots, blade, r }, gone, side) {
   const eaten = [...gone].map((i) => spots[i]);
   let high = null;
   for (const p of blade) if ((!high || p.x + 0.1 * side * p.y > high.x + 0.1 * side * high.y) && eaten.every((s) => Math.hypot(s.x - p.x, s.y - p.y) > r)) high = p;
-  let best = -1, top = -Infinity;
-  spots.forEach((s, i) => {
-    const v = s.x + 0.35 * side * s.y + (high && Math.hypot(s.x - high.x, s.y - high.y) <= r ? 9 : 0);
-    if (!gone.has(i) && v > top) { top = v; best = i; }
-  });
+  const by = spots.map((s, i) => ({ i, v: s.x + 0.35 * side * s.y + (high && Math.hypot(s.x - high.x, s.y - high.y) <= r ? 9 : 0) })).filter((b) => !gone.has(b.i)).sort((a, b) => b.v - a.v);
+  if (!by.length) return -1;
+  const left = blade.filter((p) => eaten.every((s) => Math.hypot(s.x - p.x, s.y - p.y) > r));
+  let best = by[0].i, least = Infinity;
+  for (const { i } of by.slice(0, 4)) { 
+    const n = loose(left.filter((p) => Math.hypot(spots[i].x - p.x, spots[i].y - p.y) > r));
+    if (n < least) { least = n; best = i; }
+    if (n < 3) break;
+  }
   return best;
+}
+const cell = (p) => Math.round((p.x + 1) * 25) * 100 + Math.round((p.y + 1) * 25);
+
+export function loose(points) {
+  if (!points.length) return 0;
+  const todo = new Set(points.map(cell)), way = [cell(points.reduce((a, b) => (b.x < a.x ? b : a)))];
+  todo.delete(way[0]);
+  while (way.length) { const at = way.pop(); for (const d of [1, -1, 100, -100, 101, 99, -99, -101]) if (todo.delete(at + d)) way.push(at + d); }
+  return todo.size;
 }
 const ROWS = 48;
 

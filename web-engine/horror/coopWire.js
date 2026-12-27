@@ -42,6 +42,8 @@
 
 
 
+import { MEET_PHASES } from './bossMeet.js';
+
 
 export const GAME_ID = 'feh';
 
@@ -183,9 +185,10 @@ export const hurtMsg = ({ who, dmg, creature }) => stamp({ t: MSG.HURT, who, dmg
 
 
 const BOULDERS = ['hung', 'falling', 'landed', 'rewinding'];
-const packFight = (f) => [q3(f.yaw), Math.max(0, BOULDERS.indexOf(f.boulder)), q2(f.t), q2(f.tired), f.blown ? 1 : 0, f.dead ? 1 : 0];
+
+const packFight = (f) => [q3(f.yaw), Math.max(0, BOULDERS.indexOf(f.boulder)), q2(f.t), q2(f.tired), f.blown ? 1 : 0, f.dead ? 1 : 0, Math.max(0, MEET_PHASES.indexOf(f.meet || ''))];
 const readFight = (h) => ({
-  yaw: h[0], boulder: BOULDERS[h[1]] ?? 'hung', t: h[2], tired: h[3], blown: !!h[4], dead: !!h[5],
+  yaw: h[0], boulder: BOULDERS[h[1]] ?? 'hung', t: h[2], tired: h[3], blown: !!h[4], dead: !!h[5], meet: MEET_PHASES[h[6]] || '',
 });
 
 

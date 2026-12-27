@@ -5,6 +5,7 @@ import { SOWN_LASTS } from '../sim/social.js';
 import { LEAVES, MOST_LEAVES } from '../sim/species.js';
 import { dark } from '../sim/hours.js';
 import { QUEEN, roomFill } from '../sim/colony.js';
+import { queenNow } from '../sim/founding.js';
 import { crumbDepth, crumbsIn, raining } from '../sim/year.js';
 import { paleness } from '../keeper.js';
 import { biteSpots, heightAt, nextBite, rims, widthAt } from './leafBites.js';
@@ -14,6 +15,7 @@ import { OUT, stepOn, stoop } from './legs.js';
 import { HOW, leftOf, standing } from './manners.js';
 import { JAWS } from './models.js';
 import { AntPool, BIT, Bits, HEAPED, leafColour, leafInside, motes, pieceMesh, PIECE_TOP, ringMesh, room } from './standins.js';
+import { orangePieces } from './orangePiece.js';
 import { cover } from './pictures.js';
 import { NightRoom } from './nightRoom.js';
 import { holds, lift, SISTER, stand, Wings } from './year.js';
@@ -80,7 +82,7 @@ export class Tank {
 
     this.nest = new HomeStandin(s); this.places = new Places(s);
     this.pool = new AntPool(s, MOST);
-    this.pieces = pieceMesh(s, MOST + 40);
+    this.pieces = pieceMesh(s, MOST + 40); this.slices = null; 
     this.bits = new Bits(s, 1300); this.falls = []; this.wet = 0; 
     this.dust = motes(s, 60);
     this.target = ringMesh(s); 
@@ -122,7 +124,7 @@ export class Tank {
     const c = colony, t = this.t += dt;
     this.home = c.home;
     this.nest.update(c); this.nest.arrive(dt);
-    this.fills = Object.fromEntries(c.rooms.map((id) => [id, c.home.room(id).kind === 'garden' ? Math.max(0.0001, roomFill(c, id)) : 0]));
+    this.fills = Object.fromEntries(c.rooms.map((id) => [id, c.home.room(id).kind === 'garden' && (!c.founding || roomFill(c, id) > 0) ? Math.max(0.0001, roomFill(c, id)) : 0])); 
     this.nest.grow(this.fills, paleness(c));
     this.nest.nursery(c.brood, c.species.stages, this.fills, t, this.still, c.ants, dt, (id) => { const r = this.rec.get(id); return r?.holds && !r.away ? r.holds : null; });
     this.nest.heap(c.waste, c.rooms);
@@ -151,18 +153,20 @@ export class Tank {
   drawAnts(c, k, dt) {
     const pool = this.pool, castes = c.species.castes, ease = 1 - Math.exp(-dt * 11);
     pool.begin(); this.bits.begin();
-    let pieces = 0;
-    const piece = (kind, m, gone = 0) => { this.pieces.gone.array[pieces] = gone; this.pieces.setMatrixAt(pieces, m); this.pieces.setColorAt(pieces++, this.c.set(leafColour(kind))); };
+    let pieces = 0, slices = 0;
+    const piece = (kind, m, gone = 0) => {
+      if (kind === 'orange') { const o = this.slices ??= orangePieces(this.scene, MOST + 40); o.gone.array[slices] = gone; o.setMatrixAt(slices++, m); return; }
+      this.pieces.gone.array[pieces] = gone; this.pieces.setMatrixAt(pieces, m); this.pieces.setColorAt(pieces++, this.c.set(leafColour(kind)));
+    };
     this.leafOf.clear(); for (const l of c.leaves) this.leafOf.set(l.id, l);
     const see = { home: c.home, fills: this.fills, leaf: (id) => this.leafOf.get(id), tops: (id) => this.leaves.get(id)?.tops };
-    const throne = pose(this.nest.queen(c), see);
-    this.queen = { p: throne.p, size: QUEEN };
-    this.root(throne, QUEEN, null, 1);
+    const seat = queenNow(c), Q = this.queenRec ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), ready: false }; 
+    if (!seat) { this.queen = null; Q.ready = false; } else { const throne = pose(seat, see); this.root(throne, QUEEN, Q, Q.ready ? ease : 1); Q.ready = true; this.queen = { p: throne.p, size: QUEEN }; }
     const fed = c.ants.some((a) => a.act?.kind === 'queen' || a.act?.kind === 'serve'), meal = c.ants.find((a) => a.act?.kind === 'serve' && a.act.t < a.act.span * 0.88), T = this.table ??= { bow: 0, turn: 0 }, soon = 1 - Math.exp(-dt * 5);
     const [side, down] = meal && this.rec.get(meal.id)?.jaw ? toward(this.w.copy(this.rec.get(meal.id).jaw).applyMatrix4(this.m.copy(this.m2).invert())) : [0, 0]; 
     T.bow += ((meal ? 1 : 0) - T.bow) * soon; T.turn += (side - T.turn) * soon; T.nod = (T.nod ?? 0) + ((meal ? down : 0) - (T.nod ?? 0)) * soon;
-    pool.add(this.m2, this.t * 0.6, { queen: true, moving: this.still ? 0 : 0.12, head: 0.95, feel: [0.15 + Math.sin(this.t * (fed ? 6 : 1.4)) * 0.2, 0.15 + Math.sin(this.t * (fed ? 5.3 : 1.7) + 1) * 0.2], nod: Math.sin(this.t * 0.8) * 0.06 * (1 - T.bow) + T.nod + T.bow * Math.sin(this.t * 7) * 0.1, turn: Math.sin(this.t * 0.37) * 0.25 * (1 - T.bow) + T.turn });
-    this.queen.jaws = (this.queenJaws ??= new THREE.Vector3()).copy(JAWS).applyMatrix4(pool.skull);
+    if (seat) pool.add(this.m2, seat.walks ? this.t * 9 : this.t * 0.6, { queen: true, moving: seat.walks ? 1 : this.still ? 0 : 0.12, head: 0.95, feel: [0.15 + Math.sin(this.t * (fed ? 6 : 1.4)) * 0.2, 0.15 + Math.sin(this.t * (fed ? 5.3 : 1.7) + 1) * 0.2], nod: Math.sin(this.t * 0.8) * 0.06 * (1 - T.bow) + T.nod + T.bow * Math.sin(this.t * 7) * 0.1, turn: Math.sin(this.t * 0.37) * 0.25 * (1 - T.bow) + T.turn });
+    if (seat) this.queen.jaws = (this.queenJaws ??= new THREE.Vector3()).copy(JAWS).applyMatrix4(pool.skull);
     for (const p of c.home.litter ?? []) this.pebble(c, p);
     this.sisters(c);
     this.scraps(c, see, piece); this.sown(c, see);
@@ -217,7 +221,7 @@ export class Tank {
     }
     this.plugs(c, dt); this.fall(dt);
     pool.end(); this.bits.end();
-    this.pieces.count = pieces; send(this.pieces);
+    this.pieces.count = pieces; send(this.pieces); if (this.slices) { this.slices.count = slices; this.slices.visible = slices > 0; send(this.slices); }
     if (this.rec.size > alive.size) for (const id of this.rec.keys()) if (!alive.has(id)) this.rec.delete(id);
   }
   

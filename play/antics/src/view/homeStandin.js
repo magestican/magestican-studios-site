@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { babyRoom, broodAt, dugParts, heapAt, lowPlants, mirrored, MODULE, openness, roots } from '../sim/home.js';
-import { LAID, queenAt } from '../sim/colony.js';
+import { LAID } from '../sim/colony.js';
 import { BUSH } from '../sim/species.js';
 import { gardenAt, GLASS, groundAt, heapWidth, holeAt, inHole, moundOf, shaftArch, shaftRoof } from './layout.js';
 import { clip, near, soilGrid, soilKey } from './soil.js';
@@ -539,7 +539,6 @@ export class HomeStandin {
     }
     this.drops.count = n; send(this.drops);
   }
-  queen(colony) { const q = queenAt(colony); return { zone: 'nest', x: q.x, y: q.y, z: q.z, h: q.m > 0 ? 0.25 : Math.PI - 0.25, nx: 0, ny: 1 }; }
 }
 
 

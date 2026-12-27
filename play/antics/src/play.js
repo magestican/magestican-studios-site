@@ -5,7 +5,7 @@
 
 
 
-import { queenAt } from './sim/home.js';
+import { queenNow } from './sim/founding.js';
 import { NAPS_FROM } from './sim/colony.js';
 import { nightOf } from './sim/hours.js';
 
@@ -110,7 +110,15 @@ export function leads(P, c) {
   if (!P.right.has(P.led)) P.led = [...P.right.keys()][0] ?? 0;
   return P.led ? { ant: P.led } : null;
 }
-export const queenSpot = (c) => { const q = queenAt(c); return { x: q.x, y: q.y + 1.2, z: q.z, size: 2.6 }; };
+
+
+export function queenSpot(c) {
+  const q = queenNow(c);
+  if (!q) return null;
+  const out = q.zone === 'arena', way = q.onPath ? [q.tx, q.ty, 0] : [Math.cos(q.h), 0, Math.sin(q.h)], [nx, ny] = out ? [0, 1] : [q.nx, q.ny];
+  return { x: q.x - BACK * way[0] + UP * nx, y: (out ? 0 : q.y) - BACK * way[1] + UP * ny, z: (out ? q.y : q.z) - BACK * way[2], size: 2.4 };
+}
+const BACK = 0.45, UP = 0.9; 
 
 
 

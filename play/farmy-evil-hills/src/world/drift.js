@@ -8,7 +8,7 @@
 
 
 import * as THREE from 'three';
-import { DRIFT, ventsAlong, makeDrift, stepDrift, puffOf } from '../../../../web-engine/horror/drift.js';
+import { DRIFT, ventsAlong, makeDrift, stepDrift, puffOf, partedBy } from '../../../../web-engine/horror/drift.js';
 
 let PUFF = null;
 function puffSprite() {
@@ -133,7 +133,7 @@ export function buildDrift({ runs, archetype, seed, width, height, doors = [], s
     step(dt, { focus = [], split = false, calm = false, camera = null, look = null, heightPx = 900 } = {}) {
       lastAlive = stepDrift(st, dt, { focus, budget: split ? DRIFT.splitBudget : DRIFT.budget, calm });
       puffs.scaleFor(camera, heightPx, split);
-      const n = st.n;
+      const n = st.n; const eye = camera ? { x: camera.matrixWorld.elements[12], z: camera.matrixWorld.elements[14] } : null;
       for (let i = 0; i < n; i += 1) {
         const p = puffOf(st, i);
         pos[i * 3] = st.x[i]; pos[i * 3 + 1] = st.y[i]; pos[i * 3 + 2] = st.z[i];
@@ -141,7 +141,7 @@ export function buildDrift({ runs, archetype, seed, width, height, doors = [], s
         const L = look ? look.fieldAt(st.x[i], st.y[i] + 0.3, st.z[i]) : [0.4, 0.4, 0.4];
         
         const m = puffTint(col, i, L, st.kind.white || 0);
-        alpha[i] = p.alpha * Math.min(1, m * 1.6);
+        alpha[i] = p.alpha * Math.min(1, m * 1.6) * (eye ? partedBy(st.x[i], st.z[i], p.size, eye, focus) : 1);   
       }
       puffs.commit(n);
       return n;

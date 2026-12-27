@@ -9,6 +9,7 @@
 import { roomFill } from './sim/colony.js';
 import { babyRoom, broodAt, gardenAt, moundOf, queenAt, whiteOf } from './sim/home.js';
 import { atFace } from './sim/chores.js';
+import { waitsForQueen } from './sim/founding.js';
 import { size as sizeOf } from './sim/social.js';
 import { special } from './sim/who.js';
 import { nightOf } from './sim/hours.js';
@@ -99,6 +100,9 @@ export const LINES = {
   
   introHello: { kind: 'intro', text: 'Hello! I am Doctor Twig.' },
   introHome: { kind: 'intro', text: 'This is your own ant hill.' },
+  introPut: { kind: 'intro', text: 'Tap the queen! She needs a home.' }, 
+  introEgg: { kind: 'intro', text: 'Look! The queen lays her first egg.' },
+  introBorn: { kind: 'intro', text: 'Your first ant! Hello, little one.' },
   introQueen: { kind: 'intro', text: "The queen is every ant's mother." },
   introFood: { kind: 'intro', text: 'Real leafcutter ants grow this food!' },
   introCare: { kind: 'intro', text: 'Ants need leaves, water and you!' },
@@ -236,7 +240,17 @@ function eggRing(c) {
   const { x, z } = broodAt(c.home, egg);
   return () => ({ x, y: r.y + gardenAt(r, x, z, roomFill(c, r.id)) + 0.3, z, size: 1.2 });
 }
+
+function eggSight(c) {
+  const ring = eggRing(c);
+  if (!ring) return null;
+  const q = queenAt(c), at = ring(), both = Math.abs(at.x - q.x) < PHONE;
+  if (!both) return { ...at, y: at.y + 0.6, near: 1.5, ring };
+  const ends = [q.x - q.m * TAIL, q.x + q.m * 1.9, at.x - at.size, at.x + at.size], lo = Math.min(...ends), hi = Math.max(...ends); 
+  return { ...at, x: (lo + hi) / 2, y: at.y + 0.6, near: 1.1, wide: hi - lo + 0.6, ring };
+}
 const ASIDE = 1.2; 
+const TAIL = 2.8; 
 const PHONE = 5.5; 
 const heard = (T, type, now) => (now - (T.news[type] ?? -Infinity) < NEWS ? T.told[type] : null);
 
@@ -271,12 +285,7 @@ const SIGHTS = {
     const f = atFace(c, sizeOf(c, a)), at = { x: f.x - q.m * 0.4 * sizeOf(c, a), y: q.y + 0.7, z: f.z, size: 1.5 }; 
     return { x: (f.x + q.x) / 2, y: q.y + 1.1, z: q.z, near: 1.1, ring: () => at };
   },
-  egg: (c, T, now) => { 
-    const ring = heard(T, 'egg', now) && eggRing(c);
-    if (!ring) return null;
-    const q = queenAt(c), at = ring(), both = Math.abs(at.x - q.x) < PHONE;
-    return { ...at, x: both ? (at.x + q.x) / 2 : at.x, y: at.y + 0.6, near: both ? 1.1 : 1.5, ring };
-  },
+  egg: (c, T, now) => (heard(T, 'egg', now) ? eggSight(c) : null),
 };
 const left = (T, id) => !!SIGHTS[id] && !T.taught.has(`saw:${id}`);
 const newHome = (s, id) => s.mode === 'home' && s.colony.t < NEW && (s.colony.delivered > 0 || id === 'cut' || (id === 'larva' && s.colony.t > SOON)) && s.colony.ants.length <= FEW;
@@ -370,19 +379,60 @@ export function introOf(c) {
   const q = queenAt(c), r = c.home.rooms[0], white = { x: moundOf(r).x, y: r.y + 1.9, z: 0, size: 2.2 };
   const all = c.rooms.map((id) => c.home.room(id)), ends = [Math.min(...all.map((o) => o.x - o.hw)), Math.max(...all.map((o) => o.x + o.hw))], deep = Math.min(...all.map((o) => o.y));
   const nest = { x: (ends[0] + ends[1]) / 2, y: deep / 2, z: 0, size: Math.max(ends[1] - ends[0], -deep) / 2 }; 
+  const hello = [{ id: 'introHello', go: null, find: () => null }, { id: 'introHome', go: null, find: () => ({ at: nest }) }];
+  if (c.founding) return [...hello, ...foundingOf({ ...white, intro: true }, r.id)];
   return [
-    { id: 'introHello', go: null, find: () => null },
-    { id: 'introHome', go: null, find: () => ({ at: nest }) },
+    ...hello,
     { id: 'introQueen', go: { x: q.x, y: q.y + 1.1, z: q.z, near: 1.1, intro: true }, find: () => ({ queen: true }) },
     { id: 'introFood', go: { ...white, intro: true }, find: () => ({ room: r.id }) },
     { id: 'introCare', go: null, find: () => ({ control: 'dish' }) },
   ];
 }
 
-export function tellAgain(T, c) { T.intro = introOf(c); T.introAt = null; }
+
+function foundingOf(white, garden) {
+  const queen = () => ({ queen: true }), one = (c) => () => (c.ants[0] ? { ant: c.ants[0].id } : null);
+  return [
+    { id: 'introPut', when: waitsForQueen, go: null, find: () => ({ control: 'dish' }) },
+    { id: 'introQueen', when: (c) => !waitsForQueen(c), go: { follow: queen, near: 1.1, intro: true, clear: true }, find: queen },
+    { id: 'introEgg', when: (c) => !c.founding || c.founding.laid > 0, at: (c) => { const o = eggSight(c); return o ? { go: { ...o, intro: true }, find: () => ({ at: o.ring() }) } : { go: null, find: queen }; } },
+    { id: 'introFood', when: (c) => !waitsForQueen(c), go: white, find: () => ({ room: garden }) },
+    { id: 'introBorn', when: (c) => c.ants.length > 0, at: (c) => ({ go: { follow: one(c), near: 1.6, intro: true }, find: one(c) }) },
+    { id: 'introCare', when: (c) => c.ants.length > 0, go: null, find: () => ({ control: 'dish' }) },
+  ];
+}
+
+export function tellAgain(T, c) { T.intro = introOf(c); T.introAt = null; T.founds = null; T.putAt = null; }
+const LET_GO = 5; 
+const REMIND = 14; 
+
+function founds(T, now, s) {
+  const { colony: c } = s, steps = T.intro, waits = waitsForQueen(c), put = steps.findIndex((o) => o.id === 'introPut'), ready = (o) => o.when?.(c) ?? true;
+  if (now - T.introAt < SETTLE) { T.touch = s.touch; return null; }
+  if (s.mode !== 'home') { if (T.line) hush(T, now); return null; }
+  if (put >= 0 && !waits) { steps.splice(0, put + 1); T.putAt = now; if (T.line) hush(T, now); } 
+  if (now - (T.putAt ?? -Infinity) < SETTLE) T.touch = s.touch; 
+  if (s.touch !== T.touch) {
+    T.touch = s.touch;
+    if (waits) steps.splice(0, put); else while (steps.length && ready(steps[0])) steps.shift();
+    if (T.line && !(waits && T.line.id === 'introPut')) hush(T, now);
+  }
+  const { line } = T, age = now - T.since;
+  if (line?.id === 'introPut') { if (age > REMIND && !s.down) again(T, now); return line; }
+  if (line && (age < Math.max(READ, (VOICE_SECONDS[line.id] ?? 0) + BREATH) || (age < SLOW && (s.speech === 'on' || s.speech === 'loading')))) return line;
+  if (!steps.length) { T.intro = null; T.taught.add('intro').add('saw:egg'); if (line) hush(T, now); return undefined; }
+  if (!ready(steps[0])) return line;
+  const o = { ...steps[0], ...steps[0].at?.(c) };
+  if (o.id !== 'introPut') steps.shift(); 
+  if (o.go && s.near && s.own && s.quiet >= LET_GO) o.go = { ...o.go, takes: true }; 
+  else if (s.own || (s.quiet < HANDS_OFF && o.id !== 'introQueen')) o.go = null; 
+  say(T, now, o, s);
+  return T.line;
+}
 
 function intro(T, now, s) {
   T.introAt ??= now;
+  if (T.founds ??= T.intro.some((o) => o.when)) return founds(T, now, s);
   const settles = now - T.introAt < SETTLE;
   if (settles) T.touch = s.touch;
   const mine = T.line?.kind === 'intro', touched = s.touch !== T.touch, age = now - T.since; 

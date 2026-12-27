@@ -13,6 +13,7 @@ import { readyEarly } from '../../../web-engine/brand/uiSound.js';
 
 export const SFX_TAKES = Object.freeze({
   snip: 4, leafdown: 3, crumb: 3, greet: 3, knock: 3, drip: 3, scout: 1, delivered: 2, hatch: 1, room: 1, module: 1, mist: 1, brush: 1,
+  love: 2, found: 1, shoo: 3, buzz: 4,
   wings: 4, whirr: 3, founded: 1,
 });
 export const UI_TAKES = Object.freeze({ tap: 2, start: 1, back: 1, toggle: 1, ride: 1 });
@@ -30,10 +31,10 @@ export const AIR = 0.3;
 export const MUSIC = Object.freeze({ home: { quiet: 75 }, parade: { quiet: 25, from: 8 } });
 
 
-export const CUE_GAP_MS = Object.freeze({ snip: 900, crumb: 1300, greet: 2200, delivered: 9000, knock: 180, hatch: 1500, leafdown: 120, drip: 1000, wings: 800, whirr: 400 });
+export const CUE_GAP_MS = Object.freeze({ snip: 900, crumb: 1300, greet: 2200, delivered: 9000, knock: 180, hatch: 1500, leafdown: 120, drip: 1000, buzz: 5500, wings: 800, whirr: 400 });
 const FAR_GAP = 5; 
-const CUE = { crumb: 'crumb', told: 'greet', love: 'greet', leaf: 'leafdown', delivered: 'delivered', hatch: 'hatch', room: 'room', module: 'module', mist: 'mist', water: 'mist', sip: 'drip', tidy: 'brush', opens: 'wings', lifts: 'whirr' };
-const SMALL = new Set(['snip', 'crumb', 'greet', 'drip']), SEEN = new Set([...SMALL, 'scout', 'delivered', 'wings', 'whirr']);
+const CUE = { crumb: 'crumb', told: 'greet', love: 'love', leaf: 'leafdown', delivered: 'delivered', hatch: 'hatch', room: 'room', module: 'module', mist: 'mist', water: 'mist', sip: 'drip', tidy: 'brush', opens: 'wings', lifts: 'whirr' };
+const SMALL = new Set(['snip', 'crumb', 'greet', 'drip']), SEEN = new Set([...SMALL, 'scout', 'delivered', 'love', 'wings', 'whirr']);
 const CLOSE = 30; 
 const DRIPS = [2100, 3300, 5200];
 

@@ -1,10 +1,11 @@
 
 
-import { addModule, catchUp, count, createColony, hasWaste, load, save, wantsModule } from './sim/colony.js';
+import { addModule, catchUp, count, createColony, emptyColony, hasWaste, load, save, wantsModule } from './sim/colony.js';
 import { openPlaces } from './sim/home.js';
 import { LEAFCUTTER, LEAVES } from './sim/species.js';
 import { DRY, promised } from './sim/water.js';
 import { chilly } from './sim/warm.js';
+import { waitsForQueen } from './sim/founding.js';
 
 export const SAVE_KEY = 'antics.v1', SHELF_KEY = 'antics.v1.shelf'; 
 const KINDS = Object.keys(LEAVES);
@@ -17,6 +18,8 @@ export function dishFor(given, size = 3, loves = null) {
   if (loves && !dish.includes(loves)) dish[size - 1] = loves;
   return dish;
 }
+
+export const dishNow = (c, given) => (waitsForQueen(c) ? ['queen'] : c.founding && !c.ants.length ? [] : dishFor(given, 3, c.loves));
 
 export function refill(dish, slot, given, size = 3, loves = null) {
   if (dish.length < size) return dishFor(given, size, loves);
@@ -43,12 +46,13 @@ export function keep(storage, colony, extra, now) {
   try { storage.setItem(SAVE_KEY, JSON.stringify({ at: now, ...extra, colony: save(colony) })); return true; } catch { return false; }
 }
 
+const begins = (colony) => ({ colony, fresh: true, given: 0, taught: [], found: [], news: null });
 
 export function reopen(storage, now, seed) {
   let d = null;
   try { d = JSON.parse(storage.getItem(SAVE_KEY)); } catch {  }
   const colony = d && load(d.colony);
-  if (!colony) return { colony: createColony(seed), fresh: true, given: 0, taught: [], found: [], news: null, founded: false };
+  if (!colony) return { ...begins(emptyColony(seed)), founded: false };
   const away = Math.max(0, (now - d.at) / 1000 || 0);
   return { colony, fresh: false, given: d.given || 0, taught: Array.isArray(d.taught) ? d.taught : [], found: Array.isArray(d.found) ? d.found : [], news: away > 60 ? catchUp(colony, away) : null, founded: !!d.founded };
 }
@@ -96,12 +100,14 @@ const CROWD = { ...LEAFCUTTER, family: { full: Infinity, more: 0 }, lay: { ...LE
 const FEW = 90; 
 
 
+export const cheatHome = (q) => (q.ants !== null || q.dry || q.waste ? { ...begins(cheatColony(q)), fresh: false, given: 1 } : begins(q.ready ? createColony(q.seed || 7) : emptyColony(q.seed || 7)));
+
 
 export function cheats(search) {
   const q = new URLSearchParams(search);
   const num = (k) => (q.has(k) ? Number(q.get(k)) || 0 : null);
-  const out = { ants: num('ants'), dry: q.has('dry'), waste: q.has('waste'), tank: q.has('tank'), hour: num('hour'), fresh: q.has('fresh'), speed: Math.min(20, num('speed') || 1), seed: num('seed') };
-  out.any = out.ants !== null || out.dry || out.waste || out.fresh;
+  const out = { ants: num('ants'), dry: q.has('dry'), waste: q.has('waste'), tank: q.has('tank'), hour: num('hour'), fresh: q.has('fresh'), ready: q.has('ready'), speed: Math.min(20, num('speed') || 1), seed: num('seed') };
+  out.any = out.ants !== null || out.dry || out.waste || out.fresh || out.ready;
   return out;
 }
 export function cheatColony({ ants, dry, waste, seed }) {

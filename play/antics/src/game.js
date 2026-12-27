@@ -1,19 +1,20 @@
 
-import { addModule, giveLeaf, giveWater, queenAt, rub, STEP, step, takeEvents, tap, tidy } from './sim/colony.js';
-import { holeAt, MODULE, openPlaces } from './sim/home.js';
+import { addModule, giveLeaf, giveWater, queenAt, roomFill, rub, STEP, step, takeEvents, tap, tidy } from './sim/colony.js';
+import { gardenAt, holeAt, MODULE, openPlaces } from './sim/home.js';
 import { LEAVES } from './sim/species.js';
+import { putQueen, waitsForQueen } from './sim/founding.js';
 import { dark } from './sim/hours.js';
 import { openMouths } from './sim/places.js';
 import { chooseSister, closed, crumbsIn, helpPlug, raining } from './sim/year.js';
 import { onSister, rowOf, sistersOnScreen } from './view/year.js';
-import { care, cheatColony, cheats, dishFor, foundHome, homes, keep, nextHome, reasonOf, refill, reopen, starAnt, WORDS } from './keeper.js';
+import { care, cheatHome, cheats, dishFor, dishNow, foundHome, homes, keep, nextHome, reasonOf, refill, reopen, starAnt, WORDS } from './keeper.js';
 import { mountSoundToggle, readMuted, writeMuted } from '../../shared/ui/muteButton.js';
 import { CALL_MS, pageSound } from './sound.js';
 import { aside, closeShot, freeTop, joinedView, joinShot, leafView, moduleAt, moduleView, moundOf, moveView, pickNearest, project, restShot, sightView, steady, tankBox, tidyView, turnView, viewOf, wholeView } from './view/layout.js';
 import { BIT, paintLeaf, UI } from './view/standins.js';
 import { Tank } from './view/tank.js';
 import { loadModels } from './view/models.js';
-import { loadPictures, signUrls } from './view/pictures.js';
+import { loadPictures, signUrls, urlOf } from './view/pictures.js';
 import { astray, drums, homeward, leftAlone, lost, offered, oneCare, REACH, roomAt, rubs, signs as signsFor, tapMeans, turnedAway } from './kid.js';
 import { cloth, createBlind, hourWith, pull, tick } from './blind.js';
 import { again, BETWEEN, cheer, createTeacher, HANDS_OFF, introOf, LINES, look, more, morningOf, nearOf, taughtList, tell, tellAgain } from './teacher.js';
@@ -40,14 +41,14 @@ const q = cheats(location.search);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const store = (() => { try { return window.localStorage; } catch { return { getItem: () => null, setItem() {} }; } })();
 
-const opened = q.any ? { colony: cheatColony(q), fresh: false, given: 1, found: [], news: null } : reopen(store, Date.now(), (Date.now() % 1e6) + 1);
+const opened = q.any ? cheatHome(q) : reopen(store, Date.now(), (Date.now() % 1e6) + 1);
 const colony = opened.colony;
 const FRONT = { x: 0, y: 0, zoom: 1, yaw: 0, tilt: 0.2 };
 const FAR = 13;
 const DEEP = new Set(['ride', 'watch', 'join', 'pause', 'album']); 
 const g = {
   mode: opened.given === 0 ? 'title' : 'home', 
-  given: opened.given, dish: dishFor(opened.given, 3, opened.colony.loves), blind: createBlind(), blinded: false, care: {}, ride: 0,
+  given: opened.given, dish: dishNow(colony, opened.given), blind: createBlind(), blinded: false, care: {}, ride: 0,
   view: { ...FRONT }, far: true, near: null, off: false, flew: -1e9, 
   spin: 0, slide: 0, drag: null, fingers: new Map(), shot: 0, quiet: 0, turned: 0, from: 0, line: null, touched: 0, opened: 0, show: null, showEnds: 0, lead: null, calm: 0, flying: new Set(),
   warmed: -1e9, helped: false, helpedOn: 0, beat: 0, wanted: 0, missed: 9, rubHeard: 0, tidied: 0, tidying: null, asked: false, 
@@ -86,12 +87,14 @@ const air = () => sound.air({ ants: colony.ants.length, span: span(), deep: (tan
 
 for (const [name, url] of Object.entries({ ...UI, ...signUrls() })) document.documentElement.style.setProperty(`--ui-${name}`, url);
 const leafArt = Object.fromEntries(Object.keys(LEAVES).map((k) => [k, paintLeaf(k, 192).toDataURL()]));
-const LEAF_NAME = { bramble: 'Bramble leaf', rose: 'Rose leaf', oak: 'Oak leaf', petal: 'Petal', mint: 'Mint leaf' };
+leafArt.queen = urlOf('queen'); 
+const highOf = (kind) => (kind === 'queen' ? 2.4 : LEAVES[kind].size), tiltOf = (kind) => (kind === 'queen' ? 0 : -24);
+const LEAF_NAME = { queen: 'The queen', bramble: 'Bramble leaf', rose: 'Rose leaf', oak: 'Oak leaf', petal: 'Petal', mint: 'Mint leaf', orange: 'Slice of orange' };
 
 function drawDish() {
   $('dish').replaceChildren(...g.dish.map((kind, i) => {
     const b = document.createElement('button');
-    b.className = 'leaf'; b.type = 'button'; b.dataset.slot = i; b.dataset.kind = kind; b.setAttribute('aria-label', LEAF_NAME[kind]);
+    b.className = kind === 'queen' ? 'leaf queen' : 'leaf'; b.type = 'button'; b.dataset.slot = i; b.dataset.kind = kind; b.setAttribute('aria-label', LEAF_NAME[kind]);
     const img = new Image(); img.src = leafArt[kind]; img.alt = ''; img.draggable = false;
     b.append(img);
     return b;
@@ -135,10 +138,12 @@ function give(slot, at) {
 
 function take(slot) {
   const kind = g.dish[slot];
+  if (kind === 'queen') { g.dish = []; drawDish(); return kind; }
   g.given++; g.dish = refill(g.dish, slot, g.given, 3, colony.loves); drawDish();
   return kind;
 }
 function put(kind, at) {
+  if (kind === 'queen') { if (putQueen(colony, at.x, at.y)) { const p = colony.founding.put; tank.ring(p.x, 1, p.y, 3); remember(); } return; }
   const leaf = giveLeaf(colony, kind, at.x, at.y);
   tank.ring(leaf.x, LEAVES[kind].size, leaf.y, LEAVES[kind].size);
   follow(leaf); 
@@ -154,15 +159,15 @@ function send(slot, at) {
   const img = $('dish').children[slot]?.firstChild, to = at && tank.onScreen(at.x, 2, at.y);
   if (!img) return;
   if (still.matches || !(to?.z >= 0)) { give(slot, at); return; }
-  const b = boxOf(img), fly = $('ghost').cloneNode(), px = (x, y) => `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%) rotate(-24deg)`;
+  const b = boxOf(img), fly = $('ghost').cloneNode(), px = (x, y) => `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%) rotate(${tiltOf(g.dish[slot])}deg)`;
   const from = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   const kind = g.dish[slot];
-  fly.removeAttribute('id'); fly.className = 'fly'; fly.hidden = false; fly.src = leafArt[kind]; document.body.append(fly); g.flying++; document.body.classList.add('flying'); take(slot);
+  fly.removeAttribute('id'); fly.className = kind === 'queen' ? 'fly queen' : 'fly'; fly.hidden = false; fly.src = leafArt[kind]; document.body.append(fly); g.flying++; document.body.classList.add('flying'); take(slot);
   const land = () => { fly.remove(); if (!--g.flying) document.body.classList.remove('flying'); put(kind, at); };
   fly.animate([{ transform: px(from.x, from.y) }, { transform: px((from.x + to.x) / 2, Math.min(from.y, to.y) + Math.abs(from.y - to.y) * 0.25) }, { transform: px(to.x, to.y) }], { duration: 480, easing: 'ease-in-out', fill: 'forwards' }).onfinish = land;
 }
 
-function openPlace() { return { x: Math.max(colony.home.x0, Math.min(colony.home.x1, middle() + FAR * Math.cos(g.view.yaw))), y: 0.4 }; }
+function openPlace() { return { x: Math.max(colony.home.x0, Math.min(colony.home.x1, middle() + (waitsForQueen(colony) ? 8 : FAR) * Math.cos(g.view.yaw))), y: 0.4 }; }
 
 const ghost = $('ghost');
 
@@ -185,13 +190,13 @@ addEventListener('pointermove', (e) => {
   const d = g.drag;
   if (!d || e.pointerId !== d.id) return;
   const p = finger(e);
-  if (!d.far && Math.hypot(p.x - d.x0, p.y - d.y0) > 8) { d.far = true; ghost.src = leafArt[d.kind]; ghost.hidden = false; d.b.classList.add('lifted'); document.body.classList.add('dragging'); }
+  if (!d.far && Math.hypot(p.x - d.x0, p.y - d.y0) > 8) { d.far = true; ghost.src = leafArt[d.kind]; ghost.className = d.kind === 'queen' ? 'queen' : ''; ghost.hidden = false; d.b.classList.add('lifted'); document.body.classList.add('dragging'); }
   if (!d.far) return;
   const lift = e.pointerType === 'mouse' ? 0 : 46; 
-  ghost.style.transform = `translate(${p.x}px, ${p.y - lift}px) translate(-50%, -50%) rotate(-24deg)`;
+  ghost.style.transform = `translate(${p.x}px, ${p.y - lift}px) translate(-50%, -50%) rotate(${tiltOf(d.kind)}deg)`;
   const o = boxOf($('dish')), over = p.x > o.x && p.x < o.x + o.width && p.y > o.y;
   d.at = !over ? tank.dropAt(p.x, p.y - lift) : null; 
-  tank.showTarget(d.at, LEAVES[d.kind].size);
+  tank.showTarget(d.at, highOf(d.kind));
 });
 
 
@@ -445,7 +450,7 @@ function touchTank(x, y) {
   const hole = home && colony.rain && holeUnder(x, y);
   const means = tapMeans({ hole: !!hole, given: g.given, care: home || off ? g.care : {}, room, ground: at?.zone === 'arena', ant, elsewhere: !!to, drumming, inRoom: g.view.zoom > 2 && Math.abs(o.x - room?.x) < 3 });
   if (means === 'hole') { helpPlug(colony, hole.id); sound.play('knock'); tank.ring(holeAt(hole), 0, 0, 2.4); g.flew = now; return; }
-  if (means === 'leaf') { send(0, tank.dropAt(x, y) ?? openPlace()); return; }
+  if (means === 'leaf' && g.dish.length) { send(0, tank.dropAt(x, y) ?? openPlace()); return; }
   if (means === 'mist' && at.zone === 'arena') { const p = tank.dropAt(x, y); water(p?.x, p?.y); return; }
   if (means === 'warm') { warm(room.id); return; }
   if (means === 'mist' || means === 'brush') { $(means).click(); return; }
@@ -483,7 +488,7 @@ function foundAt(x, y) {
   const room = at && colony.rooms.find((id) => { const r = colony.home.room(id); return Math.abs(at.x - r.x) < r.hw && at.y > r.y - 0.5 && at.y < r.y + r.h; });
   const got = tapped(play, colony, { ants: near, queen: q1.z > 0 && Math.hypot(q1.x - x, q1.y - y) < Math.max(REACH, Math.abs(q2.y - q1.y)), room });
   if (!got) return false;
-  sound.play('hatch');
+  sound.play('found');
   const go = g.mode === 'home' && (g.far || onShow()) && !turnedAway(g.view.yaw) ? { follow: () => got.at, near: nearOf(colony, got.at) } : null; 
   g.line = cheer(teacher, clock(), got.id === 'garden' ? 'foundIt' : 'foundHer', scene(), () => got.at, go);
   if (go) goSee(go);
@@ -528,7 +533,7 @@ function helpHer(a, at) {
 }
 function shooOff(id) {
   const p = flies.at.get(id), left = shoo(play, id);
-  sound.press('tap'); sound.play('brush'); tank.ring(p.x, p.y, p.z, 1.6);
+  sound.press('tap'); sound.play('shoo'); tank.ring(p.x, p.y, p.z, 1.6);
   if (left === 'all') { g.line = cheer(teacher, clock(), 'shooed', scene()); sound.play('delivered'); }
 }
 function drawBook() {
@@ -573,7 +578,18 @@ $('go').onclick = () => { sound.press('back'); leave(); };
 $('tell').onclick = () => { sound.press('tap'); whole(); leave(); tellAgain(teacher, colony); }; 
 $('pause').onclick = (e) => { if (e.target === $('pause')) $('go').click(); }; 
 $('watch').onclick = () => { sound.press('tap'); setMode('watch'); };
-$('start').onclick = () => { sound.press('start'); g.opened = performance.now(); setMode('home'); $('dish').querySelector('button')?.focus({ preventScroll: true }); };
+$('start').onclick = () => { sound.press('start'); g.opened = performance.now(); setMode('home'); intoDish(); $('dish').querySelector('button')?.focus({ preventScroll: true }); };
+
+function intoDish() {
+  const star = $('star'), img = $('dish').querySelector('.queen img');
+  if (!waitsForQueen(colony) || !img || still.matches) return;
+  const a = boxOf(star), b = boxOf(img), slid = new DOMMatrix(getComputedStyle($('bar')).transform), fly = $('ghost').cloneNode(), px = (o, k) => `translate(${o.x + o.width / 2}px, ${o.y + o.height / 2}px) translate(-50%, -50%) scale(${k})`;
+  if (!a.width || !b.width) return;
+  b.x -= slid.e; b.y -= slid.f; 
+  fly.removeAttribute('id'); fly.className = 'fly queen'; fly.hidden = false; fly.decoding = 'sync'; fly.src = leafArt.queen; document.body.append(fly); img.style.visibility = 'hidden'; star.style.visibility = 'hidden';
+  const own = fly.offsetWidth || 150;
+  fly.animate([{ transform: px(a, a.width / own) }, { transform: px(b, b.width / own) }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => { fly.remove(); img.style.visibility = ''; };
+}
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (DEEP.has(g.mode)) { sound.press('back'); leave(); } else if (g.mode === 'home') $('menu').click(); }
   const turn = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key];
@@ -606,6 +622,7 @@ addEventListener('resize', resize);
 
 function shot(t) {
   const { home } = colony, queen = queenAt(colony);
+  if (g.mode === 'title' && waitsForQueen(colony)) return aside(lens(), closeShot(home, home.mouths[0].x, innerWidth > innerHeight ? 4.2 : 5.6, innerWidth > innerHeight ? 20 : 30, still.matches ? 0 : Math.sin(t * 0.12) * 0.3), signs / 2); 
   if (g.mode === 'title') return aside(lens(), closeShot(home, queen.x + 3 * queen.m, queen.y + 3.8, innerWidth > innerHeight ? 16 : 22,  still.matches ? 0 : Math.sin(t * 0.12) * 0.3), signs / 2);
   if (g.mode === 'ride') { const a = colony.ants.find((o) => o.id === g.ride), r = a && tank.ride(a, g.view.yaw, g.line?.close); if (r) return r; }
   if (g.mode === 'join') return joinShot(home, lens(), Math.round(g.view.yaw / (2 * Math.PI)) * 2 * Math.PI, g.slide, g.from);
@@ -668,6 +685,7 @@ function frame(ms) {
   while (owed >= STEP) { tank.before(colony); step(colony); owed -= STEP; }
   for (const e of takeEvents(colony)) react(e);
   think(play, colony, dt, { mode: g.mode, down: g.fingers.size > 0 || !!g.drag, sees: overAnt, shows: sees });
+  if (sees({ flies: true })) sound.play('buzz'); 
   tank.rain(colony, dt); tank.sync(colony, owed / STEP, dt); flies.draw(play, tank, dt, still.matches);
   drops.draw(colony, dt, still.matches, tank); warmLamp.draw(colony, dt, still.matches, t, tank.cm()); fog.draw(colony, dt, still.matches, dark(hourNow()), Math.cos(g.view.yaw) > 0); trouble.draw(colony, dt, still.matches, t, tank.camera.quaternion); moths.draw(colony.home, dark(realHour()) - tank.red, dt, still.matches, tank);
   if (g.mode === 'watch') g.shot += dt;
@@ -692,12 +710,22 @@ function hearts(leaf, many) {
     { duration: 2200, delay: n * 260, easing: 'ease-out', fill: 'backwards' }).onfinish = () => el.remove();
   }
 }
+
+function ringBorn(e) {
+  const r = colony.home.room(colony.ants.find((a) => a.id === e.id)?.room) ?? colony.home.rooms[0];
+  tank.ring(e.x, r.y + gardenAt(r, e.x, e.z, roomFill(colony, r.id)) + 0.3, e.z, 1.2);
+}
 function react(e) {
   sound.event(e, heard(e));
   tell(teacher, e, performance.now() / 1000);
   if (e.type === 'love') hearts(colony.leaves.find((l) => l.id === e.id), 3);
   if (e.type === 'cut') { const l = colony.leaves.find((o) => o.id === colony.ants.find((a) => a.id === e.id)?.leaf); if (l?.loved && l.kind === colony.loves) hearts(l, 1); }
-  if (e.type === 'hatch') { tank.ring(e.x, e.y + 2, 0, 1.6); }
+  if (e.type === 'born') {
+    ringBorn(e);
+    if (colony.ants.length === 1) sound.play('hatch'); 
+    if (!g.dish.length) { g.dish = dishFor(g.given, 3, colony.loves); drawDish(); remember(); } 
+  }
+  if (e.type === 'hatch') ringBorn(e);
   if (e.type === 'carried') g.bears = true;
   if (e.type === 'rain') { if (onShow()) { whole(); g.show = null; } g.line = cheer(teacher, clock(), 'rain', scene()); } 
   if (e.type === 'shutting' || e.type === 'rainover') { 
@@ -772,7 +800,7 @@ function lead(line, t, fresh) {
   if (onShow() && g.lead?.intro && !line?.go && !g.fingers.size) { whole(); g.show = null; } 
   if (line?.go) {
     g.showEnds = 0;
-    if (fresh && (onShow() || isIdle() || (g.far && (!turnedAway(g.view.yaw) || line.go.sure)))) goSee(line.go);
+    if (fresh && (onShow() || isIdle() || (line.go.takes && !g.fingers.size) || (g.far && (!turnedAway(g.view.yaw) || line.go.sure)))) goSee(line.go);
   } else if (trash) { 
     g.showEnds = 0;
     if (g.tidied !== line.said && (g.far || onShow() || isIdle()) && !g.fingers.size && performance.now() - g.touched > HANDS_OFF * 1000) { g.tidied = line.said; goSee(trash); g.tidying = g.show; }
@@ -782,14 +810,14 @@ function lead(line, t, fresh) {
     if (t > g.showEnds && !g.fingers.size && performance.now() - g.touched > HANDS_OFF * 1000) { whole(); g.show = null; }
   }
   const p = onShow() && g.lead?.follow && !g.fingers.size && spot(g.lead.follow());
-  if (p) { g.view = g.show = showing(p, g.lead); g.near = tankOf(p); } 
+  if (p) { g.view = g.show = showing(p, g.lead); if (g.lead.clear) g.show.clear = { x: p.x, wide: 9 };  g.near = tankOf(p); } 
 }
 const LINGER = 3; 
 const showing = (p, go) => sightView(colony.home, lens(), ahead(), p.x, p.y, go.near, go.follow ? p.z : 0, go.wide), tankOf = (p) => moduleAt(colony.modules, { x: p.x, y: p.y, zone: 'nest' });
 function goSee(go) {
   const p = go.follow ? spot(go.follow()) : go;
   if (!p) return;
-  g.lead = go; g.show = showing(p, go); if (go.clear) g.show.clear = { x: go.x, wide: go.wide }; g.showEnds = 0; went(g.show, tankOf(p));
+  g.lead = go; g.show = showing(p, go); if (go.clear) g.show.clear = { x: p.x, wide: go.wide ?? 9 }; g.showEnds = 0; went(g.show, tankOf(p));
 }
 const controlOf = (name) => (name === 'dish' ? $('dish').querySelector('.leaf') : $(name));
 function talk(t, dt) {
@@ -799,7 +827,7 @@ function talk(t, dt) {
   if (opened.news && !teacher.morning.length) { news(opened.news); opened.news = null; } 
   let to = null;
   if (at) to = tank.onScreen(at.x, at.y, at.z);
-  else if (found?.control) { const b = boxOf(controlOf(found.control)); if (b.width) to = { x: b.x + b.width / 2, y: b.y + b.height / 2, z: 1 }; }
+  else if (found?.control && controlOf(found.control)) { const b = boxOf(controlOf(found.control)); if (b.width) to = { x: b.x + b.width / 2, y: b.y + b.height / 2, z: 1 }; }
   lead(line, t, shown.said !== (line?.said ?? 0));
   if (shown.said !== (line?.said ?? 0)) { shown.said = line?.said ?? 0; sound.say(line?.id ?? null); }
   twig.show(line, to?.z > 0 ? to : null, dt, sound.speech());
@@ -816,7 +844,7 @@ function talk(t, dt) {
 }
 $('twig').onclick = () => {
   sound.press('tap'); const me = $('twig'); me.classList.remove('tickled'); void me.offsetWidth; me.classList.add('tickled');
-  if (sound.speech() === 'on') return; 
+  if (sound.speech() === 'on') return; if (teacher.intro && colony.founding) { again(teacher, performance.now() / 1000); return; } 
   const now = performance.now() / 1000, was = teacher.line?.said;
   if (more(teacher, now, scene())?.said === was) again(teacher, now);
 };
@@ -835,6 +863,7 @@ function controls() {
   g.care = oneCare(care(colony, g.care), g.care, g.given, taken(colony));
   const tools = offered(g.care, { sight: !!g.line?.go, shown: onShow(), asked: shown.asked, tidying: tidying() });
   const set = (k, v, f) => { if (shown[k] !== v) { shown[k] = v; f(v); } };
+  set('waits', waitsForQueen(colony), (v) => document.body.classList.toggle('waits', v));
   const night = dark(hourNow()) > 0.5, top = signsFor({ given: g.given, delivered: colony.delivered, night, blind: g.blind.down || g.blind.k > 0, asked: g.asked ||= !!play.ask?.spoken || play.found.size > 0 });
   if (!night && tank.redOn) redLight(false); 
   set('homes', g.homes > 1, (v) => { $('homes').hidden = !v; });
@@ -863,13 +892,13 @@ drawDish(); resize();
 if (q.tank) setMode('watch');
 { 
   const hint = $('hint'); let trip = null, way = '';
-  hint.src = leafArt.bramble;
+  $('star').src = leafArt.queen;
   setInterval(() => {
-    const leaf = g.given || g.mode !== 'home' || still.matches || teacher.intro ? null : $('dish').querySelector('.leaf');
+    const queen = waitsForQueen(colony), leaf = g.given || g.drag || g.mode !== 'home' || still.matches || (queen ? g.line?.id !== 'introPut' : teacher.intro) ? null : $('dish').querySelector('.leaf');
     if (!leaf) { trip?.cancel(); trip = null; way = ''; return; }
-    const b = boxOf(leaf), keys = flight({ x: b.x + b.width / 2, y: b.y + b.height / 2 }, tank.onScreen(FAR, 2)), now = JSON.stringify(keys);
+    const b = boxOf(leaf), keys = flight({ x: b.x + b.width / 2, y: b.y + b.height / 2 }, tank.onScreen(queen ? 8 : FAR, 2), queen ? 0 : -24), now = JSON.stringify(keys);
     if (now === way) return;
-    way = now;
+    way = now; hint.src = queen ? leafArt.queen : leafArt.bramble; hint.className = queen ? 'queen' : '';
     if (trip) trip.effect.setKeyframes(keys); else trip = hint.animate(keys, { duration: 3200, delay: 1200, iterations: Infinity });
   }, 250);
 }

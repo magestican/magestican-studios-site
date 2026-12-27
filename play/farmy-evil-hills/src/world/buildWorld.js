@@ -46,6 +46,7 @@ import { holeFixture } from './holeLight.js';
 import { goodsFixture, goodsGlint, goodsLantern } from './goodsLight.js';
 import { lightRoom, lightSign } from './roomLights.js';
 import { clearSigns, hangMarks, marksFor } from './deckMarks.js';
+import { MEET, newMeet } from '../../../../web-engine/horror/bossMeet.js';
 import { buildPost, dressHall, dressShaft } from './bossHalls.js';
 import { floorLampsFor, standFloorLamps, FLOOR_LAMP } from './deadLamps.js';
 import { ROUTE, routeLightsFor, standRouteLights } from './routeLights.js';
@@ -89,6 +90,8 @@ export function buildWorld(ctx, seed) {
   
   
   ctx.fight = ctx.isBoss ? createBossFight({ endurance: 1 + (actFor(seed) - 1) * 0.25 }) : null;
+  
+  if (ctx.fight) { ctx.fight.meet = newMeet(ctx.bossMetOn === seed); ctx.bossMetOn = seed; }
   ctx.EXIT = ctx.deck.exit;
   
   
@@ -806,7 +809,7 @@ ctx.openingCooldown = 0;
 for (const d of ctx.debrisPool) { d.live = false; d.settled = false; if (d.mesh) { d.mesh.visible = false; if (!d.dust) d.mesh.material = ctx.kit.mat.wallA; } }
 if (ctx.isBoss) {
   finishLook();
-  ctx.addChicken(ctx.deck.length * 0.90, 0, 'horse');
+  ctx.addChicken(MEET.z, 0, 'horse');
   
   
   

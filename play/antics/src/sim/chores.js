@@ -132,6 +132,7 @@ const toCome = (c, a) => (a.path ? (a.path.len - (a.s ?? 0)) / c.species.castes[
 
 const onWay = (c, a) => a.caste === 'media' && !!a.path && a.goal === FIRST && !a.carry && !a.load && !a.act && !a.plan && !(a.startle > 0);
 export function feast(c, dt) {
+  if (c.founding && c.ants.length < 4) return; 
   c.home.feast = (c.home.feast ?? 3) - dt;
   if ((c.home.asked = (c.home.asked ?? 0) - dt) > 0) return;
   c.home.asked = 0.5;

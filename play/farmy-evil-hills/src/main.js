@@ -42,7 +42,7 @@ import {
 } from '../../../web-engine/horror/boss.js';
 import { fatigueFraction } from '../../../web-engine/horror/chaseFatigue.js';
 import {
-  emptyChickenAnim, stepChicken, chickenPose, stepHorseGait, horsePose, horseThreat, deathTwitch,
+  emptyChickenAnim, stepChicken, chickenPose, stepHorseGait, horsePose, horseThreat, GALLOP, THREAT, deathTwitch,
   PORKER, COW,
   
   
@@ -58,7 +58,7 @@ import {
 import { KEY_DIR, FILL_DIR } from '../../../web-engine/ps1/ps1Shader.mjs';
 import { secondBeast } from './creatures/secondBeast.js';
 import { gunColours, gunLight } from './render/gunLook.js';
-import { lookShaders, lookUniforms, registerLookMaterial, setLookMode, litMover } from './render/materials.js';
+import { lookShaders, lookUniforms, registerLookMaterial, setLookMode, setFog, litMover } from './render/materials.js';
 import { shardGeo } from './world/geo.js';
 import { FOG } from '../../../web-engine/horror/lookShader.mjs';
 import { SNAP_GRID, turnSnapGrid } from './render/snapGrid.js';
@@ -115,6 +115,7 @@ import {
   createBarks, speakAs, clipOf, say, stepBarks, combatSay, currentBark, newDeck, breakOff,
 } from '../../../web-engine/horror/barks.js';
 import { atHisBack, squaresUp, sideOnTo, waistTo } from '../../../web-engine/horror/aboutFace.js';
+import { STOOP, stoop } from '../../../web-engine/horror/xanderSkeleton.js';
 import { BLOW, blowShare, blowTarget, blowing, dropBlow, landBlow, readyBlow, squareTo, startBlow, stepBlow, toolLine, toolShare } from '../../../web-engine/horror/toolBlow.js';
 import { aimedAt, boltFrame, hearsShot, outranks } from '../../../web-engine/horror/shotLine.js';
 import { armRest, bears, BUTT, buttHeld, fallWay, girth, gunDip, limpShare, lyingNear, slack, SPATTER, toppleAxis, watchFall } from './creatures/bodyFall.js';
@@ -154,6 +155,7 @@ import { latchHold, flinchFrom, CHICKEN_BODY, holdShape, faceHim, holdTwist, HOL
 import { puppetGait, puppetStep } from './creatures/puppet.js';
 import { stepApart } from './creatures/apart.js';
 import { heldNear, preyOf } from './creatures/prey.js';
+import { MEET_FOG, stepMeet, meetMood, meetKey, meetSeen, hoofFalls } from '../../../web-engine/horror/bossMeet.js';
 import { BLOW_SOLID, inBlow, chargeInSight, guestFight, guestPace, inItsWay, runView } from './creatures/horseFight.js';
 import { crowdStop, crowdBackoff, crowdSidestep, crowdRingSlide, crowdPose, crowdWaitStep, CROWD_WAIT_M, halfBody, overHim, overStep } from './creatures/crowd.js';
 import { CCOL, CHICKEN_H, HALL_H, HALL_W, HCOL, LIFT_FLOORS, PCOL, WCOL, XANDER_H, clamp, hash2 } from './constants.js';
@@ -235,7 +237,8 @@ import { inPlainView } from './hud/countLine.js';
 import { createDebug } from './debug.js';
 import { buildWorld as buildWorldImpl } from './world/buildWorld.js';
 import { hangCable } from './world/kit.js';
-import { stepHazards, interactHazards, shootHazards } from './world/hazardsRuntime.js';
+import { cue, stepHazards, interactHazards, shootHazards } from './world/hazardsRuntime.js';
+import { setPieceSfx } from './audio/setPieceSfx.js';
 import { stepBeats, stepLight } from './world/beatsRuntime.js';
 import { glowOf, lightHole, stepHoleLights } from './world/holeLight.js';
 import { stepGoodsLights } from './world/goodsLight.js';
@@ -1416,6 +1419,8 @@ export async function boot(canvas, hud) {
     
     if (rockFx) rockFx.dispose();
     rockFx = boulder ? makeRockFx(kit, deckGroup) : null;
+    if (boulder) setPieceSfx.load('herd');   
+    { const F = isBoss ? MEET_FOG : FOG; setFog(F.near, F.far); gameFog.near = F.near; gameFog.far = F.far; }   
     if (boulder) rockSfx.load();   
     rockFade = { rock: { mesh: boulder }, cable: { mesh: cable } };
     for (const hung of [boulder, cable, rockFx && rockFx.chips]) {
@@ -3320,8 +3325,11 @@ export async function boot(canvas, hud) {
     if (fight.event === 'blown') porkVoice(b, 'die', dist);
     else if (fight.event === 'recovered') porkVoice(b, 'alert', dist);
     
+    else if (fight.event === 'rise') { cue('horseScream', { x: b.x, z: b.z, gain: 1, rate: 0.8 }); shake = Math.max(shake, 0.3); if (breakOff(barks)) voxSheet.hush(); }
+    
     else if (fight.event === 'crushed' || fight.event === 'missed') { shake = Math.max(shake, 0.9); if (!rockSfx.play(fight.event)) hitSfx(); landRock(fight.event); }
   }
+  const hoof = (b, gain, rate) => { if (!setPieceSfx.play('farHoof', { x: b.x, z: b.z, gain, rate })) cue('hoofClop', { x: b.x, z: b.z, gain: gain * 0.7, rate: rate * 0.7 }); };
   
   function drawHorse(b, moved, pace, dt, now) {
     
@@ -3339,14 +3347,21 @@ export async function boot(canvas, hud) {
     
     
     
+    const stood = b.gallopGait || 0;
     b.gallopGait = moved < 0 ? ((b.gallopGait || 0) + 1 - stepHorseGait(0, dt, pace, tired)) % 1
       : stepHorseGait(b.gallopGait || 0, dt, pace, tired);
+    
+    for (const k of hoofFalls(stood, b.gallopGait, GALLOP.beats)) hoof(b, k[3] === 'F' ? 0.55 : 0.38, (k[4] === 'L' ? 0.94 : 1.02) + (k[3] === 'F' ? 0 : 0.1));
     const hp = horsePose(b.gallopGait, pace / BOSS_HORSE.speed, tired);
     
-    const doing = fight.dead || fight.fatigue.gaveUp ? '' : (pace < 0.4 ? 'gather' : (moved < 0 ? 'back' : 'coming'));
+    const doing = fight.meet ? meetMood(fight.meet.phase) : fight.dead || fight.fatigue.gaveUp ? '' : (pace < 0.4 ? 'gather' : (moved < 0 ? 'back' : 'coming'));
     b.mood = b.mood || { coming: 0, gather: 0, back: 0 };
     for (const m of ['coming', 'gather', 'back']) b.mood[m] += ((m === doing ? 1 : 0) - b.mood[m]) * Math.min(1, dt * 9);
     const threat = horseThreat(now, { ...b.mood, tired });
+    
+    const stroke = Math.floor((now * THREAT.rake - 0.45) / 2);
+    if (doing === 'gather' && b.mood.gather > 0.7 && !player.dead && stroke !== b.stroke) hoof(b, 0.5, 0.82 + 0.04 * (stroke % 3));
+    b.stroke = stroke;
     const sag = (k, ph, i) => nodNeck(b.rig, k, hp.neckPump + threat.necks[i] + tired * (0.30 + 0.22 * Math.sin(now * (1.3 + ph) + ph * 2)));
     sag('C', 0, 0); sag('L', 0.7, 1); sag('R', 1.4, 2);
     hp.bodyPitch += threat.bodyPitch; hp.tailSwish += threat.tail;
@@ -4500,7 +4515,7 @@ export async function boot(canvas, hud) {
     if (aimHere) over = aimHere.y ? Math.min(0.95, Math.atan2(aimHere.y - 1.3, Math.max(0.3, Math.hypot(aimHere.x - player.x, aimHere.z - player.z)))) : 0;
     else if (aimed) {
       over = gunDip(Math.hypot(aimed.x - player.x, aimed.z - player.z),
-        aimed.alive ? (aimLowNow ? legAimHeight(aimed.kind) : centreMassHeight(aimed.kind)) * bodyHeightOf(aimed.kind) : 0.25);
+        aimed.alive ? (aimLowNow ? legAimHeight(aimed.kind) : centreMassHeight(aimed.kind)) * bodyHeightOf(aimed.kind) : 0.25, sideOn);
     }
     gunRaise += (over - gunRaise) * Math.min(1, dt * 8);
     gunYaw = waistTo(gunYaw, player, aimLatch.up && !blowing(blow) ? aimHere || aimed || undefined : null, dt);
@@ -5127,8 +5142,9 @@ export async function boot(canvas, hud) {
         }
         
         const out = shotEnd ? Math.max(0.34, Math.min(MUZZLE_OUT, Math.hypot(shotEnd[0] - player.x, shotEnd[2] - player.z) - 0.2)) : MUZZLE_OUT;
-        const fore = out * Math.cos(gunRaise);   
-        const tip = [player.x - Math.sin(player.yaw + gunYaw) * fore, MUZZLE_UP + out * Math.sin(gunRaise), player.z + Math.cos(player.yaw + gunYaw) * fore];
+        const bent = stoop(sideOn, gunRaise);
+        const fore = out * Math.cos(gunRaise) + STOOP.out * bent;   
+        const tip = [player.x - Math.sin(player.yaw + gunYaw) * fore, MUZZLE_UP + out * Math.sin(gunRaise) + STOOP.up * bent, player.z + Math.cos(player.yaw + gunYaw) * fore];
         if (tracers) { tracers.fire(tip, shotEnd); shotStats.bolts += 1; }
         
         if (swingers.length && shotEnd) swingStats.shot += shotPastSwingers(swingers, muzzle[0], muzzle[2], shotEnd[0], shotEnd[2]);
@@ -5463,6 +5479,12 @@ export async function boot(canvas, hud) {
           toBoulder: Math.hypot(b.x - deck.boulder.x, b.z - deck.boulder.z),
         });
         fight = step.fight;
+        
+        const met = stepMeet(fight.meet, dt, { dist, ammo: player.weapon.ammo });
+        fight.meet = met.meet;
+        if (met.event) fight.event = met.event;
+        if (met.meet) step.speed = 0;
+        if (met.meet) b.yaw = Math.atan2(dx, dz);
         bossHorseSpeed = step.speed;
         bossMoved = 0;
 
@@ -6096,7 +6118,7 @@ export async function boot(canvas, hud) {
           bodies: [bodyOnGlass(place, player, c.width, c.height, { low: 0 }), ...others] } : null;
         away = stepMapSide(mapSide, spot, [bodyOnGlass(place, player, c.width, c.height), ...others], dtCam, !tall, low, aimLatch.up);
       }
-      document.body.classList.toggle('mapGhost', !splitOn && mapSide.ghost);
+      document.body.classList.toggle('mapGhost', !splitOn && (mapSide.ghost || (tall && meetSeen(fight?.meet))));   
       document.body.classList.toggle('mapLeft', away && tall);
       document.body.classList.toggle('mapUp', away && !tall);
       document.body.classList.toggle('mapLow', !splitOn && tall && mapSide.third);
@@ -6265,7 +6287,7 @@ export async function boot(canvas, hud) {
       const share = keyShare(was, lens, struck, dtCam);
       b.mesh.userData.holdU = keyShare(b.mesh.userData.holdU || 0, lens, struck, dtCam);   
       holdNow = Math.max(holdNow, b.mesh.userData.holdU);
-      b.mesh.userData.keyU = aimKey(was, share, aimLatch.up && b === target && b.alive ? aimAt.d : (mateAims?.b === b ? mateAims.d : null), dtCam);   
+      b.mesh.userData.keyU = b.kind === 'horse' && fight?.meet ? meetKey(fight.meet) : aimKey(was, share, aimLatch.up && b === target && b.alive ? aimAt.d : (mateAims?.b === b ? mateAims.d : null), dtCam);   
     }
     camMode = place.mode;
     heldWay = null;
@@ -7881,7 +7903,7 @@ export async function boot(canvas, hud) {
     if (speakAs(barks, coopNet?.guest ? 'doyle' : 'xander')) voxSheet.hush();   
     if (coopNet?.guest) voxSheet.loadDoyle();   
     stepBarks(barks, dt, {
-      busy: barkSpotted || !!player.struggle || !!player.latchedBy || player.dead || dread.quiet,
+      busy: barkSpotted || bossHoldsLift() || !!player.struggle || !!player.latchedBy || player.dead || dread.quiet,
     });
     
     
@@ -7921,7 +7943,7 @@ export async function boot(canvas, hud) {
     if (!player.dead) {
       if (player.vitals.health < 30 && barkHealthWas >= 30) say(barks, 'lowHealth');
       if (player.weapon.ammo <= 0 && barkAmmoWas > 0) say(barks, 'empty');
-      else if (player.weapon.ammo < 10 && barkAmmoWas >= 10) say(barks, 'lowAmmo');
+      else if (player.weapon.ammo < 10 && barkAmmoWas >= 10 && !bossHoldsLift()) say(barks, 'lowAmmo');
     }
     barkHealthWas = player.vitals.health;
     barkAmmoWas = player.weapon.ammo;

@@ -45,6 +45,7 @@ export function bossFacts(b, fight) {
     tired: fatigueFraction(fight.fatigue),
     blown: !!fight.fatigue.gaveUp,
     dead: !!fight.dead,
+    meet: fight.meet ? fight.meet.phase : '',   
   };
 }
 
@@ -59,6 +60,7 @@ export function guestFight(f, heard, dt) {
   n.fatigue = { ...f.fatigue, value: heard.tired * GIVE_UP_AT, gaveUp: heard.blown };
   n.boulder = heard.boulder;
   n.dead = heard.dead;
+  n.meet = heard.meet ? { phase: heard.meet } : null;
   const same = f.boulder === heard.boulder;
   
   n.boulderT = same && Math.abs(n.boulderT - heard.t) < DRIFT_S ? Math.max(n.boulderT, heard.t) : heard.t;
@@ -66,6 +68,7 @@ export function guestFight(f, heard, dt) {
   if (!same && heard.boulder === 'falling') n.event = 'cut';
   else if (!same && heard.boulder === 'landed') n.event = heard.dead ? 'crushed' : 'missed';
   else if (heard.blown !== !!f.fatigue.gaveUp) n.event = heard.blown ? 'blown' : 'recovered';
+  else if (heard.meet === 'rise' && f.meet?.phase === 'wait') n.event = 'rise';
   return n;
 }
 

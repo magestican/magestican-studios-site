@@ -257,7 +257,7 @@ export function solveBody(S, P, o = {}) {
     place[B.toe0 + i] = add(ankle, qrot(foot, sub(J.ball[i], J.ankle[i])));
     turn[B.toe0 + i] = qmul(about(yaw), turnOf(P, `toe.${s}`));
   }
-  if (o.blade) bladed(S, o.blade);
+  if (o.blade) bladed(S, o.blade, stoop(o.blade, lift));
   return S;
 }
 
@@ -268,10 +268,20 @@ export function solveBody(S, P, o = {}) {
 
 
 export const BLADE = Object.freeze({ turn: -0.5, out: 0.06 });
-function bladed(S, share) {
-  const B = BONE; const q = about(BLADE.turn * share); const c = S.place[B.chest];
+
+
+
+
+
+
+export const STOOP = Object.freeze({ from: 0.3, full: 0.7, bow: 0.36, out: 0.25, up: 0.04 });
+
+export const stoop = (blade, raise) => blade * Math.min(1, Math.max(0, (-raise - STOOP.from) / (STOOP.full - STOOP.from)));
+function bladed(S, share, low = 0) {
+  const B = BONE; const c = S.place[B.chest]; const gunWay = (S.waist && S.waist.turn) || 0;
+  const q = qmul(qmul(about(gunWay), qmul([0, Math.sin(STOOP.bow * low / 2), 0, Math.cos(STOOP.bow * low / 2)], about(-gunWay))), about(BLADE.turn * share));
   
-  const side = qrot(about((S.waist && S.waist.turn) || 0), [0, -BLADE.out * share, 0]);
+  const side = qrot(about(gunWay), [STOOP.out * low, -BLADE.out * share, STOOP.up * low]);
   const held = [0, 1].map((i) => add(palmOf(S, i), side));
   S.turn[B.chest] = qmul(q, S.turn[B.chest]);
   S.place[B.head] = add(c, qrot(q, sub(S.place[B.head], c)));   

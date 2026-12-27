@@ -61,4 +61,5 @@ export const LEAVES = {
   oak: { pieces: 30, like: 0.8, size: 3.4 },
   petal: { pieces: 16, like: 1.2, size: 2.6 },
   mint: { pieces: 18, like: 0, size: 2.4 },
+  orange: { pieces: 18, like: 1.2, size: 2.4 }, 
 };

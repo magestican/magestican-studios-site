@@ -189,9 +189,10 @@ export const LEAF_LOOK = {
   oak: { teeth: (t) => 1.03 * (1 - 0.32 * (1 - Math.abs(Math.sin(t * 5 * Math.PI))) ** 2), a: '#9cb53c', b: '#5f8426', vein: '#e4eba0' },
   petal: { teeth: () => 1, a: '#ff9fb8', b: '#e85b86', vein: '#ffd7e1' },
   mint: { teeth: (t) => 1.05 * (1 - 0.1 * Math.abs(Math.sin(t * 26))), a: '#a2d07c', b: '#579a4c', vein: '#e2f2c0' },
+  orange: { teeth: () => 1, a: '#ff9a1f', b: '#f07a10', vein: '#fff1d2', tint: '#e2bb8c', piece: '#e2640a' }, 
 };
 const wide = (kind, t) => leafWidth(kind, t) * LEAF_LOOK[kind].teeth(t);
-export const leafColour = (kind) => LEAF_LOOK[kind].a;
+export const leafColour = (kind) => LEAF_LOOK[kind].piece ?? LEAF_LOOK[kind].a; 
 export function leafInside(kind) {
   return (x, y) => { const t = (x + 0.88) / 1.84; return t > 0 && t < 1 && Math.abs(y) < wide(kind, t); };
 }
@@ -204,7 +205,17 @@ export function paintLeaf(kind, size = 256) {
 }
 
 export const leafMap = (canvas) => { const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return map; };
-export const leafStalk = (kind) => rod([0, -0.1, 0], [0, heightAt(kind, -0.7), 0.02], 0.1, 0.07, LEAF_LOOK[kind].b);
+function heapOfSand() { 
+  const geo = new THREE.SphereGeometry(1, 26, 14), p = geo.attributes.position, odd = (i) => { const v = Math.sin((i % 27 === 26 ? i - 26 : i) * 91.7) * 4371.3; return v - Math.floor(v); };
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), k = 1 + 0.11 * (odd(i) - 0.5); p.setXYZ(i, x * 1.6 * k * (1.12 - 0.42 * Math.max(0, y)), Math.max(-0.1, y * 0.9 * k), p.getZ(i) * 0.42 * k); }
+  geo.computeVertexNormals(); paint(geo, '#b98d58');
+  const c = geo.attributes.color.array;
+  for (let i = 0; i < c.length; i++) c[i] *= 0.72 + 0.62 * odd(Math.floor(i / 3) + 7);
+  return geo;
+}
+
+export const leafStalk = (kind) => (kind === 'orange' ? heapOfSand()
+  : rod([0, -0.1, 0], [0, heightAt(kind, -0.7), 0.02], 0.1, 0.07, LEAF_LOOK[kind].b));
 export function blade(kind, across = 14, along = 18) {
   const u = unitOf(kind), geo = new THREE.PlaneGeometry(2, 2, across, along), p = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) { 

@@ -170,3 +170,26 @@ export function puffOf(st, i) {
   const amax = st.amax ? st.amax[i] : 0.2;
   return { size: st.size0[i] + (st.size1[i] - st.size0[i]) * Math.sqrt(u), alpha: Math.max(0, amax * env) };
 }
+
+
+
+
+
+
+
+export const PART = Object.freeze({ left: 0.12, half: 0.25, stride: 0.45, soft: 0.5 });
+export function partedBy(x, z, size, eye, bodies) {
+  const ease = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
+  let keep = 1;
+  for (const b of bodies) {
+    const dx = b.x - eye.x; const dz = b.z - eye.z; const d = Math.hypot(dx, dz);
+    if (d < 0.01) continue;
+    const along = ((x - eye.x) * dx + (z - eye.z) * dz) / d; const aside = Math.abs((x - eye.x) * dz - (z - eye.z) * dx) / d;
+    if (along <= 0) continue;   
+    
+    const at = Math.max(1, d / along);
+    const past = ease((along - d - PART.stride) / PART.soft); const beside = ease((aside * at - PART.half - size * 0.3 * at) / PART.soft);
+    keep = Math.min(keep, PART.left + (1 - PART.left) * Math.max(past, beside));
+  }
+  return keep;
+}

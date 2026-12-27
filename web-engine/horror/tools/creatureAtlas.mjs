@@ -296,40 +296,81 @@ function horseParts(seed) {
   const s = palette('steel');
   const b = palette('blood');
 
-  const barrel = createSheet(P, P, l.by.base);
-  gradient(barrel, l, { axis: 'y', from: 2, to: 4, dither: true });
-  noise(barrel, [l.by.shadow, l.by.base, l.by.lit], { seed, freq: 0.4, octaves: 2 });
-  speckle(barrel, l.by.deep, { seed: seed + 6, density: 0.08 });
   
-  dither(barrel, l.by.lit, s.by.hi, 0.35, [Math.round(P * 0.55), 0, Math.round(P * 0.80), P]);
-  speckle(barrel, s.by.hi, { seed: seed + 1, density: 0.16, rect: [Math.round(P * 0.55), 0, Math.round(P * 0.25), P] });
-  grime(barrel, { seed: seed + 2, strength: 0.25, freq: 1 / 9 });
+  
+  
+  
+  const tones = [l.by.deep, l.by.shadow, l.by.base, l.by.lit];
+  const barrel = createSheet(FINE * 2, FINE * 2);
+  hide(barrel, tones, seed, (u, v, n) => {
+    const up = 0.5 + 0.5 * Math.cos((u - 0.75) * TAU); const flank = Math.sin(Math.PI * up);
+    const rib = Math.max(0, Math.sin((v + 0.07 * up) * TAU * 17)) * flank * bump(v, 0.34, 0.8);
+    return 0.5 + 0.16 * up - 0.1 * (1 - up) - 0.3 * rib + 0.16 * bump(v, 0.02, 0.36) * flank + 0.12 * bump(v, 0.78, 1) * flank
+      - 0.5 * Math.max(0, up - 0.955) / 0.045 + (n - 0.5) * 0.5;
+  });
+  foam(barrel, s.by.hi, seed + 1, (u, v) => bump(v, 0.55, 0.95) * Math.max(0, Math.sin(TAU * (u - 0.25)) ** 2 - 0.2) * 0.9);
 
-  const neck = createSheet(P, P, l.by.base);
   
+  const neck = createSheet(FINE, FINE * 2);
+  hide(neck, tones, seed + 7, (u, v, n) => {
+    const up = 0.5 + 0.5 * Math.cos((u - 0.75) * TAU);
+    const cord = Math.max(0, Math.sin((u * 5 + v * 0.8) * TAU)) * bump(v, 0.02, 0.6) * 0.16;   
+    return 0.56 + 0.1 * up - cord - 0.35 * Math.max(0, up - 0.93) / 0.07 * bump(v, -0.3, 0.7) + (n - 0.5) * 0.45 - 0.55 * Math.max(0, v - 0.88) / 0.12;
+  });
+  foam(neck, s.by.lit, seed + 8, (u, v) => bump(v, 0.05, 0.5) * 0.5);
   
-  noise(neck, [l.by.shadow, l.by.base, l.by.lit], { seed: seed + 7, freq: 0.3, octaves: 2 });
-  speckle(neck, s.by.lit, { seed: seed + 8, density: 0.07, rect: [0, Math.round(P * 0.15), P, Math.round(P * 0.3)] });
-  speckle(neck, b.by.base, { seed: seed + 3, density: 0.04 });
-  
-  for (let y = Math.round(P * 0.68); y < Math.round(P * 0.90); y += 1) {
-    const half = P * 0.05 + (valueAt(3, y, seed + 9, 0.3) - 0.5) * P * 0.06;
-    for (let x = Math.round(P * 0.75 - half); x <= Math.round(P * 0.75 + half); x += 1) set(neck, x, y, to15(s.by.hi));
+  const H = neck.height;
+  for (let y = Math.round(H * 0.66); y < Math.round(H * 0.91); y += 1) {
+    const t = bump(y / H, 0.65, 0.92);
+    for (let x = Math.round(FINE * 0.62); x < Math.round(FINE * 0.88); x += 1) {
+      const off = Math.abs(x + (valueAt(3, y, seed + 9, 0.12) - 0.5) * 8 - FINE * 0.75) / (FINE * 0.085 * t + 0.01) + (valueAt(x, y, seed + 12, 0.45) - 0.5) * 0.7;
+      if (off < 0.8) set(neck, x, y, to15(s.by.hi)); else if (off < 1.15) set(neck, x, y, to15(b.by.base));
+    }
   }
-  dither(neck, l.by.shadow, l.by.deep, 0.5, [0, Math.round(P * 0.90), P, P]);
 
   
   
-  const leg = createSheet(P, P, l.by.shadow);
-  coat(leg, seed + 4, (up) => (up > 0.62 ? [l.by.shadow, l.by.base, l.by.lit]
-    : up > 0.4 ? [l.by.deep, l.by.shadow, l.by.base] : [l.by.deep, l.by.shadow, l.by.shadow]));
-  for (let y = 0; y < Math.round(P * 0.07); y += 1) for (let x = 0; x < P; x += 1) set(leg, x, y, to15(l.by.lit));   
+  const leg = createSheet(FINE, FINE);
+  hide(leg, tones, seed + 4, (u, v, n) => 0.2 + 0.36 * Math.min(1, Math.max(0, (v - 0.22) / 0.5)) + 0.1 * Math.sin(TAU * u) + (n - 0.5) * 0.4);
+  for (let y = 0; y < Math.round(FINE * 0.07); y += 1) for (let x = 0; x < FINE; x += 1) set(leg, x, y, to15(l.by.lit));   
 
-  const tail = createSheet(P, P, l.by.deep);
-  stripes(tail, [[l.by.deep, 2], [l.by.shadow, 1]], { axis: 'x' });
-  noise(tail, [l.by.deep, l.by.shadow], { seed: seed + 5, freq: 0.8 });
+  
+  const tail = createSheet(FINE, FINE);
+  hide(tail, tones, seed + 5, (u, v, n) => 0.2 + 0.16 * Math.sin((u * 7 + (n - 0.5) * 1.6 + v * 0.4) * TAU) + (n - 0.5) * 0.2);
 
   return { barrel, neck, leg, tail };
+}
+
+const TAU = Math.PI * 2;
+
+const bump = (v, from, to) => (v <= from || v >= to ? 0 : Math.sin((Math.PI * (v - from)) / (to - from)));
+
+function ringNoise(x, y, W, fx, fy, seed) {
+  const turn = Math.max(0, (x / W - 0.7) / 0.3);
+  return valueNoise(x * fx, y * fy, seed) * (1 - turn) + valueNoise((x - W) * fx, y * fy, seed) * turn;
+}
+
+function hide(sheet, tones, seed, at) {
+  const W = sheet.width; const H = sheet.height;
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const n = ringNoise(x, y, W, 0.07, 0.05, seed) * 0.7 + ringNoise(x, y, W, 0.19, 0.12, seed + 31) * 0.3;
+      const hair = (ringNoise(x, y, W, 0.85, 0.16, seed + 61) - 0.5) * 0.24;
+      const k = Math.max(0, Math.min(0.999, at(x / W, y / H, n) + hair)) * (tones.length - 1); const i = Math.floor(k); const f = k - i;
+      set(sheet, x, y, to15([0, 1, 2].map((c) => tones[i][c] + (tones[i + 1][c] - tones[i][c]) * f)));
+    }
+  }
+}
+
+function foam(sheet, colour, seed, much) {
+  const W = sheet.width; const H = sheet.height;
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const n = ringNoise(x, y, W, 0.12, 0.08, seed) * 0.45 + ringNoise(x, y, W, 0.7, 0.2, seed + 5) * 0.55;
+      const k = Math.max(0, Math.min(0.42, (much(x / W, y / H) + n - 1) * 1.1)); if (!k) continue;
+      const i = (y * W + x) * 4; set(sheet, x, y, to15([0, 1, 2].map((c) => sheet.data[i + c] + (colour[c] - sheet.data[i + c]) * k)));
+    }
+  }
 }
 
 

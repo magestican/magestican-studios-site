@@ -180,12 +180,13 @@ export function broodAt(home, b) {
 
 
 
-export function besideCradle(home, cradle, brood, there = [], fill = 0) {
+export function besideCradle(home, cradle, brood, there = [], fill = 0, alone = false) {
   const r = home.room?.(babyRoom(cradle)) ?? home.rooms[0], steep = (x, z) => 2 * Math.abs(gardenAt(r, x + 0.25, z, fill) - gardenAt(r, x - 0.25, z, fill)); 
   const lies = brood.map((b) => broodAt(home, b)), before = (o, x, z, wide) => Math.abs(o.x - x) < wide && o.z > z - 0.9;
   let best = null;
   for (let z = -WALK_Z; z <= WALK_Z - 0.3; z += 0.4) for (let x = cradle.x - 2.5; x <= cradle.x + 2.5; x += 0.5) {
-    const cost = 24 * Math.max(0, steep(x, z) - 0.55)  + Math.hypot(x - cradle.x, z - cradle.z) + 20 * lies.filter((o) => before(o, x, z, 1.5)).length + 4 * there.filter((o) => before(o, x, z, 1.8)).length;
+    const cost = 24 * Math.max(0, steep(x, z) - 0.55)  + Math.hypot(x - cradle.x, z - cradle.z) + 20 * lies.filter((o) => before(o, x, z, 1.5)).length + 4 * there.filter((o) => before(o, x, z, 1.8)).length
+      + (alone ? 20 * lies.filter((o) => Math.abs(o.x - x) < 1.2 && o.z <= z && o.z > z - 2).length : 0);
     if (!best || cost < best.cost) best = { x, z, cost };
   }
   return { x: best.x, z: best.z };
