@@ -4,6 +4,7 @@
 
 
 
+import { poolShare } from '../creatures/bodyFall.js';
 import * as THREE from 'three';
 import { hash2 } from '../constants.js';
 
@@ -130,7 +131,7 @@ export function makeDecals() {
   return {
     group,
     
-    put(x, z, size, dark) {
+    put(x, z, size, dark, grows = false) {
       const m = pool[next];
       next = (next + 1) % DECALS;
       m.position.set(x, 0.015 + (next % 4) * 0.002, z);
@@ -139,8 +140,19 @@ export function makeDecals() {
       
       m.rotation.y = Math.random() * Math.PI * 2;
       const w = size * (0.8 + Math.random() * 0.5);
-      m.scale.set(w, 1, w * (0.75 + Math.random() * 0.5));
+      const deep = w * (0.75 + Math.random() * 0.5);
+      m.scale.set(w, 1, deep);
       m.material.opacity = 0.55 + dark * 0.4;
+      m.visible = !grows;
+      m.userData.pool = grows ? { t: 0, w, deep } : null;   
+    },
+    step(dt) {
+      for (const m of pool) {
+        const p = m.userData.pool; if (!p) continue;
+        p.t += dt; const k = poolShare(p.t);
+        m.visible = k > 0; if (k > 0) m.scale.set(p.w * k, 1, p.deep * k);
+        if (k >= 1) m.userData.pool = null;
+      }
     },
   };
 }

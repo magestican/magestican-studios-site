@@ -53,3 +53,14 @@ export function aside(at, body, room, [, t, , b]) {
   const reach = hit.map((p) => ({ y: p.y, h: Math.sqrt(room ** 2 - (p.x - at.x) ** 2) })), up = Math.min(...reach.map((q) => q.y - q.h)), down = Math.max(...reach.map((q) => q.y + q.h));
   return (up >= t ? up : down <= b ? down : at.y) - at.y;
 }
+
+
+export const body = (d) => [[-118, 0], [-59, 0], [0, 0], [59, 0], [118, 0], [-128, -42], [-128, 42]].map(([x, y]) => ({ x: d.x + Math.cos(d.a) * x - Math.sin(d.a) * y, y: d.y + Math.sin(d.a) * x + Math.cos(d.a) * y }));
+
+
+
+export const NOSE = 150;
+export function beside(x, her, friend, rx, half) {
+  const hold = (v, at, room) => Math.max(at - room, Math.min(at + room, v));
+  return hold(hold(x, friend, Math.max(0, half - rx)), her, Math.max(0, half - NOSE));
+}

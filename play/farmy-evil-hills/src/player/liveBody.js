@@ -126,7 +126,14 @@ export function createLiveBody(bake, headMid) {
     g.userData = { ...geo.userData, hold: { head: { at, turn }, palms: [palmOf(S, 0), palmOf(S, 1)] } };
     return g;
   };
-  const headOf = (at, turn) => { at.fromArray(carriedBy(S, BONE.head, mid)); turn.fromArray(S.turn[BONE.head]); };
+  
+  let away = null; const AWAY = new THREE.Quaternion(); const AXIS = new THREE.Vector3();
+  const headOf = (at, turn) => {
+    at.fromArray(carriedBy(S, BONE.head, mid)); turn.fromArray(S.turn[BONE.head]);
+    if (!away) return;
+    turn.premultiply(AWAY.setFromAxisAngle(AXIS.set(0, 1, 0), -away.back)).premultiply(AWAY.setFromAxisAngle(AXIS.set(0, 0, 1), away.yaw));
+    at.x -= 0.1 * away.back;
+  };
   const change = (to, over = FADE) => {
     if (source === to) return;
     span = over; fade = span; fought = /^(hold|strike) /.test(source || '');
@@ -188,7 +195,10 @@ export function createLiveBody(bake, headMid) {
 
 
     
-    hold(dt, phase, name = 'off', turn = 0, lean = 1) { change(`hold ${name}`, name.startsWith('hatch') || name === 'land' ? 0 : FADE); fight(phase, name, turn, lean); return owned(dt); },
+    hold(dt, phase, name = 'off', turn = 0, lean = 1, from = null) {
+      change(`hold ${name}`, name.startsWith('hatch') || name === 'land' ? 0 : FADE); fight(phase, name, turn, lean);
+      away = from; const o = owned(dt); away = null; return o;
+    },
     
     strike(dt, seconds, name = 'kick') { change(`strike ${name}`); hit(seconds, name); return owned(dt); },
     
@@ -239,7 +249,7 @@ export function createLiveBody(bake, headMid) {
     },
     
     headAfter(neck) {
-      if (share < 1) { neck.position.lerpVectors(from.at, neck.position, share); neck.quaternion.slerpQuaternions(from.turn, neck.quaternion, share); }
+      if (share < 1) { neck.position.lerpVectors(from.at, neck.position, share); neck.quaternion.slerp(from.turn, 1 - share); }
       head.at.copy(neck.position); head.turn.copy(neck.quaternion);
     },
   };

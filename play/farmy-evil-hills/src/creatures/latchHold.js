@@ -12,6 +12,7 @@
 
 
 import { CHICKEN_H } from '../constants.js';
+import { PORKER_HOLD } from '../../../../web-engine/horror/anim/hogHoldTrack.js';
 
 
 
@@ -165,6 +166,31 @@ export function latchHold(kind, heightScale = 1, now = 0, shape = null, palms = 
   if (kind === 'porker' && heightScale < 1) return { grip: BOOT.grip, y: -BOOT.drop, side: BOOT.side };
   if (kind !== 'chicken') return { grip: STAND_GRIP[kind] ?? 0.72, y: 0, side: 0 };
   return henOnBoot(now, phase);
+}
+
+
+
+
+
+
+
+export const FLINCH = Object.freeze({ yaw: 0.6, back: 0.3, from: -0.25, to: 0.03, side: 0.1, over: 5 });
+const FLINCHES = (() => {
+  const { fields, rows } = PORKER_HOLD; const n = rows.length;
+  const [bow, turn] = ['body.y', 'body.z'].map((f) => fields.indexOf(f)); const clamp = (v, lo) => Math.max(lo, Math.min(1, v));
+  const raw = rows.map((r) => { const near = clamp((r[bow] - FLINCH.from) / (FLINCH.to - FLINCH.from), 0); return [near * clamp(r[turn] / FLINCH.side, -1), near]; });
+  return raw.map((_, i) => {
+    let yaw = 0; let back = 0;
+    for (let j = -FLINCH.over; j <= FLINCH.over; j += 1) { const r = raw[(i + j + n) % n]; yaw += r[0]; back += r[1]; }
+    const k = 2 * FLINCH.over + 1; return [(FLINCH.yaw * yaw) / k, (FLINCH.back * back) / k];
+  });
+})();
+
+export function flinchFrom(kind, heightScale, t) {
+  if (kind !== 'porker' || heldLow(kind, heightScale)) return null;
+  const n = FLINCHES.length; const at = ((t * PORKER_HOLD.fps) % n + n) % n; const i = Math.floor(at); const u = at - i;
+  const a = FLINCHES[i]; const b = FLINCHES[(i + 1) % n];
+  return { yaw: a[0] + (b[0] - a[0]) * u, back: a[1] + (b[1] - a[1]) * u };
 }
 
 

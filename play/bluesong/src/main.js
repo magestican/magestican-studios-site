@@ -4,7 +4,7 @@ import { ANIMALS, hex } from './shapes.js';
 import { FRIENDS, FRONT, COLOURS, HULL } from './friends.js';
 import { GEMS, PLACES, RIDE, RIDES, STONES, WIDE, clearX, floorAt, nearWay, placeAt, riverAt } from './world.js';
 import { PULL, lightOf, newSea, room, sing, slot, step } from './sea.js';
-import { aim, arrows, aside, edge, route } from './cues.js';
+import { NOSE, aim, arrows, aside, beside, body, edge, route } from './cues.js';
 import { make } from './maker.js';
 import { Ease } from './ease.js';
 import { Sound } from './sound.js';
@@ -204,7 +204,7 @@ function cues(dt) {
     cue.way[0] = { x: g.d.x, y: g.d.y }; cue.way[cue.way.length - 1] = { x: to.x, y: to.y };
     for (const p of arrows(cue.way, cue.run)) {
       const [sx, sy] = toScreen(p.x, p.y); p.fade *= clamp((Math.min(sx, W - sx) - 14) / 26, 0, 1);      
-      if (cue.at) p.fade *= clamp((Math.hypot(sx - cue.at.x, sy - cue.at.y) - 58 * U()) / 24, 0, 1);      
+      if (cue.at) p.fade *= clamp((Math.hypot(sx - cue.at.x, sy - cue.at.y) - 68 * U()) / 24, 0, 1);      
       const c = Math.cos(p.a), s = Math.sin(p.a), a = p.fade * cue.show, z = Math.max(1, cam.zoom * .85); dot(p.x, p.y, 62 * z, 0, cue.tint, .22 * a);
       for (const back of [0, 6, 12]) for (const side of [-1, 1]) for (let i = 0; i < 11; i++) { const u = i / 10, x = (18 - 25 * u - back) * z, y = side * 23 * u * z; dot(p.x + c * x - s * y, p.y + s * x + c * y, 4.4 * z, 0, back ? cue.tint : WHITE, a); }
     }
@@ -216,9 +216,10 @@ function cues(dt) {
 
 function signs() {
   const to = cue.to; if (!to || screen !== 'play' || cue.show < .02) return;
-  const u = U(), r = 42 * u, under = $('home').getBoundingClientRect().bottom + 12 + r, box = [r + 22, Math.max(under, foot() + r + 14), W - r - 22, H - r - 24], [x, y] = toScreen(to.x, to.y), [hx, hy] = toScreen(g.d.x, g.d.y);
-  const at = cue.at = to.kind === 'leap' ? null : edge({ x, y }, { x: hx, y: hy }, box, [12, foot() + 14, W - 12, H - 12]);
-  if (at) { cue.off = mix(cue.off, aside(at, [-1, -.5, 0, .5, 1].map((n) => { const [px, py] = toScreen(g.d.x + Math.cos(g.d.a) * 118 * n, g.d.y + Math.sin(g.d.a) * 118 * n); return { x: px, y: py }; }), r + 24 * u, box), .1); at.y += cue.off; }
+  const u = U(), r = 42 * u, under = $('home').getBoundingClientRect().bottom + 12 + r, rim = r * 1.06 + 28 * u, box = [rim, Math.max(under, foot() + r + 14), W - rim, H - rim], [x, y] = toScreen(to.x, to.y), [hx, hy] = toScreen(g.d.x, g.d.y);
+  const row = Math.abs(x - W / 2) < Math.min(W - 150, 340 * u) / 2 + 40 || Math.min(x, W - x) < 80;      
+  const at = cue.at = to.kind === 'leap' ? null : edge({ x, y }, { x: hx, y: hy }, box, [12, row ? foot() + 14 : 50, W - 12, H - 12]);
+  if (at) { cue.off = mix(cue.off, aside(at, body(g.d).map((p) => { const [x, y] = toScreen(p.x, p.y); return { x, y }; }), r + 24 * u, box), .1); at.y += cue.off; }
   if (at) {
     const a = cue.show, w = toWorld(at.x, at.y), q = 1 + .06 * Math.sin(time * 3.4) * eye.still, R0 = r * q;
     used = 0; dot(at.x, at.y, r * 1.8, 0, WHITE, .95 * a); gl.drawLoose(buf, used, true, true); used = 0;
@@ -231,7 +232,7 @@ function signs() {
   }
   if (cue.hand > .02) {      
     const next = cue.way?.[1] || to, there = toScreen(next.x, next.y), [nx, ny] = at && cue.way?.length < 3 ? [at.x, at.y + r + 6 * u] : there, far = Math.hypot(nx - hx, ny - hy) || 1, t = eye.still ? cue.rest % 3.2 / 3.2 : .5, v = clamp((t - .2) / .5, 0, 1), k = v * v * (3 - 2 * v);
-    const a = cue.hand * clamp(t * 8, 0, 1) * clamp((1 - t) * 6, 0, 1), down = t > .14 && t < .8, reach = Math.min(far, (60 + 150 * k) * u);
+    const a = cue.hand * clamp(t * 8, 0, 1) * clamp((1 - t) * 6, 0, 1), down = t > .14 && t < .8, reach = Math.min(far, 165 * H / 2 / eye.half[1] + 90 * k * u);
     const X = clamp(hx + (nx - hx) / far * reach, 50, W - 60), Y = clamp(hy + (ny - hy) / far * reach, box[1] - r, H - 110 * u), s = (down ? .92 : 1.04) * .8 * u;
     used = 0; dot(X + 12 * s, Y + 56 * s, 80 * s, 0, WHITE, .75 * a); gl.drawLoose(buf, used, true, true); used = 0;
     if (down) { const p = eye.still ? (t - .14) * 3.2 % .8 / .8 : .4; ring(X, Y, (12 + 34 * p) * u, 40, [GOLD, WHITE], a * (1 - p), 0, 0, 2.2 * u); dot(X, Y, 26 * u, 0, GOLD, .5 * a); gl.drawLoose(buf, used, true); }
@@ -254,13 +255,13 @@ function frame(dt) {
   const d = g.d, v = Math.hypot(d.vx, d.vy);
 
   
-  const far = W / H < .8 ? 940 : W / H < 1.2 ? 840 : 760, tall = W / H < .8 ? 860 : W / H < 1.2 ? 640 : 510, back = far / tall, lean = W < H ? 1 : .75, big = g.who && g.friend && g.phase !== 'seek' ? Math.max((g.who.n > 5 ? 1.22 : 1.06) * mix(1, back, .7), Math.max(g.who.size * 1.3, Math.min(g.who.size * 1.9, (Math.abs(d.x - g.friend.x) + room(g.who).rx + 40) * 2 / (1 + ASIDE))) / (tall * W / H), g.who.size > 500 ? clamp((d.y - g.friend.y + room(g.who).ry + 60) / (1 + UP) * 2 / tall, 0, 2.3) : 0) : 1 + g.done * .03 * back, want = screen === 'title' ? 1 : g.phase === 'finale' ? (1 + .7 * lean) * back : g.phase === 'free' ? (1 + .3 * lean) * back : big;
+  const far = W / H < .8 ? 940 : W / H < 1.2 ? 840 : 760, tall = W / H < .8 ? 860 : W / H < 1.2 ? 640 : 510, back = far / tall, lean = W < H ? 1 : .75, big = g.who && g.friend && g.phase !== 'seek' ? Math.max((g.who.n > 5 ? 1.22 : 1.06) * mix(1, back, .7), Math.max(g.who.size * 1.3, Math.min(Math.max(g.who.size * 1.9, 700), Math.abs(d.x - g.friend.x) + room(g.who).rx + 30 + NOSE)) / (tall * W / H), g.who.size > 500 ? clamp((d.y - g.friend.y + room(g.who).ry + 60) / (1 + UP) * 2 / tall, 0, 2.3) : 0) : 1 + g.done * .03 * back, want = screen === 'title' ? 1 : g.phase === 'finale' ? (1 + .7 * lean) * back : g.phase === 'free' ? (1 + .3 * lean) * back : big;
   cam.zoom = mix(cam.zoom, want, 1 - Math.exp(-dt * 1.1)); eye.half = [tall * cam.zoom / 2 * W / H, tall * cam.zoom / 2];
   let tx, ty; if (screen === 'title') { tx = home.x; ty = home.y - tall * .02; } else { tx = d.x + clamp(d.vx * .32, -110, 110); ty = d.y + clamp(d.vy * .22, -70, 90); if (g.friend && (g.phase === 'gather' || g.phase === 'joy')) { tx = mix(tx, g.friend.x, .85); ty = mix(ty, g.friend.y, .7); } if (g.phase === 'finale') { tx -= eye.half[0] * .3; ty = clamp(ty, Math.min(-330, d.y + eye.half[1] * .35), 130); } if (g.phase === 'free') { tx = d.x - eye.half[0] * .16 * Math.sign(d.vx || 1); ty -= 150; } }
   if (g.friend && g.phase !== 'seek') {      
     const { rx, ry } = room(g.who), [w, h] = eye.half; if (g.phase === 'joy') ty += h * .16;
     const top = number && (number.ask || g.phase === 'joy') ? 1 - 2 * (numberY() + 80 * U()) / H : .55;      
-    ty = clamp(clamp(ty, g.friend.y + ry - h * top, g.friend.y - ry - 40 + h), d.y - h * UP, d.y + h - 90); tx = clamp(clamp(tx, g.friend.x + rx + 30 - w, g.friend.x - rx - 30 + w), d.x - w * ASIDE, d.x + w * ASIDE);
+    ty = clamp(clamp(ty, g.friend.y + ry - h * top, g.friend.y - ry - 40 + h), d.y - h * UP, d.y + h - 90); tx = beside(tx, d.x, g.friend.x, rx + 30, w);
   }
   ty = Math.max(ty, floorAt(cam.x) - 70 + eye.half[1]); const q = 1 - Math.exp(-dt * (g.phase === 'finale' ? 2.2 : 3)); cam.x = mix(cam.x, tx, q); cam.y = mix(cam.y, ty, q);
 
@@ -341,7 +342,6 @@ function overlay(dt) {
   if (number && numbers[number.n]) { number.t += dt; const life = number.ask ? 2.6 : 1.7, a = clamp((life - number.t) * 2.2, 0, 1); if (a <= 0) number = null; else gl.drawWord(numbers[number.n], { x: numberX(), y: numberY(), scale: W < 600 ? .95 : 1.1 * u, t: clamp(number.t / .55, 0, 1), alpha: a, colours: number.ask ? GOLDS : [WHITE, RGB[g.who?.colour || 'white'], RGB[g.who?.colour || 'white']], from: number.from }); }
 }
 const UP = .5;      
-const ASIDE = .74;      
 let flow = 0;      
 let startBox = null, hudAt = .15;
 const numberY = () => (TOP + (g.who && g.who.n > 5 ? 200 : 168) * U()) * (H < 560 ? .8 : 1);

@@ -117,6 +117,7 @@ import {
 import { atHisBack, squaresUp } from '../../../web-engine/horror/aboutFace.js';
 import { BLOW, blowShare, blowTarget, blowing, dropBlow, landBlow, readyBlow, squareTo, startBlow, stepBlow, toolLine, toolShare } from '../../../web-engine/horror/toolBlow.js';
 import { aimedAt, boltFrame, hearsShot, outranks } from '../../../web-engine/horror/shotLine.js';
+import { armRest, bears, BUTT, buttHeld, fallWay, girth, gunDip, limpShare, lyingAt, slack, SPATTER, toppleAxis, watchFall } from './creatures/bodyFall.js';
 import { createAimLatch, stepAimLatch, gunWanted, acquires, releases, raiseMix } from '../../../web-engine/horror/aimLatch.js';
 import { INTRO, callClock, INTRO_SHOTS, createIntro, stepIntro, introFade, introCam, introFov } from '../../../web-engine/horror/intro.js';
 import { isBossDeck, rosterFor, actCardFor, actFor, isFinalDeck } from '../../../web-engine/horror/acts.js';
@@ -149,7 +150,7 @@ import { initAnalytics, trackEvent } from 'arbelo/analytics';
 
 
 
-import { latchHold, CHICKEN_BODY, holdShape, faceHim, holdTwist, HOLD_TURN, heldLow, fistsWorld, flungAway } from './creatures/latchHold.js';
+import { latchHold, flinchFrom, CHICKEN_BODY, holdShape, faceHim, holdTwist, HOLD_TURN, heldLow, fistsWorld, flungAway } from './creatures/latchHold.js';
 import { puppetGait, puppetStep } from './creatures/puppet.js';
 import { stepApart } from './creatures/apart.js';
 import { heldNear, preyOf } from './creatures/prey.js';
@@ -1028,6 +1029,7 @@ export async function boot(canvas, hud) {
     g.computeVertexNormals();
     return g;
   })();
+  gunGeo.computeBoundingBox(); const stock = -gunGeo.boundingBox.min.x;   
   const gun = new THREE.Mesh(gunGeo, mat);
   litMover(gun, (out) => gunLight(look ? look.lightAt(out, player.x, 1.1, player.z) : out.set(1, 1, 1)));
   gun.visible = false;
@@ -2583,6 +2585,7 @@ export async function boot(canvas, hud) {
   let stickFrame = null; 
   let liftShotCorner = 0; 
   let aimLatch = createAimLatch();
+  let fallen = null;   
   let gunLatch = createAimLatch();   
   let walkArmsShown = false;
   let wasGaitBranch = false;
@@ -2981,7 +2984,7 @@ export async function boot(canvas, hud) {
     if (b.anim?.react?.woke) { b.notBefore = 0; b.fatigue = createFatigue(b.kind); }
     const squeal = { chicken: 'squealChicken', porker: 'squealPorker', cow: 'squealCow' }[b.kind]; const dest = audio.at(b.x, b.z);
     if (squeal && dest) sfxSheet.play(squeal, { dest, gain: 0.7 });
-    if (decals) decals.put(b.x, b.z, bh * 0.5, 0.15);
+    if (decals) decals.put(b.x, b.z, bh * SPATTER, 0.15);
     if (r.killed) maybeBleedOut(b, bh, r.id === 'leg-l' ? -1 : 1);
   }
   
@@ -3711,13 +3714,42 @@ export async function boot(canvas, hud) {
   
   
   
+  const FALL_TURN = new THREE.Quaternion(); const FALL_AXIS = new THREE.Vector3(); const FALL_AT = new THREE.Vector3();
+  
+  function startFall(b, bh) {
+    b.fallWay = fallWay(b, player, bh * 0.9, (x, z) => clearRun(b, Math.atan2(-x, z), bh * 0.9, deckMove));
+    b.mesh.updateWorldMatrix(true, true);
+    const pts = [];
+    for (const [name, part] of Object.entries(b.rig.named)) {
+      const at = part.visible && bears(name) && part.geometry && part.geometry.attributes.position; if (!at) continue;
+      for (let i = 0; i < at.count; i += 1) { FALL_AT.fromBufferAttribute(at, i).applyMatrix4(part.matrixWorld); pts.push([FALL_AT.x - b.x, FALL_AT.z - b.z]); }
+    }
+    b.fallGirth = girth(pts, b.fallWay);
+    b.fallFrom = b.mesh.quaternion.clone();
+  }
+  const ARM_AT = new THREE.Vector3(); const ARM_TO = new THREE.Vector3(); const ARM_TURN = new THREE.Quaternion(); const ARM_IN = new THREE.Quaternion(); const ARM_PART = new THREE.Quaternion(); const NO_TURN = new THREE.Quaternion();
+  
+  function dropArm(b, arm, share) {
+    arm.updateWorldMatrix(true, true); arm.getWorldPosition(ARM_AT);
+    let end = arm; for (let c = arm; c; c = c.children.find((q) => q.isMesh)) end = c;   
+    if (!end.geometry) return;
+    if (!end.geometry.boundingSphere) end.geometry.computeBoundingSphere();
+    FALL_AT.copy(end.geometry.boundingSphere.center).applyMatrix4(end.matrixWorld).sub(ARM_AT);
+    const long = FALL_AT.length(); if (long < 0.02) return;
+    FALL_AT.multiplyScalar(1 / long);
+    const w = armRest(b.fallWay, [FALL_AT.x, FALL_AT.y, FALL_AT.z], ARM_AT.y, long);
+    ARM_PART.setFromUnitVectors(FALL_AT, ARM_TO.fromArray(w)); ARM_TURN.copy(NO_TURN).slerp(ARM_PART, share);   
+    arm.parent.getWorldQuaternion(ARM_IN);                       
+    arm.quaternion.premultiply(ARM_TURN.multiply(ARM_IN)).premultiply(ARM_IN.invert());
+  }
   function creatureDeath(b, bh, fallSide) {
     const voice = b.kind === 'chicken' ? chickVoice : porkVoice;
     voice(b, 'die', Math.hypot(player.x - b.x, player.z - b.z));
     b.alive = false;
     b.dying = 0;
-    if (decals) decals.put(b.x, b.z, bh * 1.5, 0.9);
     b.fallSide = fallSide;
+    startFall(b, bh);
+    if (decals) decals.put(b.x + b.fallWay.x * bh * 0.45, b.z + b.fallWay.z * bh * 0.45, bh * 1.5, 0.9, true);
     
     
     
@@ -4425,14 +4457,13 @@ export async function boot(canvas, hud) {
         player.yaw = steerYaw(player.yaw, aimHere.x - player.x, aimHere.z - player.z, false, dt);
       }
     }
-    const over = aimHere && aimHere.y ? Math.min(0.95, Math.atan2(aimHere.y - 1.3, Math.max(0.3, Math.hypot(aimHere.x - player.x, aimHere.z - player.z)))) : 0;
-    gunRaise += (over - gunRaise) * Math.min(1, dt * 8);
     const bearingTo = (b) => {
       const off = Math.atan2(-(b.x - player.x), b.z - player.z) - player.yaw;
       return Math.atan2(Math.sin(off), Math.cos(off));
     };
     const range = player.weapon.spec?.range ?? 18;
     if (player.dead || player.struggle || floor) target = null;
+    const killed = target && !target.alive && target.fallWay ? target : null;
     if (target && (!target.alive
       || releases(Math.hypot(target.x - player.x, target.z - player.z), bearingTo(target), range)
       || !clearShot(deck, player, target))) {
@@ -4457,7 +4488,19 @@ export async function boot(canvas, hud) {
       && !player.dead && !player.struggle && !player.scripted && !blowing(blow) && !(player.staggerT > 0));
     if (squaring) player.yaw = steerYaw(player.yaw, target.x - player.x, target.z - player.z, false, dt);
     
-    aimLatch = stepAimLatch(aimLatch, dt, !player.dead && !floor && (!!target || !!aimHere));
+    
+    fallen = watchFall(fallen, dt, { killed, target, free: !aimHere && !player.dead && !player.struggle && !floor && !player.scripted && !sprintNow,
+      seen: (b) => !releases(Math.hypot(b.x - player.x, b.z - player.z), bearingTo(b), range) });
+    aimLatch = stepAimLatch(aimLatch, dt, !player.dead && !floor && (!!target || !!aimHere || !!fallen));
+    
+    const aimed = target || fallen?.b;
+    let over = aimLatch.up ? gunRaise : 0;
+    if (aimHere) over = aimHere.y ? Math.min(0.95, Math.atan2(aimHere.y - 1.3, Math.max(0.3, Math.hypot(aimHere.x - player.x, aimHere.z - player.z)))) : 0;
+    else if (aimed) {
+      over = gunDip(Math.hypot(aimed.x - player.x, aimed.z - player.z),
+        aimed.alive ? (aimLowNow ? legAimHeight(aimed.kind) : centreMassHeight(aimed.kind)) * bodyHeightOf(aimed.kind) : 0.25);
+    }
+    gunRaise += (over - gunRaise) * Math.min(1, dt * 8);
     gunLatch = stepAimLatch(gunLatch, dt, !player.dead && !player.struggle && !floor && !kneeling && !hidden
       && gunWanted({ aimed: aimLatch.up, firing: fireHeld, sinceShot: Math.min(fireT, clickT) }));
 
@@ -4984,7 +5027,7 @@ export async function boot(canvas, hud) {
         if (!ownHit) meatSfx(b.x, b.z);
         
         
-        if (decals) decals.put(b.x, b.z, bh * 0.5, 0.15);
+        if (decals) decals.put(b.x, b.z, bh * SPATTER, 0.15);
         hitCount += 1;
         fireStats.hits += 1;
         
@@ -4999,7 +5042,7 @@ export async function boot(canvas, hud) {
         
         if (!st.alive) {
           maybeBleedOut(b, bh,
-            (hit.id === 'leg-l') ? -1 : ((hit.id === 'leg-r') ? 1 : (Math.random() < 0.5 ? -1 : 1)));
+            (hit.id === 'leg-l') ? -1 : 1);   
         }
         
         
@@ -5023,7 +5066,7 @@ export async function boot(canvas, hud) {
       if (fireT === 0) {
         const muzzle = [
           player.x - Math.sin(player.yaw) * 0.34,
-          lowNow ? 0.72 : 1.16 + 0.55 * Math.sin(gunRaise),
+          lowNow ? 0.72 : 1.16 + 0.55 * Math.sin(Math.max(0, gunRaise)),
           player.z + Math.cos(player.yaw) * 0.34,
         ];
         if (!shotEnd) {
@@ -5076,13 +5119,14 @@ export async function boot(canvas, hud) {
         }
         
         const out = shotEnd ? Math.max(0.34, Math.min(MUZZLE_OUT, Math.hypot(shotEnd[0] - player.x, shotEnd[2] - player.z) - 0.2)) : MUZZLE_OUT;
-        const tip = [player.x - Math.sin(player.yaw) * out, lowNow ? 0.72 : MUZZLE_UP, player.z + Math.cos(player.yaw) * out];
+        const fore = out * Math.cos(gunRaise);   
+        const tip = [player.x - Math.sin(player.yaw) * fore, MUZZLE_UP + out * Math.sin(gunRaise), player.z + Math.cos(player.yaw) * fore];
         if (tracers) { tracers.fire(tip, shotEnd); shotStats.bolts += 1; }
         
         if (swingers.length && shotEnd) swingStats.shot += shotPastSwingers(swingers, muzzle[0], muzzle[2], shotEnd[0], shotEnd[2]);
         
         
-        if (feelNow.shell) { casings.eject([muzzle[0], lowNow ? 0.72 : MUZZLE_UP, muzzle[2]], player.yaw); fireStats.shells += 1; }
+        if (feelNow.shell) { casings.eject([muzzle[0], MUZZLE_UP + 0.34 * Math.sin(gunRaise), muzzle[2]], player.yaw); fireStats.shells += 1; }
       }
     }
 
@@ -5257,22 +5301,15 @@ export async function boot(canvas, hud) {
         
         
         
-        b.mesh.rotation.x = -Math.PI / 2;
-        b.mesh.rotation.y = b.fallSide * fall * (Math.PI / 2);
         
         
+        let tip = fall * (Math.PI / 2);
         
-        
-        
-        
-        
-        
-        b.mesh.position.set(b.x, -fall * 0.10 * (b.deathDrop ?? 1), b.z);
         
         
         if (u < 1) {
           const tw = Math.exp(-u * 5) * Math.sin(u * 34) * 0.10;
-          b.mesh.rotation.y += tw;
+          tip += tw * (1 - u);
           
           
           
@@ -5285,13 +5322,21 @@ export async function boot(canvas, hud) {
           const wing = b.rig.named.wingL || b.rig.named.armL || b.rig.named.tentacleL;
           if (wing && wing.visible) wing.rotation[spasmAxis] = -dtw.wingSpasm;
         }
+        
+        if (limpShare(u) > 0) for (const [name, part] of Object.entries(b.rig.named)) {
+          const loose = limpShare(u) * Math.min(1, dt * 9); if (!slack(name) || !part.visible) continue;
+          if (/\d$/.test(name)) part.quaternion.slerp(NO_TURN, loose); else dropArm(b, part, loose);   
+        }
+        FALL_AXIS.fromArray(toppleAxis(b.fallWay));
+        b.mesh.quaternion.copy(FALL_TURN.setFromAxisAngle(FALL_AXIS, tip)).multiply(b.fallFrom);
+        b.mesh.position.set(b.x - b.fallWay.x * b.fallWay.slide * fall, Math.max(0, Math.sin(tip)) * b.fallGirth - fall * 0.03, b.z - b.fallWay.z * b.fallWay.slide * fall);
         if (b.shade) {
           
           b.shade.visible = true;
           const k = 1 + fall * 0.5;
           const base = (b.kind === 'horse' ? 1.15 : 0.62)
             * ({ porker: PORKER_HEIGHT_M, cow: COW_HEIGHT_M, horse: HORSE_HEIGHT_M }[b.kind] ?? CHICKEN_H);
-          b.shade.position.set(b.x, 0.02, b.z);
+          b.shade.position.set(b.x + b.fallWay.x * fall * base * 0.7, 0.02, b.z + b.fallWay.z * fall * base * 0.7);
           b.shade.scale.set(base * k, 1, base * k);
           b.shade.material.opacity = 0.44 * (1 - fall * 0.35);
         }
@@ -5526,7 +5571,7 @@ export async function boot(canvas, hud) {
       
       if (r.event === 'down') {
         b.deathDrop = loco ? loco.heightScale : 1;
-        creatureDeath(b, b.bleedBh ?? CHICKEN_H, b.fallSide ?? (Math.random() < 0.5 ? -1 : 1));
+        creatureDeath(b, b.bleedBh ?? CHICKEN_H, b.fallSide ?? 1);
         continue;
       }
       
@@ -6224,7 +6269,7 @@ export async function boot(canvas, hud) {
     const more = mustSee(meSeen(), mateSeen()).slice(1);
     const pair = more.length > (floor && floor.up === null ? 2 : 0);
     const mine = more.length ? [player, ...more] : player;
-    const sight = [].concat(sightOf(player, aimLatch.up, aimSpot), more);   
+    const sight = [].concat(sightOf(player, aimLatch.up, aimSpot), lyingAt(fallen?.b, bodyHeightOf), more);   
     fadeProps(props, place.eye, sight, dtCam, hideLocker ? hideLocker.mesh : null);
     const horse = isBoss ? birds.find((b) => b.kind === 'horse') : null;
     const charge = chargeInSight(horse, player) ? horse : null;   
@@ -6878,7 +6923,8 @@ export async function boot(canvas, hud) {
       liveNow = offBy.clip === 'boot' ? him.hold(dt, blowPhase(offBy, kickT), 'boot') : him.strike(dt, kickT, 'kick');
       player.holdPalms = liveNow.palms;   
     } else if (poseClip === 'struggle' && !(studio && studio.clip)) {
-      liveNow = him.hold(dt, struggleAt, player.holdLow ? 'boot' : 'off');
+      const has = player.latchedBy;
+      liveNow = him.hold(dt, struggleAt, player.holdLow ? 'boot' : 'off', 0, 1, has && has.anim ? flinchFrom(has.kind, player.holdLow ? 0 : 1, has.anim.t) : null);
       player.holdPalms = liveNow.palms;
       
       const it = player.latchedBy;
@@ -7032,6 +7078,10 @@ export async function boot(canvas, hud) {
         
         gun.translateX(-kick * shotKick() * (liveNow ? 0.35 : 1));
       }
+      if (liveNow && liveNow.aim > 0.5 && !toolShare(blow)) {   
+        const held = buttHeld(gun.position.x, stock, gun.rotation.y);
+        if (held > 0) { gun.rotation.y -= held * BUTT.climb; gun.translateX(buttHeld(gun.position.x, stock, gun.rotation.y)); }
+      }
       
       
       
@@ -7073,9 +7123,9 @@ export async function boot(canvas, hud) {
         
         
         FLASH_WORLD.set(
-          player.x - Math.sin(player.yaw) * MUZZLE_OUT,
-          aimLowNow ? 0.72 : MUZZLE_UP,
-          player.z + Math.cos(player.yaw) * MUZZLE_OUT,
+          player.x - Math.sin(player.yaw) * MUZZLE_OUT * Math.cos(gunRaise),
+          MUZZLE_UP + MUZZLE_OUT * Math.sin(gunRaise),
+          player.z + Math.cos(player.yaw) * MUZZLE_OUT * Math.cos(gunRaise),
         );
         for (const fm of FLASH_MATS) {
           if (!fm.uniforms.uFlash) continue;
@@ -7640,6 +7690,7 @@ export async function boot(canvas, hud) {
     stepLight(ctx, dt);   
 
     
+    if (decals) decals.step(dt);
     if (impacts) impacts.step(dt);
     if (ricochets) ricochets.step(dt);
     if (tracers) tracers.step(dt);
