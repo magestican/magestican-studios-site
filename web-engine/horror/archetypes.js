@@ -256,7 +256,8 @@ export const ARCHETYPES = Object.freeze({
     act: 3,
     title: 'THE DARK DECKS',
     palette: {
-      wall: 0x5c3a3c, floor: 0x2d282e, ceiling: 0x261c1e, trim: 0x8c2b2b,
+      
+      wall: 0x54262a, floor: 0x2d282e, ceiling: 0x261c1e, trim: 0x8c2b2b,
       light: 0xff2a3c, safeLight: 0xe8f0e0, fog: 0x050203,
     },
     lights: { kind: 'emergency', colour: 0xff2a3c, spacing: 6.5, flicker: 0.6, dead: 0.15 },

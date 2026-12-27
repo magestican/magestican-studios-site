@@ -191,7 +191,7 @@ export const HCOL = {
 
 export const PCOL = {
   torso: 0xb08a86, head: 0xbe9691, earL: 0xa87f7c, earR: 0xa87f7c,
-  snout: 0xc9a09a, armL: 0xb5908b, armR: 0xa17c78,
+  snout: 0xc9a09a, armL: 0xb5908b, armL1: 0xb5908b, armR: 0xa17c78, armR1: 0xa17c78,
   legL: 0x9c7874, legR: 0x9c7874, eyeL: 0x1a1416, eyeR: 0x1a1416,
 };
 

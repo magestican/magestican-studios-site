@@ -81,7 +81,8 @@ const LIT = {
   steelTable: (g, spec, flat, act) => workLamp(g, flat, act, pick(spec, 2) ? -0.5 : 0.5, spec.h || 0.9, -0.1),
   strawBale: (g, spec, flat, act) => workLamp(g, flat, act, 0.1, spec.h || 0.5, 0),
   fuelDrum: (g, spec, flat, act) => workLamp(g, flat, act, 0, spec.h || 0.9, 0),
-  sandbag: (g, spec, flat, act) => workLamp(g, flat, act, 0, 0.47, 0),
+  
+  sandbag: (g, spec, flat, act) => ({ ...workLamp(g, flat, act, 0, 0.47, 0), at: [0, 0.78, 0.75] }),
 };
 
 

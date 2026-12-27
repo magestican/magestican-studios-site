@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="0f989828-20261226T202421Z">
+<meta name="build" content="efc3dd1c-20261227T011856Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -414,8 +414,8 @@
   #herd { position: relative; height: min(13vh, 120px); height: min(13dvh, 120px); overflow: hidden; margin: 0 14px -5px; }
   #herd i { position: absolute; bottom: 0; height: 100%; transform: translateY(0); transition: transform .5s cubic-bezier(.2,1.4,.4,1); }
   #herd b { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; }
-  #herd .cow { left: 1%; aspect-ratio: 1.296; transition-delay: .15s; } #herd .cow b { background: url("assets/menu/cow.webp") center bottom / 100% auto no-repeat; animation: feh-breathe 3.1s ease-in-out infinite alternate, feh-duck 17s ease-in-out 6s infinite; }
-  #herd .hog { left: 50%; margin-left: -17%; aspect-ratio: 1.243; transition-delay: .4s; z-index: 1; } #herd .hog b { background: url("assets/menu/hog.webp") center bottom / 100% auto no-repeat; animation: feh-breathe 2.3s ease-in-out infinite alternate, feh-duck 23s ease-in-out 13s infinite; }
+  #herd .cow { left: 1%; aspect-ratio: 1.217; transition-delay: .15s; } #herd .cow b { background: url("assets/menu/cow.webp") center bottom / 100% auto no-repeat; animation: feh-breathe 3.1s ease-in-out infinite alternate, feh-duck 17s ease-in-out 6s infinite; }
+  #herd .hog { left: 50%; margin-left: -20%; aspect-ratio: 1.479; transition-delay: .4s; z-index: 1; } #herd .hog b { background: url("assets/menu/hog.webp") center bottom / 100% auto no-repeat; animation: feh-breathe 2.3s ease-in-out infinite alternate, feh-duck 23s ease-in-out 13s infinite; }
   #herd .hen { right: 2%; aspect-ratio: .95; transition-delay: .62s; } #herd .hen b { background: url("assets/menu/hen.webp") center bottom / 100% auto no-repeat; animation: feh-breathe 1.7s ease-in-out infinite alternate, feh-duck 11s ease-in-out 3s infinite; }
   #boot.waking #herd i { transform: translateY(104%); }
   @keyframes feh-breathe { from { scale: 1 1; } to { scale: 1 .965; } }
@@ -1823,6 +1823,8 @@
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/ps1/creatures/solid.mjs">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/frontRead.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/anim/cowHoldTrack.js">
+<link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/anim/hogHoldTrack.js">
+<link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/anim/hogStrideTrack.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/ps1/ps1Snap.mjs">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/prelightDeck.mjs">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/combat/hitZones.js">
@@ -1955,9 +1957,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=0f989828-20261226T202421Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=efc3dd1c-20261227T011856Z"></script>
 
-<script type="module" src="./src/main.js?v=0f989828-20261226T202421Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=0f989828-20261226T202421Z"></script>
+<script type="module" src="./src/main.js?v=efc3dd1c-20261227T011856Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=efc3dd1c-20261227T011856Z"></script>
 </body>
 </html>

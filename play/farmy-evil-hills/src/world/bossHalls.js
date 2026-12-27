@@ -47,15 +47,15 @@ const glow = (geo, hex) => {
 
 const HALLS = {
   stock({ h, W, H, z0, z1, at, free, light, glass }) {
-    const PITCH = 2.8; const first = Math.ceil((z0 + at) / PITCH); const TIMBER = 0xc9b08a; const DOOR = 0xb09468;
+    const PITCH = 2.8; const first = Math.ceil((z0 + at) / PITCH); const TIMBER = 0xe4d2b4; const DOOR = 0xd2ba92;
     for (const s of [-1, 1]) {
       
       for (let z = z0; z < z1 - 0.01; z += 0.8) {
         const w = Math.min(0.8, z1 - z);
-        for (const [y, t] of [[0.65, 1.3], [1.95, 1.3]]) plate(h.wood, s, W, 0.015, z + w / 2, y, w, t, 0xa08a64);
+        for (const [y, t] of [[0.65, 1.3], [1.95, 1.3]]) plate(h.wood, s, W, 0.015, z + w / 2, y, w, t, 0xc4b08c);
       }
       
-      for (let z = z0; z < z1 - 0.01; z += 0.8) { const w = Math.min(0.8, z1 - z); h.wood.put(boxGeo(0.62, 0.07, w, 0.6), s * (W - 0.31), 2.72, z + w / 2, { hex: 0x8f7a58 }); }
+      for (let z = z0; z < z1 - 0.01; z += 0.8) { const w = Math.min(0.8, z1 - z); h.wood.put(boxGeo(0.62, 0.07, w, 0.6), s * (W - 0.31), 2.72, z + w / 2, { hex: 0xb8a584 }); }
       bar(h.wood, [s * (W - 0.6), 2.8, z0], [s * (W - 0.6), 2.8, z1], 0.12, 0.2, TIMBER);
       for (let z = z0 + 0.6; z < z1 - 0.5; z += 1.02) {
         const n = Math.round((z + at) * 3) + s; if (rnd(n) < 0.34) continue;
@@ -75,7 +75,7 @@ const HALLS = {
         
         plate(h.flat, s, W, 0.03, z, kicked ? 1.14 : 1.72, wide, kicked ? 2.28 : 1.12, 0x0b0704);
         if (!kicked) {
-          for (let i = 0; i < 5; i += 1) plate(h.wood, s, W, 0.07, z - wide / 2 + (i + 0.5) * (wide / 5), 0.62, wide / 5 - 0.02, 1.1, i % 2 ? DOOR : 0xa08458);
+          for (let i = 0; i < 5; i += 1) plate(h.wood, s, W, 0.07, z - wide / 2 + (i + 0.5) * (wide / 5), 0.62, wide / 5 - 0.02, 1.1, i % 2 ? DOOR : 0xc0a67c);
           for (const y of [0.16, 1.14]) bar(h.wood, [X(0.1), y, z - wide / 2], [X(0.1), y, z + wide / 2], 0.06, 0.12, TIMBER);
           bar(h.wood, [X(0.1), 0.2, z - wide / 2 + 0.06], [X(0.1), 1.1, z + wide / 2 - 0.06], 0.05, 0.12, TIMBER);
           bar(h.wood, [X(0.11), 0.2, z + wide / 2 - 0.06], [X(0.11), 1.1, z - wide / 2 + 0.06], 0.05, 0.12, TIMBER);
@@ -180,11 +180,11 @@ const HALLS = {
   dark({ h, W, H, z0, z1, at, free, light, glass }) {
     
     const arc = (s, z, upTo, w = 0.17) => {
-      bar(h.steel, [s * (W - 0.1), 0, z], [s * (W - 0.1), 2.4, z], 0.2, w, 0xa07a70);
+      bar(h.steel, [s * (W - 0.1), 0, z], [s * (W - 0.1), 2.4, z], 0.2, w, 0xd6b2a8);
       let a = [s * (W - 0.12), 2.4, z];
       for (let i = 1; i <= upTo; i += 1) {
         const t = (i / 6) * HALF; const b = [s * (0.78 + (W - 0.9) * Math.cos(t)), 2.4 + (H - 2.46) * Math.sin(t), z];
-        bar(h.steel, a, b, 0.24 - i * 0.012, w, 0xa07a70); a = b;
+        bar(h.steel, a, b, 0.24 - i * 0.012, w, 0xd6b2a8); a = b;
       }
       return a;
     };
@@ -195,7 +195,7 @@ const HALLS = {
       for (const s of [-1, 1]) {
         const snapped = rnd(n, s + 4) < 0.3; const e = arc(s, z, snapped ? 3 : 6);
         if (snapped) {   
-          bar(h.steel, [e[0], e[1], z], [e[0] - s * 0.3, Math.max(2.8, e[1] - 0.75), z], 0.17, 0.13, 0xa07a70);
+          bar(h.steel, [e[0], e[1], z], [e[0] - s * 0.3, Math.max(2.8, e[1] - 0.75), z], 0.17, 0.13, 0xd6b2a8);
           h.flat.live('hang', [e[0], e[1], z + 0.1], n, () => { for (let i = 0; i < 3; i += 1) h.flat.box(0.022, 0.6 + i * 0.12, 0.022, e[0] - s * i * 0.07, e[1] - 0.32 - i * 0.06, z + 0.1 + i * 0.03, { hex: 0x141014 }); }, 0.16);
         }
       }
@@ -203,7 +203,7 @@ const HALLS = {
     }
     
     for (const s of [-1, 1]) {
-      for (const [y, x] of [[0.5, W - 0.05], [2.4, W - 0.08], [3.75, W - 0.5]]) bar(h.steel, [s * x, y, z0], [s * x, y, z1], 0.08, 0.1, 0x9a7f78);
+      for (const [y, x] of [[0.5, W - 0.05], [2.4, W - 0.08], [3.75, W - 0.5]]) bar(h.steel, [s * x, y, z0], [s * x, y, z1], 0.08, 0.1, 0xccb0a8);
       for (let j = Math.ceil((z0 + at) / 5.2); j * 5.2 < z1 + at; j += 1) {
         const z = j * 5.2 - at + (s > 0 ? 2.9 : 0.6); if (z - 1.1 < z0 || z + 1.1 > z1 || z + at < 1 || z + at > 60) continue;
         const n = j * 2 + (s > 0 ? 1 : 0); const open = n % 3 !== 1; const COLS = 9; const R = 0.62; const wide = 1.7; const X = s * (W - 0.02);
@@ -230,7 +230,7 @@ const HALLS = {
         
         for (let i = 1; i < COLS; i += 1) for (const up of [1, 2]) {
           const y = edge[i][up]; const o = up === 1 ? 1 : -1; const L = 0.16 + rnd(n * 7 + i, up) * 0.2;
-          h.steel.put(boxGeo(0.015, L, 0.17, 0.4), s * (W - 0.03 - L * 0.28), y + o * L * 0.36, edge[i][0], { rz: s * o * 0.62, rx: (rnd(i, n) - 0.5) * 0.7, hex: 0x8a6a66 });
+          h.steel.put(boxGeo(0.015, L, 0.17, 0.4), s * (W - 0.03 - L * 0.28), y + o * L * 0.36, edge[i][0], { rz: s * o * 0.62, rx: (rnd(i, n) - 0.5) * 0.7, hex: 0xb89690 });
         }
       }
       
@@ -238,7 +238,7 @@ const HALLS = {
         const n = Math.round((z + at) * 3) + s; if (rnd(n, 6) < 0.35) continue;
         const x = s * (1.35 + rnd(n) * 0.5); const L = 1.0 + rnd(n, 2) * 0.7;
         h.flat.live('hang', [x, H, z], n, () => { for (let i = 0; i < 4; i += 1) h.flat.box(0.026, L - i * 0.19, 0.026, x + (i - 1.5) * 0.05, H - (L - i * 0.19) / 2, z + (i % 2) * 0.05, { rz: (i - 1.5) * 0.05, hex: i === 2 ? 0x5a1512 : 0x120f12 }); }, 0.12);
-        if (n % 3 === 0) h.steel.put(boxGeo(0.7, 0.03, 0.9, 0.6), s * (W - 0.55), H - 0.5, z + 0.7, { rz: s * 0.75, hex: 0x7c5a58 });   
+        if (n % 3 === 0) h.steel.put(boxGeo(0.7, 0.03, 0.9, 0.6), s * (W - 0.55), H - 0.5, z + 0.7, { rz: s * 0.75, hex: 0xac8a86 });   
       }
     }
   },
@@ -268,17 +268,17 @@ const ENDS = {
   },
   dark(h, W, H, z) {
     for (const s of [-1, 1]) {   
-      for (let i = 0; i < 3; i += 1) h.steel.put(boxGeo(0.42, 1.1, 0.03, 0.6), s * (1.72 + i * 0.26), 0.55 + i * 0.95, z - 0.12, { rx: 0.16 - i * 0.1, rz: s * (0.12 - i * 0.14), hex: 0x7c5a58 });
-      bar(h.steel, [s * 1.6, 0, z - 0.1], [s * 2.3, 3.0, z - 0.1], 0.2, 0.14, 0xa07a70); bar(h.steel, [s * 2.4, 0, z - 0.1], [s * 1.75, H, z - 0.1], 0.18, 0.14, 0xa88a80);
+      for (let i = 0; i < 3; i += 1) h.steel.put(boxGeo(0.42, 1.1, 0.03, 0.6), s * (1.72 + i * 0.26), 0.55 + i * 0.95, z - 0.12, { rx: 0.16 - i * 0.1, rz: s * (0.12 - i * 0.14), hex: 0xac8a86 });
+      bar(h.steel, [s * 1.6, 0, z - 0.1], [s * 2.3, 3.0, z - 0.1], 0.2, 0.14, 0xd6b2a8); bar(h.steel, [s * 2.4, 0, z - 0.1], [s * 1.75, H, z - 0.1], 0.18, 0.14, 0xd6b8ae);
     }
-    bar(h.steel, [-W + 0.15, 3.2, z - 0.1], [W - 0.15, 3.75, z - 0.1], 0.2, 0.16, 0xa07a70);
+    bar(h.steel, [-W + 0.15, 3.2, z - 0.1], [W - 0.15, 3.75, z - 0.1], 0.2, 0.16, 0xd6b2a8);
   },
 };
 
 
 export const POSTS = {
   stock(q, H, k) {
-    const w = heap(k.mat.wood); const s = heap(k.mat.steel); const c = heap(k.mat.concrete); const e = q.r * 0.74; const hex = 0xd2ba94;
+    const w = heap(k.mat.wood); const s = heap(k.mat.steel); const c = heap(k.mat.concrete); const e = q.r * 0.74; const hex = 0xe8d6b8;
     c.box(e * 2.12, 0.34, e * 2.12, 0, 0.17, 0);
     for (let y = 0.34; y < H - 0.01; y += 0.426) w.put(boxGeo(e * 2, 0.426, e * 2, 0.8), 0, y + 0.213, 0, { hex });
     for (const y of [0.95, 2.75]) s.box(e * 2.08, 0.12, e * 2.08, 0, y, 0);
@@ -288,15 +288,15 @@ export const POSTS = {
     return [w, s, c];
   },
   processing(q, H, k) {
-    const s = heap(k.mat.steel); const p = heap(k.mat.stripes); const c = heap(k.mat.concrete); const e = q.r * 0.76; const hex = 0x9fabb0;
+    const s = heap(k.mat.steel); const p = heap(k.mat.stripes); const c = heap(k.mat.concrete); const e = q.r * 0.76; const hex = 0xc6d0d4;
     c.box(e * 2.1, 0.16, e * 2.1, 0, 0.08, 0);
     for (let y = 0.16; y < H - 0.01; y += 0.444) {
       const m = y < 1.0 ? p : s;
       
       for (const d of [-1, 1]) m.put(boxGeo(0.13, 0.444, e * 2, 0.8), d * (e - 0.065), y + 0.222, 0, { hex: m === s ? hex : null });
-      s.put(boxGeo(e * 2 - 0.26, 0.444, 0.08, 0.8), 0, y + 0.222, 0, { hex: 0x56636a });
+      s.put(boxGeo(e * 2 - 0.26, 0.444, 0.08, 0.8), 0, y + 0.222, 0, { hex: 0x8d9aa0 });
     }
-    for (const y of [1.0, 2.0, 3.0]) s.box(e * 2 - 0.26, 0.05, e * 1.8, 0, y, 0, { hex: 0x8a979c });
+    for (const y of [1.0, 2.0, 3.0]) s.box(e * 2 - 0.26, 0.05, e * 1.8, 0, y, 0, { hex: 0xaebabe });
     for (const d of [-1, 1]) bar(s, [d * (e - 0.14), 3.02, 0], [-d * (e - 0.14), 4.3, 0], 0.07, 0.3, 0x7a878c);
     s.box(e * 2.1, 0.12, e * 2.1, 0, H - 0.06, 0); for (const d of [-1, 1]) bar(s, [0, 3.7, d * e], [0, H - 0.1, d * (e + 0.7)], 0.1, 0.3, hex);
     return [s, p, c];
@@ -304,7 +304,7 @@ export const POSTS = {
   dark(q, H, k) {
     const c = heap(k.mat.concrete); const p = heap(k.mat.stripes); const r = heap(k.mat.rust); const R = q.r * 1.1;
     p.put(cylGeo(R + 0.01, R + 0.02, 0.44, 10, 1.1), 0, 0.22, 0);
-    const drum = (y, len, a, b, dx = 0) => c.put(cylGeo(b, a, len, 9, 1.1), dx, y + len / 2, 0, { hex: 0xa89a98 });
+    const drum = (y, len, a, b, dx = 0) => c.put(cylGeo(b, a, len, 9, 1.1), dx, y + len / 2, 0, { hex: 0xccc0bc });
     drum(0.44, 0.5, R, R * 0.98); drum(0.94, 0.4, R * 0.96, R * 0.8); drum(1.34, 0.26, R * 0.7, R * 0.42); drum(1.6, 0.9, R * 0.36, R * 0.3);
     drum(2.5, 0.3, R * 0.4, R * 0.74); for (let y = 2.8; y < H - 0.01; y += 0.45) drum(y, 0.45, y === 2.8 ? R * 0.86 : R * 0.97, R * 0.97);
     for (let i = 0; i < 9; i += 1) {   

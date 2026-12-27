@@ -73,7 +73,7 @@ export const LIVE_ACCENT = Object.freeze({
   checkers: '#8a4b2a',
   uprising: '#55703a',
   evilhills: '#6a2f2f',
-  moonlife: '#e8a15a',
+  moonlife: '#8fa4e6',
   kart: '#c2452d',
   farmyshoot: '#8a6a2a',
   gomoku: '#8A5A2B',

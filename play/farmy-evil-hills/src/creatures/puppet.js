@@ -4,7 +4,7 @@
 
 
 import {
-  COW, PORKER, chickenPose, locomotion,
+  COW, PORKER, chickenPose, locomotion, walkedIn,
 } from '../../../../web-engine/horror/creatureAnim.js';
 import { CROWD_WAIT_M, crowdPose, crowdWaitStep, overHim, overStep } from './crowd.js';
 
@@ -14,7 +14,7 @@ const JUMP_M = 1;
 
 
 export function puppetHears(anim, state) {
-  return state && state !== anim.state ? { ...anim, state, t: 0 } : anim;
+  return state && state !== anim.state ? { ...anim, state, t: 0, walked: walkedIn(anim) } : anim;
 }
 
 

@@ -37,7 +37,8 @@ export const FADE = Object.freeze({
   
   
   tall: 1.4,
-  nearTall: 2.2,
+  
+  nearTall: 3.2,
   rise: 1,
   
   
@@ -79,6 +80,18 @@ export const FADE = Object.freeze({
 
 
 
+const LET_GO = Object.freeze({ ...FADE, alpha: 0, back: 14, hold: 0.8 });
+export const CLEAR = Object.freeze({ ...LET_GO, hold: 0, held: LET_GO });
+
+export const rulesFor = (prop, alpha) => (alpha < 1 && prop.fade?.held) || prop.fade;
+
+
+
+
+
+
+
+
 
 
 
@@ -86,17 +99,18 @@ export function inTheWay(eye, him, prop, cfg = FADE, his = true) {
   const h = prop.h ?? 0; const base = prop.base ?? 0;
   const dx = him.x - eye.x; const dz = him.z - eye.z;
   const L2 = dx * dx + dz * dz;
+  const hold = cfg.hold ?? 0;
   const focus = prop.focus ?? (L2 < cfg.closeBy * cfg.closeBy ? cfg.focusClose : cfg.focus);
   for (const c of prop.circles) {
     const ex = c.x - eye.x; const ez = c.z - eye.z;
     if (Math.hypot(ex, ez) < c.r + cfg.near && h > eye.y - cfg.near && base < eye.y) return true;
     if (L2 < 1e-12) continue;
     const d = Math.hypot(ex, ez);
-    if (prop.near && d < c.r + prop.near && d * d < L2 && h > eye.y - cfg.rise) return true;
-    if (his && prop.beside && L2 < cfg.closeBy * cfg.closeBy && d < c.r + prop.beside && d * d < L2 && h > eye.y - cfg.under) return true;
+    if (prop.near && d < c.r + prop.near + hold && d * d < L2 && h > eye.y - cfg.rise) return true;
+    if (his && prop.beside && L2 < cfg.closeBy * cfg.closeBy && d < c.r + prop.beside + hold && d * d < L2 && h > eye.y - cfg.under) return true;
     const t = (ex * dx + ez * dz) / L2;
     if (t <= 0 || t >= 1) continue;
-    if (Math.hypot(ex - dx * t, ez - dz * t) >= c.r + cfg.pad) continue;
+    if (Math.hypot(ex - dx * t, ez - dz * t) >= c.r + cfg.pad + hold / 2) continue;
     for (const fy of focus) {
       const at = eye.y + (fy - eye.y) * t;
       if (h > at && base <= at) return true;

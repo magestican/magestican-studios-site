@@ -304,7 +304,8 @@ const BUILDERS = {
     const g = new THREE.Group();
     const run = foot - wall - 0.05;
     g.add(leaning(len, 0.05, 1.0, k.mat.wallC, [0.01, foot], [Math.sqrt(Math.max(0.2, 1.6 * 1.6 - run * run)), wall + 0.05]));
-    g.add(mesh(boxGeo(len * 0.5, 0.08, 0.4, 0.5), k.mat.concrete, 0.2, 0.04, 0.38));
+    
+    g.add(mesh(boxGeo(len * 0.5, 0.08, 0.4, 0.5), k.mat.floorAlt, 0.2, 0.04, 0.38));
     return g;
   },
   burstPipe(k, spec) {

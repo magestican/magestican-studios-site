@@ -30,8 +30,9 @@ export const FRONT = Object.freeze({
   }),
   porker: Object.freeze({
     reel: Object.freeze({ roll: 0.36, twist: 0.55, shift: 0.05, lift: -0.035, hop: 0, headRoll: 0.42, headYaw: 0.35, near: 0.45, far: 1.1 }),
-    walk: Object.freeze({ roll: 0.13, twist: 0.26, shift: 0.022, arm: 0.62, out: 0.16, headRoll: 0.10 }),
-    windup: Object.freeze({ up: Object.freeze([1.3, 1.1]), headDrop: 0.055, fore: -0.7, lift: 0.05, roll: 0.05, headRoll: 0, shake: 0.05, struck: 0.25 }),
+    walk: Object.freeze({ roll: 0.13, twist: 0.26, shift: 0.022, arm: 0, out: 0, headRoll: 0.10 }),
+    
+    windup: Object.freeze({ up: Object.freeze([0, 0]), headDrop: 0.055, fore: 0, lift: 0.05, roll: 0.05, headRoll: 0, shake: 0.05, struck: 0 }),
   }),
   cow: Object.freeze({
     reel: Object.freeze({ roll: 0.27, twist: 0.42, shift: 0.056, lift: -0.03, hop: 0, headRoll: 0.36, headYaw: 0.3, near: 0.35, far: 0.75 }),

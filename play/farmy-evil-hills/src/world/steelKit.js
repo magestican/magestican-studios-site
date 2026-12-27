@@ -13,7 +13,7 @@ import { LOCKER_DOOR } from '../../../../web-engine/horror/steelLook.js';
 import { HALL_H as ROOF } from '../constants.js';
 import { DARK, METAL, PAPER, group, pick } from './roomKit.js';
 
-const WORN = 0xffffff; const BODY = 0xb9b9b9; const SHADE = 0x6c6c6c; const RUST = 0x8f4f2c; const DEEP = 0x34302e;
+const WORN = 0xffffff; const BODY = 0xd6d6d6; const SHADE = 0xa2a2a2; const RUST = 0x8f4f2c; const DEEP = 0x34302e;
 const GRAIN = 0x7d7658; const GRAIN_LIT = 0x9a9270; const CLOTH = 0x5d6470;
 
 
@@ -65,7 +65,7 @@ export const STEEL_KIT = {
     const s = heap(k.mat.steel); const u = heap(k.mat.rust); const a = heap(flat); const t = 0.7;
     
     for (const e of [-1, 1]) {
-      s.box(2 * r - 0.04, hh, 0.02, 0, mid, e * (r - 0.03), { tile: t, hex: 0x808080 }); s.box(0.02, hh, 2 * r - 0.04, e * (r - 0.03), mid, 0, { tile: t, hex: 0x808080 });
+      s.box(2 * r - 0.04, hh, 0.02, 0, mid, e * (r - 0.03), { tile: t, hex: SHADE }); s.box(0.02, hh, 2 * r - 0.04, e * (r - 0.03), mid, 0, { tile: t, hex: SHADE });
       for (let i = -2; i <= 2; i += 1) {
         s.box(0.05, hh - 0.14, 0.03, i * 0.155, mid, e * (r - 0.012), { tile: t, hex: 0xe6e6e6 }); s.box(0.03, hh - 0.14, 0.05, e * (r - 0.012), mid, i * 0.155, { tile: t, hex: 0xe6e6e6 });
       }

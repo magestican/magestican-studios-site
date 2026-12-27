@@ -15,7 +15,7 @@
 
 import * as THREE from 'three';
 import { bossLevel, createBossFight, pillars, ARENA } from '../../../../web-engine/horror/boss.js';
-import { FADE } from '../../../../web-engine/horror/propFade.js';
+import { CLEAR, FADE } from '../../../../web-engine/horror/propFade.js';
 import { LIFT, OFF_RECT } from '../../../../web-engine/horror/lift.js';
 import { BAY_LAMP, CAR_CELL, CALL_PANEL, callPanelAt, SILL, sillSpan, carLight } from './liftCar.js';
 import { buildLevel, hallMouthAt, progressAt } from '../../../../web-engine/horror/level.js';
@@ -280,7 +280,7 @@ export function buildWorld(ctx, seed) {
       
       
       ctx.props.push({ mesh: g, shadow: sh, mat: shMat, x: p.x, z: p.z, r: Math.max(0.2, p.r || 0.3), h: p.h || 0.8,
-        near: (p.h || 0.8) >= FADE.tall ? FADE.nearTall : 0, beside: (p.h || 0.8) >= FADE.high ? FADE.besideHigh : FADE.beside, circles: p.solids });
+        fade: CLEAR, near: (p.h || 0.8) >= FADE.tall ? FADE.nearTall : 0, beside: (p.h || 0.8) >= FADE.high ? FADE.besideHigh : FADE.beside, circles: p.solids });
       
       if (ctx.deck.rooms.some((m) => p.x > m.x0 && p.x < m.x1 && p.z > m.z0 && p.z < m.z1)) ctx.props[ctx.props.length - 1].focus = FADE.focusClose;
     }
@@ -440,7 +440,7 @@ export function buildWorld(ctx, seed) {
       ctx.library = { x: lx, z: lz, screen: scr };
       
       ctx.deckGroup.userData.shelf = {
-        mesh: shelfGroup, h: 2.05, near: FADE.nearTall, beside: FADE.beside, circles: [-0.5, 0, 0.5].map((k) => ({ x: lx + k, z: lz, r: 0.3 })),
+        mesh: shelfGroup, fade: CLEAR, h: 2.05, near: FADE.nearTall, beside: FADE.beside, circles: [-0.5, 0, 0.5].map((k) => ({ x: lx + k, z: lz, r: 0.3 })),
       };
     }
 
@@ -461,7 +461,7 @@ export function buildWorld(ctx, seed) {
       
       
       ctx.deckGroup.userData.bench = {
-        mesh: benchGroup, h: 1.05, near: 0, beside: FADE.beside, focus: FADE.focusClose, circles: [-0.5, 0, 0.5].map((k) => ({ x: wx, z: wz + k, r: 0.36 })),
+        mesh: benchGroup, fade: CLEAR, h: 1.05, near: 0, beside: FADE.beside, focus: FADE.focusClose, circles: [-0.5, 0, 0.5].map((k) => ({ x: wx, z: wz + k, r: 0.36 })),
       };
     }
   }

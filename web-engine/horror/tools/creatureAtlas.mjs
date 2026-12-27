@@ -53,6 +53,7 @@ export const CREATURE_ATLAS_PARTS = Object.freeze({
 
 
 const P = 32;
+const FINE = 64;
 
 
 
@@ -69,40 +70,17 @@ function chickenParts(seed) {
   const b = palette('blood');
   const straw = palette('straw');
 
-  const torso = createSheet(P, P, f.by.base);
-  gradient(torso, f, { axis: 'y', from: 4, to: 1, dither: true });
   
   
   
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  noise(torso, [f.by.shadow, f.by.base, f.by.lit], { seed, freq: 1.1, octaves: 1, spread: 0.8 });
-  for (let row = 0; row < P; row += 6) {
-    dither(torso, f.by.deep, f.by.hi, 0.5, [0, row, P, 2]);
-    dither(torso, f.by.lit, f.by.base, 0.4, [0, row + 3, P, 2]);
-  }
-  speckle(torso, f.by.dark, { seed: seed + 1, density: 0.05 });
-  grime(torso, { seed: seed + 2, strength: 0.22, freq: 1 / 9 });
+  const tones = [f.by.shadow, f.by.base, f.by.base, f.by.lit];
+  const torso = createSheet(FINE * 2, FINE, f.by.base);
+  plumage(torso, { seed, tones, rim: f.by.deep, shaft: f.by.hi, wide: 8, row: 7 });
+  dirt(torso, seed + 2, 0.3, 1 / 22);
 
-  const wing = createSheet(P, P, f.by.shadow);
-  stripes(wing, [[f.by.deep, 2], [f.by.shadow, 2], [f.by.base, 2], [f.by.lit, 1]], { axis: 'x' });
-  noise(wing, [f.by.dark, f.by.shadow, f.by.base], { seed: seed + 3, freq: 0.6 });
-  
-  
-  
-  
-  speckle(wing, f.by.hi, { seed: seed + 12, density: 0.22, over: [f.by.base, f.by.lit] });
-  grime(wing, { seed: seed + 4, strength: 0.3 });
+  const wing = createSheet(FINE, FINE, f.by.shadow);
+  plumage(wing, { seed: seed + 3, tones: [f.by.deep, f.by.shadow, f.by.shadow, f.by.base], rim: f.by.dark, shaft: f.by.lit, wide: 9, row: 13 });
+  dirt(wing, seed + 4, 0.3, 1 / 18);
 
   const neck = createSheet(P, P, s.by.base);
   gradient(neck, s, { axis: 'y', from: 4, to: 2, dither: true });
@@ -119,9 +97,8 @@ function chickenParts(seed) {
   stripes(leg, [[straw.by.deep, 1], [straw.by.shadow, 2], [straw.by.base, 1]], { axis: 'y' });
   scratches(leg, straw.by.dark, { seed: seed + 9, count: 10, minLen: 3, maxLen: 7 });
 
-  const tail = createSheet(P, P, f.by.deep);
-  stripes(tail, [[f.by.dark, 2], [f.by.deep, 2], [f.by.shadow, 1]], { axis: 'x' });
-  noise(tail, [f.by.dark, f.by.deep], { seed: seed + 10, freq: 0.5 });
+  const tail = createSheet(FINE, FINE, f.by.deep);
+  plumage(tail, { seed: seed + 10, tones: [f.by.dark, f.by.deep, f.by.deep, f.by.shadow], rim: f.by.dark, shaft: f.by.base, wide: 9, row: 18 });
 
   const comb = createSheet(P, P, b.by.base);
   gradient(comb, b, { axis: 'y', from: 4, to: 1, dither: true });
@@ -176,7 +153,9 @@ function porkerParts(seed) {
   });
 
   const leg = createSheet(P, P, h.by.shadow);
-  coat(leg, seed + 13, (up) => (up > 0.5 ? [h.by.shadow, h.by.base, h.by.base] : [h.by.dark, h.by.shadow, h.by.base]));   
+  
+  
+  coat(leg, seed + 13, (up) => (up > 0.42 ? [h.by.shadow, h.by.base, h.by.base] : up > 0.2 ? [h.by.shadow, h.by.shadow, h.by.base] : [h.by.dark, h.by.dark, h.by.shadow]), MUD);
   speckle(leg, h.by.deep, { seed: seed + 9, density: 0.04 });
   grime(leg, { seed: seed + 10, strength: 0.5, freq: 1 / 6 });
 
@@ -354,9 +333,10 @@ function horseParts(seed) {
 
 
 const LEG = Object.freeze({ round: 0.13, up: 0.34 });
-function coat(sheet, seed, tones) {
+const MUD = Object.freeze({ round: 0.22, up: 0.09 });
+function coat(sheet, seed, tones, grain = LEG) {
   const W = sheet.width; const H = sheet.height;
-  const n = (x, y) => valueNoise(x * LEG.round, y * LEG.up, seed) * 0.75 + valueNoise(x * LEG.round * 2.3, y * LEG.up * 2.3, seed + 31) * 0.25;
+  const n = (x, y) => valueNoise(x * grain.round, y * grain.up, seed) * 0.75 + valueNoise(x * grain.round * 2.3, y * grain.up * 2.3, seed + 31) * 0.25;
   for (let y = 0; y < H; y += 1) {
     for (let x = 0; x < W; x += 1) {
       const turn = x / W;   
@@ -415,6 +395,75 @@ function valueAt(x, y, seed, freq) {
   return valueNoise(x * freq, y * freq, seed);
 }
 
+
+function plumage(sheet, { seed, tones, rim, shaft, wide, row }) {
+  const W = sheet.width; const H = sheet.height; const n = Math.round(W / wide); const w = W / n; const long = row * 2.1;
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const t = H - 1 - y; let c = tones[0];
+      for (let r = Math.floor(t / row) - 2; r * row <= t; r += 1) {
+        const at = x / w - (r & 1) * 0.5; const k = Math.floor(at); const off = (at - k - 0.5) * 2;   
+        const id = valueNoise((((k % n) + n) % n) * 7.31 + 0.5, (r + 3) * 5.17 + 0.5, seed);
+        const end = long * (1 - 0.42 * off * off) * (0.92 + 0.16 * id);
+        const d = t - r * row; if (d >= end) continue;   
+        c = end - d <= 1.2 ? rim : Math.abs(off) * w < 1 && d > row && end - d > 3 ? shaft
+          : tones[Math.max(0, Math.min(tones.length - 1, Math.floor(((id - 0.2) / 0.6) * tones.length)))];
+        break;
+      }
+      set(sheet, x, y, to15(c));
+    }
+  }
+  return sheet;
+}
+
+
+function dirt(sheet, seed, strength, freq) {
+  const W = sheet.width; const n = (x, y) => valueAt(x, y, seed, freq) * 0.7 + valueAt(x, y, seed + 31, freq * 2.3) * 0.3;
+  for (let y = 0; y < sheet.height; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const turn = Math.max(0, (x / W - 0.6) / 0.4); const k = 1 - strength * (n(x, y) * (1 - turn) + n(x - W, y) * turn); const i = (y * W + x) * 4;
+      set(sheet, x, y, [0, 1, 2].map((c) => Math.round(sheet.data[i + c] * k)));
+    }
+  }
+}
+
+
+function twice(sheet) {
+  const W = sheet.width; const H = sheet.height; const out = createSheet(W * 2, H * 2);
+  const at = (x, y) => { const i = (Math.max(0, Math.min(H - 1, y)) * W + ((x + W) % W)) * 4; return [sheet.data[i], sheet.data[i + 1], sheet.data[i + 2]]; };
+  const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const e = at(x, y); const u = at(x, y - 1); const d = at(x, y + 1); const l = at(x - 1, y); const r = at(x + 1, y);
+      const slope = !same(u, d) && !same(l, r);
+      set(out, x * 2, y * 2, slope && same(l, u) ? l : e); set(out, x * 2 + 1, y * 2, slope && same(u, r) ? r : e);
+      set(out, x * 2, y * 2 + 1, slope && same(l, d) ? l : e); set(out, x * 2 + 1, y * 2 + 1, slope && same(d, r) ? r : e);
+    }
+  }
+  return out;
+}
+
+
+const HAIR = Object.freeze({ torso: 0.34, barrel: 0.34, arm: 0.26, leg: 0.3, neck: 0.26, head: 0.26, ear: 0.26, tail: 0.4 });
+const BARE = 0.08;
+
+
+function finer(sheet, name, seed) {
+  let s = twice(sheet);
+  if (name === 'torso' || name === 'barrel') {
+    const big = twice(s); s = createSheet(FINE * 2, FINE);
+    for (let y = 0; y < FINE; y += 1) for (let x = 0; x < FINE * 2; x += 1) { const i = (y * 2 * FINE * 2 + x) * 4; set(s, x, y, [big.data[i], big.data[i + 1], big.data[i + 2]]); }
+  }
+  const much = HAIR[name] ?? BARE; const W = s.width;
+  for (let y = 0; y < s.height; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const n = valueNoise(x * 0.8, y * 0.22, seed + 61); const i = (y * W + x) * 4; const k = 1 + much * (n - 0.5);
+      set(s, x, y, [0, 1, 2].map((c) => Math.max(0, Math.min(255, Math.round(s.data[i + c] * k)))));
+    }
+  }
+  return s;
+}
+
 const PAINTERS = {
   chicken: chickenParts, porker: porkerParts, cow: cowParts, horse: horseParts,
 };
@@ -426,11 +475,11 @@ const PAINTERS = {
 
 
 
-
-export function paintCreatureAtlas(species, { seed = 11, size = 128 } = {}) {
+export function paintCreatureAtlas(species, { seed = 11, size = 256 } = {}) {
   const paint = PAINTERS[species];
   if (!paint) throw new Error(`paintCreatureAtlas: no painter for "${species}" (have ${CREATURE_SPECIES.join(', ')})`);
   const parts = paint(seed);
+  for (const [n, sheet] of Object.entries(parts)) if (sheet.width === P && n !== 'eye') parts[n] = finer(sheet, n, seed);
   
   
   

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "0f989828-20261226T202421Z",
+ "buildId": "efc3dd1c-20261227T011856Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -103,7 +103,7 @@
    "ageNote": "Frequent and intense horror themes: body horror, dread, jump scares and sustained tension. This is the game the pack is rated for.",
    "order": 2,
    "addedAt": "2026-08-31",
-   "bytes": 15459432
+   "bytes": 15465788
   },
   {
    "id": "farmykart",
@@ -390,7 +390,7 @@
    "ageNote": null,
    "order": 11,
    "addedAt": "2026-10-15",
-   "bytes": 5000214
+   "bytes": 5000245
   },
   {
    "id": "truco",
@@ -620,15 +620,15 @@
    "id": "farmy-moon-life",
    "statsId": "farmy-moon-life",
    "title": "Moon Life",
-   "tagline": "Grow an orchard on a tiny moon and buy land from a cat in a hat.",
-   "description": "A cozy farming game on a tiny moon: grow an orchard, make jam, buy land from a cat in a hat, and let a friend visit your moon.",
+   "tagline": "Walk right round a tiny moon while the kettle heats.",
+   "description": "The kettle would like you to go for a walk first. It only gets hot while you walk right round this very small moon. Bring home three things that glint, brew one cup, and pour it into the ground to see what grows.",
    "dir": "play/farmy-moon-life",
    "path": "play/farmy-moon-life/index.html",
    "query": "",
    "webUrl": "https://magesticanstudios.com/farmy-moon-life.html",
    "orientation": "landscape",
-   "players": "1-2",
-   "online": true,
+   "players": "1",
+   "online": false,
    "offline": true,
    "cover": "assets/covers/farmy-moon-life-16x9.webp",
    "focus": [
@@ -637,16 +637,18 @@
    ],
    "shots": [
     "assets/shots/farmy-moon-life/0.webp",
-    "assets/shots/farmy-moon-life/1.webp"
+    "assets/shots/farmy-moon-life/1.webp",
+    "assets/shots/farmy-moon-life/2.webp",
+    "assets/shots/farmy-moon-life/3.webp"
    ],
-   "accent": "#e8a15a",
+   "accent": "#8fa4e6",
    "glyph": "farmy-moon-life",
    "pack": "family",
    "age": 4,
    "ageNote": null,
    "order": 21,
    "addedAt": "2026-09-14",
-   "bytes": 781646
+   "bytes": 9507699
   },
   {
    "id": "silk-and-seam",
@@ -1258,7 +1260,7 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-12-25",
-   "bytes": 17285605
+   "bytes": 17287567
   },
   {
    "id": "mages-story",
@@ -1324,7 +1326,7 @@
    "ageNote": null,
    "order": 42,
    "addedAt": "2026-12-26",
-   "bytes": 5620124
+   "bytes": 5620281
   },
   {
    "id": "farmy-five",

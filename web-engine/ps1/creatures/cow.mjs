@@ -33,7 +33,7 @@
 
 
 import { mergeMeshes, jointBall } from '../ps1Mesh.mjs';
-import { solid, ringX, ringY } from './solid.mjs';
+import { solid, folded, ringX, ringY } from './solid.mjs';
 
 const TAU = Math.PI * 2;
 
@@ -78,12 +78,13 @@ function torso(n = 7) {
   const h = hi - lo;
   const rings = [
     
+    [-0.06, 0.080, 0.100, 0.012],   
     [0.00, 0.130, 0.150, 0.010],
     [0.26, 0.160, 0.190, -0.030],   
     [0.55, 0.150, 0.180, -0.078],
     [0.80, 0.125, 0.150, -0.108],
     [1.00, 0.095, 0.115, -0.122],   
-  ].map(([t, rx, ry, cx]) => ring(lo + h * t, rx, ry, n, { cx }));
+  ].map(([t, rx, ry, cx]) => ring(lo + h * t, rx, ry, n, { cx })).map((r, i) => (i ? r : folded(r, lo)));
   return solid(rings, { capFirst: true, capLast: true });
 }
 
@@ -248,12 +249,17 @@ export function tentacleJoints(side) {
 
 
 
-function leg(side, n = 5) {
+
+
+function leg(side, n = 6) {
   const { lo, hi } = ZONES.legs;
   const y = side * 0.098;
   const rings = [
-    ring(hi, 0.086, 0.092, n, { cx: -0.010, cy: y }),
-    ring(hi - 0.110, 0.066, 0.068, n, { cx: 0.030, cy: y }),   
+    folded(ring(hi + 0.100, 0.024, 0.020, n, { cx: -0.030, cy: side * 0.052 }), hi), 
+    folded(ring(hi + 0.060, 0.070, 0.054, n, { cx: -0.022, cy: side * 0.070 }), hi),
+    ring(hi, 0.096, 0.078, n, { cx: -0.006, cy: side * 0.088 }),                     
+    ring(hi - 0.064, 0.086, 0.074, n, { cx: 0.016, cy: y }),
+    ring(hi - 0.130, 0.056, 0.058, n, { cx: 0.022, cy: y }),   
     ring(hi - 0.210, 0.040, 0.042, n, { cx: -0.038, cy: y }),  
     ring(lo + 0.075, 0.028, 0.030, n, { cx: 0.006, cy: y }),   
     ring(lo + 0.014, 0.030, 0.034, n, { cx: 0.020, cy: y }),

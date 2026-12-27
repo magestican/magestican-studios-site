@@ -16,7 +16,7 @@ import { cylGeo, heap } from './geo.js';
 const HALF = Math.PI / 2;
 export const DARK = 0x23282a; export const METAL = 0xa7ada9; export const PAPER = 0xd9cfb0; const ENAMEL = 0xc4c6b8;
 
-const OFFICE = 0x8398a2; const OFFICE_FRONT = 0x9db1ba;
+const OFFICE = 0xb0c0c6; const OFFICE_FRONT = 0xc8d6da;
 
 export const pick = (spec, n) => (Math.abs(Math.round((spec.x || 0) * 31) + Math.round((spec.z || 0) * 17)) % n);
 export const group = (...heaps) => { const g = new THREE.Group(); for (const h of heaps) g.add(h.mesh()); return g; };
@@ -169,7 +169,7 @@ export const ROOM_KIT = {
     }
     steel.box(w - 0.06, 0.03, d - 0.06, 0, 0.14, 0);
     
-    meat.put(stand(0.12, 0.3, 0.16, 0.82), 0, h - 0.06, 0, { hex: 0xb06a5c }); meat.put(stand(0.05, 0.14, 0.14, 0.9, 7), 0.14, h + 0.0, 0.06, { rz: -0.3, hex: 0xc4877a }); meat.put(stand(0.06, 0.13, 0.12, 0.9, 7), -0.13, h - 0.01, -0.05, { rz: 0.35, hex: 0x94483d });
+    meat.put(stand(0.12, 0.3, 0.16, 0.82), 0, h - 0.06, 0, { hex: 0xd08a7a }); meat.put(stand(0.05, 0.14, 0.14, 0.9, 7), 0.14, h + 0.0, 0.06, { rz: -0.3, hex: 0xe0a698 }); meat.put(stand(0.06, 0.13, 0.12, 0.9, 7), -0.13, h - 0.01, -0.05, { rz: 0.35, hex: 0xb8685a });
 for (let i = 0; i < 4; i += 1) {   
       const x = -0.2 + i * 0.085; const top = 0.19 - Math.abs(i - 1.4) * 0.03;
       a.box(0.024, top, 0.03, x, h + 0.02 + top / 2, -0.1, { rx: -0.12, hex: 0xd8cdb0 }); a.box(0.024, 0.09, 0.028, x, h + 0.035 + top, -0.075, { rx: 0.85, hex: 0xe2d8bd });
@@ -189,17 +189,26 @@ for (let i = 0; i < 4; i += 1) {
   },
 
   
+
+
+
   sandbag(k) {
-    
-    const cloth = heap(k.mat.hessian); const bag = (x, y, z, len, hex) => {
-      const e = len * 0.24; cloth.put(roll(len - 2 * e, 0.1, 0.1, 0.88, 1.35, 8), x, y, z, { hex });
-      for (const s of [-1, 1]) cloth.put(roll(e, s < 0 ? 0.055 : 0.1, s < 0 ? 0.1 : 0.055, 0.88, 1.35, 8), x + s * (len - e) / 2, y, z, { hex });
+    const cloth = heap(k.mat.hessian); const dirt = new THREE.Color();
+    const bag = (x, y, z, len, hex) => {
+      const e = len * 0.17; dirt.set(hex);
+      const piece = (l, a, b, at) => {
+        const q = roll(l, a, b, 0.67, 1.35, 6); const p = q.attributes.position; const c = q.attributes.aColor;
+        for (let i = 0; i < p.count; i += 1) { const lit = 0.16 + 0.84 * Math.min(1, Math.max(0, p.getY(i) / 0.05 + 0.45)); c.setXYZ(i, dirt.r * lit, dirt.g * lit, dirt.b * lit); }
+        cloth.put(q, at, y, z);
+      };
+      piece(len - 2 * e, 0.1, 0.1, x); piece(e, 0.06, 0.1, x - (len - e) / 2); piece(e, 0.1, 0.06, x + (len - e) / 2);
     };
     for (const z of [-0.125, 0.125]) {
-      bag(-0.18, 0.083, z, 0.35, 0x7a7894); bag(0.18, 0.083, z, 0.35, 0x6b6984); bag(0, 0.235, z, 0.36, 0x73718d);
-      bag(-0.27, 0.235, z, 0.19, 0x64627c); bag(0.27, 0.235, z, 0.19, 0x7a7894);
+      bag(-0.18, 0.062, z, 0.36, 0x9c968c); bag(0.18, 0.062, z, 0.36, 0x857f77);
+      bag(0, 0.178, z, 0.36, 0xa8a196); bag(-0.27, 0.178, z, 0.18, 0x7d7770); bag(0.27, 0.178, z, 0.18, 0x938d84);
+      bag(-0.17, 0.294, z * 0.9, 0.35, 0x8b857c); bag(0.18, 0.294, z * 0.9, 0.35, 0xa39c92);
     }
-    bag(-0.17, 0.385, 0, 0.34, 0x73718d); bag(0.17, 0.385, 0.02, 0.34, 0x807e9a);
+    bag(-0.16, 0.41, 0, 0.34, 0xa8a196); bag(0.18, 0.41, 0.02, 0.33, 0x968f86);
     return group(cloth);
   },
 

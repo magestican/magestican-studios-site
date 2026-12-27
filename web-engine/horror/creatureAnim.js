@@ -48,6 +48,8 @@
 import { BESTIARY, DRAG_SPEED } from './dismemberment.js';
 import { REEL, frontRead, kickReel } from './frontRead.js';
 import { COW_HOLD } from './anim/cowHoldTrack.js';
+import { PORKER_HOLD } from './anim/hogHoldTrack.js';
+import { PORKER_LUNGE, PORKER_WALK } from './anim/hogStrideTrack.js';
 
 export const HEIGHT_M = Object.freeze({
   chicken: BESTIARY.chicken.height,   
@@ -104,6 +106,7 @@ export function emptyChickenAnim(seed = 0) {
     reelT: 0,            
     reelSide: 0,         
     reelAmt: 0,
+    walked: 0,           
     react: null,         
   };
 }
@@ -383,7 +386,7 @@ export function stepChicken(a, dt, dist, opt = {}) {
       
       
       if (opt.giveUp) { n.state = 'dormant'; n.t = 0; event = 'giveup'; }
-      else if (dist <= R.lunge) { n.state = 'windup'; n.t = 0; event = 'windup'; }
+      else if (dist <= R.lunge) { n.state = 'windup'; n.walked = walkedIn(a); n.t = 0; event = 'windup'; }
       break;
 
     case 'windup':
@@ -415,7 +418,7 @@ export function stepChicken(a, dt, dist, opt = {}) {
       
       if (n.t >= T.recover) {
         if (opt.giveUp) { n.state = 'dormant'; n.t = 0; event = 'giveup'; }
-        else { n.state = dist <= R.lunge ? 'windup' : 'stalk'; n.t = 0; }
+        else { n.state = dist <= R.lunge ? 'windup' : 'stalk'; n.walked = 0; n.t = 0; }
       }
       break;
 
@@ -484,15 +487,42 @@ const TAU = Math.PI * 2;
 export const HOLD_EASE = 0.25;
 
 
-export function holdFrame(clip, t) {
+function rowAt(clip, at, loop) {
   const n = clip.rows.length;
-  const at = ((t * clip.fps) % n + n) % n;
-  const i = Math.floor(at);
-  const from = clip.rows[i]; const to = clip.rows[(i + 1) % n];
-  const u = Math.min(1, Math.max(0, t / HOLD_EASE));
-  const out = { k: u * u * (3 - 2 * u) };
-  clip.fields.forEach((f, j) => { out[f] = from[j] + (to[j] - from[j]) * (at - i); });
-  return out;
+  const x = loop ? ((at % n) + n) % n : Math.min(n - 1, Math.max(0, at));
+  const i = Math.floor(x); const from = clip.rows[i]; const to = clip.rows[loop ? (i + 1) % n : Math.min(n - 1, i + 1)];
+  return from.map((v, j) => v + (to[j] - v) * (x - i));
+}
+const smooth = (x) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u); };
+
+
+
+
+const WALK_IN = 0.25;     
+const WALK_OUT = 0.2;     
+
+export const walkedIn = (a) => (a.state === 'stalk' ? smooth(a.t / WALK_IN) : 0);
+
+
+function strideArms(a, T, { walk, lunge }, keep) {
+  const s = a.state; const M = lunge.marks; const u = (d) => Math.min(1, a.t / d);
+  const step = (w) => rowAt(walk, a.gait * walk.rows.length, true).map((v) => v * w);
+  const hit = (sec) => rowAt(lunge, sec * lunge.fps, false);
+  let row = null;
+  if (s === 'stalk') row = step(walkedIn(a));
+  else if (s === 'windup') {
+    const w = step((a.walked || 0) * (1 - smooth(a.t / WALK_OUT)));
+    row = hit(M.windup * u(T.windup)).map((v, j) => v + w[j]);
+  } else if (s === 'strike') row = hit(M.windup + (M.strike - M.windup) * u(T.strike));
+  else if (s === 'recover') row = hit(M.strike + (M.end - M.strike) * u(T.recover));
+  else if (s === 'latched') row = hit(M.strike);      
+  return row && Object.fromEntries(walk.fields.map((f, j) => [f, row[j] * keep]));
+}
+
+
+export function holdFrame(clip, t) {
+  const row = rowAt(clip, t * clip.fps, true);
+  return { k: smooth(t / HOLD_EASE), ...Object.fromEntries(clip.fields.map((f, j) => [f, row[j]])) };
 }
 
 
@@ -671,6 +701,12 @@ export function chickenPose(a, opt = {}) {
   }
 
   
+  const front = frontRead(a, species, T, B.hand, !!(opt.severed && (opt.severed.legL || opt.severed.legR)));
+  
+  const arms = (B.stride && strideArms(a, T, B.stride, 1 - REEL.takes * front.over)) || false;
+  if (arms) wingFlap = 0;
+
+  
   
   
   
@@ -810,8 +846,8 @@ export function chickenPose(a, opt = {}) {
 
   return {
     swing,
-    
-    front: frontRead(a, species, T, B.hand, legsLost > 0),
+    front,
+    arms,
     torsoPitch: (hold ? hold.lean : B.base) + torsoPitch * B.pitch,
     bodyLift: hold ? hold.lift : bodyLift * B.lift,
     bodyRoll: bodyRoll * B.pitch,
@@ -885,10 +921,9 @@ export const PORKER = Object.freeze({
   
   
   
+  
   pose: { pitch: 0.42, lift: 0.55, base: 0.52, shove: SHOVE_M.porker / HEIGHT_M.porker,
-    
-    
-    hold: Object.freeze({ lean: 0.05, head: -0.35, reach: 0.02, lift: 0.02, arms: 0.6, right: 0.35, squeeze: 0.15 }) },
+    hold: Object.freeze({ clip: PORKER_HOLD }), stride: Object.freeze({ walk: PORKER_WALK, lunge: PORKER_LUNGE }) },
   
   
   

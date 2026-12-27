@@ -73,7 +73,9 @@ export const CREATURE_UV_MAP = Object.freeze({
   porker: Object.freeze({
     torso: 'torso',
     armL: 'arm',
+    armL1: 'arm',
     armR: 'arm',
+    armR1: 'arm',
     head: 'head',
     earL: 'ear',
     earR: 'ear',

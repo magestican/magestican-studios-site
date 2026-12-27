@@ -18,7 +18,7 @@
 
 
 import * as THREE from 'three';
-import { FADE, hidesAny, leftOf, stepAlpha } from '../../../../web-engine/horror/propFade.js';
+import { FADE, hidesAny, leftOf, rulesFor, stepAlpha } from '../../../../web-engine/horror/propFade.js';
 
 
 
@@ -98,7 +98,8 @@ export function fadeProps(props, eye, him, dt, skip = null) {
   for (const p of props) {
     if (!p.circles) continue;
     const was = p.alpha ?? 1;
-    const a = stepAlpha(was, p.mesh !== skip && hidesAny(eye, seen, p, p.fade), dt, p.fade, leftOf(eye, p, p.fade));
+    const by = rulesFor(p, was);
+    const a = stepAlpha(was, p.mesh !== skip && hidesAny(eye, seen, p, by), dt, by, leftOf(eye, p, by));
     if (a === was) continue;
     p.alpha = a;
     for (const q of partsOf(p)) wear(q, a);
@@ -150,7 +151,8 @@ export function createLensFade() {
         for (const p of props) {
           if (!p?.circles || !p.mesh) continue;
           looked.push(p);
-          const a = stepAlpha(alphas.get(p) ?? 1, p.mesh !== skip && hidesAny(eye, seen, p, p.fade), dt, p.fade, leftOf(eye, p, p.fade));
+          const was = alphas.get(p) ?? 1; const by = rulesFor(p, was);
+          const a = stepAlpha(was, p.mesh !== skip && hidesAny(eye, seen, p, by), dt, by, leftOf(eye, p, by));
           if (a < 1) next.set(p, a);
         }
       }

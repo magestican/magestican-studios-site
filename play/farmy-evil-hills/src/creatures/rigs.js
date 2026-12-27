@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { CHICKEN_NECK_TOP_T } from '../../../../web-engine/ps1/creatures/chicken.mjs';
 import { tentacleJoints } from '../../../../web-engine/ps1/creatures/cow.mjs';
+import { porkerArmJoints } from '../../../../web-engine/ps1/creatures/porker.mjs';
 import { HIND_X } from '../../../../web-engine/ps1/creatures/horse.mjs';
 
 
@@ -82,18 +83,16 @@ export const HEAD_PIVOT = [0.02, 0, CZ.head.lo];
 export const PZ = { legs: { lo: 0.0, hi: 0.44 }, torso: { lo: 0.40, hi: 0.80 }, arms: { lo: 0.52, hi: 0.80 }, head: { lo: 0.80, hi: 1.0 } };
 
 export const PORKER_RIG = {
-  
-  
-  seat: { in: 0.07, down: 0.05 },
   bodyPivot: [0.04, 0, (PZ.torso.lo + PZ.torso.hi) / 2],
   headPivot: [0.15, 0, PZ.head.lo],
   headParts: ['head', 'earL', 'earR', 'eyeL', 'eyeR', 'snout'],
   legParts: ['legL', 'legR'],
+  nest: { armL1: 'armL', armR1: 'armR' }, 
   pivots: {
     legL: [0.010, -0.082, PZ.legs.hi],
     legR: [0.010, 0.082, PZ.legs.hi],
-    armL: [0.115, -0.245 * 0.86, PZ.arms.lo + (PZ.arms.hi - PZ.arms.lo) * 0.98],
-    armR: [0.115, 0.260 * 0.86, PZ.arms.lo + (PZ.arms.hi - PZ.arms.lo) * 0.98],
+    armL: porkerArmJoints(-1)[0], armL1: porkerArmJoints(-1)[1],
+    armR: porkerArmJoints(+1)[0], armR1: porkerArmJoints(+1)[1],
     torso: [0.04, 0, (PZ.torso.lo + PZ.torso.hi) / 2],
     head: [0.15, 0, PZ.head.lo],
     earL: [0.15, 0, PZ.head.lo], earR: [0.15, 0, PZ.head.lo],
@@ -308,7 +307,24 @@ export function chickenRig(parts, colourOf, targetHeight, material, cfg = CHICKE
 
 
 const CLIP_JOINTS = [['body', (r) => r.body], ['head', (r) => r.head],
-  ...['L', 'R'].flatMap((s) => ['', '1', '2'].map((n, i) => [`arm${s}${i}`, (r) => r.named[`tentacle${s}${n}`]]))];
+  ...['L', 'R'].flatMap((s) => ['', '1', '2'].map((n, i) => [`arm${s}${i}`, (r) => r.named[`tentacle${s}${n}`] || r.named[`arm${s}${n}`]]))];
+
+
+
+
+
+export const ROOT = 0.045;
+const NECK_FOOT = new THREE.Vector3(); const HEAD_BACK = new THREE.Quaternion();
+
+function rootNeck(rig, pose, reach) {
+  const m = rig.named.neck; const u = rig.scale; const top = CHICK_NECK_LEN * reach * u;
+  
+  NECK_FOOT.set(-pose.headThrust * rig.height, 0, -pose.headBob * rig.height - ROOT * u).applyQuaternion(HEAD_BACK.copy(rig.head.quaternion).invert());
+  const { x, y, z } = NECK_FOOT; const len = CHICK_NECK_LEN * u;
+  m.matrixAutoUpdate = false;
+  m.matrix.set(1, 0, -x / len, x, 0, 1, -y / len, y, 0, 0, (top - z) / len, z, 0, 0, 0, 1);
+  m.matrixWorldNeedsUpdate = true;
+}
 
 
 
@@ -319,7 +335,7 @@ const CLIP_JOINTS = [['body', (r) => r.body], ['head', (r) => r.head],
 export function applyChickenPose(rig, pose) {
   
   if (rig.clipped) for (const [, of] of CLIP_JOINTS) of(rig)?.rotation.set(0, 0, 0, 'XYZ');
-  rig.clipped = !!pose.clip;
+  rig.clipped = !!(pose.clip || pose.arms);
   const BP = rig.cfg.bodyPivot;
   const HP = rig.cfg.headPivot;
   const P = rig.cfg.pivots;
@@ -365,9 +381,10 @@ export function applyChickenPose(rig, pose) {
   const armKeyR = rig.named.wingR ? 'wingR' : (rig.named.armR ? 'armR' : 'tentacleR');
   const armL = rig.named[armKeyL];
   const armR = rig.named[armKeyR];
-  if (armL) armL.rotation[armAxis] = -(pose.wingFlap + pose.mutantLag * 0.16);
+  const lag = pose.arms ? 0 : pose.mutantLag;   
+  if (armL) armL.rotation[armAxis] = -(pose.wingFlap + lag * 0.16);
   if (armR) armR.rotation[armAxis] = (armAxis === 'x' ? 1 : -1)
-    * (pose.wingFlap * 0.86 - pose.mutantLag * 0.22 + (pose.armR || 0));
+    * (pose.wingFlap * 0.86 - lag * 0.22 + (pose.armR || 0));
 
   
   
@@ -413,7 +430,7 @@ export function applyChickenPose(rig, pose) {
     
     const reach = 1 + 0.55 * (pose.neckReach || 0);
     if (rig.named.neck) {
-      rig.named.neck.scale.z = reach;
+      rootNeck(rig, pose, reach);
       const grown = CHICK_NECK_LEN * (reach - 1) * rig.scale;
       for (const n of ['head', 'beak', 'comb', 'eyeL', 'eyeR']) {
         const m = rig.named[n];
@@ -439,7 +456,7 @@ export function applyChickenPose(rig, pose) {
       m.position.z = (P[key][2] - BP[2]) * rig.scale;
     }
     if (rig.named.neck) {
-      rig.named.neck.scale.z = 1;
+      rootNeck(rig, pose, 1);
       for (const n of ['head', 'beak', 'comb', 'eyeL', 'eyeR']) {
         const m = rig.named[n];
         if (m) m.position.z = 0;
@@ -498,13 +515,11 @@ export function applyChickenPose(rig, pose) {
     if (armL) { armL.rotation.x -= F.outL; armL.rotation.y -= F.foreL; }
     if (armR) { armR.rotation.x += F.outR; armR.rotation.y -= F.foreR; }
   }
-  const seat = rig.cfg.seat;
-  if (seat && !pose.crawl) {
-    for (const [m, key, side, out, fore] of [[armL, armKeyL, -1, F?.outL, F?.foreL], [armR, armKeyR, 1, F?.outR, F?.foreR]]) {
-      if (!m) continue;
-      const k = Math.min(1, Math.hypot(out || 0, fore || 0) / 0.8);
-      m.position.y = ((P[key][1] - BP[1]) - side * seat.in * k) * rig.scale;
-      m.position.z = ((P[key][2] - BP[2]) - seat.down * k) * rig.scale;
+  
+  if (pose.arms) {
+    for (const [n, of] of CLIP_JOINTS) {
+      const r = `${n}.x` in pose.arms && of(rig)?.rotation;
+      if (r) r.set(r.x + pose.arms[`${n}.x`], r.y + pose.arms[`${n}.y`], r.z + pose.arms[`${n}.z`], 'ZYX');
     }
   }
   rig.head.rotation.x = F ? F.headRoll : 0;

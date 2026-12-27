@@ -135,6 +135,8 @@ export const OVER = Object.freeze({
 
 
 const letGo = (pose, k) => pose.clip && { clip: { ...pose.clip, k: pose.clip.k * (1 - k) } };
+
+const armsTo = (pose, w) => pose.arms && { arms: Object.fromEntries(Object.entries(pose.arms).map(([n, v]) => [n, v * w])) };
 const ramp = (t, a, b) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 
 
@@ -161,7 +163,7 @@ export function overHim(pose, kind, k, t) {
   const ease = (v, w) => v + (w - v) * k;
   const leg = (l) => ({ ...l, swing: ease(l.swing, 0), lift: ease(l.lift, 0) });
   return {
-    ...pose, ...letGo(pose, k),
+    ...pose, ...letGo(pose, k), ...armsTo(pose, 1 - k),
     ...Object.fromEntries(Object.entries(to).map(([n, v]) => [n, ease(pose[n] || 0, v)])),
     ...(pose.front && { front: Object.fromEntries(Object.entries(pose.front).map(([n, v]) => [n, ease(v, 0)])) }),
     legL: leg(pose.legL), legR: leg(pose.legR),
@@ -175,7 +177,7 @@ export function crowdPose(pose, kind, k) {
   
   const front = pose.front && Object.fromEntries(Object.entries(pose.front).map(([n, v]) => [n, ease(v, v * WAIT.keep)]));
   return {
-    ...pose, ...letGo(pose, k),
+    ...pose, ...letGo(pose, k), ...armsTo(pose, ease(1, WAIT.keep)),
     ...(front && { front }),
     torsoPitch: ease(pose.torsoPitch, lean + (pose.torsoPitch - lean) * WAIT.keep),
     headThrust: ease(pose.headThrust, Math.min(pose.headThrust, 0)),

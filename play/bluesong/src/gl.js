@@ -19,7 +19,7 @@ float ridge(int i,float x){ float f=deepOf(i), wx=cam.x+(x-cam.x)/f; vec4 l=land
 float sandY(float x){ return landAt(x,0).x-sink+42.+sin(x*${WAVE}*18.)*20.+sin(x*${WAVE}*36.+1.)*11.; }
 float inRock(vec2 w){ vec4 l=landAt(w.x,0); return min(w.y-l.y,l.z-w.y); }      // more than 0 inside
 float seen(vec2 w,float f){ float s=1.; for(int i=0;i<3;i++) if(deepOf(i)>f-.01) s*=smoothstep(-3.,8.,w.y-ridge(i,w.x)); s*=smoothstep(-6.,5.,w.y-sandY(w.x)); if(f<.99) s*=smoothstep(4.,-4.,inRock(w)); return s; }      // what stands behind hills, sand and rock is hidden
-float sway(float h,float x){ return still*h*h/(h+220.)*.10*(sin(time*.6+x*.01)+.45*sin(time*1.1+h*.012+x*.02)); }
+float sway(float h,float x,float f){ return still*h*h/(h+220.)*.10*(sin(time*.6+x*f*.0012+f*9.)+.45*sin(time*1.1+h*.012+x*f*.0024+f*5.)); }      // the phase goes by the drawn width and slowly: by the bare x it squeezed a far leaf until it folded over itself (BS-60)
 float near_(vec2 w){ float s=0.; for(int i=0;i<${WAYS};i++){ vec2 d=w-ways[i].xy; s+=ways[i].z*exp(-dot(d,d)/9000.); } return s; }
 `;
 const DOT = `#version 300 es
@@ -106,7 +106,7 @@ const FORM_V = `#version 300 es
 precision highp float; ${COMMON}
 layout(location=0) in vec4 a_p; layout(location=1) in vec4 a_c; layout(location=2) in float a_h;   // x y depth lamp (-1 = a river) | light cover | height above its root
 uniform float awake, flow; out vec2 w; out vec4 c; flat out float f;
-void main(){ f=a_p.z; vec2 r=vec2(mod(a_p.x-cam.x+${R(WORLD / 2, 1)},${R(WORLD, 1)})-${R(WORLD / 2, 1)},a_p.y-cam.y-shift(f)); r.x=r.x*f+sway(a_h,a_p.x); w=cam+r; c=vec4(a_c.rgb*(a_p.w<0.?flow:mix(1.,awake,a_p.w)),a_c.a); gl_Position=vec4(r/half_,0,1); }`;
+void main(){ f=a_p.z; vec2 r=vec2(mod(a_p.x-cam.x+${R(WORLD / 2, 1)},${R(WORLD, 1)})-${R(WORLD / 2, 1)},a_p.y-cam.y-shift(f)); r.x=r.x*f+sway(a_h,a_p.x,f); w=cam+r; c=vec4(a_c.rgb*(a_p.w<0.?flow:mix(1.,awake,a_p.w)),a_c.a); gl_Position=vec4(r/half_,0,1); }`;
 const FORM_F = `#version 300 es
 precision highp float; in vec2 w; in vec4 c; flat in float f; out vec4 o; ${COMMON}
 uniform float whole;      // 1 = hidden behind hills later, by VEIL_F; what only adds light ends at the surface: a high eye lifts far rows, and the flat tops of the shafts stood in the air (BS-56)
@@ -133,7 +133,7 @@ void main(){
   if(drifts) r.y=mod(p.y-cam.y*f+900.,1800.)-900.;
   float hid=1.;
   if(rooted){ float h=a_p.w, u=fract(s*7.3+time*still*(.05+.05*s2)); r=vec2((mod(p.x-cam.x+${R(WORLD / 2, 1)},${R(WORLD, 1)})-${R(WORLD / 2, 1)})*f,p.y-cam.y-shift(f));
-    if(rises){ r+=vec2(sin(time*still*1.3+s*50.+u*9.)*(5.+22.*u),u*h); g=smoothstep(0.,.05,u)*smoothstep(1.,.7,u); } else r.x+=sway(h,p.x);
+    if(rises){ r+=vec2(sin(time*still*1.3+s*50.+u*9.)*(5.+22.*u),u*h); g=smoothstep(0.,.05,u)*smoothstep(1.,.7,u); } else r.x+=sway(h,p.x,f);
     vec2 w=cam+r, d=w-her.xy; if(f>.75&&!rises) r.x+=sign(d.x+.01)*her.z*min(h*.5,70.)*exp(-dot(d,d)/11000.); hid=seen(cam+r,f)*(1.-smoothstep(f+.05,f+.17,textureLod(nearest,r/half_*.5+.5,0.).a)); }      // and what stands behind a nearer form
   vec2 w=cam+r; float sung=song(w), by=near_(w);
   if(drifts) g=smoothstep(8.,-40.,w.y)*smoothstep(0.,90.,w.y-landAt(w.x,0).x+sink)*(f<1.2?smoothstep(4.,-10.,inRock(w)):1.);

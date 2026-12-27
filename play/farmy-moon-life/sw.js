@@ -1,231 +1,41 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-const CACHE = 'farmy-moon-l19-1';
-const CACHE_PREFIX = 'farmy-moon-';
-
-
-
-
-const CDN_HOSTS = [];
-
-
-const SHELL = ['./'];
+const CACHE = 'farmy-moon-round-bfc4b429';
+const CORE = ['./', 'src/ship/moon.js?v=4af63f19', 'src/ship/things.bin?v=517308a1', 'src/ship/bodies.bin?v=ecc3fdc7', 'src/ship/LilitaOne.ttf?v=f5b641c4'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    
-    
-    
-    await Promise.all(SHELL.map((u) => cache.add(u).catch(() => {})));
+    await cache.addAll(CORE);
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const names = await caches.keys();
     
-    
-    
-    await Promise.all(names
-      .filter((n) => n.startsWith(CACHE_PREFIX) && n !== CACHE)
-      .map((n) => caches.delete(n)));
+    for (const name of await caches.keys()) if (name.startsWith('farmy-moon-') && name !== CACHE) await caches.delete(name);
     await self.clients.claim();
   })());
 });
 
-
-function keep(url) {
-  if (!url) return false;
-  let u;
-  try {
-    u = new URL(String(url), self.location.origin);
-  } catch {
-    return false;
-  }
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
-  if (u.pathname.endsWith('version.json')) return false;
-  if (u.origin === self.location.origin) return true;
-  return CDN_HOSTS.indexOf(u.hostname) !== -1;
-}
-
-
-
-
-
-
-
-
-
-
-async function keepOne(cache, url) {
-  const request = new Request(url, { mode: 'cors', credentials: 'omit' });
-  const res = await fetch(request);
-  if (!res || !res.ok) throw new Error(`not ok: ${url}`);
-  await cache.put(url, res.clone());
-  return true;
-}
-
-
-
-
-
-self.addEventListener('message', (event) => {
-  const data = event.data || {};
-  if (data.type !== 'keep-offline') return;
-  const urls = Array.isArray(data.urls) ? data.urls : [];
-  const reply = (payload) => {
-    if (event.source && event.source.postMessage) event.source.postMessage(payload);
-    for (const port of event.ports || []) port.postMessage(payload);
-  };
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    let kept = 0;
-    let failed = 0;
-    
-    
-    
-    for (const url of urls) {
-      if (!keep(url)) continue;
-      const already = await cache.match(url, { ignoreVary: true });
-      if (already) { kept += 1; continue; }
-      try {
-        await keepOne(cache, url);
-        kept += 1;
-      } catch {
-        failed += 1;
-      }
-    }
-    const all = await cache.keys();
-    reply({ type: 'kept-offline', kept, failed, files: all.length, cache: CACHE });
-  })());
-});
-
-const isPage = (req) => req.mode === 'navigate'
-  || (req.headers.get('accept') || '').indexOf('text/html') !== -1;
-
 self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  
-  
-  
-  if (request.method !== 'GET') return;
-  if (!keep(request.url)) return;
-
-  if (isPage(request)) {
-    
-    
-    
-    
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
-      try {
-        const fresh = await fetch(request);
-        
-        
-        
-        
-        if (fresh && fresh.ok) cache.put(self.registration.scope, fresh.clone());
-        return fresh;
-      } catch {
-        const hit = await cache.match(self.registration.scope, { ignoreSearch: true, ignoreVary: true })
-          || await cache.match(request, { ignoreSearch: true, ignoreVary: true });
-        if (hit) return hit;
-        return new Response('<!doctype html><meta charset=utf-8><title>Farmy Moon Life</title>'
-          + '<p style="font:16px/1.4 system-ui;padding:24px">Open this page once with a connection '
-          + 'and it will work without one afterwards.',
-        { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-      }
-    })());
-    return;
-  }
-
-  
-  
-  
-  
-  
-  
-  
-  
+  const { request } = event, url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.endsWith('version.json')) return;
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const hit = await cache.match(request, { ignoreVary: true });
-    const network = fetch(request).then((fresh) => {
-      
-      
-      if (fresh && fresh.ok && fresh.type !== 'opaque') cache.put(request, fresh.clone());
+    const cache = await caches.open(CACHE), page = request.mode === 'navigate';
+    const fixed = !page && url.searchParams.has('v') && url.href.startsWith(self.registration.scope);
+    
+    if (fixed) { const kept = await cache.match(request, { ignoreVary: true }); if (kept) return kept; }
+    try {
+      const fresh = await fetch(request);
+      if (fresh.ok && fresh.status === 200) await cache.put(page ? self.registration.scope : request, fresh.clone());
       return fresh;
-    }).catch(() => null);
-
-    if (hit) {
-      event.waitUntil(network);
-      return hit;
+    } catch (error) {
+      const kept = await cache.match(page ? self.registration.scope : request, { ignoreVary: true });
+      if (kept) return kept;
+      throw error;
     }
-    const fresh = await network;
-    return fresh || new Response('', { status: 504 });
   })());
 });

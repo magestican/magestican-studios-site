@@ -396,7 +396,7 @@ export const RECIPES = {
   },
   
   hessian(size, seed) {
-    const P = palette('straw'); const T = P.by;
+    const P = ramp(0x84725a); const T = P.by;
     const s = createSheet(size, size);
     weave(s, [[T.shadow, 2], [T.deep, 1]], [[T.base, 2], [T.shadow, 1]], { mix: 'twill' });
     speckle(s, T.dark, { seed, density: 0.04 });

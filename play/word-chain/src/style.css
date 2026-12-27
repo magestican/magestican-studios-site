@@ -192,9 +192,10 @@ body { display: flex; flex-direction: column; }
   background: var(--fc-ink);
   color: var(--fc-paper);
   font-size: 30px;
+  line-height: 1.3;
 }
 .wc-clock { height: 10px; border-radius: 6px; background: var(--fc-wood); overflow: hidden; }
-.wc-clock[hidden] { display: none; }
+.wc-clock[hidden] { display: none !important; }
 .wc-clock-bar { height: 100%; width: 100%; background: var(--fc-green); transform-origin: left center; }
 .wc-clock.low .wc-clock-bar { background: var(--fc-red); }
 

@@ -156,7 +156,7 @@ function poseHog(ctx, L) {
   root.scale.setScalar(LEAN.size); root.rotation.order = 'XZY'; root.rotation.set(-Math.PI / 2, slant, yaw);
   root.position.set(head.x - Math.cos(yaw) * flat, LEAN.y - Math.cos(slant) * far, head.z + Math.sin(yaw) * flat);
   const pose = chickenPose({ ...hog.anim, state: 'strike', t: PORKER.timing.strike * 0.45 }, PORKER);
-  applyChickenPose(hog.rig, { ...pose, legL: STRAIGHT, legR: STRAIGHT, torsoPitch: 0, bodyLift: 0, headThrust: 0, headPitch: LEAN.chin + 0.1 * wild * Math.sin(t * 7.3), headYaw: 0.12 * wild * Math.sin(t * 3.9) });
+  applyChickenPose(hog.rig, { ...pose, arms: false, legL: STRAIGHT, legR: STRAIGHT, torsoPitch: 0, bodyLift: 0, headThrust: 0, headPitch: LEAN.chin + 0.1 * wild * Math.sin(t * 7.3), headYaw: 0.12 * wild * Math.sin(t * 3.9) });
   const { armL, armR } = hog.rig.named;
   const grab = (phase) => LEAN.arm + LEAN.swing * wild * (0.5 + 0.5 * Math.sin(t * 6.3 + phase));
   for (const [arm, phase, s] of [[armL, 0, -1], [armR, Math.PI * 0.8, 1]]) if (arm) { arm.rotation.x = s * LEAN.wide; arm.rotation.y = grab(phase); arm.scale.set(1, THICK, 1.25); }

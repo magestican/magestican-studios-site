@@ -80,7 +80,7 @@ export const HOLD_TURN = 0;
 export const THRASH = 0.20;
 export const thrashTwist = (now) => Math.sin(now * 9.5) * THRASH;
 
-export const holdTwist = (kind, now) => (kind === 'cow' ? 0 : thrashTwist(now));
+export const holdTwist = (kind, now) => (kind === 'chicken' ? thrashTwist(now) : 0);
 
 
 
@@ -89,7 +89,7 @@ export const holdTwist = (kind, now) => (kind === 'cow' ? 0 : thrashTwist(now));
 
 
 
-export const STAND_GRIP = Object.freeze({ porker: 1.02, cow: 0.95 });
+export const STAND_GRIP = Object.freeze({ porker: 0.877, cow: 0.95 });
 
 
 

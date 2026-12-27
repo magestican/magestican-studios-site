@@ -161,7 +161,7 @@ export function runPose(kind, anim, gait, t, hurt) {
   const pitch = F.pitch + 0.13 * back;
   const arm = (p, side, lame) => ({ reach: pitch + F.before + (lame ? 0.25 : F.arm) * swing(gait, p), press: 0, spread: side * F.tuck });
   return {
-    ...pose, front: null, swing: 0, sway: 0, crawl: true, bodySquash: 1, neckReach: 0.5, wingFlap: 0, mutantLag: 0, torsoPitch: pitch, bodyRoll: hurt ? 0.22 * back : 0.05 * swing(gait, 0.1),
+    ...pose, front: null, arms: false, swing: 0, sway: 0, crawl: true, bodySquash: 1, neckReach: 0.5, wingFlap: 0, mutantLag: 0, torsoPitch: pitch, bodyRoll: hurt ? 0.22 * back : 0.05 * swing(gait, 0.1),
     bodyLift: F.down + F.bound * Math.max(0, swing(gait, 0.3)), shoveX: F.on, shoveY: 0, headPitch: F.chin - 0.13 * back, headBob: 0, headThrust: 0,
     legL: leg(0), legR: leg(hurt ? 0.5 : 0.12), wingL: arm(0.45, 1), wingR: arm(0.57, -1, hurt),
   };

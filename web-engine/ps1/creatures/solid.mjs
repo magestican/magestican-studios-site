@@ -45,3 +45,9 @@ export function ringX(x, rz, ry, n, { cy = 0, cz = 0, v = 0 } = {}) {
 export function ringY(y, rx, rz, n, { cx = 0, cz = 0, v = 0 } = {}) {
   return { pts: ringX(0, rz, rx, n).pts.map(([, a, b]) => [cx + a, y, cz + b]), uv: Array.from({ length: n }, (_, j) => [j / n, v]) };
 }
+
+
+
+
+
+export const folded = (r, end) => ({ ...r, uv: r.uv.map(([u, v]) => [u, 2 * end - v]) });

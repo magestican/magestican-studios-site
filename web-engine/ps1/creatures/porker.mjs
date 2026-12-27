@@ -37,7 +37,7 @@
 
 
 import { mergeMeshes, jointBall } from '../ps1Mesh.mjs';
-import { solid, ringX } from './solid.mjs';
+import { solid, folded, ringX, ringY } from './solid.mjs';
 
 const TAU = Math.PI * 2;
 
@@ -82,10 +82,11 @@ function torso(n = 7) {
   const h = hi - lo;
   const rings = [
     
-    [0.00, 0.115, 0.135, 0.020],   
-    [0.22, 0.165, 0.185, 0.062],   
+    [-0.07, 0.078, 0.100, 0.018],  
+    [0.00, 0.128, 0.152, 0.026],   
+    [0.22, 0.164, 0.181, 0.062],   
     [0.48, 0.150, 0.175, 0.104],
-    [0.74, 0.120, 0.150, 0.132],   
+    [0.74, 0.126, 0.166, 0.128],   
     [1.00, 0.088, 0.108, 0.145],   
     
     
@@ -93,13 +94,21 @@ function torso(n = 7) {
     [1.10, 0.066, 0.076, 0.156],
     [1.17, 0.030, 0.034, 0.160],
   
-  ].map(([t, rx, ry, cx]) => ring(lo + h * t, rx, ry, n, { cx, yaw: Math.PI / n }));
+  ].map(([t, rx, ry, cx]) => ring(lo + h * t, rx, ry, n, { cx, yaw: Math.PI / n })).map((r, i) => (i ? r : folded(r, lo)));
   
   
-  const sockets = [-1, 1].map((s) => solid([
-    [0.712, 0.030, 0.135], [0.748, 0.060, 0.158], [0.792, 0.066, 0.166], [0.832, 0.046, 0.150], [0.850, 0.016, 0.135],
-  ].map(([z, r, y]) => ring(z, r, r, 6, { cx: 0.120, cy: s * y })), { capFirst: true, capLast: true }));
-  return mergeMeshes([solid(rings, { capFirst: true, capLast: true }), ...sockets]);
+  
+  
+  
+  
+  
+  const hide = (r) => ({ ...r, uv: r.uv.map(([, v], j) => [0.55 + 0.28 * (1 - Math.abs((2 * j) / 7 - 1)), v]) });
+  const yoke = solid([
+    [-0.226, 0.012, 0.012, 0.752], [-0.212, 0.046, 0.040, 0.750], [-0.170, 0.076, 0.064, 0.750], [-0.100, 0.096, 0.082, 0.760],
+    [0, 0.102, 0.088, 0.770],
+    [0.100, 0.096, 0.082, 0.760], [0.170, 0.076, 0.064, 0.750], [0.212, 0.046, 0.040, 0.750], [0.226, 0.012, 0.012, 0.752],
+  ].map(([y, rx, rz, cz]) => hide(ringY(y, rx, rz, 7, { cx: 0.116, cz, v: 0.76 - Math.abs(y) }))), { capFirst: true, capLast: true });
+  return mergeMeshes([solid(rings, { capFirst: true, capLast: true }), yoke]);
 }
 
 
@@ -117,6 +126,7 @@ function head(n = 6) {
     ring(lo + h * 0.30, 0.092, 0.100, n, { cx: 0.170 }), 
     ring(lo + h * 0.62, 0.086, 0.092, n, { cx: 0.186 }), 
     ring(lo + h * 0.86, 0.050, 0.060, n, { cx: 0.168 }), 
+    ring(lo + h * 0.95, 0.026, 0.032, n, { cx: 0.170 }), 
   ], { capFirst: true, capLast: true });
   
   
@@ -162,7 +172,7 @@ function ear(side, n = 3) {
 
 
 
-function arm(side, human, n = 5) {
+function armRings(side, human) {
   const { lo, hi } = ZONES.arms;
   const h = hi - lo;
   
@@ -179,23 +189,69 @@ function arm(side, human, n = 5) {
   const y = side * (0.245 + human * 0.015);
   const reach = 0.30 + human * 0.09;
   const thick = 1.25 - human * 0.35;
-  const rings = [
+  const at = (t, x, k, r, lean) => ({ z: lo + h * t, x, y: y * k, r, lean });
+  const low = Math.atan2(reach * 0.55, h * 0.32); 
+  return [
     
-    ring(lo + h * 1.14, 0.016, 0.020, n, { cx: 0.112, cy: y * 0.60 }),
-    ring(lo + h * 0.98, 0.052 * thick, 0.052 * thick, n, { cx: 0.115, cy: y * 0.86 }),   
-    ring(lo + h * 0.62, 0.040 * thick, 0.040 * thick, n, { cx: 0.190, cy: y }),          
-    ring(lo + h * 0.30, 0.032 * thick, 0.032 * thick, n, { cx: 0.190 + reach * 0.55, cy: y * 1.08 }),
-    ring(lo + h * 0.16, 0.028 * thick, 0.028 * thick, n, { cx: 0.190 + reach, cy: y * 1.12 }),
+    { ...at(1.05, 0.112, 0.74, 0.020, 0), wide: 0.024 },
+    
+    at(0.98, 0.115, 0.86, 0.041 * thick, 0),   
+    at(0.82, 0.146, 0.95, 0.054 * thick, low * 0.3),
+    at(0.62, 0.190, 1, 0.040 * thick, low * 0.6),
+    
+    at(0.46, 0.190 + reach * 0.275, 1.04, 0.036 * thick, low),
+    at(0.30, 0.190 + reach * 0.55, 1.08, 0.032 * thick, low),
+    at(0.16, 0.190 + reach, 1.12, 0.028 * thick, Math.atan2(reach * 0.45, h * 0.14)),
   ];
-  const limb = solid(rings, { capFirst: true, capLast: true });
-  if (!human) return limb;
+}
+const ELBOW = 4;
+
+
+function across({ x, y, z, r, wide = r, lean }, n, k = 1, on = 0) {
+  const pts = []; const uv = [];
+  const cz = z - Math.cos(lean) * on; const cx = x + Math.sin(lean) * on;
+  for (let j = 0; j < n; j += 1) {
+    const a = -(j / n) * TAU; const u = Math.cos(a) * r * k;
+    pts.push([cx + u * Math.cos(lean), y + Math.sin(a) * wide * k, cz + u * Math.sin(lean)]);
+    uv.push([j / n, z]);
+  }
+  return { pts, uv };
+}
+
+
+
+
+
+
+function arm(side, human, bone, n = 5) {
+  const R = armRings(side, human); const e = R[ELBOW];
+  if (bone === 0) {
+    return solid([...R.slice(0, ELBOW + 1).map((q) => across(q, n)), across(e, n, 0.68, e.r * 0.82)], { capFirst: true, capLast: true });
+  }
+  const limb = solid([across(e, n, 0.68, -e.r * 0.82), ...R.slice(ELBOW).map((q) => across(q, n))], { capFirst: true, capLast: true });
+  if (!human) {
+    
+    const h = R[R.length - 1];
+    const toes = [-1, 1].map((k) => solid([
+      across({ ...h, y: h.y + k * 0.016, r: 0.024 }, 4, 1, -0.012), across({ ...h, y: h.y + k * 0.024, r: 0.022 }, 4, 1, 0.026),
+      across({ ...h, y: h.y + k * 0.026, r: 0.007 }, 4, 1, 0.058),
+    ], { capLast: true }));
+    return mergeMeshes([limb, ...toes]);
+  }
   
   
+  const w = R[R.length - 1];
   const fingers = [-1, 0, 1].map((k) => solid([
-    ring(lo + h * 0.15, 0.011, 0.011, 3, { cx: 0.190 + reach, cy: y * 1.12 + k * 0.020 }),
-    ring(lo + h * 0.05, 0.008, 0.008, 3, { cx: 0.190 + reach + 0.048, cy: y * 1.12 + k * 0.028 }),
+    ring(w.z - 0.003, 0.011, 0.011, 3, { cx: w.x, cy: w.y + k * 0.020 }),
+    ring(w.z - 0.031, 0.008, 0.008, 3, { cx: w.x + 0.048, cy: w.y + k * 0.028 }),
   ], { capLast: true }));
   return mergeMeshes([limb, ...fingers]);
+}
+
+
+export function porkerArmJoints(side) {
+  const R = armRings(side, side < 0 ? 1 : 0);
+  return [R[1], R[ELBOW]].map(({ x, y, z }) => [x, y, z]);
 }
 
 
@@ -205,17 +261,23 @@ function arm(side, human, n = 5) {
 
 
 
-function leg(side, n = 5) {
+
+
+
+
+function leg(side, n = 6) {
   const { lo, hi } = ZONES.legs;
   const y = side * 0.082;
   const rings = [
-    ring(hi, 0.078, 0.082, n, { cx: 0.010, cy: y }),          
-    ring(hi - 0.115, 0.062, 0.062, n, { cx: 0.038, cy: y }),  
+    folded(ring(hi + 0.080, 0.022, 0.018, n, { cx: -0.004, cy: side * 0.046 }), hi), 
+    folded(ring(hi + 0.046, 0.064, 0.050, n, { cx: 0.002, cy: side * 0.060 }), hi),
+    ring(hi - 0.010, 0.088, 0.074, n, { cx: 0.014, cy: side * 0.077 }),              
+    ring(hi - 0.070, 0.082, 0.072, n, { cx: 0.028, cy: y }),
+    ring(hi - 0.135, 0.056, 0.056, n, { cx: 0.030, cy: y }),  
     ring(hi - 0.215, 0.040, 0.040, n, { cx: -0.020, cy: y }), 
-    ring(lo + 0.070, 0.030, 0.030, n, { cx: 0.014, cy: y }),  
-    ring(lo + 0.012, 0.028, 0.030, n, { cx: 0.030, cy: y }),
+    ring(lo + 0.012, 0.028, 0.030, n, { cx: 0.030, cy: y }),  
   ];
-  const shank = solid(rings, { capFirst: true, capLast: true });
+  const shank = solid(rings, { capLast: true }); 
   const toes = [1, -1].map((t) => solid([
     ring(lo + 0.010, 0.019, 0.015, 3, { cx: 0.034, cy: y + t * 0.020 }),
     ring(lo + 0.002, 0.014, 0.011, 3, { cx: 0.078, cy: y + t * 0.026 }),
@@ -242,8 +304,10 @@ export function buildPorker() {
     
     
     
-    { name: 'armL', zone: 'arms', mesh: arm(-1, 1) },
-    { name: 'armR', zone: 'arms', mesh: arm(+1, 0) },
+    { name: 'armL', zone: 'arms', mesh: arm(-1, 1, 0) },
+    { name: 'armL1', zone: 'arms', mesh: arm(-1, 1, 1) },
+    { name: 'armR', zone: 'arms', mesh: arm(+1, 0, 0) },
+    { name: 'armR1', zone: 'arms', mesh: arm(+1, 0, 1) },
     { name: 'legL', zone: 'legs', mesh: leg(-1) },
     { name: 'legR', zone: 'legs', mesh: leg(+1) },
     
