@@ -81,6 +81,7 @@ body button:focus-visible::after{content:'';position:absolute;left:12%;right:12%
 @media(min-width:800px) and (min-height:700px){#meter .count{bottom:8px}#meter.full{zoom:1.35}}
 </style>
   <link rel="canonical" href="https://magesticanstudios.com/play/mages-story/">
+  <script type="module" src="/web-engine/library/openHook.js?play=mages-story"></script>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
@@ -95,7 +96,7 @@ function holds(why, again) {
   push.hidden = false; push.focus(); push.onclick = () => { push.hidden = true; line.textContent = was; again(); };
 }
 </script>
-<script type="module" src="screens.js?v=fa8add34-20261227T091216Z" onerror="holds('lost', () => location.reload())"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=fa8add34-20261227T091216Z"></script>
+<script type="module" src="screens.js?v=c7a5cd7f-20261227T100924Z" onerror="holds('lost', () => location.reload())"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=c7a5cd7f-20261227T100924Z"></script>
 </body>
 </html>

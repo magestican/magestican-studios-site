@@ -1353,11 +1353,8 @@
     ]
   }
 </script>
-  <link rel="stylesheet" href="./styles.css?v=fa8add34-20261227T091216Z">
+  <link rel="stylesheet" href="./styles.css?v=c7a5cd7f-20261227T100924Z">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  
-
-  <script>try{var l=JSON.parse(localStorage.getItem('magestican.library.v1')||'null');if(l&&l.games&&Object.keys(l.games).length)document.documentElement.classList.add('has-library')}catch(e){}</script>
 </head>
 <body>
   <header class="site-header">
@@ -1459,9 +1456,45 @@
   
 
   <main>
+  
+  <div id="portal-strings" hidden>
+    <span data-k="continue">Continue</span>
+    <span data-k="favourites">Favourites</span>
+    <span data-k="recent">Recently played</span>
+    <span data-k="resume">Resume</span>
+    <span data-k="today">Today</span>
+    <span data-k="nomatch">No game matches that - try another word or chip.</span>
+    <span data-k="favEmpty">Tap the heart on any game to keep it here.</span>
+  </div>
+  
     
 
     <div id="shelves" class="shelves" aria-live="polite"></div>
+    
+    
+    <script>(function holdShelves(doc, store, now, names, whenLoaded) {
+try {
+const box = doc.getElementById('shelves');
+const lib = JSON.parse(store.getItem('magestican.library.v1') || 'null');
+if (!box || !lib || lib.v !== 1 || !lib.games) return;
+const day = (v) => (Number.isInteger(v) && v > 0 && v < 1e6 ? v : 0);
+const mine = Object.keys(names).filter((id) => lib.games[id]).map((id) => ({ ...lib.games[id], name: names[id].replace(/&/g, '&amp;') }));
+const played = mine.filter((e) => day(e.lastDay)).sort((x, y) => y.lastDay - x.lastDay || (y.seq || 0) - (x.seq || 0));
+const word = (k) => `<span>${doc.querySelector(`#portal-strings [data-k="${k}"]`).innerHTML}</span>`;
+const rail = (k, games) => (games.length ? `<h2 class="shelf-h">${word(k)}</h2><div class="rail">${games.slice(0, 12).map((e) => `<span class="mini"><i></i><span>${e.name}</span></span>`).join('')}</div>` : '');
+const favs = mine.filter((e) => e.fav === true).sort((x, y) => day(y.favDay) - day(x.favDay) || (y.seq || 0) - (x.seq || 0));
+let out = '';
+if (played.length) {
+const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5;
+const ago = new Intl.RelativeTimeFormat(doc.documentElement.lang || 'en', { numeric: 'auto' }).format(-Math.max(0, today - played[0].lastDay), 'day');
+out = `<div class="continue"><i></i><span class="continue-copy"><span class="continue-k">${word('continue')}</span><strong>${played[0].name}</strong>`
++ `<span class="continue-when">${ago}</span></span><span class="cta cta-primary">${word('resume')}</span></div>`;
+}
+box.innerHTML = out + rail('favourites', favs) + rail('recent', played.slice(1));
+whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
+} catch {  }
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","farmy-uprising":"Hoofrise","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom","farmy-scrabble":"Letterloft","farmy-five":"Guesswise","farmy-hive":"Combword","farmy-herds":"Groupseek","farmy-furrows":"Gridseek","farmy-chess":"Rookwise","farmy-checkers":"Jumpwise","farmy-ludo":"Pawnrush","minesweeper":"Sweepwise","gomoku":"Gomowise","word-chain":"Relaywise","truco":"Trucowise","buraco":"Buracowise","conga":"Congawise","koikoi":"Hanawise","shogi":"Shogiwise","xiangqi":"Xiangqiwise","go":"Weiqiwise","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters","fossick":"Fossick","clashwell":"Clashwell","abc-jam":"ABC Jam","flipwake":"Flipwake","tiny-throttle":"Tiny Throttle","glimmercoil":"Glimmercoil","ringtitans":"Ringtitans","glassbreak":"Emberpane","mossbeard":"Lullabough","scribble-slurp":"Scribble Slurp","emberrise":"Emberrise","sparkle-scrub":"Sparkle Scrub","antics":"Antics","mages-story":"Mages Story","bluesong":"Finsong","right-there":"Right There"}, addEventListener)</script>
+  
 
     
 
@@ -1476,7 +1509,7 @@
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: free browser games — no download, no signup</h1>
-        <p class="section-note">Forty-three games you can play in this tab, right now.</p>
+        <p class="section-note">Forty-six games you can play in this tab, right now.</p>
       </div>
       
       <h2 class="vh">Games</h2>
@@ -1728,18 +1761,6 @@
     </section>
   </main>
   
-  <div id="portal-strings" hidden>
-    <span data-k="continue">Continue</span>
-    <span data-k="favourites">Favourites</span>
-    <span data-k="recent">Recently played</span>
-    <span data-k="resume">Resume</span>
-    <span data-k="today">Today</span>
-    <span data-k="nomatch">No game matches that - try another word or chip.</span>
-    <span data-k="favEmpty">Tap the heart on any game to keep it here.</span>
-  </div>
-  
-
-  
 
 
 
@@ -1873,8 +1894,8 @@
     
   </footer>
 
-  <script type="module" src="./assets/site.js?v=fa8add34-20261227T091216Z"></script>
-  <script type="module" src="./assets/portal.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="./assets/site.js?v=c7a5cd7f-20261227T100924Z"></script>
+  <script type="module" src="./assets/portal.js?v=c7a5cd7f-20261227T100924Z"></script>
 
   
 
@@ -1928,6 +1949,6 @@ var langs=navigator.languages||[navigator.language||''];var code=null;
 for(var i=0;i<langs.length&&!code;i++){var p=String(langs[i]).toLowerCase().split('-')[0];if(p==='en')break;if(p==='fil')p='tl';if(p==='in')p='id';if(p==='zh')p=/hant|-(tw|hk|mo)(-|$)/.test(String(langs[i]).toLowerCase())?'zh-hant':'zh-hans';if(T[p])code=p;}
 if(!code)return;location.replace(T[code].href+location.search+location.hash);}catch(e){}})();
 </script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=c7a5cd7f-20261227T100924Z"></script>
 </body>
 </html>

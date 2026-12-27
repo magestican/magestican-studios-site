@@ -1605,7 +1605,7 @@ blockquote.pull {
   .slide:not(:first-child) .slide-play { position: absolute; right: 10px; bottom: calc(100% + 12px); }
   
   .slide:not(:first-child) .slide-play { min-height: 38px; padding: 4px 12px; font-size: 18px; }
-  .feature-dots { display: none; }
+  .feature-dots, .feature-dots[hidden] { display: none; }
 }
 
 .intro { padding: var(--stack) 0 4px; }
@@ -1615,7 +1615,6 @@ blockquote.pull {
 
 
 .shelves:empty { display: none; }
-html.has-library .shelves { display: block; min-height: 72px; }
 .continue {
   display: grid; grid-template-columns: 96px 1fr auto; gap: var(--inset); align-items: center;
   margin: var(--stack) 0 8px; padding: 12px; min-height: 72px; box-sizing: border-box;
@@ -1623,7 +1622,7 @@ html.has-library .shelves { display: block; min-height: 72px; }
   background: var(--paper-lit); box-shadow: var(--shadow);
   color: var(--ink); text-decoration: none;
 }
-.continue img { width: 96px; height: 54px; object-fit: cover; border-radius: 8px; display: block; }
+.continue img, .continue > i { width: 96px; height: 54px; object-fit: cover; border-radius: 8px; display: block; }
 .continue-copy { display: grid; line-height: 1.2; min-width: 0; }
 .continue-copy strong { font-family: var(--serif); font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .continue-k, .continue-when { font-size: 18px; color: var(--ink-soft); }
@@ -1635,7 +1634,17 @@ html.has-library .shelves { display: block; min-height: 72px; }
   flex: 0 0 calc(33% - 8px); max-width: 180px; scroll-snap-align: start;
   color: var(--ink); text-decoration: none; font-size: 18px; line-height: 1.2;
 }
-.mini img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1.5px solid var(--ink); display: block; margin-bottom: 6px; }
+.mini img, .mini i { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1.5px solid var(--ink); display: block; margin-bottom: 6px; }
+
+
+.mini > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+@media (max-width: 599px) {
+  .continue { grid-template-columns: 80px 1fr auto; gap: 12px; min-height: 93px; }
+  .continue img, .continue > i { width: 80px; height: 60px; }
+  .continue-k { display: none; }
+  .continue-copy strong { display: -webkit-box; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}
 
 
 body:has(.feature) main { padding-top: 0; }

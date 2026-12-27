@@ -1391,11 +1391,8 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=fa8add34-20261227T091216Z">
+  <link rel="stylesheet" href="/styles.css?v=c7a5cd7f-20261227T100924Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  
-
-  <script>try{var l=JSON.parse(localStorage.getItem('magestican.library.v1')||'null');if(l&&l.games&&Object.keys(l.games).length)document.documentElement.classList.add('has-library')}catch(e){}</script>
 </head>
 <body>
   <header class="site-header">
@@ -1497,9 +1494,45 @@
   
 
   <main>
+  
+  <div id="portal-strings" hidden>
+    <span data-k="continue">Ituloy</span>
+    <span data-k="favourites">Mga paborito</span>
+    <span data-k="recent">Kamakailang nilaro</span>
+    <span data-k="resume">Ituloy</span>
+    <span data-k="today">Ngayon</span>
+    <span data-k="nomatch">Walang larong tugma - subukan ang ibang salita o filter.</span>
+    <span data-k="favEmpty">I-tap ang puso sa kahit anong laro para itago ito rito.</span>
+  </div>
+  
     
 
     <div id="shelves" class="shelves" aria-live="polite"></div>
+    
+    
+    <script>(function holdShelves(doc, store, now, names, whenLoaded) {
+try {
+const box = doc.getElementById('shelves');
+const lib = JSON.parse(store.getItem('magestican.library.v1') || 'null');
+if (!box || !lib || lib.v !== 1 || !lib.games) return;
+const day = (v) => (Number.isInteger(v) && v > 0 && v < 1e6 ? v : 0);
+const mine = Object.keys(names).filter((id) => lib.games[id]).map((id) => ({ ...lib.games[id], name: names[id].replace(/&/g, '&amp;') }));
+const played = mine.filter((e) => day(e.lastDay)).sort((x, y) => y.lastDay - x.lastDay || (y.seq || 0) - (x.seq || 0));
+const word = (k) => `<span>${doc.querySelector(`#portal-strings [data-k="${k}"]`).innerHTML}</span>`;
+const rail = (k, games) => (games.length ? `<h2 class="shelf-h">${word(k)}</h2><div class="rail">${games.slice(0, 12).map((e) => `<span class="mini"><i></i><span>${e.name}</span></span>`).join('')}</div>` : '');
+const favs = mine.filter((e) => e.fav === true).sort((x, y) => day(y.favDay) - day(x.favDay) || (y.seq || 0) - (x.seq || 0));
+let out = '';
+if (played.length) {
+const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5;
+const ago = new Intl.RelativeTimeFormat(doc.documentElement.lang || 'en', { numeric: 'auto' }).format(-Math.max(0, today - played[0].lastDay), 'day');
+out = `<div class="continue"><i></i><span class="continue-copy"><span class="continue-k">${word('continue')}</span><strong>${played[0].name}</strong>`
++ `<span class="continue-when">${ago}</span></span><span class="cta cta-primary">${word('resume')}</span></div>`;
+}
+box.innerHTML = out + rail('favourites', favs) + rail('recent', played.slice(1));
+whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
+} catch {  }
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","farmy-uprising":"Hoofrise","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom","farmy-scrabble":"Letterloft","farmy-five":"Guesswise","farmy-hive":"Combword","farmy-herds":"Groupseek","farmy-furrows":"Gridseek","farmy-chess":"Rookwise","farmy-checkers":"Jumpwise","farmy-ludo":"Pawnrush","minesweeper":"Sweepwise: Minesweeper","gomoku":"Gomowise: Gomoku","word-chain":"Relaywise: Word Chain","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Xiangqi","go":"Weiqiwise: Go","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogram","fossick":"Fossick: Hukay ng Fossil","clashwell":"Clashwell: Labanan ng Hiyas","abc-jam":"ABC Jam: Laro ng Alpabeto","flipwake":"Flipwake: Shooter ng Kulay","tiny-throttle":"Tiny Throttle: Karera ng RC na Kotse","glimmercoil":"Glimmercoil: Laro ng Ahas","ringtitans":"Ringtitans: Labanan ng Higanteng Robot","glassbreak":"Emberpane: Laro ng Pagbasag ng Laryo","mossbeard":"Lullabough: Point-and-click na Pakikipagsapalaran","scribble-slurp":"Scribble Slurp: Laro ng Pagguhit","emberrise":"Emberrise: Laro ng Pag-akyat","sparkle-scrub":"Sparkle Scrub: Laro ng Paglilinis para sa Bata","antics":"Antics: Ant Colony","mages-story":"Mages Story: Larong Pantasya","bluesong":"Finsong: Larong Dolphin","right-there":"Right There: Hanapin ang Nawawalang Bagay"}, addEventListener)</script>
+  
 
     
 
@@ -1514,7 +1547,7 @@
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: Libreng browser games — walang download, walang sign-up</h1>
-        <p class="section-note">Apatnapu't tatlong laro na malalaro mo sa tab na ito, ngayon din.</p>
+        <p class="section-note">Apatnapu't anim na laro na malalaro mo sa tab na ito, ngayon din.</p>
       </div>
       
       <h2 class="vh">Mga laro</h2>
@@ -1766,18 +1799,6 @@
     </section>
   </main>
   
-  <div id="portal-strings" hidden>
-    <span data-k="continue">Ituloy</span>
-    <span data-k="favourites">Mga paborito</span>
-    <span data-k="recent">Kamakailang nilaro</span>
-    <span data-k="resume">Ituloy</span>
-    <span data-k="today">Ngayon</span>
-    <span data-k="nomatch">Walang larong tugma - subukan ang ibang salita o filter.</span>
-    <span data-k="favEmpty">I-tap ang puso sa kahit anong laro para itago ito rito.</span>
-  </div>
-  
-
-  
 
 
 
@@ -1907,8 +1928,8 @@
     
   </footer>
 
-  <script type="module" src="/assets/site.js?v=fa8add34-20261227T091216Z"></script>
-  <script type="module" src="/assets/portal.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="/assets/site.js?v=c7a5cd7f-20261227T100924Z"></script>
+  <script type="module" src="/assets/portal.js?v=c7a5cd7f-20261227T100924Z"></script>
 
   
 
@@ -1954,6 +1975,6 @@
     }
   </script>
   <p class="lang-note">Nasa Tagalog ang pahinang ito. Nasa English ang mismong mga laro; halos walang text ang chess, checkers at ludo.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=c7a5cd7f-20261227T100924Z"></script>
 </body>
 </html>

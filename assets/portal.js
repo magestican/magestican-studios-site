@@ -66,7 +66,6 @@ function renderShelves() {
   if (s.favs.length) out.push(`<h2 class="shelf-h">${esc(str('favourites'))}</h2><div class="rail">${s.favs.map(mini).join('')}</div>`);
   if (s.recent.length) out.push(`<h2 class="shelf-h">${esc(str('recent'))}</h2><div class="rail">${s.recent.map(mini).join('')}</div>`);
   box.innerHTML = out.join('');
-  document.documentElement.classList.toggle('has-library', out.length > 0);
 }
 
 const favSet = () => new Set(favourites(loadLibrary(storage)));

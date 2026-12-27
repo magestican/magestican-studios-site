@@ -1397,11 +1397,8 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=fa8add34-20261227T091216Z">
+  <link rel="stylesheet" href="/styles.css?v=c7a5cd7f-20261227T100924Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  
-
-  <script>try{var l=JSON.parse(localStorage.getItem('magestican.library.v1')||'null');if(l&&l.games&&Object.keys(l.games).length)document.documentElement.classList.add('has-library')}catch(e){}</script>
 </head>
 <body>
   <header class="site-header">
@@ -1503,9 +1500,45 @@
   
 
   <main>
+  
+  <div id="portal-strings" hidden>
+    <span data-k="continue">이어하기</span>
+    <span data-k="favourites">즐겨찾기</span>
+    <span data-k="recent">최근 플레이</span>
+    <span data-k="resume">계속하기</span>
+    <span data-k="today">오늘</span>
+    <span data-k="nomatch">맞는 게임이 없습니다. 다른 단어나 필터를 시도해 보세요.</span>
+    <span data-k="favEmpty">게임의 하트를 누르면 여기에 보관됩니다.</span>
+  </div>
+  
     
 
     <div id="shelves" class="shelves" aria-live="polite"></div>
+    
+    
+    <script>(function holdShelves(doc, store, now, names, whenLoaded) {
+try {
+const box = doc.getElementById('shelves');
+const lib = JSON.parse(store.getItem('magestican.library.v1') || 'null');
+if (!box || !lib || lib.v !== 1 || !lib.games) return;
+const day = (v) => (Number.isInteger(v) && v > 0 && v < 1e6 ? v : 0);
+const mine = Object.keys(names).filter((id) => lib.games[id]).map((id) => ({ ...lib.games[id], name: names[id].replace(/&/g, '&amp;') }));
+const played = mine.filter((e) => day(e.lastDay)).sort((x, y) => y.lastDay - x.lastDay || (y.seq || 0) - (x.seq || 0));
+const word = (k) => `<span>${doc.querySelector(`#portal-strings [data-k="${k}"]`).innerHTML}</span>`;
+const rail = (k, games) => (games.length ? `<h2 class="shelf-h">${word(k)}</h2><div class="rail">${games.slice(0, 12).map((e) => `<span class="mini"><i></i><span>${e.name}</span></span>`).join('')}</div>` : '');
+const favs = mine.filter((e) => e.fav === true).sort((x, y) => day(y.favDay) - day(x.favDay) || (y.seq || 0) - (x.seq || 0));
+let out = '';
+if (played.length) {
+const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5;
+const ago = new Intl.RelativeTimeFormat(doc.documentElement.lang || 'en', { numeric: 'auto' }).format(-Math.max(0, today - played[0].lastDay), 'day');
+out = `<div class="continue"><i></i><span class="continue-copy"><span class="continue-k">${word('continue')}</span><strong>${played[0].name}</strong>`
++ `<span class="continue-when">${ago}</span></span><span class="cta cta-primary">${word('resume')}</span></div>`;
+}
+box.innerHTML = out + rail('favourites', favs) + rail('recent', played.slice(1));
+whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
+} catch {  }
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","farmy-uprising":"Hoofrise","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom 카트 레이싱","farmy-scrabble":"Letterloft 단어 보드게임","farmy-five":"Guesswise 단어 맞추기","farmy-hive":"Combword 벌집 퍼즐","farmy-herds":"Groupseek 단어 묶기","farmy-furrows":"Gridseek 단어 찾기","farmy-chess":"Rookwise 체스","farmy-checkers":"Jumpwise 체커","farmy-ludo":"Pawnrush 루도","minesweeper":"Sweepwise 지뢰찾기","gomoku":"Gomowise 오목","word-chain":"Relaywise 끝말잇기","truco":"Trucowise 트루코","buraco":"Buracowise 부라코","conga":"Congawise 콩가","koikoi":"Hanawise 하나후다 코이코이","shogi":"Shogiwise 쇼기","xiangqi":"Xiangqiwise 샹치","go":"Weiqiwise 바둑","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters 네모로직","fossick":"Fossick 화석 발굴","clashwell":"Clashwell 보석 낙하 대전","abc-jam":"ABC Jam 알파벳 게임","flipwake":"Flipwake 색 전환 슈팅","tiny-throttle":"Tiny Throttle RC카 레이싱","glimmercoil":"Glimmercoil 뱀 게임","ringtitans":"Ringtitans 거대 로봇 대전","glassbreak":"Emberpane 벽돌깨기","mossbeard":"Lullabough 포인트 앤 클릭 어드벤처","scribble-slurp":"Scribble Slurp 그림 그리기 게임","emberrise":"Emberrise 오르기 플랫폼 게임","sparkle-scrub":"Sparkle Scrub 어린이 청소 게임","antics":"Antics 개미 키우기","mages-story":"Mages Story 탑 오르기 판타지 게임","bluesong":"Finsong 돌고래 바다 게임","right-there":"Right There 숨은 물건 찾기"}, addEventListener)</script>
+  
 
     
 
@@ -1520,7 +1553,7 @@
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: 무료 브라우저 게임 — 설치 없음, 가입 불필요</h1>
-        <p class="section-note">이 탭에서 지금 바로 할 수 있는 게임 43개.</p>
+        <p class="section-note">이 탭에서 지금 바로 할 수 있는 게임 46개.</p>
       </div>
       
       <h2 class="vh">게임</h2>
@@ -1772,18 +1805,6 @@
     </section>
   </main>
   
-  <div id="portal-strings" hidden>
-    <span data-k="continue">이어하기</span>
-    <span data-k="favourites">즐겨찾기</span>
-    <span data-k="recent">최근 플레이</span>
-    <span data-k="resume">계속하기</span>
-    <span data-k="today">오늘</span>
-    <span data-k="nomatch">맞는 게임이 없습니다. 다른 단어나 필터를 시도해 보세요.</span>
-    <span data-k="favEmpty">게임의 하트를 누르면 여기에 보관됩니다.</span>
-  </div>
-  
-
-  
 
 
 
@@ -1913,8 +1934,8 @@
     
   </footer>
 
-  <script type="module" src="/assets/site.js?v=fa8add34-20261227T091216Z"></script>
-  <script type="module" src="/assets/portal.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="/assets/site.js?v=c7a5cd7f-20261227T100924Z"></script>
+  <script type="module" src="/assets/portal.js?v=c7a5cd7f-20261227T100924Z"></script>
 
   
 
@@ -1960,6 +1981,6 @@
     }
   </script>
   <p class="lang-note">이 페이지는 한국어입니다. 게임 자체는 영어이지만 체스, 체커, 루도에는 글자가 거의 없습니다.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=c7a5cd7f-20261227T100924Z"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "fa8add34-20261227T091216Z",
+ "buildId": "c7a5cd7f-20261227T100924Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -807,7 +807,7 @@
    "ageNote": null,
    "order": 26,
    "addedAt": "2026-11-02",
-   "bytes": 63059089
+   "bytes": 63059178
   },
   {
    "id": "lamplighters",
@@ -839,7 +839,7 @@
    "ageNote": null,
    "order": 27,
    "addedAt": "2026-11-02",
-   "bytes": 6779473
+   "bytes": 6779563
   },
   {
    "id": "fossick",
@@ -871,7 +871,7 @@
    "ageNote": null,
    "order": 28,
    "addedAt": "2026-11-04",
-   "bytes": 7984986
+   "bytes": 7985071
   },
   {
    "id": "clashwell",
@@ -903,7 +903,7 @@
    "ageNote": null,
    "order": 29,
    "addedAt": "2026-11-06",
-   "bytes": 30908422
+   "bytes": 30908509
   },
   {
    "id": "abc-jam",
@@ -935,7 +935,7 @@
    "ageNote": null,
    "order": 30,
    "addedAt": "2026-11-10",
-   "bytes": 26030346
+   "bytes": 26030431
   },
   {
    "id": "flipwake",
@@ -967,7 +967,7 @@
    "ageNote": null,
    "order": 31,
    "addedAt": "2026-11-17",
-   "bytes": 40122733
+   "bytes": 40122825
   },
   {
    "id": "tiny-throttle",
@@ -999,7 +999,7 @@
    "ageNote": null,
    "order": 32,
    "addedAt": "2026-11-19",
-   "bytes": 9254362
+   "bytes": 9254453
   },
   {
    "id": "glimmercoil",
@@ -1031,7 +1031,7 @@
    "ageNote": null,
    "order": 33,
    "addedAt": "2026-11-24",
-   "bytes": 12295025
+   "bytes": 12295111
   },
   {
    "id": "ringtitans",
@@ -1063,7 +1063,7 @@
    "ageNote": null,
    "order": 34,
    "addedAt": "2026-11-24",
-   "bytes": 7621598
+   "bytes": 7621686
   },
   {
    "id": "emberpane",
@@ -1128,7 +1128,7 @@
    "ageNote": null,
    "order": 36,
    "addedAt": "2026-12-04",
-   "bytes": 71771610
+   "bytes": 71771697
   },
   {
    "id": "scribble-slurp",
@@ -1161,7 +1161,7 @@
    "ageNote": null,
    "order": 37,
    "addedAt": "2026-12-15",
-   "bytes": 5612842
+   "bytes": 5612934
   },
   {
    "id": "emberrise",
@@ -1194,7 +1194,7 @@
    "ageNote": null,
    "order": 38,
    "addedAt": "2026-12-16",
-   "bytes": 4970595
+   "bytes": 4970682
   },
   {
    "id": "sparkle-scrub",
@@ -1227,7 +1227,7 @@
    "ageNote": null,
    "order": 39,
    "addedAt": "2026-12-17",
-   "bytes": 8445697
+   "bytes": 8445788
   },
   {
    "id": "antics",
@@ -1260,7 +1260,7 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-12-25",
-   "bytes": 17287567
+   "bytes": 17287651
   },
   {
    "id": "mages-story",
@@ -1293,7 +1293,7 @@
    "ageNote": null,
    "order": 41,
    "addedAt": "2026-12-25",
-   "bytes": 20973394
+   "bytes": 20973483
   },
   {
    "id": "bluesong",
@@ -1326,7 +1326,7 @@
    "ageNote": null,
    "order": 42,
    "addedAt": "2026-12-26",
-   "bytes": 5629552
+   "bytes": 5629638
   },
   {
    "id": "right-there",
@@ -1359,7 +1359,7 @@
    "ageNote": null,
    "order": 43,
    "addedAt": "2026-12-27",
-   "bytes": 36214302
+   "bytes": 36214391
   },
   {
    "id": "farmy-five",
@@ -1391,7 +1391,7 @@
    "ageNote": null,
    "order": 45,
    "addedAt": "2026-09-21",
-   "bytes": 8438
+   "bytes": 8532
   },
   {
    "id": "farmy-hive",
@@ -1423,7 +1423,7 @@
    "ageNote": null,
    "order": 46,
    "addedAt": "2026-09-21",
-   "bytes": 8217
+   "bytes": 8311
   },
   {
    "id": "farmy-herds",
@@ -1455,7 +1455,7 @@
    "ageNote": null,
    "order": 47,
    "addedAt": "2026-09-21",
-   "bytes": 8258
+   "bytes": 8352
   },
   {
    "id": "farmy-furrows",
@@ -1487,7 +1487,7 @@
    "ageNote": null,
    "order": 48,
    "addedAt": "2026-09-21",
-   "bytes": 8410
+   "bytes": 8504
   }
  ]
 }

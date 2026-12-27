@@ -1397,11 +1397,8 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=fa8add34-20261227T091216Z">
+  <link rel="stylesheet" href="/styles.css?v=c7a5cd7f-20261227T100924Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  
-
-  <script>try{var l=JSON.parse(localStorage.getItem('magestican.library.v1')||'null');if(l&&l.games&&Object.keys(l.games).length)document.documentElement.classList.add('has-library')}catch(e){}</script>
 </head>
 <body>
   <header class="site-header">
@@ -1503,9 +1500,45 @@
   
 
   <main>
+  
+  <div id="portal-strings" hidden>
+    <span data-k="continue">Lanjutkan</span>
+    <span data-k="favourites">Favorit</span>
+    <span data-k="recent">Baru dimainkan</span>
+    <span data-k="resume">Lanjut</span>
+    <span data-k="today">Hari ini</span>
+    <span data-k="nomatch">Tidak ada game yang cocok - coba kata atau filter lain.</span>
+    <span data-k="favEmpty">Ketuk hati di game mana pun untuk menyimpannya di sini.</span>
+  </div>
+  
     
 
     <div id="shelves" class="shelves" aria-live="polite"></div>
+    
+    
+    <script>(function holdShelves(doc, store, now, names, whenLoaded) {
+try {
+const box = doc.getElementById('shelves');
+const lib = JSON.parse(store.getItem('magestican.library.v1') || 'null');
+if (!box || !lib || lib.v !== 1 || !lib.games) return;
+const day = (v) => (Number.isInteger(v) && v > 0 && v < 1e6 ? v : 0);
+const mine = Object.keys(names).filter((id) => lib.games[id]).map((id) => ({ ...lib.games[id], name: names[id].replace(/&/g, '&amp;') }));
+const played = mine.filter((e) => day(e.lastDay)).sort((x, y) => y.lastDay - x.lastDay || (y.seq || 0) - (x.seq || 0));
+const word = (k) => `<span>${doc.querySelector(`#portal-strings [data-k="${k}"]`).innerHTML}</span>`;
+const rail = (k, games) => (games.length ? `<h2 class="shelf-h">${word(k)}</h2><div class="rail">${games.slice(0, 12).map((e) => `<span class="mini"><i></i><span>${e.name}</span></span>`).join('')}</div>` : '');
+const favs = mine.filter((e) => e.fav === true).sort((x, y) => day(y.favDay) - day(x.favDay) || (y.seq || 0) - (x.seq || 0));
+let out = '';
+if (played.length) {
+const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5;
+const ago = new Intl.RelativeTimeFormat(doc.documentElement.lang || 'en', { numeric: 'auto' }).format(-Math.max(0, today - played[0].lastDay), 'day');
+out = `<div class="continue"><i></i><span class="continue-copy"><span class="continue-k">${word('continue')}</span><strong>${played[0].name}</strong>`
++ `<span class="continue-when">${ago}</span></span><span class="cta cta-primary">${word('resume')}</span></div>`;
+}
+box.innerHTML = out + rail('favourites', favs) + rail('recent', played.slice(1));
+whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
+} catch {  }
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","farmy-uprising":"Hoofrise","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom: Balap Kart","farmy-scrabble":"Letterloft: Susun Kata","farmy-five":"Guesswise: Tebak Kata","farmy-hive":"Combword: Rangkai Kata","farmy-herds":"Groupseek: Kelompok Kata","farmy-furrows":"Gridseek: Cari Kata","farmy-chess":"Rookwise: Catur","farmy-checkers":"Jumpwise: Catur Dam","farmy-ludo":"Pawnrush: Ludo","minesweeper":"Sweepwise: Minesweeper","gomoku":"Gomowise: Gomoku","word-chain":"Relaywise: Sambung Kata","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Xiangqi","go":"Weiqiwise: Go","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogram","fossick":"Fossick: Gali Fosil","clashwell":"Clashwell: Duel Permata","abc-jam":"ABC Jam: Permainan Alfabet","flipwake":"Flipwake: Shooter Warna","tiny-throttle":"Tiny Throttle: Balap Mobil RC","glimmercoil":"Glimmercoil: Game Ular","ringtitans":"Ringtitans: Pertarungan Robot Raksasa","glassbreak":"Emberpane: Game Pemecah Bata","mossbeard":"Lullabough: Petualangan Point-and-Click","scribble-slurp":"Scribble Slurp: Game Menggambar","emberrise":"Emberrise: Game Platformer Memanjat","sparkle-scrub":"Sparkle Scrub: Game Bersih-bersih Anak","antics":"Antics: Koloni Semut","mages-story":"Mages Story: Game Fantasi","bluesong":"Finsong: Game Lumba-Lumba","right-there":"Right There: Cari Barang Hilang"}, addEventListener)</script>
+  
 
     
 
@@ -1520,7 +1553,7 @@
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: Game browser gratis — tanpa download, tanpa daftar</h1>
-        <p class="section-note">Empat puluh tiga game yang bisa kamu mainkan di tab ini, sekarang juga.</p>
+        <p class="section-note">Empat puluh enam game yang bisa kamu mainkan di tab ini, sekarang juga.</p>
       </div>
       
       <h2 class="vh">Game</h2>
@@ -1772,18 +1805,6 @@
     </section>
   </main>
   
-  <div id="portal-strings" hidden>
-    <span data-k="continue">Lanjutkan</span>
-    <span data-k="favourites">Favorit</span>
-    <span data-k="recent">Baru dimainkan</span>
-    <span data-k="resume">Lanjut</span>
-    <span data-k="today">Hari ini</span>
-    <span data-k="nomatch">Tidak ada game yang cocok - coba kata atau filter lain.</span>
-    <span data-k="favEmpty">Ketuk hati di game mana pun untuk menyimpannya di sini.</span>
-  </div>
-  
-
-  
 
 
 
@@ -1913,8 +1934,8 @@
     
   </footer>
 
-  <script type="module" src="/assets/site.js?v=fa8add34-20261227T091216Z"></script>
-  <script type="module" src="/assets/portal.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="/assets/site.js?v=c7a5cd7f-20261227T100924Z"></script>
+  <script type="module" src="/assets/portal.js?v=c7a5cd7f-20261227T100924Z"></script>
 
   
 
@@ -1960,6 +1981,6 @@
     }
   </script>
   <p class="lang-note">Halaman ini berbahasa Indonesia. Gimnya sendiri berbahasa Inggris; catur, dam, dan ludo hampir tidak memiliki teks.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=c7a5cd7f-20261227T100924Z"></script>
 </body>
 </html>

@@ -13,6 +13,13 @@ export const LIBRARY_GAME_IDS = Object.freeze([
   'farmy-crosswords', 'farmy-chess', 'farmy-checkers', 'farmy-ludo', 'minesweeper', 'gomoku',
   'word-chain', 'truco', 'buraco', 'conga', 'koikoi', 'shogi', 'xiangqi', 'go', 'zelakas', '2d-fighter-ex', 'farmy-moon-life',
   'silk-and-seam', 'dachis', 'space-95', 'glassbreak', 'farmy-five', 'farmy-hive', 'farmy-herds', 'farmy-furrows',
+  
+  
+  'rex-rampage', 'lamplighters', 'fossick', 'clashwell', 'abc-jam',
+  'flipwake', 'tiny-throttle', 'glimmercoil', 'ringtitans', 'mossbeard',
+  'scribble-slurp', 'emberrise', 'sparkle-scrub', 'antics', 'mages-story',
+  'bluesong',
+  'right-there',
 ]);
 
 const IDS = new Set(LIBRARY_GAME_IDS);
@@ -36,7 +43,13 @@ export const PLAY_DIRS = Object.freeze({
   zelakas: 'zelakas', '2d-fighter-ex': '2d-fighter-ex', 'farmy-moon-life': 'farmy-moon-life',
   'silk-and-seam': 'silk-and-seam', dachis: 'dachis', 'space-95': 'space-95',
   glassbreak: 'glassbreak',
+  'rex-rampage': 'rex-rampage', lamplighters: 'lamplighters', fossick: 'fossick', clashwell: 'clashwell', 'abc-jam': 'abc-jam',
+  'polarity-shmup': 'flipwake', 'tiny-throttle': 'tiny-throttle', glowtail: 'glimmercoil', 'titan-bash': 'ringtitans', mossbeard: 'mossbeard',
+  'scribble-slurp': 'scribble-slurp', emberrise: 'emberrise', 'sparkle-scrub': 'sparkle-scrub', antics: 'antics', 'mages-story': 'mages-story',
+  bluesong: 'bluesong',
+  'right-there': 'right-there',
 });
+
 
 
 

@@ -1397,11 +1397,8 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=fa8add34-20261227T091216Z">
+  <link rel="stylesheet" href="/styles.css?v=c7a5cd7f-20261227T100924Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  
-
-  <script>try{var l=JSON.parse(localStorage.getItem('magestican.library.v1')||'null');if(l&&l.games&&Object.keys(l.games).length)document.documentElement.classList.add('has-library')}catch(e){}</script>
 </head>
 <body>
   <header class="site-header">
@@ -1503,9 +1500,45 @@
   
 
   <main>
+  
+  <div id="portal-strings" hidden>
+    <span data-k="continue">続きから</span>
+    <span data-k="favourites">お気に入り</span>
+    <span data-k="recent">最近遊んだゲーム</span>
+    <span data-k="resume">再開</span>
+    <span data-k="today">今日</span>
+    <span data-k="nomatch">一致するゲームがありません。別の言葉か絞り込みを試してください。</span>
+    <span data-k="favEmpty">ゲームのハートをタップすると、ここに保存されます。</span>
+  </div>
+  
     
 
     <div id="shelves" class="shelves" aria-live="polite"></div>
+    
+    
+    <script>(function holdShelves(doc, store, now, names, whenLoaded) {
+try {
+const box = doc.getElementById('shelves');
+const lib = JSON.parse(store.getItem('magestican.library.v1') || 'null');
+if (!box || !lib || lib.v !== 1 || !lib.games) return;
+const day = (v) => (Number.isInteger(v) && v > 0 && v < 1e6 ? v : 0);
+const mine = Object.keys(names).filter((id) => lib.games[id]).map((id) => ({ ...lib.games[id], name: names[id].replace(/&/g, '&amp;') }));
+const played = mine.filter((e) => day(e.lastDay)).sort((x, y) => y.lastDay - x.lastDay || (y.seq || 0) - (x.seq || 0));
+const word = (k) => `<span>${doc.querySelector(`#portal-strings [data-k="${k}"]`).innerHTML}</span>`;
+const rail = (k, games) => (games.length ? `<h2 class="shelf-h">${word(k)}</h2><div class="rail">${games.slice(0, 12).map((e) => `<span class="mini"><i></i><span>${e.name}</span></span>`).join('')}</div>` : '');
+const favs = mine.filter((e) => e.fav === true).sort((x, y) => day(y.favDay) - day(x.favDay) || (y.seq || 0) - (x.seq || 0));
+let out = '';
+if (played.length) {
+const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5;
+const ago = new Intl.RelativeTimeFormat(doc.documentElement.lang || 'en', { numeric: 'auto' }).format(-Math.max(0, today - played[0].lastDay), 'day');
+out = `<div class="continue"><i></i><span class="continue-copy"><span class="continue-k">${word('continue')}</span><strong>${played[0].name}</strong>`
++ `<span class="continue-when">${ago}</span></span><span class="cta cta-primary">${word('resume')}</span></div>`;
+}
+box.innerHTML = out + rail('favourites', favs) + rail('recent', played.slice(1));
+whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
+} catch {  }
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","farmy-uprising":"Hoofrise","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom カートレース","farmy-scrabble":"Letterloft 単語ボードゲーム","farmy-five":"Guesswise 単語当て","farmy-hive":"Combword ハチの巣パズル","farmy-herds":"Groupseek 仲間分け","farmy-furrows":"Gridseek 単語探し","farmy-chess":"Rookwise チェス","farmy-checkers":"Jumpwise チェッカー","farmy-ludo":"Pawnrush ルドー","minesweeper":"Sweepwise マインスイーパー","gomoku":"Gomowise 五目並べ","word-chain":"Relaywise しりとり","truco":"Trucowise トゥルーコ","buraco":"Buracowise ブラーコ","conga":"Congawise コンガ","koikoi":"Hanawise こいこい 花札","shogi":"Shogiwise 将棋","xiangqi":"Xiangqiwise シャンチー","go":"Weiqiwise 囲碁","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters お絵かきロジック","fossick":"Fossick 化石発掘","clashwell":"Clashwell 落ち物ジェム対戦","abc-jam":"ABC Jam アルファベットゲーム","flipwake":"Flipwake 色切り替えシューティング","tiny-throttle":"Tiny Throttle ラジコンレース","glimmercoil":"Glimmercoil スネークゲーム","ringtitans":"Ringtitans 巨大ロボット対戦","glassbreak":"Emberpane ブロック崩し","mossbeard":"Lullabough ポイント＆クリックアドベンチャー","scribble-slurp":"Scribble Slurp お絵かきゲーム","emberrise":"Emberrise 登りアクションゲーム","sparkle-scrub":"Sparkle Scrub 子ども向けおそうじゲーム","antics":"Antics アリの巣観察","mages-story":"Mages Story 塔登りファンタジーゲーム","bluesong":"Finsong イルカの海ゲーム","right-there":"Right There 落とし物さがしゲーム"}, addEventListener)</script>
+  
 
     
 
@@ -1520,7 +1553,7 @@
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: 無料ブラウザゲーム — ダウンロード不要、登録不要</h1>
-        <p class="section-note">このタブで今すぐ遊べる43本のゲーム。</p>
+        <p class="section-note">このタブで今すぐ遊べる46本のゲーム。</p>
       </div>
       
       <h2 class="vh">ゲーム</h2>
@@ -1772,18 +1805,6 @@
     </section>
   </main>
   
-  <div id="portal-strings" hidden>
-    <span data-k="continue">続きから</span>
-    <span data-k="favourites">お気に入り</span>
-    <span data-k="recent">最近遊んだゲーム</span>
-    <span data-k="resume">再開</span>
-    <span data-k="today">今日</span>
-    <span data-k="nomatch">一致するゲームがありません。別の言葉か絞り込みを試してください。</span>
-    <span data-k="favEmpty">ゲームのハートをタップすると、ここに保存されます。</span>
-  </div>
-  
-
-  
 
 
 
@@ -1913,8 +1934,8 @@
     
   </footer>
 
-  <script type="module" src="/assets/site.js?v=fa8add34-20261227T091216Z"></script>
-  <script type="module" src="/assets/portal.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="/assets/site.js?v=c7a5cd7f-20261227T100924Z"></script>
+  <script type="module" src="/assets/portal.js?v=c7a5cd7f-20261227T100924Z"></script>
 
   
 
@@ -1960,6 +1981,6 @@
     }
   </script>
   <p class="lang-note">このページは日本語です。ゲーム本体は英語ですが、チェス・チェッカー・ルドーには文字がほとんどありません。</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=c7a5cd7f-20261227T100924Z"></script>
 </body>
 </html>
