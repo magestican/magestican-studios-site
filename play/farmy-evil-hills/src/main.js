@@ -114,10 +114,10 @@ import { createStruggle, VERB_FOR, promptFor, keyToken } from '../../../web-engi
 import {
   createBarks, speakAs, clipOf, say, stepBarks, combatSay, currentBark, newDeck, breakOff,
 } from '../../../web-engine/horror/barks.js';
-import { atHisBack, squaresUp } from '../../../web-engine/horror/aboutFace.js';
+import { atHisBack, squaresUp, sideOnTo, waistTo } from '../../../web-engine/horror/aboutFace.js';
 import { BLOW, blowShare, blowTarget, blowing, dropBlow, landBlow, readyBlow, squareTo, startBlow, stepBlow, toolLine, toolShare } from '../../../web-engine/horror/toolBlow.js';
 import { aimedAt, boltFrame, hearsShot, outranks } from '../../../web-engine/horror/shotLine.js';
-import { armRest, bears, BUTT, buttHeld, fallWay, girth, gunDip, limpShare, lyingAt, slack, SPATTER, toppleAxis, watchFall } from './creatures/bodyFall.js';
+import { armRest, bears, BUTT, buttHeld, fallWay, girth, gunDip, limpShare, lyingNear, slack, SPATTER, toppleAxis, watchFall } from './creatures/bodyFall.js';
 import { createAimLatch, stepAimLatch, gunWanted, acquires, releases, raiseMix } from '../../../web-engine/horror/aimLatch.js';
 import { INTRO, callClock, INTRO_SHOTS, createIntro, stepIntro, introFade, introCam, introFov } from '../../../web-engine/horror/intro.js';
 import { isBossDeck, rosterFor, actCardFor, actFor, isFinalDeck } from '../../../web-engine/horror/acts.js';
@@ -140,7 +140,7 @@ import {
 
 
 
-import { DOLLY, cellAt } from '../../../web-engine/horror/dollyCamera.js';
+import { DOLLY, cellAt, facingOf, rightOf } from '../../../web-engine/horror/dollyCamera.js';
 import {
   SETTINGS_KEYS, resolveSettings, cameraBack, stickRadius, stickForward, voxScale,
   toPercent, fromPercent,
@@ -1253,7 +1253,7 @@ export async function boot(canvas, hud) {
   
   const MUZZLE_OUT = 1.0; const MUZZLE_UP = 1.43;
   const GUN_GRIP = new THREE.Vector3(-0.05, 0, -0.078);   
-  const gunWas = new THREE.Vector3(); const gunGrip = new THREE.Vector3();
+  const gunWas = new THREE.Vector3(); const gunGrip = new THREE.Vector3(); const HIS_UP = new THREE.Vector3(0, 0, 1); const gunRound = new THREE.Quaternion();
   let struggleAt = 0;                          
   let liveNow = null;                          
   const hisHead = createHead(xHead);   
@@ -2578,6 +2578,8 @@ export async function boot(canvas, hud) {
   
   let aimBearing = 0;
   let squaring = false;   
+  let sideOn = 0;        
+  let gunYaw = 0;        
   let gunRaise = 0;      
   let mapSide = createMapSide(); let mapTall = null;   
   let aimAt = null;      
@@ -4501,6 +4503,12 @@ export async function boot(canvas, hud) {
         aimed.alive ? (aimLowNow ? legAimHeight(aimed.kind) : centreMassHeight(aimed.kind)) * bodyHeightOf(aimed.kind) : 0.25);
     }
     gunRaise += (over - gunRaise) * Math.min(1, dt * 8);
+    gunYaw = waistTo(gunYaw, player, aimLatch.up && !blowing(blow) ? aimHere || aimed || undefined : null, dt);
+    const gunWay = rightOf(facingOf(player.yaw + gunYaw));
+    sideOn = sideOnTo(sideOn, {
+      up: aimLatch.up && !blowing(blow), upright: camera.aspect < 1 && !splitOn, over: gunRaise,
+      side: (camEye.x - player.x) * gunWay.x + (camEye.z - player.z) * gunWay.z,
+    }, dt);
     gunLatch = stepAimLatch(gunLatch, dt, !player.dead && !player.struggle && !floor && !kneeling && !hidden
       && gunWanted({ aimed: aimLatch.up, firing: fireHeld, sinceShot: Math.min(fireT, clickT) }));
 
@@ -5120,7 +5128,7 @@ export async function boot(canvas, hud) {
         
         const out = shotEnd ? Math.max(0.34, Math.min(MUZZLE_OUT, Math.hypot(shotEnd[0] - player.x, shotEnd[2] - player.z) - 0.2)) : MUZZLE_OUT;
         const fore = out * Math.cos(gunRaise);   
-        const tip = [player.x - Math.sin(player.yaw) * fore, MUZZLE_UP + out * Math.sin(gunRaise), player.z + Math.cos(player.yaw) * fore];
+        const tip = [player.x - Math.sin(player.yaw + gunYaw) * fore, MUZZLE_UP + out * Math.sin(gunRaise), player.z + Math.cos(player.yaw + gunYaw) * fore];
         if (tracers) { tracers.fire(tip, shotEnd); shotStats.bolts += 1; }
         
         if (swingers.length && shotEnd) swingStats.shot += shotPastSwingers(swingers, muzzle[0], muzzle[2], shotEnd[0], shotEnd[2]);
@@ -6086,7 +6094,7 @@ export async function boot(canvas, hud) {
         const use = tall && $('useBtn').getBoundingClientRect();   
         const low = use && use.height > 0 && spot ? { left: MAP_SIDE.low3, top: use.top - c.top - MAP_SIDE.low3 - (spot.bottom - spot.top),
           bodies: [bodyOnGlass(place, player, c.width, c.height, { low: 0 }), ...others] } : null;
-        away = stepMapSide(mapSide, spot, [bodyOnGlass(place, player, c.width, c.height), ...others], dtCam, !tall, low);
+        away = stepMapSide(mapSide, spot, [bodyOnGlass(place, player, c.width, c.height), ...others], dtCam, !tall, low, aimLatch.up);
       }
       document.body.classList.toggle('mapGhost', !splitOn && mapSide.ghost);
       document.body.classList.toggle('mapLeft', away && tall);
@@ -6265,11 +6273,10 @@ export async function boot(canvas, hud) {
     camTarget = place.target;
     
     
-    
     const more = mustSee(meSeen(), mateSeen()).slice(1);
     const pair = more.length > (floor && floor.up === null ? 2 : 0);
     const mine = more.length ? [player, ...more] : player;
-    const sight = [].concat(sightOf(player, aimLatch.up, aimSpot), lyingAt(fallen?.b, bodyHeightOf), more);   
+    const sight = [].concat(sightOf(player, aimLatch.up, aimSpot), lyingNear(birds, player, bodyHeightOf, DEATH_LIE), more);   
     fadeProps(props, place.eye, sight, dtCam, hideLocker ? hideLocker.mesh : null);
     const horse = isBoss ? birds.find((b) => b.kind === 'horse') : null;
     const charge = chargeInSight(horse, player) ? horse : null;   
@@ -6939,7 +6946,7 @@ export async function boot(canvas, hud) {
       const wallOut = injuredNow && deck ? wallAlong(deck, player.x, player.z, Math.cos(player.yaw), Math.sin(player.yaw)) : null;
       liveNow = him.move(dt, {
         x: player.x, z: player.z, yaw: player.yaw, ground: groundNow, speed: v, moving: v > 0.25,
-        running: !!sprintNow, backing: groundNow < 0, aim: gunLatch.u, look: -headLook, raise: gunRaise * gunLatch.u,
+        running: !!sprintNow, backing: groundNow < 0, aim: gunLatch.u, look: -headLook, raise: gunRaise * gunLatch.u, waist: -gunYaw, blade: sideOn,
         wound: dangerNow ? 2 : (injuredNow ? 1 : 0),
         wallLeft: !WALL_HAND || wallOut === null ? null : wallOut - Math.sin(wallRoll) * HAND_UP,   
         blow: { t: blow.t, share: blowShare(blow) },
@@ -7049,6 +7056,9 @@ export async function boot(canvas, hud) {
 
       gun.position.set(hand[0] * XANDER_H, liveNow ? liveNow.hand[1] : 0.17, hand[1] * XANDER_H);
       
+      const waist = (liveNow && liveNow.waist) || 0;
+      if (waist) him.unturn(gun.position);
+      
       
       
       const ready = (fireT < FIRE_TIME * 2.2) || !!target;
@@ -7079,9 +7089,10 @@ export async function boot(canvas, hud) {
         gun.translateX(-kick * shotKick() * (liveNow ? 0.35 : 1));
       }
       if (liveNow && liveNow.aim > 0.5 && !toolShare(blow)) {   
-        const held = buttHeld(gun.position.x, stock, gun.rotation.y);
-        if (held > 0) { gun.rotation.y -= held * BUTT.climb; gun.translateX(buttHeld(gun.position.x, stock, gun.rotation.y)); }
+        const held = buttHeld(gun.position.x, stock, gun.rotation.y, waist);
+        if (held > 0) { gun.rotation.y -= held * BUTT.climb * (fireT < FIRE_TIME ? 1 : 0); gun.translateX(buttHeld(gun.position.x, stock, gun.rotation.y, waist)); }
       }
+      if (waist) { him.unturn(gun.position, true); gun.quaternion.premultiply(gunRound.setFromAxisAngle(HIS_UP, waist)); }
       
       
       
@@ -7123,9 +7134,9 @@ export async function boot(canvas, hud) {
         
         
         FLASH_WORLD.set(
-          player.x - Math.sin(player.yaw) * MUZZLE_OUT * Math.cos(gunRaise),
+          player.x - Math.sin(player.yaw + gunYaw) * MUZZLE_OUT * Math.cos(gunRaise),
           MUZZLE_UP + MUZZLE_OUT * Math.sin(gunRaise),
-          player.z + Math.cos(player.yaw) * MUZZLE_OUT * Math.cos(gunRaise),
+          player.z + Math.cos(player.yaw + gunYaw) * MUZZLE_OUT * Math.cos(gunRaise),
         );
         for (const fm of FLASH_MATS) {
           if (!fm.uniforms.uFlash) continue;

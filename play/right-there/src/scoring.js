@@ -4,7 +4,8 @@
 
 
 
-export const ROUNDS = 5;
+
+export const ROUNDS = 10;
 export const worthOf = (round, rounds = ROUNDS) => (round === rounds - 1 ? 2 : 1);
 
 

@@ -15,6 +15,8 @@ const CROSS_MS = 2000;
 const GLIDE_MS = 1700;
 const RING_MS = 420;
 
+const LOOK_GLIDE_MS = 900;
+
 const still = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 export function createHuntView(canvas, { onPoint, onLook = () => {} }) {
@@ -29,6 +31,7 @@ export function createHuntView(canvas, { onPoint, onLook = () => {} }) {
   let spot = false; 
   let crosses = []; 
   let marks = []; 
+  let looks = new Map(); 
   let move = null; 
   let pointer = null; 
   let asked = 0;
@@ -83,6 +86,29 @@ export function createHuntView(canvas, { onPoint, onLook = () => {} }) {
     }
   }
 
+  
+  function penLook(l, now) {
+    const k = still() ? 1 : Math.min(1, (now - l.at) / LOOK_GLIDE_MS);
+    const e = k * k * (3 - 2 * k);
+    const v = (n) => l.from[n] + (l[n] - l.from[n]) * e;
+    const p = toScreen(cam, box, v('x'), v('y'));
+    const r = Math.max(16, Math.min(90, v('w') * cam.s * 0.22));
+    for (const [colour, width] of [['rgba(250,249,244,.8)', 5], ['rgba(40,40,44,.85)', 2]]) {
+      g.strokeStyle = colour;
+      g.lineWidth = width;
+      g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.stroke();
+    }
+    g.font = '15px Marker, cursive';
+    const wide = g.measureText(l.name).width + 12;
+    const left = Math.max(2, Math.min(box.w - wide - 2, p.x - wide / 2));
+    const top = p.y + r + 26 > box.h ? p.y - r - 26 : p.y + r + 4;
+    g.fillStyle = '#f6f1e3';
+    g.fillRect(left, top, wide, 22);
+    g.fillStyle = '#1b1a18';
+    g.fillText(l.name, left + 6, top + 16);
+    return k < 1;
+  }
+
   function draw(now) {
     asked = 0;
     let again = false;
@@ -109,6 +135,7 @@ export function createHuntView(canvas, { onPoint, onLook = () => {} }) {
     }
     crosses = crosses.filter((c) => c.until > now);
     for (const c of crosses) { penCross(c.x, c.y, Math.min(1, (c.until - now) / (CROSS_MS * 0.6))); again = true; }
+    for (const l of looks.values()) if (penLook(l, now)) again = true;
     for (const [x, y] of marks) penCross(x, y, 0.9);
     if (ring) {
       const k = still() ? 1 : Math.min(1, (now - ring.at) / RING_MS);
@@ -214,11 +241,11 @@ export function createHuntView(canvas, { onPoint, onLook = () => {} }) {
     show(image) {
       img = image;
       h = image.naturalHeight / image.naturalWidth;
-      ring = null; spot = false; crosses = []; marks = []; move = null; pointer = null;
+      ring = null; spot = false; crosses = []; marks = []; looks.clear(); move = null; pointer = null;
       cam = wholePicture(box, h);
       ask();
     },
-    clear() { img = null; ring = null; crosses = []; marks = []; spot = false; move = null; ask(); },
+    clear() { img = null; ring = null; crosses = []; marks = []; looks.clear(); spot = false; move = null; ask(); },
     pointing(on) { canPoint = on; canvas.classList.toggle('pointing', on); },
     miss(x, y) { const t = performance.now(); crosses.push({ x, y, at: t, until: t + CROSS_MS }); ask(); },
     ring(outline) { if (!ring) ring = { ...ringOf(outline), at: performance.now() }; ask(); },
@@ -227,12 +254,25 @@ export function createHuntView(canvas, { onPoint, onLook = () => {} }) {
     reveal(outline) {
       const t = performance.now();
       const drawn = !!ring;
+      looks.clear();
       spot = true;
       ring = { ...ringOf(outline), at: drawn ? -1e9 : t + (still() ? 0 : GLIDE_MS * 0.8) };
       const to = closeUp(ring, box, h);
       if (still()) cam = to; else move = { from: wholePicture(box, h), to, at: t };
       ask();
     },
+    
+    lookNow: () => [cam.x, cam.y, box.w / cam.s].map((n) => Math.max(0, Math.min(400, Math.round(n * 100)))),
+    
+    looks(list) {
+      const now = performance.now();
+      for (const { seat, name, at: [x, y, wide] } of list) {
+        const to = { x: x / 100, y: y / 100, w: Math.min(1, wide / 100) };
+        looks.set(seat, { name, ...to, from: looks.get(seat) ?? to, at: now });
+      }
+      ask();
+    },
+    lookGone(seat) { if (looks.delete(seat)) ask(); },
     marks(list) { marks = list ?? []; if (marks.length) { move = null; cam = wholePicture(box, h); } ask(); },
   };
 }

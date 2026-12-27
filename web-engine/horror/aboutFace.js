@@ -44,6 +44,33 @@ export function atHisBack({ level, player, target, animals, firing, sinceShot, d
 
 
 export const SQUARE = Object.freeze({ start: 0.12, done: 0.03 });
+
+
+
+
+
+
+export const WAIST = Object.freeze({ most: 1.25, rate: 9 });
+export function waistTo(was, player, at, dt) {
+  if (at === undefined) return was;
+  const off = at ? wrapAngle(yawFor(at.x - player.x, at.z - player.z) - player.yaw) : 0;
+  
+  const to = Math.abs(off) > WAIST.most * 1.3 ? 0 : Math.max(-WAIST.most, Math.min(WAIST.most, off));
+  return was + (to - was) * (1 - Math.exp(-WAIST.rate * dt));
+}
+
+
+
+
+
+
+export const SIDE_ON = Object.freeze({ from: 0.15, full: 0.5, rate: 7, over: 0.4 });
+export function sideOnTo(was, { up, upright, side, over = 0 }, dt) {
+  const share = (v) => Math.max(0, Math.min(1, v));
+  const to = up && upright ? share((side - SIDE_ON.from) / (SIDE_ON.full - SIDE_ON.from)) * share(1 - over / SIDE_ON.over) : 0;
+  return was + (to - was) * (1 - Math.exp(-SIDE_ON.rate * dt));
+}
+
 export function squaresUp(was, player, target, still) {
   if (!still || !target || !target.alive) return false;
   const off = wrapAngle(yawFor(target.x - player.x, target.z - player.z) - player.yaw);

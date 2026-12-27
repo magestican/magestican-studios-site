@@ -211,11 +211,13 @@ export function solveBody(S, P, o = {}) {
   const { J, scale: k, base, place, turn } = S; const B = BONE;
   const h = spot(P, 'hips'); const h0 = mid(S.rest['thigh.L'], S.rest['thigh.R']);
   const hips = [h[0] * k, h[1] * k, base[B.hips][2] + (h[2] - h0[2]) * k];
-  const qHips = turnOf(P, 'spine');
+  
+  const waist = o.waist || 0; const round = about(waist);
+  const qHips = waist ? qmul(about(waist * 0.25), turnOf(P, 'spine')) : turnOf(P, 'spine');
   const back = (o.kick || 0) * -0.06; const lift = o.raise || 0; const nod = (v) => [0, Math.sin(v / 2), 0, Math.cos(v / 2)];
   
-  const qChest = qmul(nod(back - lift * 0.2), turnOf(P, 'spine.003')); const thrown = nod(back * 3.3 - lift);   
-  const shoved = nod(back * -2.2 - lift);   
+  const qChest = qmul(round, qmul(nod(back - lift * 0.2), turnOf(P, 'spine.003'))); const thrown = qmul(round, nod(back * 3.3 - lift));   
+  const shoved = qmul(round, nod(back * -2.2 - lift));   
   const ankles = o.ankles || anklesOf(S, P);
   const reach = (S.thighLen + S.shinLen) * 0.998;
   const hipAt = (i) => add(hips, qrot(qHips, sub(J.hip[i], base[B.hips])));
@@ -226,6 +228,9 @@ export function solveBody(S, P, o = {}) {
   }
   place[B.hips] = hips; turn[B.hips] = qHips; turn[B.chest] = qChest;
   place[B.chest] = add(hips, qrot(qmix(qHips, qChest, 0.5), sub(base[B.chest], base[B.hips])));
+  
+  const flat = !waist ? place[B.chest] : add(hips, qrot(qmix(turnOf(P, 'spine'), qmul(nod(back - lift * 0.2), turnOf(P, 'spine.003')), 0.5), sub(base[B.chest], base[B.hips])));
+  S.waist = { turn: waist, at: place[B.chest], flat };
   const inChest = (v) => add(place[B.chest], qrot(qChest, sub(v, base[B.chest])));
   place[B.head] = inChest(J.neck);
   turn[B.head] = qmul(nod(lift * -0.5), qmul(turnOf(P, 'spine.006'), about(o.look || 0)));
@@ -252,7 +257,37 @@ export function solveBody(S, P, o = {}) {
     place[B.toe0 + i] = add(ankle, qrot(foot, sub(J.ball[i], J.ankle[i])));
     turn[B.toe0 + i] = qmul(about(yaw), turnOf(P, `toe.${s}`));
   }
+  if (o.blade) bladed(S, o.blade);
   return S;
+}
+
+
+
+
+
+
+
+export const BLADE = Object.freeze({ turn: -0.5, out: 0.06 });
+function bladed(S, share) {
+  const B = BONE; const q = about(BLADE.turn * share); const c = S.place[B.chest];
+  
+  const side = qrot(about((S.waist && S.waist.turn) || 0), [0, -BLADE.out * share, 0]);
+  const held = [0, 1].map((i) => add(palmOf(S, i), side));
+  S.turn[B.chest] = qmul(q, S.turn[B.chest]);
+  S.place[B.head] = add(c, qrot(q, sub(S.place[B.head], c)));   
+  for (let i = 0; i < 2; i += 1) {
+    for (const b of [B.upperArm0 + i, B.foreArm0 + i, B.hand0 + i]) { S.place[b] = add(c, qrot(q, sub(S.place[b], c))); S.turn[b] = qmul(q, S.turn[b]); }
+    palmTo(S, i, held[i]);
+  }
+}
+
+
+
+
+
+export function unturn(S, v, back = false) {
+  const { turn, at, flat } = S.waist; if (!turn) return [...v];
+  return back ? add(at, qrot(about(turn), sub(v, flat))) : add(flat, qrot(about(-turn), sub(v, at)));
 }
 
 

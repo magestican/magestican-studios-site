@@ -51,8 +51,8 @@
   <link rel="preload" href="./assets/kit/board.webp" as="image" type="image/webp">
   <meta name="theme-color" content="#7d5f40">
   <link rel="preload" href="./assets/fonts/permanent-marker-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./src/kit.css?v=d329a8dc-20261227T124522Z">
-  <link rel="stylesheet" href="./src/style.css?v=d329a8dc-20261227T124522Z">
+  <link rel="stylesheet" href="./src/kit.css?v=0d145c5e-20261227T135723Z">
+  <link rel="stylesheet" href="./src/style.css?v=0d145c5e-20261227T135723Z">
   <script type="module" src="/web-engine/library/openHook.js?play=right-there"></script>
 </head>
 <body>
@@ -122,6 +122,13 @@
       <p id="clock" role="timer"><span><i class="k-slip"></i></span><b></b></p>
     </header>
     <div id="photo"><canvas id="view" tabindex="0" aria-label="Move with the arrow keys and zoom with plus and minus. Press Enter on the lost thing."></canvas></div>
+    <ul id="said" aria-live="polite"></ul>
+    <div id="says" role="group" aria-label="Say something to the others" hidden>
+      <button type="button"><i class="k-slip"></i>Hurry up!</button>
+      <button type="button"><i class="k-slip"></i>That was easy!</button>
+      <button type="button"><i class="k-slip"></i>It is right there!</button>
+      <button type="button"><i class="k-slip"></i>Good luck!</button>
+    </div>
     <footer><i class="k-slip"></i><div id="tabs" aria-label="Who is still looking" role="group"></div></footer>
     <div id="reveal" hidden>
       <div class="slab">
@@ -155,13 +162,13 @@
       <h2 id="final-title"></h2>
       <ol id="order"></ol>
       <button class="strip huge host-only" id="again-btn" type="button"><i class="k-slip-ink"></i>Play again</button>
-      <p class="guest-only what">The person who opened the room can start five more pictures.</p>
+      <p class="guest-only what">The person who runs the room can start ten more pictures.</p>
       <button class="plain" data-home type="button">Leave</button>
     </div>
   </section>
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=d329a8dc-20261227T124522Z"></script>
-  <script type="module" src="./src/main.js?v=d329a8dc-20261227T124522Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=d329a8dc-20261227T124522Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=0d145c5e-20261227T135723Z"></script>
+  <script type="module" src="./src/main.js?v=0d145c5e-20261227T135723Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=0d145c5e-20261227T135723Z"></script>
 </body>
 </html>

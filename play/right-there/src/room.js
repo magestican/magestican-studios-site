@@ -14,9 +14,16 @@
 
 
 
+
+
+
+
+
 import { isHit } from './hit.js';
 import { ROUNDS, scoreRound, standings, worthOf } from './scoring.js';
 
+
+export const HOST_KEY = 'host';
 export const MAX_SEATS = 15;
 export const NOTICE_MS = 5000;
 export const NOTICE_MAX_MS = 10000;
@@ -38,17 +45,27 @@ export const MSG = Object.freeze({
   READY: 'lst-ready', 
   TAP: 'lst-tap', 
   VIEW: 'lst-view', 
+  PART: 'lst-part', 
   TAPPED: 'lst-tapped', 
   FULL: 'lst-full',
   END: 'lst-end',
   TAKEN: 'lst-taken', 
+  HEIR: 'lst-heir', 
+  MOVED: 'lst-moved', 
+  LOOK: 'lst-look', 
+  LOOKS: 'lst-looks', 
+  SAY: 'lst-say', 
+  SAID: 'lst-said', 
 });
 
+export const MISSED = -1;
 
 
 
 
-export function createRoom({ pictures, dealer }) {
+
+
+export function createRoom({ pictures, dealer, from = null, now: startAt = 0 }) {
   const pics = new Map(pictures.map((p) => [p.id, p]));
   
   const people = new Map();
@@ -57,6 +74,8 @@ export function createRoom({ pictures, dealer }) {
   let round = -1;
   let plan = 'mixed';
   let dealt = [];
+  
+  const rounds = () => dealt.length || ROUNDS;
   let held = false;
   
   let runs = new Map();
@@ -68,6 +87,7 @@ export function createRoom({ pictures, dealer }) {
   const picture = () => (round >= 0 ? pics.get(dealt[round]) : null);
   const go = (to, now) => { phase = to; since = now; };
   const freshRun = () => ({ loaded: false, ms: null, missedAt: -Infinity, misses: [] });
+  const late = (key) => { if (phase === 'hunt' && !runs.has(key)) runs.set(key, { ...freshRun(), late: true }); };
 
   function openNotice(now) {
     round += 1;
@@ -87,7 +107,7 @@ export function createRoom({ pictures, dealer }) {
 
   function closeHunt(now) {
     const inRound = [...runs].map(([key, r]) => ({ seat: people.get(key)?.seat, key, ms: r.ms })).filter((r) => r.seat !== undefined);
-    rows = scoreRound(inRound, worthOf(round));
+    rows = scoreRound(inRound, worthOf(round, rounds()));
     for (const row of rows) {
       const p = list().find((q) => q.seat === row.seat);
       p.score += row.points;
@@ -115,6 +135,13 @@ export function createRoom({ pictures, dealer }) {
     return null;
   };
 
+  if (from) {
+    for (const p of from.people) people.set(p.key, { ...p, awayAt: startAt });
+    ({ phase, round, plan, dealt, held, rows } = from);
+    since = startAt - from.elapsed;
+    runs = new Map(from.runs.map(([key, run]) => [key, { ...freshRun(), ...run }]));
+  }
+
   return {
     get phase() { return phase; },
     get round() { return round; },
@@ -127,14 +154,36 @@ export function createRoom({ pictures, dealer }) {
       if (known) {
         known.away = false;
         if (name) known.name = name;
+        late(key);
         return known.seat;
       }
       const seat = lowestSeat();
       if (seat < 0) return -1;
-      people.set(key, { key, seat, name: name || `Player ${seat + 1}`, score: 0, away: false, awayAt: 0, best: null, since: now });
+      people.set(key, { key, seat, name: name || `Player ${seat + 1}`, score: 0, away: false, awayAt: 0, best: null });
+      late(key);
       return seat;
     },
     rename(key, name) { const p = people.get(key); if (p && name) p.name = name; },
+
+    
+    away(key, now) { const p = people.get(key); if (p) { p.away = true; p.awayAt = now; } },
+    
+    rekey(old, key) {
+      const p = people.get(old);
+      if (!p) return;
+      people.delete(old);
+      people.set(key, { ...p, key });
+      if (runs.has(old)) { runs.set(key, runs.get(old)); runs.delete(old); }
+    },
+    save: (now) => ({
+      phase, round, plan, dealt, held, rows,
+      elapsed: Math.round(now - since),
+      people: list().map(({ awayAt, ...p }) => p),
+      runs: [...runs].map(([key, { missedAt, ...run }]) => [key, run]),
+    }),
+    
+    finders: () => (phase === 'hunt' ? here().filter((p) => runs.get(p.key)?.ms != null).map((p) => p.key) : []),
+    seatOf: (key) => people.get(key)?.seat ?? -1,
 
     
     leave(key, now) {
@@ -190,7 +239,7 @@ export function createRoom({ pictures, dealer }) {
       if (now - run.missedAt < LOCK_MS - LOCK_JITTER_MS) return null;
       const elapsed = now - since;
       const said = Number.isFinite(ms) ? ms : elapsed;
-      const own = Math.max(0, elapsed - CLOCK_SLACK_MS, Math.min(elapsed, said));
+      const own = run.late ? elapsed : Math.max(0, elapsed - CLOCK_SLACK_MS, Math.min(elapsed, said));
       if (own > HUNT_MS) return null;
       if (isHit(picture().outline, x, y, margin)) {
         run.ms = own;
@@ -221,7 +270,7 @@ export function createRoom({ pictures, dealer }) {
         else allFoundAt ??= now;
         if (t >= HUNT_MS + HUNT_GRACE_MS || (allFoundAt !== null && now - allFoundAt >= ALL_FOUND_MS)) { closeHunt(now); return true; }
       } else if (phase === 'reveal' && !held && t >= REVEAL_MS) {
-        if (round + 1 < ROUNDS) openNotice(now);
+        if (round + 1 < rounds()) openNotice(now);
         else go('final', now);
         return true;
       }
@@ -247,22 +296,24 @@ export function createRoom({ pictures, dealer }) {
         t: MSG.VIEW,
         phase,
         round,
-        rounds: ROUNDS,
+        rounds: rounds(),
         plan,
         pic: round >= 0 ? dealt[round] : null,
-        worth: round >= 0 ? worthOf(round) : 1,
+        worth: round >= 0 ? worthOf(round, rounds()) : 1,
         you: me ? me.seat : -1,
+        host: people.get(HOST_KEY)?.seat ?? 0,
+        watch: phase === 'hunt' && here().some((p) => p.key !== key && runs.get(p.key)?.ms != null),
         left: phaseLeft(now),
         elapsed: now - since,
         seats,
-        mine: runs.has(key) ? { ms: runs.get(key).ms, loaded: runs.get(key).loaded } : null,
+        mine: runs.has(key) ? { ms: runs.get(key).ms, loaded: runs.get(key).loaded, late: !!runs.get(key).late } : null,
       };
       if (over) {
         v.rows = rows;
         v.held = held;
         v.order = standings(list());
         v.misses = Object.fromEntries([...runs].filter(([k]) => people.has(k)).map(([k, r]) => [people.get(k).seat, r.misses]));
-        v.next = phase === 'reveal' && round + 1 < ROUNDS ? dealt[round + 1] : null;
+        v.next = phase === 'reveal' && round + 1 < rounds() ? dealt[round + 1] : null;
       }
       if (phase === 'final') v.best = Object.fromEntries(list().map((p) => [p.seat, p.best]));
       return v;

@@ -59,13 +59,19 @@ const FINE = 64;
 
 
 
+const HEN = Object.freeze({ dark: [36, 18, 13], deep: [67, 33, 26], shadow: [104, 54, 36], base: [138, 76, 48], lit: [169, 105, 74], hi: [208, 161, 131] });
+
+
+
+
+
 
 
 
 
 
 function chickenParts(seed) {
-  const f = palette('feather');
+  const f = { by: HEN };
   const s = palette('hidePig');   
   const b = palette('blood');
   const straw = palette('straw');

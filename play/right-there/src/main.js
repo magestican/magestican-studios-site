@@ -3,10 +3,10 @@
 
 import { PICTURES } from './pictures.js';
 import { createHuntView } from './huntView.js';
-import { isHit } from './hit.js';
+import { isHit, ringOf } from './hit.js';
 import { HUNT_MS, LOCK_MS } from './room.js';
-import { createGuest, createHost, createSolo } from './session.js';
-import { canLink, codeFromTyping, joinCodeFrom, linkFor, shownCode } from './net.js';
+import { LOOK_MS, SAY_MS, createGuest, createHost, createSolo } from './session.js';
+import { canLink, codeFromTyping, joinCodeFrom, linkFor, seat, shownCode } from './net.js';
 import { say } from './words.js';
 import { pageSound, PIN_MS } from './sound.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
@@ -30,6 +30,8 @@ const seconds = (ms) => `${(Math.round(ms / 10) / 100).toFixed(2)}\u00a0s`;
 
 let session = null;
 let code = null;
+
+const mySeat = seat();
 
 let here = { round: -1, phase: '', image: null, shownAt: 0, found: false, foundAt: 0, lockedUntil: 0 };
 let soloTimes = [];
@@ -88,6 +90,7 @@ const view = createHuntView($('view'), {
       view.ring(pic.outline);
       view.pointing(false);
       sound.cue('found');
+      offerWords();
     } else {
       here.lockedUntil = now + LOCK_MS;
       view.miss(p.x, p.y);
@@ -102,16 +105,22 @@ const view = createHuntView($('view'), {
 
 function onTapped(m) {
   if (m.round !== here.round) return;
-  if (m.hit) toast(say('foundIt', { time: seconds(m.ms) }), 4000);
+  if (m.hit) {
+    toast(say('foundIt', { time: seconds(m.ms) }), 4000);
+    const mine = here;
+    if (!solo()) setTimeout(() => { if (here === mine && here.phase === 'hunt' && session?.view.seats.some((s) => s.playing && !s.away && s.found === null)) toast(say('watching'), 4000); }, 4000);
+  }
   else if (here.found) unfind();
 }
-function unfind() { here.found = false; view.unring(); view.pointing(here.phase === 'hunt'); }
+function unfind() { here.found = false; $('says').hidden = true; view.unring(); view.pointing(here.phase === 'hunt'); }
 
 function newRound(v) {
   here = { round: v.round, phase: '', image: null, shownAt: 0, found: false, foundAt: 0, lockedUntil: 0 };
   view.clear();
   view.pointing(false);
   $('toast').hidden = true;
+  $('says').hidden = true;
+  $('said').replaceChildren();
   const mine = here;
   const pic = byId.get(v.pic);
   if (!pic) return;
@@ -125,18 +134,65 @@ function newRound(v) {
 }
 
 
+function offerWords() {
+  const pic = byId.get(session.view.pic);
+  $('hunt').classList.toggle('low', ringOf(pic.outline).y > (here.image.naturalHeight / here.image.naturalWidth) * 0.45);
+  $('says').hidden = solo();
+}
+
+
 function appear() {
   view.show(here.image);
   sound.cue('look');
   const v = session.view;
   const now = performance.now();
   
-  here.shownAt = v.mine?.loaded && v.elapsed > 2500 ? session.viewAt - v.elapsed : now;
-  if (v.mine?.ms != null) { here.found = true; view.ring(byId.get(v.pic).outline); }
-  const playing = v.seats.find((s) => s.seat === v.you)?.playing;
-  view.pointing(!!playing && !here.found);
-  if (!playing) toast(say('joinNext'), 5000);
+  here.shownAt = v.mine?.late || (v.mine?.loaded && v.elapsed > 2500) ? session.viewAt - v.elapsed : now;
+  if (v.mine?.ms != null) { here.found = true; offerWords(); view.ring(byId.get(v.pic).outline); }
+  view.pointing(!here.found);
+  if (v.mine?.late && !here.found) toast(say('joinNow'), 4000);
 }
+
+
+
+const nameOf = (n) => session?.view?.seats.find((s) => s.seat === n)?.name ?? '';
+function onSaid(m) {
+  if (here.phase !== 'hunt') return;
+  if (m.n < 0) { 
+    const t = document.querySelector(`#tabs [data-seat="${m.seat}"]`);
+    t?.classList.remove('missed');
+    if (t) { void t.offsetWidth; t.classList.add('missed'); }
+    return;
+  }
+  const line = $('says').querySelectorAll('button')[m.n]?.textContent;
+  if (!line || !nameOf(m.seat)) return;
+  const li = document.createElement('li');
+  const who = document.createElement('b');
+  who.textContent = nameOf(m.seat);
+  li.append(who, line);
+  $('said').append(li);
+  while ($('said').children.length > 3) $('said').firstChild.remove();
+  setTimeout(() => li.remove(), 2600);
+}
+function onLooks(all) {
+  if (here.phase === 'hunt' && here.found) view.looks(all.map(([n, ...at]) => ({ seat: n, name: nameOf(n), at })));
+}
+[...$('says').querySelectorAll('button')].forEach((b, n, all) => {
+  b.onclick = () => {
+    if (!session?.say(n)) return;
+    onSaid({ seat: session.view.you, n });
+    for (const o of all) o.disabled = true;
+    setTimeout(() => { for (const o of all) o.disabled = false; }, SAY_MS);
+  };
+});
+
+setInterval(() => {
+  if (!session?.online || here.phase !== 'hunt' || here.found || !here.image || !session.view.watch) return;
+  const at = view.lookNow();
+  if (String(at) === here.looked) return;
+  here.looked = String(at);
+  session.look(at);
+}, LOOK_MS);
 
 const paper = (kind) => { const i = document.createElement('i'); i.className = `k-${kind}`; return i; };
 let gone = new Set(); 
@@ -149,9 +205,11 @@ function tabs(v) {
     name.textContent = s.name;
     name.style.fontSize = `${Math.min(15, 104 / s.name.length)}px`; 
     t.append(paper('tab'), name);
+    t.dataset.seat = s.seat;
     t.title = say(s.found === null ? 'stillLooking' : 'hasFound', { name: s.name });
     if (s.seat === v.you) t.classList.add('you');
     if (s.found !== null) {
+      view.lookGone(s.seat);
       t.classList.add('torn');
       t.append(paper('tab-gone'));
       if (!gone.has(s.seat)) {
@@ -235,8 +293,11 @@ function showFinal(v) {
 }
 
 const dealtPics = [];
+let ranBy = null; 
 function onView(v) {
   document.body.classList.toggle('host', session?.host ?? true);
+  if (ranBy !== null && ranBy !== v.host && !solo()) toast(v.host === v.you ? say('youHost') : say('newHost', { name: v.seats.find((s) => s.seat === v.host)?.name ?? '' }), 4000);
+  ranBy = v.host;
   if (v.phase === 'lobby') { screen('room'); showRoom(v); here.round = -1; here.phase = 'lobby'; return; }
 
   if (v.round !== here.round) { if (v.round === 0) { soloTimes = []; dealtPics.length = 0; } newRound(v); }
@@ -251,6 +312,7 @@ function onView(v) {
     screen(v.phase === 'final' ? 'final' : 'hunt');
     $('notice').hidden = v.phase !== 'notice';
     $('reveal').hidden = v.phase !== 'reveal';
+    if (v.phase !== 'hunt') { $('says').hidden = true; $('said').replaceChildren(); }
     $('tabs').parentElement.hidden = v.phase === 'reveal' || document.body.classList.contains('solo');
     if (pic) note('wanted', v.phase === 'reveal' ? say('hereItIs') : say('find', { lost: pic.lost }));
     if (v.phase === 'notice') {
@@ -293,7 +355,7 @@ const fresh = newCodeButton($('share-btn'), { onReset: () => session?.newCode?.(
 
 function showRoom(v) {
   note('room-count', v.seats.length === 1 ? say('onePerson') : say('people', { n: v.seats.length }));
-  const key = v.seats.map((s) => s.seat + s.name).join('|');
+  const key = v.seats.map((s) => s.seat + s.name + s.away).join('|');
   if ($('room-names').dataset.key !== key) {
     const old = new Set([...$('room-names').children].map((li) => li.textContent));
     $('room-names').dataset.key = key;
@@ -301,11 +363,12 @@ function showRoom(v) {
       const li = document.createElement('li');
       li.textContent = s.name;
       if (s.seat === v.you) li.className = 'you';
+      li.classList.toggle('away', s.away);
       if (old.has(s.name)) li.style.animation = 'none'; else if (!solo()) sound.cue('name'); 
       return li;
     }));
   }
-  const host = v.seats.find((s) => s.seat === 0);
+  const host = v.seats.find((s) => s.seat === v.host);
   note('room-wait', host ? say('hostStarts', { name: host.name }) : '');
   const picked = document.querySelector(`#plans [value="${v.plan}"]`);
   if (picked) picked.checked = true;
@@ -319,12 +382,14 @@ document.addEventListener('visibilitychange', () => { if (session && document.vi
 function begin(kind) {
   document.body.className = kind;
   here = { round: -1, phase: '' };
+  ranBy = null;
   stayAwake();
 }
 function home() {
   session?.leave();
   session = null;
   code = null;
+  mySeat.clear();
   document.body.className = '';
   view.clear();
   screenLock?.release?.().catch(() => {});
@@ -346,11 +411,13 @@ function myName() {
   return name;
 }
 
-function openRoom() {
+
+function openRoom({ resume = null, code: fixed = null, heir = null, until } = {}) {
   if (!canLink()) { note('door-note', say('cannotOpen')); return; }
   begin('host');
   session = createHost({
-    pictures: PICTURES, name: myName() ?? 'Host', onView, onTapped, seenStore,
+    pictures: PICTURES, name: (resume ? keep.read('name', null) : myName()) ?? (resume ? null : 'Host'), onView, onTapped, onSaid, onLooks, seenStore, resume, code: fixed ?? undefined,
+    onReplaced: (c) => { session?.leave(); joinRoom(c, { heir, until }); }, 
     onCode(c, state) {
       code = c;
       note('room-code', c ? shownCode(c) : '......');
@@ -361,7 +428,8 @@ function openRoom() {
   session.show();
 }
 
-function joinRoom(c) {
+
+function joinRoom(c, back = null) {
   if (!canLink()) { note('door-note', say('cannotJoin')); return; }
   begin('guest');
   code = c;
@@ -370,9 +438,13 @@ function joinRoom(c) {
   note('door-note', say('joining'));
   const words = { failed: say('noRoom'), full: say('full'), closed: say('closed'), taken: say('otherTab') };
   session = createGuest(c, {
-    name: myName(),
+    name: back ? keep.read('name', null) : myName(),
+    back,
     onView,
     onTapped,
+    onSaid,
+    onLooks,
+    onTakeOver: ({ state, age, until, heir }) => openRoom({ resume: { state: { ...state, elapsed: state.elapsed + age }, from: state.from }, code: c, heir, until }),
     onState(s) {
       if (s === 'in') $('toast').hidden = true;
       if (s === 'back') toast(say('lostLine'), 30000);
@@ -396,7 +468,7 @@ function openDoor(joinCode = null) {
 
 $('play-btn').onclick = playAlone;
 $('friends-btn').onclick = () => openDoor();
-$('host-btn').onclick = openRoom;
+$('host-btn').onclick = () => openRoom();
 $('door-form').onsubmit = (e) => {
   e.preventDefault();
   if (!$('code').value.trim() && !$('door-host').hidden) { openRoom(); return; }
@@ -442,5 +514,12 @@ addEventListener('click', (e) => {
 
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('door').hidden) { sound.press('back'); home(); handOver('friends-btn'); } });
 
+
+mySeat.track(() => {
+  if (!session?.online || !code) return null;
+  return { id: code, hostId: code, hosting: session.host, peers: [], state: session.host ? session.save() : null };
+});
 const asked = joinCodeFrom(location.search);
-if (asked) openDoor(asked); else screen('title');
+const was = canLink() ? mySeat.saved() : null;
+if (was?.hosting && was.state) openRoom({ resume: { state: { ...was.state, elapsed: was.state.elapsed + (Date.now() - was.at) } }, code: was.hostId });
+else if (was) { openDoor(was.hostId); joinRoom(was.hostId, {}); } else if (asked) openDoor(asked); else screen('title');

@@ -4,6 +4,8 @@
 
 
 
+
+
 import { OUTLINES } from './outlines.js';
 
 
@@ -32,32 +34,32 @@ export const TABLE = [
   ['leaves', 'key', 2, 'one brass key'],
   ['leaves', 'coin', 3, 'one copper coin'],
   ['pebbles', 'key', 1, 'one brass key'],
-  ['pebbles', 'marble', 2, 'one green marble'],
-  ['pebbles', 'button', 3, 'one grey button'],
+  ['pebbles', 'marble', 3, 'one green marble'],
+  ['pebbles', 'button', 2, 'one grey button'],
   ['gravel', 'earbud', 1, 'one black earbud'],
   ['gravel', 'paperclip', 2, 'one paperclip'],
   ['gravel', 'ring', 3, 'one gold ring'],
   ['kitchen', 'marble', 1, 'one blue marble'],
-  ['kitchen', 'coin', 2, 'one copper coin'],
-  ['kitchen', 'button', 3, 'one black button'],
+  ['kitchen', 'coin', 1, 'one copper coin'],
+  ['kitchen', 'button', 1, 'one black button'],
   ['picnic', 'key', 1, 'one brass key'],
-  ['picnic', 'button', 2, 'one green button'],
-  ['picnic', 'earbud', 3, 'one white earbud'],
+  ['picnic', 'button', 1, 'one green button'],
+  ['picnic', 'earbud', 1, 'one white earbud'],
   ['cobbles', 'marble', 1, 'one red marble'],
   ['cobbles', 'key', 2, 'one steel key'],
   ['cobbles', 'screw', 3, 'one screw'],
-  ['boards', 'earbud', 1, 'one black earbud'],
+  ['boards', 'earbud', 3, 'one black earbud'],
   ['boards', 'key', 2, 'one brass key'],
   ['boards', 'screw', 3, 'one screw'],
-  ['garden', 'ring', 1, 'one gold ring'],
+  ['garden', 'ring', 3, 'one gold ring'],
   ['garden', 'marble', 2, 'one grey marble'],
   ['garden', 'earbud', 3, 'one black earbud'],
-  ['station', 'key', 1, 'one brass key'],
-  ['station', 'paperclip', 2, 'one paperclip'],
-  ['station', 'button', 3, 'one cream button'],
+  ['station', 'key', 2, 'one brass key'],
+  ['station', 'paperclip', 3, 'one paperclip'],
+  ['station', 'button', 2, 'one cream button'],
   ['blanket', 'coin', 1, 'one copper coin'],
   ['blanket', 'button', 2, 'one green button'],
-  ['blanket', 'earbud', 3, 'one cream earbud'],
+  ['blanket', 'earbud', 1, 'one cream earbud'],
 ].map(([ground, thing, level, lost]) => ({ id: `${ground}-${thing}`, ground, thing, level, lost, where: WHERE[ground] }));
 
 export const PICTURES = TABLE.filter((p) => OUTLINES[p.id]).map((p) => ({ ...p, ...OUTLINES[p.id] }));

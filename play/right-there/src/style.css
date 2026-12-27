@@ -132,6 +132,22 @@ input:not([type=radio]) { width: 100%; min-height: 52px; padding: 8px 4px; font-
   background: url('../assets/kit/tab-gone.webp') 0 0 / 100% 100% no-repeat;
 }
 #tabs .torn b, #tabs .torn .k-tab { visibility: hidden; }
+
+#tabs .missed { animation: missed .45s; }
+@keyframes missed { 20%, 60% { transform: translateX(-4px) rotate(-4deg); } 40%, 80% { transform: translateX(4px) rotate(4deg); } }
+#room-names .away { opacity: .45; }
+
+#says { --mm: 1.2px; position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(108px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0 16px; }
+#says[hidden] { display: none; }
+#says button { position: relative; isolation: isolate; min-height: 44px; padding: 6px 14px; border: 0; background: none; color: inherit; font: 400 16px/1.1 Marker, cursive; cursor: pointer; }
+#says button:disabled { opacity: .5; }
+#said { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: calc(106px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+#says:not([hidden]) ~ #said, #hunt:has(#says:not([hidden])) #said { bottom: calc(232px + env(safe-area-inset-bottom)); }
+#said b { margin-right: 10px; font-weight: 400; color: #b01a19; }
+
+#hunt.low #says { bottom: auto; top: 84px; }
+#hunt.low:has(#says:not([hidden])) #said { bottom: auto; top: 206px; }
+#said li { padding: 6px 12px; background: #f6f1e3; box-shadow: 1px 2px 5px rgb(0 0 0 / .45); font: 400 16px/1.15 Marker, cursive; animation: slap .2s; }
 #tabs .now b, #tabs .now .k-tab { visibility: visible; transform-origin: 0 0; animation: rip .5s ease-in forwards; }
 @keyframes rip { 25% { transform: translate(3px, 6px) rotate(9deg); } to { transform: translate(26px, 110px) rotate(34deg); } }
 

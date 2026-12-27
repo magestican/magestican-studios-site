@@ -82,15 +82,25 @@ export function gunDip(d, h) {
 
 
 
-export const BUTT = Object.freeze({ most: -0.027, climb: 1.2 });
 
-export const buttHeld = (x, long, pitch) => Math.max(0, BUTT.most - (x - long * Math.cos(pitch))) / Math.max(0.5, Math.cos(pitch));
+export const BUTT = Object.freeze({ most: -0.027, climb: 1.2, turned: 0.055 });
+
+export const buttHeld = (x, long, pitch, turn = 0) => Math.max(0, BUTT.most + BUTT.turned * Math.abs(turn) - (x - long * Math.cos(pitch))) / Math.max(0.5, Math.cos(pitch));
 
 
 export function lyingAt(b, heightOf) {
   if (!b || !b.fallWay) return [];
   const len = heightOf(b.kind);
   return [0.5, 0.9].map((k) => ({ x: b.x + b.fallWay.x * (len * k - b.fallWay.slide), z: b.z + b.fallWay.z * (len * k - b.fallWay.slide) }));
+}
+
+
+
+
+
+export const LIES_NEAR = 6;
+export function lyingNear(bodies, him, heightOf, secs) {
+  return bodies.filter((b) => !b.alive && b.dying < secs && Math.hypot(b.x - him.x, b.z - him.z) < LIES_NEAR).flatMap((b) => lyingAt(b, heightOf));
 }
 
 

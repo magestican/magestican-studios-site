@@ -36,6 +36,10 @@ export const AIM_LATCH = Object.freeze({
   dropDelay: 0.35,     
   acquireArc: 0.61,    
   releaseArc: 0.85,    
+  
+  
+  nearby: 4,           
+  releaseNear: 1.25,   
   releaseRange: 1.18,  
 });
 
@@ -71,7 +75,7 @@ export function acquires(d, off, range) {
 
 
 export function releases(d, off, range) {
-  return !(d <= range * AIM_LATCH.releaseRange && Math.abs(off) <= AIM_LATCH.releaseArc);
+  return !(d <= range * AIM_LATCH.releaseRange && Math.abs(off) <= (d <= AIM_LATCH.nearby ? AIM_LATCH.releaseNear : AIM_LATCH.releaseArc));
 }
 
 

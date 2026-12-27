@@ -20,6 +20,9 @@ export const MAP_SIDE = Object.freeze({
   
   
   after: 0.8,
+  
+  
+  armed: 0.2,     
   home: 1.2,      
   left: 60, top0: 8,   
   up: 34,         
@@ -60,7 +63,7 @@ export const createMapSide = () => ({ at: 0, left: false, third: false, t: 0, sp
 
 
 
-export function stepMapSide(st, spot, bodies, dt, up = false, low = null) {
+export function stepMapSide(st, spot, bodies, dt, up = false, low = null, armed = false) {
   if (!st.at && spot) st.spot = spot;
   const q = st.spot;
   const size = (p) => ({ ...p, right: p.left + q.right - q.left, bottom: p.top + q.bottom - q.top });
@@ -74,7 +77,7 @@ export function stepMapSide(st, spot, bodies, dt, up = false, low = null) {
   const to = places.findIndex((p, i) => i !== st.at && !over(p, MAP_SIDE.pad));     
   const go = to >= 0 && (here || to < st.at);
   st.t = go ? st.t + Math.max(0, dt) : 0;
-  const moved = go && st.t > (here ? MAP_SIDE.after : MAP_SIDE.home);
+  const moved = go && st.t > (here ? (armed ? MAP_SIDE.armed : MAP_SIDE.after) : MAP_SIDE.home);
   if (moved) { st.at = to; st.t = 0; }
   st.ghost = here && !moved;   
   st.left = st.at === 1; st.third = st.at === 2;

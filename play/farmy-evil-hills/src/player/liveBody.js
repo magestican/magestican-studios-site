@@ -5,7 +5,7 @@
 
 
 import * as THREE from 'three';
-import { bindSkeleton, jointsOf, anklesOf, solveBody, drawBody, gripBody, palmOf, carriedBy, turnBody, BONE } from '../../../../web-engine/horror/xanderSkeleton.js';
+import { bindSkeleton, jointsOf, anklesOf, solveBody, drawBody, gripBody, palmOf, carriedBy, turnBody, unturn, BONE } from '../../../../web-engine/horror/xanderSkeleton.js';
 import { emptyPose, layLeftArm, layUpper, mirrorPose, mixPose, openClip, sampleShot, sampleClip } from '../../../../web-engine/horror/xanderPose.js';
 import { createMover } from '../../../../web-engine/horror/xanderMover.js';
 import { MOVES, HELD, STRUCK, REST } from '../../../../web-engine/horror/anim/xanderMoves.js';
@@ -154,6 +154,8 @@ export function createLiveBody(bake, headMid) {
   return {
     geo, head, mover, S, toWall,
     
+    unturn(at, back = false) { return at.fromArray(unturn(S, at.toArray(), back)); },
+    
     get share() { return share; },
     
     get letting() { return fought && share < 1; },
@@ -164,15 +166,16 @@ export function createLiveBody(bake, headMid) {
       change('live', left ? FILM_FADE : source === 'hold boot' ? RISE_FADE : FADE); shown = null;
       const out = toWall(o.wallLeft, more);
       const m = mover.update(dt, { ...o, wall: out, from: left || undefined }); left = null;
+      const waist = (o.waist || 0) * m.aim;   
       swing(m.pose, o.blow);
-      solveBody(S, m.pose, { ankles: m.ankles, footTurn: m.footTurn, look: o.look || 0, kick: o.kick || 0, raise: o.raise || 0 });
+      solveBody(S, m.pose, { ankles: m.ankles, footTurn: m.footTurn, look: o.look || 0, waist, blade: (o.blade || 0) * m.aim, kick: o.kick || 0, raise: o.raise || 0 });
       press(dt, o.wallLeft, m.aim > 0 || o.running ? 0 : out);
       gripBody(S, GRIP.slack + (GRIP.held - GRIP.slack) * m.aim);
       drawBody(S, posA.array, norA.array);
       head.at.fromArray(carriedBy(S, BONE.head, mid)); head.turn.fromArray(S.turn[BONE.head]);
       blend(dt); upload();
       return {
-        hand: palmOf(S, TOOL_HAND), palms: [palmOf(S, 0), palmOf(S, 1)], aim: m.aim, events: m.events, down: m.down,
+        hand: palmOf(S, TOOL_HAND), palms: [palmOf(S, 0), palmOf(S, 1)], aim: m.aim, waist, events: m.events, down: m.down,
         feet: m.ankles.map((a, i) => [a[0], a[1], Math.max(0, a[2] - J.ankle[i][2])]),
       };
     },
