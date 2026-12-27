@@ -261,6 +261,26 @@ export function barFitStep(fitsAt) {
 }
 
 
+const UNSPACED = { 'すべてのゲーム': ['すべての', 'ゲーム'] };
+
+
+
+
+
+
+export function stackLines(home) {
+  if (UNSPACED[home]) return UNSPACED[home];
+  const words = home.split(' ');
+  const longest = (lines) => Math.max(...lines.map((s) => s.length));
+  let best = [home];
+  for (let i = 1; i < words.length; i += 1) {
+    const cut = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+    if (longest(cut) < longest(best)) best = cut;
+  }
+  return best;
+}
+
+
 export function menuModel({ fsSupported, fsActive, install, t }) {
   const rows = [];
   const fs = { id: 'fullscreen', label: fsActive ? t.exitFullscreen : t.fullscreen };
@@ -405,7 +425,8 @@ html[data-mg-measure="1"] > body > *, html[data-mg-strip][data-mg-fill="1"][data
 .mg-strip .mg-home:focus-visible { outline: 3px solid #ffd257; outline-offset: -3px; }
 .mg-strip .mg-home img { width: 28px; height: 28px; flex: 0 0 auto; display: block; }
 .mg-strip[data-mg-fit="1"] .mg-home-label { font-size: 13px; }
-.mg-strip[data-mg-fit="2"] .mg-home-label, .mg-strip[data-mg-fit="3"] .mg-home-label { font-size: 12px; line-height: 1.05; white-space: normal; display: inline-block; width: min-content; }
+.mg-strip[data-mg-fit="2"] .mg-home-label, .mg-strip[data-mg-fit="3"] .mg-home-label { font-size: 12px; line-height: 1.05; display: inline-block; }
+.mg-strip[data-mg-fit="2"] .mg-home-label > span, .mg-strip[data-mg-fit="3"] .mg-home-label > span { display: block; }
 .mg-strip[data-mg-fit="3"] .mg-home { padding: 0 4px; gap: 6px; }
 .mg-strip[data-mg-fit="3"] .studio-bar { gap: 2px !important; }
 .mg-strip[data-mg-fit="3"] .studio-bar > :is(button, a) { width: auto !important; min-width: 40px !important; margin-left: 0 !important;
@@ -524,7 +545,10 @@ export function mountStrip({ doc, win, host, t, homeUrl }) {
   logo.height = 28;
   const label = doc.createElement('span');
   label.className = 'mg-home-label';
-  label.textContent = t.home;
+  const [first, second] = stackLines(t.home);
+  const line = (text) => { const s = doc.createElement('span'); s.textContent = text; return s; };
+  label.append(line(first));
+  if (second) label.append(t.home.includes(' ') ? ' ' : '', line(second));
   home.append(logo, label);
   const slotEl = doc.createElement('div');
   slotEl.className = 'mg-strip-slot';

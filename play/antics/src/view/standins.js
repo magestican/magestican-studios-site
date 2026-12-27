@@ -48,6 +48,7 @@ const PALE = [0.6, 3.8, 3.2];
 
 
 export const tintOf = (out, shade, pale) => out.setRGB(shade * (1 + PALE[0] * pale), shade * (1 + PALE[1] * pale), shade * (1 + PALE[2] * pale));
+const QUEENS = 6; 
 export class AntPool {
   constructor(scene, max) {
     this.max = max;
@@ -62,7 +63,7 @@ export class AntPool {
       return m;
     };
     this.body = make(antPart.body, max); this.head = make(antPart.head, max); this.soldier = make(antPart.soldier, max); this.thighs = make(antPart.thigh, max * 6); this.shins = make(antPart.shin, max * 6); this.feelers = make(antPart.feeler, max * 2);
-    this.queen = make(antPart.queen, 1, false);
+    this.queen = make(antPart.queen, QUEENS, false);
     this.parts = [this.body, this.head, this.soldier, this.thighs, this.shins, this.feelers, this.queen];
     this.m = new THREE.Matrix4(); this.a = new THREE.Matrix4(); this.b = new THREE.Matrix4(); this.e = new THREE.Euler();
     this.skull = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.foot = new THREE.Vector3(); this.face = new THREE.Vector3(); this.hip = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.turn = new THREE.Quaternion(); this.tint = new THREE.Color(); this.pales = [];
@@ -85,7 +86,7 @@ export class AntPool {
     const shade = tintOf(this.tint, o.shade ?? 1, o.pale ?? 0), gone = o.gone ?? 0;
     if (o.pale > 0) { this.paintLegs(i, shade.r, shade.g, shade.b); this.pales.push(i); }
     this.body.gone.array[i] = gone; for (const m of [this.thighs, this.shins]) m.gone.array.fill(gone, i * 6, i * 6 + 6); this.feelers.gone.array.fill(gone, i * 2, i * 2 + 2);
-    if (o.queen) { this.queen.setMatrixAt(0, root); this.queens = 1; this.body.setMatrixAt(i, this.m.makeScale(0, 0, 0)); } else this.body.setMatrixAt(i, root);
+    if (o.queen) { this.queen.setMatrixAt(this.queens++, root); this.body.setMatrixAt(i, this.m.makeScale(0, 0, 0)); } else this.body.setMatrixAt(i, root);
     this.body.setColorAt(i, shade);
     this.q.setFromEuler(this.e.set(0, o.turn ?? 0, o.nod ?? 0));
     const h = o.head ?? 1;
@@ -98,7 +99,7 @@ export class AntPool {
     }
     const T = legs();
     for (let k = 0; k < 6; k++) { 
-      const far = T.far[k]; let knee = poseLeg(this.q, k, phase, o);
+      const far = T.far[k]; const row = o.legs?.[k]; let knee = row ? row[4] : poseLeg(this.q, k, phase, o); if (row) this.q.set(row[0], row[1], row[2], row[3]).normalize();
       if (o.feet?.some((v) => v)) knee = this.reachFor(k, knee, far, o.feet, o.lift ?? 0, k < 2 ? 1 - (o.reach ?? 0) : 1);
       this.a.makeRotationFromQuaternion(this.q).setPosition(...T.hips[k]).premultiply(root);
       if (o.blade && o.edge > 0.5) this.keepSide(root, k, o.blade, knee, far, o.edge);
@@ -273,6 +274,7 @@ export const UI = {
   back: svg(100, 100, '<path d="M46 24 L20 50 L46 76 V60 H80 V40 H46Z" fill="#c9762f" stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"/>'),
   loud: svg(100, 100, '<path d="M10 38 H28 L52 16 V84 L28 62 H10Z" fill="#c9762f" stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"/><g fill="none" stroke-linecap="round"><path d="M64 36 Q74 50 64 64 M77 25 Q95 50 77 75" stroke="#4b2c14" stroke-width="13"/><path d="M64 36 Q74 50 64 64 M77 25 Q95 50 77 75" stroke="#f2b93f" stroke-width="5.500"/></g>'),
   quiet: svg(100, 100, '<path d="M10 38 H28 L52 16 V84 L28 62 H10Z" fill="#c9762f" stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"/><g fill="none" stroke-linecap="round"><path d="M65 38 L89 62 M89 38 L65 62" stroke="#4b2c14" stroke-width="14"/><path d="M65 38 L89 62 M89 38 L65 62" stroke="#e8694a" stroke-width="6.500"/></g>'),
+  homes: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"><path d="M50 42 L72 20 L95 42 V74 H50Z" fill="#f2a52c"/><path d="M5 58 L34 26 L63 58 V92 H5Z" fill="#cfeef2"/><path d="M5 68 H63 V92 H5Z" fill="#8a5a34"/><path d="M25 92 V80 Q34 68 43 80 V92Z" fill="#1d1108"/></g>'),
   tank: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"><path d="M10 50 Q50 10 90 50 Q50 90 10 50Z" fill="#fff7e6"/><circle cx="50" cy="50" r="16" fill="#58923a"/><circle cx="50" cy="50" r="6" fill="#1d1108" stroke="none"/><circle cx="56" cy="44" r="4" fill="#fff" stroke="none"/></g>'),
   ant: svg(100, 60, ANT),
   
@@ -286,6 +288,7 @@ export const UI = {
   find_walker: svg(100, 100, `<path d="${FLOOR}" fill="#e8c98f" stroke="#4b2c14" stroke-width="4"/>${put(ANT, 14, 40, 0.8)}<path transform="translate(6 4) scale(0.95)" d="M20 2 a18 18 0 1 0 16 27 a15 15 0 0 1 -16 -27Z" fill="#ffe08a" stroke="#4b2c14" stroke-width="4.2105263157894735" stroke-linejoin="round"/>`),
   find_nap: svg(100, 100, `<path d="${FLOOR}" fill="#8a5a34"/>${put(ant(TAIL, ''), 0, 42, 0.9)}<path d="M62 62 Q67 68 73 62" fill="none" stroke="#1d1108" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#4aa9cf" stroke-linejoin="round" stroke-linecap="round"><path d="M56 34 H68 L56 47 H69" stroke-width="5"/><path d="M76 12 H92 L76 29 H93" stroke-width="6"/></g><path transform="translate(6 4) scale(0.95)" d="M20 2 a18 18 0 1 0 16 27 a15 15 0 0 1 -16 -27Z" fill="#ffe08a" stroke="#4b2c14" stroke-width="4.2105263157894735" stroke-linejoin="round"/>`),
   blind: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="14" width="60" height="74" rx="4" fill="#ffe39a"/><path d="M46 14 V88 M16 66 H76" fill="none"/><path d="M12 10 H80 V54 Q63 60 46 54 T12 54Z" fill="#3b559c"/><path d="M89 14 V62" fill="none"/><circle cx="89" cy="70" r="7" fill="#d9564a"/></g><path d="M50 20 a13 13 0 1 0 10 20 a11 11 0 0 1 -10 -20Z" fill="#fff0b8"/><g fill="#fff0b8"><circle cx="26" cy="24" r="3"/><circle cx="28" cy="44" r="2.4"/><circle cx="70" cy="22" r="2.6"/></g>'),
+  warm: svg(100, 100, '<path d="M26 54 L8 94 H92 L74 54Z" fill="#ffd257"/><g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 5 V18" fill="none" stroke-width="8"/><path d="M38 18 H62 Q82 30 86 56 H14 Q18 30 38 18Z" fill="#f2a52c"/><path d="M32 56 Q34 74 50 74 Q66 74 68 56Z" fill="#fff3b0"/></g>'),
   lamp: svg(100, 100, '<path d="M22 62 L6 94 H94 L78 62Z" fill="#ffa384"/><g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 6 V22" fill="none" stroke-width="8"/><path d="M36 22 H64 Q82 34 86 60 H14 Q18 34 36 22Z" fill="#c9762f"/><path d="M32 60 Q34 78 50 78 Q66 78 68 60Z" fill="#ff3b22"/></g>'),
   album: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"><path d="M50 22 Q30 10 8 16 V82 Q30 76 50 88 Q70 76 92 82 V16 Q70 10 50 22Z" fill="#fff7e6"/><path d="M50 22 V88" fill="none"/></g><path d="M18 60 C18 42 30 32 42 32 C42 50 34 60 18 60Z" fill="#58923a"/><path d="M72 30 L77 42 L88 43 L79 51 L82 63 L72 56 L62 63 L65 51 L56 43 L67 42Z" fill="#f2b93f" stroke="#4b2c14" stroke-width="3" stroke-linejoin="round"/>'),
 };

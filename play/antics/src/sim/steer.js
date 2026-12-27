@@ -52,6 +52,7 @@ export function steer(c, a, tx, ty, speed, dt, { past = 0, not = 0 } = {}) {
     const px = o.x - mx, py = o.y - my;
     if (px * px + py * py < 26) near.push({ px, py, vx: o.vx, vy: o.vy, n: r + o.r });
   }
+  const pass = near.length ? 1.7 : 6; 
   const still = (s, n) => { const px = s.x - a.x, py = s.y - a.y; if (Math.hypot(px, py) < n + speed * T) near.push({ px, py, vx: 0, vy: 0, n }); };
   for (const s of c.home.stones) still(s, s.r + r * 0.6);
   for (const d of c.drops) if (d.id !== a.drop) still(d, dropR(d) + r * 0.6);
@@ -60,7 +61,7 @@ export function steer(c, a, tx, ty, speed, dt, { past = 0, not = 0 } = {}) {
   let best = want, go = 0, top = Infinity;
   for (const k of [1, 0.5, 0]) for (const off of k ? FAN : [0]) {
     const h = want + off, ux = Math.cos(h) * speed * k, uy = Math.sin(h) * speed * k;
-    let cost = Math.abs(off) + 0.22 * Math.abs(wrap(h - a.h)) + (1 - k) * 1.7 - (off > 0 ? 0.12 : 0); 
+    let cost = Math.abs(off) + 0.22 * Math.abs(wrap(h - a.h)) + (1 - k) * (k ? 1.7 : pass) - (off > 0 ? 0.12 : 0); 
     for (const o of near) {
       const wx = ux - o.vx, wy = uy - o.vy, ww = wx * wx + wy * wy, t = ww > 1e-6 ? clamp((o.px * wx + o.py * wy) / ww, 0, T) : 0;
       const d = Math.hypot(o.px - wx * t, o.py - wy * t), now = Math.hypot(o.px, o.py);

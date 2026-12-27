@@ -1,25 +1,35 @@
 
 import { addModule, giveLeaf, giveWater, queenAt, rub, STEP, step, takeEvents, tap, tidy } from './sim/colony.js';
-import { MODULE, openPlaces } from './sim/home.js';
+import { holeAt, MODULE, openPlaces } from './sim/home.js';
 import { LEAVES } from './sim/species.js';
 import { dark } from './sim/hours.js';
-import { care, cheatColony, cheats, dishFor, keep, reasonOf, refill, reopen, starAnt, WORDS } from './keeper.js';
+import { openMouths } from './sim/places.js';
+import { chooseSister, closed, crumbsIn, helpPlug, raining } from './sim/year.js';
+import { onSister, rowOf, sistersOnScreen } from './view/year.js';
+import { care, cheatColony, cheats, dishFor, foundHome, homes, keep, nextHome, reasonOf, refill, reopen, starAnt, WORDS } from './keeper.js';
 import { mountSoundToggle, readMuted, writeMuted } from '../../shared/ui/muteButton.js';
-import { pageSound } from './sound.js';
+import { CALL_MS, pageSound } from './sound.js';
 import { aside, closeShot, freeTop, joinedView, joinShot, leafView, moduleAt, moduleView, moundOf, moveView, pickNearest, project, restShot, sightView, steady, tankBox, tidyView, turnView, viewOf, wholeView } from './view/layout.js';
-import { paintLeaf, UI } from './view/standins.js';
+import { BIT, paintLeaf, UI } from './view/standins.js';
 import { Tank } from './view/tank.js';
 import { loadModels } from './view/models.js';
 import { loadPictures, signUrls } from './view/pictures.js';
 import { astray, drums, homeward, leftAlone, lost, offered, oneCare, REACH, roomAt, rubs, signs as signsFor, tapMeans, turnedAway } from './kid.js';
 import { cloth, createBlind, hourWith, pull, tick } from './blind.js';
-import { again, BETWEEN, cheer, createTeacher, HANDS_OFF, LINES, look, more, morningOf, nearOf, taughtList, tell } from './teacher.js';
+import { again, BETWEEN, cheer, createTeacher, HANDS_OFF, introOf, LINES, look, more, morningOf, nearOf, taughtList, tell, tellAgain } from './teacher.js';
 import { spotOf, Twig } from './view/drTwig.js';
 import { atWork, help } from './sim/help.js';
 import { buzzing, createPlay, foundList, IDS, leads, queenSpot, shoo, spoken, tapped, think, want, rights } from './play.js';
 import { Flies } from './view/flies.js';
 import { Moths } from './view/moths.js';
 import { Water } from './view/water.js';
+import { WarmLamp } from './view/warmLamp.js';
+import { Trouble } from './view/trouble.js';
+import { helpTrouble, taken, troubled, troubleSpot, tuftAt } from './sim/trouble.js';
+import { giveWarmth } from './sim/warm.js';
+import { FOG, foggy, liftOut, oldLeaves, onPane, wipe } from './sim/clean.js';
+import { Fog } from './view/fog.js';
+import { wearOf, wornSpot } from './view/leafWear.js';
 import { boxOnStage, flight, stickerSpot, toStage } from './view/stage.js';
 
 const $ = (id) => document.getElementById(id), canvas = $('tank');
@@ -38,32 +48,39 @@ const DEEP = new Set(['ride', 'watch', 'join', 'pause', 'album']);
 const g = {
   mode: opened.given === 0 ? 'title' : 'home', 
   given: opened.given, dish: dishFor(opened.given, 3, opened.colony.loves), blind: createBlind(), blinded: false, care: {}, ride: 0,
-  view: { ...FRONT }, far: true, near: null, flew: -1e9, 
+  view: { ...FRONT }, far: true, near: null, off: false, flew: -1e9, 
   spin: 0, slide: 0, drag: null, fingers: new Map(), shot: 0, quiet: 0, turned: 0, from: 0, line: null, touched: 0, opened: 0, show: null, showEnds: 0, lead: null, calm: 0, flying: new Set(),
-  helped: false, helpedOn: 0, beat: 0, wanted: 0, missed: 9, rubHeard: 0, tidied: 0, tidying: null, asked: false, 
+  warmed: -1e9, helped: false, helpedOn: 0, beat: 0, wanted: 0, missed: 9, rubHeard: 0, tidied: 0, tidying: null, asked: false, 
+  homes: q.any ? 1 : homes(store), moved: false, leaving: false, shimmer: 0, 
 };
 await Promise.all([loadModels(), loadPictures()]);
 const tank = new Tank(canvas, { still: still.matches });
 const play = createPlay({ found: opened.found }), flies = new Flies(tank.scene); 
-const drops = new Water(tank.scene), moths = new Moths(tank.scene);
-const sound = pageSound({ read: () => readMuted('antics.muted'), write: (m) => writeMuted('antics.muted', m) });
-const teacher = createTeacher({ taught: opened.taught, morning: morningOf(colony, opened.news) }), twig = new Twig($('twig'), $('say'), boxOf);
+const fog = new Fog(tank.scene), trouble = new Trouble(tank.scene), warmLamp = new WarmLamp(tank.scene), drops = new Water(tank.scene), moths = new Moths(tank.scene);
+const sound = pageSound({ read: () => readMuted('antics.muted'), write: (m) => writeMuted('antics.muted', m), first: opened.given === 0 && !opened.taught.includes('intro') ? 'introHello' : 'leaf', founded: opened.founded });
+const teacher = createTeacher({ taught: opened.taught, morning: morningOf(colony, opened.news, opened.founded), intro: opened.given === 0 ? introOf(colony) : null }), twig = new Twig($('twig'), $('say'), boxOf);
 
 
 
 
-for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => { if (sound.touched()) again(teacher, performance.now() / 1000); g.touched = performance.now(); }, { capture: true, passive: true });
+for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => { if (sound.touched()) firstWords(); g.touched = performance.now(); }, { capture: true, passive: true });
+
+function firstWords() {
+  const { line } = teacher, say = () => { if (teacher.line === line) again(teacher, performance.now() / 1000); };
+  if (!opened.founded) { say(); return; }
+  sound.play('founded'); setTimeout(say, CALL_MS);
+}
 
 for (const own of [{ host: $('ear'), className: 'tag', id: 'speaker', label: () => '' }, { host: $('ears'), className: 'plate', id: 'sound' }]) {
   mountSoundToggle({ ...own, sound: () => sound.press('toggle'), isMuted: () => sound.isMuted(), setMuted: (m) => sound.setMuted(m) });
 }
 
 function heard(e) {
-  const p = e.type === 'love' ? spotOf(colony, { leaf: e.id }) : tank.find(e.id), s = p && tank.onScreen(p.x, p.y, p.z), a = e.type === 'cut' ? colony.ants.find((o) => o.id === e.id) : null;
+  const her = colony.flight?.all.find((o) => o.id === e.id), p = e.type === 'love' ? spotOf(colony, { leaf: e.id }) : her ? { x: her.x, y: her.h + 0.6, z: her.y } : tank.find(e.id), s = p && tank.onScreen(p.x, p.y, p.z), a = e.type === 'cut' ? colony.ants.find((o) => o.id === e.id) : null;
   return { seen: !!s && s.z > 0 && s.x > 0 && s.x < innerWidth && s.y > 0 && s.y < innerHeight, span: span(), leaf: a?.leaf };
 }
 function span() { const o = tank.orbit; if (!o) return 90; const k = Math.abs(tank.onScreen(o.x + 1, o.y).x - tank.onScreen(o.x, o.y).x) / Math.max(0.3, Math.abs(Math.cos(o.yaw))); return innerWidth / Math.max(1, k); }
-const air = () => sound.air({ ants: colony.ants.length, span: span(), deep: (tank.orbit?.y ?? 0) < 0, hour: hourNow(), carrying: colony.ants.filter((a) => a.carry).length });
+const air = () => sound.air({ ants: colony.ants.length, span: span(), deep: (tank.orbit?.y ?? 0) < 0, hour: hourNow(), wet: tank.wet, carrying: colony.ants.filter((a) => a.carry).length });
 
 
 
@@ -87,6 +104,7 @@ function setMode(mode, push = true) {
   if (push && DEEP.has(mode) && !DEEP.has(g.mode)) history.pushState({ tank: mode }, '');
   const was = g.mode;
   g.mode = mode;
+  if (was === 'ride') { if (!g.off) stay(); g.off = false; } 
   if (mode !== 'ride') g.ride = 0;
   g.spin = 0; g.slide = 0; if (mode === 'join') g.from = middle();
   tank.nest.table.visible = mode !== 'join'; 
@@ -207,6 +225,13 @@ $('lamp').onclick = () => {
 };
 
 $('blind').onclick = () => { pull(g.blind); g.blinded = true; sound.press('toggle'); };
+$('warm').onclick = () => warm();
+
+function warm(id) {
+  const room = giveWarmth(colony, id);
+  if (!room) { sound.press('tap'); return; }
+  sound.press('start'); tank.ring(room.x, room.y + room.h / 2, 0, 4); g.warmed = performance.now(); g.bears = false; remember();
+}
 function redLight(on) { tank.redOn = on; $('lamp').setAttribute('aria-pressed', on); }
 $('brush').onclick = () => {
   tidy(colony); puff('brush'); remember();
@@ -238,6 +263,97 @@ function rubbed() { $('tool').className = ''; g.spin = 0; remember(); }
 
 
 
+const MOULD = ['#49cfae', '#1f8f8c'], AID = 1.2; 
+const PRAISE = { mould: 'mouldOff', cave: 'dugFree', lost: 'smells' };
+
+function troubleAt(x, y) {
+  const t = colony.trouble, s = troubleSpot(colony);
+  if (!s || (t.kind === 'lost' && t.helped) || !g.given || (g.mode !== 'home' && g.mode !== 'ride')) return null;
+  const all = s.ant ? [tank.find(s.ant)] : t.kind === 'mould' ? t.spots.map((o) => tuftAt(colony, t, o)) : [s];
+  const far = (p) => { const q = tank.onScreen(p.x, p.y, p.z); return q.z > 0 ? Math.hypot(q.x - x, q.y - y) : Infinity; };
+  const on = all.filter(Boolean).map((p) => ({ p, d: far(p) })).reduce((a, b) => (b.d < a.d ? b : a), { d: Infinity });
+  return on.d < Math.max(REACH, t.kind === 'cave' ? s.size * tank.cm() : 0) ? on.p : null;
+}
+
+const troubleFind = () => { const s = troubleSpot(colony); return !s ? null : s.ant ? { ant: s.ant } : { at: s }; };
+
+function troubleView(holds) {
+  const s = troubleSpot(colony);
+  return s && { ...(s.ant ? { follow: troubleFind, near: 1 } : { ...s, near: 0.85 }), holds };
+}
+function aid(p) {
+  const t = colony.trouble, first = troubled(colony), last = troubleFind(), kind = helpTrouble(colony, p.x, p.z);
+  if (!kind) return;
+  tank.ring(p.x, p.y, p.z, kind === 'cave' ? 2.2 : 1.2); sound.play(kind === 'lost' ? 'scout' : 'crumb');
+  if (kind === 'lost') tank.hop(t.ant);
+  if (!first) return;
+  const on = () => colony.trouble === t, go = g.mode === 'home' && (g.far || onShow()) && !turnedAway(g.view.yaw) ? troubleView(on) : null; 
+  g.line = cheer(teacher, clock(), PRAISE[kind], scene(), () => (on() && troubleFind()) || last, go);
+  if (go) goSee(go);
+  remember();
+}
+
+function aidTo(f, x, y) {
+  if (!f.aided && Math.hypot(x - f.x0, y - f.y0) <= 8) return;
+  const a = tank.under(f.x, f.y), b = tank.under(x, y);
+  f.done = (f.aided ? f.done : AID) + (a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 0); f.aided = true;
+  const p = f.done >= AID && troubleAt(x, y);
+  if (p) { f.done = 0; aid(p); }
+}
+
+
+
+const mayClean = () => g.given > 0 && (g.mode === 'home' || g.mode === 'ride');
+
+function fogAt(x, y, where = foggy) { const at = colony.fog && mayClean() && !turnedAway(g.view.yaw) && tank.under(x, y); return !!at && at.zone === 'nest' && where(colony, at.x, at.y); }
+function wipeAt(at, r) {
+  const f = colony.fog, now = performance.now();
+  if (!f) return;
+  if (wipe(colony, at.x, at.y, r)) { sound.play('delivered'); g.line = cheer(teacher, clock(), 'clear', scene()); remember(); } else if (now - g.rubHeard > 250) { g.rubHeard = now; sound.play('brush'); }
+}
+
+function wipeTo(f, x, y) {
+  if (!f.wiped && Math.hypot(x - f.x0, y - f.y0) <= 8) return;
+  const a = f.wiped ? tank.under(f.x, f.y) : tank.under(f.x0, f.y0), b = tank.under(x, y); f.wiped = true;
+  if (!a || !b || a.zone !== 'nest' || b.zone !== 'nest') return;
+  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 1.5));
+  for (let i = 1; i <= n; i++) wipeAt({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }, FOG.stroke);
+}
+
+function oldAt(x, y) {
+  if (!mayClean()) return null;
+  const all = oldLeaves(colony).map((l) => ({ l, at: wornSpot(l) })).map(({ l, at }) => ({ l, ...tank.onScreen(at.x, at.y, at.z), half: Math.abs(tank.onScreen(l.x, 0, l.y).y - tank.onScreen(l.x, 4, l.y).y) / 2 })).filter((p) => p.z > 0).map((p) => ({ ...p, d: Math.hypot(p.x - x, p.y - y) }));
+  const p = all.reduce((a, b) => (a && a.d <= b.d ? a : b), null);
+  if (!p || p.d > Math.max(REACH, p.half)) return null;
+  const ant = g.line?.id !== 'old' && pickNearest(tank.antsOnScreen(colony), x, y, REACH), her = ant && tank.antsOnScreen(colony).find((o) => o.id === ant.id);
+  return her && p.d > p.half && Math.hypot(her.x - x, her.y - y) < p.d ? null : p;
+}
+
+function takeOld({ l, half }, x, y) {
+  if (!liftOut(colony, l.id)) return null;
+  const el = $('ghost').cloneNode(), size = Math.max(0.35, Math.min(1.7, (half * 2.2) / 104)), w = wearOf(1);
+  el.removeAttribute('id'); el.className = 'fly old'; el.hidden = false; el.src = leafArt[l.kind]; document.body.append(el);
+  const held = { el, x, y, at: (px, py, turn = -14) => `translate(${Math.round(px)}px, ${Math.round(py)}px) translate(-50%, -50%) rotate(${turn}deg) scale(${size * w.wide}, ${size})` };
+  el.style.transform = held.at(x, y); sound.play('leafdown');
+  return held;
+}
+function pullTo(f, x, y) {
+  if (!f.pulled && Math.hypot(x - f.x0, y - f.y0) <= 8) return;
+  f.pulled ??= takeOld(f.pull, x, y);
+  if (!f.pulled) { f.pull = null; return; } 
+  Object.assign(f.pulled, { x, y }); f.pulled.el.style.transform = f.pulled.at(x, y);
+}
+
+function letGo({ pulled: p }) {
+  g.spin = 0;
+  if (!p) return;
+  const { el, x, y, at } = p, over = () => el.remove();
+  if (still.matches) over(); else el.animate([{ transform: at(x, y) }, { transform: at(x + 26, y - 46, 12), offset: 0.3 }, { transform: at(x - 20, -120, -30) }], { duration: 900, easing: 'ease-in', fill: 'forwards' }).onfinish = over;
+  g.line = cheer(teacher, clock(), 'lifted', scene()); remember();
+}
+
+
+
 const lens = () => { if (framed !== colony.modules.length) clearOf(); return tank.lens(inset); };
 const went = (view, near) => { g.view = view; g.near = near; g.far = false; g.flew = performance.now(); };
 const fly = (x, y, zoom) => went(viewOf(colony.home, lens(), g.view, x, y, zoom), moduleAt(colony.modules, { x, y, zone: y < 0 ? 'nest' : 'arena' }));
@@ -250,8 +366,8 @@ canvas.addEventListener('pointerdown', (e) => {
   canvas.setPointerCapture(e.pointerId);
   g.spin = 0; g.touched = performance.now();
   if (e.isPrimary) g.fingers.clear(); 
-  const { x, y } = finger(e);
-  g.fingers.set(e.pointerId, { x, y, x0: x, y0: y, move: e.button === 2 || e.shiftKey, t: performance.now(), rub: rubs({ mode: g.mode, care: g.care, room: trashAt(tank.under(x, y)) }) });
+  const { x, y } = finger(e), free = !sisterAt(x, y); 
+  g.fingers.set(e.pointerId, { x, y, x0: x, y0: y, move: e.button === 2 || e.shiftKey, t: performance.now(), aid: free && !!troubleAt(x, y), wipe: free && fogAt(x, y, onPane), pull: free && oldAt(x, y), rub: free && rubs({ mode: g.mode, care: g.care, room: trashAt(tank.under(x, y)) }) });
   g.pinched = g.fingers.size > 1;
 });
 canvas.addEventListener('pointermove', (e) => {
@@ -259,10 +375,14 @@ canvas.addEventListener('pointermove', (e) => {
   if (!f || g.mode === 'watch') return;
   const { x, y } = finger(e), dx = x - f.x, dy = y - f.y, home = colony.home, o = [...g.fingers].find(([id]) => id !== e.pointerId)?.[1];
   if (g.mode === 'join') g.slide -= dx * 0.4;
+  else if (f.wipe && !f.move) wipeTo(f, x, y);
+  else if (f.pull && !f.move) pullTo(f, x, y);
+  else if (o && g.mode === 'ride') stepOff();
   else if (o && g.mode === 'home') {
     zoomBy(Math.hypot(x - o.x, y - o.y) / Math.max(20, Math.hypot(f.x - o.x, f.y - o.y)));
     if (!g.far) g.view = moveView(home, lens(), g.view, dx / 2, dy / 2);
-  } else if (f.rub && !f.move) rubTo(f, x, y);
+  } else if (f.aid && !f.move) aidTo(f, x, y);
+  else if (f.rub && !f.move) rubTo(f, x, y);
   else if (f.far || Math.hypot(x - f.x0, y - f.y0) > 8) {
     f.far = true;
     if (f.move && g.mode === 'home') { g.view = moveView(home, lens(), g.view, dx, dy); g.far = false; g.near = null; }
@@ -278,13 +398,16 @@ canvas.addEventListener('pointerup', (e) => {
   const f = g.fingers.get(e.pointerId);
   g.fingers.delete(e.pointerId);
   if (!f) return;
+  if (f.aided) { g.spin = 0; return; }
+  if (f.wiped) { g.spin = 0; return; }
+  if (f.pulled) { letGo(f); return; }
   if (f.rubbed) { rubbed(); return; }
   if (performance.now() - f.t > 80 || still.matches) g.spin = 0; 
   const { x, y } = finger(e);
   if (!g.pinched && Math.hypot(x - f.x0, y - f.y0) <= 10) { g.spin = 0; touchTank(x, y); }
 });
-canvas.addEventListener('pointercancel', (e) => { if (g.fingers.get(e.pointerId)?.rubbed) rubbed(); g.fingers.delete(e.pointerId); g.spin = 0; });
-canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = finger(e); if (g.mode === 'home') zoomBy(Math.exp(-e.deltaY * 0.0012), p.x, p.y); }, { passive: false });
+canvas.addEventListener('pointercancel', (e) => { const f = g.fingers.get(e.pointerId); if (f?.rubbed) rubbed(); if (f?.pulled) letGo(f); g.fingers.delete(e.pointerId); g.spin = 0; });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = finger(e); if (g.mode === 'ride') stepOff(); else if (g.mode === 'home') zoomBy(Math.exp(-e.deltaY * 0.0012), p.x, p.y); }, { passive: false });
 function zoomBy(k, px, py) { 
   const at = px === undefined ? null : tank.under(px, py), was = g.view.zoom, o = tank.orbit;
   g.view = tidyView(colony.home, lens(), { ...g.view, zoom: was * k });
@@ -297,26 +420,58 @@ function touchTank(x, y) {
   if (g.mode === 'join') { joinAt(x, y); return; }
   const now = performance.now(), home = g.mode === 'home', drumming = drums(g.flew, now);
   if (now - g.opened < 600) return; 
+  const sister = sisterAt(x, y);
+  if (sister) { pickSister(sister); g.flew = now; return; }
   const buzz = pickNearest(flies.onScreen(play, tank), x, y, 34);
   if (buzz) { shooOff(buzz.id); return; }
   if (foundAt(x, y)) return;
+  const ill = troubleAt(x, y);
+  if (ill) { aid(ill); return; }
+  if (fogAt(x, y)) { wipeAt(tank.under(x, y), FOG.tap); return; }
+  const old = oldAt(x, y);
+  if (old) { letGo({ pulled: takeOld(old, x, y) }); return; }
   const at = tank.under(x, y);
   if (play.ask?.spoken && home && !drumming && g.view.zoom < 1.6 && at) { sound.press('tap'); fly(at.x, at.y, NEAR); return; } 
   const her = g.mode === 'ride' && !drumming && colony.ants.find((o) => o.id === g.ride), it = her && tank.find(her.id), p = it && tank.onScreen(it.x, it.y, it.z);
   if (p && (Math.hypot(p.x - x, p.y - y) < 60 || Math.hypot(innerWidth / 2 - x, innerHeight / 2 - y) < 60)) { helpHer(her, it); return; }
-  const room = home ? roomAt(colony.home, colony.rooms, at) : null, ant = pickNearest(tank.antsOnScreen(colony), x, y, REACH), o = tank.orbit;
+  const bulb = home && !drumming && colony.warm && warmLamp.at && tank.onScreen(warmLamp.at.x, warmLamp.at.y, warmLamp.at.z);
+  if (bulb && bulb.z > 0 && Math.hypot(bulb.x - x, bulb.y - y) < REACH) { warm(); return; }
+  const ant = pickNearest(tank.antsOnScreen(colony), x, y, REACH), o = tank.orbit;
+  const off = g.mode === 'ride' && !drumming && !ant;
+  if (off) stepOff(); 
+  const room = home || off ? roomAt(colony.home, colony.rooms, at) : null;
   const there = home && at && moduleAt(colony.modules, at), here = g.far ? null : g.near ?? moduleAt(colony.modules, { x: o.x, y: o.y, zone: 'nest' });
   const to = there && String(there) !== String(here) ? nearer(there) : null;
-  const means = tapMeans({ given: g.given, care: home ? g.care : {}, room, ground: at?.zone === 'arena', ant, elsewhere: !!to, drumming, inRoom: g.view.zoom > 2 && Math.abs(o.x - room?.x) < 3 });
+  const hole = home && colony.rain && holeUnder(x, y);
+  const means = tapMeans({ hole: !!hole, given: g.given, care: home || off ? g.care : {}, room, ground: at?.zone === 'arena', ant, elsewhere: !!to, drumming, inRoom: g.view.zoom > 2 && Math.abs(o.x - room?.x) < 3 });
+  if (means === 'hole') { helpPlug(colony, hole.id); sound.play('knock'); tank.ring(holeAt(hole), 0, 0, 2.4); g.flew = now; return; }
   if (means === 'leaf') { send(0, tank.dropAt(x, y) ?? openPlace()); return; }
   if (means === 'mist' && at.zone === 'arena') { const p = tank.dropAt(x, y); water(p?.x, p?.y); return; }
+  if (means === 'warm') { warm(room.id); return; }
   if (means === 'mist' || means === 'brush') { $(means).click(); return; }
   if (drumming) g.flew = now; 
   if (means === 'ride') { rideWith(ant.id); g.flew = now; return; }
   if (means === 'tank') went(to, there);
   if (means === 'room') fly(room.x, room.y + room.h * 0.4, 3);
+  if (off) { sound.press('back'); return; }
   if (at) { sound.play('knock'); tap(colony, at.zone, at.x, at.y); tank.jolt(at.x, at.y); tank.ring(at.x, at.y, 0, 3); }
 }
+
+
+function sisterAt(x, y) { return (g.mode === 'home' || g.mode === 'ride') && colony.flight ? pickNearest(sistersOnScreen(colony, tank), x, y, REACH * 1.3) : null; }
+function pickSister({ id }) {
+  const p = onSister(colony, colony.flight.all.find((o) => o.id === id));
+  if (g.mode === 'ride') stepOff();
+  sound.press('tap'); tank.ring(p.x, p.y, p.z, 2.6); chooseSister(colony, id);
+}
+
+function holeUnder(x, y) {
+  const far = (m) => { const p = tank.onScreen(holeAt(m), -0.3, 0); return p.z > 0 ? Math.hypot(p.x - x, p.y - y) : Infinity; };
+  const m = openMouths(colony).reduce((p, q) => (!p || far(q) < far(p) ? q : p), null);
+  return m && far(m) < REACH ? m : null;
+}
+
+const holeInView = () => { const x = middle(); return openMouths(colony).reduce((p, q) => (!p || Math.abs(q.x - x) < Math.abs(p.x - x) ? q : p), null); };
 
 
 const clock = () => performance.now() / 1000;
@@ -400,13 +555,22 @@ function joinAt(x, y) {
   remember();
 }
 function rideWith(id) { sound.press('ride'); setMode('ride'); g.ride = id; }
+
+
+const BESIDE = 3.6; 
+const stay = () => { const her = tank.find(g.ride), room = her && roomAt(colony.home, colony.rooms, { zone: her.y < 0 ? 'nest' : 'arena', x: her.x, y: her.y }); if (her) fly(room ? (her.x + room.x) / 2 : her.x, her.y, Math.max(BESIDE, g.view.zoom)); };
+function stepOff() {
+  if (g.off || g.mode !== 'ride') return; 
+  g.off = true; stay(); leave();
+}
 $('next').onclick = () => { const a = starAnt(colony, g.ride); if (a) { sound.press('ride'); g.ride = a.id; } };
 
 const whole = () => { g.spin = 0; g.far = true; g.near = null; g.view = wholeView(colony.home, lens(), ahead()); };
-$('home').onclick = () => { sound.press('back'); if (onShow()) g.calm = performance.now() + 20e3; whole(); if (DEEP.has(g.mode)) leave(); };
+$('home').onclick = () => { sound.press('back'); if (g.mode === 'ride') { stepOff(); return; } if (onShow()) g.calm = performance.now() + 20e3; whole(); if (DEEP.has(g.mode)) leave(); };
 $('module').onclick = () => { sound.press('tap'); setMode('join'); };
 $('menu').onclick = () => { sound.press('tap'); setMode('pause'); };
 $('go').onclick = () => { sound.press('back'); leave(); };
+$('tell').onclick = () => { sound.press('tap'); whole(); leave(); tellAgain(teacher, colony); }; 
 $('pause').onclick = (e) => { if (e.target === $('pause')) $('go').click(); }; 
 $('watch').onclick = () => { sound.press('tap'); setMode('watch'); };
 $('start').onclick = () => { sound.press('start'); g.opened = performance.now(); setMode('home'); $('dish').querySelector('button')?.focus({ preventScroll: true }); };
@@ -467,7 +631,16 @@ function watchShot(t) {
 
 const hourNow = () => hourWith(g.blind, realHour());
 const realHour = () => { if (q.hour !== null) return q.hour; const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
-function remember() { if (!q.any) keep(store, colony, { given: g.given, taught: taughtList(teacher), found: foundList(play) }, Date.now()); }
+const mine = () => ({ given: g.given, taught: taughtList(teacher), found: foundList(play) }); 
+function remember() { if (!q.any && !g.leaving) keep(store, colony, mine(), Date.now()); }
+
+function move(go) {
+  if (q.any || g.leaving || !go()) return false;
+  g.leaving = true; document.body.classList.add('leaving'); 
+  setTimeout(() => location.reload(), still.matches ? 0 : 650);
+  return true;
+}
+$('homes').onclick = () => { sound.press('tap'); g.moved = true; teacher.taught.add('homes'); move(() => nextHome(store, colony, mine(), Date.now())); };
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   sound.hidden(document.hidden);
@@ -495,8 +668,8 @@ function frame(ms) {
   while (owed >= STEP) { tank.before(colony); step(colony); owed -= STEP; }
   for (const e of takeEvents(colony)) react(e);
   think(play, colony, dt, { mode: g.mode, down: g.fingers.size > 0 || !!g.drag, sees: overAnt, shows: sees });
-  tank.sync(colony, owed / STEP, dt); flies.draw(play, tank, dt, still.matches);
-  drops.draw(colony, dt, still.matches, tank); moths.draw(colony.home, dark(realHour()) - tank.red, dt, still.matches, tank);
+  tank.rain(colony, dt); tank.sync(colony, owed / STEP, dt); flies.draw(play, tank, dt, still.matches);
+  drops.draw(colony, dt, still.matches, tank); warmLamp.draw(colony, dt, still.matches, t, tank.cm()); fog.draw(colony, dt, still.matches, dark(hourNow()), Math.cos(g.view.yaw) > 0); trouble.draw(colony, dt, still.matches, t, tank.camera.quaternion); moths.draw(colony.home, dark(realHour()) - tank.red, dt, still.matches, tank);
   if (g.mode === 'watch') g.shot += dt;
   if (g.spin && !g.fingers.size) { g.view = { ...g.view, yaw: g.view.yaw + g.spin * dt }; g.spin *= Math.exp(-dt * 3); if (Math.abs(g.spin) < 0.02) g.spin = 0; }
   tank.aim(shot(t), dt, g.mode === 'ride' ? 3.2 : g.mode === 'watch' ? 0.7 : g.fingers.size ? 14 : onShow() ? 2 : 4.2); 
@@ -524,12 +697,40 @@ function react(e) {
   tell(teacher, e, performance.now() / 1000);
   if (e.type === 'love') hearts(colony.leaves.find((l) => l.id === e.id), 3);
   if (e.type === 'cut') { const l = colony.leaves.find((o) => o.id === colony.ants.find((a) => a.id === e.id)?.leaf); if (l?.loved && l.kind === colony.loves) hearts(l, 1); }
-  if (e.type === 'hatch') { const r = colony.home.rooms[0]; tank.ring(moundOf(r).x, r.y + 2, 0, 1.6); }
+  if (e.type === 'hatch') { tank.ring(e.x, e.y + 2, 0, 1.6); }
+  if (e.type === 'carried') g.bears = true;
+  if (e.type === 'rain') { if (onShow()) { whole(); g.show = null; } g.line = cheer(teacher, clock(), 'rain', scene()); } 
+  if (e.type === 'shutting' || e.type === 'rainover') { 
+    const m = holeInView(), at = { x: holeAt(m), y: -1.3, z: 0, size: 2.2 }, closing = e.type === 'shutting', done = () => !colony.rain || (closing ? closed(colony, m.id) || !raining(colony) : !crumbsIn(colony, m.id));
+    const go = g.mode === 'home' && (g.far || onShow()) && !turnedAway(g.view.yaw) ? { x: at.x, y: -1.2, near: 1, wide: 11, until: done } : null;
+    g.line = cheer(teacher, clock(), closing ? 'shut' : 'open', scene(), () => ({ at }), go);
+    if (go) goSee(go);
+  }
+  if (e.type === 'sisters' || e.type === 'wings') { 
+    const f = colony.flight, first = e.type === 'sisters', s = f.all[0], at = first ? { x: f.hole, y: 0, z: 0, size: 2.4 } : { ...onSister(colony, s), size: 2.4 };
+    const go = first && g.mode === 'home' && (g.far || onShow()) && !turnedAway(g.view.yaw) ? { x: f.mid, y: 2.4, near: 1, wide: 22, until: () => !colony.flight } : null;
+    g.line = cheer(teacher, clock(), first ? 'winged' : 'pick', scene(), () => (colony.flight?.chosen === null ? { at } : null), go);
+    if (go) goSee(go);
+  }
+  if (e.type === 'away') g.line = cheer(teacher, clock(), 'bye', scene());
+  if (e.type === 'flown' && e.chosen) move(() => foundHome(store, colony, mine(), Date.now(), (Date.now() % 1e6) + 1)); 
+  if (e.type === 'plucked') tank.crumbs(e.x, e.y, 5, MOULD);
+  if (e.type === 'freed') tank.crumbs(e.x, e.y, 3 + e.n * 2, [BIT.earth, BIT.dust]);
+  if (e.type === 'mended' && e.helped) sound.play('delivered');
   if (e.type === 'room') { const r = colony.home.room(e.id); tank.ring(r.x, r.y + r.h / 2, 0, 4); }
   if (e.type === 'delivered') { const a = colony.ants.find((o) => o.id === e.id); if (a) tank.ring(a.x, a.y + 0.6, a.z, 0.9); }
 }
 
 
+
+const LIT = 2200, SOON = 20e3; 
+function alongWithBaby() { 
+  const since = performance.now() - g.warmed, a = g.bears && since > LIT && since < SOON && colony.ants.find((o) => o.load === 'baby');
+  if (!a) return;
+  const find = () => ({ ant: a.id }), go = g.mode === 'home' && (g.far || onShow()) && !turnedAway(g.view.yaw) ? { follow: find, near: 1.5 } : null;
+  g.warmed = -1e9; g.line = cheer(teacher, clock(), 'baby', scene(), find, go);
+  if (go) goSee(go);
+}
 
 
 const spot = (found) => (found?.ant ? tank.find(found.ant) : found?.queen ? queenSpot(colony) : found?.flies ? swarmSpot() : spotOf(colony, found));
@@ -544,10 +745,13 @@ function sees(found) {
 function scene() {
   const quiet = (performance.now() - g.touched) / 1000, led = onShow(), idle = isIdle(), near = !g.far && !led; 
   const home = g.mode === 'home', away = home && astray({ given: g.given, mode: g.mode, far: g.far, yaw: g.view.yaw });
-  return { colony, mode: g.mode, ride: g.ride, given: g.given, care: g.care, near, turned: g.turned > 0.5, lost: lost(away && !led, quiet), quiet, whole: home && !away, afar: home && (g.far || led || idle),
-    own: ((near || (turnedAway(g.view.yaw) && !led)) && !idle) || performance.now() < g.calm, down: g.fingers.size > 0 || !!g.drag, sees,
-    ask: play.ask && { ...play.ask, find: () => leads(play, colony) }, red: tank.redOn, blind: !!shown.blind && !g.blind.down && !g.blind.k, blinded: g.blinded, flies: buzzing(play).length, helped: g.helped, helpable: atWork(colony.ants.find((o) => o.id === g.ride) ?? {}) };
+  return { colony, mode: g.mode, ride: g.ride, given: g.given, care: g.care, speech: sound.speech(), touch: g.touched, near, turned: g.turned > 0.5, lost: lost(away && !led, quiet), quiet, whole: home && !away, afar: home && (g.far || led || idle),
+    troubled: troubled(colony), trouble: () => ({ find: troubleFind, go: troubleView() }),
+    own: ((near || (turnedAway(g.view.yaw) && !led)) && !idle) || performance.now() < g.calm || atHole(), down: g.fingers.size > 0 || !!g.drag, sees,
+    ask: play.ask && { ...play.ask, find: () => leads(play, colony) }, red: tank.redOn, blind: !!shown.blind && !g.blind.down && !g.blind.k, blinded: g.blinded, flies: buzzing(play).length, helped: g.helped, homes: g.homes, moved: g.moved, helpable: atWork(colony.ants.find((o) => o.id === g.ride) ?? {}) };
 }
+
+const atHole = () => onShow() && !!g.lead?.until && !g.lead.until();
 
 function onShow() { return !!g.show && g.view === g.show; }
 
@@ -562,9 +766,10 @@ const isIdle = () => g.mode === 'home' && !onShow() && !g.fingers.size && leftAl
 
 
 function lead(line, t, fresh) {
-  tank.nest.clearing = onShow() && g.show.clear ? g.show.clear : null;
+  tank.nest.clearing = (onShow() && g.show.clear) || rowOf(colony);
   if (g.mode !== 'home') return;
   const trash = line?.id === 'brush' && g.care.brush && trashRoom();
+  if (onShow() && g.lead?.intro && !line?.go && !g.fingers.size) { whole(); g.show = null; } 
   if (line?.go) {
     g.showEnds = 0;
     if (fresh && (onShow() || isIdle() || (g.far && (!turnedAway(g.view.yaw) || line.go.sure)))) goSee(line.go);
@@ -572,6 +777,7 @@ function lead(line, t, fresh) {
     g.showEnds = 0;
     if (g.tidied !== line.said && (g.far || onShow() || isIdle()) && !g.fingers.size && performance.now() - g.touched > HANDS_OFF * 1000) { g.tidied = line.said; goSee(trash); g.tidying = g.show; }
   } else if (onShow()) {
+    if (atHole()) g.showEnds = 0; 
     g.showEnds ||= t + (g.lead?.follow ? LINGER : BETWEEN + 1); 
     if (t > g.showEnds && !g.fingers.size && performance.now() - g.touched > HANDS_OFF * 1000) { whole(); g.show = null; }
   }
@@ -587,6 +793,7 @@ function goSee(go) {
 }
 const controlOf = (name) => (name === 'dish' ? $('dish').querySelector('.leaf') : $(name));
 function talk(t, dt) {
+  alongWithBaby();
   const line = g.line = look(teacher, t, scene()), found = line?.find(), at = spot(found);
   if (line?.seek) spoken(play);
   if (opened.news && !teacher.morning.length) { news(opened.news); opened.news = null; } 
@@ -597,10 +804,14 @@ function talk(t, dt) {
   if (shown.said !== (line?.said ?? 0)) { shown.said = line?.said ?? 0; sound.say(line?.id ?? null); }
   twig.show(line, to?.z > 0 ? to : null, dt, sound.speech());
   const asked = found?.control ?? ''; 
-  if (shown.asked !== asked) { shown.asked = asked; for (const k of ['mist', 'brush', 'module', 'home', 'blind']) $(k).classList.toggle('asked', k === asked); }
-  const round = at ?? (line?.id === 'brush' && tidying() ? trashRoom() : null); 
+  if (shown.asked !== asked) { shown.asked = asked; for (const k of ['mist', 'brush', 'warm', 'module', 'home', 'blind', 'homes']) $(k).classList.toggle('asked', k === asked); }
+  const ill = !at && g.given && troubled(colony) ? spot(troubleFind()) : null; 
+  const round = at ?? ill ?? (line?.id === 'brush' && tidying() ? trashRoom() : null); 
   tank.mark(g.mode === 'home' ? round : null, round?.size, dt); 
   const her = g.mode === 'ride' && g.helpedOn !== g.ride && t > g.beat && colony.ants.find((o) => o.id === g.ride), work = her && atWork(her) && tank.find(her.id);
+  if (g.mode === 'home' && colony.flight?.ready && colony.flight.chosen === null && t > g.shimmer) { 
+    const { all } = colony.flight, s = all[Math.floor(t / 1.1) % all.length]; g.shimmer = t + 1.1; if (s.phase === 'ready') tank.ring(s.x, 0.6, s.y, 2.2);
+  }
   if (work) { g.beat = t + 1.8; tank.ring(work.x, work.y, work.z, work.size); } 
 }
 $('twig').onclick = () => {
@@ -610,6 +821,7 @@ $('twig').onclick = () => {
   if (more(teacher, now, scene())?.said === was) again(teacher, now);
 };
 $('say').onclick = () => { 
+  if (g.line?.kind === 'intro') return; 
   const found = g.line?.find(), at = spot(found);
   sound.press('tap');
   if (sound.speech() !== 'on') again(teacher, performance.now() / 1000); 
@@ -620,15 +832,17 @@ $('say').onclick = () => {
 };
 
 function controls() { 
-  g.care = oneCare(care(colony, g.care), g.care, g.given);
+  g.care = oneCare(care(colony, g.care), g.care, g.given, taken(colony));
   const tools = offered(g.care, { sight: !!g.line?.go, shown: onShow(), asked: shown.asked, tidying: tidying() });
   const set = (k, v, f) => { if (shown[k] !== v) { shown[k] = v; f(v); } };
   const night = dark(hourNow()) > 0.5, top = signsFor({ given: g.given, delivered: colony.delivered, night, blind: g.blind.down || g.blind.k > 0, asked: g.asked ||= !!play.ask?.spoken || play.found.size > 0 });
   if (!night && tank.redOn) redLight(false); 
+  set('homes', g.homes > 1, (v) => { $('homes').hidden = !v; });
   for (const k of ['blind', 'lamp', 'menu', 'watch', 'album']) set(k, top[k], (v) => { $(k).hidden = !v; });
   set('pulled', g.blind.down, (v) => { $('blind').setAttribute('aria-pressed', v); $('blind').setAttribute('aria-label', v ? 'Pull the blind up' : 'Pull the blind down'); });
   set('mist', tools.mist, (v) => { $('mist').hidden = !v; });
   set('brush', tools.brush, (v) => { $('brush').hidden = !v; });
+  set('warm', tools.warm, (v) => { $('warm').hidden = !v; });
   set('module', tools.module, (v) => { $('module').hidden = !v; });
   if (g.far && !g.fingers.size) g.view = wholeView(colony.home, lens(), g.view); 
   if (g.mode === 'home' && !g.fingers.size && homeward({ ...alone(), yaw: g.view.yaw })) whole();
@@ -651,7 +865,7 @@ if (q.tank) setMode('watch');
   const hint = $('hint'); let trip = null, way = '';
   hint.src = leafArt.bramble;
   setInterval(() => {
-    const leaf = g.given || g.mode !== 'home' || still.matches ? null : $('dish').querySelector('.leaf');
+    const leaf = g.given || g.mode !== 'home' || still.matches || teacher.intro ? null : $('dish').querySelector('.leaf');
     if (!leaf) { trip?.cancel(); trip = null; way = ''; return; }
     const b = boxOf(leaf), keys = flight({ x: b.x + b.width / 2, y: b.y + b.height / 2 }, tank.onScreen(FAR, 2)), now = JSON.stringify(keys);
     if (now === way) return;
@@ -660,4 +874,4 @@ if (q.tank) setMode('watch');
   }, 250);
 }
 requestAnimationFrame(frame);
-globalThis.__antics = { colony, tank, g, q, sound, play, teacher, flies, drops, moths }; 
+globalThis.__antics = { colony, tank, g, q, sound, play, teacher, flies, drops, moths, warmLamp, trouble, fog }; 

@@ -10,13 +10,14 @@ const HOMEWARD = 30;
 
 
 
-export function oneCare(need, was = {}, given = 1) {
-  const order = ['mist', 'brush', 'module'], one = given > 0 && (order.find((k) => was[k] && need[k]) ?? order.find((k) => need[k]));
+
+export function oneCare(need, was = {}, given = 1, taken = false) {
+  const order = ['mist', 'brush', 'warm', 'module'], one = given > 0 && !taken && (order.find((k) => was[k] && need[k]) ?? order.find((k) => need[k]));
   return Object.fromEntries(order.map((k) => [k, k === one]));
 }
 
 
-export const offered = (care, { sight = false, shown = false, asked = '', tidying = false } = {}) => (sight || (shown && !tidying && !care[asked]) ? { mist: false, brush: false, module: false } : care);
+export const offered = (care, { sight = false, shown = false, asked = '', tidying = false } = {}) => (sight || (shown && !tidying && !care[asked]) ? { mist: false, brush: false, warm: false, module: false } : care);
 
 
 
@@ -41,10 +42,12 @@ export const rubs = ({ mode, care, room }) => mode === 'home' && !!care.brush &&
 
 
 
-export function tapMeans({ given, care, room, ground, ant, elsewhere, drumming, inRoom }) {
+export function tapMeans({ given, care, room, ground, ant, elsewhere, drumming, inRoom, hole }) {
+  if (hole) return 'hole';
   if (!given) return 'leaf';
   if (care.mist && (ground || room?.kind === 'garden')) return 'mist';
   if (care.brush && room?.kind === 'waste') return 'brush';
+  if (care.warm && room?.kind === 'garden') return 'warm';
   if (drumming) return 'knock';
   if (elsewhere) return 'tank';
   if (ant) return 'ride';

@@ -4,18 +4,22 @@
 
 
 
-import { along, besideCradle, besideHole, broodAt, buildHome, heapAt, linkTo, lowPlants, onFloor, openPlaces, queenAt, WALK_Z } from './home.js';
+import { along, babyRoom, besideCradle, besideHole, broodAt, buildHome, heapAt, linkTo, lowPlants, onFloor, openPlaces, queenAt, WALK_Z } from './home.js';
 import { BUSH, DIG, LEAFCUTTER, LEAVES, MOST_LEAVES, WASTE_ROOM_AT } from './species.js';
 import { clamp, emit, overFloor, rand, sendTo, stroll, TAU } from './moves.js';
 import { atFace, bite, digAway, digNext, followFace, hire, planDig } from './digging.js';
 import { inTheWay, acting, answer, arrived, busyAtHome, calmDown, dump, knock, layDown, meet, pause, runDown } from './social.js';
 import { apart, beforeHer, heldBack, inView, nurse, roomForNurse, serves } from './chores.js';
 import { aGarden, doorRooms, FIRST, gardenRooms, gardensBy, spotIn, wasteRooms } from './places.js';
-import { dismount, errand, FOOT, grown, herLeaf, inArena, leafHeight, nightCall, outOfDoors, paceOf, roomInCrew, scentMap } from './ground.js';
+import { dismount, errand, FOOT, grown, herLeaf, inArena, leafHeight, nightCall, outOfDoors, paceOf, roomInCrew, scentMap, waterCall } from './ground.js';
 import { lookRound, overlap, SPACE } from './steer.js';
 import { character, pack, unpack } from './who.js';
 import { FIRST_LOVE, tasteAway, tasted } from './taste.js';
-import { bringHome, drinkAway, DRY, MOST_DROPS, SIPS } from './water.js';
+import { allWarm, broughtIn, coolDown, fetchBabies, growth, WARM } from './warm.js';
+import { fly, noRain, onGround, RAIN, SISTER, wayEnd, weather } from './year.js';
+import { noTrouble, stopped, TROUBLE, troubles } from './trouble.js';
+import { clean, cleanAway, FOG } from './clean.js';
+import { bringHome, drinkAway, DRY, flow, MOST_DROPS, SIPS } from './water.js';
 export { queenAt, rand };
 export { leafHeight, ON_LEAF, scentAt } from './ground.js';
 export { SPACE } from './steer.js';
@@ -28,6 +32,10 @@ export function createColony(seed = 1, species = LEAFCUTTER) {
   const c = {
     v: 2, species, rng: seed >>> 0 || 1, t: 0,
     garden: species.start.garden, store: 0, water: DRY + 210 / WET_LASTS, waste: 0, 
+    warm: null, warmIn: WARM.first, 
+    rain: null, rainIn: RAIN.first, flight: null, 
+    trouble: null, troubleIn: TROUBLE.first, troubles: 0, 
+    fog: null, fogIn: FOG.first, fogs: 0, 
     drops: [], spring: null, 
     modules: [[0, 0]], rooms: species.start.rooms.map((k) => `0.0${k}`), dig: null, ways: [], dugWays: 0, wayIn: 15, heaps: {},
     brood: [], layIn: species.lay.first, refused: [], loves: FIRST_LOVE, lovedFor: 0, 
@@ -91,7 +99,7 @@ export function addModule(c, col, row) {
 
 
 function settle(c) {
-  calmDown(c);
+  calmDown(c); allWarm(c); noRain(c); noTrouble(c); c.fog = null;
   const door = doorRooms(c), free = gardenRooms(c).map((r) => ({ r, n: r.ants, near: door.includes(r) ? 0.35 : 0 }));
   const room = (f, a) => f.n / f.r.ants + (a.caste === 'media' ? f.near : 0);
   for (const a of c.ants) {
@@ -184,6 +192,7 @@ function household(c, dt, away) {
   const sp = c.species, ok = comfort(c);
   c.water = Math.max(0, c.water - dt / WET_LASTS);
   c.waste = Math.max(0, c.waste - dt * 0.0004);
+  coolDown(c, dt);
 
   const planted = Math.min(c.store, count(c, 'minim') * sp.gardenPerGardener * (c.garden < sp.young.garden ? sp.young.times : 1) * ok * dt, Math.max(0, gardenCap(c) - c.garden));
   if (planted > 0) {
@@ -202,15 +211,15 @@ function household(c, dt, away) {
       emit(c, 'egg');
     }
   }
-  for (const b of c.brood) b.age += (dt * ok) / b.span; 
+  for (const b of c.brood) b.age += (dt * ok * growth(c, b)) / b.span; 
   for (let i = c.brood.length - 1; i >= 0; i--) {
     if (c.brood[i].age < 1) continue;
-    const r0 = c.home.rooms[0], cradle = broodAt(c.home, c.brood.splice(i, 1)[0]);
-    const at = besideCradle(c.home, cradle, c.brood, c.ants.filter((o) => o.zone === 'nest' && o.room === r0.id && !(o.path && o.onPath)), roomFill(c, r0.id));
+    const baby = c.brood.splice(i, 1)[0], r0 = c.home.room(babyRoom(baby)) ?? c.home.rooms[0], cradle = { ...broodAt(c.home, baby), room: r0.id };
+    const at = besideCradle(c.home, cradle, c.brood.filter((b) => babyRoom(b) === r0.id), c.ants.filter((o) => o.zone === 'nest' && o.room === r0.id && !(o.path && o.onPath)), roomFill(c, r0.id));
     const caste = nextCaste(c), first = !count(c, caste);
     const a = addAnt(c, caste);
-    Object.assign(a, { x: onFloor(c.home.rooms[0], at.x), z: clamp(at.z, -WALK_Z, WALK_Z), wait: 24, h: at.x < r0.x ? 0.15 : Math.PI - 0.15 }); 
-    emit(c, 'hatch', { id: a.id, caste, first, x: at.x, z: at.z });
+    Object.assign(a, { room: r0.id, y: r0.y, x: onFloor(r0, at.x), z: clamp(at.z, -WALK_Z, WALK_Z), wait: 24, h: at.x < r0.x ? 0.15 : Math.PI - 0.15 }); 
+    emit(c, 'hatch', { id: a.id, caste, first, x: at.x, y: r0.y, z: at.z });
   }
 
   planDig(c, c.dig?.job === 'room' ? null : nextRoom(c), dt * ok);
@@ -257,12 +266,13 @@ function bank(c, kind) {
 export function step(c, dt = STEP) {
   c.t += dt;
   household(c, dt);
-  if ((c.hireIn = (c.hireIn ?? 0) - dt) <= 0) { c.hireIn = 1; hire(c); nightCall(c); }
+  if ((c.hireIn = (c.hireIn ?? 0) - dt) <= 0) { c.hireIn = 1; hire(c); waterCall(c); nightCall(c); fetchBabies(c); weather(c); troubles(c); clean(c); }
   const fade = Math.exp(-dt / 45);
   for (let i = 0; i < c.scent.length; i++) c.scent[i] *= fade;
-  runDown(c, dt);
+  runDown(c, dt); fly(c, dt);
   for (const [a, b] of crowd(c, dt)) meet(c, a, b);
   for (const a of c.ants) WHERE[a.zone](c, a, dt);
+  flow(c);
   c.leaves = c.leaves.filter((l) => l.left > 0 || c.ants.some((a) => a.leaf === l.id));
 }
 
@@ -285,7 +295,7 @@ export function catchUp(c, seconds, { more = false } = {}) {
       if (l.left <= 0 && !c.ants.some((a) => a.leaf === l.id)) c.leaves.splice(c.leaves.indexOf(l), 1);
     }
   }
-  c.scent.fill(0);
+  c.scent.fill(0); cleanAway(c, away);
   if (!more) { settle(c); tasteAway(c, away); }
   c.events.length = 0;
   const rooms = c.rooms.length - before.rooms;
@@ -337,6 +347,7 @@ function inNest(c, a, dt) {
   }
   if (a.state === 'walk') {
     if (a.goal === 'face' && a.onPath) followFace(c, a);
+    if (a.onPath && stopped(c, a, speed * dt)) return; 
     if (held(a, dt)) return;
     const p = a.path.pts;
     if (!a.onPath) { 
@@ -345,8 +356,9 @@ function inNest(c, a, dt) {
       return;
     }
     if (pause(c, a)) return;
-    moveAlong(c, a, Math.min(a.path.len, a.s + speed * dt), dt);
-    if (a.s >= a.path.len) arrive(c, a, dt);
+    const end = wayEnd(c, a);
+    moveAlong(c, a, Math.min(end, a.s + speed * dt), dt);
+    if (a.s >= end) arrive(c, a, dt);
     return;
   }
   if (a.state === 'stroll' && heldBack(c, a, a.gx, a.gz)) return; 
@@ -426,7 +438,8 @@ function arrive(c, a, dt) {
     a.carry = null; dismount(c, a); layDown(c, a, kind);
     a.tell = l && LEAVES[kind].like && roomInCrew(c, l) ? (a.tales = a.tales === l.id ? 0 : l.id) ? 5 : grown(c) ? 3 : 1 : 0; 
   }
-  if (a.load === 'waste' && !a.digs) dump(c, a);
+  if ((a.load === 'waste' || a.load === 'earth') && !a.digs) dump(c, a); 
+  if (a.load === 'baby') broughtIn(c, a);
 }
 
 
@@ -444,6 +457,7 @@ function crowd(c, dt) {
     if (l && a.k * leafHeight(l) < 1.6) { low.set(a, true); a.x = l.x + a.side * FOOT.x; a.y = l.y + a.side * (a.face ?? 1) * FOOT.y; }
   }
   lookRound(c, low);
+  for (const s of onGround(c)) c.home.out.push({ a: s, x: s.x, y: s.y, vx: 0, vy: 0, r: SISTER * SPACE });
   const key = (i, j, zone) => (i * 65536 + j) * 2 + (zone === 'nest' ? 1 : 0), cells = new Map();
   for (const a of c.ants) {
     a.block = a.bump = false;
@@ -522,7 +536,7 @@ const WHERE = { arena: inArena, nest: inNest, leaf: () => {} };
 
 
 export function save(c) {
-  const { species, scent, home, events, ants, hireIn, scraps, sown, hour, ...rest } = c;
+  const { species, scent, home, events, ants, hireIn, scraps, sown, hour, rain, flight, trouble, fog, ...rest } = c;
   return JSON.stringify({ ...rest, speciesId: species.id, ants: ants.map((a) => ({ id: a.id, caste: a.caste, who: pack(a.who) })) });
 }
 
@@ -533,6 +547,7 @@ export function load(text, species = LEAFCUTTER) {
   if (!d || d.v !== 2 || d.speciesId !== species.id || !Array.isArray(d.ants) || !d.ants.length || !d.modules?.length) return null;
   const { ants, speciesId, ...rest } = d;
   const c = { ...createColony(1, species), ...rest, species, ants: [], events: [], scraps: [], sown: [], scent: null, home: null };
+  for (const d of c.drops) d.going = 0; 
   settleIn(c);
   if (!c.rooms.every((id) => c.home.room(id))) return null;
   for (const s of ants) if (species.castes[s.caste]) addAnt(c, s.caste, s.id, s.who ?? null);

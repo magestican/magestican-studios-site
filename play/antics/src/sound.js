@@ -13,10 +13,11 @@ import { readyEarly } from '../../../web-engine/brand/uiSound.js';
 
 export const SFX_TAKES = Object.freeze({
   snip: 4, leafdown: 3, crumb: 3, greet: 3, knock: 3, drip: 3, scout: 1, delivered: 2, hatch: 1, room: 1, module: 1, mist: 1, brush: 1,
+  wings: 4, whirr: 3, founded: 1,
 });
 export const UI_TAKES = Object.freeze({ tap: 2, start: 1, back: 1, toggle: 1, ride: 1 });
 
-export const BEDS = Object.freeze({ room: 60, night: 60, nest: 45 });
+export const BEDS = Object.freeze({ room: 60, night: 60, nest: 45, rain: 60 });
 
 
 export const BED_LAP = 0.25;
@@ -29,19 +30,22 @@ export const AIR = 0.3;
 export const MUSIC = Object.freeze({ home: { quiet: 75 }, parade: { quiet: 25, from: 8 } });
 
 
-export const CUE_GAP_MS = Object.freeze({ snip: 900, crumb: 1300, greet: 2200, delivered: 9000, knock: 180, hatch: 1500, leafdown: 120, drip: 1000 });
+export const CUE_GAP_MS = Object.freeze({ snip: 900, crumb: 1300, greet: 2200, delivered: 9000, knock: 180, hatch: 1500, leafdown: 120, drip: 1000, wings: 800, whirr: 400 });
 const FAR_GAP = 5; 
-const CUE = { crumb: 'crumb', told: 'greet', love: 'greet', leaf: 'leafdown', delivered: 'delivered', hatch: 'hatch', room: 'room', module: 'module', mist: 'mist', water: 'mist', sip: 'drip', tidy: 'brush' };
-const SMALL = new Set(['snip', 'crumb', 'greet', 'drip']), SEEN = new Set([...SMALL, 'scout', 'delivered']);
+const CUE = { crumb: 'crumb', told: 'greet', love: 'greet', leaf: 'leafdown', delivered: 'delivered', hatch: 'hatch', room: 'room', module: 'module', mist: 'mist', water: 'mist', sip: 'drip', tidy: 'brush', opens: 'wings', lifts: 'whirr' };
+const SMALL = new Set(['snip', 'crumb', 'greet', 'drip']), SEEN = new Set([...SMALL, 'scout', 'delivered', 'wings', 'whirr']);
 const CLOSE = 30; 
 const DRIPS = [2100, 3300, 5200];
 
+export const CALL_MS = 1700;
+
 const clamp = (v) => Math.max(0, Math.min(1, v));
 
-export function bedLevels({ ants, span, deep, hour }) {
-  const day = 1 - dark(hour), near = clamp((60 - span) / 48);
+
+export function bedLevels({ ants, span, deep, hour, wet = 0 }) {
+  const day = 1 - dark(hour), near = clamp((60 - span) / 48), dry = 1 - 0.8 * clamp(wet);
   return {
-    room: Math.sin((day * Math.PI) / 2), night: day === 1 ? 0 : Math.cos((day * Math.PI) / 2),
+    room: dry * Math.sin((day * Math.PI) / 2), night: day === 1 ? 0 : dry * Math.cos((day * Math.PI) / 2), rain: clamp(wet),
     nest: Math.sqrt(clamp(ants / 150)) * (0.3 + 0.7 * near) * (deep ? 1 : 0.45),
   };
 }
@@ -126,6 +130,7 @@ export function createSound({ sfx, ui, beds, music, voice, read, write, now = ()
     event(e, at = {}) {
       let cue = CUE[e.type];
       if (e.type === 'leaf') fresh.add(e.id);
+      if (e.type === 'rainover') for (const ms of DRIPS) later(() => play('drip'), ms); 
       if (e.type === 'cut') cue = fresh.delete(at.leaf) ? 'scout' : 'snip'; 
       if (!cue || (SEEN.has(cue) && !at.seen)) return;
       play(cue, SMALL.has(cue) && at.span > CLOSE);
@@ -142,19 +147,19 @@ export function createSound({ sfx, ui, beds, music, voice, read, write, now = ()
 }
 
 
-export function pageSound({ read, write }) {
+export function pageSound({ read, write, first = 'leaf', founded = false }) {
   const kit = (dir, takes) => createGameSfx(new URL(`../assets/${dir}/`, import.meta.url), Object.keys(takes), takes);
   const ext = (() => { try { return new Audio().canPlayType('audio/ogg; codecs="opus"') ? 'ogg' : 'm4a'; } catch { return 'm4a'; } })();
-  const ui = kit('ui', UI_TAKES);
-  if (!read()) readyEarly(ui.urls.start[0]); 
+  const ui = kit('ui', UI_TAKES), sfx = kit('sfx', SFX_TAKES);
+  if (!read()) { readyEarly(ui.urls.start[0]); if (founded) readyEarly(sfx.urls.founded[0]); } 
   let clock; 
   const context = () => { if (clock === undefined) { const C = globalThis.AudioContext ?? globalThis.webkitAudioContext; clock = C ? new C() : null; } return clock; };
   const load = (dir) => async (n) => { const r = await fetch(new URL(`../assets/${dir}/${n}.${ext}`, import.meta.url)); if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); };
   const beds = createBeds({ context, load: load('ambience') });
   const music = createMusic({ element: () => new Audio(), url: (m) => new URL(`../assets/music/${m}.${ext}`, import.meta.url).href });
   return createSound({
-    sfx: kit('sfx', SFX_TAKES), ui,
-    beds, music, voice: createVoice({ context, load: load('voice'), has: (id) => id in VOICE_SECONDS, first: 'leaf', duck: (is) => { beds.duck(is); music.duck(is); } }),
+    sfx, ui,
+    beds, music, voice: createVoice({ context, load: load('voice'), has: (id) => id in VOICE_SECONDS, first, duck: (is) => { beds.duck(is); music.duck(is); } }),
     read, write,
   });
 }

@@ -5,6 +5,7 @@ import { SOWN_LASTS } from '../sim/social.js';
 import { LEAVES, MOST_LEAVES } from '../sim/species.js';
 import { dark } from '../sim/hours.js';
 import { QUEEN, roomFill } from '../sim/colony.js';
+import { crumbDepth, crumbsIn, raining } from '../sim/year.js';
 import { paleness } from '../keeper.js';
 import { biteSpots, heightAt, nextBite, rims, widthAt } from './leafBites.js';
 import { clearFor, passer } from './before.js';
@@ -15,8 +16,12 @@ import { JAWS } from './models.js';
 import { AntPool, BIT, Bits, HEAPED, leafColour, leafInside, motes, pieceMesh, PIECE_TOP, ringMesh, room } from './standins.js';
 import { cover } from './pictures.js';
 import { NightRoom } from './nightRoom.js';
+import { holds, lift, SISTER, stand, Wings } from './year.js';
+import { Earth } from './trouble.js';
 import { send } from './cost.js';
 import { LeafLot } from './leafLot.js';
+import { wearOf } from './leafWear.js';
+import { withered } from '../sim/clean.js';
 import { createSharp, frameTook } from './sharp.js';
 import { CLEAR, coneFor, fade, HomeStandin, inCone, Places } from './homeStandin.js';
 
@@ -36,6 +41,7 @@ const toward = (p) => [Math.max(-1.1, Math.min(1.1, Math.atan2(-p.z, p.x - 0.33)
 const HOLD = [0.88, 0.37], TILT = -0.12; 
 const MOON = 14; 
 const FUNGUS = new THREE.Color('#e3d3a4'); 
+const CLODS = 3, LUMPS = 17; 
 const LOAD = { earth: 0.25, waste: 0.22, tuft: 0.21, bit: 0.19, pebble: 0.23 };
 const placeOf = (a) => `${a.zone}${a.leaf || ''}${a.path && a.onPath ? 'p' : ''}`;
 
@@ -75,7 +81,7 @@ export class Tank {
     this.nest = new HomeStandin(s); this.places = new Places(s);
     this.pool = new AntPool(s, MOST);
     this.pieces = pieceMesh(s, MOST + 40);
-    this.bits = new Bits(s, 1300); this.falls = []; 
+    this.bits = new Bits(s, 1300); this.falls = []; this.wet = 0; 
     this.dust = motes(s, 60);
     this.target = ringMesh(s); 
     this.marker = ringMesh(s); 
@@ -118,7 +124,7 @@ export class Tank {
     this.nest.update(c); this.nest.arrive(dt);
     this.fills = Object.fromEntries(c.rooms.map((id) => [id, c.home.room(id).kind === 'garden' ? Math.max(0.0001, roomFill(c, id)) : 0]));
     this.nest.grow(this.fills, paleness(c));
-    this.nest.nursery(c.brood, c.species.stages, this.fills, t, this.still, c.ants, dt);
+    this.nest.nursery(c.brood, c.species.stages, this.fills, t, this.still, c.ants, dt, (id) => { const r = this.rec.get(id); return r?.holds && !r.away ? r.holds : null; });
     this.nest.heap(c.waste, c.rooms);
     this.nest.weather(dt);
     if (!this.still) this.nest.breathe(t);
@@ -158,6 +164,7 @@ export class Tank {
     pool.add(this.m2, this.t * 0.6, { queen: true, moving: this.still ? 0 : 0.12, head: 0.95, feel: [0.15 + Math.sin(this.t * (fed ? 6 : 1.4)) * 0.2, 0.15 + Math.sin(this.t * (fed ? 5.3 : 1.7) + 1) * 0.2], nod: Math.sin(this.t * 0.8) * 0.06 * (1 - T.bow) + T.nod + T.bow * Math.sin(this.t * 7) * 0.1, turn: Math.sin(this.t * 0.37) * 0.25 * (1 - T.bow) + T.turn });
     this.queen.jaws = (this.queenJaws ??= new THREE.Vector3()).copy(JAWS).applyMatrix4(pool.skull);
     for (const p of c.home.litter ?? []) this.pebble(c, p);
+    this.sisters(c);
     this.scraps(c, see, piece); this.sown(c, see);
     const riders = [], alive = new Set();
     for (const a of c.ants) {
@@ -208,7 +215,7 @@ export class Tank {
       r.root.copy(this.m); r.p.setFromMatrixPosition(this.m); r.q.copy(on.q); r.at = on.at; r.size = s; r.ready = true; r.moving = 0; r.where = on.where; r.gone = on.gone;
       if (r.gone < 0.97) pool.add(r.root, r.phase, { gone: r.gone, moving: 0, head: 1.05, turn: Math.sin(this.t * 1.3 + a.id) * 0.7, nod: 0.15, feel: [Math.sin(this.t * 3 + a.id) * 0.2, Math.sin(this.t * 2.6 + a.id * 2) * 0.2] });
     }
-    this.fall(dt);
+    this.plugs(c, dt); this.fall(dt);
     pool.end(); this.bits.end();
     this.pieces.count = pieces; send(this.pieces);
     if (this.rec.size > alive.size) for (const id of this.rec.keys()) if (!alive.has(id)) this.rec.delete(id);
@@ -256,6 +263,7 @@ export class Tank {
   }
   
   jaws(c, a, r, see, size) {
+    r.holds = a.load === 'baby' ? (r.holds ?? new THREE.Vector3()).copy(JAWS).applyMatrix4(this.pool.skull) : null; if (r.holds) { r.load = null; return; } 
     const hex = a.load === 'bit' ? leafColour(a.bit) : BIT[a.load], at = this.v2 ??= new THREE.Vector3();
     if (a.load) {
       at.copy(JAWS).applyMatrix4(this.pool.skull); r.jaw = (r.jaw ?? new THREE.Vector3()).copy(at);
@@ -280,6 +288,39 @@ export class Tank {
   landing(c, a, r, see) {
     const { x, z } = r.jaw, room = r.where === 'room' && c.home.room(a.room);
     return r.where === 'arena' ? groundAt(c.home, x, z) : room ? pose({ zone: 'nest', x: Math.max(room.x - room.hw * 0.98, Math.min(room.x + room.hw * 0.98, x)), y: room.y, z, nx: 0, ny: 1, h: 0 }, see).p[1] : r.at.p[1];
+  }
+  
+  plugs(c, dt) {
+    const seen = this.plugged ??= new Map(), any = c.home.mouths.some((m) => crumbsIn(c, m.id) || seen.get(m.id));
+    if (!any && !this.earth) return;
+    (this.earth ??= new Earth(this.scene, CLODS * 80, LUMPS * 80)).begin(); 
+    if (any) for (const m of c.home.mouths) {
+      const n = crumbsIn(c, m.id), was = seen.get(m.id) ?? 0;
+      if (!n && !was) continue;
+      const now = this.still ? n : was + Math.max(-dt * 6, Math.min(dt * 6, n - was));
+      seen.set(m.id, now);
+      for (let i = 0; i < now; i++) {
+        const here = Math.min(1, now - i);
+        for (let k = 0; k < LUMPS; k++) { 
+          const q = i * LUMPS + k, big = k < CLODS, across = big ? ((k + 0.3 + (i % 2) * 0.4) / CLODS) * 2 - 1 : s_(q + 0.2) * 2 - 1;
+          this.earth.add(this.w.set(m.hole.x + across * (big ? 1.25 : 1.55) + (s_(q) - 0.5) * 0.3, 0.3 - crumbDepth(i) + (s_(q + 0.3) - 0.5) * 0.4, 0.2 + s_(q + 0.6) * 1.5), (big ? 0.34 + 0.16 * s_(q + 0.9) : 0.06 + 0.12 * s_(q + 0.9)) * here, q, !big);
+        }
+      }
+    }
+    this.earth.end();
+  }
+  
+  sisters(c) {
+    const all = c.flight?.all ?? [], { t } = this, w = this.wings;
+    if (!w && !all.length) return;
+    (w ?? (this.wings = new Wings(this.scene))).begin();
+    for (const s of all) {
+      if (s.phase === 'in') continue;
+      const how = holds(s, this.still); this.root(stand(c, s), SISTER, null, 1); lift(this.m2, how.body);
+      this.pool.add(this.m2, s.t * 9, { queen: true, moving: s.phase === 'out' ? 1 : 0, legs: how.legs, head: 0.95, feel: [0.15 + Math.sin(t * 2.2 + s.id) * 0.2, 0.15 + Math.sin(t * 2.7 + s.id) * 0.2], nod: Math.sin(t + s.id) * 0.08, turn: Math.sin(t * 0.6 + s.id * 2) * 0.25 });
+      this.wings.add(this.m2, how.wings);
+    }
+    this.wings.end();
   }
   
   pebble(c, p) {
@@ -347,6 +388,9 @@ export class Tank {
       const f = 1 - v.drop; 
       v.mesh.position.set(l.x, groundAt(c.home, l.x, l.y) + f * f * 9, l.y);
       v.mesh.rotation.set(Math.cos(f * 7) * f * 0.4, v.yaw + f * 2, Math.sin(f * 9) * f * 0.5);
+      const k = withered(l); 
+      if (k !== v.dry) { v.dry = k; const w = wearOf(k); v.color = w.color; v.lean = w.lean; v.mesh.scale.set(w.wide, w.high, 1); }
+      if (v.lean) { v.mesh.rotation.z += v.lean; v.mesh.rotation.x += v.lean * 0.3; } 
     }
     for (const id of this.leaves.keys()) if (!seen.has(id)) this.leaves.delete(id);
     this.lot.begin(); for (const v of this.leaves.values()) this.lot.add(v); this.lot.end();
@@ -364,8 +408,16 @@ export class Tank {
     this.sun.intensity = mix(2.5 + 0.7 * day, 1.5, 1.5);
     this.sky.color.set('#eef4ff').lerp(this.c.set('#a3b8f0'), n).lerp(this.c.set('#ff7350'), red); this.sky.intensity = mix(1.6 + 0.4 * day, 1.6, 1.3);
     this.lamp.intensity = mix(25, 80, 8);
-    const room = 0.85 + 0.2 * day; this.scene.backgroundIntensity = room; this.nightRoom.set(n, red, room, this.cloth);
+    const room = 0.85 + 0.2 * day; this.scene.backgroundIntensity = room; this.nightRoom.set(n, red, room, this.cloth, this.wet);
+    if (this.wet) { this.sun.intensity *= 1 - 0.3 * this.wet; this.sun.color.lerp(this.c.set('#dbe8ff'), 0.6 * this.wet); this.sky.color.lerp(this.c.set('#cfe0fb'), 0.6 * this.wet); this.sky.intensity *= 1 + 0.12 * this.wet; } 
     this.pool.glow(red); 
+  }
+  
+  rain(c, dt) {
+    const want = raining(c) ? 1 : 0, was = this.wet;
+    if (!this.still) this.nightRoom.mesh.material.uniforms.time.value += dt;
+    if (was === want) return;
+    this.wet = this.still ? want : Math.max(0, Math.min(1, was + Math.sign(want - was) * dt / 3)); this.daylight();
   }
   
   glow(dt) {
@@ -465,6 +517,8 @@ export class Tank {
     });
   }
   onScreen(x, y, z = 0) { return project([x, y, z], this.view, this.lens()); }
+  
+  cm() { if (!this.orbit) return 10; const { x, y } = this.orbit; return Math.abs(this.onScreen(x, y + 1).y - this.onScreen(x, y).y) || 1; }
   showTarget(at, size) { 
     this.target.visible = !!at;
     if (at) { this.target.position.set(at.x, 0.4, at.y); this.target.scale.setScalar(size * 0.6 * (1 + Math.sin(this.t * 6) * 0.06)); }

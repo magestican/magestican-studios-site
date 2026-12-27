@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "391bbe89-20261227T105706Z",
+ "buildId": "d329a8dc-20261227T124522Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1260,7 +1260,7 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-12-25",
-   "bytes": 17287651
+   "bytes": 21164834
   },
   {
    "id": "mages-story",

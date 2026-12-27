@@ -6,10 +6,12 @@
 
 
 
-import { besideGrub, broodAt, heapAt, inView, moundOf, onFloor, pathBetween, queenAt, WALK_Z } from './home.js';
+import { babyRoom, besideGrub, broodAt, heapAt, inView, moundOf, onFloor, pathBetween, queenAt, WALK_Z } from './home.js';
 import { LEAVES } from './species.js';
 import { clamp, emit, rand, sendTo, stroll, turn } from './moves.js';
 import { FIRST, gardenRooms } from './places.js';
+import { handsOn } from './warm.js';
+import { freed, mouldOff, tuftOf } from './trouble.js';
 import { steer, touching } from './steer.js';
 import { crewSize, grown, roomInCrew } from './ground.js';
 import { answerFeast, apart, atFace, clearAway, clearView, dine, feast, layOn, litter, pick, served, serves, takeUp } from './chores.js';
@@ -17,14 +19,14 @@ export { FIRST } from './places.js';
 
 
 const SPAN = { greet: 1.3, pass: 1.6, feel: 1, groom: 6, clean: 3, queen: 6, pluck: 1.6, brood: 3.5, give: 1.2, clip: 2.8, plant: 2, dump: 1.4,
-  serve: 5, eat: 4, sip: 3.5, rinse: 2.4, weed: 3, sort: 2.6, heave: 1.6, sniff: 2.2 }; 
+  serve: 5, eat: 4, sip: 3.5, rinse: 2.4, weed: 3, sort: 2.6, heave: 1.6, sniff: 2.2, free: 1.8 }; 
 export const ACTS = Object.keys(SPAN);
 const SCRAPS = 24, SCRAP_LASTS = 90; 
 export const SOWN_LASTS = 50; 
 const SOWN = 60;
 
 const deep = (a) => (a.zone === 'arena' ? a.y : a.z);
-export const free = (a) => !a.act && !a.nap && !a.plan && !a.leaf && !(a.startle > 0) && a.zone !== 'leaf';
+export const free = (a) => !a.act && !a.lost && !a.nap && !a.plan && !a.leaf && !(a.startle > 0) && a.zone !== 'leaf';
 export const size = (c, a) => c.species.castes[a.caste].scale;
 export const nose = (c, a) => size(c, a) * 0.95; 
 
@@ -184,7 +186,7 @@ export function beside(c, a, plan, s, gap) {
   return go(c, a, plan, best.x, best.z, 0);
 }
 const HUNGRY = 25; 
-const grubsOf = (c) => { const { egg, larva } = c.species.stages; return c.brood.filter((b) => b.age >= egg && b.age < egg + larva); };
+const grubsOf = (c, room) => { const { egg, larva } = c.species.stages; return c.brood.filter((b) => !b.by && babyRoom(b) === room && b.age >= egg && b.age < egg + larva); };
 
 function aGrub(c, a, grubs) {
   const some = Array.from({ length: 3 }, () => grubs[Math.floor(rand(c) * grubs.length)]), cost = (b) => placeAt(c, a, b).cost;
@@ -196,7 +198,7 @@ const behind = (c, a, p, at) => p.z < at.z - 0.15 && Math.abs(p.x - at.x) < size
 
 function toAnother(c, a, plan) {
   const been = [...(plan.been ?? []), plan.brood];
-  const to = been.length < 3 && grubsOf(c).filter((b) => !been.includes(b.id)).map((b) => ({ b, p: placeAt(c, a, b) })).filter(({ b, p }) => !behind(c, a, p, broodAt(c.home, b))).sort((m, n) => m.p.cost - n.p.cost)[0];
+  const to = been.length < 3 && grubsOf(c, a.room).filter((b) => !been.includes(b.id)).map((b) => ({ b, p: placeAt(c, a, b) })).filter(({ b, p }) => !behind(c, a, p, broodAt(c.home, b))).sort((m, n) => m.p.cost - n.p.cost)[0];
   a.jam = 0;
   if (to) go(c, a, { kind: 'brood', brood: to.b.id, been }, to.p.x, to.p.z, 0); else a.load = null;
 }
@@ -209,14 +211,14 @@ export function busyAtHome(c, a, first = false) {
   if (rand(c) < 0.25 && washSister(c, a)) return true; 
   if (garden && !small && a.who.likes === 'clean' && rand(c) < 0.6 && toWaste(c, a)) return true;
   if (garden && small) {
-    if (a.room === FIRST && c.t - (c.home.fed ??= c.t) > HUNGRY) { const g = grubsOf(c); if (g.length) { c.home.fed = c.t; return pick(c, a, 'brood', { brood: aGrub(c, a, g) }); } } 
+    if ((a.room === FIRST || a.room === c.warm?.room) && c.t - (c.home.fed ??= c.t) > HUNGRY) { const g = grubsOf(c, a.room); if (g.length) { c.home.fed = c.t; return pick(c, a, 'brood', { brood: aGrub(c, a, g) }); } } 
     const taken = (s) => c.ants.reduce((n, q) => n + (q.plan?.scrap === s.id || q.act?.scrap === s.id), 0);
     const s = c.scraps.find((o) => o.room === a.room && LEAVES[o.kind].like && taken(o) < Math.min(3, o.left));
     if (s && rand(c) < 0.7) return beside(c, a, { kind: 'clip', scrap: s.id }, s, nose(c, a) + 0.3);
-    if (a.room === FIRST) {
-      const grubs = grubsOf(c);
+    const grubs = grubsOf(c, a.room);
+    if (a.room === FIRST || grubs.length) {
       if (grubs.length && rand(c) < (a.who.likes === 'brood' ? 0.6 : 0.25)) { c.home.fed = c.t; return pick(c, a, 'brood', { brood: aGrub(c, a, grubs) }); }
-      if (rand(c) < (a.who.likes === 'queen' ? 0.7 : 0.35)) return toQueen(c, a);
+      if (a.room === FIRST && rand(c) < (a.who.likes === 'queen' ? 0.7 : 0.35)) return toQueen(c, a);
     }
   }
   return takeUp(c, a);
@@ -302,11 +304,13 @@ function toWaste(c, a) {
 export function arrived(c, a) {
   const { plan } = a;
   a.plan = null; a.wait = Math.min(a.wait, 0.4);
-  if (['brood', 'clip', 'sip', 'queen'].includes(plan.kind) && Math.hypot(a.gx - a.x, a.gz - a.z) > 0.9) { 
+  if (['brood', 'clip', 'sip', 'queen', 'lift', 'lay', 'mould'].includes(plan.kind) && Math.hypot(a.gx - a.x, a.gz - a.z) > 0.9) { 
     a.jam = 0;
-    if ((plan.again ?? 0) < 4) go(c, a, { ...plan, again: (plan.again ?? 0) + 1 }, a.gx, a.gz, 0); else if (plan.kind === 'brood') toAnother(c, a, plan); else a.load = null;
+    if ((plan.again ?? 0) < 4) go(c, a, { ...plan, again: (plan.again ?? 0) + 1 }, a.gx, a.gz, 0); else if (plan.kind === 'brood') toAnother(c, a, plan); else if (plan.kind === 'lay') handsOn(c, a, plan);  else a.load = null;
     return;
   }
+  if (plan.kind === 'lift' || plan.kind === 'lay') { handsOn(c, a, plan); return; }
+  if (plan.kind === 'mould') { const of = tuftOf(c, plan); if (of) begin(c, a, 'weed', of); return; } 
   if (plan.kind === 'aside') return; 
   if (plan.kind === 'groom') {
     const b = c.ants.find((o) => o.id === plan.with);
@@ -393,7 +397,8 @@ function finish(c, a, act) {
     if (s) { s.licked = true; begin(c, a, 'clip', { scrap: s.id, at: act.at }); }
   } else if (act.kind === 'give') {
     if (!a.tell && !(a.knows && grown(c)) && rand(c) < 0.5 && !c.ants.some((o) => o !== a && o.zone === 'nest' && o.room === a.room && (o.carry || o.act?.kind === 'give' || o.act?.kind === 'sip') && Math.hypot(o.x - a.x, o.z - a.z) < 5)) begin(c, a, 'sip', { at: act.at }); 
-  } else if (act.kind === 'weed') clearAway(c, a);
+  } else if (act.kind === 'weed') { if (act.mould) mouldOff(c, act.mould); clearAway(c, a); }
+  else if (act.kind === 'free') { freed(c); if (!a.load && !a.digs) a.load = 'earth'; }
   else if (act.kind === 'sort') layOn(c, a);
   else if (act.kind === 'heave') { c.home.litter = c.home.litter.filter((p) => p.id !== a.heaves); a.load = 'pebble'; a.at = null; }
   else if (['brood', 'dump', 'serve', 'eat'].includes(act.kind)) { a.load = null; if (act.kind === 'serve') served(c); }

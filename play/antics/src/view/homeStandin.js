@@ -2,7 +2,7 @@
 
 
 import * as THREE from 'three';
-import { broodAt, dugParts, heapAt, lowPlants, mirrored, MODULE, openness, roots } from '../sim/home.js';
+import { babyRoom, broodAt, dugParts, heapAt, lowPlants, mirrored, MODULE, openness, roots } from '../sim/home.js';
 import { LAID, queenAt } from '../sim/colony.js';
 import { BUSH } from '../sim/species.js';
 import { gardenAt, GLASS, groundAt, heapWidth, holeAt, inHole, moundOf, shaftArch, shaftRoof } from './layout.js';
@@ -495,18 +495,20 @@ export class HomeStandin {
     }
   }
   
-  nursery(brood, stages, fills, t, still, ants = [], dt = 0) {
+  nursery(brood, stages, fills, t, still, ants = [], dt = 0, jawsOf = () => null) { 
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
     const fat = this.fat ??= new Map(), eats = new Set(); 
     for (const { act } of ants) if (act?.brood) { eats.add(act.brood); fat.set(act.brood, Math.min(0.24, (fat.get(act.brood) ?? 0) + (dt / act.span) * 0.05)); }
     if (fat.size > brood.length) for (const id of fat.keys()) if (!brood.some((b) => b.id === id)) fat.delete(id);
-    const r = this.home.rooms[0], n = Math.min(brood.length, 90), put = { egg: 0, grub: 0, pupa: 0 };
+    const n = Math.min(brood.length, 90), put = { egg: 0, grub: 0, pupa: 0 };
     for (let i = 0; i < n; i++) {
-      const b = brood[i], { x, z, h } = broodAt(this.home, b), age = b.age, grub = age >= stages.egg && age < stages.egg + stages.larva;
+      const b = brood[i], r = this.home.room(babyRoom(b)) ?? this.home.rooms[0], { x, z, h } = broodAt(this.home, b), held = b.by ? jawsOf(b.by) : null, age = b.age, grub = age >= stages.egg && age < stages.egg + stages.larva;
       const size = (age < stages.egg ? 0.25 + 0.08 * (age / stages.egg) : grub ? 0.33 + 0.26 * ((age - stages.egg) / stages.larva) : 0.59) * (1 + (fat.get(b.id) ?? 0));
       q.setFromEuler(e.set(0, h + (still || !grub ? 0 : Math.sin(t * (eats.has(b.id) ? 9 : 3) + b.id * 1.7) * 0.18), 0.15));
       const kind = age < stages.egg ? 'egg' : grub ? 'grub' : 'pupa';
-      m.compose(v.set(x, r.y + gardenAt(r, x, z, fills[r.id]) + size * (grub ? 0.3 : 0.4), z), q, s.setScalar(size * 1.3));
+      if (b.by && !held) continue; 
+      if (held) v.copy(held); else v.set(x, r.y + gardenAt(r, x, z, fills[r.id]) + size * (grub ? 0.3 : 0.4), z);
+      m.compose(v, q, s.setScalar(size * 1.3));
       this.brood[kind].setMatrixAt(put[kind]++, m);
     }
     for (const [k, o] of Object.entries(this.brood)) { o.count = put[k]; send(o); }

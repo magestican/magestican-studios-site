@@ -171,16 +171,17 @@ export const whiteOf = (r) => ({ x: moundOf(r).x, y: r.y + 1.2, z: 2, size: 2.4 
 export const queenAt = (c) => { const r = c.home.rooms[0]; return { x: r.x - 5.2 * r.m, y: r.y, z: -2.5, m: r.m }; };
 
 export const heapAt = (r) => ({ x: r.x + r.m * (r.hw * 0.62 - 1), z: -1.7, rx: 1.9, rz: 1.6 });
+export const babyRoom = (b) => b.room || '0.0a'; 
 
 export function broodAt(home, b) {
   const ang = b.id * 2.4, d = 1.2 * (((b.id + 9) % 34) + 0.4) ** 0.3; 
-  return { x: moundOf(home.rooms[0]).x + Math.cos(ang) * d * 1.15, z: 1 + Math.sin(ang) * d * 0.8, h: Math.sin(b.id * 5.3) * 0.5 };
+  return { x: moundOf(home.room?.(babyRoom(b)) ?? home.rooms[0]).x + Math.cos(ang) * d * 1.15, z: 1 + Math.sin(ang) * d * 0.8, h: Math.sin(b.id * 5.3) * 0.5 };
 }
 
 
 
 export function besideCradle(home, cradle, brood, there = [], fill = 0) {
-  const r = home.rooms[0], steep = (x, z) => 2 * Math.abs(gardenAt(r, x + 0.25, z, fill) - gardenAt(r, x - 0.25, z, fill)); 
+  const r = home.room?.(babyRoom(cradle)) ?? home.rooms[0], steep = (x, z) => 2 * Math.abs(gardenAt(r, x + 0.25, z, fill) - gardenAt(r, x - 0.25, z, fill)); 
   const lies = brood.map((b) => broodAt(home, b)), before = (o, x, z, wide) => Math.abs(o.x - x) < wide && o.z > z - 0.9;
   let best = null;
   for (let z = -WALK_Z; z <= WALK_Z - 0.3; z += 0.4) for (let x = cradle.x - 2.5; x <= cradle.x + 2.5; x += 0.5) {
@@ -192,7 +193,7 @@ export function besideCradle(home, cradle, brood, there = [], fill = 0) {
 
 
 export function besideGrub(home, b, brood, gap, from, there = []) {
-  const own = broodAt(home, b), lies = brood.filter((o) => o !== b).map((o) => broodAt(home, o));
+  const own = broodAt(home, b), lies = brood.filter((o) => o !== b && babyRoom(o) === babyRoom(b)).map((o) => broodAt(home, o));
   let best = null;
   for (let k = 0; k < 24; k++) {
     const t = (k * Math.PI) / 12, x = own.x + Math.cos(t) * gap, z = clamp(own.z + Math.sin(t) * gap, -WALK_Z, WALK_Z);
@@ -207,7 +208,7 @@ export function besideGrub(home, b, brood, gap, from, there = []) {
 export function inView(home, brood, x, z, s) {
   const q = queenAt({ home }), dx = Math.abs(x - q.x), dz = z - q.z; 
   if (dx < 1.2 + 0.62 * s && dz > -0.6 && dz < 1.9) return false;
-  return !brood.some((b) => { const o = broodAt(home, b); return Math.abs(o.x - x) < 0.6 && o.z - z > 0.25 && o.z - z < 1.6; });
+  return !brood.some((b) => { if (babyRoom(b) !== '0.0a') return false; const o = broodAt(home, b); return Math.abs(o.x - x) < 0.6 && o.z - z > 0.25 && o.z - z < 1.6; });
 }
 
 

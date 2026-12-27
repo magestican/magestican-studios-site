@@ -17,7 +17,9 @@ import { aGarden, gardensBy, nearestMouth, openMouths, trailMouth } from './plac
 import { GLASS, lean, steer } from './steer.js';
 import { nightOf, walkersOf } from './hours.js';
 import { KEEN, keen, loved } from './taste.js';
-import { onDryGround, smellsWater, toWater, wantsWater } from './water.js';
+import { turnedBack } from './year.js';
+import { stray } from './trouble.js';
+import { onDryGround, roomAtDrop, smellsWater, toWater, wantsWater } from './water.js';
 
 export const REASONS = ['scout', 'trail', 'fetch', 'guard', 'ride', 'dig', 'look', 'clear', 'drink', 'thirst', 'walk'];
 const SMELL = 5; 
@@ -75,7 +77,7 @@ const away = (c, why) => c.ants.reduce((n, a) => n + (a.why === why && (a.zone !
 
 
 export function errand(c, a) {
-  if (a.tired > c.t) return false;
+  if (c.rain || a.tired > c.t) return false;
   const go = (why, mouth) => { if (!mouth || !sendTo(c, a, mouth.id)) return false; Object.assign(a, { why, at: null, round: null, place: null }); return true; };
   const water = wantsWater(c, a);
   if (water) { if (go(water, nearestMouth(c, c.drops.find((d) => d.id === a.drop)?.x ?? c.spring.x))) return true; a.drop = 0; }
@@ -117,26 +119,46 @@ const nursesToSpare = (c) => c.ants.reduce((n, o) => n + (small(o) && nurse(o) &
 const mayGo = (c, a) => small(a) && (!nurse(a) || nursesToSpare(c) > 0);
 const CALLS = 3; 
 
+const callable = (c, a) => a.zone === 'nest' && !a.path && (ownTime(a) || (!a.act && !a.plan && !a.load)) && !a.carry && !a.digs && !a.call && !a.sip && !(a.startle > 0);
 
-
-export function nightCall(c) {
-  const short = walkersOf(c) - away(c, 'walk');
-  if (short <= 0) return;
-  const free = (a) => small(a) && a.zone === 'nest' && !a.path && (ownTime(a) || (!a.act && !a.plan && !a.load)) && !a.carry && !a.digs && !a.call && !a.sip && !(a.startle > 0) && !(a.tired > c.t);
-  const l = known(c).find((o) => crew(c, o) > 2), all = c.ants.filter(free);
+function idleSmall(c, also = () => true) {
   let spare = nursesToSpare(c);
-  const idle = all.filter((a) => !nurse(a) || spare-- > 0);
-  if (!idle.length) return;
-  const by = openMouths(c).map((m) => { const list = idle.map((a) => ({ a, n: pathBetween(c.home, a.room, m.id, c.rooms)?.len ?? Infinity })).sort((p, q) => p.n - q.n).slice(0, short); return { m, list, sum: list.reduce((n, o) => n + o.n, 0) }; });
-  if (!by.length) return;
-  const { m, list } = by.reduce((p, q) => (q.sum < p.sum ? q : p));
-  for (const { a } of list.slice(0, CALLS)) {
-    if (sendTo(c, a, m.id)) Object.assign(a, { act: null, plan: null, load: null, why: 'walk', at: null, round: null, place: null, nap: false, walks: l?.id ?? 0, brisk: c.t + 20 });
+  return c.ants.filter((a) => small(a) && callable(c, a) && also(a)).filter((a) => !nurse(a) || spare-- > 0);
+}
+const callOut = (c, a, m, more) => sendTo(c, a, m.id) && Object.assign(a, { act: null, plan: null, load: null, at: null, round: null, place: null, nap: false, brisk: c.t + 20, ...more });
+const lenTo = (c, a, m) => pathBetween(c.home, a.room, m.id, c.rooms)?.len ?? Infinity;
+const BIG = 3; 
+
+
+export function waterCall(c) {
+  if (c.rain) return; 
+  for (const d of c.drops) {
+    const m = nearestMouth(c, d.x);
+    let short = m ? roomAtDrop(c, d) : 0;
+    if (short <= 0) continue;
+    const near = (list) => list.map((a) => ({ a, n: lenTo(c, a, m) })).filter((o) => o.n < Infinity).sort((p, q) => p.n - q.n), go = ({ a }) => { if (callOut(c, a, m, { why: 'drink', drop: d.id })) short--; };
+    const big = BIG - c.ants.reduce((n, a) => n + (a.caste === 'media' && a.drop === d.id), 0);
+    if (!d.found && big > 0) near(c.ants.filter((a) => a.caste === 'media' && callable(c, a))).slice(0, big).forEach(go);
+    near(idleSmall(c)).slice(0, Math.min(CALLS, Math.max(0, short))).forEach(go);
   }
 }
 
 
+
+export function nightCall(c) {
+  const short = walkersOf(c) - away(c, 'walk');
+  if (c.rain || short <= 0) return;
+  const l = known(c).find((o) => crew(c, o) > 2), idle = idleSmall(c, (a) => !(a.tired > c.t));
+  if (!idle.length) return;
+  const by = openMouths(c).map((m) => { const list = idle.map((a) => ({ a, n: lenTo(c, a, m) })).sort((p, q) => p.n - q.n).slice(0, short); return { m, list, sum: list.reduce((n, o) => n + o.n, 0) }; });
+  if (!by.length) return;
+  const { m, list } = by.reduce((p, q) => (q.sum < p.sum ? q : p));
+  for (const { a } of list.slice(0, CALLS)) callOut(c, a, m, { why: 'walk', walks: l?.id ?? 0 });
+}
+
+
 export function outOfDoors(c, a, m, dt) {
+  if (turnedBack(c, a, m)) return false;
   a.door = (a.door ?? 0) + dt;
   if (a.door < 4 && (c.home.out ?? []).some((o) => Math.hypot(o.x - m.x, o.y - a.z) < o.r + 0.75)) return false;
   if (a.why === 'trail' && !a.digs) (c.home.told ??= []).push(c.t);
@@ -166,6 +188,7 @@ function outThere(c, a, dt) {
   a.wait -= dt;
   if (a.leaf) { onLeaf(c, a, dt, speed); return; }
   if (a.state === 'heap' || a.state === 'drop') { atHeap(c, a, dt, speed); return; }
+  if (a.lost) { stray(c, a, dt, speed); return; }
   if (a.call) { a.why = 'look'; onCall(c, a, dt, speed); return; }
   smellsWater(c, a);
   if (a.state === 'drink') { toWater(c, a, dt, speed); return; }
@@ -182,7 +205,7 @@ function outThere(c, a, dt) {
 }
 
 function homeward(c, a, dt, speed) {
-  const l = a.carry && LEAVES[a.carry].like ? herLeaf(c, a) : null, m = l && crew(c, l) > 1 ? leafDoor(c, a.x) : nearestMouth(c, a.x); 
+  const l = a.carry && LEAVES[a.carry].like ? herLeaf(c, a) : null, m = !c.rain && l && crew(c, l) > 1 ? leafDoor(c, a.x) : nearestMouth(c, a.x); 
   a.place = null;
   if (a.carry && LEAVES[a.carry].like) { const k = cellAt(c, a.x, a.y); if (k >= 0) c.scent[k] = Math.min(6, c.scent[k] + dt * 1.2); }
   if (a.carry && !a.rider) mount(c, a);

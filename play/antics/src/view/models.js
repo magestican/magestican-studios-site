@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { setLegs } from './legs.js';
+import { setWings } from './year.js';
 
 const PARTS = { 
   'worker-near': ['body', 'head', 'thigh', 'shin', 'feeler'], 'worker-far': ['body', 'head', 'thigh', 'shin', 'feeler'],
@@ -50,8 +51,8 @@ async function fetched(file) {
 }
 
 export async function loadModels(read = fetched) {
-  const motion = async () => setLegs(JSON.parse(new TextDecoder().decode(await read('motion/ant-legs.json'))));
-  await Promise.all([motion(), ...Object.entries(PARTS).map(async ([name, parts]) => {
+  const motion = async (file, set) => set(JSON.parse(new TextDecoder().decode(await read(`motion/${file}.json`))));
+  await Promise.all([motion('ant-legs', setLegs), motion('queen-wings', setWings), ...Object.entries(PARTS).map(async ([name, parts]) => {
     const got = readGlb(await read(`models/${name}.glb`));
     for (const p of parts) if (!got[p]) throw new Error(`${name}.glb has no ${p}`);
     store[name] = got;

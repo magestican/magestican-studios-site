@@ -4,8 +4,9 @@ import { addModule, catchUp, count, createColony, hasWaste, load, save, wantsMod
 import { openPlaces } from './sim/home.js';
 import { LEAFCUTTER, LEAVES } from './sim/species.js';
 import { DRY, promised } from './sim/water.js';
+import { chilly } from './sim/warm.js';
 
-export const SAVE_KEY = 'antics.v1';
+export const SAVE_KEY = 'antics.v1', SHELF_KEY = 'antics.v1.shelf'; 
 const KINDS = Object.keys(LEAVES);
 
 
@@ -31,6 +32,7 @@ export function care(colony, was = {}) {
   return {
     mist: !colony.drops.length && promised(colony) < (was.mist ? 0.95 : DRY), 
     brush: hasWaste(colony) && colony.waste > (was.brush ? 0.5 : 7),
+    warm: chilly(colony), 
     module: wantsModule(colony), 
   };
 }
@@ -46,9 +48,47 @@ export function reopen(storage, now, seed) {
   let d = null;
   try { d = JSON.parse(storage.getItem(SAVE_KEY)); } catch {  }
   const colony = d && load(d.colony);
-  if (!colony) return { colony: createColony(seed), fresh: true, given: 0, taught: [], found: [], news: null };
+  if (!colony) return { colony: createColony(seed), fresh: true, given: 0, taught: [], found: [], news: null, founded: false };
   const away = Math.max(0, (now - d.at) / 1000 || 0);
-  return { colony, fresh: false, given: d.given || 0, taught: Array.isArray(d.taught) ? d.taught : [], found: Array.isArray(d.found) ? d.found : [], news: away > 60 ? catchUp(colony, away) : null };
+  return { colony, fresh: false, given: d.given || 0, taught: Array.isArray(d.taught) ? d.taught : [], found: Array.isArray(d.found) ? d.found : [], news: away > 60 ? catchUp(colony, away) : null, founded: !!d.founded };
+}
+
+
+export const MOST_HOMES = 4; 
+
+const YOUNG = { minim: 4, media: 2, garden: 12, rooms: ['a', 'b'], brood: [[0.78, 70], [0.6, 130], [0.45, 200], [0.3, 280], [0.1, 380]] };
+export function youngColony(seed, mother = null) {
+  const c = createColony(seed, { ...LEAFCUTTER, start: YOUNG }), others = KINDS.filter((k) => LEAVES[k].like > 0 && k !== mother?.loves);
+  c.species = LEAFCUTTER; c.loves = others[seed % others.length];
+  return c;
+}
+function shelf(storage) {
+  let list = null;
+  try { list = JSON.parse(storage.getItem(SHELF_KEY)); } catch {  }
+  return Array.isArray(list) ? list.filter((d) => d && load(d.colony)) : [];
+}
+export const homes = (storage) => 1 + shelf(storage).length;
+
+function swap(storage, colony, extra, now, next, rest) {
+  const was = [SHELF_KEY, SAVE_KEY].map((k) => [k, storage.getItem(k)]);
+  try {
+    storage.setItem(SHELF_KEY, JSON.stringify([...rest, { at: now, colony: save(colony) }]));
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...next, ...extra }));
+    return true;
+  } catch {
+    for (const [k, v] of was) try { storage.setItem(k, v ?? '[]'); } catch {  }
+    return false;
+  }
+}
+
+export function nextHome(storage, colony, extra, now) {
+  const [next, ...rest] = shelf(storage);
+  return !!next && swap(storage, colony, extra, now, next, rest);
+}
+
+export function foundHome(storage, colony, extra, now, seed) {
+  const rest = shelf(storage);
+  return rest.length + 1 < MOST_HOMES && swap(storage, colony, extra, now, { at: now, colony: save(youngColony(seed, colony)), founded: true }, rest);
 }
 
 
@@ -89,19 +129,20 @@ export function cheatColony({ ants, dry, waste, seed }) {
 export const WORDS = {
   scout: ['Looking for leaves', 'seek'], trail: ['Following the smell', 'trail'], fetch: ['Back to her leaf', 'leaf'], climb: ['Climbing her leaf', 'leaf'], cut: ['Cutting a leaf', 'leaf'],
   carry: ['Taking it home', 'leaf'], empty: ['Going home', 'hole'], post: ['Guarding the door', 'shield'], patrol: ['Guarding the trail', 'shield'], ride: ['Waiting to ride', 'shield'], rider: ['Guarding the leaf', 'shield'],
-  drink: ['Having a drink', 'mist'], thirst: ['Looking for water', 'mist'], walk: ['Out in the dark', 'rest'], nap: ['Having a nap', 'rest'],
+  baby: ['Carrying a baby', 'care'], lift: ['Fetching a baby', 'care'], drink: ['Having a drink', 'mist'], thirst: ['Looking for water', 'mist'], walk: ['Out in the dark', 'rest'], nap: ['Having a nap', 'rest'],
   look: ['Who knocked?', 'seek'], dig: ['Digging', 'earth'], earth: ['Carrying earth', 'earth'], back: ['Going to dig', 'earth'],
   greet: ['Saying hello', 'ant'], tells: ['Telling a sister', 'ant'], passDoes: ['Handing on a leaf', 'leaf'], passHas: ['Taking the leaf', 'leaf'], feelDoes: ['Checking who comes', 'shield'], feelHas: ['Being checked', 'shield'],
   groomDoes: ['Washing a sister', 'care'], groomHas: ['Being washed', 'care'], clean: ['Washing herself', 'care'], queen: ['Washing the queen', 'care'], pluck: ['Picking fungus', 'garden'], brood: ['Feeding a larva', 'care'],
   give: ['Bringing the leaf', 'leaf'], clip: ['Cutting it small', 'leaf'], plant: ['Planting leaf', 'garden'], waste: ['Taking out waste', 'broom'], rest: ['Having a rest', 'rest'],
-  serve: ['Feeding the queen', 'care'], eat: ['Eating fungus', 'garden'], sip: ['Drinking leaf juice', 'leaf'], rinse: ['Licking a leaf', 'leaf'], weed: ['Pulling out a weed', 'garden'], sort: ['Tidying the trash', 'broom'], heave: ['Clearing the trail', 'shield'], sniff: ['Smelling the air', 'seek'],
+  serve: ['Feeding the queen', 'care'], eat: ['Eating fungus', 'garden'], sip: ['Drinking leaf juice', 'leaf'], rinse: ['Licking a leaf', 'leaf'], weed: ['Pulling out a weed', 'garden'], sort: ['Tidying the trash', 'broom'], heave: ['Clearing the trail', 'shield'], free: ['Digging a way free', 'earth'], lost: ['Looking for home', 'seek'], sniff: ['Smelling the air', 'seek'],
   minim: ['Gardener', 'garden'], media: ['Leaf cutter', 'leaf'], minor: ['Trail guard', 'shield'], major: ['Soldier', 'shield'],
 };
-const HOLDS = { earth: 'earth', waste: 'waste', tuft: 'brood', bit: 'plant', pebble: 'heave' }, PLANS = { eat: 'eat', tell: 'tells', groom: 'groomDoes', queen: 'queen', brood: 'pluck', clip: 'clip', plant: 'plant', sip: 'sip', weed: 'weed', sort: 'sort', serve: 'serve' };
+const HOLDS = { baby: 'baby', earth: 'earth', waste: 'waste', tuft: 'brood', bit: 'plant', pebble: 'heave' }, PLANS = { lift: 'lift', eat: 'eat', tell: 'tells', groom: 'groomDoes', queen: 'queen', brood: 'pluck', clip: 'clip', plant: 'plant', sip: 'sip', weed: 'weed', sort: 'sort', serve: 'serve', mould: 'weed' };
 const OUT = { scout: 'scout', trail: 'trail', fetch: 'fetch', ride: 'ride', look: 'look', dig: 'back', clear: 'heave', drink: 'drink', thirst: 'thirst', walk: 'walk' };
 
 export function reasonOf(a) {
   if (a.act) { const { kind, role } = a.act; return WORDS[kind] ? kind : kind === 'dump' ? (a.zone === 'arena' ? 'heave' : 'waste') : kind + (role === 'has' ? 'Has' : 'Does'); }
+  if (a.lost) return 'lost';
   if (a.zone === 'leaf') return 'rider';
   if (a.state === 'bite') return 'dig';
   if (a.load === 'tuft' && a.plan?.kind === 'serve') return 'serve';

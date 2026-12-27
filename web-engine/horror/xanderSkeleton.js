@@ -214,7 +214,7 @@ export function solveBody(S, P, o = {}) {
   const qHips = turnOf(P, 'spine');
   const back = (o.kick || 0) * -0.06; const lift = o.raise || 0; const nod = (v) => [0, Math.sin(v / 2), 0, Math.cos(v / 2)];
   
-  const qChest = qmul(nod(back - lift * 0.2), turnOf(P, 'spine.003')); const thrown = nod(back * 2.6 - lift);
+  const qChest = qmul(nod(back - lift * 0.2), turnOf(P, 'spine.003')); const thrown = nod(back * 3.3 - lift);   
   const shoved = nod(back * -2.2 - lift);   
   const ankles = o.ankles || anklesOf(S, P);
   const reach = (S.thighLen + S.shinLen) * 0.998;

@@ -15,6 +15,7 @@ export const HOW = {
   weed: ({ t, s, done }) => { const pull = Math.max(0, Math.sin(t * 4.2 + s)); return { turn: wave(t, 2.1, s, 0.12), nod: -0.5 + pull * 0.3, rear: -0.12 + pull * 0.24 + done * 0.05, narrow: 0.2, dip: [-0.1, -0.1], quick: 16 }; }, 
   sort: ({ t, s }) => ({ turn: wave(t, 2.6, s, 0.5), nod: -0.05 + wave(t, 5.2, s, 0.14), rear: 0.12, reach: 1, grip: 1, narrow: 0.8, dip: [0.3, 0.3] }), 
   heave: ({ t, s, y, done }) => ({ turn: y, nod: -0.5 + done * 0.4, rear: -0.14 + done * 0.24 + wave(t, 13, s, 0.02), narrow: 0.6, dip: [0.1, 0.1], quick: 12 }), 
+  free: ({ t, s }) => { const dig = Math.sin(t * 7 + s); return { turn: wave(t, 2.3, s, 0.35), nod: -0.35 + dig * 0.25, rear: -0.08 + dig * 0.08, reach: 0.8, grip: 0.5 + dig * 0.5, narrow: 0.5, dip: [0, 0], quick: 14 }; }, 
   sniff: ({ t, s }) => ({ turn: wave(t, 1.6, s, 0.4), nod: 0.32, rear: 0.24, narrow: 0, dip: [-0.25 + wave(t, 5, s, 0.4), -0.25 + wave(t, 5, s + 2.4, 0.4)] }), 
 };
 
