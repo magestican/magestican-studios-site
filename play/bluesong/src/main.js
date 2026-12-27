@@ -4,6 +4,7 @@ import { ANIMALS, hex } from './shapes.js';
 import { FRIENDS, FRONT, COLOURS, HULL } from './friends.js';
 import { GEMS, PLACES, RIDE, RIDES, STONES, WIDE, clearX, floorAt, nearWay, placeAt, riverAt } from './world.js';
 import { PULL, lightOf, newSea, room, sing, slot, step } from './sea.js';
+import { aim, arrows, aside, edge, route } from './cues.js';
 import { make } from './maker.js';
 import { Ease } from './ease.js';
 import { Sound } from './sound.js';
@@ -56,6 +57,11 @@ const SIGNS = {
   sound: ink((x) => { x.lineWidth = 2.4; x.beginPath(); x.moveTo(-10, -3); x.lineTo(-6, -3); x.lineTo(-1, -8); x.lineTo(-1, 8); x.lineTo(-6, 3); x.lineTo(-10, 3); x.closePath(); x.fill(); x.beginPath(); x.arc(0, 0, 6.5, -.8, .8); x.stroke(); x.beginPath(); x.arc(0, 0, 11, -.8, .8); x.stroke(); }, 30, 30, 210),
   hush: ink((x) => { x.lineWidth = 2.4; x.beginPath(); x.moveTo(-10, -3); x.lineTo(-6, -3); x.lineTo(-1, -8); x.lineTo(-1, 8); x.lineTo(-6, 3); x.lineTo(-10, 3); x.closePath(); x.fill(); x.beginPath(); x.moveTo(4, -4); x.lineTo(11, 4); x.moveTo(11, -4); x.lineTo(4, 4); x.stroke(); }, 30, 30, 190),
 };
+
+const HAND = ink((x) => {
+  x.lineWidth = 15; x.beginPath(); x.moveTo(0, 8); x.lineTo(0, 52); x.stroke(); x.lineWidth = 13; for (const [i, y] of [[14, 40], [27, 43], [39, 48]]) { x.beginPath(); x.moveTo(i, y); x.lineTo(i, y + 16); x.stroke(); }
+  x.beginPath(); x.moveTo(-19, 56); x.lineTo(-2, 76); x.stroke(); x.beginPath(); x.roundRect(-7, 50, 52, 40, 14); x.fill();
+}, 120, 200, 1500);
 let title = null; const numbers = [];
 document.fonts.load('700 60px Comfortaa').then(() => { title = text('Finsong', 60, 330, innerWidth > 700 ? 7000 : 3000); for (let n = 1; n <= 10; n++) numbers[n] = text(String(n), 130, 220, 1500); });
 
@@ -120,8 +126,8 @@ function react(events) {
   for (const e of events) {
     if (e.kind === 'song') sound.play(`song-${1 + Math.floor(Math.random() * 3)}`);
     else if (e.kind === 'flip') { sound.play('flip'); burst(g.d.x, g.d.y, 34, 190, [CYAN, WHITE]); }
-    else if (e.kind === 'echo') { sound.play('echo', { gain: .8 }); burst(g.d.x, g.d.y, 26, 120, GOLD); }
-    else if (e.kind === 'hum') sound.play('echo', { gain: .6 });
+    else if (e.kind === 'echo') { if (!e.quiet) sound.play('echo', { gain: .8 }); burst(g.d.x, g.d.y, 26, 120, GOLD); }
+    else if (e.kind === 'hum') { if (e.first && g.phase === 'count') sound.say(`ask-${g.who.id}`); }      
     else if (e.kind === 'leap') { sound.play('leap'); spray(e.x, e.v, true); }
     else if (e.kind === 'splash') { sound.play('splash'); spray(e.x, e.v, false); }
     else if (e.kind === 'gather') { sound.play('gather'); sound.say(`name-${e.id}`); told(e.id); }
@@ -132,7 +138,7 @@ function react(events) {
     else if (e.kind === 'awake') { sound.play('awake'); const f = g.friend, big = g.who.size; for (let i = 0; i < 3; i++) burst(f.x + (i - 1) * big * .25, f.y, 90, 220 + big * .5, [GOLD, WHITE, RGB[g.who.colour], CYAN], 2.4, 2.8); g.rings.push({ x: f.x, y: f.y, r: 0, own: false }); sound.say(`fact-${e.id}`); saved.done = Math.max(saved.done, g.done + 1); save(); }
     else if (e.kind === 'finale') { sound.play('finale'); sound.say('voice-finale', 'fact-dolphin'); }
     else if (e.kind === 'stone') { sound.play(`pearl-${e.note}`); burst(e.x, e.y, 90, 230, [WHITE, CYAN, STONE[e.i % 3], CYAN], 2, 2.6); saved.stones = [...g.stones]; save(); }
-    else if (e.kind === 'chime') { sound.play(`pearl-${e.note}`, { gain: .55 }); burst(e.x, e.y, 22, 110, [WHITE, STONE[e.i % 3]]); }
+    else if (e.kind === 'chime') { if (!e.quiet) sound.play(`pearl-${e.note}`, { gain: .55 }); burst(e.x, e.y, 22, 110, [WHITE, STONE[e.i % 3]]); }
     else if (e.kind === 'bloom') { sound.play('bloom'); g.rings.push({ x: e.x, y: e.y, r: 0, own: false }); for (let i = 0; i < 6; i++) burst(cam.x + (i - 2.5) * eye.half[0] * .36, cam.y + Math.sin(i * 2.3) * eye.half[1] * .5, 60, 190, [CYAN, TEAL, VIOLET, WHITE], 3, 2.6); }
     else if (e.kind === 'ride') { sound.play('ride'); burst(e.x, e.y, 40, 200, [WHITE, CYAN, TEAL]); }
   }
@@ -176,6 +182,60 @@ function rivers() {
       const at = riverAt(x); if (!at) continue; const off = h * Math.abs(h) * 84 + 9 * Math.sin(time * eye.still * 1.6 + x * .012 + i % 5), big = i % 23 === 0;
       dot(x, at.y + off, big ? 17 : 2 + 2.6 * Math.abs(q), 0, i % 9 === 0 ? WHITE : i % 4 === 0 ? TEAL : i % 7 === 0 ? VIOLET : CYAN, flow * at.much * (big ? .22 : 1 - Math.abs(h) * .5));
     }
+  }
+}
+
+
+const cue = { to: null, way: null, next: 0, show: 0, run: 0, steered: 0, rest: 0, hand: 0, at: null, off: 0, beat: 0, tint: GOLD };
+
+function target(x, y, r, c, a, big = 1) {
+  const u = eye.still ? cue.beat % 1 : .7, n = 44, R = r * (1.75 - .75 * u);
+  for (let i = 0; i < n; i++) { const f = i / n * TAU + u; dot(x + Math.cos(f) * R, y + Math.sin(f) * R, 2.6 * big * cam.zoom, 0, i % 3 ? c : WHITE, a * Math.sin(Math.PI * u)); }
+}
+function cues(dt) {
+  const to = screen === 'play' ? aim(g) : null, busy = !!held || keysDown.size > 0; cue.run += dt * 120 * eye.still; cue.beat += dt / 1.5;
+  if (screen !== 'play') cue.steered = cue.rest = 0; else if (to && busy) { cue.steered += dt; cue.rest = 0; } else if (to) cue.rest += dt;
+  if ((cue.next -= dt) <= 0 || !to || !cue.to || to.kind !== cue.to.kind) { cue.next = .2; cue.way = to && route(g.d, to); }
+  if (to) { cue.to = to; cue.tint = to.kind === 'light' ? RGB[to.colour] : GOLD; }
+  const idle = cue.steered < 1.2 || cue.rest > 6;      
+  cue.show = mix(cue.show, to && (to.kind !== 'leap' || idle) ? 1 : 0, 1 - Math.exp(-dt * 3)); cue.hand = mix(cue.hand, to && !busy && idle && since > 1.5 ? 1 : 0, 1 - Math.exp(-dt * 5));
+  if (!to || cue.show < .02) return;
+  if (cue.way) {
+    cue.way[0] = { x: g.d.x, y: g.d.y }; cue.way[cue.way.length - 1] = { x: to.x, y: to.y };
+    for (const p of arrows(cue.way, cue.run)) {
+      const [sx, sy] = toScreen(p.x, p.y); p.fade *= clamp((Math.min(sx, W - sx) - 14) / 26, 0, 1);      
+      if (cue.at) p.fade *= clamp((Math.hypot(sx - cue.at.x, sy - cue.at.y) - 58 * U()) / 24, 0, 1);      
+      const c = Math.cos(p.a), s = Math.sin(p.a), a = p.fade * cue.show, z = Math.max(1, cam.zoom * .85); dot(p.x, p.y, 62 * z, 0, cue.tint, .22 * a);
+      for (const back of [0, 6, 12]) for (const side of [-1, 1]) for (let i = 0; i < 11; i++) { const u = i / 10, x = (18 - 25 * u - back) * z, y = side * 23 * u * z; dot(p.x + c * x - s * y, p.y + s * x + c * y, 4.4 * z, 0, back ? cue.tint : WHITE, a); }
+    }
+  }
+  if (to.kind === 'friend') target(to.x, to.y, Math.max(room(g.who).rx, room(g.who).ry) + 46, GOLD, .9 * cue.show, 1.3);
+  if (g.phase === 'count') for (const p of g.pearls) if (p.wanted && !p.taken) target(p.x, p.y, 38, RGB[p.colour], .95 * cue.show * behind(p.x, p.y));
+  if (g.phase === 'seek' || g.phase === 'free') STONES.forEach((s, i) => { const x = nearWay(s.x, cam.x); if (!g.stones.has(i) && Math.abs(x - cam.x) < eye.half[0] + 90) target(x, s.y + (s.hangs ? -20 : 20), 74, STONE[i % 3], .6 * cue.show); });
+}
+
+function signs() {
+  const to = cue.to; if (!to || screen !== 'play' || cue.show < .02) return;
+  const u = U(), r = 42 * u, under = $('home').getBoundingClientRect().bottom + 12 + r, box = [r + 22, Math.max(under, foot() + r + 14), W - r - 22, H - r - 24], [x, y] = toScreen(to.x, to.y), [hx, hy] = toScreen(g.d.x, g.d.y);
+  const at = cue.at = to.kind === 'leap' ? null : edge({ x, y }, { x: hx, y: hy }, box, [12, foot() + 14, W - 12, H - 12]);
+  if (at) { cue.off = mix(cue.off, aside(at, [-1, -.5, 0, .5, 1].map((n) => { const [px, py] = toScreen(g.d.x + Math.cos(g.d.a) * 118 * n, g.d.y + Math.sin(g.d.a) * 118 * n); return { x: px, y: py }; }), r + 24 * u, box), .1); at.y += cue.off; }
+  if (at) {
+    const a = cue.show, w = toWorld(at.x, at.y), q = 1 + .06 * Math.sin(time * 3.4) * eye.still, R0 = r * q;
+    used = 0; dot(at.x, at.y, r * 1.8, 0, WHITE, .95 * a); gl.drawLoose(buf, used, true, true); used = 0;
+    if (to.kind === 'friend' && beasts[to.id]) gl.drawBeast(beasts[to.id], { x: w.x, y: w.y, scale: r * .74 * eye.half[1] * 2 / H, tilt: .3, beat: time * 2, lit: 1.6, alpha: a, size: .55, most: 2200 });
+    if (to.kind === 'light') pearl(at.x, at.y, r * .42, cue.tint, a, time * .7 * eye.still, 1.2, 46);
+    if (to.kind === 'stone') for (const [dx, h, wide, lean] of GEMS) for (let i = 0; i < 12; i++) for (const s of [-1, 1]) { const v = i / 11, k = r / 92; dot(at.x + (dx + s * wide * (v < .66 ? 1 : (1 - v) / .34) + lean * v * h) * k, at.y + (46 - v * h) * k, 3.6, 0, i % 3 ? STONE[to.i % 3] : WHITE, a); }
+    for (const [w, big] of [[0, 3], [3.5, 2.2]]) ring(at.x, at.y, R0 + w * u, 96, [cue.tint, WHITE, cue.tint], a, 0, 0, big * u);
+    for (const n of [0, 4, 8]) for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const v = i / 8, R = R0 + (19 - n - 11 * v) * u, f = at.a + s * v * .36; dot(at.x + Math.cos(f) * R, at.y + Math.sin(f) * R, 3.6 * u, 0, n ? cue.tint : WHITE, a); }
+    gl.drawLoose(buf, used, true);
+  }
+  if (cue.hand > .02) {      
+    const next = cue.way?.[1] || to, there = toScreen(next.x, next.y), [nx, ny] = at && cue.way?.length < 3 ? [at.x, at.y + r + 6 * u] : there, far = Math.hypot(nx - hx, ny - hy) || 1, t = eye.still ? cue.rest % 3.2 / 3.2 : .5, v = clamp((t - .2) / .5, 0, 1), k = v * v * (3 - 2 * v);
+    const a = cue.hand * clamp(t * 8, 0, 1) * clamp((1 - t) * 6, 0, 1), down = t > .14 && t < .8, reach = Math.min(far, (60 + 150 * k) * u);
+    const X = clamp(hx + (nx - hx) / far * reach, 50, W - 60), Y = clamp(hy + (ny - hy) / far * reach, box[1] - r, H - 110 * u), s = (down ? .92 : 1.04) * .8 * u;
+    used = 0; dot(X + 12 * s, Y + 56 * s, 80 * s, 0, WHITE, .75 * a); gl.drawLoose(buf, used, true, true); used = 0;
+    if (down) { const p = eye.still ? (t - .14) * 3.2 % .8 / .8 : .4; ring(X, Y, (12 + 34 * p) * u, 40, [GOLD, WHITE], a * (1 - p), 0, 0, 2.2 * u); dot(X, Y, 26 * u, 0, GOLD, .5 * a); gl.drawLoose(buf, used, true); }
+    gl.drawWord(HAND, { x: X, y: Y, scale: s, alpha: a, colours: [WHITE, GOLDS[0], WHITE] });
   }
 }
 
@@ -239,10 +299,10 @@ function frame(dt) {
   for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.life -= dt; if (b.life <= 0) { bits[i] = bits[bits.length - 1]; bits.pop(); continue; } b.vy -= b.fall * dt; const k = Math.exp(-dt * b.drag); b.vx *= k; b.vy *= k; b.x += b.vx * dt; b.y += b.vy * dt; if (b.fall > 0 && b.y < -4 && b.vy < 0) b.life = Math.min(b.life, .12); const u = b.life / b.all; dot(b.x, b.y, b.size, 0, b.c, b.bright * Math.min(1, u * 2.4)); }
   if (g.phase === 'count') {
     const rise = Math.min(1, g.since / 1.2);
-    for (const p of g.pearls) { if (p.taken) continue; const c = RGB[p.colour], y = p.y + Math.sin(time * 1.1 + p.seed * 9) * 7 * eye.still, a = rise * (p.wanted ? 1 : .72) * behind(p.x, y), b = 1 + .07 * Math.sin(time * 2 + p.seed * 7) * eye.still; pearl(p.x, y, 20 * b, c, a, p.seed * 9 + time * .7 * eye.still, cam.zoom); }
+    for (const p of g.pearls) { if (p.taken) continue; const c = RGB[p.colour], y = p.y + Math.sin(time * 1.1 + p.seed * 9) * 7 * eye.still, a = rise * (p.wanted ? 1 : .42) * behind(p.x, y), b = 1 + .07 * Math.sin(time * 2 + p.seed * 7) * eye.still; pearl(p.x, y, (p.wanted ? 24 : 16) * b, c, a, p.seed * 9 + time * .7 * eye.still, cam.zoom); }
     g.held.forEach((p, i) => { const f = calmly * 2.2 + i * TAU / 5, c = RGB[p.colour]; pearl(d.x + Math.cos(f) * 100, d.y + Math.sin(f) * 70, 12, c, 1, f, cam.zoom, 30); });
   }
-  gl.drawLoose(buf, used); if (water) gl.drawDust(water.front, [d.x, d.y, 0]); overlay(dt);
+  cues(dt); gl.drawLoose(buf, used); if (water) gl.drawDust(water.front, [d.x, d.y, 0]); overlay(dt);
 }
 
 
@@ -262,7 +322,7 @@ function overlay(dt) {
     if (number) { const a = clamp(((number.ask ? 2.6 : 1.7) - number.t) * 2.2, 0, 1) * clamp((number.t - .15) * 2.5, 0, 1); dot(numberX(dt), numberY(), 190 * u, 0, WHITE, .72 * a); }
     gl.drawLoose(buf, used, true, true); used = 0;
   }
-  const play = screen === 'play', open = play ? 1 - clamp(since / .9, 0, 1) : clamp(since / 1.2, 0, 1), wide = Math.min(1.9, (W - 44) / 330, H / 380);
+  signs(); used = 0; const play = screen === 'play', open = play ? 1 - clamp(since / .9, 0, 1) : clamp(since / 1.2, 0, 1), wide = Math.min(1.9, (W - 44) / 330, H / 380);
   wave[2] += 520 * dt; wave[3] *= Math.exp(-dt * 1.1);
   for (const id of ['home', 'sound', 'start']) {
     pressed[id] *= Math.exp(-dt * 5); const b = $(id); near[id] = mix(near[id], b.dataset.near ? 1 : 0, 1 - Math.exp(-dt * 11)); const show = b.hidden ? (id === 'start' ? open : 0) : id === 'start' ? open : 1; if (show < .01) continue;
@@ -271,7 +331,7 @@ function overlay(dt) {
   }
   if (play) {
     const show = clamp(since - .4, 0, 1); for (let i = 0; i < 10; i++) { const [x, y] = starAt(i), lit = i < g.done || (i === g.done && g.phase === 'joy'); if (lit) { dot(x, y, 11 * u, 0, GOLD, .55 * show); dot(x, y, 4.4 * u, 0, WHITE, 1 * show); for (let j = 0; j < 4; j++) for (const q of [6, 9]) dot(x + Math.cos(j * TAU / 4 + TAU / 4) * q * u, y + Math.sin(j * TAU / 4 + TAU / 4) * q * u, (q === 6 ? 2 : 1.3) * u, 0, GOLD, .9 * show); } else { dot(x, y, 2.6 * u, 0, CYAN, .6 * show); if (i === g.done) ring(x, y, 7.5 * u, 12, CYAN, .5 * show, time * .3 * eye.still, 0); } }
-    if (g.who && (g.phase === 'count' || (g.phase === 'joy' && g.since < 3.2))) { const out = g.phase === 'joy' ? clamp((3.2 - g.since) * 1.4, 0, 1) : clamp(g.since * 1.4, 0, 1), c = RGB[g.who.colour]; sockets(g.who.n).forEach(([x, y], i) => { ring(x, y, 11.5 * u, 20, c, .75 * out, i, 0, 1.5 * u); if (i < g.counted && !flyers.some((f) => f.to[0] === x && f.to[1] === y)) pearl(x, y, 8.5 * u, c, out, i + time * .7 * eye.still, 1.5, 34); }); }
+    if (g.who && (g.phase === 'count' || (g.phase === 'joy' && g.since < 3.2))) { const out = g.phase === 'joy' ? clamp((3.2 - g.since) * 1.4, 0, 1) : clamp(g.since * 1.4, 0, 1), c = RGB[g.who.colour]; sockets(g.who.n).forEach(([x, y], i) => { const now = i === g.counted && g.phase === 'count' ? .5 + .5 * Math.sin(time * 4) * eye.still : 0; ring(x, y, (11.5 + 2.5 * now) * u, 20, c, (.75 + .6 * now) * out, i, 0, (1.5 + now) * u); if (i < g.counted && !flyers.some((f) => f.to[0] === x && f.to[1] === y)) pearl(x, y, 8.5 * u, c, out, i + time * .7 * eye.still, 1.5, 34); }); }
     for (let i = flyers.length - 1; i >= 0; i--) { const f = flyers[i]; f.t += dt / .75; if (f.t >= 1) { flyers.splice(i, 1); continue; } const go = f.t * f.t * (3 - 2 * f.t), x = mix(f.x, f.to[0], go) + Math.sin(go * Math.PI) * 40, y = mix(f.y, f.to[1], go); pearl(x, y, 11 * u, f.c, 1, time * 3, 1.3, 34); }
   }
   gl.drawLoose(buf, used, true);

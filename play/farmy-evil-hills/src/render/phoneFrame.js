@@ -19,3 +19,12 @@ export function touchBandOf(ring, picture) {
   if (!Number.isFinite(band)) return null;
   return Math.max(0, Math.min(1, band));
 }
+
+
+
+
+
+export function lyingBandOf(ring, buttons, picture) {
+  const all = [ring, ...buttons].map((b) => touchBandOf(b, picture)).filter((b) => b !== null);
+  return all.length ? Math.max(...all) : null;
+}

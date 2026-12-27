@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { bossLevel, createBossFight, pillars, ARENA } from '../../../../web-engine/horror/boss.js';
 import { CLEAR, FADE } from '../../../../web-engine/horror/propFade.js';
 import { LIFT, OFF_RECT } from '../../../../web-engine/horror/lift.js';
+import { createShell } from './propFade.js';
 import { BAY_LAMP, CAR_CELL, CALL_PANEL, callPanelAt, SILL, sillSpan, carLight } from './liftCar.js';
 import { buildLevel, hallMouthAt, progressAt } from '../../../../web-engine/horror/level.js';
 import { WEAPONS } from '../../../../web-engine/horror/weapons.js';
@@ -44,7 +45,7 @@ import { holeFixture } from './holeLight.js';
 import { goodsFixture, goodsGlint, goodsLantern } from './goodsLight.js';
 import { lightRoom, lightSign } from './roomLights.js';
 import { clearSigns, hangMarks, marksFor } from './deckMarks.js';
-import { buildPost, dressHall } from './bossHalls.js';
+import { buildPost, dressHall, dressShaft } from './bossHalls.js';
 import { floorLampsFor, standFloorLamps, FLOOR_LAMP } from './deadLamps.js';
 import { ROUTE, routeLightsFor, standRouteLights } from './routeLights.js';
 import { ARENA_GOODS, GOODS_LAMP, roomGoods } from '../../../../web-engine/horror/roomGoods.js';
@@ -565,6 +566,7 @@ export function buildWorld(ctx, seed) {
   
   
   ctx.sealedDoors = null;
+  const shell = [];   
   for (const bay of ctx.deck.bays) {
     const f = bay.car.face;
     const yaw = Math.atan2(-f.x, -f.z);
@@ -580,12 +582,12 @@ export function buildWorld(ctx, seed) {
       const j = new THREE.Mesh(jambGeo.clone(), ctx.mat);
       ctx.paintGeo(j.geometry, 0x565e52);
       j.position.set(sideX * (LIFT.width / 2 + 0.11), (LIFT.height + 0.15) / 2, 0);
-      frame.add(j);
+      frame.add(j); if (bay.kind === 'arrival') shell.push(j);
     }
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(LIFT.width + 0.66, 0.3, 0.3).toNonIndexed(), ctx.mat);
     ctx.paintGeo(lintel.geometry, 0x565e52);
     lintel.position.set(0, LIFT.height + 0.15, 0);
-    frame.add(lintel);
+    frame.add(lintel); if (bay.kind === 'arrival') shell.push(lintel);
     
     
     
@@ -645,10 +647,10 @@ export function buildWorld(ctx, seed) {
     return m;
   };
   put(cw, cd, 2.0, (m) => { m.rotation.x = -Math.PI / 2; m.position.set(cx, 0.01, cz); });
-  put(cw, cd, 2.0, (m) => { m.rotation.x = Math.PI / 2; m.position.set(cx, ch, cz); });
+  shell.push(put(cw, cd, 2.0, (m) => { m.rotation.x = Math.PI / 2; m.position.set(cx, ch, cz); }));
   put(cw, ch, 2.0, (m) => { m.position.set(cx, ch / 2, cz + cd / 2); m.rotation.y = Math.PI; });
-  put(cd, ch, 2.0, (m) => { m.position.set(cx - cw / 2, ch / 2, cz); m.rotation.y = Math.PI / 2; });
-  put(cd, ch, 2.0, (m) => { m.position.set(cx + cw / 2, ch / 2, cz); m.rotation.y = -Math.PI / 2; });
+  shell.push(put(cd, ch, 2.0, (m) => { m.position.set(cx - cw / 2, ch / 2, cz); m.rotation.y = Math.PI / 2; }));
+  shell.push(put(cd, ch, 2.0, (m) => { m.position.set(cx + cw / 2, ch / 2, cz); m.rotation.y = -Math.PI / 2; }));
 
   
   
@@ -717,6 +719,7 @@ export function buildWorld(ctx, seed) {
   }
   ctx.liftGroup.add(call);
   ctx.lift = call;
+  ctx.liftShell = createShell([...shell, ...ctx.liftDoors, call]);
 }
 
   
@@ -725,6 +728,7 @@ export function buildWorld(ctx, seed) {
   ctx.arenaPillars = [];
   if (ctx.isBoss) {
     extraFixtures.push(...dressHall(ctx.deck, ctx.kit, ctx.mat, ctx.deckGroup));   
+    dressShaft(ctx.deck, ctx.kit, ctx.mat, ctx.deckGroup);
     
     
     const { x, z, y, n } = ARENA_GOODS;

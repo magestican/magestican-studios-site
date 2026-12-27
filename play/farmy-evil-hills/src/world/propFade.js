@@ -107,6 +107,15 @@ export function fadeProps(props, eye, him, dt, skip = null) {
 }
 
 
+export const createShell = (meshes) => ({ mesh: { traverse: (f) => { for (const m of meshes) m.traverse(f); } }, alpha: 1 });
+export function fadeShell(shell, gone, dt, rate) {
+  const was = shell.alpha; const a = Math.max(0, Math.min(1, was + (gone ? -dt : dt) * rate));
+  if (a === was) return;
+  shell.alpha = a;
+  for (const q of partsOf(shell)) wear(q, a);
+}
+
+
 
 
 

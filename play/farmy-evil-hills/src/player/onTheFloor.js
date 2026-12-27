@@ -81,6 +81,10 @@ export function lyingMiddle(f, moved = 0) {
 }
 
 
+export const LYING_HALF = 0.95;
+export const lyingHalf = (f) => (f ? LYING_HALF : null);
+
+
 export const riseAt = (f) => Math.min(RISE_CLIP.seconds, (f.up ?? 0) * RISE_RATE);
 
 export const freshKneel = () => ({ k: 0, linger: 0, t: 0 });

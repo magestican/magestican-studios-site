@@ -53,6 +53,22 @@ export function promptEdgeOf(prompt, picture) {
 
 
 
+export const WORDS = Object.freeze({ wait: 0.8, half: 0.42 });
+export function wordsStep(was, edge, lefts, dt) {
+  const t = (was ? was.t : 0) + dt;
+  return { t, on: !!(was && was.on) || edge === null || t >= WORDS.wait || Math.min(...lefts) >= edge };
+}
+
+export function leftEdge(p, fov, aspect) {
+  if (!(p.depth > 0.1)) return 0;
+  return (1 + p.x - WORDS.half / (p.depth * Math.tan((fov * Math.PI) / 360) * aspect)) / 2;
+}
+
+
+
+
+
+
 export const KEY = Object.freeze({ floor: 1.45, max: 2.2 });
 
 export const KEY_PALE = Object.freeze({ floor: 0.95, max: 2.2 });

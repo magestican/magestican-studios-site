@@ -65,7 +65,8 @@ export function buildShell(deck, { off = 0.05, height = deck.height } = {}) {
     ...deck.runs.map(runRect),
     ...deck.rooms.map((m) => ({ x0: m.x0, x1: m.x1, z0: m.z0, z1: m.z1 })),
     ...(deck.halls || []).map((m) => ({ x0: m.x0, x1: m.x1, z0: m.z0, z1: m.z1 })),
-    ...(deck.bays || []).map((b) => ({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1 })),
+    
+    ...(deck.bays || []).map((b) => (b.kind === 'arrival' && !b.side ? { x0: Math.min(b.x0, deck.runs[0].x0 - deck.width / 2), x1: Math.max(b.x1, deck.runs[0].x0 + deck.width / 2), z0: b.z0, z1: b.z1 } : { x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1 })),
   ];
   const pos = [];
   const tri = (a, b, c) => pos.push(...a, ...b, ...c);

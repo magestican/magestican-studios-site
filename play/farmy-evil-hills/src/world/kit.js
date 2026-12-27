@@ -26,6 +26,7 @@ import { ROOM_KIT } from './roomKit.js';
 import { PLANT_KIT } from './plantKit.js';
 import { PLAIN_KIT } from './plainKit.js';
 import { STEEL_KIT, lockerDoor, hallFrame } from './steelKit.js';
+import { GEAR_KIT } from './gearKit.js';
 import { boulderShape, boulderStrap, stoneSheet } from '../../../../web-engine/horror/arenaBoulder.js';
 import { lockerPaint, tintSheet, steelShade } from '../../../../web-engine/horror/steelLook.js';
 
@@ -138,206 +139,10 @@ const mesh = (geo, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(
 
 
 
+const PROPS = Object.freeze({ ...ROOM_KIT, ...PLANT_KIT, ...PLAIN_KIT, ...STEEL_KIT, ...GEAR_KIT });
 
 
-
-const leaning = (w, d, tile, material, foot, top, from = 0, to = 1) => {
-  const at = (t) => [foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t];
-  const [y0, z0] = at(from); const [y1, z1] = at(to);
-  const m = mesh(boxGeo(w, Math.hypot(y1 - y0, z1 - z0), d, tile), material, 0, (y0 + y1) / 2, (z0 + z1) / 2);
-  m.rotation.x = Math.atan2(z1 - z0, y1 - y0);
-  return m;
-};
-
-const wallBehind = (spec) => spec.back ?? (spec.r || 0.4) + 0.06;
-
-
-
-
-
-
-const BUILDERS = {
-  barrel(k, spec) {
-    const r = spec.r || 0.27; const h = spec.h || 0.86;
-    const g = new THREE.Group();
-    g.add(mesh(cylGeo(r, r, h, 8, 0.6), k.mat.rust, 0, h / 2, 0));
-    
-    for (const y of [h * 0.28, h * 0.72]) g.add(mesh(cylGeo(r + 0.012, r + 0.012, 0.05, 8, 0.3), k.mat.steel, 0, y, 0));
-    return g;
-  },
-  waterTrough(k, spec) {
-    const len = spec.len || 1.4; const h = spec.h || 0.6;
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(len, h, 0.55, 0.6), k.mat.steel, 0, h / 2, 0));
-    const top = mesh(quadGeo(len - 0.08, 0.47, 0.8), k.mat.water, 0, h - 0.06, 0);
-    top.rotation.x = -Math.PI / 2;
-    g.add(top);
-    return g;
-  },
-  penGate(k, spec) {
-    const len = spec.len || 1.2; const h = spec.h || 1.2;
-    const g = new THREE.Group();
-    for (const sx of [-1, 1]) g.add(mesh(boxGeo(0.08, h, 0.08, 0.4), k.mat.wood, sx * (len / 2 - 0.04), h / 2, 0));
-    for (const y of [0.3, 0.65, 1.0]) g.add(mesh(boxGeo(len, 0.07, 0.05, 0.5), k.mat.wood, 0, y * (h / 1.2), 0));
-    return g;
-  },
-  penRail(k, spec) { return BUILDERS.penGate(k, { len: spec.len || 1.6, h: spec.h || 1.1 }); },
-  heatLamp(k) {
-    
-    const g = new THREE.Group();
-    g.add(mesh(cylGeo(0.02, 0.02, 0.5, 6, 0.3), k.mat.rubber, 0, -0.25, 0));
-    g.add(mesh(cylGeo(0.09, 0.2, 0.22, 8, 0.3, { open: true }), k.mat.rust, 0, -0.6, 0));
-    const glow = new THREE.Mesh(new THREE.CircleGeometry(0.16, 8), new THREE.MeshBasicMaterial({ color: 0xff8a3c, fog: false }));
-    glow.rotation.x = Math.PI / 2; glow.position.y = -0.7;
-    g.add(glow);
-    g.userData.light = { colour: 0xff7a30, intensity: 1.8, radius: 1.4, y: -0.7 };
-    return g;
-  },
-  emergencyBeacon(k) {
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(0.3, 0.12, 0.2, 0.4), k.mat.steel, 0, -0.06, 0));
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.14), new THREE.MeshBasicMaterial({ color: 0xff2020, fog: false }));
-    lamp.position.y = -0.19;
-    g.add(lamp);
-    g.userData.light = { colour: 0xff2a30, intensity: 2.4, radius: 1.8, y: -0.2, flicker: true };
-    g.userData.lamp = lamp;
-    return g;
-  },
-  meatHook(k) {
-    const g = new THREE.Group();
-    g.add(mesh(cylGeo(0.015, 0.015, 0.9, 5, 0.2), k.mat.steel, 0, -0.45, 0));
-    
-    g.add(mesh(boxGeo(0.05, 0.22, 0.05, 0.2), k.mat.steel, 0, -0.98, 0));
-    const point = mesh(boxGeo(0.045, 0.16, 0.045, 0.2), k.mat.steel, 0.05, -1.02, 0);
-    point.rotation.z = -0.7;
-    g.add(point);
-    return g;
-  },
-  hangingChain(k) {
-    
-    
-    
-    
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(0.1, 0.04, 0.1, 0.3), k.mat.steel, 0, -0.02, 0));
-    for (let i = 0; i < 4; i += 1) {
-      g.add(mesh(boxGeo(i % 2 ? 0.025 : 0.08, 0.12, i % 2 ? 0.08 : 0.025, 0.2), k.mat.steel, 0, -0.09 - i * 0.11, 0));
-    }
-    const hook = mesh(boxGeo(0.04, 0.14, 0.04, 0.2), k.mat.steel, 0.04, -0.52, 0);
-    hook.rotation.z = -0.6;
-    g.add(hook);
-    return g;
-  },
-  feedBucket(k) {
-    
-    
-    
-    
-    
-    const g = new THREE.Group();
-    g.add(mesh(cylGeo(0.012, 0.012, 0.16, 5, 0.2), k.mat.steel, 0, -0.08, 0));
-    for (const s of [-1, 1]) {
-      const arm = mesh(cylGeo(0.008, 0.008, 0.2, 4, 0.2), k.mat.steel, s * 0.08, -0.2, 0);
-      arm.rotation.z = s * 0.72;
-      g.add(arm);
-    }
-    g.add(mesh(cylGeo(0.16, 0.12, 0.24, 8, 0.5), k.mat.steel, 0, -0.37, 0));
-    g.add(mesh(cylGeo(0.165, 0.165, 0.03, 8, 0.3), k.mat.rust, 0, -0.26, 0));
-    return g;
-  },
-  chute(k, spec) {
-    
-    const h = spec.h || 2.2; const wall = -wallBehind(spec);
-    const g = new THREE.Group();
-    g.add(mesh(boxGeo(0.84, 0.62, 0.14, 0.7), k.mat.rust, 0, h - 0.31, wall + 0.07));
-    const foot = [0.3, 0.14]; const top = [h - 0.3, wall + 0.2];
-    g.add(leaning(0.58, 0.36, 0.7, k.mat.steel, foot, top));
-    for (const t of [0.42, 0.72]) g.add(leaning(0.66, 0.44, 0.5, k.mat.rust, foot, top, t, t + 0.04));   
-    
-    for (const s of [-1, 1]) {
-      g.add(mesh(boxGeo(0.8, 0.46, 0.05, 0.6), k.mat.rust, 0, 0.23, 0.15 + s * 0.34));
-      g.add(mesh(boxGeo(0.05, 0.46, 0.64, 0.6), k.mat.rust, s * 0.375, 0.23, 0.15));
-    }
-    g.add(mesh(boxGeo(0.7, 0.32, 0.63, 0.5), k.mat.hide, 0, 0.16, 0.15));
-    return g;
-  },
-  
-  
-  steamElbow(k, spec) {
-    
-    
-    const top = (spec.top || 2.8); const y = spec.y || 0.45;
-    const g = new THREE.Group();
-    g.add(mesh(cylGeo(0.045, 0.045, top - y, 8, 0.5), k.mat.pipe || k.mat.steel, 0, y + (top - y) / 2, -0.02));
-    g.add(mesh(cylGeo(0.06, 0.06, 0.05, 8, 0.3), k.mat.rust, 0, y + 0.02, -0.02));
-    const mouth = mesh(cylGeo(0.045, 0.05, 0.14, 8, 0.3), k.mat.pipe || k.mat.steel, 0, y, 0.06);
-    mouth.rotation.x = Math.PI / 2;
-    g.add(mouth);
-    return g;
-  },
-  floorVent(k) {
-    
-    const g = new THREE.Group();
-    const q = mesh(quadGeo(0.7, 0.34, 0.55), k.mat.grille, 0, 0.012, 0.1);
-    q.rotation.x = -Math.PI / 2;
-    g.add(q);
-    return g;
-  },
-  drainGrate(k) {
-    const g = new THREE.Group();
-    const q = mesh(quadGeo(1.1, 1.1, 0.55), k.mat.grille, 0, 0.012, 0);
-    q.rotation.x = -Math.PI / 2;
-    g.add(q);
-    return g;
-  },
-  floodPool(k, spec) {
-    const len = spec.len || 4.0;
-    const g = new THREE.Group();
-    const q = mesh(quadGeo(len, 2.9, 1.0), k.mat.water, 0, 0.02, 0);
-    q.rotation.x = -Math.PI / 2;
-    g.add(q);
-    return g;
-  },
-  fallenPanel(k, spec) {
-    
-    const len = spec.len || 1.5; const wall = -wallBehind(spec); const foot = 0.22;
-    const g = new THREE.Group();
-    const run = foot - wall - 0.05;
-    g.add(leaning(len, 0.05, 1.0, k.mat.wallC, [0.01, foot], [Math.sqrt(Math.max(0.2, 1.6 * 1.6 - run * run)), wall + 0.05]));
-    
-    g.add(mesh(boxGeo(len * 0.5, 0.08, 0.4, 0.5), k.mat.floorAlt, 0.2, 0.04, 0.38));
-    return g;
-  },
-  burstPipe(k, spec) {
-    const h = spec.h || 1.6;
-    const g = new THREE.Group();
-    g.add(mesh(cylGeo(0.14, 0.14, h * 0.55, 8, 0.5), k.mat.rust, 0, h * 0.55 / 2, 0));
-    const top = mesh(cylGeo(0.14, 0.14, h * 0.4, 8, 0.5), k.mat.rust, -Math.sin(0.35) * h * 0.2, h * 0.55 + Math.cos(0.35) * h * 0.2 - 0.04, 0);
-    top.rotation.z = 0.35;   
-    g.add(top);
-    g.add(mesh(cylGeo(0.18, 0.18, 0.06, 8, 0.3), k.mat.steel, 0, h * 0.55, 0));
-    return g;
-  },
-  cableBundle(k, spec) {
-    
-    const len = spec.len || 1.6;
-    const g = new THREE.Group();
-    for (let i = 0; i < 3; i += 1) {
-      const c = mesh(cylGeo(0.02, 0.02, len, 5, 0.3), k.mat.rubber, 0, -0.18 - i * 0.05, (i - 1) * 0.06);
-      c.rotation.z = Math.PI / 2; c.rotation.y = 0.1 * (i - 1);
-      g.add(c);
-    }
-    
-    for (const sx of [-1, 1]) {
-      g.add(mesh(boxGeo(0.04, 0.16, 0.04, 0.3), k.mat.steel, sx * (len / 2 - 0.08), -0.08, 0));
-      g.add(mesh(boxGeo(0.05, 0.17, 0.3, 0.3), k.mat.steel, sx * (len / 2 - 0.08), -0.235, 0));
-    }
-    return g;
-  },
-};
-
-
-export const PROP_NAMES = Object.freeze([...Object.keys(ROOM_KIT), ...Object.keys(PLANT_KIT), ...Object.keys(PLAIN_KIT), ...Object.keys(STEEL_KIT), 'fuelDrum', ...Object.keys(BUILDERS)]);
+export const PROP_NAMES = Object.freeze(Object.keys(PROPS));
 
 
 
@@ -345,7 +150,5 @@ export const PROP_NAMES = Object.freeze([...Object.keys(ROOM_KIT), ...Object.key
 
 
 export function buildProp(name, spec, kit, flat) {
-  const built = ROOM_KIT[name] || PLANT_KIT[name] || PLAIN_KIT[name] || STEEL_KIT[name];
-  if (built) return built(kit, spec || {}, flat);
-  return (BUILDERS[name] || BUILDERS.barrel)(kit, spec || {});   
+  return (PROPS[name] || PROPS.barrel)(kit, spec || {}, flat);
 }

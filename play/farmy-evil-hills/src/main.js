@@ -71,9 +71,9 @@ import { lockZoom } from '../../shared/input/zoomLock.js';
 
 
 
-import { SIGN, cameraFor, createCameraState, sealedView, stickBasis } from '../../../web-engine/horror/dollyCamera.js';
-import { aimKey, aimedBy, hudBandOf, grabBandOf, promptEdgeOf, darkInHold, grabKeyLight, heldLight, keyFor, keyShare, rockLight } from './render/grabFrame.js';
-import { touchBandOf } from './render/phoneFrame.js';
+import { SIGN, cameraFor, createCameraState, projectPoint, sealedView, stickBasis } from '../../../web-engine/horror/dollyCamera.js';
+import { aimKey, aimedBy, hudBandOf, grabBandOf, promptEdgeOf, darkInHold, grabKeyLight, heldLight, keyFor, keyShare, rockLight, wordsStep, leftEdge } from './render/grabFrame.js';
+import { touchBandOf, lyingBandOf } from './render/phoneFrame.js';
 import { bodyOnGlass, createMapSide, MAP_SIDE, stepMapSide } from './render/mapSide.js';
 import { createHead, hairWithHead, headAt, sightOf } from './render/closeLens.js';
 import { createKeeper, keepLens, keepMan } from './render/goodNumbers.js';
@@ -180,7 +180,7 @@ import { dyeSheet, freshGait, stepPartnerGait } from './coopBody.js';
 import {
   bodyLine, carried, clearSpot, DEATH_CARD_AT, DEATH_CLEAR_MPS, deathCarry, deathFrame, deathYaw, gapTo, reachOf, startDeath, startThrow, stepToSpot, horseHead, clearRun, letFall,
 } from './player/deathScene.js';
-import { clearOf, flung, freshHelp, kneelAt, lyingMiddle, mustSee, RISE_CLIP, riseAt, stepFloor, stepHelp, TEND_CLIP, THROW, throwSlide } from './player/onTheFloor.js';
+import { clearOf, flung, freshHelp, kneelAt, lyingHalf, lyingMiddle, mustSee, RISE_CLIP, riseAt, stepFloor, stepHelp, TEND_CLIP, THROW, throwSlide } from './player/onTheFloor.js';
 import { deathShot, DEATH_SHOT, faceSide } from '../../../web-engine/horror/deathShot.js';
 import { paintBestiary } from '../../../web-engine/horror/tools/creatureAtlas.mjs';
 import {
@@ -188,9 +188,9 @@ import {
 } from '../../../web-engine/horror/creatureUv.js';
 import { FLASH_MATS, grimeTexture, panel, texturedMaterial } from './world/textures.js';
 import { buildDeck, pushOutOfPillars } from './world/deck.js';
-import { createLensFade, createMan, fadeProps, windowRound, manAt } from './world/propFade.js';
+import { createLensFade, createMan, fadeProps, fadeShell, windowRound, manAt } from './world/propFade.js';
 import { markBystanders } from './creatures/bystanders.js';
-import { liftSign } from './world/liftCar.js';
+import { SHELL, lensLeftIn, liftSign } from './world/liftCar.js';
 import { rockInSight } from '../../../web-engine/horror/arenaBoulder.js';
 import { layHorse, rockOnHorse, startFall } from './creatures/horseFall.js';
 import { FADE } from '../../../web-engine/horror/propFade.js';
@@ -416,6 +416,7 @@ export async function boot(canvas, hud) {
     get safeRoom() { return safeRoom; }, set safeRoom(v) { safeRoom = v; },
     get scene() { return scene; },
     get screenBoxOf() { return screenBoxOf; },
+    get liftShell() { return liftShell; }, set liftShell(v) { liftShell = v; },
     get sealedDoors() { return sealedDoors; }, set sealedDoors(v) { sealedDoors = v; },
     get shotStats() { return shotStats; },
     get solidProps() { return solidProps; }, set solidProps(v) { solidProps = v; },
@@ -616,7 +617,7 @@ export async function boot(canvas, hud) {
   let decals = null;
   let liftCar = null;
   let liftDoors = null;
-  let liftGroup = null;
+  let liftGroup = null; let liftShell = null; let words = null;
   
   
   let sealedDoors = null;
@@ -6127,7 +6128,9 @@ export async function boot(canvas, hud) {
       
       
       touchBand: (!splitOn && camera.aspect < 1)
-        ? (touchBandOf($('stick').getBoundingClientRect(), canvas.getBoundingClientRect()) ?? undefined) : undefined,
+        ? ((floor ? lyingBandOf($('stick').getBoundingClientRect(), [$('useBtn'), $('aimBtn')].map((b) => b.getBoundingClientRect()), canvas.getBoundingClientRect())
+          : touchBandOf($('stick').getBoundingClientRect(), canvas.getBoundingClientRect())) ?? undefined) : undefined,
+      lying: lyingHalf(floor),   
     };
     let camWant = 'auto';
     
@@ -6239,6 +6242,12 @@ export async function boot(canvas, hud) {
     }
     if (isBoss) fadeProps(birds, place.eye, mine, dtCam);   
     else fadeProps(markBystanders(birds, player.struggle && player.latchedBy, bodyHeightOf), place.eye, mine, dtCam);   
+    if (liftShell && liftCar) fadeShell(liftShell, !splitOn && camWant !== 'fixed' && lensLeftIn(liftCar, place.eye, player), dtCam, SHELL.rate);   
+    if (player.struggle && player.latchedBy) {   
+      const lefts = [player, player.latchedBy].map((b) => leftEdge(projectPoint(place, { x: b.x, y: 1, z: b.z }, camera.aspect), place.fov, camera.aspect));
+      words = wordsStep(words, $('qte').offsetHeight > 0 ? camOpts.promptEdge : undefined, lefts, dtCam);   
+      $('qte').style.opacity = words.on ? '1' : '0';
+    } else if (words) { words = null; $('qte').style.opacity = ''; }
     placeMap(place, dtCam);
     
     

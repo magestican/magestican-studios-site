@@ -22,6 +22,9 @@
 
 
 
+
+
+
 import * as THREE from 'three';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { insideLevel } from '../../../../web-engine/horror/level.js';
@@ -34,6 +37,10 @@ export const ROUTE = Object.freeze({
   acts: Object.freeze(['dark']), every: 1.4, end: 0.9, half: 0.2,
   colour: 0xcfe6ff, intensity: 8, radius: 1.1, cutoff: 2.6, out: 0.4, up: 0.45, dim: 0.9,
 });
+
+
+export const SLITS = Object.freeze({ across: Object.freeze([0.032, 0.118]), up: Object.freeze([[0.07, 0.108], [0.132, 0.17], [0.194, 0.232]]) });
+export const HOOD = 0x343b3c;
 
 
 export function routeLightsFor(deck, dressing, marks = [], keep = []) {
@@ -78,11 +85,11 @@ export function standRouteLights(list, flat, parent) {
       
       const s = -m.side;
       cases.box(0.32, 0.04, 0.17, ...at(0, 0.02, 0.085), { ry: m.yaw, hex: DARK }); cases.box(0.24, 0.24, 0.13, ...at(s * 0.03, 0.15, 0.075), { ry: m.yaw, hex: DARK });
-      cases.box(0.34, 0.03, 0.18, ...at(-s * 0.01, 0.285, 0.09), { ry: m.yaw, hex: 0x8d9694 });   
-      const from = pos.length / 3; const pane = [[0.015, 0.05], [0.15, 0.05], [0.15, 0.26], [0.015, 0.05], [0.15, 0.26], [0.015, 0.26]];
-      for (const [z, y] of pane) pos.push(...at(-s * 0.11, y, z));
+      cases.box(0.34, 0.03, 0.18, ...at(-s * 0.01, 0.285, 0.09), { ry: m.yaw, hex: HOOD });
+      const from = pos.length / 3; const [z0, z1] = SLITS.across;
+      for (const [y0, y1] of SLITS.up) for (const [z, y] of [[z0, y0], [z1, y0], [z1, y1], [z0, y0], [z1, y1], [z0, y1]]) pos.push(...at(-s * 0.11, y, z));
       for (const q of arrow(s, 0.15, 0.165)) pos.push(...at(...q));
-      live.push({ kind: 'route', at: at(0, 0.16, 0.075), seed: list.indexOf(m), amp: 1, from, to: pos.length / 3, lit: from + pane.length, dim });
+      live.push({ kind: 'route', at: at(0, 0.16, 0.075), seed: list.indexOf(m), amp: 1, from, to: pos.length / 3, lit: from + SLITS.up.length * 6, dim });
       const [x, y, z] = at(0, ROUTE.up, ROUTE.out);
       here.push({ x: mid.x + x, y, z: mid.z + z, colour: hexRgb(ROUTE.colour), intensity: ROUTE.intensity, radius: ROUTE.radius, cutoff: ROUTE.cutoff, kind: 'prop', routeLight: true, battery: true, glass: [] });
     }

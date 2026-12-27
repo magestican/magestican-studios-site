@@ -343,3 +343,12 @@ export function dressHall(deck, kit, flat, parent) {
   }
   return lights;
 }
+
+
+export function dressShaft(deck, kit, flat, parent) {
+  const bay = deck.bays.find((b) => b.kind === 'arrival'); const half = (bay.z1 - bay.z0) / 2; const at = bay.z0 + half;
+  const g = new THREE.Group(); g.position.set(0, 0, at); parent.add(g);
+  const h = { flat: heap(flat) }; for (const m of ['wood', 'straw', 'steel', 'hide']) h[m] = heap(kit.mat[m]);
+  HALLS[kit.arch.name]({ h, W: deck.width / 2, H: deck.height, z0: -half, z1: half, at, free: () => true, glass: () => {}, light: () => {} });
+  g.add(...meshes(Object.values(h)));
+}

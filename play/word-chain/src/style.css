@@ -180,6 +180,8 @@ body { display: flex; flex-direction: column; }
 .wc-need {
   min-height: 2.2em;
   font-size: 22px;
+  
+  line-height: 1.5;
   text-align: center;
   font-weight: 700;
 }
@@ -194,6 +196,7 @@ body { display: flex; flex-direction: column; }
   font-size: 30px;
   line-height: 1.3;
 }
+@media (max-width: 430px) { .wc-need { font-size: 18px; } }
 .wc-clock { height: 10px; border-radius: 6px; background: var(--fc-wood); overflow: hidden; }
 .wc-clock[hidden] { display: none !important; }
 .wc-clock-bar { height: 100%; width: 100%; background: var(--fc-green); transform-origin: left center; }
@@ -205,6 +208,8 @@ body { display: flex; flex-direction: column; }
 .wc-input { flex: 1 1 auto; min-width: 0; font-size: 22px; padding: 8px 12px; }
 
 html[data-kit] .wc-play .wc-input { font-size: 20px; font-weight: 400; }
+
+@media (max-width: 430px) { .wc-input::placeholder { font-size: 16px; } }
 .wc-go { flex: 0 0 auto; background: var(--fc-green); color: #fff; border-color: var(--fc-green); font-weight: 700; }
 .wc-flash { min-height: 1.3em; margin: 0; text-align: center; color: var(--fc-red); font-weight: 700; font-size: 16px; }
 

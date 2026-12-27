@@ -11,9 +11,9 @@ import { DARK, METAL, PAPER, group, pick, roll, stand } from './roomKit.js';
 const HALF = Math.PI / 2;
 const RAW = 0x6e1f1a; const BONE = 0xd8cdb0; const RIM = 0xe6eaea; const PLASTIC = 0xcfd3c4;
 
-const wheel = (r, d, along = false, segs = 9) => { const q = cylGeo(r, r, d, segs, 0.3); if (along) q.rotateX(HALF); else q.rotateZ(HALF); return q; };
+export const wheel = (r, d, along = false, segs = 9) => { const q = cylGeo(r, r, d, segs, 0.3); if (along) q.rotateX(HALF); else q.rotateZ(HALF); return q; };
 
-const rod = (to, r, [x0, y0, z0], [x1, y1, z1], hex, segs = 5) => {
+export const rod = (to, r, [x0, y0, z0], [x1, y1, z1], hex, segs = 5) => {
   const dx = x1 - x0; const dy = y1 - y0; const dz = z1 - z0; const L = Math.hypot(dx, dy, dz);
   const q = cylGeo(r, r, L, segs, 0.3); q.rotateX(Math.acos(dy / L)); q.rotateY(Math.atan2(dx, dz));
   to.put(q, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, { hex });

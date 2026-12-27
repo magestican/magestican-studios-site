@@ -53,6 +53,12 @@ export const KINDS = {
   type: { pose(t, p, amp, o) { o.sx = 1 - Math.min(1, Math.floor(frac(t / 9 + p) * 1.6 * 14) / 14); } },
   
   fall: { pose(t, p, amp, o) { const f = frac(t / 1.4 + p); o.y = -amp * Math.min(1, (f * 1.5) ** 2); if (f > 0.9) { o.sx = 0; o.sy = 0; } } },
+  
+  ring: { pose(t, p, amp, o) { const f = frac(t / 1.4 + p); const k = (f * 1.5 - 1) * 2; if (t > 0 && k <= 0) { o.sx = 0; o.sz = 0; } else if (k > 0) { o.sx = 0.2 + 0.8 * k; o.sz = o.sx; } } },
+  
+  bob: { pose(t, p, amp, o) { o.y = amp * 0.5 * (sin(t * 1.3 + p) - 1); o.x = amp * sin(t * 0.31 + p * 2); o.ry = 0.25 * sin(t * 0.23 + p); } },
+  
+  turn: { pose(t, p, amp, o) { o.ry = t * 1.8 * amp; } },
 };
 
 
@@ -70,7 +76,7 @@ export function cloudAt(t, p, x, y, r, out) {
 
 export const routeGlow = (t, n) => 0.7 + 0.3 * Math.max(0, sin((t / 2.6 - n / 8) * Math.PI * 2)) ** 3;
 
-const REST = { rx: 0, ry: 0, rz: 0, x: 0, y: 0, z: 0, sx: 1, sy: 1 };
+const REST = { rx: 0, ry: 0, rz: 0, x: 0, y: 0, z: 0, sx: 1, sy: 1, sz: 1 };
 const O = { ...REST };
 export function poseOf(kind, t, seed, amp = 1) {
   Object.assign(O, REST); KINDS[kind].pose(t, seed, amp, O);
@@ -94,7 +100,7 @@ export function poseMesh(mesh, t, air = t) {
     }
     if (q.kind === 'route') { const k = routeGlow(t, q.seed); for (let i = q.from; i < q.to; i += 1) { const d = i < q.lit ? k : k * q.dim; at.color.setXYZ(i, d, d, d); } tinted = wider(tinted, q); continue; }
     const o = poseOf(q.kind, KINDS[q.kind].air ? air : t, q.seed, q.amp);
-    const e = M.compose(P.set(hx + o.x, hy + o.y, hz + o.z), Q.setFromEuler(E.set(o.rx, o.ry, o.rz)), S.set(o.sx, o.sy, 1)).elements;
+    const e = M.compose(P.set(hx + o.x, hy + o.y, hz + o.z), Q.setFromEuler(E.set(o.rx, o.ry, o.rz)), S.set(o.sx, o.sy, o.sz)).elements;
     for (let i = q.from * 3; i < q.to * 3; i += 3) {
       const x = base[i] - hx; const y = base[i + 1] - hy; const z = base[i + 2] - hz;
       a[i] = e[0] * x + e[4] * y + e[8] * z + e[12]; a[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; a[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];

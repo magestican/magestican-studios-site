@@ -48,6 +48,7 @@ export class Sound {
     const b = this.ready.get(name); if (!b || this.beds.has(name)) return; this.beds.add(name);
     const { gain } = BEDS[name], step = b.duration - FADE;
     const pass = (at) => {
+      const late = this.ctx.currentTime - at; if (late > 0) at += Math.ceil(late / (2 * step)) * 2 * step;      
       const { s, g } = this.source(b, 0, this.under), up = curve(true).map((v) => v * gain), down = curve(false).map((v) => v * gain);
       g.gain.setValueCurveAtTime(up, at, FADE); g.gain.setValueCurveAtTime(down, at + step, FADE);
       s.start(at); s.onended = () => pass(at + 2 * step);

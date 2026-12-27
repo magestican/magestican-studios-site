@@ -60,6 +60,7 @@ export class Stair extends Room {
   get f() { return FLIGHTS[this.floor]; }
   get dir() { return Math.sign(this.f.to - this.f.from); }
   get help() { return this.floor % 2; }                                      
+  rings = 0;                                                                 
   enter(n) { this.floor = n; this.last = FLIGHTS[n].from; this.caught = 0; this.slips = 0; this.went(); this.bells = []; this.dry = 0; this.turned = null; if (this.f.bells) this.calls(); if (this.seen < n) { this.seen = n; this.talk.say(`stair-${n + 1}`); } }
   
   calls() { const { from, bells, meet } = this.f; this.walks = false; this.bt = 0; this.bells = bells === 1 ? [{ x: from }] : [{ x: from, a: from, b: meet + 50 * -this.dir }, { x: this.f.to, a: this.f.to, b: meet - 50 * -this.dir }]; }
@@ -86,13 +87,13 @@ export class Stair extends Room {
   }
   carry(dt, x) {
     const { bells: n, desks, to, meet } = this.f;
-    if (!this.walks) { if (near(x, this.bells[0].x, BELL - 20)) this.walks = true; return; }
+    if (!this.walks) { if (near(x, this.bells[0].x, BELL - 20)) { this.walks = true; this.rings++; } return; }
     if (n === 1) {                                                           
       const b = this.bells[0]; b.done ||= []; const desk = desks.find(d => near(b.x, d, 2) && !b.done.includes(d));
-      if (desk) { b.wait = (b.wait || 0) + dt; if (b.wait > 1.8) { b.done.push(desk); b.wait = 0; this.went(); } return; }
+      if (desk) { if (!b.wait) this.rings++; b.wait = (b.wait || 0) + dt; if (b.wait > 1.8) { b.done.push(desk); b.wait = 0; this.went(); } return; }
       b.x = b.x + Math.min(CLERK * dt, Math.abs(to - b.x)) * this.dir; return;
     }
-    for (const b of this.bells) { b.goal ??= b.b; const d = b.goal - b.x; if (Math.abs(d) > 1) b.x += Math.sign(d) * Math.min(Math.abs(d), CLERK * dt); else if ((b.wait = (b.wait || 0) + dt) > 2.4) { b.wait = 0; b.goal = b.goal === b.a ? b.b : b.a; } }
+    for (const b of this.bells) { b.goal ??= b.b; const d = b.goal - b.x; if (Math.abs(d) > 1) b.x += Math.sign(d) * Math.min(Math.abs(d), CLERK * dt); else if ((b.wait = (b.wait || 0) + dt) > 2.4) { b.wait = 0; b.goal = b.goal === b.a ? b.b : b.a; if (b === this.bells[0]) this.rings++; } }
   }
   back() {
     const first = !this.caught++; this.slips = 9; this.went(); if (first) this.talk.said.has('stair-caught') || this.talk.say('stair-caught', { now: true });

@@ -275,12 +275,17 @@ function leg(side, n = 6) {
 }
 
 
+
+
+
 function tail(n = 3) {
-  const { lo, hi } = ZONES.torso;
   return solid([
-    ring(lo + (hi - lo) * 0.12, 0.026, 0.026, n, { cx: -0.130 }),
-    ring(lo - 0.070, 0.018, 0.018, n, { cx: -0.190 }),
-    ring(lo - 0.190, 0.012, 0.012, n, { cx: -0.205 }),
+    ring(0.545, 0.026, 0.026, n, { cx: -0.120 }),
+    ring(0.465, 0.024, 0.024, n, { cx: -0.180, cy: 0.074 }),
+    ring(0.370, 0.018, 0.018, n, { cx: -0.205, cy: 0.150 }),
+    ring(0.245, 0.013, 0.013, n, { cx: -0.200, cy: 0.182 }),
+    ring(0.195, 0.024, 0.024, n, { cx: -0.198, cy: 0.186 }),
+    ring(0.110, 0.006, 0.006, n, { cx: -0.190, cy: 0.180 }),
   ], { capFirst: true, capLast: true });
 }
 

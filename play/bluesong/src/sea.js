@@ -9,6 +9,7 @@ export const PULL = 320;
 export const WAKE = 430;            
 export const COUNT_GAP = 1.0;       
 const SWIM = 430, GRAVITY = 800, SING_REST = 0.45, HELP_AFTER = 10, HELP_AGAIN = 8, REACH = 78;
+export const BELL_REST = 6;         
 const GATHER = 2.4, JOY = 5.5, QUIET = 3, FINALE = 15;
 
 export const echoDelay = (dist) => 2 * dist / SONG_SPEED;
@@ -22,7 +23,7 @@ function dice(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^
 export function newSea({ seed = 1, done = 0, x = null, y = -330, stones = [] } = {}) {
   if (x === null) x = done > 0 && done < FRIENDS.length ? clearX(FRIENDS[done].at[0] - 1000) : 500;      
   const g = {
-    t: 0, rand: dice(seed), done, phase: 'seek', since: 0, still: 0, helps: 0, sang: -9,
+    t: 0, rand: dice(seed), done, phase: 'seek', since: 0, still: 0, helps: 0, sang: -9, rang: -9,
     d: { x, y, vx: 40, vy: 0, a: 0, flip: 0, air: false }, trail: [], run: 0,
     who: null, friend: null, pod: [], pearls: [], held: [], counted: 0, saidAt: -9, rings: [], echoes: [], due: [], events: [], stones: new Set(stones), riding: false,
   };
@@ -74,6 +75,8 @@ function scatter(g) {
 
 const say = (g, kind, more = {}) => g.events.push({ kind, ...more });
 
+const hushed = (g) => { if (g.t - g.rang < BELL_REST) return true; g.rang = g.t; return false; };
+
 
 export function sing(g) {
   if (g.t - g.sang < SING_REST) return false;
@@ -95,14 +98,14 @@ export function calling(g) {
 
 
 function ringStone(g, i) {
-  const s = STONES[i], x = nearWay(s.x, g.d.x); if (g.stones.has(i)) { say(g, 'chime', { i, x, y: s.y, note: s.note }); return; }
+  const s = STONES[i], x = nearWay(s.x, g.d.x); if (g.stones.has(i)) { say(g, 'chime', { i, x, y: s.y, note: s.note, quiet: hushed(g) }); return; }
   g.stones.add(i); g.rings.push({ x, y: s.y, r: 0, own: false }); say(g, 'stone', { i, x, y: s.y, note: s.note }); if (stonesIn(g, s.place) === 3) say(g, 'bloom', { place: s.place, x, y: s.y });
 }
 export const stonesIn = (g, place) => { let n = 0; for (const i of g.stones) if (STONES[i].place === place) n++; return n; };
 
 export const lightOf = (g, place) => Math.min(1.4, .62 + .21 * stonesIn(g, place) + .12 * FRIENDS.filter((f, k) => k < g.done && placeAt(f.at[0]) === place).length);
 
-function answer(g, to, far) { g.echoes.push({ x: to.x, y: to.y, fx: to.x, fy: to.y, t: 0, dur: Math.max(.15, far / SONG_SPEED) }); }
+function answer(g, to, far, help = false) { g.echoes.push({ help, x: to.x, y: to.y, fx: to.x, fy: to.y, t: 0, dur: Math.max(.15, far / SONG_SPEED) }); }
 
 function swim(g, input, dt) {
   const d = g.d;
@@ -192,11 +195,11 @@ export function step(g, input, dt) {
   const led = g.phase === 'finale'; swim(g, led ? finale(g) : input, dt);
   for (const r of g.rings) r.r += SONG_SPEED * dt; g.rings = g.rings.filter((r) => r.r < 1900);
   g.due = g.due.filter((e) => { if (g.t < e.at) return true; if (e.stone !== undefined) ringStone(g, e.stone); else if (e.wake && g.phase === 'seek') { if (g.unmade) return true; begin(g); } else if (!e.wake) answer(g, e.to, e.far); return false; });
-  g.echoes = g.echoes.filter((e) => { e.t += dt; const u = Math.min(1, e.t / e.dur); e.x = e.fx + (g.d.x - e.fx) * u; e.y = e.fy + (g.d.y - e.fy) * u; if (u < 1) return true; say(g, 'echo', { x: e.fx, y: e.fy }); return false; });
+  g.echoes = g.echoes.filter((e) => { e.t += dt; const u = Math.min(1, e.t / e.dur); e.x = e.fx + (g.d.x - e.fx) * u; e.y = e.fy + (g.d.y - e.fy) * u; if (u < 1) return true; say(g, 'echo', { x: e.fx, y: e.fy, quiet: e.help || hushed(g) }); return false; });
 
   if (g.phase === 'seek' || g.phase === 'count') {
     g.still += dt;
-    if (g.still > HELP_AFTER) { g.still = HELP_AFTER - HELP_AGAIN; g.helps++; const to = calling(g); if (to) { g.rings.push({ x: to.x, y: to.y, r: 0, own: false }); answer(g, to, dist(to, g.d)); say(g, 'hum', { x: to.x, y: to.y }); } }
+    if (g.still > HELP_AFTER) { g.still = HELP_AFTER - HELP_AGAIN; g.helps++; const to = calling(g); if (to) { g.rings.push({ x: to.x, y: to.y, r: 0, own: false }); answer(g, to, dist(to, g.d), true); say(g, 'hum', { x: to.x, y: to.y, first: g.helps === 1 }); } }
   }
   school(g, dt);
   if (g.phase === 'seek') { if (!g.idle && dist(g.d, g.friend) < room(g.who).rx + 150) begin(g); }

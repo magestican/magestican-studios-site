@@ -7,7 +7,7 @@
 
 
 
-import { LIFT } from '../../../../web-engine/horror/lift.js';
+import { LIFT, carLocal, insideCar } from '../../../../web-engine/horror/lift.js';
 
 export const CAR_CELL = 0.35;
 
@@ -42,6 +42,16 @@ const SIGN = Object.freeze({ locked: 0xe0402a, answers: 0x9df5d9, asleep: 0x2a4a
 export function liftSign(locked, metres) {
   if (locked) return { lamp: SIGN.locked, button: SIGN.locked, says: metres < LOCK_SAYS };
   return { lamp: metres < LIFT.callRadius ? SIGN.answers : SIGN.asleep, button: SIGN.go, says: false };
+}
+
+
+
+
+export const SHELL = Object.freeze({ rate: 5, mouth: 0.45 });
+
+export function lensLeftIn(car, eye, him) {
+  const e = carLocal(car, eye.x, eye.z);
+  return Math.abs(e.v) < LIFT.width / 2 && Math.abs(e.u) < LIFT.depth / 2 + SHELL.mouth && !insideCar(car, him.x, him.z);
 }
 
 

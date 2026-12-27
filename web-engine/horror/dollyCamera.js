@@ -2089,7 +2089,8 @@ function foeGoal(level, player, goal, cfg, state, dt, band) {
   const from = dt > 0 && state.eye ? state.eye : eye;
   const him = Math.atan2(player.z - from.z, player.x - from.x);
   const dHim = Math.max(0.5, Math.hypot(player.x - from.x, player.z - from.z));
-  let lo = -KILL.himR / dHim; let hi = -lo; let top = PHONE.headTop; let dTop = dHim;
+  const wide = Number.isFinite(cfg.lying) ? cfg.lying : KILL.himR;   
+  let lo = -wide / dHim; let hi = -lo; let top = PHONE.headTop; let dTop = dHim;
   for (const a of [FOE.nose, 0, -FOE.rump]) {
     const x = h.x + Math.sin(h.yaw) * a; const z = h.z + Math.cos(h.yaw) * a;
     const d = Math.max(1, Math.hypot(x - from.x, z - from.z));

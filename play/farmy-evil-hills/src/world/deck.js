@@ -20,6 +20,7 @@ import { TURN, turnWall } from './deckMarks.js';
 
 
 
+import { LIFT } from '../../../../web-engine/horror/lift.js';
 import { inwardYaw } from '../../../../web-engine/horror/facing.mjs';
 import { hallMouthAt, innerCorner } from '../../../../web-engine/horror/level.js';
 import { doorsInWall, wallPieces } from '../../../../web-engine/horror/doorWall.js';
@@ -442,6 +443,17 @@ export function buildDeck(scene, level, opts = {}) {
   };
   const first = level.runs[0];
   capAt(first.x0, first.z0 - HALFW, 0);
+  
+  
+  const shaft = (level.bays || []).find((b) => b.kind === 'arrival' && !b.side);
+  if (shaft) {
+    const deep = shaft.z1 - shaft.z0; const mid = first.z0 - HALFW - deep / 2; const gap = HALFW - LIFT.width / 2;
+    for (const sgn of [-1, 1]) {
+      add(deep, RUN_WALL_H, bareWalls[0], 2.2, (m) => { m.rotation.y = inwardYaw(sgn, 0); m.position.set(first.x0 + sgn * HALFW, RUN_WALL_H / 2, mid); });
+      add(gap, deep, floors[0], 2.2, (m) => { m.rotation.x = -Math.PI / 2; m.position.set(first.x0 + sgn * (HALFW - gap / 2), 0, mid); });
+    }
+    add(W, deep, ceils[0], 2.2, (m) => { m.rotation.x = Math.PI / 2; m.position.set(first.x0, H, mid); });
+  }
   const last = level.runs[level.runs.length - 1];
   capAt(last.x1, last.z1 + HALFW, Math.PI);
   if (kit) {

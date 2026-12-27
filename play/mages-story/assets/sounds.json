@@ -1,0 +1,275 @@
+{
+ "cues": {
+  "back": {
+   "f": [
+    "back_01.m4a",
+    "back_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "door": {
+   "f": [
+    "door_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "holds": {
+   "f": [
+    "holds_01.m4a",
+    "holds_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "key-bioh": {
+   "f": [
+    "key-bioh_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "key-mechanos": {
+   "f": [
+    "key-mechanos_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "key-scavengers": {
+   "f": [
+    "key-scavengers_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "light": {
+   "f": [
+    "light_01.m4a",
+    "light_02.m4a",
+    "light_03.m4a",
+    "light_04.m4a"
+   ],
+   "g": 1.6
+  },
+  "mark": {
+   "f": [
+    "mark_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "mask": {
+   "f": [
+    "mask_01.m4a",
+    "mask_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "press": {
+   "f": [
+    "press_01.m4a",
+    "press_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "wake": {
+   "f": [
+    "wake_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "bite": {
+   "f": [
+    "bite_01.m4a",
+    "bite_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "blow": {
+   "f": [
+    "blow_01.m4a",
+    "blow_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "desk-bell": {
+   "f": [
+    "desk-bell_01.m4a",
+    "desk-bell_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "dull": {
+   "f": [
+    "dull_01.m4a",
+    "dull_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "fall": {
+   "f": [
+    "fall_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "free": {
+   "f": [
+    "free_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "hand-no": {
+   "f": [
+    "hand-no_01.m4a",
+    "hand-no_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "hand-yes": {
+   "f": [
+    "hand-yes_01.m4a",
+    "hand-yes_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "hit": {
+   "f": [
+    "hit_01.m4a",
+    "hit_02.m4a",
+    "hit_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "open": {
+   "f": [
+    "open_01.m4a",
+    "open_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "page": {
+   "f": [
+    "page_01.m4a",
+    "page_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "step": {
+   "f": [
+    "step_01.m4a",
+    "step_02.m4a",
+    "step_03.m4a",
+    "step_04.m4a"
+   ],
+   "g": 1.6
+  },
+  "swing": {
+   "f": [
+    "swing_01.m4a",
+    "swing_02.m4a",
+    "swing_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "tell-cog": {
+   "f": [
+    "tell-cog_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "tell-eye": {
+   "f": [
+    "tell-eye_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "tell-flame": {
+   "f": [
+    "tell-flame_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "tell-moon": {
+   "f": [
+    "tell-moon_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "tell-rib": {
+   "f": [
+    "tell-rib_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "tell-sun": {
+   "f": [
+    "tell-sun_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "tell-tree": {
+   "f": [
+    "tell-tree_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "tell-wave": {
+   "f": [
+    "tell-wave_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "tell-web": {
+   "f": [
+    "tell-web_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "tell-wing": {
+   "f": [
+    "tell-wing_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "tell-wolf": {
+   "f": [
+    "tell-wolf_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "water": {
+   "f": [
+    "water_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "wheel": {
+   "f": [
+    "wheel_01.m4a",
+    "wheel_02.m4a"
+   ],
+   "g": 1.6
+  }
+ },
+ "music": {
+  "hall": {
+   "f": "song-hall.m4a",
+   "g": 0.32,
+   "loop": [
+    0.2,
+    85.914292
+   ]
+  },
+  "floor": {
+   "f": "song-floor.m4a",
+   "g": 0.32,
+   "loop": [
+    0.2,
+    80.2
+   ]
+  },
+  "rooms": {
+   "f": "song-rooms.m4a",
+   "g": 0.32,
+   "loop": [
+    0.2,
+    90.2
+   ]
+  }
+ }
+}

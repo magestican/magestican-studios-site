@@ -89,7 +89,7 @@ function buildPen(ctx, q, i) {
   add(PEN.wide + 0.2, 0.1, 0, PEN.high + 0.05);
   for (const s of [-1, 1]) add(0.1, PEN.high, s * (PEN.wide / 2 + 0.05), PEN.high / 2);
   const bars = new THREE.Group(); bars.position.z = 0.13; g.add(bars);
-  bars.add(buildProp('penGate', { len: PEN.wide - 0.04, h: PEN.high - 0.08 }, ctx.kit, false));
+  bars.add(buildProp('penGate', { len: PEN.wide - 0.04, h: PEN.high - 0.08 }, ctx.kit, ctx.mat));
   return { ...q, bars, i, t: -1 };
 }
 

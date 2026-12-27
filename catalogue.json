@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "efc3dd1c-20261227T011856Z",
+ "buildId": "ffe1fd5c-20261227T070559Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -103,7 +103,7 @@
    "ageNote": "Frequent and intense horror themes: body horror, dread, jump scares and sustained tension. This is the game the pack is rated for.",
    "order": 2,
    "addedAt": "2026-08-31",
-   "bytes": 15465788
+   "bytes": 15507753
   },
   {
    "id": "farmykart",
@@ -390,7 +390,7 @@
    "ageNote": null,
    "order": 11,
    "addedAt": "2026-10-15",
-   "bytes": 5000245
+   "bytes": 5000403
   },
   {
    "id": "truco",
@@ -1267,7 +1267,7 @@
    "statsId": "mages-story",
    "title": "Mages Story",
    "tagline": "Climb the Serpent Tower and free the creatures of light, one door at a time.",
-   "description": "A tower climbing fantasy game that runs in your browser. A sleepless man gave his name away for a key, and the key opens a tower with one wish at the top. A creature made of small lights waits behind every door. Step aside, let it miss, then swing. It is still being made, and it has no sound yet.",
+   "description": "A tower climbing fantasy game that runs in your browser. A sleepless man gave his name away for a key, and the key opens a tower with one wish at the top. A creature made of small lights waits behind every door. Step aside, let it miss, then swing. It is still being made.",
    "dir": "play/mages-story",
    "path": "play/mages-story/index.html",
    "query": "",
@@ -1293,7 +1293,7 @@
    "ageNote": null,
    "order": 41,
    "addedAt": "2026-12-25",
-   "bytes": 14303039
+   "bytes": 20973394
   },
   {
    "id": "bluesong",
@@ -1326,7 +1326,7 @@
    "ageNote": null,
    "order": 42,
    "addedAt": "2026-12-26",
-   "bytes": 5620281
+   "bytes": 5629552
   },
   {
    "id": "farmy-five",

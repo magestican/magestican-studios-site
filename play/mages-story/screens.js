@@ -10,6 +10,7 @@ import { Bones, unpack } from './bones.js';
 import { Meter, hands, rates, verdict } from './meter.js';
 import { ORDER, ROOMS, Room } from './rooms.js';
 import { isPainted, painting, sign, stageRoom } from './rooms.stage.js';
+import { SONGS, Sound, TOLD, cueOf, handCue } from './sound.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), canvas = $('c'), A = 'assets/';
 const { GOLD, WARM, CYAN, GREEN, VIOLET, PALE, GREY, HUE } = I, TAU = Math.PI * 2;
@@ -24,6 +25,9 @@ const store = { get(n) { try { return JSON.parse(localStorage.getItem('mages-sto
 const less = matchMedia('(prefers-reduced-motion: reduce)');
 let state = fresh(), first = true, stillness = store.get('still') === true;
 const moving = () => !stillness && !less.matches;
+const sound = new Sound({ make: () => new (window.AudioContext || window.webkitAudioContext)(), load: f => buffer('sound/' + f), keeps: store });
+
+const tread = b => { const f = b.clip === 'walk' ? Math.floor(b.t / b.m.walk.all * 2) : -1; if (f >= 0 && f !== b.foot) sound.play('step'); b.foot = f; };
 
 
 
@@ -102,7 +106,7 @@ class View {
   }
   focus(n, now) {
     if (n === this.on || !this.options[n]) return;
-    const o = this.options[n], old = this.on >= 0 && this.options[this.on].ring; this.on = n;
+    const o = this.options[n], old = this.on >= 0 && this.options[this.on].ring; this.on = n; if (!now) sound.play('light');
     this.options.forEach((p, i) => p.t?.classList.toggle('on', i === n)); this.sit(o.ring, o.mid, old); if (now) this.options.forEach((p, i) => { p.f = +(i === n); });
   }
   
@@ -202,6 +206,7 @@ const SCREENS = {
     const act = kept instanceof Beast ? kept : actOf(own ? nation : 'wolf', { mouth: F.mouth, ...F.play, rest: first ? 3.4 : 2.6, hard: HARD.includes(state.road.length), ...(own ? {} : { reach: px(h * .85 + 10), body: px(h * .5) }) });
     const him = { x: act.x ?? 130, face: 1, v: 0, hurt: 0, swing: 9 }, [lo, hi] = act.walk; let left = state.swarm, over = act.state === 'gone' ? .001 : 0, pick = [0, 0, 1];
     const look = x => { const to = act.state === 'hang' ? clamp(600, x - 190, x + 190) : x + 90; if (!d) v.cam.x = Math.min(0, Math.max(SW - 1216 * C.s, SW / 2 - to * C.s)); };      
+    if (over && !d) v.cam.x = SW / 2 + 55 * q - F.door[0] * C.s; else look(him.x);
     thread(v, ...(d ? [450, 990, 44, 32] : [34, 356, 30, 22])); belongings(v);
     const play = own ? stageAct(v, nation, act, F, { cam: live, moving, feet, bundle: () => tex.bundle, owl: shape.owl }) : null; if (F.other) until(() => other(F.place, F.other.boxes, F.other.cut), v);
     if (play?.ground) v.ground = ([s, x0, y0], dr, dm, a) => {                                 
@@ -244,13 +249,18 @@ const SCREENS = {
     
     if (first || (own && act.life === 3)) { const high = own ? 50 : 0; v.dark(d ? 720 : 195, d ? 808 + high : 190, d ? 500 : 240, d ? 48 : 50, .7); const behind = v.under.at(-1); v.learnt = () => { v.tip?.remove(); v.tip2?.remove(); v.under = v.under.filter(u => u !== behind); }; tip(own ? hint : 'instruction-first', d ? (first ? 790 : 808) + high : 176); if (d && first && !finger) v.tip2 = v.words(say('instruction-walk'), 720, 834 + high, 22, { color: '#b9c6e2' }); }
     v.swing = () => {
-      if (him.swing < SWUNG || over) return; const w = act.way(him.x); if (own && w.do === 'strike') him.face = w.x < him.x ? -1 : 1; him.swing = 0;
-      if (act.swing(him.x) !== 'hit') { v.dull = v.age; v.fling = false; pick = [him.x + him.face * px(h * .7), feet(him.x) - px(h * .45)]; return; }
+      if (him.swing < SWUNG || over) return; const w = act.way(him.x); if (own && w.do === 'strike') him.face = w.x < him.x ? -1 : 1; him.swing = 0; sound.play('swing');
+      if (act.swing(him.x) !== 'hit') { sound.play('dull', { after: moving() ? body.lands : 0 }); v.dull = v.age; v.fling = false; pick = [him.x + him.face * px(h * .7), feet(him.x) - px(h * .45)]; return; }
       const s = spot(w); struck([s.x, s.y]);
     };
     const struck = at => {                                                     
       pick = at; v.fling = !!bones; v.hit = v.age + (him.swing < .1 && moving() ? body.lands + (bones ? .12 : 0) : 0);      
+      const after = v.hit - v.age; sound.play('hit', { after }); if (act.state === 'gone') sound.play('free', { after: after + .1 });
       first = false; v.learnt?.(); if (act.state === 'gone') { over = v.age; if (!d) v.cam = { ...v.cam, x: SW / 2 + 55 * q - F.door[0] * C.s }; state = felled({ ...state, swarm: left }); }
+    };
+    let was = act.state; const heard = e => {                                  
+      if (e === 'open' || e === 'blow' || e === 'bite') sound.play(e); if (act.state === was) return; was = act.state; if (was !== 'tell') return;
+      sound.play(`tell-${nation}`); sound.duck(); if (e !== 'open' && act.way(him.x).do === 'strike') sound.play('open', { after: .35 });
     };
     v.press = v.swing; v.plays = true; const thumb = thumbs(v, 'button-swing', PICK);
     v.ink(i => { i.path(I.placed(0, 0, F.door[2] * C.s)(I.pairs(shape.doors[nation].door.ring)), GOLD, 1.3, .9, 1.4, .6, 1); }, () => { const [x, y] = on(F.door[0], F.door[1]); return { x, y, alpha: over ? clamp((v.age - over - .5) / .8) : 0, t: over ? clamp((v.age - over - .4) / .9) : 0 }; });
@@ -260,9 +270,9 @@ const SCREENS = {
       return { lunge: [0, 0, v.freed], bare: Math.max(bones.bare, clamp(v.freed)), bones: bones.rows() };
     };
     v.tick = dt => {
-      const run = over ? 0 : steps(wants() + thumb.way, him.swing); him.v = run * WALK; const was = him.x; him.x = clamp(him.x + him.v * dt, lo, hi); if (run) him.face = own && run < 0 ? -1 : 1; him.swing += dt; him.hurt -= dt; body.tick(dt, { went: (him.x - was) * him.face / px(h), swing: him.swing, hurt: .8 - him.hurt, still: !moving() });
+      const run = over ? 0 : steps(wants() + thumb.way, him.swing); him.v = run * WALK; const was = him.x; him.x = clamp(him.x + him.v * dt, lo, hi); if (run) him.face = own && run < 0 ? -1 : 1; him.swing += dt; him.hurt -= dt; body.tick(dt, { went: (him.x - was) * him.face / px(h), swing: him.swing, hurt: .8 - him.hurt, still: !moving() }); tread(body);
       const comes = skeleton()?.away > 0 && act.state === 'rest' && act.t > act.pause - .3;      
-      if (!over && v.a > .9 && !comes) { const e = act.tick(dt, him.x, run !== 0);
+      if (!over && v.a > .9 && !comes) { const e = act.tick(dt, him.x, run !== 0); heard(e);
         if (e === 'push') him.x = clamp(him.x - 60, lo, hi); else if (e === 'hit') { if (nation === 'wing') left = state.swarm = Math.min(SWARM, left + 2); struck([him.x, feet(him.x) - 170]); }      
         else if (e === 'bite') { left = state.swarm = Math.max(nation === 'wing' ? 1 : 0, state.swarm - 1); him.hurt = .8; him.x = clamp(him.x - 60, lo, hi); if (left <= 0) { over = 1e9; setTimeout(() => go('waking'), 500); } } }
       else if (act.state === 'gone') act.t += dt;
@@ -287,7 +297,7 @@ const SCREENS = {
     const show = () => { label.forEach(e => e.remove()); const m = left[at], lit = state.keys.includes(m), o = { into: centre, dx: centre.at[0], dy: centre.at[1] }, nm = v.text('span', 'h', say(`name-door-${m}`), cx, Y(d ? 780 : 690), d ? 40 : 25, { ...o, lead: 1 }); nm.style.backgroundImage = `linear-gradient(100deg,${lit ? '#ffe9b0,#ffd060' : '#c3cfe8,#8fa2c8'})`;
       label = [nm, lit ? v.text('span', 'w', say('button-door'), cx, Y(d ? 830 : 730), d ? 26 : 22, o) : v.text('span', 'w', say('instruction-locked'), cx, Y(d ? 826 : 722), d ? 22 : 18, { ...o, room: d ? 420 : 340, color: '#b9c6e2' })];
       const a = arch(m); v.sit(a, [cx, foot - H * .55], old, lit ? undefined : { colors: [CYAN, PALE], span: 90 }); old = a; };
-    const turn = s => { at = v.arg = v.start = ((at + s) % n + n) % n; show(); }; v.arrow = (dx, dy) => { if (dx) turn(dx); centre.focus({ preventScroll: true }); }; v.swipe = turn;
+    const turn = s => { at = v.arg = v.start = ((at + s) % n + n) % n; show(); sound.play('light'); }; v.arrow = (dx, dy) => { if (dx) turn(dx); centre.focus({ preventScroll: true }); }; v.swipe = turn;
     const knock = () => { const m = left[at], p = press(state, m); if (p.go === 'open') { state = climb(state, m); v.cam = { ...v.cam, dream: 0 }; go('opening'); } else if (p.go === 'trade') go('trade', m); else { holds = v.age; tell('error-no-key'); } };
     if (!d) v.words(say('instruction-choose'), 195, 800, 17, { room: 350, color: '#b9c6e2' });
     v.tick = dt => { const t = round(at - pos); pos = moving() ? pos + t * Math.min(1, dt * 9) : at; }; show(); centre.focus({ preventScroll: true });
@@ -296,7 +306,7 @@ const SCREENS = {
   trade(v, sells) {                                                          
     const tribe = sellerOf(sells), T = { bioh: { cur: 'mana', col: '#8dffc4', scene: 'swamp-dream', at: [[1.184, 140, -20], [.72, -190, 16]], x: 250, c: [GREEN, CYAN] }, mechanos: { cur: 'steam', col: '#ffd98a', scene: 'workshop-dream', at: [[1.184, 190, -30], [.62, -182, 24]], x: 250, c: [GOLD, WARM] }, scavengers: { cur: 'spirit', col: '#c9b2ff', scene: 'field-dream', at: [[1.184, -120, -20], [.62, -160, 22]], x: 1170, c: [VIOLET, CYAN] } }[tribe], { price } = TRIBES[tribe], x = T.x, s = shape.doors[sells];
     v.cam = camera(T.scene, ...T.at); let got = -1;
-    const pay = () => { if (got >= 0) return; const b = buy(state, sells); if (!b.ok) return tell(T.cur === 'mana' ? 'error-poor' : 'error-poor-coin'); state = b.s; got = v.age; tell('toast-key'); setTimeout(() => { if (!v.gone) leave(); }, moving() ? 1500 : 900); };
+    const pay = () => { if (got >= 0) return; const b = buy(state, sells); if (!b.ok) return tell(T.cur === 'mana' ? 'error-poor' : 'error-poor-coin'); state = b.s; got = v.age; v.paid = true; sound.play(`key-${tribe}`); tell('toast-key'); setTimeout(() => { if (!v.gone) leave(); }, moving() ? 1500 : 900); };
     const leave = () => go('hall', doorsLeft(state).indexOf(sells)); let kx, ky, kh; v.back = leave;
     if (d) {
       v.dark(x, 450, 250, 420, .74); v.letters(say(`name-${tribe}`), x, 82, 44, T.c, { span: 160 }); v.line = v.words(say(`message-${tribe}`), x, 150, 27, { room: 370 });
@@ -326,13 +336,13 @@ const SCREENS = {
       const [lx, ly] = d ? [1310, finger ? 560 : 790] : [196, 764], x = X(lx), y = Y(ly), left = () => room.letters; v.dark(lx, ly, 56, 44, .5); card = v.card = v.under.at(-1); v.ink(i => i.path([[x - 40, y - 27], [x + 40, y - 27], [x + 40, y + 27], [x - 40, y + 27], [x - 40, y - 27]], PALE, 1.8, .7, .9, .4, .8), () => ({ alpha: left().length ? 1 : 0 }));
       for (const n of left()) v.ink(i => sign(i, n, 20, WARM), () => ({ x, y, alpha: left()[0] === n ? 1 : 0 })); left().forEach((_, i) => v.ink(a => a.path([[x - 34 + 17 * i, y + 38], [x - 24 + 17 * i, y + 38]], PALE, 1.2, .8, 1, .3, .9), () => ({ alpha: i < left().length - 1 ? .9 : 0 })));
     }
-    v.dark(d ? 720 : 195, d ? 844 : 190, d ? 420 : 240, d ? 46 : 50, 0); const shade = v.under.at(-1); let line, seen = null, pressed = -9;
+    v.dark(d ? 720 : 195, d ? 844 : 190, d ? 420 : 240, d ? 46 : 50, 0); const shade = v.under.at(-1); let line, seen = null, pressed = -9, rung = room.rings || 0;
     if (d && !finger && !handed) { v.dark(720, 98, 340, 36, .7); const behind = v.under.at(-1), tip = v.words(say('instruction-hand'), 720, 98, 22, { color: '#b9c6e2', room: 700 }); v.learnt = () => { tip.remove(); behind[4] = 0; }; }
-    v.press = v.swing = () => { if (v.age - pressed < .18 || v.a < .9) return; pressed = v.age; const talks = room.talk.now; if (room.hand(him.x) && (room.talk.now === talks || !talks)) { handed = true; v.learnt?.(); } }; const thumb = thumbs(v, 'button-hand', HAND);
+    v.press = v.swing = () => { if (v.age - pressed < .18 || v.a < .9) return; pressed = v.age; const talks = room.talk.now, house = room.house, took = room.hand(him.x); sound.play(handCue(room, took, room.house > house)); if (took && (room.talk.now === talks || !talks)) { handed = true; v.learnt?.(); } }; const thumb = thumbs(v, 'button-hand', HAND);
     v.tick = dt => {
       if (card) card[4] = room.letters.length ? .5 : 0;
-      const run = room.held ? 0 : steps(wants() + thumb.way, 9), was = him.x; him.x = clamp(him.x + run * WALK * dt, room.lo, room.hi); if (run) him.face = Math.sign(run); him.hurt -= dt; body.tick(dt, { went: Math.abs(him.x - was) / u, hurt: .8 - him.hurt, still: !moving() });
-      if (v.a > .9 && !v.left) { const e = room.tick(dt, him.x, run !== 0); if (e?.put !== undefined) him.x = e.put; if (e?.bite) { state.swarm = Math.max(1, state.swarm - 1); him.hurt = .8; } if (room.done) { v.left = true; further(); return; } }
+      const run = room.held ? 0 : steps(wants() + thumb.way, 9), was = him.x; him.x = clamp(him.x + run * WALK * dt, room.lo, room.hi); if (run) him.face = Math.sign(run); him.hurt -= dt; body.tick(dt, { went: Math.abs(him.x - was) / u, hurt: .8 - him.hurt, still: !moving() }); tread(body);
+      if (v.a > .9 && !v.left) { const e = room.tick(dt, him.x, run !== 0); if (e?.put !== undefined) { him.x = e.put; if ('bite' in e) sound.play('water'); } if (room.rings > rung) { rung = room.rings; sound.play('desk-bell'); } if (e?.bite) { sound.play('bite'); state.swarm = Math.max(1, state.swarm - 1); him.hurt = .8; } if (room.done) { v.left = true; further(); return; } }
       const g = room.guide(him.x), e = moving() ? 1 - Math.exp(-dt * 7) : 1; flies.forEach((f, i) => { const [x, y, r] = seat(f, i, g); f.x = mix(f.x, x, e); f.y = mix(f.y, y, e); f.turn = r; }); S.tick(dt);
       const now = room.talk.now; shade[4] = now ? .8 : 0; if (now === seen) return; seen = now; line?.remove(); line = now && v.words(now.text, d ? 720 : 195, d ? 840 : 174, d ? 28 : 21, { room: d ? 860 : 340, color: now.who === 'HE' ? WARM : now.who === 'CLERK' ? GOLD : now.who === 'PAPER' ? PALE : '#a9ecff' });
     };
@@ -341,16 +351,22 @@ const SCREENS = {
   pause(v, from) {
     if (from.room) { v.cam = null; const S = stageRoom(v, from.room, { x: from.room.x, face: 1, away: true }, screen()); v.stage = a => S.draw(a * .34); }      
     else v.cam = { ...(from.cam || floorCam()), dim: d ? .34 : .2, dream: 1.7 }; const lower = () => go(from.name, from.start ?? from.room ?? from.debug?.beast), four = [['button-lower', 'wing', lower], ['button-map', 'tree', () => go('tower', from)], ['button-pillar', 'eye', () => tell((linked ? keepLink() : store.set('mark', { state, at: from.name === 'hall' ? 'hall' : 'floor' })) ? 'message-marked' : 'error-mark-failed')], ['button-sleep', 'moon', () => { linked = false; state = fresh(); go('title'); }]]; v.back = lower;
-    const still = (x, y, h, size) => {
-      const px = X(x), py = Y(y), r = h / 2, e = v.button([px - 60, py - r - 6, 120, h + size * 2 + 12], () => { stillness = !stillness; store.set('still', stillness); e.setAttribute('aria-pressed', stillness); }); e.setAttribute('aria-pressed', stillness);
-      const t = v.text('span', 'w', say('label-still'), px, py + r + size, size, { into: e, dx: e.at[0], dy: e.at[1] }), o = v.option(e, I.arc(px, py, r), [px, py], { t }); v.ink(i => { i.path(I.arc(px, py, r), GREY, 2.4, .5, .8, .3, .5); I.fly({ path: (p, ...a) => i.path(p.map(([a, b]) => [px + b, py + a]), ...a), dot: (a, b, ...c) => i.dot(px + b, py + a, ...c) }, r * .62, PALE); }); v.ink(i => i.path(I.arc(px, py, r), GOLD, 1.2, .9, 1.3, .8, .8), () => ({ alpha: stillness ? 1 : 0 })); return o;
+    
+    const round = (key, sign, is, flip) => (x, y, h, size) => {
+      const px = X(x), py = Y(y), r = h / 2, wide = d ? 120 : 104, e = v.button([px - wide / 2, py - r - 6, wide, h + size * 2 + 12], () => { flip(); e.setAttribute('aria-pressed', is()); }); e.setAttribute('aria-pressed', is());
+      const t = v.text('span', 'w', say(key), px, py + r + size, size, { into: e, dx: e.at[0], dy: e.at[1] }), o = v.option(e, I.arc(px, py, r), [px, py], { t }); v.ink(i => { i.path(I.arc(px, py, r), GREY, 2.4, .5, .8, .3, .5); sign(i, px, py, r); }); v.ink(i => i.path(I.arc(px, py, r), GOLD, 1.2, .9, 1.3, .8, .8), () => ({ alpha: is() ? 1 : 0 })); return o;
     };
+    const line = (i, px, py, r, all) => all.forEach(l => i.path(l.map(([a, b]) => [px + a * r, py + b * r]), PALE, 1.2, .7, 1, .3, .8)), bow = (c, r) => Array.from({ length: 16 }, (_, n) => { const t = -.9 + 1.8 * n / 15; return [c + r * Math.cos(t), r * Math.sin(t)]; });
+    const still = round('label-still', (i, px, py, r) => I.fly({ path: (p, ...a) => i.path(p.map(([a, b]) => [px + b, py + a]), ...a), dot: (a, b, ...c) => i.dot(px + b, py + a, ...c) }, r * .62, PALE), () => stillness, () => { stillness = !stillness; store.set('still', stillness); });
+    const sounds = round('label-sound', (i, ...at) => line(i, ...at, [[[-.55, -.18], [-.55, .18], [-.38, .18], [-.12, .42], [-.12, -.42], [-.38, -.18], [-.55, -.18]], bow(-.08, .32), bow(-.08, .60)]), () => sound.on.sound, () => { sound.set('sound', !sound.on.sound); sound.play('press'); });
+    const song = round('label-music', (i, ...at) => line(i, ...at, [-.32, 0, .32].map(y => Array.from({ length: 24 }, (_, n) => [-.6 + 1.2 * n / 23, y + .11 * Math.sin(n / 23 * 9 + y * 5)]))), () => sound.on.music, () => sound.set('music', !sound.on.music));
+    const switches = [still, ...(sound.has('sound') ? [sounds] : []), ...(sound.has('music') ? [song] : [])];      
     if (d) {
       v.mid = [720, 316, 470]; v.letters(say('heading-mask'), 720, 46, 32, [WARM, GOLD]); v.words(say('hud-soul', state.soul), 720, 590, 30); four.forEach(([key, n, act], i) => v.door(n, 414 + 204 * i, q < .8 ? 750 : 806, 158, key, act, { size: 23, room: 180 }));
-      v.words(say('heading-stone'), 150, 196, 25, { color: '#ffe9b0' }); still(150, 290, 92, 21); v.words(say('heading-belt'), 1290, 196, 25, { color: '#ffe9b0' });
+      v.words(say('heading-stone'), 150, 196, 25, { color: '#ffe9b0' }); switches.forEach((f, i) => f(150, 290 + 158 * i, 92, 21)); v.words(say('heading-belt'), 1290, 196, 25, { color: '#ffe9b0' });
       v.ink(i => { i.path(Array.from({ length: 50 }, (_, p) => [X(1190 + 200 * p / 49), Y(244) + 22 * Math.sin(Math.PI * p / 49)]), CYAN, 2, .6, .9, .8, .5); state.keys.forEach((n, p) => I.key(i, shape.doors[n], X(1290 + Math.min(90, 180 / Math.max(1, state.keys.length - 1)) * (p - (state.keys.length - 1) / 2)), Y(264), 220 * q)); });
     } else {
-      v.mid = [195, 186, 236]; v.letters(say('heading-mask'), 195, 32, 19, [WARM, GOLD]); v.words(say('hud-soul', state.soul), 195, 326, 23); four.forEach(([key, n, act], i) => v.door(n, i % 2 ? 285 : 105, i < 2 ? 456 : 606, 104, key, act, { size: 17, room: 176 })); still(105, 726, 54, 17); v.words(say('label-keys', state.keys.length), 285, 726, 18, { room: 150 });
+      v.mid = [195, 186, 236]; v.letters(say('heading-mask'), 195, 32, 19, [WARM, GOLD]); v.words(say('hud-soul', state.soul), 195, 326, 23); four.forEach(([key, n, act], i) => v.door(n, i % 2 ? 285 : 105, i < 2 ? 456 : 606, 104, key, act, { size: 17, room: 176 })); if (switches.length > 1) { switches.forEach((f, i) => f(195 + 118 * (i - (switches.length - 1) / 2), 704, 54, 16)); v.words(say('label-keys', state.keys.length), 195, 800, 18, { room: 200 }); } else { still(105, 726, 54, 17); v.words(say('label-keys', state.keys.length), 285, 726, 18, { room: 150 }); }
     }
     const [mx, my, mh] = v.mid; v.under.push([X(mx), Y(my), mh * q * .52, mh * q * .56, .8]); v.ink(i => I.mask(i, X(mx), Y(my), mh * q, state.soul / 100)); v.glows = [...(v.glows || []), [X(mx), Y(my) + mh * .1, mh * .7, mh * .7, rgb(GREEN), () => .05]]; v.focus(0, true);
   },
@@ -388,13 +404,13 @@ let view = null, old = [], cam = null, ghost = null, dream = 1, dim = 1, came = 
 function go(name, arg) {
   if (name === 'pause' && arg === undefined) arg = view;
   if (name === 'floor' && !(arg instanceof Beast) && roomOf(state)) { name = 'room'; arg = roomOf(state); }      
-  const v = new View(name); v.arg = arg; if (name === 'hall' && Number.isInteger(arg) && arg >= 0) v.start = arg;
+  sound.play(view?.paid ? null : cueOf(view?.name, name)); const v = new View(name); v.arg = arg; if (name === 'hall' && Number.isInteger(arg) && arg >= 0) v.start = arg;
   if (view) { view.gone = true; view.el.classList.add('off'); view.el.inert = true; old.push(view); if (name === 'pause' && view.name !== 'tower') v.keepScene = true; }
-  came = view; view = v; SCREENS[name](v, arg); if (!v.cam) cross(null); else if (cam?.name !== v.cam.name) { place(v.cam.name); cross(v.cam); }
+  came = view; view = v; SCREENS[name](v, arg); sound.music(SONGS[name], name === 'pause' || name === 'tower'); if (!v.cam) cross(null); else if (cam?.name !== v.cam.name) { place(v.cam.name); cross(v.cam); }
   requestAnimationFrame(() => requestAnimationFrame(() => v.el.classList.remove('off'))); return v;
 }
 function cross(to) { ghost = { cam, dream, a: 1, v: came }; cam = to ? { ...to } : null; if (to) { dream = moving() ? Math.min(1, to.dream) : 0; dim = to.dim; } }
-let quiet = 0; function tell(key) { const e = $('say'), s = d ? 28 : 21; e.textContent = say(key); e.style.cssText = `font-size:${Math.max(15, s * k)}px;top:${(d ? SH * .5 : SH * .425) * k}px;max-width:${Math.min(520, SW - 40) * k}px;color:#ffe9b0`; hush(); const l = view?.line; if (l) { for (const p of ['left', 'top', 'fontSize', 'lineHeight', 'maxWidth']) e.style[p] = l.style[p]; e.style.margin = 0; l.style.visibility = 'hidden'; } e.classList.add('on'); clearTimeout(quiet); quiet = setTimeout(hush, 3400); }
+let quiet = 0; function tell(key) { sound.play(TOLD[key]); const e = $('say'), s = d ? 28 : 21; e.textContent = say(key); e.style.cssText = `font-size:${Math.max(15, s * k)}px;top:${(d ? SH * .5 : SH * .425) * k}px;max-width:${Math.min(520, SW - 40) * k}px;color:#ffe9b0`; hush(); const l = view?.line; if (l) { for (const p of ['left', 'top', 'fontSize', 'lineHeight', 'maxWidth']) e.style[p] = l.style[p]; e.style.margin = 0; l.style.visibility = 'hidden'; } e.classList.add('on'); clearTimeout(quiet); quiet = setTimeout(hush, 3400); }
 
 function hush() { $('say').classList.remove('on'); if (view?.line) view.line.style.visibility = ''; }
 
@@ -440,7 +456,7 @@ function choices(...all) { const f = plain('footer', '', ''); for (const [t, act
 const shut = () => { card.remove(); card = null; };
 
 function offer() { sheet('full'); plain('h2', '', 'How fast is this phone?'); plain('p', '', 'It plays by itself for 40 seconds.'); choices(['Start', weigh], ['Close', shut]); }
-function weigh() { meter = new Meter(); few = thin = 1; size(); linked = false; state = fresh(); held.clear(); go('floor'); sheet(); plain('p', 'count', 'Getting ready'); }
+function weigh() { sound.hush(true); meter = new Meter(); few = thin = 1; size(); linked = false; state = fresh(); held.clear(); go('floor'); sheet(); plain('p', 'count', 'Getting ready'); }
 function measure(ms) {
   const v = view, ready = v.name === 'floor' && v.a > .9 && !ghost && !!places[v.cam.name]?.now; meter.tick(ms, ready); few = meter.few; if (meter.done) return read();
   const count = card.firstChild, now = ready ? `Measuring ${meter.left}` : 'Getting ready'; if (count.textContent !== now) count.textContent = now;
@@ -449,7 +465,7 @@ function measure(ms) {
 }
 function read() {
   const [all, half] = meter.times.map(rates), p = places[view.cam.name].now, lights = Math.floor(p.lights.n * p.part), said = verdict(all, half), screen = `${canvas.width} x ${canvas.height}`;
-  meter = null; few = 1; slowest = 0; held.clear(); state = fresh(); go('title'); sheet('full');
+  meter = null; sound.hush(false); few = 1; slowest = 0; held.clear(); state = fresh(); go('title'); sheet('full');
   plain('h2', '', { all: 'Fast enough', half: 'Fast enough with half the lights', none: 'Too slow', held: 'The phone holds it at 30' }[said]); if (said === 'held') plain('p', '', 'Turn low power mode off and measure again.');
   const g = plain('div', 'grid', ''); for (const [cls, ...row] of [['', 'All lights', 'Half'], ['big', all.slow, half.slow], ['', 'at its slowest', 'at its slowest'], ['mid', all.usual, half.usual], ['', 'most of the time', 'most of the time']]) for (const t of row) plain('span', cls, String(t), g);
   plain('p', 'small', `Frames a second. ${lights.toLocaleString('en')} lights, ${screen} pixels, longest stop ${Math.max(all.stop, half.stop)} ms.`); choices(['Again', weigh], ['Close', shut]);
@@ -460,7 +476,8 @@ function listen() {
   addEventListener('pointerdown', e => { enough(); from = [e.clientX, e.clientY]; if (view.name === 'title' && !card && !e.target.closest?.('button:not([aria-hidden])')) long = setTimeout(() => { if (view.name === 'title' && !card) weigh(); }, 1500); });
   addEventListener('pointermove', e => { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 24) enough(); }); for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, enough); addEventListener('contextmenu', e => e.preventDefault());
   let t = null; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(resize, 120); });
-  document.addEventListener('visibilitychange', () => { last = performance.now(); held.clear(); meter?.hold(); });
+  document.addEventListener('visibilitychange', () => { last = performance.now(); held.clear(); meter?.hold(); sound.sleep(document.hidden); });
+  for (const n of ['pointerdown', 'pointerup', 'keydown']) addEventListener(n, () => sound.wake(), true);      
   addEventListener('keydown', e => {
     if (card) return;
     const n = e.key.length === 1 ? e.key.toLowerCase() : e.key; held.add(n);
@@ -484,9 +501,10 @@ async function start() {
   const late = (key, src) => until(() => image(src)).then(i => { tex[key] = gl.texture(i); }), rest = [...NATIONS.map(n => late(n, `door-${n}.webp`)), late('moves', 'hero-moves.webp'), late('bundle', 'web-bundle.webp')];      
   const json = n => file(n).then(r => r.json()), need = async () => { [shape, words, said] = await Promise.all([json('shapes.json'), json('words.json'), json('wave.words.json'), ...['40px Cinzel', '20px Fell'].map(f => document.fonts.load(f).catch(() => 0))]); await place('first-dream'); }, by = location.hash.match(/^#wave(?:=(\w+))?$/);
   for (;;) try { await need(); break; } catch (e) { console.warn('lost', e); await new Promise(ok => holds('lost', ok)); }
+  json('sounds.json').then(l => { sound.list = l; }).catch(() => {});      
   size(); listen(); if (by) wave(by[1]); else go('title'); $('boot').style.opacity = 0; last = performance.now(); requestAnimationFrame(frame);
   
-  window.tower = { go, get view() { return view; }, get state() { return state; }, set state(s) { state = s; }, get touch() { return [gl.touch[0] * k, gl.touch[1] * k]; }, get there() { return !!places[view?.cam?.name]?.now; }, get fps() { return 1 / slowest; }, get few() { return [few, thin]; }, fresh, felled };
+  window.tower = { go, get view() { return view; }, get state() { return state; }, set state(s) { state = s; }, get touch() { return [gl.touch[0] * k, gl.touch[1] * k]; }, get there() { return !!places[view?.cam?.name]?.now; }, get fps() { return 1 / slowest; }, get few() { return [few, thin]; }, fresh, felled, sound };
   await Promise.all(rest); document.body.dataset.ready = 1; if (location.hash === '#meter' || new URLSearchParams(location.search).has('meter')) offer();
 }
 start().catch(e => { console.error(e); if (!view) holds('lost', () => location.reload()); });
