@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "ffe1fd5c-20261227T070559Z",
+ "buildId": "fa8add34-20261227T091216Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -103,7 +103,7 @@
    "ageNote": "Frequent and intense horror themes: body horror, dread, jump scares and sustained tension. This is the game the pack is rated for.",
    "order": 2,
    "addedAt": "2026-08-31",
-   "bytes": 15507753
+   "bytes": 15526665
   },
   {
    "id": "farmykart",
@@ -1329,6 +1329,39 @@
    "bytes": 5629552
   },
   {
+   "id": "right-there",
+   "statsId": "right-there",
+   "title": "Right There",
+   "tagline": "One small thing is lost in the picture. Find it before anyone else does.",
+   "description": "One small thing is lost in every picture, such as a key, a coin or a button. You have 90 seconds to look closely and tap it. Up to 15 people can join a room and search the same picture. The first to find the thing gets the most points. You can also play alone, five pictures at a time.",
+   "dir": "play/right-there",
+   "path": "play/right-there/index.html",
+   "query": "",
+   "webUrl": "https://magesticanstudios.com/play/right-there/",
+   "orientation": "any",
+   "players": "1-15",
+   "online": true,
+   "offline": false,
+   "cover": "assets/covers/right-there-16x9.webp",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "shots": [
+    "assets/shots/right-there/0.webp",
+    "assets/shots/right-there/1.webp",
+    "assets/shots/right-there/2.webp"
+   ],
+   "accent": "#a7835f",
+   "glyph": "right-there",
+   "pack": "family",
+   "age": 8,
+   "ageNote": null,
+   "order": 43,
+   "addedAt": "2026-12-27",
+   "bytes": 36214302
+  },
+  {
    "id": "farmy-five",
    "statsId": "farmy-five",
    "title": "Guesswise",
@@ -1356,7 +1389,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 44,
+   "order": 45,
    "addedAt": "2026-09-21",
    "bytes": 8438
   },
@@ -1388,7 +1421,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 45,
+   "order": 46,
    "addedAt": "2026-09-21",
    "bytes": 8217
   },
@@ -1420,7 +1453,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 46,
+   "order": 47,
    "addedAt": "2026-09-21",
    "bytes": 8258
   },
@@ -1452,7 +1485,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 47,
+   "order": 48,
    "addedAt": "2026-09-21",
    "bytes": 8410
   }

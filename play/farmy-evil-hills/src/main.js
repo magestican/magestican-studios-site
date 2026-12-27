@@ -59,6 +59,7 @@ import { KEY_DIR, FILL_DIR } from '../../../web-engine/ps1/ps1Shader.mjs';
 import { secondBeast } from './creatures/secondBeast.js';
 import { gunColours, gunLight } from './render/gunLook.js';
 import { lookShaders, lookUniforms, registerLookMaterial, setLookMode, litMover } from './render/materials.js';
+import { shardGeo } from './world/geo.js';
 import { FOG } from '../../../web-engine/horror/lookShader.mjs';
 import { SNAP_GRID, turnSnapGrid } from './render/snapGrid.js';
 
@@ -552,7 +553,7 @@ export async function boot(canvas, hud) {
     ...lookShaders('colour'),
     fog: false, lights: false, toneMapped: false, side: THREE.DoubleSide,
   });
-  const { introPaint, introPaintVaried, buildIntroStage } = makeIntroStage({ mat });
+  const { introPaint, buildIntroStage } = makeIntroStage({ mat });
   FLASH_MATS.push(mat);
   registerLookMaterial(mat);
 
@@ -2111,8 +2112,8 @@ export async function boot(canvas, hud) {
   
   
   for (let i = 0; i < 12; i += 1) {
-    const sz = 0.06 + (i % 4) * 0.03;
-    const chunk = introPaintVaried(new THREE.BoxGeometry(sz, sz * 0.7, sz * 0.9).toNonIndexed(), 0x4b524d, 0.2);
+    
+    const chunk = litMover(new THREE.Mesh(shardGeo(0.06 + (i % 4) * 0.03, i), mat), (out, m) => (look ? look.lightAt(out, m.position.x, 0.3, m.position.z) : out.set(1, 1, 1)));
     chunk.visible = false;
     scene.add(chunk);
     debrisPool.push({ mesh: chunk, vx: 0, vy: 0, vz: 0, live: false });
@@ -3494,6 +3495,7 @@ export async function boot(canvas, hud) {
         d.vx = nx * (1 + Math.random() * 2) + (Math.random() - 0.5);
         d.vz = nz * (1 + Math.random() * 2) + (Math.random() - 0.5);
         d.vy = 1 + Math.random() * 2;
+        d.mesh.rotation.y = Math.random() * 6.28;
       }
       thrown += 1;
     }
@@ -4259,8 +4261,10 @@ export async function boot(canvas, hud) {
         if (d.mesh.material.opacity <= 0) { d.live = false; d.mesh.visible = false; }
       } else {
         d.vy -= dt * 9;
+        d.mesh.rotation.x += dt * 11;   
         if (d.mesh.position.y <= 0.03) {
           d.mesh.position.y = 0.03;
+          d.mesh.rotation.x = 0;
           d.settled = true;   
         }
       }

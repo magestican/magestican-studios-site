@@ -38,6 +38,7 @@ import { dressDeck, archetypeFor } from '../../../../web-engine/horror/archetype
 import { REST, hungBeside, restDoor, shelfSpot } from '../../../../web-engine/horror/restArea.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { kitFor, buildProp, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor, readyGeometry } from './kit.js';
+import { slabGeo } from './geo.js';
 import { recordsShelf, firstAidCase, boltCrate, workBench } from './restKit.js';
 import { buildLook } from './look.js';
 import { buildIdle } from './idle.js';
@@ -800,6 +801,9 @@ ctx.entrances = [];
 ctx.director = null;
 ctx.openingPending = [];
 ctx.openingCooldown = 0;
+
+
+for (const d of ctx.debrisPool) { d.live = false; d.settled = false; if (d.mesh) { d.mesh.visible = false; if (!d.dust) d.mesh.material = ctx.kit.mat.wallA; } }
 if (ctx.isBoss) {
   finishLook();
   ctx.addChicken(ctx.deck.length * 0.90, 0, 'horse');
@@ -861,7 +865,6 @@ if (ctx.isBoss) {
   
   
   spillBlood(ctx, seed, deckGates);   
-  for (const d of ctx.debrisPool) { d.live = false; d.settled = false; if (d.mesh) d.mesh.visible = false; }
   
   
   
@@ -912,7 +915,7 @@ if (ctx.isBoss) {
         
         
         const at = Math.round((g.x + g.z) * 7);
-        const panel = new THREE.Mesh(boxGeo(CRACKED.w, CRACKED.h, 0.05, CRACKED.tile), ctx.kit.mat.wallA);
+        const panel = new THREE.Mesh(slabGeo(CRACKED.w, CRACKED.h, 0.05, CRACKED.tile), ctx.kit.mat.wallA);
         panel.userData.section = 'cracked';   
         panel.position.set(0, 1.0, 0.03); gg.add(panel);
         const flat = crackTriangles(at); const pts = [];
@@ -979,8 +982,9 @@ if (ctx.isBoss) {
   extraFixtures.push(...numbers.map((s) => lightSign(s, ctx.kit, ctx.deckGroup)));
   
   if (ctx.dressing) {
-    const near = (list, r) => list.filter((q) => q && Number.isFinite(q.x) && Number.isFinite(q.z)).map((q) => ({ x: q.x, z: q.z, r }));
-    const keep = [...near(ctx.gateMeshes.map((m) => m.gate), 1.1), ...near(ctx.airDrift ? ctx.airDrift.vents : [], 0.5), ...near(hazardList(ctx), 0.7),
+    const near = (list, r, top) => list.filter((q) => q && Number.isFinite(q.x) && Number.isFinite(q.z)).map((q) => ({ x: q.x, z: q.z, r, top }));
+    
+    const keep = [...near(ctx.gateMeshes.map((m) => m.gate), 1.1, 2), ...near(ctx.airDrift ? ctx.airDrift.vents : [], 0.5, 2), ...near(hazardList(ctx), 0.7, 2),
       ...near(piece ? [piece, piece.hole] : [], 2.4)];
     ctx.deckMarks = marksFor(ctx.deck, ctx.dressing, seed, keep);
     extraFixtures.push(...hangMarks(ctx.deckMarks, ctx.kit, ctx.mat, ctx.deckGroup));

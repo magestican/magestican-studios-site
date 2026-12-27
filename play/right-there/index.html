@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style data-immersive-shell>
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable=""], [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  </style>
+  <script data-immersive-shell>
+  (function () {
+    var stop = function (e) { e.preventDefault(); };
+    // iOS pinch: Safari ignores user-scalable=no, so cancel its gesture events.
+    document.addEventListener('gesturestart', stop, { passive: false });
+    document.addEventListener('gesturechange', stop, { passive: false });
+    document.addEventListener('gestureend', stop, { passive: false });
+    // Two fingers moving = a pinch; cancelling the default stops the zoom, the game still gets the touches.
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    // Ctrl + wheel / trackpad pinch on a desktop browser.
+    window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    var editable = function (t) {
+      return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+    };
+    document.addEventListener('selectstart', function (e) { if (!editable(e.target)) e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) { if (!editable(e.target)) e.preventDefault(); }, { passive: false });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });
+  })();
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="robots" content="noindex">
+  <title>Right There, a race to find a lost thing</title>
+  <meta name="description" content="Somebody dropped one small thing, and it is in the picture. Up to 15 people look at the same time, and the first to find it gets the most points.">
+  <link rel="canonical" href="https://magesticanstudios.com/play/right-there/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Play Right There, a race to find one lost thing">
+  <meta property="og:description" content="Somebody dropped one small thing, and it is in the picture. Up to 15 people look at the same time, and the first to find it gets the most points.">
+  <meta property="og:url" content="https://magesticanstudios.com/play/right-there/">
+  <meta property="og:site_name" content="Magestican Studios">
+  <meta property="og:image" content="https://magesticanstudios.com/assets/og/right-there.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Right There gameplay screenshot">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/right-there.jpg">
+  <meta name="twitter:image:alt" content="Right There gameplay screenshot">
+  <meta name="twitter:title" content="Play Right There, a race to find one lost thing">
+  <meta name="twitter:description" content="Somebody dropped one small thing, and it is in the picture. Up to 15 people look at the same time, and the first to find it gets the most points.">
+  <link rel="icon" href="./assets/kit/icon-180.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/kit/icon-180.png">
+  <link rel="preload" href="./assets/kit/board.webp" as="image" type="image/webp">
+  <meta name="theme-color" content="#7d5f40">
+  <link rel="preload" href="./assets/fonts/permanent-marker-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./src/kit.css?v=fa8add34-20261227T091216Z">
+  <link rel="stylesheet" href="./src/style.css?v=fa8add34-20261227T091216Z">
+</head>
+<body>
+  <button class="sound" type="button"><i class="k-tab"></i><b>Sound</b></button>
+  
+  <section class="screen" id="title">
+    <div id="idle" aria-hidden="true"><i class="shade"></i><i class="shade far"></i><i class="sparrow"></i></div>
+    <div class="sheet">
+      <i class="k-sheet"></i>
+      <img class="lost" src="./assets/kit/lost.webp" width="647" height="190" alt="">
+      <h1><img src="./assets/kit/title.webp" width="1635" height="389" alt="Right There"></h1>
+      <img class="print" src="./assets/kit/print.webp" width="900" height="504" alt="">
+      <p class="what">One small thing is lost in each picture. Find it first and you get the most points.</p>
+      <div class="strips">
+        <button class="strip huge" id="play-btn" type="button"><i class="k-slip-ink"></i>Play</button>
+        <button class="strip" id="friends-btn" type="button"><i class="k-slip"></i>Play with friends</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="door" hidden>
+    <form class="sheet" id="door-form">
+      <i class="k-sheet"></i>
+      <h2 id="door-title">Play with friends</h2>
+      <label>Your name <input id="name" name="name" maxlength="14" autocomplete="nickname" enterkeyhint="go"></label>
+      <div class="strips" id="door-host">
+        <button class="strip huge" id="host-btn" type="button"><i class="k-slip-ink"></i>Open a room</button>
+      </div>
+      <div id="door-code">
+        <label>Or type a friend's room code <input id="code" name="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      </div>
+      <button class="strip" id="join-btn" type="submit"><i class="k-slip"></i>Join the room</button>
+      <p class="note" id="door-note" role="status"></p>
+      <button class="plain" data-home type="button">Go back</button>
+    </form>
+  </section>
+
+  <section class="screen" id="room" hidden>
+    <div class="sheet">
+      <i class="k-sheet"></i>
+      <p class="small">Room code</p>
+      <button id="code-btn" type="button" title="Copy the room code"><b id="room-code">......</b></button>
+      <p class="note" id="room-note" role="status"></p>
+      <div class="row host-only" id="share-row">
+        <button class="plain" id="share-btn" type="button">Share the link</button>
+      </div>
+      <h2><span id="room-count"></span> <small>Up to 15 can play</small></h2>
+      <ol id="room-names"></ol>
+      <fieldset class="host-only row" id="plans">
+        <legend class="small">How hard should it be?</legend>
+        <label><input type="radio" name="plan" value="easy"><span><i class="k-tab"></i><i class="k-slip-ink"></i>Easy</span></label>
+        <label><input type="radio" name="plan" value="mixed" checked><span><i class="k-tab"></i><i class="k-slip-ink"></i>Mixed</span></label>
+        <label><input type="radio" name="plan" value="hard"><span><i class="k-tab"></i><i class="k-slip-ink"></i>Hard</span></label>
+      </fieldset>
+      <button class="strip huge host-only" id="start-btn" type="button"><i class="k-slip-ink"></i>Start looking</button>
+      <p class="guest-only what" id="room-wait"></p>
+      <button class="plain" data-home type="button">Leave</button>
+    </div>
+  </section>
+
+  <section id="hunt" hidden>
+    <header>
+      <i class="k-slip"></i>
+      <button class="plain" data-home type="button" aria-label="Leave the game">&times;</button>
+      <div id="line"><p id="wanted"></p><p id="toast" role="status" hidden></p></div>
+      <button class="sound" type="button"><i class="k-tab"></i><b>Sound</b></button>
+      <p id="clock" role="timer"><span><i class="k-slip"></i></span><b></b></p>
+    </header>
+    <div id="photo"><canvas id="view" tabindex="0" aria-label="Move with the arrow keys and zoom with plus and minus. Press Enter on the lost thing."></canvas></div>
+    <footer><i class="k-slip"></i><div id="tabs" aria-label="Who is still looking" role="group"></div></footer>
+    <div id="reveal" hidden>
+      <div class="slab">
+        <i class="k-sheet"></i>
+        <h2 id="reveal-title"></h2>
+        <ol id="rows"></ol>
+        <p class="note" id="reveal-how"></p>
+        <div class="row host-only">
+          <button class="plain" id="hold-btn" type="button">Stay&nbsp;on this&nbsp;picture</button>
+          <button class="strip small-strip" id="next-btn" type="button"><i class="k-slip"></i><span id="next-word">Next picture</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="notice" hidden>
+      <div class="sheet">
+      <i class="k-sheet"></i>
+        <p class="small" id="notice-n"></p>
+        <img class="lost" src="./assets/kit/lost.webp" width="647" height="190" alt="Lost">
+        <p class="thing" id="notice-thing"></p>
+        <p class="what" id="notice-where"></p>
+        <p id="notice-count"></p>
+        <p class="note" id="notice-how"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="final" hidden>
+    <div class="sheet">
+      <i class="k-sheet"></i>
+      <img class="lost" src="./assets/kit/found.webp" width="769" height="198" alt="">
+      <h2 id="final-title"></h2>
+      <ol id="order"></ol>
+      <button class="strip huge host-only" id="again-btn" type="button"><i class="k-slip-ink"></i>Play again</button>
+      <p class="guest-only what">The person who opened the room can start five more pictures.</p>
+      <button class="plain" data-home type="button">Leave</button>
+    </div>
+  </section>
+
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="./src/main.js?v=fa8add34-20261227T091216Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=fa8add34-20261227T091216Z"></script>
+</body>
+</html>

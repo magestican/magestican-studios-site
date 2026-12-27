@@ -47,7 +47,8 @@ export function routeLightsFor(deck, dressing, marks = [], keep = []) {
   const out = []; let side = 1; const runs = { runs: deck.runs, rooms: [] };
   deck.runs.forEach((run, ri) => {
     const len = Math.hypot(run.x1 - run.x0, run.z1 - run.z0); const dx = (run.x1 - run.x0) / len; const dz = (run.z1 - run.z0) / len;
-    const free = wallSpot(deck, dressing, ri, ROUTE.half, marks, keep);
+    
+    const free = wallSpot(deck, dressing, ri, ROUTE.half, [], keep);
     const fits = (u, s) => {
       const m = free(u, s, true); if (!m) return null;
       const nx = -dz * s * 0.3; const nz = dx * s * 0.3;   

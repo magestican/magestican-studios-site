@@ -365,6 +365,7 @@ export const DRESSING = Object.freeze({
   centreEndMargin: 4.0,     
   restView: 7,           
   restViewTall: 1.5,
+  signView: 10,          
   minFromDoor: 1.8,
   minFromBay: 1.0,          
   minFromGate: 2.2,
@@ -613,11 +614,14 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
     return true;
   };
 
+  const owed = {};   
   plan.runs.forEach((run, ri) => {
     const len = Math.hypot(run.x1 - run.x0, run.z1 - run.z0);
     const dx = (run.x1 - run.x0) / len; const dz = (run.z1 - run.z0) / len;
     const along = { x: dx, z: dz };
     const half = run.w / 2;
+    const on = plan.runs[ri + 1];
+    const bendSide = on ? Math.sign(run.axis === 'z' ? on.x1 - on.x0 : on.z1 - on.z0) : 0;
     
     const wallSlots = [];
     for (let u = DRESSING.runEndMargin; u <= len - DRESSING.runEndMargin; u += DRESSING.wallSlotEvery) {
@@ -634,8 +638,8 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
     };
     for (const name of kit.props) {
       const spec = propSpec(arch, name);
-      const want = Math.round(spec.per10m * (len / 10) + (r() - 0.5) * 0.6);
-      let placed = 0;
+      const want = Math.round(spec.per10m * (len / 10) + (r() - 0.5) * 0.6) + (owed[name] || 0);
+      let placed = 0; let kept = 0;
       const q = queues[spec.place];
       for (let k = 0; k < q.length && placed < want; k += 1) {
         const s = q[k];
@@ -644,6 +648,9 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
         const x = run.x0 + dx * s.u + (run.axis === 'z' ? s.side * inset : 0);
         const z = run.z0 + dz * s.u + (run.axis === 'x' ? s.side * inset : 0);
         if (spec.solid && !insideLevel(plan, x, z, 0.05)) continue;
+        
+        
+        if (spec.place === 'wall' && spec.h >= DRESSING.restViewTall && s.side === bendSide && len + half - s.u < DRESSING.signView) { kept += 1; continue; }
         if (!clearOf(x, z, spec.place, spec.h)) continue;
         const stands = solidsOf(spec, x, z, along);
         if (spec.solid && inTheView(view, stands, spec.h, DRESSING.playerAllowance)) continue;   
@@ -660,6 +667,7 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
         solids.push(...item.solids);
         placed += 1;
       }
+      owed[name] = Math.min(kept, Math.max(0, want - placed));
     }
   });
 

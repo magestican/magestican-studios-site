@@ -70,10 +70,15 @@ export const LOOK_SHADE = Object.freeze({ keyTerm: 0.30, introDim: 0.95 });
 
 
 
-export const NEAR_DARK = Object.freeze({ from: 2.8, full: 1, most: 0.85 });
 
-export function nearDark(depth, k = NEAR_DARK) {
-  return k.most * Math.min(1, Math.max(0, (k.from - depth) / (k.from - k.full)));
+
+
+
+export const NEAR_DARK = Object.freeze({ from: 2.8, full: 1, most: 0.85, dim: 0.4, bright: 1.6 });
+
+export function nearDark(depth, light = NEAR_DARK.bright, k = NEAR_DARK) {
+  const part = (v) => Math.min(1, Math.max(0, v));
+  return k.most * part((k.from - depth) / (k.from - k.full)) * part((light - k.dim) / (k.bright - k.dim));
 }
 
 
@@ -150,7 +155,7 @@ export const INJECT = Object.freeze({
   
   
   
-  fog: `  vFog = max(clamp((clip.w - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0), uNearDark * clamp((${NEAR_DARK.from.toFixed(2)} - clip.w) / ${(NEAR_DARK.from - NEAR_DARK.full).toFixed(2)}, 0.0, 1.0));`,
+  fog: `  vFog = max(clamp((clip.w - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0), uNearDark * clamp((${NEAR_DARK.from.toFixed(2)} - clip.w) / ${(NEAR_DARK.from - NEAR_DARK.full).toFixed(2)}, 0.0, 1.0) * clamp((dot(aColor * uLocal, vec3(0.2126, 0.7152, 0.0722)) - ${NEAR_DARK.dim.toFixed(2)}) / ${(NEAR_DARK.bright - NEAR_DARK.dim).toFixed(2)}, 0.0, 1.0));`,
   fold: '  vColor = aColor * (vShade + uPrelit) * uLocal;',
   shadeOne: '  vShade = 1.0;',
   paleOn: '  vPale = uPrelit;',

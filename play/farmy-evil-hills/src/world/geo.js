@@ -34,6 +34,30 @@ export function boxGeo(w, h, d, tile = 1) {
 }
 
 
+
+
+
+
+export function slabGeo(w, h, d, tile, run = d * 1.2) {
+  const line = (l) => { const n = Math.ceil(l / 0.5); return [-l / 2 - run, ...Array.from({ length: n + 1 }, (_, i) => (i / n - 0.5) * l), l / 2 + run]; };
+  const X = line(w); const Y = line(h); const p = []; const uv = [];
+  const put = (i, j) => { p.push(X[i], Y[j], i % (X.length - 1) && j % (Y.length - 1) ? d / 2 : -d / 2); uv.push((X[i] + w / 2) / tile, (Y[j] + h / 2) / tile); };
+  for (let j = 0; j < Y.length - 1; j += 1) for (let i = 0; i < X.length - 1; i += 1) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) put(i + a, j + b);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, k) => (k % 3 === 2 ? 1 : 0)), 3));
+  return readyGeometry(g);
+}
+
+
+export function shardGeo(s, seed) {
+  const g = boxGeo(s * 1.5, s * 0.22, s * 1.1, 1); const p = g.attributes.position;
+  const off = (i, k) => (Math.abs(Math.sin((Math.sign(p.getX(i)) * 1.7 + Math.sign(p.getZ(i)) * 3.1 + k * 5.3 + seed) * 12.9898)) - 0.35) * s;
+  const to = Array.from({ length: p.count }, (_, i) => [p.getX(i) - Math.sign(p.getX(i)) * off(i, 0) * 0.7, p.getY(i) + off(i, 1) * 0.3, p.getZ(i) - Math.sign(p.getZ(i)) * off(i, 2) * 0.6]);
+  to.forEach((q, i) => p.setXYZ(i, ...q)); g.computeVertexNormals(); return g;
+}
+
+
 export function cylGeo(rTop, rBot, h, segs = 8, tile = 1, { open = false } = {}) {
   const g = new THREE.CylinderGeometry(rTop, rBot, h, segs, 1, open).toNonIndexed();
   const uv = g.attributes.uv;

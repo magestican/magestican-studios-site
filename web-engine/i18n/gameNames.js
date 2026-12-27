@@ -122,6 +122,8 @@ export const GAME_NAMES = Object.freeze({
   
   'mages-story': { en: 'Mages Story', es: 'Mages Story: Juego de Fantasía', pt: 'Mages Story: Jogo de Fantasia', tl: 'Mages Story: Larong Pantasya', ja: 'Mages Story 塔登りファンタジーゲーム', ko: 'Mages Story 탑 오르기 판타지 게임', id: 'Mages Story: Game Fantasi', vi: 'Mages Story: Trò chơi giả tưởng' },
   
+  'right-there': { en: 'Right There', es: 'Right There: Busca el Objeto Perdido', pt: 'Right There: Ache o Objeto Perdido', tl: 'Right There: Hanapin ang Nawawalang Bagay', ja: 'Right There 落とし物さがしゲーム', ko: 'Right There 숨은 물건 찾기', id: 'Right There: Cari Barang Hilang', vi: 'Right There: Tìm đồ bị mất' },
+  
   bluesong: { en: 'Finsong', es: 'Finsong: Juego de Delfines', pt: 'Finsong: Jogo de Golfinhos', tl: 'Finsong: Larong Dolphin', ja: 'Finsong イルカの海ゲーム', ko: 'Finsong 돌고래 바다 게임', id: 'Finsong: Game Lumba-Lumba', vi: 'Finsong: Trò chơi cá heo' },
   emberrise: { en: 'Emberrise', es: 'Emberrise: Juego de plataformas', pt: 'Emberrise: Jogo de plataforma', tl: 'Emberrise: Laro ng Pag-akyat', ja: 'Emberrise 登りアクションゲーム', ko: 'Emberrise 오르기 플랫폼 게임', id: 'Emberrise: Game Platformer Memanjat', vi: 'Emberrise: Trò chơi leo tháp' },
   glassbreak: { en: 'Emberpane', es: 'Emberpane: Rompe ladrillos', pt: 'Emberpane: Quebra-tijolos', tl: 'Emberpane: Laro ng Pagbasag ng Laryo', ja: 'Emberpane ブロック崩し', ko: 'Emberpane 벽돌깨기', id: 'Emberpane: Game Pemecah Bata', vi: 'Emberpane: Trò chơi phá gạch' },

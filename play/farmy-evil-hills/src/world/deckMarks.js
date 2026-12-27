@@ -16,21 +16,15 @@ import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { hallMouthAt, insideLevel } from '../../../../web-engine/horror/level.js';
 import { doorsInWall } from '../../../../web-engine/horror/doorWall.js';
 import { cylGeo, heap } from './geo.js';
+import { EXTRAS, disc, extrasFor, glow } from './deckExtras.js';
 import { DARK, METAL, PAPER } from './roomKit.js';
 
 const HALF = Math.PI / 2;
 
 export const OUT = 0.22;
 
-export const HANG = Object.freeze({ every: 6, other: 2.6, end: 2.9, gap: 0.35, tall: 1.05, over: 2.6, overEvery: 7.5 });
+export const HANG = Object.freeze({ every: 6, other: 2.6, end: 2.9, gap: 0.35, tall: 1.05, lamp: 2.1, over: 2.6, overEvery: 7.5 });
 
-const glow = (geo, hex, k = 1) => {
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), fog: false, side: THREE.DoubleSide }));
-  m.userData.noBake = true;
-  return m;
-};
-
-const disc = (r, d, segs = 14) => { const q = cylGeo(r, r, d, segs, 0.4); q.rotateX(HALF); return q; };
 const YELLOW = 0xc8991c; const CASE = 0x94701a; const WOOD = 0x8a6438; const RED = 0xa52a1c;
 
 
@@ -188,6 +182,9 @@ export const MARKS = Object.freeze({
 });
 
 
+const ON_WALL = Object.freeze({ ...MARKS, ...EXTRAS });
+
+
 export const CROSSINGS = Object.freeze({
   duct(s, a, W) {   
     s.box(W, 0.26, 0.42, 0, 2.79, 0); for (const x of [-1.05, 0, 1.05]) s.box(0.05, 0.31, 0.48, x, 2.775, 0);
@@ -229,37 +226,52 @@ export function turnWall(a, b, half) {
 
 export function marksFor(deck, dressing, level, keep = []) {
   const pair = DECK_MARKS[level]; if (!pair) return [];
-  const [name, cross] = pair; const { w } = MARKS[name]; const half = deck.width / 2; const out = [];
+  const [own, cross] = pair; const half = deck.width / 2; const out = [];
+  
+  
+  const more = extrasFor(level); const given = [level, level + 2]; let sides = 0; let owns = 0; let bends = 0; let left = null;
+  const atBend = (k) => (k ? more[given[1] % more.length] : own);
   deck.runs.forEach((run, ri) => {
     const len = Math.hypot(run.x1 - run.x0, run.z1 - run.z0); const dx = (run.x1 - run.x0) / len; const dz = (run.z1 - run.z0) / len;
     const along = (p) => (p.x - run.x0) * dx + (p.z - run.z0) * dz;
     const mine = (dressing?.props || []).filter((p) => p.run === ri);
-    const last = { '-1': -99, 1: -99 }; const room = w / 2 + HANG.gap;
-    const fits = (u, side) => {
-      if (u - last[side] < HANG.every || u - last[-side] < HANG.other) return null;
+    const last = { '-1': -99, 1: -99 };
+    const fits = (u, side, name, close = false) => {
+      const { w } = ON_WALL[name]; const room = w / 2 + HANG.gap;
+      if (close ? u - last[side] < 1.05 : u - last[side] < HANG.every || u - last[-side] < HANG.other) return null;
       const nx = -dz * side; const nz = dx * side; const x = run.x0 + dx * u + nx * half; const z = run.z0 + dz * u + nz * half;
       if (doorsInWall(deck, run, nx, nz).some((o) => o.a < u + room && o.b > u - room)) return null;
       
       if ([-room, 0, room].some((e) => hallMouthAt(deck, x + dx * e, z + dz * e, 0.4))) return null;
-      if (mine.some((p) => p.place === 'wall' && p.h > HANG.tall && (p.x - run.x0) * nx + (p.z - run.z0) * nz > 0 && Math.abs(along(p) - u) < w / 2 + p.r + 0.1)) return null;
-      if (keep.some((k) => Math.hypot(k.x - x, k.z - z) < k.r + w / 2) || Math.hypot(deck.start.x - x, deck.start.z - z) < 3.4) return null;
+      if (mine.some((p) => p.place === 'wall' && p.h > (close ? HANG.lamp : HANG.tall) && (p.x - run.x0) * nx + (p.z - run.z0) * nz > 0 && Math.abs(along(p) - u) < w / 2 + p.r + 0.1)) return null;
+      if (keep.some((k) => !(close && k.top < HANG.lamp) && Math.hypot(k.x - x, k.z - z) < k.r + w / 2) || Math.hypot(deck.start.x - x, deck.start.z - z) < 3.4) return null;
       return { name, x, z, yaw: Math.atan2(-nx, -nz), u, side, run: ri, w };
     };
+    
+    const end = deck.runs[ri + 1] && turnWall(run, deck.runs[ri + 1], half); const k1 = bends % 3 ? 1 : 0; const shown = end ? atBend(k1) : null;
     for (let u = HANG.end; u <= len - HANG.end; u += 0.3) {
       for (const side of (ri + level) % 2 ? [1, -1] : [-1, 1]) {
-        const m = fits(u, side);
-        if (m && insideLevel(deck, m.x + Math.sin(m.yaw) * 0.5, m.z + Math.cos(m.yaw) * 0.5, 0.2)) { last[side] = u; out.push(m); }
+        const turn = owns * 2 > sides ? [   
+          more[given[0] % more.length], own] : [own, more[given[0] % more.length]];
+        const name = [...turn, more[(given[0] + 1) % more.length]].find((q) => !(u > len - 10 && q === shown) && !(u < 6 && q === left)); const m = fits(u, side, name);
+        if (m && insideLevel(deck, m.x + Math.sin(m.yaw) * 0.5, m.z + Math.cos(m.yaw) * 0.5, 0.2)) { last[side] = u; out.push(m); if (name !== own) given[0] = more.indexOf(name) + 1; else owns += 1; sides += 1; }
       }
     }
     
-    const end = deck.runs[ri + 1] && turnWall(run, deck.runs[ri + 1], half);
     if (end) {
+      
+      
+      const inside = -dz * end.ox + dx * end.oz > 0 ? 1 : -1; let lamp = null;
+      for (let u = len - half - 0.8; !lamp && u > len - half - 3.2; u -= 0.2) lamp = fits(u, inside, 'corner', true);
+      if (lamp) out.push({ ...lamp, light: { ...MARKS[own].light, at: [0, 2.2, 0.6] } });
+      const name = shown; left = shown; const { w } = ON_WALL[name];
       const x = end.x - end.ox * TURN.mark; const z = end.z - end.oz * TURN.mark; const nx = Math.sin(end.yaw); const nz = Math.cos(end.yaw);
       const stood = (dressing?.props || []).some((p) => {
         const out = (p.x - x) * nx + (p.z - z) * nz;
         return p.place !== 'ceiling' && p.h > HANG.tall && out > -0.2 && out < p.r + 0.4 && Math.abs((p.x - x) * end.ox + (p.z - z) * end.oz) < w / 2 + p.r;
       });
       if (!stood && !hallMouthAt(deck, x, z, 0.4) && !keep.some((k) => Math.hypot(k.x - x, k.z - z) < k.r + w / 2)) out.push({ name, x, z, yaw: end.yaw, u: len, side: 0, run: ri, w, end: true });
+      if (out[out.length - 1]?.end) { if (k1) given[1] += 1; bends += 1; }
     }
     
     const taken = [...(dressing?.lights.fixtures || []).filter((f) => f.run === ri), ...mine.filter((p) => p.place === 'ceiling')].map(along);
@@ -306,10 +318,10 @@ export function hangMarks(list, kit, flat, parent) {
     const g = new THREE.Group(); g.position.set(m.x, 0, m.z); g.rotation.y = m.yaw; g.userData.mark = m.name;
     parent.add(g);
     const s = heap(kit.mat.steel); const a = heap(flat);
-    const glass = m.over ? (CROSSINGS[m.name](s, a, 3.2), []) : MARKS[m.name].make(s, a, n);
+    const glass = m.over ? (CROSSINGS[m.name](s, a, 3.2), []) : ON_WALL[m.name].make(s, a, n, m.light?.colour);
     for (const h of [s, a]) { const q = h.mesh(); if (q.geometry.attributes.position.count) g.add(q); }
     const pane = glass.length ? oneGlass(glass) : null; if (pane) g.add(pane);
-    const L = m.over ? null : MARKS[m.name].light; if (!L) return;
+    const L = m.over ? null : m.light || ON_WALL[m.name].light; if (!L) return;
     const [x, y, z] = L.at; const sn = Math.sin(m.yaw); const c = Math.cos(m.yaw);
     lights.push({
       x: m.x + x * c + z * sn, y, z: m.z - x * sn + z * c, colour: hexRgb(L.colour), intensity: L.intensity, radius: L.radius, cutoff: 2.8,
