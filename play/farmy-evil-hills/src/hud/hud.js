@@ -18,12 +18,14 @@ let taught = 0;
 
 export const hud = {
   fatal(text) { const b = $('boot'); if (b) { b.style.display = 'flex'; b.classList.remove('waking'); b.innerHTML = `<div style="max-width:46ch">${text}<button class="menuBtn primary" type="button" style="margin-top:20px" onclick="location.reload()">TRY AGAIN</button></div>`; } },
+  
+  deck(level, ride = false) {
+    $('deckName').textContent = ride ? `LIFT — DECK ${level}` : `DECK ${level}`;
+  },
   lift(toLevel) {
     
     
-    const el = $('deckCard');
-    if (!el) return;
-    if (toLevel) el.textContent = `LIFT — DECK ${toLevel}`;
+    if (toLevel) this.deck(toLevel, true);
     
     
     document.body.classList.toggle('riding', !!toLevel);

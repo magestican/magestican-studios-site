@@ -379,20 +379,21 @@ export const PA_LINES = Object.freeze([
   { id: 'pa51', speaker: 'emergency', act: 3, fx: 'cut', text: 'This is not a drill. This is not a drill. This is not' },
 
   
-  { id: 'pa52', speaker: 'survivor', act: 2, once: 1, text: 'Hello? Is this thing - hello? Is anyone on this channel?' },
-  { id: 'pa53', speaker: 'survivor', act: 2, text: "We're in the cold store. Deck six. Please. Somebody." },
-  { id: 'pa54', speaker: 'survivor', act: 2, fx: 'bang', text: "Don't open it. Don't open it. DON'T -" },
-  { id: 'pa55', speaker: 'survivor', act: 2, text: "It's in the vent. It's in the vent, Marcus, it's -" },
-  { id: 'pa56', speaker: 'survivor', act: 2, fx: 'bang', text: 'Get the door. GET THE DOOR!' },
-  { id: 'pa57', speaker: 'survivor', act: 2, text: 'Is this going anywhere? Is anybody - okay. Okay.' },
-  { id: 'pa58', speaker: 'survivor', act: 2, text: 'Tell Marion I - tell her I tried the lift.' },
-  { id: 'pa59', speaker: 'survivor', act: 2, text: 'Stop banging. Stop banging, they can hear it.' },
-  { id: 'pa60', speaker: 'survivor', act: 2, text: 'We counted eleven. We counted eleven and then we stopped.' },
-  { id: 'pa61', speaker: 'survivor', act: 2, text: "Please. Please. I've got a kid on Luna." },
-  { id: 'pa62', speaker: 'survivor', act: 2, fx: 'bang', text: "Doyle. Doyle, if that's you, open the hatch!" },
-  { id: 'pa63', speaker: 'survivor', act: 2, text: "Whoever's got the pass card. Whoever's got it. Please." },
-  { id: 'pa64', speaker: 'survivor', act: 2, text: "They're quiet now. Why are they quiet now." },
-  { id: 'pa65', speaker: 'survivor', act: 2, text: "The lights keep - something's chewing the cable." },
+  
+  { id: 'pa52', speaker: 'survivor', act: 1, once: 1, text: 'Hello? Is this thing - hello? Is anyone on this channel?' },
+  { id: 'pa53', speaker: 'survivor', act: 1, text: "We're in the cold store. Deck six. Please. Somebody." },
+  { id: 'pa54', speaker: 'survivor', act: 1, fx: 'bang', text: "Don't open it. Don't open it. DON'T -" },
+  { id: 'pa55', speaker: 'survivor', act: 1, text: "It's in the vent. It's in the vent, Marcus, it's -" },
+  { id: 'pa56', speaker: 'survivor', act: 1, fx: 'bang', text: 'Get the door. GET THE DOOR!' },
+  { id: 'pa57', speaker: 'survivor', act: 1, text: 'Is this going anywhere? Is anybody - okay. Okay.' },
+  { id: 'pa58', speaker: 'survivor', act: 1, text: 'Tell Marion I - tell her I tried the lift.' },
+  { id: 'pa59', speaker: 'survivor', act: 1, text: 'Stop banging. Stop banging, they can hear it.' },
+  { id: 'pa60', speaker: 'survivor', act: 1, text: 'We counted eleven. We counted eleven and then we stopped.' },
+  { id: 'pa61', speaker: 'survivor', act: 1, text: "Please. Please. I've got a kid on Luna." },
+  { id: 'pa62', speaker: 'survivor', act: 1, fx: 'bang', text: "Doyle. Doyle, if that's you, open the hatch!" },
+  { id: 'pa63', speaker: 'survivor', act: 1, text: "Whoever's got the pass card. Whoever's got it. Please." },
+  { id: 'pa64', speaker: 'survivor', act: 1, text: "They're quiet now. Why are they quiet now." },
+  { id: 'pa65', speaker: 'survivor', act: 1, text: "The lights keep - something's chewing the cable." },
   { id: 'pa66', speaker: 'survivor', act: 3, fx: 'cut', text: 'Hello? Hello? Hello? Hel-' },
   { id: 'pa67', speaker: 'survivor', act: 3, text: "Just static. It's just static now." },
   { id: 'pa68', speaker: 'survivor', act: 3, text: "If you can hear this, don't come down. Don't come down." },
@@ -413,7 +414,7 @@ export const PA_SPEAKERS = Object.freeze(['host', 'emergency', 'survivor']);
 
 
 export const PA_MIX = Object.freeze({
-  1: { host: 1.0, emergency: 0.12, survivor: 0 },
+  1: { host: 0.8, emergency: 0.12, survivor: 0.5 },
   2: { host: 0.6, emergency: 0.25, survivor: 0.55 },
   3: { host: 0.4, emergency: 0.3, survivor: 0.7 },
 });

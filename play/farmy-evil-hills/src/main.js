@@ -88,6 +88,7 @@ import {
   LIFT, LEAF, createLift, stepLift, mapRise, insideCar, keepOut, carIsSafe, clearOfCar,
   carLocal, leafRects, sealedRect, leafContact, OFF_RECT, lieInCar,
 } from '../../../web-engine/horror/lift.js';
+import { BOSS_DOWN } from '../../../web-engine/horror/story.js';
 import { liftShot, liftShotSide, rideFilms } from '../../../web-engine/horror/liftShot.js';
 import {
   createHide, stepHide, hideProtects, hideDrawsPlayer, hideSettled,
@@ -1660,6 +1661,7 @@ export async function boot(canvas, hud) {
     syncLiftColliders();
     player.x = deck.start.x; player.z = deck.start.z;
     camState = null; coopCamState = null; coopCamState2 = null;
+    deckSign();
   }
 
   
@@ -2766,6 +2768,9 @@ export async function boot(canvas, hud) {
   let deckCardT = 0;
   
   const RIDE_CARD_S = LIFT.rideTime + 2 * (LIFT.settle + LIFT.doorTime) + 1;
+  
+  const DECK_SIGN_S = 3.4;
+  function deckSign() { hud.deck(level); deckCardT = DECK_SIGN_S; }
   let stumbleAt = nextStumbleAt(0);
   let stumbleT = -1;
   let walkedTotal = 0;
@@ -3470,10 +3475,10 @@ export async function boot(canvas, hud) {
     
     
     
-    if (coopDownT > 0) {  } else if (fight.dead) hud.msg('IT IS DOWN');
+    if (coopDownT > 0) {  } else if (fight.dead) hud.msg(BOSS_DOWN);
     else if (fight.boulder === 'rewinding') hud.msg('THE BOULDER IS SPENT');
     else if (blown) hud.msg('IT IS BLOWN');
-    else if (actCardT <= 0) hud.msg(liftSign(bossHoldsLift(), liftMetres()).says ? 'THE LIFT IS LOCKED  -  THE HORSE IS STILL UP' : '');
+    else if (actCardT <= 0) hud.msg(liftCar?.kind !== 'arrival' && liftSign(bossHoldsLift(), liftMetres()).says ? 'THE LIFT IS LOCKED  -  THE HORSE IS STILL UP' : '');
     if (fight.event === 'blown') porkVoice(b, 'die', dist);
     else if (fight.event === 'recovered') porkVoice(b, 'alert', dist);
     
@@ -3538,7 +3543,7 @@ export async function boot(canvas, hud) {
       
       
       
-      hud.msg('IT IS DOWN  -  THE WAY UP IS OPEN'); actCardT = 4.5;
+      hud.msg(BOSS_DOWN); actCardT = 4.5;
       tally.down += 1;
       
       
@@ -8552,9 +8557,7 @@ export async function boot(canvas, hud) {
         
         
         
-        const el = document.getElementById('deckCard');
-        if (el) el.textContent = `DECK ${level}`;
-        deckCardT = 3.4;
+        deckSign();
         sinceArrive = -1;
       }
       else if (ride.event === 'depart' && goesHome(level, fight)) {
@@ -9040,6 +9043,7 @@ export async function boot(canvas, hud) {
   
   return {
     beginIntro,
+    deckSign,
     
     
     progress: () => loadProgress(),
@@ -9117,8 +9121,7 @@ export async function boot(canvas, hud) {
       hide = createHide(); hideLocker = null; hideFrom = null; hidden = false; inSafe = false; safeResupplied = false;
       document.body.classList.remove('dead', 'floored');
       hud.msg(''); this.resumeAt(level); player.yaw = 0;
-      const card = document.getElementById('deckCard'); if (card) card.textContent = `DECK ${level}`;
-      deckCardT = 3.4;
+      deckSign();
       document.getElementById('over').style.display = 'none';
       feh_track('run_retry', { deck: level });
       return true;
@@ -9526,11 +9529,12 @@ async function start() {
           
           
           if (api.markIntroSeen) api.markIntroSeen();
-          api.beginIntro(() => { startStationAudio(); });
+          api.beginIntro(() => { if (api.deckSign) api.deckSign(); startStationAudio(); });
           return;
         }
         if (resumeSave && api.loadSave) api.loadSave(resumeSave);
         else if (resumeDeck && api.resumeAt) api.resumeAt(resumeDeck);
+        if (api.deckSign) api.deckSign();
         startStationAudio();
       };
       

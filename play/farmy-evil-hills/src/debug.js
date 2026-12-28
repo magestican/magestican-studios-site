@@ -1265,7 +1265,8 @@ export function createDebug(ctx) {
     },
     get deckCard() {
       const el = document.getElementById('deckCard');
-      return { text: el ? el.textContent : '', opacity: el ? +(el.style.opacity || 0) : 0 };
+      const name = document.getElementById('deckName');
+      return { text: name ? name.textContent : '', opacity: el ? +(el.style.opacity || 0) : 0 };
     },
     get danger() {
       return {
