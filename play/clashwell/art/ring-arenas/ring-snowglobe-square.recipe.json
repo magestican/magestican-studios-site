@@ -1,0 +1,15 @@
+{
+ "kind": "blockout_render",
+ "blockout": "snowglobe-square.json",
+ "blockout_sha256": "1f1f8fc38321c57cd326b173a1ce46e53c28fbe03beec5806dc64a082d30b098",
+ "size": [
+  1824,
+  1248
+ ],
+ "samples": 64,
+ "quality": 86,
+ "engine": "blender cycles cpu",
+ "script": "blender-guide.py",
+ "script_sha256": "baaccd9bbafb9235e652dc866144ec72a7b6be073d28744630894c6821546de4",
+ "sha256_render": "d4db726ff30d7d7d113c40d33de4019d13ce0f5b8b6c2f4d5b3b9a218dccf1bc"
+}

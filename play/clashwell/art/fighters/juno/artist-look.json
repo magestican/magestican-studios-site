@@ -1,0 +1,61 @@
+{
+ "look": 1,
+ "request": "2026-12-28-clashwell-ring-juno",
+ "how": [
+  "Open every file in `views` (whole first, then the crops). See-through pictures lie on a grey checker.",
+  "crops_opened: true, once every view of the entry was opened.",
+  "defects: every fault a person would point at, as {what, where, ship_anyway_because}; [] only when there is none.",
+  "shape / medium / light: one sentence each on the whole form, the medium it reads as, and the light.",
+  "poorer_than_baseline: true or false when the entry has a baseline; true cannot ship.",
+  "ship: true or false. With ship true every listed defect needs its own ship_anyway_because.",
+  "With ship false every defect needs `cause` (what in the prompt, settings, control, refs or tool made it) and `change` (the one thing the next draft does differently): {what, where, cause, change}. The next brief must carry them.",
+  "An entry with `refused: true` is a picture the local judge refused; `asks` is what its brief wanted. Answer before you read why: a no is ship: false and nothing else; a yes needs the whole form and text_seen: false, then `judge_said` appears and each problem in it needs its own ship_anyway_because. At most one yes per asset.",
+  "Then run the same `artist look` again: it checks the form and seals the verdicts into the stamp."
+ ],
+ "entries": [
+  {
+   "entry": "juno",
+   "asset": "juno",
+   "kind": "figure_sheet",
+   "files": {
+    "juno.webp": "acd47d0a236494c04fa312c14c27af8cc1179cc0f81827823f1b89c60adb3c02"
+   },
+   "baseline": null,
+   "verdict": {
+    "crops_opened": true,
+    "shape": "Eighteen whole poses of one stocky toy boxer: big head, short body, big gloves, wide stance; guard, blows, special, fall and sit are told apart by their outline.",
+    "medium": "A glossy 3D toy figure, rendered, with one even dark ink line round it.",
+    "light": "A soft white key from the front left, small bright spots on gloves, hair and boots, a cool edge on the right.",
+    "defects": [
+     {
+      "what": "where a leg stretches back or bends, the boot stands up straight with its flat rim beside the trouser leg, as if the foot were set down next to the leg",
+      "where": "the back foot in the jab, cross, push and hit poses",
+      "ship_anyway_because": "a figure is 158 px tall on a phone and the pose lasts a third of a second; the outline still reads as a boot on a leg, and the sheets the owner saw have the same foot"
+     },
+     {
+      "what": "small white chips of the boot rim show through the dark trousers",
+      "where": "at the knees in guard, block, ready and hit poses",
+      "ship_anyway_because": "a few pixels at the size shown, and they read as the boot's top"
+     },
+     {
+      "what": "the edge of the white hair at the temple is a little toothed",
+      "where": "beside the ear in every pose",
+      "ship_anyway_because": "seen only at full size, under one pixel on a phone"
+     }
+    ],
+    "poorer_than_baseline": null,
+    "ship": true
+   },
+   "views": [
+    "E:\\magestican-artist\\looks\\juno-99d43901\\juno\\juno-webp-whole.png",
+    "E:\\magestican-artist\\looks\\juno-99d43901\\juno\\juno-webp-crop1-x0-y0.png",
+    "E:\\magestican-artist\\looks\\juno-99d43901\\juno\\juno-webp-crop2-x914-y0.png",
+    "E:\\magestican-artist\\looks\\juno-99d43901\\juno\\juno-webp-crop3-x0-y752.png",
+    "E:\\magestican-artist\\looks\\juno-99d43901\\juno\\juno-webp-crop4-x914-y752.png",
+    "E:\\magestican-artist\\looks\\juno-99d43901\\juno\\juno-webp-crop5-x0-y1553.png",
+    "E:\\magestican-artist\\looks\\juno-99d43901\\juno\\juno-webp-crop6-x914-y1553.png"
+   ],
+   "smaller": []
+  }
+ ]
+}

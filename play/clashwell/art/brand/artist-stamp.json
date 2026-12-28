@@ -1,0 +1,516 @@
+{
+ "stamp": 1,
+ "request": "2026-12-27-clashwell-fight-poster-logo",
+ "assets": [
+  {
+   "name": "fight-logo",
+   "kind": {
+    "id": "title_logo",
+    "sha256": "ace9c1e92cdc0e6718dad170332a9666cb795271bd17b2bfbdb55c393c2ab00c"
+   },
+   "style": {
+    "id": "versus-puzzle",
+    "sha256": "03904bc6f732eb1e7c82af151ab4fa0b29bbb676debbf220235c30c57db0d135"
+   },
+   "stream": {
+    "stream": "code",
+    "models": []
+   }
+  },
+  {
+   "name": "ui-kit",
+   "kind": {
+    "id": "ui_skin",
+    "sha256": "510502d707925beca0df0fc74ad87ad7deba997e3b5f5686cf764779b0a01e71"
+   },
+   "style": {
+    "id": "versus-puzzle",
+    "sha256": "03904bc6f732eb1e7c82af151ab4fa0b29bbb676debbf220235c30c57db0d135"
+   },
+   "stream": {
+    "stream": "code",
+    "models": []
+   }
+  }
+ ],
+ "engine": {
+  "artist_commit": "f1be46d388ca69483164577f934b412d24344769",
+  "engine": "artist-engine 0.2.0-phaseB"
+ },
+ "gates": {
+  "AT": [
+   "AT-01",
+   "AT-02",
+   "AT-03",
+   "AT-04",
+   "AT-05",
+   "AT-06"
+  ],
+  "CD": [
+   "CD-00",
+   "CD-01",
+   "CD-02",
+   "CD-03",
+   "CD-04",
+   "CD-05",
+   "CD-07",
+   "CD-08",
+   "CD-09",
+   "CD-10"
+  ],
+  "RQ": [
+   "RQ-01",
+   "RQ-02",
+   "RQ-03",
+   "RQ-04",
+   "RQ-05",
+   "RQ-06",
+   "RQ-07",
+   "RQ-08",
+   "RQ-09",
+   "RQ-10",
+   "RQ-11",
+   "RQ-12"
+  ],
+  "SG": [
+   "SG-00",
+   "SG-01",
+   "SG-02",
+   "SG-03",
+   "SG-04",
+   "SG-05",
+   "SG-06",
+   "SG-07",
+   "SG-08",
+   "SG-09",
+   "SG-10",
+   "SG-11",
+   "SG-12",
+   "SG-13",
+   "SG-14",
+   "SG-15"
+  ]
+ },
+ "files": {
+  "contact-sheet.png": "0f3d5ed3e051ca452525309b3522ad9426d8b2ff797ef49cf3dd739dbdb2f832",
+  "fight-logo-hero.png": "907dbbf4cb1f1398d61dd0aba8ef50ea44d398eaf4aa59f6c0a93784f94192ac",
+  "fight-logo-icon.png": "4d533d8205a5bdebde1d46ce8beb3b05bca3b976f428a1932119f9c60b83314d",
+  "fight-logo-key-art-bare.png": "e24b74829c07c90ffcac598aaecf64560aad328d0fb0f562c09c6dc19860d913",
+  "fight-logo-key-art-wide-bare.png": "4eaf6bd9e9bb2d09fe51e482ec1d47cc45cfe371e4be536e39d6c417944f43ae",
+  "fight-logo-key-art.mask.png": "a784c501743e32f5a7ea3ff7079323e6f6202352b3be7335e5d6012d4c96de18",
+  "fight-logo-key-art.png": "74b7841ae2116add9c464a2a99d5a6d2189ba9a0065f097a09262befdbc0d752",
+  "fight-logo-preview.png": "19819a2f3d8eb207cba0d9901e97882a0445cf4186cc2becd84bf41757503e90",
+  "fight-logo-wide-key-art.mask.png": "33d9bc2ee7f2a3eae1b2d73eee01c28254a7b08c5be379d8752523d7410aad15",
+  "fight-logo-wide-key-art.png": "2e83baf19623305038a5f469e076c7dbf40d00d132035932391ba2bcb02c8d0e",
+  "fight-logo.png": "6cba1dcd4b6085f322fc172dce1384607567cda273299ff76d2a18e8e5f2f6ea",
+  "kit/preview.mask.png": "19fe6b2ff9c94dec03d3e31b2fbab1392c80f92047328f78e21d709e1e01c6fb",
+  "kit/preview.png": "c8c0535caed40b4b19c63dca4b9b035f09e1a0e8e9e9b06193c55e2acf15e8d6",
+  "kit/svg/fight_night/button_primary-default.svg": "e8cf3672d3ee3e73252c913ec75ae3f42594ae9460e7a9b811397060138aa6ed",
+  "kit/svg/fight_night/button_primary-disabled.svg": "c1e757ffb300981e5fe29439769e229042bdc15735631db308198bf82945a9dc",
+  "kit/svg/fight_night/button_primary-hover.svg": "3c976a8a13ccbc3b310e53bc92e0505343093a154a8dabe69cb0a633c07f554f",
+  "kit/svg/fight_night/button_primary-pressed.svg": "c8d272cd7c502b3e2dd995d3faf37c736a370da5e056abbb98b5ef927b126ae0",
+  "kit/svg/fight_night/button_round-default.svg": "f09a6c3f3a9a2249738a9f2a83eff7b18689ea80520ad4d122cd15dee9d62bb2",
+  "kit/svg/fight_night/button_round-disabled.svg": "cc276aa5b0505cfa239a0253a0c048ce90e76c58753985dd605e697da97d3782",
+  "kit/svg/fight_night/button_round-hover.svg": "62d69f4d24c8fb79265dbbd93d23c9f8dbe973feae75f4b2c84c13dc62fa8b6e",
+  "kit/svg/fight_night/button_round-pressed.svg": "a348c477078d4a37d746657f709ddb61a1d80571f8ac4fa3e41cd60d014c5a46",
+  "kit/svg/fight_night/button_secondary-default.svg": "4258322be514fded744f17182b13f6cc748ca4ae923b3f208bc9b9b166120884",
+  "kit/svg/fight_night/button_secondary-disabled.svg": "3b3d9bfe4b80e80f1a52d1f3f39daa1c2c26153acb2f5ed98f65098077d10ab8",
+  "kit/svg/fight_night/button_secondary-hover.svg": "b6d698e3a33811d03c5dc002a0b7772a34a8e511c63af7372d63a37519934458",
+  "kit/svg/fight_night/button_secondary-pressed.svg": "765aebd301d84f5132302f2ea9b9c6fcd3d1fd870e74141371523317e5f81402",
+  "kit/svg/fight_night/chip-default.svg": "c4bcba743566fd598dcb2269a565123898df9f74d99639a92ea62da1557124cb",
+  "kit/svg/fight_night/chip-disabled.svg": "8f37819efae84581fd0dec7a9c892ad7aeea95263e5da83bbb6dd38ea5748657",
+  "kit/svg/fight_night/chip-hover.svg": "fe0377da2091104719ef2cc0be47af0c50ab4e3e6551e6ed4f1785ec657e4e2c",
+  "kit/svg/fight_night/chip-pressed.svg": "80085335a990fdf1f53dc623a1927deda095fbd765c7d45aefe1b95a1a4395ca",
+  "kit/svg/fight_night/chip-selected.svg": "6ba437f154bb4d6df577fcfe6b4a708439a51af7c960f791b6ee02773d3aef76",
+  "kit/svg/fight_night/panel-default.svg": "93d5e92cd20bd0f84dd17ab59ed481e4891ffd7b5ebed8abcde683dfd513aa4f",
+  "kit/svg/fight_night/readout-default.svg": "94a51d8abe033de856abbb88385be96d12065b3a327f0111354a3e586b62dced",
+  "versus.png": "2f5ac6f903176a8a7d64aeacc35bc4ac8a1baf92d976e75db1b1bf885ef26ae3"
+ },
+ "baseline": {
+  "ui-kit": "9cf835029f679fc52fba904f7bbbac44d45445ea6d8b9bec645b7fd059ad4c41"
+ },
+ "look": {
+  "needs": {
+   "fight-logo.png": {
+    "entry": "fight-logo",
+    "asset": "fight-logo",
+    "kind": "title_logo"
+   },
+   "fight-logo-preview.png": {
+    "entry": "fight-logo",
+    "asset": "fight-logo",
+    "kind": "title_logo"
+   },
+   "fight-logo-icon.png": {
+    "entry": "fight-logo",
+    "asset": "fight-logo",
+    "kind": "title_logo"
+   },
+   "fight-logo-hero.png": {
+    "entry": "fight-logo",
+    "asset": "fight-logo",
+    "kind": "title_logo"
+   },
+   "fight-logo-key-art.png": {
+    "entry": "fight-logo",
+    "asset": "fight-logo",
+    "kind": "title_logo"
+   },
+   "fight-logo-key-art-bare.png": {
+    "entry": "fight-logo",
+    "asset": "fight-logo",
+    "kind": "title_logo"
+   },
+   "fight-logo-wide-key-art.png": {
+    "entry": "fight-logo",
+    "asset": "fight-logo",
+    "kind": "title_logo"
+   },
+   "fight-logo-key-art-wide-bare.png": {
+    "entry": "fight-logo",
+    "asset": "fight-logo",
+    "kind": "title_logo"
+   },
+   "kit/preview.png": {
+    "entry": "ui-kit",
+    "asset": "ui-kit",
+    "kind": "ui_skin"
+   }
+  },
+  "baselines": {
+   "ui-kit": {
+    "path": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\docs\\brand\\parts\\kit-candy-cloud.png",
+    "sha256": "9cf835029f679fc52fba904f7bbbac44d45445ea6d8b9bec645b7fd059ad4c41"
+   }
+  },
+  "asked": {
+   "fight-logo": {
+    "kind": "title_logo",
+    "mode": "",
+    "prompt": "",
+    "negative": "",
+    "size": null,
+    "seed": null,
+    "settings": "6f248b2e0a100543",
+    "project": "clashwell",
+    "style": "versus-puzzle",
+    "brief": "2026-12-27-fight-poster-logo"
+   },
+   "ui-kit": {
+    "kind": "ui_skin",
+    "mode": "",
+    "prompt": "",
+    "negative": "",
+    "size": null,
+    "seed": null,
+    "settings": "a5103b81a77a516d",
+    "project": "clashwell",
+    "style": "versus-puzzle",
+    "brief": "2026-12-27-fight-poster-logo"
+   }
+  },
+  "verdicts": {
+   "fight-logo-hero.png": {
+    "sha256": "907dbbf4cb1f1398d61dd0aba8ef50ea44d398eaf4aa59f6c0a93784f94192ac",
+    "entry": "fight-logo",
+    "ship": true,
+    "shape": "Two fat words on one plate, CLASH and WELL, with Rosie's head and gloves between them; both posters show her and Marlo whole, facing each other in guard, and the icon is her face and gloves.",
+    "medium": "Drawn vector lettering with a flat two-tone face around a glossy 3D figure, on the game's own 3D fair.",
+    "light": "Lamps of the night fair behind, a soft white key light on the figures with bright spots on hair, gloves and boots.",
+    "defects": [
+     {
+      "what": "the logo is small on the portrait poster and leaves much empty wheel under it",
+      "where": "fight-logo-key-art.png, top",
+      "ship_anyway_because": "both words read at 180 px wide and nothing is hidden; the page itself shows the logo large by its own file"
+     },
+     {
+      "what": "the logo covers the bell and the roof of the strength tower",
+      "where": "fight-logo-wide-key-art.png, middle top; the roof's ball on the portrait one",
+      "ship_anyway_because": "the tower still reads as the fair's tower, and the bell is not needed on a share picture"
+     },
+     {
+      "what": "small red chips of the letters' side show in the gaps of S, H and E",
+      "where": "fight-logo.png, inside the letters",
+      "ship_anyway_because": "they are the true deep side seen through the gaps, and at the title's size they read as depth"
+     },
+     {
+      "what": "Rosie's lower arm ends in a flat cut at the plate's bottom edge",
+      "where": "fight-logo.png, under the gloves",
+      "ship_anyway_because": "she is cut at the belt on purpose, the ink plate closes the cut, and it does not show at the title's size"
+     },
+     {
+      "what": "the hair's edge at her left temple is a little toothed",
+      "where": "fight-logo-hero.png and the icon, by the ear",
+      "ship_anyway_because": "seen only at 500 px; the icon is shown at 60 to 180 px"
+     }
+    ]
+   },
+   "fight-logo-icon.png": {
+    "sha256": "4d533d8205a5bdebde1d46ce8beb3b05bca3b976f428a1932119f9c60b83314d",
+    "entry": "fight-logo",
+    "ship": true,
+    "shape": "Two fat words on one plate, CLASH and WELL, with Rosie's head and gloves between them; both posters show her and Marlo whole, facing each other in guard, and the icon is her face and gloves.",
+    "medium": "Drawn vector lettering with a flat two-tone face around a glossy 3D figure, on the game's own 3D fair.",
+    "light": "Lamps of the night fair behind, a soft white key light on the figures with bright spots on hair, gloves and boots.",
+    "defects": [
+     {
+      "what": "the logo is small on the portrait poster and leaves much empty wheel under it",
+      "where": "fight-logo-key-art.png, top",
+      "ship_anyway_because": "both words read at 180 px wide and nothing is hidden; the page itself shows the logo large by its own file"
+     },
+     {
+      "what": "the logo covers the bell and the roof of the strength tower",
+      "where": "fight-logo-wide-key-art.png, middle top; the roof's ball on the portrait one",
+      "ship_anyway_because": "the tower still reads as the fair's tower, and the bell is not needed on a share picture"
+     },
+     {
+      "what": "small red chips of the letters' side show in the gaps of S, H and E",
+      "where": "fight-logo.png, inside the letters",
+      "ship_anyway_because": "they are the true deep side seen through the gaps, and at the title's size they read as depth"
+     },
+     {
+      "what": "Rosie's lower arm ends in a flat cut at the plate's bottom edge",
+      "where": "fight-logo.png, under the gloves",
+      "ship_anyway_because": "she is cut at the belt on purpose, the ink plate closes the cut, and it does not show at the title's size"
+     },
+     {
+      "what": "the hair's edge at her left temple is a little toothed",
+      "where": "fight-logo-hero.png and the icon, by the ear",
+      "ship_anyway_because": "seen only at 500 px; the icon is shown at 60 to 180 px"
+     }
+    ]
+   },
+   "fight-logo-key-art-bare.png": {
+    "sha256": "e24b74829c07c90ffcac598aaecf64560aad328d0fb0f562c09c6dc19860d913",
+    "entry": "fight-logo",
+    "ship": true,
+    "shape": "Two fat words on one plate, CLASH and WELL, with Rosie's head and gloves between them; both posters show her and Marlo whole, facing each other in guard, and the icon is her face and gloves.",
+    "medium": "Drawn vector lettering with a flat two-tone face around a glossy 3D figure, on the game's own 3D fair.",
+    "light": "Lamps of the night fair behind, a soft white key light on the figures with bright spots on hair, gloves and boots.",
+    "defects": [
+     {
+      "what": "the logo is small on the portrait poster and leaves much empty wheel under it",
+      "where": "fight-logo-key-art.png, top",
+      "ship_anyway_because": "both words read at 180 px wide and nothing is hidden; the page itself shows the logo large by its own file"
+     },
+     {
+      "what": "the logo covers the bell and the roof of the strength tower",
+      "where": "fight-logo-wide-key-art.png, middle top; the roof's ball on the portrait one",
+      "ship_anyway_because": "the tower still reads as the fair's tower, and the bell is not needed on a share picture"
+     },
+     {
+      "what": "small red chips of the letters' side show in the gaps of S, H and E",
+      "where": "fight-logo.png, inside the letters",
+      "ship_anyway_because": "they are the true deep side seen through the gaps, and at the title's size they read as depth"
+     },
+     {
+      "what": "Rosie's lower arm ends in a flat cut at the plate's bottom edge",
+      "where": "fight-logo.png, under the gloves",
+      "ship_anyway_because": "she is cut at the belt on purpose, the ink plate closes the cut, and it does not show at the title's size"
+     },
+     {
+      "what": "the hair's edge at her left temple is a little toothed",
+      "where": "fight-logo-hero.png and the icon, by the ear",
+      "ship_anyway_because": "seen only at 500 px; the icon is shown at 60 to 180 px"
+     }
+    ]
+   },
+   "fight-logo-key-art-wide-bare.png": {
+    "sha256": "4eaf6bd9e9bb2d09fe51e482ec1d47cc45cfe371e4be536e39d6c417944f43ae",
+    "entry": "fight-logo",
+    "ship": true,
+    "shape": "Two fat words on one plate, CLASH and WELL, with Rosie's head and gloves between them; both posters show her and Marlo whole, facing each other in guard, and the icon is her face and gloves.",
+    "medium": "Drawn vector lettering with a flat two-tone face around a glossy 3D figure, on the game's own 3D fair.",
+    "light": "Lamps of the night fair behind, a soft white key light on the figures with bright spots on hair, gloves and boots.",
+    "defects": [
+     {
+      "what": "the logo is small on the portrait poster and leaves much empty wheel under it",
+      "where": "fight-logo-key-art.png, top",
+      "ship_anyway_because": "both words read at 180 px wide and nothing is hidden; the page itself shows the logo large by its own file"
+     },
+     {
+      "what": "the logo covers the bell and the roof of the strength tower",
+      "where": "fight-logo-wide-key-art.png, middle top; the roof's ball on the portrait one",
+      "ship_anyway_because": "the tower still reads as the fair's tower, and the bell is not needed on a share picture"
+     },
+     {
+      "what": "small red chips of the letters' side show in the gaps of S, H and E",
+      "where": "fight-logo.png, inside the letters",
+      "ship_anyway_because": "they are the true deep side seen through the gaps, and at the title's size they read as depth"
+     },
+     {
+      "what": "Rosie's lower arm ends in a flat cut at the plate's bottom edge",
+      "where": "fight-logo.png, under the gloves",
+      "ship_anyway_because": "she is cut at the belt on purpose, the ink plate closes the cut, and it does not show at the title's size"
+     },
+     {
+      "what": "the hair's edge at her left temple is a little toothed",
+      "where": "fight-logo-hero.png and the icon, by the ear",
+      "ship_anyway_because": "seen only at 500 px; the icon is shown at 60 to 180 px"
+     }
+    ]
+   },
+   "fight-logo-key-art.png": {
+    "sha256": "74b7841ae2116add9c464a2a99d5a6d2189ba9a0065f097a09262befdbc0d752",
+    "entry": "fight-logo",
+    "ship": true,
+    "shape": "Two fat words on one plate, CLASH and WELL, with Rosie's head and gloves between them; both posters show her and Marlo whole, facing each other in guard, and the icon is her face and gloves.",
+    "medium": "Drawn vector lettering with a flat two-tone face around a glossy 3D figure, on the game's own 3D fair.",
+    "light": "Lamps of the night fair behind, a soft white key light on the figures with bright spots on hair, gloves and boots.",
+    "defects": [
+     {
+      "what": "the logo is small on the portrait poster and leaves much empty wheel under it",
+      "where": "fight-logo-key-art.png, top",
+      "ship_anyway_because": "both words read at 180 px wide and nothing is hidden; the page itself shows the logo large by its own file"
+     },
+     {
+      "what": "the logo covers the bell and the roof of the strength tower",
+      "where": "fight-logo-wide-key-art.png, middle top; the roof's ball on the portrait one",
+      "ship_anyway_because": "the tower still reads as the fair's tower, and the bell is not needed on a share picture"
+     },
+     {
+      "what": "small red chips of the letters' side show in the gaps of S, H and E",
+      "where": "fight-logo.png, inside the letters",
+      "ship_anyway_because": "they are the true deep side seen through the gaps, and at the title's size they read as depth"
+     },
+     {
+      "what": "Rosie's lower arm ends in a flat cut at the plate's bottom edge",
+      "where": "fight-logo.png, under the gloves",
+      "ship_anyway_because": "she is cut at the belt on purpose, the ink plate closes the cut, and it does not show at the title's size"
+     },
+     {
+      "what": "the hair's edge at her left temple is a little toothed",
+      "where": "fight-logo-hero.png and the icon, by the ear",
+      "ship_anyway_because": "seen only at 500 px; the icon is shown at 60 to 180 px"
+     }
+    ]
+   },
+   "fight-logo-preview.png": {
+    "sha256": "19819a2f3d8eb207cba0d9901e97882a0445cf4186cc2becd84bf41757503e90",
+    "entry": "fight-logo",
+    "ship": true,
+    "shape": "Two fat words on one plate, CLASH and WELL, with Rosie's head and gloves between them; both posters show her and Marlo whole, facing each other in guard, and the icon is her face and gloves.",
+    "medium": "Drawn vector lettering with a flat two-tone face around a glossy 3D figure, on the game's own 3D fair.",
+    "light": "Lamps of the night fair behind, a soft white key light on the figures with bright spots on hair, gloves and boots.",
+    "defects": [
+     {
+      "what": "the logo is small on the portrait poster and leaves much empty wheel under it",
+      "where": "fight-logo-key-art.png, top",
+      "ship_anyway_because": "both words read at 180 px wide and nothing is hidden; the page itself shows the logo large by its own file"
+     },
+     {
+      "what": "the logo covers the bell and the roof of the strength tower",
+      "where": "fight-logo-wide-key-art.png, middle top; the roof's ball on the portrait one",
+      "ship_anyway_because": "the tower still reads as the fair's tower, and the bell is not needed on a share picture"
+     },
+     {
+      "what": "small red chips of the letters' side show in the gaps of S, H and E",
+      "where": "fight-logo.png, inside the letters",
+      "ship_anyway_because": "they are the true deep side seen through the gaps, and at the title's size they read as depth"
+     },
+     {
+      "what": "Rosie's lower arm ends in a flat cut at the plate's bottom edge",
+      "where": "fight-logo.png, under the gloves",
+      "ship_anyway_because": "she is cut at the belt on purpose, the ink plate closes the cut, and it does not show at the title's size"
+     },
+     {
+      "what": "the hair's edge at her left temple is a little toothed",
+      "where": "fight-logo-hero.png and the icon, by the ear",
+      "ship_anyway_because": "seen only at 500 px; the icon is shown at 60 to 180 px"
+     }
+    ]
+   },
+   "fight-logo-wide-key-art.png": {
+    "sha256": "2e83baf19623305038a5f469e076c7dbf40d00d132035932391ba2bcb02c8d0e",
+    "entry": "fight-logo",
+    "ship": true,
+    "shape": "Two fat words on one plate, CLASH and WELL, with Rosie's head and gloves between them; both posters show her and Marlo whole, facing each other in guard, and the icon is her face and gloves.",
+    "medium": "Drawn vector lettering with a flat two-tone face around a glossy 3D figure, on the game's own 3D fair.",
+    "light": "Lamps of the night fair behind, a soft white key light on the figures with bright spots on hair, gloves and boots.",
+    "defects": [
+     {
+      "what": "the logo is small on the portrait poster and leaves much empty wheel under it",
+      "where": "fight-logo-key-art.png, top",
+      "ship_anyway_because": "both words read at 180 px wide and nothing is hidden; the page itself shows the logo large by its own file"
+     },
+     {
+      "what": "the logo covers the bell and the roof of the strength tower",
+      "where": "fight-logo-wide-key-art.png, middle top; the roof's ball on the portrait one",
+      "ship_anyway_because": "the tower still reads as the fair's tower, and the bell is not needed on a share picture"
+     },
+     {
+      "what": "small red chips of the letters' side show in the gaps of S, H and E",
+      "where": "fight-logo.png, inside the letters",
+      "ship_anyway_because": "they are the true deep side seen through the gaps, and at the title's size they read as depth"
+     },
+     {
+      "what": "Rosie's lower arm ends in a flat cut at the plate's bottom edge",
+      "where": "fight-logo.png, under the gloves",
+      "ship_anyway_because": "she is cut at the belt on purpose, the ink plate closes the cut, and it does not show at the title's size"
+     },
+     {
+      "what": "the hair's edge at her left temple is a little toothed",
+      "where": "fight-logo-hero.png and the icon, by the ear",
+      "ship_anyway_because": "seen only at 500 px; the icon is shown at 60 to 180 px"
+     }
+    ]
+   },
+   "fight-logo.png": {
+    "sha256": "6cba1dcd4b6085f322fc172dce1384607567cda273299ff76d2a18e8e5f2f6ea",
+    "entry": "fight-logo",
+    "ship": true,
+    "shape": "Two fat words on one plate, CLASH and WELL, with Rosie's head and gloves between them; both posters show her and Marlo whole, facing each other in guard, and the icon is her face and gloves.",
+    "medium": "Drawn vector lettering with a flat two-tone face around a glossy 3D figure, on the game's own 3D fair.",
+    "light": "Lamps of the night fair behind, a soft white key light on the figures with bright spots on hair, gloves and boots.",
+    "defects": [
+     {
+      "what": "the logo is small on the portrait poster and leaves much empty wheel under it",
+      "where": "fight-logo-key-art.png, top",
+      "ship_anyway_because": "both words read at 180 px wide and nothing is hidden; the page itself shows the logo large by its own file"
+     },
+     {
+      "what": "the logo covers the bell and the roof of the strength tower",
+      "where": "fight-logo-wide-key-art.png, middle top; the roof's ball on the portrait one",
+      "ship_anyway_because": "the tower still reads as the fair's tower, and the bell is not needed on a share picture"
+     },
+     {
+      "what": "small red chips of the letters' side show in the gaps of S, H and E",
+      "where": "fight-logo.png, inside the letters",
+      "ship_anyway_because": "they are the true deep side seen through the gaps, and at the title's size they read as depth"
+     },
+     {
+      "what": "Rosie's lower arm ends in a flat cut at the plate's bottom edge",
+      "where": "fight-logo.png, under the gloves",
+      "ship_anyway_because": "she is cut at the belt on purpose, the ink plate closes the cut, and it does not show at the title's size"
+     },
+     {
+      "what": "the hair's edge at her left temple is a little toothed",
+      "where": "fight-logo-hero.png and the icon, by the ear",
+      "ship_anyway_because": "seen only at 500 px; the icon is shown at 60 to 180 px"
+     }
+    ]
+   },
+   "kit/preview.png": {
+    "sha256": "c8c0535caed40b4b19c63dca4b9b035f09e1a0e8e9e9b06193c55e2acf15e8d6",
+    "entry": "ui-kit",
+    "ship": true,
+    "shape": "Pill buttons, round buttons, small tabs, a square panel with a red stud on each corner and a dark number plate, all one family with a gold rail inside an ink line.",
+    "medium": "Drawn vector plates with a glossy band on top, like a boxing ring's trim.",
+    "light": "One light from above: a pale gloss band on every button and a dark step below.",
+    "defects": [
+     {
+      "what": "the corner studs of the panel stand out past its frame",
+      "where": "the panel",
+      "ship_anyway_because": "it is the ring's corner pads, meant to overlap, and no text comes near them"
+     },
+     {
+      "what": "the focused button is hard to tell from the resting one",
+      "where": "second button of each row",
+      "ship_anyway_because": "this kit is on no screen of the game yet; when it goes on, the button in use gets the lemon focus line ring.css already draws round the pause button"
+     }
+    ],
+    "poorer_than_baseline": false
+   }
+  }
+ }
+}

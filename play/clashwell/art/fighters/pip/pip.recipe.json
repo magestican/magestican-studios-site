@@ -1,0 +1,38 @@
+{
+ "kind": "figure_sheet",
+ "figure": "pip",
+ "scenes": {
+  "pip-block.json": "6e521bd7e55ee01ec8d6432087b37830b70b955434fe98ca5fec288cc6f6d62e",
+  "pip-cross.json": "0dfcda6860b7b3a78b0c6d7dd1f397c0debb92c14d06cfd168e8605ced63b2dd",
+  "pip-dandelion.json": "d5fb0fcb18b6a246ac1c78fe87a13dfb40a30932fc54426e27611f657d3060a2",
+  "pip-duck.json": "244afd44b7c09b470b1dcb4109dc84451d3cd58a6a7d60e5f1944fdc93615d25",
+  "pip-guard.json": "0c28a7db561c34862aee34b9eac11fd7b72e3d7ba493441090ff193823aece31",
+  "pip-hitHigh.json": "565703b04f369797c197d90312cb22c45b0cb2845b72170ad2a6e4baf1565017",
+  "pip-hitLow.json": "4acc4a6428e799989b64bd2858be1fda33a28e95218e4e4ab28a9e82cb64790a",
+  "pip-jab.json": "f19294fd3a9dff59f1be90a09116f072240c662a60da76de5baee3275ff963dc",
+  "pip-kick.json": "cb2f0c92bd2b376896aa9240f6f4ffdf4b0b55530e024aca5a126b11f3044e9f",
+  "pip-launcher.json": "5def9d6f43bb90910e737d18302c5df5192f322ae1be5eec876542d9743098bf",
+  "pip-lose.json": "7db34f3e827cc1b1e89d372432dc62ce29a0ae93f35cafe8872f8d581f0ebd8c",
+  "pip-push.json": "eca1f2d60366efb8c25a4890778933e2efa501e59b5e9c579f574d4d6aec9002",
+  "pip-ready.json": "7470f3eb712506582c2334f962bde3ed34484e0b7b1b36d608881f54a571e1f5",
+  "pip-sit.json": "683c0daa79bc7bc9f15dd1159c7dc2bc180c9f0fb691a47f8a90429072fb16d6",
+  "pip-sweat.json": "535d7a5af5c8ce674147df0db6da31ca989ccd64f982847ed1482080965c4f8b",
+  "pip-thrown.json": "e3f09ba090b48d0baf28632f3d22af3134eefc449f75121d2061cc7ed9db8dbe",
+  "pip-win.json": "9f94184291ee624fd4240609b730b3416fb1fcdaa5ec3f472de1b04a64def234",
+  "pip-wobble.json": "f09a803c93e0e889ed29f9a194897513618065ea6018eabb2f10424373dcc539"
+ },
+ "px": 480,
+ "ink": "#1d1533",
+ "line": 0.0062,
+ "quality": 82,
+ "engine": "blender cycles cpu",
+ "script": "blender-guide.py",
+ "script_sha256": "baaccd9bbafb9235e652dc866144ec72a7b6be073d28744630894c6821546de4",
+ "pick": {
+  "dossier": "pip.md",
+  "sheet": "sheets/cast-2026-12-27.jpg",
+  "picked": "2026-12-27",
+  "picked_question": "\"Are Rosie and Marlo, as 3D figures, the look you want? The other three fighters are being made the same way.\"",
+  "picked_quote": "\"yes similar\""
+ }
+}

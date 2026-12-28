@@ -30,6 +30,8 @@ export function readProgress(raw) {
   for (const level of BEATABLE) if (data.beat?.[level] === true) p.beat[level] = true;
   
   if (ARENA_IDS.includes(data.arena)) p.arena = data.arena;
+  
+  if (typeof data.fighter === 'string' && /^[a-z]{2,12}$/.test(data.fighter)) p.fighter = data.fighter;
   return p;
 }
 

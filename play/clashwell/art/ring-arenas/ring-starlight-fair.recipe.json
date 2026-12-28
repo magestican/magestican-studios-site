@@ -1,0 +1,15 @@
+{
+ "kind": "blockout_render",
+ "blockout": "starlight-fair.json",
+ "blockout_sha256": "3dd1aad032fced63f527e638dee43daf2eba62eb96b55e7fc38f700c110d8040",
+ "size": [
+  1824,
+  1248
+ ],
+ "samples": 64,
+ "quality": 86,
+ "engine": "blender cycles cpu",
+ "script": "blender-guide.py",
+ "script_sha256": "baaccd9bbafb9235e652dc866144ec72a7b6be073d28744630894c6821546de4",
+ "sha256_render": "2578fd1e97da9819526a0d17fe80c6b8d9a9aef9bd2e038a7ecedaa47a65d276"
+}

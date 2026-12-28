@@ -1,0 +1,650 @@
+{
+ "kind": "ui_skin",
+ "version": 1,
+ "units": "CSS px at 1x (SVG viewBox units)",
+ "materials": [
+  "fight_night"
+ ],
+ "components": {
+  "button_primary": {
+   "size": [
+    120,
+    48
+   ],
+   "states": [
+    "default",
+    "hover",
+    "pressed",
+    "disabled"
+   ]
+  },
+  "button_secondary": {
+   "size": [
+    120,
+    48
+   ],
+   "states": [
+    "default",
+    "hover",
+    "pressed",
+    "disabled"
+   ]
+  },
+  "button_round": {
+   "size": [
+    48,
+    51
+   ],
+   "states": [
+    "default",
+    "hover",
+    "pressed",
+    "disabled"
+   ]
+  },
+  "chip": {
+   "size": [
+    76,
+    36
+   ],
+   "states": [
+    "default",
+    "hover",
+    "pressed",
+    "disabled",
+    "selected"
+   ]
+  },
+  "panel": {
+   "size": [
+    112,
+    112
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  "readout": {
+   "size": [
+    96,
+    44
+   ],
+   "states": [
+    "default"
+   ]
+  }
+ },
+ "css": "skins.css",
+ "skins": [
+  {
+   "id": "fight_night-button_primary-default",
+   "material": "fight_night",
+   "component": "button_primary",
+   "state": "default",
+   "file": "svg/fight_night/button_primary-default.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 22,
+    "right": 18,
+    "bottom": 24,
+    "left": 18
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    37,
+    47
+   ],
+   "radius": 16.5,
+   "label": "#FFFFFF",
+   "bytes": 603
+  },
+  {
+   "id": "fight_night-button_primary-hover",
+   "material": "fight_night",
+   "component": "button_primary",
+   "state": "hover",
+   "file": "svg/fight_night/button_primary-hover.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 22,
+    "right": 18,
+    "bottom": 24,
+    "left": 18
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    37,
+    47
+   ],
+   "radius": 16.5,
+   "label": "#FFFFFF",
+   "bytes": 719
+  },
+  {
+   "id": "fight_night-button_primary-pressed",
+   "material": "fight_night",
+   "component": "button_primary",
+   "state": "pressed",
+   "file": "svg/fight_night/button_primary-pressed.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 22,
+    "right": 18,
+    "bottom": 24,
+    "left": 18
+   },
+   "content_inset": {
+    "top": 13,
+    "right": 20,
+    "bottom": 13,
+    "left": 20
+   },
+   "min_size": [
+    37,
+    47
+   ],
+   "radius": 16.5,
+   "label": "#FFFFFF",
+   "bytes": 606
+  },
+  {
+   "id": "fight_night-button_primary-disabled",
+   "material": "fight_night",
+   "component": "button_primary",
+   "state": "disabled",
+   "file": "svg/fight_night/button_primary-disabled.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 22,
+    "right": 18,
+    "bottom": 24,
+    "left": 18
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    37,
+    47
+   ],
+   "radius": 16.5,
+   "label": "#FFFFFF",
+   "bytes": 625
+  },
+  {
+   "id": "fight_night-button_secondary-default",
+   "material": "fight_night",
+   "component": "button_secondary",
+   "state": "default",
+   "file": "svg/fight_night/button_secondary-default.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 22,
+    "right": 18,
+    "bottom": 24,
+    "left": 18
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    37,
+    47
+   ],
+   "radius": 16.5,
+   "label": "#FFFFFF",
+   "bytes": 603
+  },
+  {
+   "id": "fight_night-button_secondary-hover",
+   "material": "fight_night",
+   "component": "button_secondary",
+   "state": "hover",
+   "file": "svg/fight_night/button_secondary-hover.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 22,
+    "right": 18,
+    "bottom": 24,
+    "left": 18
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    37,
+    47
+   ],
+   "radius": 16.5,
+   "label": "#FFFFFF",
+   "bytes": 719
+  },
+  {
+   "id": "fight_night-button_secondary-pressed",
+   "material": "fight_night",
+   "component": "button_secondary",
+   "state": "pressed",
+   "file": "svg/fight_night/button_secondary-pressed.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 22,
+    "right": 18,
+    "bottom": 24,
+    "left": 18
+   },
+   "content_inset": {
+    "top": 13,
+    "right": 20,
+    "bottom": 13,
+    "left": 20
+   },
+   "min_size": [
+    37,
+    47
+   ],
+   "radius": 16.5,
+   "label": "#FFFFFF",
+   "bytes": 606
+  },
+  {
+   "id": "fight_night-button_secondary-disabled",
+   "material": "fight_night",
+   "component": "button_secondary",
+   "state": "disabled",
+   "file": "svg/fight_night/button_secondary-disabled.svg",
+   "size": [
+    120,
+    48
+   ],
+   "slice": {
+    "top": 22,
+    "right": 18,
+    "bottom": 24,
+    "left": 18
+   },
+   "content_inset": {
+    "top": 11,
+    "right": 20,
+    "bottom": 15,
+    "left": 20
+   },
+   "min_size": [
+    37,
+    47
+   ],
+   "radius": 16.5,
+   "label": "#FFFFFF",
+   "bytes": 625
+  },
+  {
+   "id": "fight_night-button_round-default",
+   "material": "fight_night",
+   "component": "button_round",
+   "state": "default",
+   "file": "svg/fight_night/button_round-default.svg",
+   "size": [
+    48,
+    51
+   ],
+   "slice": {
+    "top": 24,
+    "right": 24,
+    "bottom": 27,
+    "left": 24
+   },
+   "content_inset": {
+    "top": 0,
+    "right": 0,
+    "bottom": 4,
+    "left": 0
+   },
+   "min_size": [
+    48,
+    51
+   ],
+   "radius": 23.5,
+   "label": "#FFFFFF",
+   "bytes": 591
+  },
+  {
+   "id": "fight_night-button_round-hover",
+   "material": "fight_night",
+   "component": "button_round",
+   "state": "hover",
+   "file": "svg/fight_night/button_round-hover.svg",
+   "size": [
+    48,
+    51
+   ],
+   "slice": {
+    "top": 24,
+    "right": 24,
+    "bottom": 27,
+    "left": 24
+   },
+   "content_inset": {
+    "top": 0,
+    "right": 0,
+    "bottom": 4,
+    "left": 0
+   },
+   "min_size": [
+    48,
+    51
+   ],
+   "radius": 23.5,
+   "label": "#FFFFFF",
+   "bytes": 705
+  },
+  {
+   "id": "fight_night-button_round-pressed",
+   "material": "fight_night",
+   "component": "button_round",
+   "state": "pressed",
+   "file": "svg/fight_night/button_round-pressed.svg",
+   "size": [
+    48,
+    51
+   ],
+   "slice": {
+    "top": 24,
+    "right": 24,
+    "bottom": 27,
+    "left": 24
+   },
+   "content_inset": {
+    "top": 2,
+    "right": 0,
+    "bottom": 2,
+    "left": 0
+   },
+   "min_size": [
+    48,
+    51
+   ],
+   "radius": 23.5,
+   "label": "#FFFFFF",
+   "bytes": 594
+  },
+  {
+   "id": "fight_night-button_round-disabled",
+   "material": "fight_night",
+   "component": "button_round",
+   "state": "disabled",
+   "file": "svg/fight_night/button_round-disabled.svg",
+   "size": [
+    48,
+    51
+   ],
+   "slice": {
+    "top": 24,
+    "right": 24,
+    "bottom": 27,
+    "left": 24
+   },
+   "content_inset": {
+    "top": 0,
+    "right": 0,
+    "bottom": 4,
+    "left": 0
+   },
+   "min_size": [
+    48,
+    51
+   ],
+   "radius": 23.5,
+   "label": "#FFFFFF",
+   "bytes": 613
+  },
+  {
+   "id": "fight_night-chip-default",
+   "material": "fight_night",
+   "component": "chip",
+   "state": "default",
+   "file": "svg/fight_night/chip-default.svg",
+   "size": [
+    76,
+    36
+   ],
+   "slice": {
+    "top": 16,
+    "right": 13,
+    "bottom": 18,
+    "left": 13
+   },
+   "content_inset": {
+    "top": 7,
+    "right": 16,
+    "bottom": 11,
+    "left": 16
+   },
+   "min_size": [
+    27,
+    35
+   ],
+   "radius": 11.5,
+   "label": "#FFFFFF",
+   "bytes": 593
+  },
+  {
+   "id": "fight_night-chip-hover",
+   "material": "fight_night",
+   "component": "chip",
+   "state": "hover",
+   "file": "svg/fight_night/chip-hover.svg",
+   "size": [
+    76,
+    36
+   ],
+   "slice": {
+    "top": 16,
+    "right": 13,
+    "bottom": 18,
+    "left": 13
+   },
+   "content_inset": {
+    "top": 7,
+    "right": 16,
+    "bottom": 11,
+    "left": 16
+   },
+   "min_size": [
+    27,
+    35
+   ],
+   "radius": 11.5,
+   "label": "#FFFFFF",
+   "bytes": 708
+  },
+  {
+   "id": "fight_night-chip-pressed",
+   "material": "fight_night",
+   "component": "chip",
+   "state": "pressed",
+   "file": "svg/fight_night/chip-pressed.svg",
+   "size": [
+    76,
+    36
+   ],
+   "slice": {
+    "top": 16,
+    "right": 13,
+    "bottom": 18,
+    "left": 13
+   },
+   "content_inset": {
+    "top": 9,
+    "right": 16,
+    "bottom": 9,
+    "left": 16
+   },
+   "min_size": [
+    27,
+    35
+   ],
+   "radius": 11.5,
+   "label": "#FFFFFF",
+   "bytes": 596
+  },
+  {
+   "id": "fight_night-chip-disabled",
+   "material": "fight_night",
+   "component": "chip",
+   "state": "disabled",
+   "file": "svg/fight_night/chip-disabled.svg",
+   "size": [
+    76,
+    36
+   ],
+   "slice": {
+    "top": 16,
+    "right": 13,
+    "bottom": 18,
+    "left": 13
+   },
+   "content_inset": {
+    "top": 7,
+    "right": 16,
+    "bottom": 11,
+    "left": 16
+   },
+   "min_size": [
+    27,
+    35
+   ],
+   "radius": 11.5,
+   "label": "#FFFFFF",
+   "bytes": 615
+  },
+  {
+   "id": "fight_night-chip-selected",
+   "material": "fight_night",
+   "component": "chip",
+   "state": "selected",
+   "file": "svg/fight_night/chip-selected.svg",
+   "size": [
+    76,
+    36
+   ],
+   "slice": {
+    "top": 16,
+    "right": 13,
+    "bottom": 18,
+    "left": 13
+   },
+   "content_inset": {
+    "top": 7,
+    "right": 16,
+    "bottom": 11,
+    "left": 16
+   },
+   "min_size": [
+    27,
+    35
+   ],
+   "radius": 11.5,
+   "label": "#FFFFFF",
+   "bytes": 697
+  },
+  {
+   "id": "fight_night-panel-default",
+   "material": "fight_night",
+   "component": "panel",
+   "state": "default",
+   "file": "svg/fight_night/panel-default.svg",
+   "size": [
+    96,
+    100
+   ],
+   "slice": {
+    "top": 28,
+    "right": 28,
+    "bottom": 32,
+    "left": 28
+   },
+   "content_inset": {
+    "top": 26,
+    "right": 26,
+    "bottom": 30,
+    "left": 26
+   },
+   "min_size": [
+    57,
+    61
+   ],
+   "radius": 12,
+   "label": "#FFFFFF",
+   "bytes": 1549
+  },
+  {
+   "id": "fight_night-readout-default",
+   "material": "fight_night",
+   "component": "readout",
+   "state": "default",
+   "file": "svg/fight_night/readout-default.svg",
+   "size": [
+    96,
+    44
+   ],
+   "slice": {
+    "top": 17,
+    "right": 18,
+    "bottom": 18,
+    "left": 18
+   },
+   "content_inset": {
+    "top": 6,
+    "right": 16,
+    "bottom": 8,
+    "left": 16
+   },
+   "min_size": [
+    37,
+    36
+   ],
+   "radius": 14.0,
+   "label": "#FFE9A8",
+   "bytes": 362
+  }
+ ]
+}

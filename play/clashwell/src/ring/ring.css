@@ -1,0 +1,81 @@
+
+.ring .cw-pad { position: absolute; inset: 0; display: block; height: auto; padding: 0; pointer-events: none; }
+.ring .cw-pad button { position: absolute; pointer-events: auto; border-radius: 26px; flex-direction: column; gap: 2px; overflow: hidden; text-shadow: 0 2px 0 rgba(20, 8, 48, .28); background: radial-gradient(120% 60% at 50% 112%, rgba(255, 255, 255, .5), transparent 70%), linear-gradient(#a6ffdf, #41dba6 34%, #129a74 88%, #34c79a); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .42), 0 5px 0 var(--ink), 0 9px 18px rgba(6, 0, 30, .5); }
+
+.ring .cw-pad button::before { content: ''; position: absolute; left: 7%; right: 7%; top: 5px; height: 30%; border-radius: 20px; background: linear-gradient(rgba(255, 255, 255, .85), rgba(255, 255, 255, .08)); pointer-events: none; }
+.ring .cw-pad button + button { background: radial-gradient(120% 60% at 50% 112%, rgba(255, 220, 240, .55), transparent 70%), linear-gradient(#ffb0cf, #ff4f8b 34%, #c01858 88%, #ee4a86); }
+.ring .cw-pad button:active { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .42), 0 1px 0 var(--ink); }
+.ring .cw-matchbar { top: 74px; left: 0; right: 0 !important; justify-content: center; pointer-events: none; }
+.ring .cw-matchbar button { pointer-events: auto; }
+.ring #sound, .ring #quit { display: none; }
+.ring-pause { position: absolute; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.ring-pause::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: radial-gradient(circle at 50% 18%, #fff 0 22%, transparent 48%), linear-gradient(#fff, #d6cdf6 70%, #f4efff); border: 3px solid var(--ink); }
+.ring-pause::after { content: ''; position: absolute; left: 17px; top: 15px; width: 4px; height: 14px; border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); }
+.ring-pause:focus-visible::before { outline: 3px solid var(--lemon); outline-offset: 2px; }
+.ring-menu { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(16, 10, 34, .72); }
+.ring-card { display: flex; flex-direction: column; gap: 14px; width: min(300px, 100%); }
+
+.ring.cw-match canvas { flex: 1 1 0; height: 0; }
+
+
+
+
+.ring-on { --grape: #12062f; --grape-hi: #2c1470; --rim: #f2b63a; background: linear-gradient(var(--grape-hi), var(--grape) 70vh) var(--grape); }
+.ring-on::before { display: none; }
+.ring-on .cw-page.ring-page { position: relative; display: block; max-width: none; padding: 0; }
+.ring-poster { position: absolute; left: 0; top: 0; display: block; width: 100%; touch-action: manipulation; }
+#title .ring-poster { cursor: pointer; }
+.ring-below { position: relative; display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 560px; margin: 0 auto; padding: 18px 16px 20px; pointer-events: none; }
+.ring-below > * { pointer-events: auto; }
+
+.ring-page[data-kind='side'] .ring-below { width: 50%; margin-left: 50%; padding-top: 12px; }
+
+
+.ring-on .cw-head, .ring-on #select-h, .ring-on #room-h, .ring-on #end-title, .ring-on #end-score { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ring-on #arena-card, .ring-on #mega-rules { display: none; }
+
+.ring-on .cw-card { background: linear-gradient(rgba(60, 34, 138, .92), rgba(26, 12, 70, .94)); color: #fff; border: 2px solid var(--rim); box-shadow: 0 0 0 3px var(--ink), 0 6px 14px rgba(6, 0, 30, .5); }
+.ring-on .cw-dim, .ring-on .cw-status, .ring-on .cw-card ul, .ring-on .cw-goal-line { color: #e6dcff; }
+.ring-on #goal-card, .ring-on .cw-result, .ring-on #select .cw-card { padding: 0; gap: 10px; background: none; border: 0; box-shadow: none; }
+.ring-on #goal-card { gap: 2px; text-align: center; }
+.ring-on .cw-next { margin: 0; text-align: center; font-size: 20px; font-weight: 900; color: #ffe27a; text-shadow: 0 2px 0 var(--ink); }
+.ring-on .cw-goal-line { font-size: 16px; }
+
+.ring-on .cw-go, .ring-on #play-now { position: relative; border: 0; border-radius: 26px; color: #fff; text-shadow: 0 3px 0 #a3154c; background: radial-gradient(120% 60% at 50% 112%, rgba(255, 220, 240, .55), transparent 70%), linear-gradient(#ffb0cf, #ff4f8b 34%, #c01858 88%, #ee4a86); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .42), 0 0 0 3px var(--ink), 0 0 0 5px var(--rim), 0 10px 18px rgba(6, 0, 30, .55); }
+.ring-on .cw-go::before { content: ''; position: absolute; left: 4%; right: 4%; top: 5px; height: 30%; border-radius: 20px; background: linear-gradient(rgba(255, 255, 255, .8), rgba(255, 255, 255, .06)); pointer-events: none; }
+.ring-on .cw-go:active { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .42), 0 0 0 3px var(--ink), 0 0 0 5px var(--rim); }
+.ring-on #play-now { min-height: 96px; margin: 0 5px; }
+.ring-on .cw-btn, .ring-on .cw-card .cw-btn, .ring-on .cw-chips button, .ring-on .cw-fold summary { color: #fff; border: 2px solid var(--rim); background: linear-gradient(rgba(140, 104, 236, .95), rgba(74, 44, 164, .95) 48%, rgba(46, 22, 118, .95)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), 0 0 0 2px var(--ink); text-shadow: 0 2px 0 rgba(20, 8, 48, .5); }
+.ring-on .cw-fold summary { min-height: 46px; padding: 6px 20px; border-radius: 999px; }
+.ring-on .cw-fold-body { gap: 16px; padding-top: 16px; }
+.ring-on .cw-chips button[aria-pressed='true'] { color: var(--ink); text-shadow: none; background: linear-gradient(#fff3b0, #ffc928 45%, #e09a22); }
+.ring-on .cw-arenas button { color: #fff; background: rgba(18, 6, 47, .7); border: 2px solid var(--rim); box-shadow: 0 0 0 2px var(--ink); }
+.ring-on .cw-arenas img { aspect-ratio: 4 / 3; object-position: 50% 60%; }
+
+
+.ring-on .cw-fighters { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.ring-on .cw-fighters button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 88px; padding: 4px 4px 6px; border-radius: 16px; color: #fff; font-size: 14px; background: rgba(18, 6, 47, .75); border: 2px solid rgba(242, 182, 58, .55); box-shadow: 0 0 0 2px var(--ink); }
+.ring-on .cw-fighters button[aria-pressed='true'] { color: #fff; background: linear-gradient(#ff8fb8, #c01858); border-color: #ffe27a; box-shadow: 0 0 0 2px var(--ink), 0 0 14px rgba(255, 217, 59, .75); }
+.ring-face { display: block; width: 100%; height: auto; border-radius: 11px; }
+.ring-on #fighter-note { min-height: 20px; text-align: center; font-size: 15px; font-weight: 700; color: #fff; }
+.ring-on #level-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ring-on .cw-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ring-on .cw-chips button { padding: 6px 4px; font-size: 14px; }
+.ring-on #select .ring-below { display: grid; grid-template-columns: auto 1fr; }
+.ring-on #select .cw-card { grid-column: 1 / 3; }
+.ring-on #select #fight { grid-area: 3 / 2; min-height: 60px; margin: 5px; }
+.ring-on #select #select-back { grid-area: 3 / 1; align-self: center; padding: 10px 22px; }
+
+
+.ring-on .cw-card .cw-prizes { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.ring-on .cw-prizes li { padding: 4px 12px; font-size: 14px; color: var(--ink); background: linear-gradient(#fff3b0, #ffc928 45%, #e09a22); }
+.ring-on .cw-prizes li:first-child:not(:only-child) { padding: 4px 0; border: 0; background: none; color: #ffe27a; font-size: 16px; }
+.ring-on .cw-status:empty { display: none; }
+.ring-on .cw-help { color: #fff; border-color: var(--rim); }
+.ring-on #rematch, .ring-on #start-room { margin: 5px; }
+
+.ring-on:lang(ja) :is(button, summary) { -webkit-text-stroke: 0; }
+.ring-on .cw-mini { color: #fff; border: 2px solid var(--rim); background: linear-gradient(#8c68ec, #4a2ca4 48%, #2e1676); box-shadow: 0 0 0 2px var(--ink); }
+.ring-on #sound-title { min-height: 44px; padding: 6px 22px; }
+.ring-on .cw-arenas { display: flex; flex-wrap: wrap; justify-content: center; }
+.ring-on .cw-arenas button { flex: 0 1 calc((100% - 24px) / 3); }

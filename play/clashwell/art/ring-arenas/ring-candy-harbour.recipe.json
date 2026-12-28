@@ -1,0 +1,15 @@
+{
+ "kind": "blockout_render",
+ "blockout": "candy-harbour.json",
+ "blockout_sha256": "f6a5d49694a0b75e847d32444e0018f5063d217be2809324dcf5e268dfd5df0a",
+ "size": [
+  1824,
+  1248
+ ],
+ "samples": 64,
+ "quality": 86,
+ "engine": "blender cycles cpu",
+ "script": "blender-guide.py",
+ "script_sha256": "baaccd9bbafb9235e652dc866144ec72a7b6be073d28744630894c6821546de4",
+ "sha256_render": "7e873970225f2829de4d75d24742af12c2fe5ca6540a1be7622b21203dad3434"
+}

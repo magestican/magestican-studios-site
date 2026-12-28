@@ -1,0 +1,209 @@
+{
+ "project": "clashwell",
+ "look": "modern",
+ "style": "default",
+ "seconds": 147.0,
+ "brief": "2026-12-27-fight-poster-logo",
+ "brief_path": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\docs\\brand\\briefs\\2026-12-27-fight-poster-logo.md",
+ "ok": true,
+ "contact_sheet": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\contact-sheet.png",
+ "assets": [
+  {
+   "name": "fight-logo",
+   "kind": "title_logo",
+   "ok": true,
+   "painted": false,
+   "notes": [
+    "icon 512px: the logo's own hero, 80% of its height, on the key art",
+    "key art 720x1280: 2 figures under the name in starlight-fair.webp",
+    "title logo 'CLASHWELL' 889x246, LuckiestGuy.ttf (LICENSE-LuckiestGuy.txt) re-laid, extruded and outlined; hero burst"
+   ],
+   "files": {
+    "title_logo": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\fight-logo.png",
+    "preview": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\fight-logo-preview.png",
+    "info": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\fight-logo.json",
+    "icon": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\fight-logo-icon.png",
+    "hero": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\fight-logo-hero.png",
+    "key_art": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\fight-logo-key-art.png",
+    "key_art_bare": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\fight-logo-key-art-bare.png",
+    "key_art_wide": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\fight-logo-wide-key-art.png",
+    "key_art_wide_bare": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\fight-logo-key-art-wide-bare.png"
+   },
+   "checks": [
+    {
+     "name": "title_logo",
+     "ok": true,
+     "detail": "889x246, LuckiestGuy.ttf, hero burst"
+    },
+    {
+     "name": "title_logo VP-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.53 on the opaque pixels (wanted 0.4-1.0)"
+    },
+    {
+     "name": "title_logo VP-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 19.98 on the whole image (min 3.0)"
+    },
+    {
+     "name": "title_logo TL-01 letters read",
+     "ok": true,
+     "detail": "smallest cap 34.3 px at 340 px wide, floor 22"
+    },
+    {
+     "name": "title_logo TL-02 hero in the word",
+     "ok": true,
+     "detail": "hero [519, 220, 669, 366] word [164, 262, 971, 366]"
+    },
+    {
+     "name": "title_logo TL-03 outline vs plate",
+     "ok": true,
+     "detail": "15.58:1, floor 3.0"
+    },
+    {
+     "name": "title_logo TL-04 nothing cut off",
+     "ok": true,
+     "detail": "clear of every edge"
+    },
+    {
+     "name": "title_logo TL-05 licensed face",
+     "ok": true,
+     "detail": "LuckiestGuy.ttf with LICENSE-LuckiestGuy.txt"
+    },
+    {
+     "name": "title_logo TL-06 on transparency",
+     "ok": true,
+     "detail": "corner alpha [0, 0, 0, 0]"
+    },
+    {
+     "name": "title_logo TL-07 a title, not a badge",
+     "ok": true,
+     "detail": "889x246, aspect 3.61, floor 1.6"
+    },
+    {
+     "name": "title_logo TL-08 preview on dark and light",
+     "ok": true,
+     "detail": "fight-logo-preview.png"
+    },
+    {
+     "name": "title_logo TL-09 hero reads",
+     "ok": true,
+     "detail": "hero 1.40 of a line's height (1 lines), floor 0.6"
+    },
+    {
+     "name": "title_logo TL-10 the word leads",
+     "ok": true,
+     "detail": "word 0.91 of the logo's width, floor 0.5"
+    },
+    {
+     "name": "preview VP-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.42 on the whole image (wanted 0.4-1.0)"
+    },
+    {
+     "name": "preview VP-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 8.73 on the whole image (min 3.0)"
+    },
+    {
+     "name": "icon VP-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.58 on the whole image (wanted 0.4-1.0)"
+    },
+    {
+     "name": "icon VP-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 7.87 on the whole image (min 3.0)"
+    },
+    {
+     "name": "hero VP-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.47 on the opaque pixels (wanted 0.4-1.0)"
+    },
+    {
+     "name": "hero VP-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 19.75 on the whole image (min 3.0)"
+    },
+    {
+     "name": "key_art VP-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.59 on the whole image (wanted 0.4-1.0)"
+    },
+    {
+     "name": "key_art VP-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 6.77 on the logo and hero pixels (min 3.0)"
+    },
+    {
+     "name": "key_art_wide VP-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.58 on the whole image (wanted 0.4-1.0)"
+    },
+    {
+     "name": "key_art_wide VP-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 6.79 on the logo and hero pixels (min 3.0)"
+    }
+   ]
+  },
+  {
+   "name": "ui-kit",
+   "kind": "ui_skin",
+   "ok": true,
+   "painted": false,
+   "notes": [
+    "19 skins (fight_night) x components button_primary, button_secondary, button_round, chip, panel, readout; vector, no image model"
+   ],
+   "files": {
+    "manifest": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\kit\\skins.json",
+    "css": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\kit\\skins.css",
+    "preview": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\kit\\preview.png"
+   },
+   "checks": [
+    {
+     "name": "9-slice: stretched == native at 3 sizes",
+     "ok": true,
+     "detail": "15 stretchable skins"
+    },
+    {
+     "name": "edge bands invariant along their stretch",
+     "ok": true,
+     "detail": "worst fight_night-readout-default 0.0000 (limit 0.005)"
+    },
+    {
+     "name": "label contrast >= 4.5:1 (opaque materials)",
+     "ok": true,
+     "detail": "all readable"
+    },
+    {
+     "name": "glass alpha in (0.1, 0.42)",
+     "ok": true,
+     "detail": "no glass asked"
+    },
+    {
+     "name": "svg budget <= 8 KB",
+     "ok": true,
+     "detail": "largest 1549 bytes"
+    },
+    {
+     "name": "preview VP-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.45 on the whole image (wanted 0.4-1.0)"
+    },
+    {
+     "name": "preview VP-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 5.63 on the kit pixels (min 3.0)"
+    }
+   ]
+  }
+ ],
+ "versus_sheet": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\brand\\versus.png",
+ "baseline": {
+  "ui-kit": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\docs\\brand\\parts\\kit-candy-cloud.png"
+ },
+ "poorer_than_baseline": {
+  "ui-kit": null
+ }
+}

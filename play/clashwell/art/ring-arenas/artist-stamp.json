@@ -1,0 +1,135 @@
+{
+ "stamp": 1,
+ "request": "2026-12-28-clashwell-ring-snowglobe-square",
+ "assets": [
+  {
+   "name": "ring-snowglobe-square",
+   "kind": {
+    "id": "blockout_render",
+    "sha256": "3632724753f82e5dd95cb8fdec3ac6e1cd10a7c0e1285cf9507b420abc0be0c8"
+   },
+   "style": {
+    "id": "versus-puzzle",
+    "sha256": "03904bc6f732eb1e7c82af151ab4fa0b29bbb676debbf220235c30c57db0d135"
+   },
+   "stream": {
+    "stream": "code",
+    "models": []
+   }
+  }
+ ],
+ "engine": {
+  "artist_commit": "6332205665613742405cb8ed5eee61f552af47cf",
+  "engine": "artist-engine 0.2.0-phaseB"
+ },
+ "gates": {
+  "AT": [
+   "AT-01",
+   "AT-02",
+   "AT-03",
+   "AT-04",
+   "AT-05",
+   "AT-06"
+  ],
+  "CD": [
+   "CD-00",
+   "CD-01",
+   "CD-02",
+   "CD-03",
+   "CD-04",
+   "CD-05",
+   "CD-07",
+   "CD-08",
+   "CD-09",
+   "CD-10"
+  ],
+  "RQ": [
+   "RQ-01",
+   "RQ-02",
+   "RQ-03",
+   "RQ-04",
+   "RQ-05",
+   "RQ-06",
+   "RQ-07",
+   "RQ-08",
+   "RQ-09",
+   "RQ-10",
+   "RQ-11",
+   "RQ-12"
+  ],
+  "SG": [
+   "SG-00",
+   "SG-01",
+   "SG-02",
+   "SG-03",
+   "SG-04",
+   "SG-05",
+   "SG-06",
+   "SG-07",
+   "SG-08",
+   "SG-09",
+   "SG-10",
+   "SG-11",
+   "SG-12",
+   "SG-13",
+   "SG-14",
+   "SG-15"
+  ]
+ },
+ "files": {
+  "ring-candy-harbour.webp": "54adb5b3d0e5de1835ecf9e3b6bf3207b88d506e63997278a2e6f757003e98c3",
+  "ring-cloud-garden.webp": "b6d028d248a7d252ec7402c97964b4da58f2f941150b1902f15d4cbf126c0bd2",
+  "ring-lantern-grove.webp": "b5a0bcf4f65aad3e7767e5cf807db4e8aea52d7b636fec8c7a77dabdc1124fb2",
+  "ring-snowglobe-square.webp": "f9a2f8c703828b7d79e81ed735afb7e4a0be0d977c1af2ed0c28d8791cb3fe74",
+  "ring-starlight-fair.webp": "d450366b4c268a68c629bd1e5c72d74c74ffd0cb3bccf1a9c8e771cad20ce2b9"
+ },
+ "look": {
+  "needs": {
+   "ring-snowglobe-square.webp": {
+    "entry": "ring-snowglobe-square",
+    "asset": "ring-snowglobe-square",
+    "kind": "blockout_render"
+   }
+  },
+  "baselines": {},
+  "asked": {
+   "ring-snowglobe-square": {
+    "kind": "blockout_render",
+    "mode": "",
+    "prompt": "",
+    "negative": "",
+    "size": [
+     1824,
+     1248
+    ],
+    "seed": null,
+    "settings": "dd9fae60d31b9246",
+    "project": "clashwell",
+    "style": "versus-puzzle",
+    "brief": "ring-arena-snowglobe-square"
+   }
+  },
+  "verdicts": {
+   "ring-snowglobe-square.webp": {
+    "sha256": "f9a2f8c703828b7d79e81ed735afb7e4a0be0d977c1af2ed0c28d8791cb3fe74",
+    "entry": "ring-snowglobe-square",
+    "ship": true,
+    "shape": "A village square seen from the ground: houses step in from both sides to a clock tower left of centre and a frozen fountain right of it, a bank of snow along the front.",
+    "medium": "A clean 3D toy-town render with flat facets, no ink line.",
+    "light": "Blue night, warm yellow windows and white street lamps, their glow lying on the ice.",
+    "defects": [
+     {
+      "what": "the left half of the lamp string ends a hair short of the tower's wall",
+      "where": "left edge of the tower, level with the clock",
+      "ship_anyway_because": "a gap of about three pixels at full size, under one in the game; the clock's face, the fault this render was made for, is clear"
+     },
+     {
+      "what": "a street lamp is half hidden behind the tower's right edge and reads as stuck to it",
+      "where": "right edge of the tower, low",
+      "ship_anyway_because": "it stands behind the fighters and the ring in the game"
+     }
+    ]
+   }
+  }
+ }
+}

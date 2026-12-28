@@ -183,7 +183,10 @@ function preloadAll(c) {
 const live = new Map();
 const pending = new Map();
 
-function start(c, buf, gain = 1, key = null, rate = 1) {
+
+
+
+function start(c, buf, gain = 1, key = null, rate = 1, how = null) {
   const src = c.createBufferSource();
   
   if (rate !== 1 && Number.isFinite(rate) && rate > 0) src.playbackRate.value = rate;
@@ -193,15 +196,25 @@ function start(c, buf, gain = 1, key = null, rate = 1) {
     src.onended = () => { live.get(key)?.delete(src); };
   }
   src.buffer = buf;
+  const at = c.currentTime + 0.005 + (how?.after > 0 ? how.after : 0);
+  if (how?.loop > 0) { src.loop = true; src.loopEnd = how.loop; }
+  let out = bus;
+  
+  if (how?.pan && typeof c.createStereoPanner === 'function') {
+    out = c.createStereoPanner();
+    if (Array.isArray(how.pan)) out.pan.setValueCurveAtTime(new Float32Array(how.pan), at, buf.duration);
+    else out.pan.value = how.pan;
+    out.connect(bus);
+  }
   if (gain !== 1 && Number.isFinite(gain) && gain >= 0) {
     const g = c.createGain();
     g.gain.value = gain;
-    g.connect(bus);
+    g.connect(out);
     src.connect(g);
   } else {
-    src.connect(bus);
+    src.connect(out);
   }
-  src.start(c.currentTime + 0.005);
+  src.start(at);
 }
 
 function silenced() {
@@ -209,7 +222,7 @@ function silenced() {
 }
 
 
-function play(key, fetchIt, gain = 1, rate = 1) {
+function play(key, fetchIt, gain = 1, rate = 1, how = null) {
   if (silenced()) return false;
   const c = ensureContext();
   if (!c || !bus) return false;
@@ -217,7 +230,7 @@ function play(key, fetchIt, gain = 1, rate = 1) {
     try { c.resume()?.catch?.(() => {}); } catch {  }
   }
   const have = buffers.get(key);
-  if (have && typeof have.then !== 'function') { start(c, have, gain, key, rate); return true; }
+  if (have && typeof have.then !== 'function') { start(c, have, gain, key, rate, how); return true; }
   if (have === null || typeof globalThis.fetch !== 'function') return false;
   const asked = Date.now();
   const ask = Symbol('ask');
@@ -226,7 +239,8 @@ function play(key, fetchIt, gain = 1, rate = 1) {
   fetchIt(c).then((buf) => {
     try {
       const skipped = !pending.get(key)?.delete(ask);
-      if (buf && !skipped && Date.now() - asked <= LATE_MS && !silenced()) start(c, buf, gain, key, rate);
+      
+      if (buf && !skipped && (how?.loop || Date.now() - asked <= LATE_MS) && !silenced()) start(c, buf, gain, key, rate, how);
     } catch {  }
   });
   return true;
@@ -251,12 +265,12 @@ export function playUi(name) {
 
 
 
-export function playFile(url, gain = 1, rate = 1) {
+export function playFile(url, gain = 1, rate = 1, how = null) {
   try {
     const key = String(url ?? '');
     if (!key) return false;
     fileUrls.add(key);
-    return play(key, (c) => loadKey(c, key, key), gain, rate);
+    return play(key, (c) => loadKey(c, key, key), gain, rate, how);
   } catch {
     return false;
   }

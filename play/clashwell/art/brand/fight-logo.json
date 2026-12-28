@@ -1,0 +1,113 @@
+{
+ "size": [
+  889,
+  246
+ ],
+ "word_box": [
+  164,
+  262,
+  971,
+  366
+ ],
+ "hero_box": [
+  519,
+  220,
+  669,
+  366
+ ],
+ "min_cap_px_at_ship": 34.3,
+ "ship_width": 340,
+ "hero_in_word": true,
+ "hero_covers_letters": 0.0,
+ "hidden_letter_max": 0.0,
+ "hero_peek_px": 0,
+ "lines": 1,
+ "letters": 9,
+ "hero_type": "picture",
+ "outline_vs_plate": 15.58,
+ "finish": "arcade",
+ "touches_edge": false,
+ "font": "LuckiestGuy.ttf",
+ "licence": "LICENSE-LuckiestGuy.txt",
+ "icon": {
+  "size": [
+   512,
+   512
+  ],
+  "hero_height_share": 0.799,
+  "hero_centre": [
+   0.445,
+   0.641
+  ],
+  "stands": true,
+  "backdrop": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\docs\\brand\\parts\\starlight-fair.webp"
+ },
+ "key_art": {
+  "size": [
+   720,
+   1280
+  ],
+  "scene": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\docs\\brand\\parts\\starlight-fair.webp",
+  "figure_boxes": [
+   [
+    12,
+    678,
+    339,
+    1126
+   ],
+   [
+    361,
+    742,
+    710,
+    1126
+   ]
+  ],
+  "figures_cut": [
+   false,
+   false
+  ],
+  "figure_height_min": 0.3,
+  "figures_overlap": 0.0,
+  "name_over_figure": 0.0,
+  "logo_box": [
+   50,
+   89,
+   669,
+   260
+  ]
+ },
+ "key_art_wide": {
+  "size": [
+   1200,
+   675
+  ],
+  "scene": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\docs\\brand\\parts\\starlight-fair.webp",
+  "figure_boxes": [
+   [
+    75,
+    223,
+    380,
+    641
+   ],
+   [
+    800,
+    263,
+    1143,
+    641
+   ]
+  ],
+  "figures_cut": [
+   false,
+   false
+  ],
+  "figure_height_min": 0.56,
+  "figures_overlap": 0.0,
+  "name_over_figure": 0.0,
+  "logo_box": [
+   360,
+   33,
+   840,
+   165
+  ]
+ }
+}

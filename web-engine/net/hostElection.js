@@ -210,6 +210,14 @@ export class HostWatch {
   }
 
   
+
+
+
+  forgive(ms) {
+    for (const [id, at] of this.lastSeen) this.lastSeen.set(id, at + ms);
+  }
+
+  
   hostSilenceMs(now) {
     if (this.hostId == null || this.iAmHost) return 0;
     const at = this.lastSeen.get(this.hostId);

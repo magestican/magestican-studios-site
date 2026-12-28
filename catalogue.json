@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "8a0eb412-20261228T073538Z",
+ "buildId": "52b830c1-20261228T084946Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -878,7 +878,7 @@
    "statsId": "clashwell",
    "title": "Clashwell",
    "tagline": "A falling-gem duel: every gem you stack turns into a punch at the other well.",
-   "description": "A falling-gem duel that runs in your browser. Fill a row and your small round fighter throws a jab; pop four gems of one colour and it's a combo. Hit back while your rival is still winding up and the two attacks meet in a Clash. Play the computer, or send a friend the link to a room.",
+   "description": "A falling-gem duel that runs in your browser. Fill a row and your fighter throws a punch; put four gems of one colour beside it and they pop too, and the punches keep coming. Hit back while grey blocks still hang over your fighter's head and the two of them meet in a Clash. Play the computer, or send a friend the link to a room.",
    "dir": "play/clashwell",
    "path": "play/clashwell/index.html",
    "query": "",
@@ -903,7 +903,7 @@
    "ageNote": null,
    "order": 29,
    "addedAt": "2026-11-06",
-   "bytes": 30908509
+   "bytes": 55942302
   },
   {
    "id": "abc-jam",

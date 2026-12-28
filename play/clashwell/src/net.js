@@ -10,7 +10,11 @@
 
 
 
-import { PeerMesh } from '../../../web-engine/net/peerMesh.js';
+
+
+
+
+import { PeerMesh, PEER_TIMEOUT_MS, RECONNECT_GRACE_MS } from '../../../web-engine/net/peerMesh.js';
 import { stickyRoomCode } from '../../../web-engine/net/stickyRoomCode.js';
 import { roomCode, normaliseCode, GAME_PREFIX } from '../../../web-engine/words/coop.js';
 import {
@@ -31,7 +35,10 @@ const BYE = 'cw-bye';
 const BYE_FLUSH_MS = 150;
 const BEAT = 'cw-beat';
 const BEAT_MS = 2000;
-const GUEST_SILENT_MS = 15000;
+const PATIENCE_MS = PEER_TIMEOUT_MS;
+const MESH = { star: true, graceMs: RECONNECT_GRACE_MS, hostTimeoutMs: PATIENCE_MS };
+
+
 
 
 
@@ -53,14 +60,13 @@ const GUEST_SILENT_MS = 15000;
 export function createNet({
   snapshot, onMatch, onProposal, onPeers, onStatus,
   onStart = () => {}, onKeys = () => {}, onHash = () => {}, onSync = () => {}, onWantSync = () => {}, onCheer = () => {},
-  onArrival = () => {}, onUnseat = () => {}, onGone = () => {},
+  onArrival = () => {}, onUnseat = () => {}, onGone = () => {}, onBack = () => {},
 }) {
   let mesh = null;
   let myId = null;
   let hosting = false;
   let myRole = ROLE.PLAY;
   let beatTimer = null;
-  const heard = new Map();
   const departed = new Set();
 
   const peers = () => (mesh ? [...mesh._peers].filter((id) => !departed.has(id)) : []);
@@ -91,16 +97,8 @@ export function createNet({
 
   function wire() {
     clearInterval(beatTimer);
-    beatTimer = setInterval(() => {
-      if (!mesh) return;
-      mesh.broadcast({ t: BEAT });
-      const now = Date.now();
-      for (const [id, at] of heard) {
-        if (now - at <= GUEST_SILENT_MS) continue;
-        heard.delete(id);
-        mesh._onConnectionGone(id, 'silent');
-      }
-    }, BEAT_MS);
+    
+    beatTimer = setInterval(() => mesh?.broadcast({ t: BEAT }), BEAT_MS);
     mesh.addEventListener('open', (e) => {
       myId = e.detail.id;
       onPeers(peers(), myId);
@@ -108,27 +106,32 @@ export function createNet({
     });
     mesh.addEventListener('peer-joined', (e) => {
       const who = e.detail?.peerId ?? e.detail?.id;
-      if (who) { departed.delete(who); heard.set(who, Date.now()); }
+      if (who) departed.delete(who);
       onPeers(peers(), myId);
       if (hosting && who) book.arrived(who); 
       if (!hosting && who) mesh.send(who, hello());
       if (hosting) sendRoom();
-      else say('joined');
+      else say(e.detail?.back ? 'back' : 'joined');
+      if (hosting && who && e.detail?.back) onBack(who);
+    });
+    mesh.addEventListener('peer-away', (e) => {
+      if (hosting || e.detail.id !== mesh.hostId) return;
+      say('away');
+      mesh.resume({ hostId: mesh.hostId, hosting: false, peers: [] });
     });
     mesh.addEventListener('peer-left', (e) => {
       const who = e.detail?.peerId ?? e.detail?.id;
-      if (who) { departed.add(who); heard.delete(who); book.left(who); onGone(who); }
+      if (who) { departed.add(who); book.left(who); onGone(who); }
       onPeers(peers(), myId);
       say('left');
     });
     mesh.addEventListener('message', (e) => {
       const { message, from } = e.detail;
       if (!message || typeof message !== 'object') return;
-      if (from && heard.has(from)) heard.set(from, Date.now());
       switch (message.t) {
         case BEAT: return;
         case BYE:
-          if (from) { heard.delete(from); mesh._onConnectionGone(from, 'left'); }
+          if (from) mesh._onConnectionGone(from, 'left');
           return;
         case CMSG.HELLO: {
           const who = from || (typeof message.by === 'string' ? message.by : null);
@@ -202,7 +205,7 @@ export function createNet({
     host(attempt = 0) {
       if (mesh) return;
       const hint = sticky.hint(attempt, () => roomCode(Math.random, MY_PREFIX), CODE_TRIES);
-      const mine = new PeerMesh(hint ? { hostIdHint: hint } : {});
+      const mine = new PeerMesh(hint ? { ...MESH, hostIdHint: hint } : MESH);
       mesh = mine;
       hosting = true;
       myRole = ROLE.PLAY;
@@ -222,7 +225,7 @@ export function createNet({
       const hostId = normaliseCode(typed, MY_PREFIX);
       if (!hostId) return { error: 'code' };
       if (mesh) return {};
-      mesh = new PeerMesh({});
+      mesh = new PeerMesh(MESH);
       hosting = false;
       myRole = watch ? ROLE.WATCH : ROLE.PLAY;
       wire();
@@ -261,13 +264,11 @@ export function createNet({
     publish: sendRoom,
 
     leave() {
-
       sticky.cancel();
       const closing = mesh;
       try { closing?.broadcast({ t: BYE }); } catch {  }
       setTimeout(() => { try { closing?.destroy(); } catch {  } }, BYE_FLUSH_MS);
       clearInterval(beatTimer);
-      heard.clear();
       departed.clear();
       mesh = null;
       myId = null;

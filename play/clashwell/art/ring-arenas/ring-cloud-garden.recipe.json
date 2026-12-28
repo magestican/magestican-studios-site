@@ -1,0 +1,15 @@
+{
+ "kind": "blockout_render",
+ "blockout": "cloud-garden.json",
+ "blockout_sha256": "295c20bd79777f59c92c59f439c164205d5ec6156951aae9ed0d9a63efb29e70",
+ "size": [
+  1824,
+  1248
+ ],
+ "samples": 64,
+ "quality": 86,
+ "engine": "blender cycles cpu",
+ "script": "blender-guide.py",
+ "script_sha256": "baaccd9bbafb9235e652dc866144ec72a7b6be073d28744630894c6821546de4",
+ "sha256_render": "0af9d4a2f8705a305f0138dac8f37c70660ca4ec4ea48faded2625923058935e"
+}

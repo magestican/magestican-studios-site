@@ -31,24 +31,39 @@ import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { uiSoundOn, setUiSound } from '../../../web-engine/brand/uiSound.js';
 import { cueFor, fightCues, incomingCue, pieceCue, createCuePlayer, menuCue, MENU_CUES, MUSIC_TRACKS, followSound, followTrack, musicFor } from './sound.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
+import * as ring from './ring/ring.js';
 import {
   PRIZES, PRIZE_LEVEL, SAVE_KEY, readProgress, createTally, tallyEvent, prizesFrom, nextPrize, finishMatch,
 } from './progress.js';
 
 
-const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), ['move', 'turn', 'lock', 'rise', 'clear', 'chain2', 'chain3', 'chain4', 'light', 'heavy', 'clash', 'hit', 'squeeze', 'ko', 'start', 'win', 'lose', 'twistSign', 'breeze', 'tide', 'firefly', 'melt', 'wheel', 'star', 'jar', 'mega', 'pal', 'dizzy', 'cheer', 'incoming'], { move: 4, turn: 4, lock: 4, rise: 3, clear: 3, chain2: 3, chain3: 3, chain4: 3, light: 3, heavy: 3, clash: 3, hit: 3, squeeze: 2, ko: 2, start: 2, twistSign: 2, breeze: 2, tide: 2, firefly: 2, melt: 2, wheel: 2, star: 3, jar: 2, mega: 2, pal: 3, dizzy: 2, cheer: 2, incoming: 2 });
 
-const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES);
 
-const music = createTrackMusic({ game: 'clashwell', manifestUrl: new URL('../assets/music/music.json', import.meta.url), trackIds: MUSIC_TRACKS });
+await ring.dress();
+const makeMatch = (o) => (ring ? ring.rules.createMatch({ ...o, fighters: [myFighter(), ring.rivalFor(o.arena, myFighter())] }) : createMatch(o));
+const myFighter = () => ring.FIGHTER_IDS[choice.fighter] ?? ring.FIGHTER_IDS[0];
+const newDuel = (o) => createDuel(ring ? { ...o, rules: ring.rules, brains: ring.brains } : o);
+
+
+const sfx = ring ? null : createGameSfx(new URL('../assets/sfx/', import.meta.url), ['move', 'turn', 'lock', 'rise', 'clear', 'chain2', 'chain3', 'chain4', 'light', 'heavy', 'clash', 'hit', 'squeeze', 'ko', 'start', 'win', 'lose', 'twistSign', 'breeze', 'tide', 'firefly', 'melt', 'wheel', 'star', 'jar', 'mega', 'pal', 'dizzy', 'cheer', 'incoming'], { move: 4, turn: 4, lock: 4, rise: 3, clear: 3, chain2: 3, chain3: 3, chain4: 3, light: 3, heavy: 3, clash: 3, hit: 3, squeeze: 2, ko: 2, start: 2, twistSign: 2, breeze: 2, tide: 2, firefly: 2, melt: 2, wheel: 2, star: 3, jar: 2, mega: 2, pal: 3, dizzy: 2, cheer: 2, incoming: 2 });
+
+
+const band = ring?.createBand() ?? null;
+const ear = ring?.createEar() ?? null;
+const ui = band ? { play: (id) => band.play({ id }) } : createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES);
+
+const music = createTrackMusic({ game: 'clashwell', manifestUrl: ring?.MUSIC_MANIFEST ?? new URL('../assets/music/music.json', import.meta.url), trackIds: MUSIC_TRACKS });
 let cuesPlayed = 0;
 const playCue = createCuePlayer((cue) => { cuesPlayed += 1; return sfx.play(cue); });
+const hear = (cues) => { for (const cue of cues) if (band.play(cue)) cuesPlayed += 1; };
+
+const followPlace = () => band?.place(screen === 'match' && !document.hidden && uiSoundOn() ? duel?.view?.arena ?? null : null);
 
 
 
 const requestedLang = gameLang();
 const lang = STRINGS[requestedLang] ? requestedLang : 'en';
-const T = stringsFor(lang);
+const T = ring ? ring.wordsFor(lang, stringsFor(lang)) : stringsFor(lang);
 document.documentElement.lang = lang;
 
 if (lang !== 'en') document.title = T.docTitle;
@@ -56,10 +71,11 @@ if (lang !== 'en') document.title = T.docTitle;
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['title', 'select', 'room', 'match', 'end'];
 const LEVELS = ['adaptive', 'easy', 'medium', 'hard'];
-const FIGHTERS = 4;
+const FIGHTERS = ring ? ring.FIGHTER_IDS.length : 4;
 const STEP_MS = 16;
 const MAX_CATCH_UP = 2;
-const OVER_PAUSE_MS = 1600;
+
+const OVER_PAUSE_MS = ring ? 3400 : 1600;
 
 const KEYBOARD = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'soft', ArrowUp: 'cw', KeyX: 'cw', KeyZ: 'ccw', Space: 'hard',
@@ -73,6 +89,14 @@ let clock = createClock();
 let duel = null;
 let mine = 0;
 const fx = createFx({ seed: Date.now() >>> 0, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches });
+const stageRing = ring?.createRing({ T, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches }) ?? null;
+
+const menus = ring?.createMenus({
+  T, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, picture: stageRing.picture, sheets: stageRing.sheets,
+  pages: { title: $('title'), select: $('select'), room: $('room'), end: $('end') },
+  onJab: (seat) => hear([{ id: seat ? 'taken-1' : 'jab', after: 0.2, pan: seat ? 0.4 : -0.4 }]),
+}) ?? null;
+let pause = null;
 const fxSeen = {};
 let lastWake = 0;
 let overTimer = null;
@@ -82,6 +106,7 @@ let lastLayout = null;
 
 const readSave = () => { try { return readProgress(localStorage.getItem(SAVE_KEY)); } catch { return readProgress(null); } };
 let progress = readSave();
+if (ring && progress.fighter) choice.fighter = Math.max(0, ring.FIGHTER_IDS.indexOf(progress.fighter));
 const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch {  } };
 
 function tourArena() {
@@ -102,6 +127,7 @@ let lastHashed = 0;
 const watcherStarted = new Set();
 let desyncs = 0;
 let hadHost = false;
+let returning = false;
 
 
 
@@ -118,9 +144,12 @@ function show(name) {
   const changed = name !== screen;
   screen = name;
   for (const id of SCREENS) $(id).hidden = id !== name;
+  if (menus) { drawPoster(); menus.open(name); if (changed) scrollTo(0, 0); }
   
   followTrack(music, musicFor(name, duel?.view?.arena ?? null));
+  followPlace();
   if (name !== 'match') {
+    if (pause?.open) pause.hide();
     hands.clear();
     duel = name === 'end' ? duel : null;
   }
@@ -143,6 +172,7 @@ let navMode = false;
 let padState = null;
 const padHands = new Set();
 function focusables() {
+  if (pause?.open) return pause.buttons;
   const page = $(screen);
   if (!page) return [];
   return [...page.querySelectorAll('button, summary, input')].filter((b) => !b.disabled && b.offsetParent !== null);
@@ -186,6 +216,7 @@ function navBack() {
     if (uiSoundOn()) ui.play('back');
     return;
   }
+  if (screen === 'match' && pause) { pause.toggle(); return; }
   const id = BACK[screen];
   const b = id && $(id);
   if (!b || b.hidden) return;
@@ -204,7 +235,7 @@ function pollPad(now) {
   for (const p of pads) for (const w of padHeld(p)) held.add(w);
   const r = padPresses(padState, held, now);
   padState = pads.length ? r.state : null;
-  if (screen === 'match') {
+  if (screen === 'match' && !pause?.open) {
     const quitFocused = document.activeElement === $('quit');
     const want = new Set(quitFocused || mine === null ? [] : padPlay(held));
     for (const k of want) if (!padHands.has(k)) { padHands.add(k); hands.down(k); }
@@ -239,11 +270,13 @@ const FX_WORDS = {
 
 function stage(events) {
   for (const e of events) {
-    playCue(cueFor(e, mine));
+    if (ring) hear(ring.cuesFor(e, mine, duel.view));
+    else playCue(cueFor(e, mine));
     
-    for (const f of fightCues(e)) { const d = duel; setTimeout(() => { if (duel === d && screen === 'match') playCue(f.cue); }, f.afterMs); }
-    if (tally && mine !== null) tallyEvent(tally, e, mine);
-    fx.on(e, duel.view, FX_WORDS);
+    if (!ring) for (const f of fightCues(e)) { const d = duel; setTimeout(() => { if (duel === d && screen === 'match') playCue(f.cue); }, f.afterMs); }
+    if (tally && mine !== null) for (const old of ring ? ring.oldEvents(e) : [e]) tallyEvent(tally, old, mine);
+    if (ring) stageRing.on(e);
+    else fx.on(e, duel.view, FX_WORDS);
     fxSeen[e.type] = (fxSeen[e.type] ?? 0) + 1;
     if (e.type === 'round') onRound();
     else if (e.type === 'over') onOver(e);
@@ -273,7 +306,11 @@ function endMatch(winner, note = '') {
   
   drawRewards(!watching && !note && tally ? finishMatch(progress, tally, { won: winner === mine, level: matchLevel }) : null);
   tally = null;
-  if (!watching && winner !== mine) sfx.play('lose');
+  const lost = !watching && winner !== mine;
+  
+  if (menus && match) menus.set({ result: { fighters: match.fighters, winner: winner ?? 0, won: !lost, title: $('end-title').textContent, score: $('end-score').textContent } });
+  if (ring) hear([{ id: lost ? 'lose' : 'win' }]);
+  else if (lost) sfx.play('lose');
   else sfx.play('win');
   room.running = false;
   net?.publish();
@@ -288,7 +325,9 @@ function drawRewards(result) {
   if (result) {
     progress = result.progress;
     writeSave();
-    for (const id of result.prizes) lines.push(fill(T.newPrize, { name: T.prizes[id] }));
+    
+    if (ring && result.prizes.length) lines.push(fill(T.newPrize, { name: '' }).trim(), ...result.prizes.map((id) => T.prizes[id]));
+    else for (const id of result.prizes) lines.push(fill(T.newPrize, { name: T.prizes[id] }));
     if (result.newBestChain) lines.push(fill(T.newBest, { n: result.newBestChain }));
   }
   $('end-prizes').replaceChildren(...lines.map((line) => Object.assign(document.createElement('li'), { textContent: line })));
@@ -310,6 +349,7 @@ function goalText() {
 
 
 function drawArena() {
+  if (ring) { drawPoster(); return; }
   const card = titleArena(progress.arena, T);
   $('arena-pic').src = card.picture;
   $('arena-sign').src = card.sign;
@@ -320,6 +360,17 @@ function drawArena() {
     li.style.backgroundImage = `url("${stop.picture}")`;
     return li;
   }));
+}
+
+
+function drawPoster() {
+  const arena = nextArena(progress.arena);
+  const me = myFighter();
+  const rival = ring.rivalFor(arena, me);
+  $('next-rival').hidden = false;
+  $('next-rival').textContent = fill(T.nextRival, { name: ring.CAST[rival].name });
+  $('fighter-note').textContent = T.about[me];
+  menus.set({ arena: screen === 'select' ? ring.CAST[me].arena : (screen === 'end' ? progress.arena ?? arena : arena), me, rival });
 }
 
 
@@ -360,7 +411,7 @@ function resize() {
   return { width: box.width, height: box.height, ratio };
 }
 
-loadArt();
+if (!ring) loadArt();
 
 function paint(now = performance.now()) {
   requestAnimationFrame(paint);
@@ -368,10 +419,23 @@ function paint(now = performance.now()) {
   
   const arena = screen === 'match' && duel ? duel.view.arena ?? '' : '';
   if ((document.body.dataset.arena ?? '') !== arena) document.body.dataset.arena = arena;
+  menus?.paint(performance.now());
   if (screen !== 'match' || !duel) return;
   const size = resize();
   const ctx = $('stage').getContext('2d');
   ctx.setTransform(size.ratio, 0, 0, size.ratio, 0, 0);
+  if (ring) {
+    const pads = isTouch() || touched || size.width < 700;
+    const made = stageRing.layoutFor(size, mine, pads);
+    if (made.width !== lastLayout?.width || made.height !== lastLayout?.height || $('pad').hidden === !!made.buttons) {
+      ring.placeButtons($('pad'), made);
+      $('pad').hidden = !made.buttons;
+      pause.place(made.pause);
+    }
+    lastLayout = made;
+    stageRing.paint(ctx, size, duel.view, { mine });
+    return;
+  }
   
   const layout = layoutMatch(size.width, size.height, { touch: false, mine: mine ?? 0 });
   lastLayout = layout;
@@ -384,15 +448,23 @@ function wake() {
   const passed = now - lastWake;
   lastWake = now;
   if (screen !== 'match' || !duel) return;
+  if (pause?.open && !net) return; 
   let ticks = clock.advance(passed);
   if (net?.active) ticks += Math.min(MAX_CATCH_UP, duel.behind);
   for (let i = 0; i < ticks; i += 1) {
     const before = mine === null ? null : duel.view.players[mine].piece;
-    const events = duel.tick(hands.tick());
-    if (mine !== null) playCue(pieceCue(before, duel.view.players[mine].piece));
-    playCue(incomingCue(duel.view.attacks, mine));
+    const keys = hands.tick();
+    const events = duel.tick(keys);
+    if (!ring) {
+      if (mine !== null) playCue(pieceCue(before, duel.view.players[mine].piece));
+      playCue(incomingCue(duel.view.attacks, mine));
+    }
     if (events.length) stage(events);
     if (!duel) return;
+    if (ring) {
+      stageRing.tick(duel.view);
+      hear(ear.tick({ view: duel.view, keys, mine, stage: stageRing.director.state }));
+    }
     afterTick();
   }
   if (ticks) fx.step(ticks);
@@ -414,6 +486,9 @@ function enterMatch(newDuel, seat) {
   duel = newDuel;
   mine = seat;
   fx.reset();
+  stageRing?.reset();
+  ear?.reset();
+  lastLayout = null;
   clock = createClock();
   lastWake = performance.now();
   lastHashed = 0;
@@ -424,14 +499,15 @@ function enterMatch(newDuel, seat) {
   $('match-watch').hidden = !watching;
   show('match');
   
-  playCue('start');
+  if (ring) hear([{ id: 'ready' }]);
+  else playCue('start');
 }
 
 function startSolo(state = null, level = choice.level) {
   const seed = Math.floor(Math.random() * 2 ** 31);
-  const match = createMatch({ seed, arena: tourArena() });
-  if (state) applyCheat(match, state);
-  enterMatch(createDuel({
+  const match = makeMatch({ seed, arena: tourArena() });
+  if (state) (ring ?? { applyCheat }).applyCheat(match, state);
+  enterMatch(newDuel({
     match, local: [0, 1], human: 0, cpus: { 1: { level, seed: seed ^ 0x5bd1 } },
   }), 0);
   
@@ -445,9 +521,9 @@ const keySender = (seat, upTo, frames) => net?.sendKeys(seat, upTo, frames);
 function hostStart(match = null) {
   const friend = !SEAT_OPEN.includes(room.seats[1]);
   const seed = Math.floor(Math.random() * 2 ** 31);
-  const start = match ?? createMatch({ seed, arena: tourArena() });
+  const start = match ?? makeMatch({ seed, arena: tourArena() });
   room.running = true;
-  enterMatch(createDuel({
+  enterMatch(newDuel({
     match: start,
     local: friend ? [0] : [0, 1],
     human: 0,
@@ -475,9 +551,11 @@ function guestStart({ snapshot, seats }) {
   room.running = true;
   const seat = net.watching ? -1 : seatOf(seats, net.id);
   const playing = seat >= 0;
-  enterMatch(createDuel({ match: snapshot, local: playing ? [seat] : [], human: playing ? seat : null, send: playing ? keySender : null }), playing ? seat : null);
+  enterMatch(newDuel({ match: snapshot, local: playing ? [seat] : [], human: playing ? seat : null, send: playing ? keySender : null }), playing ? seat : null);
   
-  tally = playing && snapshot.tick === 0 ? createTally() : null;
+  
+  if (!playing) tally = null;
+  else if (snapshot.tick === 0) tally = createTally();
   matchLevel = null;
   $('match-watch').textContent = T.watching;
 }
@@ -490,6 +568,9 @@ function makeNet() {
     onMatch: (message) => {
       room.seats = message.seats;
       hadHost = true;
+      
+      if (returning && screen === 'match' && !message.running) show('room');
+      returning = false;
       
       
       
@@ -505,7 +586,7 @@ function makeNet() {
     },
     onSync: (snapshot) => duel?.adopt(snapshot),
     onWantSync: (from) => { if (duel) net.sendSync(from, duel.confirmed); },
-    onCheer: () => { if (screen === 'match') fx.word(T.cheered, 'field', { colour: '#7ad7ff' }); },
+    onCheer: () => { if (screen === 'match' && ring) stageRing.cheer(); else if (screen === 'match') fx.word(T.cheered, 'field', { colour: '#7ad7ff' }); },
     onProposal: (action) => { if (action.kind === 'rematch' && screen === 'end') hostStart(); },
     onPeers: (peers, me) => {
       if (net?.hosting && me && room.seats[0] === 'host') room.seats = [me, room.seats[1]];
@@ -522,6 +603,7 @@ function makeNet() {
       if (net?.hosting && screen === 'match') $('match-watch').hidden = !net.watchers;
     },
     onArrival: (id) => {
+      if (ring) hear([{ id: 'friend' }]);
       if (!room.running) {
         room.seats = seatsWith(room.seats, id);
         return;
@@ -534,7 +616,10 @@ function makeNet() {
       if (waitingFriend === id) waitingFriend = null;
       room.seats = freeSeats(room.seats, [id]);
     },
+    
+    onBack: (id) => { if (duel && room.running) sendLate(id); },
     onGone: (id) => {
+      watcherStarted.delete(id);
       if (waitingFriend === id) waitingFriend = null;
       if (!net?.hosting || !room.seats.includes(id)) return;
       room.seats = freeSeats(room.seats, [id]);
@@ -543,10 +628,13 @@ function makeNet() {
       if (screen === 'room') drawRoom();
     },
     onStatus: (kind) => {
-      if (kind === 'failed') {
+      if (kind === 'failed' && hadHost) hostGone();
+      else if (kind === 'failed') {
         toast(T.badCode, 4000);
         leaveRoom();
       }
+      if (kind === 'away') toast(T.connecting, 15000);
+      if (kind === 'back') { returning = true; $('toast').hidden = true; }
       if (kind === 'host' && net?.hosting && hadHost) hostGone();
       if (screen === 'room') drawRoom();
     },
@@ -576,6 +664,7 @@ function leaveRoom() {
   waitingFriend = null;
   watcherStarted.clear();
   hadHost = false;
+  returning = false;
   show('title');
 }
 
@@ -631,12 +720,12 @@ function fillStatic() {
     'mega-pal': T.megaPal, 'mega-star': T.megaStar, 'mega-twist': T.megaTwist,
   };
   for (const [id, value] of Object.entries(text)) $(id).textContent = value;
-  for (const [id, url] of megaRulePictures()) $(id).src = url;
+  if (!ring) for (const [id, url] of megaRulePictures()) $(id).src = url;
   
   $('pick-arena-h').textContent = T.pickArenaH;
   $('arena-picks').replaceChildren(...arenaPicks(T).map((pick) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', id: `arena-pick-${pick.id}` });
-    const img = Object.assign(document.createElement('img'), { src: pick.picture, alt: '', width: 96, height: 56, decoding: 'async' });
+    const img = Object.assign(document.createElement('img'), { src: ring ? ring.placeUrl(pick.id) : pick.picture, alt: '', width: 96, height: 56, decoding: 'async' });
     b.append(img, Object.assign(document.createElement('span'), { textContent: pick.name }));
     b.addEventListener('click', () => { progress.arena = pick.save; writeSave(); startSolo(); });
     return b;
@@ -657,7 +746,9 @@ function drawSelect() {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = label;
+      if (ring && container === 'fighters') b.prepend(ring.portrait(ring.FIGHTER_IDS[value], stageRing.sheets[ring.FIGHTER_IDS[value]]));
       b.setAttribute('aria-pressed', String(isOn(value)));
+      if (ring && container === 'fighters') b.dataset.cue = `pick-${ring.FIGHTER_IDS[value]}`;
       
       
       b.addEventListener('click', () => {
@@ -669,7 +760,10 @@ function drawSelect() {
       return b;
     }));
   };
-  pick('fighters', Array.from({ length: FIGHTERS }, (_, i) => [i, fill(T.fighter, { n: i + 1 })]), (v) => v === choice.fighter, (v) => { choice.fighter = v; });
+  pick('fighters', Array.from({ length: FIGHTERS }, (_, i) => [i, ring ? ring.CAST[ring.FIGHTER_IDS[i]].name : fill(T.fighter, { n: i + 1 })]), (v) => v === choice.fighter, (v) => {
+    choice.fighter = v;
+    if (ring) { progress.fighter = ring.FIGHTER_IDS[v]; writeSave(); drawPoster(); menus.again(); }
+  });
   pick('levels', LEVELS.map((l) => [l, T.levels[l]]), (v) => v === choice.level, (v) => { choice.level = v; });
 }
 
@@ -698,6 +792,7 @@ function wire() {
   $('start-room').addEventListener('click', () => hostStart());
   $('cheer').addEventListener('click', () => net?.cheer());
   $('quit').addEventListener('click', () => { if (net) leaveRoom(); else show('title'); });
+  if (ring) pause = ring.createPause({ host: $('match'), T, soundText: () => (uiSoundOn() ? T.soundOn : T.soundOff), onSound: () => $('sound').click(), onQuit: () => $('quit').click(), onStop: (stopped) => hear([{ id: stopped ? 'pause' : 'carry-on' }]) });
   $('rematch').addEventListener('click', () => {
     if (net?.active && !net.hosting) net.propose({ kind: 'rematch' });
     else if (net?.active) hostStart();
@@ -711,18 +806,19 @@ function wire() {
   document.addEventListener('click', (e) => {
     const b = e.target.closest?.('button');
     if (!b || e.target.closest('#pad')) return;
-    const cue = menuCue(b.id, uiSoundOn());
+    const cue = ring ? ring.menuCue(b) : menuCue(b.id, uiSoundOn());
     if (cue) ui.play(cue);
   });
   addEventListener('pointerdown', () => followSound(music, uiSoundOn()), { once: true });
+  document.addEventListener('visibilitychange', followPlace);
   
   for (const id of ['sound', 'sound-title']) {
-    $(id).addEventListener('click', () => { setUiSound(!uiSoundOn()); drawSound(); followSound(music, uiSoundOn()); });
+    $(id).addEventListener('click', () => { setUiSound(!uiSoundOn()); drawSound(); followSound(music, uiSoundOn()); followPlace(); });
   }
   drawSound();
 
   addEventListener('keydown', (e) => {
-    if (screen === 'match') {
+    if (screen === 'match' && !(pause?.open && e.code !== 'Escape')) {
       if (e.code === 'Escape') { e.preventDefault(); navMode = true; navBack(); return; }
       const key = KEYBOARD[e.code];
       if (!key) return;
@@ -793,10 +889,10 @@ const params = new URLSearchParams(location.search);
 const linkRoom = roomFromHref(location.href);
 if (linkRoom) {
   joinRoom(linkRoom.code, { watch: linkRoom.role === ROLE.WATCH });
-} else if (CHEATS.includes(params.get('state'))) {
+} else if ((ring?.CHEATS ?? CHEATS).includes(params.get('state'))) {
   if (LEVELS.includes(params.get('level'))) choice.level = params.get('level');
   startSolo(params.get('state'));
-  if (params.get('state') === 'over') endMatch(0);
+  if (params.get('state') === 'over' && !ring) endMatch(0);
 } else if (params.has('solo')) {
   startSolo();
 }
@@ -812,7 +908,7 @@ globalThis.clashwell = Object.freeze({
   view: () => (duel ? structuredClone(duel.view) : null),
   mine: () => mine,
   confirmedTick: () => duel?.confirmedTick ?? null,
-  hash: () => (duel ? hashMatch(duel.confirmed) : null),
+  hash: () => (duel ? (ring?.rules.hashMatch ?? hashMatch)(duel.confirmed) : null),
   room: () => ({ seats: [...room.seats], hosting: !!net?.hosting, id: net?.id ?? null, code, watchers: net?.watchers ?? 0 }),
   phase: () => duel?.view.phase ?? null,
   
@@ -825,5 +921,7 @@ globalThis.clashwell = Object.freeze({
   
   fxSeen: () => ({ ...fxSeen }),
   fxState: () => structuredClone(fx.state),
+  
+  ring: () => (stageRing ? structuredClone(stageRing.director.state) : null),
   PHASE,
 });

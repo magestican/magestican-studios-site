@@ -190,11 +190,14 @@ export class PeerMesh extends EventTarget {
 
 
 
-  constructor({ hostIdHint, star = false, graceMs = 0 } = {}) {
+
+
+  constructor({ hostIdHint, star = false, graceMs = 0, hostTimeoutMs = HOST_TIMEOUT_MS } = {}) {
     super();
     if (!IS_PEER_AVAILABLE()) throw new Error('window.Peer (PeerJS) not loaded');
     this.star = star;
     this.graceMs = graceMs;
+    this.hostTimeoutMs = hostTimeoutMs;
     
     this._away = new Map();
     
@@ -429,6 +432,13 @@ export class PeerMesh extends EventTarget {
   }
 
   
+  _forgiveOwnSleep() {
+    const slept = this._now() - this._polledAt - HOST_HEARTBEAT_MS;
+    this._polledAt = this._now();
+    if (slept > HOST_HEARTBEAT_MS) this._watch?.forgive(slept);
+  }
+
+  
   
   _tendAway() {
     this._redial();
@@ -544,7 +554,7 @@ export class PeerMesh extends EventTarget {
   _startHostWatch() {
     if (this._watch) return;
     this._watch = new HostWatch({
-      self: this.myId, hostId: this.hostId, timeoutMs: HOST_TIMEOUT_MS,
+      self: this.myId, hostId: this.hostId, timeoutMs: this.hostTimeoutMs,
     });
     this._heartbeatTimer = setInterval(() => {
       
@@ -553,7 +563,9 @@ export class PeerMesh extends EventTarget {
       
       this.broadcast({ t: HEARTBEAT });
     }, HOST_HEARTBEAT_MS);
+    this._polledAt = this._now();
     this._pollTimer = setInterval(() => {
+      this._forgiveOwnSleep();
       this._tendAway();
       const change = this._watch?.poll(this._now());
       if (change) {

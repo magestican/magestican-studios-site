@@ -1,0 +1,38 @@
+{
+ "kind": "figure_sheet",
+ "figure": "rosie",
+ "scenes": {
+  "rosie-block.json": "79dcee05bf826004eb5f59de3e066ac984e9e109ceda797d4649c785b3758681",
+  "rosie-cross.json": "8f8758a41a8a35f1e9a6a7511e28a4e9c7ab81955f43b8e42f107f5ed2d966a8",
+  "rosie-duck.json": "783ba604a218f5f6195563a14ee6b44aaeba1cc8c103563d50ebe621bfa231f0",
+  "rosie-guard.json": "a9872d54d0d280e9d99723663f49ecd22facfd34f16b5b762f7440872315f7f6",
+  "rosie-hitHigh.json": "71a613cb8ef73b3cd0513e4a1482e403404b12962cdcef4490bbfbfbd2227b0e",
+  "rosie-hitLow.json": "a8ac55805a5311ccec34f3be88b0ee804ae079321864eb3ea1b78ece682e48f1",
+  "rosie-jab.json": "e00f30e3ee40e6c6a940c95bdd257835fb4ee625bfd63fdd9b3d182900293a14",
+  "rosie-kick.json": "5b52f260b18d659edffb1bb171d1ccede81fe8f0f871202b9914a4573028da06",
+  "rosie-launcher.json": "27303276c6f774e2b87f7d5edf1580d851f9c97096f66e244893f8c8cc8432d1",
+  "rosie-lose.json": "dc41c3d426279898489937282b6e9e43f16992568dcb95c4f6cba49cb05784e3",
+  "rosie-push.json": "8f4dc09e586a7e904b676603d02e15baa98ff4fd7bcbd83a1e67466408f852ec",
+  "rosie-ready.json": "6e103c065b70feb2d7796a07e3d90e79c957a5a16b74652a8999abe5b2b2a85b",
+  "rosie-ringTheBell.json": "c22f900b137a2d1519d4f3bab30ac8012a5b71c18d20dd75ce955fb0c53c2d9f",
+  "rosie-sit.json": "7b4a93c65785379c0b8beb98d05a766db6dc01bd64d7394ee9042243470b5eda",
+  "rosie-sweat.json": "ae26c3406ddd05fefd8c3272ac640fb13e3c5e35f20fdc70c507c551494fbc92",
+  "rosie-thrown.json": "4db4c4ea12fbf21905f1d9a54a739e03e2cfa633a16e2af36607a3a034bbbaa6",
+  "rosie-win.json": "c772a3ed85baf8c8c1e0a3dbb3977048319007bd207005fea803634f436f5fae",
+  "rosie-wobble.json": "4eda19a7c66a7e0f7b10fc32f571f8be9877ca58988caf9932016b5a65d47477"
+ },
+ "px": 480,
+ "ink": "#1d1533",
+ "line": 0.0062,
+ "quality": 82,
+ "engine": "blender cycles cpu",
+ "script": "blender-guide.py",
+ "script_sha256": "baaccd9bbafb9235e652dc866144ec72a7b6be073d28744630894c6821546de4",
+ "pick": {
+  "dossier": "rosie.md",
+  "sheet": "sheets/cast-2026-12-27.jpg",
+  "picked": "2026-12-27",
+  "picked_question": "\"Are Rosie and Marlo, as 3D figures, the look you want? The other three fighters are being made the same way.\"",
+  "picked_quote": "\"yes similar\""
+ }
+}

@@ -41,7 +41,14 @@ const TRAY_TICKS_PER_FLAT = 6;
 export const CLASH_FLATS = 3;
 
 export const MAX_FALL = WIDTH * 2;
-export const SPECIAL_STEPS = 5;
+
+
+
+
+
+export const SPECIAL = 5;
+const BIG_POPS = Object.freeze([8, 10, 12, 15]);
+export const blowOf = (step, count) => Math.min(SPECIAL, step + BIG_POPS.filter((n) => count >= n).length);
 
 
 export const HURRY_START_TICKS = 45 * TICKS_PER_SECOND;
@@ -107,7 +114,7 @@ export function createMatch({ seed = 1, arena = 'fair', fighters = ['rosie', 'ma
 export function fire(match, from, { points, steps }) {
   const to = 1 - from;
   const stones = Math.floor((points * strengthAt(match.roundTick)) / POINTS_PER_FLAT);
-  const events = [{ type: 'fire', from, stones, steps, special: steps >= SPECIAL_STEPS }];
+  const events = [{ type: 'fire', from, stones, steps }];
   const coming = trayOf(match, from);
   let left = stones;
   if (coming && stones) {

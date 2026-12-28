@@ -1,0 +1,133 @@
+{
+ "stamp": 1,
+ "request": "2026-12-28-clashwell-ring-marlo",
+ "assets": [
+  {
+   "name": "marlo",
+   "kind": {
+    "id": "figure_sheet",
+    "sha256": "e41a407e4861a6afddd9bf6379d5e9c3dc7feac9d29c6020570d7c97ffc141c1"
+   },
+   "style": {
+    "id": "versus-puzzle",
+    "sha256": "03904bc6f732eb1e7c82af151ab4fa0b29bbb676debbf220235c30c57db0d135"
+   },
+   "stream": {
+    "stream": "code",
+    "models": []
+   }
+  }
+ ],
+ "engine": {
+  "artist_commit": "f1be46d388ca69483164577f934b412d24344769",
+  "engine": "artist-engine 0.2.0-phaseB"
+ },
+ "gates": {
+  "AT": [
+   "AT-01",
+   "AT-02",
+   "AT-03",
+   "AT-04",
+   "AT-05",
+   "AT-06"
+  ],
+  "CD": [
+   "CD-00",
+   "CD-01",
+   "CD-02",
+   "CD-03",
+   "CD-04",
+   "CD-05",
+   "CD-07",
+   "CD-08",
+   "CD-09",
+   "CD-10"
+  ],
+  "RQ": [
+   "RQ-01",
+   "RQ-02",
+   "RQ-03",
+   "RQ-04",
+   "RQ-05",
+   "RQ-06",
+   "RQ-07",
+   "RQ-08",
+   "RQ-09",
+   "RQ-10",
+   "RQ-11",
+   "RQ-12"
+  ],
+  "SG": [
+   "SG-00",
+   "SG-01",
+   "SG-02",
+   "SG-03",
+   "SG-04",
+   "SG-05",
+   "SG-06",
+   "SG-07",
+   "SG-08",
+   "SG-09",
+   "SG-10",
+   "SG-11",
+   "SG-12",
+   "SG-13",
+   "SG-14",
+   "SG-15"
+  ]
+ },
+ "files": {
+  "marlo.webp": "9afbe5d53b2dda35e7cc32f99625359bc8fdd4021e70c879d5c101cea430ef5f"
+ },
+ "look": {
+  "needs": {
+   "marlo.webp": {
+    "entry": "marlo",
+    "asset": "marlo",
+    "kind": "figure_sheet"
+   }
+  },
+  "baselines": {},
+  "asked": {
+   "marlo": {
+    "kind": "figure_sheet",
+    "mode": "",
+    "prompt": "",
+    "negative": "",
+    "size": null,
+    "seed": null,
+    "settings": "dc14969294166082",
+    "project": "clashwell",
+    "style": "versus-puzzle",
+    "brief": "ring-fighter-marlo"
+   }
+  },
+  "verdicts": {
+   "marlo.webp": {
+    "sha256": "9afbe5d53b2dda35e7cc32f99625359bc8fdd4021e70c879d5c101cea430ef5f",
+    "entry": "marlo",
+    "ship": true,
+    "shape": "Eighteen whole poses of one stocky toy boxer: big head, short body, big gloves, wide stance; guard, blows, special, fall and sit are told apart by their outline.",
+    "medium": "A glossy 3D toy figure, rendered, with one even dark ink line round it.",
+    "light": "A soft white key from the front left, small bright spots on gloves, hair and boots, a cool edge on the right.",
+    "defects": [
+     {
+      "what": "where a leg stretches back or bends, the boot stands up straight with its flat rim beside the trouser leg, as if the foot were set down next to the leg",
+      "where": "the back foot in the jab, cross, push and hit poses",
+      "ship_anyway_because": "a figure is 158 px tall on a phone and the pose lasts a third of a second; the outline still reads as a boot on a leg, and the sheets the owner saw have the same foot"
+     },
+     {
+      "what": "a sliver of the mouth shows beside the arm in the fall",
+      "where": "thrown, bottom left",
+      "ship_anyway_because": "seen only at full size, for under half a second"
+     },
+     {
+      "what": "the frown's mouth line lies partly over the beard and looks like a small moustache",
+      "where": "tired and beaten poses",
+      "ship_anyway_because": "the brows carry the feeling at the size it is shown"
+     }
+    ]
+   }
+  }
+ }
+}

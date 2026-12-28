@@ -1,0 +1,93 @@
+{
+ "project": "clashwell",
+ "look": "modern",
+ "style": "default",
+ "seconds": 540.2,
+ "brief": "ring-fighter-pip",
+ "brief_path": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\docs\\art\\briefs\\ring-fighter-pip.md",
+ "ok": true,
+ "contact_sheet": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\fighters\\pip\\contact-sheet.png",
+ "assets": [
+  {
+   "name": "pip",
+   "kind": "figure_sheet",
+   "ok": true,
+   "painted": false,
+   "notes": [
+    "18 poses of pip (0 rendered now), 2015x1658, built in Blender (no painting)"
+   ],
+   "files": {
+    "sheet": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\fighters\\pip\\pip.webp",
+    "rects": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\fighters\\pip\\pip.rects.json",
+    "recipe": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\fighters\\pip\\pip.recipe.json"
+   },
+   "checks": [
+    {
+     "name": "whole",
+     "ok": true,
+     "detail": "every pose is clear of its frame"
+    },
+    {
+     "name": "FSH-01 texture",
+     "ok": true,
+     "detail": "2015x1658, most 2048x4096"
+    },
+    {
+     "name": "FSH-02 poses apart",
+     "ok": true,
+     "detail": "0 solid px outside the rectangles, 0 px in two of them"
+    },
+    {
+     "name": "FSH-03 floor",
+     "ok": true,
+     "detail": "every pose stands over its floor point"
+    },
+    {
+     "name": "FSH-04 outline",
+     "ok": true,
+     "detail": "1.000 of 's rim is ink, least 0.9"
+    },
+    {
+     "name": "FSH-05 budget",
+     "ok": true,
+     "detail": "375.1 KB, budget 520 KB"
+    },
+    {
+     "name": "sheet VP-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.43 on the opaque pixels beside its white part (wanted 0.4-1.0)"
+    },
+    {
+     "name": "sheet VP-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 17.87 on the whole image (min 3.0)"
+    },
+    {
+     "name": "sheet FSH-01 texture",
+     "ok": true,
+     "detail": "2015x1658, most 2048x4096"
+    },
+    {
+     "name": "sheet FSH-02 poses apart",
+     "ok": true,
+     "detail": "0 solid px outside the rectangles, 0 px in two of them"
+    },
+    {
+     "name": "sheet FSH-03 floor",
+     "ok": true,
+     "detail": "every pose stands over its floor point"
+    },
+    {
+     "name": "sheet FSH-04 outline",
+     "ok": true,
+     "detail": "1.000 of 's rim is ink, least 0.9"
+    },
+    {
+     "name": "sheet FSH-05 budget",
+     "ok": true,
+     "detail": "375.1 KB, budget 520 KB"
+    }
+   ]
+  }
+ ]
+}

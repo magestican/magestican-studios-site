@@ -1,0 +1,97 @@
+{
+ "project": "clashwell",
+ "look": "modern",
+ "style": "default",
+ "seconds": 220.3,
+ "brief": "ring-arena-snowglobe-square",
+ "brief_path": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\docs\\art\\briefs\\ring-arena-snowglobe-square.md",
+ "ok": true,
+ "contact_sheet": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\ring-arenas\\contact-sheet.png",
+ "assets": [
+  {
+   "name": "ring-snowglobe-square",
+   "kind": "blockout_render",
+   "ok": true,
+   "painted": false,
+   "notes": [
+    "snowglobe-square.json 1824x1248, rendered in Blender (no painting)"
+   ],
+   "files": {
+    "place": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\ring-arenas\\ring-snowglobe-square.webp",
+    "recipe": "F:\\projects\\ag-wt-clashwell-music\\games\\clashwell\\art\\ring-arenas\\ring-snowglobe-square.recipe.json"
+   },
+   "checks": [
+    {
+     "name": "BKR-01 size",
+     "ok": true,
+     "detail": "1824x1248, want 1824x1248"
+    },
+    {
+     "name": "BKR-02 opaque",
+     "ok": true,
+     "detail": "mode RGB: a place fills its frame"
+    },
+    {
+     "name": "BKR-03 light to dark",
+     "ok": true,
+     "detail": "200 of 255 between the dark and the light parts, least 60"
+    },
+    {
+     "name": "BKR-04 not burnt out",
+     "ok": true,
+     "detail": "0.008 of the picture is pure white, most 0.03"
+    },
+    {
+     "name": "BKR-05 not lost in black",
+     "ok": true,
+     "detail": "0.000 of the picture is pure black, most 0.25"
+    },
+    {
+     "name": "BKR-06 budget",
+     "ok": true,
+     "detail": "77.9 KB, budget 460 KB"
+    },
+    {
+     "name": "place VP-07 saturation_range",
+     "ok": true,
+     "detail": "mean saturation 0.52 on the whole image (wanted 0.4-1.0)"
+    },
+    {
+     "name": "place VP-08 contrast_min",
+     "ok": true,
+     "detail": "p95/p5 luminance contrast 4.38 on the whole image (min 3.0)"
+    },
+    {
+     "name": "place BKR-01 size",
+     "ok": true,
+     "detail": "1824x1248, want 1824x1248"
+    },
+    {
+     "name": "place BKR-02 opaque",
+     "ok": true,
+     "detail": "mode RGB: a place fills its frame"
+    },
+    {
+     "name": "place BKR-03 light to dark",
+     "ok": true,
+     "detail": "200 of 255 between the dark and the light parts, least 60"
+    },
+    {
+     "name": "place BKR-04 not burnt out",
+     "ok": true,
+     "detail": "0.008 of the picture is pure white, most 0.03"
+    },
+    {
+     "name": "place BKR-05 not lost in black",
+     "ok": true,
+     "detail": "0.000 of the picture is pure black, most 0.25"
+    },
+    {
+     "name": "place BKR-06 budget",
+     "ok": true,
+     "detail": "77.9 KB, budget 460 KB"
+    }
+   ]
+  }
+ ]
+}
