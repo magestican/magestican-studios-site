@@ -159,11 +159,17 @@ export function moundOf(room) {
   return { x: room.x + (first ? 0.9 : room.id.endsWith('b') ? -0.8 : 0) * room.m, hw: 4.4, hz: 4.8, h: 3 };
 }
 
+
+
+export function gardenPlan(room, fill) {
+  const m = moundOf(room), k = Math.sqrt(clamp(fill, 0, 1)), hw = m.hw * (0.62 + 0.38 * k), round = 2.2 + 3.8 * k * k;
+  return { hz: m.hz * (0.68 + 0.32 * k), round, high: m.h * (0.42 + 0.58 * k), half: (q) => hw * Math.max(0, 1 - Math.abs(q) ** round) ** (1 / round) };
+}
+
 export function gardenAt(room, x, z, fill) {
   if (!(fill > 0)) return 0;
-  const m = moundOf(room), k = Math.sqrt(clamp(fill, 0, 1)), qx = (x - m.x) / (m.hw * (0.62 + 0.38 * k)), qz = z / m.hz;
-  if (Math.abs(qx) >= 1 || Math.abs(qz) >= 1) return 0;
-  return m.h * (0.42 + 0.58 * k) * (1 - Math.abs(qx) ** 2.6) * Math.sqrt(1 - qz ** 6);
+  const p = gardenPlan(room, fill), qz = Math.abs(z / p.hz), qx = qz < 1 ? Math.abs(x - moundOf(room).x) / p.half(qz) : 1;
+  return qx < 1 ? p.high * (1 - qx ** 2.6) * Math.sqrt(1 - qz ** p.round) : 0;
 }
 
 export const whiteOf = (r) => ({ x: moundOf(r).x, y: r.y + 1.2, z: 2, size: 2.4 });

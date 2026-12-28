@@ -238,8 +238,8 @@ function ringAt(c, leaf) {
   let on = leaf, at = null;
   return () => {
     if (!c.scraps.includes(on)) on = c.scraps.find((o) => o.room === leaf.room && cutAt(c, o)) ?? on;
-    const r = c.home.room(on.room);
-    return (at = c.scraps.includes(on) || !at ? { x: on.x, y: r.y + gardenAt(r, on.x, on.z, roomFill(c, r.id)) + 0.5, z: on.z, size: 1.55 } : at);
+    const r = c.home.room(on.room), up = (x, z) => gardenAt(r, x, z, roomFill(c, r.id)); 
+    return (at = c.scraps.includes(on) || !at ? { x: on.x, y: r.y + (up(on.x, on.z) + up(on.x + Math.sign(moundOf(r).x - on.x), on.z / 2)) / 2 + 0.5, z: on.z, size: 1.55 } : at);
   };
 }
 

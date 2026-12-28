@@ -30,10 +30,11 @@ const shoulderOf = (b) => ({ x: b.x + ((SHOULDER[0] - FIGURE[0]) * b.width) / FI
 
 export function pointing(b, to) {
   const s = shoulderOf(b), angle = armTo(s, to), a = (angle * Math.PI) / 180, long = ((ARM.w - ARM.pivot[0]) * b.width) / FIGURE[2];
-  return { angle, tip: { x: s.x + long * Math.cos(a), y: s.y + long * Math.sin(a) } };
+  const on = (k) => ({ x: s.x + long * k * Math.cos(a), y: s.y + long * k * Math.sin(a) });
+  return { angle, tip: on(1), next: [1, 1.1, 1.2, 1.3].map(on) };
 }
 
-export const touches = (tip, b) => tip.x > b.x && tip.x < b.x + b.width && tip.y > b.y && tip.y < b.y + b.height;
+export const means = ({ next }, b) => next.some((p) => p.x > b.x && p.x < b.x + b.width && p.y > b.y && p.y < b.y + b.height);
 
 
 export const FIGURE = [180, 88, 476, 928], STAGE = [150, 60, 930, 956], SHOULDER = [545, 640];

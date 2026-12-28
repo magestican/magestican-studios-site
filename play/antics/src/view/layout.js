@@ -3,7 +3,7 @@
 
 
 
-import { along, besideHole, gardenAt, holeAt, inHole, MODULE, moundOf, openness, openPlaces } from '../sim/home.js';
+import { along, besideHole, gardenAt, gardenPlan, holeAt, inHole, MODULE, moundOf, openness, openPlaces } from '../sim/home.js';
 import { leafHeight } from '../sim/colony.js';
 import { FOOT as CLIMB_FROM, isScrap } from '../sim/ground.js';
 import { bowAt, bowSlope, heightAt, rimAt, STALK, widthAt } from './leafBites.js';
@@ -23,7 +23,7 @@ const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 
 
-export { gardenAt, holeAt, inHole };
+export { gardenAt, gardenPlan, holeAt, inHole };
 const heapK = (heap) => 1 - Math.exp(-heap / 9);
 export const heapWidth = (heap) => 4.4 + 2.6 * heapK(heap);
 

@@ -3,7 +3,7 @@
 
 
 import * as THREE from 'three';
-import { gardenAt, moundOf } from './layout.js';
+import { gardenAt, gardenPlan, moundOf } from './layout.js';
 import { send } from './cost.js';
 import { col as ink, hash, noise } from './standins.js';
 
@@ -23,6 +23,11 @@ export function pitAt(x, z) {
   const t = Math.max(0, Math.min(1, (b - a - 0.1) / 0.45));
   return t * t * (3 - 2 * t) * (0.6 + 0.4 * hash(i * 3, j * 7) ** 0.5);
 }
+
+
+
+const narrow = (q) => Math.max(0, 1 - Math.abs(q) ** 3) ** (1 / 3);
+const pitOn = (m, a, q) => pitAt(m.x + a * m.hw * narrow(q), q * m.hz + Math.sign(q) * m.h * 0.8 * Math.max(0, 1 - Math.sqrt(1 - q ** 6)));
 
 
 
@@ -101,8 +106,7 @@ export class Garden {
     this.at = new Float32Array(n * 3); 
     for (let i = 0; i < n; i++) {
       const u = geo.attributes.position.getX(i) * 2, v = geo.attributes.position.getZ(i) * 2, q = Math.sign(v) * (1 - (1 - Math.abs(v)) ** 2); 
-      const x = u * m.hw, z = q * m.hz;
-      this.at.set([x, z, pitAt(x + m.x, z + Math.sign(v) * m.h * 0.8 * Math.max(0, 1 - Math.sqrt(1 - q ** 6)))], i * 3);
+      this.at.set([u, q, pitOn(m, u, q)], i * 3);
     }
     this.mesh = new THREE.Mesh(geo, mats().mound); this.mesh.position.set(m.x, room.y, 0); this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.bits = new THREE.InstancedMesh(far ? CRUMB.far : CRUMB.near, mats().bit, BITS); this.bits.receiveShadow = true; 
@@ -114,12 +118,12 @@ export class Garden {
     const key = `${fill.toFixed(2)}|${pale.toFixed(1)}`;
     if (key === this.key) return;
     this.key = key;
-    const { r, m, at } = this, geo = this.mesh.geometry, p = geo.attributes.position, c = geo.attributes.color, out = new THREE.Color();
+    const { r, m, at } = this, geo = this.mesh.geometry, p = geo.attributes.position, c = geo.attributes.color, out = new THREE.Color(), plan = gardenPlan(r, fill);
     const cream = ink('#e8cd98').lerp(ink('#bdb29c'), pale), pit = ink('#6e4a24').lerp(ink('#655a4a'), pale), leaf = ink('#6f9c37').lerp(ink('#8f8a5c'), pale);
     for (let i = 0; i < p.count; i++) {
-      const x = at[i * 3], z = at[i * 3 + 1], deep = at[i * 3 + 2], h = gardenAt(r, x + m.x, z, fill), low = Math.min(1, h / 0.8), side = Math.abs(z / m.hz) ** 5; 
+      const q = at[i * 3 + 1], x = at[i * 3] * plan.half(q), z = q * plan.hz, deep = at[i * 3 + 2], h = gardenAt(r, x + m.x, z, fill), low = Math.min(1, h / 0.8), side = Math.abs(q) ** 5; 
       p.setXYZ(i, x, h > 0.03 ? h - deep * PIT * low * (1 - side) : -0.3, z - Math.sign(z) * deep * PIT * side * low);
-      out.copy(cream).lerp(pit, Math.min(1, deep * 1.05) * 0.9).multiplyScalar(0.88 + noise(x * 1.7 + m.x, z * 1.7) * 0.16);
+      out.copy(cream).lerp(pit, Math.min(1, deep * 1.05) * 0.9 * low).multiplyScalar(0.88 + noise(x * 1.7 + m.x, z * 1.7) * 0.16);
       c.setXYZ(i, out.r, out.g, out.b);
     }
     p.needsUpdate = c.needsUpdate = true; geo.setIndex(FACES.near); geo.computeVertexNormals(); this.detail(this.far); geo.computeBoundingSphere();
@@ -127,13 +131,13 @@ export class Garden {
   }
   
   strew(fill, cream, leaf) {
-    const { r, m, bits } = this, M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), out = new THREE.Color();
+    const { r, m, bits } = this, M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), out = new THREE.Color(), plan = gardenPlan(r, fill), much = (plan.half(0) * plan.hz) / (m.hw * m.hz);
     let n = 0;
     for (let i = 0; i < BITS; i++) {
-      const a = ((i * 0.7548777) % 1) * 2 - 1, b = ((i * 0.5698403) % 1) * 2 - 1, x = m.x + a * m.hw, k = Math.sign(b) * (1 - (1 - Math.abs(b)) ** 2), z = k * m.hz * 0.99; 
+      const a = ((i * 0.7548777) % 1) * 2 - 1, b = ((i * 0.5698403) % 1) * 2 - 1, k = Math.sign(b) * (1 - (1 - Math.abs(b)) ** 2) * 0.99, x = m.x + a * plan.half(k), z = k * plan.hz; 
       const h = gardenAt(r, x, z, fill), fleck = i % 6 === 0;
-      if (h < 0.15) continue;
-      const deep = pitAt(x, z + Math.sign(b) * m.h * 0.8 * Math.max(0, 1 - Math.sqrt(1 - k ** 6))), size = fleck ? 0.1 + hash(i, 5) * 0.09 : 0.09 + hash(i, r.x) ** 2 * 0.17, side = Math.abs(k) ** 5, down = deep * PIT + size * (fleck ? 0.05 : 0.45);
+      if (h < 0.15 || hash(i, 9) > much * narrow(k)) continue; 
+      const deep = pitOn(m, a, k), size = fleck ? 0.1 + hash(i, 5) * 0.09 : 0.09 + hash(i, r.x) ** 2 * 0.17, side = Math.abs(k) ** 5, down = deep * PIT + size * (fleck ? 0.05 : 0.45);
       q.setFromEuler(e.set(fleck ? (side > 0.5 ? 1.4 * Math.sign(b) : 0) + (hash(i, 7) - 0.5) : i, i * 2, fleck ? (hash(i, 8) - 0.5) : i * 3));
       bits.setMatrixAt(n, M.compose(v.set(x, r.y + h - down * (1 - side), z - Math.sign(b) * down * side), q, s.set(size, fleck ? 0.018 : size * 0.85, fleck ? size * 0.7 : size)));
       bits.setColorAt(n++, fleck ? out.copy(leaf).multiplyScalar(0.8 + hash(i, 4) * 0.5) : out.copy(cream).multiplyScalar(0.84 + hash(i, 4) * 0.2 - deep * 0.3));

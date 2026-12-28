@@ -18,7 +18,7 @@ import { loadPictures, signUrls, urlOf } from './view/pictures.js';
 import { astray, drums, homeward, leftAlone, lost, offered, oneCare, REACH, roomAt, rubs, signs as signsFor, tapMeans, turnedAway } from './kid.js';
 import { cloth, createBlind, hourWith, pull, tick } from './blind.js';
 import { again, BETWEEN, cheer, createTeacher, HANDS_OFF, introOf, LINES, look, more, morningOf, nearOf, taughtList, tell, tellAgain } from './teacher.js';
-import { pointing, spotOf, touches, Twig } from './view/drTwig.js';
+import { means as fingerOn, pointing, spotOf, Twig } from './view/drTwig.js';
 import { atWork, help } from './sim/help.js';
 import { buzzing, createPlay, foundList, IDS, leads, queenSpot, shoo, spoken, tapped, think, want, rights } from './play.js';
 import { Flies } from './view/flies.js';
@@ -832,10 +832,16 @@ function talk(t, dt) {
   let to = null;
   if (at) to = tank.onScreen(at.x, at.y, at.z);
   else if (found?.control && controlOf(found.control)) {
-    const b = boxOf(controlOf(found.control)), way = $('home').hidden || found.control === 'home' ? null : boxOf($('home'));
+    const b = boxOf(controlOf(found.control));
     if (b.width) to = { x: b.x + b.width / 2, y: b.y + b.height / 2, z: 1 };
-    if (to && way?.width && touches(pointing(boxOf($('twig')), to).tip, way)) to = null; 
   }
+  
+  
+  if (line && to?.z > 0 && shown.mute !== line.said) {
+    const p = pointing(boxOf($('twig')), to), there = ['home', ...(g.mode === 'home' ? ['mist', 'brush', 'warm', 'module'] : [])];
+    if (there.some((id) => id !== found.control && !$(id).hidden && fingerOn(p, boxOf($(id))))) shown.mute = line.said;
+  }
+  if (line && shown.mute === line.said) to = null;
   lead(line, t, shown.said !== (line?.said ?? 0));
   if (shown.said !== (line?.said ?? 0)) { shown.said = line?.said ?? 0; sound.say(line?.id ?? null); }
   twig.show(line, to?.z > 0 ? to : null, dt, sound.speech());
