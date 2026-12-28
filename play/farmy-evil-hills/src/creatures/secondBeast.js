@@ -16,7 +16,7 @@ export function secondBeast(birds, target, him, within = SECOND) {
     const d = Math.hypot(b.x - him.x, b.z - him.z);
     if (d < far) { far = d; best = b; }
   }
-  return best && { x: best.x, z: best.z };
+  return best && { x: best.x, z: best.z, kind: best.kind };
 }
 
 

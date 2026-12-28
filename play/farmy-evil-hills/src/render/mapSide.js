@@ -32,6 +32,8 @@ export const MAP_SIDE = Object.freeze({
   low3: 8,        
   pad: 8,         
   half: 0.3,      
+  
+  second: 6,      
   top: 1.9, low: 1.0,   
 });
 

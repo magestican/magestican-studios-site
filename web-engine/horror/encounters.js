@@ -34,6 +34,7 @@
 import { actFor, isBossDeck, openingFor, openingGate } from './acts.js';
 import { ENTRANCE } from './entrance.js';
 import { GATES, gatesFor, porkerFloorAt } from './gates.js';
+import { showPanels } from './shownPanels.js';
 import { inShot, pastHim } from './inShot.js';
 import {
   corners, insideLevel, progressAt, routeLength, routePointAt, wallPointAt,
@@ -266,7 +267,8 @@ export function stageEncounters(plan, level, gates) {
     }),
     light: SCENES[s.id].light,
   }));
-  return { gates: all, scenes, missing: [] };
+  
+  return { gates: showPanels(plan, all, { floor }), scenes, missing: [] };
 }
 
 const laidOn = new WeakMap();
@@ -287,7 +289,7 @@ export function stagedFor(plan, level) {
 
 export const claims = ({ gates, scenes }) => ({
   stretches: scenes.map((s) => [s.at, s.to]),
-  holes: gates.filter((g) => g.scene !== undefined),
+  holes: gates.filter((g) => g.scene !== undefined || g.post),   
 });
 
 

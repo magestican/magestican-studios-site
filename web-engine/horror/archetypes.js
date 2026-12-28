@@ -43,6 +43,7 @@ import { actFor } from './acts.js';
 import {
   seededRng, insideLevel, progressAt, routeLength, corners, hallMouthAt,
 } from './level.js';
+import { stagedFor } from './encounters.js';
 import { gatesFor } from './gates.js';
 
 
@@ -534,7 +535,8 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
   const arch = archetypeFor(level);
   const kit = kitFor(level, campaignSeed);
   const r = seededRng(plan.seed * 7919 + level * 31 + 11);
-  const gates = gatesFor(plan, plan.seed, { act: actFor(level) });
+  
+  const gates = [...gatesFor(plan, plan.seed, { act: actFor(level) }), ...stagedFor(plan, level).gates.filter((g) => g.post)];
   const doors = plan.rooms.map((m) => m.door);
   const restRoom = plan.rooms.find((m) => m.kind === 'safe');
   const bays = plan.bays || [];

@@ -246,7 +246,7 @@ import { setPieceSfx } from './audio/setPieceSfx.js';
 import { stepBeats, stepLight } from './world/beatsRuntime.js';
 import { glowOf, lightHole, stepHoleLights } from './world/holeLight.js';
 import { stepGoodsLights } from './world/goodsLight.js';
-import { holeIsStaged, sceneRunning, stepEncounters, waitsForTheScreen } from './world/encountersRuntime.js';
+import { holdForTheScreen, holeIsStaged, openingView, sceneRunning, stepEncounters, waitsForTheScreen } from './world/encountersRuntime.js';
 import { pieceAim, pieceBelow, pieceBody, pieceInView, pieceSave, pieceShot, rideGoesOn, rideIsQuiet, setPlayed, shootPiece, stepPiece } from './world/setPiecesRuntime.js';
 import { dreadNow, stageWaits, heardPlace, showDread, stepSuspense, wallsWait } from './world/suspenseRuntime.js';
 
@@ -4536,10 +4536,10 @@ export async function boot(canvas, hud) {
       
       
       const atLift = liftCar && Math.hypot(player.x - liftCar.x, player.z - liftCar.z) < 7;
-      const idx = (inSafe || atLift || player.struggle || entrances.length >= 2 || wallsWait()) ? -1
-        : openingDue(openingPending, { here: progressAt(deck, player.x, player.z), cooldown: openingCooldown });
+      const idx = (inSafe || atLift || player.struggle || entrances.length >= OPENING_FIRE.atOnce || wallsWait()) ? -1
+        : openingDue(openingPending, { ...openingView(ctx), cooldown: openingCooldown });
       if (idx >= 0) {
-        beginEntrance(openingPending[idx].gi, openingPending[idx].species);
+        if (beginEntrance(openingPending[idx].gi, openingPending[idx].species)) holdForTheScreen(ctx, openingPending[idx].at);
         openingPending.splice(idx, 1);
         openingCooldown = OPENING_FIRE.spacing;
       }
@@ -6295,8 +6295,9 @@ export async function boot(canvas, hud) {
         const it = aimLatch.up && aimSpot;
         const sign = signHere(place);
         const foe = bossNear();   
+        const beast = (b) => b && bodyOnGlass(place, b, c.width, c.height, { low: 0, top: bodyHeightOf(b.kind), half: (AIM_WIDTH[b.kind] ?? AIM_WIDTH.chicken) / 2 });
         const others = [
-          it && bodyOnGlass(place, it, c.width, c.height, { low: 0, top: bodyHeightOf(it.kind), half: (AIM_WIDTH[it.kind] ?? AIM_WIDTH.chicken) / 2 }),
+          beast(it), beast(it && secondBeast(birds, target, player, MAP_SIDE.second)),   
           sign && bodyOnGlass(place, sign, c.width, c.height, sign),
           foe && bodyOnGlass(place, { x: foe.x + Math.sin(foe.yaw) * 1.4, z: foe.z + Math.cos(foe.yaw) * 1.4 }, c.width, c.height, { low: 1.2, top: 2.6, half: 0.7 })];
         const use = tall && $('useBtn').getBoundingClientRect();   

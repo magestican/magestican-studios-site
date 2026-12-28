@@ -927,10 +927,12 @@ if (ctx.isBoss) {
         const inside = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: 0x050807, vertexColors: true }));
         
         
+        
+        
         const fold = tongueTriangles(at, TONGUE.foot - holeY); const fg = new THREE.BufferGeometry();
         fg.setAttribute('position', new THREE.Float32BufferAttribute(fold, 3));
         fg.setAttribute('uv', new THREE.Float32BufferAttribute(fold.filter((q, k) => k % 3 < 2).map((q) => q / CRACKED.tile), 2));
-        const torn = new THREE.Mesh(readyGeometry(fg), ctx.kit.mat.wallA); torn.userData.section = 'cracked';
+        const torn = new THREE.Mesh(readyGeometry(fg), ctx.kit.mat.wallA); torn.name = 'tornSheet';
         burstHole.add(inside, torn);
         burstHole.position.set(0, holeY, 0.065);
         burstHole.visible = false;

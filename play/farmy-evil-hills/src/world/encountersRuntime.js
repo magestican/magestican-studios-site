@@ -56,6 +56,22 @@ export function waitsForTheScreen(ctx, en, dt) {
 }
 
 
+const willShow = (ctx, rt, here, gate, seconds) => inShot(ctx.deck, walkedOn(ctx.deck, here, rt.pace * seconds), gate, ctx.camera?.aspect);
+
+
+export function openingView(ctx) {
+  const here = progressAt(ctx.deck, ctx.player.x, ctx.player.z);
+  const rt = rtOf(ctx);
+  return rt ? { here, pace: rt.pace, sees: (i, seconds) => willShow(ctx, rt, here, ctx.openingPending[i].gate, seconds) } : { here };
+}
+
+
+export function holdForTheScreen(ctx, at) {
+  const rt = rtOf(ctx); const en = ctx.entrances[ctx.entrances.length - 1];
+  if (rt && en && en.b) rt.ahead.set(en.b, { p: at, waited: 0 });
+}
+
+
 export const sceneRunning = () => !!S.rt && S.rt.stage.t >= 0;
 
 
@@ -129,8 +145,7 @@ export function stepEncounters(ctx, dt, wait = false) {
     here,
     hold: idle && (wait || notNow(ctx)),
     dists: (gi) => { const g = ctx.gateMeshes[gi].gate; return Math.hypot(g.x - p.x, g.z - p.z); },
-    
-    sees: (gi, seconds) => inShot(ctx.deck, walkedOn(ctx.deck, here, rt.pace * seconds), ctx.gateMeshes[gi].gate, ctx.camera?.aspect),
+    sees: (gi, seconds) => willShow(ctx, rt, here, ctx.gateMeshes[gi].gate, seconds),
   });
   rt.stage = r.s;
   

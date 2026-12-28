@@ -34,13 +34,14 @@ import { wallSpot } from './deadLamps.js';
 
 
 export const ROUTE = Object.freeze({
-  acts: Object.freeze(['dark']), every: 1.4, end: 0.9, half: 0.2,
+  acts: Object.freeze(['dark']), every: 1.4, end: 0.9, half: 0.2, slide: Object.freeze([0, 0.3, -0.3, 0.6, -0.6]), apart: 0.7,
   colour: 0xcfe6ff, intensity: 8, radius: 1.1, cutoff: 2.6, out: 0.4, up: 0.45, dim: 0.9,
 });
 
 
 export const SLITS = Object.freeze({ across: Object.freeze([0.032, 0.118]), up: Object.freeze([[0.07, 0.108], [0.132, 0.17], [0.194, 0.232]]) });
 export const HOOD = 0x343b3c;
+
 
 
 export function routeLightsFor(deck, dressing, marks = [], keep = []) {
@@ -57,7 +58,8 @@ export function routeLightsFor(deck, dressing, marks = [], keep = []) {
     const n = Math.max(1, Math.round((len - 2 * ROUTE.end) / ROUTE.every));
     for (let i = 0; i <= n; i += 1) {
       const u = ROUTE.end + ((len - 2 * ROUTE.end) * i) / n;
-      const hit = fits(u, side) || fits(u, -side);
+      const last = out[out.length - 1]; let hit = null;
+      for (const by of ROUTE.slide) if (!hit && !(last && last.run === ri && u + by - last.u < ROUTE.apart)) hit = fits(u + by, side) || fits(u + by, -side);
       if (hit) { out.push(hit); side = -hit.side; }
     }
   });

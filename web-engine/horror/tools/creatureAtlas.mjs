@@ -125,7 +125,7 @@ function porkerParts(seed) {
   const b = palette('blood');
   const th = palette('thread');
 
-  const torso = createSheet(P, P, h.by.base);
+  let torso = createSheet(P, P, h.by.base);
   gradient(torso, h, { axis: 'y', from: 4, to: 2, dither: true });
   round(torso, [h.by.shadow, h.by.base, h.by.base, h.by.lit], seed, 0.22);   
   
@@ -135,14 +135,10 @@ function porkerParts(seed) {
   
   speckle(torso, h.by.deep, { seed: seed + 1, density: 0.025 });
   scratches(torso, h.by.shadow, { seed: seed + 2, count: 12, minLen: 2, maxLen: 5, angle: -1.35, jitter: 0.5 });
-  
-  seam(torso, { from: [Math.round(P * 0.30), 2], to: [Math.round(P * 0.38), P - 3], dark: b.by.deep, light: h.by.hi });
-  stitches(torso, {
-    from: [Math.round(P * 0.30), 2], to: [Math.round(P * 0.38), P - 3],
-    light: th.by.base, dark: th.by.dark, dash: 1, gap: 3,
-  });
-  blood(torso, { x: Math.round(P * 0.34), y: Math.round(P * 0.55), r: 4, seed: seed + 3, pal: b, drips: 2 });
   grime(torso, { seed: seed + 4, strength: 0.35, freq: 1 / 10 });
+  
+  torso = finer(torso, 'torso', seed);
+  sewnFlank(torso, { seed: seed + 3, hide: h, flesh: b, thread: th });
 
   const arm = createSheet(P, P, h.by.lit);
   gradient(arm, h, { axis: 'x', from: 4, to: 2, dither: true });
@@ -509,6 +505,44 @@ function finer(sheet, name, seed) {
     }
   }
   return s;
+}
+
+
+
+
+
+
+function sewnFlank(sheet, { seed, hide: h, flesh: b, thread: th }) {
+  const W = sheet.width; const H = sheet.height;
+  const lay = (x, y, to, k) => {
+    const Y = Math.round(y); if (Y < 0 || Y >= H || k <= 0) return;
+    const X = ((Math.round(x) % W) + W) % W; const i = (Y * W + X) * 4; const t = Math.min(1, k);
+    set(sheet, X, Y, to15([0, 1, 2].map((c) => sheet.data[i + c] + (to[c] - sheet.data[i + c]) * t)));
+  };
+  const line = (y) => W * (0.30 + 0.08 * (y / H)) + (valueAt(3, y, seed, 0.13) - 0.5) * 7;
+  const gape = (y) => 0.7 + 7 * bump(y / H, 0.42, 0.74) ** 1.4;   
+  for (let y = 2; y < H - 3; y += 1) {
+    for (let x = -14; x <= 14; x += 1) {
+      const X = Math.round(line(y)) + x; const n = valueAt(X, y, seed + 7, 0.4); const off = Math.abs(X - line(y)) + (n - 0.5) * 2.6; const w = gape(y);
+      if (off > w + 1.3) lay(X, y, b.by.base, 0.42 * Math.max(0, 1 - (off - w - 1.3) / 5));   
+      else if (off > w) lay(X, y, w > 2 ? h.by.hi : b.by.deep, w > 2 ? 0.35 : 0.5);   
+      else lay(X, y, w < 2 || off > w - 1.2 ? b.by.deep : n > 0.6 ? b.by.fresh : n > 0.36 ? b.by.base : b.by.deep, 0.95);
+    }
+  }
+  
+  for (const [dx, len] of [[-4, 15], [0, 24], [3, 11]]) {
+    const top = Math.round(H * 0.5); const x0 = line(top) + dx;
+    for (let d = 0; d < len; d += 1) lay(x0 + (valueAt(d, dx + 9, seed + 11, 0.2) - 0.5) * 3, top - d, b.by.base, 0.85 * (1 - d / len) + 0.1);
+  }
+  
+  for (let y = 5; y < H - 5; y += 5) {
+    const r = valueAt(y, 5, seed + 17, 1.7); const at = y + Math.round(r * 2); const w = gape(at); const lean = (r - 0.5) * 0.9;
+    for (let x = -4; x <= 4; x += 1) {
+      if (w > 2 && (!x || Math.abs(x) > 3)) continue;
+      const far = w > 2 ? Math.sign(x) * (w + Math.abs(x) * 0.8) : x;
+      lay(line(at) + far, at + x * lean, Math.abs(x) > 2 ? th.by.dark : th.by.base, 1);
+    }
+  }
 }
 
 const PAINTERS = {

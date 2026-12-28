@@ -26,6 +26,7 @@
 
 
 import { insideLevel, corners, routeLength, wallPointAt } from './level.js';
+import { ENTRANCE } from './entrance.js';
 import { ACT_LEN, openingFor, openingRosterAt } from './acts.js';
 
 export const GATES = Object.freeze({
@@ -72,7 +73,19 @@ export const GATES = Object.freeze({
 
 
 
-export const OPENING_FIRE = Object.freeze({ min: 8, max: 11, late: 3, behindMax: 30, spacing: 5 });
+
+
+export const OPENING_FIRE = Object.freeze({ min: 8, max: 11, late: 3, behindMax: 30, spacing: 5, short: 1.5, atOnce: 3 });
+
+
+
+
+
+
+export function openingReach(pace = 0) {
+  const { telegraph, burst, emerge } = ENTRANCE.breach;
+  return Math.max(OPENING_FIRE.max, pace * (telegraph + burst + emerge * 0.6) + OPENING_FIRE.short);
+}
 
 
 
@@ -91,15 +104,20 @@ export function openingBandClearsSpawn() {
 
 
 
-export function openingDue(pending, { here, cooldown = 0 }) {
-  const F = OPENING_FIRE;
+
+
+
+export function openingDue(pending, { here, cooldown = 0, pace = 0, sees = null }) {
+  const F = OPENING_FIRE; const far = openingReach(pace); const lead = ENTRANCE.breach.telegraph;
   let front = -1; let back = -1; let held = false;
   pending.forEach((p, i) => {
     const ahead = p.at - here;
     if (ahead >= 0) {
-      if (ahead > F.max) return;
+      if (ahead > far) return;
       held = true;
-      if (ahead < F.late || here < (p.notBefore || 0) || (ahead >= F.min && cooldown > 0)) return;
+      if (ahead < F.late || here < (p.notBefore || 0)) return;
+      
+      if (ahead >= F.min && (sees ? !sees(i, lead) || (cooldown > 0 && sees(i, lead + cooldown)) : cooldown > 0)) return;
       if (front < 0 || p.at < pending[front].at) front = i;
     } else if (ahead <= -F.min && ahead >= -F.behindMax && cooldown <= 0 && (back < 0 || p.at > pending[back].at)) back = i;
   });
