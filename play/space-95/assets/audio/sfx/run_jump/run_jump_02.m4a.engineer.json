@@ -1,0 +1,13 @@
+{
+ "file": "run_jump_02.m4a",
+ "sha256": "ba6eb715567dc0c402f57e568f281fd36c26fb90a9a6b364c0dac48694b08839",
+ "looked": {
+  "ship": true,
+  "seen": "Same, brighter in its first 40 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.21,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "run_foreman_02.ogg",
+ "sha256": "4757c928c45bd7b680957d2d19f42e30a7d5502f8c4b74d41e5b65a42d4d76a8",
+ "looked": {
+  "ship": true,
+  "seen": "the same five steps; the second is heavier and the fourth is the tallest in the waveform",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.1,
+ "chain": "sfx"
+}

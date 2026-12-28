@@ -33,6 +33,18 @@ export function buildL02() {
   seeds([2.5, 8.9], [1.5, 9]); 
 
   
+  
+  
+  L.wall(2, 7, 10, 10.5).wall(7, 7.5, 10, 15).wall(1, 7.5, 14.5, 15);
+  L.putAt('intel', 5.5, 10.5, {
+    secret: 'deed',
+    name: "A Vast child's drawing",
+    signals: ['visual:paper-flutter', 'audio:paper-rustle'],
+    seenFrom: 'the clock-in below: a paper corner flutters out of the knot-hole over the stake stub',
+  });
+  seeds([3.5, 11]);
+
+  
   L.bark(8, 10, 2, 6).ledge(8, 17, 6);
   seeds([9, 3.5], [9, 5]);
 
@@ -137,13 +149,8 @@ export function buildL02() {
   L.wall(1, 18, 188, 190).ledge(18, 29, 190);
   L.bark(22, 23, 192, 196).bark(26.5, 27.5, 195, 199).bark(22, 23, 198, 202);
   L.bark(26.5, 27.5, 201, 205).bark(22, 23, 204, 208).ledge(20, 25, 208);
-  L.putAt('intel', 22.5, 208, {
-    secret: 'deed',
-    name: "A Vast child's drawing",
-    signals: ['visual:paper-flutter', 'audio:paper-rustle'],
-    seenFrom: 'the Snag shelf (y 190) below it',
-  });
-  seeds([15, 190.5], [11, 190.5]);
+  
+  seeds([15, 190.5], [11, 190.5], [22.5, 208.5], [21, 208.5]);
   L.beaconAt(5, 190);
   L.landmarkAt('the-snag', 10, 190);
   L.landmarkAt('kite-bow', 24, 196, 'bg');

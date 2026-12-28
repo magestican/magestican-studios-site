@@ -1,0 +1,13 @@
+{
+ "file": "run_fill_04.m4a",
+ "sha256": "9813a990a3f227e55bc41e023ffe152e98d94d13b9d8a7bc59a0008bbbad33d0",
+ "looked": {
+  "ship": true,
+  "seen": "three pours, at 20, 140 and 275 ms, then the thump at 435 ms and a small clod at 515 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.72,
+ "chain": "sfx"
+}

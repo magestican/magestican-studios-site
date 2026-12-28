@@ -1,0 +1,13 @@
+{
+ "file": "run_stamp_3_03.m4a",
+ "sha256": "3b8c1183c30fde0a274953c707fb68fd043c2103c4e035d48e2e1be53cf49c4b",
+ "looked": {
+  "ship": true,
+  "seen": "Same, less noise between the thump and the lift.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.26,
+ "chain": "sfx"
+}

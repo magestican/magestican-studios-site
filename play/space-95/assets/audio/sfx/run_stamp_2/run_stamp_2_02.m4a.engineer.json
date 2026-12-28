@@ -1,0 +1,13 @@
+{
+ "file": "run_stamp_2_02.m4a",
+ "sha256": "07863878549d9765d7247e0f43b5266ba22c1a82615fc7fbd5abf69d517b368f",
+ "looked": {
+  "ship": true,
+  "seen": "Same, two clear pushes at 4 and 12 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.26,
+ "chain": "sfx"
+}

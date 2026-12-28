@@ -1,0 +1,13 @@
+{
+ "file": "run_foreman_01.ogg",
+ "sha256": "7e5e5cf57b913fdd750c7c45d3a17d10be8d607dced8b5ed000e5186e1170973",
+ "looked": {
+  "ship": true,
+  "seen": "five steps at 0, 270, 500, 700 and 870 ms, each louder and closer than the last, a thin metal line on the third and the fifth",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.1,
+ "chain": "sfx"
+}

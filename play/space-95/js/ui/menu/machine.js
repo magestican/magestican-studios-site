@@ -7,6 +7,8 @@
 
 
 
+import { nextOf, SHIFTS, shiftName } from '../../game/roster.js';
+
 
 export const MOTION = {
   slide: { kind: 'slide', enterMs: 220, leaveMs: 160 },
@@ -16,7 +18,6 @@ export const MOTION = {
 
 export const CLOCKIN_MS = 3000;
 
-const SHIFTS = 20;
 export const ROOT = 'title';
 
 
@@ -26,12 +27,14 @@ export const UI_CUES = ['ui.move', 'ui.confirm', 'ui.back', 'ui.error', 'ui.cloc
 
 
 
-const unlocked = ( cleared,  n) => n === 1 || cleared.includes(n - 1) || cleared.includes(n);
 
-const nextShift = ( cleared) => {
-  for (let n = 1; n <= SHIFTS; n++) if (!cleared.includes(n) && unlocked(cleared, n)) return n;
-  return SHIFTS;
+const unlocked = ( cleared,  k) => {
+  const at = SHIFTS.indexOf(k);
+  return at <= 0 || cleared.includes(SHIFTS[at - 1]) || cleared.includes(k);
 };
+
+const nextShift = ( cleared) =>
+  SHIFTS.find((k) => !cleared.includes(k) && unlocked(cleared, k)) ?? SHIFTS[SHIFTS.length - 1];
 
 
 const OPTIONS = ['mode', 'music', 'sfx', 'ambience', 'brightness', 'reduceMotion', 'controls'];
@@ -93,12 +96,12 @@ export const SCREENS = {
   },
   map: {
     items: (ctx) => [
-      ...Array.from({ length: SHIFTS }, (_, i) => ({ id: 'shift', shift: i + 1, locked: !unlocked(ctx.save.cleared, i + 1) })),
+      ...SHIFTS.map((k) => ({ id: 'shift', shift: k, locked: !unlocked(ctx.save.cleared, k) })),
       { id: 'options', to: 'options' },
       { id: 'credits', to: 'credits' },
     ],
     back: 'title',
-    primary: (ctx) => nextShift(ctx.save.cleared) - 1,
+    primary: (ctx) => SHIFTS.indexOf(nextShift(ctx.save.cleared)),
   },
   
   clockin: { items: () => [{ id: 'start' }, { id: 'mode' }], back: 'map' },
@@ -122,7 +125,7 @@ export const SCREENS = {
     items: (ctx) => [...OPTIONS.filter((id) => id !== 'brightness' || ctx.dark).map((id) => ({ id })), { id: 'done' }],
     back: 'prev',
   },
-  timesheet: { items: (ctx) => [...(ctx.shift < SHIFTS ? [{ id: 'next' }] : []), { id: 'retry' }, { id: 'map' }], back: 'map' },
+  timesheet: { items: (ctx) => [...(nextOf(ctx.shift) ? [{ id: 'next' }] : []), { id: 'retry' }, { id: 'map' }], back: 'map' },
   lobby: { items: () => [{ id: 'host' }, { id: 'join' }], back: 'title' },
   credits: { items: () => [{ id: 'done' }], back: 'prev' },
   prizes: { items: () => [{ id: 'done' }], back: 'prev' },
@@ -142,7 +145,7 @@ export function createMenu(opts = {}) {
   const cleared = [...(opts.save?.cleared ?? [])];
   const start = opts.start && STARTS.has(opts.start.screen) ? opts.start.screen : ROOT;
   const pick = opts.start?.shift;
-  const shift = Number.isInteger(pick) && pick >= 1 && pick <= SHIFTS ? pick : nextShift(cleared);
+  const shift = Number.isInteger(pick) && shiftName(pick) ? pick : nextShift(cleared);
   return {
     screen: 'boot',
     focus: -1,
@@ -261,7 +264,7 @@ function choose(s, item, out) {
     case 'timesheet':
       if (item.id === 'next') {
         out.push({ cue: 'ui.confirm' });
-        return enter(s, 'clockin', out, { shift: ctx.shift + 1 });
+        return enter(s, 'clockin', out, { shift: nextOf(ctx.shift) ?? ctx.shift });
       }
       if (item.id === 'retry') {
         out.push({ cue: 'ui.confirm' });

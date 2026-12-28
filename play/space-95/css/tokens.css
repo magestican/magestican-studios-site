@@ -22,6 +22,11 @@
   --sky-lo: #3a9fe0;
 
   
+  --stamp-ink: #c4202c;
+  --brand-plum: #2b1838;
+  --note-cream: #f6ecd2;
+
+  
   --gutter: 16px;
   --pad-card: 16px;
   --gap: 12px;
@@ -40,6 +45,16 @@
   --touch-face: rgba(255, 255, 255, 0.92); 
 
   
+  --slip-w: max(220px, 34vmin); 
+  --board-w: max(420px, 62vmin);
+  --clip-w: max(160px, 23.6vmin);
+  --timecard-w: max(264px, 38vmin);
+  --timecard-w-s: 212px;
+  --note-w: max(72px, 10.4vmin);
+  --note-w-s: 60px;
+  --pass-w: max(84px, 13vmin);
+
+  
   --radius: 14px;
   --cut: 18px; 
   --cut-s: 10px; 
@@ -52,6 +67,8 @@
   --text-m: 18px;
   --text-l: 24px;
   --text-xl: 36px;
+  --run-text-l: max(var(--text-l), 3.5vmin); 
+  --run-text-xl: max(var(--text-xl), 5.6vmin);
 
   
   --enter-ms: 220ms;

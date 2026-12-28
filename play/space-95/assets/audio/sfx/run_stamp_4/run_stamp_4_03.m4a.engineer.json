@@ -1,0 +1,13 @@
+{
+ "file": "run_stamp_4_03.m4a",
+ "sha256": "53a3f1a4f57b914f665be10145924fe743660ac5d1842fe82501c8e2a2acf683",
+ "looked": {
+  "ship": true,
+  "seen": "Same without the extra tick, lift at 165 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.26,
+ "chain": "sfx"
+}

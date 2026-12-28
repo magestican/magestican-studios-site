@@ -22,6 +22,18 @@
 
 
 
+
+
+
+import { RUNS } from './game/roster.js';
+
+
+const OLD = ['old', 'host', 'join', 'skip', 'map', 'checkpoint', 'x', 'y', 'abilities', 'boss_phase', 'ending', 'final'];
+
+
+const BY_NAME = { run: 1, dig: 2 };
+
+
 export function readCheats(search) {
   const q = new URLSearchParams(search);
   const num = (k, d) => {
@@ -30,9 +42,12 @@ export function readCheats(search) {
   };
   const variant = q.get('variant') === 'man' ? 'man' : 'woman';
   const lv = q.get('level');
+  const oldShift = q.get('menu') === 'map' || OLD.some((k) => q.has(k));
   return {
+    
+    run: BY_NAME[lv ?? ''] ?? (!oldShift && RUNS[Number(lv ?? 1)] ? Number(lv ?? 1) : 0),
     level:
-      lv === 'gym' || lv === 'gym-train' || lv === 'gym-webs' || lv === 'gym-drill' || lv === 'gym-plane'
+      lv === 'run' || lv === 'gym' || lv === 'gym-train' || lv === 'gym-webs' || lv === 'gym-drill' || lv === 'gym-plane'
         ? lv
         : lv && /^\d+$/.test(lv)
           ? Number(lv)

@@ -1,0 +1,13 @@
+{
+ "file": "run_foreman_03.ogg",
+ "sha256": "bbfaa82ffffe08636cb3823cb05183cdf483dfe1bc52ba60bbec2397351091c5",
+ "looked": {
+  "ship": true,
+  "seen": "the same five steps; the first has a late second knock and the last is the loudest of all takes",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.1,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "run_float_03.m4a",
+ "sha256": "52277fc272b162c8384ab9ec96447316c3e5addd3fadd545ab2529fb46ebd6d4",
+ "looked": {
+  "ship": true,
+  "seen": "Same flutter, less even: sharper puffs at 480 and 750 ms and one broad one at 900 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.3,
+ "chain": "sfx"
+}

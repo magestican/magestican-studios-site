@@ -1,0 +1,13 @@
+{
+ "file": "run_bowled_02.ogg",
+ "sha256": "f429df22b1236a0193a6d4679d35dae640185f005f7b504350cccd745e9259d0",
+ "looked": {
+  "ship": true,
+  "seen": "the same clack and two lines; the bits come in two puffs, one at 170 ms and a separate one at 300 to 350 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.48,
+ "chain": "sfx"
+}

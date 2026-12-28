@@ -1,0 +1,13 @@
+{
+ "file": "run_bell_02.ogg",
+ "sha256": "71c00993d10fdda92cec0637b2a22e38862e4ad433449ddc8efffa36b842c407",
+ "looked": {
+  "ship": true,
+  "seen": "Same strike and lines; the ticks are strongest at 300 and 450 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.2,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "run_minute_01.m4a",
+ "sha256": "ff307a659daa62672c7aca2045351be6e3b42efc57db567fdc0b2f7083c04bbb",
+ "looked": {
+  "ship": true,
+  "seen": "Tiny click at 0, second at 10 ms, faint one at 40 ms, gone by 60 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.1,
+ "chain": "sfx"
+}

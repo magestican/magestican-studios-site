@@ -4,10 +4,10 @@
 
 
 
+import { isWorked, nextShift, numberOf, RUNS, SHIFTS, shiftName, slotsOf } from '../../game/roster.js';
 import { intelPercent } from '../../sim/intel.js';
 import { CLOCKIN_MS, CYCLES, SCREENS, SLIDERS } from './machine.js';
 
-const SHIFTS = 20;
 const PER_SHIFT = 3; 
 
 const COPY = {
@@ -107,7 +107,7 @@ const CREDITS = [
 ];
 
 
-export const clearedIds = ( save) => save.cleared.flatMap((c, i) => (c ? [i + 1] : []));
+export const clearedIds = ( save) => SHIFTS.filter((k) => isWorked(save, k));
 
 
 export function startFromUrl( search,  levelId) {
@@ -116,8 +116,11 @@ export function startFromUrl( search,  levelId) {
 }
 
 
-export function pageFor( state,  levelId) {
-  if (state.screen === 'clockin' && state.ctx.shift !== levelId) return `?level=${state.ctx.shift}&menu=clockin`;
+export function pageFor( state,  levelId, search = '') {
+  
+  const q = new URLSearchParams(search);
+  const elsewhere = state.ctx.shift !== levelId || (!!RUNS[levelId] && !['old', 'host', 'join'].some((k) => q.has(k)));
+  if (state.screen === 'clockin' && elsewhere) return `?level=${state.ctx.shift}&menu=clockin`;
   return null;
 }
 
@@ -125,8 +128,13 @@ export function pageFor( state,  levelId) {
 
 
 
-const intelOf = (save, n) => save.secrets.slice((n - 1) * PER_SHIFT, n * PER_SHIFT).filter(Boolean).length;
-const medalOf = (save, pars, n) => save.bestTimes[n - 1] !== null && pars[n - 1] && save.bestTimes[n - 1] <= pars[n - 1];
+const intelOf = (save, k) =>
+  slotsOf(k)
+    .flatMap((n) => save.secrets.slice((n - 1) * PER_SHIFT, n * PER_SHIFT))
+    .filter(Boolean).length;
+const allIntel = ( k) => slotsOf(k).length * PER_SHIFT;
+const medalOf = (save, pars, k) =>
+  slotsOf(k).every((n) => save.bestTimes[n - 1] !== null && pars[n - 1] && save.bestTimes[n - 1] <= pars[n - 1]);
 
 
 function label(screen, item, ctx, d) {
@@ -141,14 +149,15 @@ function label(screen, item, ctx, d) {
     case 'map':
       if (item.id === 'shift') {
         const n = item.shift;
-        const cleared = !!d.save.cleared[n - 1];
-        const state = item.locked ? 'locked' : cleared ? 'cleared' : n === nextOpen(d.save) ? 'next' : 'open';
+        const cleared = isWorked(d.save, n);
+        const state = item.locked ? 'locked' : cleared ? 'cleared' : n === nextShift(d.save) ? 'next' : 'open';
         return {
-          label: d.names[n] ?? `Shift ${n}`,
+          label: shiftName(n),
           kind: 'node',
-          n,
+          n: numberOf(n),
           state,
           intel: intelOf(d.save, n),
+          of: allIntel(n),
           medal: !!medalOf(d.save, d.pars, n),
           locked: !!item.locked,
         };
@@ -193,12 +202,6 @@ function label(screen, item, ctx, d) {
 }
 
 
-function nextOpen(save) {
-  for (let n = 1; n <= SHIFTS; n++) if (!save.cleared[n - 1] && (n === 1 || save.cleared[n - 2])) return n;
-  return 0;
-}
-
-
 
 
 
@@ -226,11 +229,11 @@ export function viewOf(state, d) {
       break;
     case 'clockin': {
       const n = ctx.shift;
-      v.heading = COPY.clockin.heading(n);
-      v.sub = d.names[n] ?? '';
+      v.heading = COPY.clockin.heading(numberOf(n) || n);
+      v.sub = shiftName(n);
       v.rows = [
-        { label: COPY.clockin.intel, value: `${intelOf(d.save, n)} of ${PER_SHIFT}` },
-        { label: COPY.clockin.par, value: d.pars[n - 1] ? `${Math.round(d.pars[n - 1])} s` : '-' },
+        { label: COPY.clockin.intel, value: `${intelOf(d.save, n)} of ${allIntel(n)}` },
+        { label: COPY.clockin.par, value: d.pars[slotsOf(n)[0] - 1] ? `${Math.round(d.pars[slotsOf(n)[0] - 1])} s` : '-' },
       ];
       if (!ctx.clockHeld) v.countdown = Math.max(0, Math.ceil((CLOCKIN_MS - ctx.clockMs) / 1000));
       break;
@@ -241,8 +244,8 @@ export function viewOf(state, d) {
       break;
     }
     case 'timesheet': {
-      v.heading = COPY.timesheet.heading(ctx.shift);
-      v.sub = d.names[ctx.shift] ?? '';
+      v.heading = COPY.timesheet.heading(numberOf(ctx.shift) || ctx.shift);
+      v.sub = shiftName(ctx.shift);
       const r = d.result;
       if (r) {
         const t = COPY.timesheet;
@@ -259,7 +262,7 @@ export function viewOf(state, d) {
       
       const m = d.shiftMap?.();
       const c2 = COPY.shiftmap;
-      v.sub = d.names[d.levelId] ?? '';
+      v.sub = shiftName(d.levelId) ?? '';
       v.lede = c2.hint;
       if (m) {
         v.map = m;

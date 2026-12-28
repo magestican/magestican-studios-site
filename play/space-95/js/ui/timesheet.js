@@ -2,6 +2,7 @@
 
 
 import { hqMemo } from '../game/goals.js';
+import { shiftTitle } from '../game/roster.js';
 import { endingTier, intelPercent } from '../sim/intel.js';
 import { reviewFor } from './review.js';
 
@@ -36,7 +37,7 @@ export function createTimesheet(root) {
       root.innerHTML = `
         <div class="sheet" role="dialog" aria-label="Shift timesheet">
           <p class="sheet-k">Space 95 Survey Co. - Timesheet</p>
-          <h2>Shift ${level.id}: ${level.name}</h2>
+          <h2>${shiftTitle(level.id, level.name)}</h2>
           <dl class="sheet-rows">
             ${crew ? `<div><dt>Crew</dt><dd>${crew}</dd></div>` : ''}
             <div><dt>Time on shift</dt><dd>${s.clearTime.toFixed(1)} s</dd></div>

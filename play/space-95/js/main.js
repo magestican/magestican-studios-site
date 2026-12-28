@@ -13,9 +13,10 @@ import { coopTitle, startCoop } from './game/coopBoot.js';
 import { nextGoal, prizes, sheetNews } from './game/goals.js';
 import { PARS } from './game/pars.js';
 import { mergeIntoProgress, readProgress, recordShift, saveVariant } from './game/progress.js';
+import { nextOf, RUNS, shiftTitle } from './game/roster.js';
 import { createInput, mountTouchControls } from './input.js';
 import { loadLevelRecovering } from './level/loadRetry.js';
-import { SHIFT_IDS, SHIFT_NAMES } from './level/shiftList.js';
+import { SHIFT_IDS } from './level/shiftList.js';
 import { loadLevel } from './level/shiftLoader.js';
 import { coopFromUrl } from './net/peer.js';
 import { biomeTexturesSettled } from './render/biomeArt.js';
@@ -49,14 +50,22 @@ import { createTimesheet } from './ui/timesheet.js';
 
 const cheats = readCheats(location.search);
 
+const urlVariant = new URLSearchParams(location.search).get('variant');
+document.documentElement.dataset.variant = urlVariant ? cheats.variant : readProgress().variant;
+
 site
   .savedOnSite()
   .then((remote) => remote && mergeIntoProgress(remote))
   .catch(() => {});
-const urlVariant = new URLSearchParams(location.search).get('variant');
-document.documentElement.dataset.variant = urlVariant ? cheats.variant : readProgress().variant;
 
-const { level, labels, title } = await loadLevelRecovering(() => loadLevel(cheats.level));
+if (cheats.run) {
+  const [{ startRun }, played] = await Promise.all([import('./run/main.js'), RUNS[cheats.run].load()]);
+  await startRun(played, cheats.run);
+  await new Promise(() => {});
+}
+
+const { level, labels, title: known } = await loadLevelRecovering(() => loadLevel(cheats.level));
+const title = level.id ? shiftTitle(level.id, level.name) : known; 
 
 const abilities = parseAbilities(cheats.abilities || (level.id ? '' : 'all'));
 
@@ -260,11 +269,10 @@ const menu = createMenuShell( (document.getElementById('menu')), {
     
     const shiftMap = () => (SHIFT_IDS.includes(level.id) ? mapModel(level, shiftProgress(level, save, session)) : null);
     return {
-      names: SHIFT_NAMES,
       levelId: level.id,
       save,
       pars: PARS,
-      goal: nextGoal(save, SHIFT_NAMES),
+      goal: nextGoal(save),
       prizes: prizes(save),
       coop: true,
       shiftMap,
@@ -305,7 +313,7 @@ const menu = createMenuShell( (document.getElementById('menu')), {
       startPlay();
     }
     if (o.coop === 'host') coopHooks.onHost();
-    const hop = pageFor(st, level.id);
+    const hop = pageFor(st, level.id, location.search);
     if (hop) location.search = hop;
   },
 });
@@ -400,11 +408,12 @@ function frame(now) {
       if (e.type === 'clear' && level.id) {
         const before = readProgress();
         const save = recordShift(level, session, !!coop?.active);
-        const news = sheetNews(before, save, level.id, SHIFT_NAMES);
+        const news = sheetNews(before, save, level.id);
         if (fullResume(level, session)) site.count('fullResume'); 
         
         const keep = seat ? `&${seat.role === 'host' ? 'host' : 'join'}=${seat.code}` : '&menu=clockin';
-        const next = SHIFT_IDS.includes(level.id + 1) ? () => (location.search = `?level=${level.id + 1}${keep}`) : null;
+        const after = seat ? level.id + 1 : (nextOf(level.id) ?? 0); 
+        const next = SHIFT_IDS.includes(after) ? () => (location.search = `?level=${after}${keep}`) : null;
         site.shiftEnd({
           save,
           level: level.id,

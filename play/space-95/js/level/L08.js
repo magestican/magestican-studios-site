@@ -46,6 +46,8 @@ const UP = X1 - 178;
 const Y = (y) => y + UP;
 const TOP = Y(274);
 
+export const CELL = Object.freeze({ x0: 19.5, x1: 27, y: 18 });
+
 export function buildL08() {
   const L = levelBuilder({ id: 8, name: 'Honeycomb Hall', pitCost: 'heart', height: TOP });
 
@@ -74,12 +76,15 @@ export function buildL08() {
 
   
   L.wall(1, 6, 14, 30).carve(2, 5, 26.5, 29).carve(5, 6, 26.5, 28.5).wall(8.5, 9, 17, 30);
-  L.putAt('intel', 3.5, 26.5, {
+  
+  L.putAt('intel', CELL.x0 + 3, CELL.y, {
     secret: 'cache',
     name: 'A Vast birthday-candle stub',
     signals: ['visual:amber-glint', 'audio:hollow-knock'],
-    seenFrom: 'the Brood pillar top (x 1-6, y 30)',
+    seenFrom: 'the entry hall floor (x 15-29, y 2): its amber glint shows in the cell mouth by the east wall',
   });
+  L.putAt('seed', 3.5, 26.9); 
+  L.putAt('seed', 2.5, 26.9);
 
   
   L.ledge(9, 14, 32).ledge(16.5, 21, 34).ledge(23.5, 29, 36.5);
@@ -266,6 +271,14 @@ export function buildL08() {
   L.ledge(26.5, 29, 10.5);
   L.putAt('seed', 28.25, 11.4);
   L.putAt('seed', 27.25, 11.4);
+
+  
+  
+  
+  
+  
+  L.wall(CELL.x0 - 0.5, CELL.x1, CELL.y - 0.5, CELL.y).wall(CELL.x0 - 0.5, CELL.x0, CELL.y, 24);
+  for (const x of [CELL.x0 + 1, CELL.x0 + 5]) L.putAt('seed', x, CELL.y + 0.4);
 
   const level = L.build();
   level.waypoints = ROUTE;

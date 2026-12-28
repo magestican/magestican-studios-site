@@ -1,0 +1,13 @@
+{
+ "file": "run_stamp_4_02.m4a",
+ "sha256": "c33d56d75421c06f62672ac666f9e192f19ab9b31947f4a4d94ce3e5965077eb",
+ "looked": {
+  "ship": true,
+  "seen": "Same, fuller first 20 ms, an extra tick at 45 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.26,
+ "chain": "sfx"
+}

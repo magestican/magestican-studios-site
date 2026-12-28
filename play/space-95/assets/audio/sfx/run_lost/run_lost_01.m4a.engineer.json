@@ -1,0 +1,13 @@
+{
+ "file": "run_lost_01.m4a",
+ "sha256": "469a8d0e230d416c93efbbac85cb19e04ecc4ad0d4cb442946dfc0bb03f6a1be",
+ "looked": {
+  "ship": true,
+  "seen": "Notes step down over 250 ms with paper rustle swelling under them, a soft thud at 420 ms, tail to 610 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.76,
+ "chain": "sfx"
+}

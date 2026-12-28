@@ -1,0 +1,13 @@
+{
+ "file": "run_lost_02.m4a",
+ "sha256": "aa93df043580c8d4d79f222f214db66ecb810b72947ff25afca01ad5ee34a4fe",
+ "looked": {
+  "ship": true,
+  "seen": "Same falling notes and rustle, with a sharper thud at 425 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.76,
+ "chain": "sfx"
+}

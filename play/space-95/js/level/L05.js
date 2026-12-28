@@ -93,16 +93,9 @@ export function buildL05() {
     .platform(-24, 13.5, 1.5, 'one-way')
     .platform(-15.5, 13.5, 1.5, 'one-way')
     .platform(-7, 13.5, 3, 'one-way');
-  L.secret(
-    'deed',
-    -5.5,
-    {
-      name: "A giant's lost button",
-      signals: ['visual:gold-glint', 'audio:glint-chime'],
-      seenFrom: `the CK2 overlook (x ${ck2 - 4}-${ck2}) and the valley floor`,
-    },
-    13.5,
-  );
+  
+  L.put('seed', -5.5, {}, 14);
+  const fold = { ck2 };
   L.run(8 + S.valley);
   
   L.heave(14, 3, PH.m3, m('M3', { taper: [3, 0] }));
@@ -186,11 +179,31 @@ export function buildL05() {
   for (const x of [96.5, 98.5, 100.5]) L.putAt('seed', x, THICKET.y + 0.5);
   for (const x of [103.5, 105.5]) L.putAt('seed', x, THICKET.y + 2);
   for (const x of [108.5, 110.5, 112.5, 114.5]) L.putAt('seed', x, THICKET.y + 0.5);
+
+  
+  
+  
+  
+  const { x0, x1, y, top, lock } = FOLD;
+  L.wall(lock, x0, 15.5, y) 
+    .wall(x0, x1, y - 0.5, y) 
+    .wall(x1 - 0.5, x1, y - 0.5, top + 0.5) 
+    .wall(lock - 2, x1, top, top + 0.5); 
+  L.putAt('intel', x1 - 3, y, {
+    secret: 'deed',
+    name: "A giant's lost button",
+    signals: ['visual:gold-glint', 'audio:glint-chime'],
+    seenFrom: `the CK2 overlook (x ${fold.ck2 - 4}-${fold.ck2}) and tuft D below the fold's lip`,
+  });
+  for (const x of [x0 + 1, x0 + 3, x0 + 5]) L.putAt('seed', x, y + 0.5);
   return L.build();
 }
 
 
 export const THICKET = Object.freeze({ x0: 90, x1: 118, y: 22, top: 28 });
+
+
+export const FOLD = Object.freeze({ lock: 481, x0: 482, x1: 494, y: 20, top: 25.5 });
 
 
 

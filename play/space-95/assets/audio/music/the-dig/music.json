@@ -1,0 +1,36 @@
+{
+  "sampleRate": 48000,
+  "tracks": [
+    {
+      "id": "the-dig",
+      "title": "Dig Down",
+      "files": {
+        "webm": "the-dig.webm",
+        "ogg": "the-dig.ogg",
+        "m4a": "the-dig.m4a"
+      },
+      "loopSamples": 7272000,
+      "loopSeconds": 151.5,
+      "loop": "one shift with a beginning and an end: not a loop",
+      "bpm": 108,
+      "beats": 4,
+      "bars": 68,
+      "firstBar": 0.43,
+      "changes": [
+        8,
+        40,
+        46,
+        54,
+        62
+      ],
+      "key": "F# minor",
+      "lufsIntegrated": -16.0,
+      "source": {
+        "dj": "Magestican DJ neural lane (ACE-Step), genre burrow-stomp, brief briefs/audio/music/the-dig.yaml",
+        "seed": 1996973139,
+        "render": "F:/magestican-dj/renders/space-95-the-dig-r1, finished in space-95-the-dig-pick"
+      },
+      "truePeakDb": -3.3
+    }
+  ]
+}

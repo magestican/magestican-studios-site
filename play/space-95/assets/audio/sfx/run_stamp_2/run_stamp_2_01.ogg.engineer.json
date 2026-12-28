@@ -1,0 +1,13 @@
+{
+ "file": "run_stamp_2_01.ogg",
+ "sha256": "74224233e4f8eded02d10df45f7a9c676afc1ff9e747dc6b521b0ea03ff3d423",
+ "looked": {
+  "ship": true,
+  "seen": "Thump at 0, line at C#5 to 235 ms, paper lift at 160 ms; the softest start of its three.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.26,
+ "chain": "sfx"
+}

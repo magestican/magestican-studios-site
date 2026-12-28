@@ -11,6 +11,7 @@
 
 import { intelPercent } from '../sim/intel.js';
 import { PARS } from './pars.js';
+import { isWorked, numberOf, RUNS, SHIFTS, shiftName, slotsOf } from './roster.js';
 
 const LEVELS = 20;
 const PER_LEVEL = 3; 
@@ -56,18 +57,20 @@ export const prizeLine = (save) => `${prizes(save).filter((p) => p.got).length} 
 
 
 
-export function nextGoal(save, names) {
-  const label = (i) => `Shift ${i + 1}, ${names[i + 1] ?? ''}`.replace(/, $/, '');
-  const uncleared = save.cleared.indexOf(false);
-  if (uncleared >= 0) return { shift: uncleared + 1, text: `Clear ${label(uncleared)}.` };
-  for (let i = 0; i < LEVELS; i++) {
-    if (save.secrets.slice(i * PER_LEVEL, i * PER_LEVEL + PER_LEVEL).some((v) => !v))
-      return { shift: i + 1, text: `Find the Intel still hidden on ${label(i)}.` };
-  }
-  for (let i = 0; i < LEVELS; i++) {
-    const t = save.bestTimes[i];
-    if (t === null || t > PARS[i]) return { shift: i + 1, text: `Beat par on ${label(i)}.` };
-  }
+export function nextGoal(save) {
+  const label = ( k) => `Shift ${numberOf(k)}, ${shiftName(k)}`;
+  
+  const first = (f) => SHIFTS.find((k) => slotsOf(k).some((n) => f(n - 1)));
+  const uncleared = SHIFTS.find((k) => !isWorked(save, k)) ?? first((i) => !save.cleared[i]);
+  if (uncleared) return { shift: uncleared, text: `Clear ${label(uncleared)}.` };
+  const lacks = first((i) => save.secrets.slice(i * PER_LEVEL, i * PER_LEVEL + PER_LEVEL).some((v) => !v));
+  if (lacks)
+    return {
+      shift: lacks,
+      text: RUNS[lacks] ? `Work more minutes on ${label(lacks)}.` : `Find the Intel still hidden on ${label(lacks)}.`,
+    };
+  const slow = first((i) => save.bestTimes[i] === null || save.bestTimes[i] > PARS[i]);
+  if (slow) return { shift: slow, text: `Beat par on ${label(slow)}.` };
   return { shift: null, text: 'Beat your best times.' };
 }
 
@@ -76,7 +79,7 @@ export function nextGoal(save, names) {
 
 
 
-export function sheetNews(before, after, levelId, names) {
+export function sheetNews(before, after, levelId) {
   const was = before.bestTimes[levelId - 1];
   const now = after.bestTimes[levelId - 1];
   const newBest = was !== null && now !== null && now < was;
@@ -86,7 +89,7 @@ export function sheetNews(before, after, levelId, names) {
       .map((p) => p.id),
   );
   const won = prizes(after).filter((p) => p.got && !had.has(p.id));
-  return { newBest, prizes: won, goal: won.length ? null : nextGoal(after, names) };
+  return { newBest, prizes: won, goal: won.length ? null : nextGoal(after) };
 }
 
 

@@ -1,0 +1,13 @@
+{
+ "file": "run_burst_01.ogg",
+ "sha256": "a26e4d3485c6312302b961c41626f4bb96bce790255997cde7d17656f2bfe398",
+ "looked": {
+  "ship": true,
+  "seen": "a low note that climbs through the first 120 ms and lets go, soil sprayed over it from the start and thinning out, two level lines (the glass notes) from 95 and 158 ms, the upper one to 450 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.46,
+ "chain": "sfx"
+}

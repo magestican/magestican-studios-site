@@ -1,0 +1,15 @@
+{
+ "file": "run_tunnel_03.m4a",
+ "sha256": "2867d0d05de367e52e2778851ae39740d8a0f24c2982dee03002657f2e06d907",
+ "looked": {
+  "ship": true,
+  "seen": "the same soil, thickest at 0.45 and 1.6 s, a quiet stretch from 3.1 s with only thin ticks, no single loud crumb",
+  "defects": [
+   "the soil thins out and sinks to 38.5 dB below full scale (from 2.5 s to 4 s): stays because the longest dive ends at 2.64 s, where this take still stands at minus 34.1 dB; its thin part is not reached in play"
+  ]
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 4.0,
+ "chain": "sfx"
+}

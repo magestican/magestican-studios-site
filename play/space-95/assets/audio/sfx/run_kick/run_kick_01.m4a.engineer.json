@@ -1,0 +1,13 @@
+{
+ "file": "run_kick_01.m4a",
+ "sha256": "80def986e34fb35fa086b51ecb0af8b1c679d7120e169ea3a2b3032ebed5f4e9",
+ "looked": {
+  "ship": true,
+  "seen": "a bright tick of six lines to 92 ms over one line at 880 Hz to 245 ms, then soft rolling puffs that come evenly and die out by 500 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.52,
+ "chain": "sfx"
+}

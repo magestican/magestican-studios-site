@@ -1,0 +1,13 @@
+{
+ "file": "run_bell_03.ogg",
+ "sha256": "56b016aae9b04259c0533fe10be03dcdd1df118212341598fb9da12069eec9e3",
+ "looked": {
+  "ship": true,
+  "seen": "Same strike and lines; the ticks come at 420 and 500 ms, a little fewer than in take 1.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.2,
+ "chain": "sfx"
+}

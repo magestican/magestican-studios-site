@@ -1,0 +1,13 @@
+{
+ "file": "run_bell_01.ogg",
+ "sha256": "aaedfc3b9913f68572f5b47a358dafd2bdb9a228330447808d0ee71ef63f404a",
+ "looked": {
+  "ship": true,
+  "seen": "Strike at 0, three steady lines (about 890, 1320, 1760 Hz) ringing to 1.1 s, ratchet ticks above them until 600 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.2,
+ "chain": "sfx"
+}

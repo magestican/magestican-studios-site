@@ -1,0 +1,13 @@
+{
+ "file": "run_minute_02.ogg",
+ "sha256": "02a73780c1feaeb0725dc800f6af5916d221c7c73e94befaf109e09e46492002",
+ "looked": {
+  "ship": true,
+  "seen": "Same, the late click at 35 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.1,
+ "chain": "sfx"
+}

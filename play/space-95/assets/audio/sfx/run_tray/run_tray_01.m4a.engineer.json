@@ -1,0 +1,13 @@
+{
+ "file": "run_tray_01.m4a",
+ "sha256": "713b364461bb37911652eed4882b0051139849fa0551cf95abe347c39763ae9c",
+ "looked": {
+  "ship": true,
+  "seen": "Springy push at 0 with lines sliding down, then a clearer note at C#5 from 100 ms to 320 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.34,
+ "chain": "sfx"
+}

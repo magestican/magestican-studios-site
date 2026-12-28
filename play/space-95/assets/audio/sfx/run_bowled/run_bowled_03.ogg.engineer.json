@@ -1,0 +1,13 @@
+{
+ "file": "run_bowled_03.ogg",
+ "sha256": "fcf341e86211800ed2014f03816d4661a2720bcc84482d1fbdcaad05607e1f11",
+ "looked": {
+  "ship": true,
+  "seen": "the same clack and two lines; the bits thicken once, at 195 ms, and are gone by 340 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.48,
+ "chain": "sfx"
+}

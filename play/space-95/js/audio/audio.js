@@ -4,6 +4,7 @@
 
 import { v } from '../site/assetUrl.js';
 import { createPicker } from './cues.js';
+import { createLoop } from './loop.js';
 import { duckGains, isStinger, MIX } from './mix.js';
 import { MUSIC_TRACKS } from './musicManifest.js';
 import { SFX } from './sfxManifest.js';
@@ -181,6 +182,41 @@ export function createAudio(base = 'assets/audio/', { sounds = Object.keys(SFX),
   return {
     ready,
     
+
+
+
+    track(id) {
+      
+      let buf = null;
+      
+      let src = null;
+      let zero = 0;
+      const url = `${base}music/${id}/${id}.${ext}`;
+      return {
+        ready: fetch(v(url))
+          .then((r) => r.arrayBuffer())
+          .then((b) => ctx.decodeAudioData(b))
+          .then((b) => {
+            buf = b;
+          })
+          .catch((err) => console.warn('track', id, err.message)),
+        
+        play(at) {
+          src?.stop();
+          src = null;
+          if (!buf) return;
+          src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(bus.music);
+          zero = ctx.currentTime + 0.03 - at;
+          src.start(ctx.currentTime + 0.03, at);
+        },
+        time: () => (src && ctx.state === 'running' ? ctx.currentTime - zero - (ctx.outputLatency || 0) : null),
+      };
+    },
+    suspend: () => ctx.suspend(),
+    resume: () => ctx.resume(),
+    
     has: (name) => requested.has(name),
     
     want: (name) => want(name, true),
@@ -201,6 +237,11 @@ export function createAudio(base = 'assets/audio/', { sounds = Object.keys(SFX),
 
     musicFirst(ids) {
       return this.music(ids.find((id) => MUSIC_TRACKS.includes(id)) ?? ids[ids.length - 1]);
+    },
+    
+    loop(name, on = 'sfx') {
+      want(name);
+      return createLoop(ctx, bus[on], () => buffers.get(name));
     },
     
     play(name, o = {}) {
@@ -229,6 +270,10 @@ export function createAudio(base = 'assets/audio/', { sounds = Object.keys(SFX),
         applyMix();
         setTimeout(applyMix, len * 1000 + 20);
       }
+      return () => {
+        g.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+        src.stop(ctx.currentTime + 0.2);
+      };
     },
     
     setLevel( name,  lvl) {
@@ -268,8 +313,12 @@ function readMuted() {
 function nullAudio() {
   return {
     ready: Promise.resolve(),
+    track: () => ({ ready: Promise.resolve(), play() {}, time: () => null }),
+    suspend() {},
+    resume() {},
     has: () => false,
     want() {},
+    loop: () => ({ set() {}, stop() {} }),
     play() {},
     music() {},
     musicFirst() {},

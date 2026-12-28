@@ -41,7 +41,8 @@ export function shiftMessage(end, pending) {
     },
     ids: {
       ...Object.fromEntries(SEEN_KINDS.map((k) => [k, [...pending.seen[k]]])),
-      underPar: end.cleared === true && end.underPar === true && levelId > 0 ? [levelId] : [],
+      
+      underPar: end.cleared === true && end.underPar === true && levelId > 0 ? (end.slots ?? [levelId]) : [],
     },
     counts: { ...pending.counts },
     shift: { level: levelId, cleared: end.cleared === true, seconds: Number(end.seconds) || 0, coop: end.coop === true },

@@ -1,0 +1,13 @@
+{
+ "file": "run_dig_04.ogg",
+ "sha256": "f13d85ab9443fd3510fea4f70c71f625cb58b03cfda47dfab0bc8c59eb357bbf",
+ "looked": {
+  "ship": true,
+  "seen": "early and dense to 90 ms, then even, with one crumb falling at 230 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.32,
+ "chain": "sfx"
+}

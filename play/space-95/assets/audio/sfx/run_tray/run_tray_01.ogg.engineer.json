@@ -1,0 +1,13 @@
+{
+ "file": "run_tray_01.ogg",
+ "sha256": "0245e2ec15d4e8f4c6250e8d2127eaa2022eeea1b3c69c1baf387d252992bed1",
+ "looked": {
+  "ship": true,
+  "seen": "Springy push at 0 with lines sliding down, then a clearer note at C#5 from 100 ms to 320 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.34,
+ "chain": "sfx"
+}

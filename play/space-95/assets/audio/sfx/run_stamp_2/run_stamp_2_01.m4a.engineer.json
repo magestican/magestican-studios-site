@@ -1,0 +1,13 @@
+{
+ "file": "run_stamp_2_01.m4a",
+ "sha256": "82ffead1fea925f6d47ada05aa91db9a2515a92b22c551fe46dbd60a6ac90c2b",
+ "looked": {
+  "ship": true,
+  "seen": "Thump at 0, line at C#5 to 235 ms, paper lift at 160 ms; the softest start of its three.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.26,
+ "chain": "sfx"
+}

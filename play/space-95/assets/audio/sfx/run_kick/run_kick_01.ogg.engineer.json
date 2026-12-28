@@ -1,0 +1,13 @@
+{
+ "file": "run_kick_01.ogg",
+ "sha256": "6ea8715d94de6a623f585055f12850021a3f50600f5fc2995fe150422c84c330",
+ "looked": {
+  "ship": true,
+  "seen": "a bright tick of six lines to 92 ms over one line at 880 Hz to 245 ms, then soft rolling puffs that come evenly and die out by 500 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.52,
+ "chain": "sfx"
+}

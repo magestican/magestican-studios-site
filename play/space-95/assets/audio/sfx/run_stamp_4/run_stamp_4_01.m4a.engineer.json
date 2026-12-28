@@ -1,0 +1,13 @@
+{
+ "file": "run_stamp_4_01.m4a",
+ "sha256": "a84296ac42f48cb3e890273420b17fa00dbcb687891f86b6f1c7d73c41fad72d",
+ "looked": {
+  "ship": true,
+  "seen": "Thump at 0, line at A5 and one below it, paper lift at 150 ms, the brightest of the row.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.26,
+ "chain": "sfx"
+}

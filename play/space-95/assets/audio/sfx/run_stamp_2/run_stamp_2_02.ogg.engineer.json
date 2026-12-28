@@ -1,0 +1,13 @@
+{
+ "file": "run_stamp_2_02.ogg",
+ "sha256": "ccc1e2b0e51af0092c8576a469979c7de9c96847b38b50e161370544dde92264",
+ "looked": {
+  "ship": true,
+  "seen": "Same, two clear pushes at 4 and 12 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.26,
+ "chain": "sfx"
+}

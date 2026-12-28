@@ -1,0 +1,13 @@
+{
+ "file": "run_foreman_04.ogg",
+ "sha256": "cef3c46784962c23a4dd7a48d5c21b2a9af5354062f9d6047f74d4b27b3b701c",
+ "looked": {
+  "ship": true,
+  "seen": "the same five steps; the fourth is split in two small knocks",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.1,
+ "chain": "sfx"
+}

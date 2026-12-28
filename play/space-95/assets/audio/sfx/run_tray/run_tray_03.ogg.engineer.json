@@ -1,0 +1,13 @@
+{
+ "file": "run_tray_03.ogg",
+ "sha256": "18f9920f8b251c872f160a23d92a2eec692dcacb864912d8d521d1b517179ab3",
+ "looked": {
+  "ship": true,
+  "seen": "Same, the lower note (330 Hz) leads and the upper one is weaker.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.34,
+ "chain": "sfx"
+}

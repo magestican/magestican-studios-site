@@ -1,0 +1,13 @@
+{
+ "file": "run_dive_02.m4a",
+ "sha256": "0b29eddaa514987350469600b8d9e139c23f10d1940fe414667a1379ae002b01",
+ "looked": {
+  "ship": true,
+  "seen": "the same sinking lines, the fuzz a little lower and with small clumps to 110 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.3,
+ "chain": "sfx"
+}

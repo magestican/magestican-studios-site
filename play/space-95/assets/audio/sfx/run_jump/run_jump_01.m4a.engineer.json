@@ -1,0 +1,13 @@
+{
+ "file": "run_jump_01.m4a",
+ "sha256": "ec313f721c5a0e1be209a96f6bff3378e13026d672b9bb406b4a835fdfc4ad38",
+ "looked": {
+  "ship": true,
+  "seen": "Short paper push at 0 with a line at 330 moving to 440 Hz, over by 190 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.21,
+ "chain": "sfx"
+}

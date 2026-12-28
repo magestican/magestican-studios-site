@@ -1,0 +1,13 @@
+{
+ "file": "run_tray_02.m4a",
+ "sha256": "322af4901b7a7dd12d70f79105826401a045a61223efd10af4e1ba69a4ad52fc",
+ "looked": {
+  "ship": true,
+  "seen": "Same, second note a little earlier, at 90 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.34,
+ "chain": "sfx"
+}

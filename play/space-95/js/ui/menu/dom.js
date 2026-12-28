@@ -17,7 +17,7 @@ function itemHtml( it,  i) {
   const cls = `${it.focused ? ' is-focus' : ''}${it.locked ? ' is-locked' : ''}`;
   const at = `type="button" data-i="${i}"${it.focused ? ' aria-current="true"' : ''}`;
   if (it.kind === 'node') {
-    const dots = [0, 1, 2].map((k) => `<i class="${k < it.intel ? 'is-on' : ''}"></i>`).join('');
+    const dots = Array.from({ length: it.of }, (_, k) => `<i class="${k < it.intel ? 'is-on' : ''}"></i>`).join('');
     const say = `Shift ${it.n}: ${it.label}, ${it.state}${it.medal ? ', under par' : ''}`;
     return `<button ${at} class="m-node is-${it.state}${cls}" aria-label="${esc(say)}"${it.locked ? ' aria-disabled="true"' : ''}><b>${it.n}</b><span class="m-node-name">${esc(it.label)}</span><span class="m-dots" aria-hidden="true">${dots}</span>${it.medal ? '<span class="m-medal" aria-hidden="true">PAR</span>' : ''}</button>`;
   }
