@@ -49,7 +49,8 @@ import { BESTIARY, DRAG_SPEED } from './dismemberment.js';
 import { REEL, frontRead, kickReel } from './frontRead.js';
 import { COW_HOLD } from './anim/cowHoldTrack.js';
 import { PORKER_HOLD } from './anim/hogHoldTrack.js';
-import { PORKER_LUNGE, PORKER_WALK } from './anim/hogStrideTrack.js';
+import { PORKER_CLIMB, PORKER_LUNGE, PORKER_WALK } from './anim/hogStrideTrack.js';
+import { HORSE_GALLOP } from './anim/horseGallopTrack.js';
 
 export const HEIGHT_M = Object.freeze({
   chicken: BESTIARY.chicken.height,   
@@ -504,12 +505,14 @@ const WALK_OUT = 0.2;
 export const walkedIn = (a) => (a.state === 'stalk' ? smooth(a.t / WALK_IN) : 0);
 
 
-function strideArms(a, T, { walk, lunge }, keep) {
+function strideArms(a, T, { walk, lunge, climb }, keep) {
   const s = a.state; const M = lunge.marks; const u = (d) => Math.min(1, a.t / d);
   const step = (w) => rowAt(walk, a.gait * walk.rows.length, true).map((v) => v * w);
   const hit = (sec) => rowAt(lunge, sec * lunge.fps, false);
   let row = null;
-  if (s === 'stalk') row = step(walkedIn(a));
+  
+  if (s === 'stalk' && a.climb >= 0) row = rowAt(climb, a.climb * climb.fps, false);
+  else if (s === 'stalk') row = step(walkedIn(a));
   else if (s === 'windup') {
     const w = step((a.walked || 0) * (1 - smooth(a.t / WALK_OUT)));
     row = hit(M.windup * u(T.windup)).map((v, j) => v + w[j]);
@@ -923,7 +926,7 @@ export const PORKER = Object.freeze({
   
   
   pose: { pitch: 0.42, lift: 0.55, base: 0.52, shove: SHOVE_M.porker / HEIGHT_M.porker,
-    hold: Object.freeze({ clip: PORKER_HOLD }), stride: Object.freeze({ walk: PORKER_WALK, lunge: PORKER_LUNGE }) },
+    hold: Object.freeze({ clip: PORKER_HOLD }), stride: Object.freeze({ walk: PORKER_WALK, lunge: PORKER_LUNGE, climb: PORKER_CLIMB }) },
   
   
   
@@ -1630,6 +1633,12 @@ export const GALLOP = Object.freeze({
   beats: Object.freeze({ legHL: 0.0, legHR: 0.12, legFL: 0.28, legFR: 0.40 }),
   air: 0.68,          
   airLen: 0.26,       
+  
+  
+  
+  
+  duty: 0.28, dutySlow: 0.5,   
+  leg: 1.218, legFrac: 0.4685, 
 });
 
 
@@ -1642,6 +1651,26 @@ export function stepHorseGait(gait, dt, speed, tired = 0) {
   const k = Math.min(1, Math.max(0, tired));
   const stride = GALLOP.stride + (GALLOP.strideTired - GALLOP.stride) * k;
   return ((gait || 0) + (Math.abs(speed) * dt) / stride) % 1;
+}
+
+
+
+
+
+
+
+export function horseLeg(hind, far, t, fold = null) {
+  const T = hind ? HORSE_GALLOP.hind : HORSE_GALLOP.fore; const F = HORSE_GALLOP.fars;
+  const f = Math.min(F.length - 1, Math.max(0, far) / F[1]); const i = Math.min(F.length - 2, Math.floor(f));
+  const row = new Array(T.stance[0][0].length).fill(0);
+  const add = (rows, w) => {
+    const x = Math.min(1, Math.max(0, t)) * (rows.length - 1); const n = Math.min(rows.length - 2, Math.floor(x));
+    for (let j = 0; j < row.length; j += 1) row[j] += w * (rows[n][j] + (rows[n + 1][j] - rows[n][j]) * (x - n));
+  };
+  for (const [n, w] of [[i, 1 - (f - i)], [i + 1, f - i]]) {
+    if (fold === null) add(T.stance[n], w); else { add(T.swing[n][0], w * (1 - fold)); add(T.swing[n][1], w * fold); }
+  }
+  return row;
 }
 
 
@@ -1665,21 +1694,23 @@ export function horsePose(gait, speedFrac, tired = 0) {
   const p = (gait || 0) * TAU;
 
   
-  const amp = (0.55 + 0.35 * v) * v * (1 - 0.38 * k);
-  const legAt = (ph, hind) => {
-    const c = ((gait || 0) + 1 - ph) % 1;
-    return {
-      
-      swing: Math.sin(c * TAU) * amp * (hind ? 1.12 : 0.92),
-      lift: Math.max(0, Math.sin(c * TAU)) * (0.085 + 0.03 * v) * v,
-    };
-  };
-
-  
   
   const ac = (((gait || 0) - GALLOP.air + 1) % 1) / GALLOP.airLen;
   const air = (ac < 1 ? Math.sin(ac * Math.PI) : 0)
     * Math.max(0, (v - 0.55) / 0.45) * (1 - k);
+
+  
+  
+  const duty = GALLOP.duty + (GALLOP.dutySlow - GALLOP.duty) * (1 - v);
+  const stride = GALLOP.stride + (GALLOP.strideTired - GALLOP.stride) * k;
+  const going = Math.min(1, v / 0.3);   
+  const far = ((duty * stride) / (2 * GALLOP.leg)) * going;
+  const fold = going * (0.35 + 0.65 * v) * (1 - 0.6 * k);   
+  const legAt = (ph, hind) => {
+    const c = ((gait || 0) + 1 - ph) % 1;
+    const [swing, lift, ...bend] = c < duty ? horseLeg(hind, far, c / duty) : horseLeg(hind, far, (c - duty) / (1 - duty), fold);
+    return { swing, lift: lift * GALLOP.legFrac + (c < duty ? 0 : air * 0.03), bend };
+  };
 
   
   
@@ -1716,7 +1747,9 @@ export function horsePose(gait, speedFrac, tired = 0) {
 
 
 
-export const THREAT = Object.freeze({ low: 0.34, gather: 0.5, up: 0.3, snap: 0.2, rake: 1.7, tail: 0.5 });
+
+
+export const THREAT = Object.freeze({ low: 0.34, gather: 0.5, up: 0.3, snap: 0.2, toss: 0.62, rake: 1.7, paw: 0.95, lift: 0.05, knee: 1.5, sway: 0.075, turn: 0.2, tail: 0.5 });
 export function horseThreat(t, { coming = 0, gather = 0, back = 0, tired = 0 } = {}) {
   const k = 1 - Math.min(1, Math.max(0, tired)) ** 2;
   const c = coming * k; const g = gather * k; const b = back * k;
@@ -1726,9 +1759,11 @@ export function horseThreat(t, { coming = 0, gather = 0, back = 0, tired = 0 } =
   const lift = rake < 0.45 ? Math.sin((rake / 0.45) * Math.PI) : 0;
   const drag = rake < 0.45 ? rake / 0.45 : 1 - (rake - 0.45) / 0.55;
   return {
-    necks: [0, 1 / 3, 2 / 3].map((ph) => THREAT.low * c + THREAT.gather * g - THREAT.up * b - THREAT.snap * snap(ph) * Math.max(c, g)),
+    necks: [0, 1 / 3, 2 / 3].map((ph) => THREAT.low * c + THREAT.gather * g - THREAT.up * b - Math.max(THREAT.snap * c, THREAT.toss * g) * snap(ph)),
+    turns: [0, 1, 2].map((i) => THREAT.turn * g * Math.sin(t * (1.5 + 0.35 * i) + i * 2.1)),   
+    roll: THREAT.sway * g * Math.sin(t * 2.6),
     bodyPitch: 0.05 * g + 0.02 * c - 0.07 * b,
-    paw: { swing: g * (-0.55 * drag + 0.2), lift: 0.1 * g * lift },
+    paw: { swing: g * (-THREAT.paw * drag + 0.2), lift: THREAT.lift * g * lift, bend: [THREAT.knee * g * lift, 0.5 * g * lift] },
     tail: THREAT.tail * Math.max(c, g, b) * Math.sin(t * 7.3),
   };
 }

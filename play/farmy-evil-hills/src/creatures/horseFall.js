@@ -24,9 +24,15 @@ export function rigPoints(rig) {
 function hanging(rig, side) {
   const N = rig.named;
   const v = new THREE.Vector3();
-  const ptsOf = (m) => {
-    const out = []; const p = m.geometry.attributes.position;
-    for (let i = 0; i < p.count; i += 1) { v.fromBufferAttribute(p, i).applyEuler(m.rotation); out.push(v.x, v.y, v.z); }
+  
+  const ptsOf = (top) => {
+    const out = [];
+    top.updateMatrixWorld(true);
+    const home = top.matrixWorld.clone().invert(); const to = new THREE.Matrix4();
+    top.traverse((m) => {
+      const p = m.geometry.attributes.position; to.multiplyMatrices(home, m.matrixWorld);
+      for (let i = 0; i < p.count; i += 1) { v.fromBufferAttribute(p, i).applyMatrix4(to).applyEuler(top.rotation); out.push(v.x, v.y, v.z); }
+    });
     return out;
   };
   

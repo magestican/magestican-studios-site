@@ -183,7 +183,13 @@ export function shadeAt(f, x, y, z) {
 
 export const LIGHT_MODES = Object.freeze({
   normal: Object.freeze({ scale: 1, tint: Object.freeze([1, 1, 1]), ambient: 1 }),
-  out: Object.freeze({ scale: 0.04, tint: Object.freeze([1, 1, 1]), ambient: 1 }),   
+  
+  
+  
+  
+  
+  
+  out: Object.freeze({ scale: 0.12, tint: Object.freeze([0.62, 0.95, 1.3]), ambient: 1, grey: 0.8, cold: Object.freeze([0.014, 0.036, 0.066]) }),
   dim: Object.freeze({ scale: 0.45, tint: Object.freeze([1, 1, 1]), ambient: 0.75 }),   
   emergency: Object.freeze({ scale: 0.55, tint: Object.freeze([1, 0.22, 0.2]), ambient: 0.7 }),
 });
@@ -417,6 +423,9 @@ export function whiteShare(r, g, b) {
 }
 
 
+export const lampGrey = (r, g, b) => 0.5 * Math.max(r, g, b) + (r + g + b) / 6;
+
+
 
 
 
@@ -424,15 +433,17 @@ export function whiteShare(r, g, b) {
 export function combineLight(bake, levels, out, albedo = null, mode = LIGHT_MODES.normal) {
   const n = bake.n; const g = bake.gain;
   const amb = bake.ambient * mode.ambient;
-  for (let i = 0; i < n * 3; i += 1) out[i] = amb;
+  for (let i = 0; i < n * 3; i += 1) out[i] = amb + (mode.cold ? mode.cold[i % 3] : 0);
   for (const p of bake.parts) {
     const m = modeFor(p, mode);
     const k = (levels ? levels[p.f] : 1) * m.scale;
     if (k <= 0) continue;
     const c = p.contrib;
     const tr = m.tint[0] * k; const tg = m.tint[1] * k; const tb = m.tint[2] * k;
+    const gy = m.grey || 0;
     for (let i = 0; i < n; i += 1) {
-      out[i * 3] += c[i * 3] * tr; out[i * 3 + 1] += c[i * 3 + 1] * tg; out[i * 3 + 2] += c[i * 3 + 2] * tb;
+      const j = i * 3; const l = gy * lampGrey(c[j], c[j + 1], c[j + 2]); const own = 1 - gy;
+      out[j] += (c[j] * own + l) * tr; out[j + 1] += (c[j + 1] * own + l) * tg; out[j + 2] += (c[j + 2] * own + l) * tb;
     }
   }
   for (let i = 0; i < n * 3; i += 1) {
@@ -449,6 +460,8 @@ export function combineLight(bake, levels, out, albedo = null, mode = LIGHT_MODE
 
 export function sampleLight(x, y, z, fixtures, levels, { ambient = LIGHT.ambient, gain = LIGHT.gain, visible = null, mode = LIGHT_MODES.normal } = {}) {
   let r = ambient * mode.ambient; let g = r; let b = r;
+  if (mode.cold) { r += mode.cold[0]; g += mode.cold[1]; b += mode.cold[2]; }
+  const put = (p, q, t, m) => { const l = (m.grey || 0) * lampGrey(p, q, t); const own = 1 - (m.grey || 0); r += (p * own + l) * m.tint[0]; g += (q * own + l) * m.tint[1]; b += (t * own + l) * m.tint[2]; };
   const from = [x, y, z]; const to = [0, 0, 0];
   for (let i = 0; i < fixtures.length; i += 1) {
     const f = fixtures[i];
@@ -464,10 +477,10 @@ export function sampleLight(x, y, z, fixtures, levels, { ambient = LIGHT.ambient
     const att = 1 / (1 + q * q);
     const w = 1 - (d / range) * (d / range);
     const s = f.intensity * att * w * k * (f.shade ? shadeAt(f, x, y, z) : 1);
-    if (gain === Infinity) { r += f.colour[0] * s * m.tint[0]; g += f.colour[1] * s * m.tint[1]; b += f.colour[2] * s * m.tint[2]; continue; }   
+    if (gain === Infinity) { put(f.colour[0] * s, f.colour[1] * s, f.colour[2] * s, m); continue; }   
     
     const full = k > 0 ? s / k : 0; const p = Math.min(gain, f.colour[0] * full); const q2 = Math.min(gain, f.colour[1] * full); const t = Math.min(gain, f.colour[2] * full);
-    const e = whiteShare(p, q2, t) * k; r += p * e * m.tint[0]; g += q2 * e * m.tint[1]; b += t * e * m.tint[2];
+    const e = whiteShare(p, q2, t) * k; put(p * e, q2 * e, t * e, m);
   }
   return [Math.min(gain, r), Math.min(gain, g), Math.min(gain, b)];
 }
@@ -571,7 +584,7 @@ export const MOVER = Object.freeze({ chroma: 0.25, knee: 0.62, ceiling: 0.86, fl
 
 
 
-export const DARK = Object.freeze({ from: 0.45, floor: 0.12, key: 0.36, edge: 0.7 });
+export const DARK = Object.freeze({ from: 0.45, floor: 0.16, key: 0.36, edge: 0.7 });
 export const darkOf = (mode) => Math.max(0, Math.min(1, (DARK.from - mode.scale) / (DARK.from - LIGHT_MODES.out.scale)));
 export const floorIn = (dark) => MOVER.floor + (DARK.floor - MOVER.floor) * dark;
 

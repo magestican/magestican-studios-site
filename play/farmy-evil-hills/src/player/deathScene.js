@@ -12,6 +12,8 @@ import { BACKOFF_MPS, halfBody } from '../creatures/crowd.js';
 
 
 export const DEATH_HOLD = 0.4;
+
+export const DEATH_LANDS = Object.freeze({ knees: 0.4, body: 0.75 });
 export const DEATH_CARD_AT = DEATH_CLIP_TIME + DEATH_HOLD;
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -69,13 +71,20 @@ export function clearRun(p, yaw, far, move) {
 
 
 
-export function startDeath(p, height, move, view = null, holder = null) {
+
+
+export function startDeath(p, height, move, view = null, holder = null, mate = null) {
   const need = DEATH_REACH * height;
   const along = (turn) => intoPicture(p.yaw + turn, view);
   const onIt = (turn) => (holder ? Math.max(0, holder.r - gapTo(holder, bodyLine(p, p.yaw + turn, height))) : 0);
   const cost = (turn) => Math.abs(turn) * 0.25 + Math.max(0, along(turn) - 0.7) * 3 + onIt(turn) * 2;
-  return { yaw0: p.yaw, turn: deathTurn((turn) => clearRun(p, p.yaw + turn, need, move), need, cost) };
+  const [a, c] = (mate && mate.line) || [mate, mate];
+  const his = mate ? [0, 0.25, 0.5, 0.75, 1].map((k) => ({ x: a.x + (c.x - a.x) * k, z: a.z + (c.z - a.z) * k })) : [];
+  const onHim = (turn) => { const line = bodyLine(p, p.yaw + turn, height); return Math.max(0, ...his.map((q) => MATE_R - gapTo(q, line))); };
+  return { yaw0: p.yaw, turn: deathTurn((turn) => clearRun(p, p.yaw + turn, need, move) - onHim(turn) * 3, need, cost) };
 }
+
+const MATE_R = 0.35;
 
 
 function intoPicture(yaw, view) {

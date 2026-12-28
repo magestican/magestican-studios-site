@@ -570,11 +570,11 @@ const fits = (l, held) => !l.held || (l.held === 'never' ? !held : !!held && (l.
 
 
 
-export function say(b, trigger, { who = 'xander', force = false, speaker = null, held = null } = {}) {
+export function say(b, trigger, { who = 'xander', force = false, speaker = null, held = null, id = null } = {}) {
   if (!force && b.t < b.quietUntil) return null;
   let pick;
   if (who === 'pa') {
-    pick = drawPa(b, speaker);
+    pick = (id && PA_LINES.find((l) => l.id === id)) || drawPa(b, speaker);
     if (!pick) return null;
     b.deckSaid.add(pick.id);
     b.lastSpeaker = pick.speaker;
@@ -661,4 +661,16 @@ export function breakOff(b) {
 
 export function currentBark(b) {
   return b.current && b.t <= b.current.until ? b.current : null;
+}
+
+
+
+
+
+
+export const LOW_BOLTS = 10;
+export const boltsLeft = (w) => (w.ammo || 0) + (w.reserve || 0);
+export function ammoBark(was, now) {
+  if (now <= 0) return was > 0 ? 'empty' : null;
+  return now < LOW_BOLTS && was >= LOW_BOLTS ? 'lowAmmo' : null;
 }

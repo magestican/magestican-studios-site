@@ -18,3 +18,16 @@ export function secondBeast(birds, target, him, within = SECOND) {
   }
   return best && { x: best.x, z: best.z };
 }
+
+
+export const CLIMB = 2.5;
+
+
+
+
+
+
+export function lensToGun(was, up, target, him, near = CLIMB) {
+  if (!up) return false;
+  return was || !(target && target.entering && Math.hypot(target.x - him.x, target.z - him.z) < near);
+}

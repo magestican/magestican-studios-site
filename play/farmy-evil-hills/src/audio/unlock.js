@@ -219,6 +219,13 @@ export const audio = (() => {
     },
 
     
+
+
+
+
+    beyond(x, z) { return !!ctx && !levelAt(Math.hypot(x - ear.px, z - ear.pz)); },
+
+    
     listen(px, pz, cam, target) {
       ear.px = px; ear.pz = pz;
       ear.cx = cam.x; ear.cz = cam.z;

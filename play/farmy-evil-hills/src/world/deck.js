@@ -316,7 +316,7 @@ export function buildDeck(scene, level, opts = {}) {
         scene.add(st);
         
         if ((sd.x * inDir.x + sd.z * inDir.z) > 0.5) {
-          const sg = new THREE.Mesh(quadGeo(0.7, 0.7, 1, { stretch: true }), kit.sign);
+          const sg = new THREE.Mesh(quadGeo(0.7, 0.7, 1, { stretch: true }), kit.bendSign ? kit.bendSign(signs.filter((q) => q.userData.turn).length) : kit.sign);
           
           const t = turnWall(a, b, HALFW); const ox = t ? t.ox * TURN.sign : 0; const oz = t ? t.oz * TURN.sign : 0;
           sg.position.set(jx + sd.x * (HALFW - 0.02) + ox, 1.75, jz + sd.z * (HALFW - 0.02) + oz);

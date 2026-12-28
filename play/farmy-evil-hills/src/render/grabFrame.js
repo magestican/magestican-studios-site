@@ -147,16 +147,19 @@ export function rockLight(out, field, key = ROCK_KEY) {
 
 
 
-export const HOLD = Object.freeze({ lift: 0.5, him: 0.5 });
+
+
+export const HOLD = Object.freeze({ lift: 0.5, him: 0.5, lit: 1.05, chroma: 0.5 });
 export const darkInHold = (dark, hold) => dark * (1 - HOLD.lift * Math.max(0, Math.min(1, hold || 0)));
 
 
 export function heldLight(out, hold, dark) {
-  const u = Math.max(0, Math.min(1, hold || 0)) * Math.max(0, Math.min(1, dark || 0));
+  const u = Math.max(0, Math.min(1, hold || 0)); const off = Math.max(0, Math.min(1, dark || 0));
+  const least = HOLD.lit + (HOLD.him - HOLD.lit) * off; const hue = HOLD.chroma + (1 - HOLD.chroma) * off;
   const lum = 0.2126 * out.x + 0.7152 * out.y + 0.0722 * out.z;
-  if (u <= 0 || lum >= HOLD.him) return out;
-  const s = lum > 1e-4 ? HOLD.him / lum : 0;
-  for (const c of ['x', 'y', 'z']) out[c] += ((s ? out[c] * s : HOLD.him) - out[c]) * u;
+  if (u <= 0 || lum >= least) return out;
+  const s = lum > 1e-4 ? least / lum : 0;
+  for (const c of ['x', 'y', 'z']) out[c] += ((s ? least + (out[c] * s - least) * hue : least) - out[c]) * u;
   return out;
 }
 

@@ -39,18 +39,29 @@ export const hud = {
     document.body.classList.toggle('canRead', !!on);
     const use = $('useBtn'); if (use) use.textContent = on ? 'READ' : 'USE';
   },
-  dead() {
+  
+  dead({ room = false, watched = false } = {}) {
     $('overTitle').textContent = 'THE LIVESTOCK HAD OPINIONS';
-    $('overBody').textContent = 'Xander does not report back.';
+    $('overBody').textContent = room ? 'Neither man reports back.' : 'Xander does not report back.';
+    if (watched) $('again').textContent = 'Back to the menu';
     $('over').style.display = 'flex';
   },
-  won() {
+  
+  won(rows = []) {
     $('overTitle').textContent = 'HESPER-4 IS QUIET AGAIN';
     $('overBody').textContent = 'The Agency will want the paperwork before the survivors.';
+    if (rows.length) {
+      const list = document.createElement('dl'); list.id = 'runTally';
+      for (const [name, number] of rows) {
+        const row = document.createElement('div'); const dt = document.createElement('dt'); const dd = document.createElement('dd');
+        dt.textContent = name; dd.textContent = number; row.append(dt, dd); list.append(row);
+      }
+      $('overBody').append(list);
+    }
     
     
     const b = $('again');
-    if (b) b.textContent = 'Again, from the top';
+    if (b) b.textContent = 'Start again from the top';
     $('over').style.display = 'flex';
   },
   paint(s) {

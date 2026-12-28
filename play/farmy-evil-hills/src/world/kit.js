@@ -35,6 +35,9 @@ export { readyGeometry, boxGeo, cylGeo, quadGeo, lockerDoor, hallFrame };
 const KITS = new Map();
 
 
+export const bendName = (deckNo, n) => `${deckNo}${String.fromCharCode(65 + (n % 26))}`;
+
+
 
 
 
@@ -67,17 +70,28 @@ export function kitFor(arch, deckNo = 1) {
   }
   if (k.signFor !== deckNo) {
     if (k.signTex) k.signTex.dispose();
+    for (const b of k.bends || []) b.tex.dispose();
     const line1 = arch.name === 'processing' ? 'PROC' : arch.name === 'dark' ? 'DECK' : 'STOCK';
     const sheet = RECIPES.sign(128, 10 + deckNo, arch.palette, { line1, line2: String(deckNo).padStart(2, '0') });
     k.signTex = bindSheet(sheet, { repeat: false, flipY: true });
     k.sign = texturedMaterial(k.signTex);
     k.signFor = deckNo;
+    
+    
+    k.bends = [];
+    k.bendSign = (n) => {
+      if (!k.bends[n]) {
+        const t = bindSheet(RECIPES.sign(128, 10 + deckNo + n * 7, arch.palette, { line1, line2: bendName(deckNo, n) }), { repeat: false, flipY: true });
+        k.bends[n] = { tex: t, mat: texturedMaterial(t) };
+      }
+      return k.bends[n].mat;
+    };
   }
   return k;
 }
 
 
-export function kitTextureCount(kit) { return Object.keys(kit.tex).length + (kit.signTex ? 1 : 0); }
+export function kitTextureCount(kit) { return Object.keys(kit.tex).length + (kit.signTex ? 1 : 0) + (kit.bends ? kit.bends.filter(Boolean).length : 0); }
 
 
 

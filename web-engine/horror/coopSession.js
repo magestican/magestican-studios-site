@@ -32,7 +32,7 @@
 import {
   COOP, createCoop, assignSeat, releaseSeat, promoteWaiting, setPhase as setCoopPhase,
   seatOf, isSeated, isDown, seated,
-  liftDeparture, downPlayer, stepDowned, stepRevive, runOver,
+  liftDeparture, downPlayer, rideHoldsClock, stepDowned, stepRevive, runOver,
 } from './coop.js';
 import {
   MSG, HOST_ONLY, STATE_MS, CREATURE_MS, CHECKSUM_MS,
@@ -49,6 +49,7 @@ import {
 
 
 export const REVIVE_GRACE_MS = 500;
+
 
 
 
@@ -128,6 +129,7 @@ export function createCoopSession({
       pickups: host?.pickups ? host.pickups() : [],
       ride: host?.ride ? host.ride() : null,
       down: coop.down,
+      holes: host?.holes ? host.holes() : [],
     });
   }
 
@@ -181,7 +183,7 @@ export function createCoopSession({
       emit('down', { who: p });
     }
 
-    coop = stepDowned(coop, dt);
+    if (!rideHoldsClock(host?.ride?.()?.phase)) coop = stepDowned(coop, dt);   
     if (coop.phase === 'over') { announceOver(); return; }
 
     
@@ -310,6 +312,7 @@ export function createCoopSession({
         if (isHost) return false;
         world = applySync(world, msg);
         coop = adoptSeats(coop, msg);
+        liftPhase = msg.ride?.phase ?? liftPhase;   
         emit('sync', msg);
         return true;
       }
@@ -425,9 +428,9 @@ export function createCoopSession({
       out(msg);
       emit('hurt', msg);
     },
-    entrance(gate, species) {
+    entrance(gate, species, burst) {
       if (!isHost) return;
-      const msg = entMsg({ gate, species });
+      const msg = entMsg({ gate, species, burst });
       out(msg);
       emit('ent', msg);
     },

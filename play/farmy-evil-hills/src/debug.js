@@ -33,7 +33,7 @@ import { rockSfx } from './audio/rockSfx.js';
 import { introMusic } from './audio/introMusic.js';
 import { introSfx } from './audio/introSfx.js';
 import { hideDrawsPlayer, hideProtects } from '../../../web-engine/horror/hideout.js';
-import { INTRO_SHOTS } from '../../../web-engine/horror/intro.js';
+import { INTRO_SHOTS, shotOf } from '../../../web-engine/horror/intro.js';
 import { isDanger } from '../../../web-engine/horror/injury.js';
 import { makeSave } from '../../../web-engine/horror/saveGame.js';
 import { MAX_HEALTH } from '../../../web-engine/horror/health.js';
@@ -290,6 +290,7 @@ export function createDebug(ctx) {
     
     
     get cameraEye() { return { ...ctx.camEye }; },
+    get target() { return ctx.target; },   
     
     get badNumber() { return { times: ctx.numbers.times, first: ctx.numbers.first }; },
     get cameraTarget() { return { ...ctx.camTarget }; },
@@ -1248,7 +1249,7 @@ export function createDebug(ctx) {
     get entrances() {
       return ctx.entrances.map((en) => ({
         kind: en.gm.gate.kind, phase: en.e.phase, k: +(en.e.k || 0).toFixed(2),
-        bx: +en.b.x.toFixed(2), bz: +en.b.z.toFixed(2), entering: !!en.b.entering,
+        ...(en.b ? { bx: +en.b.x.toFixed(2), bz: +en.b.z.toFixed(2), entering: !!en.b.entering } : {}),
       }));
     },
     get gates() {
@@ -1277,7 +1278,7 @@ export function createDebug(ctx) {
     get intro() {
       if (ctx.intro) {
         return {
-          shot: INTRO_SHOTS[ctx.intro.shot].id, t: +ctx.intro.t.toFixed(2),
+          shot: shotOf(ctx.intro).id, t: +ctx.intro.t.toFixed(2),
           tShot: +ctx.intro.tShot.toFixed(2), leaving: ctx.intro.leaving, done: false,
         };
       }
@@ -1287,7 +1288,7 @@ export function createDebug(ctx) {
     
     introJump(shotId) {
       if (!ctx.intro) return false;
-      const idx = INTRO_SHOTS.findIndex((sh) => sh.id === shotId);
+      const idx = (ctx.intro.shots || INTRO_SHOTS).findIndex((sh) => sh.id === shotId);
       if (idx < 0) return false;
       ctx.intro = { ...ctx.intro, shot: idx, tShot: 0, fired: 0 };
       ctx.routeIntroCue({ kind: 'shotStart', shotId });

@@ -70,7 +70,7 @@ function partsOf(prop) {
       if (!(o.isMesh || o.isLine) || !o.material || Array.isArray(o.material) || o.userData.veil) return;
       if (prop.man && o.material.blending === THREE.AdditiveBlending) return;   
       const copy = fadedCopy(o.material, prop.see);
-      prop.fadeParts.push({ mesh: o, orig: o.material, order: o.renderOrder, pass, copy, veil: veilOf(o, copy, pass.veil) });
+      prop.fadeParts.push({ paint: !!o.userData.paint, mesh: o, orig: o.material, order: o.renderOrder, pass, copy, veil: veilOf(o, copy, pass.veil) });
     });
   }
   return prop.fadeParts;
@@ -79,6 +79,9 @@ function partsOf(prop) {
 
 function wear(q, a) {
   const faded = a < 1;
+  
+  
+  if (q.paint) a = Math.max(0, (a - FADE.alpha) / (1 - FADE.alpha));
   q.mesh.material = faded ? q.copy : q.orig;
   q.mesh.renderOrder = faded ? q.pass.colour : q.order;
   if (faded) setAlpha(q.copy, a, !q.veil);

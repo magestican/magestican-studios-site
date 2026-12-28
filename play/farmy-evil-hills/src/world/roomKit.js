@@ -232,6 +232,9 @@ for (let i = 0; i < 4; i += 1) {
   },
 
   
+
+
+
   scaldTank(k, spec, flat) {
     const w = 1.0; const h = spec.h || 1.3; const d = 1.0; const steel = heap(k.mat.steel); const a = heap(flat); const foot = 0.22;
     for (const s of [-1, 1]) {
@@ -240,6 +243,16 @@ for (let i = 0; i < 4; i += 1) {
       for (const f of [-1, 1]) steel.box(0.09, foot, 0.09, s * (w / 2 - 0.08), foot / 2, f * (d / 2 - 0.08));
       steel.box(w + 0.02, 0.05, 0.02, 0, foot + 0.32, s * (d / 2 + 0.005), { hex: 0xd0d0d0 });
     }
+    for (const s of [-1, 1]) {
+      const x = s * (w / 2 + 0.008); const z = -(d / 2 + 0.008);
+      for (const f of [-1, 1]) a.box(0.03, h - foot - 0.06, 0.09, s * (w / 2 + 0.004), foot + (h - foot) / 2 - 0.03, f * (d / 2 - 0.045), { hex: 0x4c5452 });   
+      for (const y of [foot + 0.05, foot + 0.5]) a.box(0.03, 0.07, d - 0.18, x - s * 0.004, y, 0, { hex: 0x4c5452 });
+      for (let i = 0; i < 5; i += 1) a.box(0.016, 0.03, 0.03, x + s * 0.014, foot + 0.5, -0.32 + i * 0.16, { hex: 0x8d9591 });
+      for (const [q, len] of [[-0.24, 0.42], [-0.13, 0.2], [0.09, 0.5], [0.2, 0.3]]) a.box(0.004, len, 0.05 + len * 0.06, x - s * 0.004, h - 0.07 - len / 2, q * s, { hex: 0x2c2620 });   
+      a.box(0.09, h - foot - 0.06, 0.03, s * (w / 2 - 0.045), foot + (h - foot) / 2 - 0.03, z + 0.004, { hex: 0x4c5452 });
+      a.box(0.05, 0.36, 0.004, s * 0.2, h - 0.25, z + 0.004, { hex: 0x2c2620 });
+    }
+    a.box(w - 0.18, 0.07, 0.03, 0, foot + 0.5, -(d / 2 + 0.004), { hex: 0x4c5452 });
     steel.box(w - 0.06, 0.04, d - 0.06, 0, foot + 0.02, 0); a.box(w - 0.1, 0.02, d - 0.1, 0, h - 0.16, 0, { hex: 0x6a6f5c });
     for (let i = 0; i < 6; i += 1) a.put(stand(0.05 + (i % 3) * 0.03, 0.05 + (i % 3) * 0.03, 0.012, 0.8, 7), -0.3 + ((i * 3) % 6) * 0.12, h - 0.147, -0.3 + i * 0.11, { hex: i % 2 ? 0x8d917a : 0x59412f });   
     for (let i = 0; i < 7; i += 1) for (const y of [foot + 0.08, h - 0.14]) a.box(0.028, 0.028, 0.014, -0.42 + i * 0.14, y, d / 2 + 0.005, { hex: 0x6f7573 });

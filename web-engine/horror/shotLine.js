@@ -22,11 +22,31 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const awake = (b) => !!b.anim && b.anim.state !== 'dormant';
 
 
+
+
+export const ASLEEP_FAR = 11;
+export const farAsleep = (b, d) => d > ASLEEP_FAR && !awake(b);
+
+
 export function outranks(b, target, player) {
   if (!target) return true;
   if (b === target || !awake(b) || far(b, player) > THREAT.reach) return false;
   return !awake(target) || far(b, player) + THREAT.nearer <= far(target, player);
 }
+
+
+
+
+
+
+export const CLOSE = 3;   
+export const comesAtHim = (b, player) => !!b.alive && !b.apparition && far(b, player) <= CLOSE && (b.entering ? !!b.mesh?.visible : awake(b));
+
+
+
+
+
+export const insideWall = (b) => !!b.entering && !!b.mesh && !b.mesh.visible;
 
 
 export function aimedAt(b, target, { off = 0, targets = 1 } = {}) {

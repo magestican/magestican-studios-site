@@ -23,6 +23,9 @@ export const MAP_SIDE = Object.freeze({
   
   
   armed: 0.2,     
+  
+  
+  stay: 2,
   home: 1.2,      
   left: 60, top0: 8,   
   up: 34,         
@@ -50,7 +53,7 @@ export function bodyOnGlass(place, him, w, h, { low = MAP_SIDE.low, top = MAP_SI
 }
 
 
-export const createMapSide = () => ({ at: 0, left: false, third: false, t: 0, spot: null, ghost: false });
+export const createMapSide = () => ({ at: 0, left: false, third: false, t: 0, since: Infinity, spot: null, ghost: false });
 
 
 
@@ -76,9 +79,9 @@ export function stepMapSide(st, spot, bodies, dt, up = false, low = null, armed 
   const here = !!q && over(places[st.at], 0);                                       
   const to = places.findIndex((p, i) => i !== st.at && !over(p, MAP_SIDE.pad));     
   const go = to >= 0 && (here || to < st.at);
-  st.t = go ? st.t + Math.max(0, dt) : 0;
-  const moved = go && st.t > (here ? (armed ? MAP_SIDE.armed : MAP_SIDE.after) : MAP_SIDE.home);
-  if (moved) { st.at = to; st.t = 0; }
+  st.t = go ? st.t + Math.max(0, dt) : 0; st.since += Math.max(0, dt);
+  const moved = go && (st.at !== 2 || st.since > MAP_SIDE.stay) && st.t > (here ? (armed ? MAP_SIDE.armed : MAP_SIDE.after) : MAP_SIDE.home);
+  if (moved) { st.at = to; st.t = 0; st.since = 0; }
   st.ghost = here && !moved;   
   st.left = st.at === 1; st.third = st.at === 2;
   return st.left;

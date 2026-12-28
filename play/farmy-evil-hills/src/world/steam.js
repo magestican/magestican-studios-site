@@ -19,12 +19,14 @@ export const STEAM = Object.freeze({
   clear: 2.2,         
   wide: Object.freeze([0.2, 0.85]),   
   long: Object.freeze([0.5, 1.15]),   
-  cone: 0.24,         
+  cone: 0.36,         
   slow: 1.1,          
   rise: 0.32,         
   hissPuffs: 16,      
   hissReach: 0.24,
-  peak: Object.freeze([0.55, 0.07]),   
+  billows: 4,         
+  thin: 0.6,          
+  peak: Object.freeze([0.55, 0.085]),   
   rim: 0.4,           
   floor: 0.4,         
   lens: Object.freeze([0.9, 2.0]),    
@@ -44,7 +46,9 @@ export function puffAt(i, k, { y, across, width, hiss = false }) {
   const went = (1 - Math.exp(-STEAM.slow * k)) / (1 - Math.exp(-STEAM.slow));
   const out = 0.04 + (reach - 0.04) * went;
   const f = out / far;                                  
-  const wide = (STEAM.wide[0] + (STEAM.wide[1] - STEAM.wide[0]) * f) * (0.8 + 0.4 * r(1));
+  
+  const cloud = hiss ? 1 : 0.5 + 0.5 * Math.cos((i / STEAM.puffs) * Math.PI * 2 * STEAM.billows);
+  const wide = (STEAM.wide[0] + (STEAM.wide[1] - STEAM.wide[0]) * f) * (0.8 + 0.4 * r(1)) * (1 - 0.35 * f * (1 - cloud));
   const room = Math.min(out, across - out) / STEAM.rim;
   const long = Math.min(STEAM.long[0] + (STEAM.long[1] - STEAM.long[0]) * f, room);
   const a = r(3) * Math.PI * 2; const off = Math.sqrt(r(4)) * STEAM.cone * f;
@@ -54,6 +58,7 @@ export function puffAt(i, k, { y, across, width, hiss = false }) {
     along: Math.cos(a) * off * Math.min(1, width),
     climb: hiss ? 0 : (Math.sin(a) * STEAM.cone + 3 * STEAM.rise * f * f) / far,
     alpha: (STEAM.peak[0] + (STEAM.peak[1] - STEAM.peak[0]) * f ** 0.4) * Math.min(1, k * 14)
+      * (1 - STEAM.thin * Math.min(1, f * 2) * (1 - cloud))
       * (1 - smooth(Math.max(0, (k - 0.7) / 0.3))) * (hiss ? 0.6 * (1 - k) : 1),
     
     shade: 0.72 + 0.2 * Math.sin(a) * Math.min(1, f * 4) + 0.1 * r(7),

@@ -30,6 +30,7 @@ import { CRACKED, TONGUE, crackTriangles, throatTriangles, tongueTriangles } fro
 import { createDirector } from '../../../../web-engine/horror/director.js';
 import { stockBench, recoveredAt } from '../../../../web-engine/horror/workbench.js';
 import { enemyPosts } from '../../../../web-engine/horror/enemyPosts.js';
+import { ventFrame, ventLouvres } from './ironwork.js';
 import { hash2, HALL_W, HALL_H } from '../constants.js';
 import { CREATURE_FACE } from '../creatures/rigs.js';
 import { texturedMaterial, grimeTexture, panel } from './textures.js';
@@ -899,17 +900,7 @@ if (ctx.isBoss) {
           new THREE.MeshBasicMaterial({ color: 0x050807, vertexColors: true }));   
         hole.position.set(0, 0.24, 0.02);
         gg.add(hole);
-        const frame2 = ctx.introPaint(new THREE.BoxGeometry(0.72, 0.06, 0.06).toNonIndexed(), 0x565a5e);
-        frame2.position.set(0, 0.47, 0.05); gg.add(frame2);
-        const sill = ctx.introPaint(new THREE.BoxGeometry(0.72, 0.05, 0.08).toNonIndexed(), 0x565a5e);
-        sill.position.set(0, 0.03, 0.05); gg.add(sill);
-        const grille = new THREE.Group();
-        for (let li = 0; li < 5; li += 1) {
-          const louvre = ctx.introPaint(new THREE.BoxGeometry(0.62, 0.045, 0.03).toNonIndexed(), 0x6f7377);
-          louvre.position.set(0, 0.09 + li * 0.075, 0.06);
-          louvre.rotation.x = 0.5;
-          grille.add(louvre);
-        }
+        const grille = ventLouvres(ctx.kit); gg.add(ventFrame(ctx.kit, ctx.mat));   
         gg.add(grille);
         ctx.gateMeshes.push({ gate: g, group: gg, grille, mouth: hole });
       } else {
@@ -935,10 +926,12 @@ if (ctx.isBoss) {
         tg.setAttribute('color', new THREE.Float32BufferAttribute(throat.shade.flatMap((q) => [q, q, q]), 3));
         const inside = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: 0x050807, vertexColors: true }));
         
+        
         const fold = tongueTriangles(at, TONGUE.foot - holeY); const fg = new THREE.BufferGeometry();
         fg.setAttribute('position', new THREE.Float32BufferAttribute(fold, 3));
-        fg.setAttribute('uv', new THREE.Float32BufferAttribute(fold.filter((q, k) => k % 3 < 2), 2));
-        burstHole.add(inside, new THREE.Mesh(readyGeometry(fg), ctx.kit.mat.steel));
+        fg.setAttribute('uv', new THREE.Float32BufferAttribute(fold.filter((q, k) => k % 3 < 2).map((q) => q / CRACKED.tile), 2));
+        const torn = new THREE.Mesh(readyGeometry(fg), ctx.kit.mat.wallA); torn.userData.section = 'cracked';
+        burstHole.add(inside, torn);
         burstHole.position.set(0, holeY, 0.065);
         burstHole.visible = false;
         gg.add(burstHole);

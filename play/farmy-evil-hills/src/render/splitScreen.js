@@ -195,7 +195,8 @@ export function coopNotes({ partnerDown = false, downFor = 0, revive = null, tou
   const strip = partnerDown ? 'DOWN' : '';
   if (downFor > 0) return { strip, mine: `YOUR PARTNER CAN REVIVE YOU - ${Math.ceil(downFor)}s` };
   if (!partnerDown) return { strip, mine: '' };
-  if (revive) return { strip, mine: `REVIVING ${Math.round((revive.progress || 0) * 100)}%` };
+  
+  if (revive && revive.progress > 0) return { strip, mine: `REVIVING ${Math.round((revive.progress || 0) * 100)}%` };
   return { strip, mine: `PARTNER DOWN - STAND CLOSE, HOLD ${touch ? 'USE' : 'E'}` };
 }
 

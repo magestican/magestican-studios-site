@@ -340,6 +340,14 @@ export function downPlayer(coop, peerId) {
   return next;
 }
 
+const CAR_HAS_THEM = new Set(['closing', 'held', 'riding', 'settling', 'arriving']);
+
+
+
+
+
+export const rideHoldsClock = (phase) => CAR_HAS_THEM.has(phase);
+
 
 export function stepDowned(coop, dt) {
   const ids = Object.keys(coop.down);

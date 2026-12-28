@@ -32,12 +32,16 @@ export function makeIntroHens(scene, make, o) {
   });
   return {
     roots: rigs.map((r) => r.root),
-    tick(now) {
+    
+    tick(now, stare = 0, him = [0.9, 1.5]) {
       rigs.forEach((r, i) => {
-        const k = peckAt(i, now);
+        const k = peckAt(i, now) * (1 - stare); const { x, z, to } = HEN_MARKS[i];
         r.body.rotation.y = k * 0.6;
         r.head.rotation.y = k * 0.9;
-        r.head.rotation.z = k > 0 ? 0 : Math.sin(now * 1.3 + i * 2) * 0.5;
+        const about = k > 0 ? 0 : Math.sin(now * 1.3 + i * 2) * 0.5;
+        const turn = faceTurn(him[0] - x, him[1] - z) - faceTurn(to[0] - x, to[1] - z);
+        r.head.scale.z = 1 + 0.24 * stare;   
+        r.head.rotation.z = about * (1 - stare) + Math.atan2(Math.sin(turn), Math.cos(turn)) * stare;
       });
     },
     dispose() {   

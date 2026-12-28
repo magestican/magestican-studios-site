@@ -46,6 +46,7 @@ import { clearShot } from '../../../web-engine/horror/backOff.js';
 import { boltFrame } from '../../../web-engine/horror/shotLine.js';
 import { WEAPONS } from '../../../web-engine/horror/weapons.js';
 import { BLOW, blowTarget, landBlow } from '../../../web-engine/horror/toolBlow.js';
+import { deckDue, toldToShut } from './coopDeck.js';
 import { puppetHears } from './creatures/puppet.js';
 import { bossFacts } from './creatures/horseFight.js';
 import { GRAB_GRACE } from '../../../web-engine/horror/health.js';
@@ -71,6 +72,8 @@ export const LATCH_GRACE_MS = 800;
 
 
 export const HELLO_EVERY_MS = 1000;
+
+export const PROMPT_FRESH_MS = 250;
 
 const factsOf = (b, i) => ({
   kind: b.kind,
@@ -103,6 +106,7 @@ export function createCoopRuntime(ctx) {
   const puppets = new Map();
   
   let revivePrompt = null;
+  let promptAt = -Infinity;
   
   const stats = {
     sent: 0, received: 0, foreign: 0, hits: 0, shotsResolved: 0,
@@ -131,6 +135,7 @@ export function createCoopRuntime(ctx) {
 
   const hostHooks = {
     creatures: () => ctx.birds.map((b, i) => ({ ...factsOf(b, i), fight: bossFacts(b, ctx.fight) })),
+    holes: () => ctx.gateMeshes.map((m, i) => (m.opened ? i : -1)).filter((i) => i >= 0),
     pickups: () => ctx.pickups.map((p) => ({ x: p.x, z: p.z, taken: !!p.taken, ammo: p.ammo })),
     ride: () => (ctx.ride ? { phase: ctx.ride.phase, door: ctx.ride.door, rise: ctx.ride.rise } : null),
 
@@ -220,6 +225,34 @@ export function createCoopRuntime(ctx) {
   let placedFor = null;
 
   
+  
+  let followed = false;   
+  let lostFor = 0;
+  function sayDeck() {
+    const c = coop();
+    if (!c || c.phase !== 'deck') return;
+    if (c.level !== ctx.level) session.setPhase('deck', { level: ctx.level, seed: ctx.level });
+    
+    if (placedFor !== null) placedFor = ctx.level;
+  }
+  
+  let openBefore = null;
+  function showHoles() {
+    if (!openBefore || openBefore.level !== ctx.level || coop()?.phase !== 'deck' || !ctx.openHole) return;
+    for (const g of openBefore.holes) ctx.openHole(g);
+  }
+  function followDeck(dt) {
+    const c = coop();
+    const same = !!c && c.level === ctx.level;
+    if (same && c.phase === 'deck') followed = true;
+    lostFor = same ? 0 : lostFor + dt;
+    if (!deckDue(c, ctx.level, ctx.ride?.phase, lostFor, !followed)) return;
+    puppets.clear();
+    ctx.goToDeck(c.level);
+    followed = true; lostFor = 0; placedFor = null;
+  }
+
+  
 
 
 
@@ -229,6 +262,7 @@ export function createCoopRuntime(ctx) {
   function placeForDeck() {
     const c = coop();
     if (!c || c.phase !== 'deck' || !session || !isSeated(c, session.id)) return;
+    if (c.level !== ctx.level) return;   
     if (placedFor === c.level) return;
     const start = ctx.deck?.start;
     if (!start) return;
@@ -271,7 +305,8 @@ export function createCoopRuntime(ctx) {
       paintStatus();
     },
     foreign: () => { stats.foreign += 1; },
-    ent: () => { stats.entSeen += 1; },
+    
+    ent: (msg) => { stats.entSeen += 1; if (mode !== 'host' && ctx.hearEntrance) ctx.hearEntrance(msg); },
     
     beat: (msg) => {
       const [what, kind, s] = String(msg.id).split(':');
@@ -339,15 +374,17 @@ export function createCoopRuntime(ctx) {
     },
     reviveProgress: (p) => {
       revivePrompt = p.by === meId() ? { who: p.who, progress: p.progress } : null;
+      promptAt = lastNow;
     },
 
     
     over: (o) => {
+      openBefore = null;   
       if (ctx.coopOver) ctx.coopOver(o);
     },
 
     
-    sync: (msg) => { adoptCreatures(msg.creatures || []); },
+    sync: (msg) => { adoptCreatures(msg.creatures || []); openBefore = { level: msg.level, holes: msg.holes || [] }; },
     desync: () => { stats.desyncs += 1; },
 
     lift: (msg) => {
@@ -523,13 +560,16 @@ export function createCoopRuntime(ctx) {
     
     get guest() { return mode === 'guest'; },
     get watching() { return mode === 'watch'; },
+    
+    get told() { return mode === 'guest' || mode === 'watch'; },
     get session() { return session; },
     get status() { return status; },
     get code() { return code; },
     get spoken() { return code ? spokenFehCode(code) : null; },
     get stats() { return { ...stats, sent: session?.sent?.messages ?? 0 }; },
     get holdingE() { return holdE; },
-    get revivePrompt() { return revivePrompt; },
+    
+    get revivePrompt() { return lastNow - promptAt <= PROMPT_FRESH_MS ? revivePrompt : null; },
     partnerId,
     creatureAt,
     
@@ -675,10 +715,14 @@ export function createCoopRuntime(ctx) {
       
       
       
-      if ((mode === 'guest' || (mode === 'watch' && wants === 'seat')) && !session.seated && nowMs >= nextHello) {
+      
+      const unheard = wants === 'seat' ? !session.seated : !session.seat;
+      if (api.told && unheard && nowMs >= nextHello) {
         nextHello = nowMs + HELLO_EVERY_MS;
         session.join();
       }
+      if (api.told) { followDeck(dt); showHoles(); }
+      if (mode === 'host') sayDeck();
       if (mode === 'guest' && session.seated) placeForDeck();
       
       
@@ -752,17 +796,16 @@ export function createCoopRuntime(ctx) {
     liftInside(localInside) {
       if (!session || !api.active) return localInside;
       const c = coop();
+      
+      
+      if (mode === 'watch') return toldToShut(session.liftPhase);
       if (!c || seated(c).length < 2) return localInside;
+      if (mode !== 'host') return toldToShut(session.liftPhase);
       const ids = [];
       if (localInside && isSeated(c, session.id)) ids.push(session.id);
       const pid = partnerId();
       const pb = drawn.partner;
       if (pid && pb && ctx.insideCarAt && ctx.insideCarAt(pb.x, pb.z)) ids.push(pid);
-      if (mode !== 'host') {
-        
-        
-        return localInside;
-      }
       return session.liftMayDepart(ids, lastNow);
     },
 
@@ -802,6 +845,9 @@ export function createCoopRuntime(ctx) {
       const c = coop();
       if (!c || !session || seated(c).length < 2) return null;
       const s = spawnFor(c, start);
+      
+      
+      placedFor = ctx.level;
       const mine = seatOf(c, session.id);
       return mine === 'guest' ? s.guest : s.host;
     },
@@ -844,9 +890,9 @@ export function createCoopRuntime(ctx) {
       if (victim === partnerId()) mateFreeAt = lastNow;
       session.free(victim, i);
     },
-    entrance(gate, species) {
+    entrance(gate, species, burst) {
       if (!session || mode !== 'host') return;
-      session.entrance(gate, species);
+      session.entrance(gate, species, burst);
     },
     
     light(kind, seconds) {
@@ -861,7 +907,7 @@ export function createCoopRuntime(ctx) {
       net = null;
       mode = 'off';
       pending = null; code = null; status = '';
-      puppets.clear();
+      puppets.clear(); followed = false; lostFor = 0; placedFor = null; openBefore = null;
       paintStatus();
     },
   };

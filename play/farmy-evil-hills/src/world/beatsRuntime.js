@@ -37,6 +37,8 @@
 
 
 import * as THREE from 'three';
+import { PEN_WINDOW, iron, penWindow, ventFrame, ventLouvres } from './ironwork.js';
+import { CLEAR } from '../../../../web-engine/horror/propFade.js';
 import { beatsFor } from '../../../../web-engine/horror/beats.js';
 import { openingFor, openingMet, openingTimeline } from '../../../../web-engine/horror/acts.js';
 import {
@@ -216,9 +218,9 @@ function buildHookBody(ctx, e) {
   const { x, z } = e.beat;
   const hook = new THREE.Group();
   hook.position.set(x, HALL_H - 0.02, z);
-  const chain = ctx.introPaint(new THREE.BoxGeometry(0.04, 0.5, 0.04).toNonIndexed(), 0x6a6e72);
+  const chain = iron(ctx.kit, [0.04, 0.5, 0.04], 0x6a6e72);
   chain.position.y = -0.25;
-  const bar = ctx.introPaint(new THREE.BoxGeometry(0.16, 0.05, 0.06).toNonIndexed(), 0x8a8e92);
+  const bar = iron(ctx.kit, [0.16, 0.05, 0.06], 0x8a8e92);
   bar.position.y = -0.5;
   hook.add(chain, bar);
   const body = bodyRig(ctx, 'porker', x, z);
@@ -231,6 +233,8 @@ function buildHookBody(ctx, e) {
   const yaw = yawAt(ctx, e.beat.progress);
   hook.rotation.y = yaw + Math.PI / 2;
   ctx.deckGroup.add(hook);
+  
+  (ctx.deckGroup.userData.hung ||= []).push({ mesh: hook, circles: [{ x, z, r: 0.5 }], h: HALL_H, base: 0.35, fade: CLEAR });
   e.piece = { hook, amp: 0.05, phase: Math.random() * 6 };
 }
 
@@ -247,31 +251,12 @@ function buildGrilleWindow(ctx, e) {
   g.rotation.y = Math.atan2(w.nx, w.nz);
   
   
-  
-  const W = 2.6; const D = 0.65;
-  for (const sx of [-1, 1]) {
-    const side = ctx.introPaint(new THREE.BoxGeometry(0.06, 2.1, D).toNonIndexed(), 0x4b524d);
-    side.position.set(sx * (W / 2), 1.05, D / 2);
-    g.add(side);
-  }
-  const top = ctx.introPaint(new THREE.BoxGeometry(W + 0.12, 0.12, D).toNonIndexed(), 0x4b524d);
-  top.position.set(0, 2.1, D / 2);
-  const sill = ctx.introPaint(new THREE.BoxGeometry(W + 0.12, 0.3, D).toNonIndexed(), 0x4b524d);
-  sill.position.set(0, 0.15, D / 2);
-  g.add(top, sill);
-  const dark = new THREE.Mesh(new THREE.PlaneGeometry(W, 1.8),
-    new THREE.MeshBasicMaterial({ color: 0x06090a, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
-  dark.position.set(0, 1.2, D);
-  g.add(dark);
-  for (let i = 0; i <= 8; i += 1) {
-    const bar = ctx.introPaint(new THREE.BoxGeometry(0.04, 1.8, 0.04).toNonIndexed(), 0x6f7377);
-    bar.position.set(-W / 2 + (W * i) / 8, 1.2, D + 0.02);
-    g.add(bar);
-  }
+  const D = PEN_WINDOW.deep;
+  g.add(penWindow(ctx.kit, ctx.mat));
   ctx.deckGroup.add(g);
   
   for (const t of [-0.9, 0, 0.9]) {
-    ctx.solidProps.push({ x: w.x + w.nx * (D / 2) + -w.nz * t, z: w.z + w.nz * (D / 2) + w.nx * t, r: 0.62 });
+    ctx.solidProps.push({ x: w.x + w.nx * (D / 2) + -w.nz * t, z: w.z + w.nz * (D / 2) + w.nx * t, r: 0.62, tall: true });
   }
   const pig = bodyRig(ctx, 'porker', w.x + w.nx * 0.32, w.z + w.nz * 0.32);
   pig.mesh.visible = false;
@@ -288,7 +273,7 @@ function buildLockerPiece(ctx, e) {
   if (best) { e.piece = { locker: best, built: false, home: { x: best.mesh.position.x, z: best.mesh.position.z } }; return; }
   const w = wallFor(ctx, e.beat.progress);
   if (!w) return;
-  const cab = ctx.introPaint(new THREE.BoxGeometry(0.42, 2.0, 0.72).toNonIndexed(), 0x4a5348);
+  const cab = iron(ctx.kit, [0.42, 2.0, 0.72], 0x4a5348);
   cab.position.set(w.x + w.nx * 0.24, 1.0, w.z + w.nz * 0.24);
   cab.rotation.y = Math.atan2(w.nx, w.nz) + Math.PI / 2;
   ctx.deckGroup.add(cab);
@@ -306,18 +291,8 @@ function buildDuctPiece(ctx, e) {
   g.rotation.y = Math.atan2(w.nx, w.nz);
   const hole = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.4), new THREE.MeshBasicMaterial({ color: 0x050807 }));
   hole.position.set(0, 0.24, 0.02);
-  const frame = ctx.introPaint(new THREE.BoxGeometry(0.72, 0.06, 0.06).toNonIndexed(), 0x565a5e);
-  frame.position.set(0, 0.47, 0.05);
-  const sill = ctx.introPaint(new THREE.BoxGeometry(0.72, 0.05, 0.08).toNonIndexed(), 0x565a5e);
-  sill.position.set(0, 0.03, 0.05);
-  const grille = new THREE.Group();
-  for (let li = 0; li < 5; li += 1) {
-    const louvre = ctx.introPaint(new THREE.BoxGeometry(0.62, 0.045, 0.03).toNonIndexed(), 0x6f7377);
-    louvre.position.set(0, 0.09 + li * 0.075, 0.06);
-    louvre.rotation.x = 0.5;
-    grille.add(louvre);
-  }
-  g.add(hole, frame, sill, grille);
+  const grille = ventLouvres(ctx.kit);
+  g.add(hole, ventFrame(ctx.kit, ctx.mat), grille);
   ctx.deckGroup.add(g);
   e.piece = { g, grille, w, fly: null };
 }
@@ -328,7 +303,7 @@ function buildIntercom(ctx, e) {
   const g = new THREE.Group();
   g.position.set(w.x, 1.5, w.z);
   g.rotation.y = Math.atan2(w.nx, w.nz);
-  const box = ctx.introPaint(new THREE.BoxGeometry(0.28, 0.38, 0.1).toNonIndexed(), 0x565a5e);
+  const box = iron(ctx.kit, [0.28, 0.38, 0.1], 0x565a5e);
   box.position.z = 0.05;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.18), new THREE.MeshBasicMaterial({ color: 0x0a0c0c }));
   mesh.position.set(0, -0.04, 0.102);

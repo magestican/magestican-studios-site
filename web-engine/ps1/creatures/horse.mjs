@@ -228,34 +228,62 @@ export const HIND_X = -0.24;
 
 
 
+export const HORSE_JOINTS = Object.freeze({
+  fore: Object.freeze({ joints: [[0.50, 0.50], [0.488, 0.24], [0.506, 0.085]], toe: [0.568, 0], heel: [0.488, 0] }),
+  hind: Object.freeze({ joints: [[HIND_X, 0.50], [-0.20, 0.37], [-0.288, 0.23], [-0.246, 0.085]], toe: [-0.18, 0], heel: [-0.26, 0] }),
+});
+const legY = (front, side) => side * (front ? 0.108 : 0.126);
+
+export function horseLegPivots() {
+  const out = {};
+  for (const [end, front] of [['F', true], ['H', false]]) for (const [s, side] of [['L', -1], ['R', 1]]) {
+    HORSE_JOINTS[front ? 'fore' : 'hind'].joints.forEach(([x, z], i) => { out[`leg${end}${s}${i || ''}`] = [x, legY(front, side), z]; });
+  }
+  return out;
+}
+
+
+
+
+
+
+
 
 function leg(front, side, n = 5) {
   const { lo, hi } = ZONES.legs;
-  const x = front ? 0.50 : HIND_X;
-  const y = side * (front ? 0.108 : 0.126);
-  const rings = front ? [
-    ring(hi + 0.15, 0.040, 0.030, n, { cx: x, cy: y * 0.80 }),    
-    ring(hi + 0.04, 0.086, 0.078, n, { cx: x, cy: y }),
-    ring(hi - 0.14, 0.058, 0.058, n, { cx: x + 0.020, cy: y }),
-    ring(hi - 0.26, 0.040, 0.040, n, { cx: x - 0.012, cy: y }),   
-    ring(lo + 0.11, 0.028, 0.030, n, { cx: x + 0.006, cy: y }),   
-    ring(lo + 0.03, 0.032, 0.036, n, { cx: x + 0.020, cy: y }),   
+  const y = legY(front, side);
+  const J = HORSE_JOINTS[front ? 'fore' : 'hind'].joints;
+  const x = J[0][0];
+  const at = (i, rx, ry) => ({ x: J[i][0], z: J[i][1], rx, ry });
+  
+  const joint = front ? [null, at(1, 0.044, 0.043), at(2, 0.031, 0.033)]
+    : [null, at(1, 0.072, 0.072), at(2, 0.048, 0.046), at(3, 0.031, 0.033)];
+  const between = front ? [
+    [[hi + 0.15, 0.040, 0.030, x, y * 0.80],    
+      [hi + 0.04, 0.086, 0.078, x], [hi - 0.14, 0.058, 0.058, x + 0.012]],
+    [[lo + 0.14, 0.029, 0.031, x]],   
   ] : [
-    ring(hi + 0.18, 0.050, 0.036, n, { cx: x, cy: y * 0.78 }),    
-    ring(hi + 0.06, 0.104, 0.088, n, { cx: x, cy: y }),           
-    ring(hi - 0.13, 0.076, 0.072, n, { cx: x + 0.040, cy: y }),   
-    ring(hi - 0.27, 0.044, 0.044, n, { cx: x - 0.048, cy: y }),   
-    ring(lo + 0.11, 0.028, 0.030, n, { cx: x - 0.006, cy: y }),
-    ring(lo + 0.03, 0.032, 0.036, n, { cx: x + 0.012, cy: y }),
+    [[hi + 0.18, 0.050, 0.036, x, y * 0.78],    
+      [hi + 0.06, 0.104, 0.088, x]],            
+    [[hi - 0.20, 0.060, 0.057, x - 0.004]],     
+    [[lo + 0.15, 0.030, 0.032, x - 0.022]],
   ];
-  const limb = solid(rings, { capFirst: true, capLast: true });
+  const q = ([z, rx, ry, cx, cy = y]) => ring(z, rx, ry, n, { cx, cy });
+  const j = ({ x: cx, z, rx, ry }, k = 1, on = 0) => ring(z + on * rx, rx * k, ry * k, n, { cx, cy: y });
+  
+  const round = (o, up) => (o.rx > 0.06 ? [j(o, 0.88, up * 0.52), j(o, 0.48, up * 0.92)] : [j(o, 0.66, up * 0.80)]);
+  const pieces = between.map((mid, i) => solid([
+    ...(i ? [...round(joint[i], 1).reverse(), j(joint[i])] : []), ...mid.map(q), j(joint[i + 1]), ...round(joint[i + 1], -1),
+  ], { capFirst: true, capLast: true }));
   
   
-  const hoof = solid([
-    ring(lo + 0.030, 0.040, 0.042, n, { cx: x + (front ? 0.020 : 0.012), cy: y }),
-    ring(lo, 0.044, 0.046, n, { cx: x + (front ? 0.024 : 0.016), cy: y }),
-  ], { capLast: true });
-  return mergeMeshes([limb, hoof]);
+  const last = joint[joint.length - 1];
+  const px = x + (front ? 0.020 : 0.012);
+  pieces.push(mergeMeshes([
+    solid([j(last, 0.66, 0.80), j(last), q([lo + 0.03, 0.032, 0.036, px])], { capFirst: true, capLast: true }),
+    solid([q([lo + 0.030, 0.040, 0.042, px]), q([lo, 0.044, 0.046, px + 0.004])], { capLast: true }),
+  ]));
+  return pieces;
 }
 
 
@@ -292,10 +320,8 @@ export function buildHorse() {
     { name: 'maneL', zone: 'necks', mesh: mane(-1) },
     { name: 'maneC', zone: 'necks', mesh: mane(0) },
     { name: 'maneR', zone: 'necks', mesh: mane(+1) },
-    { name: 'legFL', zone: 'legs', mesh: leg(true, -1) },
-    { name: 'legFR', zone: 'legs', mesh: leg(true, +1) },
-    { name: 'legHL', zone: 'legs', mesh: leg(false, -1) },
-    { name: 'legHR', zone: 'legs', mesh: leg(false, +1) },
+    ...[['legFL', true, -1], ['legFR', true, +1], ['legHL', false, -1], ['legHR', false, +1]]
+      .flatMap(([name, front, side]) => leg(front, side).map((mesh, i) => ({ name: name + (i || ''), zone: 'legs', mesh }))),
     { name: 'tail', zone: 'barrel', mesh: tail() },
     ...eyes,
   ].filter((p) => p.mesh && p.mesh.indices && p.mesh.indices.length);

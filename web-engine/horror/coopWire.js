@@ -211,7 +211,8 @@ export function creMsg(i, c) {
   });
 }
 
-export const entMsg = ({ gate, species }) => stamp({ t: MSG.ENT, gate, species });
+
+export const entMsg = ({ gate, species, burst }) => stamp({ t: MSG.ENT, gate, species, ...(burst ? { burst: true } : {}) });
 export const liftMsg = ({ phase, level }) => stamp({ t: MSG.LIFT, phase, level });
 export const downMsg = ({ who }) => stamp({ t: MSG.DOWN, who });
 export const reviveMsg = ({ who, hp }) => stamp({ t: MSG.REVIVE, who, hp });
@@ -219,7 +220,7 @@ export const beatMsg = ({ id }) => stamp({ t: MSG.BEAT, id });
 export const overMsg = ({ reason, who = null, level }) => stamp({ t: MSG.OVER, reason, who, level });
 
 
-export function syncMsg({ level, seed, seats, phase, creatures = [], pickups = [], ride = null, down = {} }) {
+export function syncMsg({ level, seed, seats, phase, creatures = [], pickups = [], ride = null, down = {}, holes = [] }) {
   return stamp({
     t: MSG.SYNC,
     level,
@@ -232,6 +233,8 @@ export function syncMsg({ level, seed, seats, phase, creatures = [], pickups = [
     pickups: pickups.map((p) => ({ ...p })),
     ride: ride ? { ...ride } : null,
     down: { ...down },
+    
+    holes: [...holes],
   });
 }
 

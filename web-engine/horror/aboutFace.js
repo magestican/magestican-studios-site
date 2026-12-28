@@ -63,6 +63,17 @@ export function waistTo(was, player, at, dt) {
 
 
 
+export const WARY = Object.freeze({ reach: 14 });   
+export function waryOf(player, beast) {
+  if (!beast || !beast.alive) return null;
+  const x = beast.x - player.x; const z = beast.z - player.z;
+  return Math.hypot(x, z) < WARY.reach && Math.abs(wrapAngle(yawFor(x, z) - player.yaw)) < WAIST.most * 1.3 ? beast : null;
+}
+
+
+
+
+
 
 export const SIDE_ON = Object.freeze({ from: 0.15, full: 0.5, rate: 7, over: 0.4 });
 export function sideOnTo(was, { up, upright, side, over = 0 }, dt) {

@@ -316,6 +316,11 @@ export function carWorld(car, u, v) {
 }
 
 
+export function lieInCar(car, x, z) {
+  return carWorld(car, -0.8, (carLocal(car, x, z).v < 0 ? -1 : 1) * 0.85);
+}
+
+
 
 
 

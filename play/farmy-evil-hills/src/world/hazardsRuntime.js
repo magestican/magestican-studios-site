@@ -33,6 +33,8 @@
 
 
 import * as THREE from 'three';
+import { CLOUD, cloudCards, cloudPixels, cloudUrl } from './gasCloud.js';
+import { iron } from './ironwork.js';
 import {
   HAZARD, placeHazards, stepHazard, interactHazard, shootHazard, footprint, hazardBlockers,
   hazardLive,
@@ -110,9 +112,11 @@ function devBuild() {
 
 
 
+
 export function cue(effect, {
   x = null, z = null, gain = 1, rate = 1, when = 0, fallback = null, optional = false,
 } = {}) {
+  if (x !== null && audio.beyond(x, z)) return 'far';
   const dest = x !== null ? (audio.at(x, z) || undefined) : undefined;
   const names = sfxSheet.effectNames;
   if (names && !names.includes(effect)) {
@@ -141,6 +145,7 @@ function startLoop(effect, x, z, gain) {
     }
     return null;
   }
+  if (audio.beyond(x, z)) return null;
   const h = sfxSheet.play(effect, { loop: true, dest: audio.at(x, z) || undefined, gain });
   return h && h.stop ? h : null;
 }
@@ -173,14 +178,15 @@ function radialTex(key, stops, size = 64, wrap = false) {
   return t;
 }
 
-
-
-
-
-
-const hazeTex = () => radialTex('haze', [
-  [0, 'rgba(205,215,140,0.85)'], [0.45, 'rgba(175,190,110,0.6)'], [1, 'rgba(140,160,90,0)'],
-], 128, true);
+function cloudTex(way) {
+  const key = `cloud${way}`;
+  if (TEX[key]) return TEX[key];
+  const t = new THREE.DataTexture(cloudPixels(), CLOUD.size, CLOUD.size, THREE.RGBAFormat);
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
+  t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  TEX[key] = t;
+  return t;
+}
 const arcTex = () => radialTex('arc', [
   [0, 'rgba(255,255,255,1)'], [0.3, 'rgba(200,225,255,0.85)'], [1, 'rgba(120,170,255,0)'],
 ]);
@@ -227,7 +233,7 @@ const spriteMat = (map, colour, opacity, additive) => new THREE.MeshBasicMateria
 
 
 
-export const LENS_CLEAR = Object.freeze({ from: 1.2, to: 4.2 });
+export const LENS_CLEAR = Object.freeze({ from: 1, to: 3.6 });
 export function clearOfLens(mat, { from, to } = LENS_CLEAR) {
   mat.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vFromLens;\nvoid main() {')
@@ -240,8 +246,8 @@ export function clearOfLens(mat, { from, to } = LENS_CLEAR) {
 }
 
 
-function standing(w, hgt, x, y, z, yaw, material) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, hgt), material);
+function standing(w, hgt, x, y, z, yaw, material, rows = 1) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, hgt, 1, rows), material);
   m.position.set(x, y, z);
   m.rotation.y = yaw;
   m.frustumCulled = false;
@@ -268,33 +274,35 @@ function buildGas(ctx, e) {
   const yaw = yawOf(h.dir);
   
   
-  
-  
-  const mat = clearOfLens(spriteMat(hazeTex(), 0xb8c47a, 0.32, false));
-  const along = standing(h.band, HALL_H * 0.92, h.x, HALL_H * 0.46, h.z, yaw + Math.PI / 2, mat);
-  const planes = [along];
-  for (const u of [-h.band / 3, 0, h.band / 3]) {
-    const p = at(h, u, 0);
-    planes.push(standing(h.half * 2, HALL_H * 0.92, p.x, HALL_H * 0.46, p.z, yaw, mat));
-  }
+  const mats = [1, -1].map((way) => { const m = clearOfLens(spriteMat(cloudTex(way), 0xffffff, 0.32, false)); m.vertexColors = true; return m; });
+  const planes = cloudCards(h.band).map((c) => {
+    const p = at(h, c.u, 0); const m = standing(h.half * 2, HALL_H * 0.96, p.x, HALL_H * 0.48, p.z, yaw, mats[c.way > 0 ? 0 : 1], c.tops.length - 1);
+    const { uv } = m.geometry.attributes; const tint = [];
+    for (let i = 0; i < uv.count; i += 1) {
+      tint.push(1, 1, 1, c.tops[Math.round(uv.getY(i) * (c.tops.length - 1))]);
+      uv.setXY(i, uv.getX(i) * h.half * 2 * c.scale + c.off[0], uv.getY(i) * HALL_H * c.scale + c.off[1]);
+    }
+    m.geometry.setAttribute('color', new THREE.Float32BufferAttribute(tint, 4));
+    return m;
+  });
   for (const p of planes) g.add(p);
-  const pool = rectMesh(expandRect(h, 0, 0), 0.01,
-    new THREE.MeshBasicMaterial({ color: 0x6a7a30, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }));
+  
+  const pool = rectMesh(expandRect(h, 0.3, 0), 0.02, new THREE.MeshBasicMaterial({ map: cloudTex(1), color: 0x9aa850, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }));
   g.add(pool);
   
   
   const vg = new THREE.Group();
   vg.position.set(h.valve.x, h.valve.y, h.valve.z);
   vg.rotation.y = Math.atan2(h.valve.nx, h.valve.nz);
-  const stem = ctx.introPaint(new THREE.BoxGeometry(0.07, 0.07, 0.24).toNonIndexed(), 0x6a6a62);
+  const stem = iron(ctx.kit, [0.07, 0.07, 0.24], 0x6a6a62);
   stem.position.z = 0.1;
   const wheel = ctx.introPaint(new THREE.TorusGeometry(0.17, 0.028, 6, 12).toNonIndexed(), 0x9a7a32);
   wheel.position.z = 0.22;
-  const spoke = ctx.introPaint(new THREE.BoxGeometry(0.3, 0.03, 0.03).toNonIndexed(), 0x9a7a32);
+  const spoke = iron(ctx.kit, [0.3, 0.03, 0.03], 0x9a7a32);
   spoke.position.z = 0.22;
   const spoke2 = spoke.clone(); spoke2.rotation.z = Math.PI / 2;
   wheel.add(spoke, spoke2);
-  const pipe = ctx.introPaint(new THREE.BoxGeometry(0.1, 1.2, 0.1).toNonIndexed(), 0x5a5a52);
+  const pipe = iron(ctx.kit, [0.1, 1.2, 0.1], 0x5a5a52);
   pipe.position.set(0, -0.62, 0.06);
   vg.add(stem, wheel, pipe);
   g.add(vg);
@@ -304,7 +312,7 @@ function buildGas(ctx, e) {
     [h.valve.nx * 0.9, 0.25, h.valve.nz * 0.9]);
   ctx.leaks.push(jet);
   ctx.deckGroup.add(jet.points);
-  e.fx = { mat, planes, pool, wheel, jet, spin: 0, drift: 0 };
+  e.fx = { mats, planes, pool, wheel, jet, spin: 0, drift: 0 };
 }
 
 
@@ -342,9 +350,9 @@ function buildElectric(ctx, e, seed) {
   const bg = new THREE.Group();
   bg.position.set(h.box.x, h.box.y, h.box.z);
   bg.rotation.y = Math.atan2(h.box.nx, h.box.nz);
-  const body = ctx.introPaint(new THREE.BoxGeometry(0.34, 0.44, 0.14).toNonIndexed(), 0x5c6470);
+  const body = iron(ctx.kit, [0.34, 0.44, 0.14], 0x5c6470);
   body.position.z = 0.07;
-  const conduit = ctx.introPaint(new THREE.BoxGeometry(0.05, HALL_H - h.box.y - 0.3, 0.05).toNonIndexed(), 0x3f444a);
+  const conduit = iron(ctx.kit, [0.05, HALL_H - h.box.y - 0.3, 0.05], 0x3f444a);
   conduit.position.set(0, (HALL_H - h.box.y - 0.3) / 2 + 0.2, 0.05);
   const lampMat = new THREE.MeshBasicMaterial({ color: 0xff3b2f });
   const lamp = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.07), lampMat);
@@ -370,16 +378,16 @@ function buildSteam(ctx, e) {
   const vg = new THREE.Group();
   vg.position.set(h.vent.x, h.vent.y, h.vent.z);
   vg.rotation.y = Math.atan2(h.vent.nx, h.vent.nz);
-  const frame = ctx.introPaint(new THREE.BoxGeometry(0.52, 0.38, 0.09).toNonIndexed(), 0x5a6068);
+  const frame = iron(ctx.kit, [0.52, 0.38, 0.09], 0x5a6068);
   frame.position.z = 0.045;
   vg.add(frame);
   for (const y of [-0.1, 0, 0.1]) {
-    const slat = ctx.introPaint(new THREE.BoxGeometry(0.44, 0.045, 0.03).toNonIndexed(), 0x7a8088);
+    const slat = iron(ctx.kit, [0.44, 0.045, 0.03], 0x7a8088);
     slat.position.set(0, y, 0.1); slat.rotation.x = 0.5;
     vg.add(slat);
   }
   const pipeH = HALL_H - h.vent.y - 0.2;
-  const pipe = ctx.introPaint(new THREE.BoxGeometry(0.14, pipeH, 0.14).toNonIndexed(), 0x4c5258);
+  const pipe = iron(ctx.kit, [0.14, pipeH, 0.14], 0x4c5258);
   pipe.position.set(0, pipeH / 2 + 0.19, 0.08);
   vg.add(pipe);
   g.add(vg);
@@ -448,6 +456,7 @@ function setHaze(k) {
   if (!el) return;
   const v = Math.max(0, Math.min(0.9, k * 1.3)).toFixed(3);
   if (el.style.opacity !== v) el.style.opacity = v;
+  if (k > 0 && !el.style.getPropertyValue('--gas')) el.style.setProperty('--gas', `url(${cloudUrl()})`);   
 }
 
 
@@ -516,6 +525,9 @@ function onEvent(ctx, rt, e, ev) {
   }
 }
 
+
+const GAS_THICK = 0.62;
+
 const steamLight = new THREE.Vector3();
 
 
@@ -529,13 +541,11 @@ function animate(ctx, rt, e, dt) {
     case 'fire': fx.fire.step(dt, e.h.s.intensity, !!(ctx.access && ctx.access.reducedMotion)); break;
     case 'gas': {
       const d = e.h.s.density;
-      fx.mat.opacity = 0.5 * d * (0.85 + 0.15 * Math.sin(t * 0.9));
-      fx.pool.material.opacity = 0.45 * d;
-      fx.drift += dt * 0.04;
-      hazeTex().offset.set(fx.drift, -fx.drift * 0.6);
-      for (let i = 0; i < fx.planes.length; i += 1) {
-        fx.planes[i].position.y = HALL_H * 0.46 + Math.sin(t * 0.7 + i) * 0.12;
-      }
+      for (const m of fx.mats) m.opacity = GAS_THICK * d * (0.9 + 0.1 * Math.sin(t * 0.9));
+      fx.pool.material.opacity = 0.6 * d;
+      
+      fx.drift += dt * (ctx.access && ctx.access.reducedMotion ? 0.006 : 0.045);
+      cloudTex(1).offset.set(fx.drift, -fx.drift * 0.35); cloudTex(-1).offset.set(-fx.drift * 0.7, -fx.drift * 0.5);
       if (fx.spin > 0) { fx.spin = Math.max(0, fx.spin - dt); fx.wheel.rotation.z += dt * 9; }
       if (e.h.s.phase !== 'leaking') fx.jet.points.visible = d > 0.35;
       break;

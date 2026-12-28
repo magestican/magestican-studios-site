@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { CHICKEN_NECK_TOP_T } from '../../../../web-engine/ps1/creatures/chicken.mjs';
 import { tentacleJoints } from '../../../../web-engine/ps1/creatures/cow.mjs';
 import { porkerArmJoints } from '../../../../web-engine/ps1/creatures/porker.mjs';
-import { HIND_X } from '../../../../web-engine/ps1/creatures/horse.mjs';
+import { horseLegPivots } from '../../../../web-engine/ps1/creatures/horse.mjs';
 
 
 
@@ -157,9 +157,10 @@ export const HORSE_RIG = {
   headPivot: [0.66, 0, HRZ.necks.lo - 0.02],
   headParts: ['neckC', 'maneC', 'eyeCa', 'eyeCb'],
   legParts: ['legFL', 'legFR', 'legHL', 'legHR'],
+  
+  nest: Object.fromEntries(['FL', 'FR', 'HL', 'HR'].flatMap((l) => ['1', '2', ...(l[0] === 'H' ? ['3'] : [])].map((i) => [`leg${l}${i}`, `leg${l}${i - 1 || ''}`]))),
   pivots: {
-    legFL: [0.50, -0.108, HRZ.legs.hi], legFR: [0.50, 0.108, HRZ.legs.hi],
-    legHL: [HIND_X, -0.126, HRZ.legs.hi], legHR: [HIND_X, 0.126, HRZ.legs.hi],
+    ...horseLegPivots(),
     barrel: [0, 0, (HRZ.barrel.lo + HRZ.barrel.hi) / 2],
     tail: [0, 0, (HRZ.barrel.lo + HRZ.barrel.hi) / 2],
     neckC: [0.66, 0, HRZ.necks.lo - 0.02],
@@ -547,9 +548,9 @@ export function applyChickenPose(rig, pose) {
 
 
 
-export function nodNeck(rig, side, angle) {
+export function nodNeck(rig, side, angle, turn = 0) {
   for (const n of [`neck${side}`, `mane${side}`, `eye${side}a`, `eye${side}b`]) {
-    if (rig.named[n]) rig.named[n].rotation.y = angle;
+    if (rig.named[n]) rig.named[n].rotation.set(0, angle, turn, 'ZYX');
   }
 }
 export function applyHorsePose(rig, pose, basePitch = 0) {
@@ -564,6 +565,7 @@ export function applyHorsePose(rig, pose, basePitch = 0) {
     if (!m) continue;
     m.rotation.y = pose[name].swing;
     m.position.z = (P[name][2] - rig.lo) * rig.scale + pose[name].lift * HGT;
+    pose[name].bend.forEach((a, i) => { rig.named[name + (i + 1)].rotation.y = a; });
   }
   if (rig.named.tail) rig.named.tail.rotation.z = pose.tailSwish;
 }

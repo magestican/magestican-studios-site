@@ -40,6 +40,34 @@ export function throughRoomWall(level, a, b) {
 }
 
 
+
+
+
+
+
+
+export const DOORWAY = Object.freeze({ stand: 0.9, line: 0.3, body: 0.4 });
+const inRoom = (m, p) => p.x >= m.x0 && p.x <= m.x1 && p.z >= m.z0 && p.z <= m.z1;
+
+const roomBetween = (level, a, b) => (level.rooms || []).find((m) => inRoom(m, a) && !inRoom(m, b))
+  || (level.rooms || []).find((m) => inRoom(m, b) && !inRoom(m, a));
+export function wayTo(level, a, b) {
+  const straight = Math.hypot(b.x - a.x, b.z - a.z);
+  const m = throughRoomWall(level, a, b) && roomBetween(level, a, b);
+  return m ? Math.hypot(m.door.x - a.x, m.door.z - a.z) + Math.hypot(b.x - m.door.x, b.z - m.door.z) : straight;
+}
+export function byTheDoor(level, from, to) {
+  const m = to && roomBetween(level, from, to);
+  if (!m) return to;
+  
+  const at = from.z + (to.z - from.z) * ((m.door.x - from.x) / ((to.x - from.x) || 1e-9));
+  if (!throughRoomWall(level, from, to) && Math.abs(at - m.door.z) < m.door.w / 2 - DOORWAY.body) return to;
+  const own = Math.sign(from.x - m.door.x) || 1;   
+  const lined = Math.abs(from.z - m.door.z) < DOORWAY.line;
+  return { ...to, x: m.door.x + own * DOORWAY.stand * (lined ? -1 : 1), z: m.door.z };
+}
+
+
 export function openBetween(level, a, b, step = 0.3) {
   if (throughRoomWall(level, a, b)) return false;
   const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / step));

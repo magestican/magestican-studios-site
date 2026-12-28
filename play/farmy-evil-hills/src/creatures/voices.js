@@ -92,6 +92,20 @@ export function sheetVoice(beast, kind) {
   });
 }
 
+
+
+
+
+export const HOLD = Object.freeze({ first: 0.7, gap: Object.freeze([1.2, 2.1]) });
+export function holdVoice(b, dt, say = sheetVoice, rnd = Math.random) {
+  if (b.kind === 'chicken' || b.kind === 'horse') return false;
+  b.holdIn = (b.holdIn ?? HOLD.first) - dt;
+  if (b.holdIn > 0) return false;
+  b.holdN = (b.holdN || 0) + 1; b.holdIn = HOLD.gap[0] + (HOLD.gap[1] - HOLD.gap[0]) * rnd();
+  say(b, b.holdN % 3 === 0 ? 'strike' : 'idle');
+  return true;
+}
+
 export function chickVoice(bird, kind, dist) {
   const ctx = audio.ensure();
   if (!ctx || !audio.running) return;

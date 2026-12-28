@@ -445,6 +445,11 @@ export const AIM = Object.freeze({
   near: 1,            
   beside: 0.5,        
   choose: 0.4,        
+  
+  
+  
+  
+  open: Object.freeze({ by: 0.4, more: 0.5, on: Object.freeze([0, 1.5, 3, 4.5, 6]) }),
   swing: 1.4,         
   
   
@@ -455,6 +460,10 @@ export const AIM = Object.freeze({
   
   
   tall: Object.freeze({ dist: 4.6, eyeH: 1.3, fov: 36, turn: 1.3 }),   
+  
+  
+  
+  third: Object.freeze({ fov: 47, x: 0.9, w: 0.6 }),
   
   
   under: 0.15,
@@ -482,6 +491,9 @@ export const SWING = Object.freeze({
   slack: 0.35,   
   rate: 9,       
   settled: 6,    
+  
+  
+  near: 2.5, late: 3.4,   
 });
 
 
@@ -528,6 +540,12 @@ export const GRAB = Object.freeze({
   sidePenalty: 0.85,
   
   farSide: 0.7,
+  
+  
+  leftSide: 0.6,
+  
+  
+  headOn: 0.8,
   repickBelow: 1.0,   
   rate: 7,            
   
@@ -566,6 +584,7 @@ export const GRAB = Object.freeze({
   
   
   
+  passFar: 2.2, passNear: 1.3,   
   bodyHalf: 0.42,     
   besideGap: 0.02, besideEnd: 0.98,   
 });
@@ -1659,6 +1678,24 @@ export function orbitPlacement(level, player, state, cfg = DOLLY, dt = 0) {
 }
 
 
+function besideIt(level, player, f, ux, uz, most, tall) {
+  let least = most;
+  for (const on of AIM.open.on) {
+    const x = player.x + f.x * on; const z = player.z + f.z * on;
+    if (!eyeInside(level, x, z, 0.05)) break;   
+    least = Math.min(least, clampInsideLevel(level, { x, z }, { x: x + ux * most, z: z + uz * most }, 0.05, 0.05).dist);
+    for (const c of tall || []) {   
+      const a = (c.x - x) * ux + (c.z - z) * uz;
+      if (a > 0 && Math.abs((c.x - x) * f.x + (c.z - z) * f.z) < c.r) least = Math.min(least, Math.max(0, a - c.r));
+    }
+  }
+  return least;
+}
+
+
+
+
+
 
 
 
@@ -1672,11 +1709,19 @@ function shoulderFor(level, player, r, cfg, state, step, f, back) {
   const room = (k) => clampInsideLevel(level, player,
     { x: player.x + r.x * k * step, z: player.z + r.z * k * step }, cfg.eyePad, 0.03).dist;
   
+  const choosing = !(state && state.aimT > AIM.choose);
+  const upright = cfg.aspect < 1 && !cfg.half;
   const was = state && state.shoulderLeft ? -1 : 1;
   const mine = room(was); const other = room(-was);
   const hides = (k) => offSegment(player, { x: player.x - f.x * back + r.x * k * step, z: player.z - f.z * back + r.z * k * step }, cfg.beside) < AIM.beside;
-  const swap = cfg.beside && !(state && state.aimT > AIM.choose) && other >= step - 0.02 && hides(was) && !hides(-was);
-  const side = swap || (mine < step - 0.02 && other > mine + 0.05) ? -was : was;
+  if (upright && choosing && was < 0 && other >= step - 0.02) { if (state) state.shoulderLeft = false; return other; }
+  const swap = cfg.beside && !upright && choosing && other >= step - 0.02 && hides(was) && !hides(-was);
+  let open = false;
+  if (!upright && !cfg.beside && choosing && other >= step - 0.02) {
+    const most = step + AIM.open.by + AIM.open.more; const free = (k) => besideIt(level, player, f, r.x * k, r.z * k, most, cfg.tall);
+    const here = free(was); open = here < step + AIM.open.by && free(-was) >= here + AIM.open.more;
+  }
+  const side = swap || open || (mine < step - 0.02 && other > mine + 0.05) ? -was : was;
   if (state) state.shoulderLeft = side < 0;
   return side * (side === was ? mine : other);
 }
@@ -1793,7 +1838,25 @@ export function aimPlacement(level, player, cfg = DOLLY, state = null, dt = 0) {
   }
   const pair = cfg.aimAt && !(rock > 0)
     ? pairFit(e, player, { x: player.x + f.x * d, z: player.z + f.z * d, w: it.w }, target, fov, cfg.aspect) : { fov, tight: false };
+  if (upright && cfg.beside && cfg.aimAt && !(rock > 0) && thirdFit(e, player, f, cfg.beside, target, pair, cfg.aspect)) pair.tight = true;
   return { eye: { x: e.x, y, z: e.z }, target, fov: pair.fov, tight: pair.tight, mode: 'aim' };
+}
+
+
+function thirdFit(e, player, f, it, target, pair, aspect) {
+  const far = Math.hypot(it.x - e.x, it.z - e.z);
+  if ((it.x - player.x) * f.x + (it.z - player.z) * f.z <= 0 || far < 0.5) return false;   
+  const him = Math.atan2(player.x - e.x, player.z - e.z);
+  const now = wrapA(Math.atan2(target.x - e.x, target.z - e.z) - him); const s = Math.sign(now) || 1;
+  const edge = s * wrapA(Math.atan2(it.x - e.x, it.z - e.z) - him) + Math.atan(AIM.third.w / far);
+  const halfOf = (fov) => Math.atan(Math.tan((fov * DEG) / 2) * aspect);
+  const most = (fov) => Math.atan(Math.tan(halfOf(fov)) * AIM.third.x);
+  if (edge <= Math.abs(now) + halfOf(pair.fov)) return false;   
+  while (pair.fov < AIM.third.fov && edge > most(pair.fov) + halfOf(pair.fov)) pair.fov = Math.min(AIM.third.fov, pair.fov + 0.25);
+  const a = him + s * Math.max(Math.abs(now), Math.min(most(pair.fov), edge - halfOf(pair.fov)));
+  const reach = Math.hypot(target.x - e.x, target.z - e.z);
+  target.x = e.x + Math.sin(a) * reach; target.z = e.z + Math.cos(a) * reach;
+  return Math.abs(wrapA(a - him)) > Math.atan(Math.tan(halfOf(pair.fov)) * HOLD.xTall);
 }
 
 
@@ -1864,7 +1927,7 @@ export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt
     const clear = !cfg.mate
       || offSegment(cfg.mate, player, { x: player.x + Math.cos(a) * c.dist, z: player.z + Math.sin(a) * c.dist }) > MATE.clear;
     const score = (tall ? Math.min(c.dist, GRAB.tallDist) * weight
-      : Math.min(c.dist, GRAB.dist) * (Math.abs(deg) > 90 ? GRAB.rearPenalty : Math.abs(deg) > 60 ? beside(deg) : 1)) * (clear ? 1 : MATE.blocked);
+      : Math.min(c.dist, GRAB.dist) * (Math.abs(deg) > 90 ? GRAB.rearPenalty : Math.abs(deg) > 60 ? beside(deg) : Math.abs(deg) <= 10 ? GRAB.headOn : deg < 0 ? GRAB.leftSide : 1)) * (clear ? 1 : MATE.blocked);
     return { deg, want, c, clear, score };
   };
   let pick = null;
@@ -1885,6 +1948,12 @@ export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt
   const used = easedPull(state, 'grabPull', pick.c.dist, dt, cfg);
   const ux = (pick.want.x - player.x) / GRAB.dist; const uz = (pick.want.z - player.z) / GRAB.dist;
   const eye = { x: player.x + ux * used, y: eyeHeight(level, cfg, GRAB.eyeH), z: player.z + uz * used };
+  return { eye, ...grabFraming(eye, player, grab, cfg), mode: 'grab' };
+}
+
+
+export function grabFraming(eye, player, grab, cfg = DOLLY, face = false) {
+  const tall = grab.h >= GRAB.tallFrom;
   
   
   
@@ -1904,7 +1973,7 @@ export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt
   const tMin = Math.tan((fovFor(cfg, 'dolly') * DEG) / 2);
   
   
-  const aChest = tall ? aHead : Math.atan2(GRAB.chestH - eye.y, dh);
+  const aChest = tall || face ? aHead : Math.atan2(GRAB.chestH - eye.y, dh);
   const { p, t, s } = grabAim(aHead, aLow, band, tMin, grabOpen(cfg), aChest);
   const target = { x: tx, y: eye.y + Math.tan(p) * d, z: tz };
   const fov = 2 * Math.atan(t) / DEG;
@@ -1918,7 +1987,25 @@ export function grabPlacement(level, player, grab, cfg = DOLLY, state = null, dt
     const c = Math.cos(turn); const q = Math.sin(turn);
     target.x = eye.x + (fx * c - fz * q) * d; target.z = eye.z + (fz * c + fx * q) * d;
   }
-  return { eye, target, fov, shift: s, mode: 'grab' };
+  return { target, fov, shift: s };
+}
+
+
+
+
+
+
+
+
+export function grabPassing(shot, player, grab, hold, cfg = DOLLY) {
+  const d = Math.hypot(shot.eye.x - player.x, shot.eye.z - player.z);
+  const k = clamp((GRAB.passFar - d) / (GRAB.passFar - GRAB.passNear), 0, 1);
+  const face = k * k * (3 - 2 * k); const share = clamp(hold, 0, 1);
+  if (share <= 0) return shot;
+  const mix = (a, b, u) => ({ target: { x: lerp(a.target.x, b.target.x, u), y: lerp(a.target.y, b.target.y, u), z: lerp(a.target.z, b.target.z, u) },
+    fov: lerp(a.fov, b.fov, u), shift: lerp(a.shift || 0, b.shift, u) });
+  const whole = grabFraming(shot.eye, player, grab, cfg);
+  return { ...shot, ...mix(shot, face > 0 ? mix(whole, grabFraming(shot.eye, player, grab, cfg, true), face) : whole, share) };
 }
 
 
@@ -2597,16 +2684,19 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   const at = (cfg.aimAt || AIM.at).d;
   const behind = aiming && aimEye && base !== 'fixed' && !(state.grab > 0.05) && !(state.kill > 0)
     && aimHidden(level, state.eye, player, at) && !aimHidden(level, aimEye, player, at);
-  state.corner = approach(state.corner || 0, behind ? 1 : 0, SWING.rate, dt);
+  const late = base !== 'fixed' && !(state.kill > 0) && aiming && !!aimEye && at < SWING.near
+    && Math.hypot(state.eye.x - player.x, state.eye.z - player.z) > SWING.late;
+  state.corner = approach(state.corner || 0, behind || late ? 1 : 0, SWING.rate, dt);
   if (base !== 'fixed') state.target = holdHim(state, player, cfg.aspect, state.hold, state.corner);   
   if (dt > 0) stepFrame(state, cfg, dt, base === 'orbit', passing || !!state.leaving);
   state.mode = goal.mode;
   state.frames += 1;
-  return {
+  const seen = {
     eye: { ...state.eye },
     target: { ...state.target },
     fov: state.fov,
     shift: state.shift || 0,
     mode: state.mode,
   };
+  return base !== 'fixed' && state.grab > 1e-4 && state.lastGrab ? grabPassing(seen, player, state.lastGrab, state.grab, cfg) : seen;
 }

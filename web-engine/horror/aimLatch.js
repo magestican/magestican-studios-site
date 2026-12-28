@@ -40,6 +40,7 @@ export const AIM_LATCH = Object.freeze({
   
   nearby: 4,           
   releaseNear: 1.25,   
+  onHimSlack: 0.1,     
   releaseRange: 1.18,  
 });
 
@@ -69,8 +70,11 @@ export function stepAimLatch(l, dt, hasTarget) {
 }
 
 
-export function acquires(d, off, range) {
-  return d <= range && Math.abs(off) <= AIM_LATCH.acquireArc;
+
+
+
+export function acquires(d, off, range, onHim = false) {
+  return d <= range && Math.abs(off) <= (onHim ? AIM_LATCH.releaseNear - AIM_LATCH.onHimSlack : AIM_LATCH.acquireArc);
 }
 
 

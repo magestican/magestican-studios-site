@@ -26,9 +26,11 @@ export const INTRO_MUSIC = Object.freeze({
 });
 
 export function makeIntroMusic({ out = audio, get = (url) => fetch(url) } = {}) {
-  let bytes = null;          
-  let buffer = null;
-  let decoding = null;
+  
+  let file = INTRO_MUSIC.file;
+  const bytes = new Map();   
+  const buffers = new Map();
+  const decoding = new Map();
   let failed = null;
   let voice = null;          
   let duckUntil = -1;        
@@ -37,24 +39,25 @@ export function makeIntroMusic({ out = audio, get = (url) => fetch(url) } = {}) 
   let starts = 0;
 
   
-  function load() {
-    if (!bytes) {
+  function load(name = INTRO_MUSIC.file) {
+    if (!bytes.has(name)) {
       failed = null;
-      bytes = get(new URL(`../../assets/music/${INTRO_MUSIC.file}`, import.meta.url)).then((r) => {
-        if (!r.ok) throw new Error(`${INTRO_MUSIC.file} ${r.status}`);
+      bytes.set(name, get(new URL(`../../assets/music/${name}`, import.meta.url)).then((r) => {
+        if (!r.ok) throw new Error(`${name} ${r.status}`);
         return r.arrayBuffer();
-      }).catch((e) => { failed = String(e && e.message ? e.message : e); bytes = null; return null; });
+      }).catch((e) => { failed = String(e && e.message ? e.message : e); bytes.delete(name); return null; }));
     }
-    return bytes;
+    return bytes.get(name);
   }
 
   function decode(ctx) {
-    if (!decoding) {
-      decoding = load().then((b) => (b ? ctx.decodeAudioData(b) : null))
-        .then((d) => { buffer = d; if (!d) decoding = null; })
-        .catch((e) => { failed = String(e && e.message ? e.message : e); });
+    const name = file;
+    if (!decoding.has(name)) {
+      decoding.set(name, load(name).then((b) => (b ? ctx.decodeAudioData(b) : null))
+        .then((d) => { if (d) buffers.set(name, d); else decoding.delete(name); })
+        .catch((e) => { failed = String(e && e.message ? e.message : e); }));
     }
-    return decoding;
+    return decoding.get(name);
   }
 
   function drop(seconds) {
@@ -70,7 +73,7 @@ export function makeIntroMusic({ out = audio, get = (url) => fetch(url) } = {}) 
 
   function startAt(ctx, t, fade) {
     const src = ctx.createBufferSource();
-    src.buffer = buffer;
+    src.buffer = buffers.get(file);
     const g = ctx.createGain();
     const now = ctx.currentTime;
     const level = INTRO_MUSIC.gain * (ducked ? INTRO_MUSIC.duck : 1);
@@ -84,8 +87,9 @@ export function makeIntroMusic({ out = audio, get = (url) => fetch(url) } = {}) 
   }
 
   
-  function begin() {
+  function begin(name = INTRO_MUSIC.file) {
     drop(0.02);
+    file = name;
     duckUntil = -1; ducked = false; over = false; starts = 0;
     const ctx = out.ensure();
     if (ctx) decode(ctx);
@@ -95,6 +99,7 @@ export function makeIntroMusic({ out = audio, get = (url) => fetch(url) } = {}) 
   function follow(t) {
     const ctx = out.ctx;
     if (over || !ctx || !out.running) return;
+    const buffer = buffers.get(file);
     if (!buffer) { decode(ctx); return; }
     if (t >= buffer.duration) return;
     const talk = t < duckUntil;
@@ -124,7 +129,8 @@ export function makeIntroMusic({ out = audio, get = (url) => fetch(url) } = {}) 
     load, begin, follow, speech, fade,
     
     finish() { over = true; voice = null; },
-    get ready() { return !!buffer; },
+    get ready() { return buffers.has(file); },
+    get file() { return file; },
     get playing() { return !!voice; },
     get at() { return voice ? out.ctx.currentTime - voice.zero : -1; },
     get starts() { return starts; },

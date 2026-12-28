@@ -5,7 +5,7 @@
 
 
 
-import { emergeAt, emergeY } from '../../../../web-engine/horror/entrance.js';
+import { ENTRANCE, emergeAt, emergeY } from '../../../../web-engine/horror/entrance.js';
 
 
 export const walkFace = (vx, vz, nose) => Math.atan2(vx, vz) + Math.PI + nose;
@@ -21,6 +21,17 @@ export function squeeze(mesh, gate, k) {
   const up = gate.kind === 'duct' ? Math.min(1, Math.max(0, (k - UP_FROM) / (1 - UP_FROM))) : 1;
   const s = up * up * (3 - 2 * up);
   mesh.scale.set(1 - 0.2 * (1 - s), 1 + 0.15 * (1 - s), 1 - (1 - DUCT_LOW) * (1 - s));
+}
+
+
+
+
+
+
+export function climbing(kind, e) {
+  if (kind !== 'breach' || (e.phase !== 'burst' && e.phase !== 'emerge')) return -1;
+  const T = ENTRANCE.breach;
+  return e.phase === 'burst' ? e.k * T.burst : T.burst + e.k * T.emerge;
 }
 
 

@@ -71,7 +71,8 @@ export function saveProgress(next) {
     
     
     const merged = {
-      deck: Math.max(was.deck, next.deck ?? was.deck),
+      
+      deck: next.over ? 1 : Math.max(was.deck, next.deck ?? was.deck),
       seenIntro: was.seenIntro || !!next.seenIntro,
     };
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(merged));

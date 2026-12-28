@@ -28,6 +28,7 @@ import { cue, playerHasControl } from './hazardsRuntime.js';
 import { grit, notNow, sceneRunning } from './encountersRuntime.js';
 import { stageWaits } from './suspenseRuntime.js';
 import { buildProp } from './kit.js';
+import { CLEAR, FADE } from '../../../../web-engine/horror/propFade.js';
 
 const PEN = Object.freeze({ wide: 1.5, high: 1.35, first: 1.6, apart: 1.9, clear: 1.5, each: 3 });
 const PROFILE = Object.freeze({ porker: PORKER, cow: COW });
@@ -90,6 +91,9 @@ function buildPen(ctx, q, i) {
   for (const s of [-1, 1]) add(0.1, PEN.high, s * (PEN.wide / 2 + 0.05), PEN.high / 2);
   const bars = new THREE.Group(); bars.position.z = 0.13; g.add(bars);
   bars.add(buildProp('penGate', { len: PEN.wide - 0.04, h: PEN.high - 0.08 }, ctx.kit, ctx.mat));
+  
+  const at = (k) => ({ x: q.x + g.matrix.elements[0] * k, z: q.z + g.matrix.elements[2] * k, r: 0.25 }); g.updateMatrix();
+  (ctx.deckGroup.userData.hung ||= []).push({ mesh: g, circles: [-0.6, 0, 0.6].map(at), h: PEN.high + 0.1, beside: FADE.beside, fade: CLEAR });
   return { ...q, bars, i, t: -1 };
 }
 

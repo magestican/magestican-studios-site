@@ -321,6 +321,7 @@ const meshes = (heaps) => heaps.map((h) => h.mesh()).filter((m) => m.geometry.at
 
 export function buildPost(q, H, k) {
   const g = new THREE.Group(); g.add(...meshes(POSTS[k.arch.name](q, H, k)));
+  for (const m of g.children) m.userData.paint = m.material === k.mat.stripes;   
   return g;
 }
 

@@ -178,8 +178,15 @@ export function introLength() {
   return INTRO_SHOTS.reduce((a, s) => a + s.dur, 0);
 }
 
-export function createIntro() {
+
+
+const filmOf = (state) => state.shots || INTRO_SHOTS;
+
+export const shotOf = (state) => filmOf(state)[Math.min(state.shot, filmOf(state).length - 1)];
+
+export function createIntro(shots = null) {
   return {
+    ...(shots ? { shots } : {}),
     shot: 0,       
     tShot: 0,      
     t: 0,          
@@ -214,20 +221,20 @@ export function stepIntro(state, dt, skipPressed = false) {
 
   n.t += dt;
   n.tShot += dt;
-  const shot = INTRO_SHOTS[n.shot];
+  const film = filmOf(n); const shot = film[n.shot];
   while (n.fired < shot.cues.length && shot.cues[n.fired].at <= n.tShot) {
     events.push({ ...shot.cues[n.fired], shotId: shot.id });
     n.fired += 1;
   }
   if (n.tShot >= shot.dur) {
-    if (n.shot + 1 >= INTRO_SHOTS.length) n.done = true;
+    if (n.shot + 1 >= film.length) n.done = true;
     else {
       n.shot += 1;
       
       
       n.tShot -= shot.dur;
       n.fired = 0;
-      events.push({ kind: 'shotStart', shotId: INTRO_SHOTS[n.shot].id });
+      events.push({ kind: 'shotStart', shotId: film[n.shot].id });
     }
   }
   return { state: n, events };
@@ -241,7 +248,7 @@ export function stepIntro(state, dt, skipPressed = false) {
 export function introFade(state) {
   if (state.done) return 1;
   if (state.leaving >= 0) return Math.max(state.fadeAtSkip || 0, Math.min(1, state.leaving / INTRO.skipFade));
-  const shot = INTRO_SHOTS[state.shot];
+  const shot = shotOf(state);
   const in_ = shot.fadeIn ? Math.min(1, state.tShot / shot.fadeIn) : 1;
   const out = shot.fadeOut ? Math.min(1, (shot.dur - state.tShot) / shot.fadeOut) : 1;
   return 1 - Math.max(0, Math.min(in_, out));
@@ -255,7 +262,7 @@ export function introFov(fov, aspect, wide = INTRO.wide) {
 
 
 export function introCam(state) {
-  const shot = INTRO_SHOTS[Math.min(state.shot, INTRO_SHOTS.length - 1)];
+  const shot = shotOf(state);
   const k = Math.min(1, shot.dur > 0 ? state.tShot / shot.dur : 1);
   
   const e = k * k * (3 - 2 * k);

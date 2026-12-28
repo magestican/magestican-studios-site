@@ -92,6 +92,32 @@ export function crowdRingSlide(b, p, held, gained, wanted, dt) {
   return { x: tx * step, z: tz * step };
 }
 
+
+
+
+
+
+
+export const SPREAD = Object.freeze({ mps: 1.3, own: 0.35, within: 7, share: 0.6, tall: 0.47, blockedS: 0.4 });
+export function crowdApart(b, him, other, dt, lens = 1, share = SPREAD.share) {
+  if (!other || !(dt > 0)) return null;
+  const bx = b.x - him.x; const bz = b.z - him.z; const ox = other.x - him.x; const oz = other.z - him.z;
+  const db = Math.hypot(bx, bz); const od = Math.hypot(ox, oz);
+  if (od < 1e-6 || db > SPREAD.within || od > db) return null;
+  const rx = -oz / od; const rz = ox / od;   
+  const off = bx * rx + bz * rz; const need = (halfBody(b.kind) + halfBody(other.kind)) * share;
+  if (Math.abs(off) >= need || bx * ox + bz * oz <= 0) { if (Math.abs(off) >= need * 1.2) b.apartSide = 0; return null; }
+  b.apartGot = Math.abs(off) / need;
+  if (!b.apartSide) b.apartSide = Math.abs(off) > SPREAD.own ? Math.sign(off) : lens;
+  const step = Math.min(SPREAD.mps * dt, Math.abs(b.apartSide * need - off));
+  return { x: rx * b.apartSide * step, z: rz * b.apartSide * step };
+}
+
+export function apartBlocked(b, moved, wanted, dt) {
+  b.apartT = moved < wanted * 0.4 && b.apartGot < 0.5 ? (b.apartT || 0) + dt : 0;
+  if (b.apartT > SPREAD.blockedS) { b.apartSide = -b.apartSide; b.apartT = 0; }
+}
+
 export function crowdBackoff(b, p, stop, dt) {
   let dx = b.x - p.x;
   let dz = b.z - p.z;

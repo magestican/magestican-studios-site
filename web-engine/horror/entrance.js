@@ -55,6 +55,25 @@ export function stepEntrance(e, dt, held = false) {
 }
 
 
+export const POUND = Object.freeze({ duct: 0.45, breach: 0.9, drop: 0.45 });
+
+
+
+
+
+
+
+export function pound(kind, n, prev, seed = 0) {
+  const base = POUND[kind];
+  const s = Math.sin((n + 1) * 12.9898 + seed * 78.233) * 43758.5453;
+  let g = 0.5 + (s - Math.floor(s));
+  const was = prev / base;
+  if (prev && Math.abs(g - was) < 0.25) g += was > 1 ? -0.4 : 0.4;
+  const drew = prev ? Math.min(1, was / 1.5) : 0.5;
+  return { gap: g * base, gain: 0.5 + 0.5 * drew, rate: 1.1 - 0.2 * drew };
+}
+
+
 
 export function isProtectedPhase(e) {
   return e.phase !== 'done';

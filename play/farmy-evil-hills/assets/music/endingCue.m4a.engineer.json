@@ -1,0 +1,17 @@
+{
+ "file": "endingCue.m4a",
+ "sha256": "dd45b8d4fc6c37aaf80e5c70d851be1187c24577a35ebe30f39c18085ba793ae",
+ "looked": {
+  "ship": true,
+  "seen": "A thin even bed with two struck notes near 0:01.4 and 0:02, a clear step up at 0:09.4 with a new figure every half second, one bigger strike at 0:15 that decays, a dead stop at 0:20.6, black until 0:24.65, then one low sustained block that dies away by 0:30.8.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "music",
+ "seconds": 31.0,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 0.26,
+  "width_db": -0.9
+ }
+}
