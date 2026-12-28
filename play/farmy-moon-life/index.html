@@ -140,6 +140,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hint { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 100px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 10px 20px 9px; border-radius: 99px; background: var(--cream); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--ink), 0 4px 8px #46589a44; text-align: center; opacity: 0; transition: opacity .2s; }
 .inside .hud .hint { top: auto; bottom: calc(max(26px, env(safe-area-inset-bottom) + 16px) + 156px); } 
 .hint.on { opacity: 1; }
+
+.way { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .2s; --d: 46px; }
+.way.on { opacity: 1; }
+.way > * { position: absolute; }
+.way .plate, .way .face { left: calc(var(--d) / -2); top: calc(var(--d) / -2); width: var(--d); height: var(--d); }
+.way .face > svg { width: 56%; height: 56%; }
+.way .point { left: calc(var(--d) * -.86); top: calc(var(--d) * -.86); width: calc(var(--d) * 1.72); height: calc(var(--d) * 1.72); overflow: visible; }
+.way .point path { fill: var(--cream); stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+.way.now { --d: 56px; } .way.now .point path { fill: var(--apricot); }
+.way b { top: calc(var(--d) / 2 + 4px); translate: -50% 0; padding: 3px 8px 2px; border-radius: 99px; background: var(--cream); box-shadow: 0 0 0 2px var(--ink); font-weight: 400; font-size: 15px; line-height: 1.05; white-space: nowrap; }
+.way.up b { top: auto; bottom: calc(var(--d) / 2 + 4px); }
+.way b:empty { display: none; }
 .hands { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(26px, calc(env(safe-area-inset-bottom) + 16px)); display: flex; align-items: flex-end; gap: 16px; }
 .hands .jump { --d: 92px; } .hands .act { --d: 108px; display: none; } .hands .act.on { display: grid; }
 .stick { position: fixed; left: -58px; top: -58px; width: 116px; height: 116px; border-radius: 50%; border: 5px solid #fffaf0cc; background: #43599c22; opacity: 0; pointer-events: none; transition: opacity .12s; display: grid; place-items: center; }
@@ -219,7 +231,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <div class="stick" aria-hidden="true"><i></i></div>
 <main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Moon Life"><span>Moon</span><span>Life</span></h1></section></main>
 <noscript>This game needs JavaScript.</noscript>
-<script type="module" src="src/ship/moon.js?v=e75e912b"></script>
+<script type="module" src="src/ship/moon.js?v=3b035330"></script>
 
 <script type="module">
 if (/^\/play\//.test(location.pathname)) {
@@ -228,6 +240,6 @@ if (/^\/play\//.test(location.pathname)) {
 }
 </script>
 
-  <script type="module" src="/web-engine/site/siteControls.js?v=9e9b4ace-20261228T150900Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=a3c0783d-20261228T152857Z"></script>
 </body>
 </html>
