@@ -48,7 +48,8 @@ export const LIFT_SHOT = Object.freeze({
   tiltLyingWide: 1.7,
   toHimWide: 0.55, 
   bandWide: 0.16,
-  mateWide: 0.93, 
+  mateIn: 0.93, 
+  mateFov: 66, 
 });
 
 
@@ -87,11 +88,13 @@ function least(ok) {
 
 
 
+
+
 export function liftShot({ car, player, aspect, band, side = 1, lies = false, mate = null }) {
   const S = LIFT_SHOT;
   const eu = -(LIFT.depth / 2 - S.back); const ev = side * S.across;
   const eye = { ...carWorld(car, eu, ev), y: S.height };
-  const wide = aspect > S.wide; const fov = liftFov(aspect);
+  const wide = aspect > S.wide; let fov = liftFov(aspect);
   const place = (yaw, pitch) => ({
     eye, fov,
     target: { ...carWorld(car, eu + Math.cos(yaw) * 8, ev + Math.sin(yaw) * 8), y: eye.y - 8 * Math.tan(pitch) },
@@ -113,27 +116,52 @@ export function liftShot({ car, player, aspect, band, side = 1, lies = false, ma
   
   const lu = him.u - (lies ? Math.cos(himYaw) * S.lying : 0); const lv = him.v - (lies ? Math.sin(himYaw) * S.lying : 0);
 
-  const beside = wide && !lies && mate ? carLocal(car, mate.x, mate.z) : null;
+  
+  const beside = [];
+  if (aspect >= 1 && mate) {
+    const b = carLocal(car, mate.x, mate.z); const h = mate.head ? carLocal(car, mate.head.x, mate.head.z) : b;
+    beside.push([b.u, b.v, mate.head ? 0.15 : 0], [h.u, h.v, mate.head ? 0.15 : 1.85]);
+  }
+  
+  const tops = lies ? beside.filter(([, , y]) => y > 1) : [[him.u, him.v, 1.85]];
+  const hatOut = (y0, p) => tops.some(([u, v, y]) => see(y0, p, u, v, y).y >= S.mateIn);
 
   let yaw = doorYaw; let pitch = doorPitch;
-  
-  for (let k = 0; k < 3; k += 1) {
-    const y0 = yaw;
-    const tilt = (t) => doorPitch + t * 0.7;
-    pitch = tilt(Math.min(
-      least((t) => { const p = see(y0, tilt(t), lu, lv, 0); return p.depth > 0.1 && p.y >= floor; }),
-      least((t) => see(y0, tilt(t), door.u, door.v, door.y).y >= tiltMax),
-    ));
-    if (beside) pitch = Math.max(pitch, tilt(Math.min(
-      least((t) => { const p = see(y0, tilt(t), beside.u, beside.v, 0.15); return p.depth > 0.1 && p.y >= -S.mateWide; }),
-      least((t) => see(y0, tilt(t), him.u, him.v, 1.85).y >= S.mateWide),
-    )));
-    const p0 = pitch;
-    const pan = (t) => doorYaw + t * (himYaw - doorYaw);
-    yaw = pan(Math.min(
-      Math.max(wide ? S.toHimWide : 0, least((t) => { const p = see(pan(t), p0, su, sv, 1.4); return p.depth > 0.1 && Math.abs(p.x) <= S.side; })),
-      least((t) => Math.abs(see(pan(t), p0, door.u, door.v, door.y).x) >= panMax),
-    ));
+  const aim = () => {
+    yaw = doorYaw; pitch = doorPitch;
+    
+    for (let k = 0; k < 3; k += 1) {
+      const y0 = yaw;
+      const tilt = (t) => doorPitch + t * 0.7;
+      pitch = tilt(Math.min(
+        least((t) => { const p = see(y0, tilt(t), lu, lv, 0); return p.depth > 0.1 && p.y >= floor; }),
+        least((t) => see(y0, tilt(t), door.u, door.v, door.y).y >= tiltMax),
+      ));
+      if (beside.length) pitch = Math.max(pitch, tilt(Math.min(
+        least((t) => [...beside, [lu, lv, 0]].every(([u, v, y]) => { const p = see(y0, tilt(t), u, v, y); return p.depth > 0.1 && p.y >= (lies ? floor : -S.mateIn); })),
+        least((t) => hatOut(y0, tilt(t))),
+      )));
+      const p0 = pitch;
+      const pan = (t) => doorYaw + t * (himYaw - doorYaw);
+      yaw = pan(Math.min(
+        Math.max(wide ? S.toHimWide : 0, least((t) => { const p = see(pan(t), p0, su, sv, 1.4); return p.depth > 0.1 && Math.abs(p.x) <= S.side; })),
+        least((t) => Math.abs(see(pan(t), p0, door.u, door.v, door.y).x) >= panMax),
+      ));
+    }
+  };
+  aim();
+  if (wide && beside.length) {
+    
+    const whole = [...beside, ...tops, [lu, lv, 0]];
+    const room = lies ? (S.mateIn - floor) / 2 : S.mateIn;   
+    const narrow = fov;
+    for (let k = 0; k < 2; k += 1) {
+      const down = whole.map(([u, v, y]) => Math.atan2(eye.y - y, Math.max(0.1, (u - eu) * Math.cos(yaw) + (v - ev) * Math.sin(yaw))));
+      const half = (Math.max(...down) - Math.min(...down)) / 2;
+      fov = Math.max(narrow, Math.min(S.mateFov, (Math.atan(Math.tan(half) / (room - 0.01)) * 360) / Math.PI));
+      if (fov === narrow) break;
+      aim();
+    }
   }
   return place(yaw, pitch);
 }

@@ -1997,16 +1997,31 @@ export async function boot(canvas, hud) {
     if (!liftCar || !rideFilms(ride, { inside, dist: Math.hypot(at.x - liftCar.x, at.z - liftCar.z) })) { rideCorner[half] = 0; return null; }
     
     const near = Math.hypot(at.x - liftCar.x, at.z - liftCar.z) <= LIFT.clearRadius ? at : { x: liftCar.x, z: liftCar.z, yaw: at.yaw };
-    const lies = !!(who.down || at.state === 'dead' || at.state === 'downed');
-    const mate = lies ? null : liesBeside(who.id);
-    if (!rideCorner[half]) rideCorner[half] = liftShotSide(carLocal(liftCar, near.x, near.z).v, mate && carLocal(liftCar, mate.x, mate.z).v);
-    return liftShot({ car: liftCar, player: lies ? laidAt(near) : near, lies, aspect, side: rideCorner[half], mate });
+    const lay = layOf(who); const lies = !!lay;
+    const mate = ridesBeside(who.id);
+    if (!rideCorner[half]) rideCorner[half] = liftShotSide(carLocal(liftCar, near.x, near.z).v, !lies && mate && mate.head ? carLocal(liftCar, mate.x, mate.z).v : null);
+    return liftShot({ car: liftCar, player: lies ? laidAt(near === at ? lay : near) : near, lies, aspect, side: rideCorner[half], mate });
   }
 
   
-  function liesBeside(id) {
-    const s = coopNet && coopNet.active ? coopNet.seatBodies().find((q) => q.id !== id && (q.down || q.body.state === 'dead')) : null;
-    return s && insideCarAt(s.body.x, s.body.z) ? bodyLine(s.body, s.body.yaw || 0, XANDER_H)[0] : null;
+
+
+
+  function layOf(s) {
+    if (s.mine && floor && floor.up !== null) return { x: player.x + Math.sin(player.yaw) * floorMoved, z: player.z - Math.cos(player.yaw) * floorMoved, yaw: player.yaw };
+    if (s.down || s.body.state === 'dead' || s.body.state === 'downed') return s.body;
+    const g = s.mine ? null : mates.find((m) => m.id === s.id)?.gait;
+    return g && g.floor && g.lay ? { ...g.lay, yaw: s.body.yaw } : null;
+  }
+
+  
+  function ridesBeside(id) {
+    const s = coopNet && coopNet.active ? coopNet.seatBodies().find((q) => q.id !== id) : null;
+    if (!s || !insideCarAt(s.body.x, s.body.z)) return null;
+    const lay = layOf(s);
+    if (!lay) return { x: s.body.x, z: s.body.z };
+    const [boots, head] = bodyLine(lay, lay.yaw || 0, XANDER_H);
+    return { ...boots, head };
   }
 
   
@@ -6420,11 +6435,11 @@ export async function boot(canvas, hud) {
       
       
       
-      const lies = player.dead || !!(floor && floor.up === null);
-      const mate = lies ? null : liesBeside(coopNet?.session?.id);
-      if (!liftShotCorner) liftShotCorner = liftShotSide(carLocal(liftCar, player.x, player.z).v, mate && carLocal(liftCar, mate.x, mate.z).v);
+      const lies = player.dead || !!floor;
+      const mate = ridesBeside(coopNet?.session?.id);
+      if (!liftShotCorner) liftShotCorner = liftShotSide(carLocal(liftCar, player.x, player.z).v, !lies && mate && mate.head ? carLocal(liftCar, mate.x, mate.z).v : null);
       camOpts.fixed = liftShot({
-        car: liftCar, player: lies ? laidAt(player) : player, lies, aspect: camera.aspect, band: camOpts.touchBand, side: liftShotCorner, mate,
+        car: liftCar, player: lies ? laidAt(floor && floor.up !== null ? layOf({ mine: true }) : player) : player, lies, aspect: camera.aspect, band: camOpts.touchBand, side: liftShotCorner, mate,
       });
     } else liftShotCorner = 0;
     const pieceLens = player.dead ? null : pieceShot(camera.aspect, liftShotCorner);   
