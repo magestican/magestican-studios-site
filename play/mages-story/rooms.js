@@ -60,6 +60,9 @@ export class Stair extends Room {
   constructor(words, part = 0) { super('stair', words, 0); this.tide = new Tide(); this.seen = -1; this.enter(part); this.x = this.f.from; this.lo = 60; this.hi = 2020; }
   get f() { return FLIGHTS[this.floor]; }
   get dir() { return Math.sign(this.f.to - this.f.from); }
+  
+  get ease() { return clamp(this.caught - 1, 0, 5); }
+  get bell() { return BELL + 30 * this.ease; }
   get help() { return this.floor % 2; }                                      
   rings = 0;                                                                 
   enter(n) { this.floor = n; this.last = FLIGHTS[n].from; this.caught = 0; this.slips = 0; this.went(); this.bells = []; this.dry = 0; this.turned = null; if (this.f.bells) this.calls(); if (this.seen < n) { this.seen = n; this.talk.say(`stair-${n + 1}`); } }
@@ -73,12 +76,12 @@ export class Stair extends Room {
   wheel(x) { return this.f.wheels?.find(w => near(x, w)); }
   use(x) { const w = this.wheel(x); if (!w || this.held || this.lift !== undefined) return false; this.dry = Math.min(PUMP.most, Math.max(0, this.dry) + PUMP.turn); this.turned = { x: w, t: this.age }; return true; }
   
-  get airs() { const { from, to, air = [] } = this.f, end = p => p < 1000 ? [0, p + LANDING - 90] : [p - LANDING + 90, 2100]; return [end(from), ...air, ...this.bells.map(b => [b.x - BELL, b.x + BELL]), end(to)]; }
+  get airs() { const { from, to, air = [] } = this.f, end = p => p < 1000 ? [0, p + LANDING - 90] : [p - LANDING + 90, 2100]; return [end(from), ...air, ...this.bells.map(b => [b.x - this.bell, b.x + this.bell]), end(to)]; }
   safe(x) { return this.airs.some(([a, b]) => x >= a && x <= b); }
   act(dt, x) {
     if (this.lift !== undefined) { this.lift += dt; this.lo = 60; this.hi = 340; if (this.lift > 8 && this.talk.quiet) this.done = true; return null; }
     if (this.held) { this.fall += dt; if (this.fall > .9) { this.held = false; this.enter(this.floor + 1); return { put: this.f.from }; } return null; }
-    if (this.f.wheels) this.dry = Math.max(0, this.dry - dt); else if (!this.f.bells) this.tide.tick(dt); else this.carry(dt, x);
+    if (this.f.wheels) this.dry = Math.max(0, this.dry - dt / (1 + .3 * this.ease)); else if (!this.f.bells) this.tide.tick(dt); else this.carry(dt, x);
     if (this.safe(x)) { this.last = this.f.bells || !this.f.air ? this.f.from : x; }
     else if (this.wet) return this.back();
     if ((this.f.to - x) * this.dir <= 0) {
@@ -108,8 +111,8 @@ export class Stair extends Room {
     if (this.f.bells) {
       if (s * (to - x) < LANDING + 60) return { do: 'go', x: to + 30 * s };
       const [a, b] = this.bells; if (!this.walks) return { do: 'go', x: a.x };
-      if (b && near(a.x, b.x, 2 * BELL - 40)) return { do: 'go', x: b.x };   
-      const on = b && near(x, b.x, BELL) ? b : a; return { do: 'go', x: on.x + 24 * s };
+      if (b && near(a.x, b.x, 2 * this.bell - 40)) return { do: 'go', x: b.x };   
+      const on = b && near(x, b.x, this.bell) ? b : a; return { do: 'go', x: on.x + 24 * s };
     }
     if (this.f.wheels) {
       const next = this.f.wheels.find(w => s * (w - x) > 40), here = this.wheel(x), stop = next === undefined ? to + 30 * s : next, need = Math.abs(stop - x) / WALK + (next !== undefined && !this.f.air ? 1.3 : .9);

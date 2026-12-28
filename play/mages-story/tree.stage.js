@@ -7,6 +7,7 @@ import { CYAN, GOLD, GREEN, PALE, WARM } from './ink.js';
 const { plate, NEAR, STEP, MASS, EDGE, NIGHT } = land('tree');
 const HALF = Math.PI / 2, [DITCH, BANK] = SAW.ditch;
 export const BOX = { 'tree-road': box(SAW.end), 'tree-acre': box(ACRE.end), 'tree-ask': box(ASK.end) };
+export const PAINTED = { 'tree-road': 'tree-road.webp' };
 const stumps = (end, step, y = FLOOR) => (g, r, p, when) => { if (when === 'back') for (let x = -280, n = 0; x < end + 300; x += step + (n * 37) % 90, n++) { r(NEAR, x, y - 52 - (n * 13) % 26, 34, 90); r(STEP, x - 2, y - 56 - (n * 13) % 26, 38, 6); } };
 export const PLATE = {
   'tree-road': plate(SAW.end, undefined, (g, r, p, when) => { stumps(SAW.end, 170)(g, r, p, when); if (when === 'front') p(NIGHT, [[DITCH, FLOOR - 2], [BANK, FLOOR - 2], [BANK - 40, 1600], [DITCH + 40, 1600]]); }),
@@ -17,7 +18,7 @@ export const PLATE = {
 
 const sawn = (k, x, m, s, mark = m) => {
   k.show('stump', x, FLOOR); const t = m * HALF * s, y = FLOOR - 30; k.show('trunk', x, y + 30 * (1 - s) + 12 * s, { turn: t });
-  if (mark) { const r = 118, a = x + r * Math.sin(t), b = y - r * Math.cos(t); k.show('serpent', a, b, { turn: t }, m); k.glow(a, b, 80, 60, '#ff5a4a', .22 + .05 * k.beat(x)); }
+  if (mark) { const r = 246 , a = x + r * Math.sin(t), b = y - r * Math.cos(t); k.show('serpent', a, b, { turn: t }, m); k.glow(a, b, 80, 60, '#ff5a4a', .22 + .05 * k.beat(x)); }
 };
 export const LOOK = {
   'tree-road': grey({
@@ -42,7 +43,7 @@ export const LOOK = {
         show('beech', tree, FLOOR, { turn: .012 * k.beat(n) }, fed); if (fed) glow(tree, FLOOR - 230, 190, 130, GREEN, .22); if (leak && n === room.round && room.cup && !him.away) show('mote', him.x + 60 * him.face, FLOOR - 100 + 90 * ((time * 1.4) % 1), { k: 1.2 });
       });
       k.stand('man', gardener(room), FLOOR, { turn: .012 * k.beat(2), who: 'gardener', says: k.says('GARDENER') }, 'stand', GREEN);
-      if (room.cup && !him.away) { const x = him.x + 60 * him.face, y = FLOOR - 104, a = room.swing * .62 * Math.sin(time * 7); show('cup', x, y); show('drop', x + 24 * a, y - 14 - 12 * room.cup, { turn: a, k: .5 + .5 * room.cup }); glow(x, y - 26, 60 + 60 * room.swing, 50 + 50 * room.swing, room.swing > .55 ? WARM : GOLD, .25 + .3 * room.swing); }
+      if (room.cup && !him.away) { const x = him.x + 40 * him.face, y = FLOOR - 92, a = room.swing * .62 * Math.sin(time * 7); show('cup', x, y); show('drop', x + 24 * a, y - 14 - 12 * room.cup, { turn: a, k: .5 + .5 * room.cup }); glow(x, y - 26, 60 + 60 * room.swing, 50 + 50 * room.swing, room.swing > .55 ? WARM : GOLD, .25 + .3 * room.swing); }
       if (room.spilt && room.age - room.spilt.t < 1.6) { const t = (room.age - room.spilt.t) / 1.6; glow(room.spilt.x + 60, FLOOR + 4, 50 + 120 * t, 18, WARM, .6 * (1 - t)); for (let n = 0; n < 8; n++) show('mote', room.spilt.x + 60 + (n - 3.5) * 26 * t, FLOOR - 90 * Math.sin(Math.PI * Math.min(1, t * 1.6)) * (1 - n * .08), { alpha: 1 - t }); }
     },
   }),

@@ -4,7 +4,7 @@ import { rgb } from './gl.js';
 import { FLOOR } from './lands.js';
 import * as I from './ink.js';
 import { MAN } from './rooms.stage.js';
-import { behind } from './folk.js';
+import { behind, twin } from './folk.js';
 
 const { GREEN, GOLD, WARM, CYAN, PALE, GREY, VIOLET } = I, TAU = Math.PI * 2;
 export { FLOOR };
@@ -175,7 +175,7 @@ export const SHAPES = {
 
 
 export const grey = ({ foot = () => FLOOR, at, who = {}, tick, draw }) => kit => {
-  const made = {}, { room, him, ink, put, glow, gl, beat, rect } = kit, F = x => foot(x, room), k = { ...kit, show: (n, x, y, o, ...a) => put(made[n + a] ||= ink(i => SHAPES[n](i, ...a)), x, y, o), get time() { return gl.time; } };
+  const made = {}, { room, him, ink, put, glow, gl, beat, rect } = kit, F = x => foot(x, room), k = { ...kit, show: (n, x, y, o, ...a) => kit.folk.solid(twin(n, a), x, y, o) || put(made[n + a] ||= ink(i => SHAPES[n](i, ...a)), x, y, o), get time() { return gl.time; } };
   
   k.stand = (n, x, y, o, ...a) => kit.folk.stand(made['folk' + n + a] ||= kit.folk.of(i => SHAPES[n](i, ...a)), x, y, o); k.by = behind; k.says = n => room.talk.now?.who === n;
   return {

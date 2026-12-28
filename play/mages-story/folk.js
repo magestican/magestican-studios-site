@@ -1,5 +1,6 @@
 
 
+import { WARM } from './ink.js';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export const BEHIND = 16, SMALL = .9;                                       
@@ -27,6 +28,11 @@ export const side = (p, view, how) => { const v = p[view] || p.front || p.right;
 
 export const HIGH = 221;
 
+export const twin = (n, a) => {
+  if (n === 'serpent') return a[0] < 0 ? 'serpentl' : 'serpentr'; if (n === 'beech') return a[0] ? 'beechup' : n; if (n === 'bundle') return `bundle${'abcd'[(a[0] || 1) - 1]}`;
+  if (n === 'coat') return a[0] === '#c8703a' ? 'coatrust' : a[0] === WARM ? 'coatwarm' : n; return n === 'face' && a[0] === '#ff5a4a' ? 'facered' : n;
+};
+
 
 export function crowd({ ink, put, him, rect, show, sheet = () => null, time = () => 0 }) {
   const turns = new Map(), says = new Map(), ease = (m, id, to, k) => { const v = m.has(id) ? m.get(id) + (to - m.get(id)) * k : to; m.set(id, v); return v; };
@@ -34,6 +40,9 @@ export function crowd({ ink, put, him, rect, show, sheet = () => null, time = ()
   const paint = (who, X, Y, s, talk, k, alpha, n, sill, within) => {
     const all = sheet(), p = all?.who[who]; if (!p) return false;
     for (const [view, how, a] of seen(s, talk)) { const [box, cut] = card(all, side(p, view, how), X, Y, HIGH * k, Math.sin(time() * 1.5 + n), sill, within); show(box, cut, a * alpha); } return true;
+  };
+  const thing = (who, X, Y, { k = 1, turn = 0, alpha = 1, view = 'front', flip = false } = {}) => {
+    const all = sheet(), p = all?.who[who]; if (!p) return false; const [box, cut] = card(all, side(p, view, 'quiet'), X, Y, HIGH * k); if (flip) { box[0] = 2 * X - box[0] - box[2]; cut[0] += cut[2]; cut[2] = -cut[2]; } show(box, cut, alpha, [X, Y, turn]); return true;
   };
   return {
     of: draw => [ink(draw), ink(i => draw(mirror(i)))],
@@ -45,9 +54,9 @@ export function crowd({ ink, put, him, rect, show, sheet = () => null, time = ()
       const r = clamp(.5 + s * .9); for (const [g, a] of [[right, r], [left, 1 - r]]) if (a > .02) put(g, X, Y, { k: k * SMALL, turn, alpha: alpha * a });
     },
     
-    thing(who, X, Y, { k = 1, turn = 0, alpha = 1, view = 'front' } = {}) {
-      const all = sheet(), p = all?.who[who]; if (!p) return false; const [box, cut] = card(all, side(p, view, 'quiet'), X, Y, HIGH * k); show(box, cut, alpha, [X, Y, turn]); return true;
-    },
+    thing,
+    
+    solid: (who, X, Y, o) => !!sheet()?.solid?.includes(who) && thing(who, X, Y, o),
     
     has: who => !!sheet()?.who[who],
     

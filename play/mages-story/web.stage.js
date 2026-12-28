@@ -32,8 +32,9 @@ export const LOOK = {
   'web-road': grey({
     who: { MOTHER: ({ him }) => [ladder(him.x), FLOOR - 270] },
     draw(k) {
-      const { room, him, show, glow, time } = k, all = k.room.prints ||= ROAD.rounds.map(r => r.trails.map(steps));
-      for (const [n, x] of LAMPS.entries()) { const y = FLOOR - 372 + 26 * Math.sin(n * 1.7), a = .05 * k.beat(n); show('lamp', x, y, { turn: a }); glow(x, y, 130, 110, GOLD, .16 + .03 * k.beat(n)); for (let m = 0; m < 2; m++) { const t = time * (1.1 + .3 * m) + n * 2 + m * 3; show('mote', x + 34 * Math.cos(t), y + 20 * Math.sin(t * 1.7), { k: .9 }); } }
+      const { room, him, show, glow, rect, time } = k, all = k.room.prints ||= ROAD.rounds.map(r => r.trails.map(steps));
+      for (const [n, x] of LAMPS.entries()) { const y = FLOOR - 372 + 26 * Math.sin(n * 1.7), a = .05 * k.beat(n); rect(PALE, x - .8, y - 700, 1.6, 674, .22); show('lamp', x, y, { turn: a }); glow(x, y, 130, 110, GOLD, .16 + .03 * k.beat(n)); for (let m = 0; m < 2; m++) { const t = time * (1.1 + .3 * m) + n * 2 + m * 3; show('mote', x + 34 * Math.cos(t), y + 20 * Math.sin(t * 1.7), { k: .9 }); } }
+      rect(PALE, him.x - 900, HANG - 21, 1800, 2.2, .4);      
       ROAD.rounds.forEach((r, i) => {
         const open = k.room['g' + i] = mix(k.room['g' + i] || 0, room.round > i ? 1 : 0, .05); show('gate', r.gate, FLOOR - 190 * open, { alpha: 1 - open });
         for (const x of r.coats) { const named = room.named.includes(x); show('coat', x, HANG, { turn: .03 * k.beat(x) }, named ? WARM : CYAN); if (named) { show('tag', x + 6, HANG + 46, { k: .8 }); glow(x, HANG + 60, 80, 90, GOLD, .22); } }
@@ -58,11 +59,12 @@ export const LOOK = {
           if (l.coats) { rect(PALE, l.x - 1, y - UP, 2, 70 + dy, .4); show('bundle', l.x, y - 322 + dy, { turn: .035 * k.beat(l.x) }, n); glow(l.x, y - 270 + dy, 60 + 26 * n, 60, near ? WARM : VIOLET, near ? .4 : .2); }
           else { rect(GREEN, l.x - 1, y - UP + 9, 2, UP * 2 - 20, .3); show('noose', l.x, y, { turn: .02 * k.beat(l.x) }); glow(l.x, y - 90, 60, 60, GREEN, near ? .4 : .2); }
         }
-        for (const x of d.pegs || []) { rect(PALE, x - 16, y - 252, 32, 5, .8); if (room.off.has(id + x)) continue; const mine = here && Math.abs(x - him.x) < 80; show('coat', x, y - 240, { k: .86, turn: .05 * k.beat(x) }, WARM); glow(x, y - 190, 60, 80, mine && !room.coat ? GREEN : WARM, mine ? .5 : .28); }      
+        for (const x of d.pegs || []) { rect(PALE, x - .8, y - UP + 21, 1.6, UP - 280, .4); rect(PALE, x - 16, y - 260, 32, 4, .8); if (room.off.has(id + x)) continue; const mine = here && Math.abs(x - him.x) < 80; show('coat', x, y - 240, { k: .86, turn: .05 * k.beat(x) }, WARM); glow(x, y - 190, 60, 80, mine && !room.coat ? GREEN : WARM, mine ? .5 : .28); }      
+        if (d.lamps && here) for (const l of d.loops) rect(PALE, l.x + 121.2, y - UP + 21, 1.6, UP - 81, .3);      
         if (d.lamps && here) for (const l of d.loops) for (let n = 0; n < d.lamps; n++) { const x = l.x + 122, a = y - 60 - 54 * n; show('lamp', x, a, { k: .8, turn: .06 * k.beat(n + l.x) }); glow(x, a, 46, 40, GOLD, .3 + .05 * k.beat(n)); }
       }
       for (const [x, n] of [[640, 1], [1960, 3], [LIFT.end - 40, TOP]]) if (n !== 1) glow(x, high(n) - 110, 130, 170, WARM, n === TOP ? .34 + .05 * k.beat(3) : .1);
-      if (room.coat && !him.away) { const y = high(room.level) - 176; show('coat', him.x + 66, y, { k: .62, turn: .08 * k.beat(5) }, WARM); glow(him.x + 66, y + 40, 46, 56, GREEN, .4); }
+      if (room.coat && !him.away) { const y = high(room.level) - 158, x = him.x + 36 * (him.face || 1); show('coat', x, y, { k: .62, turn: .08 * k.beat(5) }, WARM); glow(x, y + 40, 46, 56, GREEN, .3); }
       if (trip) rect(PALE, trip.x - 1, high(room.level) - 1500, 2, 1310, .55);      
       const [tx, ty] = tailor(room); if (!k.folk.lay('tailor', ...k.by(tx, ty + 184), { id: 'tailor', says: k.says('TAILOR') })) show('man', ...k.by(tx, ty + 184), { k: SMALL, turn: .015 * k.beat(2) }, 'sit', CYAN);
       for (let n = 0; n < 9; n++) { const x = him.x - 700 + (n * 173) % 1400, t = time * .5 + n; rect(VIOLET, x + 14 * Math.sin(t), high(room.level) - 1100, 1.5, 1800, .16); }
@@ -83,11 +85,17 @@ export const LOOK = {
       for (const [n, s] of room.spiders.entries()) {
         if (Math.abs(s.x - him.x) > 1300) continue; const moves = s.to === null ? Math.abs(s.x - s.home) > 2 : Math.abs(s.x - s.to) > 2, y = FLOOR - 262 + (moves ? 9 * Math.sin(time * 16) : 4 * k.beat(n)), a = clamp(s.seen / LURE.sees), to = s.seen > 0 ? Math.sign(him.x - s.x) : s.to !== null ? Math.sign(s.to - s.x) : 0; s.look = mix(s.look || 0, to, .12);
         for (let m = -5; m <= 5; m++) rect(a > 0 ? WARM : VIOLET, s.x + m * 50 - 14, FLOOR + 4 + 2 * (m % 2), 32, 3, .5 + .4 * a); glow(s.x, FLOOR + 6, LURE.near, 34, a > 0 ? '#ff5a4a' : VIOLET, .3 + .4 * a);      
-        show('spider', s.x, y); show('face', s.x + 74 * s.look, y + 16 + 20 * Math.abs(s.look), { turn: -.35 * s.look, k: 1 + .25 * a }, a > .02 ? '#ff5a4a' : CYAN); if (a > 0) glow(s.x + 74 * s.look, y + 30, 70 + 60 * a, 60 + 50 * a, '#ff5a4a', .25 + .5 * a);
+        if (!spider(k, s.x, y, moves)) show('spider', s.x, y); show('face', s.x + 44 * s.look, y + 16 + 20 * Math.abs(s.look), { turn: -.35 * s.look, k: 1 + .25 * a }, a > .02 ? '#ff5a4a' : CYAN); if (a > 0) glow(s.x + 44 * s.look, y + 30, 70 + 60 * a, 60 + 50 * a, '#ff5a4a', .25 + .5 * a);
       }
       show('coat', LURE.coat, FLOOR - 214, { k: 1.55, turn: .02 * k.beat(1) }, '#c8703a'); rect(PALE, LURE.coat - 1, -400, 2, FLOOR + 180, .4); glow(LURE.coat, FLOOR - 120, 110, 140, '#c8703a', .3 + .05 * k.beat(2)); glow(LURE.end - 40, FLOOR - 110, 130, 170, WARM, room.touched ? .4 : .08);
     },
   }),
+};
+
+const spider = ({ folk, time, beat }, x, y, moves) => {
+  if (!folk.has('spiderbody')) return false;
+  for (const m of [-1, 1]) for (let n = 3; n >= 0; n--) folk.thing(`leg${'abcd'[n]}`, x + 30 * m, y - 10, { flip: m < 0, turn: moves ? .07 * Math.sin(time * 16 + Math.PI * (n + (m > 0))) : .008 * beat(n + 3 * m) });
+  return folk.thing('spiderbody', x, y, { k: 1 + .008 * beat(x) });
 };
 
 const tailor = room => { const d = room.deck, x = room.at === 'ground' ? 330 : d.n === 3 ? (room.x > 1200 ? 1960 : 1010) : room.at === 'one' ? 130 : room.at === 'top' ? 1760 : d.a < 1000 ? 860 : room.at === 'cellar' ? 3080 : room.at === 'out' ? 2820 : d.a > 2300 ? 3180 : 2170; return [x, high(d.n) - 184]; };
