@@ -1,5 +1,5 @@
 
-import { ORDER } from './rooms.js';
+import { READY, WAYS } from './doors.js';
 export const NATIONS = ['tree', 'web', 'wave', 'wolf', 'eye', 'cog', 'flame', 'moon', 'rib', 'wing', 'sun'];
 
 export const TRIBES = {
@@ -9,14 +9,14 @@ export const TRIBES = {
 };
 export const SWARM = 6;
 
-const WAYS = { wave: ORDER };
 const wayOf = s => WAYS[s.road.at(-1)] || [];
 
 export const roomOf = s => (s.room !== 'light' && wayOf(s).includes(s.room) ? s.room : null);
 
 export function onward({ room, ...s }) { const all = wayOf(s), next = all.includes(room) ? all[all.indexOf(room) + 1] : null; return next ? { ...s, room: next } : s; }
 
-export const fresh = () => ({ road: ['wolf'], keys: ['wave'], swarm: SWARM, soul: 26, mana: 0, steam: 0, spirit: 0 });
+
+export const fresh = () => ({ road: ['wolf'], room: WAYS.wolf[0], keys: ['wave'], swarm: SWARM, soul: 26, mana: 0, steam: 0, spirit: 0 });
 
 export const sellerOf = n => Object.keys(TRIBES).find(t => TRIBES[t].sells.includes(n));
 export const doorsLeft = s => NATIONS.filter(n => !s.road.includes(n));
@@ -31,7 +31,7 @@ export function press(s, nation) {
 }
 
 export function climb({ room, ...s }, nation) {
-  return { ...s, ...(WAYS[nation] && { room: WAYS[nation][0] }), road: [...s.road, nation], keys: s.keys.filter(k => k !== nation), swarm: SWARM };
+  return { ...s, ...(READY.includes(nation) && { room: WAYS[nation][0] }), road: [...s.road, nation], keys: s.keys.filter(k => k !== nation), swarm: SWARM };
 }
 
 export function buy(s, nation) {

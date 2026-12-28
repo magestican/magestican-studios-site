@@ -9,6 +9,12 @@ const PATIENCE = 4000;
 
 const curve = (up) => Float32Array.from({ length: 33 }, (_, i) => Math.sin((up ? i : 32 - i) / 32 * Math.PI / 2));
 
+
+export class Takes {
+  constructor(of, roll = Math.random) { this.of = of; this.roll = roll; this.last = null; }
+  next() { const left = this.of.filter((t) => t !== this.last); return this.last = left[Math.floor(this.roll() * left.length)]; }
+}
+
 export class Sound {
   constructor(on = true, files = AUDIO) {
     this.on = on; this.files = files; this.ready = new Map(); this.coming = new Map(); this.line = []; this.saying = null; this.beds = new Set();

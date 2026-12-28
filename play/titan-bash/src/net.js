@@ -5,7 +5,7 @@
 
 
 
-import { PeerMesh } from '../../../web-engine/net/peerMesh.js';
+import { PeerMesh, brokerPatience } from '../../../web-engine/net/peerMesh.js';
 import { stickyRoomCode } from '../../../web-engine/net/stickyRoomCode.js';
 import { roomCode, normaliseCode, shareLinkFor } from '../../../web-engine/words/coop.js';
 import { MSG, createPhoneSeats } from './wire.js';
@@ -39,6 +39,7 @@ export function createScreenLink({ onSeats, onCode, seatInfo, onPick = () => {},
   let sweepTimer = null;
   let checkTimer = null;
   const now = () => performance.now();
+  const patience = brokerPatience();
 
   
   function reopen(self) {
@@ -50,14 +51,16 @@ export function createScreenLink({ onSeats, onCode, seatInfo, onPick = () => {},
   function check(self) {
     const p = mesh?.peer;
     if (!p) return;
-    if (p.destroyed) reopen(self);
-    else if (p.disconnected && typeof p.reconnect === 'function') { try { p.reconnect(); } catch {  } }
+    
+    
+    if (p.destroyed && patience.ready()) reopen(self);
   }
 
   function wire(mine) {
     mine.addEventListener('open', (e) => {
       if (mesh !== mine) return;
       mine.opened = true;
+      patience.opened();
       mine.host();
       stickyCode.keep(e.detail.id);
       onCode(e.detail.id, 'open');
@@ -119,6 +122,7 @@ export function createScreenLink({ onSeats, onCode, seatInfo, onPick = () => {},
     newCode() { stickyCode.forget(); this.leave(); this.host(0); },
     leave() {
       stickyCode.cancel();
+      patience.reset();
       clearInterval(sweepTimer);
       clearInterval(checkTimer);
       try { mesh?.destroy(); } catch {  }

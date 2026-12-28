@@ -2,6 +2,8 @@
 
 export const SONGS = { title: 'hall', hall: 'hall', trade: 'hall', wish: 'hall', floor: 'floor', room: 'rooms', waking: null };
 
+export const songOf = (screen, door, music) => screen === 'room' && music[door] ? door : SONGS[screen];
+
 export const TOLD = { 'error-no-key': 'holds', 'error-poor': 'holds', 'error-poor-coin': 'holds', 'message-marked': 'mark' };
 
 export function cueOf(from, to) {
@@ -13,10 +15,12 @@ export function cueOf(from, to) {
   return to === 'trade' ? 'press' : from === 'trade' || from === 'wish' ? 'back' : null;
 }
 
-export function handCue(room, took, posted) {
+export function handCue(room, took, posted, known = () => false) {
   if (!took) return 'hand-no'; if (room.idle !== 0) return null;               
+  if (room.heard.some(known)) return null;                                     
+  if (room.id === 'fold' || room.id === 'pit') return room.wrong === room.age ? 'hand-no' : null;      
   if (room.id === 'stair') return 'wheel'; if (posted) return 'page';
-  return (room.id === 'office' ? room.wrong === room.age : room.id === 'post' && room.slips === 9 && !room.knocks) ? 'hand-no' : 'hand-yes';
+  return (room.id === 'post' ? room.slips === 9 && !room.knocks : room.wrong === room.age) ? 'hand-no' : 'hand-yes';
 }
 export const FLOOR = .09;                      
 export const LATE = { wake: 3, door: 1 };      
@@ -65,10 +69,13 @@ export class Sound {
   }
   sing() {
     if (!this.ctx) return; const id = this.on.music && !this.mute && this.list.music[this.want] ? this.want : null; if (id === (this.song?.id ?? null)) return;
-    if (this.song) { const { v, s, id: was } = this.song, t = this.ctx.currentTime; if (v) { v.gain.setTargetAtTime(0, t, FADE / 3); s.stop(t + FADE * 2); } delete this.bytes[this.list.music[was].f]; }      
-    const song = this.song = id ? { id } : null; if (!song) return; const m = this.list.music[id];
+    const old = this.song?.v ? this.song : this.song?.old;      
+    const end = () => { if (!old) return; const t = this.ctx.currentTime; old.v.gain.setTargetAtTime(0, t, FADE / 3); old.s.stop(t + FADE * 2); if (old.id !== this.song?.id) delete this.bytes[this.list.music[old.id].f]; };      
+    if (old && old.id === id) { delete this.bytes[this.list.music[this.song.id].f]; this.song = old; return; }      
+    if (this.song && !this.song.v && this.song.id !== id) delete this.bytes[this.list.music[this.song.id].f];
+    const song = this.song = id ? { id, old } : null; if (!song) return end(); const m = this.list.music[id];
     this.get(m.f).then(b => {
-      if (this.song !== song) return; if (!b) { this.song = null; return; }
+      if (this.song !== song) return; end(); song.old = null; if (!b) { this.song = null; return; }
       const s = song.s = this.ctx.createBufferSource(), v = song.v = this.ctx.createGain(), t = this.ctx.currentTime; s.buffer = b; s.loop = true; if (m.loop) [s.loopStart, s.loopEnd] = m.loop;
       v.gain.value = 0; v.gain.setTargetAtTime(m.g ?? .2, t, FADE / 3); s.connect(v); v.connect(this.low); s.start(t);
     });

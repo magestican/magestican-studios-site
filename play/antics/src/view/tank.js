@@ -10,7 +10,7 @@ import { crumbDepth, crumbsIn, raining } from '../sim/year.js';
 import { paleness } from '../keeper.js';
 import { biteSpots, heightAt, nextBite, rims, widthAt } from './leafBites.js';
 import { clearFor, passer } from './before.js';
-import { bothShot, dropSpot, footing, FOV, GLASS, groundAt, leafYaw, nearBig, overHeap, pose, project, rideShot, steady, tankBox, under } from './layout.js';
+import { bothShot, dropSpot, footing, FOV, GLASS, groundAt, holeAt, leafYaw, nearBig, overHeap, pose, project, rideShot, steady, tankBox, under } from './layout.js';
 import { OUT, stepOn, stoop } from './legs.js';
 import { HOW, leftOf, standing } from './manners.js';
 import { JAWS } from './models.js';
@@ -24,10 +24,13 @@ import { send } from './cost.js';
 import { LeafLot } from './leafLot.js';
 import { wearOf } from './leafWear.js';
 import { withered } from '../sim/clean.js';
+import { cuttings, LeafHeap, MOST_CUTTINGS } from './heaps.js';
+import { LARDER } from '../sim/stores.js';
 import { createSharp, frameTook } from './sharp.js';
 import { CLEAR, coneFor, fade, HomeStandin, inCone, Places } from './homeStandin.js';
 
 const SMALL = 26; 
+const HELD = 40 + MOST_CUTTINGS; 
 const MARK = 24; 
 const HOP = 0.45, HIGH = 0.9; 
 const MOST = 640; 
@@ -82,7 +85,7 @@ export class Tank {
 
     this.nest = new HomeStandin(s); this.places = new Places(s);
     this.pool = new AntPool(s, MOST);
-    this.pieces = pieceMesh(s, MOST + 40); this.slices = null; 
+    this.pieces = pieceMesh(s, MOST + HELD); this.leafHeap = new LeafHeap(); this.slices = null; 
     this.bits = new Bits(s, 1300); this.falls = []; this.wet = 0; 
     this.dust = motes(s, 60);
     this.target = ringMesh(s); 
@@ -127,7 +130,7 @@ export class Tank {
     this.fills = Object.fromEntries(c.rooms.map((id) => [id, c.home.room(id).kind === 'garden' && (!c.founding || roomFill(c, id) > 0) ? Math.max(0.0001, roomFill(c, id)) : 0])); 
     this.nest.grow(this.fills, paleness(c));
     this.nest.nursery(c.brood, c.species.stages, this.fills, t, this.still, c.ants, dt, (id) => { const r = this.rec.get(id); return r?.holds && !r.away ? r.holds : null; });
-    this.nest.heap(c.waste, c.rooms);
+    this.nest.heap(c, dt);
     this.nest.weather(dt);
     if (!this.still) this.nest.breathe(t);
     this.drawLeaves(c, dt);
@@ -155,7 +158,7 @@ export class Tank {
     pool.begin(); this.bits.begin();
     let pieces = 0, slices = 0;
     const piece = (kind, m, gone = 0) => {
-      if (kind === 'orange') { const o = this.slices ??= orangePieces(this.scene, MOST + 40); o.gone.array[slices] = gone; o.setMatrixAt(slices++, m); return; }
+      if (kind === 'orange') { const o = this.slices ??= orangePieces(this.scene, MOST + HELD); o.gone.array[slices] = gone; o.setMatrixAt(slices++, m); return; }
       this.pieces.gone.array[pieces] = gone; this.pieces.setMatrixAt(pieces, m); this.pieces.setColorAt(pieces++, this.c.set(leafColour(kind)));
     };
     this.leafOf.clear(); for (const l of c.leaves) this.leafOf.set(l.id, l);
@@ -169,7 +172,7 @@ export class Tank {
     if (seat) this.queen.jaws = (this.queenJaws ??= new THREE.Vector3()).copy(JAWS).applyMatrix4(pool.skull);
     for (const p of c.home.litter ?? []) this.pebble(c, p);
     this.sisters(c);
-    this.scraps(c, see, piece); this.sown(c, see);
+    this.scraps(c, see, piece); this.larder(c, piece, dt); this.sown(c, see);
     const riders = [], alive = new Set();
     for (const a of c.ants) {
       alive.add(a.id);
@@ -335,6 +338,12 @@ export class Tank {
   
   fall(dt) {
     for (const f of this.falls) {
+      if (f.rolls) { 
+        f.t += dt; if (f.t < 0) continue;
+        const d = f.from + f.far * (1 - (1 - Math.min(1, f.t / 1.5)) ** 2), x = f.x + Math.cos(f.ang) * d, z = Math.min(GLASS - 0.7, Math.sin(f.ang) * d); 
+        this.bits.add(f.p.set(x, groundAt(this.home, x, z) + f.size * 0.5, z), f.size * Math.min(1, (2.4 - f.t) / 0.5), f.hex, d * 3 + f.ang);
+        continue;
+      }
       f.t += dt; f.v += 26 * dt; f.p.y = Math.max(f.y, f.p.y - f.v * dt);
       this.bits.add(f.p, f.size * Math.min(1, (2.4 - f.t) / 1.6), f.hex, f.size * 40);
     }
@@ -350,6 +359,18 @@ export class Tank {
       this.m.compose(this.w.set(p[0], p[1] + 0.16, p[2]), this.q, this.v.setScalar(g * low)).multiply(new THREE.Matrix4().makeTranslation(0, -0.65, 0));
       piece(s.kind, this.m);
     }
+  }
+  
+  larder(c, piece, dt) {
+    const r = c.home.room(LARDER), h = this.leafHeap.see(c, dt), all = cuttings(r);
+    if (!h.kinds.length || !this.inView([all[0].x, r.y + 1, all[0].z])) return;
+    this.turn ??= new THREE.Quaternion(); this.foot ??= new THREE.Matrix4().makeTranslation(0, -0.58, 0); this.lean ??= new THREE.Euler(0, 0, 0, 'YXZ');
+    h.kinds.forEach((kind, i) => {
+      const o = all[i], k = i === h.kinds.length - 1 ? Math.max(0.05, h.grown) : 1, down = Math.min(0.15 + o.out * 0.6, 0.12 + o.y * 0.8); 
+      this.q.setFromEuler(this.lean.set(down * Math.sin(o.ang), 0, -down * Math.cos(o.ang))).multiply(this.turn.setFromEuler(this.lean.set(-Math.PI / 2, 0, i * 2.4)));
+      this.m.compose(this.w.set(o.x, r.y + o.y, o.z), this.q, this.v.setScalar(o.k * 1.75 * k)).multiply(this.foot);
+      piece(kind, this.m);
+    });
   }
   
   sown(c, see) {
@@ -537,6 +558,12 @@ export class Tank {
   crumbs(x, y, n, hex = [BIT.waste]) {
     if (this.still) return;
     for (let i = 0; i < n; i++) this.falls.push({ p: new THREE.Vector3(x + (s_(i + this.t) - 0.5) * 1.6, y + s_(i * 3 + this.t) * 0.8, GLASS + 0.4), y: y - 60, v: -5 - s_(i * 7 + this.t) * 5, t: 0.4, size: 0.12 + s_(i * 5) * 0.14, hex: hex[i % hex.length] });
+  }
+  
+  roll(x, z) {
+    if (this.still) return;
+    const m = this.home.mouths.reduce((p, q) => (Math.abs(q.x - x) < Math.abs(p.x - x) ? q : p)), hole = holeAt(m), from = Math.max(2.2, Math.hypot(x - hole, z)), ang = Math.atan2(Math.abs(z) + 0.8, x - hole);
+    for (let i = 0; i < 5; i++) this.falls.push({ rolls: true, p: new THREE.Vector3(), x: hole, ang: ang + (i ? (s_(i * 3 + this.t) - 0.5) * 0.7 : 0), from, far: 7.4 - from + s_(i + this.t), t: -i * 0.12, size: i ? 0.14 + s_(i * 5) * 0.08 : LOAD.earth, hex: BIT.earth });
   }
   ring(x, y, z = 0, size = 1.6) { 
     const r = this.rings.reduce((a, b) => (a.t > b.t ? a : b));

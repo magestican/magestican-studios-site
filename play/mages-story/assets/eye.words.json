@@ -1,0 +1,232 @@
+{
+ "street-in": [
+  [
+   "PAINTER",
+   "A great eye watches this street. Everyone the eye sees for long turns to stone."
+  ],
+  [
+   "PAINTER",
+   "Hide behind the painted house fronts. Push a front at its hinge to swing it ahead."
+  ]
+ ],
+ "street-one": [
+  [
+   "HE",
+   "There are no houses behind these fronts."
+  ],
+  [
+   "PAINTER",
+   "The eye sees only the painted side. We never built the rest of the houses."
+  ]
+ ],
+ "street-two": [
+  [
+   "PAINTER",
+   "Two house fronts stand here. Push each front when you reach its hinge."
+  ]
+ ],
+ "street-why": [
+  [
+   "HE",
+   "Where did the eye come from?"
+  ],
+  [
+   "PAINTER",
+   "The city bought the eye, because the Gods had stopped looking at us."
+  ]
+ ],
+ "street-rope": [
+  [
+   "PAINTER",
+   "A rope ties the next two house fronts together. Push one front, and both fronts swing."
+  ]
+ ],
+ "street-out": [
+  [
+   "HE",
+   "Who sold you the eye?"
+  ],
+  [
+   "PAINTER",
+   "A thin gentleman carried the eye in his bag. He never looked at it himself."
+  ],
+  [
+   "PAINTER",
+   "Every person carries a light inside. We gave him all our lights for the eye."
+  ]
+ ],
+ "street-hit": [
+  [
+   "PAINTER",
+   "The eye saw you. Stay behind a house front until you know where to hide next."
+  ]
+ ],
+ "pose-in": [
+  [
+   "STATUE",
+   "Wardens guard this gallery. A warden takes away everyone who is not a statue."
+  ],
+  [
+   "STATUE",
+   "Step onto the empty stone. Look the same way as the shadow on the wall."
+  ],
+  [
+   "STATUE",
+   "Then stand still until the warden has gone past."
+  ]
+ ],
+ "pose-one": [
+  [
+   "HE",
+   "Were you always a statue?"
+  ],
+  [
+   "STATUE",
+   "I was a baker. I stood still for the eye until I turned to stone."
+  ]
+ ],
+ "pose-arm": [
+  [
+   "STATUE",
+   "The next shadow holds one arm up. Lift your arm before the warden comes."
+  ]
+ ],
+ "pose-why": [
+  [
+   "HE",
+   "Why did so many people stand still?"
+  ],
+  [
+   "STATUE",
+   "Each of us wanted the eye to see our best side. Nobody dared to move."
+  ]
+ ],
+ "pose-mirror": [
+  [
+   "STATUE",
+   "A mirror hangs beside the next stone. In the mirror, left and right have changed places."
+  ],
+  [
+   "STATUE",
+   "You will see a statue in the mirror. If that statue looks left, look right."
+  ]
+ ],
+ "pose-out": [
+  [
+   "HE",
+   "Where are the statues that stood on the empty stones?"
+  ],
+  [
+   "STATUE",
+   "The wardens carried them up to the square. The eye sees them better there."
+  ]
+ ],
+ "pose-hit": [
+  [
+   "STATUE",
+   "The warden saw that you are alive. Stand the way the shadow on the wall stands."
+  ],
+  [
+   "STATUE",
+   "Beside a mirror, turn the opposite way to the statue in the mirror."
+  ]
+ ],
+ "minute-in": [
+  [
+   "MECHANO",
+   "The same minute comes again and again in this square. The clock goes back each time."
+  ],
+  [
+   "MECHANO",
+   "A cup falls from this table in every minute. Catch the cup before the cup breaks."
+  ],
+  [
+   "MECHANO",
+   "Then the waiter has nothing to sweep up, and he opens the gate."
+  ]
+ ],
+ "minute-one": [
+  [
+   "HE",
+   "How long have you been standing here?"
+  ],
+  [
+   "MECHANO",
+   "One minute. The eye has looked at me for one whole minute."
+  ]
+ ],
+ "minute-two": [
+  [
+   "MECHANO",
+   "A baker drops a loaf here in every minute. Catch the loaf."
+  ],
+  [
+   "MECHANO",
+   "A dog sleeps at the next gate. Give the dog the loaf when it wakes."
+  ]
+ ],
+ "minute-wish": [
+  [
+   "HE",
+   "Why do you not walk away from the eye?"
+  ],
+  [
+   "MECHANO",
+   "I climbed a tower to make a wish. I wished that somebody would look at me."
+  ],
+  [
+   "MECHANO",
+   "People only ever looked at my steel arms. The eye looks at me."
+  ]
+ ],
+ "minute-three": [
+  [
+   "MECHANO",
+   "A key falls from a window here. Catch the key first."
+  ],
+  [
+   "MECHANO",
+   "Then stop the cart, or the cart will block the door."
+  ],
+  [
+   "MECHANO",
+   "Unlock the door when the guard turns his back."
+  ]
+ ],
+ "minute-out": [
+  [
+   "HE",
+   "The door is open. Come with me."
+  ],
+  [
+   "MECHANO",
+   "No. I have my wish now, and I will stay here."
+  ],
+  [
+   "HE",
+   "The eye will never let you go."
+  ],
+  [
+   "MECHANO",
+   "I know. The eye will look at me for ever, and that was my wish."
+  ]
+ ],
+ "minute-wait": [
+  [
+   "MECHANO",
+   "Not yet. Wait until the hand of the clock reaches the green mark."
+  ]
+ ],
+ "minute-first": [
+  [
+   "MECHANO",
+   "You missed something in this minute. Wait until the clock goes back, then start again."
+  ]
+ ],
+ "minute-again": [
+  [
+   "MECHANO",
+   "The clock has gone back. Everything you did in the last minute is undone."
+  ]
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "b0b6fecd-20261228T072317Z",
+ "buildId": "8a0eb412-20261228T073538Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -648,7 +648,7 @@
    "ageNote": null,
    "order": 21,
    "addedAt": "2026-09-14",
-   "bytes": 9507699
+   "bytes": 10678460
   },
   {
    "id": "silk-and-seam",
@@ -1063,7 +1063,7 @@
    "ageNote": null,
    "order": 34,
    "addedAt": "2026-11-24",
-   "bytes": 7621686
+   "bytes": 7621714
   },
   {
    "id": "emberpane",
@@ -1161,7 +1161,7 @@
    "ageNote": null,
    "order": 37,
    "addedAt": "2026-12-15",
-   "bytes": 5612934
+   "bytes": 5612962
   },
   {
    "id": "emberrise",
@@ -1260,7 +1260,7 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-12-25",
-   "bytes": 22102264
+   "bytes": 22444805
   },
   {
    "id": "mages-story",
@@ -1293,7 +1293,7 @@
    "ageNote": null,
    "order": 41,
    "addedAt": "2026-12-25",
-   "bytes": 20973483
+   "bytes": 26702326
   },
   {
    "id": "bluesong",
@@ -1326,7 +1326,7 @@
    "ageNote": null,
    "order": 42,
    "addedAt": "2026-12-26",
-   "bytes": 5630112
+   "bytes": 6688670
   },
   {
    "id": "right-there",
@@ -1359,7 +1359,7 @@
    "ageNote": null,
    "order": 43,
    "addedAt": "2026-12-27",
-   "bytes": 36222460
+   "bytes": 48625202
   },
   {
    "id": "farmy-five",

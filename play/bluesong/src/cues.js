@@ -1,17 +1,21 @@
 
 
 import { STONES, detour, nearWay } from './world.js';
-import { HER, wanted } from './sea.js';
+import { HER, LOST, wanted } from './sea.js';
+import { nearestFind } from './finds.js';
 
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const nearest = (list, d) => list.reduce((best, p) => (!best || far(p, d) < far(best, d) ? p : best), null);
 
 
+
 export function aim(g) {
   if (g.phase === 'seek' && g.friend) return { kind: 'friend', id: g.who.id, x: g.friend.x, y: g.friend.y };
   if (g.phase === 'count') { const p = nearest(wanted(g), g.d); return p && { kind: 'light', colour: p.colour, x: p.x, y: p.y }; }
+  const secret = (none) => { const f = nearestFind(none, g.d); return f && { ...f, find: f.kind, kind: 'find' }; };
+  if (g.phase === 'roam') return g.still > LOST ? secret(g.open) : null;
   if (g.phase !== 'free') return null;
-  const s = nearest(STONES.map((s, i) => ({ kind: 'stone', i, x: nearWay(s.x, g.d.x), y: s.y })).filter((s) => !g.stones.has(s.i)), g.d);
+  const s = nearest(STONES.map((s, i) => ({ kind: 'stone', i, x: nearWay(s.x, g.d.x), y: s.y })).filter((s) => !g.stones.has(s.i)).concat(secret(g.found) || []), g.d);
   return s || { kind: 'leap', x: g.d.x + 240, y: 160 };
 }
 

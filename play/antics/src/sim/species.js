@@ -39,7 +39,7 @@ export const LEAFCUTTER = {
   upkeep: 0.6 / 86400, 
   gardenPerGardener: 0.012, 
   young: { garden: 60, times: 3 }, 
-  tripSeconds: 55, 
+  tripSeconds: 80, 
   wastePerPiece: 0.12,
 };
 

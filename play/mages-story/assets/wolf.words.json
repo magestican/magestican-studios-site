@@ -1,0 +1,164 @@
+{
+ "fold-in": [
+  [
+   "SHEPHERD",
+   "The wind on this road puts lights out. Stand behind a wall when it blows."
+  ],
+  [
+   "HE",
+   "How will I know that the wind is coming?"
+  ],
+  [
+   "SHEPHERD",
+   "The grass lies down first. Then you have time to reach a wall."
+  ]
+ ],
+ "fold-gate": [
+  [
+   "SHEPHERD",
+   "The gate in the next wall is open. Shut the gate to stop the wind."
+  ]
+ ],
+ "fold-turn": [
+  [
+   "SHEPHERD",
+   "From here the wind comes from behind you. Stand just past a wall."
+  ],
+  [
+   "HE",
+   "Your sheep are lying there already."
+  ],
+  [
+   "SHEPHERD",
+   "Sheep always lie out of the wind. Stand where the sheep are."
+  ]
+ ],
+ "fold-both": [
+  [
+   "SHEPHERD",
+   "From here the wind turns round after every blow. Watch where the sheep go."
+  ]
+ ],
+ "fold-caught": [
+  [
+   "SHEPHERD",
+   "The wind put out your lights. You felt your way back to the wall."
+  ]
+ ],
+ "fold-crack": [
+  [
+   "HE",
+   "What is burning in the crack?"
+  ],
+  [
+   "SHEPHERD",
+   "Coal. The Diggers dug too deep, and a lamp set the hill alight."
+  ],
+  [
+   "SHEPHERD",
+   "The fire is older than I am. Nobody has ever put the fire out."
+  ]
+ ],
+ "pit-in": [
+  [
+   "FOREMAN",
+   "This is the pit. The men of the last shift are still down there."
+  ],
+  [
+   "FOREMAN",
+   "Ring the bell. Each man answers with his lamp, one after another."
+  ],
+  [
+   "FOREMAN",
+   "Each man has a second lamp here. Take those in the same order."
+  ],
+  [
+   "FOREMAN",
+   "Then hang the lamps on the hooks. Begin with the man who answered first."
+  ]
+ ],
+ "pit-ring": [
+  [
+   "FOREMAN",
+   "Ring the bell first. Then you will see which men answer."
+  ]
+ ],
+ "pit-order": [
+  [
+   "FOREMAN",
+   "You took the lamps in the wrong order. Ring the bell and watch again."
+  ]
+ ],
+ "pit-nobody": [
+  [
+   "FOREMAN",
+   "That man did not answer. Leave his lamp on the bench."
+  ]
+ ],
+ "pit-one": [
+  [
+   "FOREMAN",
+   "Two lamps are back on their hooks. Those two men can rest now."
+  ],
+  [
+   "HE",
+   "How long were they down there?"
+  ],
+  [
+   "FOREMAN",
+   "Since the coal caught fire. I have rung the bell every morning."
+  ]
+ ],
+ "pit-two": [
+  [
+   "FOREMAN",
+   "We poured the river into the pit. The fire burned on, and the river was gone."
+  ],
+  [
+   "HE",
+   "Did nobody come to help you?"
+  ],
+  [
+   "FOREMAN",
+   "A buyer came. He wanted every light in these hills."
+  ],
+  [
+   "FOREMAN",
+   "We were alone here, so we asked for company as the price. He sent wolves."
+  ]
+ ],
+ "pit-silent": [
+  [
+   "FOREMAN",
+   "There are five lamps this time. Only four men will answer."
+  ]
+ ],
+ "pit-three": [
+  [
+   "HE",
+   "One lamp is still on the bench."
+  ],
+  [
+   "FOREMAN",
+   "That lamp is mine. I stayed up here when my men went down."
+  ],
+  [
+   "FOREMAN",
+   "One hook is still empty. Go and put your hand on the last hook."
+  ]
+ ],
+ "pit-hook": [
+  [
+   "HE",
+   "There is no name on this hook, only the mark of a pick like mine."
+  ],
+  [
+   "FOREMAN",
+   "A man left his pick there every evening. He never told me his name."
+  ],
+  [
+   "FOREMAN",
+   "Keep the pick. A wolf is standing over the crack, and you must pass."
+  ]
+ ]
+}

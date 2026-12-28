@@ -185,15 +185,25 @@ export const createHost = (o) => createLocal({ ...o, online: true });
 export function createGuest(code, { name, onView, onTapped, onState, onSaid = () => {}, onLooks = () => {}, onTakeOver, back = null, now = clock, makeLink = createGuestLink }) {
   const self = { view: null, viewAt: 0, host: false, online: true };
   let saidAt = -Infinity;
+  
+  
+  let unanswered = null;
+  let returned = false;
   const link = makeLink(code, {
     name,
     back,
-    onState,
+    onState(s) { if (s === 'in') returned = true; onState(s); },
     onTakeOver,
     onMessage(m) {
-      if (m.t === MSG.VIEW) { self.view = m; self.viewAt = now(); onView(m); }
+      if (m.t === MSG.VIEW) {
+        self.view = m;
+        self.viewAt = now();
+        onView(m);
+        if (returned && unanswered && m.phase === 'hunt' && m.round === unanswered.round) link.send(unanswered);
+        returned = false;
+      }
       else if (m.t === MSG.PART) { if (self.view) { self.view = patched(self.view, m); self.viewAt = now(); onView(self.view); } }
-      else if (m.t === MSG.TAPPED) onTapped(m);
+      else if (m.t === MSG.TAPPED) { unanswered = null; onTapped(m); }
       else if (m.t === MSG.LOOKS) onLooks(m.all);
       else if (m.t === MSG.SAID) onSaid(m);
     },
@@ -208,7 +218,7 @@ export function createGuest(code, { name, onView, onTapped, onState, onSaid = ()
       return true;
     },
     ready: (round) => link.send({ t: MSG.READY, round }),
-    tap: (m) => link.send({ t: MSG.TAP, ...m }),
+    tap(m) { unanswered = { t: MSG.TAP, ...m }; link.send(unanswered); },
     leave: () => link.leave(),
   });
 }

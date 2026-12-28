@@ -1,0 +1,228 @@
+{
+ "saw-in": [
+  [
+   "SAWYER",
+   "These trees are sawn almost through. A tree with a wax stamp will fall."
+  ],
+  [
+   "SAWYER",
+   "The stamp is a serpent. The tree falls the way the serpent's head points."
+  ]
+ ],
+ "saw-toward": [
+  [
+   "SAWYER",
+   "The next serpent points at you. Run past the trunk before the tree comes down."
+  ],
+  [
+   "HE",
+   "Who put the stamps on the trees?"
+  ],
+  [
+   "SAWYER",
+   "The city did. We only cut the trees that had a stamp."
+  ]
+ ],
+ "saw-two": [
+  [
+   "SAWYER",
+   "Two trees fall at once here. Look at both serpents before you walk on."
+  ]
+ ],
+ "saw-ditch": [
+  [
+   "SAWYER",
+   "The road is broken here. You need a tree across the ditch."
+  ],
+  [
+   "SAWYER",
+   "I may not cut this tree, because nobody has put a stamp on the trunk."
+  ],
+  [
+   "HE",
+   "There is a serpent on my key."
+  ]
+ ],
+ "saw-stamp": [
+  [
+   "SAWYER",
+   "Your key made that mark. Your key is the stamp the city used."
+  ],
+  [
+   "HE",
+   "How many trees did the city mark?"
+  ],
+  [
+   "SAWYER",
+   "Eleven hundred. The trees on this road are the last ones standing."
+  ]
+ ],
+ "saw-hit": [
+  [
+   "SAWYER",
+   "You stood where the tree fell. Look which way the serpent points."
+  ]
+ ],
+ "acre-in": [
+  [
+   "GARDENER",
+   "The beech ahead drinks light. Fill the cup at the spring and feed the beech."
+  ],
+  [
+   "GARDENER",
+   "Stand still when the light swings in the cup, or you will spill it."
+  ]
+ ],
+ "acre-root": [
+  [
+   "GARDENER",
+   "There are roots across the path here. Each root shakes the cup."
+  ]
+ ],
+ "acre-leak": [
+  [
+   "GARDENER",
+   "There is a crack in this cup. Rest on the way, but not for long."
+  ]
+ ],
+ "acre-wind": [
+  [
+   "GARDENER",
+   "The wind blows into the cup here. Rest only behind the thick trunks."
+  ]
+ ],
+ "acre-one": [
+  [
+   "GARDENER",
+   "The tree has lifted its branches. You can walk on."
+  ],
+  [
+   "HE",
+   "What kind of light is in the cup?"
+  ],
+  [
+   "GARDENER",
+   "The light that people carry in them. One person fills one cup."
+  ]
+ ],
+ "acre-two": [
+  [
+   "HE",
+   "Where do you get the light?"
+  ],
+  [
+   "GARDENER",
+   "The light in the cup comes from people who sold themselves in the workshop."
+  ],
+  [
+   "GARDENER",
+   "Every Thursday somebody there sells his arms and legs to pay a debt."
+  ],
+  [
+   "GARDENER",
+   "The workshop keeps the arms and legs. I pour the light into the springs."
+  ]
+ ],
+ "acre-three": [
+  [
+   "HE",
+   "Do the people in the workshop know about these trees?"
+  ],
+  [
+   "GARDENER",
+   "They see the trees every day. Nobody has asked me why the trees are green."
+  ]
+ ],
+ "acre-spill": [
+  [
+   "GARDENER",
+   "You spilled the light. Go back to the spring and fill the cup again."
+  ]
+ ],
+ "acre-dry": [
+  [
+   "GARDENER",
+   "Your cup is empty. Fill the cup at the spring first."
+  ]
+ ],
+ "ask-in": [
+  [
+   "BIOH",
+   "A tree stood on each of these stumps. Look at the trees and remember their places."
+  ],
+  [
+   "BIOH",
+   "Then I will show you one of the trees again. Go and stand on its stump."
+  ]
+ ],
+ "ask-first": [
+  [
+   "BIOH",
+   "Yes. The oak stood there before your people had houses."
+  ],
+  [
+   "HE",
+   "What happened to the wood?"
+  ],
+  [
+   "BIOH",
+   "A city cut down the whole wood and burned the trees to keep warm."
+  ]
+ ],
+ "ask-four": [
+  [
+   "BIOH",
+   "Four trees stood here. Remember the place of each tree."
+  ]
+ ],
+ "ask-turns": [
+  [
+   "BIOH",
+   "This time you will see one tree after another. Look at every stump."
+  ]
+ ],
+ "ask-leaf": [
+  [
+   "BIOH",
+   "Now find the leaf. Only one leaf has grown here since the wood was cut."
+  ],
+  [
+   "BIOH",
+   "The leaf grew beside me. I have sat here ever since."
+  ]
+ ],
+ "ask-out": [
+  [
+   "HE",
+   "How did you make the leaf grow?"
+  ],
+  [
+   "BIOH",
+   "I took the light of a whole city and poured most of it on the stumps."
+  ],
+  [
+   "BIOH",
+   "One leaf grew. Nothing else has grown here."
+  ],
+  [
+   "HE",
+   "Let me go past you."
+  ],
+  [
+   "BIOH",
+   "I still hold the rest of the light. You must take it from me."
+  ]
+ ],
+ "ask-wrong": [
+  [
+   "BIOH",
+   "A different tree stood on that stump. Touch my hand to see the trees again."
+  ]
+ ],
+ "ask-again": [
+  [
+   "BIOH",
+   "Look at the trees again. I have time."
+  ]
+ ]
+}

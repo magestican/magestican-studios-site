@@ -1,0 +1,216 @@
+{
+ "sort-in": [
+  [
+   "SORTER",
+   "The belt carries arms that people have sold. Today I want to give the arms back."
+  ],
+  [
+   "SORTER",
+   "Open the trap above this man. His arm will fall through the open trap."
+  ]
+ ],
+ "sort-one": [
+  [
+   "HE",
+   "How much did the workshop pay this man for his arm?"
+  ],
+  [
+   "SORTER",
+   "The workshop paid his debt to the baker. He had bought bread for one winter."
+  ]
+ ],
+ "sort-three": [
+  [
+   "SORTER",
+   "Three people sit here. Each arm fits only one shoulder, so look at the broken edges."
+  ]
+ ],
+ "sort-first": [
+  [
+   "HE",
+   "Who was the first to sell his arms?"
+  ],
+  [
+   "SORTER",
+   "A merchant of steel. He had nine hundred cannon and could not pay for them."
+  ],
+  [
+   "SORTER",
+   "The workshop took his arms and legs for the debt. Then other people came."
+  ]
+ ],
+ "sort-two": [
+  [
+   "SORTER",
+   "Two arms come together here. Keep a trap shut until the wrong arm has gone past."
+  ]
+ ],
+ "sort-out": [
+  [
+   "HE",
+   "Where does the belt take the arms?"
+  ],
+  [
+   "SORTER",
+   "To the storehouse. The workshop keeps all the arms and legs."
+  ],
+  [
+   "SORTER",
+   "Every person carries a light. A gardener buys the light and feeds his trees with it."
+  ],
+  [
+   "HE",
+   "What will the workshop do to you for giving the arms back?"
+  ],
+  [
+   "SORTER",
+   "The workshop has my arms already. It will take my legs."
+  ]
+ ],
+ "sort-wrong": [
+  [
+   "SORTER",
+   "That arm does not fit this shoulder. The belt will bring the arm round again."
+  ]
+ ],
+ "pipes-in": [
+  [
+   "STOKER",
+   "A heart pumps the steam here. At every beat, steam comes out of the open pipes."
+  ],
+  [
+   "STOKER",
+   "Turn the wheel to shut that pipe. Stand on the plate, and the steam lifts you."
+  ]
+ ],
+ "pipes-half": [
+  [
+   "STOKER",
+   "A pipe with a wheel is still open and takes your steam. Shut that pipe."
+  ]
+ ],
+ "pipes-whose": [
+  [
+   "STOKER",
+   "Two pipes have wheels on this floor. Turn both wheels, then stand on the plate."
+  ],
+  [
+   "HE",
+   "Whose heart is it that pumps the steam?"
+  ],
+  [
+   "STOKER",
+   "The heart of the first merchant who sold himself. The workshop kept his heart for last."
+  ]
+ ],
+ "pipes-worn": [
+  [
+   "STOKER",
+   "The wheels are worn out on this floor. A shut pipe opens again after five beats."
+  ],
+  [
+   "STOKER",
+   "Turn all three wheels quickly, then run back to the plate."
+  ]
+ ],
+ "pipes-missing": [
+  [
+   "STOKER",
+   "The right pipe has lost its wheel. The wheel hangs halfway up, above the plate."
+  ],
+  [
+   "STOKER",
+   "Leave the right pipe open and shut the left pipe. Half the steam lifts you halfway."
+  ]
+ ],
+ "pipes-wheel": [
+  [
+   "STOKER",
+   "You have the wheel. Put the wheel on the right pipe and shut that pipe."
+  ]
+ ],
+ "pipes-out": [
+  [
+   "HE",
+   "Does the heart ever rest?"
+  ],
+  [
+   "STOKER",
+   "Sometimes the heart misses a beat. Then every machine in the workshop stands still."
+  ]
+ ],
+ "chair-in": [
+  [
+   "DOCTOR",
+   "Sit down in the chair. We have five offers for you."
+  ]
+ ],
+ "chair-sit": [
+  [
+   "HE",
+   "The straps on this chair are worn. They fit my wrists exactly."
+  ],
+  [
+   "DOCTOR",
+   "You have sat in this chair before. You refused all five offers that day."
+  ],
+  [
+   "DOCTOR",
+   "If you refuse an offer, lean away from the jar."
+  ]
+ ],
+ "chair-arm": [
+  [
+   "DOCTOR",
+   "Sell us your left arm. We will give you a better arm of steel."
+  ]
+ ],
+ "chair-legs": [
+  [
+   "DOCTOR",
+   "Sell us your legs. Legs of steel are never tired on the stairs."
+  ]
+ ],
+ "chair-eyes": [
+  [
+   "DOCTOR",
+   "Sell us your eyes. The jar will come twice, once from each side."
+  ]
+ ],
+ "chair-heart": [
+  [
+   "DOCTOR",
+   "Sell us your heart. The jar will come from each side again."
+  ]
+ ],
+ "chair-lights": [
+  [
+   "DOCTOR",
+   "Sell us the lights that fly around you. This time we bring two jars."
+  ],
+  [
+   "HE",
+   "Both straps are loose. I can stand up."
+  ]
+ ],
+ "chair-up": [
+  [
+   "HE",
+   "Who buys the lights from you?"
+  ],
+  [
+   "DOCTOR",
+   "A thin gentleman buys them. He pays the debts of everyone who sits in this chair."
+  ],
+  [
+   "DOCTOR",
+   "He asks us to leave the hair and the brain alone. We do not know why."
+  ]
+ ],
+ "chair-hit": [
+  [
+   "DOCTOR",
+   "The jar has touched you. Lean to the side where the strap is loose."
+  ]
+ ]
+}

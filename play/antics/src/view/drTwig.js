@@ -33,6 +33,8 @@ export function pointing(b, to) {
   return { angle, tip: { x: s.x + long * Math.cos(a), y: s.y + long * Math.sin(a) } };
 }
 
+export const touches = (tip, b) => tip.x > b.x && tip.x < b.x + b.width && tip.y > b.y && tip.y < b.y + b.height;
+
 
 export const FIGURE = [180, 88, 476, 928], STAGE = [150, 60, 930, 956], SHOULDER = [545, 640];
 export const ARM = { w: 584, h: 130, pivot: [56, 60] }; 

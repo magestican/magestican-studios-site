@@ -7,7 +7,7 @@ import { emit, sendTo } from './moves.js';
 import { nearestMouth, openMouths } from './places.js';
 import { idle } from './warm.js';
 
-export const RAIN = { first: 900, every: 2700, lasts: 100, look: 8, wait: 45, full: 8, crew: 4, dry: 60 };
+export const RAIN = { first: 900, every: 2700, lasts: 100, look: 8, wait: 45, full: 8, crew: 6, dry: 60 };
 
 
 export const BREATH = 60; 
@@ -71,13 +71,14 @@ function callHome(c) {
   }
 }
 
+
 function crew(c, m, crumbs, load) {
-  let need = Math.min(RAIN.crew, crumbs + 1) - c.ants.reduce((n, a) => n + (a.why === 'plug' && a.goal === m.id), 0);
-  if (need <= 0) return;
-  const len = (a) => (pathBetween(c.home, a.room, m.id, c.rooms)?.len ?? Infinity) / c.species.castes[a.caste].speed;
+  const most = Math.min(RAIN.crew, crumbs + 1), speed = (a) => c.species.castes[a.caste].speed, len = (a) => (pathBetween(c.home, a.room, m.id, c.rooms)?.len ?? Infinity) / speed(a);
+  if (crumbs <= 0) return;
+  const due = c.ants.filter((a) => a.why === 'plug' && a.goal === m.id && a.path).map((a) => (a.path.len - a.s) / speed(a)); 
   for (const { a, l } of c.ants.filter(idle).map((a) => ({ a, l: len(a) })).sort((p, q) => p.l - q.l || p.a.id - q.a.id)) {
-    if (need-- <= 0 || l === Infinity) return;
-    if (sendTo(c, a, m.id)) Object.assign(a, { act: null, nap: false, why: 'plug', load, brisk: c.t + 15 });
+    if (l === Infinity || due.filter((t) => t <= l + 4).length >= most) return; 
+    if (sendTo(c, a, m.id)) { Object.assign(a, { act: null, nap: false, why: 'plug', load, brisk: c.t + 15 }); due.push(l); }
   }
 }
 

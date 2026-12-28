@@ -9,6 +9,7 @@ import { addWay, dropWay, facePath, isOpen, pathBetween, reversed } from './home
 import { DIG } from './species.js';
 import { clamp, emit, rand, sendTo } from './moves.js';
 import { steer } from './steer.js';
+import { MOST } from './stores.js';
 import { growWay } from './ways.js';
 import { ownTime } from './social.js';
 
@@ -57,7 +58,7 @@ export function workOn(c, share) {
   if (dig.job === 'fill') { c.ways.splice(c.ways.indexOf(w), 1); dropWay(c.home, w); }
 }
 function heap(c, mouth, amount) {
-  c.heaps[mouth.id] = Math.max(0.5, (c.heaps[mouth.id] ?? DIG.heap) + amount);
+  c.heaps[mouth.id] = Math.max(0.5, Math.min(MOST.earth, (c.heaps[mouth.id] ?? DIG.heap) + amount));
   mouth.heap = c.heaps[mouth.id];
 }
 
@@ -137,7 +138,7 @@ export function atHeap(c, a, dt, speed) {
   }
   if (a.wait > 0) return;
   const amount = Math.abs(HEAP[c.dig?.job ?? 'way']) / (c.dig ? crumbs(c) : 30);
-  if (a.load) { heap(c, m, amount); a.load = null; emit(c, 'crumb', { id: a.id }); } else if (c.dig?.job === 'fill') { heap(c, m, -amount); a.load = 'earth'; }
+  if (a.load) { if (m.heap >= MOST.earth) emit(c, 'rolls', { x: a.x, y: a.y }); heap(c, m, amount); a.load = null; emit(c, 'crumb', { id: a.id }); } else if (c.dig?.job === 'fill') { heap(c, m, -amount); a.load = 'earth'; }
   if (!c.dig) a.digs = false;
   Object.assign(a, { state: 'home', wait: 30 });
 }

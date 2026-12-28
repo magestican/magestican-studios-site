@@ -61,8 +61,9 @@
 <meta name="apple-mobile-web-app-title" content="Moon Life">
 <meta name="theme-color" content="#b4c4f0">
 <link rel="icon" href="data:,">
-<link id="bodies" rel="preload" as="fetch" crossorigin href="src/ship/bodies.bin?v=ecc3fdc7">
+<link id="bodies" rel="preload" as="fetch" crossorigin href="src/ship/bodies.bin?v=5d16eb8c">
 <link id="things" rel="preload" as="fetch" crossorigin href="src/ship/things.bin?v=517308a1">
+<link id="folk" rel="x-later" href="src/ship/folk.bin?v=8da64eb2">
 <link rel="preload" as="font" type="font/ttf" crossorigin href="src/ship/LilitaOne.ttf?v=f5b641c4">
 <style>
 @font-face { font-family: Lilita; src: url(src/ship/LilitaOne.ttf?v=f5b641c4); font-display: block; }
@@ -76,7 +77,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; t
 .screen.on { visibility: visible; opacity: 1; transition: opacity .2s; }
 .screen.on button, .screen.on .say { pointer-events: auto; }
 .wash { position: fixed; inset: 0; background: radial-gradient(circle at 50% 50%, #fff4dfcc, #ffeccf77 60%, #ffeccf33); opacity: 0; transition: opacity .25s; }
-[data-open=pause] .wash, [data-open=bag] .wash { opacity: 1; }
+[data-open=pause] .wash, [data-open=friends] .wash, [data-open=bag] .wash, [data-open=book] .wash { opacity: 1; }
 
 
 [data-bar] body { position: fixed; inset: 44px 0 0; height: auto; transform: translateZ(0); }
@@ -90,6 +91,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .saucer { position: relative; width: var(--d, 96px); display: grid; justify-items: center; outline: 0; transition: transform .09s; }
 .china { display: block; width: var(--d, 96px); height: var(--d, 96px); filter: drop-shadow(0 4px 3px #46589a55); transition: filter .09s, transform .09s; }
 .face { position: absolute; top: 0; width: var(--d, 96px); height: var(--d, 96px); display: grid; place-items: center; transition: transform .09s; }
+.face > img { width: 72%; height: 72%; object-fit: contain; }
+.face > .sign { font-size: calc(var(--d) * .4); font-weight: 400; color: var(--ink); }
 .face > svg { width: 50%; height: 50%; overflow: visible; }
 
 .name { position: relative; margin-top: 3px; padding: 4px 9px 3px; border-radius: 3px 3px 6px 6px; background: var(--cream); box-shadow: 0 0 0 2px var(--ink), 0 3px 4px #46589a44; font-size: clamp(14px, calc(var(--d) * .16), 19px); line-height: 1.05; text-align: center; white-space: nowrap; color: var(--ink); }
@@ -101,6 +104,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .note { position: absolute; right: 2%; bottom: 4%; min-width: 30px; padding: 4px 8px 3px; border-radius: 99px; background: var(--ink); color: var(--cream); font-weight: 400; font-size: 16px; line-height: 1; text-align: center; }
 .none .face > svg { opacity: .38; } .none .note { opacity: .75; }
 [aria-disabled=true] .note { background: #a3a9c6; }
+.none .face > img { opacity: .42; } [aria-disabled=true] .china, [aria-disabled=true] .face > * { opacity: .6; }
 .owned .note { background: #5b9c84; }
 .big { --d: 150px; } .small { --d: 66px; }
 
@@ -134,6 +138,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hud > .corner.end { left: auto; right: var(--edge); }
 .hud .corner .name { display: none; }
 .hint { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 100px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 10px 20px 9px; border-radius: 99px; background: var(--cream); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--ink), 0 4px 8px #46589a44; text-align: center; opacity: 0; transition: opacity .2s; }
+.inside .hud .hint { top: auto; bottom: calc(max(26px, env(safe-area-inset-bottom) + 16px) + 156px); } 
 .hint.on { opacity: 1; }
 .hands { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(26px, calc(env(safe-area-inset-bottom) + 16px)); display: flex; align-items: flex-end; gap: 16px; }
 .hands .jump { --d: 92px; } .hands .act { --d: 108px; display: none; } .hands .act.on { display: grid; }
@@ -157,15 +162,33 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .say { max-width: calc(100vw - 32px); padding: 12px 24px 11px; border-radius: 99px; background: var(--cream); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--ink), 0 4px 8px #46589a44; font-size: 21px; text-align: center; }
 .leave .name { display: none; }
 .tray .leave, .map .leave { position: absolute; left: var(--edge); top: max(14px, env(safe-area-inset-top)); }
-[data-screen=shop] { align-content: end; padding-bottom: max(16px, env(safe-area-inset-bottom)); --t: min(94vw, 56vh, 560px); }
+
+#screens:has(.tray.low.on) .wash { opacity: 0; }
+.tray.low { align-content: end; padding-bottom: max(16px, env(safe-area-inset-bottom)); --t: min(94vw, 56vh, 560px); }
 @media (orientation: landscape) {
   .title { align-items: center; justify-content: center; gap: 46px; right: 52%; }
   .title .logo { font-size: min(13vw, 25vh, 220px); }
   .title .big { --d: min(190px, 30vh); }
-  [data-screen=shop] { left: 48%; align-content: center; padding: 0; --t: min(48vw, 78vh, 620px); }
-  [data-screen=shop] .leave { left: calc(var(--edge) - 92.300vw * .52); }
-  .hint { top: auto; bottom: max(22px, env(safe-area-inset-bottom)); }
+  .tray.low { left: 48%; align-content: center; padding: 0; --t: min(48vw, 78vh, 620px); }
+  .tray.low .leave { left: calc(var(--edge) - 92.300vw * .52); }
+  .hint, .inside .hud .hint { top: auto; bottom: max(22px, env(safe-area-inset-bottom)); }
 }
+
+
+.hands .lay { --d: 66px; display: none; } .hands .lay.on { display: grid; }
+.more { display: none; } .more.on { display: grid; } .corner.two { display: flex; gap: 10px; } .corner.two .saucer { --d: 58px; }
+.act.now .china { filter: drop-shadow(0 0 10px #ffcf5e) drop-shadow(0 0 3px #fff); transform: scale(1.12); }
+[data-screen=book] .name { white-space: normal; width: max-content; max-width: calc(var(--d) * 1.18); font-size: clamp(12px, calc(var(--d) * .15), 17px); }
+[data-screen=book] .note { font-size: clamp(12px, calc(var(--d) * .16), 16px); padding: 3px 7px 2px; min-width: 0; }
+[data-screen=book] .note:empty { display: none; }
+[data-screen=book] .say { max-width: min(92vw, 620px); }
+.mid .card { width: calc(var(--t) * .27); height: calc(var(--t) * .27); object-fit: contain; }
+.three { display: flex; gap: 6px; } .three > * { width: calc(var(--t) * .11); height: calc(var(--t) * .11); border-radius: 50%; background: #ffffff66; box-shadow: inset 0 0 0 3px #fff; }
+.flies img { width: 44px; height: 44px; }
+.hands .greet { --d: 66px; display: none; } .hands .greet.on { display: grid; }
+.code { letter-spacing: .08em; }
+.type { width: calc(var(--t) * .42); padding: 12px 10px 9px; border: 0; border-radius: 16px; background: #fffdf6; box-shadow: inset 0 0 0 4px var(--ink); font: inherit; font-size: calc(var(--t) * .07); text-align: center; text-transform: uppercase; color: var(--ink); outline: 0; user-select: text; -webkit-user-select: text; pointer-events: auto; }
+.type:focus-visible { box-shadow: inset 0 0 0 4px var(--ink), 0 0 0 5px var(--apricot); }
 
 
 .moth { position: absolute; z-index: 2; left: 87%; top: 8%; width: 13%; min-width: 44px; aspect-ratio: 1; pointer-events: none; animation: visit 17s linear infinite; }
@@ -196,7 +219,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <div class="stick" aria-hidden="true"><i></i></div>
 <main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Moon Life"><span>Moon</span><span>Life</span></h1></section></main>
 <noscript>This game needs JavaScript.</noscript>
-<script type="module" src="src/ship/moon.js?v=4af63f19"></script>
+<script type="module" src="src/ship/moon.js?v=e75e912b"></script>
 
 <script type="module">
 if (/^\/play\//.test(location.pathname)) {
@@ -205,6 +228,6 @@ if (/^\/play\//.test(location.pathname)) {
 }
 </script>
 
-  <script type="module" src="/web-engine/site/siteControls.js?v=b0b6fecd-20261228T072317Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=8a0eb412-20261228T073538Z"></script>
 </body>
 </html>

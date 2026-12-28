@@ -143,10 +143,11 @@ export const WORDS = {
   serve: ['Feeding the queen', 'care'], eat: ['Eating fungus', 'garden'], sip: ['Drinking leaf juice', 'leaf'], rinse: ['Licking a leaf', 'leaf'], weed: ['Pulling out a weed', 'garden'], sort: ['Tidying the trash', 'broom'], heave: ['Clearing the trail', 'shield'], free: ['Digging a way free', 'earth'], lost: ['Looking for home', 'seek'], sniff: ['Smelling the air', 'seek'],
   minim: ['Gardener', 'garden'], media: ['Leaf cutter', 'leaf'], minor: ['Trail guard', 'shield'], major: ['Soldier', 'shield'],
 };
-const HOLDS = { baby: 'baby', earth: 'earth', waste: 'waste', tuft: 'brood', bit: 'plant', pebble: 'heave' }, PLANS = { lift: 'lift', eat: 'eat', tell: 'tells', groom: 'groomDoes', queen: 'queen', brood: 'pluck', clip: 'clip', plant: 'plant', sip: 'sip', weed: 'weed', sort: 'sort', serve: 'serve', mould: 'weed' };
+const HOLDS = { baby: 'baby', earth: 'earth', waste: 'waste', tuft: 'brood', bit: 'plant', pebble: 'heave' }, PLANS = { lift: 'lift', eat: 'eat', tell: 'tells', groom: 'groomDoes', queen: 'queen', brood: 'pluck', clip: 'clip', plant: 'plant', sip: 'sip', weed: 'weed', sort: 'sort', serve: 'serve', mould: 'weed', take: 'clip', stow: 'give' };
 const OUT = { scout: 'scout', trail: 'trail', fetch: 'fetch', ride: 'ride', look: 'look', dig: 'back', clear: 'heave', drink: 'drink', thirst: 'thirst', walk: 'walk' };
 
 export function reasonOf(a) {
+  if (a.plan?.kind === 'stow' || (a.act?.heap && a.act.kind === 'dump')) return 'give'; 
   if (a.act) { const { kind, role } = a.act; return WORDS[kind] ? kind : kind === 'dump' ? (a.zone === 'arena' ? 'heave' : 'waste') : kind + (role === 'has' ? 'Has' : 'Does'); }
   if (a.lost) return 'lost';
   if (a.zone === 'leaf') return 'rider';

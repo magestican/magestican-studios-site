@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { babyRoom, broodAt, dugParts, heapAt, lowPlants, mirrored, MODULE, openness, roots } from '../sim/home.js';
 import { LAID } from '../sim/colony.js';
 import { BUSH } from '../sim/species.js';
+import { CRUMB, places, TrashHeaps } from './heaps.js';
 import { gardenAt, GLASS, groundAt, heapWidth, holeAt, inHole, moundOf, shaftArch, shaftRoof } from './layout.js';
 import { clip, near, soilGrid, soilKey } from './soil.js';
 import { crossings, going, solid, strands } from './strands.js';
@@ -434,7 +435,7 @@ export class HomeStandin {
     const blob = (geo, mat, n) => { const m = manyShadows(new THREE.InstancedMesh(geo, mat, n), false); m.count = 0; m.frustumCulled = false; scene.add(m); return m; };
     const near = babies(false), few = babies(true);
     this.brood = Object.fromEntries(Object.entries(near).map(([k, geo]) => [k, Object.assign(blob(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4 }), 90), { near: geo, far: few[k] })]));
-    this.waste = blob(lump('near'), new THREE.MeshStandardMaterial({ color: '#75603f', vertexColors: true, roughness: 1 }), 240);
+    this.trash = new TrashHeaps(); this.waste = blob(lump('near'), new THREE.MeshStandardMaterial({ color: '#75603f', vertexColors: true, roughness: 1 }), 240);
     this.drops = blob(new THREE.SphereGeometry(1, 10, 6).scale(1, 1.15, 0.45), new THREE.MeshStandardMaterial({ color: '#eaf8ff', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.55 }), 900); this.drops.castShadow = false;
     this.table = new THREE.Mesh(tableTop(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })); this.table.receiveShadow = true; scene.add(this.table);
     this.legs = new THREE.Mesh(new THREE.BufferGeometry(), mats().plain); this.legs.castShadow = true; scene.add(this.legs);
@@ -513,18 +514,16 @@ export class HomeStandin {
     }
     for (const [k, o] of Object.entries(this.brood)) { o.count = put[k]; send(o); }
   }
-  heap(waste, open) { 
-    const rooms = this.home.rooms.filter((r) => r.kind === 'waste' && open.includes(r.id)), each = rooms.length ? Math.min(Math.floor(240 / rooms.length), Math.round(waste * LAID)) : 0;
-    if (`${each}|${rooms.length}` === this.heapKey) return;
-    this.heapKey = `${each}|${rooms.length}`;
+  heap(c, dt) { 
+    const rooms = this.home.rooms.filter((r) => r.kind === 'waste' && c.rooms.includes(r.id)), each = rooms.length ? Math.min(Math.floor(240 / rooms.length), Math.round(c.waste * LAID)) : 0;
+    const show = this.trash.see(c, rooms, each, dt), key = rooms.map((r, i) => `${r.id}:${r.x}:${show[i]}`).join();
+    if (key === this.heapKey) return;
+    this.heapKey = key;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();
     let n = 0;
-    for (const r of rooms) { const h = heapAt(r), laid = []; for (let i = 0; i < each; i++) { 
-      const ang = hash(i, 2) * Math.PI * 2, out = hash(i, 7), k = 0.17 + hash(i, 3) * 0.15, x = h.x + Math.cos(ang) * out * (h.rx - k), z = h.z + Math.sin(ang) * out * (h.rz - k);
-      const y = laid.reduce((top, o) => { const d = Math.hypot(o.x - x, o.z - z), far = (o.k + k) * 0.8; return d < far ? Math.max(top, o.y + Math.sqrt(far * far - d * d)) : top; }, k * 0.7);
-      laid.push({ x, y, z, k });
-      this.waste.setMatrixAt(n++, m.compose(v.set(x, r.y + y, z), q.setFromEuler(new THREE.Euler(i, i * 2, i * 3)), s.setScalar(k)));
-    } }
+    rooms.forEach((r, k) => places(r, heapAt(r), show[k], CRUMB).slice(0, show[k]).forEach((o, i) => {
+      this.waste.setMatrixAt(n++, m.compose(v.set(o.x, r.y + o.y, o.z), q.setFromEuler(new THREE.Euler(i, i * 2, i * 3)), s.setScalar(o.k)));
+    }));
     this.waste.count = n; this.waste.instanceMatrix.needsUpdate = true;
   }
   mist() { this.wet = 1; }

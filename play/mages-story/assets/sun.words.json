@@ -1,0 +1,146 @@
+{
+ "letter-in": [
+  [
+   "ASKER",
+   "We wrote letters to the Gods. Every letter belongs to one stone face on this stair."
+  ],
+  [
+   "ASKER",
+   "Pick up a letter from the pile. The letter shines brighter near the right face."
+  ],
+  [
+   "ASKER",
+   "Give the letter to the face where the letter shines brightest."
+  ]
+ ],
+ "letter-one": [
+  [
+   "HE",
+   "The first letter asks for rain. The second letter asks for the rain to stop."
+  ],
+  [
+   "ASKER",
+   "Two neighbours wrote those letters on the same day."
+  ]
+ ],
+ "letter-two": [
+  [
+   "ASKER",
+   "Four stone faces wait here. Walk past the faces and watch the letter in your hand."
+  ]
+ ],
+ "letter-thanks": [
+  [
+   "HE",
+   "Did anybody write to thank the Gods?"
+  ],
+  [
+   "ASKER",
+   "No. This stair has eleven thousand steps, and nobody left a letter of thanks."
+  ]
+ ],
+ "letter-pair": [
+  [
+   "ASKER",
+   "Take two letters at once now. Each letter shines brightest near a different face."
+  ]
+ ],
+ "letter-out": [
+  [
+   "HE",
+   "Do the Gods still read your letters?"
+  ],
+  [
+   "ASKER",
+   "No. All our letters asked for something. No letter told the Gods anything new."
+  ],
+  [
+   "ASKER",
+   "So the Gods stopped reading, and then the Gods fell asleep."
+  ]
+ ],
+ "letter-hit": [
+  [
+   "ASKER",
+   "The letter belongs to another face. Walk on until the letter shines brighter."
+  ]
+ ],
+ "wish-in": [
+  [
+   "ASKER",
+   "The Gods granted three wishes before they fell asleep. You will walk through all three."
+  ],
+  [
+   "ASKER",
+   "Everything throws a shadow here. One shadow on each wall has nobody under it."
+  ],
+  [
+   "ASKER",
+   "Find the shadow with nobody under it, and reach out your hand."
+  ]
+ ],
+ "wish-wood": [
+  [
+   "HE",
+   "The shadow with nobody under it was the shadow of a Bioh."
+  ],
+  [
+   "ASKER",
+   "A Bioh wished for this wood. He asked for trees and forgot to ask for Biohs."
+  ]
+ ],
+ "wish-flag": [
+  [
+   "ASKER",
+   "A goblin made the second wish. He asked for all peoples to stand under one flag."
+  ]
+ ],
+ "wish-still": [
+  [
+   "HE",
+   "Everyone stands under the flag, and nobody moves."
+  ],
+  [
+   "ASKER",
+   "The goblin asked for people who stand together. Everyone who wanted to dance is gone."
+  ]
+ ],
+ "wish-war": [
+  [
+   "ASKER",
+   "The third wish is a war that starts again every morning."
+  ],
+  [
+   "ASKER",
+   "The soldiers and their shadows move. Look for the shadow that moves alone."
+  ]
+ ],
+ "wish-end": [
+  [
+   "HE",
+   "The shadow with nobody under it was a soldier going home. Who wished for this war?"
+  ],
+  [
+   "ASKER",
+   "The wish says that nothing shall ever end. The wish is in your handwriting."
+  ],
+  [
+   "HE",
+   "Did that soldier ever reach his home?"
+  ],
+  [
+   "ASKER",
+   "No. The war starts again every morning, before he reaches his door."
+  ],
+  [
+   "ASKER",
+   "This door leads to the sleeping sun. Turn the stone faces to wake the sun."
+  ]
+ ],
+ "wish-hit": [
+  [
+   "ASKER",
+   "Look at the wall again. You need a shadow that has nobody standing under it."
+  ]
+ ]
+}

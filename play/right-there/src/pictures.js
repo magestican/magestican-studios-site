@@ -29,23 +29,23 @@ export const AIR = {
 };
 
 
-export const TABLE = [
-  ['leaves', 'button', 1, 'one blue button'],
+const ROWS = [
+  ['leaves', 'button', 3, 'one dark purple button'],
   ['leaves', 'key', 2, 'one brass key'],
   ['leaves', 'coin', 3, 'one copper coin'],
-  ['pebbles', 'key', 1, 'one brass key'],
+  ['pebbles', 'key', 3, 'one steel key'],
   ['pebbles', 'marble', 3, 'one green marble'],
   ['pebbles', 'button', 2, 'one grey button'],
-  ['gravel', 'earbud', 1, 'one black earbud'],
+  ['gravel', 'earbud', 3, 'one grey earbud'],
   ['gravel', 'paperclip', 2, 'one paperclip'],
   ['gravel', 'ring', 3, 'one gold ring'],
-  ['kitchen', 'marble', 1, 'one blue marble'],
-  ['kitchen', 'coin', 1, 'one copper coin'],
-  ['kitchen', 'button', 1, 'one black button'],
-  ['picnic', 'key', 1, 'one brass key'],
-  ['picnic', 'button', 1, 'one green button'],
-  ['picnic', 'earbud', 1, 'one white earbud'],
-  ['cobbles', 'marble', 1, 'one red marble'],
+  ['kitchen', 'marble', 3, 'one orange marble'],
+  ['kitchen', 'coin', 2, 'one copper coin'],
+  ['kitchen', 'button', 2, 'one grey button'],
+  ['picnic', 'ring', 2, 'one silver ring'],
+  ['picnic', 'button', 3, 'one green button'],
+  ['picnic', 'paperclip', 3, 'one paperclip'],
+  ['cobbles', 'marble', 3, 'one grey marble'],
   ['cobbles', 'key', 2, 'one steel key'],
   ['cobbles', 'screw', 3, 'one screw'],
   ['boards', 'earbud', 3, 'one black earbud'],
@@ -57,9 +57,30 @@ export const TABLE = [
   ['station', 'key', 2, 'one brass key'],
   ['station', 'paperclip', 3, 'one paperclip'],
   ['station', 'button', 2, 'one cream button'],
-  ['blanket', 'coin', 1, 'one copper coin'],
+  ['blanket', 'paperclip', 3, 'one paperclip'],
   ['blanket', 'button', 2, 'one green button'],
-  ['blanket', 'earbud', 1, 'one cream earbud'],
-].map(([ground, thing, level, lost]) => ({ id: `${ground}-${thing}`, ground, thing, level, lost, where: WHERE[ground] }));
+  ['blanket', 'ring', 2, 'one gold ring'],
+];
+
+
+
+const EASY = [
+  ['leaves', 'button', 'one blue button'],
+  ['pebbles', 'key', 'one brass key'],
+  ['gravel', 'earbud', 'one black earbud'],
+  ['kitchen', 'marble', 'one blue marble'],
+  ['kitchen', 'coin', 'one bright coin'],
+  ['kitchen', 'button', 'one black button'],
+  ['picnic', 'key', 'one brass key'],
+  ['picnic', 'button', 'one bright green button'],
+  ['picnic', 'earbud', 'one white earbud'],
+  ['cobbles', 'marble', 'one red marble'],
+  ['blanket', 'coin', 'one bright coin'],
+  ['blanket', 'earbud', 'one cream earbud'],
+];
+
+const row = (ground, thing, level, lost, more = '') => ({ id: `${ground}-${thing}${more}`, ground, thing, level, lost, where: WHERE[ground] });
+
+export const TABLE = [...ROWS.map((r) => row(...r)), ...EASY.map(([ground, thing, lost]) => row(ground, thing, 1, lost, '-easy'))];
 
 export const PICTURES = TABLE.filter((p) => OUTLINES[p.id]).map((p) => ({ ...p, ...OUTLINES[p.id] }));

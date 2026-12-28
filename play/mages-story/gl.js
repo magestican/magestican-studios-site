@@ -1,8 +1,8 @@
 
 const NOISE = `float h1(float n){return fract(sin(n*12.9898)*43758.5453);}`;
 const FILL = `#version 300 es
-in vec2 q; out vec2 v; uniform vec4 box; uniform vec2 stage;
-void main(){v=q; vec2 p=(box.xy+q*box.zw)/stage; gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0,1);}`;
+in vec2 q; out vec2 v; uniform vec4 box; uniform vec2 stage; uniform vec3 spin;      // spin: the point it turns round and how far; a picture() sets it, for all else it is 0
+void main(){v=q; vec2 d=box.xy+q*box.zw-spin.xy; float c=cos(spin.z), n=sin(spin.z); vec2 p=(spin.xy+vec2(d.x*c-d.y*n,d.x*n+d.y*c))/stage; gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0,1);}`;
 
 const PLACE = `#version 300 es
 precision highp float; in vec2 v; out vec4 o; uniform sampler2D dreamT, clearT, freeT, ownT; uniform vec2 stage; uniform vec3 at; uniform float freed, dream, dim, alpha, time;
@@ -30,8 +30,14 @@ void main(){ vec2 d=abs(v-.5)*3.6; float q=exp(-(pow(d.x,2.6)+pow(d.y,2.6)))-.00
   q+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)/255.; o=vec4(vec3(.012,.02,.05)*q,q); }`;
 
 const GLOW = `#version 300 es
-precision mediump float; in vec2 v; out vec4 o; uniform vec3 col; uniform float alpha;
-void main(){ float d=length(v-.5)*2.; o=vec4(col*alpha*(exp(-d*d*5.)-.0067)*step(d,1.),0.); }`;
+precision mediump float; in vec2 v; out vec4 o; uniform vec3 col; uniform float alpha, cover;
+void main(){ float d=length(v-.5)*2., g=alpha*(exp(-d*d*5.)-.0067)*step(d,1.); o=vec4(col*g,min(1.,g)*cover); }`;
+
+
+const FILM = `#version 300 es
+precision highp float; in vec2 v; out vec4 o; uniform sampler2D tex; uniform vec2 stage; uniform vec4 put, front; uniform float alpha;
+void main(){ vec2 p=v*stage, m=put.zw, s=((p-put.xy-m)/front.z+m)/stage; float a=alpha*(front.y>0.?1.-smoothstep(front.x-front.y,front.x,p.x):step(p.x,front.x));
+  o=vec4(texture(tex,vec2(s.x,1.-s.y)).rgb*a,a); }`;
 
 
 const BEAM = `#version 300 es
@@ -116,16 +122,26 @@ export class GL {
       for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i).name; u[a.replace('[0]', '')] = g.getUniformLocation(p, a); }
       return { p, u };
     };
-    this.prog = { place: make(FILL, PLACE), picture: make(FILL, PICTURE), glow: make(FILL, GLOW), night: make(FILL, NIGHT), beam: make(FILL, BEAM), fly: make(FLY, FLYF), ink: make(INK, INKF) };
+    this.prog = { place: make(FILL, PLACE), picture: make(FILL, PICTURE), glow: make(FILL, GLOW), night: make(FILL, NIGHT), film: make(FILL, FILM), beam: make(FILL, BEAM), fly: make(FLY, FLYF), ink: make(INK, INKF) };
     this.quad = g.createVertexArray(); g.bindVertexArray(this.quad);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
     g.bufferData(g.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), g.STATIC_DRAW);
-    for (const n of ['place', 'picture', 'glow', 'night', 'beam']) { const l = g.getAttribLocation(this.prog[n].p, 'q'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0); }
+    for (const n of ['place', 'picture', 'glow', 'night', 'beam', 'film']) { const l = g.getAttribLocation(this.prog[n].p, 'q'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0); }
     g.enable(g.BLEND); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     this.hues = new Float32Array(['#4dffa6', '#4fdcff', '#a583ff', '#ffd060'].flatMap(rgb));
     this.touch = [0, 0, 0]; this.time = 0; this.still = 1;
   }
-  size(w, h, sw, sh) { this.canvas.width = w; this.canvas.height = h; this.stage = [sw, sh]; this.k = w / sw; this.g.viewport(0, 0, w, h); }
+  size(w, h, sw, sh) { this.canvas.width = w; this.canvas.height = h; this.stage = [sw, sh]; this.k = w / sw; this.pan(); }
+  
+  pan(x = 0, y = 0) { this.by = [Math.round(x * this.k), Math.round(-y * this.k)]; this.g.viewport(...this.by, this.canvas.width, this.canvas.height); }
+  
+  film(draw) {
+    const g = this.g, { width: w, height: h } = this.canvas, f = this.reel ||= { t: g.createTexture(), b: g.createFramebuffer() }; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, f.t);
+    if (f.w !== w || f.h !== h) { [f.w, f.h] = [w, h]; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null); for (const n of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, n, g.LINEAR); for (const n of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, n, g.CLAMP_TO_EDGE); }
+    g.bindFramebuffer(g.FRAMEBUFFER, f.b); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, f.t, 0); g.bindTexture(g.TEXTURE_2D, null); g.clear(g.COLOR_BUFFER_BIT); try { draw(); } finally { g.bindFramebuffer(g.FRAMEBUFFER, null); }
+  }
+  
+  lay({ alpha = 1, zoom = 1, x = 0, y = 0, front = 1e6, edge = 0 }, mid) { if (alpha > .003) this.flat('film', [0, 0, ...this.stage], (u, g) => { g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.reel.t); g.uniform1i(u.tex, 0); g.uniform4f(u.put, x, y, ...mid); g.uniform4f(u.front, Math.min(front, 1e6), edge, zoom, 0); g.uniform1f(u.alpha, alpha); }); }
   texture(img, old) {
     const g = this.g, t = old || g.createTexture(); g.bindTexture(g.TEXTURE_2D, t);
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img); g.generateMipmap(g.TEXTURE_2D);
@@ -166,18 +182,19 @@ export class GL {
       g.uniform1i(u.dreamT, 0); g.uniform1i(u.clearT, 1); g.uniform3fv(u.at, at); g.uniform1f(u.dream, dream); g.uniform1f(u.dim, dim); g.uniform1f(u.alpha, alpha);
     });
   }
-  picture(tex, box, { lit = 1, alpha = 1, flip = 0, cut = [0, 0, 1, 1] } = {}) {      
-    this.flat('picture', box, (u, g) => { g.bindTexture(g.TEXTURE_2D, tex); g.uniform1i(u.tex, 0); g.uniform1f(u.lit, lit); g.uniform1f(u.alpha, alpha); g.uniform1f(u.flip, flip); g.uniform4fv(u.cut, cut); });
+  picture(tex, box, { lit = 1, alpha = 1, flip = 0, cut = [0, 0, 1, 1], spin = [0, 0, 0] } = {}) {      
+    this.flat('picture', box, (u, g) => { g.bindTexture(g.TEXTURE_2D, tex); g.uniform1i(u.tex, 0); g.uniform1f(u.lit, lit); g.uniform1f(u.alpha, alpha); g.uniform1f(u.flip, flip); g.uniform4fv(u.cut, cut); g.uniform3fv(u.spin, spin); });
   }
   night(x, y, rx, ry, much) { this.flat('night', [x - rx * 1.8, y - ry * 1.8, rx * 3.6, ry * 3.6], (u, g) => g.uniform1f(u.alpha, much)); }
-  glow(x, y, rx, ry, col, alpha) { this.flat('glow', [x - rx, y - ry, rx * 2, ry * 2], (u, g) => { g.uniform3fv(u.col, col); g.uniform1f(u.alpha, alpha); }, true); }
+  
+  glow(x, y, rx, ry, col, alpha, cover = 0) { this.flat('glow', [x - rx, y - ry, rx * 2, ry * 2], (u, g) => { g.uniform3fv(u.col, col); g.uniform1f(u.alpha, alpha); g.uniform1f(u.cover, cover); }); }
   
   beam([a, b, y0], [c, d, y1], col, alpha, { soft = 20, fade = [1, 1], ends = [.001, .001], dark = false } = {}) {
     if (alpha <= .003) return; const x0 = Math.min(a, c), x1 = Math.max(b, d);
     this.flat('beam', [x0, y0, x1 - x0, y1 - y0], (u, g) => { g.uniform4f(u.edge, a, b, c, d); g.uniform4f(u.fade, ...fade, ...ends); g.uniform3fv(u.col, col); g.uniform1f(u.alpha, alpha); g.uniform1f(u.soft, soft); g.uniform1f(u.dark, dark ? 1 : 0); }, !dark);
   }
   
-  within([x, y, w, h], draw) { const g = this.g, k = this.k; g.enable(g.SCISSOR_TEST); g.scissor(Math.round(x * k), Math.round(this.canvas.height - (y + h) * k), Math.max(0, Math.round(w * k)), Math.max(0, Math.round(h * k))); draw(); g.disable(g.SCISSOR_TEST); }
+  within([x, y, w, h], draw) { const g = this.g, k = this.k; g.enable(g.SCISSOR_TEST); g.scissor(Math.round(x * k) + this.by[0], Math.round(this.canvas.height - (y + h) * k) + this.by[1], Math.max(0, Math.round(w * k)), Math.max(0, Math.round(h * k))); draw(); g.disable(g.SCISSOR_TEST); }
   flies(p, part, { at, dream, alpha, gain, beast = [0, 0, 1, 0], mid = [0, 0], lunge = [0, 0, 0], shift = [0, 0], pull = [0, 0, 1, 0, 0, 1], by = [0, 0, 0, 0], own = 1, face = 1, bones = null }) {
     if (bones) this.bones(bones, 8); const g = this.g, u = this.use('fly'); g.bindVertexArray(p.vao); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_COLOR);      
     g.uniform3fv(u.at, at); g.uniform1f(u.dream, dream); g.uniform1f(u.alpha, alpha); g.uniform1f(u.gain, gain); g.uniform3fv(u.hues, this.hues);

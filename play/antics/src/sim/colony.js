@@ -4,12 +4,13 @@
 
 
 
-import { along, babyRoom, besideCradle, besideHole, broodAt, buildHome, heapAt, linkTo, lowPlants, onFloor, openPlaces, queenAt, WALK_Z } from './home.js';
+import { along, babyRoom, besideCradle, besideHole, broodAt, buildHome, freePlace, linkTo, lowPlants, onFloor, openPlaces, queenAt, WALK_Z } from './home.js';
 import { BUSH, DIG, LEAFCUTTER, LEAVES, MOST_LEAVES, WASTE_ROOM_AT } from './species.js';
 import { clamp, emit, overFloor, rand, sendTo, stroll, TAU } from './moves.js';
 import { atFace, bite, digAway, digNext, followFace, hire, planDig } from './digging.js';
 import { inTheWay, acting, answer, arrived, busyAtHome, calmDown, dump, knock, layDown, meet, pause, runDown } from './social.js';
 import { apart, beforeHer, heldBack, inView, nurse, roomForNurse, serves } from './chores.js';
+import { fit, haste, heapIn, MOST, stack, stow } from './stores.js';
 import { aGarden, doorRooms, FIRST, gardenRooms, gardensBy, spotIn, wasteRooms } from './places.js';
 import { dismount, errand, FOOT, grown, herLeaf, inArena, leafHeight, nightCall, outOfDoors, paceOf, roomInCrew, scentMap, waterCall } from './ground.js';
 import { lookRound, overlap, SPACE } from './steer.js';
@@ -32,7 +33,7 @@ const WET_LASTS = 36 * 3600;
 export function createColony(seed = 1, species = LEAFCUTTER) {
   const c = {
     v: 2, species, rng: seed >>> 0 || 1, t: 0,
-    garden: species.start.garden, store: 0, water: DRY + 210 / WET_LASTS, waste: 0, 
+    garden: species.start.garden, store: 0, larder: [] , water: DRY + 210 / WET_LASTS, waste: 0, 
     warm: null, warmIn: WARM.first, 
     rain: null, rainIn: RAIN.first, flight: null, 
     trouble: null, troubleIn: TROUBLE.first, troubles: 0, 
@@ -197,10 +198,10 @@ function household(c, dt, away) {
   c.waste = Math.max(0, c.waste - dt * 0.0004);
   coolDown(c, dt);
 
-  const planted = Math.min(c.store, count(c, 'minim') * sp.gardenPerGardener * (c.garden < sp.young.garden ? sp.young.times : 1) * ok * dt, Math.max(0, gardenCap(c) - c.garden));
+  const planted = Math.min(c.store, count(c, 'minim') * sp.gardenPerGardener * (c.garden < sp.young.garden ? sp.young.times : 1) * haste(c) * ok * dt, Math.max(0, gardenCap(c) - c.garden));
   if (planted > 0) {
-    c.store -= planted; c.garden += planted;
-    c.waste = Math.min(60, c.waste + planted * sp.wastePerPiece);
+    c.store -= planted; c.garden += planted; stack(c);
+    c.waste = Math.min(MOST.waste, c.waste + planted * sp.wastePerPiece);
   }
   c.garden = Math.max(Math.min(c.garden, 6), c.garden - c.ants.length * sp.upkeep * dt); 
 
@@ -208,9 +209,10 @@ function household(c, dt, away) {
   if (c.layIn <= 0) {
     const wait = c.layIn = layWait(c);
     
-    if (c.ants.length + c.brood.length < antCap(c) && c.garden >= 6 + sp.larvaCost) {
+    if (c.ants.length + c.brood.length < antCap(c) && c.brood.length < MOST.brood && c.garden >= 6 + sp.larvaCost) {
       c.garden -= sp.larvaCost;
-      c.brood.push({ id: c.nextId++, age: 0, span: clamp(wait * sp.broodSpan.waits, sp.broodSpan.min, sp.broodSpan.max) });
+      const id = c.nextId++;
+      c.brood.push({ id, place: freePlace(c.brood, id), age: 0, span: clamp(wait * sp.broodSpan.waits, sp.broodSpan.min, sp.broodSpan.max) });
       emit(c, 'egg');
     }
   }
@@ -246,7 +248,7 @@ function hatch(c, i, caste, news) {
   const at = besideCradle(c.home, cradle, c.brood.filter((b) => babyRoom(b) === r0.id), c.ants.filter((o) => o.zone === 'nest' && o.room === r0.id && !(o.path && o.onPath)), roomFill(c, r0.id), news === 'born' && !c.ants.length);
   const first = !count(c, caste);
   const a = addAnt(c, caste);
-  Object.assign(a, { room: r0.id, y: r0.y, x: onFloor(r0, at.x), z: clamp(at.z, -WALK_Z, WALK_Z), wait: news !== 'born' ? 24 : c.ants.length === 1 ? 6 : 2 , h: at.x < r0.x ? 0.15 : Math.PI - 0.15 }); 
+  Object.assign(a, { room: r0.id, y: r0.y, x: onFloor(r0, at.x), z: clamp(at.z, -WALK_Z, WALK_Z), wait: news !== 'born' ? 24 : c.ants.length === 1 ? 6 : 2 , newborn: true, h: at.x < r0.x ? 0.15 : Math.PI - 0.15 }); 
   emit(c, news, { id: a.id, caste, first, x: at.x, y: r0.y, z: at.z });
 }
 
@@ -263,7 +265,7 @@ function nextCaste(c) {
 function bank(c, kind) {
   const like = LEAVES[kind].like;
   c.delivered++; tasted(c, kind);
-  c.store += like;
+  stow(c, kind, like);
   if (like) { const wait = layWait(c); if (c.layIn > wait / 2) c.layIn -= wait * c.species.hurry; }
   else if (!c.refused.includes(kind)) { c.refused.push(kind); emit(c, 'refused', { kind }); }
 }
@@ -300,7 +302,7 @@ export function catchUp(c, seconds, { more = false } = {}) {
     while (owed >= 1) {
       owed -= 1;
       const l = c.leaves.find((x) => x.left > 0 && !c.refused.includes(x.kind));
-      if (!l || c.store > 40) { owed = 0; break; }
+      if (!l || c.store >= MOST.leaf) { owed = 0; break; }
       l.left--;
       bank(c, l.kind);
       if (l.left <= 0 && !c.ants.some((a) => a.leaf === l.id)) c.leaves.splice(c.leaves.indexOf(l), 1);
@@ -407,7 +409,7 @@ function clearSpot(c, a, room) {
 }
 function decide(c, a) {
   if (a.digs) { digNext(c, a); return; }
-  a.plan = null; a.load = null; a.nap = false;
+  a.plan = null; a.load = null; a.nap = a.newborn = false;
   if (a.call && answer(c, a)) return;
   if (busyAtHome(c, a, true) || errand(c, a)) return;
   const hers = nurse(a) && roomForNurse(c); 
@@ -510,7 +512,7 @@ function crowd(c, dt) {
       
       const lies = (o) => ({ x: o.x, z: o.z, h: o.path && o.onPath ? (o.tx < 0 ? Math.PI : 0) : o.h, s: castes[o.caste].scale }), A = lies(a), B = lies(b), hit = overlap(A, B);
       if (!hit) continue;
-      const left = (o) => (o.path ? (o.onPath ? -2 : Math.abs(o.path.pts[0].x - o.x)) : o.act ? (o.act.kind === 'serve' ? -1 : 500) : o.plan?.kind === 'serve' ? 1 : 1000 + (walking(o) ? 1 + Math.abs(o.gx - o.x) : 0)), la = left(a), lb = left(b), fixed = Math.min(la, lb) === -2, wa = la === lb ? 0.5 : la > lb ? (fixed ? 1 : 0.85) : fixed ? 0 : 0.15, push = hit.deep * 0.8;
+      const left = (o) => (o.path ? (o.onPath ? -2 : Math.abs(o.path.pts[0].x - o.x)) : o.act ? (o.act.kind === 'serve' ? -1 : 500) : o.plan?.kind === 'serve' ? 1 : 1000 + (walking(o) ? 1 + Math.abs(o.gx - o.x) : 0)), la = left(a), lb = left(b), fixed = Math.min(la, lb) < 0 , wa = la === lb ? 0.5 : la > lb ? (fixed ? 1 : 0.85) : fixed ? 0 : 0.15, push = hit.deep * 0.8;
       if (hit.deep > 0.15) for (const [o, p] of [[a, b], [b, a]]) if (o.path && p.act?.kind === 'groom') { const s = c.ants.find((q) => q.id === p.act.with); if (s?.act?.with === p.id) s.act = null; p.act = null; } 
       for (const [o, O, s, w] of [[a, A, 1, wa], [b, B, -1, 1 - wa]]) {
         const C = Math.cos(O.h), S = Math.sin(O.h), x = s * hit.x, z = s * hit.z, f = C * x + S * z;
@@ -521,9 +523,10 @@ function crowd(c, dt) {
     }
   }
   for (const a of c.ants) { 
-    if (a.zone !== 'nest' || (a.path && a.onPath) || !(c.waste > 1)) continue;
-    const r = c.home.room(a.room); if (r.kind !== 'waste') continue;
-    const h = heapAt(r), s = castes[a.caste].scale * 0.6, rx = h.rx + s, rz = h.rz + s, k = Math.abs(a.x - h.x) / rx;
+    if (a.zone !== 'nest' || (a.path && a.onPath)) continue;
+    const h = heapIn(c, c.home.room(a.room));
+    if (!h) continue;
+    const s = castes[a.caste].scale * 0.6, rx = h.rx + s, rz = h.rz + s, k = Math.abs(a.x - h.x) / rx;
     if (k >= 1) continue;
     const front = h.z + rz * Math.sqrt(1 - k * k);
     if (a.state === 'stroll' && Math.abs(a.gx - h.x) < rx) a.gz = Math.max(a.gz, h.z + rz * Math.sqrt(1 - ((a.gx - h.x) / rx) ** 2));
@@ -559,10 +562,12 @@ export function load(text, species = LEAFCUTTER) {
   const { ants, speciesId, ...rest } = d;
   const c = { ...createColony(1, species), ...rest, species, ants: [], events: [], scraps: [], sown: [], scent: null, home: null };
   for (const d of c.drops) d.going = 0; 
+  fit(c);
   settleIn(c);
   if (!c.rooms.every((id) => c.home.room(id))) return null;
   for (const s of ants) if (species.castes[s.caste]) addAnt(c, s.caste, s.id, s.who ?? null);
   c.nextId = Math.max(d.nextId || 1, ...c.ants.map((a) => a.id + 1));
+  for (const b of c.brood) b.place ??= freePlace(c.brood, b.id); 
   settle(c);
   if (!d.spring) c.spring = springOf(c);
   return c;

@@ -171,11 +171,31 @@ export const whiteOf = (r) => ({ x: moundOf(r).x, y: r.y + 1.2, z: 2, size: 2.4 
 export const queenAt = (c) => { const r = c.home.rooms[0]; return { x: r.x - 5.2 * r.m, y: r.y, z: -2.5, m: r.m }; };
 
 export const heapAt = (r) => ({ x: r.x + r.m * (r.hw * 0.62 - 1), z: -1.7, rx: 1.9, rz: 1.6 });
+
+export const larderAt = (r) => ({ x: r.x + r.m * (r.hw * 0.92 - 1.75), z: -1.8, rx: 1.6, rz: 1.7 });
 export const babyRoom = (b) => b.room || '0.0a'; 
 
 export function broodAt(home, b) {
-  const ang = b.id * 2.4, d = 1.2 * (((b.id + 9) % 34) + 0.4) ** 0.3; 
-  return { x: moundOf(home.room?.(babyRoom(b)) ?? home.rooms[0]).x + Math.cos(ang) * d * 1.15, z: 1 + Math.sin(ang) * d * 0.8, h: Math.sin(b.id * 5.3) * 0.5 };
+  const p = lieOf(b.place ?? b.id);
+  return { x: moundOf(home.room?.(babyRoom(b)) ?? home.rooms[0]).x + p.x, z: 1 + p.z, h: Math.sin(b.id * 5.3) * 0.5 };
+}
+const PLACES = 34;
+function lieOf(n) {
+  const ang = n * 2.4, d = 1.2 * (((n + 9) % PLACES) + 0.4) ** 0.3; 
+  return { x: Math.cos(ang) * d * 1.15, z: Math.sin(ang) * d * 0.8 };
+}
+
+
+
+export function freePlace(brood, id, shuns = () => false) {
+  const lie = brood.filter((o) => o.id !== id).map((o) => lieOf(o.place ?? o.id));
+  let best = null;
+  for (let n = id; n < id + PLACES; n++) {
+    const p = lieOf(n), room = shuns(n) ? -1 : Math.min(1, ...lie.map((o) => Math.hypot((o.x - p.x) / 1.5, (o.z - p.z) / 0.85))); 
+    if (!best || room > best.room) best = { n, room };
+    if (room === 1) break;
+  }
+  return best.n;
 }
 
 

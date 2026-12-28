@@ -20,13 +20,17 @@
 
 
 
-import { PeerMesh, RECONNECT_GRACE_MS } from './peerMesh.js';
+
+
+import { PeerMesh, RECONNECT_GRACE_MS, brokerPatience } from './peerMesh.js';
 import { REUSE_RETRY_MS } from './stickyRoomCode.js';
 
 export const ROOM_CHECK_MS = 5000;
 
 export const BACK_MS = 2500;
 export const BACK_FOR_MS = 90000;
+
+export const DOOR_WAIT_MS = 40000;
 const BACK_DIAL_MS = 10000;
 
 export const HEIR_WAIT_MS = RECONNECT_GRACE_MS;
@@ -49,6 +53,9 @@ export function keyFor(client, code) {
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
   return `g:${(4294967296 * (2097151 & b) + (a >>> 0)).toString(36)}`;
 }
+
+
+const doorId = () => `g-${Array.from({ length: 3 }, () => Math.random().toString(36).slice(2, 8)).join('')}-0`;
 
 
 export function phoneId(storeKey, storage = globalThis.localStorage) {
@@ -85,9 +92,11 @@ export function createStarHost({
   let checkTimer = null;
   let ownTimer = null;
   let heirs = [];
+  const patience = brokerPatience();
 
   function close() {
     sticky.cancel();
+    patience.reset();
     clearInterval(checkTimer);
     clearTimeout(ownTimer);
     try { mesh?.destroy(); } catch {  }
@@ -107,8 +116,7 @@ export function createStarHost({
   function check(self) {
     const p = mesh?.peer;
     if (!p) return;
-    if (p.destroyed) reopen(self);
-    else if (p.disconnected && typeof p.reconnect === 'function') { try { p.reconnect(); } catch {  } }
+    if (p.destroyed && patience.ready()) reopen(self); 
   }
 
   function hello(from, message) {
@@ -129,6 +137,7 @@ export function createStarHost({
     mine.addEventListener('open', (e) => {
       if (mesh !== mine) return;
       mine.opened = true;
+      patience.opened();
       mine.host?.();
       own = e.detail.id;
       if (!code) sticky.keep(own); 
@@ -237,6 +246,7 @@ export function createStarGuest(code, {
   let lostAt = back ? now() : null;
   let until = back?.until ?? (back ? now() + BACK_FOR_MS : null);
   let moved = false;
+  let resting = false; 
 
   function stop(state) {
     if (over) return;
@@ -249,31 +259,42 @@ export function createStarGuest(code, {
     && now() - lostAt >= (moved ? MOVED_WAIT_MS : HEIR_WAIT_MS) + heir.rank * HEIR_WAIT_MS;
 
   function lost(mine) {
-    if (over || mesh !== mine) return;
+    if (over || mesh !== mine || resting) return;
     joined = false;
-    mesh = null;
-    try { mine.destroy(); } catch {  }
     if (!ever) { stop('failed'); return; }
     if (lostAt === null) { lostAt = now(); until = lostAt + BACK_FOR_MS; }
     heard = false;
     if (now() >= until) { stop('closed'); return; }
+    resting = true;
+    try { mine.connections?.get(code)?.close(); } catch {  }
     onState('back');
     clearTimeout(timer);
     timer = setTimeout(open, moved ? MOVED_WAIT_MS : BACK_MS);
   }
+  function dial(mine) {
+    if (mine.peer?.disconnected) { lost(mine); return; } 
+    if (ever) mine.connectTo(code, BACK_DIAL_MS); else { mine.connectTo(code); onState('joining'); }
+  }
   function open() {
+    resting = false;
     if (over) return;
     if (myTurn()) {
       over = true;
+      clearTimeout(timer);
+      try { mesh?.destroy(); } catch {  }
       onTakeOver({ state: heir.state, age: now() - heir.at, until, heir });
       return;
     }
-    const mine = new Mesh({ star: true });
+    if (mesh?.wasOpen && !mesh.peer?.destroyed) { dial(mesh); return; }
+    try { mesh?.destroy(); } catch {  }
+    const mine = new Mesh({ hostIdHint: doorId(), star: true });
     mesh = mine;
     mine.addEventListener('open', () => {
-      if (mesh !== mine) return;
-      if (ever) mine.connectTo(code, BACK_DIAL_MS); else { mine.connectTo(code); onState('joining'); }
-    }, { once: true });
+      if (mesh !== mine || mine.wasOpen) return; 
+      mine.wasOpen = true;
+      clearTimeout(timer);
+      if (myTurn()) open(); else dial(mine);
+    });
     mine.addEventListener('peer-joined', () => {
       if (mesh !== mine || joined) return;
       joined = true;
@@ -303,7 +324,18 @@ export function createStarGuest(code, {
     mine.addEventListener('host-changed', () => lost(mine));
     mine.addEventListener('peer-left', (e) => { if (e.detail?.id === code) lost(mine); });
     mine.addEventListener('join-failed', () => lost(mine));
-    mine.addEventListener('error', () => { if (!joined) lost(mine); });
+    mine.addEventListener('error', (e) => {
+      if (joined || mesh !== mine) return;
+      
+      if (!mine.wasOpen && /^network/.test(e.detail?.message ?? '')) {
+        if (mine.refused) return;
+        mine.refused = true;
+        clearTimeout(timer);
+        timer = setTimeout(() => lost(mine), ever ? Math.max(0, until - now()) : DOOR_WAIT_MS);
+        return;
+      }
+      lost(mine);
+    });
   }
   open();
 

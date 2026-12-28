@@ -135,6 +135,51 @@ export const ICE_CONFIG = Object.freeze({
   ]),
 });
 
+
+
+
+
+
+
+
+
+export const BROKER_WAIT_MS = 2000;
+export const BROKER_WAIT_MAX_MS = 60000;
+
+export const BROKER_STEADY_MS = 10000;
+export function brokerWait(tries, random = Math.random) {
+  if (tries <= 0) return 0;
+  return Math.min(BROKER_WAIT_MAX_MS, BROKER_WAIT_MS * 2 ** (tries - 1)) * (0.75 + random() * 0.5);
+}
+
+
+
+
+
+
+
+
+
+export function brokerPatience({ now = Date.now, random = Math.random } = {}) {
+  let tries = 0;
+  let since = null;
+  let at = null;
+  return {
+    opened() { since = now(); },
+    ready() {
+      if (at === null) {
+        if (since !== null && now() - since >= BROKER_STEADY_MS) tries = 0;
+        since = null;
+        at = now() + brokerWait(tries++, random);
+      }
+      if (now() < at) return false;
+      at = null;
+      return true;
+    },
+    reset() { tries = 0; since = null; at = null; },
+  };
+}
+
 export class PeerMesh extends EventTarget {
   
 
@@ -178,8 +223,12 @@ export class PeerMesh extends EventTarget {
     this._heartbeatTimer = null;
     this._pollTimer = null;
     this._joinTimer = null;
+    this._brokerTimer = null;
+    this._brokerTries = 0;
+    this._brokerSince = null;
 
     this.peer.on('open', (id) => {
+      this._brokerSince = this._now();
       this.myId = id;
       this._peers.add(id);
       this._startHostWatch();
@@ -198,9 +247,16 @@ export class PeerMesh extends EventTarget {
     
     
     this.peer.on('disconnected', () => {
-      if (!this.peer.destroyed && typeof this.peer.reconnect === 'function') {
+      if (this._destroyed || this.peer.destroyed || typeof this.peer.reconnect !== 'function') return;
+      if (this._brokerSince !== null && this._now() - this._brokerSince >= BROKER_STEADY_MS) this._brokerTries = 0;
+      this._brokerSince = null;
+      const again = () => {
+        if (this._destroyed || this.peer.destroyed || this.peer.disconnected === false) return;
         try { this.peer.reconnect(); } catch {  }
-      }
+      };
+      const wait = brokerWait(this._brokerTries++);
+      clearTimeout(this._brokerTimer);
+      if (wait) this._brokerTimer = setTimeout(again, wait); else again();
     });
     
     
@@ -540,6 +596,7 @@ export class PeerMesh extends EventTarget {
     this._heartbeatTimer = null;
     this._pollTimer = null;
     if (this._joinTimer) { clearTimeout(this._joinTimer); this._joinTimer = null; }
+    clearTimeout(this._brokerTimer);
     globalThis.removeEventListener?.('pagehide', this._onPageHide);
     setTimeout(() => { try { this.peer.destroy(); } catch {  } }, BYE_FLUSH_MS);
   }

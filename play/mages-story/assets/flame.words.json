@@ -1,0 +1,200 @@
+{
+ "yard-in": [
+  [
+   "BURNER",
+   "There is an angry Bioh in this yard. The Bioh runs at every light it sees."
+  ],
+  [
+   "BURNER",
+   "A heap of coal blocks your way. Reach out your hand to the heap."
+  ],
+  [
+   "BURNER",
+   "The lights around you will fly to the heap. Run back the way you came."
+  ]
+ ],
+ "yard-one": [
+  [
+   "HE",
+   "Why is the Bioh angry?"
+  ],
+  [
+   "BURNER",
+   "The Bioh found its trees in our book. We burned them and wrote down every tree."
+  ],
+  [
+   "BURNER",
+   "There are eleven hundred trees in the book."
+  ]
+ ],
+ "yard-two": [
+  [
+   "BURNER",
+   "Two heaps stand here. The Bioh breaks one heap each time it runs."
+  ]
+ ],
+ "yard-paid": [
+  [
+   "HE",
+   "Did you cut the trees down?"
+  ],
+  [
+   "BURNER",
+   "No. A city cut the trees down and paid us to burn them."
+  ],
+  [
+   "BURNER",
+   "We sent the coal back to the city, and the coal kept the houses warm."
+  ]
+ ],
+ "yard-turn": [
+  [
+   "BURNER",
+   "Here the Bioh runs past the heap, turns round and runs back."
+  ],
+  [
+   "BURNER",
+   "Hide in the open chimney until the Bioh has run past you twice."
+  ]
+ ],
+ "yard-out": [
+  [
+   "BURNER",
+   "The Bioh sits beside our book now. It looks for the hill where it lived."
+  ],
+  [
+   "HE",
+   "What does the book say about that hill?"
+  ],
+  [
+   "BURNER",
+   "The book says: beech trees, burned from breakfast until dark."
+  ]
+ ],
+ "yard-hit": [
+  [
+   "BURNER",
+   "The Bioh ran into you. Send your lights to the heap and run away at once."
+  ]
+ ],
+ "flue-in": [
+  [
+   "BURNER",
+   "The way out of this chimney is at the top. Hot air carries you up."
+  ],
+  [
+   "BURNER",
+   "Iron plates lie across the chimney, and each plate has one hole. Float under the hole."
+  ]
+ ],
+ "flue-smell": [
+  [
+   "HE",
+   "The smoke in here smells of leaves."
+  ],
+  [
+   "BURNER",
+   "The trees of a whole hill went up through this chimney. The smell has stayed."
+  ]
+ ],
+ "flue-side": [
+  [
+   "BURNER",
+   "The next holes are further apart. The soot in the air flies towards each hole."
+  ]
+ ],
+ "flue-furniture": [
+  [
+   "HE",
+   "What do you burn now?"
+  ],
+  [
+   "BURNER",
+   "No trees are left. We have burned our doors, our tables and our chairs."
+  ]
+ ],
+ "flue-flap": [
+  [
+   "BURNER",
+   "An iron flap shuts each of the next holes. Pull the chain to open the flap."
+  ]
+ ],
+ "flue-out": [
+  [
+   "HE",
+   "Why do you keep the fire burning?"
+  ],
+  [
+   "BURNER",
+   "The fire is all that is left of the trees. We cannot let it go out."
+  ]
+ ],
+ "flue-hit": [
+  [
+   "BURNER",
+   "You hit an iron plate and sank. Get under the open hole in time."
+  ]
+ ],
+ "leaf-in": [
+  [
+   "BIOH",
+   "A leaf has grown in the ash. Embers are falling, and one ember can burn it."
+  ],
+  [
+   "BIOH",
+   "A ring shows where an ember will land. Stand in the ring and catch the ember."
+  ]
+ ],
+ "leaf-grows": [
+  [
+   "HE",
+   "The leaf is bigger than when I came in."
+  ],
+  [
+   "BIOH",
+   "Nothing has changed in this place for a hundred years. This leaf grows while we watch."
+  ]
+ ],
+ "leaf-two": [
+  [
+   "BIOH",
+   "Two embers will fall now. Catch the ember with the smaller ring first."
+  ]
+ ],
+ "leaf-who": [
+  [
+   "HE",
+   "Did you plant this leaf?"
+  ],
+  [
+   "BIOH",
+   "No. My trees were burned here. The leaf came up out of their ash."
+  ]
+ ],
+ "leaf-wind": [
+  [
+   "BIOH",
+   "The wind is blowing now. The rings move along the ground, so walk with the ring."
+  ]
+ ],
+ "leaf-out": [
+  [
+   "BIOH",
+   "The leaf has a root now. An ember cannot kill the leaf any more."
+  ],
+  [
+   "HE",
+   "The fire is still hungry for wood."
+  ],
+  [
+   "BIOH",
+   "Then go and stop the fire. I will stay beside the leaf."
+  ]
+ ],
+ "leaf-hit": [
+  [
+   "BIOH",
+   "The ember burned the edge of the leaf. Stand in the ring before the ember lands."
+  ]
+ ]
+}

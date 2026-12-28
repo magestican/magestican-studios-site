@@ -1,0 +1,234 @@
+{
+ "road-in": [
+  [
+   "MOTHER",
+   "A child dropped a name tag on the road. Pick up the tag."
+  ],
+  [
+   "MOTHER",
+   "Follow that child's footprints until they end at a coat. Pin the tag on that coat."
+  ]
+ ],
+ "road-one": [
+  [
+   "HE",
+   "Where are the children?"
+  ],
+  [
+   "MOTHER",
+   "They ran out after supper, because we had shouted at them."
+  ],
+  [
+   "MOTHER",
+   "We locked the doors at night, but the children opened them from the inside."
+  ]
+ ],
+ "road-two": [
+  [
+   "MOTHER",
+   "Two children walked here. Keep to the footprints that begin at the tag."
+  ]
+ ],
+ "road-took": [
+  [
+   "HE",
+   "Who took the children?"
+  ],
+  [
+   "MOTHER",
+   "The Scavengers. They take in every child who walks alone at night."
+  ],
+  [
+   "MOTHER",
+   "The children get new names. Their old name tags are left on the road."
+  ]
+ ],
+ "road-three": [
+  [
+   "MOTHER",
+   "Three children walked here. Follow the footprints from the tag, even where they turn round."
+  ]
+ ],
+ "road-traded": [
+  [
+   "MOTHER",
+   "Two children sat down here and traded shoes. Both of them dropped a tag."
+  ],
+  [
+   "MOTHER",
+   "Follow each child past that place, even though the footprints change."
+  ]
+ ],
+ "road-out": [
+  [
+   "HE",
+   "Why are there so many lamps on this road?"
+  ],
+  [
+   "MOTHER",
+   "We hung up the lamps so that the children would find the way home."
+  ],
+  [
+   "MOTHER",
+   "The Scavengers teach them that light brings death. The lamps keep our children away."
+  ],
+  [
+   "HE",
+   "Then put out the lamps."
+  ],
+  [
+   "MOTHER",
+   "I put out my lamp last night. A neighbour was kind and lit the lamp again."
+  ]
+ ],
+ "road-wrong": [
+  [
+   "MOTHER",
+   "That coat belongs to another child. Go back to the footprints that begin at the tag."
+  ]
+ ],
+ "lift-in": [
+  [
+   "TAILOR",
+   "The stairs have fallen. Stand under a bundle and cut the bundle down."
+  ],
+  [
+   "TAILOR",
+   "The falling bundle pulls you up. Each coat in the bundle lifts you one floor."
+  ]
+ ],
+ "lift-count": [
+  [
+   "TAILOR",
+   "Count the lamps on the wall. The way on is that many floors above you."
+  ],
+  [
+   "TAILOR",
+   "Then cut down the bundle that has as many coats as there are lamps."
+  ]
+ ],
+ "lift-coats": [
+  [
+   "HE",
+   "Who is inside the bundles?"
+  ],
+  [
+   "TAILOR",
+   "Nobody. There are only coats in the bundles."
+  ],
+  [
+   "TAILOR",
+   "The parents hung the coats outside for their children. The spider wrapped every coat."
+  ]
+ ],
+ "lift-three": [
+  [
+   "TAILOR",
+   "The way on is three floors above you. No bundle on this floor has three coats."
+  ],
+  [
+   "TAILOR",
+   "One thread has a loop and no coats. Slide down that thread to the heavy bundles."
+  ]
+ ],
+ "lift-down": [
+  [
+   "TAILOR",
+   "The next stair has fallen as well. Slide down this thread to the last tower."
+  ]
+ ],
+ "lift-light": [
+  [
+   "TAILOR",
+   "This bundle has too few coats. Hang the loose coat on the bundle."
+  ]
+ ],
+ "lift-wrong": [
+  [
+   "TAILOR",
+   "There is no way on from this floor. Slide down the thread and count again."
+  ]
+ ],
+ "lift-out": [
+  [
+   "HE",
+   "Do the parents know that the bundles are empty?"
+  ],
+  [
+   "TAILOR",
+   "I told them. They still come every evening and count the bundles."
+  ]
+ ],
+ "lure-in": [
+  [
+   "GIRL",
+   "The spider feels every step you take on the threads. Do not walk near the spider."
+  ],
+  [
+   "GIRL",
+   "Turn round and reach out your hand. Your lights fly to the thread behind you."
+  ],
+  [
+   "GIRL",
+   "The spider follows your lights to that thread. Then you can walk past."
+  ]
+ ],
+ "lure-ahead": [
+  [
+   "GIRL",
+   "Do not send your lights back yet. First send them to the thread ahead of you."
+  ],
+  [
+   "GIRL",
+   "Walk after the spider. Then turn round and send your lights to the thread behind you."
+  ]
+ ],
+ "lure-dark": [
+  [
+   "HE",
+   "Why do you hide from my lights?"
+  ],
+  [
+   "GIRL",
+   "I live with the Scavengers now. They taught me that light brings death."
+  ]
+ ],
+ "lure-two": [
+  [
+   "GIRL",
+   "Two spiders wait here. Send your lights behind you to draw each spider away."
+  ]
+ ],
+ "lure-home": [
+  [
+   "HE",
+   "A woman on the road hears her daughter cough every night."
+  ],
+  [
+   "GIRL",
+   "I stand where the lamplight ends and listen to my mother. Her lamp frightens me."
+  ]
+ ],
+ "lure-coat": [
+  [
+   "HE",
+   "This coat has rusted like my coat. The sleeves are as long as my arms."
+  ],
+  [
+   "GIRL",
+   "A man left that coat here and went up. He had a key like yours."
+  ]
+ ],
+ "lure-hit": [
+  [
+   "GIRL",
+   "The spider felt your steps. Send the spider away before you walk."
+  ]
+ ],
+ "lure-none": [
+  [
+   "GIRL",
+   "No thread hangs in the direction you are looking. Turn round and send your lights again."
+  ]
+ ]
+}

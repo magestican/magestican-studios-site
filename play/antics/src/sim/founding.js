@@ -4,7 +4,7 @@
 
 
 
-import { along, holeAt, pathBetween, queenAt } from './home.js';
+import { along, broodAt, freePlace, holeAt, pathBetween, queenAt } from './home.js';
 import { FIRST } from './places.js';
 import { clamp, emit } from './moves.js';
 
@@ -55,6 +55,12 @@ function next(c) {
 }
 
 
+function inHerWay(c, id) {
+  const [a] = c.ants;
+  return c.ants.length < 4 && a?.newborn ? (place) => { const o = broodAt(c.home, { id, place }); return Math.abs(o.x - a.x) < 1.2 && o.z > a.z - 1.6; } : undefined;
+}
+
+
 export function found(c, dt, hatch) {
   const F = c.founding, { start } = c.species, family = start.minim + start.media;
   if (!F.put) return;
@@ -62,11 +68,11 @@ export function found(c, dt, hatch) {
   const at = F.t - walkOf(c); if (at < 0) return;
   if (!F.home) { F.home = true; emit(c, 'settled'); }
   c.garden = Math.min(start.garden, start.garden * (at / (DIGS_IN + family * EVERY + YOUNG)));
-  while (F.laid < family && at >= DIGS_IN + F.laid * EVERY) { F.laid++; c.brood.push({ id: c.nextId++, age: 0, span: YOUNG }); emit(c, 'egg'); }
+  while (F.laid < family && at >= DIGS_IN + F.laid * EVERY) { F.laid++; const id = c.nextId++; c.brood.push({ id, place: freePlace(c.brood, id, inHerWay(c, id)), age: 0, span: YOUNG }); emit(c, 'egg'); }
   for (const b of c.brood) b.age += dt / b.span;
   for (let i = c.brood.length - 1; i >= 0; i--) if (c.brood[i].age >= 1) hatch(i, next(c));
   if (c.ants.length < family) return;
   c.garden = start.garden; c.founding = null;
-  for (const [, left] of start.brood) c.brood.push({ id: c.nextId++, age: 0, span: left }); 
+  for (const [, left] of start.brood) { const id = c.nextId++; c.brood.push({ id, place: freePlace(c.brood, id), age: 0, span: left }); } 
   emit(c, 'founded');
 }

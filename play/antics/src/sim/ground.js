@@ -13,6 +13,7 @@ import { clamp, emit, rand, sendTo } from './moves.js';
 import { atHeap, digGoal } from './digging.js';
 import { acting, begin, guard, nose, onCall, ownTime, smell } from './social.js';
 import { loose, nurse, pebbleOf } from './chores.js';
+import { MOST } from './stores.js';
 import { aGarden, gardensBy, nearestMouth, openMouths, trailMouth } from './places.js';
 import { GLASS, lean, steer } from './steer.js';
 import { nightOf, walkersOf } from './hours.js';
@@ -24,7 +25,6 @@ import { onDryGround, roomAtDrop, smellsWater, toWater, wantsWater } from './wat
 export const REASONS = ['scout', 'trail', 'fetch', 'guard', 'ride', 'dig', 'look', 'clear', 'drink', 'thirst', 'walk'];
 const SMELL = 5; 
 const STEP_ON = 5; 
-const FULL = 40; 
 
 
 export const paceOf = (c, a) => c.species.castes[a.caste].speed * a.who.pace * (a.brisk > c.t ? 1.5 : keen(a) ? KEEN : 1);
@@ -82,7 +82,7 @@ export function errand(c, a) {
   const water = wantsWater(c, a);
   if (water) { if (go(water, nearestMouth(c, c.drops.find((d) => d.id === a.drop)?.x ?? c.spring.x))) return true; a.drop = 0; }
   const l = herLeaf(c, a) ?? nextLeaf(c, a);
-  if (a.caste === 'media' && c.store < FULL) {
+  if (a.caste === 'media' && c.store < MOST.leaf) {
     if (l && a.been !== l.id && !grown(c)) { 
       const out = c.home.told = (c.home.told ?? []).filter((t) => c.t - t < 20), cutters = c.ants.filter((o) => o.caste === 'media');
       if (out.length + cutters.filter((o) => o.why === 'trail' && o.zone === 'nest' && o.path && o.goal?.startsWith('mouth')).length >= Math.ceil(cutters.length / 3)) return false; 
@@ -119,7 +119,8 @@ const nursesToSpare = (c) => c.ants.reduce((n, o) => n + (small(o) && nurse(o) &
 const mayGo = (c, a) => small(a) && (!nurse(a) || nursesToSpare(c) > 0);
 const CALLS = 3; 
 
-const callable = (c, a) => a.zone === 'nest' && !a.path && (ownTime(a) || (!a.act && !a.plan && !a.load)) && !a.carry && !a.digs && !a.call && !a.sip && !(a.startle > 0);
+const callable = (c, a) => a.zone === 'nest' && !a.newborn && !a.path && (ownTime(a) || (!a.act && !a.plan && !a.load)) && !a.carry && !a.digs && !a.call && !a.sip && !(a.startle > 0);
+
 
 function idleSmall(c, also = () => true) {
   let spare = nursesToSpare(c);

@@ -244,6 +244,107 @@
     "wheel_02.m4a"
    ],
    "g": 1.6
+  },
+  "answer": {
+   "f": [
+    "answer_01.m4a",
+    "answer_02.m4a",
+    "answer_03.m4a",
+    "answer_04.m4a"
+   ],
+   "g": 1.6
+  },
+  "gate": {
+   "f": [
+    "gate_01.m4a",
+    "gate_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "gust": {
+   "f": [
+    "gust_01.m4a",
+    "gust_02.m4a",
+    "gust_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "lamp": {
+   "f": [
+    "lamp_01.m4a",
+    "lamp_02.m4a",
+    "lamp_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "pit-bell": {
+   "f": [
+    "pit-bell_01.m4a",
+    "pit-bell_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "creak": {
+   "f": [
+    "creak_01.m4a",
+    "creak_02.m4a",
+    "creak_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "fill": {
+   "f": [
+    "fill_01.m4a",
+    "fill_02.m4a",
+    "fill_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "grow": {
+   "f": [
+    "grow_01.m4a",
+    "grow_02.m4a",
+    "grow_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "pour": {
+   "f": [
+    "pour_01.m4a",
+    "pour_02.m4a",
+    "pour_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "root": {
+   "f": [
+    "root_01.m4a",
+    "root_02.m4a",
+    "root_03.m4a",
+    "root_04.m4a"
+   ],
+   "g": 1.6
+  },
+  "spill": {
+   "f": [
+    "spill_01.m4a",
+    "spill_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "stamp": {
+   "f": [
+    "stamp_01.m4a"
+   ],
+   "g": 1.6
+  },
+  "timber": {
+   "f": [
+    "timber_01.m4a",
+    "timber_02.m4a",
+    "timber_03.m4a"
+   ],
+   "g": 1.6
   }
  },
  "music": {
@@ -269,6 +370,14 @@
    "loop": [
     0.2,
     90.2
+   ]
+  },
+  "tree": {
+   "f": "song-tree.m4a",
+   "g": 0.32,
+   "loop": [
+    0.2,
+    87.472729
    ]
   }
  }

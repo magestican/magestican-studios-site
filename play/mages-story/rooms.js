@@ -20,7 +20,7 @@ export class Talk {
 }
 
 export class Room {
-  constructor(id, words, x) { Object.assign(this, { id, talk: new Talk(words), x, age: 0, idle: 0, slips: 0, done: false, held: false, lo: 60, hi: 900 }); }
+  constructor(id, words, x) { Object.assign(this, { id, talk: new Talk(words), x, age: 0, idle: 0, slips: 0, done: false, held: false, lo: 60, hi: 900, heard: [] }); }
   
   went() { this.idle = 0; }
   get help() { return 0; }
@@ -56,6 +56,7 @@ export const FLIGHTS = [
 const LANDING = 150, CLERK = 90;
 export const PUMP = { turn: 1.5, most: 4.6, warn: 1.2, see: .7 };              
 export class Stair extends Room {
+  static asks = 'breath';
   constructor(words, part = 0) { super('stair', words, 0); this.tide = new Tide(); this.seen = -1; this.enter(part); this.x = this.f.from; this.lo = 60; this.hi = 2020; }
   get f() { return FLIGHTS[this.floor]; }
   get dir() { return Math.sign(this.f.to - this.f.from); }
@@ -126,6 +127,7 @@ export const SCALES = 760, SILL = 1600, SHUT = 1800;
 export const THINGS = { collar: { x: 230, w: 1, gap: 1150 }, boot: { x: 170, w: 3, gap: 1370 }, umbrella: { x: 330, w: 2, gap: 1040 }, buttons: { x: 490, w: 4, gap: 1260 }, glove: { x: 190, w: 1, gap: 930 }, iron: { x: 340, w: 4, gap: 1480 }, flute: { x: 480, w: 2, gap: 930 }, key: { w: 5, gap: SILL } };
 const ROUNDS = [['collar'], ['boot', 'umbrella', 'buttons'], ['glove', 'iron', 'flute'], ['umbrella', 'boot'], ['key']], CALLERS = 3, KEY = 4;      
 export class Office extends Room {
+  static asks = 'weight';
   constructor(words) { super('office', words, 90); this.hi = SHUT; this.round = -1; this.at = {}; this.weighed = new Set(); this.more(); this.talk.say('office-in'); }
   get help() { return [0, 1, 2, 1, 2, 2][Math.max(0, this.round)]; }
   get clear() { return false; }
@@ -182,6 +184,7 @@ export const POST = {
   ],
 };
 export class Post extends Room {
+  static asks = 'sign';
   constructor(words, house = 0) { super('post', words, house ? POST.houses[house - 1].ends : 90); this.tide = new Tide(); this.house = house; this.caught = 0; this.last = this.x; this.shake = 0; this.wrongs = new Set(); this.talk.say('post-in'); }
   get h() { return POST.houses[this.house]; }
   get hi() { return this.h?.ends ?? POST.end - 40; } set hi(v) {}

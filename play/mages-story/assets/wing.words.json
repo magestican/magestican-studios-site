@@ -1,0 +1,270 @@
+{
+ "yard-in": [
+  [
+   "NEIGHBOUR",
+   "The wind slams every gate in this yard. Tie the first gate open."
+  ],
+  [
+   "NEIGHBOUR",
+   "You have a piece of string in your pocket. Reach out your hand to the gate."
+  ]
+ ],
+ "yard-one": [
+  [
+   "HE",
+   "The string fits the hook on this gate."
+  ],
+  [
+   "NEIGHBOUR",
+   "You cut that string for these gates yourself. You used to live here."
+  ]
+ ],
+ "yard-two": [
+  [
+   "NEIGHBOUR",
+   "The second gate needs the string as well. Go back and untie the first gate."
+  ]
+ ],
+ "yard-who": [
+  [
+   "HE",
+   "I do not remember this yard. What is my name?"
+  ],
+  [
+   "NEIGHBOUR",
+   "You sold your name. Since that day nobody here can say your name."
+  ],
+  [
+   "NEIGHBOUR",
+   "Our city was named after you, so our city has no name now."
+  ]
+ ],
+ "yard-tap": [
+  [
+   "NEIGHBOUR",
+   "My thirsty hens block the path. Carry a bucket of water from the tap to them."
+  ],
+  [
+   "NEIGHBOUR",
+   "A bucket needs both hands, so two gates must stand open at the same time."
+  ],
+  [
+   "NEIGHBOUR",
+   "Stand between the two gates and tie the gates to each other."
+  ]
+ ],
+ "yard-hens": [
+  [
+   "HE",
+   "Why did I leave this house?"
+  ],
+  [
+   "NEIGHBOUR",
+   "You climbed the tower for us. We asked you to make a wish at the top."
+  ],
+  [
+   "NEIGHBOUR",
+   "Now fetch the string. Go to your own front door and tie the door open."
+  ]
+ ],
+ "yard-out": [
+  [
+   "HE",
+   "What did you ask me to wish for?"
+  ],
+  [
+   "NEIGHBOUR",
+   "Nobody remembers. We forgot the wish on the day we forgot your name."
+  ]
+ ],
+ "yard-far": [
+  [
+   "NEIGHBOUR",
+   "The string is still tied somewhere else. Go back and untie the string first."
+  ]
+ ],
+ "yard-full": [
+  [
+   "NEIGHBOUR",
+   "You are carrying the bucket with both hands. Put the bucket back under the tap first."
+  ]
+ ],
+ "drawer-in": [
+  [
+   "NEIGHBOUR",
+   "The thin gentleman is hiding in your house. He is as flat as paper."
+  ],
+  [
+   "NEIGHBOUR",
+   "Two cupboards in the wall stand open. A corner of paper sticks out of one cupboard."
+  ],
+  [
+   "NEIGHBOUR",
+   "Shut the empty cupboard first. Then reach into the cupboard where he hides."
+  ]
+ ],
+ "drawer-one": [
+  [
+   "HE",
+   "The gentleman got away, but I tore a page out of his book."
+  ],
+  [
+   "NEIGHBOUR",
+   "What does the page say?"
+  ],
+  [
+   "HE",
+   "The page lists the lights he has bought. The list is in my handwriting."
+  ]
+ ],
+ "drawer-two": [
+  [
+   "NEIGHBOUR",
+   "This room has five cupboards. Shut the four empty cupboards before you reach for the gentleman."
+  ]
+ ],
+ "drawer-who": [
+  [
+   "HE",
+   "Hold still, thin man. What are you?"
+  ],
+  [
+   "GENTLEMAN",
+   "I am an empty skin. Somebody grew out of me and left me behind."
+  ]
+ ],
+ "drawer-three": [
+  [
+   "NEIGHBOUR",
+   "The gentleman fled into this room. He changes cupboards when you turn your back."
+  ]
+ ],
+ "drawer-last": [
+  [
+   "NEIGHBOUR",
+   "The gentleman fled into the last room. Shut the three empty cupboards here."
+  ]
+ ],
+ "drawer-back": [
+  [
+   "NEIGHBOUR",
+   "The gentleman has jumped on your back. Walk to the end of the room."
+  ],
+  [
+   "NEIGHBOUR",
+   "Turn round, press the gentleman against the wall, and reach behind you."
+  ]
+ ],
+ "drawer-out": [
+  [
+   "HE",
+   "I have caught you. Who wants all the lights you buy?"
+  ],
+  [
+   "GENTLEMAN",
+   "One man ordered all the lights. He wished that nothing would ever end."
+  ],
+  [
+   "HE",
+   "Tell me the name of that man."
+  ],
+  [
+   "GENTLEMAN",
+   "He paid me with his name. I threw the name into the pond behind this house."
+  ]
+ ],
+ "drawer-hit": [
+  [
+   "NEIGHBOUR",
+   "The gentleman slipped into another cupboard. Shut all the empty cupboards first."
+  ]
+ ],
+ "jars-in": [
+  [
+   "NEIGHBOUR",
+   "The gentleman threw many names into this pond. Each name became a dragonfly."
+  ],
+  [
+   "NEIGHBOUR",
+   "The dragonfly above your head blinks short and long. One reed sways short and long too."
+  ],
+  [
+   "NEIGHBOUR",
+   "Find the reed with the same short and long order, and reach out your hand."
+  ]
+ ],
+ "jars-one": [
+  [
+   "NEIGHBOUR",
+   "A reed whispers the name of the dragonfly that lands on it. What did you hear?"
+  ],
+  [
+   "HE",
+   "Both reeds whispered the same name. I remembered then that the name is mine."
+  ]
+ ],
+ "jars-two": [
+  [
+   "NEIGHBOUR",
+   "Three reeds stand here. Count the short blinks and the long blinks."
+  ]
+ ],
+ "jars-who": [
+  [
+   "HE",
+   "Why do so many dragonflies have my name?"
+  ],
+  [
+   "NEIGHBOUR",
+   "You have climbed the tower many times. Each time you paid the gentleman with your name."
+  ]
+ ],
+ "jars-four": [
+  [
+   "NEIGHBOUR",
+   "Four reeds stand here. Two of them begin with the same two short sways."
+  ],
+  [
+   "NEIGHBOUR",
+   "Watch each reed to the end before you reach out your hand."
+  ]
+ ],
+ "jars-wrong": [
+  [
+   "NEIGHBOUR",
+   "Dragonflies sit on these four reeds already. Three of them landed on the wrong reed."
+  ],
+  [
+   "NEIGHBOUR",
+   "Take a dragonfly whose short and long blinks do not match the reed under it."
+  ],
+  [
+   "NEIGHBOUR",
+   "Carry that dragonfly to the reed that sways in the same short and long order."
+  ]
+ ],
+ "jars-out": [
+  [
+   "HE",
+   "Dragonflies have shown me the way through the whole tower. Are they my names too?"
+  ],
+  [
+   "NEIGHBOUR",
+   "Yes. Every dragonfly that flies with you is a name you sold."
+  ],
+  [
+   "NEIGHBOUR",
+   "The mother of the dragonflies waits behind the pond."
+  ],
+  [
+   "NEIGHBOUR",
+   "Do not strike the mother. Walk where her light falls."
+  ]
+ ],
+ "jars-hit": [
+  [
+   "NEIGHBOUR",
+   "The dragonfly did not land here. Find the reed with the same short and long order."
+  ]
+ ]
+}

@@ -1,0 +1,228 @@
+{
+ "trench-in": [
+  [
+   "MECHANO",
+   "A fallen beam blocks this trench. Take one of us with you to move the beam."
+  ],
+  [
+   "MECHANO",
+   "The Bioh lifts a beam. I hold a steel door. The goblin crawls through holes."
+  ]
+ ],
+ "trench-lift": [
+  [
+   "HE",
+   "Why do the three of you not speak to each other?"
+  ],
+  [
+   "BIOH",
+   "The Mechanos burned my forest. The goblin steals boots from the dead."
+  ],
+  [
+   "BIOH",
+   "None of us can walk through this trench alone, so we walk together."
+  ]
+ ],
+ "trench-hold": [
+  [
+   "MECHANO",
+   "Behind this beam is a steel door. Someone must hold the door open."
+  ]
+ ],
+ "trench-three": [
+  [
+   "GOBLIN",
+   "A wall with a small hole blocks the trench. Someone must crawl through the hole."
+  ],
+  [
+   "GOBLIN",
+   "You need all three of us here. Bring us one after another."
+  ]
+ ],
+ "trench-out": [
+  [
+   "HE",
+   "Who fought in this trench?"
+  ],
+  [
+   "GOBLIN",
+   "Two cities fought over one hill until nobody was left alive."
+  ],
+  [
+   "MECHANO",
+   "Both cities had the same number of cannon. I know, because I sold the cannon."
+  ]
+ ],
+ "trench-wrong": [
+  [
+   "MECHANO",
+   "The wrong one came with you. The Bioh lifts, I hold, and the goblin crawls."
+  ]
+ ],
+ "trench-alone": [
+  [
+   "MECHANO",
+   "You cannot do this alone. Walk back and take one of us by the hand."
+  ]
+ ],
+ "tents-in": [
+  [
+   "OFFICER",
+   "The enemy's tent stands above my tent, on the hill. He copies everything I own."
+  ],
+  [
+   "OFFICER",
+   "One thing hangs in his tent, not in mine. Walk under that thing and point up."
+  ]
+ ],
+ "tents-one": [
+  [
+   "HE",
+   "The enemy has a drum. You have no drum."
+  ],
+  [
+   "OFFICER",
+   "Then I will buy a drum tomorrow. I buy everything the enemy buys."
+  ]
+ ],
+ "tents-two": [
+  [
+   "OFFICER",
+   "Look at both tents again. Two things are missing this time."
+  ],
+  [
+   "OFFICER",
+   "One thing is missing in my tent, and one thing is missing in his tent."
+  ]
+ ],
+ "tents-half": [
+  [
+   "OFFICER",
+   "You have found one missing thing. One more thing is missing."
+  ]
+ ],
+ "tents-bought": [
+  [
+   "HE",
+   "Who sells you all these things?"
+  ],
+  [
+   "OFFICER",
+   "A Mechano with steel arms. He told me that he sells to my enemy as well."
+  ]
+ ],
+ "tents-turned": [
+  [
+   "OFFICER",
+   "Nothing is missing here, but one thing hangs the wrong way round. Point at that thing."
+  ]
+ ],
+ "tents-dark": [
+  [
+   "OFFICER",
+   "My enemy's lamp goes out again and again. Point only while his lamp burns."
+  ]
+ ],
+ "tents-cart": [
+  [
+   "OFFICER",
+   "A merchant's cart stands here. Carry each thing to the tent where that thing is missing."
+  ]
+ ],
+ "tents-same": [
+  [
+   "OFFICER",
+   "Now both tents are the same. An order hangs in each tent. Read both orders."
+  ]
+ ],
+ "tents-out": [
+  [
+   "HE",
+   "Both orders say: attack tonight, before the enemy attacks you."
+  ],
+  [
+   "HE",
+   "One hand wrote both orders."
+  ],
+  [
+   "OFFICER",
+   "A thin gentleman wrote my order. He told me that nobody else had bought one."
+  ]
+ ],
+ "tents-wrong": [
+  [
+   "OFFICER",
+   "Both tents have that thing. Find a thing that only one tent has."
+  ]
+ ],
+ "boy-in": [
+  [
+   "GOBLIN",
+   "A boy from my clan lies out there in the dark. I must fetch him."
+  ],
+  [
+   "GOBLIN",
+   "Walk beside me and keep your lights over me. I stop where it is dark."
+  ]
+ ],
+ "boy-arm": [
+  [
+   "GOBLIN",
+   "Your arm is getting tired. When your lights sink, lift them up again."
+  ]
+ ],
+ "boy-why": [
+  [
+   "HE",
+   "Why was a boy on this battlefield?"
+  ],
+  [
+   "GOBLIN",
+   "He carried my sack. We come at night and take the boots of the dead."
+  ]
+ ],
+ "boy-found": [
+  [
+   "BOY",
+   "Did we get much?"
+  ],
+  [
+   "GOBLIN",
+   "We got everything."
+  ],
+  [
+   "BOY",
+   "You told me never to stop in the light. I stopped to look at the flags."
+  ],
+  [
+   "GOBLIN",
+   "The boy has died. A gentleman has bought the light of everyone who dies here."
+  ],
+  [
+   "GOBLIN",
+   "I will hide the boy's light in my jar. The gentleman will not get the light."
+  ]
+ ],
+ "boy-dark": [
+  [
+   "GOBLIN",
+   "Now the dark comes from both sides. Stay close to me and lift your lights often."
+  ]
+ ],
+ "boy-out": [
+  [
+   "HE",
+   "A thin gentleman has paid for every light on this field."
+  ],
+  [
+   "GOBLIN",
+   "Then he will count the lights tonight, and one light will be missing."
+  ]
+ ],
+ "boy-stop": [
+  [
+   "GOBLIN",
+   "I cannot see the ground. Bring your lights back to me."
+  ]
+ ]
+}

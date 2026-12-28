@@ -10,7 +10,7 @@ import { onSister, rowOf, sistersOnScreen } from './view/year.js';
 import { care, cheatHome, cheats, dishFor, dishNow, foundHome, homes, keep, nextHome, reasonOf, refill, reopen, starAnt, WORDS } from './keeper.js';
 import { mountSoundToggle, readMuted, writeMuted } from '../../shared/ui/muteButton.js';
 import { CALL_MS, pageSound } from './sound.js';
-import { aside, closeShot, freeTop, joinedView, joinShot, leafView, moduleAt, moduleView, moundOf, moveView, pickNearest, project, restShot, sightView, steady, tankBox, tidyView, turnView, viewOf, wholeView } from './view/layout.js';
+import { aside, closeShot, freeTop, isStrip, joinedView, joinShot, leafView, moduleAt, moduleView, moundOf, moveView, pickNearest, project, restShot, sightView, steady, tankBox, tidyView, turnView, viewOf, wholeView } from './view/layout.js';
 import { BIT, paintLeaf, UI } from './view/standins.js';
 import { Tank } from './view/tank.js';
 import { loadModels } from './view/models.js';
@@ -18,7 +18,7 @@ import { loadPictures, signUrls, urlOf } from './view/pictures.js';
 import { astray, drums, homeward, leftAlone, lost, offered, oneCare, REACH, roomAt, rubs, signs as signsFor, tapMeans, turnedAway } from './kid.js';
 import { cloth, createBlind, hourWith, pull, tick } from './blind.js';
 import { again, BETWEEN, cheer, createTeacher, HANDS_OFF, introOf, LINES, look, more, morningOf, nearOf, taughtList, tell, tellAgain } from './teacher.js';
-import { spotOf, Twig } from './view/drTwig.js';
+import { pointing, spotOf, touches, Twig } from './view/drTwig.js';
 import { atWork, help } from './sim/help.js';
 import { buzzing, createPlay, foundList, IDS, leads, queenSpot, shoo, spoken, tapped, think, want, rights } from './play.js';
 import { Flies } from './view/flies.js';
@@ -49,7 +49,7 @@ const DEEP = new Set(['ride', 'watch', 'join', 'pause', 'album']);
 const g = {
   mode: opened.given === 0 ? 'title' : 'home', 
   given: opened.given, dish: dishNow(colony, opened.given), blind: createBlind(), blinded: false, care: {}, ride: 0,
-  view: { ...FRONT }, far: true, near: null, off: false, flew: -1e9, 
+  view: { ...FRONT }, far: true, rest: null, tank: [0, 0], near: null, off: false, flew: -1e9, 
   spin: 0, slide: 0, drag: null, fingers: new Map(), shot: 0, quiet: 0, turned: 0, from: 0, line: null, touched: 0, opened: 0, show: null, showEnds: 0, lead: null, calm: 0, flying: new Set(),
   warmed: -1e9, helped: false, helpedOn: 0, beat: 0, wanted: 0, missed: 9, rubHeard: 0, tidied: 0, tidying: null, asked: false, 
   homes: q.any ? 1 : homes(store), moved: false, leaving: false, shimmer: 0, 
@@ -152,7 +152,7 @@ function put(kind, at) {
 
 function follow(it) {
   const s = tank.onScreen(it.x, 2, it.y);
-  if (!g.far && (s.z < 0 || s.x < inset.left + 12 || s.x > innerWidth - inset.right - 12 || s.y < 0 || s.y > innerHeight - inset.bottom)) g.view = leafView(colony.home, lens(), g.view, it.x);
+  if ((!g.far || g.rest) && (s.z < 0 || s.x < inset.left + 12 || s.x > innerWidth - inset.right - 12 || s.y < 0 || s.y > innerHeight - inset.bottom)) { if (g.rest) g.rest = tankOf({ x: it.x, y: 0 }); else g.view = leafView(colony.home, lens(), g.view, it.x); }
 }
 
 function send(slot, at) {
@@ -167,7 +167,7 @@ function send(slot, at) {
   fly.animate([{ transform: px(from.x, from.y) }, { transform: px((from.x + to.x) / 2, Math.min(from.y, to.y) + Math.abs(from.y - to.y) * 0.25) }, { transform: px(to.x, to.y) }], { duration: 480, easing: 'ease-in-out', fill: 'forwards' }).onfinish = land;
 }
 
-function openPlace() { return { x: Math.max(colony.home.x0, Math.min(colony.home.x1, middle() + (waitsForQueen(colony) ? 8 : FAR) * Math.cos(g.view.yaw))), y: 0.4 }; }
+function openPlace() { return { x: Math.max(colony.home.x0, Math.min(colony.home.x1, middle() + (waitsForQueen(colony) || g.rest ? 8 : FAR) * Math.cos(g.view.yaw))), y: 0.4 }; }
 
 const ghost = $('ghost');
 
@@ -416,7 +416,7 @@ canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = finger(e
 function zoomBy(k, px, py) { 
   const at = px === undefined ? null : tank.under(px, py), was = g.view.zoom, o = tank.orbit;
   g.view = tidyView(colony.home, lens(), { ...g.view, zoom: was * k });
-  g.near = null; g.far = k < 1 && g.view.zoom <= wholeView(colony.home, lens(), g.view).zoom * 1.02; 
+  g.near = g.rest = null; g.far = k < 1 && g.view.zoom <= wholeView(colony.home, lens(), g.view).zoom * 1.02; 
   const got = 1 - was / g.view.zoom;
   if (at && got) g.view = tidyView(colony.home, lens(), { ...g.view, x: g.view.x + (at.x - middle()) * got, y: g.view.y + (at.y - o.y) * got });
 }
@@ -445,7 +445,7 @@ function touchTank(x, y) {
   const off = g.mode === 'ride' && !drumming && !ant;
   if (off) stepOff(); 
   const room = home || off ? roomAt(colony.home, colony.rooms, at) : null;
-  const there = home && at && moduleAt(colony.modules, at), here = g.far ? null : g.near ?? moduleAt(colony.modules, { x: o.x, y: o.y, zone: 'nest' });
+  const there = home && at && moduleAt(colony.modules, at), here = g.far ? g.rest : g.near ?? moduleAt(colony.modules, { x: o.x, y: o.y, zone: 'nest' });
   const to = there && String(there) !== String(here) ? nearer(there) : null;
   const hole = home && colony.rain && holeUnder(x, y);
   const means = tapMeans({ hole: !!hole, given: g.given, care: home || off ? g.care : {}, room, ground: at?.zone === 'arena', ant, elsewhere: !!to, drumming, inRoom: g.view.zoom > 2 && Math.abs(o.x - room?.x) < 3 });
@@ -456,7 +456,7 @@ function touchTank(x, y) {
   if (means === 'mist' || means === 'brush') { $(means).click(); return; }
   if (drumming) g.flew = now; 
   if (means === 'ride') { rideWith(ant.id); g.flew = now; return; }
-  if (means === 'tank') went(to, there);
+  if (means === 'tank') { g.tank = there; went(to, there); }
   if (means === 'room') fly(room.x, room.y + room.h * 0.4, 3);
   if (off) { sound.press('back'); return; }
   if (at) { sound.play('knock'); tap(colony, at.zone, at.x, at.y); tank.jolt(at.x, at.y); tank.ring(at.x, at.y, 0, 3); }
@@ -570,8 +570,11 @@ function stepOff() {
 }
 $('next').onclick = () => { const a = starAnt(colony, g.ride); if (a) { sound.press('ride'); g.ride = a.id; } };
 
-const whole = () => { g.spin = 0; g.far = true; g.near = null; g.view = wholeView(colony.home, lens(), ahead()); };
-$('home').onclick = () => { sound.press('back'); if (g.mode === 'ride') { stepOff(); return; } if (onShow()) g.calm = performance.now() + 20e3; whole(); if (DEEP.has(g.mode)) leave(); };
+const whole = () => { g.spin = 0; g.far = true; g.rest = null; g.near = null; g.view = wholeView(colony.home, lens(), ahead()); };
+
+const rests = () => { whole(); if (isStrip(colony.home, lens())) { g.rest = colony.modules.find((m) => String(m) === String(g.tank)) ?? [0, 0]; g.view = resting(ahead()); } };
+const resting = (v) => (g.rest ? moduleView(colony.home, lens(), v, ...g.rest) : wholeView(colony.home, lens(), v));
+$('home').onclick = () => { sound.press('back'); if (g.mode === 'ride') { stepOff(); return; } if (onShow() || g.rest) g.calm = performance.now() + 20e3; whole(); if (DEEP.has(g.mode)) leave(); };
 $('module').onclick = () => { sound.press('tap'); setMode('join'); };
 $('menu').onclick = () => { sound.press('tap'); setMode('pause'); };
 $('go').onclick = () => { sound.press('back'); leave(); };
@@ -743,6 +746,7 @@ function react(e) {
   if (e.type === 'away') g.line = cheer(teacher, clock(), 'bye', scene());
   if (e.type === 'flown' && e.chosen) move(() => foundHome(store, colony, mine(), Date.now(), (Date.now() % 1e6) + 1)); 
   if (e.type === 'plucked') tank.crumbs(e.x, e.y, 5, MOULD);
+  if (e.type === 'rolls') tank.roll(e.x, e.y);
   if (e.type === 'freed') tank.crumbs(e.x, e.y, 3 + e.n * 2, [BIT.earth, BIT.dust]);
   if (e.type === 'mended' && e.helped) sound.play('delivered');
   if (e.type === 'room') { const r = colony.home.room(e.id); tank.ring(r.x, r.y + r.h / 2, 0, 4); }
@@ -773,9 +777,9 @@ function sees(found) {
 function scene() {
   const quiet = (performance.now() - g.touched) / 1000, led = onShow(), idle = isIdle(), near = !g.far && !led; 
   const home = g.mode === 'home', away = home && astray({ given: g.given, mode: g.mode, far: g.far, yaw: g.view.yaw });
-  return { colony, mode: g.mode, ride: g.ride, given: g.given, care: g.care, speech: sound.speech(), touch: g.touched, near, turned: g.turned > 0.5, lost: lost(away && !led, quiet), quiet, whole: home && !away, afar: home && (g.far || led || idle),
+  return { colony, led, mode: g.mode, ride: g.ride, given: g.given, care: g.care, speech: sound.speech(), touch: g.touched, near, turned: g.turned > 0.5, lost: lost(away && !led, quiet), quiet, whole: home && !away, afar: home && (g.far || led || idle),
     troubled: troubled(colony), trouble: () => ({ find: troubleFind, go: troubleView() }),
-    own: ((near || (turnedAway(g.view.yaw) && !led)) && !idle) || performance.now() < g.calm || atHole(), down: g.fingers.size > 0 || !!g.drag, sees,
+    own: ((near || (turnedAway(g.view.yaw) && !led)) && !idle) || performance.now() < g.calm || atHole(), hole: atHole(), down: g.fingers.size > 0 || !!g.drag, sees,
     ask: play.ask && { ...play.ask, find: () => leads(play, colony) }, red: tank.redOn, blind: !!shown.blind && !g.blind.down && !g.blind.k, blinded: g.blinded, flies: buzzing(play).length, helped: g.helped, homes: g.homes, moved: g.moved, helpable: atWork(colony.ants.find((o) => o.id === g.ride) ?? {}) };
 }
 
@@ -807,7 +811,7 @@ function lead(line, t, fresh) {
   } else if (onShow()) {
     if (atHole()) g.showEnds = 0; 
     g.showEnds ||= t + (g.lead?.follow ? LINGER : BETWEEN + 1); 
-    if (t > g.showEnds && !g.fingers.size && performance.now() - g.touched > HANDS_OFF * 1000) { whole(); g.show = null; }
+    if (t > g.showEnds && !g.fingers.size && performance.now() - g.touched > HANDS_OFF * 1000) { rests(); g.show = null; }
   }
   const p = onShow() && g.lead?.follow && !g.fingers.size && spot(g.lead.follow());
   if (p) { g.view = g.show = showing(p, g.lead); if (g.lead.clear) g.show.clear = { x: p.x, wide: 9 };  g.near = tankOf(p); } 
@@ -827,7 +831,11 @@ function talk(t, dt) {
   if (opened.news && !teacher.morning.length) { news(opened.news); opened.news = null; } 
   let to = null;
   if (at) to = tank.onScreen(at.x, at.y, at.z);
-  else if (found?.control && controlOf(found.control)) { const b = boxOf(controlOf(found.control)); if (b.width) to = { x: b.x + b.width / 2, y: b.y + b.height / 2, z: 1 }; }
+  else if (found?.control && controlOf(found.control)) {
+    const b = boxOf(controlOf(found.control)), way = $('home').hidden || found.control === 'home' ? null : boxOf($('home'));
+    if (b.width) to = { x: b.x + b.width / 2, y: b.y + b.height / 2, z: 1 };
+    if (to && way?.width && touches(pointing(boxOf($('twig')), to).tip, way)) to = null; 
+  }
   lead(line, t, shown.said !== (line?.said ?? 0));
   if (shown.said !== (line?.said ?? 0)) { shown.said = line?.said ?? 0; sound.say(line?.id ?? null); }
   twig.show(line, to?.z > 0 ? to : null, dt, sound.speech());
@@ -859,6 +867,7 @@ $('say').onclick = () => {
   if (found?.ant) rideWith(found.ant); else if (g.line?.go) goSee(g.line.go); else if (at) fly(at.x, at.y, 3);
 };
 
+const STRIP = 8000; 
 function controls() { 
   g.care = oneCare(care(colony, g.care), g.care, g.given, taken(colony));
   const tools = offered(g.care, { sight: !!g.line?.go, shown: onShow(), asked: shown.asked, tidying: tidying() });
@@ -873,9 +882,10 @@ function controls() {
   set('brush', tools.brush, (v) => { $('brush').hidden = !v; });
   set('warm', tools.warm, (v) => { $('warm').hidden = !v; });
   set('module', tools.module, (v) => { $('module').hidden = !v; });
-  if (g.far && !g.fingers.size) g.view = wholeView(colony.home, lens(), g.view); 
-  if (g.mode === 'home' && !g.fingers.size && homeward({ ...alone(), yaw: g.view.yaw })) whole();
-  if (!g.fingers.size && !g.drag) set('astray', astray({ given: g.given, mode: g.mode, far: g.far, yaw: g.view.yaw }), (v) => { $('home').hidden = !v; document.body.classList.toggle('astray', v); }); 
+  if (g.far && !g.fingers.size) g.view = resting(g.view); 
+  if (g.mode === 'home' && !g.fingers.size && homeward({ ...alone(), yaw: g.view.yaw })) rests();
+  if (g.mode === 'home' && g.far && !g.rest && !g.fingers.size && !g.drag && !g.line  && !teacher.intro && performance.now() > Math.max(g.calm, g.touched + STRIP) && isStrip(colony.home, lens())) rests();
+  if (!g.fingers.size && !g.drag) set('astray', astray({ given: g.given, mode: g.mode, far: g.far && !g.rest, yaw: g.view.yaw }), (v) => { $('home').hidden = !v; document.body.classList.toggle('astray', v); }); 
   const a = g.ride && colony.ants.find((o) => o.id === g.ride);
   
   const now = performance.now();

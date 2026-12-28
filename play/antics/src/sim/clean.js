@@ -4,6 +4,7 @@
 import { MODULE } from './home.js';
 import { emit } from './moves.js';
 import { begin, free } from './social.js';
+import { gathered } from './warm.js';
 import { breathe } from './year.js';
 
 export const FOG = { first: 510, every: 1800, visit: 90, alone: 100, stroke: 4, tap: 7.5, enough: 0.5 };
@@ -15,7 +16,7 @@ const COLS = 18, ROWS = 14;
 
 const cell = (f, i) => ({ x: f.x0 + ((i % COLS) + 0.5) * (MODULE.w / COLS), y: f.y0 - (Math.floor(i / COLS) + 0.5) * (MODULE.h / ROWS) });
 export function beginFog(c) {
-  if (c.fog || c.trouble || c.rain || c.flight) return null; 
+  if (c.fog || c.trouble || c.rain || c.flight || (c.warm && c.brood.length && !gathered(c))) return null; 
   const homes = c.modules.filter(([col, row]) => c.rooms.some((id) => id.startsWith(`${col}.${row}`))), [col, row] = homes[c.fogs % homes.length]; 
   c.fogs++; c.fogIn = FOG.every;
   c.fog = { n: c.fogs, x0: (col - 0.5) * MODULE.w, y0: -row * MODULE.h, age: 0, wiped: Array(COLS * ROWS).fill(false), strokes: [], helped: false };

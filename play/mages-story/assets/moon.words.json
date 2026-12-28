@@ -1,0 +1,246 @@
+{
+ "shift-in": [
+  [
+   "NEIGHBOUR",
+   "Nobody in this street can sleep while a furnace door is open."
+  ],
+  [
+   "NEIGHBOUR",
+   "Shut all three furnace doors. A tired man walks here and opens the doors again."
+  ]
+ ],
+ "shift-one": [
+  [
+   "HE",
+   "Why does the man open the furnaces at night?"
+  ],
+  [
+   "NEIGHBOUR",
+   "The city sold its evenings to the furnaces. The men had to work after supper."
+  ]
+ ],
+ "shift-five": [
+  [
+   "NEIGHBOUR",
+   "This street has five furnace doors. All five doors must be shut at the same moment."
+  ]
+ ],
+ "shift-sold": [
+  [
+   "HE",
+   "Did the city sell its nights as well?"
+  ],
+  [
+   "NEIGHBOUR",
+   "The city sold every hour until breakfast. Then nobody had time to sleep."
+  ]
+ ],
+ "shift-men": [
+  [
+   "NEIGHBOUR",
+   "Two men work here. Walk behind the men and shut each door they open."
+  ]
+ ],
+ "shift-bread": [
+  [
+   "NEIGHBOUR",
+   "The baker needs one fire for the morning bread. Leave the door under the loaf open."
+  ],
+  [
+   "NEIGHBOUR",
+   "That door is shut now. The tired man will open the door when he walks past."
+  ]
+ ],
+ "shift-hot": [
+  [
+   "NEIGHBOUR",
+   "The baker's door is too hot for your hand. Leave that door to the tired man."
+  ]
+ ],
+ "shift-out": [
+  [
+   "HE",
+   "Where do the people of this city sleep now?"
+  ],
+  [
+   "NEIGHBOUR",
+   "On the black water behind this street, from midnight until four."
+  ],
+  [
+   "NEIGHBOUR",
+   "That water is one night of sleep. The city bought the night for all of us."
+  ]
+ ],
+ "beds-in": [
+  [
+   "SLEEPER",
+   "Do not stand on one bed for long. The black water will put you to sleep."
+  ],
+  [
+   "SLEEPER",
+   "Ring the bell on this bed. The next bed drifts close, and you can step across."
+  ]
+ ],
+ "beds-two": [
+  [
+   "SLEEPER",
+   "The next bed is far away. Ring the bell twice, then step across."
+  ]
+ ],
+ "beds-who": [
+  [
+   "HE",
+   "Whose sleep is in this water?"
+  ],
+  [
+   "SLEEPER",
+   "One man sold us a night of his sleep. Nine thousand people lie in that night."
+  ]
+ ],
+ "beds-pass": [
+  [
+   "SLEEPER",
+   "The next beds drift past and do not stop. Step across while the edge glows."
+  ]
+ ],
+ "beds-out": [
+  [
+   "HE",
+   "What do you dream about?"
+  ],
+  [
+   "SLEEPER",
+   "Stairs. Everyone who sleeps on this water dreams about climbing stairs."
+  ],
+  [
+   "HE",
+   "I have climbed those stairs. This water is my own sleep."
+  ]
+ ],
+ "beds-hit": [
+  [
+   "SLEEPER",
+   "You fell asleep on the bed. Ring the bell sooner and step across."
+  ]
+ ],
+ "story-in": [
+  [
+   "SLEEPER",
+   "A noise has woken nine thousand of us. Tell us a story, and we will sleep."
+  ],
+  [
+   "SLEEPER",
+   "Things from your story drift past this raft. Take the thing I ask for."
+  ]
+ ],
+ "ask-key": [
+  [
+   "SLEEPER",
+   "What did the city in your story own and forget?"
+  ]
+ ],
+ "told-key": [
+  [
+   "HE",
+   "The city owned a key. Nobody remembered which door the key opened."
+  ]
+ ],
+ "ask-tree": [
+  [
+   "SLEEPER",
+   "What did the city mark with the key and then cut down?"
+  ]
+ ],
+ "told-tree": [
+  [
+   "HE",
+   "The city marked trees with the key. Eleven hundred trees were cut down and burned."
+  ]
+ ],
+ "ask-leaf": [
+  [
+   "SLEEPER",
+   "What grew where the trees had stood?"
+  ]
+ ],
+ "told-leaf": [
+  [
+   "HE",
+   "One leaf grew there, and a Bioh sat down beside the leaf."
+  ],
+  [
+   "SLEEPER",
+   "Four things drift past now. Two of these things were never in your story."
+  ]
+ ],
+ "ask-arm": [
+  [
+   "SLEEPER",
+   "What did the man in the workshop sell to pay his debt?"
+  ]
+ ],
+ "told-arm": [
+  [
+   "HE",
+   "The man sold his arm. The workshop still has the arm."
+  ]
+ ],
+ "ask-coat": [
+  [
+   "SLEEPER",
+   "What did the parents hang outside for the child who ran away?"
+  ]
+ ],
+ "told-coat": [
+  [
+   "HE",
+   "The parents hung out a coat. The child did not come back for the coat."
+  ],
+  [
+   "SLEEPER",
+   "Things drift past from both sides now. Look to the left and to the right."
+  ]
+ ],
+ "ask-wolf": [
+  [
+   "SLEEPER",
+   "Which animal let the child walk past at night?"
+  ]
+ ],
+ "told-wolf": [
+  [
+   "HE",
+   "The wolf let the child walk past. She walked for nine nights."
+  ]
+ ],
+ "ask-gate": [
+  [
+   "SLEEPER",
+   "What did the child find at the end of her walk?"
+  ]
+ ],
+ "told-gate": [
+  [
+   "HE",
+   "The child found a gate, and she knocked."
+  ],
+  [
+   "SLEEPER",
+   "How does the story end?"
+  ],
+  [
+   "HE",
+   "I do not know the end. Nobody has ever told me the end."
+  ],
+  [
+   "SLEEPER",
+   "Then you owe us an end. Come back and tell us when you know the end."
+  ]
+ ],
+ "story-wrong": [
+  [
+   "SLEEPER",
+   "That thing does not come next in your story. Let that thing drift past."
+  ]
+ ]
+}

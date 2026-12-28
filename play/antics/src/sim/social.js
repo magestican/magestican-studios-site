@@ -6,13 +6,14 @@
 
 
 
-import { babyRoom, besideGrub, broodAt, heapAt, inView, moundOf, onFloor, pathBetween, queenAt, WALK_Z } from './home.js';
+import { babyRoom, besideGrub, broodAt, heapAt, inView, larderAt, moundOf, onFloor, pathBetween, queenAt, WALK_Z } from './home.js';
 import { LEAVES } from './species.js';
 import { clamp, emit, rand, sendTo, stroll, turn } from './moves.js';
 import { FIRST, gardenRooms } from './places.js';
 import { handsOn } from './warm.js';
+import { heapIn, LARDER } from './stores.js';
 import { freed, mouldOff, tuftOf } from './trouble.js';
-import { steer, touching } from './steer.js';
+import { overlap, steer, touching } from './steer.js';
 import { crewSize, grown, roomInCrew } from './ground.js';
 import { answerFeast, apart, atFace, clearAway, clearView, dine, feast, layOn, litter, pick, served, serves, takeUp } from './chores.js';
 export { FIRST } from './places.js';
@@ -111,6 +112,10 @@ export function acting(c, a, dt) {
     a.z += clamp(mid + (Math.sign(deep(a) - deep(b)) || 1) * 0.3 - a.z, -3 * dt, 3 * dt);
   } else if (act.kind === 'groom' && act.role === 'has') { a.h = turn(a.h, Math.atan2(b.z - a.z, b.x - a.x), 0.2); 
   } else {
+    if (act.kind === 'groom' && act.role === 'does' && a.zone === 'nest') { 
+      const lies = (o) => ({ x: o.x, z: o.z, h: o.h, s: size(c, o) }); act.in = overlap(lies(a), lies(b))?.deep > 0.2 ? (act.in ?? 0) + dt : 0;
+      if (act.in > 0.4) { a.act = b.act = null; return false; }
+    }
     if (act.kind === 'serve') { const f = atFace(c, size(c, a)), k = clamp(Math.hypot(f.x - a.x, f.z - a.z), 0, 1.2 * dt); if (k > 0.001) { const d = Math.hypot(f.x - a.x, f.z - a.z); a.x += ((f.x - a.x) / d) * k; a.z += ((f.z - a.z) / d) * k; } } 
     const to = b ? { x: b.x, z: deep(b) } : act.at;
     const d = to ? Math.hypot(to.x - a.x, to.z - deep(a)) : 0;
@@ -185,7 +190,7 @@ export function beside(c, a, plan, s, gap) {
   }
   return go(c, a, plan, best.x, best.z, 0);
 }
-const HUNGRY = 25; 
+const HUNGRY = 12; 
 const grubsOf = (c, room) => { const { egg, larva } = c.species.stages; return c.brood.filter((b) => !b.by && babyRoom(b) === room && b.age >= egg && b.age < egg + larva); };
 
 function aGrub(c, a, grubs) {
@@ -211,10 +216,11 @@ export function busyAtHome(c, a, first = false) {
   if (rand(c) < 0.25 && washSister(c, a)) return true; 
   if (garden && !small && a.who.likes === 'clean' && rand(c) < 0.6 && toWaste(c, a)) return true;
   if (garden && small) {
-    if ((a.room === FIRST || a.room === c.warm?.room) && c.t - (c.home.fed ??= c.t) > HUNGRY) { const g = grubsOf(c, a.room); if (g.length) { c.home.fed = c.t; return pick(c, a, 'brood', { brood: aGrub(c, a, g) }); } } 
     const taken = (s) => c.ants.reduce((n, q) => n + (q.plan?.scrap === s.id || q.act?.scrap === s.id), 0);
     const s = c.scraps.find((o) => o.room === a.room && LEAVES[o.kind].like && taken(o) < Math.min(3, o.left));
-    if (s && rand(c) < 0.7) return beside(c, a, { kind: 'clip', scrap: s.id }, s, nose(c, a) + 0.3);
+    if ((a.room === FIRST || a.room === c.warm?.room) && c.t - (c.home.fed ??= c.t) > HUNGRY && (!s || taken(s)) ) { const g = grubsOf(c, a.room); if (g.length) { c.home.fed = c.t; return pick(c, a, 'brood', { brood: aGrub(c, a, g) }); } } 
+    if (s && rand(c) < (taken(s) ? 0.7 : 1)) return beside(c, a, { kind: 'clip', scrap: s.id }, s, nose(c, a) + 0.3);
+    if (!s && a.room === LARDER && c.store > 1 && rand(c) < 0.6) return toLarder(c, a, 'take');
     const grubs = grubsOf(c, a.room);
     if (a.room === FIRST || grubs.length) {
       if (grubs.length && rand(c) < (a.who.likes === 'brood' ? 0.6 : 0.25)) { c.home.fed = c.t; return pick(c, a, 'brood', { brood: aGrub(c, a, grubs) }); }
@@ -222,6 +228,11 @@ export function busyAtHome(c, a, first = false) {
     }
   }
   return takeUp(c, a);
+}
+
+function toLarder(c, a, kind) {
+  const h = larderAt(c.home.room(a.room)), p = apart(c, a, () => ({ x: h.x + (rand(c) * 2 - 1) * h.rx * 0.8, z: h.z + h.rz + size(c, a) * 0.75 }));
+  return go(c, a, { kind }, p.x, p.z, 0);
 }
 
 
@@ -234,11 +245,12 @@ export function level(room, x, far = 0) {
 }
 
 export function bath(c, a, b, { x: bx, z } = b) {
-  const r = c.home.room(b.room), sa = size(c, a), sb = size(c, b), gap = touching(sa, sb, 1), q = queenAt(c);
+  const r = c.home.room(b.room), sa = size(c, a), sb = size(c, b), gap = touching(sa, sb, 1), q = queenAt(c), h = heapIn(c, r);
   for (const s of a.x < bx ? [-1, 1] : [1, -1]) {
     const x = bx + s * gap;
     if (onFloor(r, x) !== x || onFloor(r, bx) !== bx || !level(r, x, sa * 0.6) || !level(r, bx, sb * 0.6)) continue;
     const lo = Math.min(x - sa * 0.6, bx - sb * 0.6) - AIR, hi = Math.max(x + sa * 0.6, bx + sb * 0.6) + AIR;
+    if (h && h.x + h.rx > lo + AIR && h.x - h.rx < hi - AIR && z < h.z + h.rz + 0.6 * Math.max(sa, sb)) continue; 
     if (r.id === FIRST && q.x + 1.6 > lo && q.x - 1.6 < hi) continue;
     if (!c.ants.some((o) => o !== a && o !== b && o.zone === 'nest' && o.room === b.room && !(o.path && o.onPath) && o.x > lo && o.x < hi)) return { x, z };
   }
@@ -301,12 +313,16 @@ function toWaste(c, a) {
   return true;
 }
 
+
+const retry = (plan, gap) => ({ ...plan, gap, again: (plan.again ?? 0) + (gap < (plan.gap ?? Infinity) - 0.02 ? 0 : 1) });
+
 export function arrived(c, a) {
   const { plan } = a;
   a.plan = null; a.wait = Math.min(a.wait, 0.4);
   if (['brood', 'clip', 'sip', 'queen', 'lift', 'lay', 'mould'].includes(plan.kind) && Math.hypot(a.gx - a.x, a.gz - a.z) > 0.9) { 
     a.jam = 0;
-    if ((plan.again ?? 0) < 4) go(c, a, { ...plan, again: (plan.again ?? 0) + 1 }, a.gx, a.gz, 0); else if (plan.kind === 'brood') toAnother(c, a, plan); else if (plan.kind === 'lay') handsOn(c, a, plan);  else a.load = null;
+    const next = retry(plan, plan.kind === 'clip' ? Math.hypot(a.gx - a.x, a.gz - a.z) : Infinity );
+    if (next.again < 5) go(c, a, next, a.gx, a.gz, 0); else if (plan.kind === 'brood') toAnother(c, a, plan); else if (plan.kind === 'lay') handsOn(c, a, plan);  else a.load = null;
     return;
   }
   if (plan.kind === 'lift' || plan.kind === 'lay') { handsOn(c, a, plan); return; }
@@ -329,10 +345,11 @@ export function arrived(c, a) {
   } else if (plan.kind === 'clip') {
     const s = c.scraps.find((o) => o.id === plan.scrap);
     if (!s) return;
-    const again = (plan.again ?? 0) + 1;
-    if (Math.hypot(s.x - a.x, s.z - a.z) > nose(c, a) + 0.65) { 
-      if (again > 6) return;
-      beside(c, a, { ...plan, again }, s, nose(c, a) + 0.3); return;
+    const gap = Math.hypot(s.x - a.x, s.z - a.z);
+    if (gap > nose(c, a) + 0.65) { 
+      const next = retry(plan, gap);
+      if (next.again > 6) return;
+      beside(c, a, next, s, nose(c, a) + 0.3); return;
     }
     begin(c, a, s.licked ? 'clip' : 'rinse', { scrap: s.id, at: { x: s.x, z: s.z } }); 
   } else if (plan.kind === 'sip') {
@@ -345,9 +362,12 @@ export function arrived(c, a) {
     const f = atFace(c, size(c, a));
     const off = Math.hypot(f.x - a.x, f.z - a.z);
     a.jam = 0;
-    if (off > 0.5 && (plan.again ?? 0) < 4) { go(c, a, { ...plan, again: (plan.again ?? 0) + 1 }, f.x, f.z, 0); return; } 
+    const next = retry(plan, off);
+    if (off > 0.5 && next.again < 5) { go(c, a, next, f.x, f.z, 0); return; } 
     if (off > 0.9) { a.load = null; return; } 
     begin(c, a, 'serve', { at: queenAt(c) });
+  } else if (plan.kind === 'take' || plan.kind === 'stow') {
+    begin(c, a, plan.kind === 'take' ? 'clip' : 'dump', { heap: true, at: { x: a.x, z: larderAt(c.home.room(a.room)).z + larderAt(c.home.room(a.room)).rz } }); 
   } else if (plan.kind === 'sort') {
     a.load = 'waste';
     const h = heapAt(c.home.room(a.room)); begin(c, a, 'sort', { at: { x: h.x, z: h.z } });
@@ -378,10 +398,10 @@ function finish(c, a, act) {
     a.load = 'tuft';
     go(c, a, a.plan, at.x, at.z, 0);
   } else if (act.kind === 'clip') {
-    const s = c.scraps.find((o) => o.id === act.scrap);
-    if (!s) return;
-    if (--s.left <= 0) c.scraps.splice(c.scraps.indexOf(s), 1);
-    a.load = 'bit'; a.bit = s.kind;
+    const s = act.heap ? null : c.scraps.find((o) => o.id === act.scrap), kind = act.heap ? c.larder.at(-1) : s?.kind;
+    if (!kind) return;
+    if (s && --s.left <= 0) c.scraps.splice(c.scraps.indexOf(s), 1);
+    a.load = 'bit'; a.bit = kind;
     const m = moundOf(c.home.room(a.room));
     const spot = () => ({ x: m.x + (rand(c) * 2 - 1) * m.hw * 0.5, z: rand(c) * 4 - 1 }); 
     const seen = () => { let p = spot(); for (let i = 0; i < 6 && a.room === FIRST && !inView(c.home, c.brood, p.x, p.z, size(c, a)); i++) p = spot(); return p; };
@@ -405,6 +425,7 @@ function finish(c, a, act) {
 }
 
 export function layDown(c, a, kind) {
+  if (a.room === LARDER && LEAVES[kind].like && c.scraps.filter((s) => s.room === LARDER).length >= 3) { a.load = 'bit'; a.bit = kind; toLarder(c, a, 'stow'); return; } 
   const r = c.home.room(a.room), ahead = size(c, a) * 1.2, x = onFloor(r, a.x + (a.tx < 0 ? -ahead : ahead)), lane = () => clamp(a.z + (rand(c) - 0.5) * 3, -3.2, 3.2);
   let z = lane();
   for (let i = 0; i < 6 && a.room === FIRST && ![-0.5, 0.5].every((k) => inView(c.home, c.brood, x + k, z, 0.42)); i++) z = lane(); 

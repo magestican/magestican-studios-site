@@ -218,6 +218,12 @@ export function moduleView(home, lens, v, c, r) {
   return viewOf(home, lens, v, within(home.x0 - 1.5, home.x1 + 1.5, c * MODULE.w, freeW(lens) / scaleAt(lens, b.dist / zoom - GLASS)), lens.inset.over && !r ? Math.min(mid, top - freeH(lens) / scaleAt(lens, b.dist / zoom) / 2) : mid, zoom);
 }
 
+
+export function isStrip(home, lens) {
+  const front = { x: 0, y: 0, zoom: 1, yaw: 0, tilt: 0.2 };
+  return lens.w < lens.h && moduleView(home, lens, front, 0, 0).zoom > 2.2 * wholeView(home, lens, front).zoom;
+}
+
 export function moduleAt(modules, { x, y, zone }) {
   const down = zone === 'nest' ? -y : 0, off = ([c, r]) => Math.hypot(Math.max(0, Math.abs(x - c * MODULE.w) - MODULE.w / 2), Math.max(0, r * MODULE.h - down, down - (r + 1) * MODULE.h));
   return modules.reduce((a, b) => (off(b) < off(a) ? b : a));

@@ -34,3 +34,5 @@ export class Body {
 export const SWUNG = .42;
 
 export const steps = (want, swing) => swing < SWUNG ? 0 : Math.max(-1, Math.min(1, want));
+
+export const gait = (v, want, dt) => { const brake = v * want < 0 || Math.abs(want) < Math.abs(v), most = dt / (brake ? .12 : .15); return v + Math.max(-most, Math.min(most, want - v)); };

@@ -57,11 +57,12 @@ export function fetchBabies(c) {
     const at = broodAt(c.home, b), room = babyRoom(b), far = (a) => Math.hypot(a.x - at.x, a.z - at.z) + small(a);
     const a = c.ants.filter((o) => spare(o) && o.room === room).sort((p, q) => far(p) - far(q))[0];
     if (!a) { 
-      if (c.ants.some((o) => o.zone === 'nest' && o.path && o.goal === room)) return;
+      if (c.ants.filter((o) => o.zone === 'nest' && o.path && o.goal === room).length >= cold.filter((o) => babyRoom(o) === room && !c.ants.some((q) => q.plan?.brood === o.id)).length) return;
       const len = (o) => pathBetween(c.home, o.room, room, c.rooms)?.len ?? Infinity;
       const o = c.ants.filter(spare).sort((p, q) => len(p) - len(q))[0];
-      if (o) { o.act = null; o.nap = false; sendTo(c, o, room); }
-      return;
+      if (!o) return;
+      o.act = null; o.nap = false; sendTo(c, o, room); busy++;
+      continue;
     }
     const to = besideGrub(c.home, b, c.brood, reach(c, a), a);
     a.act = null; a.nap = false; a.plan = { kind: 'lift', brood: b.id };
@@ -84,7 +85,7 @@ export function handsOn(c, a, plan) {
 export function broughtIn(c, a) {
   const b = c.brood.find((o) => o.id === a.baby);
   if (!b) { a.load = null; a.baby = 0; return; }
-  const lie = { id: b.id, room: a.room }, to = besideGrub(c.home, lie, c.brood.filter((o) => !o.by), reach(c, a), a);
+  const lie = { ...b, room: a.room }, to = besideGrub(c.home, lie, c.brood.filter((o) => !o.by), reach(c, a), a);
   a.plan = { kind: 'lay', brood: b.id };
   stroll(a, to.x, to.z, 16);
 }
