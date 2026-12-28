@@ -95,7 +95,7 @@ const CSS = `
   /* RESERVE THE BUTTON'S SLOT. The div mounts at once but the button waits on two dynamic
      imports, so on production the header reflowed ~1.7 s in and pushed the language switch
      44 px left - the only layout shift on the home page (CLS 0.001, 2026-10-16). */
-  min-width: 48px; min-height: 44px;
+  min-width: var(--dock-w, 48px); min-height: 44px;   /* --dock-w: styles.css, from 781 px */
 }
 /* THE DOCK ORDER (headerDock.js): what's new, the leaderboard flag, the screen menu, then music and the live badge. */
 .site-header .studio-tools > .mg-news-btn { order: 1; }

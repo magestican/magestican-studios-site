@@ -89,7 +89,7 @@ body .device-qr-card,body .device-qr-summon{bottom:calc(max(16px,env(safe-area-i
 .mg-news-btn.is-docked:hover{background:rgba(127,127,127,.16)}
 .mg-news-btn.is-docked svg{display:none;width:20px;height:20px}
 .mg-news-panel.is-docked{bottom:auto;top:72px}
-@media (max-width:560px){
+@media (max-width:1400px){
   .mg-news-btn.is-docked{width:44px;padding:0;justify-content:center;border-color:transparent}
   .mg-news-btn.is-docked .mg-news-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .mg-news-btn.is-docked svg{display:block}

@@ -257,14 +257,25 @@ img { max-width: 100%; height: auto; }
 
 
 
-
-
-
-
-
 @media (min-width: 781px) {
-  .site-header nav { flex-wrap: wrap; overflow-x: visible; row-gap: 2px; }
+  .site-header { --dock-w: 240px; }
+  .site-header .brand {
+    flex: 0 1000000 auto; min-width: 40px; height: 48px;
+    flex-wrap: wrap; align-content: flex-start; clip-path: inset(-4px);
+  }
+  .site-header .brand-mark { margin: 4px 0; }
+  .site-header .brand-name { line-height: 48px; }
+  .site-header nav {
+    flex: 0 1 auto; min-width: 0; height: 56px; padding: 4px; margin: -4px;
+    flex-wrap: wrap; align-content: flex-start; row-gap: 8px; overflow: hidden;
+  }
+  .site-header .lang-switch { flex: 0 0 auto; }
+  .site-header .studio-tools { min-width: var(--dock-w); justify-content: flex-end; }
+  .site-header:not(:has(.studio-tools))::after { content: ""; flex: 0 0 var(--dock-w); margin-left: auto; }
 }
+
+@media (min-width: 1401px) { .site-header { --dock-w: 330px; } }
+@media (min-width: 781px) and (max-width: 1100px) { .site-header nav a { padding: 4px 8px; } }
 
 
 
@@ -1506,7 +1517,6 @@ blockquote.pull {
   background: rgba(246, 241, 230, 0.96);
   max-width: var(--max-width); margin: 0 auto;
 }
-
 
 @media (min-width: 781px) { .chips { top: var(--header-h, 77px); } }
 .chips::-webkit-scrollbar { display: none; }
