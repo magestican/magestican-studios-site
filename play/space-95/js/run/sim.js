@@ -34,12 +34,22 @@ const REACH = {
 
 const SWIMS = 0.5;
 
+
+export const EARLY = { minute: 0.06, bug: 0.06, kick: 0.06 };
+
+
+export const AHEAD = { minute: 0.6, bug: 0.6, kick: 0.6, bell: 0.3, tack: 0.35, block: 0.35 };
+
+export const seenAt = (th) => th.x + (AHEAD[th.kind] ?? 0);
+
+
 export const isHazard = (th) => th.kind === 'tack' || th.kind === 'block';
 
 const CATCH = { depth: 2.5, beats: 2, height: 3 };
 
 
 const TAP_GROWS = 0.8;
+const SOONEST = Math.max(...Object.values(EARLY)) * RUN_SPEED;
 const LAUNCH = { beats: 4, height: 6.5 };
 const BOUNCE = { beats: 1, height: 1.0 };
 
@@ -131,6 +141,7 @@ export function createRunSim(map, { easy = false } = {}) {
     if (s.met[i]) return; 
     const d = s.y - th.y;
     const touch = d >= -under && d <= over + (th.deep ? SWIMS : 0);
+    if (!touch && th.x > s.x) return; 
     if (isHazard(th)) {
       s.met[i] = touch ? 2 : 1;
       if (!touch) return;
@@ -139,7 +150,7 @@ export function createRunSim(map, { easy = false } = {}) {
       return;
     }
     s.met[i] = touch ? 1 : 2;
-    s.events.push({ type: touch ? th.kind : 'miss', x: th.x, y: th.y, thing: th });
+    s.events.push({ type: touch ? th.kind : 'miss', x: seenAt(th), y: th.y, thing: th });
     if (!touch) return;
     s.light = Math.min(1, s.light + (th.kind === 'minute' ? 0.006 : 0.02));
     if (th.kind === 'kick') s.stone = s.t;
@@ -189,7 +200,14 @@ export function createRunSim(map, { easy = false } = {}) {
     if (under !== s.under) s.events.push({ type: 'dig', x: s.x, y: hillLine(s.x), out: !under });
     s.under = under;
     if (s.stone >= 0) roll();
-    while (next < map.things.length && map.things[next].x <= s.x) meet(map.things[next], next++);
+    
+    for (let i = next; i < map.things.length && map.things[i].x <= s.x + SOONEST; i++) {
+      const th = map.things[i];
+      
+      const early = th.y === null ? 0 : (EARLY[th.kind] ?? 0);
+      if (th.x <= s.x + early * RUN_SPEED) meet(th, i);
+    }
+    while (next < map.things.length && map.things[next].x <= s.x) next++;
     return s;
   }
 

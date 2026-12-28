@@ -262,7 +262,7 @@ export function createAudio(base = 'assets/audio/', { sounds = Object.keys(SFX),
       };
       voices.push(src);
       playing.set(name, voices);
-      src.start();
+      src.start(ctx.currentTime + Math.max(0, (o.heardIn ?? 0) - (ctx.outputLatency || 0)));
       
       if (isStinger(name)) {
         const len = src.buffer.duration / (o.rate ?? 1);

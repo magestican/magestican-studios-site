@@ -26,6 +26,8 @@ const EARTH_SAYS = {
 const ROW = [1, 2, 3, 4, 3, 2];
 const STAMPS = [1, 2, 3, 4].map((n) => `run_stamp_${n}`);
 
+export const ON_BEAT = new Set(['run_minute', 'run_kick', ...STAMPS]);
+
 export const FLOAT_AFTER = 0.05;
 export const RAIN = 'run_rain';
 export const TUNNEL = 'run_tunnel';

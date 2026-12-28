@@ -15,9 +15,9 @@ import { groundLoaded } from './haze.js';
 import { heroesLoaded, idleStrips, loadJo } from './hero.js';
 import { createPick, WHO } from './pick.js';
 import { DARK, fileRun, mapPage } from './shift.js';
-import { createRunSim, restartBar } from './sim.js';
+import { createRunSim, EARLY, restartBar } from './sim.js';
 import { PAINTED, skinsLoaded } from './skins.js';
-import { createRunSounds, FLOAT, PICK, RAIN, STAND_INS, soundsOf, TUNNEL } from './sounds.js';
+import { createRunSounds, FLOAT, ON_BEAT, PICK, RAIN, STAND_INS, soundsOf, TUNNEL } from './sounds.js';
 import { createRunView } from './view.js';
 
 
@@ -229,7 +229,7 @@ export async function startRun(shift, key) {
   for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => (down = false));
 
   
-  function step() {
+  function step(now) {
     sim.step(bot ? heldAt(map.presses, sim.t) : down);
     for (const e of sim.events) view.on(e, sim.t);
     const said = sounds.step(sim);
@@ -238,9 +238,10 @@ export async function startRun(shift, key) {
       fold?.();
       fold = undefined;
     }
+    const beat = sim.events.find((e) => e.thing && e.type in EARLY)?.thing.t ?? 0;
     for (const name of said) {
       const [file, volume] = STAND_INS[name] ?? [name, 1];
-      const end = audio.play(file, { volume });
+      const end = audio.play(file, { volume, heardIn: ON_BEAT.has(name) ? beat - now : 0 });
       if (name === FLOAT) fold = end;
     }
   }
@@ -287,7 +288,7 @@ export async function startRun(shift, key) {
     last = now;
     if (state === 'play') {
       const t = Math.min(map.end, songTime());
-      while (sim.t < t && !sim.lost) step();
+      while (sim.t < t && !sim.lost) step(t);
       if (sim.lost) fall();
       else if (sim.t >= map.end - STEP) {
         state = 'done';

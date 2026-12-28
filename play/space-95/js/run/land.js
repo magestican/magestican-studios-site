@@ -6,6 +6,7 @@ import { airMaterial } from './haze.js';
 import { smooth } from './road.js';
 
 const CANYON = 13; 
+const LIP = 0.6; 
 
 const BANDS = [
   { z0: 13, z1: -15, dz: 0.7, dx: 0.4, sink: 0, piece: 32, lips: true },
@@ -62,16 +63,81 @@ export function landY({ hill, across }, cuts, x, z) {
 }
 
 
+const [a, b, w] = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
+const n = new THREE.Vector3();
+
+
+
+
+
+
+function sheetOf(line, cuts, band, xs, groundColor) {
+  const rows = Math.ceil((band.z0 - band.z1) / band.dz) + 1;
+  const cols = xs.length;
+  const pos = new Float32Array(rows * cols * 3);
+  const nor = new Float32Array(rows * cols * 3);
+  const col = new Float32Array(rows * cols * 4); 
+  let i = 0;
+  for (let r = 0; r < rows; r++) {
+    const z = band.z0 - r * band.dz;
+    for (let c = 0; c < cols; c++, i += 3) {
+      const x = xs[c] - (band.lips ? bend(z) : 0);
+      const y = landY(line, cuts, x, z);
+      const e = Math.min(0.12, band.dx);
+      n.set(
+        landY(line, cuts, x - e, z) - landY(line, cuts, x + e, z),
+        2 * e,
+        landY(line, cuts, x, z - e) - landY(line, cuts, x, z + e),
+      ).normalize();
+      pos.set([x + (band.lips ? wander(CANYON * cutAt(cuts, x, z), z) : 0), y - band.sink, z], i);
+      nor.set([n.x, n.y, n.z], i);
+      groundColor('a', x, a).lerp(groundColor('b', x, b), grain(x, z) * 0.7 + 0.3 * smooth(-0.6, 0.6, rolling(x * 2, z * 2)));
+      if (z > -3 && z < 3) a.lerp(groundColor('path', x, w), 0.75 * (1 - smooth(0.7, 2.2, Math.abs(z + 0.25 * Math.sin(x * 0.7)))));
+      
+      a.lerp(groundColor('wall', x, w), smooth(0.25, 0.6, 1 - n.y) * smooth(0.55, 0.95, spreadAt(z)));
+      const cut = Math.max(...[-band.dx, 0, band.dx].map((d) => cutAt(cuts, x + d, z))); 
+      col.set([a.r, a.g, a.b, smooth(0, 0.35, cut)], (i / 3) * 4);
+    }
+  }
+  const index = new Uint32Array((rows - 1) * (cols - 1) * 6);
+  let q = 0;
+  for (let r = 0; r < rows - 1; r++)
+    for (let c = 0; c < cols - 1; c++) {
+      const v = r * cols + c;
+      index.set([v, v + 1, v + cols, v + 1, v + cols + 1, v + cols], q);
+      q += 6;
+    }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+  geo.setAttribute('aGlow', new THREE.BufferAttribute(new Float32Array(rows * cols), 1));
+  geo.setIndex(new THREE.BufferAttribute(index, 1));
+  return geo;
+}
+
+
+
+
+
+export function fillOf(line, { x0, x1 }, groundColor) {
+  const [near] = BANDS;
+  const z0 = near.z0 - 14 * near.dz; 
+  const from = x0 - LIP;
+  const wide = x1 - x0 + 2 * LIP;
+  const steps = Math.ceil(wide / near.dx);
+  const xs = Array.from({ length: steps + 1 }, (_, k) => from + (k / steps) * wide);
+  return sheetOf(line, [], { ...near, z0, z1: z0 - 12 * near.dz }, xs, groundColor);
+}
+
+
 export function createLand({ hill, across, cuts, length: seconds, shift }, { groundColor }) {
   const line = { hill, across };
   const length = seconds * RUN_SPEED;
   const group = new THREE.Group();
   const mat = airMaterial({ ground: shift.tiles });
-  const [a, b, w] = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
-  const n = new THREE.Vector3();
   for (const band of BANDS) {
     const margin = 60 - Math.min(0, band.z1) * 1.1;
-    const rows = Math.ceil((band.z0 - band.z1) / band.dz) + 1;
     for (let start = -margin; start < length + margin; start += band.piece) {
       const near = cuts.filter((c) => c.x1 > start - 4 && c.x0 < start + band.piece + 4);
       const xs = Array.from({ length: Math.round(band.piece / band.dx) + 1 }, (_, k) => start + k * band.dx);
@@ -81,47 +147,7 @@ export function createLand({ hill, across, cuts, length: seconds, shift }, { gro
           for (const k of [-0.12, 0.06, 0.14, 0.2, 0.27, 0.34, 0.42, 0.5, 0.72])
             for (const x of [cut.x0 + k, cut.x1 - k]) if (x > start && x < start + band.piece) xs.push(x);
       xs.sort((p, q) => p - q);
-      const cols = xs.length;
-      const pos = new Float32Array(rows * cols * 3);
-      const nor = new Float32Array(rows * cols * 3);
-      const col = new Float32Array(rows * cols * 4); 
-      let i = 0;
-      for (let r = 0; r < rows; r++) {
-        const z = band.z0 - r * band.dz;
-        for (let c = 0; c < cols; c++, i += 3) {
-          const x = xs[c] - (band.lips ? bend(z) : 0);
-          const y = landY(line, near, x, z);
-          const e = Math.min(0.12, band.dx);
-          n.set(
-            landY(line, near, x - e, z) - landY(line, near, x + e, z),
-            2 * e,
-            landY(line, near, x, z - e) - landY(line, near, x, z + e),
-          ).normalize();
-          pos.set([x + (band.lips ? wander(CANYON * cutAt(near, x, z), z) : 0), y - band.sink, z], i);
-          nor.set([n.x, n.y, n.z], i);
-          groundColor('a', x, a).lerp(groundColor('b', x, b), grain(x, z) * 0.7 + 0.3 * smooth(-0.6, 0.6, rolling(x * 2, z * 2)));
-          if (z > -3 && z < 3) a.lerp(groundColor('path', x, w), 0.75 * (1 - smooth(0.7, 2.2, Math.abs(z + 0.25 * Math.sin(x * 0.7)))));
-          
-          a.lerp(groundColor('wall', x, w), smooth(0.25, 0.6, 1 - n.y) * smooth(0.55, 0.95, spreadAt(z)));
-          const cut = Math.max(...[-band.dx, 0, band.dx].map((d) => cutAt(near, x + d, z))); 
-          col.set([a.r, a.g, a.b, smooth(0, 0.35, cut)], (i / 3) * 4);
-        }
-      }
-      const index = new Uint32Array((rows - 1) * (cols - 1) * 6);
-      let q = 0;
-      for (let r = 0; r < rows - 1; r++)
-        for (let c = 0; c < cols - 1; c++) {
-          const v = r * cols + c;
-          index.set([v, v + 1, v + cols, v + 1, v + cols + 1, v + cols], q);
-          q += 6;
-        }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-      geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
-      geo.setAttribute('aGlow', new THREE.BufferAttribute(new Float32Array(rows * cols), 1));
-      geo.setIndex(new THREE.BufferAttribute(index, 1));
-      const mesh = new THREE.Mesh(geo, mat);
+      const mesh = new THREE.Mesh(sheetOf(line, near, band, xs, groundColor), mat);
       mesh.name = 'land';
       mesh.receiveShadow = band === BANDS[0];
       group.add(mesh);

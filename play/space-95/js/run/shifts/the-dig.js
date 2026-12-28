@@ -66,7 +66,7 @@ export const theDig = {
   },
   shapes: digShapes,
   board: digBoard,
-  tiles: {},
+  tiles: { beds: true },
   front: digFront,
   crew: ['#e8564e', '#2fae92', '#f6f0de', '#4a78c0'],
   places: [

@@ -4,10 +4,9 @@
 import * as THREE from 'three';
 import { RUN_SPEED } from '../sim/constants.js';
 import { pathAt } from './beatmap.js';
-import { BEFORE_HER } from './burrow.js';
 import { landY } from './land.js';
 import { bridgeY, groundAt, smooth } from './road.js';
-import { placeOf, STONE, stoneX } from './sim.js';
+import { AHEAD, EARLY, placeOf, STONE, seenAt, stoneX } from './sim.js';
 import { crowd } from './skins.js';
 import { createTape } from './tape.js';
 
@@ -110,7 +109,7 @@ export function createCast(map, { crew, sceneAt }) {
     
     const down = carries ? 0.45 * (dip(f) + 0.6 * dip(t - th.t + lead)) : 0;
     const leaves = carries ? 0 : Math.max(0, f - 0.35);
-    const x = th.x + leaves * 2.4 + (th.deep ? BEFORE_HER : 0);
+    const x = seenAt(th) + leaves * 2.4;
     const hop = th.air ? 0.1 * Math.sin(t * 7 + th.x) : 0.16 * pulse + (f > 0 && f < 0.4 ? Math.sin((f / 0.4) * Math.PI) * 0.5 : 0);
     const y = (th.air ? standsAt(th, t) : (groundAt(map, x, t) ?? standsAt(th, t))) + hop - down;
     const faces = leaves > 0 ? Math.PI : 0;
@@ -154,21 +153,21 @@ export function createCast(map, { crew, sceneAt }) {
       const z = th.deep ? DEEP.minute : 0;
       show(
         'minute',
-        [th.x + (card.x - th.x) * k, y + (card.y - y) * k + Math.sin(f * Math.PI) * 0.8, z + (card.z - 0.1 - z) * k],
+        [seenAt(th) + (card.x - seenAt(th)) * k, y + (card.y - y) * k + Math.sin(f * Math.PI) * 0.8, z + (card.z - 0.1 - z) * k],
         [0, 0.45 * Math.sin(t * 2 + th.x), 0.12 * Math.sin(t * 3 + th.x) + f * 7],
         [s, s, s],
       );
     } else if (th.kind === 'bell') {
       const [f, g] = [t - th.t, t - th.t + lead]; 
       const press = 0.3 * Math.max(0, dip(f)) + 0.2 * Math.max(0, dip(g));
-      show('bell', [th.x, y, 0], [0, 0, 0.05 * dip(f)], [1.15, 1.15 * (1 - press), 1.15]);
+      show('bell', [seenAt(th), y, 0], [0, 0, 0.05 * dip(f)], [1.15, 1.15 * (1 - press), 1.15]);
       for (const [a, n] of [
         [f, 3],
         [g, 1],
       ])
         for (let i = 0; i < n; i++) {
           const k = (a - i * 0.12) / 0.7;
-          if (k > 0 && k < 1) show('ringing', [th.x, y + 0.5, -0.5], [0, 0, k], [0.6 + 3 * k, 0.6 + 3 * k, 1 - k]);
+          if (k > 0 && k < 1) show('ringing', [seenAt(th), y + 0.5, -0.5], [0, 0, k], [0.6 + 3 * k, 0.6 + 3 * k, 1 - k]);
         }
     } else if (th.kind === 'kick') rolls(o, t);
     else hazard(o, t);
@@ -178,7 +177,7 @@ export function createCast(map, { crew, sceneAt }) {
   function rolls({ th, hitAt }, t) {
     const name = sceneAt(th.x + 0.1).stone;
     if (!name || (t > hitAt + STONE.rolls * beat + 0.5 && hitAt >= 0)) return;
-    const x = hitAt < 0 ? th.x : stoneX(beat, hitAt, t);
+    const x = hitAt < 0 ? seenAt(th) : stoneX(beat, hitAt, t) + AHEAD.kick + EARLY.kick * RUN_SPEED;
     show(name, [x, hill(x) + STONE_R * 0.95, 0.1], [0, 0, (th.x - x) / STONE_R], [STONE_R, STONE_R, STONE_R]);
   }
 
@@ -187,7 +186,7 @@ export function createCast(map, { crew, sceneAt }) {
     const name = th.kind === 'block' ? (sceneAt(th.x + 0.1).block ?? 'tack') : 'tack';
     const f = hitAt < 0 ? 0 : t - hitAt;
     if (f > BOWLED.lasts) return;
-    const x = placeOf(th, hitAt < 0 ? t : hitAt);
+    const x = placeOf(th, hitAt < 0 ? t : hitAt) + AHEAD[th.kind];
     const s = th.kind === 'block' ? 1 : 1.1;
     const z = th.kind === 'block' ? -0.55 : 0; 
     const trot = th.charge ? 0.12 * Math.abs(Math.sin((t / beat) * Math.PI * 2)) : 0;

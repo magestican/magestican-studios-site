@@ -293,7 +293,7 @@ export function createRunView(canvas, map, { calm = false } = {}) {
     const aside = after && (calm ? 1 : smooth(0.5, 1.9, after));
     
     target.set(
-      x + across * far * (aspect < 1 ? 0.36 : 0.23 + 0.15 * aside),
+      x + across * far * (aspect < 1 ? 0.2 : 0.23 + 0.15 * aside),
       camY + tall * (aspect < 1 ? 0.27 - (0.25 + Math.max(0, ROAD_AT_END - free)) * aside : 0.19),
       0,
     );

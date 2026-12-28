@@ -4,8 +4,10 @@ import * as THREE from 'three';
 import { RUN_SPEED } from '../sim/constants.js';
 import { pathAt } from './beatmap.js';
 import { airMaterial } from './haze.js';
+import { fillOf } from './land.js';
 import { ball, part } from './parts.js';
 import { smooth, within } from './road.js';
+import { seenAt } from './sim.js';
 
 const STEP = 0.3; 
 const R = 1.35;
@@ -14,8 +16,6 @@ const BEHIND = 24;
 const OWN = 80; 
 const OFF = 0.8; 
 const CRUMBS = 9; 
-
-export const BEFORE_HER = 0.6;
 const SHUT = 0.35; 
 const DEEP = 9; 
 
@@ -25,9 +25,6 @@ const LAYERS =  ([
   [R * 0.8, 0.17, 'b', 0.16],
 ]);
 const PLANE = 1.36; 
-
-const faceAt = (down) => 1.1 + 0.05 * Math.max(0, down);
-
 
 export const inFront = (down) => smooth(-0.5, 0.8, down);
 
@@ -151,23 +148,8 @@ function createMouths(mouths, hill, groundColor) {
 }
 
 
-function createPlug({ hill, shift }, { x0, x1 }, groundColor) {
-  const wide = x1 - x0 + 0.3;
-  const g = new THREE.BoxGeometry(wide, 1, 6, Math.ceil(wide / 0.4), 4, 8).translate((x0 + x1) / 2, -0.5, -1.9);
-  const p = g.attributes.position;
-  const ink = new Float32Array(p.count * 4);
-  const w = new THREE.Color();
-  for (let i = 0; i < p.count; i++) {
-    const [x, down, z] = [p.getX(i), Math.max(0, -p.getY(i)) * DEEP, p.getZ(i)];
-    const top = down < 0.01;
-    p.setXYZ(i, x, hill(x) - down + (top ? 0.1 * Math.sin(x * 2.7 + z) : 0), z > 1 ? faceAt(down) - 0.03 : z);
-    groundColor(top ? 'a' : 'wall', x, c);
-    if (top && z > -2.2) c.lerp(groundColor('path', x, w), 0.6);
-    ink.set([c.r, c.g, c.b, 0], i * 4);
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(ink, 4));
-  g.setAttribute('aGlow', new THREE.BufferAttribute(new Float32Array(p.count), 1));
-  g.computeVertexNormals();
+function createPlug({ hill, across, shift }, hole, groundColor) {
+  const g = fillOf({ hill, across }, hole, groundColor).translate(0, 0.03, 0.03);
   const mesh = new THREE.Mesh(g, airMaterial({ ground: shift.tiles }));
   mesh.receiveShadow = true;
   return mesh;
@@ -183,7 +165,7 @@ export function createBurrow(map, { groundColor }) {
   const plugs = fills.map((f) => createPlug(map, f, groundColor));
   const group = new THREE.Group();
   group.add(tube.mesh, ...doors.meshes, ...plugs);
-  const hollows = things.filter((th) => th.deep && th.kind === 'bug').map((th) => ({ x: th.x + BEFORE_HER, y: (th.y ?? 0) + MIDDLE }));
+  const hollows = things.filter((th) => th.deep && th.kind === 'bug').map((th) => ({ x: seenAt(th), y: (th.y ?? 0) + MIDDLE }));
   
   let own = [];
 

@@ -16,6 +16,8 @@ export const WALLS = [
   { z: -19, deep: 2.4, k: 0.3, wide: 1.2, high: 1.15, shift: 6.5 },
   { z: -40, deep: 3.5, k: 0.56, wide: 1.5, high: 1.3, shift: 2 },
 ];
+
+export const soilAt = (z) => ({ strength: 0.5 * Math.exp(z / 19), size: 9 - z * 0.3 });
 const BACK = -78; 
 const TOP = 34; 
 const MIDDLE = 8.9; 
@@ -291,8 +293,8 @@ export const caves = (map, _from, { calm }) => {
   const flat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   
   const { growth, cliff } = shift.tiles;
-  const farther = WALLS.map((wall) => (cliff ? flatMaterial(tile(cliff), 0.9 - wall.k) : flat));
-  const trodden = growth ? flatMaterial(tile(growth), 0.6) : flat;
+  const farther = WALLS.map((wall) => (cliff ? flatMaterial(tile(cliff), soilAt(wall.z).strength) : flat));
+  const trodden = growth ? flatMaterial(tile(growth), 0.3) : flat;
   const start = RUN_SPEED * clock.at(-6, 0);
   const [grass, day] = ['#5ca03c', OUTSIDE[1]].map((k) => new THREE.Color(k));
 
@@ -324,7 +326,11 @@ export const caves = (map, _from, { calm }) => {
     ]))
       for (const v of more.flat(2)) list.push(v);
     
-    if (mat !== flat && mat !== soil) for (const [x, y, z] of rows.flat()) to.uv.push(x / 9, (mat === trodden ? z : y) / 9);
+    if (mat !== flat && mat !== soil)
+      for (const [x, y, z] of rows.flat()) {
+        const { size } = soilAt(mat === trodden ? -12 : z);
+        to.uv.push(x / size, (mat === trodden ? z : y) / size);
+      }
     for (let r = 0; r + 1 < rows.length; r++)
       for (let k = 0; k + 1 < cols; k++) {
         const v = first + r * cols + k;

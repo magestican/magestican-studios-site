@@ -51,7 +51,10 @@ const FRAG_GROUND = `
   vec3 large = texture2D(uGrowth, at.yx / 17.3 + .37).rgb * 2.;
   vec3 stroke = mix(small, large, .35 + .45 * away);
   vec3 grass = diffuseColor.rgb * (.82 + .34 * patches) * mix(vec3(1.), stroke, 1. - .35 * away);
-  vec3 sheet = texture2D(uCliff, vec2(vWorld.x * .8 + vWorld.z, vWorld.y) / 6.5).rgb * 2.;
+  vec3 sheet = texture2D(uCliff, vec2(vWorld.x * .8 + vWorld.z, vWorld.y) / mix(6.5, 11., uBeds)).rgb * 2.;
+  // where the ground lies in beds, its stones do too: here and there a long flat bed of them, and plain soil between
+  float bed = smoothstep(.46, .74, noise(vec2(vWorld.x * .085, vWorld.y * .5 + sin(vWorld.x * .11) * .6)));
+  sheet = mix(vec3(1.), sheet, mix(1., .14 + .5 * bed, uBeds));
   float pile = vWorld.y * .62 + noise(vWorld.xz * .22) * .7;
   float id = hash2(vec2(floor(pile) + 3.7, 5.3));
   vec3 earth = diffuseColor.rgb * (.88 + .16 * id) * sheet;
@@ -241,14 +244,15 @@ export function airMaterial({
     const [growth, cliff] = painted ? [ground?.growth, ground?.cliff].map((n) => tile(String(n))) : []; 
     mat.onBeforeCompile = (sh, r) => {
       plain(sh, r);
-      if (painted) Object.assign(sh.uniforms, { uGrowth: { value: growth }, uCliff: { value: cliff } });
+      if (painted)
+        Object.assign(sh.uniforms, { uGrowth: { value: growth }, uCliff: { value: cliff }, uBeds: { value: ground?.beds ? 1 : 0 } });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vWorld; varying float vUp;')
         .replace('vGlow = aGlow;', 'vGlow = aGlow; vWorld = position; vUp = normal.y;');
       sh.fragmentShader = sh.fragmentShader
         .replace(
           '#include <common>',
-          `#include <common>${NOISE}${water ? ' uniform float uTime, uRain;' : ''}${painted ? '\n#define PAINTED_GROUND\nuniform sampler2D uGrowth, uCliff;' : ''}`,
+          `#include <common>${NOISE}${water ? ' uniform float uTime, uRain;' : ''}${painted ? '\n#define PAINTED_GROUND\nuniform sampler2D uGrowth, uCliff; uniform float uBeds;' : ''}`,
         )
         .replace('#include <color_fragment>', water ? FRAG_WATER : FRAG_GROUND);
     };
