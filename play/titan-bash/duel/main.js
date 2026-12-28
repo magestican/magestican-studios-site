@@ -1,0 +1,174 @@
+
+
+import * as THREE from 'three';
+import { V, lights, makeScreen } from './look.js';
+import { buildCity } from './city.js';
+import { makeFx, makeShots, rv } from './fx.js';
+import { makeBody } from './body.js';
+import { DT, T } from 'duel/data.js';
+import { bearing, struckPart, wrap } from 'duel/rules.js';
+import { choose, createDuel, press, stepDuel } from 'duel/match.js';
+import { frame } from 'duel/camera.js';
+
+const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (r, dt) => 1 - Math.exp(-r * dt);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: false, stencil: true, powerPreference: 'high-performance' });
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = false;
+const cam = new THREE.PerspectiveCamera(60, 1, 1, 3000), screen = makeScreen(renderer), scene = new THREE.Scene(), mark = $('#mark'), mx = mark.getContext('2d');
+
+const duel = createDuel({ rung: clamp(num('rung', 1), 1, 8), seed: num('seed', Date.now() % 1e6) });
+const fx = makeFx(scene, reduced), shots = makeShots(scene, fx), city = buildCity(scene, duel.state);
+const twin = () => duel.state.units[1].machine === duel.mine;
+const bodies = duel.state.units.map(u => makeBody(scene, fx, u.machine, u.id !== 0, u.id !== 0 && twin()));
+const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(' ')})`;
+const dress = () => { const s = document.documentElement.style; s.setProperty('--me', css(bodies[0].glow)); s.setProperty('--foe', css(bodies[1].glow)); }; dress();
+
+
+let W = 1, H = 1, scale = Math.min(devicePixelRatio || 1, 2), slow = 0;
+function size() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(scale); renderer.setSize(W, H, false); screen.size(Math.round(W * scale), Math.round(H * scale)); const p = Math.min(devicePixelRatio || 1, 2); mark.width = W * p; mark.height = H * p; mx.setTransform(p, 0, 0, p, 0, 0); }
+addEventListener('resize', size); size();
+
+
+const input = { x: 0, y: 0, boost: false, attack: false }, seen = { move: 0, boost: 0, attack: 0, side: 0 };
+const ring = $('#ring'), knob = $('#knob'), touch = $('#touch'), REACH = 44; let thumb = null, home = null;
+const drag = e => { let x = e.clientX - home[0], y = e.clientY - home[1]; const l = Math.hypot(x, y); if (l > REACH) { x *= REACH / l; y *= REACH / l; } knob.style.transform = `translate(${x}px,${y}px)`; const dead = l < 7; input.x = dead ? 0 : x / REACH; input.y = dead ? 0 : -y / REACH; };
+touch.addEventListener('pointerdown', e => { if (thumb !== null) return; thumb = e.pointerId; touch.setPointerCapture(thumb); home = [Math.max(60, e.clientX), Math.min(innerHeight - 60, e.clientY)]; ring.style.left = home[0] + 'px'; ring.style.top = home[1] + 'px'; ring.classList.add('on'); drag(e); });
+touch.addEventListener('pointermove', e => { if (e.pointerId === thumb) drag(e); });
+const lift = e => { if (e.pointerId !== thumb) return; thumb = null; input.x = input.y = 0; ring.classList.remove('on'); };
+touch.addEventListener('pointerup', lift); touch.addEventListener('pointercancel', lift);
+for (const n of ['attack', 'boost']) {
+  const b = $('#' + n), set = v => e => { e.preventDefault(); if (v) b.setPointerCapture(e.pointerId); input[n] = v; b.classList.toggle('on', v); };
+  b.addEventListener('pointerdown', set(true)); b.addEventListener('pointerup', set(false)); b.addEventListener('pointercancel', set(false));
+}
+const keys = {}, KEY = { KeyJ: 'attack', KeyK: 'boost', Space: 'boost' };
+const onKey = v => e => {
+  if (e.repeat) return e.preventDefault();
+  if (v && (e.code === 'Escape' || e.code === 'KeyP')) return pause();
+  if (duel.phase === 'title' || duel.phase === 'done' || paused) { if (v && e.code === 'KeyJ') go(); return; }
+  keys[e.code] = v; const ax = (a, b, c, d) => (keys[a] || keys[b] ? 1 : 0) - (keys[c] || keys[d] ? 1 : 0);
+  if (/^(Arrow|Key[WASD])/.test(e.code)) { input.x = ax('KeyD', 'ArrowRight', 'KeyA', 'ArrowLeft'); input.y = ax('KeyW', 'ArrowUp', 'KeyS', 'ArrowDown'); e.preventDefault(); }
+  if (KEY[e.code]) { input[KEY[e.code]] = v; $('#' + KEY[e.code]).classList.toggle('on', v); e.preventDefault(); }
+};
+addEventListener('keydown', onKey(true)); addEventListener('keyup', onKey(false)); addEventListener('contextmenu', e => e.preventDefault());
+const letGo = () => { Object.assign(input, { x: 0, y: 0, boost: false, attack: false }); for (const k in keys) keys[k] = false; ring.classList.remove('on'); thumb = null; document.querySelectorAll('.plate.on').forEach(b => b.classList.remove('on')); };
+function pad() { const p = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean); if (!p) return null; const [x, y] = p.axes, on = i => p.buttons[i] && p.buttons[i].pressed; if (Math.hypot(x, y) < .2 && !on(0) && !on(2)) return null; return { x: Math.abs(x) < .15 ? 0 : x, y: Math.abs(y) < .15 ? 0 : -y, boost: on(0), attack: on(2) }; }
+
+let paused = false, bout = 0;
+const label = t => { $('#go span').textContent = t; };
+function pause() { if (duel.phase !== 'bout' && !paused) return; paused = !paused; letGo(); label('Resume'); show(); if (!paused) say(''); }
+function go() { if (paused) return pause(); if (duel.phase === 'title' || duel.phase === 'done') { press(duel); if (duel.bout !== bout || duel.state.t === 0) begin(); letGo(); show(); } }
+const MINE = ['lancer', 'wisp', 'bulwark'];
+$('#pick').addEventListener('click', () => { const n = MINE[(MINE.indexOf(duel.mine) + 1) % MINE.length]; choose(duel, n); bodies.forEach(b => b.leave()); duel.state.units.forEach((u, i) => { bodies[i] = makeBody(scene, fx, u.machine, i > 0, i > 0 && twin()); }); dress(); $('#pick span').textContent = n[0].toUpperCase() + n.slice(1); begin(); });
+$('#go').addEventListener('click', go); $('#pause').addEventListener('click', pause);
+document.addEventListener('visibilitychange', () => { if (document.hidden && duel.phase === 'bout' && !paused) pause(); });
+const show = () => { document.body.dataset.phase = paused ? 'paused' : duel.phase; };
+
+
+let sayT = 0, hintNow = '';
+function say(t, how = '', s = 1.5) { const e = $('#say'); if (t) e.textContent = t; e.className = t ? 'on ' + how : ''; sayT = s; }
+function hint(t) { if (t === hintNow) return; hintNow = t; const e = $('#hint'); if (t) e.textContent = t; e.className = t ? 'on' : ''; }
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+function teach(s) { 
+  const u = s.units[0], foe = s.units[1]; if (duel.phase !== 'bout' || duel.wins[0] + duel.wins[1] > 0) return hint('');
+  if (Math.hypot(u.vx, u.vz) > 5) seen.move += DT; if (u.boosting) seen.boost += DT; if (u.act) seen.attack += DT; if (foe.broken.gun || foe.broken.blade || foe.broken.back) seen.side = 1;
+  hint(seen.move < 1.2 ? (fine ? 'W A S D: move' : 'Drag here to walk') : seen.boost < .8 ? 'Hold Boost and circle' : seen.attack < .6 ? 'Attack!' : !seen.side ? 'Circle to its side' : '');
+  $('#hint').classList.toggle('left', seen.move < 1.2 && !fine);
+}
+
+const lampBox = $('#lamps'), bellBox = $('#bells'); lampBox.innerHTML = '<i></i>'.repeat(6); let shown = T.ap;
+function counters(u, dt) {
+  shown = Math.abs(shown - u.ap) < 12 ? u.ap : mix(shown, u.ap, ease(9, dt)); const ap = $('#ap'), text = String(Math.round(shown)); if (ap.textContent !== text) ap.textContent = text; ap.classList.toggle('low', u.ap < 3000);
+  const vent = u.vent > 0, into = T.vent.time - u.vent, v = vent ? 1 - into / T.vent.from : u.gauge;
+  [...lampBox.children].forEach((e, i) => e.style.setProperty('--v', clamp(v * 6 - i, 0, 1).toFixed(2)));
+  lampBox.classList.toggle('vent', vent); lampBox.classList.toggle('now', vent && into >= T.vent.from && into <= T.vent.to); $('#boost').toggleAttribute('data-vent', vent);
+  $('#attack').style.setProperty('--lamp', clamp(u.held > 0 ? 0 : input.attack ? u.holdT / T.hold : 0, 0, 1)); $('#boost').style.setProperty('--lamp', vent ? (into >= T.vent.from && into <= T.vent.to ? 1 : 0) : u.gauge.toFixed(2));
+}
+function bells() { const m = duel.wins, row = (n, c) => [0, 1].map(i => `<i class="${i < n ? c : ''}"></i>`).join(''); bellBox.innerHTML = row(m[0], 'won') + '<u></u>' + row(m[1], 'lost'); }
+
+
+
+let hold = 0;
+function begin() { bout = duel.bout; bodies.forEach(b => b.reset()); city.reset(); shots.clear(); fx.clear(); shown = T.ap; prev = null; bells(); say(''); view.bearing = null; }
+function tell(s) {
+  for (const e of s.events) {
+    const b = bodies[e.id];
+    if (e.k === 'shot') { const u = s.units[e.id], p = b.muzzle(e.act, u.broken.gun); fx.muzzle(p, V(u.vx, 0, u.vz), b.glow, e.act === 'shot' ? 2 : 1); if (e.act === 'shot') fx.burst(p, V(Math.sin(u.yaw), 0, Math.cos(u.yaw)), b.glow, 7, .3); b.kick(); const q = s.shots.filter(q => q.owner === e.id).at(-1); if (q) shots.born(q.id, p, b.kit.glow, e.act); }
+    if (e.k === 'spark') { const p = shots.at(e.shot) || V(e.x, 12, e.z), at = V(e.x, clamp(p.y, 4, 15), e.z); if (e.act === 'racks' || e.act === 'shot') fx.blast(at, e.act === 'shot' ? .9 : .5, shots.col(e.shot)); else fx.sparks(at, 9, shots.col(e.shot)); if (e.tower) fx.dust(V(e.x, 0, e.z), 1, 1.5); }
+    if (e.k === 'hit') { const p = b.dent(e, e.part); if (e.how === 'cut' || e.how === 'charge') { const c = bodies[1 - e.id].glow; fx.sparks(p, 50, c, 110); fx.blast(p, .6, c); } }
+    if (e.k === 'break') { const p = b.breakOff(e.part, s.units[e.by]); fx.blast(p, .9); }
+    if (e.k === 'clash') { const p = V(e.x, 12, e.z); fx.clash(p, bodies[0].glow, bodies[1].glow); say('Attack!', '', .8); }
+    if (e.k === 'fall') { const t = city.towers[e.id]; city.fall(e.id, e.stage); fx.collapse(t.x, t.z, t.h); }
+    if (e.k === 'down') { for (const h of [5, 11, 15]) fx.blast(V(s.units[e.id].x, h, s.units[e.id].z), 1, bodies[e.id].glow); }
+  }
+}
+
+
+const view = { bearing: null, d: 90, boost: 0, in: 0 }; let prev = null, time = 0, still = 0;
+const snap = s => s.units.map(u => [u.x, u.z, u.yaw]);
+function between(s, k) { return s.units.map((u, i) => { const p = prev && prev[i]; return p ? { ...u, x: mix(p[0], u.x, k), z: mix(p[1], u.z, k), yaw: p[2] + wrap(u.yaw - p[2]) * k } : { ...u }; }); }
+function look(me, foe, dt) {
+  const b = bearing(me, foe), d = Math.hypot(me.x - foe.x, me.z - foe.z);
+  if (view.bearing === null) { view.bearing = b; view.d = d; }
+  view.bearing += clamp(wrap(b - view.bearing) * ease(14, dt), -Math.PI * dt, Math.PI * dt); view.d = mix(view.d, d, ease(10, dt)); view.boost = mix(view.boost, me.boosting && !reduced ? 1 : 0, ease(5, dt));
+  const c = frame({ me, bearing: view.bearing, d: view.d, aspect: W / H, boost: view.boost });
+  
+  view.in = duel.phase === 'title' ? 0 : reduced ? 1 : Math.min(1, view.in + dt / .45); const k = view.in * view.in * (3 - 2 * view.in);
+  if (k < 1) { 
+    const a = view.bearing, tall = W < H, [back, side, turn, pitch, fov] = tall ? [40, 13, .175, .115, 62] : [36, 16, .1, .075, 48], f = Math.sin(a), g = Math.cos(a);
+    const t = { x: me.x - f * back - g * side, y: 5, z: me.z - g * back + f * side, yaw: a + turn, pitch, fov };
+    for (const n of ['x', 'y', 'z', 'pitch', 'fov']) c[n] = mix(t[n], c[n], k); c.yaw = t.yaw + wrap(c.yaw - t.yaw) * k;
+  }
+  cam.position.set(c.x, c.y, c.z); cam.rotation.set(c.pitch, c.yaw + Math.PI, reduced ? 0 : -bodyLean(me) * .5, 'YXZ'); if (cam.fov !== c.fov || cam.aspect !== W / H) { cam.fov = c.fov; cam.aspect = W / H; cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
+}
+let roll = 0, rush = 0; const bodyLean = me => { const b = view.bearing; roll = mix(roll, clamp((-me.vx * Math.cos(b) + me.vz * Math.sin(b)) / 44, -1, 1) * .06, .06); return roll; };
+
+function lockMark(s, me, foe) {
+  mx.clearRect(0, 0, W, H); if (duel.phase !== 'bout' || foe.down) return;
+  const p = bodies[1].chest().project(cam); if (p.z > 1) return; const x = (p.x * .5 + .5) * W, y = (-p.y * .5 + .5) * H, d = Math.hypot(me.x - foe.x, me.z - foe.z), near = d <= T.near;
+  const r = clamp(H * .5 / Math.tan(cam.fov * Math.PI / 360) * 5.6 / cam.position.distanceTo(bodies[1].chest()), 17, 120), side = struckPart(foe, me.x, me.z), open = side !== 'chest' && !foe.broken[side];
+  const hidden = s.towers.some(t => { if (!t.stage) return false; for (let i = 1; i < 12; i++) { const k = i / 12; if (Math.abs(mix(me.x, foe.x, k) - t.x) < t.h && Math.abs(mix(me.z, foe.z, k) - t.z) < t.h) return true; } return false; });
+  const w = near ? r * 1.35 : r, h = near ? r * .95 : r, c = near ? w * .5 : r * .34; mx.globalAlpha = hidden ? .35 : 1;
+  const x0 = clamp(x - w, 8, W - 40), x1 = clamp(x + w, 40, W - 8), y0 = Math.max(y - h, 84), y1 = Math.min(y + h, H - 8); 
+  const draw = (lw, col) => { mx.lineWidth = lw; mx.strokeStyle = col; for (const [X, a] of [[x0, 1], [x1, -1]]) for (const [Y, b] of [[y0, 1], [y1, -1]]) { mx.beginPath(); mx.moveTo(X, Y + b * c); mx.lineTo(X, Y); mx.lineTo(X + a * c, Y); mx.stroke(); } };
+  draw(6, 'rgba(12,10,40,.5)'); draw(open ? 3.4 : 2.4, open ? '#ffe14a' : '#ffffff'); 
+  const L = Math.max(54, x1 - x0), bx = clamp((x0 + x1 - L) / 2, 8, W - 8 - L), by = y0 - 14; mx.fillStyle = 'rgba(12,10,40,.75)'; mx.fillRect(bx - 2, by - 2, L + 4, 8); mx.fillStyle = css(bodies[1].glow); mx.fillRect(bx, by, L * foe.ap / T.ap, 4); mx.globalAlpha = 1;
+}
+
+function advance() { 
+  const s0 = duel.state, was = duel.phase; prev = snap(s0); const g = pad();
+  stepDuel(duel, g || input); const s = duel.state;
+  if (duel.bout !== bout) { begin(); show(); return; }
+  tell(s); teach(s);
+  if (was !== duel.phase) {
+    if (duel.phase === 'fallen') { bells(); letGo(); hint(''); say(''); }
+    if (duel.phase === 'done') { const won = duel.wins[0] > duel.wins[1]; say(won ? 'Duel won' : 'Duel lost', won ? 'good' : 'bad', 1e9); label('Again'); }
+    show();
+  }
+}
+function render(dt, k) {
+  const s = duel.state, U = between(s, k), [me, foe] = U; time += dt; if (sayT > 0 && !paused && (sayT -= dt) <= 0) say('');
+  if (duel.phase === 'title') { me.x += 0; }
+  lights.begin(); fx.beams.begin();
+  bodies.forEach((b, i) => b.pose(U[i], U[s.units[i].lock], dt, reduced, cam.position, duel.phase === 'title')); shots.glow(lights.add);
+  shots.step(s.shots, s.units, dt, (k - 1) * DT);
+  city.step(dt, time, U, fx.beams, q => { fx.dust(q.o.position, 3, 1.4); fx.sparks(V(q.x, 1.5, q.z), 8); });
+  if (!reduced && Math.random() < dt * 5) { const a = Math.random() * 6.28, r = Math.random() * 70; fx.puff(1, V(me.x + Math.cos(a) * r, 1 + Math.random() * 14, me.z + Math.sin(a) * r), rv(2, 1), .22, 0, 4, [1, .72, .6], .55, .2, .3); } 
+  fx.beams.end();
+  fx.step(dt); look(me, foe, dt); city.clear(cam.position, [{ x: me.x, y: 9, z: me.z }, { x: foe.x, y: 9, z: foe.z }], dt); city.sky.position.copy(cam.position);
+  rush = mix(rush, duel.phase === 'bout' && s.units[0].boosting ? 1 : 0, ease(7, dt)); counters(s.units[0], dt); return U;
+}
+const draw = U => { screen.draw(scene, cam, time, reduced ? 0 : rush, bodies[0].glow); lockMark(duel.state, U[0], U[1]); };
+
+let last = 0, acc = 0, manual = Q.has('still');
+function loop(t) {
+  requestAnimationFrame(loop); if (manual) return; const raw = (t - last) / 1000; last = t; const dt = Math.min(.05, raw || .016);
+  if (raw < .2) { slow = mix(slow || .016, raw, .03); if (slow > .023 && scale > .8 && (still += raw) > 1.5) { scale = Math.max(.8, scale * .82); still = 0; slow = .016; size(); } }
+  if (!paused) { acc += dt; while (acc >= DT) { advance(); acc -= DT; } }
+  draw(render(paused ? 0 : dt, acc / DT));
+}
+begin(); show(); requestAnimationFrame(loop);
+
+
+window.duel = { m: duel, input, view, bodies, cam, city, press: go, manual: v => { manual = v; }, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, scale, slow }), run(seconds, each) { for (let i = 0; i < Math.round(seconds * 60); i++) { if (each && each(duel, i) === false) return i / 60; advance(); render(DT, 1); } return seconds; }, draw() { draw(between(duel.state, 1)); } };
