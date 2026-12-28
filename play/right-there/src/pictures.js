@@ -40,7 +40,7 @@ const ROWS = [
   ['gravel', 'paperclip', 2, 'one paperclip'],
   ['gravel', 'ring', 3, 'one gold ring'],
   ['kitchen', 'marble', 3, 'one orange marble'],
-  ['kitchen', 'coin', 2, 'one copper coin'],
+  ['kitchen', 'coin', 1, 'one copper coin'],     
   ['kitchen', 'button', 2, 'one grey button'],
   ['picnic', 'ring', 2, 'one silver ring'],
   ['picnic', 'button', 3, 'one green button'],
@@ -59,7 +59,7 @@ const ROWS = [
   ['station', 'button', 2, 'one cream button'],
   ['blanket', 'paperclip', 3, 'one paperclip'],
   ['blanket', 'button', 2, 'one green button'],
-  ['blanket', 'ring', 2, 'one gold ring'],
+  ['blanket', 'ring', 1, 'one gold ring'],     
 ];
 
 
