@@ -843,12 +843,13 @@ function talk(t, dt) {
   if (shown.asked !== asked) { shown.asked = asked; for (const k of ['mist', 'brush', 'warm', 'module', 'home', 'blind', 'homes']) $(k).classList.toggle('asked', k === asked); }
   const ill = !at && g.given && troubled(colony) ? spot(troubleFind()) : null; 
   const round = at ?? ill ?? (line?.id === 'brush' && tidying() ? trashRoom() : null); 
-  tank.mark(g.mode === 'home' ? round : null, round?.size, dt); 
+  const beside = g.mode === 'ride' ? tank.whichOne(g.ride, found?.ant === g.ride) : null, marked = g.mode === 'home' ? round : beside;
+  tank.mark(marked, marked?.size, dt); 
   const her = g.mode === 'ride' && g.helpedOn !== g.ride && t > g.beat && colony.ants.find((o) => o.id === g.ride), work = her && atWork(her) && tank.find(her.id);
   if (g.mode === 'home' && colony.flight?.ready && colony.flight.chosen === null && t > g.shimmer) { 
     const { all } = colony.flight, s = all[Math.floor(t / 1.1) % all.length]; g.shimmer = t + 1.1; if (s.phase === 'ready') tank.ring(s.x, 0.6, s.y, 2.2);
   }
-  if (work) { g.beat = t + 1.8; tank.ring(work.x, work.y, work.z, work.size); } 
+  if (work && !beside) { g.beat = t + 1.8; tank.ring(work.x, work.y, work.z, work.size); } 
 }
 $('twig').onclick = () => {
   sound.press('tap'); const me = $('twig'); me.classList.remove('tickled'); void me.offsetWidth; me.classList.add('tickled');

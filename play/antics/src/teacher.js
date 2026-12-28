@@ -239,7 +239,7 @@ function ringAt(c, leaf) {
   return () => {
     if (!c.scraps.includes(on)) on = c.scraps.find((o) => o.room === leaf.room && cutAt(c, o)) ?? on;
     const r = c.home.room(on.room);
-    return (at = c.scraps.includes(on) || !at ? { x: on.x, y: r.y + gardenAt(r, on.x, on.z, roomFill(c, r.id)) + 0.5, z: on.z, size: 1.9 } : at);
+    return (at = c.scraps.includes(on) || !at ? { x: on.x, y: r.y + gardenAt(r, on.x, on.z, roomFill(c, r.id)) + 0.5, z: on.z, size: 1.55 } : at);
   };
 }
 
@@ -258,7 +258,8 @@ function eggSight(c) {
   const ends = [q.x - q.m * TAIL, q.x + q.m * 1.9, at.x - at.size, at.x + at.size], lo = Math.min(...ends), hi = Math.max(...ends); 
   return { ...at, x: (lo + hi) / 2, y: at.y + 0.6, near: 1.1, wide: hi - lo + 0.6, ring };
 }
-const ASIDE = 1.2; 
+const CUTTING = 1.5; 
+const ASIDE = 0.7; 
 const TAIL = 2.8; 
 const PHONE = 5.5; 
 const heard = (T, type, now) => (now - (T.news[type] ?? -Infinity) < NEWS ? T.told[type] : null);
@@ -277,7 +278,7 @@ const SIGHTS = {
   hatch: (c, T, now) => { const e = heard(T, 'hatch', now), a = e && c.ants.find((o) => o.id === e.id); return a?.zone === 'nest' && !a.path && c.home.room(a.room) ? born(c, c.home.room(a.room), a.x, a.z) : null; }, 
   share: (c) => { 
     const leaf = c.scraps.find((o) => cutAt(c, o, JUST) && comers(c, o) > 1 && o.licked && o.left > 2), r = leaf && c.home.room(leaf.room);
-    return leaf ? { x: leaf.x + Math.max(-ASIDE, Math.min(ASIDE, ((moundOf(r).x - leaf.x) * 2) / 3)), y: r.y + 1.6, z: 1, size: 2.2, ring: ringAt(c, leaf), farm: farmAt(c, leaf) } : null;
+    return leaf ? { x: leaf.x + Math.max(-ASIDE, Math.min(ASIDE, ((moundOf(r).x - leaf.x) * 2) / 3)), y: r.y + 1.1, z: 1, size: 1.5, near: CUTTING, ring: ringAt(c, leaf), farm: { ...farmAt(c, leaf), size: 1.7 } } : null;
   },
   larva: (c) => {
     const { egg, larva } = c.species.stages, grubs = c.brood.filter((b) => !b.by && babyRoom(b) === '0.0a' && b.age >= egg && b.age < egg + larva).map((b) => broodAt(c.home, b));

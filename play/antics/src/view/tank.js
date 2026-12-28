@@ -31,6 +31,8 @@ import { CLEAR, coneFor, fade, HomeStandin, inCone, Places } from './homeStandin
 
 const SMALL = 26; 
 const HELD = 40 + MOST_CUTTINGS; 
+const SHOWN = 5, CLOSE = 0.65; 
+const round = ({ p, at, size }) => { const [a, b, c] = at?.u ?? [0, 1, 0], k = 0.4 * size; return { x: p.x + a * k, y: p.y + b * k, z: p.z + c * k, size: 0.9 * size + 0.5 }; }; 
 const MARK = 24; 
 const HOP = 0.45, HIGH = 0.9; 
 const MOST = 640; 
@@ -147,10 +149,17 @@ export class Tank {
   
   mark(at, size, dt) {
     const m = this.marker;
-    if (!at || !this.view) { m.visible = false; m.userData.born = 0; return; }
+    if (!at || !this.view) { const b = m.userData.born = Math.max(0, (m.userData.born || 0) - dt / 0.35); m.material.opacity = 0.85 * b; m.visible = b > 0; return; }
     const born = m.userData.born = Math.min(1, (m.userData.born || 0) + dt / 0.35), px = Math.abs(this.onScreen(at.x, at.y + 1, at.z).y - this.onScreen(at.x, at.y, at.z).y) || 1;
     m.visible = true; m.position.set(at.x, at.y, at.z); m.quaternion.copy(this.camera.quaternion).multiply(FLAT);
     m.scale.setScalar(Math.max(size, MARK / px) * (this.still ? 1 : 1.6 - 0.6 * born + Math.sin(this.t * 4) * 0.05)); m.material.opacity = 0.85 * born;
+  }
+
+  
+
+  whichOne(id, asked) {
+    const r = this.rec.get(id), at = this.rode?.id === id && this.find(id);
+    return at && (asked || this.rode.t < SHOWN || r.crowd > 0) ? { ...at, size: 1.05 * r.size + 0.15 } : null;
   }
 
   drawAnts(c, k, dt) {
@@ -181,7 +190,7 @@ export class Tank {
       const now = note(this.now, a), size = castes[a.caste].scale, was = this.w.copy(r.p);
       if (r.place === placeOf(a)) blend(now, r.was, k);
       const at = pose(now, see);
-      r.where = a.zone === 'arena' ? 'arena' : a.path && a.onPath ? 'tunnel' : 'room'; r.leaf = a.leaf; r.leafUp = !!a.carry; r.at = at; r.size = size;
+      r.feeds = a.act?.brood ?? a.plan?.brood; r.where = a.zone === 'arena' ? 'arena' : a.path && a.onPath ? 'tunnel' : 'room'; r.leaf = a.leaf; r.leafUp = !!a.carry; r.at = at; r.size = size;
       if (r.ready && !this.inView(at.p)) { r.p.set(...at.p); r.away = true; r.load = null; continue; } 
       r.away = false;
       const grown = size * Math.min(1, 0.35 + (this.t - r.born) * 0.4);
@@ -476,16 +485,20 @@ export class Tank {
 
   passers(shot, lens, dt) {
     const her = shot.id && this.rec.get(shot.id), at = (r) => ({ p: r.p.toArray(), f: r.at.f, u: r.at.u, size: r.size });
+    if (!this.rode || this.rode.id !== shot.id) this.rode = { id: shot.id, t: 0 }; else this.rode.t += dt;
+    if (her) her.crowd = Math.max(0, (her.crowd ?? 0) - dt);
     for (const [id, r] of this.rec) {
+      if (her?.at && r !== her && r.ready && !r.away && r.at !== her.at && r.gone < 0.5 && Math.abs(r.p.z - her.p.z) < 9 && Math.hypot(r.p.x - her.p.x, r.p.y - her.p.y) < CLOSE * (r.size + her.size)) her.crowd = 1.5; 
       const near = her?.at && r !== her && r.at && r.at !== her.at && id !== shot.with && r.p.distanceTo(her.p) < 9;
       if (near) passer(r, { ...at(r), leaf: r.leafUp }, at(her), lens, dt); else r.going = false;
       if (r.going || r.gone) { r.gone += ((r.going ? 1 : 0) - r.gone) * Math.min(1, dt * 9); if (!r.going && r.gone < 0.02) r.gone = 0; }
     }
+    this.nest.clearBabies(her?.at ? at(her) : null, lens, her?.feeds, dt);
   }
   aim(shot, dt, speed) {
     if (!shot) return;
     const beside = shot.id && this.rec.get(shot.id), her = beside || (shot.with && this.rec.get(shot.with)), open = clearFor(beside, her);
-    const mid = open ?? (beside?.at && beside); if (mid) CLEAR.at.value.set(mid.p.x, mid.p.y + 0.5 * mid.size, mid.p.z, mid.p.y + 0.12);
+    const mid = open ?? (beside?.at && beside); if (mid) CLEAR.at.value.set(mid.p.x, mid.p.y + 0.5 * mid.size, mid.p.z, mid.where === 'arena' ? mid.p.y + 0.12 : Math.min(mid.p.y + 0.12, -0.1)); 
     CLEAR.size.value += ((open ? 2.6 * Math.max(0.7, open.size) : 0) - CLEAR.size.value) * Math.min(1, dt * 6); if (CLEAR.size.value < 0.05 && !open) CLEAR.size.value = 0;
     this.nest.thinWhole(this.camera.position, !!open, dt);
     const stands = (r) => ({ p: r.p.toArray(), f: r.at.f, u: r.at.u, size: r.size });
@@ -530,7 +543,7 @@ export class Tank {
   
   dropAt(px, py) { return dropSpot(px, py, this.view, this.lens(), this.home); }
   
-  find(id) { const r = this.rec.get(id); return r?.ready && this.view ? { x: r.p.x, y: r.p.y + 0.4 * r.size, z: r.p.z, size: 0.9 * r.size + 0.5 } : null; }
+  find(id) { const r = this.rec.get(id); return r?.ready && this.view ? round(r) : null; }
   hop(id) { const r = this.rec.get(id); if (r && !this.still && !(r.hop < HOP)) r.hop = 0; } 
   
   antsOnScreen(colony) {

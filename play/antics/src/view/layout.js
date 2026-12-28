@@ -47,7 +47,8 @@ export function shaftArch(home, mouth, parts) {
 }
 
 
-export const shaftRoof = (home, arch, x, z, t, deep = 0.9) => (arch(x) ? (t === 0 ? arch(x) : t === 1 ? -0.3 : clamp(groundAt(home, x, z) - deep, -0.3, arch(x))) : 0);
+const LIP_AT = -0.3; 
+export const shaftRoof = (home, arch, x, z, t, deep = 0.9) => (arch(x) ? (t === 0 ? arch(x) : t === 1 ? LIP_AT - 0.06 * (2 + Math.sin(x * 2.3 + z) + Math.sin(x * 4.9 + 1)) : clamp(groundAt(home, x, z) - deep, -0.3, arch(x))) : 0);
 export const leafYaw = (leaf) => 0.45 * Math.sin(leaf.h);
 
 const BROAD = 1.3; 

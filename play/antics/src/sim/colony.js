@@ -384,7 +384,7 @@ function inNest(c, a, dt) {
 }
 
 function moveAlong(c, a, s, dt) {
-  const q = along(a.path, s, a.hint), lane = laneBy(c, a, q.x, q.y, laneOf(a, q.way) * (q.y > -2.5 ? 0.55 : 1)); 
+  const q = along(a.path, s, a.hint), lane = laneBy(c, a, q.x, q.y, laneOf(a, q.way) * (1 - 0.45 * clamp((q.y + 6) / 2.5, 0, 1))); 
   Object.assign(a, { s, hint: q.i, x: q.x, y: q.y, nx: q.nx, ny: q.ny, tx: q.tx, ty: q.ty, h: q.tx >= 0 ? 0 : Math.PI });
   a.z += clamp(lane - a.z, -1.2 * dt, 1.2 * dt);
 }

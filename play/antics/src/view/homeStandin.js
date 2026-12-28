@@ -2,15 +2,16 @@
 
 
 import * as THREE from 'three';
-import { babyRoom, broodAt, dugParts, heapAt, lowPlants, mirrored, MODULE, openness, roots } from '../sim/home.js';
+import { dugParts, heapAt, lowPlants, mirrored, MODULE, openness, roots } from '../sim/home.js';
 import { LAID } from '../sim/colony.js';
 import { BUSH } from '../sim/species.js';
 import { CRUMB, places, TrashHeaps } from './heaps.js';
-import { gardenAt, GLASS, groundAt, heapWidth, holeAt, inHole, moundOf, shaftArch, shaftRoof } from './layout.js';
+import { GLASS, groundAt, heapWidth, holeAt, inHole, moundOf, shaftArch, shaftRoof } from './layout.js';
 import { clip, near, soilGrid, soilKey } from './soil.js';
 import { crossings, going, solid, strands } from './strands.js';
 import { Garden } from './garden.js';
-import { manyShadows, send } from './cost.js';
+import { goesAlone, manyShadows, send, thinsAlone } from './cost.js';
+import { babyAt, hides, passer } from './before.js';
 import { crumb, fit, plantOf, screw, stone, tableTop } from './models.js';
 import { MEAN, texture } from './pictures.js';
 import { col as ink, hash, merge, noise, paint, rod, streaks } from './standins.js';
@@ -76,6 +77,7 @@ class Builder {
   }
 }
 
+const LID = 0.12; 
 
 export function soilGeometry(colN, row, parts, ends) {
   const f = (x, y) => openness(x, y, parts), { pts, tris, rim } = soilGrid(colN, row, f), b = new Builder();
@@ -97,6 +99,13 @@ export function soilGeometry(colN, row, parts, ends) {
     return out;
   };
   for (const [i, j] of rim) { const flat = Math.abs(pts[i][0] - pts[j][0]) >= Math.abs(pts[i][1] - pts[j][1]), A = wall(i, flat), B = wall(j, flat); for (let k = 0; k + 1 < A.length; k++) b.i.push(A[k], A[k + 1], B[k], B[k], A[k + 1], B[k + 1]); }
+  
+  if (!row) for (let x = (colN - 0.5) * W, last = null; x <= (colN + 0.5) * W + 1e-6; x += 0.25) {
+    if (f(x, -LID) < 0.05) { last = null; continue; }
+    const c = earthColour(x, -LID, f(x, -LID)), now = [EARTH, -EARTH].map((z) => b.add(x, -LID, z, 0, 1, 0, c, x, z));
+    if (last) b.i.push(last[0], now[0], last[1], last[1], now[0], now[1]);
+    last = now;
+  }
   for (const side of ends) {
     const x = (colN + side / 2) * W - side * 0.12, N = 18, lo = -(row + 1) * H;
     for (let k = 0; k <= N; k++) { const y = lo + (H * k) / N; for (const z of [EARTH, -EARTH]) b.add(x, y, z, side, 0, 0, earthColour(x + z, y, 9), y, z + 40); }
@@ -121,19 +130,28 @@ export function groundGeometry(home, colN, parts) {
   for (let k = 0; k < tris.length; k += 3) b.i.push(tris[k], tris[k + 2], tris[k + 1]);
   const strip = (rows, light, to = b, laid = (x, h) => [x, h]) => { 
     const s0 = to.p.length / 3;
-    rows.forEach((row, n) => { const [nx, nz] = light(n); for (const [x, h, z, c] of row) to.add(x, h, z, nx, 0, nz, c, ...laid(x, h, z)); });
+    rows.forEach((row, n) => { const [nx, nz] = light(n); for (const [x, h, z, c, own] of row) to.add(x, h, z, nx, 0, nz, c, ...(own ?? laid(x, h, z))); });
     for (let k = 0; k + 1 < rows.length; k++) { const s = s0 + 2 * k; to.i.push(s, s + 2, s + 1, s + 1, s + 2, s + 3); }
   };
   const at = (k) => [b.p[k * 3], b.p[k * 3 + 1], b.p[k * 3 + 2]], shade = (x, h, z, k) => earthColour(x + z, Math.min(-0.2, h), 9).clone().multiplyScalar(k);
   
   
-  const RINGS = [[0, 0.95], [deep * 0.4, 0.8], [deep, 1]], wall = (x, h, k) => HOLLOW.clone().multiplyScalar(k < 1 ? k * (0.9 + noise(x * 2, h * 2) * 0.2) : 1);
+  
+  const LIP = 2, RINGS = [[0, 0.95], [deep * 0.4, 0.8], [deep, 1]], BELL = [0.3, 0.65, 1], BACK = EARTH - 0.03, FALL = 2.4, round = (z) => { const t = clamp((Math.abs(z) / EARTH + 0.85) / 1.6, 0, 1); return t * t * (3 - 2 * t); }; 
+  const far = (x, h) => HOLLOW.clone().multiplyScalar(patchy(x, h)), beside = (x, h, z) => wallPaint(new THREE.Color(), x, h, z, 0).multiplyScalar(1 / FAR);
+  const wall = ([x, h, z], n) => {
+    const s = Math.sign(z) || 1, lip = h - deep, u = mid + 2.4 * (Math.PI / 2 - Math.abs(Math.atan2(z, x - mid)));
+    if (n <= LIP) { const [low, k] = RINGS[n], y = h - low; return [x, y, z, beside(x, y, z).lerp(far(x, y), round(z)).multiplyScalar(k < 1 ? k * (0.9 + noise(x * 2 + z * 2, y * 2) * 0.2) : 1), [u, y]]; }
+    const t = BELL[n - LIP - 1], q = z + (s * BACK - z) * t, y = lip - (FALL + noise(x * 1.7, s * 3) * 0.4) * Math.min(1, Math.abs(z) / 2.15) * t ** 1.4;
+    return [x, y, q, beside(x, y, q).lerp(far(x, y), round(q)), [u + (x - u) * t, y]];
+  };
   for (const [i, j] of rim) {
     let P = at(i), Q = at(j);
     const mx = mid - (P[0] + Q[0]) / 2, mz = -(P[2] + Q[2]) / 2, l = Math.hypot(mx, mz) || 1;
     if (-(Q[2] - P[2]) * mx + (Q[0] - P[0]) * mz < 0) [P, Q] = [Q, P];
-    const light = (n) => { const t = n / (RINGS.length - 1), x = (mx / l) * (1 - t), z = (mz / l) * (1 - t) + Math.sign(mz) * t, d = Math.hypot(x, z) || 1; return [x / d, z / d]; };
-    strip(RINGS.map(([low, k]) => [P, Q].map(([x, h, z]) => [x, h - low, z, wall(x + z, h - low, k)])), light, w, (x, h, z) => [Math.abs(Math.atan2(z, x - mid)) * 2.4, h]);
+    const light = (n) => { const t = n > LIP ? 1 : (n / LIP) * round(mz), x = (mx / l) * (1 - t), z = (mz / l) * (1 - t) + Math.sign(mz) * t, d = Math.hypot(x, z) || 1; return [x / d, z / d]; };
+    const rows = (from, to) => strip(Array.from({ length: to - from + 1 }, (_, n) => [wall(P, from + n), wall(Q, from + n)]), (n) => light(from + n), w);
+    rows(0, LIP); if (P[2] * Q[2] > 0 && Math.abs(P[0] - Q[0]) > 0.05) rows(LIP, LIP + BELL.length); 
   }
   
   const row = (z) => pts.map((p, k) => [p, k]).filter(([p]) => p[1] === z).sort((p, q) => p[0][0] - q[0][0]).map(([, k]) => k), ROWS = 4;
@@ -146,6 +164,7 @@ export function groundGeometry(home, colN, parts) {
   const edge = (i, j, nz) => {
     const P = at(i), Q = at(j);
     strip(Array.from({ length: ROWS + 1 }, (_, n) => [corner(P, n), corner(Q, n)]), () => [0, nz]);
+    if (!arch(P[0]) && !arch(Q[0])) strip([0, -LID - 0.03].map((low) => [Q, P].map(([x, h, z]) => [x, Math.min(h, 0) + low, z * 0.992, shade(x, -0.2, z, 1 / FAR)])), () => [0, -nz], w); 
     if (arch(P[0]) || arch(Q[0])) strip(INWARD.map((t) => [vault(P, t), vault(Q, t)]), () => [0, nz], w, (x, h, z) => [x, z]);
   };
   const f = row(5), g = row(-5);
@@ -166,13 +185,14 @@ export function fade(v, hit, dt) {
   for (const o of v.all) o.castShadow = v.whole.value < 0.5;
 }
 
+
 export function inCone(p, lens, at = CLEAR.at.value, size = CLEAR.size.value) {
   const to = [lens.x - at.x, lens.y - at.y, lens.z - at.z], far = Math.hypot(...to), d = [p.x - at.x, p.y - at.y, p.z - at.z];
   const along = d.reduce((s, v, i) => s + (v * to[i]) / far, 0);
   return size > 0 && along > size * 0.35 && along < far && Math.hypot(...d.map((v, i) => v - (to[i] / far) * along)) < size * (1 - along / far);
 }
 const NONE = { value: 0 }; 
-const FEET = 'vClear.y > uClearAt.w', VAULT = 'abs(vClear.z) > 2.2'; 
+const FEET = 'vClear.y > uClearAt.w', VAULT = 'abs(vClear.z) > 2.1'; 
 const BIT = `(${FEET})`; 
 const CLEAN = [BIT];
 
@@ -198,7 +218,7 @@ export function seeThrough(mat, size = CLEAR.size, where = 'true', whole = NONE)
         vec3 toLens = cameraPosition - uClearAt.xyz; float far = length(toLens); toLens /= far;
         float along = dot(vClear - uClearAt.xyz, toLens), wide = uClearSize * (1.0 - along / far);
         float off = length(vClear - uClearAt.xyz - toLens * along) / max(wide, 0.001);
-        if (along > uClearSize * 0.35 && ${CLEAN.includes(where) ? 'off < 0.96' : 'smoothstep(0.92, 1.0, off) * 1.02 <= grain + 0.01'}) discard;
+        if (along > uClearSize * (uClearAt.w < 0.0 ? 0.1 : 0.35) && ${CLEAN.includes(where) ? 'off < 0.96' : 'smoothstep(0.92, 1.0, off) * 1.02 <= grain + 0.01'}) discard;
       }`);
   };
   return mat;
@@ -237,7 +257,7 @@ export function roundCorner(mat) {
     before?.call(mat, s, r);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFloor;').replace('#include <project_vertex>', '#include <project_vertex>\nvFloor = max(normal.y, 0.0);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFloor;').replace('#include <color_fragment>', `
-      float facing = clamp(cameraPosition.z / 20.0, -1.0, 1.0), corner = smoothstep(-0.5, 0.95, -facing * vDeep.z / ${EARTH.toFixed(2)}) * abs(facing) * (1.0 - 0.45 * vFloor); // a floor keeps more of its own: the ants stand on it
+      float facing = clamp(cameraPosition.z / 8.0, -1.0, 1.0), corner = smoothstep(-0.85, 0.75, -facing * vDeep.z / ${EARTH.toFixed(2)}) * abs(facing) * (1.0 - 0.45 * vFloor) * step(vFloor * step(${(-LID - 0.02).toFixed(2)}, vDeep.y), 0.9); // whole from 8 cm on: a ride looks from about ten, and there it was half done and the far end of the wall an upright edge. Not on the lid of the earth; a floor keeps more of its own: the ants stand on it
       diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(${LEVEL.toFixed(2)}), diffuseColor.rgb, ${CALM.toFixed(2)}) * vec3(${far}) / max(vColor.rgb, 0.02), corner);
       #include <color_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 0.0, facing, 0.0)).xyz + vec3(1e-5)), corner));')
@@ -291,11 +311,12 @@ const build = () => ({
   leaf: new THREE.MeshStandardMaterial({ vertexColors: true, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.6 }), 
 });
 
+const patchy = (x, y) => 0.86 + noise(x * 0.35 + 9, y * 0.35) * 0.28;
 
 function hollowWall(cx, low, z) {
   const g = new THREE.PlaneGeometry(W, H, 24, 16).translate(cx, low + H / 2, z), at = g.attributes.position, uv = g.attributes.uv, c = new Float32Array(at.count * 3);
   for (let i = 0; i < at.count; i++) {
-    const x = at.getX(i), y = at.getY(i), k = FAR * (0.86 + noise(x * 0.35 + 9, y * 0.35) * 0.28); 
+    const x = at.getX(i), y = at.getY(i), k = FAR * patchy(x, y); 
     uv.setXY(i, x / TILE, y / TILE); c.set([HOLLOW.r * k, HOLLOW.g * k, HOLLOW.b * k], i * 3);
   }
   return g.setAttribute('color', new THREE.BufferAttribute(c, 3));
@@ -306,7 +327,7 @@ const greens = {}, green = (kind) => (greens[kind] ??= texture(`leaf-${kind}`));
 
 class Module {
   constructor(scene, home, colN, row, arrives) {
-    Object.assign(this, { col: colN, row, key: '', dug: { rooms: [], tunnels: [] }, t: arrives ? 0 : 1, sway: [], grown: [] });
+    Object.assign(this, { col: colN, row, key: null, dug: { rooms: [], tunnels: [] }, t: arrives ? 0 : 1, sway: [], grown: [] });
     this.from = row ? new THREE.Vector3(0, -30, 0) : new THREE.Vector3((colN < 0 ? -1 : 1) * 40, 0, 0);
     this.group = new THREE.Group(); scene.add(this.group);
     const M = mats(), cx = colN * W, top = row ? -row * H : AIR, low = -(row + 1) * H;
@@ -391,7 +412,7 @@ class Module {
       bar('base', e - l, 1.5, 2 * z + 1.4, (l + e) / 2, low - 0.75, 0);
     }
     if (!this.frame) { this.frame = new THREE.Mesh(new THREE.BufferGeometry(), mats().metal); this.frame.castShadow = this.frame.receiveShadow = true; this.group.add(this.frame); }
-    this.frame.geometry.dispose(); this.frame.geometry = merge(bits); this.key = '';
+    this.frame.geometry.dispose(); this.frame.geometry = merge(bits); this.key = null; 
     if (!this.posts) { const whole = { value: 0 }, mesh = new THREE.Mesh(new THREE.BufferGeometry(), seeThrough(mats().metal.clone(), undefined, undefined, whole)); mesh.receiveShadow = true; this.group.add(mesh); this.posts = { g: this.group, whole, all: [mesh] }; this.grown.push(this.posts); } 
     const [mesh] = this.posts.all; mesh.geometry.dispose(); mesh.visible = posts.length > 0; if (posts.length) mesh.geometry = merge(posts); this.posts.marks = marks;
   }
@@ -434,7 +455,8 @@ export class HomeStandin {
     this.scene = scene; this.modules = new Map(); this.gardens = new Map(); this.home = null; this.wet = 0;
     const blob = (geo, mat, n) => { const m = manyShadows(new THREE.InstancedMesh(geo, mat, n), false); m.count = 0; m.frustumCulled = false; scene.add(m); return m; };
     const near = babies(false), few = babies(true);
-    this.brood = Object.fromEntries(Object.entries(near).map(([k, geo]) => [k, Object.assign(blob(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4 }), 90), { near: geo, far: few[k] })]));
+    this.brood = Object.fromEntries(Object.entries(near).map(([k, geo]) => [k, Object.assign(blob(geo, thinsAlone(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4 })), 90), { near: geo, far: few[k] })]));
+    for (const o of Object.values(this.brood)) goesAlone(o, [o.near, o.far]);
     this.trash = new TrashHeaps(); this.waste = blob(lump('near'), new THREE.MeshStandardMaterial({ color: '#75603f', vertexColors: true, roughness: 1 }), 240);
     this.drops = blob(new THREE.SphereGeometry(1, 10, 6).scale(1, 1.15, 0.45), new THREE.MeshStandardMaterial({ color: '#eaf8ff', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.55 }), 900); this.drops.castShadow = false;
     this.table = new THREE.Mesh(tableTop(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })); this.table.receiveShadow = true; scene.add(this.table);
@@ -502,17 +524,30 @@ export class HomeStandin {
     for (const { act } of ants) if (act?.brood) { eats.add(act.brood); fat.set(act.brood, Math.min(0.24, (fat.get(act.brood) ?? 0) + (dt / act.span) * 0.05)); }
     if (fat.size > brood.length) for (const id of fat.keys()) if (!brood.some((b) => b.id === id)) fat.delete(id);
     const n = Math.min(brood.length, 90), put = { egg: 0, grub: 0, pupa: 0 };
+    this.lies = []; 
     for (let i = 0; i < n; i++) {
-      const b = brood[i], r = this.home.room(babyRoom(b)) ?? this.home.rooms[0], { x, z, h } = broodAt(this.home, b), held = b.by ? jawsOf(b.by) : null, age = b.age, grub = age >= stages.egg && age < stages.egg + stages.larva;
-      const size = (age < stages.egg ? 0.25 + 0.08 * (age / stages.egg) : grub ? 0.33 + 0.26 * ((age - stages.egg) / stages.larva) : 0.59) * (1 + (fat.get(b.id) ?? 0));
-      q.setFromEuler(e.set(0, h + (still || !grub ? 0 : Math.sin(t * (eats.has(b.id) ? 9 : 3) + b.id * 1.7) * 0.18), 0.15));
-      const kind = age < stages.egg ? 'egg' : grub ? 'grub' : 'pupa';
+      const b = brood[i], held = b.by ? jawsOf(b.by) : null;
+      const at = babyAt(this.home, b, stages, fills, fat.get(b.id) ?? 0), { kind, tall: size } = at, hid = this.hid?.get(b.id)?.gone ?? 0;
+      q.setFromEuler(e.set(0, at.turn + (still || kind !== 'grub' ? 0 : Math.sin(t * (eats.has(b.id) ? 9 : 3) + b.id * 1.7) * 0.18), 0.15));
       if (b.by && !held) continue; 
-      if (held) v.copy(held); else v.set(x, r.y + gardenAt(r, x, z, fills[r.id]) + size * (grub ? 0.3 : 0.4), z);
+      if (held) v.copy(held); else { v.set(...at.p); this.lies.push([b.id, at]); }
+      if (hid > 0.97) continue; 
       m.compose(v, q, s.setScalar(size * 1.3));
-      this.brood[kind].setMatrixAt(put[kind]++, m);
+      this.brood[kind].gone.array[put[kind]] = hid; this.brood[kind].setMatrixAt(put[kind]++, m);
     }
     for (const [k, o] of Object.entries(this.brood)) { o.count = put[k]; send(o); }
+  }
+  
+  clearBabies(her, lens, keep, dt) {
+    const hid = this.hid ??= new Map(), all = new Set();
+    for (const [id, at] of this.lies ?? []) {
+      all.add(id);
+      const near = her && !(id === keep && hides(at, her, lens) < 0.5) && Math.hypot(at.p[0] - her.p[0], at.p[1] - her.p[1], at.p[2] - her.p[2]) < 6, r = hid.get(id) ?? { gone: 0 };
+      if (near) passer(r, at, her, lens, dt); else r.going = false;
+      if (r.going || r.gone) { r.gone += ((r.going ? 1 : 0) - r.gone) * Math.min(1, dt * 9); if (!r.going && r.gone < 0.02) r.gone = 0; }
+      if (r.going || r.gone) hid.set(id, r); else hid.delete(id);
+    }
+    for (const id of hid.keys()) if (!all.has(id)) hid.delete(id);
   }
   heap(c, dt) { 
     const rooms = this.home.rooms.filter((r) => r.kind === 'waste' && c.rooms.includes(r.id)), each = rooms.length ? Math.min(Math.floor(240 / rooms.length), Math.round(c.waste * LAID)) : 0;
