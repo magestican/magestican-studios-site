@@ -33,6 +33,12 @@ export const BACK_FOR_MS = 90000;
 export const DOOR_WAIT_MS = 40000;
 const BACK_DIAL_MS = 10000;
 
+
+
+
+
+export const ANSWER_WAIT_MS = 10000;
+
 export const HEIR_WAIT_MS = RECONNECT_GRACE_MS;
 export const MOVED_WAIT_MS = 800;
 export const HEIRS = 2;
@@ -92,6 +98,7 @@ export function createStarHost({
   let checkTimer = null;
   let ownTimer = null;
   let heirs = [];
+  let silent = 0; 
   const patience = brokerPatience();
 
   function close() {
@@ -116,7 +123,9 @@ export function createStarHost({
   function check(self) {
     const p = mesh?.peer;
     if (!p) return;
-    if (p.destroyed && patience.ready()) reopen(self); 
+    
+    silent = mesh.opened || p.disconnected ? 0 : silent + ROOM_CHECK_MS;
+    if ((p.destroyed || silent >= ANSWER_WAIT_MS) && patience.ready()) reopen(self);
   }
 
   function hello(from, message) {
@@ -193,6 +202,7 @@ export function createStarHost({
         else ownTimer = setTimeout(next, REUSE_RETRY_MS);
       });
       if (attempt === 0 && !reopening) onCode(null, 'opening');
+      silent = 0;
       clearInterval(checkTimer);
       checkTimer = setInterval(() => check(this), ROOM_CHECK_MS);
     },
@@ -289,9 +299,12 @@ export function createStarGuest(code, {
     try { mesh?.destroy(); } catch {  }
     const mine = new Mesh({ hostIdHint: doorId(), star: true });
     mesh = mine;
+    clearTimeout(timer);
+    timer = setTimeout(() => lost(mine), ever ? ANSWER_WAIT_MS : DOOR_WAIT_MS);
     mine.addEventListener('open', () => {
       if (mesh !== mine || mine.wasOpen) return; 
       mine.wasOpen = true;
+      resting = false; 
       clearTimeout(timer);
       if (myTurn()) open(); else dial(mine);
     });
