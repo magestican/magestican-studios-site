@@ -4,7 +4,7 @@ import { rgb } from './gl.js';
 import { FLOOR } from './lands.js';
 import * as I from './ink.js';
 import { MAN } from './rooms.stage.js';
-import { behind, twin } from './folk.js';
+import { behind, mirror, twin } from './folk.js';
 
 const { GREEN, GOLD, WARM, CYAN, PALE, GREY, VIOLET } = I, TAU = Math.PI * 2;
 export { FLOOR };
@@ -70,6 +70,8 @@ export const SHAPES = {
   pipe: i => body(i, [[-22, 0], [-22, -96], [-30, -96], [-30, -110], [30, -110], [30, -96], [22, -96], [22, 0], [-22, 0]], GREY, 200),
   
   wheel: (i, c = GOLD) => { i.path(egg(0, 0, 30, 30), c, 1.5, 1, 1.3, .3, 1); for (let n = 0; n < 4; n++) { const t = TAU * n / 8; line(i, [[-30 * Math.cos(t), -30 * Math.sin(t)], [30 * Math.cos(t), 30 * Math.sin(t)]], c); } i.dot(0, 0, rgb(PALE), 6, 1.4); },
+  
+  stem: i => { i.path(egg(0, 0, 12, 12), GREY, 1.4, 1, 1.2, .3, 1); body(i, [[-5, 0], [0, -5], [5, 0], [0, 5], [-5, 0]], GOLD, 20); },
   lid: i => { line(i, [[-34, -112], [34, -112]], CYAN, 1.5); line(i, [[-34, -118], [34, -118]], PALE, 1.3); },
   plate: i => { body(i, [[-74, 0], [74, 0], [62, 14], [-62, 14], [-74, 0]], GOLD, 200); line(i, [[0, 14], [0, 40]], WARM); },
   steam: i => { for (let n = 0; n < 420; n++) { const y = -Math.random() * 200; i.dot(I.bell(12 + -y * .16), y, rgb(PALE), I.rand(.8, 2.4), I.rand(.2, .8)); } },
@@ -77,7 +79,7 @@ export const SHAPES = {
   
   chair: i => { body(i, [[-64, -92], [-56, -236], [-78, -240], [-70, -292], [70, -292], [78, -240], [56, -236], [64, -92], [-64, -92]], WARM, 300); for (const x of [-34, 0, 34]) line(i, [[x, -100], [x * .9, -232]], GREY); body(i, [[-112, -92], [112, -92], [104, -66], [-104, -66], [-112, -92]], GOLD, 160); for (const m of [-1, 1]) { line(i, [[m * 100, -92], [m * 100, -138]], GOLD); body(i, [[m * 72, -138], [m * 128, -138], [m * 128, -156], [m * 72, -156], [m * 72, -138]], GOLD, 70); line(i, [[m * 92, -66], [m * 112, 0]], GOLD); line(i, [[m * 74, -66], [m * 86, 0]], GOLD); } line(i, [[-104, -20], [104, -20]], GREY); },
   
-  strap: (i, m, loose = false) => { const l = loose ? I.bend([[0, 0], [10 * m, 34], [-6 * m, 66], [12 * m, 96]]) : I.bend([[0, 0], [-34 * m, 8], [-62 * m, 4]]); for (const y of [-4, 4]) i.path(l.map(([a, b]) => [a, b + y]), loose ? GREEN : RED, 1.5, 1, 1.3, .4, 1); i.path(egg(...l.at(-1), 7, 7), PALE, 1.2, 1, 1.3, .2, 1); },
+  strap: (i, loose = false) => { const l = loose ? I.bend([[0, 0], [10, 34], [-6, 66], [12, 96]]) : I.bend([[0, 0], [-34, 8], [-62, 4]]); for (const y of [-4, 4]) i.path(l.map(([a, b]) => [a, b + y]), loose ? GREEN : RED, 1.5, 1, 1.3, .4, 1); i.path(egg(...l.at(-1), 7, 7), PALE, 1.2, 1, 1.3, .2, 1); },
   jar: i => { body(i, [[-26, 40], [-30, -20], [-18, -36], [18, -36], [30, -20], [26, 40], [-26, 40]], CYAN, 90); line(i, [[-20, -42], [20, -42]], PALE, 1.4); body(i, [[-16, 0], [16, 0], [16, 22], [-16, 22], [-16, 0]], PALE, 60); for (const m of [-1, 0, 1]) i.dot(m * 9, -14, rgb(RED), 3, 1.5); },
   tap: i => { line(i, [[-40, 0], [10, 0], [10, 18]], GREY, 1.3); line(i, [[-12, 0], [-12, -16]], GREY); line(i, [[-24, -16], [0, -16]], GOLD); },
   
@@ -175,7 +177,7 @@ export const SHAPES = {
 
 
 export const grey = ({ foot = () => FLOOR, at, who = {}, tick, draw }) => kit => {
-  const made = {}, { room, him, ink, put, glow, gl, beat, rect } = kit, F = x => foot(x, room), k = { ...kit, show: (n, x, y, o, ...a) => kit.folk.solid(twin(n, a), x, y, o) || put(made[n + a] ||= ink(i => SHAPES[n](i, ...a)), x, y, o), get time() { return gl.time; } };
+  const made = {}, { room, him, ink, put, glow, gl, beat, rect } = kit, F = x => foot(x, room), k = { ...kit, show: (n, x, y, o, ...a) => kit.folk.solid(twin(n, a), x, y, o) || put(made[n + a + !!o?.flip] ||= ink(i => SHAPES[n](o?.flip ? mirror(i) : i, ...a)), x, y, o), get time() { return gl.time; } };
   
   k.stand = (n, x, y, o, ...a) => kit.folk.stand(made['folk' + n + a] ||= kit.folk.of(i => SHAPES[n](i, ...a)), x, y, o); k.by = behind; k.says = n => room.talk.now?.who === n;
   return {

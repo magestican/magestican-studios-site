@@ -29,6 +29,7 @@ export const side = (p, view, how) => { const v = p[view] || p.front || p.right;
 export const HIGH = 221;
 
 export const twin = (n, a) => {
+  if (n === 'arm' || n === 'shoulder') return n + a[0]; if (n === 'strap') return a[0] ? 'straploose' : n;
   if (n === 'serpent') return a[0] < 0 ? 'serpentl' : 'serpentr'; if (n === 'beech') return a[0] ? 'beechup' : n; if (n === 'bundle') return `bundle${'abcd'[(a[0] || 1) - 1]}`;
   if (n === 'coat') return a[0] === '#c8703a' ? 'coatrust' : a[0] === WARM ? 'coatwarm' : n; return n === 'face' && a[0] === '#ff5a4a' ? 'facered' : n;
 };
