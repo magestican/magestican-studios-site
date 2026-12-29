@@ -1,5 +1,5 @@
 
-import { Place, near } from './place.js';
+import { KIND, Place, near } from './place.js';
 
 
 
@@ -109,8 +109,8 @@ export class Lure extends Place {
   }
   live(dt, x, moves) {
     if (moves && x !== this.old) this.face = Math.sign(x - this.old); this.old = x;
-    for (const s of this.spiders) { if (Math.abs(s.x - x) >= LURE.near) s.seen = Math.max(0, s.seen - 2 * dt); else if (moves) s.seen += dt; }      
-    if (!this.spiders.some(s => s.seen >= LURE.sees)) return null;
+    for (const s of this.spiders) { if (Math.abs(s.x - x) >= LURE.near - this.pad) s.seen = Math.max(0, s.seen - 2 * dt); else if (moves) s.seen += dt; }      
+    if (!this.spiders.some(s => s.seen >= LURE.sees + this.patience - KIND.wait)) return null;
     for (const s of this.spiders) Object.assign(s, { x: s.home, to: null, wait: 0, seen: 0 }); this.old = this.part?.spot ?? x; return this.strike(this.old, 'lure-hit');
   }
   way(x) {

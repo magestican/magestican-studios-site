@@ -5,10 +5,16 @@ const near = (list, x) => list.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x
 const beside = (at, x, off, [lo, hi]) => { const l = at - off, r = at + off; return r > hi || (x < at && l >= lo) ? l : r; };
 
 
+const under = (b, x) => { const [lo, hi] = b.strip, p = b.spare(hi - lo); return x > lo + p && x < hi - p; };
+
+
 export class Eye extends Beast {
-  constructor(o) { super(o); this.stays = 3; this.stones = [300, 520, 740]; this.tears = [430, 600, 820]; this.shade = 65; this.down = []; this.used = null; }
+  constructor(o) { super(o); this.stays = 3; this.stones = [300, 520, 740]; this.tears = [430, 600, 820]; this.shade = 65; this.cobra = 170; this.down = []; this.used = null; }
   get stand() { return this.stones.filter((_, i) => !this.down.includes(i)); }
-  shaded(x) { return this.stand.some(s => Math.abs(s - x) <= this.shade); }
+  
+  hides(x) { return this.stand.some(s => Math.abs(s - x) <= this.shade + this.spare(90)); }
+  
+  shaded(x) { return this.hides(x) || x <= this.cobra + this.spare(90); }
   
   get front() { return 1300 - 1000 * this.t; }
   way(x) {
@@ -16,12 +22,12 @@ export class Eye extends Beast {
     const s = near(this.stand, x); if (this.state === 'tell' || this.state === 'look' || (this.state === 'rest' && Math.abs(s - x) > 200)) return { do: 'go', x: s };
     return { do: 'free' };
   }
-  act(x) {
-    if (this.state === 'tell' && this.t > TELL) { this.to('look'); this.met = false; }
+  act(x, moves, dt) {
+    if (this.state === 'tell' && this.t > this.tell) { this.to('look'); this.met = false; }
     else if (this.state === 'look') {
-      if (this.t > 2.5) { const s = near(this.stand, x); this.used = this.shaded(x) && !this.slip ? this.stones.indexOf(s) : null; this.tear = this.tears[this.stones.indexOf(s)]; this.to('open'); return 'open'; }
-      if (!this.met && this.front < x && !this.shaded(x)) { this.met = true; return this.falls(true); }
-    } else if (this.state === 'open' && this.t > this.stays) this.to('rest');
+      if (this.t > 2.5) { const s = near(this.stand, x), far = x <= this.cobra + this.spare(90) && !this.hides(x); this.used = this.hides(x) && !this.slip ? this.stones.indexOf(s) : null; this.tear = this.tears[far ? 1 : this.stones.indexOf(s)]; this.to('open'); return 'open'; }
+      if (!this.met && this.risks(this.front < x && !this.shaded(x), dt)) { this.met = true; return this.falls(true); }
+    } else if (this.state === 'open' && this.t > this.opens) this.to('rest');
     return null;
   }
   wound() { if (!this.slip && this.used !== null && this.life > 1 && (this.hard || this.life === 2)) this.down.push(this.used); this.used = null; super.wound(); }      
@@ -34,7 +40,7 @@ export class Cog extends Beast {
   get pause() { return this.count * 2 + .6; }                                     
   
   get beat() { const t = this.state === 'rest' ? (this.awake ? this.t : this.idle) - .6 : 9; return t < 0 ? 9 : t % 2; }
-  get clear() { return this.state === 'blow' || (this.state === 'open' && this.t > this.stays - TELL); }
+  get clear() { return this.state === 'blow' || (this.state === 'open' && this.t > this.opens - TELL); }
   way(x) {
     if (this.state === 'open') return { do: 'strike', x: this.at, y: 520 };
     return this.state === 'rest' && Math.abs(x - this.at) > 230 ? { do: 'go', x: x < this.at ? 370 : 740 } : { do: 'free' };
@@ -42,7 +48,7 @@ export class Cog extends Beast {
   calm(x) { const b = this.beat; if (b < (this.was ?? 9) && this.pipes.some(p => Math.abs(p - x) < 45)) { this.was = b; return 'push'; } this.was = b; return null; }
   starts() { this.to('open'); return 'open'; }
   act(x) {
-    if (this.state === 'open' && this.t > this.stays) { this.to('blow'); return this.falls(x > this.strip[0] && x < this.strip[1]); }
+    if (this.state === 'open' && this.t > this.opens) { this.to('blow'); return this.falls(under(this, x)); }
     if (this.state === 'blow' && this.t > .7) this.to('rest');
     return null;
   }
@@ -60,9 +66,9 @@ export class Flame extends Beast {
   
   guide(x) { const w = this.way(x); return w.do !== 'go' || (this.state === 'rest' ? this.help < 2 || this.t < 1.6 : this.help < 2) ? w : { do: 'free' }; }
   act(x) {
-    if (this.state === 'tell') { if (this.t < this.from) this.aim = x; if (this.t > TELL) { this.to('fall'); } }
-    else if (this.state === 'fall' && this.t > .15) { const soot = Math.abs(this.aim - this.ready) <= 120, e = this.falls(Math.abs(x - this.aim) < 100); this.to(soot ? 'open' : 'blow'); return soot && e === 'blow' ? 'open' : e; }
-    else if ((this.state === 'open' && this.t > this.stays) || (this.state === 'blow' && this.t > .7)) this.to('rest');
+    if (this.state === 'tell') { if (this.t < this.from) this.aim = x; if (this.t > this.tell) { this.to('fall'); } }
+    else if (this.state === 'fall' && this.t > .15) { const soot = Math.abs(this.aim - this.ready) <= 120, e = this.falls(Math.abs(x - this.aim) < 100 - this.spare(200)); this.to(soot ? 'open' : 'blow'); return soot && e === 'blow' ? 'open' : e; }
+    else if ((this.state === 'open' && this.t > this.opens) || (this.state === 'blow' && this.t > .7)) this.to('rest');
     return null;
   }
 }
@@ -86,7 +92,7 @@ export class Moon extends Beast {
   }
   act(x) {
     if (this.state === 'hang' && this.t > 6 + this.still) { this.aim = x; this.to('tell'); }
-    else if (this.state === 'tell') { if (this.t < this.from) this.aim = x; if (this.t > TELL) { this.to('blow'); return this.falls(Math.abs(x - this.aim) < 95); } }
+    else if (this.state === 'tell') { if (this.t < this.from) this.aim = x; if (this.t > this.tell) { this.to('blow'); return this.falls(Math.abs(x - this.aim) < 95 - this.spare(190)); } }
     else if (this.state === 'blow' && this.t > .7) this.to('rest');
     return null;
   }
@@ -115,8 +121,8 @@ export class Rib extends Beast {
   arrives(x) { if (this.with === null || x > this.mast + 40 || x < this.mast - 60) return null; this.to('open'); return 'open'; }
   calm(x) { return this.t > .5 ? this.arrives(x) : null; }
   act(x) {
-    if (this.state === 'open') { if (this.t > this.stays) this.to('rest'); return null; }
-    if (this.state === 'tell') { if (this.t > TELL) { this.to('blow'); const e = this.falls(x > this.strip[0] && x < this.strip[1]); if (e === 'bite' && this.with !== null) { this.waits[this.with] = this.comp; this.with = null; } return e; } return this.arrives(x); }
+    if (this.state === 'open') { if (this.t > this.opens) this.to('rest'); return null; }
+    if (this.state === 'tell') { if (this.t > this.tell) { this.to('blow'); const e = this.falls(under(this, x)); if (e === 'bite' && this.with !== null) { this.waits[this.with] = this.comp; this.with = null; } return e; } return this.arrives(x); }
     if (this.state === 'blow' && this.t > .7) this.to('rest');
     return null;
   }
@@ -128,7 +134,7 @@ export class Wing extends Beast {
   constructor(o) { super(o); this.hx = 250; this.wide = 130; this.out = 0; this.dir = 1; this.legs = null; }
   get pause() { return .4; }
   get clear() { return this.out > .15; }
-  lit(x) { return Math.abs(x - this.hx) <= this.wide; }
+  lit(x) { return Math.abs(x - this.hx) <= this.wide + this.pad; }
   
   plan() { const n = this.life === 3 ? 320 : 480, d = this.hx + n > 1080 || (this.hx > 700 && this.hx - n > 120) ? -1 : 1; return this.turn ? [this.hx + d * 240, this.hx] : [this.hx + d * n]; }
   starts() { this.legs = this.plan(); this.dir = Math.sign(this.legs[0] - this.hx); }
@@ -139,8 +145,8 @@ export class Wing extends Beast {
   swing() { if (this.state === 'tell' || this.state === 'lead') { const to = this.legs[0]; this.hx = this.dir > 0 ? Math.min(to, this.hx + 200) : Math.max(to, this.hx - 200); } return 'dull'; }
   act(x, moves, dt) {
     let e = null; if (this.lit(x)) { this.out = 0; this.found = true; } else if (this.found) this.out += dt;                   
-    if (this.out > 3) { this.out = .2; e = this.falls(true); }
-    if (this.state === 'tell' && this.t > TELL) this.to('lead');
+    if (this.out > 3 + this.longer) { this.out = .2; e = this.falls(true); }
+    if (this.state === 'tell' && this.t > this.tell) this.to('lead');
     else if (this.state === 'lead') {
       const to = this.legs[0], s = 160 * dt; if (Math.abs(to - this.hx) > s) this.hx += this.dir * s;
       else { this.hx = to; if (this.legs.length > 1) { this.legs.shift(); this.dir = -this.dir; this.part = 1; this.to('tell'); } else if (this.lit(x)) { this.wound(); return 'hit'; } }      
@@ -160,12 +166,12 @@ export class Sun extends Beast {
     if (this.state === 'open') return { do: 'strike', x: this.dark, y: this.high[this.turned] };
     return this.state === 'tell' || this.state === 'hold' || (this.state === 'rest' && Math.abs(x - this.dark) > 200) ? { do: 'go', x: this.dark } : { do: 'free' };
   }
-  act(x) {
-    const lit = Math.abs(x - this.dark) > this.wide;
-    if (this.state === 'tell' && this.t > TELL) { this.met = lit; this.to(this.holds ? 'hold' : 'open'); if (lit) return this.falls(true); return this.state === 'open' ? 'open' : null; }
+  act(x, moves, dt) {
+    const lit = Math.abs(x - this.dark) > this.wide + this.pad;
+    if (this.state === 'tell' && this.t > this.tell) { this.met = false; this.to(this.holds ? 'hold' : 'open'); return this.state === 'open' ? 'open' : null; }
     if (this.state === 'hold' || this.state === 'open') {
-      if (this.t > this.stays) { if (this.state === 'hold') { this.moved = true; this.part = 1; this.to('tell'); } else this.to('rest'); return null; }
-      if (lit && !this.met) { this.met = true; return this.falls(true); }
+      if (this.t > this.opens) { if (this.state === 'hold') { this.moved = true; this.part = 1; this.to('tell'); } else this.to('rest'); return null; }
+      if (!this.met && this.risks(lit, dt)) { this.met = true; return this.falls(true); }
     }
     return null;
   }

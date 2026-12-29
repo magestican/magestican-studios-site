@@ -1,6 +1,7 @@
 
 
 import { REACH, Room } from './rooms.js';
+export { KIND } from './rooms.js';
 
 export const DARK = { back: .6, all: 1.5 };                                  
 export const near = (a, b, r = REACH) => Math.abs(a - b) <= r;
@@ -13,7 +14,7 @@ export class Place extends Room {
   
   no(key) { this.slips = 9; this.wrong = this.age; if (!this.talk.has(key)) this.talk.say(key, { now: true }); }
   
-  strike(put, key) { this.caught++; this.held = true; this.fell = 0; this.to = put; this.slips = 9; this.went(); if (key) this.once(key, { now: true }); return null; }
+  strike(put, key) { this.caught++; this.hit(this.x); this.held = true; this.fell = 0; this.to = put; this.slips = 9; this.went(); if (key) this.once(key, { now: true }); return null; }
   
   get out() { return this.held && !this.trip ? Math.min(1, this.fell / .3, (DARK.all - this.fell) / .4) : 0; }
   

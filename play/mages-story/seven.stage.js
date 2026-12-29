@@ -63,6 +63,7 @@ export const DRAW = {
       const edge = act.state === 'look' || act.state === 'open' ? Math.max(-120, act.state === 'open' ? -120 : act.front) : 1300, low = 615 + (edge - 615) / .852, warn = on('tell') ? .4 * clamp(act.t) : 0;
       sunk.forEach((n, i) => { if (n) { g.patch(i, clamp(n * 4)); g.piece(i, 250 * n * n, 1); } });
       g.beam([603, 627, 290], [low, 1330, 800], [.62, .95, .42], .42 * look, { soft: 26, fade: [1, .7], ends: [.12, .3] }); g.beam([low, 1330, 690], [low, 1330, 832], [.75, 1, .5], .34 * look, { soft: 40, ends: [.4, .5] });
+      g.beam([-140, act.cobra + 2, 655], [-140, act.cobra + 34, 840], [.01, .05, .02], Math.max(warn, .74 * look), { dark: true, soft: 60, ends: [.45, .3] });      
       act.stones.forEach((s, i) => { if (!act.down.includes(i)) { g.beam([s - 58, s + 58, 704], [s - 78, s + 78, 826], [.01, .05, .02], Math.max(warn, .74 * look), { dark: true, soft: 10, ends: [.1, .5] }); if (look > .02) g.piece(i, 0, look); } });
     } };
   },

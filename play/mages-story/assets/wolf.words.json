@@ -16,7 +16,7 @@
  "fold-gate": [
   [
    "SHEPHERD",
-   "The gate in the next wall is open. Shut the gate to stop the wind."
+   "The next gate has blown down. Stand it up again to stop the wind."
   ]
  ],
  "fold-turn": [

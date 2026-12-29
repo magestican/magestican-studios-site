@@ -1,7 +1,8 @@
 
 
 
-import { WALK } from './beast.js';
+import { KIND, WALK } from './beast.js';
+export { KIND };
 
 export const TIDE = { out: 4, warn: 1.7, in: 3 };                            
 export const REACH = 90;                                                     
@@ -20,13 +21,19 @@ export class Talk {
 }
 
 export class Room {
-  constructor(id, words, x) { Object.assign(this, { id, talk: new Talk(words), x, age: 0, idle: 0, slips: 0, done: false, held: false, lo: 60, hi: 900, heard: [] }); }
+  constructor(id, words, x) { Object.assign(this, { id, talk: new Talk(words), x, age: 0, idle: 0, slips: 0, done: false, held: false, lo: 60, hi: 900, heard: [], times: 0, risk: 0, hurt: 0 }); }
   
   went() { this.idle = 0; }
   get help() { return 0; }
+  get pad() { return KIND.edge + KIND.more * Math.min(KIND.most, this.times); }
+  get patience() { return KIND.wait + KIND.longer * Math.min(KIND.most, this.times); }
+  
+  risks(bad, dt) { this.risk = bad ? this.risk + dt : Math.max(0, this.risk - 2 * dt); if (this.risk < this.patience) return false; this.risk = 0; return true; }
+  
+  hit(x) { this.times++; this.hurt = x; this.risk = 0; }
   
   guide(x) { const w = this.way(x); return w.do === 'free' || this.idle >= [0, 3, 8][Math.max(0, this.help - this.slips)] ? w : { do: 'free' }; }
-  tick(dt, x, moves) { this.age += dt; this.idle += dt; this.talk.tick(dt); this.x = x; return this.act(dt, x, moves) || null; }
+  tick(dt, x, moves) { this.age += dt; this.idle += dt; this.talk.tick(dt); this.x = x; if (this.times && Math.abs(x - this.hurt) > KIND.on) this.times = 0; return this.act(dt, x, moves) || null; }
   
   hand(x) { if (this.use(x)) { this.went(); return true; } if (this.talk.now) { this.talk.next(); return true; } return false; }
   use() { return false; }
@@ -65,7 +72,7 @@ export class Stair extends Room {
   get bell() { return BELL + 30 * this.ease; }
   get help() { return this.floor % 2; }                                      
   rings = 0;                                                                 
-  enter(n) { this.floor = n; this.last = FLIGHTS[n].from; this.caught = 0; this.slips = 0; this.went(); this.bells = []; this.dry = 0; this.turned = null; if (this.f.bells) this.calls(); if (this.seen < n) { this.seen = n; this.talk.say(`stair-${n + 1}`); } }
+  enter(n) { this.floor = n; this.last = FLIGHTS[n].from; this.caught = 0; this.times = 0; this.risk = 0; this.slips = 0; this.went(); this.bells = []; this.dry = 0; this.turned = null; if (this.f.bells) this.calls(); if (this.seen < n) { this.seen = n; this.talk.say(`stair-${n + 1}`); } }
   
   calls() { const { from, bells, meet } = this.f; this.walks = false; this.bt = 0; this.bells = bells === 1 ? [{ x: from }] : [{ x: from, a: from, b: meet + 50 * -this.dir }, { x: this.f.to, a: this.f.to, b: meet - 50 * -this.dir }]; }
   get wet() { return this.f.bells ? true : this.f.wheels ? this.dry <= 0 : this.tide.state === 'in' && !(this.floor === 0 && this.tide.mild); }
@@ -77,13 +84,13 @@ export class Stair extends Room {
   use(x) { const w = this.wheel(x); if (!w || this.held || this.lift !== undefined) return false; this.dry = Math.min(PUMP.most, Math.max(0, this.dry) + PUMP.turn); this.turned = { x: w, t: this.age }; return true; }
   
   get airs() { const { from, to, air = [] } = this.f, end = p => p < 1000 ? [0, p + LANDING - 90] : [p - LANDING + 90, 2100]; return [end(from), ...air, ...this.bells.map(b => [b.x - this.bell, b.x + this.bell]), end(to)]; }
-  safe(x) { return this.airs.some(([a, b]) => x >= a && x <= b); }
+  safe(x, pad = 0) { return this.airs.some(([a, b]) => x >= a - pad && x <= b + pad); }
   act(dt, x) {
     if (this.lift !== undefined) { this.lift += dt; this.lo = 60; this.hi = 340; if (this.lift > 8 && this.talk.quiet) this.done = true; return null; }
     if (this.held) { this.fall += dt; if (this.fall > .9) { this.held = false; this.enter(this.floor + 1); return { put: this.f.from }; } return null; }
     if (this.f.wheels) this.dry = Math.max(0, this.dry - dt / (1 + .3 * this.ease)); else if (!this.f.bells) this.tide.tick(dt); else this.carry(dt, x);
     if (this.safe(x)) { this.last = this.f.bells || !this.f.air ? this.f.from : x; }
-    else if (this.wet) return this.back();
+    if (this.risks(this.wet && !this.safe(x, this.pad), dt)) return this.back(x);      
     if ((this.f.to - x) * this.dir <= 0) {
       if (this.floor < FLIGHTS.length - 1) { this.held = true; this.fall = 0; } else { this.lift = 0; this.talk.say('stair-lift'); this.went(); }
     }
@@ -99,8 +106,8 @@ export class Stair extends Room {
     }
     for (const b of this.bells) { b.goal ??= b.b; const d = b.goal - b.x; if (Math.abs(d) > 1) b.x += Math.sign(d) * Math.min(Math.abs(d), CLERK * dt); else if ((b.wait = (b.wait || 0) + dt) > 2.4) { b.wait = 0; b.goal = b.goal === b.a ? b.b : b.a; if (b === this.bells[0]) this.rings++; } }
   }
-  back() {
-    const first = !this.caught++; this.slips = 9; this.went(); if (first) this.talk.said.has('stair-caught') || this.talk.say('stair-caught', { now: true });
+  back(x) {
+    const first = !this.caught++; this.hit(x); this.slips = 9; this.went(); if (first) this.talk.said.has('stair-caught') || this.talk.say('stair-caught', { now: true });
     if (this.f.bells) this.calls();
     if (this.f.wheels && !this.wheel(this.last)) { const by = this.f.wheels.filter(w => this.safe(w)).sort((a, b) => Math.abs(a - this.last) - Math.abs(b - this.last))[0]; if (by !== undefined) this.last = by; }      
     return { put: this.last, bite: !first };
@@ -195,7 +202,7 @@ export class Post extends Room {
   get clear() { return this.tide.state !== 'out'; }
   get airs() { return POST.dry; }
   get letters() { return POST.houses.slice(this.house).map(h => h.sign); }
-  safe(x) { return POST.dry.some(([a, b]) => x >= a && x <= b); }
+  safe(x, pad = 0) { return POST.dry.some(([a, b]) => x >= a - pad && x <= b + pad); }
   
   get lit() { const { panes, lamp } = POST.houses.at(-1), n = panes.length - 1, i = Math.floor(this.age / lamp) % (2 * n); return i <= n ? i : 2 * n - i; }
   shows(house, i) { const h = POST.houses[house]; return house < this.house || (h.wet ? this.tide.state === 'in' : !h.lamp || (this.house === house && this.lit === i)); }
@@ -210,7 +217,7 @@ export class Post extends Room {
   act(dt, x) {
     if (this.held) { this.shake += dt; if (this.shake > 1.2) this.held = false; return null; }
     this.tide.tick(dt); if (this.h?.wet && this.tide.state === 'in' && near(x, 4440, 160)) this.saw = true; if (this.safe(x)) this.last = x;
-    else if (this.tide.state === 'in') { const first = !this.caught++; this.slips = 9; this.went(); this.held = true; this.shake = 0; if (!this.talk.has('post-wet')) this.talk.say('post-wet', { now: true }); return { put: this.last, bite: !first }; }
+    if (this.risks(this.tide.state === 'in' && !this.safe(x, this.pad), dt)) { const first = !this.caught++; this.hit(x); this.slips = 9; this.went(); this.held = true; this.shake = 0; if (!this.talk.has('post-wet')) this.talk.say('post-wet', { now: true }); return { put: this.last, bite: !first }; }
     if (!this.h && x >= POST.end - 100 && this.talk.quiet) this.done = true; return null;
   }
   way(x) {

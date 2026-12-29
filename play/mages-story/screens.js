@@ -207,7 +207,7 @@ const SCREENS = {
     const nation = state.road.at(-1), F = floorOf(state), C = v.cam = floorCam(), h = (d ? 250 : 190) * q, own = !!F.play, px = x => x / C.s;
     const live = () => (ghost?.v === v && ghost.cam) || (cam?.name === F.place ? cam : v.cam), on = (x, y) => { const c = live(); return [c.x + x * c.s, c.y + y * c.s]; };
     const feet = x => { const g = F.ground, i = g ? g.findIndex(p => p[0] > x) : -1; if (!g) return 726; if (i <= 0) return i ? g.at(-1)[1] : g[0][1]; const [a, b] = [g[i - 1], g[i]]; return mix(a[1], b[1], (x - a[0]) / (b[0] - a[0])); };
-    const act = kept instanceof Beast ? kept : actOf(own ? nation : 'wolf', { mouth: F.mouth, ...F.play, rest: first ? 3.4 : 2.6, hard: HARD.includes(state.road.length), ...(own ? {} : { reach: px(h * .85 + 10), body: px(h * .5) }) });
+    const act = kept instanceof Beast ? kept : actOf(own ? nation : 'wolf', { mouth: F.mouth, ...F.play, rest: first ? 3.4 : 2.6, hard: HARD.includes(state.road.length), mercy: state.hurt, ...(own ? {} : { reach: px(h * .85 + 10), body: px(h * .5) }) });
     
     const him = { x: act.x ?? 130, face: 1, v: 0, hurt: 0, swing: 9 }, [lo, hi] = act.walk, far = { u: 0, x: 0 }, there = () => mix(1, F.door[2] * C.s * .8 / h, far.u), foot = () => mix(feet(him.x), F.door[1], far.u); let left = state.swarm, over = act.state === 'gone' ? .001 : 0, pick = [0, 0, 1];
     const look = x => { const to = act.state === 'hang' ? clamp(600, x - 190, x + 190) : x + 90; if (!d) v.cam.x = Math.min(0, Math.max(SW - 1216 * C.s, SW / 2 - to * C.s)); };      
@@ -283,7 +283,7 @@ const SCREENS = {
       const comes = skeleton()?.away > 0 && act.state === 'rest' && act.t > act.pause - .3;      
       if (!over && v.a > .9 && !comes && !v.passing) { const e = act.tick(dt, him.x, run !== 0); heard(e);
         if (e === 'push' || e === 'bite') him.v = 0; if (e === 'push') him.x = clamp(him.x - 60, lo, hi); else if (e === 'hit') { if (nation === 'wing') left = state.swarm = Math.min(SWARM, left + 2); struck([him.x, feet(him.x) - 170]); }      
-        else if (e === 'bite') { left = state.swarm = Math.max(nation === 'wing' ? 1 : 0, state.swarm - 1); him.hurt = .8; him.x = clamp(him.x - 60, lo, hi); if (left <= 0) { over = 1e9; setTimeout(() => go('waking'), 500); } } }
+        else if (e === 'bite') { state.hurt = act.times; left = state.swarm = Math.max(nation === 'wing' ? 1 : 0, state.swarm - 1); him.hurt = .8; him.x = clamp(him.x - 60, lo, hi); if (left <= 0) { over = 1e9; setTimeout(() => go('waking'), 500); } } }
       else if (act.state === 'gone') act.t += dt;
       bones?.tick(dt, act, { still: !moving() }); play?.tick(dt); v.calm = play?.calm; fleet(dt); if (!over) look(him.x);
       v.cam.dream = act.clear ? 0 : 1; if (over && over < 1e8 && !v.left && v.age - over > 2.8) { v.left = true; further(); }

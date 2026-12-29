@@ -35,9 +35,10 @@ export const twin = (n, a) => {
 };
 
 
-export function crowd({ ink, put, him, rect, show, sheet = () => null, time = () => 0 }) {
+export function crowd({ ink, put, him, shade, show, sheet = () => null, time = () => 0 }) {
   const turns = new Map(), says = new Map(), ease = (m, id, to, k) => { const v = m.has(id) ? m.get(id) + (to - m.get(id)) * k : to; m.set(id, v); return v; };
-  const dark = (X, Y, k, a) => { for (const w of [46, 34, 22]) rect?.('#04060c', X - w * k, Y - 2, 2 * w * k, 6, .34 * a); };
+  
+  const dark = (X, Y, k, a) => shade?.([X - 54 * k, Y - 10 * k, 108 * k, 22 * k], .62 * a);
   const paint = (who, X, Y, s, talk, k, alpha, n, sill, within) => {
     const all = sheet(), p = all?.who[who]; if (!p) return false;
     for (const [view, how, a] of seen(s, talk)) { const [box, cut] = card(all, side(p, view, how), X, Y, HIGH * k, Math.sin(time() * 1.5 + n), sill, within); show(box, cut, a * alpha); } return true;

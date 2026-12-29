@@ -66,7 +66,7 @@ const PLATE = {
 Object.assign(PLATE, wolf.PLATE, tree.PLATE, web.PLATE, cog.PLATE, moon.PLATE, rib.PLATE, eye.PLATE, flame.PLATE, wing.PLATE, sun.PLATE);
 const plates = {}, dots = {}, coming = {};
 
-const PAINTED = { stair: 'wave-stair.webp', office: 'wave-office.webp', post: 'wave-post.webp', dark: 'wave-dark.webp', ...wolf.PAINTED, ...tree.PAINTED };
+const PAINTED = { stair: 'wave-stair.webp', office: 'wave-office.webp', post: 'wave-post.webp', dark: 'wave-dark.webp', ...wolf.PAINTED, ...tree.PAINTED, ...sun.PAINTED };
 
 
 const PEOPLE = { stair: 'wave', office: 'office', post: 'post', dark: 'office', ...wolf.PEOPLE },  MADE = ['wolf', 'wave', 'office', 'post', 'tree', 'web', 'cog', 'flame', 'moon', 'wing', 'eye', 'sun', 'rib'], peopleOf = id => { const d = PEOPLE[id] || id.split('-')[0]; return MADE.includes(d) ? d : null; }, crowds = {}, folks = {};
@@ -80,6 +80,8 @@ function paint(gl, id) {
 }
 
 function pixel(gl, col) { if (dots[col]) return dots[col]; const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, 1, 1); return dots[col] = gl.texture(c); }
+
+function dusk(gl) { if (dots.dusk) return dots.dusk; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), l = g.createRadialGradient(32, 32, 0, 32, 32, 32); l.addColorStop(0, '#04060c'); l.addColorStop(.45, '#04060cc0'); l.addColorStop(1, '#04060c00'); g.fillStyle = l; g.fillRect(0, 0, 64, 64); return dots.dusk = gl.texture(c); }
 
 
 function deep(gl) { if (dots.deep) return dots.deep; const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 0, 128); l.addColorStop(0, '#4a9cc0'); l.addColorStop(.35, '#2c6f98'); l.addColorStop(1, '#173f66'); g.fillStyle = l; g.fillRect(0, 0, 4, 128); return dots.deep = gl.texture(c); }
@@ -141,7 +143,7 @@ export function stageRoom(v, room, him, { gl, moving, d, q, SW, SH, Y, shape }) 
   const ink = fn => { const g = v.ink(fn, { alpha: 0 }); g.o = null; return g; }, sx = x => cam[1] + x * s, sy = y => cam[2] + y * s;
   const put = (g, x, y, { k = 1, turn = 0, alpha = 1 } = {}) => { const a = sx(x), b = sy(y); if (v.freed || a < -230 || a > SW + 230 || b < -230 || b > SH + 330) return; gl.draw(g.p, { x: a, y: b, s: s * k, turn, alpha: alpha * A }); };
   const rect = (col, x, y, w, h, alpha) => { if (w > 0 && h > 0 && alpha > .003) gl.picture(pixel(gl, col), [sx(x), sy(y), w * s, h * s], { alpha: alpha * A }); }, glow = (x, y, rx, ry, col, alpha) => gl.glow(sx(x), sy(y), rx * s, ry * s, rgb(col), alpha * A);
-  const WATER = '#2c6f98', beat = n => Math.sin(gl.time * 1.3 + n * 1.7), folk = crowd({ ink, put, him, rect, time: () => moving() ? gl.time : 0, sheet: () => crowds[peopleOf(room.id)] && shape.people?.[peopleOf(room.id)], show: ([x, y, w, h], cut, alpha, [px, py, turn] = [0, 0, 0]) => gl.picture(crowds[peopleOf(room.id)], [sx(x), sy(y), w * s, h * s], { cut, alpha: alpha * A, spin: [sx(px), sy(py), turn] }) }), kit = { v, room, him, folk, gl, d, moving, shape, ink, put, rect, glow, beat, WATER, sx, sy, s, SW, fade: () => A }, look = [LOOK, wolf.LOOK, tree.LOOK, web.LOOK, cog.LOOK, moon.LOOK, rib.LOOK, eye.LOOK, flame.LOOK, wing.LOOK, sun.LOOK].find(l => l[room.id])[room.id](kit);
+  const WATER = '#2c6f98', beat = n => Math.sin(gl.time * 1.3 + n * 1.7), folk = crowd({ ink, put, him, shade: ([x, y, w, h], alpha) => gl.picture(dusk(gl), [sx(x), sy(y), w * s, h * s], { alpha: alpha * A }), time: () => moving() ? gl.time : 0, sheet: () => crowds[peopleOf(room.id)] && shape.people?.[peopleOf(room.id)], show: ([x, y, w, h], cut, alpha, [px, py, turn] = [0, 0, 0]) => gl.picture(crowds[peopleOf(room.id)], [sx(x), sy(y), w * s, h * s], { cut, alpha: alpha * A, spin: [sx(px), sy(py), turn] }) }), kit = { v, room, him, folk, gl, d, moving, shape, ink, put, rect, glow, beat, WATER, sx, sy, s, SW, fade: () => A }, look = [LOOK, wolf.LOOK, tree.LOOK, web.LOOK, cog.LOOK, moon.LOOK, rib.LOOK, eye.LOOK, flame.LOOK, wing.LOOK, sun.LOOK].find(l => l[room.id])[room.id](kit);
   const hold = (want, size, from, whole) => whole * s < size ? (size - whole * s) / 2 - from * s : clamp(want, size - (from + whole) * s, -from * s);
   const aim = () => [s, hold(SW / 2 - (him.x + 60 * him.face) * s, SW, bx, bw), hold(base - (look.level?.() ?? look.foot(him.x)) * s, SH, by, bh)];
   return {

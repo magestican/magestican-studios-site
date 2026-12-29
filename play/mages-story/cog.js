@@ -104,7 +104,7 @@ export class Chair extends Place {
   live(dt, x) {
     if (!this.strapped) return null; this.t += dt; if (this.phase === 'talk') { if (this.talk.quiet) { this.phase = 'warn'; this.t = 0; } return null; }      
     if (this.phase === 'warn') { if (this.jar < 1) return null; this.phase = 'press'; this.t = 0; }
-    if (!this.away(x)) { this.phase = 'talk'; return this.strike(CHAIR.x, 'chair-hit'); } if (this.t < CHAIR.stays) return null;
+    if (this.risks(!this.away(x), dt)) { this.phase = 'talk'; return this.strike(CHAIR.x, 'chair-hit'); } if (this.t < CHAIR.stays || !this.away(x)) return null;
     this.went(); this.slips = 0; this.heard.push('jar'); if (++this.k < CHAIR.offers[this.n].length) { this.phase = 'warn'; this.t = 0; } else { this.n++; this.offer(); } return null;
   }
   way(x) {

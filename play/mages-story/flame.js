@@ -26,8 +26,8 @@ export class Yard extends Place {
     const { b, now: r } = this, home = r?.home ?? YARD.book; b.t += dt;
     if (b.state === 'walk') { b.x += Math.sign(home - b.x) * Math.min(Math.abs(home - b.x), YARD.walks * dt); if (b.x === home) b.state = r ? 'stand' : 'sit'; return null; }
     if (b.state === 'scrape' && b.t >= YARD.scrape) b.state = 'run'; if (b.state === 'turn' && b.t >= YARD.turns) b.state = 'back'; if (!this.runs) return null;
-    const to = b.state === 'back' ? r.home : r.to ?? r.breaks; b.x += Math.sign(to - b.x) * Math.min(Math.abs(to - b.x), YARD.runsAt * dt); if (b.x <= r.breaks && !this.broken.has(r.breaks)) { this.broken.add(r.breaks); this.broke = { x: r.breaks, at: this.age }; this.heard.push('cut'); }
-    if (near(b.x, x, YARD.body) && !(r.niche && near(x, r.niche, 70))) { this.broken.delete(r.breaks); Object.assign(b, { x: r.home, state: 'stand', t: 0 }); return this.strike(r.niche ?? r.back, 'yard-hit'); }
+    const to = b.state === 'back' ? r.home : r.to ?? r.breaks; b.x += Math.sign(to - b.x) * Math.min(Math.abs(to - b.x), YARD.runsAt * dt); if (b.x <= r.breaks && !this.broken.has(r.breaks)) { this.broken.add(r.breaks); this.broke = { x: r.breaks, at: this.age }; this.heard.push('fence'); }
+    if (near(b.x, x, YARD.body - Math.min(90, this.pad)) && !(r.niche && near(x, r.niche, 70 + this.pad))) { this.broken.delete(r.breaks); Object.assign(b, { x: r.home, state: 'stand', t: 0 }); return this.strike(r.niche ?? r.back, 'yard-hit'); }
     if (b.x !== to) return null; if (b.state === 'run' && r.to) { b.state = 'turn'; b.t = 0; } else this.over(); return null;
   }
   way(x) {
@@ -90,7 +90,7 @@ export class Leaf extends Place {
   live(dt, x) {
     if (!this.now) return null; if (!this.embers.length) { if (this.talk.quiet && (this.wait += dt) >= LEAF.rest) { this.embers = this.now[this.wave].map(([dx, secs, wind = 0]) => ({ to: LEAF.leaf + dx, secs, wind, t: 0, x: LEAF.leaf + dx - wind * secs })); this.fell1 = this.saved; this.went(); } return null; }
     for (const e of this.embers) { e.t += dt; e.x = e.to - e.wind * Math.max(0, e.secs - e.t); } const e = this.embers.find(e => e.t >= e.secs); if (!e) return null;
-    if (!near(x, e.to, LEAF.catches)) { this.embers = []; this.wait = 0; this.saved = this.fell1; this.burnt = this.age; return this.strike(LEAF.start, 'leaf-hit'); }
+    if (!near(x, e.to, LEAF.catches + this.pad)) { this.embers = []; this.wait = 0; this.saved = this.fell1; this.burnt = this.age; return this.strike(LEAF.start, 'leaf-hit'); }
     this.embers.splice(this.embers.indexOf(e), 1); this.saved++; this.slips = 0; this.last = { x: e.to, at: this.age }; this.heard.push('light'); if (this.embers.length) return null;
     this.wait = 0; if (++this.wave < this.now.length) return null; this.wave = 0; this.round++; this.talk.say(['leaf-grows', 'leaf-who', 'leaf-out'][this.round - 1]); if (this.now) this.talk.say(['leaf-two', 'leaf-wind'][this.round - 1]); this.went(); return null;
   }

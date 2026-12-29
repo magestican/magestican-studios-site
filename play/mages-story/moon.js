@@ -56,7 +56,7 @@ export class Beds extends Place {
   get drift() { return this.where ?? 0; }
   get near() { return !!this.kind && this.drift >= .94 && this.drift <= 1.06; }
   
-  get sink() { return Math.max(0, (this.quiet - BEDS.sleep) / BEDS.warn); }
+  get sink() { return Math.max(0, (this.quiet - BEDS.sleep - this.times) / BEDS.warn); }
   use() {
     if (!this.kind) return false; if (this.drift > 1.06) this.where = 2 - this.where; else if (this.rung >= this.needs) return false; else this.rung++;      
     this.t = 0; this.heard.push('desk-bell'); return true;

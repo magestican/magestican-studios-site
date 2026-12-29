@@ -1,6 +1,7 @@
 
 import { WALK } from './beast.js';
 import { Place, near } from './place.js';
+import { REACH } from './rooms.js';
 
 
 export const WIND = { calm: 2.6, warn: 1.7, blow: 2.4 };                     
@@ -19,17 +20,19 @@ export class Fold extends Place {
   get help() { return this.part() === 0 && this.x > 760 ? 1 : 0; }            
   
   dir(x = this.x) { const p = this.part(x); return p < 2 ? -1 : p === 2 ? 1 : this.n % 2 ? 1 : -1; }
+  
   open(w) { return !!w.gate && !this.shut.has(w.x); }
   
   lee(w) { return this.dir(w.x) < 0 ? [w.x - LEE[1], w.x - LEE[0]] : [w.x + LEE[0], w.x + LEE[1]]; }
   
-  behind(x) { if (x <= START) return 'start'; if (x >= FOLD.crack) return 'end'; return FOLD.walls.find(w => { const [a, b] = this.lee(w); return x >= a && x <= b && !this.open(w); }) || null; }
-  safe(x) { return !!this.behind(x); }
+  behind(x, pad = 0) { if (x <= START + pad) return 'start'; if (x >= FOLD.crack - pad) return 'end'; return FOLD.walls.find(w => { const [a, b] = this.lee(w); return x >= a - pad && x <= b + pad && !this.open(w); }) || null; }
+  safe(x) { return !!this.behind(x, this.pad); }
   use(x) { const w = !this.held && FOLD.walls.find(w => this.open(w) && near(x, w.x)); if (!w) return false; this.shut.add(w.x); this.heard.push('gate'); return true; }
   clock(dt) { const was = this.state; this.t += dt; if (this.t >= WIND.calm + WIND.warn + WIND.blow) { this.t = 0; this.n++; } if (this.state === 'blow' && was !== 'blow') this.heard.push('gust'); }
   live(dt, x) {
-    const by = this.behind(x); if (by) { if (by.x && by !== this.last) this.slips = 0; if (by.x) this.last = by; }
-    else if (this.state === 'blow' && !this.mild) { const w = this.last; return this.strike(w ? (this.lee(w)[0] + this.lee(w)[1]) / 2 : 90, 'fold-caught'); }      
+    if (this.state === 'blow') { const w = FOLD.walls.find(w => this.open(w) && x >= this.lee(w)[0] - this.pad && x <= w.x + REACH); if (w) this.use(w.x); }      
+    const by = this.behind(x, this.pad), wind = !by && this.state === 'blow' && !this.mild, out = this.risks(wind, dt); if (by) { if (by.x && by !== this.last) this.slips = 0; if (by.x) this.last = by; }
+    else if (out) { const w = this.last; return this.strike(w ? (this.lee(w)[0] + this.lee(w)[1]) / 2 : 90, 'fold-caught'); }      
     return null;
   }
   way(x) {

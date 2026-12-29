@@ -83,7 +83,7 @@ export function stageAct(v, nation, act, F, { cam, moving, feet, bundle, owl }) 
       v.ink(i => crest(i, m), () => put(act.front, FLOOR + 74 * clamp(1.5 - Math.abs(act.front - 424) / 120), { alpha: on('blow') && mine() ? 1 : 0 }));
       
       v.ink(i => { for (let n = 0; n < 90; n++) { const x = I.rand(-60, 900), y = I.rand(672, 790), l = I.rand(30, 110); i.path([[x, y], [x + l, y + I.rand(-2, 2)]], CYAN, 3, .7, I.rand(.4, 1), .6, .3); } },
-        () => { const t = clamp(act.t / 1.7); return put(m * 320 * t * t, 0, { alpha: on('tell') && mine() ? .9 * Math.sin(Math.PI * (t * .92 + .04)) : 0 }); });
+        () => { const t = clamp(act.t / act.tell); return put(m * 320 * t * t, 0, { alpha: on('tell') && mine() ? .9 * Math.sin(Math.PI * (t * .92 + .04)) : 0 }); });
     }
   }
 

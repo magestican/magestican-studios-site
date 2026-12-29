@@ -31,7 +31,7 @@ export function press(s, nation) {
 }
 
 export function climb({ room, ...s }, nation) {
-  return { ...s, ...(READY.includes(nation) && { room: WAYS[nation][0] }), road: [...s.road, nation], keys: s.keys.filter(k => k !== nation), swarm: SWARM };
+  return { ...s, ...(READY.includes(nation) && { room: WAYS[nation][0] }), road: [...s.road, nation], keys: s.keys.filter(k => k !== nation), swarm: SWARM, hurt: 0 };
 }
 
 export function buy(s, nation) {

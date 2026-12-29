@@ -30,7 +30,7 @@ export class Saw extends Place {
   }
   live(dt, x) {
     for (const t of SAW.trees) if (t.falls && x > t.wake && !this.at.has(t.x)) { this.at.set(t.x, 0); this.went(); this.slips = 0; this.heard.push('creak'); }
-    const all = SAW.lean + SAW.fall, hit = SAW.trees.find(t => { const s = this.at.get(t.x), [a, b] = this.zone(t); return s >= all && s - dt < all && x > a && x < b; });
+    const all = SAW.lean + SAW.fall, hit = SAW.trees.find(t => { const s = this.at.get(t.x), [a, b] = this.zone(t), pad = this.pad; return s >= all && s - dt < all && x > a + pad && x < b - pad; });
     if (hit && !hit.mild) return this.strike(this.safeAt, 'saw-hit'); if (!this.under(x)) this.safeAt = x; return null;
   }
   way(x) {
@@ -58,13 +58,13 @@ export class Acre extends Place {
     this.cup = 0; this.slips = 0; const say = ['acre-one', 'acre-two', null, 'acre-three'][this.round++]; if (say) this.talk.say(say, { now: true }); this.heard.push('pour'); return true;
   }
   
-  blown(x) { const { lee, spring } = this.now || {}; return !!lee && ![spring, ...lee].some(l => near(x, l, ACRE.behind)); }
+  blown(x) { const { lee, spring } = this.now || {}; return !!lee && ![spring, ...lee].some(l => near(x, l, ACRE.behind + this.pad)); }
   live(dt, x, moves) {
     const was = this.old; this.old = x; if (!this.cup) { this.swing = 0; this.rest = false; return null; }
     const { roots = [], leak, lee } = this.now || {}; this.swing = Math.max(0, this.swing + (moves ? dt / (lee ? ACRE.wind : ACRE.up) : this.blown(x) ? dt / ACRE.blows : -dt / ACRE.settle));
     if (moves) for (const r of roots) if ((was - r) * (x - r) < 0) { this.swing += ACRE.jolt; this.heard.push('root'); }
     if (leak) this.cup = Math.max(0, this.cup - dt / leak);
-    if (this.swing >= 1 || !this.cup) { this.cup = 0; this.swing = 0; this.spilt = { x, t: this.age }; this.slips = 9; this.went(); this.once('acre-spill', { now: true }); this.heard.push('spill'); }
+    if (this.swing >= 1 || !this.cup) { this.cup = 0; this.swing = 0; this.spilt = { x, t: this.age }; this.hit(x); this.slips = 9; this.went(); this.once('acre-spill', { now: true }); this.heard.push('spill'); }
     this.rest = this.swing > (roots.some(r => r > x && r - x < 150) ? .36 : .55) || this.rest && this.swing > .08; return null;
   }
   way(x) { if (!this.now) return { do: 'go', x: ACRE.end }; if (!this.cup) return { do: 'hand', x: this.now.spring };

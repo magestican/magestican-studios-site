@@ -1,5 +1,5 @@
 
-import { Place, near } from './place.js';
+import { KIND, Place, near } from './place.js';
 
 
 
@@ -12,14 +12,14 @@ export class Street extends Place {
   constructor(words) { super('eye-street', words, { end: STREET.end, tells: [[1270, 'street-two'], [3240, 'street-rope'], [4920, 'street-out']] }); this.fronts = STREET.fronts.map(f => ({ ...f, side: f.side ?? -1, t: STREET.swing })); this.seen = 0; this.safe = 90; this.talk.say('street-in'); }
   get help() { return this.x < 1260 ? 0 : this.x < 3230 ? 1 : 2; }
   
-  hides(x, pad = 0) { return STREET.walls.some(([a, b]) => x >= a + pad && x <= b - pad) || this.fronts.some(f => f.t < STREET.swing ? near(x, f.x) : (x - f.x) * f.side >= pad - 20 && (x - f.x) * f.side <= STREET.wide - pad); }
+  hides(x, pad = -this.pad) { return STREET.walls.some(([a, b]) => x >= a + pad && x <= b - pad) || this.fronts.some(f => f.t < STREET.swing ? near(x, f.x) : (x - f.x) * f.side >= Math.max(0, pad) - 20 && (x - f.x) * f.side <= STREET.wide - pad); }
   use(x) {
     const f = this.fronts.find(f => near(x, f.x)); if (!f || f.t < STREET.swing) return false; for (const o of f.tie === undefined ? [f] : [f, this.fronts[f.tie]]) { o.side = -o.side; o.t = 0; }
     this.heard.push('gate'); const n = this.fronts.indexOf(f); if (n === 0) this.once('street-one', { now: true }); if (n === 2) this.once('street-why', { now: true }); return true;
   }
   live(dt, x) {
     for (const f of this.fronts) f.t = Math.min(STREET.swing, f.t + dt); if (this.hides(x)) { this.seen = Math.max(0, this.seen - 2.5 * dt); if (this.hides(x, 30)) this.safe = x; return null; }
-    if ((this.seen += dt) < STREET.sees) return null; this.seen = 0; return this.strike(this.safe, 'street-hit');
+    if ((this.seen += dt) < STREET.sees + this.patience - KIND.wait) return null; this.seen = 0; return this.strike(this.safe, 'street-hit');
   }
   way(x) { if (this.held || this.fronts.some(f => f.t < STREET.swing && near(x, f.x))) return { do: 'still' }; const f = this.fronts.find(f => f.side < 0 && f.x > x - 60); return f ? { do: 'hand', x: f.x } : { do: 'go', x: STREET.end }; }
 }
@@ -37,7 +37,7 @@ export class Pose extends Place {
   get hi() { return this.now ? this.now.gate - 60 : POSE.end; } set hi(v) {}
   get help() { return [0, 1, 1, 2, 2, 2][this.n]; }
   get round() { return this.n; }
-  on(x) { return !!this.now && near(x, this.now.x, POSE.wide); }
+  on(x) { return !!this.now && near(x, this.now.x, POSE.wide + this.pad); }
   
   right(x) { return this.on(x) && this.face === this.now.face && this.arm === this.now.arm; }
   
@@ -45,7 +45,7 @@ export class Pose extends Place {
   live(dt, x, moves) {
     if (moves && x !== this.old) this.face = Math.sign(x - this.old); this.old = x; const s = this.now; if (!s || !this.talk.quiet) return null;
     if (!this.warden) { if (this.on(x)) this.warden = { x: s.x + POSE.from, t: 0 }; return null; } const w = this.warden; if (w.x > s.x + POSE.stops) { w.x -= POSE.speed * dt; return null; }
-    if ((w.t += dt) < POSE.lifts) return null; this.warden = null; if (!this.right(x)) { this.old = s.x - 220; return this.strike(this.old, 'pose-hit'); }
+    if ((w.t += dt) < POSE.lifts + this.patience - KIND.wait) return null; this.warden = null; if (!this.right(x)) { this.old = s.x - 220; return this.strike(this.old, 'pose-hit'); }
     this.passed.push({ x: w.x, at: this.age }); this.n++; this.slips = 0; this.went(); this.heard.push('gate'); const say = { 1: 'pose-one', 2: 'pose-why', 5: 'pose-out' }[this.n]; if (say) this.talk.say(say, { now: true }); return null;
   }
   way(x) {

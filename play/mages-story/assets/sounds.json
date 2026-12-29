@@ -345,6 +345,93 @@
     "timber_03.m4a"
    ],
    "g": 1.6
+  },
+  "arm": {
+   "f": [
+    "arm_01.m4a",
+    "arm_02.m4a",
+    "arm_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "beat": {
+   "f": [
+    "beat_01.m4a",
+    "beat_02.m4a",
+    "beat_03.m4a",
+    "beat_04.m4a"
+   ],
+   "g": 1
+  },
+  "cut": {
+   "f": [
+    "cut_01.m4a",
+    "cut_02.m4a",
+    "cut_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "fence": {
+   "f": [
+    "fence_01.m4a",
+    "fence_02.m4a",
+    "fence_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "hush": {
+   "f": [
+    "hush_01.m4a",
+    "hush_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "jar": {
+   "f": [
+    "jar_01.m4a",
+    "jar_02.m4a",
+    "jar_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "strap": {
+   "f": [
+    "strap_01.m4a",
+    "strap_02.m4a"
+   ],
+   "g": 1.6
+  },
+  "tag": {
+   "f": [
+    "tag_01.m4a",
+    "tag_02.m4a",
+    "tag_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "thread": {
+   "f": [
+    "thread_01.m4a",
+    "thread_02.m4a",
+    "thread_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "trap": {
+   "f": [
+    "trap_01.m4a",
+    "trap_02.m4a",
+    "trap_03.m4a"
+   ],
+   "g": 1.6
+  },
+  "valve": {
+   "f": [
+    "valve_01.m4a",
+    "valve_02.m4a",
+    "valve_03.m4a"
+   ],
+   "g": 1.6
   }
  },
  "music": {
@@ -378,6 +465,30 @@
    "loop": [
     0.2,
     87.472729
+   ]
+  },
+  "cog": {
+   "f": "song-cog.m4a",
+   "g": 0.32,
+   "loop": [
+    0.2,
+    96.2
+   ]
+  },
+  "sun": {
+   "f": "song-sun.m4a",
+   "g": 0.32,
+   "loop": [
+    0.2,
+    110.969229
+   ]
+  },
+  "moon": {
+   "f": "song-moon.m4a",
+   "g": 0.32,
+   "loop": [
+    0.2,
+    71.311104
    ]
   }
  }

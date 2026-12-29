@@ -30,8 +30,8 @@ export class Bones {
     return best;
   }
   
-  what(dt, { state, t }) {
-    const hit = this.m.clips.snap.contact / this.m.fps, down = TELL - hit;
+  what(dt, { state, t, tell = TELL }) {
+    const hit = this.m.clips.snap.contact / this.m.fps, down = tell - hit;
     if (state === 'tell') return t < down ? ['lift', t] : ['snap', t - down];
     if (state === 'blow') return ['snap', hit + t];
     if (state === 'hurt') return ['hurt', t];

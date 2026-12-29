@@ -8,6 +8,7 @@ import { CYAN, GOLD, GREEN, GREY, PALE, VIOLET, WARM } from './ink.js';
 const { plate, NEAR, NIGHT, STEP, MASS, EDGE } = land('sun');
 const RISE = FLOOR - foot(STAIR.end), nearest = (list, x) => list.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a), LIT = ['#5d7a72', '#7a7488', '#80675a'], TOP = FLOOR - 432, BASE = FLOOR - 236;
 export const BOX = { 'sun-stair': box(STAIR.end, -73 - RISE, 1123 + RISE), 'sun-wishes': box(WISH.end) };
+export const PAINTED = { 'sun-stair': 'sun-stair.webp' };
 export const PLATE = {
   'sun-stair': plate(STAIR.end, foot, (g, r, p, when) => {
     if (when === 'back') return;
