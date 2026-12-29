@@ -12,6 +12,7 @@ import { leafy } from './sim/species.js';
 
 export const ASK = 40; 
 export const WANT = 120; 
+export const LOST = 15; 
 export const REST = 60; 
 export const FIRST = 20; 
 export const GRACE = 3; 
@@ -70,7 +71,7 @@ export function want(P, c, id) {
 
 export function spoken(P) {
   if (!P.ask || P.ask.spoken) return;
-  P.ask.spoken = true; P.ask.until = P.t + (P.ask.now ? WANT : ASK);
+  P.ask.spoken = true; P.ask.there = P.t; P.ask.until = P.t + (P.ask.now ? WANT : ASK);
 }
 function drop(P) { P.ask = null; P.rested = P.t; }
 
@@ -84,6 +85,7 @@ export function think(P, c, dt, s) {
     else if (FINDS[ask.id].is) {
       for (const a of c.ants) if (FINDS[ask.id].is(c, a)) P.right.set(a.id, P.t);
       for (const [id, t] of P.right) if (P.t - t > GRACE) P.right.delete(id);
+      if (!ask.spoken || ask.now || !s.shows || [...P.right.keys()].some((ant) => s.shows({ ant }))) ask.there = P.t; else if (P.t - ask.there > LOST) drop(P);
     }
   } else if (s.mode === 'home' && !s.down && c.delivered > 0 && P.t - P.rested >= REST) {
     const next = IDS.filter((id) => here(c, id, s.shows)).sort((a, b) => P.found.has(a) - P.found.has(b) || (P.last[a] ?? 0) - (P.last[b] ?? 0))[0];

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { MODULE } from '../sim/home.js';
 import { GLASS } from './layout.js';
-import { merge, paint } from './standins.js';
+import { texture } from './pictures.js';
 import { leastPx, pxAt } from './water.js';
 
 const MOST = 3, SITS = 11, FLIES = 2.6; 
@@ -14,14 +14,9 @@ export const SEEN = 40, WIDE = 2.3;
 const NEAR = 1.8; 
 const REACH = 0.95, BAR = 0.6; 
 export const LOW = MODULE.air * 0.5; 
-const ball = (r, x, y, hex, sx, sy) => paint(new THREE.SphereGeometry(r, 10, 8).scale(sx, sy, 0.8).translate(x, y, 0.1), hex);
-const body = () => merge([ball(0.2, 0, -0.18, '#dcc79c', 0.8, 1.9), ball(0.17, 0, 0.24, '#f3e6c4', 1, 1), ball(0.05, -0.1, 0.36, '#2b2013', 1, 1), ball(0.05, 0.1, 0.36, '#2b2013', 1, 1)]);
 
-const wing = () => merge([
-  paint(new THREE.CircleGeometry(0.5, 16).scale(1.25, 0.85, 1).rotateZ(0.45).translate(0.56, 0.16, 0), '#fff3d2'),
-  paint(new THREE.CircleGeometry(0.36, 14).scale(1, 0.95, 1).translate(0.36, -0.32, -0.01), '#ecdcb2'),
-  paint(new THREE.CircleGeometry(0.12, 10).translate(0.68, 0.22, 0.01), '#b08a55'),
-]);
+const DRAWN = { unit: WIDE / 400, wing: { w: 224, h: 236, at: [8, 108] }, body: { w: 132, h: 220, at: [66, 98] } };
+const sheet = ({ w, h, at }, z) => new THREE.PlaneGeometry(w, h).translate(w / 2 - at[0], at[1] - h / 2, 0).scale(DRAWN.unit, DRAWN.unit, 1).translate(0, 0, z);
 const frac = (v) => v - Math.floor(v), dice = (a, b) => frac(Math.sin(a * 127.1 + b * 311.7) * 43758.5453);
 
 
@@ -38,8 +33,10 @@ export function mothAt(home, i, t) {
 
 export class Moths {
   constructor(scene) {
-    const make = (geo, n) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide, emissive: '#8f8468', emissiveIntensity: 0.8 }), n); m.count = 0; m.frustumCulled = false; scene.add(m); return m; };
-    this.body = make(body(), MOST); this.wings = make(wing(), MOST * 2);
+    
+    
+    const make = (name, part, n, order) => { const m = new THREE.InstancedMesh(sheet(part, order * 0.05), new THREE.MeshBasicMaterial({ map: texture(name), color: '#e2dbe6', toneMapped: false, transparent: true, depthWrite: false, side: THREE.DoubleSide }), n); m.count = 0; m.frustumCulled = false; m.renderOrder = 6 + order; scene.add(m); return m; };
+    this.wings = make('moth-wing', DRAWN.wing, MOST * 2, 0); this.body = make('moth-body', DRAWN.body, MOST, 1); 
     this.o = new THREE.Object3D(); this.w = new THREE.Object3D(); this.o.add(this.w); this.t = 0; this.there = 0;
   }
   
