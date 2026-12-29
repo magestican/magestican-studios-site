@@ -138,7 +138,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hud > .corner.end { left: auto; right: var(--edge); }
 .hud .corner .name { display: none; }
 .hint { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 100px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 10px 20px 9px; border-radius: 99px; background: var(--cream); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--ink), 0 4px 8px #46589a44; text-align: center; opacity: 0; transition: opacity .2s; }
-.inside .hud .hint { top: auto; bottom: calc(max(26px, env(safe-area-inset-bottom) + 16px) + 156px); } 
+
+.talk { position: absolute; left: 0; top: 0; z-index: 1; width: max-content; max-width: min(270px, calc(100vw - 24px)); padding: 9px 16px 8px; border-radius: 22px; background: #fffdf6; box-shadow: 0 0 0 3px var(--ink), 0 5px 9px #46589a44; font-size: 18px; line-height: 1.16; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .16s; }
+.talk.on { opacity: 1; }
+.talk svg { position: absolute; left: 50%; top: calc(100% - 1px); width: 34px; height: 22px; overflow: visible; } .talk path { fill: #fffdf6; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.score { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 90px); transform: translateX(-50%); padding: 4px 12px 3px; border-radius: 99px; background: var(--cream); box-shadow: 0 0 0 2px var(--ink); font-size: 16px; line-height: 1.05; white-space: nowrap; opacity: 0; }
+.score.on { opacity: 1; }
 .hint.on { opacity: 1; }
 
 .way { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .2s; --d: 46px; }
@@ -183,12 +188,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .title .big { --d: min(190px, 30vh); }
   .tray.low { left: 48%; align-content: center; padding: 0; --t: min(48vw, 78vh, 620px); }
   .tray.low .leave { left: calc(var(--edge) - 92.300vw * .52); }
-  .hint, .inside .hud .hint { top: auto; bottom: max(22px, env(safe-area-inset-bottom)); }
 }
 
 
 .hands .lay { --d: 66px; display: none; } .hands .lay.on { display: grid; }
 .more { display: none; } .more.on { display: grid; } .corner.two { display: flex; gap: 10px; } .corner.two .saucer { --d: 58px; }
+
+.lit .china { filter: sepia(.35) saturate(1.7) hue-rotate(-14deg) drop-shadow(0 0 3px #fff) drop-shadow(0 0 11px #ffb861); animation: beckon 1.5s ease-in-out infinite; }
+.lit .face { animation: beckon 1.5s ease-in-out infinite; }
+@keyframes beckon { 0%, 100% { scale: 1; } 50% { scale: 1.07; } }
+
+.saucer.full .note { background: var(--apricot); color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.saucer.full .china { filter: sepia(.45) saturate(2.1) hue-rotate(-16deg) drop-shadow(0 0 9px #ffb861); }
+.saucer.full .face { animation: wobble 2.4s ease-in-out infinite; }
+@keyframes wobble { 0%, 36%, 100% { rotate: 0deg; } 6%, 18%, 30% { rotate: -9deg; } 12%, 24% { rotate: 9deg; } }
+@media (prefers-reduced-motion: reduce) { .lit .china, .lit .face, .saucer.full .face { animation: none; } }
+[data-calm="1"] :is(.lit .china, .lit .face, .saucer.full .face) { animation: none; }
 .act.now .china { filter: drop-shadow(0 0 10px #ffcf5e) drop-shadow(0 0 3px #fff); transform: scale(1.12); }
 [data-screen=book] .name { white-space: normal; width: max-content; max-width: calc(var(--d) * 1.18); font-size: clamp(12px, calc(var(--d) * .15), 17px); }
 [data-screen=book] .note { font-size: clamp(12px, calc(var(--d) * .16), 16px); padding: 3px 7px 2px; min-width: 0; }
@@ -231,7 +246,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <div class="stick" aria-hidden="true"><i></i></div>
 <main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Moon Life"><span>Moon</span><span>Life</span></h1></section></main>
 <noscript>This game needs JavaScript.</noscript>
-<script type="module" src="src/ship/moon.js?v=4c7cec36"></script>
+<script type="module" src="src/ship/moon.js?v=a4f03e38"></script>
 
 <script type="module">
 if (/^\/play\//.test(location.pathname)) {
@@ -240,6 +255,6 @@ if (/^\/play\//.test(location.pathname)) {
 }
 </script>
 
-  <script type="module" src="/web-engine/site/siteControls.js?v=19805fdc-20261229T102654Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=d5b5dc8d-20261229T112104Z"></script>
 </body>
 </html>
