@@ -9,7 +9,7 @@
 
 
 export const LIBRARY_GAME_IDS = Object.freeze([
-  'team-bonding', 'farmy-uprising', 'farmy-evil-hills', 'farmykart', 'farmy-scrabble',
+  'team-bonding', 'farmy-evil-hills', 'farmykart', 'farmy-scrabble',
   'farmy-crosswords', 'farmy-chess', 'farmy-checkers', 'farmy-ludo', 'minesweeper', 'gomoku',
   'word-chain', 'truco', 'buraco', 'conga', 'koikoi', 'shogi', 'xiangqi', 'go', 'zelakas', '2d-fighter-ex', 'farmy-moon-life',
   'silk-and-seam', 'dachis', 'space-95', 'glassbreak', 'farmy-five', 'farmy-hive', 'farmy-herds', 'farmy-furrows',
@@ -20,6 +20,7 @@ export const LIBRARY_GAME_IDS = Object.freeze([
   'scribble-slurp', 'emberrise', 'sparkle-scrub', 'antics', 'mages-story',
   'bluesong',
   'right-there',
+  'tidebreach',
 ]);
 
 const IDS = new Set(LIBRARY_GAME_IDS);
@@ -35,7 +36,7 @@ export const SUB_GAMES = Object.freeze({
 
 
 export const PLAY_DIRS = Object.freeze({
-  farmyshoot: 'team-bonding', 'farmy-uprising': 'farmy-uprising',
+  farmyshoot: 'team-bonding',
   'farmy-evil-hills': 'farmy-evil-hills', farmykart: 'farmykart', 'farmy-tiles': 'farmy-scrabble',
   'farmy-crosswords': 'farmy-crosswords', 'farmy-chess': 'farmy-chess',
   'farmy-checkers': 'farmy-checkers', 'farmy-ludo': 'farmy-ludo', minesweeper: 'minesweeper',
@@ -48,6 +49,7 @@ export const PLAY_DIRS = Object.freeze({
   'scribble-slurp': 'scribble-slurp', emberrise: 'emberrise', 'sparkle-scrub': 'sparkle-scrub', antics: 'antics', 'mages-story': 'mages-story',
   bluesong: 'bluesong',
   'right-there': 'right-there',
+  'tidebreach': 'tidebreach',
 });
 
 
@@ -55,7 +57,7 @@ export const PLAY_DIRS = Object.freeze({
 
 
 export const LANDING_PAGES = Object.freeze({
-  farmyshoot: 'team-bonding', 'farmy-uprising': 'farmy-uprising', 'farmy-evil-hills': 'farmy-evil-hills',
+  farmyshoot: 'team-bonding', 'farmy-evil-hills': 'farmy-evil-hills',
   farmykart: 'farmykart', 'farmy-tiles': 'farmy-scrabble', 'farmy-crosswords': 'farmy-crosswords',
   'farmy-chess': 'farmy-chess', 'farmy-checkers': 'farmy-checkers', 'farmy-ludo': 'farmy-ludo',
   minesweeper: 'minesweeper', gomoku: 'gomoku', 'word-chain': 'word-chain', truco: 'truco', buraco: 'buraco', conga: 'conga', koikoi: 'koikoi', shogi: 'shogi', xiangqi: 'xiangqi', go: 'go',

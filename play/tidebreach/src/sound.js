@@ -1,0 +1,106 @@
+
+
+
+
+import { createAudioUnlock } from '../../shared/audio/iosUnlock.js';
+import { mountSoundToggle } from '../../shared/ui/muteButton.js';
+import { claimUiSounds } from '../../../web-engine/brand/uiSound.js';
+import { SOUNDS, MENU, FIRST, PIECES, FAR, heard, piece } from './soundPlan.js';
+
+const KEY = 'tidebreach.sound.v1';
+const amp = (db) => 10 ** (db / 20);
+
+export function createSound({ phone = false } = {}) {
+  let off = { sound: false, music: false };
+  try { off = { ...off, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {  }
+  let ctx = null; let all; let guns; let score; let tune; let el; let bed = null;
+  const buffers = new Map(); const last = {}; const took = {}; let voices = 0; const room = phone ? 12 : 24;
+  let now = null; let want = null; let fighting = false;
+
+  function start() {
+    if (off.sound && off.music) return ctx;
+    if (ctx) return ctx;
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    const press = ctx.createDynamicsCompressor(); press.threshold.value = -10; press.ratio.value = 6; press.connect(ctx.destination);
+    all = ctx.createGain(); all.gain.value = off.sound ? 0 : 1; all.connect(press);
+    guns = ctx.createGain(); guns.connect(all);
+    score = ctx.createGain(); score.gain.value = off.music ? 0 : 1; score.connect(press);
+    tune = ctx.createGain(); tune.gain.value = 0; tune.connect(score);
+    el = new Audio(); el.preload = 'auto'; ctx.createMediaElementSource(el).connect(tune);
+    el.ontimeupdate = () => { const p = PIECES[now]; if (p?.again && el.currentTime > p.again) turn(now, true); else if (p?.end && el.currentTime > p.end - 1.5) tune.gain.setTargetAtTime(0, ctx.currentTime, 0.4); };
+    if (!off.sound) fetchAll();
+    turn(want);
+    return ctx;
+  }
+  const load = (dir, name, n) => { for (let i = 1; i <= n; i += 1) { const id = `${name}_0${i}`; if (!buffers.has(id)) { buffers.set(id, null); fetch(`./assets/${dir}/${id}.m4a`).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((b) => { buffers.set(id, b); if (name === 'far_battle') far(); }).catch(() => buffers.delete(id)); } } };
+  function fetchAll() { for (const [k, [n]] of Object.entries(MENU)) load('ui', k, n); for (const [k, [n]] of Object.entries(SOUNDS)) load('sfx', k, n); load('sfx', 'far_battle', 1); }
+
+  function play(name, [n, db], { add = 0, pan = 0, wait = 0, to = all, must = to === all } = {}) {
+    if (!ctx || off.sound || ctx.state !== 'running' || (voices >= room && !must)) return; 
+    const take = took[name] = ((took[name] || 0) + 1 + (n > 2 && Math.random() < 0.5 ? 1 : 0)) % n; 
+    const b = buffers.get(`${name}_0${take + 1}`); if (!b) return;
+    const s = ctx.createBufferSource(); const g = ctx.createGain(); g.gain.value = amp(db + add); s.buffer = b; s.connect(g);
+    if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(to); } else g.connect(to);
+    voices += 1; s.onended = () => { voices -= 1; }; s.start(ctx.currentTime + wait);
+  }
+  function field(name, o = {}) {
+    if (!ctx) return; const t = ctx.currentTime + (o.wait || 0); if (t - (last[name] ?? -9) < SOUNDS[name][2]) return; last[name] = t;
+    play(name, SOUNDS[name], { add: o.db || 0, pan: o.pan || 0, wait: o.wait || 0, to: FIRST.has(name) || name.startsWith('order') ? all : guns });
+    if (FIRST.has(name)) { guns.gain.setTargetAtTime(amp(-5), ctx.currentTime, 0.05); guns.gain.setTargetAtTime(1, ctx.currentTime + 1.1, 0.3); }
+  }
+  
+  function far() {
+    const b = buffers.get('far_battle_01');
+    if (fighting && !bed && b && !off.sound) { const s = ctx.createBufferSource(); const g = ctx.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(amp(FAR), ctx.currentTime, 1.2); s.connect(g); g.connect(guns); s.start(); bed = { s, g }; }
+    if (!fighting && bed) { bed.g.gain.setTargetAtTime(0, ctx.currentTime, 0.4); bed.s.stop(ctx.currentTime + 2); bed = null; }
+  }
+
+  let swap = 0;
+  
+  function turn(name, again = false) {
+    want = name; if (!ctx || off.music || (now === name && !again)) return;
+    const was = now; now = name; clearTimeout(swap);
+    tune.gain.cancelScheduledValues(ctx.currentTime); tune.gain.setTargetAtTime(0, ctx.currentTime, 0.18);
+    swap = setTimeout(() => {
+      el.pause(); if (!name) return;
+      el.src = `./assets/music/${name}.webm`; el.play().catch(() => { if (now === name) now = null; }); 
+      tune.gain.cancelScheduledValues(ctx.currentTime); tune.gain.setTargetAtTime(amp(PIECES[name].db), ctx.currentTime, 0.25);
+    }, was ? 700 : 0);
+  }
+  const unlock = createAudioUnlock({ ensureContext: start, currentContext: () => ctx, isMuted: () => off.sound && off.music });
+  unlock.install();
+  for (const t of ['pointerup', 'keydown']) addEventListener(t, () => { if (ctx && want && !now) turn(want); }, true);
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { el.pause(); ctx.suspend(); } else { ctx.resume(); if (now && !off.music) el.play().catch(() => {}); } });
+
+  function set(which, muted) {
+    off = { ...off, [which]: muted }; try { localStorage.setItem(KEY, JSON.stringify(off)); } catch {  }
+    start(); if (!ctx) return;
+    if (which === 'sound') { all.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.03); if (muted) { bed?.s.stop(); bed = null; } else { fetchAll(); far(); } }
+    else { score.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.05); if (muted) { clearTimeout(swap); el.pause(); now = null; } else turn(want); }
+  }
+  const menu = (name) => { if (MENU[name]) play(name, MENU[name]); };
+  claimUiSounds(() => {}); 
+
+  
+  document.addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b && (b.id === 'leave' || !b.closest('#hud, #bays, #bench'))) menu(b.dataset.sound || 'press'); }, true);
+  let at = null;
+  document.addEventListener('focusin', (e) => { const b = e.target.closest?.('.deck button'); if (b && b !== at && b.matches(':focus-visible')) menu('walk'); at = b; });
+
+  return {
+    menu, field,
+    
+    tick(events, world) { if (!ctx || off.sound) return; for (const s of heard(events, world)) field(s.name, s); },
+    battle(seconds) { fighting = true; if (ctx) far(); const p = piece(seconds); if (p !== want) turn(p); },
+    
+    calm() { fighting = false; if (ctx) far(); },
+    rest(name) { fighting = false; if (ctx) far(); if (name !== want) turn(name); },
+    
+    switches(host) {
+      const word = (what) => (muted) => `${what}: ${muted ? 'off' : 'on'}`; const tell = (what) => (muted) => `${what} is ${muted ? 'off' : 'on'}. Press to turn it ${muted ? 'on' : 'off'}.`;
+      for (const [which, what] of [['sound', 'Sound'], ['music', 'Music']]) mountSoundToggle({ host, className: 'act side plate', isMuted: () => off[which], setMuted: (m) => set(which, m), label: word(what), describe: tell(what), sound: () => {} });
+    },
+    report: () => ({ state: ctx?.state || 'none', now, voices, loaded: [...buffers.values()].filter(Boolean).length, of: buffers.size, bed: !!bed, off, at: el?.currentTime || 0 }),
+  };
+}

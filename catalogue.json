@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "d5b5dc8d-20261229T112104Z",
+ "buildId": "aa0064e1-20261229T125012Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -43,36 +43,37 @@
    "bytes": 12147611
   },
   {
-   "id": "farmy-uprising",
-   "statsId": "farmy-uprising",
-   "title": "Hoofrise",
-   "tagline": "A ten-minute strategy skirmish. Hold ground to score.",
-   "description": "A ten-minute strategy game that runs in your browser. The animals have woken up and they want the farms gone. Every second you hold a paddock it pays you, and the water pays double. Lead the animals or the farmers, against the computer or one friend.",
-   "dir": "play/farmy-uprising",
-   "path": "play/farmy-uprising/index.html",
+   "id": "tidebreach",
+   "statsId": "tidebreach",
+   "title": "Tidebreach",
+   "tagline": "Lead eight war machines through a drowned city and hold the beacons.",
+   "description": "A strategy game that runs in your browser. You lead eight war machines beside other commanders in an eight-minute battle over a drowned city. The side holding more beacons at the end takes the province, and the war map remembers it. Play against the computer, alone or with up to four friends on your side.",
+   "dir": "play/tidebreach",
+   "path": "play/tidebreach/index.html",
    "query": "",
-   "webUrl": "https://magesticanstudios.com/farmy-uprising.html",
-   "orientation": "landscape",
-   "players": "1-2",
+   "webUrl": "https://magesticanstudios.com/tidebreach.html",
+   "orientation": "any",
+   "players": "1-5",
    "online": true,
-   "offline": true,
-   "cover": "assets/covers/farmy-uprising-16x9.webp",
+   "offline": false,
+   "cover": "assets/covers/tidebreach-16x9.webp",
    "focus": [
     0.5,
     0.5
    ],
    "shots": [
-    "assets/shots/farmy-uprising/0.webp",
-    "assets/shots/farmy-uprising/1.webp"
+    "assets/shots/tidebreach/0.webp",
+    "assets/shots/tidebreach/1.webp",
+    "assets/shots/tidebreach/2.webp"
    ],
-   "accent": "#55703a",
-   "glyph": "farmy-uprising",
+   "accent": "#1c4fae",
+   "glyph": "tidebreach",
    "pack": "family",
    "age": 9,
-   "ageNote": "Infrequent or mild cartoon violence - animals versus farms, no blood, no injury detail.",
+   "ageNote": "Infrequent or mild cartoon violence - war machines shoot at and wreck each other, no people and no blood.",
    "order": 1,
-   "addedAt": "2026-09-06",
-   "bytes": 10796674
+   "addedAt": "2026-12-28",
+   "bytes": 16574570
   },
   {
    "id": "farmy-evil-hills",

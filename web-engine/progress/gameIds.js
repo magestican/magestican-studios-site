@@ -134,7 +134,6 @@ export const CLOUD_GAME_IDS = Object.freeze([
 
 export const PROFILE_GAME_IDS = Object.freeze([
   'team-bonding',
-  'farmy-uprising',
   'farmy-evil-hills',
   'farmykart',
   'farmy-scrabble',
@@ -170,9 +169,17 @@ export const PROFILE_GAME_IDS = Object.freeze([
 ]);
 
 
+
+
+
+
+
+export const RETIRED_GAME_IDS = Object.freeze(['farmy-uprising']);
+export const RETIRED_GAME_NAMES = Object.freeze({ 'farmy-uprising': 'Hoofrise' });
+
+
 export const PROFILE_GAME_NAMES = Object.freeze({
   'team-bonding': 'Splatbarn',
-  'farmy-uprising': 'Hoofrise',
   'farmy-evil-hills': 'Evil Hills',
   farmykart: 'Kartzoom',
   'farmy-scrabble': 'Letterloft',

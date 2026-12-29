@@ -258,6 +258,9 @@ export function createLockstep({ peers, localSeat }) {
 
 
     noteChecksum(seat, tick, value) {
+      
+      
+      if (dropped.has(seat)) return null;
       let m = checksums.get(tick);
       if (!m) { m = new Map(); checksums.set(tick, m); }
       m.set(seat, value >>> 0);

@@ -142,13 +142,13 @@
       "position": 2,
       "item": {
         "@type": "VideoGame",
-        "name": "Hoofrise",
-        "url": "https://magesticanstudios.com/id/farmy-uprising.html",
-        "image": "https://magesticanstudios.com/assets/covers/farmy-uprising-16x9.webp",
+        "name": "Tidebreach",
+        "url": "https://magesticanstudios.com/tidebreach.html",
+        "image": "https://magesticanstudios.com/assets/covers/tidebreach-16x9.webp",
         "genre": [
           "Strategi",
           "Strategi real-time",
-          "Kasual"
+          "Aksi"
         ],
         "gamePlatform": [
           "Web browser",
@@ -156,7 +156,8 @@
         ],
         "playMode": [
           "SinglePlayer",
-          "MultiPlayer"
+          "MultiPlayer",
+          "CoOp"
         ],
         "applicationCategory": "Game",
         "offers": {
@@ -1397,7 +1398,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=d5b5dc8d-20261229T112104Z">
+  <link rel="stylesheet" href="/styles.css?v=aa0064e1-20261229T125012Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -1450,6 +1451,15 @@
           <a class="cta cta-primary slide-play" href="/play/dachis/?lang=id">Main sekarang</a>
         </div>
       </article>
+      <article class="slide" data-game="tidebreach">
+        <a class="slide-art" href="/play/tidebreach/?lang=id" tabindex="-1" aria-hidden="true"><img src="/assets/covers/tidebreach-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Tidebreach"></a>
+        <div class="slide-copy">
+          <h2 class="slide-name"><a href="/tidebreach.html">Tidebreach</a></h2>
+          <span class="tag-new">Baru</span>
+          <p class="slide-line">Pimpin delapan mesin perang melewati kota yang tenggelam dan kuasai suar-suarnya.</p>
+          <a class="cta cta-primary slide-play" href="/play/tidebreach/?lang=id">Main sekarang</a>
+        </div>
+      </article>
       <article class="slide" data-game="right-there">
         <a class="slide-art" href="/play/right-there/?lang=id" tabindex="-1" aria-hidden="true"><img src="/assets/covers/right-there-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Right There: Cari Barang Hilang"></a>
         <div class="slide-copy">
@@ -1475,15 +1485,6 @@
           <span class="tag-new">Baru</span>
           <p class="slide-line">Sarang semutmu sendiri: beri semut sehelai daun dan lihat mereka membawanya pulang, sepotong demi sepotong.</p>
           <a class="cta cta-primary slide-play" href="/play/antics/?lang=id">Main sekarang</a>
-        </div>
-      </article>
-      <article class="slide" data-game="mages-story">
-        <a class="slide-art" href="/play/mages-story/?lang=id" tabindex="-1" aria-hidden="true"><img src="/assets/covers/mages-story-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Mages Story: Game Fantasi"></a>
-        <div class="slide-copy">
-          <h2 class="slide-name"><a href="/mages-story.html">Mages Story: Game Fantasi</a></h2>
-          <span class="tag-new">Baru</span>
-          <p class="slide-line">Panjat Menara Ular dan bebaskan makhluk-makhluk cahaya, satu pintu demi satu pintu.</p>
-          <a class="cta cta-primary slide-play" href="/play/mages-story/?lang=id">Main sekarang</a>
         </div>
       </article>
     </div>
@@ -1537,7 +1538,7 @@ out = `<div class="continue"><i></i><span class="continue-copy"><span class="con
 box.innerHTML = out + rail('favourites', favs) + rail('recent', played.slice(1));
 whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
 } catch {  }
-})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","farmy-uprising":"Hoofrise","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom: Balap Kart","farmy-scrabble":"Letterloft: Susun Kata","farmy-five":"Guesswise: Tebak Kata","farmy-hive":"Combword: Rangkai Kata","farmy-herds":"Groupseek: Kelompok Kata","farmy-furrows":"Gridseek: Cari Kata","farmy-chess":"Rookwise: Catur","farmy-checkers":"Jumpwise: Catur Dam","farmy-ludo":"Pawnrush: Ludo","minesweeper":"Sweepwise: Minesweeper","gomoku":"Gomowise: Gomoku","word-chain":"Relaywise: Sambung Kata","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Xiangqi","go":"Weiqiwise: Go","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogram","fossick":"Fossick: Gali Fosil","clashwell":"Clashwell: Duel Permata","abc-jam":"ABC Jam: Permainan Alfabet","flipwake":"Flipwake: Shooter Warna","tiny-throttle":"Tiny Throttle: Balap Mobil RC","glimmercoil":"Glimmercoil: Game Ular","ringtitans":"Ringtitans: Pertarungan Robot Raksasa","glassbreak":"Emberpane: Game Pemecah Bata","mossbeard":"Lullabough: Petualangan Point-and-Click","scribble-slurp":"Scribble Slurp: Game Menggambar","emberrise":"Emberrise: Game Platformer Memanjat","sparkle-scrub":"Sparkle Scrub: Game Bersih-bersih Anak","antics":"Antics: Koloni Semut","mages-story":"Mages Story: Game Fantasi","bluesong":"Finsong: Game Lumba-Lumba","right-there":"Right There: Cari Barang Hilang"}, addEventListener)</script>
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom: Balap Kart","farmy-scrabble":"Letterloft: Susun Kata","farmy-five":"Guesswise: Tebak Kata","farmy-hive":"Combword: Rangkai Kata","farmy-herds":"Groupseek: Kelompok Kata","farmy-furrows":"Gridseek: Cari Kata","farmy-chess":"Rookwise: Catur","farmy-checkers":"Jumpwise: Catur Dam","farmy-ludo":"Pawnrush: Ludo","minesweeper":"Sweepwise: Minesweeper","gomoku":"Gomowise: Gomoku","word-chain":"Relaywise: Sambung Kata","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Xiangqi","go":"Weiqiwise: Go","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogram","fossick":"Fossick: Gali Fosil","clashwell":"Clashwell: Duel Permata","abc-jam":"ABC Jam: Permainan Alfabet","flipwake":"Flipwake: Shooter Warna","tiny-throttle":"Tiny Throttle: Balap Mobil RC","glimmercoil":"Glimmercoil: Game Ular","ringtitans":"Ringtitans: Pertarungan Robot Raksasa","glassbreak":"Emberpane: Game Pemecah Bata","mossbeard":"Lullabough: Petualangan Point-and-Click","scribble-slurp":"Scribble Slurp: Game Menggambar","emberrise":"Emberrise: Game Platformer Memanjat","sparkle-scrub":"Sparkle Scrub: Game Bersih-bersih Anak","antics":"Antics: Koloni Semut","mages-story":"Mages Story: Game Fantasi","bluesong":"Finsong: Game Lumba-Lumba","right-there":"Right There: Cari Barang Hilang"}, addEventListener)</script>
   
 
     
@@ -1564,9 +1565,9 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
       <div class="game-copy"><h3><a href="/id/farmyshoot.html">Splatbarn</a></h3><div class="game-meta"><div class="t-genre">Aksi</div><div class="vh">Pemain:</div><div class="t-players">2&ndash;10</div><div class="t-age">12+</div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favorit</span></button>
     </article>
-    <article class="game-card tile" data-game="farmy-uprising" data-chips="action two" data-name="Hoofrise" data-search="farm strategy rts animals">
-      <div class="game-art"><a class="art-play" href="/play/farmy-uprising/?lang=id" aria-label="Main Hoofrise"><img src="/assets/covers/farmy-uprising-16x9.webp" width="1920" height="1080" srcset="/assets/covers/farmy-uprising-480.webp 480w, /assets/covers/farmy-uprising-960.webp 960w, /assets/covers/farmy-uprising-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Main</span></a></div>
-      <div class="game-copy"><h3><a href="/id/farmy-uprising.html">Hoofrise</a></h3><div class="game-meta"><div class="t-genre">Aksi</div><div class="vh">Pemain:</div><div class="t-players">1&ndash;2</div></div></div>
+    <article class="game-card tile" data-game="tidebreach" data-chips="action two" data-name="Tidebreach" data-search="rts strategy war robots mechs machines tanks squad battle co-op sci-fi">
+      <div class="game-art"><a class="art-play" href="/play/tidebreach/?lang=id" aria-label="Main Tidebreach"><img src="/assets/covers/tidebreach-16x9.webp" width="1920" height="1080" srcset="/assets/covers/tidebreach-480.webp 480w, /assets/covers/tidebreach-960.webp 960w, /assets/covers/tidebreach-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Main</span></a></div>
+      <div class="game-copy"><h3><a href="/tidebreach.html">Tidebreach</a></h3><div class="game-meta"><div class="t-genre">Aksi</div><div class="vh">Pemain:</div><div class="t-players">1&ndash;5</div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favorit</span></button>
     </article>
     <article class="game-card tile" data-game="farmy-evil-hills" data-chips="action two" data-name="Evil Hills" data-search="farm horror survival">
@@ -1843,7 +1844,7 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     <h2 id="sitemap-head">Semua game, langsung</h2>
     <ul class="site-map-list">
       <li data-sitemap="team-bonding"><a href="/id/farmyshoot.html">Splatbarn</a>&nbsp;&middot; <a href="/play/farmyshoot/?lang=id">main</a></li>
-      <li data-sitemap="farmy-uprising"><a href="/id/farmy-uprising.html">Hoofrise</a>&nbsp;&middot; <a href="/play/farmy-uprising/?lang=id">main</a></li>
+      <li data-sitemap="tidebreach"><a href="/tidebreach.html">Tidebreach</a>&nbsp;&middot; <a href="/play/tidebreach/?lang=id">main</a></li>
       <li data-sitemap="farmy-evil-hills"><a href="/id/farmy-evil-hills.html">Evil Hills</a>&nbsp;&middot; <a href="/play/farmy-evil-hills/?lang=id">main</a></li>
       <li data-sitemap="farmykart"><a href="/id/farmykart.html">Kartzoom: Balap Kart</a>&nbsp;&middot; <a href="/play/farmykart/?lang=id">main</a></li>
       <li data-sitemap="farmy-scrabble"><a href="/id/farmy-tiles.html">Letterloft: Susun Kata</a>&nbsp;&middot; <a href="/play/farmy-tiles/?lang=id">main</a></li>
@@ -1934,8 +1935,8 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     
   </footer>
 
-  <script type="module" src="/assets/site.js?v=d5b5dc8d-20261229T112104Z"></script>
-  <script type="module" src="/assets/portal.js?v=d5b5dc8d-20261229T112104Z"></script>
+  <script type="module" src="/assets/site.js?v=aa0064e1-20261229T125012Z"></script>
+  <script type="module" src="/assets/portal.js?v=aa0064e1-20261229T125012Z"></script>
 
   
 
@@ -1981,6 +1982,6 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     }
   </script>
   <p class="lang-note">Halaman ini berbahasa Indonesia. Gimnya sendiri berbahasa Inggris; catur, dam, dan ludo hampir tidak memiliki teks.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=d5b5dc8d-20261229T112104Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=aa0064e1-20261229T125012Z"></script>
 </body>
 </html>

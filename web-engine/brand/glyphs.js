@@ -36,7 +36,7 @@ export const GLYPHS = Object.freeze({
   
   'team-bonding': 'M19 12a7 7 0 1 1-14 0a7 7 0 1 1 14 0M12 2v5M12 17v5M2 12h5M17 12h5M12 12h.01',
   
-  'farmy-uprising': 'M12 22V9M7 3v4a5 5 0 0 0 10 0V3M12 3v6',
+  tidebreach: 'M12 2l3 4-3 4-3-4zM6 7v5a6 6 0 0 0 12 0V7M12 13v5M4 21h16',
   
   'farmy-evil-hills': 'M12 2v2M9 4h6M8 7h8v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM12 11v4M10 22h4',
   

@@ -79,7 +79,6 @@ export const LIVE_GAMES = Object.freeze({
   ludo: 'Pawnrush',
   scrabble: 'Letterloft',
   checkers: 'Jumpwise',
-  uprising: 'Hoofrise',
   evilhills: 'Evil Hills',
   
   
@@ -153,7 +152,6 @@ export const LIVE_PATH = Object.freeze({
   ludo: '/play/farmy-ludo/',
   scrabble: '/play/farmy-tiles/',
   checkers: '/play/farmy-checkers/',
-  uprising: '/play/farmy-uprising/',
   evilhills: '/play/farmy-evil-hills/',
   moonlife: '/play/farmy-moon-life/',
   kart: '/play/farmykart/',

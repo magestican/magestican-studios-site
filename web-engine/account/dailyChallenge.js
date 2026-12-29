@@ -38,7 +38,7 @@
 import { SeededRng } from '../rng/seededRng.js';
 import {
   PROFILE_GAME_IDS, PROFILE_GAME_NAMES, CLOUD_GAME_IDS,
-  PREVIEW_GAME_IDS, PREVIEW_GAME_NAMES,
+  PREVIEW_GAME_IDS, PREVIEW_GAME_NAMES, RETIRED_GAME_IDS, RETIRED_GAME_NAMES,
 } from '../progress/gameIds.js';
 
 
@@ -73,6 +73,7 @@ export const GAME_NAMES = Object.freeze({
   
   
   ...PREVIEW_GAME_NAMES,
+  ...RETIRED_GAME_NAMES,
 });
 
 
@@ -100,7 +101,8 @@ export const GAME_NAMES = Object.freeze({
 
 
 
-export const STORAGE_GAME_IDS = Object.freeze([...new Set([...GAME_IDS, ...CLOUD_GAME_IDS, ...PREVIEW_GAME_IDS])]);
+
+export const STORAGE_GAME_IDS = Object.freeze([...new Set([...GAME_IDS, ...CLOUD_GAME_IDS, ...PREVIEW_GAME_IDS, ...RETIRED_GAME_IDS])]);
 
 export function isGameId(id) {
   return typeof id === 'string' && STORAGE_GAME_IDS.includes(id);

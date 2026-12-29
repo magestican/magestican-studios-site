@@ -335,6 +335,7 @@ export const GAME_PREFIX = Object.freeze({
   
   
   
+  
   uprising: 'fup-',
   
   
@@ -405,6 +406,10 @@ export const GAME_PREFIX = Object.freeze({
   
   
   fossick: 'fos-',
+  
+  
+  
+  tidebreach: 'fsf-',
 });
 
 
@@ -419,7 +424,7 @@ export const CODE_GAME_NAME = Object.freeze({
   checkers: 'Jumpwise', uprising: 'Hoofrise', evilhills: 'Evil Hills', moonlife: 'Moon Life',
   gomoku: 'Gomowise', wordchain: 'Relaywise', truco: 'Trucowise', buraco: 'Buracowise', conga: 'Congawise',
   minesweeper: 'Sweepwise', koikoi: 'Hanawise', shogi: 'Shogiwise', xiangqi: 'Xiangqiwise', go: 'Weiqiwise',
-  lamplighters: 'Lamplighters', clashwell: 'Clashwell', fossick: 'Fossick',
+  lamplighters: 'Lamplighters', clashwell: 'Clashwell', fossick: 'Fossick', tidebreach: 'Tidebreach',
 });
 export const codeGameName = (key) => CODE_GAME_NAME[key] ?? key;
 
