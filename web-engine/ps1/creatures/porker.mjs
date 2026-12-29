@@ -37,7 +37,7 @@
 
 
 import { mergeMeshes, jointBall } from '../ps1Mesh.mjs';
-import { solid, folded, ringX, ringY } from './solid.mjs';
+import { solid, folded, ringX, ringY, cloven } from './solid.mjs';
 
 const TAU = Math.PI * 2;
 
@@ -102,13 +102,26 @@ function torso(n = 7) {
   
   
   
-  const hide = (r) => ({ ...r, uv: r.uv.map(([, v], j) => [0.55 + 0.28 * (1 - Math.abs((2 * j) / 7 - 1)), v]) });
+  
+  const hide = (r) => {
+    const [cx, cz] = [0, 2].map((k) => r.pts.reduce((n, p) => n + p[k], 0) / r.pts.length); const far = Math.max(...r.pts.map((p) => Math.hypot(p[0] - cx, p[2] - cz)));
+    return { ...r, uv: r.uv.map(([, v], j) => [0.765 + (0.11 * (r.pts[j][0] - cx) + 0.06 * (r.pts[j][2] - cz)) / far, v]) };
+  };
   const yoke = solid([
     [-0.226, 0.012, 0.012, 0.752], [-0.212, 0.046, 0.040, 0.750], [-0.170, 0.076, 0.064, 0.750], [-0.100, 0.096, 0.082, 0.760],
     [0, 0.102, 0.088, 0.770],
     [0.100, 0.096, 0.082, 0.760], [0.170, 0.076, 0.064, 0.750], [0.212, 0.046, 0.040, 0.750], [0.226, 0.012, 0.012, 0.752],
   ].map(([y, rx, rz, cz]) => hide(ringY(y, rx, rz, 7, { cx: 0.116, cz, v: 0.76 - Math.abs(y) }))), { capFirst: true, capLast: true });
-  return mergeMeshes([solid(rings, { capFirst: true, capLast: true }), yoke]);
+  
+  
+  
+  const comb = solid([
+    [0.862, 0.076, 0.002], [0.842, 0.054, 0.024], [0.815, 0.026, 0.020], [0.775, 0.014, 0.036], [0.725, 0.012, 0.018],
+    [0.680, -0.004, 0.036], [0.625, -0.032, 0.016], [0.575, -0.054, 0.028], [0.520, -0.084, 0.001],
+  ].map(([z, back, out]) => ({
+    pts: [[back - out, 0, z], [back + 0.026, 0.017, z], [back + 0.026, -0.017, z]], uv: [0.57, 0.60, 0.54].map((u) => [u, Math.min(z, 0.86)]),
+  })));
+  return mergeMeshes([solid(rings, { capFirst: true, capLast: true }), yoke, comb]);
 }
 
 
@@ -152,15 +165,14 @@ function snout() {
 }
 
 
-function ear(side, n = 3) {
-  const { lo, hi } = ZONES.head;
-  const h = hi - lo;
-  const y = side * 0.070;
+function ear(side, n = 4) {
+  
   return solid([
-    ring(lo + h * 0.86, 0.030, 0.016, n, { cx: 0.150, cy: y }),
-    ring(lo + h * 0.78, 0.040, 0.012, n, { cx: 0.215, cy: y * 1.25 }),
-    ring(lo + h * 0.62, 0.022, 0.008, n, { cx: 0.250, cy: y * 1.35 }),
-  ], { capLast: true });
+    ringY(side * 0.050, 0.014, 0.024, n, { cx: 0.150, cz: 0.934, v: 0 }),
+    ringY(side * 0.094, 0.012, 0.042, n, { cx: 0.166, cz: 0.946, v: 0.4 }),
+    ringY(side * 0.132, 0.008, 0.026, n, { cx: 0.196, cz: 0.918, v: 0.8 }),
+    ringY(side * 0.146, 0.003, 0.006, n, { cx: 0.214, cz: 0.888, v: 1 }),
+  ], { capFirst: true });
 }
 
 
@@ -200,8 +212,8 @@ function armRings(side, human) {
     at(0.62, 0.190, 1, 0.040 * thick, low * 0.6),
     
     at(0.46, 0.190 + reach * 0.275, 1.04, 0.036 * thick, low),
-    at(0.30, 0.190 + reach * 0.55, 1.08, 0.032 * thick, low),
-    at(0.16, 0.190 + reach, 1.12, 0.028 * thick, Math.atan2(reach * 0.45, h * 0.14)),
+    at(0.30, 0.190 + reach * 0.55, 1.08, 0.038 * thick, low),
+    at(0.16, 0.190 + reach, 1.12, 0.025 * thick, Math.atan2(reach * 0.45, h * 0.14)),
   ];
 }
 const ELBOW = 4;
@@ -235,7 +247,7 @@ function arm(side, human, bone, n = 5) {
     const toes = [-1, 1].map((k) => solid([
       across({ ...h, y: h.y + k * 0.016, r: 0.024 }, 4, 1, -0.012), across({ ...h, y: h.y + k * 0.024, r: 0.022 }, 4, 1, 0.026),
       across({ ...h, y: h.y + k * 0.026, r: 0.007 }, 4, 1, 0.058),
-    ], { capLast: true }));
+    ].map((r, i) => ({ ...r, uv: r.uv.map(([u, v]) => [u, v - 0.016 - 0.008 * i]) })), { capLast: true }));   
     return mergeMeshes([limb, ...toes]);
   }
   
@@ -275,14 +287,12 @@ function leg(side, n = 6) {
     ring(hi - 0.070, 0.082, 0.072, n, { cx: 0.028, cy: y }),
     ring(hi - 0.135, 0.056, 0.056, n, { cx: 0.030, cy: y }),  
     ring(hi - 0.215, 0.040, 0.040, n, { cx: -0.020, cy: y }), 
-    ring(lo + 0.012, 0.028, 0.030, n, { cx: 0.030, cy: y }),  
+    ring(lo + 0.125, 0.026, 0.027, n, { cx: 0.010, cy: y }),  
+    ring(lo + 0.080, 0.036, 0.036, n, { cx: 0.018, cy: y }),  
+    ring(lo + 0.036, 0.029, 0.034, n, { cx: 0.034, cy: y }),  
   ];
   const shank = solid(rings, { capLast: true }); 
-  const toes = [1, -1].map((t) => solid([
-    ring(lo + 0.010, 0.019, 0.015, 3, { cx: 0.034, cy: y + t * 0.020 }),
-    ring(lo + 0.002, 0.014, 0.011, 3, { cx: 0.078, cy: y + t * 0.026 }),
-  ], { capLast: true }));
-  return mergeMeshes([shank, ...toes]);
+  return mergeMeshes([shank, cloven({ lo, x: 0.038, y, long: 0.108, wide: 0.084, high: 0.050, dew: 0.060 })]);
 }
 
 

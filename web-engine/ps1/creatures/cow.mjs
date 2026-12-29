@@ -33,7 +33,7 @@
 
 
 import { mergeMeshes, jointBall } from '../ps1Mesh.mjs';
-import { solid, folded, ringX, ringY } from './solid.mjs';
+import { solid, folded, ringX, ringY, cloven } from './solid.mjs';
 
 const TAU = Math.PI * 2;
 
@@ -84,7 +84,10 @@ function torso(n = 7) {
     [0.55, 0.150, 0.180, -0.078],
     [0.80, 0.125, 0.150, -0.108],
     [1.00, 0.095, 0.115, -0.122],   
-  ].map(([t, rx, ry, cx]) => ring(lo + h * t, rx, ry, n, { cx })).map((r, i) => (i ? r : folded(r, lo)));
+    
+    [1.04, 0.072, 0.086, -0.116],
+    [1.07, 0.034, 0.040, -0.108],
+  ].map(([t, rx, ry, cx]) => ring(lo + h * t, rx, ry, n, { cx })).map((r, i, all) => (!i ? folded(r, lo) : i > all.length - 3 ? folded(r, hi) : r));
   return solid(rings, { capFirst: true, capLast: true });
 }
 
@@ -261,17 +264,14 @@ function leg(side, n = 6) {
     ring(hi - 0.064, 0.086, 0.074, n, { cx: 0.016, cy: y }),
     ring(hi - 0.130, 0.056, 0.058, n, { cx: 0.022, cy: y }),   
     ring(hi - 0.210, 0.040, 0.042, n, { cx: -0.038, cy: y }),  
-    ring(lo + 0.075, 0.028, 0.030, n, { cx: 0.006, cy: y }),   
-    ring(lo + 0.014, 0.030, 0.034, n, { cx: 0.020, cy: y }),
+    ring(lo + 0.118, 0.027, 0.029, n, { cx: -0.008, cy: y }),  
+    ring(lo + 0.080, 0.037, 0.038, n, { cx: 0.004, cy: y }),   
+    ring(lo + 0.036, 0.031, 0.037, n, { cx: 0.022, cy: y }),
   ];
   const shank = solid(rings, { capFirst: true, capLast: true });
   
   
-  const hoof = [1, -1].map((t) => solid([
-    ring(lo + 0.012, 0.020, 0.015, 3, { cx: 0.024, cy: y + t * 0.020 }),
-    ring(lo + 0.001, 0.017, 0.012, 3, { cx: 0.062, cy: y + t * 0.024 }),
-  ], { capLast: true }));
-  return mergeMeshes([shank, ...hoof]);
+  return mergeMeshes([shank, cloven({ lo, x: 0.028, y, long: 0.116, wide: 0.094, high: 0.048, dew: 0.062 })]);
 }
 
 

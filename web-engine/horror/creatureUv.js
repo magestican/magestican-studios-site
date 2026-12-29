@@ -63,7 +63,7 @@ export const CREATURE_UV_MAP = Object.freeze({
     tail: 'tail',
     neck: 'neck',
     head: 'head',
-    beak: 'head',
+    beak: 'beak',
     comb: 'comb',
     eyeL: 'head',
     eyeR: 'head',
@@ -160,15 +160,27 @@ export function zoneOf(mesh) {
 
 
 
+export const limbOf = (name) => (/^(arm|leg|tentacle)[A-Z]+\d?$/.test(name) ? name.replace(/\d$/, '') : name);
+const limbZone = (parts, name) => {
+  const z = parts.filter((p) => limbOf(p.name) === limbOf(name)).map((p) => zoneOf(p.mesh));
+  return [Math.min(...z.map(([lo]) => lo)), Math.max(...z.map(([, hi]) => hi))];
+};
 
 
 
-export function remapCreatureUvs(species, name, mesh, rects) {
+
+
+
+
+
+
+
+export function remapCreatureUvs(species, name, mesh, rects, zone = zoneOf(mesh)) {
   const partName = (CREATURE_UV_MAP[species] || {})[name];
   if (!partName) throw new Error(`creatureUv: ${species} has no atlas mapping for part "${name}"`);
   const rect = rects[partName];
   if (!rect) throw new Error(`creatureUv: the ${species} atlas has no part "${partName}" (for "${name}")`);
-  const [z0, z1] = zoneOf(mesh);
+  const [z0, z1] = zone;
   const zh = (z1 - z0) || 1;
   const out = mesh.uvs.slice();
   const I = mesh.indices;
@@ -189,7 +201,7 @@ export function remapCreatureUvs(species, name, mesh, rects) {
     } else if (hi - lo > 0.5) collapse = true;               
     for (let k = 0; k < 3; k += 1) {
       const uu = collapse ? 0.5 : u[k];
-      const vv = collapse ? 0.5 : Math.max(0, Math.min(1, v[k]));
+      const vv = Math.max(0, Math.min(1, v[k]));   
       out[ids[k] * 2] = rect.u0 + uu * (rect.u1 - rect.u0);
       out[ids[k] * 2 + 1] = rect.v0 + vv * (rect.v1 - rect.v0);
     }
@@ -202,5 +214,5 @@ export function remapCreatureUvs(species, name, mesh, rects) {
 
 
 export function creatureAtlasUvs(species, parts, rects) {
-  return parts.map((p) => ({ ...p, mesh: { ...p.mesh, uvs: remapCreatureUvs(species, p.name, p.mesh, rects) } }));
+  return parts.map((p) => ({ ...p, mesh: { ...p.mesh, uvs: remapCreatureUvs(species, p.name, p.mesh, rects, limbZone(parts, p.name)) } }));
 }

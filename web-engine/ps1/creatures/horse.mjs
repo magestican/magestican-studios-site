@@ -184,7 +184,8 @@ function neck(k, n = 6) {
   const ears = [-1, 1].map((e) => {
     const [root, tip] = [head(-0.012, 0.030, e * 0.026), head(-0.098, 0.058, e * 0.050)];
     const d = tip.map((v, i) => v - root[i]); const m = Math.hypot(...d); const way = d.map((v) => v / m);
-    return solid([across(root, way, 0.012 * q.size, 0.017 * q.size, 4, 0.58), across(tip, way, 0.002, 0.003, 4, 0.50)], { capFirst: true, capLast: true });
+    const mid = root.map((v, i) => v + d[i] * 0.45);   
+    return solid([across(root, way, 0.011 * q.size, 0.013 * q.size, 4, 0.58), across(mid, way, 0.009 * q.size, 0.022 * q.size, 4, 0.54), across(tip, way, 0.002, 0.003, 4, 0.50)], { capFirst: true });
   });
   return mergeMeshes([
     solid(line, { capFirst: true, capLast: true }),

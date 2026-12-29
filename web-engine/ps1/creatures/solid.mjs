@@ -4,7 +4,7 @@
 
 
 
-import { stackMesh } from '../ps1Mesh.mjs';
+import { mergeMeshes, stackMesh } from '../ps1Mesh.mjs';
 
 const mid = (r) => [0, 1, 2].map((k) => r.pts.reduce((s, p) => s + p[k], 0) / r.pts.length);
 
@@ -51,3 +51,26 @@ export function ringY(y, rx, rz, n, { cx = 0, cz = 0, v = 0 } = {}) {
 
 
 export const folded = (r, end) => ({ ...r, uv: r.uv.map(([u, v]) => [u, 2 * end - v]) });
+
+
+const flat = (z, rx, ry, cx, cy, n = 4) => ({
+  pts: Array.from({ length: n }, (_, j) => { const a = -(j / n) * Math.PI * 2; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, z]; }),
+  uv: Array.from({ length: n }, (_, j) => [j / n, z]),
+});
+
+
+
+
+
+
+export function cloven({ lo, x, y, long, wide, high, dew = 0 }) {
+  const claws = [-1, 1].map((k) => solid([
+    flat(lo + high, long * 0.36, wide * 0.27, x, y + k * wide * 0.20),
+    flat(lo, long * 0.52, wide * 0.29, x + long * 0.14, y + k * wide * 0.27),
+  ], { capFirst: true, capLast: true }));
+  const spurs = dew ? [-1, 1].map((k) => solid([
+    flat(lo + dew + high * 0.36, wide * 0.15, wide * 0.13, x - long * 0.26, y + k * wide * 0.27, 3),
+    flat(lo + dew - high * 0.20, wide * 0.05, wide * 0.04, x - long * 0.48, y + k * wide * 0.36, 3),
+  ], { capLast: true })) : [];
+  return mergeMeshes([...claws, ...spurs]);
+}

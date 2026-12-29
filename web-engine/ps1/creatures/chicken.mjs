@@ -32,7 +32,7 @@
 
 
 import { emptyMesh, mergeMeshes, jointBall } from '../ps1Mesh.mjs';
-import { solid, ringX } from './solid.mjs';
+import { solid, ringX, folded } from './solid.mjs';
 
 
 
@@ -106,13 +106,14 @@ function torso(n = 6) {
     [0.62, 0.230, 0.170, -0.020],
     [0.82, 0.165, 0.125, 0.020],
     [1.00, 0.095, 0.078, 0.055],   
+    [1.035, 0.050, 0.044, 0.050],   
   ];
   
   
   
   
   
-  const rings = profile.map(([t, rx, ry, cx]) => ring(lo + t * h, rx, ry, n, { cx }));
+  const rings = profile.map(([t, rx, ry, cx]) => ring(lo + t * h, rx, ry, n, { cx })).map((r, i, all) => (i === all.length - 1 ? folded(r, hi) : r));
   return solid(rings, { capFirst: true, capLast: true });
 }
 
@@ -198,12 +199,17 @@ function beak() {
 
 function comb() {
   const { hi } = ZONES.head;
-  const rings = [
-    ring(hi - 0.045, 0.014, 0.030, 4, { cx: 0.095 }),
-    ring(hi + 0.005, 0.012, 0.042, 4, { cx: 0.088 }),
-    ring(hi + 0.030, 0.009, 0.030, 4, { cx: 0.060 }),
-  ];
-  return solid(rings, { capFirst: true, capLast: true });
+  
+  
+  const points = [[0.158, 0.020, 0.014], [0.122, 0.026, 0.028], [0.082, 0.024, 0.022]].map(([x, r, up]) => solid([
+    ring(hi - 0.030, r, 0.013, 3, { cx: x, yaw: Math.PI }), ring(hi + up * 0.35, r * 0.95, 0.010, 3, { cx: x - 0.004, yaw: Math.PI }),
+    ring(hi + up, 0.003, 0.003, 3, { cx: x - 0.022, cy: 0.008, yaw: Math.PI }),
+  ]));
+  const wattles = [-1, 1].map((s) => solid([
+    ring(hi - 0.075, 0.009, 0.006, 3, { cx: 0.200, cy: s * 0.016 }), ring(hi - 0.125, 0.016, 0.010, 3, { cx: 0.196, cy: s * 0.022 }),
+    ring(hi - 0.145, 0.004, 0.003, 3, { cx: 0.194, cy: s * 0.022 }),
+  ]));
+  return mergeMeshes([...points, ...wattles]);
 }
 
 
@@ -215,26 +221,24 @@ function comb() {
 
 function leg(side, n = 5) {
   const { lo, hi } = ZONES.legs;
-  const y = side * 0.062;
+  const y = 0.062;
+  
+  const mine = (r) => (side > 0 ? r : { ...r, pts: r.pts.map(([a, b, c]) => [a, -b, c]).reverse() });
   const rings = [
-    ring(hi, 0.032, 0.032, n, { cx: -0.010, cy: y }),        
-    ring(hi - 0.055, 0.024, 0.024, n, { cx: 0.005, cy: y }), 
-    ring(hi - 0.100, 0.016, 0.016, n, { cx: -0.020, cy: y }),
+    folded(ring(hi + 0.045, 0.040, 0.032, n, { cx: -0.012, cy: y * 0.8 }), hi),   
+    ring(hi, 0.060, 0.046, n, { cx: -0.010, cy: y }),        
+    ring(hi - 0.045, 0.042, 0.034, n, { cx: 0.002, cy: y }), 
+    ring(hi - 0.092, 0.018, 0.017, n, { cx: -0.020, cy: y }),
     ring(lo + 0.020, 0.012, 0.012, n, { cx: 0.010, cy: y }), 
     ring(lo, 0.011, 0.011, n, { cx: 0.020, cy: y }),
   ];
-  const shank = solid(rings, { capFirst: true, capLast: true });
+  const shank = solid(rings.map(mine));
   
   
-  
-  
-  
-  
-  
-  const toes = [1, -1].map((t) => solid([
-    ring(lo + 0.004, 0.010, 0.010, 3, { cx: 0.020, cy: y + t * 0.024 }),
-    ring(lo + 0.002, 0.007, 0.007, 3, { cx: 0.058, cy: y + t * 0.042 }),
-  ], { capLast: true }));
+  const toes = [[0.082, 0], [0.066, 0.046], [0.066, -0.046], [-0.042, 0]].map(([x, d]) => solid([
+    ringX(0.016, 0.013, 0.011, 3, { cy: y + d * 0.1, cz: lo + 0.013, v: lo + 0.010 }),
+    ringX(0.018 + x, 0.005, 0.005, 3, { cy: y + d, cz: lo + 0.005, v: lo }),
+  ].map(mine)));
   return mergeMeshes([shank, ...toes]);
 }
 
@@ -263,24 +267,26 @@ function wing(side, n = 4) {
   
   const y = side * 0.240;
   const rings = [
+    ring(lo + h * 0.84, 0.020, 0.010, n, { cx: 0.004, cy: y * 0.52 }),   
     ring(lo + h * 0.72, 0.065, 0.030, n, { cx: -0.010, cy: y * 0.82 }),
     ring(lo + h * 0.50, 0.115, 0.038, n, { cx: -0.040, cy: y }),
     ring(lo + h * 0.26, 0.100, 0.030, n, { cx: -0.090, cy: y * 0.99 }),
-    ring(lo + h * 0.10, 0.055, 0.020, n, { cx: -0.135, cy: y * 0.90 }),
+    ring(lo + h * 0.06, 0.016, 0.010, n, { cx: -0.165, cy: y * 0.86 }),  
   ];
-  return solid(rings, { capFirst: true, capLast: true });
+  return solid(rings);
 }
 
 
-function tail(n = 4) {
+function tail(n = 3) {
   const { lo, hi } = ZONES.torso;
   const h = hi - lo;
-  const rings = [
-    ring(lo + h * 0.55, 0.045, 0.090, n, { cx: -0.190 }),
-    ring(lo + h * 0.85, 0.038, 0.135, n, { cx: -0.265 }),
-    ring(lo + h * 1.05, 0.020, 0.105, n, { cx: -0.300 }),
-  ];
-  return solid(rings, { capFirst: true, capLast: true });
+  
+  const quills = [[0, 1.06, -0.315], [-1, 1.00, -0.345], [1, 0.97, -0.335], [-2, 0.86, -0.325], [2, 0.82, -0.330]];
+  return mergeMeshes(quills.map(([k, top, x]) => solid([
+    ring(lo + h * 0.50, 0.040, 0.040, n, { cx: -0.165, cy: k * 0.022 }),
+    ring(lo + h * (0.50 + (top - 0.50) * 0.68), 0.017, 0.037, n, { cx: -0.165 + (x + 0.165) * 0.74, cy: k * 0.050 }),
+    ring(lo + h * top, 0.004, 0.010, n, { cx: x, cy: k * 0.068 }),
+  ])));
 }
 
 
