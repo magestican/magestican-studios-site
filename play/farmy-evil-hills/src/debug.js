@@ -1263,11 +1263,9 @@ export function createDebug(ctx) {
         opened: !!m.opened,
       }));
     },
-    get deckCard() {
-      const el = document.getElementById('deckCard');
-      const name = document.getElementById('deckName');
-      return { text: name ? name.textContent : '', opacity: el ? +(el.style.opacity || 0) : 0 };
-    },
+    
+    get carNumber() { return ctx.deckGroup.userData.carNumber?.userData.says || null; },
+    get rockLamp() { return ctx.deckGroup.userData.rockLamp?.material.color.getHex() ?? null; },
     get danger() {
       return {
         danger: isDanger(ctx.player.vitals.health, MAX_HEALTH),

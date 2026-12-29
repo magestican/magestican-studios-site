@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="82fa72c1-20261228T223113Z">
+<meta name="build" content="a3591b7f-20261228T235042Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -903,7 +903,7 @@
   
   body.touchUi.struggling #mapScreen { display: none; }
   body.dead #touch, body.dead #hint, body.dead #vox, body.dead #count, body.dead #msg, body.dead #retic,
-  body.dead #deckCard, body.dead #qte { display: none !important; }
+  body.dead #qte { display: none !important; }
   
   body.dead #mapScreen { display: none; }
 
@@ -1230,22 +1230,6 @@
 
   #vox { font-size: calc(var(--voxScale, 1) * var(--voxSize)); }
   
-
-
-
-
-  #deckCard {
-    position: fixed; top: 7%; left: 50%; transform: translateX(-50%);
-    font-size: clamp(20px, 3.6vw, 34px); letter-spacing: .34em; text-indent: .34em;
-    color: #b9d8ca; opacity: 0; pointer-events: none; z-index: 35; white-space: nowrap;
-    text-shadow: 0 0 14px rgba(157, 245, 217, .35);
-  }
-  #deckName { text-align: center; } body.coopSplit #deckName { text-align: left; }
-  body.modalOpen #deckCard { visibility: hidden; }
-  
-
-  body.coopSplit #deckCard { left: 14px; top: 58px; transform: none; text-indent: 0; font-size: clamp(16px, 2.2vw, 30px); }
-  
   @media (orientation: portrait) { body.riding #msg { position: fixed; top: 13%; left: 0; right: 0; }
     body.riding:not(.coopSplit) #mapScreen { top: 19%; bottom: auto; }
     
@@ -1446,7 +1430,6 @@
   <button id="readBtn" type="button" tabindex="-1"><i></i>READ</button>
   <div id="introTitle">EVIL HILLS</div>
   <div id="skipBtn">SKIP &#9656;</div>
-  <div id="deckCard"><div id="deckName"></div></div>
 
   
 
@@ -1737,7 +1720,6 @@
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/minimap.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/restArea.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/lift.js">
-<link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/story.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/liftShot.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/hideout.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/level.js">
@@ -1795,6 +1777,7 @@
 <link rel="modulepreload" fetchpriority="low" href="./src/world/propFade.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/creatures/bystanders.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/liftCar.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/world/deckNumber.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/arenaBoulder.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/creatures/horseFall.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/propFade.js">
@@ -1888,6 +1871,7 @@
 <link rel="modulepreload" fetchpriority="low" href="./src/world/deckMarks.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/facing.mjs">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/doorWall.js">
+<link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/tools/stationMaterials.mjs">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/horseCollapse.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/audioSpace.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/audio/takes.js">
@@ -1909,7 +1893,6 @@
 <link rel="modulepreload" fetchpriority="low" href="./src/world/deadLamps.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/routeLights.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/encounters.js">
-<link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/tools/stationMaterials.mjs">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/ps1/materials.mjs">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/roomKit.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/plantKit.js">
@@ -1999,9 +1982,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=82fa72c1-20261228T223113Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=a3591b7f-20261228T235042Z"></script>
 
-<script type="module" src="./src/main.js?v=82fa72c1-20261228T223113Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=82fa72c1-20261228T223113Z"></script>
+<script type="module" src="./src/main.js?v=a3591b7f-20261228T235042Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=a3591b7f-20261228T235042Z"></script>
 </body>
 </html>

@@ -26,6 +26,8 @@ import { cue } from './hazardsRuntime.js';
 
 
 export const HATCH_AT = Object.freeze({ u: 0.98, v: 0, size: 0.9 });   
+
+export const TORN_AT = Object.freeze({ number: 0.74, spare: -0.95 }); export const SPARE_V = 0.95;
 const TORN = 1.6;           
 const SKEW = 0.2;          
 
@@ -69,7 +71,10 @@ export function buildLiftHatch(ctx, torn) {
     add(boxGeo(a, 0.05, b, 0.5), m.rust, 0.8).position.set(x, top - 0.025, z);
   }
   const spare = add(new THREE.BoxGeometry(0.34, 0.09, 0.05), new THREE.MeshBasicMaterial({ color: SPARE.off, fog: false }), 1);
-  spare.position.set(0.95, top - 0.2, HATCH_AT.u - 1.46);
+  const sv = torn ? TORN_AT.spare : SPARE_V; spare.position.set(sv, top - 0.2, HATCH_AT.u - 1.46);
+  
+  add(boxGeo(0.42, 0.28, 0.03, 0.5), m.steel, 0.8).position.set(sv, top - 0.14, HATCH_AT.u - 1.46 - 0.045);
+  const number = ctx.deckGroup.userData.carNumber; if (number && torn) number.position.x += TORN_AT.number;
   
   const lid = new THREE.Group(); lid.position.set(0, top - 0.04, -w / 2 + 0.03); g.add(lid);
   add(boxGeo(w - 0.08, 0.03, w - 0.08, 0.8), m.steel, 0.95, lid).position.z = (w - 0.08) / 2;

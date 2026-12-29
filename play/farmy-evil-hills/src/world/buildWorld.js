@@ -18,11 +18,12 @@ import { bossLevel, createBossFight, pillars, ARENA } from '../../../../web-engi
 import { CLEAR, FADE } from '../../../../web-engine/horror/propFade.js';
 import { LIFT, OFF_RECT } from '../../../../web-engine/horror/lift.js';
 import { createShell } from './propFade.js';
+import { CAR_NUMBER, LEAF_FIGURE, ROCK_LAMP, buildCarNumber, buildRockLamp, hangBoard, leafFigure } from './deckNumber.js';
 import { BAY_LAMP, CAR_CELL, CALL_PANEL, callPanelAt, SILL, sillSpan, carLight } from './liftCar.js';
 import { buildLevel, hallMouthAt, progressAt } from '../../../../web-engine/horror/level.js';
 import { WEAPONS } from '../../../../web-engine/horror/weapons.js';
 import {
-  isBossDeck, actFor, actCardFor,
+  isBossDeck, actFor,
 } from '../../../../web-engine/horror/acts.js';
 import { panelFade } from '../../../../web-engine/horror/doorFade.js';
 import { spillBlood } from './bloodMesh.js';
@@ -596,7 +597,7 @@ export function buildWorld(ctx, seed) {
     
     
     
-    const lampMat = new THREE.MeshBasicMaterial({ color: 0x2a4a3e });
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0x2a4a3e, fog: false });   
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(BAY_LAMP.w, BAY_LAMP.h, BAY_LAMP.d), lampMat);
     lamp.position.set(0, LIFT.height + BAY_LAMP.up, BAY_LAMP.z);
     frame.add(lamp);
@@ -621,6 +622,7 @@ export function buildWorld(ctx, seed) {
         ctx.paintGeo(leaf.geometry, 0x49544b);
         leaf.position.set(sideX * (LIFT.width / 4), LIFT.height / 2, 0.02);
         sd.add(leaf);
+        const figure = leafFigure(seed, sideX); figure.position.set(leaf.position.x, LEAF_FIGURE.y, leaf.position.z - 0.045 - LEAF_FIGURE.off); sd.add(figure);
       }
       
       
@@ -675,6 +677,7 @@ export function buildWorld(ctx, seed) {
     d.geometry.attributes.aColor.array.fill(0.72);
     d.userData.side = side;
     d.userData.homeX = cx + side * cw / 4;
+    const figure = leafFigure(seed, side); figure.position.set(0, LEAF_FIGURE.y - ch / 2, -LEAF_FIGURE.off); d.add(figure);   
     ctx.liftGroup.add(d);
     return d;
   });
@@ -724,7 +727,10 @@ export function buildWorld(ctx, seed) {
   }
   ctx.liftGroup.add(call);
   ctx.lift = call;
-  ctx.liftShell = createShell([...shell, ...ctx.liftDoors, call]);
+  const number = buildCarNumber(carMat); number.position.set(cx, CAR_NUMBER.y, cz - cd / 2 + CAR_NUMBER.in); ctx.liftGroup.add(number);
+  ctx.deckGroup.userData.carNumber = number;
+  if (ctx.kit) { const board = hangBoard(ctx.deck.bays[0].car, seed, ctx.deck.height, ctx.kit); ctx.deckGroup.add(board.mesh); ctx.deckGroup.userData.board = board; }
+  ctx.liftShell = createShell([...shell, ...ctx.liftDoors, call, number]);
 }
 
   
@@ -747,6 +753,7 @@ export function buildWorld(ctx, seed) {
     ctx.boulder = buildBoulder(ARENA.boulderR, ctx.kit);
     ctx.boulder.position.set(bp.x, bp.y, bp.z);
     ctx.deckGroup.add(ctx.boulder);
+    const lamp = buildRockLamp(); lamp.position.set(bp.x, bp.y + ARENA.boulderR + ROCK_LAMP.over, bp.z); ctx.deckGroup.add(lamp); ctx.deckGroup.userData.rockLamp = lamp;
 
     
     
@@ -1001,8 +1008,6 @@ if (ctx.isBoss) {
   finishLook();
 
   const rec = recoveredAt(seed);
-  const recName = rec ? `RECOVERED: ${WEAPONS[rec].name}` : null;
-  const card = actCardFor(seed);
-  const note = card && recName ? `${card}  •  ${recName}` : (card || recName);
-  if (note) { ctx.hud.msg(note); ctx.actCardT = 5; }
+  
+  if (rec) { ctx.hud.msg(WEAPONS[rec].name); ctx.actCardT = 5; }
 }

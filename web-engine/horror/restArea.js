@@ -7,13 +7,10 @@
 
 
 
-import { mapAxes } from './minimap.js';
 
 export const REST = Object.freeze({
   colour: 0x8cffbe,        
   words: 'REST AREA',      
-  callAt: 12,              
-  callFor: 4,              
   hearAt: 11,              
 });
 
@@ -46,26 +43,6 @@ export function restDistance(room, at, { width = 3.2 } = {}) {
   }
   
   return Math.max(0.01, Math.abs(at.z - room.door.z));
-}
-
-
-
-
-
-
-export function restCall(room, at, bearing, opts = {}) {
-  const d = restDistance(room, at, opts);
-  if (!(d > 0 && d <= REST.callAt)) return null;
-  const { forward, right } = mapAxes(bearing);
-  const dx = room.door.x - at.x; const dz = room.door.z - at.z;
-  const ahead = dx * forward.x + dz * forward.z;
-  const across = dx * right.x + dz * right.z;
-  
-  
-  const facing = Math.sin(at.yaw ?? bearing) * dx + Math.cos(at.yaw ?? bearing) * dz;
-  if (ahead < -1.5 && facing > 0) return null;
-  if (ahead < -1.5) return `${REST.words} BEHIND YOU`;
-  return `${REST.words}, ${across > 0 ? 'RIGHT' : 'LEFT'}`;
 }
 
 

@@ -169,14 +169,6 @@ export function rosterFor(level) {
 
 
 
-export function actCardFor(level) {
-  if (level <= 1 || isBossDeck(level)) return null;
-  const first = (level - 1) % ACT_LEN === 0;
-  return first ? ACTS[actFor(level) - 1].name : null;
-}
-
-
-
 
 
 export const OPENING = Object.freeze({

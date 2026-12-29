@@ -362,6 +362,28 @@ export const RECIPES = {
     return s;
   },
   
+  deckLamp(size, seed, pal, { line = '01', down = false } = {}) {
+    const glass = [11, 15, 14]; const s = createSheet(size, size); fill(s, glass);
+    noise(s, [null, [15, 20, 18], null, null], { seed, freq: 1 / R(size, 0.1), spread: 1 }); quantise(s, [glass, [15, 20, 18]]);
+    const scale = Math.max(1, Math.floor((size * 0.84) / textWidth(line, 1)));
+    text(s, line, { x: (size - textWidth(line, scale)) >> 1, y: R(size, 0.09), scale, colour: [255, 186, 82] });
+    const ink = down ? [255, 186, 82] : [62, 46, 24]; const h = R(size, 0.17); const top = size - R(size, 0.08) - h;
+    for (let y = 0; y < h; y += 1) { const half = Math.round((1 - y / h) * h); fill(s, ink, { x: (size >> 1) - half, y: top + y, w: half * 2, h: 1 }); }
+    return s;
+  },
+  
+  deckFigure(size, seed, pal, { figure = '0' } = {}) {
+    const s = createSheet(size, size); const ink = [232, 226, 206];
+    fill(s, ink); noise(s, [[20, 20, 20], ink, ink, ink, ink, ink, ink], { seed, freq: 1 / R(size, 0.05), spread: 1 });
+    const mask = createSheet(size, size); const scale = Math.floor(size / 5);
+    text(mask, figure, { x: (size - scale * 3) >> 1, y: (size - scale * 5) >> 1, scale, colour: [255, 255, 255] });
+    for (let i = 0; i < s.data.length; i += 4) {
+      const worn = s.data[i] < 110; s.data[i + 3] = mask.data[i] > 0 && !worn ? 255 : 0;
+      [s.data[i], s.data[i + 1], s.data[i + 2]] = ink;
+    }
+    return s;
+  },
+  
 
 
 

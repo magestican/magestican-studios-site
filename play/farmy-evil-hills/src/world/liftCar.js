@@ -33,15 +33,22 @@ export function callPanelAt(carWidth) {
 }
 
 
-export const BAY_LAMP = Object.freeze({ w: 0.5, h: 0.12, d: 0.1, up: 0.06, z: -0.2 });
+
+export const BAY_LAMP = Object.freeze({ w: 1.5, h: 0.12, d: 0.1, up: 0.06, z: -0.2 });
+
+
+export const FREED_AFTER = 2.4;
+
+export const LOCK_AGAIN = 25;
 
 export const LOCK_SAYS = 5.4;
 const SIGN = Object.freeze({ locked: 0xe0402a, answers: 0x9df5d9, asleep: 0x2a4a3e, go: 0x7dffc4 });
 
 
-export function liftSign(locked, metres) {
+
+export function liftSign(locked, metres, freed = false) {
   if (locked) return { lamp: SIGN.locked, button: SIGN.locked, says: metres < LOCK_SAYS };
-  return { lamp: metres < LIFT.callRadius ? SIGN.answers : SIGN.asleep, button: SIGN.go, says: false };
+  return { lamp: freed || metres < LIFT.callRadius ? SIGN.answers : SIGN.asleep, button: SIGN.go, says: false };
 }
 
 

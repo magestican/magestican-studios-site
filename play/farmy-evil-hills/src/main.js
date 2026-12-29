@@ -83,12 +83,11 @@ import { BACK_OFF, backsOff, byTheDoor, clearShot, phaseAfter, bootLands, throug
 import { chapterFor } from '../../../web-engine/horror/lore.js';
 import { stepSwingers, shotPastSwingers, tiltOf } from '../../../web-engine/horror/sway.js';
 import { MAP } from '../../../web-engine/horror/minimap.js';
-import { REST, restCall, restDistance, restDoor, restHeard } from '../../../web-engine/horror/restArea.js';
+import { REST, restDistance, restDoor, restHeard } from '../../../web-engine/horror/restArea.js';
 import {
   LIFT, LEAF, createLift, stepLift, mapRise, insideCar, keepOut, carIsSafe, clearOfCar,
   carLocal, leafRects, sealedRect, leafContact, OFF_RECT, lieInCar,
 } from '../../../web-engine/horror/lift.js';
-import { BOSS_DOWN } from '../../../web-engine/horror/story.js';
 import { liftShot, liftShotSide, rideFilms } from '../../../web-engine/horror/liftShot.js';
 import {
   createHide, stepHide, hideProtects, hideDrawsPlayer, hideSettled,
@@ -122,7 +121,7 @@ import { aimedAt, boltFrame, comesAtHim, farAsleep, hearsShot, insideWall, outra
 import { armRest, bears, BUTT, buttHeld, fallWay, girth, gunDip, limpShare, lyingNear, slack, SPATTER, toppleAxis, watchFall } from './creatures/bodyFall.js';
 import { AIM_LATCH, createAimLatch, stepAimLatch, gunWanted, acquires, releases, raiseMix } from '../../../web-engine/horror/aimLatch.js';
 import { INTRO, callClock, shotOf, createIntro, stepIntro, introFade, introCam, introFov } from '../../../web-engine/horror/intro.js';
-import { isBossDeck, rosterFor, actCardFor, actFor, isFinalDeck } from '../../../web-engine/horror/acts.js';
+import { isBossDeck, rosterFor, actFor, isFinalDeck } from '../../../web-engine/horror/acts.js';
 import { gatesFor, OPENING_FIRE, openingDue } from '../../../web-engine/horror/gates.js';
 
 
@@ -198,7 +197,8 @@ import { FLASH_MATS, grimeTexture, panel, texturedMaterial } from './world/textu
 import { buildDeck, pushOutOfPillars } from './world/deck.js';
 import { createLensFade, createMan, fadeProps, fadeShell, windowRound, manAt } from './world/propFade.js';
 import { markBystanders } from './creatures/bystanders.js';
-import { SHELL, lensLeftIn, liftSign } from './world/liftCar.js';
+import { FREED_AFTER, LOCK_AGAIN, SHELL, lensLeftIn, liftSign } from './world/liftCar.js';
+import { ROCK_LAMP, lampSays, rockSays } from './world/deckNumber.js';
 import { rockInSight } from '../../../web-engine/horror/arenaBoulder.js';
 import { layHorse, rockOnHorse, startFall } from './creatures/horseFall.js';
 import { FADE } from '../../../web-engine/horror/propFade.js';
@@ -1661,7 +1661,6 @@ export async function boot(canvas, hud) {
     syncLiftColliders();
     player.x = deck.start.x; player.z = deck.start.z;
     camState = null; coopCamState = null; coopCamState2 = null;
-    deckSign();
   }
 
   
@@ -2041,7 +2040,7 @@ export async function boot(canvas, hud) {
     const holder = birds.find((b) => b.alive && b.latched && (id ? b.latchTo === id : b === player.latchedBy)) || null;
     return [
       [props, man, locker?.mesh], [arenaPillars, seen], [wires, seen], [u.doors, man], [swingers, man], [u.hung || [], man], [gateMeshes, man],
-      [pickups, man], [[u.bench, u.shelf, u.restSign], man], [boulder ? [rockFade.rock, rockFade.cable] : [], man],
+      [pickups, man], [[u.bench, u.shelf, u.restSign, u.board], man], [boulder ? [rockFade.rock, rockFade.cable] : [], man],
       [isBoss ? birds : markBystanders(birds, holder, bodyHeightOf), man],
       
       [[manAt(me, pair || coopNet.watching || (hisHead.alpha ?? 1) < 1 ? null : player, player.dead || !!floor),
@@ -2765,12 +2764,9 @@ export async function boot(canvas, hud) {
   
   let liftFloorsHeard = 0;
   let liftForced = 0;
-  let deckCardT = 0;
-  
-  const RIDE_CARD_S = LIFT.rideTime + 2 * (LIFT.settle + LIFT.doorTime) + 1;
-  
-  const DECK_SIGN_S = 3.4;
-  function deckSign() { hud.deck(level); deckCardT = DECK_SIGN_S; }
+  let liftFreeT = 0;    
+  let lockSaid = 0;     
+  let pantT = 0.5; let pants = 0; let winchT = 0; let rockWas = 'hung';
   let stumbleAt = nextStumbleAt(0);
   let stumbleT = -1;
   let walkedTotal = 0;
@@ -3035,8 +3031,6 @@ export async function boot(canvas, hud) {
   
   const HINT_HTML = document.getElementById('hint')?.innerHTML ?? '';
   let inSafe = false;
-  let restUp = '';           
-  let restCalled = null;     
   let safeResupplied = false;
   
   
@@ -3472,13 +3466,6 @@ export async function boot(canvas, hud) {
   function bossSpeaks(b, blown, dist) {
     
     
-    
-    
-    
-    if (coopDownT > 0) {  } else if (fight.dead) hud.msg(BOSS_DOWN);
-    else if (fight.boulder === 'rewinding') hud.msg('THE BOULDER IS SPENT');
-    else if (blown) hud.msg('IT IS BLOWN');
-    else if (actCardT <= 0) hud.msg(liftCar?.kind !== 'arrival' && liftSign(bossHoldsLift(), liftMetres()).says ? 'THE LIFT IS LOCKED  -  THE HORSE IS STILL UP' : '');
     if (fight.event === 'blown') porkVoice(b, 'die', dist);
     else if (fight.event === 'recovered') porkVoice(b, 'alert', dist);
     
@@ -3496,6 +3483,10 @@ export async function boot(canvas, hud) {
     
     
     const tired = fight.dead ? 0 : fatigueFraction(fight.fatigue);
+    
+    const spent = !fight.dead && fight.fatigue.gaveUp;
+    if (!spent) pantT = 0.5;
+    else if ((pantT -= dt) <= 0) { pantT = 1.3; pants += 1; cue('breath', { x: b.x, z: b.z, gain: 0.9, rate: pants % 2 ? 0.52 : 0.44 }); }
     
     
     
@@ -3525,7 +3516,7 @@ export async function boot(canvas, hud) {
     hp.legFR = { swing: hp.legFR.swing + threat.paw.swing, lift: hp.legFR.lift + threat.paw.lift, bend: hp.legFR.bend.map((a, i) => a + threat.paw.bend[i]) };
     applyHorsePose(b.rig, hp, tired * 0.16);
     
-    b.rig.body.scale.set(1, 1 + Math.sin(now * (3 + tired * 5)) * 0.02 * (0.4 + tired), 1);
+    b.rig.body.scale.set(1, 1 + Math.sin(now * (3 + tired * 5)) * (spent ? 0.045 : 0.02) * (0.4 + tired), 1);
 
     if (fight.dead && !b.down) {
       b.alive = false;
@@ -3543,7 +3534,6 @@ export async function boot(canvas, hud) {
       
       
       
-      hud.msg(BOSS_DOWN); actCardT = 4.5;
       tally.down += 1;
       
       
@@ -6509,6 +6499,7 @@ export async function boot(canvas, hud) {
     fadeProps([manAt(mate.man, mate.body.visible && !pair ? mate.body.position : null, !!(mate.fall || mate.gait.floor))], place.eye, player, dtCam);   
     fadeProps(pickups, place.eye, mine, dtCam);   
     if (deckGroup.userData.bench) fadeProps([deckGroup.userData.bench, deckGroup.userData.shelf], place.eye, sight, dtCam);   
+    if (deckGroup.userData.board) fadeProps([deckGroup.userData.board], place.eye, mine, dtCam);   
     if (deckGroup.userData.restSign) fadeProps([deckGroup.userData.restSign], place.eye, mine, dtCam);
     
     if (boulder) {
@@ -7980,15 +7971,6 @@ export async function boot(canvas, hud) {
       sparkSfx(w.tip[0], w.tip[2]);
     }
     if (actCardT > 0) { actCardT -= dt; if (actCardT <= 0) hud.msg(''); }
-    {
-      const el = document.getElementById('deckCard');
-      if (el) {
-        if (!rideGoesOn()) deckCardT = Math.min(deckCardT, 0.9);   
-        deckCardT = Math.max(0, deckCardT - dt);
-        
-        el.style.opacity = Math.min(1, deckCardT / 0.9).toFixed(3);
-      }
-    }
     
     
     
@@ -8252,6 +8234,16 @@ export async function boot(canvas, hud) {
         hangCable(cable, ARENA.height, y + ARENA.boulderR);
         cable.visible = fight.boulder === 'hung' || fight.boulder === 'rewinding';
       }
+      
+      const lamp = deckGroup.userData.rockLamp;
+      if (lamp) {
+        lamp.visible = cable ? cable.visible : true; lamp.position.y = Math.min(y + ARENA.boulderR + ROCK_LAMP.over, ARENA.height - 0.12);
+        lamp.material.color.setHex(rockSays(fight.boulder, now, !!(calm || access.reducedMotion)));
+      }
+      if (fight.boulder !== 'rewinding') winchT = 0;
+      else if ((winchT -= dt) <= 0) { winchT = 1.15 + Math.random() * 0.3; cue('chainRattle', { x: bp.x, z: bp.z, gain: 0.4, rate: 0.72 + Math.random() * 0.12 }); }
+      if (rockWas === 'rewinding' && fight.boulder === 'hung') cue('hookSlide', { x: bp.x, z: bp.z, gain: 0.9, rate: 0.7 });
+      rockWas = fight.boulder;
     }
     if (bossWonIn > 0) {
       bossWonIn -= dt;
@@ -8337,25 +8329,12 @@ export async function boot(canvas, hud) {
       && player.x > safeRoom.x0 && player.x < safeRoom.x1
       && player.z > safeRoom.z0 && player.z < safeRoom.z1;
     if (inSafe !== wasSafe) {
-      hud.msg(inSafe ? REST.words : '');
-      actCardT = 0;
       if (inSafe) {
-        restCalled = safeRoom;
         liftChime();
         
         
         say(barks, 'safe');
       }
-    }
-    
-    
-    
-    
-    const restSays = !!restUp && actCardT > 0 && hud.msgIs(restUp);
-    if (!restSays) restUp = '';
-    if (safeRoom && (restSays || (restCalled !== safeRoom && actCardT <= 0)) && !inSafe && !player.dead && !player.struggle) {
-      const call = restCall(safeRoom, player, Math.atan2(-(camTarget.x - camEye.x), camTarget.z - camEye.z));
-      if (call && call !== restUp) { hud.msg(call); if (!restSays) actCardT = REST.callFor; restCalled = safeRoom; restUp = call; }
     }
     
     
@@ -8477,7 +8456,12 @@ export async function boot(canvas, hud) {
         
         || (!!coopCamState && cellAt(deck, coopCamera.position.x, coopCamera.position.z)?.kind === 'bay'));
       const away = toCar > LIFT.clearRadius && (!lensInCar || toCar > LIFT.clearRadius + 6);
-      ride = stepLift(ride, rideGoesOn() ? dt : 0, { near, inside: coopInside, away, locked: bossHoldsLift() });
+      
+      
+      const freed = isBoss && !!fight && fight.dead && !bossHoldsLift(); const freeWas = liftFreeT;
+      liftFreeT = freed ? liftFreeT + dt : 0; const called = liftFreeT > FREED_AFTER; const paired = !!(coopNet && coopNet.active);
+      if (called && freeWas <= FREED_AFTER && paired) liftChime();
+      ride = stepLift(ride, rideGoesOn() ? dt : 0, { near: near || (called && !paired), inside: coopInside, away, locked: bossHoldsLift() });
       
       
       
@@ -8546,18 +8530,14 @@ export async function boot(canvas, hud) {
       
       
       
-      if (ride.event === 'open') { liftChime(); hud.msg('LIFT'); if (coopNet) coopNet.lift('boarding', level); }
+      if (ride.event === 'open') { liftChime(); if (coopNet) coopNet.lift('boarding', level); }
       
       
       
       else if (ride.event === 'reopen') { doorSfx(true); liftStats.reopens += 1; if (coopNet) coopNet.lift('opening', level); }
-      else if (ride.event === 'shut') { doorSfx(false); hud.msg(''); }
+      else if (ride.event === 'shut') doorSfx(false);
       else if (ride.event === 'arrive') { sinceArrive = 0; }
       else if (ride.event === 'ready') {
-        
-        
-        
-        deckSign();
         sinceArrive = -1;
       }
       else if (ride.event === 'depart' && goesHome(level, fight)) {
@@ -8638,8 +8618,7 @@ export async function boot(canvas, hud) {
         
         player.weapon = readyWeapon('boltDriver', { ammo: 48 });
         safeResupplied = false;
-        hud.lift(level);
-        deckCardT = RIDE_CARD_S;
+        hud.riding(true);
         liftHum(true);
         
         
@@ -8652,7 +8631,7 @@ export async function boot(canvas, hud) {
         if (!sfxSheet.play('liftChime', { gain: 0.9 })) {  }
         doorSfx(true);
       }
-      else if (ride.event === 'ready') { hud.lift(0); hud.msg(''); }
+      if (ride.event === 'ready') hud.riding(false);
       
       
       
@@ -8667,11 +8646,18 @@ export async function boot(canvas, hud) {
       }
       
       if (liftLamp && liftCar) {
-        const sign = liftSign(bossHoldsLift(), liftMetres());
+        const sign = liftSign(bossHoldsLift(), liftMetres(), freed);
+        
+        lockSaid = Math.max(0, lockSaid - dt);
+        if (sign.says && liftCar.kind !== 'arrival' && lockSaid <= 0) {
+          lockSaid = LOCK_AGAIN; paIn = Math.max(paIn, 14);
+          cue('klaxon', { x: liftCar.x, z: liftCar.z, gain: 0.45 }); tannoy('pa46');
+        }
         liftLamp.color.setHex(sign.lamp);
         lift?.userData.lit?.color.setHex(sign.button);
       }
       if (was === 'idle' && ride.phase === 'opening') doorSfx(true);
+      deckGroup.userData.carNumber?.userData.show(lampSays(ride, level));   
 
       
       
@@ -9043,7 +9029,6 @@ export async function boot(canvas, hud) {
   
   return {
     beginIntro,
-    deckSign,
     
     
     progress: () => loadProgress(),
@@ -9121,7 +9106,6 @@ export async function boot(canvas, hud) {
       hide = createHide(); hideLocker = null; hideFrom = null; hidden = false; inSafe = false; safeResupplied = false;
       document.body.classList.remove('dead', 'floored');
       hud.msg(''); this.resumeAt(level); player.yaw = 0;
-      deckSign();
       document.getElementById('over').style.display = 'none';
       feh_track('run_retry', { deck: level });
       return true;
@@ -9529,12 +9513,11 @@ async function start() {
           
           
           if (api.markIntroSeen) api.markIntroSeen();
-          api.beginIntro(() => { if (api.deckSign) api.deckSign(); startStationAudio(); });
+          api.beginIntro(startStationAudio);
           return;
         }
         if (resumeSave && api.loadSave) api.loadSave(resumeSave);
         else if (resumeDeck && api.resumeAt) api.resumeAt(resumeDeck);
-        if (api.deckSign) api.deckSign();
         startStationAudio();
       };
       
