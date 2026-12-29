@@ -9,6 +9,7 @@ import { DT, T } from 'duel/data.js';
 import { bearing, struckPart, wrap } from 'duel/rules.js';
 import { choose, createDuel, press, stepDuel } from 'duel/match.js';
 import { frame } from 'duel/camera.js';
+import { makeSharpness } from 'duel/sharpness.js';
 
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (r, dt) => 1 - Math.exp(-r * dt);
@@ -26,8 +27,8 @@ const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(' ')})`;
 const dress = () => { const s = document.documentElement.style; s.setProperty('--me', css(bodies[0].glow)); s.setProperty('--foe', css(bodies[1].glow)); }; dress();
 
 
-let W = 1, H = 1, scale = Math.min(devicePixelRatio || 1, 2), slow = 0;
-function size() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(scale); renderer.setSize(W, H, false); screen.size(Math.round(W * scale), Math.round(H * scale)); const p = Math.min(devicePixelRatio || 1, 2); mark.width = W * p; mark.height = H * p; mx.setTransform(p, 0, 0, p, 0, 0); }
+const sharp = makeSharpness(Math.min(devicePixelRatio || 1, 2)); let W = 1, H = 1;
+function size() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(sharp.scale); renderer.setSize(W, H, false); screen.size(Math.round(W * sharp.scale), Math.round(H * sharp.scale)); const p = Math.min(devicePixelRatio || 1, 2); mark.width = W * p; mark.height = H * p; mx.setTransform(p, 0, 0, p, 0, 0); }
 addEventListener('resize', size); size();
 
 
@@ -105,7 +106,7 @@ function tell(s) {
 }
 
 
-const view = { bearing: null, d: 90, boost: 0, in: 0 }; let prev = null, time = 0, still = 0;
+const view = { bearing: null, d: 90, boost: 0, in: 0 }; let prev = null, time = 0;
 const snap = s => s.units.map(u => [u.x, u.z, u.yaw]);
 function between(s, k) { return s.units.map((u, i) => { const p = prev && prev[i]; return p ? { ...u, x: mix(p[0], u.x, k), z: mix(p[1], u.z, k), yaw: p[2] + wrap(u.yaw - p[2]) * k } : { ...u }; }); }
 function look(me, foe, dt) {
@@ -163,12 +164,12 @@ const draw = U => { screen.draw(scene, cam, time, reduced ? 0 : rush, bodies[0].
 
 let last = 0, acc = 0, manual = Q.has('still');
 function loop(t) {
-  requestAnimationFrame(loop); if (manual) return; const raw = (t - last) / 1000; last = t; const dt = Math.min(.05, raw || .016);
-  if (raw < .2) { slow = mix(slow || .016, raw, .03); if (slow > .023 && scale > .8 && (still += raw) > 1.5) { scale = Math.max(.8, scale * .82); still = 0; slow = .016; size(); } }
+  requestAnimationFrame(loop); if (manual) return; const last0 = last, raw = (t - last) / 1000; last = t; const dt = Math.min(.05, raw || .016);
+  if (last0 && sharp.frame(raw)) size();
   if (!paused) { acc += dt; while (acc >= DT) { advance(); acc -= DT; } }
   draw(render(paused ? 0 : dt, acc / DT));
 }
 begin(); show(); requestAnimationFrame(loop);
 
 
-window.duel = { m: duel, input, view, bodies, cam, city, press: go, manual: v => { manual = v; }, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, scale, slow }), run(seconds, each) { for (let i = 0; i < Math.round(seconds * 60); i++) { if (each && each(duel, i) === false) return i / 60; advance(); render(DT, 1); } return seconds; }, draw() { draw(between(duel.state, 1)); } };
+window.duel = { m: duel, input, view, bodies, cam, city, press: go, manual: v => { manual = v; }, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, scale: sharp.scale, slow: sharp.slow }), run(seconds, each) { for (let i = 0; i < Math.round(seconds * 60); i++) { if (each && each(duel, i) === false) return i / 60; advance(); render(DT, 1); } return seconds; }, draw() { draw(between(duel.state, 1)); } };
