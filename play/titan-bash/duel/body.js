@@ -1,7 +1,7 @@
 
 
 import * as THREE from 'three';
-import { buildMech, LANCER, BULWARK, WISP, LEG } from './machine.js';
+import { buildMech, LANCER, BULWARK, WISP } from './machine.js';
 import { V, plateAtlas, material, lights, rgb } from './look.js';
 import { makeBand, rv } from './fx.js';
 import { ATTACK, T } from 'duel/data.js';
@@ -20,14 +20,15 @@ const POSE = {
   vent: { torso: [.42, 0, 0], shR: [-.25, 0, -.2], elR: [-.3, 0, 0], shL: [-.25, 0, .2], elL: [-.3, 0, 0], hipL: [-.5, .12, .13], kneeL: [.8, 0, 0], ankL: [-.12, 0, -.13], hipR: [-.3, -.16, -.15], kneeR: [.7, 0, 0], ankR: [-.24, 0, .15] },
 };
 
-export const KNEEL = { hips: 1.1 + LEG.drop + LEG.thigh * Math.cos(.1), x: { hipL: -1.64, kneeL: 1.64, ankL: 0, hipR: .1, kneeR: 1.47, ankR: 1.35, torso: .5 } };
+const kneel = L => { const hips = 1.1 + L.drop + L.thigh * Math.cos(.1), a = Math.acos(clamp((hips - L.drop - L.shin - L.foot) / L.thigh, -1, 1)); return { hips, x: { hipL: -a, kneeL: a, ankL: 0, hipR: .1, kneeR: 1.47, ankR: 1.35, torso: .5 } }; };
 const JOINTS = Object.keys(POSE.stand), geoCache = {}, down = V(0, -1, 0);
 
 
 export function makeBody(scene, fx, kitName, rival, twin = false) {
   const base = KITS[kitName], kit = twin ? { ...base, ...base.alt } : base, col = rgb(kit.glow), tex = plateAtlas(kit.no), own = { uGloss: { value: 1 }, uPow: { value: 1.7 } }, m = material(tex, null, own), sh = material(tex, 'shadow'), wet = material(tex, 'mirror', own), key = kitName + twin, cache = geoCache[key] || (geoCache[key] = []); let gi = 0;
   m.uniforms.uRim.value.set(...col).multiplyScalar(rival ? .4 : .3); 
-  const J = buildMech(kit, true, (grp, geo) => { const k = cache[gi] || (cache[gi] = geo); gi++; grp.add(new THREE.Mesh(k, m)); const s = new THREE.Mesh(k, sh); s.renderOrder = 1; s.frustumCulled = false; grp.add(s); const w = new THREE.Mesh(k, wet); w.renderOrder = 2; w.frustumCulled = false; grp.add(w); });
+  const J = buildMech(kit, (grp, geo) => { const k = cache[gi] || (cache[gi] = geo); gi++; grp.add(new THREE.Mesh(k, m)); const s = new THREE.Mesh(k, sh); s.renderOrder = 1; s.frustumCulled = false; grp.add(s); const w = new THREE.Mesh(k, wet); w.renderOrder = 2; w.frustumCulled = false; grp.add(w); });
+  const LEG = J.leg, KNEEL = kneel(LEG);
   scene.add(J.root);
   const arc = makeBand(scene, col, 16, 1.3).arc(), ribbons = J.jets.map(() => makeBand(scene, col, 26, .85));
 
@@ -41,7 +42,7 @@ export function makeBody(scene, fx, kitName, rival, twin = false) {
     leave() { scene.remove(J.root, arc.mesh, ...ribbons.map(r => r.mesh), ...off.map(p => p.o)); }, 
     reset() {
       for (const [k, o] of Object.entries(loose)) { home[k].parent.add(o); o.position.copy(home[k].pos); o.quaternion.identity(); }
-      off = []; cur = {}; JOINTS.forEach(n => cur[n] = [...POSE.stand[n]]); f = { fly: 0, phase: 0, lean: [0, 0], aim: 0, recoil: 0, hist: [], foot: 0, gone: 0, y: 0, jet: false, sword: 0, open: .55, paths: [[], []], ring: 0 }; m.uniforms.uHit.value = 0; arc.set([]); ribbons.forEach(r => r.set([]));
+      off = []; cur = {}; JOINTS.forEach(n => cur[n] = [...POSE.stand[n]]); f = { fly: 0, phase: 0, lean: [0, 0], aim: 0, recoil: 0, hist: [], foot: 0, gone: 0, y: 0, jet: false, sword: 0, paths: [[], []], ring: 0 }; m.uniforms.uHit.value = 0; arc.set([]); ribbons.forEach(r => r.set([]));
     },
     chest: () => V(J.root.position.x, J.root.position.y + 13.2, J.root.position.z),
     muzzle(k, gunGone) { return k === 'racks' ? wp(J.rack) : gunGone || k === 'chest' ? wp(J.torso).add(V(Math.sin(J.root.rotation.y) * 2.4, 2.4, Math.cos(J.root.rotation.y) * 2.4)) : wp(J.muzzle); },
@@ -84,7 +85,7 @@ export function makeBody(scene, fx, kitName, rival, twin = false) {
       
       const apart = Math.hypot(foe.x - u.x, foe.z - u.z), cutting = (melee || rush) && k !== 'charge', idle = title || (apart < 34 && !u.act && !foe.down); f.sword = off.blade || u.down || stop ? 0 : mix(f.sword, cutting ? 1 : idle ? .92 : 0, ease(cutting ? 30 : 12, dt));
       if (f.sword > .03 && !cutting) { J.elL.rotation.x -= .45 * f.sword; J.shL.rotation.z += .62 * f.sword; } 
-      f.ring += dt; J.spin.forEach((s, i) => { s.rotation.z += dt * (u.down ? 0 : .5 + f.fly * 9) * (i % 2 ? -1 : 1); }); m.uniforms.uPow.value = u.down ? mix(m.uniforms.uPow.value, .25, ease(3, dt)) : 1.6 + f.fly * .5 + Math.sin(f.ring * 2.1) * .08;
+      f.ring += dt; m.uniforms.uPow.value = u.down ? mix(m.uniforms.uPow.value, .25, ease(3, dt)) : 1.6 + f.fly * .5 + Math.sin(f.ring * 2.1) * .08;
       J.root.updateMatrixWorld(true);
       
       const burn = jet && !off.back ? 1 : jet ? .55 : f.fly * .35, B = fx.beams, dir = V(u.vx, 0, u.vz), ms = Math.hypot(u.vx, u.vz);
@@ -97,8 +98,7 @@ export function makeBody(scene, fx, kitName, rival, twin = false) {
         if (jet && !reduced && Math.random() < dt * 26) fx.puff(2, p, rv(12, -4).addScaledVector(dir, -.4), .14, 0, .4, col, 1, 1, -12);
       }); else { f.paths = [[], []]; ribbons.forEach(r => r.set([])); }
       if (jet && !f.jet && !off.back) { const p = wp(J.pack), v = ms > 3 ? dir : V(Math.sin(u.yaw), 0, Math.cos(u.yaw)); fx.burst(p, v, col, 11); fx.burst(V(u.x, .6, u.z), V(0, 1, 0), col, 12, .5); if (!reduced) fx.sparks(p, 26, col, 60); } 
-      f.jet = jet; f.open = mix(f.open, u.down || off.back ? 0 : jet ? 1 : .55, ease(jet ? 14 : 6, dt));
-      if (!off.back) for (const w of J.wings) { const p = wp(w.a), q = wp(w.b); B.add(p, p.clone().lerp(q, f.open), w.w * (.8 + .7 * f.open), col, .95, .1, .12); }
+      f.jet = jet;
       if (!off.back) lights.add(wp(J.pack).setY(5), col, .3 + burn * .5, 10);
       if (jet && Math.random() < dt * 18) fx.dust(u, 1, 1.7); if (off.back && Math.random() < dt * (jet ? 26 : 8)) fx.smoke(wp(J.torso).add(V(-Math.sin(u.yaw) * 2, 3, -Math.cos(u.yaw) * 2)), 1.2, 1);
       if (u.vent > 0 && Math.random() < dt * 40) fx.steam(wp(J.torso).add(V(-Math.sin(u.yaw) * 3 + rv(3).x, 4, -Math.cos(u.yaw) * 3)));

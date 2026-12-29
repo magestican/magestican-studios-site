@@ -5,12 +5,14 @@ import { V, lights, makeScreen } from './look.js';
 import { buildCity } from './city.js';
 import { makeFx, makeShots, rv } from './fx.js';
 import { makeBody } from './body.js';
+import { loadMachines } from './machine.js';
 import { DT, T } from 'duel/data.js';
 import { bearing, struckPart, wrap } from 'duel/rules.js';
 import { choose, createDuel, press, stepDuel } from 'duel/match.js';
 import { frame } from 'duel/camera.js';
 import { makeSharpness } from 'duel/sharpness.js';
 
+await loadMachines(); 
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (r, dt) => 1 - Math.exp(-r * dt);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -169,7 +171,7 @@ function loop(t) {
   if (!paused) { acc += dt; while (acc >= DT) { advance(); acc -= DT; } }
   draw(render(paused ? 0 : dt, acc / DT));
 }
-begin(); show(); requestAnimationFrame(loop);
+label('Fight'); $('#go').disabled = false; begin(); show(); requestAnimationFrame(loop);
 
 
 window.duel = { m: duel, input, view, bodies, cam, city, press: go, manual: v => { manual = v; }, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, scale: sharp.scale, slow: sharp.slow }), run(seconds, each) { for (let i = 0; i < Math.round(seconds * 60); i++) { if (each && each(duel, i) === false) return i / 60; advance(); render(DT, 1); } return seconds; }, draw() { draw(between(duel.state, 1)); } };
