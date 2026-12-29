@@ -7,6 +7,7 @@
 
 
 import * as THREE from 'three';
+import { puffSprite } from './drift.js';
 import { HALL_H, hash2 } from '../constants.js';
 import { FADE } from '../../../../web-engine/horror/propFade.js';
 
@@ -35,8 +36,10 @@ export function makeLeak(x, y, z, dir) {
     
     
     
-    color: 0x6d7a72, size: 0.15, sizeAttenuation: true,
-    transparent: true, opacity: 0.16, depthWrite: false,
+    
+    
+    color: 0x7d8a81, size: 0.34, sizeAttenuation: true, map: puffSprite(),
+    transparent: true, opacity: 0.2, depthWrite: false,
   }));
   pts.frustumCulled = false;
   for (let i = 0; i < GAS_PER_LEAK; i += 1) life[i] = Math.random();

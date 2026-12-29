@@ -11,7 +11,8 @@ import * as THREE from 'three';
 import { DRIFT, ventsAlong, makeDrift, stepDrift, puffOf, partedBy } from '../../../../web-engine/horror/drift.js';
 
 let PUFF = null;
-function puffSprite() {
+
+export function puffSprite() {
   if (PUFF) return PUFF;
   const c = document.createElement('canvas');
   c.width = c.height = 64;
