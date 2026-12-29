@@ -55,11 +55,13 @@ export function reach(now, goal, dt, still = false) {
 export const talks = (line, speech, left) => !!line && (speech === 'on' || (speech === 'off' && left > 0));
 
 
+export const kept = (text) => text.replace(/^[^.!?]{1,12}[.!?] /, (m) => `${m.slice(0, -1).replaceAll(' ', '\u00a0')} `);
+
 function words(say, line) {
   say.classList.toggle('asks', !!line.seek);
-  if (!line.seek) { say.textContent = line.text; return; }
+  if (!line.seek) { say.textContent = kept(line.text); return; }
   const sign = document.createElement('i'), text = document.createElement('span');
-  sign.style.setProperty('--icon', `var(--ui-find_${line.seek})`); text.textContent = line.text;
+  sign.style.setProperty('--icon', `var(--ui-find_${line.seek})`); text.textContent = kept(line.text);
   say.replaceChildren(sign, text);
 }
 

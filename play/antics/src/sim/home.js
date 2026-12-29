@@ -39,11 +39,16 @@ export const HOLE = { x: 3.2, r: 1.4 };
 
 export const holeAt = (mouth) => mouth.hole.x + (mouth.away ? -0.3 : 0.3);
 
-export const inHole = (mouth, x, z) => (Math.abs(x - holeAt(mouth)) / 2.05) ** 3 + (Math.abs(z) / 2.15) ** 3 - 1;
+
+const inWay = (mouth, x, z) => (Math.abs(x - holeAt(mouth)) / 2.05) ** 3 + (Math.abs(z) / 2.15) ** 3 - 1;
 
 
-export function besideHole(home, x, z) {
-  for (const m of home.mouths) { const f = inHole(m, x, z); if (f < 0) { const c = holeAt(m), k = Math.max(0.001, 1 + f) ** (-1 / 3) ; return [c + (x - c) * k, z * k]; } }
+const ROUNDER = 2.3, uneven = (x, z) => { const a = Math.atan2(z, x); return 1.03 + 0.03 * Math.sin(3 * a + 1) + 0.02 * Math.sin(7 * a + 2); };
+export const inHole = (mouth, x, z) => { const u = x - holeAt(mouth), k = uneven(u, z); return (Math.abs(u) / 2.2 / k) ** ROUNDER + (Math.abs(z) / 2.3 / k) ** ROUNDER - 1; };
+
+
+export function besideHole(home, x, z, drawn = false) {
+  for (const m of home.mouths) { const f = (drawn ? inHole : inWay)(m, x, z); if (f < 0) { const c = holeAt(m), k = Math.max(0.001, 1 + f) ** (-1 / (drawn ? ROUNDER : 3)) ; return [c + (x - c) * k, z * k]; } }
   return [x, z];
 }
 

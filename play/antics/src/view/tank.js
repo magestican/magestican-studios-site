@@ -483,8 +483,9 @@ export class Tank {
   }
   
 
+
   passers(shot, lens, dt) {
-    const her = shot.id && this.rec.get(shot.id), at = (r) => ({ p: r.p.toArray(), f: r.at.f, u: r.at.u, size: r.size });
+    const mine = shot.id ?? shot.seen, her = mine && this.rec.get(mine), at = (r) => ({ p: r.p.toArray(), f: r.at.f, u: r.at.u, size: r.size });
     if (!this.rode || this.rode.id !== shot.id) this.rode = { id: shot.id, t: 0 }; else this.rode.t += dt;
     if (her) her.crowd = Math.max(0, (her.crowd ?? 0) - dt);
     for (const [id, r] of this.rec) {

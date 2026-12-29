@@ -631,7 +631,7 @@ function shot(t) {
   if (g.mode === 'join') return joinShot(home, lens(), Math.round(g.view.yaw / (2 * Math.PI)) * 2 * Math.PI, g.slide, g.from);
   if (g.mode === 'watch') return watchShot(t);
   const show = g.line?.id === 'turn' && g.far && !still.matches && !g.fingers.size ? 0.35 * Math.sin(t * 1.6) : 0; 
-  return { ...restShot(home, lens(), show ? { ...g.view, yaw: g.view.yaw + show } : g.view), with: onShow() ? g.lead?.follow?.()?.ant : undefined };
+  return { ...restShot(home, lens(), show ? { ...g.view, yaw: g.view.yaw + show } : g.view), with: onShow() ? g.lead?.follow?.()?.ant : undefined, seen: onShow() ? g.lead?.who : undefined };
 }
 
 function watchShot(t) {

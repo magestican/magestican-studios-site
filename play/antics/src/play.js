@@ -8,6 +8,7 @@
 import { queenNow } from './sim/founding.js';
 import { NAPS_FROM } from './sim/colony.js';
 import { nightOf } from './sim/hours.js';
+import { leafy } from './sim/species.js';
 
 export const ASK = 40; 
 export const WANT = 120; 
@@ -24,7 +25,7 @@ const garden = (c) => c.rooms.find((id) => c.home.room(id).kind === 'garden');
 
 export const FINDS = {
   queen: { place: () => ({ queen: true }) },
-  leaf: { is: (c, a) => !!a.carry, soon: (c) => c.leaves.some((l) => l.left) },
+  leaf: { is: (c, a) => !!a.carry && leafy(a.carry), soon: (c) => c.leaves.some((l) => l.left && leafy(l.kind)) }, 
   garden: { place: (c) => { const id = garden(c); return id ? { room: id } : null; } },
   digger: { is: (c, a) => digs(a), soon: (c) => !!c.dig },
   guard: { is: (c, a) => a.zone === 'leaf', soon: (c) => c.leaves.some((l) => l.left) && c.ants.some((a) => a.caste === 'minim') }, 

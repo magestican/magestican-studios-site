@@ -2,6 +2,7 @@
 
 
 
+
 import * as THREE from 'three';
 import { MODULE } from '../sim/home.js';
 import { GLASS } from './layout.js';
@@ -10,6 +11,7 @@ import { leastPx, pxAt } from './water.js';
 
 const MOST = 3, SITS = 11, FLIES = 2.6; 
 export const SEEN = 40, WIDE = 2.3; 
+const NEAR = 1.8; 
 const REACH = 0.95, BAR = 0.6; 
 export const LOW = MODULE.air * 0.5; 
 const ball = (r, x, y, hex, sx, sy) => paint(new THREE.SphereGeometry(r, 10, 8).scale(sx, sy, 0.8).translate(x, y, 0.1), hex);
@@ -42,7 +44,8 @@ export class Moths {
   }
   
   draw(home, night, dt, still, tank) {
-    this.t += dt; this.there += ((night > 0.6 && !still ? 1 : 0) - this.there) * (1 - Math.exp(-dt * 1.2));
+    const near = !!tank?.view && WIDE * 1.05 * pxAt(tank, (home.x0 + home.x1) / 2, MODULE.air * 0.7, GLASS) > NEAR * leastPx(SEEN, tank.lens());
+    this.t += dt; this.there += ((night > 0.6 && !still && !near ? 1 : 0) - this.there) * (1 - Math.exp(-dt * (near ? 3 : 1.2))); 
     const n = still || this.there < 0.02 ? 0 : MOST;
     this.body.count = n; this.wings.count = n * 2;
     const sat = [], mid = (home.x0 + home.x1) / 2;

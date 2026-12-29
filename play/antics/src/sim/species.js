@@ -63,3 +63,5 @@ export const LEAVES = {
   mint: { pieces: 18, like: 0, size: 2.4 },
   orange: { pieces: 18, like: 1.2, size: 2.4 }, 
 };
+
+export const leafy = (kind) => kind !== 'petal' && kind !== 'orange';

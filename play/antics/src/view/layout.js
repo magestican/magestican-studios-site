@@ -103,7 +103,7 @@ function onRim(a, leaf, tops) {
 
 export function pose(a, see) {
   if (a.leaf) { const l = see.leaf(a.leaf); if (l) { const at = onRim(a, l, see.tops?.(a.leaf)); if (see.home) at.p[1] += groundAt(see.home, l.x, l.y); return at; } } 
-  if (a.zone === 'arena') { const [x, z] = besideHole(see.home, a.x, a.y); return onSlope([x, 0, z], [Math.cos(a.h), 0, Math.sin(a.h)], [0, 1, 0], (x, z) => groundAt(see.home, x, z), a.caste === 'major' ? BROAD : 0); }
+  if (a.zone === 'arena') { const [x, z] = besideHole(see.home, a.x, a.y, true); return onSlope([x, 0, z], [Math.cos(a.h), 0, Math.sin(a.h)], [0, 1, 0], (x, z) => groundAt(see.home, x, z), a.caste === 'major' ? BROAD : 0); }
   const walking = a.path && a.onPath, f = walking ? [a.tx ?? 1, a.ty ?? 0, 0] : [Math.cos(a.h), 0, Math.sin(a.h)], up = norm([a.nx, a.ny, 0]);
   const flat = smooth((up[1] - 0.75) / 0.2), room = flat && see.home.rooms.find((r) => see.fills[r.id] > 0 && Math.abs(r.x - a.x) < r.hw && Math.abs(r.y - a.y) < 0.8);
   if (!room) return { p: [a.x, a.y, a.z], f: norm(add(f, up, -dot(f, up))), u: up };
