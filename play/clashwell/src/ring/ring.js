@@ -32,9 +32,21 @@ const ORB_TICKS = 24;
 
 export function dress() {
   document.body.classList.add('ring-on');
-  const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./ring.css', import.meta.url).href });
-  return new Promise((ok) => { link.onload = ok; link.onerror = ok; document.head.append(link); });
+  const sheets = ['./ring.css', './kit.css'].map((file) => new Promise((ok) => {
+    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(file, import.meta.url).href });
+    link.onload = () => ok(frames(link)); link.onerror = ok; document.head.append(link);
+  }));
+  
+  const type = Promise.race([document.fonts?.load('900 20px Nunito').catch(() => {}), new Promise((ok) => { setTimeout(ok, 1500); })]);
+  return Promise.race([Promise.all([...sheets, type]), new Promise((ok) => { setTimeout(ok, 5000); })]);
 }
+
+
+function frames(link) {
+  const urls = new Set([...link.sheet.cssRules].flatMap((r) => [...r.cssText.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => new URL(m[1], link.href).href)));
+  return Promise.all([...urls].map((src) => new Promise((ok) => { const img = new Image(); img.onload = ok; img.onerror = ok; img.src = src; keep.push(img); })));
+}
+const keep = [];
 
 export const CHEATS = Object.freeze(['tall', 'chain', 'clash', 'ko', 'over']);
 

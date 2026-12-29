@@ -1,0 +1,67 @@
+
+
+
+
+
+
+.ring-on :is(.cw-go, .cw-btn, .cw-mini, .cw-chips button, .cw-fighters button, .cw-arenas button, .cw-prizes li, .cw-pill, .cw-join input, .cw-fold summary),
+.ring-on .cw-card :is(.cw-btn, .cw-prizes li), .ring .cw-pad button, .ring .cw-pad button + button, .ring .cw-pad button:active, .ring-on #play-now, .ring-on .cw-toast {
+  border-width: 0; border-style: solid; background: none; box-shadow: none; color: #fff; text-shadow: 0 2px 0 rgba(20, 8, 48, .55);
+}
+
+
+.ring-on .cw-go, .ring-on #play-now, .ring .cw-pad button + button {
+  border-radius: calc(16.5px * var(--k)); padding: calc(6px * var(--k)) calc(18px * var(--k, 1)) calc(12px * var(--k));
+  border-image: url(../../art/brand/kit/svg/fight_night/button_primary-default.svg) 22 18 24 18 fill / calc(22px * var(--k, 1)) calc(18px * var(--k, 1)) calc(24px * var(--k, 1)) stretch;
+}
+.ring-on .cw-go { --k: 1.5; }
+.ring-on #play-now { --k: 2; }
+
+.ring-on #start-room { min-height: 66px; }
+.ring-on #host-links { gap: 8px; }
+.ring-on #host-links .cw-btn { padding-left: 14px; padding-right: 14px; }
+.ring-on .cw-go:active, .ring .cw-pad button + button:active { border-image-source: url(../../art/brand/kit/svg/fight_night/button_primary-pressed.svg); }
+
+
+.ring-on :is(.cw-btn, .cw-fold summary), .ring-on .cw-card .cw-btn, .ring-on #sound-title, .ring .cw-pad button {
+  min-height: 48px; border-radius: 16.5px; padding: 8px 20px 13px;
+  border-image: url(../../art/brand/kit/svg/fight_night/button_secondary-default.svg) 22 18 24 18 fill / calc(22px * var(--k, 1)) calc(18px * var(--k, 1)) calc(24px * var(--k, 1)) stretch;
+}
+.ring-on :is(.cw-btn, .cw-fold summary, #sound-title):active, .ring .cw-pad button:first-child:active { border-image-source: url(../../art/brand/kit/svg/fight_night/button_secondary-pressed.svg); }
+
+
+.ring .cw-pad button, .ring .cw-pad button + button { --k: 1.5; padding: 14px 12px 16px; border-radius: 25px; }
+.ring .cw-pad-icon { font-size: 28px; }
+
+
+.ring-on :is(.cw-chips button, .cw-matchbar .cw-mini, .cw-pill), .ring-on .cw-card .cw-prizes li {
+  min-height: 46px; border-radius: 12px; padding: 7px 8px 11px;
+  border-image: url(../../art/brand/kit/svg/fight_night/chip-default.svg) 16 13 18 13 fill / 16px 13px 18px stretch;
+}
+.ring-on .cw-card .cw-prizes li, .ring-on .cw-pill { min-height: 36px; padding: 6px 16px 10px; color: #ffe9a8; }
+.ring-on .cw-card .cw-prizes li:first-child:not(:only-child) { min-height: 0; padding: 4px 0; border-image: none; }
+.ring-on .cw-chips button[aria-pressed='true'], .ring-on .cw-fighters button[aria-pressed='true'] { border-image: url(../../art/brand/kit/svg/fight_night/chip-selected.svg) 16 13 18 13 fill / 16px 13px 18px stretch; }
+
+
+.ring-on :is(.cw-fighters button, .cw-arenas button, .cw-join input), .cw-toast {
+  border-radius: 14px; border-image: url(../../art/brand/kit/svg/fight_night/readout-default.svg) 17 18 18 18 fill / 17px 18px 18px stretch;
+}
+.ring-on .cw-fighters button { padding: 8px 8px 9px; }
+.ring-on .cw-fighters button[aria-pressed='true'] { padding: 10px 8px 11px; }
+.ring-on .cw-arenas button { padding: 9px 9px 10px; }
+.ring-on .cw-join input { min-height: 48px; padding: 8px 18px; }
+.ring-on .cw-join input::placeholder { color: #c9bdf0; }
+.ring-on .cw-arenas img { background: var(--grape); }
+.ring-on .ring-face, .ring-on .cw-arenas img { border: 0; border-radius: 6px; }
+
+
+.ring-on .cw-card, .ring-card {
+  border: 0 solid transparent; border-radius: 12px; background: none; box-shadow: none; color: #fff; padding: 24px 24px 28px;
+  border-image: url(../../art/brand/kit/svg/fight_night/panel-default.svg) 28 28 32 28 fill / 28px 28px 32px stretch;
+}
+.ring-on #goal-card, .ring-on .cw-result, .ring-on #select .cw-card { padding: 0; border-image: none; }
+
+.ring-pause::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: url(../../art/brand/kit/svg/fight_night/button_round-default.svg) center / 100% 100% no-repeat; }
+.ring-pause:active::before { background-image: url(../../art/brand/kit/svg/fight_night/button_round-pressed.svg); }
+
+

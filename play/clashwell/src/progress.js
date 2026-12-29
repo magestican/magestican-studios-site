@@ -81,7 +81,7 @@ export function finishMatch(before, t, { won, level }) {
   p.jabs += t.jabs;
   p.combos += t.combos;
   p.clashes += t.clashes;
-  const newBestChain = t.bestChain > before.bestChain ? t.bestChain : null;
+  const newBestChain = t.bestChain >= 2 && t.bestChain > before.bestChain ? t.bestChain : null;
   p.bestChain = Math.max(before.bestChain, t.bestChain);
   if (won) {
     p.wins += 1;

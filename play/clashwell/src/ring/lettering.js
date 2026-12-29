@@ -3,7 +3,7 @@
 import { down, lit, shade, sheen } from './light.js';
 
 export const INK = '#1d1533';
-export const FONT = '"Arial Black", "Arial Rounded MT Bold", Impact, system-ui, sans-serif';
+export const FONT = 'Nunito, "Arial Black", "Arial Rounded MT Bold", Impact, system-ui, sans-serif';
 export const GOLD = '#ffd93b';
 const TAU = Math.PI * 2;
 
@@ -17,6 +17,9 @@ export function word(g, text, x, y, wanted, colour = '#ffffff', alpha = 1, most 
   g.textAlign = 'center'; g.lineJoin = 'round';
   g.font = `900 ${size}px ${FONT}`;
   g.lineWidth = size * 0.32; g.strokeStyle = INK; g.strokeText(text, 0, 0);
+  
+  const half = g.measureText(text).width / 2;
+  g.save(); g.beginPath(); g.rect(-half, -size * 0.62, half * 2, size * 0.62); g.clip(); g.lineWidth = size * 0.9; g.strokeText(text, 0, 0); g.restore();
   g.fillStyle = down(g, -size * 0.78, size * 0.12, [[0, '#ffffff'], [0.34, lit(colour, 0.45)], [0.52, colour], [1, shade(colour, 0.24)]]); g.fillText(text, 0, 0);
   g.restore();
 }

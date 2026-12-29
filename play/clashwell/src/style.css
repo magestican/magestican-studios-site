@@ -7,6 +7,9 @@
 
 
 
+
+@font-face { font-family: 'Nunito'; src: url('../assets/fonts/nunito-latin-wght-normal.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+
 :root {
   --sky: #163fa6;
   --sky-deep: #0d2670;
@@ -49,7 +52,7 @@ body {
 
 .studio-bar { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 16px 6px; height: 54px; background: var(--ink); }
 .studio-bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(90deg, var(--candy) 0 32px, var(--lemon) 32px 64px, var(--mint) 64px 96px, var(--lilac) 96px 128px); }
-.studio-home { display: flex; align-items: center; gap: 10px; color: var(--cloud); text-decoration: none; font-weight: 800; font-size: 14px; }
+.studio-home { display: flex; align-items: center; min-height: 44px; gap: 10px; color: var(--cloud); text-decoration: none; font-weight: 800; font-size: 14px; }
 .studio-home img { width: 28px; height: 28px; }
 
 .cw { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }

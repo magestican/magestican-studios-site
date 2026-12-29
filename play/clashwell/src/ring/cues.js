@@ -9,7 +9,7 @@ import { AWAKE, groupsOf, topOf } from '../../../../web-engine/clashwell/duel/we
 import { CAP_TICKS, FLIGHT_TICKS, SWEAT_AT, WOBBLE_AT } from './director.js';
 
 
-export const AFTER = Object.freeze({ blow: 0.06, answer: 0.45, clink: 0.08 });
+export const AFTER = Object.freeze({ blow: 0.06, answer: 0.45 });
 
 export const ARENA_SOUND = Object.freeze({ cloud: 'garden', harbour: 'harbour', grove: 'grove', globe: 'square', fair: 'fair' });
 
@@ -18,7 +18,9 @@ const SIDE = 0.4;
 
 const SKATE = [-0.7, 0.7, -0.7];
 const TRAY_NEAR_TICKS = 60;
-const MOST_CLINKS = 6;
+
+
+const HAND_REST_TICKS = 24;
 const SNORE_AFTER_TICKS = 360;
 
 const SETTLED = 2;
@@ -62,16 +64,16 @@ export function cuesFor(e, mine, match) {
 
 
 export function createEar() {
-  const fresh = () => ({ piece: null, awake: null, soft: false, idle: 0, roundTick: 0, high: 0, clash: null, landed: new WeakSet(), sat: false });
+  const fresh = () => ({ piece: null, awake: null, soft: false, idle: 0, roundTick: 0, rest: HAND_REST_TICKS, high: 0, clash: null, landed: new WeakSet(), sat: false });
   let was = fresh();
 
   function hands(player, keys, view) {
     const list = [];
     const { piece } = player;
-    if (piece && was.piece) {
-      if (piece.rot !== was.piece.rot) list.push({ id: 'turn' });
-      else if (piece.x !== was.piece.x) list.push({ id: 'move' });
-    }
+    const turned = piece && was.piece && piece.rot !== was.piece.rot;
+    const moved = piece && was.piece && piece.x !== was.piece.x;
+    if ((turned || moved) && was.rest >= HAND_REST_TICKS) list.push({ id: turned ? 'turn' : 'move' });
+    was.rest = turned || moved ? 0 : was.rest + 1;
     const soft = keys.includes('soft');
     if (soft && !was.soft && piece) list.push({ id: 'drop' });
     was.idle = keys.length || view.phase !== PHASE.PLAY ? 0 : was.idle + 1;
@@ -101,7 +103,7 @@ export function createEar() {
     for (const f of flights) {
       if (f.t < FLIGHT_TICKS - 1 || was.landed.has(f)) continue;
       was.landed.add(f);
-      for (let i = 0; i < Math.min(MOST_CLINKS, f.stones); i += 1) list.push({ id: 'tray', after: i * AFTER.clink, pan: sideOf(1 - f.from, mine) });
+      list.push({ id: 'tray', pan: sideOf(1 - f.from, mine) }); 
     }
     
     if (was.clash && !clash && !ko && was.clash.winner !== null) list.push({ id: 'clash-won', pan: sideOf(1 - was.clash.winner, mine) }, ...answer(view, 'grove', true));

@@ -12,10 +12,10 @@ export const MUSIC_MANIFEST = new URL('../../assets/ring-music/music.json', impo
 
 export const TAKES = Object.freeze({
   
-  move: 4, turn: 4, drop: 3, land: 4, awake: 2, fuse: 3, sweat: 2, wobble: 1, snore: 2,
+  move: 4, turn: 4, drop: 4, land: 4, awake: 3, fuse: 3, sweat: 2, wobble: 1, snore: 2,
   
-  'pop-1': 3, 'pop-2': 3, 'pop-3': 3, 'pop-4': 3, 'pop-5': 2,
-  jab: 3, cross: 4, kick: 3, launcher: 3, 'taken-1': 3, 'taken-2': 4, 'taken-3': 3, 'taken-4': 3,
+  'pop-1': 4, 'pop-2': 4, 'pop-3': 3, 'pop-4': 3, 'pop-5': 2,
+  jab: 4, cross: 4, kick: 3, launcher: 3, 'taken-1': 4, 'taken-2': 4, 'taken-3': 3, 'taken-4': 3,
   'special-rosie': 1, 'special-marlo': 1, 'special-wick': 1, 'special-juno': 1, 'special-pip': 1,
   
   tray: 6, 'tray-near': 1, flats: 3, block: 3, clash: 1, 'clash-won': 1,
@@ -25,13 +25,16 @@ export const TAKES = Object.freeze({
   'answer-garden': 1, 'answer-harbour': 1, 'answer-grove': 1, 'answer-square': 1, 'answer-fair': 1,
   'bed-garden': 1, 'bed-harbour': 1, 'bed-grove': 1, 'bed-square': 1, 'bed-fair': 1,
   
-  focus: 3, press: 2, back: 2, pause: 1, 'carry-on': 1, friend: 1,
+  focus: 4, press: 3, back: 3, pause: 1, 'carry-on': 1, friend: 1,
   'pick-rosie': 1, 'pick-marlo': 1, 'pick-wick': 1, 'pick-juno': 1, 'pick-pip': 1,
 });
 
 
 
-export const GAINS = Object.freeze({ 'pop-1': -4, 'pop-2': -2, fuse: -3, focus: -1, snore: -2, 'bed-garden': -12, 'bed-harbour': -12, 'bed-grove': -12, 'bed-square': -12, 'bed-fair': -12 });
+
+export const GAINS = Object.freeze({ move: -11, turn: -11, land: -6, awake: -3, tray: -3, block: -3, clash: -3,
+  'pop-1': 3, 'pop-2': 3, 'pop-3': 3, 'pop-4': 2, 'pop-5': 1,
+  'bed-garden': -12, 'bed-harbour': -12, 'bed-grove': -12, 'bed-square': -12, 'bed-fair': -12 });
 const BED_SECONDS = 10;
 
 const SAME_MS = 50;
