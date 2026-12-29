@@ -21,22 +21,34 @@ function shape(S, d, boost) {
 }
 
 
-export function frame({ me, bearing, d, aspect, boost = 0 }) {
+export function frame({ me, foeY = 0, bearing, d, aspect, boost = 0 }) {
   d = clamp(d, 12, 170); 
   let i = 0; while (i < VIEWS.length - 2 && aspect > VIEWS[i + 1].aspect) i++;
   const A = VIEWS[i], B = VIEWS[i + 1], t = clamp((aspect - A.aspect) / (B.aspect - A.aspect), 0, 1), a = shape(A, d, boost), b = shape(B, d, boost), s = {};
   for (const k of Object.keys(a)) s[k] = mix(a[k], b[k], t);
-  return place(s, { me, bearing, d });
+  const at = { me, bearing, d, aspect }, my = me.y || 0; if (my === 0 && foeY === 0) return place(s, { ...at, my, foeY }).cam;
+  
+  const level = place(s, { ...at, my: 0, foeY: 0 }), off = Math.max(0, 1 - Math.max(my, foeY) / 5), slack = [Math.max(0, level.over) * off, 0.99 + Math.max(0, level.wide - 0.99) * off];
+  s.out += 0.2 * clamp((foeY - my) / 12, 0, 1) * clamp((d - 100) / 40, 0, 1); 
+  const fits = k => { const p = place({ ...s, back: s.back * k }, { ...at, my, foeY }); return p.over <= slack[0] && p.wide <= slack[1]; };
+  let k = 1; if (!fits(1)) { let hi = FAR; k = 1; for (let n = 0; n < 16; n++) { const m = (k + hi) / 2; if (fits(m)) hi = m; else k = m; } k = hi; }
+  return place({ ...s, back: s.back * k }, { ...at, my, foeY }).cam;
 }
+const FAR = 2.6, TALL = 18, NEAR = 5, TOP = 0.93; 
+const OWN = 0.68; 
 
-export function place(s, { me, bearing, d }) {
+function place(s, { me, bearing, d, aspect, my, foeY }) {
   const fx = Math.sin(bearing), fz = Math.cos(bearing), rx = -fz, rz = fx; 
   const px = me.x + fx * d * s.pivot, pz = me.z + fz * d * s.pivot, c = Math.cos(s.out), n = Math.sin(s.out);
-  const x = px + (-fx * c + rx * n) * s.back, z = pz + (-fz * c + rz * n) * s.back, y = s.up;
+  const x = px + (-fx * c + rx * n) * s.back, z = pz + (-fz * c + rz * n) * s.back, y = s.up + my * 0.9;
   
   const look = (mx, mz) => { const ax = mx - x, az = mz - z, l = Math.hypot(ax, az), w = Math.asin(Math.min(0.9, HALF / l)), side = Math.atan2(ax * rx + az * rz, ax * fx + az * fz); return [side - w, side + w, l]; };
-  const A = look(me.x, me.z), B = look(me.x + fx * d, me.z + fz * d), lo = Math.min(A[0], B[0]), hi = Math.max(A[1], B[1]), yaw = bearing - (lo + hi) / 2;
+  const A = look(me.x, me.z), B = look(me.x + fx * d, me.z + fz * d), lo = Math.min(A[0], B[0]), hi = Math.max(A[1], B[1]), turn = (lo + hi) / 2;
   
-  const near = Math.min(A[2], B[2]) * Math.cos((hi - lo) / 4), pitch = -Math.atan(y / near) - Math.atan(s.foot * Math.tan(s.fov * Math.PI / 360));
-  return { x, y, z, yaw, pitch, fov: s.fov };
+  const half = Math.tan(s.fov * Math.PI / 360), k = Math.cos((hi - lo) / 4), up = (h, l) => Math.atan2(h - y, l * k);
+  const pitch = Math.min(up(my, A[2]), up(foeY, B[2])) - Math.atan(s.foot * half);
+  const own = mix(OWN, TOP, clamp((aspect - 0.6) / 0.4, 0, 1)), over = Math.max(up(my + TALL, A[2] - NEAR) - Math.atan(own * half), up(foeY + TALL, B[2] - NEAR) - Math.atan(TOP * half)) - pitch;
+  let wide = 0; const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  for (const [[a, b, l], h] of [[A, my], [B, foeY]]) for (const q of [a, b]) for (const e of [h, h + TALL]) { const depth = l * Math.cos(q - turn) * cp + (e - y) * sp; wide = Math.max(wide, depth < 1 ? 9 : Math.abs(l * Math.sin(q - turn) / depth) / half / aspect); }
+  return { cam: { x, y, z, yaw: bearing - turn, pitch, fov: s.fov }, over, wide };
 }

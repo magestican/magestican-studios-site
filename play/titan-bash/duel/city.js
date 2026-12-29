@@ -29,8 +29,9 @@ function block(b, x, z, w, d, h, turn, col, jag = 1) {
   b.tri(T[0], T[1], T[2], u, u, u, dk, 0); b.tri(T[0], T[2], T[3], u, u, u, dk, 0);
   return Math.min(...hs);
 }
+const RUBBLE = [0x3b4270, 0x463f72, 0x36476e, 0x4c4468]; 
 const clampTo = v => Math.min(1, Math.max(0, v));
-const heap = (kit, x, z, w, n, size = 1) => { for (let k = 0; k < n; k++) kit.box({ p: [x + R(-w, w), R(.3, 1.6) * size, z + R(-w, w)], s: [R(2, 7) * size, R(1.5, 5) * size, R(2, 6) * size], r: [R(-.5, .5), R(0, 3), R(-.5, .5)], c: LOOK.walls[Math.floor(R(0, 4))], cell: 0 }); };
+const heap = (kit, x, z, w, n, size = 1) => { for (let k = 0; k < n; k++) kit.box({ p: [x + R(-w, w), R(.3, 1.6) * size, z + R(-w, w)], s: [R(2, 7) * size, R(1.5, 5) * size, R(2, 6) * size], r: [R(-.5, .5), R(0, 3), R(-.5, .5)], c: RUBBLE[Math.floor(R(0, 4))], cell: 0 }); };
 
 export function buildCity(scene, bout) {
   sd = 11;
@@ -69,7 +70,7 @@ export function buildCity(scene, bout) {
 
   
   const towers = bout.towers.map(t => {
-    const h = R(34, 48), col = rgb(LOOK.walls[t.id % 4]), W = t.h * 2, group = new THREE.Group(); group.position.set(t.x, 0, t.z); scene.add(group);
+    R(34, 48); const h = t.top, col = rgb(LOOK.walls[t.id % 4]), W = t.h * 2, group = new THREE.Group(); group.position.set(t.x, 0, t.z); scene.add(group);
     const state = [0, 1, 2].map(stage => {
       const p = new THREE.Group(); group.add(p); p.visible = stage === t.stage; p.mats = [];
       const add = (b, map) => { const m = put(b.geometry(), map, map === facade ? GLASS : POW, true, p); p.mats.push(m.material, m.shadow.material); };
@@ -97,7 +98,7 @@ export function buildCity(scene, bout) {
   const py = new Builder(true);
   for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 6.28319, x = Math.cos(a) * (F + 3), z = Math.sin(a) * (F + 3); py.box({ p: [x, 1.5, z], s: [5, 3, 5], t: [.7, .7], c: LOOK.stone, cell: 0 }); py.box({ p: [x, 17, z], s: [2, 30, 2], t: [.5, .5], c: LOOK.stone, cell: 0 }); py.box({ p: [x, 32.6, z], s: [1.5, 1.6, 1.5], c: NEON[0], cell: 0, glow: 1 }); }
   put(py.geometry(), plates, POW);
-  const curtain = new THREE.Mesh(new THREE.CylinderGeometry(F + 1, F + 1, 30, 72, 1, true).translate(0, 15, 0), new THREE.ShaderMaterial({
+  const curtain = new THREE.Mesh(new THREE.CylinderGeometry(F + 1, F + 1, 56, 72, 1, true).translate(0, 28, 0), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending, uniforms: { p: { value: V(0, 0, 0) }, t: { value: 0 } },
     vertexShader: 'varying vec3 w;varying vec2 q;void main(){w=position;q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'uniform vec3 p;uniform float t;varying vec3 w;varying vec2 q;float h(float n){return fract(sin(n)*43758.5);}void main(){float d=distance(w.xz,p.xz),a=smoothstep(26.,7.,d);if(a<.01)discard;float l=floor(q.x*420.),s=step(.55,h(l+floor(t*9.)))*(.4+.6*h(l*3.+floor(w.y*.8-t*14.)));gl_FragColor=vec4(vec3(.22,.95,.9)*a*(s*.35+.12+smoothstep(.06,.0,q.y)*.9)*(1.-q.y)*.6,1.);}',
@@ -126,8 +127,8 @@ export function buildCity(scene, bout) {
       for (const l of lanes) { const a = ((l.s + time * l.v) % 640 + 640) % 640 - 320, o = l.off + Math.sign(l.off) * 90, p = l.x ? V(a, l.y, o) : V(o, l.y, a), q = p.clone(); q[l.x ? 'x' : 'z'] -= Math.sign(l.v) * 7; beams.add(p, q, 1.1, l.c, .8, .3); }
       for (const t of towers) if (t.drop > 0) { t.drop += dt; const p = t.state[t.from], k = Math.min(1, t.drop / .9); p.position.y = -k * k * (t.from === 2 ? t.top * .62 : t.top * .5); p.rotation.set(k * k * .1, 0, k * k * .13); if (k >= 1) { p.visible = false; for (let i = 0; i < 3; i++) if (i !== t.stage) t.state[i].visible = false; t.drop = 0; } }
       for (const q of small) {
-        if (!q.down) { for (const b of bodies) if (Math.hypot(b.x - q.x, b.z - q.z) < (q.kind === 'car' ? 6.5 : 4.6)) { q.down = 1e-3; q.vx = (q.x - b.x) * 2.2 + b.vx * .5; q.vz = (q.z - b.z) * 2.2 + b.vz * .5; onSmall(q); } continue; }
-        if (q.kind === 'car') for (const b of bodies) { 
+        if (!q.down) { for (const b of bodies) if (b.y < 3 && Math.hypot(b.x - q.x, b.z - q.z) < (q.kind === 'car' ? 6.5 : 4.6)) { q.down = 1e-3; q.vx = (q.x - b.x) * 2.2 + b.vx * .5; q.vz = (q.z - b.z) * 2.2 + b.vz * .5; onSmall(q); } continue; }
+        if (q.kind === 'car') for (const b of bodies) { if (b.y > 3) continue; 
           const p = q.o.position, dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz) || 1; if (d < 6.5) { p.x = b.x + dx / d * 6.5; p.z = b.z + dz / d * 6.5; }
         }
         if (q.down > 1.2) continue; q.down += dt; const k = Math.min(1, q.down / .8);
@@ -148,7 +149,8 @@ export function buildCity(scene, bout) {
         const p = q.o.position, l = Math.hypot(p.x - cam.x, p.z - cam.z), lamp = q.kind === 'lamp' && !q.down, near = clampTo((l - 24) / 10), want = lamp && blocked(p.x, p.z, 3.2, 10) ? 0 : near;
         q.fade += (want - q.fade) * k; for (const m of q.mats) fadeTo(m, q.fade); q.o.visible = q.fade > .02;
       }
-      for (const t of towers) { const top = t.stage === 2 ? t.top + 3 : t.stage === 1 ? t.top * .55 : 0, want = blocked(t.x, t.z, t.h, top) ? .2 : 1; t.fade = (t.fade ?? 1) + (want - (t.fade ?? 1)) * k; for (const p of t.state) if (p.visible) p.mats.forEach((m, i) => { if (i % 2 === 0) fadeTo(m, t.fade); }); }
+      for (const t of towers) { const top = t.stage === 2 ? t.top + 3 : t.stage === 1 ? t.top * .55 : 0, want = blocked(t.x, t.z, t.h, top) ? .2 : 1; t.fade = (t.fade ?? 1) + (want - (t.fade ?? 1)) * k; for (const p of t.state) if (p.visible) p.mats.forEach((m, i) => { if (i % 2 === 0) fadeTo(m, m.uniforms.uWin.value ? t.fade : clampTo((t.fade - .25) / .75)); }); 
+      }
     },
   };
 }

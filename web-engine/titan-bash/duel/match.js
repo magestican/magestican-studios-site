@@ -4,7 +4,7 @@ import { DT, MACHINES, RUNGS } from './data.js';
 import { createBout, step, IDLE } from './rules.js';
 import { createPilot, dialsOf, think } from './pilot.js';
 
-export const LOOK = 2.4, TO_WIN = 2;
+export const LOOK = 3.2, TO_WIN = 2;
 
 export function createDuel({ rung = 1, seed = 1, mine = 'lancer', place } = {}) {
   const m = { rung, seed, mine, place, wins: [0, 0], bout: 0, phase: 'title', wait: 0, last: null, state: null, pilot: null };
@@ -32,7 +32,7 @@ export function stepDuel(m, input = IDLE) {
   const s = m.state; if (m.phase === 'title' || m.phase === 'done') { s.events = []; if (m.phase === 'done') step(s, [], DT); return m; }
   step(s, [input, think(m.pilot, s, 1)], DT);
   if (m.phase === 'bout' && s.over) { m.phase = 'fallen'; m.wait = LOOK; m.last = s.over; if (s.over.winner >= 0) m.wins[s.over.winner]++; }
-  else if (m.phase === 'fallen' && (m.wait -= DT) <= 0) {
+  else if (m.phase === 'fallen' && s.units.every(u => !u.down || u.crashed) && (m.wait -= DT) <= 0) { 
     if (Math.max(...m.wins) >= TO_WIN) m.phase = 'done'; else { m.bout++; fresh(m); m.phase = 'bout'; }
   }
   return m;

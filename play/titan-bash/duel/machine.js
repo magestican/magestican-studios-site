@@ -71,15 +71,16 @@ export class Builder {
 
 
 
-export const LANCER = { model: 'interceptor', gun: 'interceptor', glow: 0x35f7e6, no: '07', alt: { main: 0xe4deff, second: 0x5b46e8, glow: 0xff5c86 } };
-export const BULWARK = { model: 'gunner', gun: 'gunner', glow: 0xff6b2c, no: '31', alt: { main: 0x2f74ff, second: 0x23264c, glow: 0x4fe3ff } };
-export const WISP = { model: 'duelist', gun: 'interceptor', glow: 0x6dff5e, no: '12', alt: { main: 0x6b3fd0, second: 0xf0e6ff, glow: 0xffb52e } };
+export const LANCER = { model: 'interceptor', gun: 'interceptor', glow: 0x35f7e6, coat: [[.95, .96, 1], [.95, .96, 1], [.16, .34, .8]], no: '07', alt: { main: 0xe4deff, second: 0x5b46e8, glow: 0xff5c86 } };
+export const BULWARK = { model: 'gunner', gun: 'gunner', glow: 0xff6b2c, coat: [[1, .76, .16], [1, .76, .16], [.2, .2, .26]], no: '31', alt: { main: 0x2f74ff, second: 0x23264c, glow: 0x4fe3ff } };
+export const WISP = { model: 'duelist', gun: 'interceptor', glow: 0x6dff5e, coat: [[.86, .12, .14], [.86, .12, .14], [.2, .2, .26]], no: '12', alt: { main: 0x6b3fd0, second: 0xf0e6ff, glow: 0xffb52e } };
 
-const MODELS = {}, PARTS = /^(hips|waist|chest|pack|head|weapon|(thigh|shin|foot|upper|shoulder|fore|hand)-?1)$/;
+const MODELS = {}, MOVES = {}, PARTS = /^(hips|waist|chest|pack|head|weapon|(thigh|shin|foot|upper|shoulder|fore|hand)-?1)$/;
 export async function loadMachines() {
   await Promise.all(['interceptor', 'gunner', 'duelist'].map(async n => {
     const { scene } = await new GLTFLoader().loadAsync(new URL(`./machines/${n}.glb`, import.meta.url).href), M = MODELS[n] = {};
     scene.traverse(o => { if (PARTS.test(o.name)) M[o.name] = o; });
+    MOVES[n] = await (await fetch(new URL(`./machines/${n}.moves.json`, import.meta.url))).json(); 
   }));
 }
 const meshesOf = bone => bone.isMesh ? [bone] : bone.children.filter(o => o.isMesh && !PARTS.test(o.name));
@@ -104,11 +105,11 @@ export function buildMech(k, make) {
   const at = (parent, n, dy = 0) => g(parent, M[n].position.x, M[n].position.y + dy, M[n].position.z), put = (grp, bone, how) => make(grp, partGeometry(bone, paint, how));
   const up = M.chest.position.y, foot = partGeometry(M.foot1, paint); foot.computeBoundingBox();
   const leg = { drop: -M.thigh1.position.y, thigh: -M.shin1.position.y, shin: -M.foot1.position.y, foot: -foot.boundingBox.min.y };
-  const root = g(null, 0, 0, 0), hips = g(root, 0, leg.drop + leg.thigh + leg.shin + leg.foot, 0), torso = at(hips, 'waist'), J = { root, hips, torso, leg, blade: [8.2, 1.3] };
+  const root = g(null, 0, 0, 0), hips = g(root, 0, leg.drop + leg.thigh + leg.shin + leg.foot, 0), torso = at(hips, 'waist'), J = { root, hips, torso, leg, blade: [8.2, 1.3], moves: MOVES[k.model] };
   put(hips, M.hips); put(torso, M.waist); put(at(torso, 'chest'), M.chest);
   J.head = at(torso, 'head', up); put(J.head, M.head); J.pack = at(torso, 'pack', up); put(J.pack, M.pack);
   for (const [S, s] of [['L', '1'], ['R', '-1']]) {
-    const sh = J['sh' + S] = at(torso, 'upper' + s, up), el = J['el' + S] = at(sh, 'fore' + s), hand = at(el, 'hand' + s), plate = at(sh, 'shoulder' + s); plate.quaternion.copy(M['shoulder' + s].quaternion);
+    const sh = J['sh' + S] = at(torso, 'upper' + s, up), el = J['el' + S] = at(sh, 'fore' + s), hand = J['hd' + S] = at(el, 'hand' + s), plate = J['pl' + S] = at(sh, 'shoulder' + s); plate.quaternion.copy(M['shoulder' + s].quaternion);
     put(sh, M['upper' + s]); put(plate, M['shoulder' + s]); put(el, M['fore' + s]); put(hand, M['hand-1'], { mirror: S === 'L' }); 
     const w = g(hand, S === 'L' ? -.3 : .3, -.86, 0); w.rotation.x = Math.PI / 2; 
     if (S === 'R') { put(w, MODELS[k.gun].weapon); J.muzzle = g(w, 0, .67, 5.35); } else { put(w, MODELS.duelist.weapon, { skip: 'glow' }); J.bladeA = g(w, 0, 0, 1.1); J.bladeB = g(w, 0, 0, 1.1 + J.blade[0]); } 

@@ -27,6 +27,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 #attack{--c:var(--go);width:100px;height:100px;font-size:30px}
 #attack::after{content:"";position:absolute;inset:11px;border-radius:50%;border:2px solid var(--go);opacity:.75}
 #boost{width:82px;height:82px}
+#burst{--c:var(--me);position:absolute;right:52px;bottom:112px;width:82px;height:82px;box-shadow:0 0 26px 2px var(--me)}
+body:not([data-burst]) #burst{display:none}
 #boost[data-vent]{--c:#ff4f6a}
 #go{position:fixed;left:16px;right:16px;bottom:28px;height:80px;margin:auto;max-width:360px;border-radius:20px;background:var(--go);color:var(--ink);font-weight:700;font-size:50px;box-shadow:0 0 0 5px rgba(18,15,51,.55),0 10px 34px rgba(18,15,51,.5)}
 
@@ -47,8 +49,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 #pause i{width:5px;height:17px;border-radius:2px;background:#fff}
 #say{position:fixed;left:16px;right:16px;top:15vh;margin:0;text-align:center;font:700 46px/.9 Teko,sans-serif;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 20px rgba(18,15,51,.9);opacity:0;transition:opacity .15s;pointer-events:none}
 #say.on{opacity:1}#say.good{color:var(--go)}#say.bad{color:#ff9aa8}
-#hint{position:fixed;left:16px;right:16px;bottom:144px;width:fit-content;margin:0 auto;padding:9px 16px 6px;border-radius:12px;background:var(--glass);font-size:24px;line-height:1;opacity:0;transition:opacity .2s;pointer-events:none}
-#hint.on{opacity:1}#hint.left{margin-left:0}
+#hint{position:fixed;left:16px;bottom:40px;width:fit-content;max-width:min(156px,calc(100vw - 244px));margin:0;padding:9px 16px 6px;border-radius:12px;background:var(--glass);font-size:24px;line-height:1;opacity:0;transition:opacity .2s;pointer-events:none}
+#hint.on{opacity:1}
 #pick{position:fixed;left:16px;right:16px;bottom:126px;height:50px;margin:auto;width:200px;border-radius:25px;background:var(--glass);border:2px solid var(--me);font-size:28px;grid-auto-flow:column;gap:14px;align-content:center;justify-content:center}
 #pick b{width:10px;height:10px;border:solid var(--me);border-width:3px 3px 0 0;transform:rotate(45deg)}
 body:not([data-phase=title]) #pick{display:none}
@@ -57,6 +59,6 @@ body:not([data-phase=title]) #pick{display:none}
 body:not([data-phase=title]) #name{display:none}
 body:is([data-phase=bout],[data-phase=fallen]) #go{display:none}
 @media(hover:hover) and (pointer:fine){#plates .plate kbd{display:block;position:absolute;bottom:14px;font:600 17px/1 Teko,sans-serif;opacity:.7}}
-@media(min-aspect-ratio:1/1){#say{top:11vh}#hint{bottom:34px}}
+@media(min-aspect-ratio:1/1){#say{top:11vh}#hint{max-width:300px}}
 @media(max-height:460px){#go{height:60px;bottom:14px;font-size:40px}#pick{bottom:86px;height:44px}#name{font-size:70px}#plates{bottom:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

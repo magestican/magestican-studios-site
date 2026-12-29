@@ -86,7 +86,14 @@ export function material(map, kind, own) {
     vertexShader: `
 attribute vec4 acol; uniform vec3 uSun; uniform vec2 uFog; varying vec4 vC; varying vec3 vN,vP; varying vec2 vU; varying float vF;
 void main(){
-  vec4 w=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vC=acol;
+  mat4 M=modelMatrix; vC=acol;
+  #ifdef USE_INSTANCING
+  M=M*instanceMatrix;
+  #endif
+  #ifdef USE_INSTANCING_COLOR
+  vC.rgb*=instanceColor;
+  #endif
+  vec4 w=M*vec4(position,1.); vN=normalize(mat3(M)*normal);
   #ifdef SHADOW
   w.xyz-=uSun*max(w.y-.08,0.)/uSun.y; w.y=.08;
   #endif
@@ -162,7 +169,7 @@ c*=1.-dot(d,d)*.35;float m=max(c.r,max(c.g,c.b)),o=max(m-1.,0.);c=mix(c/max(m,1.
   const soft = (x, y) => { blur.uniforms.t.value = x.texture; blur.uniforms.r.value.set(1.3 / x.width, 0); run(blur, y); blur.uniforms.t.value = y.texture; blur.uniforms.r.value.set(0, 1.3 / x.height); run(blur, x); };
   const half = { type: THREE.HalfFloatType }; 
   return {
-    size(w, h) { [rt, a, b, c, d].forEach(t => t && t.dispose()); rt = new THREE.WebGLRenderTarget(w, h, { ...half, stencilBuffer: true, samples: 4 }); [a, b] = [0, 0].map(() => new THREE.WebGLRenderTarget(w >> 2, h >> 2, half)); [c, d] = [0, 0].map(() => new THREE.WebGLRenderTarget(w >> 4, h >> 4, half)); },
+    size(w, h) { [rt, a, b, c, d].forEach(t => t && t.dispose()); rt = new THREE.WebGLRenderTarget(w, h, { ...half, stencilBuffer: true, samples: 4 }); renderer.properties.get(rt).__ignoreDepthValues = true;  [a, b] = [0, 0].map(() => new THREE.WebGLRenderTarget(w >> 2, h >> 2, half)); [c, d] = [0, 0].map(() => new THREE.WebGLRenderTarget(w >> 4, h >> 4, half)); },
     draw(world, camera, time, rush = 0, col) {
       renderer.setRenderTarget(rt); renderer.clear(); renderer.render(world, camera);
       bright.uniforms.t.value = rt.texture; run(bright, a); soft(a, b); copy.uniforms.t.value = a.texture; run(copy, c); soft(c, d);
