@@ -3,6 +3,7 @@
 
 
 import { createAudioUnlock } from '../../vendor/arbelo/audio/iosUnlock.js';
+import { createSoundReturn } from '../../vendor/arbelo/audio/soundReturn.js';
 import { readMuted, writeMuted } from '../../vendor/arbelo/ui/muteButton.js';
 
 export function createSfx({ key, recipes }) {
@@ -50,6 +51,8 @@ export function createSfx({ key, recipes }) {
     else wake();
   });
   addEventListener('pageshow', wake);
+  
+  createSoundReturn({ contexts: () => (ctx ? [ctx] : []), elements: () => (keepAlive ? [keepAlive] : []) }).install();
   ['pointerdown', 'touchend', 'keydown'].forEach((ev) => addEventListener(ev, () => { if (ctx && (ctx.state !== 'running' || (keepAlive && keepAlive.paused))) wake(); }, true));
   const unlock = createAudioUnlock({ ensureContext: ensure, currentContext: () => ctx, isMuted: () => muted });
   if (unlock && unlock.install) unlock.install();

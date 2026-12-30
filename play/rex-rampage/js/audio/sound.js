@@ -3,6 +3,7 @@
 
 
 import { BUDGET, MIX, MUSIC, musicFile, SFX, sfxFiles, voiceFile } from './audioManifest.js';
+import { createSoundReturn } from './soundReturn.js';
 
 const MUTE_KEY = 'rr-muted';
 
@@ -68,9 +69,11 @@ export function createSound(opts = {}) {
       for (const key of opts.voices ?? []) load( (voiceFile(key, sfxExt)));
       if (wantedCue) startMusic(wantedCue);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume(); 
   }
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, unlock, { capture: true, passive: true });
+  
+  createSoundReturn({ contexts: () => (ctx ? [ctx] : []) }).install();
 
   async function startMusic(cue) {
     const c =  (ctx);

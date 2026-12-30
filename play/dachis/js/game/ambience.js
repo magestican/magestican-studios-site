@@ -4,6 +4,7 @@
 
 
 
+import { createSoundReturn } from '../vendor/arbelo/audio/soundReturn.js';
 import { ambienceFor, AMBIENCE_LAYERS } from './musicCues.js';
 
 const MASTER = 0.2;
@@ -71,13 +72,14 @@ export const ambience = {
     mix = ambienceFor(mode, sec);
     const want = !muted() && !document.hidden && AMBIENCE_LAYERS.some((l) => mix[l] > 0);
     if (!ctx) { if (!want) return; if (!make()) return; setInterval(tick, 250); }
-    if (want && ctx.state === 'suspended') ctx.resume().catch(() => { key = ''; });
+    if (want && ctx.state !== 'running') ctx.resume().catch(() => { key = ''; });
     const t = ctx.currentTime;
     master.gain.setTargetAtTime(want ? MASTER : 0, t, 0.5);
     for (const l of AMBIENCE_LAYERS) layers[l].gain.setTargetAtTime(mix[l], t, 0.6);
   },
   
-  retry() { key = ''; if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {}); },
+  retry() { key = ''; if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); },
 };
 addEventListener('pointerdown', () => ambience.retry(), true);
 addEventListener('keydown', () => ambience.retry(), true);
+createSoundReturn({ contexts: () => (ctx && !muted() ? [ctx] : []) }).install();

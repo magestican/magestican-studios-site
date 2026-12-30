@@ -10,6 +10,7 @@
 
 
 
+import { createSoundReturn } from '../vendor/arbelo/audio/soundReturn.js';
 import * as lofi from '../vendor/arbelo/audio/lofi.js';
 import { Chiptune } from '../vendor/arbelo/audio/chiptune.js';
 import { cueFor, isLoop, preloadFor, fileFor } from './musicCues.js';
@@ -121,6 +122,11 @@ addEventListener('visibilitychange', () => {
   if (document.hidden) { for (const a of Object.values(els)) { clearInterval(fades.get(a)); fades.delete(a); a.pause(); } }
   else if (on && current) { const a = els[current]; if (a && isLoop(current)) { a.play().then(() => fadeTo(a, VOL)).catch(() => retryOnGesture()); } else if (isLoop(current)) start(current, true); }
 });
+
+createSoundReturn({ elements: () => {
+  const a = on && current && isLoop(current) ? els[current] : null;
+  return a ? [{ get paused() { return a.paused; }, ended: false, play: () => a.play().then(() => fadeTo(a, VOL)) }] : [];
+} }).install();
 
 export const music = {
   

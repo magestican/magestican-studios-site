@@ -88,6 +88,6 @@ export function ambienceFor(mode, sec) {
 export function fileFor(cue, canPlay = () => '') {
   if (!CUES.includes(cue)) return '';
   if (canPlay('audio/webm; codecs="opus"')) return 'assets/music/' + cue + '.webm';
-  if (canPlay('audio/ogg; codecs="opus"') || canPlay('audio/ogg; codecs="vorbis"')) return 'assets/music/' + cue + '.ogg';
+  if (canPlay('audio/ogg; codecs="opus"')) return 'assets/music/' + cue + '.ogg';
   return '';
 }
