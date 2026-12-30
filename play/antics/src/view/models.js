@@ -9,7 +9,7 @@ const PARTS = {
   'worker-near': ['body', 'head', 'thigh', 'shin', 'feeler'], 'worker-far': ['body', 'head', 'thigh', 'shin', 'feeler'],
   'soldier-near': ['head'], 'soldier-far': ['head'], 'queen-near': ['body'], 'queen-far': ['body'],
   'leaf-near': ['leaf'], 'leaf-far': ['leaf'], tank: ['wood', 'brass', 'clip', 'screw', 'base'], table: ['top'],
-  'plant-bush': ['stem', 'blade'], 'plant-low': ['stem', 'blade'], 'crumb-near': ['crumb'], 'crumb-far': ['crumb'], 'stone-near': ['stone'],
+  'plant-bush': ['stem', 'blade'], 'plant-low': ['stem', 'blade'], 'crumb-near': ['crumb'], 'crumb-far': ['crumb'], 'stone-near': ['stone'], twig: ['twig'],
 };
 const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 const ARRAY = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };

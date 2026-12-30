@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { bowAt, bowSlope, heightAt, leafWidth, STALK, unitOf } from './leafBites.js';
 import { goesAlone, manyShadows, send, thinsAlone } from './cost.js';
+import { shinesInPool } from './torch.js';
 import { legs, OUT, poseLeg } from './legs.js';
 import { antPart, crumb, FEELER, KNEE, leafPiece, NECK } from './models.js';
 import { picture, texture } from './pictures.js';
@@ -52,7 +53,7 @@ const QUEENS = 6;
 export class AntPool {
   constructor(scene, max) {
     this.max = max;
-    const paint = () => thinsAlone(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05 })), skin = paint();
+    const paint = () => shinesInPool(thinsAlone(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05 }))), skin = paint();
     const bare = this.bare = paint(); 
     const make = (geo, n, coloured = true) => {
       const m = new THREE.InstancedMesh(geo('near'), coloured ? skin : bare, n);
@@ -69,7 +70,7 @@ export class AntPool {
     this.skull = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.foot = new THREE.Vector3(); this.face = new THREE.Vector3(); this.hip = new THREE.Vector3(); this.q = new THREE.Quaternion(); this.turn = new THREE.Quaternion(); this.tint = new THREE.Color(); this.pales = [];
   }
   
-  glow(red) { for (const m of [this.body.material, this.bare]) { m.emissive.set('#ff4a26'); m.emissiveIntensity = 0.75 * red; } }
+  glow(red) { for (const m of [this.body.material, this.bare]) { m.emissive.set('#ffb45a'); m.emissiveIntensity = 1.5 * red;  } }
   
   detail(far) { for (const m of this.parts) m.geometry = far ? m.far : m.near; }
   begin() {
@@ -133,9 +134,9 @@ export class AntPool {
     const T = legs(), c = Math.cos(blade.yaw), s = Math.sin(blade.yaw), e = root.elements, sin = Math.sin(knee), cos = Math.cos(knee);
     const [fx, fy, fz] = T.foot, y = fy - KNEE.y, z = (fz - KNEE.z) * far;
     const foot = this.foot.set(fx, KNEE.y + y * cos - z * sin, KNEE.z * far + y * sin + z * cos).applyMatrix4(this.a);
-    const dx = foot.x - blade.x, dz = foot.z - blade.z, out = dx * c - dz * s, up = foot.y - blade.y;
+    const dx = foot.x - blade.x, dz = foot.z - blade.z, C = Math.cos(blade.lean ?? 0), S = Math.sin(blade.lean ?? 0), px = dx * c - dz * s, py = foot.y - blade.y, out = px * C - py * S, up = px * S + py * C; 
     if (up < STALK) return; 
-    const sx = bowSlope[0] * out, sy = bowSlope[1] * up, n = this.face.set(-sx * c + s, -sy, sx * s + c).normalize();
+    const sx = bowSlope[0] * out, sy = bowSlope[1] * up, nx = -sx * C - sy * S, n = this.face.set(nx * c + s, sx * S - sy * C, -nx * s + c).normalize();
     const side = (k % 2 ? -1 : 1) * Math.sign(e[8] * n.x + e[9] * n.y + e[10] * n.z), short = KEEP - (dx * s + dz * c - bowAt(out, up)) * side;
     if (!(short > 0) || short > 0.3) return;
     const hip = this.hip.setFromMatrixPosition(this.a), leg = foot.sub(hip), axis = leg.cross(n), arm = axis.length();
@@ -246,11 +247,17 @@ export function ringMesh(scene) {
   m.renderOrder = 8; m.visible = false; scene.add(m);
   return m;
 }
+
+function speck() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), f = (c.width = c.height = 32, g.createRadialGradient(16, 16, 0, 16, 16, 16));
+  f.addColorStop(0, '#fff'); f.addColorStop(0.35, '#fffb'); f.addColorStop(1, '#fff0'); g.fillStyle = f; g.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(c);
+}
 export function motes(scene, n) {
   const g = new THREE.BufferGeometry(), a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) a.set([(hash(i, 1) - 0.5) * 60, 1 + hash(i, 2) * 10, (hash(i, 3) - 0.5) * 9], i * 3);
   g.setAttribute('position', new THREE.BufferAttribute(a, 3));
-  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff3cf', size: 0.09, transparent: true, opacity: 0.55, depthWrite: false }));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff3cf', size: 0.12, map: speck(), transparent: true, opacity: 0.55, depthWrite: false }));
   scene.add(m);
   return m;
 }
@@ -288,6 +295,9 @@ export const UI = {
   homes: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"><path d="M50 42 L72 20 L95 42 V74 H50Z" fill="#f2a52c"/><path d="M5 58 L34 26 L63 58 V92 H5Z" fill="#cfeef2"/><path d="M5 68 H63 V92 H5Z" fill="#8a5a34"/><path d="M25 92 V80 Q34 68 43 80 V92Z" fill="#1d1108"/></g>'),
   tank: svg(100, 100, '<g stroke="#4b2c14" stroke-width="5" stroke-linejoin="round"><path d="M10 50 Q50 10 90 50 Q50 90 10 50Z" fill="#fff7e6"/><circle cx="50" cy="50" r="16" fill="#58923a"/><circle cx="50" cy="50" r="6" fill="#1d1108" stroke="none"/><circle cx="56" cy="44" r="4" fill="#fff" stroke="none"/></g>'),
   ant: svg(100, 60, ANT),
+  
+  dot: svg(100, 100, '<g stroke="#4b2c14" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"><path d="M84 7 Q95 5 93 16 L67 48 L52 33Z" fill="#c9762f"/><path d="M52 33 L67 48 L58 58 L42 42Z" fill="#e9bd55"/><path d="M42 42 C24 42 14 56 10 90 C44 86 58 76 58 58Z" fill="#f6e6c4"/></g><path d="M44 53 Q30 60 21 78 M50 59 Q42 72 27 81" fill="none" stroke="#c9a873" stroke-width="3" stroke-linecap="round"/>'),
+  dab: svg(100, 100, '<path d="M46 9 C60 5 72 14 80 20 C93 28 95 42 91 54 C94 70 82 82 69 86 C56 95 42 91 32 88 C16 84 7 72 9 57 C4 42 13 29 22 23 C28 13 37 10 46 9Z" fill="#b3a68e" stroke="#5c5245" stroke-width="4"/><path d="M45 14 C58 11 68 19 75 25 C85 33 86 44 81 52 C80 64 70 70 60 71 C48 77 35 75 28 69 C16 64 13 53 16 45 C15 33 24 27 30 22 C35 16 40 15 45 14Z" fill="#f8eedb"/>'),
   
   find_queen: svg(100, 100, `${put(ant('<ellipse cx="20" cy="30" rx="24" ry="19"/>', EYE, 'M86 21 Q93 12 98 21'), 8, 42, 0.9)}<path transform="translate(-2 9)" d="M60 40 L56 14 L68 26 L77 8 L85 26 L97 16 L92 42Z" fill="#f2b93f" stroke="#4b2c14" stroke-width="4" stroke-linejoin="round"/>`),
   find_leaf: svg(100, 100, `${put(ANT, 3, 40, 0.92)}<path d="M76 54 C38 46 26 22 30 4 C64 0 92 18 76 54Z" fill="#58923a" stroke="#24501d" stroke-width="5" stroke-linejoin="round"/><path d="M74 50 Q58 26 38 12" fill="none" stroke="#cfe6a8" stroke-width="4" stroke-linecap="round"/>`),

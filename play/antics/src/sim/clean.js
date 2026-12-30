@@ -7,7 +7,7 @@ import { begin, free } from './social.js';
 import { gathered } from './warm.js';
 import { breathe } from './year.js';
 
-export const FOG = { first: 510, every: 1800, visit: 90, alone: 100, stroke: 4, tap: 7.5, enough: 0.5 };
+export const FOG = { first: 1020, every: 3600, visit: 300, alone: 100, stroke: 4, tap: 7.5, enough: 0.5 };
 
 
 export const WITHERS = 300; 

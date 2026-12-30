@@ -12,7 +12,7 @@ import { roomFill } from './colony.js';
 import { steer } from './steer.js';
 import { breathe } from './year.js';
 
-export const TROUBLE = { first: 600, every: 1500, alone: 100, crew: 4, spots: 7, earth: 14, shove: 3 };
+export const TROUBLE = { first: 1200, every: 3000, alone: 100, crew: 4, spots: 7, earth: 14, shove: 3 };
 
 
 export const KINDS = ['lost', 'mould', 'cave'];

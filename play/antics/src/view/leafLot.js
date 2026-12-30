@@ -56,7 +56,10 @@ export class LeafLot {
   add(v) {
     if (v.whole.value > 0.97) return; 
     v.mesh.updateMatrix();
-    for (const m of this.of(v.kind)) if (m.count < this.most) { m.gone.array[m.count] = v.whole.value; if (m.cuts) m.cuts.array[m.count] = v.cuts ?? 0; m.instanceColor.array.set(v.color ?? FRESH, m.count * 3); m.setMatrixAt(m.count++, v.mesh.matrix); }
+    
+    for (const [i, m] of this.of(v.kind).entries()) if (m.count < this.most && !(i && v.onTwig)) {
+      m.gone.array[m.count] = v.whole.value; if (m.cuts) m.cuts.array[m.count] = v.cuts ?? 0; m.instanceColor.array.set(v.color ?? FRESH, m.count * 3); m.setMatrixAt(m.count++, v.mesh.matrix);
+    }
   }
   end() { for (const set of this.kinds.values()) for (const m of set) { m.visible = m.count > 0; send(m); } }
 }

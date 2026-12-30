@@ -85,6 +85,7 @@
     .leaf { flex: 1 1 0; min-width: 0; max-width: 92px; height: 84px; display: grid; place-items: center; }
     .leaf img { width: min(58px, 100%); aspect-ratio: 1; transform: rotate(-24deg); filter: drop-shadow(0 5px 3px #0006); transition: transform 0.15s; pointer-events: none; }
     .leaf:hover img { transform: rotate(-14deg) translateY(-5px); }
+    .leaf.branch img { width: 76px; max-width: none; margin: -9px; transform: none; animation: beckon 2.6s infinite; } 
     .leaf.lifted img { opacity: 0.2; }
     .leaf.no img { animation: no 0.4s; }
     .one .leaf img { animation: wobble 1.4s infinite; width: 78px; }
@@ -101,7 +102,7 @@
     
     #say::before, #say::after { content: ""; position: absolute; left: -36px; bottom: 6px; width: 28px; height: 28px; background: var(--panel) 2% 45% / 420px; clip-path: polygon(0 78%, 100% 0, 100% 100%); }
     #say::after { left: -25px; bottom: 11px; width: 27px; height: 18px; background: var(--panel) 50% 50% / 420px; }
-    #say.asks { display: flex; align-items: center; gap: 6px; } #say i { flex: none; width: 48px; height: 48px; background: var(--icon) center / contain no-repeat; }
+    #say.asks { display: flex; align-items: center; gap: 6px; } #say i { flex: none; width: 48px; height: 48px; background: var(--icon) center / contain no-repeat; position: relative; } #say i b { left: 24%; top: 32%; width: 24%; height: 24%; }
     #say.new { animation: speak 0.3s; }
     body:is([data-mode="title"], [data-mode="watch"], [data-mode="pause"], [data-mode="album"]) :is(#twig, #say) { transform: translateY(130%); opacity: 0; visibility: hidden; }
     @media (max-width: 899px), (max-height: 699px) { #bar { padding-left: 104px; justify-content: flex-end; } }
@@ -132,7 +133,7 @@
 
     #ghost, .fly, #hint { position: fixed; left: 0; top: 0; width: 104px; height: 104px; pointer-events: none; filter: drop-shadow(0 12px 6px #0005); }
     .fly.old { filter: sepia(1) saturate(1.5) hue-rotate(-14deg) brightness(0.72) drop-shadow(0 12px 6px #0005); } 
-    #ghost.queen, .fly.queen, #hint.queen { width: 150px; height: 150px; }
+    #ghost.queen, .fly.queen, #hint.queen, #ghost.branch, .fly.branch { width: 150px; height: 150px; }
     #hint { opacity: 0; }
     :is(.dragging, .flying) #hint { visibility: hidden; }
     #twig.tickled canvas { animation: tickle 0.7s; transform-origin: 40% 100%; }
@@ -160,8 +161,14 @@
     #prize { position: fixed; left: -52px; top: -52px; width: 104px; height: 104px; opacity: 0; pointer-events: none; z-index: 2; } #prize::before { inset: 15%; }
     #blind { --icon: var(--ui-blind); } #blind[aria-pressed="true"] { filter: drop-shadow(0 0 5px #bcd0ff) drop-shadow(0 0 10px #6f93ff); } #blind.asked { animation: asked 2.6s infinite; } #blind.no { animation: nudge 0.8s; }
     .heart { position: fixed; left: -17px; top: -17px; width: 34px; height: 34px; background: var(--ui-care) center / contain no-repeat; pointer-events: none; z-index: 1; filter: drop-shadow(0 0 3px #fff3d0) drop-shadow(0 1px 2px #0006); }
-    #lamp { --icon: var(--ui-lamp); } #lamp[aria-pressed="true"] { filter: drop-shadow(0 0 6px #ff7a5c) drop-shadow(0 0 13px #ff3b22); }
+    #lamp { --icon: var(--ui-lamp); } #lamp[aria-pressed="true"] { filter: drop-shadow(0 0 6px #ff7a5c) drop-shadow(0 0 13px #ff3b22); } #lamp.asked { animation: asked 2.6s infinite; filter: drop-shadow(0 0 5px #fff6c0) drop-shadow(0 0 9px #ffcf3a); } #lamp.no { animation: nudge 0.8s; }
     #homes { --icon: var(--ui-homes); } #homes.asked { animation: asked 2.6s infinite; } #homes.no { animation: nudge 0.8s; }
+    
+    #dot { --icon: var(--ui-dot); } #mine { --icon: var(--ui-ant); }
+    :is(#dot, #mine) i, #say i b, .paint { position: absolute; background: var(--ui-dab) center / contain no-repeat, var(--dot); background-blend-mode: multiply; -webkit-mask: var(--ui-dab) center / contain no-repeat; mask: var(--ui-dab) center / contain no-repeat; }
+    .paint { position: fixed; left: -13px; top: -13px; width: 26px; height: 26px; z-index: 2; pointer-events: none; }
+    @media (max-width: 899px) and (orientation: portrait), (max-height: 699px) and (orientation: portrait) { #tools #mine { position: absolute; bottom: 0; left: calc(8px - var(--by)); width: 56px; height: 56px; } } 
+    #dot i { left: 22%; top: 55%; width: 25%; height: 25%; } #mine i { left: 24%; top: 32%; width: 24%; height: 24%; }
     
     body::after { content: ""; position: fixed; inset: 0; z-index: 50; background: #fff3d6; opacity: 0; pointer-events: none; transition: opacity 0.6s; } body.leaving::after { opacity: 1; pointer-events: auto; }
     #album { --icon: var(--ui-album); } #album.new { animation: nudge 0.8s; }
@@ -170,7 +177,7 @@
     body:not([data-mode="pause"]) #pause { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
     body:not([data-mode="album"]) #book { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
     body:not([data-mode="title"]) #title { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
-    body:not([data-mode="home"]) #tools { opacity: 0; visibility: hidden; }
+    body:not([data-mode="home"], [data-mode="ride"]) #tools { opacity: 0; visibility: hidden; } body:not([data-mode="home"]) #tools > :is(#mist, #brush, #warm, #module) { display: none; }
     body:not([data-mode="home"], [data-mode="ride"], [data-mode="join"]) #bar { transform: translateY(130%); opacity: 0; visibility: hidden; }
     body:not([data-mode="home"]) :is(#homes, #blind, #lamp, #watch, #menu, #album), body:not([data-mode="ride"]) :is(#next, #job) { display: none; }
     body:not([data-mode="title"]) #ear { display: none; }
@@ -206,7 +213,7 @@
       #place { flex: none; } #home { width: 92px; height: 92px; padding: 0; align-self: end; background-image: var(--tag); } #home::before { width: 64px; height: 64px; }
       #dish { position: relative; width: 84px; height: 250px; padding: 24px 0; flex-direction: column; background: none; }
       #dish::before { content: ""; position: absolute; left: -83px; top: 83px; width: 250px; height: 84px; background: var(--dish) center / 100% 100% no-repeat; transform: rotate(90deg); }
-      .leaf, .one .leaf { position: relative; width: 84px; max-width: none; height: auto; min-height: 0; } .leaf img, .one .leaf img { width: 62px; } #bar #tools { flex-direction: column-reverse; gap: 8px; }
+      .leaf, .one .leaf { position: relative; width: 84px; max-width: none; height: auto; min-height: 0; } .leaf img, .one .leaf img { width: 62px; } .leaf.branch img { width: 62px; margin: 0; } #bar #tools { flex-direction: column-reverse; gap: 8px; }
       #say { left: max(8px, env(safe-area-inset-left)); bottom: 188px; max-width: 200px; font-size: 16px; transform-origin: 40px 100%; }
       #say::before { left: 26px; bottom: -36px; transform: rotate(-90deg); } #say::after { left: 26px; bottom: -20px; transform: rotate(-90deg); }
       
@@ -239,6 +246,8 @@
       <button id="brush" class="tag" type="button" aria-label="Brush the waste away" hidden></button>
       <button id="warm" class="tag" type="button" aria-label="Warm the babies" hidden></button>
       <button id="module" class="tag" type="button" aria-label="Join on another tank" hidden></button>
+      <button id="dot" class="tag" type="button" aria-label="Give this ant a dot of paint" hidden><i></i></button>
+      <button id="mine" class="tag" type="button" aria-label="Visit your ant" hidden><i></i></button>
     </div>
     <div id="place">
       <div id="dish" role="group" aria-label="Leaves"></div>
@@ -267,7 +276,7 @@
     <div id="sheet"><button id="shut" class="tag sticker got" type="button" aria-label="Back"></button></div>
   </div>
   <div id="prize" class="tag" aria-hidden="true"></div>
-  <script type="module" src="src/game.js?v=3d78be52-20261230T141052Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=3d78be52-20261230T141052Z"></script>
+  <script type="module" src="src/game.js?v=54a9932f-20261230T143627Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=54a9932f-20261230T143627Z"></script>
 </body>
 </html>

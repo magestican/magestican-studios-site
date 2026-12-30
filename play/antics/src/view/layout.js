@@ -62,6 +62,9 @@ function onSlope(p, f, up, rise, big = 0) {
 
 
 const JAWS = 0.6; 
+
+export const leanAt = (leaf, y) => (leaf.lean ?? 0) * smooth(y / 0.8);
+const over = ([x, y], q) => [x * Math.cos(q) + y * Math.sin(q), y * Math.cos(q) - x * Math.sin(q)];
 function onRim(a, leaf, tops) {
   const rim = tops?.[a.side > 0 ? 1 : 0], top = rim ? rim.top : leafHeight(leaf), y = clamp(a.k, 0, 1) * (top - JAWS * smooth((top - 1.2) / 1.5)), s = a.side;
   const wide = rim ? (h) => rimAt(rim, h) : (h) => widthAt(leaf.kind, h); 
@@ -95,9 +98,9 @@ function onRim(a, leaf, tops) {
   const edge = scrap ? 0 : smooth(y / 0.6) * (1 - free), off = bowAt(out, foot) + face * (0.53 - 0.47 * edge - 0.48 * free) + (face > 0 ? 0.06 * free : 0); 
   const uz = face * (free + (1 - free) * Math.sin(0.6 * edge)), flat = Math.sqrt(1 - uz * uz); 
   
-  const on = scrap ? 0 : edge + free, sx = bowSlope[0] * out * on, sy = bowSlope[1] * foot * on, turned = ([X, Y, Z]) => [X * c + Z * z, Y, -X * z + Z * c];
+  const on = scrap ? 0 : edge + free, sx = bowSlope[0] * out * on, sy = bowSlope[1] * foot * on, q = leanAt(leaf, foot), turned = ([a, b, Z]) => { const [X, Y] = over([a, b], q); return [X * c + Z * z, Y, -X * z + Z * c]; }, [px, py] = over([out, foot], q);
   const f = norm([t[0] * way, t[1] * way, (t[0] * sx + t[1] * sy) * way]), side = [n[0], n[1], n[0] * sx + n[1] * sy], up = norm(add(side, f, -dot(side, f))), off3 = norm([-sx, -sy, 1]);
-  return { p: [leaf.x + out * c + off * z, foot, leaf.y - out * z + off * c], f: turned(f), u: turned(norm(up.map((v, i) => v * flat + off3[i] * uz))), edge };
+  return { p: [leaf.x + px * c + off * z, py, leaf.y - px * z + off * c], f: turned(f), u: turned(norm(up.map((v, i) => v * flat + off3[i] * uz))), edge };
 }
 
 

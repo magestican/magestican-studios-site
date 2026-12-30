@@ -13,11 +13,11 @@ import { leafy } from './sim/species.js';
 export const ASK = 40; 
 export const WANT = 120; 
 export const LOST = 15; 
-export const REST = 60; 
+export const REST = 170; 
 export const FIRST = 20; 
 export const GRACE = 3; 
 
-export const FLIES = { from: 3, first: 150, rest: 90, stay: 35, gone: 1.1 };
+export const FLIES = { from: 3, first: 270, rest: 290, stay: 35, gone: 1.1 };
 
 const digs = (a) => a.load === 'earth' || a.state === 'bite';
 const outside = (c) => c.ants.filter((a) => a.carry && a.zone === 'arena');

@@ -17,7 +17,8 @@ import { JAWS } from './models.js';
 import { AntPool, BIT, Bits, HEAPED, leafColour, leafInside, motes, pieceMesh, PIECE_TOP, ringMesh, room } from './standins.js';
 import { orangePieces } from './orangePiece.js';
 import { cover } from './pictures.js';
-import { NightRoom } from './nightRoom.js';
+import { moonOnStage, NightRoom } from './nightRoom.js';
+import { Torch } from './torch.js';
 import { holds, lift, SISTER, stand, Wings } from './year.js';
 import { Earth } from './trouble.js';
 import { send } from './cost.js';
@@ -83,7 +84,7 @@ export class Tank {
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05; sun.shadow.radius = 5;
     s.add(sun, sun.target);
     this.lamp = new THREE.PointLight('#ffb45c', 60, 0, 1.6); s.add(this.lamp);
-    this.cloth = 0; this.redOn = false; this.red = 0; 
+    this.cloth = 0; this.torch = new Torch(s); this.redOn = false; this.red = 0; 
 
     this.nest = new HomeStandin(s); this.places = new Places(s);
     this.pool = new AntPool(s, MOST);
@@ -401,14 +402,14 @@ export class Tank {
   
   stands(r) { return { p: r.p.toArray(), f: this.v.set(1, 0, 0).applyQuaternion(r.q).toArray(), u: this.w.set(0, 1, 0).applyQuaternion(r.q).toArray() }; }
   
-  bladeOf(a) { const v = a.leaf && this.leaves.get(a.leaf); return v && v.drop >= 1 ? { x: v.mesh.position.x, y: v.mesh.position.y, z: v.mesh.position.z, yaw: v.yaw } : null; }
+  bladeOf(a) { const v = a.leaf && this.leaves.get(a.leaf); return v && v.drop >= 1 ? { x: v.mesh.position.x, y: v.mesh.position.y, z: v.mesh.position.z, yaw: v.yaw, lean: v.leans } : null; }
 
   drawLeaves(c, dt) {
     const seen = new Set(), climbed = new Set(); for (const a of c.ants) if (a.leaf) climbed.add(a.leaf);
     for (const l of c.leaves) {
       seen.add(l.id);
       let v = this.leaves.get(l.id);
-      if (!v) this.leaves.set(l.id, v = { mesh: new THREE.Object3D(), whole: { value: 0 }, cuts: 0, high: heightAt(l.kind, 1), kind: l.kind, yaw: leafYaw(l), drop: this.t < 0.2 ? 1 : 0 });
+      if (!v) this.leaves.set(l.id, v = { mesh: new THREE.Object3D(), whole: { value: 0 }, cuts: 0, high: heightAt(l.kind, 1), kind: l.kind, yaw: leafYaw(l), leans: l.lean ?? 0, onTwig: 'lean' in l, drop: this.t < 0.2 ? 1 : 0 });
       if (!v.gone && (climbed.has(l.id) || l.left < LEAVES[l.kind].pieces)) Object.assign(v, spotsOf(l.kind), { gone: new Set(), tops: null }); 
       const total = LEAVES[l.kind].pieces;
       if (v.gone && v.gone.size < total - l.left) {
@@ -421,7 +422,7 @@ export class Tank {
       v.drop = Math.min(1, v.drop + dt / 0.9);
       const f = 1 - v.drop; 
       v.mesh.position.set(l.x, groundAt(c.home, l.x, l.y) + f * f * 9, l.y);
-      v.mesh.rotation.set(Math.cos(f * 7) * f * 0.4, v.yaw + f * 2, Math.sin(f * 9) * f * 0.5);
+      v.mesh.rotation.set(Math.cos(f * 7) * f * 0.4, v.yaw + f * 2, Math.sin(f * 9) * f * 0.5 - v.leans);
       const k = withered(l); 
       if (k !== v.dry) { v.dry = k; const w = wearOf(k); v.color = w.color; v.lean = w.lean; v.mesh.scale.set(w.wide, w.high, 1); }
       if (v.lean) { v.mesh.rotation.z += v.lean; v.mesh.rotation.x += v.lean * 0.3; } 
@@ -435,16 +436,15 @@ export class Tank {
 
   daylight(hour = this.hour ?? 12) {
     this.hour = hour;
-    const n = dark(hour), red = this.red, day = Math.max(0, Math.sin(((hour - 5.5) / 13.5) * Math.PI)), a = Math.max(-1, Math.min(1, ((hour - 12.5) / 7) * 0.9));
-    const mix = (light, night, lamp) => { const v = n ? light + (night - light) * n : light; return red ? v + (lamp - v) * red : v; };
-    this.sunAt.set(mix(a * 26, MOON, MOON), 30, 42); 
-    this.sun.color.set('#ff9d57').lerp(this.c.set('#fff3da'), Math.min(1, day * 1.6)).lerp(this.c.set('#a9c2ff'), n).lerp(this.c.set('#ff7350'), red);
-    this.sun.intensity = mix(2.5 + 0.7 * day, 1.5, 1.5);
-    this.sky.color.set('#eef4ff').lerp(this.c.set('#a3b8f0'), n).lerp(this.c.set('#ff7350'), red); this.sky.intensity = mix(1.6 + 0.4 * day, 1.6, 1.3);
-    this.lamp.intensity = mix(25, 80, 8);
-    const room = 0.85 + 0.2 * day; this.scene.backgroundIntensity = room; this.nightRoom.set(n, red, room, this.cloth, this.wet);
+    const n = dark(hour), day = Math.max(0, Math.sin(((hour - 5.5) / 13.5) * Math.PI)), a = Math.max(-1, Math.min(1, ((hour - 12.5) / 7) * 0.9));
+    const mix = (light, night) => (n ? light + (night - light) * n : light);
+    this.sunAt.set(mix(a * 26, MOON), 30, 42); 
+    this.sun.color.set('#ff9d57').lerp(this.c.set('#fff3da'), Math.min(1, day * 1.6)).lerp(this.c.set('#a9c2ff'), n);
+    this.sun.intensity = mix(2.5 + 0.7 * day, 1.5);
+    this.sky.color.set('#eef4ff').lerp(this.c.set('#a3b8f0'), n); this.sky.intensity = mix(1.6 + 0.4 * day, 1.6);
+    this.lamp.intensity = mix(25, 80);
+    const room = 0.85 + 0.2 * day; this.scene.backgroundIntensity = room; this.nightRoom.set(n, room, this.cloth, this.wet);
     if (this.wet) { this.sun.intensity *= 1 - 0.3 * this.wet; this.sun.color.lerp(this.c.set('#dbe8ff'), 0.6 * this.wet); this.sky.color.lerp(this.c.set('#cfe0fb'), 0.6 * this.wet); this.sky.intensity *= 1 + 0.12 * this.wet; } 
-    this.pool.glow(red); 
   }
   
   rain(c, dt) {
@@ -456,8 +456,10 @@ export class Tank {
   
   glow(dt) {
     const want = this.redOn ? 1 : 0;
-    if (this.red === want) return;
-    this.red = this.still ? want : Math.max(0, Math.min(1, this.red + Math.sign(want - this.red) * dt * 2)); this.daylight();
+    const close = Math.max(0, Math.min(1, (this.cm() - 22) / 18)), was = this.red; 
+    if (was !== want) this.red = this.still ? want : Math.max(0, Math.min(1, was + Math.sign(want - was) * dt * 2));
+    if (was || this.red) this.pool.glow(this.red * (1 - 0.92 * close));
+    this.torch.draw(this.red, this.w_ ?? 1, this.h_ ?? 1, this.dots ?? 1, dt, this.still, moonOnStage(this.scene.background), close);
   }
 
   

@@ -5,7 +5,7 @@ import { flyAt } from '../play.js';
 import { merge, paint, rod } from './standins.js';
 
 const MOST = 4, LONG = 1.6; 
-export const SEEN = 50; 
+export const SEEN = 28, OWN = 0.5; 
 const GAP = 8; 
 
 export function apart(xs, gap, lo = -Infinity, hi = Infinity) {
@@ -40,7 +40,7 @@ export class Flies {
     for (const id of this.at.keys()) if (!all.some((f) => f.id === id)) { this.off.delete(id); this.at.delete(id); }
     for (const f of all) {
       const p = flyAt(P, f, still), s = tank.onScreen(p.x, p.y, p.z), r = tank.onScreen(p.x + right.x, p.y, p.z + right.z), px = Math.hypot(r.x - s.x, r.y - s.y) || 1;
-      const size = Math.max(0.8, SEEN / LONG / px), more = size - 0.8;
+      const size = Math.max(OWN, SEEN / LONG / px), more = size - OWN;
       this.at.set(f.id, { ...p, y: p.y + more * (0.45 + (f.id % 2) * 0.5), px, size, left: s.x }); 
     }
     const here = all.filter((f) => !f.gone).map((f) => ({ id: f.id, ...this.at.get(f.id) })), k = still ? 1 : 1 - Math.exp(-dt * 5);

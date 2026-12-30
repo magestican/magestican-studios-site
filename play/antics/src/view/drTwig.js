@@ -62,6 +62,7 @@ function words(say, line) {
   if (!line.seek) { say.textContent = kept(line.text); return; }
   const sign = document.createElement('i'), text = document.createElement('span');
   sign.style.setProperty('--icon', `var(--ui-find_${line.seek})`); text.textContent = kept(line.text);
+  if (line.seek === 'mine') { sign.append(document.createElement('b')); } 
   say.replaceChildren(sign, text);
 }
 

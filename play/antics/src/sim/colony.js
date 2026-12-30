@@ -22,6 +22,7 @@ import { noTrouble, stopped, TROUBLE, troubles } from './trouble.js';
 import { clean, cleanAway, FOG } from './clean.js';
 import { bringHome, drinkAway, DRY, flow, MOST_DROPS, SIPS } from './water.js';
 import { emptied, found, putQueen } from './founding.js';
+import { bareNews } from './branch.js';
 export { putQueen, queenAt, rand };
 export { leafHeight, ON_LEAF, scentAt } from './ground.js';
 export { SPACE } from './steer.js';
@@ -42,6 +43,7 @@ export function createColony(seed = 1, species = LEAFCUTTER) {
     modules: [[0, 0]], rooms: species.start.rooms.map((k) => `0.0${k}`), dig: null, ways: [], dugWays: 0, wayIn: 15, heaps: {},
     brood: [], layIn: species.lay.first, refused: [], loves: FIRST_LOVE, lovedFor: 0, 
     leaves: [], scraps: [], sown: [], nextId: 1, bushIn: BUSH.first,
+    branch: null, 
     ants: [], events: [], delivered: 0, founding: null, 
   };
   settleIn(c);
@@ -291,7 +293,7 @@ export function step(c, dt = STEP) {
 export function catchUp(c, seconds, { more = false } = {}) { 
   const away = clamp(Number(seconds) || 0, 0, MAX_AWAY), before = { ants: c.ants.length, rooms: c.rooms.length };
   while (c.founding?.put && away > 60) founds(c, 1); 
-  if (c.founding) return { ants: 0, rooms: 0, room: null };
+  if (c.founding) return { ants: 0, rooms: 0, room: null, bare: false };
   const dt = 10;
   let owed = 0;
   for (let t = 0; t < away; t += dt) {
@@ -312,7 +314,7 @@ export function catchUp(c, seconds, { more = false } = {}) {
   if (!more) { settle(c); tasteAway(c, away); }
   c.events.length = 0;
   const rooms = c.rooms.length - before.rooms;
-  return { ants: c.ants.length - before.ants, rooms, room: rooms > 0 ? c.rooms.at(-1) : null }; 
+  return { ants: c.ants.length - before.ants, rooms, room: rooms > 0 ? c.rooms.at(-1) : null, bare: !more && bareNews(c, away) }; 
 }
 
 

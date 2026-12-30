@@ -48,6 +48,9 @@ const found = (c) => { const ids = new Set(); for (const a of c.ants) if (a.know
 const known = (c) => { const ids = found(c); return ids.size ? c.leaves.filter((o) => ids.has(o.id) && wanted(c, o)) : []; };
 const crew = (c, l) => c.ants.reduce((n, a) => n + (a.knows === l.id), 0);
 
+
+const unmet = (c) => { if (c.leaves.length < 2) return null; const ids = found(c); return c.leaves.findLast((o) => !ids.has(o.id) && wanted(c, o)) ?? null; };
+
 export function crewSize(c, l) {
   const ids = found(c), cutters = c.ants.reduce((n, a) => n + (a.caste === 'media'), 0), known = c.leaves.filter((o) => (o === l || ids.has(o.id)) && wanted(c, o)).length;
   return Math.min(grown(c) ? 12 + Math.round(3 * nightOf(c)) : 10, l.left + 2, Math.max(3, Math.ceil((cutters * (grown(c) ? 0.8 : 0.6) * (loved(c, l.kind) ? 4 / 3 : 1)) / known)));
@@ -90,8 +93,8 @@ export function errand(c, a) {
     a.keen = !!l && loved(c, l.kind);
     if (l) return go(a.been === l.id ? 'fetch' : 'trail', a.been === l.id ? wayOut(c, a, l) : c.home.mouths.find((m) => m.id === a.by) ?? leafDoor(c, l.x)); 
     const doors = openMouths(c), at = (m) => c.ants.reduce((n, o) => n + (o.why === 'scout' && (o.zone === 'nest' ? o.goal : o.by) === m.id), 0);
-    const quiet = !known(c).length, far = pathBetween(c.home, a.room, nearestMouth(c, a.x).id, c.rooms)?.len > 32;
-    if (away(c, 'scout') < (doors.length + (quiet ? 1 : 0)) * (1 + Math.round(nightOf(c))) && rand(c) < (quiet ? 1 : 0.4 + 0.4 * a.who.bold + (a.who.likes === 'scout' ? 0.3 : 0)) * (far ? 0.2 : 1)) { 
+    const more = unmet(c) ? 1 : 0, quiet = !known(c).length, far = pathBetween(c.home, a.room, nearestMouth(c, a.x).id, c.rooms)?.len > 32;
+    if (away(c, 'scout') < (doors.length + (quiet ? 1 : 0) + more) * (1 + Math.round(nightOf(c))) && rand(c) < (quiet ? 1 : 0.4 + 0.4 * a.who.bold + (a.who.likes === 'scout' ? 0.3 : 0)) * (far ? 0.2 : 1)) { 
       return go('scout', doors.map((m) => ({ m, n: at(m) * 40 + Math.abs(m.x - a.x) })).reduce((p, q) => (q.n < p.n ? q : p)).m);
     }
     return false;
@@ -216,6 +219,8 @@ function homeward(c, a, dt, speed) {
 
 function roundOf(c, a) {
   const m = c.home.mouths.find((o) => o.id === a.by) ?? nearestMouth(c, a.x);
+  const call = a.why === 'scout' && unmet(c);
+  if (call) return { side: Math.sign(call.x - m.x) || 1, pts: [[(m.x + call.x) / 2, call.y / 2], [call.x, call.y]], i: 0 }; 
   const side = m.walked?.until > c.t ? -m.walked.side : a.who.side; 
   if (a.why === 'scout') m.walked = { side, until: c.t + 45 };
   const next = openMouths(c).filter((o) => (o.x - m.x) * side > 1).map((o) => (o.x + m.x) / 2 + side * 4), glass = side < 0 ? c.home.x0 + 3 : c.home.x1 - 3;

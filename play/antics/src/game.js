@@ -13,18 +13,24 @@ import { CALL_MS, pageSound } from './sound.js';
 import { aside, closeShot, freeTop, isStrip, joinedView, joinShot, leafView, moduleAt, moduleView, moundOf, moveView, pickNearest, project, restShot, sightView, steady, tankBox, tidyView, turnView, viewOf, wholeView } from './view/layout.js';
 import { BIT, paintLeaf, UI } from './view/standins.js';
 import { Tank } from './view/tank.js';
+import { firstLight } from './view/torch.js';
 import { loadModels } from './view/models.js';
 import { loadPictures, signUrls, urlOf } from './view/pictures.js';
 import { astray, drums, homeward, leftAlone, lost, offered, oneCare, REACH, roomAt, rubs, signs as signsFor, tapMeans, turnedAway } from './kid.js';
 import { cloth, createBlind, hourWith, pull, tick } from './blind.js';
-import { again, BETWEEN, cheer, createTeacher, HANDS_OFF, introOf, LINES, look, more, morningOf, nearOf, taughtList, tell, tellAgain } from './teacher.js';
+import { again, BETWEEN, cheer, createTeacher, HANDS_OFF, introOf, LINES, look, more, morningOf, nearOf, nightOpens, taughtList, tell, tellAgain } from './teacher.js';
 import { means as fingerOn, pointing, spotOf, Twig } from './view/drTwig.js';
 import { atWork, help } from './sim/help.js';
 import { buzzing, createPlay, foundList, IDS, leads, queenSpot, shoo, spoken, tapped, think, want, rights } from './play.js';
+import { begin, createWalk, invites, sheSays, keepUp, rightOnes, shine } from './night.js';
 import { Flies } from './view/flies.js';
 import { Moths } from './view/moths.js';
 import { Water } from './view/water.js';
 import { WarmLamp } from './view/warmLamp.js';
+import { branchPicture, NightBranch } from './view/nightBranch.js';
+import { branchKind, canBranch, giveBranch, keepBranch } from './sim/branch.js';
+import { Dots, FLIES } from './view/dots.js';
+import { canPaint, DOTS, dotOf, mineOf, nextMine, paintDot } from './sim/mine.js';
 import { Trouble } from './view/trouble.js';
 import { helpTrouble, taken, troubled, troubleSpot, tuftAt } from './sim/trouble.js';
 import { giveWarmth } from './sim/warm.js';
@@ -50,14 +56,14 @@ const g = {
   mode: opened.given === 0 ? 'title' : 'home', 
   given: opened.given, dish: dishNow(colony, opened.given), blind: createBlind(), blinded: false, care: {}, ride: 0,
   view: { ...FRONT }, far: true, rest: null, tank: [0, 0], near: null, off: false, flew: -1e9, 
-  spin: 0, slide: 0, drag: null, fingers: new Map(), shot: 0, quiet: 0, turned: 0, from: 0, line: null, touched: 0, opened: 0, show: null, showEnds: 0, lead: null, calm: 0, flying: new Set(),
+  spin: 0, slide: 0, drag: null, fingers: new Map(), shot: 0, quiet: 0, turned: 0, from: 0, line: null, touched: 0, opened: 0, show: null, showEnds: 0, lead: null, calm: 0, flying: 0,
   warmed: -1e9, helped: false, helpedOn: 0, beat: 0, wanted: 0, missed: 9, rubHeard: 0, tidied: 0, tidying: null, asked: false, 
-  homes: q.any ? 1 : homes(store), moved: false, leaving: false, shimmer: 0, 
+  homes: q.any ? 1 : homes(store), moved: false, leaving: false, shimmer: 0, visited: false, 
 };
 await Promise.all([loadModels(), loadPictures()]);
 const tank = new Tank(canvas, { still: still.matches });
-const play = createPlay({ found: opened.found }), flies = new Flies(tank.scene); 
-const fog = new Fog(tank.scene), trouble = new Trouble(tank.scene), warmLamp = new WarmLamp(tank.scene), drops = new Water(tank.scene), moths = new Moths(tank.scene);
+const walk = createWalk(), play = createPlay({ found: opened.found }), flies = new Flies(tank.scene); 
+const fog = new Fog(tank.scene), trouble = new Trouble(tank.scene), warmLamp = new WarmLamp(tank.scene), drops = new Water(tank.scene), moths = new Moths(tank.scene), dots = new Dots(tank.scene), nightBranch = new NightBranch(tank.scene);
 const sound = pageSound({ read: () => readMuted('antics.muted'), write: (m) => writeMuted('antics.muted', m), first: opened.given === 0 && !opened.taught.includes('intro') ? 'introHello' : 'leaf', founded: opened.founded });
 const teacher = createTeacher({ taught: opened.taught, morning: morningOf(colony, opened.news, opened.founded), intro: opened.given === 0 ? introOf(colony) : null }), twig = new Twig($('twig'), $('say'), boxOf);
 
@@ -88,13 +94,13 @@ const air = () => sound.air({ ants: colony.ants.length, span: span(), deep: (tan
 for (const [name, url] of Object.entries({ ...UI, ...signUrls() })) document.documentElement.style.setProperty(`--ui-${name}`, url);
 const leafArt = Object.fromEntries(Object.keys(LEAVES).map((k) => [k, paintLeaf(k, 192).toDataURL()]));
 leafArt.queen = urlOf('queen'); 
-const highOf = (kind) => (kind === 'queen' ? 2.4 : LEAVES[kind].size), tiltOf = (kind) => (kind === 'queen' ? 0 : -24);
-const LEAF_NAME = { queen: 'The queen', bramble: 'Bramble leaf', rose: 'Rose leaf', oak: 'Oak leaf', petal: 'Petal', mint: 'Mint leaf', orange: 'Slice of orange' };
+const highOf = (kind) => (kind === 'queen' ? 2.4 : kind === 'branch' ? 3.4 : LEAVES[kind].size), tiltOf = (kind) => (kind === 'queen' || kind === 'branch' ? 0 : -24);
+const LEAF_NAME = { queen: 'The queen', branch: 'A branch for the night', bramble: 'Bramble leaf', rose: 'Rose leaf', oak: 'Oak leaf', petal: 'Petal', mint: 'Mint leaf', orange: 'Slice of orange' };
 
 function drawDish() {
   $('dish').replaceChildren(...g.dish.map((kind, i) => {
     const b = document.createElement('button');
-    b.className = kind === 'queen' ? 'leaf queen' : 'leaf'; b.type = 'button'; b.dataset.slot = i; b.dataset.kind = kind; b.setAttribute('aria-label', LEAF_NAME[kind]);
+    b.className = kind === 'queen' || kind === 'branch' ? `leaf ${kind}` : 'leaf'; b.type = 'button'; b.dataset.slot = i; b.dataset.kind = kind; b.setAttribute('aria-label', LEAF_NAME[kind]);
     const img = new Image(); img.src = leafArt[kind]; img.alt = ''; img.draggable = false;
     b.append(img);
     return b;
@@ -139,15 +145,31 @@ function give(slot, at) {
 function take(slot) {
   const kind = g.dish[slot];
   if (kind === 'queen') { g.dish = []; drawDish(); return kind; }
-  g.given++; g.dish = refill(g.dish, slot, g.given, 3, colony.loves); drawDish();
+  if (kind !== 'branch') g.given++; g.dish = refill(g.dish, slot, g.given, 3, colony.loves); drawDish();
   return kind;
 }
 function put(kind, at) {
+  if (kind === 'branch') { layBranch(at); return; }
   if (kind === 'queen') { if (putQueen(colony, at.x, at.y)) { const p = colony.founding.put; tank.ring(p.x, 1, p.y, 3); remember(); } return; }
   const leaf = giveLeaf(colony, kind, at.x, at.y);
   tank.ring(leaf.x, LEAVES[kind].size, leaf.y, LEAVES[kind].size);
   follow(leaf); 
   document.body.classList.add('fed'); remember();
+}
+
+function layBranch(at) {
+  const b = giveBranch(colony, at.x);
+  if (!b) return; 
+  tank.ring(b.x, 2, b.y, 6.2); follow(b); sound.play('leafdown'); g.line = cheer(teacher, clock(), 'feast', scene(), () => ({ at: { x: b.x, y: 2.4, z: b.y, size: 8.2 } })); remember();
+}
+const mayBranch = () => g.given > 0 && colony.delivered > 2 && nightOpens(teacher, clock()) && canBranch(colony);
+
+function branchInDish() {
+  keepBranch(colony);
+  const has = g.dish.indexOf('branch'), may = mayBranch();
+  if (may === has >= 0 || g.drag || g.flying || g.dish.length < 3) return;
+  if (may) { leafArt.branch = branchPicture(branchKind(colony)); g.dish = g.dish.with(0, 'branch'); } else g.dish = refill(g.dish, has, g.given, 3, colony.loves);
+  drawDish();
 }
 
 function follow(it) {
@@ -162,7 +184,7 @@ function send(slot, at) {
   const b = boxOf(img), fly = $('ghost').cloneNode(), px = (x, y) => `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%) rotate(${tiltOf(g.dish[slot])}deg)`;
   const from = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   const kind = g.dish[slot];
-  fly.removeAttribute('id'); fly.className = kind === 'queen' ? 'fly queen' : 'fly'; fly.hidden = false; fly.src = leafArt[kind]; document.body.append(fly); g.flying++; document.body.classList.add('flying'); take(slot);
+  fly.removeAttribute('id'); fly.className = kind === 'queen' || kind === 'branch' ? `fly ${kind}` : 'fly'; fly.hidden = false; fly.src = leafArt[kind]; document.body.append(fly); g.flying++; document.body.classList.add('flying'); take(slot);
   const land = () => { fly.remove(); if (!--g.flying) document.body.classList.remove('flying'); put(kind, at); };
   fly.animate([{ transform: px(from.x, from.y) }, { transform: px((from.x + to.x) / 2, Math.min(from.y, to.y) + Math.abs(from.y - to.y) * 0.25) }, { transform: px(to.x, to.y) }], { duration: 480, easing: 'ease-in-out', fill: 'forwards' }).onfinish = land;
 }
@@ -190,7 +212,7 @@ addEventListener('pointermove', (e) => {
   const d = g.drag;
   if (!d || e.pointerId !== d.id) return;
   const p = finger(e);
-  if (!d.far && Math.hypot(p.x - d.x0, p.y - d.y0) > 8) { d.far = true; ghost.src = leafArt[d.kind]; ghost.className = d.kind === 'queen' ? 'queen' : ''; ghost.hidden = false; d.b.classList.add('lifted'); document.body.classList.add('dragging'); }
+  if (!d.far && Math.hypot(p.x - d.x0, p.y - d.y0) > 8) { d.far = true; ghost.src = leafArt[d.kind]; ghost.className = d.kind === 'queen' || d.kind === 'branch' ? d.kind : ''; ghost.hidden = false; d.b.classList.add('lifted'); document.body.classList.add('dragging'); }
   if (!d.far) return;
   const lift = e.pointerType === 'mouse' ? 0 : 46; 
   ghost.style.transform = `translate(${p.x}px, ${p.y - lift}px) translate(-50%, -50%) rotate(${tiltOf(d.kind)}deg)`;
@@ -225,6 +247,7 @@ function water(x, y) {
 
 $('lamp').onclick = () => {
   redLight(!tank.redOn); sound.press('toggle');
+  if (tank.redOn) { tank.torch.put(...firstLight(tank.onScreen(holeAt(holeInView()), 0, 0), innerWidth, innerHeight), true); if (begin(walk, colony)) { play.ask = null; g.sought = null; } }
   const now = performance.now() / 1000;
   if (tank.redOn && now - (teacher.last.red ?? -Infinity) > 60) { g.line = cheer(teacher, now, 'red', scene()); } 
 };
@@ -237,7 +260,51 @@ function warm(id) {
   if (!room) { sound.press('tap'); return; }
   sound.press('start'); tank.ring(room.x, room.y + room.h / 2, 0, 4); g.warmed = performance.now(); g.bears = false; remember();
 }
-function redLight(on) { tank.redOn = on; $('lamp').setAttribute('aria-pressed', on); }
+function redLight(on) { tank.redOn = on; g.dims = 0; $('lamp').setAttribute('aria-pressed', on); }
+
+
+const walking = () => tank.redOn && walk.going && g.mode === 'home', HINT = 14; 
+
+const rounds = () => walking() || (tank.redOn && !!g.dims);
+
+function onLight(x, y) { const { torch } = tank; return tank.redOn && g.mode === 'home' && Math.hypot(torch.x - x, torch.y - y) < torch.r ? { x: torch.x - x, y: torch.y - y } : null; }
+
+function walkAsk() {
+  if (!walk.ask || shining() || ['red', 'foundHer'].includes(g.line?.id)) return null;
+  return { id: walk.ask, now: true, spoken: g.sought === walk.ask, find: () => (clock() - g.soughtAt > HINT && g.sought === walk.ask ? hinted() : null) };
+}
+function hinted() { 
+  const all = rightOnes(walk, colony), same = all.find((o) => o.ant === g.hinted) ?? all.find(sees) ?? null;
+  g.hinted = same?.ant; return same;
+}
+
+const shining = () => onShow() && !!g.glow && g.lead === g.glow;
+function shineAlong() {
+  if (!g.glow) return;
+  if (!tank.redOn || (!shining() && (!walk.ask || (g.sought === walk.ask && (g.lit > g.soughtAt || clock() - g.soughtAt > 2))))) { g.glow = null; return; } 
+  const p = spot(g.glow.follow()), s = p && tank.onScreen(p.x, p.y, p.z);
+  if (s?.z > 0) tank.torch.put(s.x, s.y);
+  for (const f of g.fingers.values()) if (f.light) f.light = { x: 0, y: 0 }; 
+}
+
+function goRound(dt) {
+  keepUp(walk, colony, dt); if (g.sought !== walk.ask) g.sought = null; 
+  if (g.mode === 'ride' && tank.redOn) { const p = tank.find(g.ride), s = p && tank.onScreen(p.x, p.y, p.z); if (s?.z > 0) tank.torch.put(s.x, s.y); } 
+  shineAlong(); if (g.dims && clock() > g.dims) redLight(false);
+  if (!walking() || !walk.ask || g.sought !== walk.ask || !(g.lit > g.soughtAt)) return; 
+  const { torch } = tank, far = (p) => Math.hypot(p.x - torch.x, p.y - torch.y), s = queenSpot(colony);
+  const got = shine(walk, colony, { ants: tank.antsOnScreen(colony).filter((a) => torch.on(a)).sort((a, b) => far(a) - far(b)).map((a) => a.id), queen: !!s && torch.on(tank.onScreen(s.x, s.y + 0.6, s.z)) }, dt);
+  if (!got) return;
+  const at = spot(got.at);
+  g.sought = null; sound.play('found'); if (at) tank.ring(at.x, at.y, at.z, Math.max(at.size, 34 / tank.cm())); if (got.at.ant) tank.hop(got.at.ant);
+  const go = (g.far || onShow()) && !turnedAway(g.view.yaw) ? { follow: () => got.at, near: nearOf(colony, got.at) } : null;
+  g.line = cheer(teacher, clock(), got.last ? 'goodNight' : 'foundHer', scene(), () => got.at, go);
+  if (go) { goSee(go); g.glow = go; }
+  if (got.id !== 'mine') { play.found.add(got.id); prize(got, torch.x, torch.y); }
+  else setTimeout(() => { const o = spot(got.at), s = o && tank.onScreen(o.x, o.y, o.z); if (s) heartsAt({ ...s, y: s.y - 34 }, 3); }, go && !still.matches ? 1200 : 0); 
+  if (got.last) g.dims = clock() + 7; 
+  remember();
+}
 $('brush').onclick = () => {
   tidy(colony); puff('brush'); remember();
 };
@@ -372,7 +439,7 @@ canvas.addEventListener('pointerdown', (e) => {
   g.spin = 0; g.touched = performance.now();
   if (e.isPrimary) g.fingers.clear(); 
   const { x, y } = finger(e), free = !sisterAt(x, y); 
-  g.fingers.set(e.pointerId, { x, y, x0: x, y0: y, move: e.button === 2 || e.shiftKey, t: performance.now(), aid: free && !!troubleAt(x, y), wipe: free && fogAt(x, y, onPane), pull: free && oldAt(x, y), rub: free && rubs({ mode: g.mode, care: g.care, room: trashAt(tank.under(x, y)) }) });
+  g.fingers.set(e.pointerId, { x, y, x0: x, y0: y, move: e.button === 2 || e.shiftKey, t: performance.now(), light: free && onLight(x, y), aid: free && !!troubleAt(x, y), wipe: free && fogAt(x, y, onPane), pull: free && oldAt(x, y), rub: free && rubs({ mode: g.mode, care: g.care, room: trashAt(tank.under(x, y)) }) });
   g.pinched = g.fingers.size > 1;
 });
 canvas.addEventListener('pointermove', (e) => {
@@ -380,6 +447,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (!f || g.mode === 'watch') return;
   const { x, y } = finger(e), dx = x - f.x, dy = y - f.y, home = colony.home, o = [...g.fingers].find(([id]) => id !== e.pointerId)?.[1];
   if (g.mode === 'join') g.slide -= dx * 0.4;
+  else if (f.light && !f.move && !o) { if (f.lit || Math.hypot(x - f.x0, y - f.y0) > 8) { f.lit = true; tank.torch.put(x + f.light.x, y + f.light.y); g.lit = clock(); } }
   else if (f.wipe && !f.move) wipeTo(f, x, y);
   else if (f.pull && !f.move) pullTo(f, x, y);
   else if (o && g.mode === 'ride') stepOff();
@@ -404,6 +472,7 @@ canvas.addEventListener('pointerup', (e) => {
   g.fingers.delete(e.pointerId);
   if (!f) return;
   if (f.aided) { g.spin = 0; return; }
+  if (f.lit) { g.spin = 0; return; }
   if (f.wiped) { g.spin = 0; return; }
   if (f.pulled) { letGo(f); return; }
   if (f.rubbed) { rubbed(); return; }
@@ -435,6 +504,7 @@ function touchTank(x, y) {
   if (fogAt(x, y)) { wipeAt(tank.under(x, y), FOG.tap); return; }
   const old = oldAt(x, y);
   if (old) { letGo({ pulled: takeOld(old, x, y) }); return; }
+  if (tank.redOn && home) { tank.torch.put(x, y); g.lit = clock(); if (walk.going) return; } 
   const at = tank.under(x, y);
   if (play.ask?.spoken && home && !drumming && g.view.zoom < 1.6 && at) { sound.press('tap'); fly(at.x, at.y, NEAR); return; } 
   const her = g.mode === 'ride' && !drumming && colony.ants.find((o) => o.id === g.ride), it = her && tank.find(her.id), p = it && tank.onScreen(it.x, it.y, it.z);
@@ -513,7 +583,7 @@ function boxOfFind(at, x, y) {
   const r = at.room && colony.home.room(at.room), s = r ? { x: r.x, y: r.y + r.h / 2, z: 0 } : spot(at);
   if (!s) return { x, y, rx: 30, ry: 30 };
   const cam = onShow() && steady(restShot(colony.home, lens(), g.show), tankBox(colony.home)), on = (y) => (cam ? project([s.x, y, s.z], cam, lens()) : tank.onScreen(s.x, y, s.z)); 
-  const p = on(s.y), px = Math.abs(on(s.y + 1).y - p.y), own = Math.max(26, (s.size ?? 0) * px);
+  const p = on(s.y), px = Math.abs(on(s.y + 1).y - p.y), own = Math.max(rounds() ? tank.torch.r : 26, (s.size ?? 0) * px); 
   return r ? { x: p.x, y: p.y, rx: r.hw * px, ry: (r.h / 2) * px } : { x: p.x, y: p.y, rx: own, ry: own };
 }
 
@@ -560,6 +630,20 @@ function joinAt(x, y) {
   remember();
 }
 function rideWith(id) { sound.press('ride'); setMode('ride'); g.ride = id; }
+
+$('dot').onclick = () => {
+  const id = g.ride; if (g.mode !== 'ride' || !paintDot(colony, id)) return;
+  const at = tank.find(id), p = at && tank.onScreen(at.x, at.y, at.z), b = boxOf($('dot')); sound.press('tap');
+  if (p && !still.matches) { 
+    const el = document.body.appendChild(document.createElement('i')), go = (x, y, k) => `translate(${x}px, ${y}px) scale(${k})`, x = b.x + b.width * 0.35, y = b.y + b.height * 0.65;
+    el.className = 'paint'; el.style.setProperty('--dot', dotOf(colony, id)); el.setAttribute('aria-hidden', 'true');
+    el.animate([{ transform: go(x, y, 0.7) }, { transform: go((x + p.x) / 2, Math.min(y, p.y) - 30, 1.2), offset: 0.5 }, { transform: go(p.x, p.y, 0.6) }], { duration: FLIES * 1000, easing: 'ease-in' }).onfinish = () => el.remove();
+  }
+  setTimeout(() => { const her = tank.find(id); sound.play('delivered'); tank.hop(id); if (her) { tank.ring(her.x, her.y, her.z, her.size * 0.7); heartsAt(tank.onScreen(her.x, her.y + 0.6, her.z), 3); } }, still.matches ? 0 : FLIES * 1000);
+  g.line = cheer(teacher, clock(), 'mine', scene(), () => ({ ant: id })); remember();
+};
+
+$('mine').onclick = () => { const m = nextMine(colony, g.ride); if (m) { g.visited = true; rideWith(m.id); } };
 
 
 const BESIDE = 3.6; 
@@ -687,10 +771,11 @@ function frame(ms) {
   owed = Math.min(owed + dt * q.speed, 1.5);
   while (owed >= STEP) { tank.before(colony); step(colony); owed -= STEP; }
   for (const e of takeEvents(colony)) react(e);
-  think(play, colony, dt, { mode: g.mode, down: g.fingers.size > 0 || !!g.drag, sees: overAnt, shows: sees });
+  think(play, colony, dt, { mode: g.mode, down: g.fingers.size > 0 || !!g.drag || walking(), sees: (a) => !walking() && overAnt(a), shows: sees }); 
   if (sees({ flies: true })) sound.play('buzz'); 
   tank.rain(colony, dt); tank.sync(colony, owed / STEP, dt); flies.draw(play, tank, dt, still.matches);
-  drops.draw(colony, dt, still.matches, tank); warmLamp.draw(colony, dt, still.matches, t, tank.cm()); fog.draw(colony, dt, still.matches, dark(hourNow()), Math.cos(g.view.yaw) > 0); trouble.draw(colony, dt, still.matches, t, tank.camera.quaternion); moths.draw(colony.home, dark(realHour()) - tank.red, dt, still.matches, tank);
+  nightBranch.draw(colony, dt, still.matches, g.frames < 3); drops.draw(colony, dt, still.matches, tank); warmLamp.draw(colony, dt, still.matches, t, tank.cm()); fog.draw(colony, dt, still.matches, dark(hourNow()), Math.cos(g.view.yaw) > 0); trouble.draw(colony, dt, still.matches, t, tank.camera.quaternion); moths.draw(colony.home, dark(realHour()) - tank.red, dt, still.matches, tank); dots.draw(colony, tank, dt, still.matches, dark(hourNow()));
+  goRound(dt);
   if (g.mode === 'watch') g.shot += dt;
   if (g.spin && !g.fingers.size) { g.view = { ...g.view, yaw: g.view.yaw + g.spin * dt }; g.spin *= Math.exp(-dt * 3); if (Math.abs(g.spin) < 0.02) g.spin = 0; }
   tank.aim(shot(t), dt, g.mode === 'ride' ? 3.2 : g.mode === 'watch' ? 0.7 : g.fingers.size ? 14 : onShow() ? 2 : 4.2); 
@@ -702,8 +787,8 @@ function frame(ms) {
   g.frames = (g.frames ?? 0) + 1;
 }
 
-function hearts(leaf, many) {
-  const p = leaf && tank.onScreen(leaf.x, LEAVES[leaf.kind].size, leaf.y);
+const hearts = (leaf, many) => heartsAt(leaf && tank.onScreen(leaf.x, LEAVES[leaf.kind].size, leaf.y), many);
+function heartsAt(p, many) {
   if (!p || p.z < 0 || p.x < 0 || p.x > innerWidth || p.y < 0 || p.y > innerHeight) return;
   for (let i = document.querySelectorAll('.heart').length, n = 0; i < 3 && n < (still.matches ? 1 : many); i++, n++) {
     const el = document.body.appendChild(document.createElement('i')), at = (x, y, k) => `translate(${p.x + x}px, ${p.y + y}px) scale(${k})`, side = [0, -26, 24][n];
@@ -774,13 +859,15 @@ function sees(found) {
   const at = spot(found), p = at && tank.onScreen(at.x, at.y, at.z);
   return !!p && p.z > 0 && p.x > inset.left + 4 && p.x < innerWidth - inset.right - 4 && p.y > 60 && p.y < innerHeight - inset.bottom;
 }
+
+const knows = () => g.helped || teacher.taught.has('help');
 function scene() {
   const quiet = (performance.now() - g.touched) / 1000, led = onShow(), idle = isIdle(), near = !g.far && !led; 
   const home = g.mode === 'home', away = home && astray({ given: g.given, mode: g.mode, far: g.far, yaw: g.view.yaw });
-  return { colony, led, mode: g.mode, ride: g.ride, given: g.given, care: g.care, speech: sound.speech(), touch: g.touched, near, turned: g.turned > 0.5, lost: lost(away && !led, quiet), quiet, whole: home && !away, afar: home && (g.far || led || idle),
+  return { colony, led, mode: g.mode, ride: g.ride, given: g.given, care: rounds() ? {} : g.care, branch: g.dish.includes('branch') && !walking(), walk: invites(walk, colony) && !tank.redOn && nightOpens(teacher, clock()), speech: sound.speech(), touch: g.touched, near, turned: g.turned > 0.5, lost: lost(away && !led, quiet), quiet, whole: home && !away, afar: home && (g.far || led || idle),
     troubled: troubled(colony), trouble: () => ({ find: troubleFind, go: troubleView() }),
-    own: ((near || (turnedAway(g.view.yaw) && !led)) && !idle) || performance.now() < g.calm || atHole(), hole: atHole(), down: g.fingers.size > 0 || !!g.drag, sees,
-    ask: play.ask && { ...play.ask, find: () => leads(play, colony) }, red: tank.redOn, blind: !!shown.blind && !g.blind.down && !g.blind.k, blinded: g.blinded, flies: buzzing(play).length, helped: g.helped, homes: g.homes, moved: g.moved, helpable: atWork(colony.ants.find((o) => o.id === g.ride) ?? {}) };
+    own: ((near || (turnedAway(g.view.yaw) && !led)) && !idle) || performance.now() < g.calm || atHole() || walking(), hole: atHole(), down: g.fingers.size > 0 || !!g.drag, sees,
+    ask: walking() ? walkAsk() : play.ask && { ...play.ask, find: () => leads(play, colony) }, red: tank.redOn, blind: !!shown.blind && !g.blind.down && !g.blind.k, blinded: g.blinded, flies: buzzing(play).length, helped: g.helped, homes: g.homes, moved: g.moved, mine: mineOf(colony).length, visited: g.visited, paints: canPaint(colony, g.ride) && knows(), helpable: atWork(colony.ants.find((o) => o.id === g.ride) ?? {}) };
 }
 
 const atHole = () => onShow() && !!g.lead?.until && !g.lead.until();
@@ -812,8 +899,9 @@ function lead(line, t, fresh) {
     if (atHole()) g.showEnds = 0; 
     g.showEnds ||= t + (g.lead?.follow ? LINGER : BETWEEN + 1); 
     if (t > g.showEnds && !g.fingers.size && performance.now() - g.touched > HANDS_OFF * 1000) { rests(); g.show = null; }
+    else if (t > g.showEnds && shining()) { rests(); g.show = null; } 
   }
-  const p = onShow() && g.lead?.follow && !g.fingers.size && spot(g.lead.follow());
+  const p = onShow() && g.lead?.follow && (!g.fingers.size || shining()) && spot(g.lead.follow()); 
   if (p) { g.view = g.show = showing(p, g.lead); if (g.lead.clear) g.show.clear = { x: p.x, wide: 9 };  g.near = tankOf(p); } 
 }
 const LINGER = 3; 
@@ -823,11 +911,12 @@ function goSee(go) {
   if (!p) return;
   g.lead = go; g.show = showing(p, go); if (go.clear) g.show.clear = { x: p.x, wide: go.wide ?? 9 }; g.showEnds = 0; went(g.show, tankOf(p));
 }
-const controlOf = (name) => (name === 'dish' ? $('dish').querySelector('.leaf') : $(name));
+const controlOf = (name) => (name === 'branch' ? $('dish').querySelector('.branch') ?? $('dish') : name === 'dish' ? $('dish').querySelector('.leaf:not(.branch)') : $(name));
 function talk(t, dt) {
   alongWithBaby();
   const line = g.line = look(teacher, t, scene()), found = line?.find(), at = spot(found);
-  if (line?.seek) spoken(play);
+  sheSays(walk, line?.id ?? null);
+  if (line?.seek) { if (walking()) { if (g.sought !== walk.ask && line.seek === walk.ask) { g.sought = walk.ask; g.soughtAt = clock(); } } else spoken(play); }
   if (opened.news && !teacher.morning.length) { news(opened.news); opened.news = null; } 
   let to = null;
   if (at) to = tank.onScreen(at.x, at.y, at.z);
@@ -838,7 +927,7 @@ function talk(t, dt) {
   
   
   if (line && to?.z > 0 && shown.mute !== line.said) {
-    const p = pointing(boxOf($('twig')), to), there = ['home', ...(g.mode === 'home' ? ['mist', 'brush', 'warm', 'module'] : [])];
+    const p = pointing(boxOf($('twig')), to), there = ['home', 'dot', 'mine', ...(g.mode === 'home' ? ['mist', 'brush', 'warm', 'module'] : [])];
     if (there.some((id) => id !== found.control && !$(id).hidden && fingerOn(p, boxOf($(id))))) shown.mute = line.said;
   }
   if (line && shown.mute === line.said) to = null;
@@ -846,7 +935,7 @@ function talk(t, dt) {
   if (shown.said !== (line?.said ?? 0)) { shown.said = line?.said ?? 0; sound.say(line?.id ?? null); }
   twig.show(line, to?.z > 0 ? to : null, dt, sound.speech());
   const asked = found?.control ?? ''; 
-  if (shown.asked !== asked) { shown.asked = asked; for (const k of ['mist', 'brush', 'warm', 'module', 'home', 'blind', 'homes']) $(k).classList.toggle('asked', k === asked); }
+  if (shown.asked !== asked) { shown.asked = asked; for (const k of ['mist', 'brush', 'warm', 'module', 'home', 'blind', 'lamp', 'homes', 'dot', 'mine']) $(k).classList.toggle('asked', k === asked); }
   const ill = !at && g.given && troubled(colony) ? spot(troubleFind()) : null; 
   const round = at ?? ill ?? (line?.id === 'brush' && tidying() ? trashRoom() : null); 
   const beside = g.mode === 'ride' ? tank.whichOne(g.ride, found?.ant === g.ride) : null, marked = g.mode === 'home' ? round : beside;
@@ -868,6 +957,7 @@ $('say').onclick = () => {
   const found = g.line?.find(), at = spot(found);
   sound.press('tap');
   if (sound.speech() !== 'on') again(teacher, performance.now() / 1000); 
+  if (g.line?.seek && walking()) { g.soughtAt = -1e9; return; } 
   if (g.line?.seek && play.ask) { play.ask.shown = true; const way = spot(leads(play, colony)); if (way) fly(way.x, way.y, Math.max(3, g.view.zoom)); return; }
   if (found?.control) { const b = controlOf(found.control); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); b.addEventListener('animationend', () => b.classList.remove('no'), { once: true }); return; }
   if (g.mode !== 'home') return;
@@ -876,8 +966,9 @@ $('say').onclick = () => {
 
 const STRIP = 8000; 
 function controls() { 
+  branchInDish();
   g.care = oneCare(care(colony, g.care), g.care, g.given, taken(colony));
-  const tools = offered(g.care, { sight: !!g.line?.go, shown: onShow(), asked: shown.asked, tidying: tidying() });
+  const tools = offered(g.care, { sight: !!g.line?.go, shown: onShow() || rounds(), asked: rounds() ? '' : shown.asked, tidying: tidying() }); 
   const set = (k, v, f) => { if (shown[k] !== v) { shown[k] = v; f(v); } };
   set('waits', waitsForQueen(colony), (v) => document.body.classList.toggle('waits', v));
   const night = dark(hourNow()) > 0.5, top = signsFor({ given: g.given, delivered: colony.delivered, night, blind: g.blind.down || g.blind.k > 0, asked: g.asked ||= !!play.ask?.spoken || play.found.size > 0 });
@@ -889,6 +980,9 @@ function controls() {
   set('brush', tools.brush, (v) => { $('brush').hidden = !v; });
   set('warm', tools.warm, (v) => { $('warm').hidden = !v; });
   set('module', tools.module, (v) => { $('module').hidden = !v; });
+  const own = nextMine(colony, g.mode === 'ride' ? g.ride : 0), paints = g.mode === 'ride' && knows() && canPaint(colony, g.ride);
+  set('dot', paints ? DOTS.find((d) => !mineOf(colony).some((m) => m.dot === d)) : '', (v) => { $('dot').hidden = !v; if (v) $('dot').style.setProperty('--dot', v); });
+  set('mine', own && !(g.mode === 'ride' && own.id === g.ride) ? own.dot : '', (v) => { $('mine').hidden = !v; if (v) for (const k of ['mine', 'say']) $(k).style.setProperty('--dot', v); });
   if (g.far && !g.fingers.size) g.view = resting(g.view); 
   if (g.mode === 'home' && !g.fingers.size && homeward({ ...alone(), yaw: g.view.yaw })) rests();
   if (g.mode === 'home' && g.far && !g.rest && !g.fingers.size && !g.drag && !g.line  && !teacher.intro && performance.now() > Math.max(g.calm, g.touched + STRIP) && isStrip(colony.home, lens())) rests();
@@ -920,4 +1014,4 @@ if (q.tank) setMode('watch');
   }, 250);
 }
 requestAnimationFrame(frame);
-globalThis.__antics = { colony, tank, g, q, sound, play, teacher, flies, drops, moths, warmLamp, trouble, fog }; 
+globalThis.__antics = { colony, tank, g, q, sound, play, teacher, flies, drops, moths, warmLamp, trouble, fog, dots, walk }; 

@@ -7,7 +7,7 @@ import { emit, sendTo } from './moves.js';
 import { nearestMouth, openMouths } from './places.js';
 import { idle } from './warm.js';
 
-export const RAIN = { first: 900, every: 2700, lasts: 100, look: 8, wait: 45, full: 8, crew: 6, dry: 60 };
+export const RAIN = { first: 1800, every: 5400, lasts: 100, look: 8, wait: 45, full: 8, crew: 6, dry: 60 };
 
 
 export const BREATH = 60; 
