@@ -42,6 +42,17 @@ export function viewportHeight(w = globalThis) {
 }
 
 
+
+
+
+
+
+
+export function screenTop(w = globalThis) {
+  return w.document?.querySelector?.('.mg-strip')?.getBoundingClientRect?.().bottom || 0;
+}
+
+
 export function lowestBottom(els, w = globalThis) {
   let b = 0;
   for (const el of els) {
@@ -97,7 +108,7 @@ export function fitScreen({ last, apply, min = 0.55, max = 1, gap = 12, w = glob
     if (busy) return;
     busy = true;
     try {
-      const limit = viewportHeight(w) - gap;
+      const limit = screenTop(w) + viewportHeight(w) - gap;
       scale = searchScale({
         bottomAt: (s) => { if (s !== scale) { scale = s; apply(s); } return lowestBottom(last(), w); },
         limit, min, max, current: scale, grow,

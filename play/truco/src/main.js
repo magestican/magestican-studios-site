@@ -38,7 +38,7 @@ import { shareLink } from '../../../web-engine/share/shareInvite.js';
 import { shareLinkFor } from '../../../web-engine/words/coop.js';
 import { ROLE, roomFromHref, watchLinkFor, watchingLabel } from '../../../web-engine/net/watchers.js';
 import { roomPresence } from '../../shared/net/roomPresence.js';
-import { createTrackMusic } from '../../shared/audio/trackMusic.js';
+import { createTrackMusic, trackKey } from '../../shared/audio/trackMusic.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { wireTrackButton } from '../../shared/ui/trackButton.js';
 import { fitScreen, bootDone, afterBoot } from '../../shared/ui/fitScreen.js';
@@ -52,6 +52,7 @@ import {
 } from './progress.js';
 import { createNet, canPlayTogether } from './net.js';
 import { forgetRoomCode } from './net.js';
+import { openingSettings, nameFor, USUAL } from './settings.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 
 const GAME_ID = 'truco';
@@ -151,29 +152,17 @@ $('menu-btn').setAttribute('aria-label', T.menu);
 $('rules-link').href = T.rules;
 handEl.setAttribute('aria-label', T.handLabel);
 $('table').setAttribute('aria-label', T.tableLabel);
-const GAME_NAME = localGameName(GAME_ID, lang);
+const LOCAL_NAME = localGameName(GAME_ID, lang);
+const gameName = () => nameFor(LOCAL_NAME, settings.variant);
+let nameShown = LOCAL_NAME;
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {  } };
 const params = new URLSearchParams(location.search);
 
-const v1 = load('trucowise-settings-v1', {}) || {};
-const saved = load(SETTINGS_KEY, null) || { size: v1.size, target: v1.target, flor: v1.flor, variant: v1.variant };
-const pick = (v, list, d) => (list.includes(v) ? v : d);
-const modeParam = params.get('mode');
-const settings = {
-  mode: 'bot',
-  size: modeParam === '2v2' ? 4 : modeParam === '1v1' ? 2 : pick(saved.size, [2, 4], 2),
-  level: pick(params.get('level'), LEVELS, pick(saved.level, LEVELS, 'easy')),
-  target: pick(Number(params.get('to')), [15, 30], pick(saved.target, [15, 30], 15)),
-  flor: params.get('flor') !== null ? params.get('flor') === '1' : saved.flor === true,
-  variant: pick(params.get('rules'), ['ar', 'uy'], pick(saved.variant, ['ar', 'uy'], 'ar')),
-};
-
-if (params.get('rules') !== null) {
-  if (params.get('to') === null) settings.target = settings.variant === 'uy' ? 30 : 15;
-  if (params.get('flor') === null) settings.flor = settings.variant === 'uy';
-}
+const { settings, fresh: houseRules } = openingSettings({
+  params, saved: load(SETTINGS_KEY, null), v1: load('trucowise-settings-v1', null), levels: LEVELS,
+});
 
 
 const persist = () => save(SETTINGS_KEY, { size: settings.size, level: settings.level, target: settings.target, flor: settings.flor, variant: settings.variant });
@@ -507,24 +496,17 @@ function flash(text, ms = 2600) {
 
 let fitScale = 1;
 
+
 const WIDTHS = {
-  small: { hand: 100, muestra: 84, play: 60, four: 54, back: 34 },
-  large: { hand: 150, muestra: 126, play: 102, four: 92, back: 48 },
+  small: { hand: 94, muestra: 94, play: 76, done: 36, back: 34, four: { muestra: 66, play: 60, done: 28 } },
+  large: { hand: 150, muestra: 150, play: 140, done: 68, back: 48, four: { muestra: 120, play: 100, done: 50 } },
 };
 function cardWidth(kind) {
   const w = window.innerWidth || 390;
   const base = WIDTHS[w >= 900 && (window.innerHeight || 0) >= 700 ? 'large' : 'small'];
-  const four = view?.game.opts.players === 4;
-  const muestra = !!view?.game.hand.muestra;
-  let px = base[kind === 'play' && four ? 'four' : kind];
+  let px = (view?.game.opts.players === 4 && base.four[kind]) || base[kind];
   if (kind === 'hand') px = Math.min(px, Math.floor((w - 52) / 3));
-  
   if (w < 360 && kind !== 'hand') px = Math.round(px * 0.84);
-  if (four && muestra && w < 900) {
-    if (kind === 'muestra') px = Math.round(px * 0.66);
-    
-    if (kind === 'play') px = Math.min(px, Math.floor((w - 32 - 56 - 30) / 4.8));
-  }
   return Math.round(px * fitScale);
 }
 
@@ -608,6 +590,7 @@ function spotFor(rel, n) {
 }
 
 let ribbonsShown = '';
+let asideShown = '';   
 function drawTable() {
   for (const id of ['spot-top', 'spot-left', 'spot-right', 'spot-bottom']) { $(id).replaceChildren(); $(id).hidden = true; }
   bazasEl.replaceChildren();
@@ -616,6 +599,10 @@ function drawTable() {
   const g = view.game;
   const h = g.hand;
   const n = g.opts.players;
+  
+  
+  const pile = n === 4 ? 2.25 : 1.75;   
+  bazasEl.style.minHeight = `${Math.ceil(Math.max(pile * cardWidth('play'), 2 * pile * cardWidth('done') + parseFloat(getComputedStyle(bazasEl).rowGap)))}px`;
   const lastCall = new Map();
   for (const c of h.calls || []) lastCall.set(c.seat, c);
   const turnSeat = actor(g);
@@ -639,6 +626,7 @@ function drawTable() {
     if (s !== view.you) {
       const backs = document.createElement('div');
       backs.className = 'tr-backs';
+      backs.style.minHeight = `${Math.ceil(cardWidth('back') * 1.55)}px`;   
       for (let k = 0; k < h.hands[s].length; k++) backs.append(cardEl('back', { faceDown: true, kind: 'back' }));
       spot.append(backs);
     }
@@ -669,13 +657,19 @@ function drawTable() {
     }
   }
   
+  
+  const now = h.bazas.reduce((at, baza, k) => (baza.length ? k : at), -1);
   h.bazas.forEach((baza, k) => {
     if (!baza.length) return;
     const pile = document.createElement('div');
-    pile.className = 'tr-baza';
+    pile.className = `tr-baza ${k === now ? 'now' : 'done'}`;
+    if (k === now - 1 && asideShown !== `${gameRound}:${g.handNo}:${k}`) {
+      asideShown = `${gameRound}:${g.handNo}:${k}`;
+      pile.classList.add('aside');
+    }
     const res = h.results[k];
     for (const p of baza) {
-      const el = cardEl(p.card);
+      const el = cardEl(p.card, { kind: k === now ? 'play' : 'done' });
       el.dataset.id = p.card; 
       const rel = (p.seat - viewSeat() + n) % n;
       el.classList.add(`p${n === 2 && rel === 1 ? 2 : rel}`);
@@ -780,6 +774,15 @@ function statusText(legal) {
   return fill(T.turnOf, { who: seatName(s) });
 }
 
+
+function drawName(variant) {
+  const said = nameFor(LOCAL_NAME, variant);
+  if (nameShown === said) return;
+  document.title = document.title.split(nameShown).join(said);
+  nameShown = said;
+  for (const el of document.querySelectorAll('[data-game-name]')) el.textContent = said;
+}
+
 function draw() {
   const legal = view && !view.game.over && view.you >= 0 ? legalActions(view.game, view.you) : [];
   for (const b of document.querySelectorAll('[data-size]')) b.setAttribute('aria-pressed', String(Number(b.dataset.size) === settings.size));
@@ -789,6 +792,7 @@ function draw() {
   for (const b of document.querySelectorAll('[data-flor]')) b.setAttribute('aria-pressed', String((b.dataset.flor === '1') === !!guestOpts.flor));
   for (const b of document.querySelectorAll('[data-variant]')) b.setAttribute('aria-pressed', String(b.dataset.variant === (guestOpts.variant || 'ar')));
   $('rules-now').textContent = settings.variant === 'uy' ? T.rulesUy : T.rulesAr;
+  drawName(guestOpts.variant || 'ar');
   $('room-start').hidden = room.active;
   $('room-live').hidden = !room.active;
   document.getElementById('new-room-code')?.toggleAttribute('hidden', !(room.active && net?.hosting));
@@ -921,8 +925,8 @@ onChoice('variant', (v) => {
   settings.variant = v;
   
   
-  settings.target = v === 'uy' ? 30 : 15;
-  settings.flor = v === 'uy';
+  settings.target = USUAL[v].target;
+  settings.flor = USUAL[v].flor;
   trackForRules(v);
 });
 nextEl.addEventListener('click', () => { if (!isGuest()) dealNext(); });
@@ -1136,7 +1140,7 @@ $('copy-link').addEventListener('click', () => {
   if (!net?.id) return;
   const base = `${location.origin}${location.pathname}`;
   const link = shareLinkFor(base, net.hosting ? net.id : `ftr-${room.code}`, {});
-  shareLink({ link, gameName: GAME_NAME, code: room.code })
+  shareLink({ link, gameName: gameName(), code: room.code })
     .then((res) => {
       if (res?.via === 'clipboard') flash(T.copied);
       else if (res?.via === 'manual') flash(res.url, 8000);
@@ -1149,7 +1153,7 @@ $('watch-link').addEventListener('click', () => {
   if (!net?.id) return;
   const base = `${location.origin}${location.pathname}`;
   const link = watchLinkFor(base, net.hosting ? net.id : `ftr-${room.code}`);
-  shareLink({ link, gameName: GAME_NAME, code: room.code, text: fill(T.watchInvite, { game: GAME_NAME }) })
+  shareLink({ link, gameName: gameName(), code: room.code, text: fill(T.watchInvite, { game: gameName() }) })
     .then((res) => {
       if (res?.via === 'clipboard') flash(T.watchCopied);
       else if (res?.via === 'manual') flash(res.url, 8000);
@@ -1170,7 +1174,9 @@ function trackForRules(variant) {
   else if (variant !== 'uy' && cur === 'uy') music.setTrack('main');
   trackBtn?.refreshTrack?.();
 }
-if (params.get('rules') !== null) trackForRules(settings.variant);
+
+const songPicked = () => { try { return localStorage.getItem(trackKey(GAME_ID)) !== null; } catch { return false; } };
+if (params.get('rules') !== null || (houseRules && !songPicked())) trackForRules(settings.variant);
 
 
 
@@ -1398,6 +1404,11 @@ const linkRoom = roomFromHref(location.href);
 
 
 afterBoot(() => countPlay('truco', { isHost: !linkRoom }));
+
+
+afterBoot(() => {
+  for (const f of ['ribbon', 'match', 'button_green', 'button_black', 'button_red', 'button_navy']) new Image().src = new URL(`../assets/signs/${f}.webp`, import.meta.url);
+});
 
 
 

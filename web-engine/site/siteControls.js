@@ -133,6 +133,15 @@ export function stringsFor(lang) {
 
 
 
+export function onLanguage({ win, html }, fn) {
+  if (typeof win.MutationObserver !== 'function') return;
+  new win.MutationObserver(fn).observe(html, { attributes: true, attributeFilter: ['lang'] });
+}
+
+
+
+
+
 
 export function fullscreenApi(doc) {
   const root = doc.documentElement || {};
@@ -254,10 +263,18 @@ export function bodyScroll({ fill, overflow, hidden }) {
 
 
 
-export const BAR_STEPS = 4;
+export const BAR_STEPS = 5;
 export function barFitStep(fitsAt) {
   for (let s = 0; s < BAR_STEPS; s += 1) if (fitsAt(s)) return s;
   return BAR_STEPS;
+}
+
+
+
+
+
+export function squeezed(items) {
+  return [...items].some((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1);
 }
 
 
@@ -425,13 +442,15 @@ html[data-mg-measure="1"] > body > *, html[data-mg-strip][data-mg-fill="1"][data
 .mg-strip .mg-home:focus-visible { outline: 3px solid #ffd257; outline-offset: -3px; }
 .mg-strip .mg-home img { width: 28px; height: 28px; flex: 0 0 auto; display: block; }
 .mg-strip[data-mg-fit="1"] .mg-home-label { font-size: 13px; }
-.mg-strip[data-mg-fit="2"] .mg-home-label, .mg-strip[data-mg-fit="3"] .mg-home-label { font-size: 12px; line-height: 1.05; display: inline-block; }
-.mg-strip[data-mg-fit="2"] .mg-home-label > span, .mg-strip[data-mg-fit="3"] .mg-home-label > span { display: block; }
-.mg-strip[data-mg-fit="3"] .mg-home { padding: 0 4px; gap: 6px; }
-.mg-strip[data-mg-fit="3"] .studio-bar { gap: 2px !important; }
-.mg-strip[data-mg-fit="3"] .studio-bar > :is(button, a) { width: auto !important; min-width: 40px !important; margin-left: 0 !important;
+.mg-strip:is([data-mg-fit="2"], [data-mg-fit="3"], [data-mg-fit="4"]) .mg-home-label { font-size: 12px; line-height: 1.05; display: inline-block; }
+.mg-strip:is([data-mg-fit="2"], [data-mg-fit="3"], [data-mg-fit="4"]) .mg-home-label > span { display: block; }
+.mg-strip:is([data-mg-fit="3"], [data-mg-fit="4"], [data-mg-fit="5"]) .mg-home { padding: 0 4px; gap: 6px; }
+.mg-strip:is([data-mg-fit="3"], [data-mg-fit="4"], [data-mg-fit="5"]) .studio-bar { gap: 2px !important; }
+.mg-strip:is([data-mg-fit="3"], [data-mg-fit="4"], [data-mg-fit="5"]) .studio-bar > :is(button, a) { width: auto !important; min-width: 40px !important; margin-left: 0 !important;
   margin-right: 0 !important; padding-left: 4px !important; padding-right: 4px !important; }
-.mg-strip[data-mg-fit="4"] .mg-home-label { display: none; }
+.mg-strip:is([data-mg-fit="4"], [data-mg-fit="5"]) .studio-track { font-size: 0 !important; }
+.mg-strip:is([data-mg-fit="4"], [data-mg-fit="5"]) .studio-track .mg-track-note { font-size: 20px; }
+.mg-strip[data-mg-fit="5"] .mg-home-label { display: none; }
 .mg-strip-slot { flex: 1 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: flex-end; }
 /* A game's own studio bar, carried in the strip: its buttons stay, its box becomes the strip's. Its logo link is
    replaced by All games, so there is one way out, not two. */
@@ -532,12 +551,8 @@ export function mountStrip({ doc, win, host, t, homeUrl }) {
   const strip = doc.createElement('div');
   strip.className = 'mg-strip';
   strip.setAttribute('role', 'navigation');
-  strip.setAttribute('aria-label', t.home);
   const home = doc.createElement('a');
   home.className = 'mg-home';
-  home.href = homeUrl;
-  home.setAttribute('aria-label', t.home);
-  home.title = t.home;
   const logo = doc.createElement('img');
   logo.src = '/assets/logo.svg';
   logo.alt = '';
@@ -545,10 +560,17 @@ export function mountStrip({ doc, win, host, t, homeUrl }) {
   logo.height = 28;
   const label = doc.createElement('span');
   label.className = 'mg-home-label';
-  const [first, second] = stackLines(t.home);
   const line = (text) => { const s = doc.createElement('span'); s.textContent = text; return s; };
-  label.append(line(first));
-  if (second) label.append(t.home.includes(' ') ? ' ' : '', line(second));
+  const say = () => {
+    strip.setAttribute('aria-label', t.home);
+    home.href = homeUrl();
+    home.setAttribute('aria-label', t.home);
+    home.title = t.home;
+    const [first, second] = stackLines(t.home);
+    label.replaceChildren(line(first));
+    if (second) label.append(t.home.includes(' ') ? ' ' : '', line(second));
+  };
+  say();
   home.append(logo, label);
   const slotEl = doc.createElement('div');
   slotEl.className = 'mg-strip-slot';
@@ -651,7 +673,7 @@ export function mountStrip({ doc, win, host, t, homeUrl }) {
   
   const fits = () => strip.scrollWidth <= strip.clientWidth + 1
     && slotEl.scrollWidth <= slotEl.clientWidth + 1
-    && (!bar || bar.scrollWidth <= bar.clientWidth + 1);
+    && (!bar || (bar.scrollWidth <= bar.clientWidth + 1 && !squeezed(bar.children)));
   const fitBar = () => {
     const s = barFitStep((step) => { strip.dataset.mgFit = String(step); return fits(); });
     strip.dataset.mgFit = String(s);
@@ -665,6 +687,7 @@ export function mountStrip({ doc, win, host, t, homeUrl }) {
     win.addEventListener('load', () => { settle(); win.dispatchEvent(new win.Event('resize')); }, { once: true });
   }
   doc.fonts?.ready?.then(fitBar);
+  onLanguage({ win, html }, () => { say(); fitBar(); });
   win.setTimeout(settle, 1200);
   win.setInterval(() => { fixSheets(); checkFill(); }, 4000);
   
@@ -684,7 +707,13 @@ export function mountStrip({ doc, win, host, t, homeUrl }) {
 
 export function mountSiteControls({ doc = document, win = window } = {}) {
   if (doc.querySelector('.mg-screen')) return null;
-  const t = stringsFor(doc.documentElement.lang);
+  const t = { ...stringsFor(doc.documentElement.lang) };
+  onLanguage({ win, html: doc.documentElement }, () => {
+    Object.assign(t, stringsFor(doc.documentElement.lang));
+    tab.setAttribute('aria-label', t.open);
+    tab.title = t.open;
+    menu.setAttribute('aria-label', t.open);
+  });
   const fs = fullscreenApi(doc);
   let deferredPrompt = null;
   let installed = false;
@@ -804,7 +833,7 @@ export function mountSiteControls({ doc = document, win = window } = {}) {
   if (mode === 'strip') {
     
     host.dataset.docked = '1';
-    mountStrip({ doc, win, host, t, homeUrl: homeHref({ lang: doc.documentElement.lang, referrer: doc.referrer, origin: win.location?.origin }) });
+    mountStrip({ doc, win, host, t, homeUrl: () => homeHref({ lang: doc.documentElement.lang, referrer: doc.referrer, origin: win.location?.origin }) });
   } else if (placeHost(doc, host) === 'floating') {
     
     const SELECTOR = 'button, a[href], input, select, textarea, [role="button"]';

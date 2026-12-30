@@ -30,19 +30,19 @@
   <meta name="robots" content="noindex">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Play Trucowise - free Argentine truco online</title>
-  <meta name="description" content="Trucowise is free Argentine truco in your browser: envido, truco, retruco, vale cuatro and flor with the 40-card Spanish deck. Play the computer, 2 vs 2, or friends in a room.">
-  <meta name="keywords" content="trucowise, truco, truco argentino, truco online, jugar truco, envido, truco 2 vs 2">
-  <meta name="build" content="ed0166d0-20261230T230212Z">
+  <title>Play Trucowise - free truco online, Uruguayan and Argentine</title>
+  <meta name="description" content="Trucowise is free truco in your browser, with Uruguayan or Argentine rules: the muestra, envido, truco, retruco, vale cuatro and flor. Play the computer, 2 vs 2, or friends in a room.">
+  <meta name="keywords" content="trucowise, truco, truco uruguayo, truco argentino, truco online, jugar truco, envido, truco 2 vs 2">
+  <meta name="build" content="af477baf-20261230T234038Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/truco/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Play Trucowise - free Argentine truco online">
+  <meta property="og:title" content="Play Trucowise - free truco online">
   <meta property="og:description" content="Envido, truco, retruco and vale cuatro with the Spanish deck: play the computer at three levels, 2 vs 2 with a computer partner, or friends in a room.">
   <meta property="og:url" content="https://magesticanstudios.com/play/truco/">
   <meta property="og:image" content="https://magesticanstudios.com/assets/og/truco.jpg">
   <meta property="og:site_name" content="Magestican Studios">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Play Trucowise - free Argentine truco online">
+  <meta name="twitter:title" content="Play Trucowise - free truco online">
   <meta name="twitter:description" content="Envido, truco and vale cuatro with the Spanish deck: the computer at three levels, 2 vs 2, or a friend room.">
   <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/truco.jpg">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
@@ -52,17 +52,17 @@
   
 
 
-  <script src="../shared/ui/boot.js?v=ed0166d0-20261230T230212Z" data-game="truco" data-kit="none" data-deck="../shared/cards/spanish40/"></script>
+  <script src="../shared/ui/boot.js?v=af477baf-20261230T234038Z" data-game="truco" data-kit="none" data-deck="../shared/cards/spanish40/"></script>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Grenze.woff2" crossorigin>
-  <link rel="stylesheet" href="./src/style.css?v=ed0166d0-20261230T230212Z">
+  <link rel="stylesheet" href="./src/style.css?v=af477baf-20261230T234038Z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "VideoGame",
     "name": "Trucowise",
-    "alternateName": ["Truco", "Truco Argentino", "Truco online"],
+    "alternateName": ["Truco", "Truco Uruguayo", "Truco Argentino", "Truco online"],
     "url": "https://magesticanstudios.com/play/truco/",
-    "description": "Argentine truco in the browser with the 40-card Spanish deck: envido, real envido, falta envido, truco, retruco, vale cuatro and optional flor, games to 15 or 30. Play the computer at three levels, 2 vs 2 with a computer partner, or friends in a peer-to-peer room where each player sees only their own cards.",
+    "description": "Truco in the browser with the 40-card Spanish deck, by Uruguayan rules with the muestra or by Argentine rules: envido, real envido, falta envido, truco, retruco, vale cuatro and flor, games to 15 or 30. Play the computer at three levels, 2 vs 2 with a computer partner, or friends in a peer-to-peer room where each player sees only their own cards.",
     "image": "https://magesticanstudios.com/assets/og/truco.jpg",
     "publisher": { "@type": "Organization", "name": "Magestican Studios",
                    "url": "https://magesticanstudios.com" },
@@ -113,7 +113,7 @@
   <main>
   <section class="tr-title" id="title" aria-label="Trucowise">
     <img class="tr-title-sign" src="./assets/signs/title.webp" width="680" height="408" alt="Trucowise">
-    <p class="tr-title-rules" id="rules-now">Argentine truco</p>
+    <p class="tr-title-rules" id="rules-now">Uruguayan truco</p>
     <button class="tr-sign tr-start" id="start" type="button" data-t="start">Start</button>
     <button class="tr-sign s-navy" id="see-options" type="button" data-t="options">Options</button>
   </section>
@@ -135,9 +135,9 @@
       </div>
       <div class="tr-play">
         <div class="tr-bazas" id="bazas"></div>
-        <p class="tr-muestra" id="muestra" hidden><span id="muestra-card"></span><span data-t="muestra">Muestra</span></p>
-        <div class="tr-spot tr-me" id="spot-bottom"></div>
       </div>
+      <p class="tr-muestra" id="muestra" hidden><span id="muestra-card"></span><span data-t="muestra">Muestra</span></p>
+      <div class="tr-spot tr-me" id="spot-bottom"></div>
     </section>
 
     <section class="tr-seat" id="seat">
@@ -178,8 +178,8 @@
         <button class="tr-sign s-choice" type="button" data-level="medium" data-t="medium" aria-pressed="false">Medium</button>
         <button class="tr-sign s-choice" type="button" data-level="hard" data-t="hard" aria-pressed="false">Hard</button></div></div>
       <div class="tr-set" role="group" aria-labelledby="l-rules"><p id="l-rules" data-t="rulesLabel">Rules</p><div class="tr-choices" data-row>
-        <button class="tr-sign s-choice" type="button" data-variant="ar" data-t="rulesArShort" aria-pressed="true">Argentina</button>
-        <button class="tr-sign s-choice" type="button" data-variant="uy" data-t="rulesUyShort" aria-pressed="false">Uruguay</button></div></div>
+        <button class="tr-sign s-choice" type="button" data-variant="ar" data-t="rulesArShort" aria-pressed="false">Argentina</button>
+        <button class="tr-sign s-choice" type="button" data-variant="uy" data-t="rulesUyShort" aria-pressed="true">Uruguay</button></div></div>
       <div class="tr-set" role="group" aria-labelledby="l-target"><p id="l-target" data-t="pointsLabel">Game to</p><div class="tr-choices" data-row>
         <button class="tr-sign s-choice" type="button" data-target="15" aria-pressed="true">15</button>
         <button class="tr-sign s-choice" type="button" data-target="30" aria-pressed="false">30</button></div></div>
@@ -235,8 +235,8 @@
 
   
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=ed0166d0-20261230T230212Z"></script>
-  <script type="module" src="./src/main.js?v=ed0166d0-20261230T230212Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=ed0166d0-20261230T230212Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=af477baf-20261230T234038Z"></script>
+  <script type="module" src="./src/main.js?v=af477baf-20261230T234038Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=af477baf-20261230T234038Z"></script>
 </body>
 </html>
