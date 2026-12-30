@@ -9,6 +9,7 @@ const { plate, NEAR, NIGHT, STEP } = land('flame');
 const UP = FLUE.storey, high = n => FLOOR - n * UP, TOP = FLUE.holes.length, IRON = '#5b6172', SOOT = '#141019', BRICK = '#3a2a2c', nearest = (list, x) => list.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a);
 const ASIDE = 96, HEAPS = [...new Set(YARD.runs.map(r => r.breaks))], NICHES = YARD.runs.filter(r => r.niche).map(r => r.niche);
 export const BOX = { 'flame-yard': box(YARD.end), 'flame-flue': box(FLUE.end, high(TOP) - 500, 1623 + TOP * UP), 'flame-leaf': box(LEAF.end) };
+export const PAINTED = { 'flame-leaf': 'flame-leaf.webp' };
 export const PLATE = {
   'flame-yard': plate(YARD.end, undefined, (g, r, p, when) => {
     if (when !== 'back') return; for (const x of NICHES) { r(BRICK, x - 96, FLOOR - 420, 192, 420); r('#553c3c', x - 108, FLOOR - 430, 216, 18); for (let y = 30, n = 0; y < 410; y += 30, n++) r('#4a3436', x - 96, FLOOR - y, 192, 3); p(SOOT, [[x - 62, FLOOR], [x - 62, FLOOR - 190], [x - 36, FLOOR - 236], [x + 36, FLOOR - 236], [x + 62, FLOOR - 190], [x + 62, FLOOR]]); }

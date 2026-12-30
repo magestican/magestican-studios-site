@@ -9,6 +9,7 @@ const { plate, NIGHT, STEP } = land('wing');
 const WALL = '#1c4548', BOARD = '#275558', WOOD = '#3d3532', nearest = (list, x) => list.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a);
 const HOUSE = YARD.gates.at(-1), ROOMS3 = DRAWER.parts;
 export const BOX = { 'wing-yard': box(YARD.end), 'wing-drawer': box(DRAWER.end), 'wing-jars': box(JARS.end) };
+export const PAINTED = { 'wing-yard': 'wing-yard.webp' };
 export const PLATE = {
   'wing-yard': plate(YARD.end, undefined, (g, r, p, when) => {
     if (when !== 'back') return; r(WOOD, -320, FLOOR - 128, HOUSE + 320, 128); for (let x = -320; x < HOUSE; x += 34) r('#322b2a', x, FLOOR - 128, 3, 128); r('#50463f', -320, FLOOR - 134, HOUSE + 320, 8);      

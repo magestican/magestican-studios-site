@@ -8,6 +8,7 @@ import { CYAN, GOLD, GREEN, GREY, PALE, VIOLET, WARM } from './ink.js';
 const { plate, FAR, NEAR, NIGHT, STEP } = land('eye');
 const HIGH = 300, WOOD = '#6a5a44', BEAM = '#8b7960', LIT = '#8ba0a8', TAU = Math.PI * 2, nearest = (list, x) => list.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a);
 export const BOX = { 'eye-street': box(STREET.end), 'eye-pose': box(POSE.end), 'eye-minute': box(MINUTE.end) };
+export const PAINTED = { 'eye-minute': 'eye-minute.webp' };
 
 const shadow = (p, col, x, y, m, arm) => {
   const s = l => p(col, l.map(([a, b]) => [x + a * m, y + b])); s(Array.from({ length: 20 }, (_, n) => [18 * Math.cos(TAU * n / 20), -190 + 21 * Math.sin(TAU * n / 20)])); s([[12, -198], [38, -186], [12, -180]]); s([[-22, -166], [22, -166], [34, -58], [20, 0], [-20, 0], [-34, -58]]); s([[10, 0], [44, 0], [40, -12], [10, -16]]);

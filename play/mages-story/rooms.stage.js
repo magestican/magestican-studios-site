@@ -66,7 +66,7 @@ const PLATE = {
 Object.assign(PLATE, wolf.PLATE, tree.PLATE, web.PLATE, cog.PLATE, moon.PLATE, rib.PLATE, eye.PLATE, flame.PLATE, wing.PLATE, sun.PLATE);
 const plates = {}, dots = {}, coming = {};
 
-const PAINTED = { stair: 'wave-stair.webp', office: 'wave-office.webp', post: 'wave-post.webp', dark: 'wave-dark.webp', ...wolf.PAINTED, ...tree.PAINTED, ...sun.PAINTED };
+const PAINTED = { stair: 'wave-stair.webp', office: 'wave-office.webp', post: 'wave-post.webp', dark: 'wave-dark.webp', ...wolf.PAINTED, ...tree.PAINTED, ...web.PAINTED, ...cog.PAINTED, ...moon.PAINTED, ...rib.PAINTED, ...eye.PAINTED, ...flame.PAINTED, ...wing.PAINTED, ...sun.PAINTED };
 
 
 const PEOPLE = { stair: 'wave', office: 'office', post: 'post', dark: 'office', ...wolf.PEOPLE },  MADE = ['wolf', 'wave', 'office', 'post', 'tree', 'web', 'cog', 'flame', 'moon', 'wing', 'eye', 'sun', 'rib'], peopleOf = id => { const d = PEOPLE[id] || id.split('-')[0]; return MADE.includes(d) ? d : null; }, crowds = {}, folks = {};

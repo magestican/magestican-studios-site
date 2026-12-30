@@ -7,7 +7,7 @@ import { CYAN, GOLD, GREEN, PALE, WARM } from './ink.js';
 const { plate, NEAR, STEP, MASS, EDGE, NIGHT } = land('tree');
 const HALF = Math.PI / 2, [DITCH, BANK] = SAW.ditch;
 export const BOX = { 'tree-road': box(SAW.end), 'tree-acre': box(ACRE.end), 'tree-ask': box(ASK.end) };
-export const PAINTED = { 'tree-road': 'tree-road.webp' };
+export const PAINTED = { 'tree-road': 'tree-road.webp', 'tree-ask': 'tree-ask.webp' };
 const stumps = (end, step, y = FLOOR) => (g, r, p, when) => { if (when === 'back') for (let x = -280, n = 0; x < end + 300; x += step + (n * 37) % 90, n++) { r(NEAR, x, y - 52 - (n * 13) % 26, 34, 90); r(STEP, x - 2, y - 56 - (n * 13) % 26, 38, 6); } };
 export const PLATE = {
   'tree-road': plate(SAW.end, undefined, (g, r, p, when) => { stumps(SAW.end, 170)(g, r, p, when); if (when === 'front') p(NIGHT, [[DITCH, FLOOR - 2], [BANK, FLOOR - 2], [BANK - 40, 1600], [DITCH + 40, 1600]]); }),

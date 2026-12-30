@@ -8,6 +8,7 @@ import { CYAN, GOLD, GREEN, GREY, PALE, WARM } from './ink.js';
 const { plate, FAR, NEAR, STEP, MASS, EDGE } = land('cog');
 const UP = PIPES.storey, high = n => FLOOR - n * UP, TOP = PIPES.floors.length, RED = '#ff5a4a', LEATHER = '#3a2a20', BELT = FLOOR - 440, HATCH = FLOOR - 274, ARM = 18, SHOULDER = FLOOR - 126, WORN = .75, bare = x => behind(x - 14, FLOOR, x + ARM, SHOULDER);      
 export const BOX = { 'cog-sort': box(SORT.end), 'cog-pipes': box(PIPES.end, high(TOP) - 500, 1623 + TOP * UP), 'cog-chair': box(CHAIR.end) };
+export const PAINTED = { 'cog-chair': 'cog-chair.webp' };
 const hall = (end, top = 60) => (g, r, p, when) => { if (when === 'back') for (let x = -300, n = 0; x < end + 320; x += 380, n++) { r(FAR, x, top, 46, FLOOR - top); r(NEAR, x - 14, top + 40, 74, 18); } };
 export const PLATE = {
   'cog-sort': plate(SORT.end, undefined, hall(SORT.end)),

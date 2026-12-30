@@ -8,6 +8,7 @@ import { CYAN, GOLD, GREEN, PALE, VIOLET, WARM } from './ink.js';
 const { plate, FAR, NEAR, STEP, MASS, EDGE } = land('web');
 const UP = LIFT.storey, TOP = 7, high = n => FLOOR - n * UP, DECKS = Object.values(LIFT.decks), HANG = FLOOR - 238, lane = l => FLOOR + 13 + 26 * l;
 export const BOX = { 'web-road': box(ROAD.end), 'web-lift': box(LIFT.end, high(TOP) - 500, 1623 + TOP * UP), 'web-lure': box(LURE.end) };
+export const PAINTED = { 'web-lure': 'web-lure.webp' };
 export const PLATE = {
   'web-road': plate(ROAD.end, undefined, (g, r, p, when) => { if (when === 'back') for (let x = -260, n = 0; x < ROAD.end + 300; x += 330 + (n * 53) % 120, n++) { const w = 210, h = 250 + (n * 37) % 90; r(FAR, x, FLOOR - h, w, h); p(FAR, [[x - 20, FLOOR - h], [x + w / 2, FLOOR - h - 90], [x + w + 20, FLOOR - h]]); r(NEAR, x + 70, FLOOR - 150, 62, 150); } }),
   'web-lift': plate(LIFT.end, undefined, (g, r, p, when) => {

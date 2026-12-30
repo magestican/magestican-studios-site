@@ -8,6 +8,7 @@ import { CYAN, GOLD, GREEN, GREY, PALE, VIOLET, WARM } from './ink.js';
 const { plate, FAR, NEAR, NIGHT, STEP } = land('rib');
 const RED = '#ff5a4a', HIS = FLOOR - 374, MINE = FLOOR - 252, SIDE = 262, HUNG = { drum: .95, helmet: .85, lamp: 1.3, map: .95, bugle: .9, sword: .85, barrel: .9, order: .92 };
 export const BOX = { 'rib-trench': box(TRENCH.end), 'rib-tents': box(TENTS.end), 'rib-boy': box(BOY.end) };
+export const PAINTED = { 'rib-boy': 'rib-boy.webp' };
 const middle = t => (t[0].x + t.at(-1).x) / 2;
 
 const tent = (r, p, m, foot, edge, top, half, [cloth, light, dark]) => {

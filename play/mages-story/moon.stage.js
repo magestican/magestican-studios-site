@@ -8,6 +8,7 @@ import { CYAN, GOLD, GREEN, GREY, PALE, VIOLET, WARM } from './ink.js';
 const { plate, FAR, NEAR, STEP } = land('moon');
 const SEA = '#060c2c', WAVE = '#1d2f74', PLANK = '#6a5138', LOG = '#4a3828', MAST = '#7a5f42', WATER = FLOOR + 40, LAND = BEDS.first + BEDS.apart * BEDS.kinds.length - 100, PANE = FLOOR - 344, AIR = FLOOR - 262, ROW = FLOOR - 346, MASTAT = TALE.raft[0] + 330;
 export const BOX = { 'moon-shift': box(SHIFT.end), 'moon-beds': box(BEDS.end), 'moon-story': box(TALE.end) };
+export const PAINTED = { 'moon-story': 'moon-story.webp' };
 
 const sea = (end, a, more, o) => plate(end, () => FLOOR + 30, (g, r, p, when) => { if (when === 'back') return; r(SEA, -320, FLOOR - 170, end + 640, 1100); for (let n = 0; n < 26; n++) r(WAVE, -300 + (n * 733) % (end + 500), FLOOR - 150 + 14 * n, 90 + 50 * (n % 3), 2); r(STEP, a, FLOOR, end + 400 - a, 26); r(NEAR, a, FLOOR + 26, end + 400 - a, 900); more?.(g, r, p); }, o);
 
