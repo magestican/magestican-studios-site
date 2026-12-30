@@ -101,6 +101,10 @@
   var q = function (s) { return '"' + String(s).replace(/["\\\n\r]/g, '') + '"'; };
   var lines = function (a, b) { return '"' + String(a).replace(/["\\\n\r]/g, '') + '\\A ' + String(b).replace(/["\\\n\r]/g, '') + '"'; };
 
+  function ours(src) {
+    try { return new URL(src, location.href).origin === new URL(location.href).origin; } catch (e) { return true; }
+  }
+
   
   function level() {
     var levels = String(data.levels || '').split(',').filter(Boolean);
@@ -206,8 +210,10 @@
 
   var finished = false;
   var RETRY = 'mg-boot-retried';
+  var reloading = false;
   function done() {
-    if (finished) return;
+    
+    if (finished || reloading) return;
     finished = true;
     clearTimeout(watchdog);
     try { if (obs) obs.disconnect(); } catch (e) {  }
@@ -220,18 +226,20 @@
     waiters = [];
   }
   function giveUp() {
-    if (finished) return;
+    if (finished || reloading) return;
     var retried = false;
     try { retried = sessionStorage.getItem(RETRY) === '1'; sessionStorage.setItem(RETRY, '1'); } catch (e) { retried = true; }
-    if (!retried) { location.reload(); return; }
+    if (!retried) { reloading = true; location.reload(); return; }
     done();
   }
   var waiters = [];
   var watchdog = setTimeout(giveUp, Number(data.timeout) || 25000);
   
+  
+  
   window.addEventListener('error', function (e) {
     var t = e && e.target;
-    if (t && t.tagName === 'SCRIPT' && !finished) giveUp();
+    if (t && t.tagName === 'SCRIPT' && !finished && ours(t.src)) giveUp();
   }, true);
 
   window.mgBoot = {
