@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "2ae6ccbb-20261230T150539Z",
+ "buildId": "79255f96-20261230T152957Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -519,7 +519,7 @@
    "ageNote": null,
    "order": 15,
    "addedAt": "2026-10-28",
-   "bytes": 8074180
+   "bytes": 6920461
   },
   {
    "id": "shogi",

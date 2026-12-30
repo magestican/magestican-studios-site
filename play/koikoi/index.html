@@ -33,7 +33,7 @@
   <title>Play Hanawise - free Koi-Koi hanafuda online</title>
   <meta name="description" content="Hanawise is free Koi-Koi in your browser with the 48-card hanafuda deck: match the months, collect yaku, then stop or call koi-koi. Play the computer at three levels or a friend in a room.">
   <meta name="keywords" content="hanawise, koi-koi, koi koi online, hanafuda, こいこい, 花札, 花札 線上, 花札在线">
-  <meta name="build" content="2ae6ccbb-20261230T150539Z">
+  <meta name="build" content="79255f96-20261230T152957Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/koikoi/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Hanawise - free Koi-Koi hanafuda online">
@@ -51,8 +51,8 @@
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
   
 
-  <script src="../shared/ui/boot.js?v=2ae6ccbb-20261230T150539Z" data-game="koikoi" data-zh="1" data-levels="easy,medium,hard" data-level-key="hanawise-settings-v1" data-level-default="easy" data-deck="../shared/cards/hanafuda48/"></script>
-  <link rel="stylesheet" href="./src/style.css?v=2ae6ccbb-20261230T150539Z">
+  <script src="../shared/ui/boot.js?v=79255f96-20261230T152957Z" data-game="koikoi" data-zh="1" data-deck="../shared/cards/hanafuda48/"></script>
+  <link rel="stylesheet" href="./src/style.css?v=79255f96-20261230T152957Z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -120,89 +120,118 @@
     </div>
   </section>
 
+  
+
+
   <main class="kk">
     <h1 class="mg-own" data-game-name>Hanawise</h1>
 
-    <div class="kk-row" role="group" aria-label="Mode">
-      <button class="kk-btn skin-lacquer-toggle mg-i mg-i-computer" type="button" data-mode="bot" data-t="vsBot" aria-pressed="true">Vs computer</button>
-      <button class="kk-btn skin-lacquer-toggle mg-i mg-i-globe" type="button" data-mode="room" data-t="friend" aria-pressed="false">Friend online</button>
-    </div>
+    <div class="kk-play mg-own" id="play">
+      <section class="kk-them" id="side-them-band">
+        <div class="kk-head">
+          <div class="kk-who" id="who-them"></div>
+          <div class="kk-month" id="month"></div>
+          <button class="kk-btn kk-menu-btn skin-lacquer-button_secondary mg-i mg-i-settings" id="menu-btn" type="button" data-t="menu" aria-haspopup="dialog">Menu</button>
+        </div>
+        <div class="kk-side" id="side-them"></div>
+      </section>
 
-    <div class="kk-row" id="opts-row">
-      <span class="kk-label" data-t="level">Level</span>
-      <button class="kk-btn skin-lacquer-toggle" type="button" data-level="easy" data-t="easy" aria-pressed="true">Easy</button>
-      <button class="kk-btn skin-lacquer-toggle" type="button" data-level="medium" data-t="medium" aria-pressed="false">Medium</button>
-      <button class="kk-btn skin-lacquer-toggle" type="button" data-level="hard" data-t="hard" aria-pressed="false">Hard</button>
-      <span class="kk-gap"></span>
-      <label class="kk-row"><span class="kk-label" data-t="roundsLabel">Game of</span>
-        <select class="kk-select skin-lacquer-select" id="rounds"></select>
-      </label>
-    </div>
-
-    <section class="kk-room mg-own" id="room" hidden aria-label="Room">
-      <div class="kk-row" id="room-start">
-        <button class="kk-btn skin-lacquer-button_primary mg-i mg-i-two_players" type="button" id="create-room" data-t="createRoom">Create a room</button>
-        <form class="kk-row" id="join-form">
-          <input class="kk-code-input skin-lacquer-select" id="join-code" name="code" autocomplete="off" maxlength="12" placeholder="Room code" data-t-ph="codePh" aria-label="Room code">
-          <button class="kk-btn skin-lacquer-button_secondary mg-i mg-i-link" type="submit" data-t="join">Join</button>
-        </form>
-      </div>
-      <div class="kk-row" id="room-live" hidden>
-        <span class="kk-label" data-t="roomCodeLabel">Code</span> <output class="kk-code" id="room-code">-</output>
-        <button class="kk-btn skin-lacquer-button_secondary mg-i mg-i-share" type="button" id="copy-link" data-t="copyLink">Share link</button>
-        <button class="kk-btn skin-lacquer-button_secondary mg-i mg-i-watch" type="button" id="watch-link" data-t="watchLink">Watch link</button>
-        <button class="kk-btn skin-lacquer-button_secondary mg-i mg-i-leave" type="button" id="leave-room" data-t="leave">Leave room</button>
-        <span class="kk-watchers skin-lacquer-chip mg-i mg-i-watchers" id="watchers" role="status" hidden></span>
-      </div>
-    </section>
-
-    <div class="kk-hud">
-      <section class="kk-score" id="score" aria-label="Score"></section>
-      <p class="kk-status" id="status" role="status" aria-live="polite"></p>
-    </div>
-
-    
-
-    <section class="kk-table mg-own" id="table" aria-label="Table">
-      <div class="kk-side kk-them" id="side-them"></div>
-      <div class="kk-middle">
+      <section class="kk-table" id="table" aria-label="Table">
         <div class="kk-stock" id="stock" aria-label="Draw pile"></div>
         <div class="kk-field" id="field" role="group" aria-label="Field"></div>
-      </div>
+        <div class="kk-banner" id="banner" aria-hidden="true" hidden></div>
+      </section>
+
       <div class="kk-side kk-me" id="side-me"></div>
-      <div class="kk-banner" id="banner" aria-hidden="true" hidden></div>
-    </section>
 
-    <section class="kk-seat" id="seat">
-      <div class="kk-hand" id="hand" role="group" aria-label="Your cards"></div>
-      <div class="kk-calls">
+      <div class="kk-zone" id="zone">
+        <p class="kk-status" id="status" role="status" aria-live="polite"></p>
+        <button class="kk-goals skin-lacquer-chip" id="yaku-line" type="button" aria-haspopup="dialog"></button>
         <div class="kk-actions" id="actions" role="group" aria-label="Calls"></div>
+      </div>
+
+      <section class="kk-seat" id="seat">
+        <div class="kk-hand" id="hand" role="group" aria-label="Your cards"></div>
+      </section>
+
+      
+      <section class="kk-result" id="result" aria-labelledby="result-head" hidden>
+        <h2 class="kk-result-head" id="result-head"></h2>
+        <p class="kk-result-sub" id="result-sub"></p>
+        <div class="kk-result-yaku" id="result-yaku"></div>
+        <p class="kk-result-why" id="result-why"></p>
+        <p class="kk-result-prize" id="prize"></p>
+        
+        <p class="kk-tip" id="tip" hidden></p>
         <button class="kk-btn skin-lacquer-button_primary mg-i mg-i-moon" id="next-round" type="button" data-t="nextRound" hidden>Next month</button>
-      </div>
-      <p class="kk-flash" id="flash" aria-live="assertive"></p>
-    </section>
-
-    <div class="kk-foot">
-      <button class="kk-btn skin-lacquer-button_primary mg-i mg-i-new_game" id="new-game" type="button" data-t="newGame">New game</button>
-      <button class="kk-btn skin-lacquer-button_secondary mg-i mg-i-settings" id="menu-btn" type="button" data-t="menu" aria-haspopup="dialog">Menu</button>
+      </section>
     </div>
-    
 
-    <p class="kk-tip" id="tip" role="status" hidden></p>
-    <p class="kk-help" data-t="help">Match a card from your hand to a field card of the same month, then flip the draw pile. Collect yaku, then stop to score or call koi-koi to play for more.</p>
-    
+    <div class="kk-sheet mg-own" id="options" hidden>
+      <div class="kk-menu-card kk-options-card" role="dialog" aria-modal="true" aria-labelledby="options-head">
+        <h2 class="kk-menu-head" id="options-head" data-t="options">Options</h2>
+        <div class="kk-row kk-modes" role="group" aria-label="Mode">
+          <button class="kk-btn skin-lacquer-toggle mg-i mg-i-computer" type="button" data-mode="bot" data-t="vsBot" aria-pressed="true">Vs computer</button>
+          <button class="kk-btn skin-lacquer-toggle mg-i mg-i-globe" type="button" data-mode="room" data-t="friend" aria-pressed="false">Friend online</button>
+        </div>
 
-    <section class="kk-goal" id="goal" aria-labelledby="goal-head">
-      <h2 class="kk-goal-head" id="goal-head">Next goal</h2>
-      <p class="kk-goal-line" id="goal-line"></p>
-      <div class="kk-goal-bar" aria-hidden="true"><span id="goal-fill"></span></div>
-      <p class="kk-goal-count" id="goal-count"></p>
-      <button class="kk-btn skin-lacquer-button_secondary" type="button" id="prizes-btn" aria-expanded="false" aria-controls="prizes">See prizes</button>
-      <div class="kk-prizes" id="prizes" hidden>
-        <h3 class="kk-goal-head" id="prizes-head">Your prizes</h3>
-        <ul id="prize-list"></ul>
+        <section class="kk-room" id="room" hidden aria-label="Room">
+          <div class="kk-row" id="room-start">
+            <button class="kk-btn skin-lacquer-button_primary mg-i mg-i-two_players" type="button" id="create-room" data-t="createRoom">Create a room</button>
+            <form class="kk-row" id="join-form">
+              <input class="kk-code-input skin-lacquer-select" id="join-code" name="code" autocomplete="off" maxlength="12" placeholder="Room code" data-t-ph="codePh" aria-label="Room code">
+              <button class="kk-btn skin-lacquer-button_secondary mg-i mg-i-link" type="submit" data-t="join">Join</button>
+            </form>
+          </div>
+          <div class="kk-row" id="room-live" hidden>
+            <span class="kk-label" data-t="roomCodeLabel">Code</span> <output class="kk-code" id="room-code">-</output>
+            <button class="kk-btn skin-lacquer-button_secondary mg-i mg-i-share" type="button" id="copy-link" data-t="copyLink">Share link</button>
+            <button class="kk-btn skin-lacquer-button_secondary mg-i mg-i-watch" type="button" id="watch-link" data-t="watchLink">Watch link</button>
+            <button class="kk-btn skin-lacquer-button_secondary mg-i mg-i-leave" type="button" id="leave-room" data-t="leave">Leave room</button>
+            <span class="kk-watchers skin-lacquer-chip mg-i mg-i-watchers" id="watchers" role="status" hidden></span>
+          </div>
+        </section>
+
+        <div class="kk-row" id="opts-row" role="group" aria-label="Level">
+          <button class="kk-btn skin-lacquer-toggle" type="button" data-level="easy" data-t="easy" aria-pressed="true">Easy</button>
+          <button class="kk-btn skin-lacquer-toggle" type="button" data-level="medium" data-t="medium" aria-pressed="false">Medium</button>
+          <button class="kk-btn skin-lacquer-toggle" type="button" data-level="hard" data-t="hard" aria-pressed="false">Hard</button>
+        </div>
+        <label class="kk-row"><span class="kk-label" data-t="roundsLabel">Game of</span>
+          <select class="kk-select skin-lacquer-select" id="rounds"></select>
+        </label>
+        <p class="kk-help" data-t="help">Match a card from your hand to a field card of the same month, then flip the draw pile. Collect yaku, then stop to score or call koi-koi to play for more.</p>
+        
+
+        <section class="kk-goal" id="goal" aria-labelledby="goal-head">
+          <h3 class="kk-goal-head" id="goal-head">Next goal</h3>
+          <p class="kk-goal-line" id="goal-line"></p>
+          <div class="kk-goal-bar" aria-hidden="true"><span id="goal-fill"></span></div>
+          <p class="kk-goal-count" id="goal-count"></p>
+          <button class="kk-btn skin-lacquer-button_secondary" type="button" id="prizes-btn" aria-expanded="false" aria-controls="prizes">See prizes</button>
+          <div class="kk-prizes" id="prizes" hidden>
+            <h3 class="kk-goal-head" id="prizes-head">Your prizes</h3>
+            <ul id="prize-list"></ul>
+          </div>
+        </section>
+        <div class="kk-row kk-sheet-foot">
+          <button class="kk-btn skin-lacquer-button_secondary mg-i mg-i-new_game" id="new-game" type="button" data-t="newGame">New game</button>
+          <button class="kk-btn skin-lacquer-button_primary mg-i mg-i-check" id="options-close" type="button" data-t="close">Close</button>
+        </div>
       </div>
-    </section>
+    </div>
+
+    <div class="kk-sheet mg-own" id="yaku-sheet" hidden>
+      <div class="kk-menu-card kk-yaku-card" role="dialog" aria-modal="true" aria-labelledby="yaku-head">
+        <h2 class="kk-menu-head" id="yaku-head" data-t="allYaku">All yaku</h2>
+        <ul class="kk-yaku-list" id="yaku-list"></ul>
+        <p class="kk-yaku-key" id="yaku-key"></p>
+        <button class="kk-btn skin-lacquer-button_primary mg-i mg-i-check" id="yaku-close" type="button" data-t="close">Close</button>
+      </div>
+    </div>
+
+    
+    <p class="kk-flash mg-own" id="flash" aria-live="assertive"></p>
   </main>
 
   
@@ -222,8 +251,8 @@
     <a href="/koikoi.html">How to play</a>.</p>
   </noscript>
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=2ae6ccbb-20261230T150539Z"></script>
-  <script type="module" src="./src/main.js?v=2ae6ccbb-20261230T150539Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=2ae6ccbb-20261230T150539Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=79255f96-20261230T152957Z"></script>
+  <script type="module" src="./src/main.js?v=79255f96-20261230T152957Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=79255f96-20261230T152957Z"></script>
 </body>
 </html>

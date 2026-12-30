@@ -24,7 +24,7 @@ import {
   createMatch, act, nextRound, matchOver, viewFor, viewForPeer, actorId, seatOf, isBot, botLevel, seatsWith, echoView,
   ROUND_CHOICES,
 } from '../../../web-engine/koikoi/koikoiMatch.js';
-import { stopScore, yaku, month, kind } from '../../../web-engine/koikoi/koikoiRules.js';
+import { stopScore, yaku, month, kind, AKATAN, AOTAN } from '../../../web-engine/koikoi/koikoiRules.js';
 import { chooseAction, viewActions, LEVELS, seededRng } from '../../../web-engine/koikoi/koikoiBot.js';
 import { loadAtlas, makeCard } from '../../../web-engine/cards/cardArt.js';
 import { applyGameName, gameLang, localGameName } from '../../../web-engine/i18n/gameNames.js';
@@ -45,10 +45,8 @@ import { shareLink } from '../../../web-engine/share/shareInvite.js';
 import { shareLinkFor } from '../../../web-engine/words/coop.js';
 import { ROLE, roomFromHref, watchLinkFor, watchingLabel } from '../../../web-engine/net/watchers.js';
 import { roomPresence } from '../../shared/net/roomPresence.js';
-import { foldSetup } from '../../shared/ui/setupFold.js';
 import { skin } from '../../shared/ui/kit.js';
 import { mountPlayAgain } from '../../shared/ui/playAgain.js';
-import { mountLevelScene } from '../../shared/ui/levelScene.js';
 import { fitScreen, bootDone, afterBoot } from '../../shared/ui/fitScreen.js';
 import { PACE, flyCard, rectOf, wait, reducedMotion } from '../../shared/ui/cardFlight.js';
 import { mountLevelChip } from '../../../web-engine/progress/levelChip.js';
@@ -57,6 +55,8 @@ import { stringsFor, fill, cardName, yakuName } from './strings.js';
 import {
   progressWords, nextGoal, goalFill, prizeLines, newPrizes, recordAfter, helpLines, cleanRecord, scoredBright,
 } from './progress.js';
+import { tableLayout, fanStep, keepPlaces, HAND_SLOTS, FIELD_SLOTS } from './tableLayout.js';
+import { GOALS, yakuProgress, nearestYaku } from './yakuProgress.js';
 import { createNet, canPlayTogether } from './net.js';
 import { forgetRoomCode, savedSeat } from './net.js';
 import { awayWords } from '../../../web-engine/net/roomSeat.js';
@@ -70,7 +70,7 @@ const SOLO = 'you';
 const HOST = 'host';      
 const BOT_MS = PACE.think;
 
-const NEXT_MS = 4200;
+const NEXT_MS = 9000;
 const BANNER_MS = 1500;
 const FLIP_MS = 170;      
 const DECK_URL = '../shared/cards/hanafuda48/deck.json';
@@ -99,20 +99,23 @@ const statusEl = $('status');
 const flashEl = $('flash');
 const handEl = $('hand');
 const actionsEl = $('actions');
-const scoreEl = $('score');
+const playEl = $('play');
+const resultEl = $('result');
 const fieldEl = $('field');
 const stockEl = $('stock');
 const bannerEl = $('banner');
 const nextEl = $('next-round');
 const roundsEl = $('rounds');
 const roomEl = $('room');
-const again = mountPlayAgain({ anchor: $('table'), source: $('new-game') });
+const again = mountPlayAgain({ anchor: $('next-round'), source: $('new-game'), scroll: false });
+
+const SHEETS = ['menu', 'options', 'yaku-sheet'];
+
 const fit = fitScreen({
-  last: () => [$('seat'), $('table')],
+  last: () => [handEl],
   apply: (s) => { fitScale = s; draw(); },
   min: 0.5,
 });
-mountLevelScene({ levels: ['easy', 'medium', 'hard'] });
 
 
 
@@ -126,7 +129,7 @@ startOnFirstGesture(music, {
   after: () => { unwireSwitch(); unwireSwitch = wireSwitch(); },
 });
 
-const syncMusic = () => followScreen(music, trackFor({ title: atTitle(), menu: menuOpen(), playing: !!view && !view.matchOver }));
+const syncMusic = () => followScreen(music, trackFor({ title: atTitle(), menu: !$('menu').hidden || !$('options').hidden, playing: !!view && !view.matchOver }));
 
 
 document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
@@ -143,6 +146,8 @@ handEl.setAttribute('aria-label', T.handLabel);
 fieldEl.setAttribute('aria-label', T.field);
 stockEl.setAttribute('aria-label', T.stock);
 $('table').setAttribute('aria-label', T.tableLabel);
+$('menu-btn').setAttribute('aria-label', T.menu);
+$('opts-row').setAttribute('aria-label', T.level);
 const GAME_NAME = localGameName(GAME_ID, lang);
 for (const n of ROUND_CHOICES) {
   const o = document.createElement('option');
@@ -190,7 +195,8 @@ let waitingAnswer = false;
 let confirmedView = null;   
 let echoTimer = null;
 const ECHO_TIMEOUT_MS = 8000;
-let lastFlash = '';
+let lastResult = '';         
+let resultReady = false;     
 let finishedRound = -1;
 let gameRound = 0;
 let queuedArrivals = [];
@@ -218,12 +224,25 @@ function botRng(id) {
 }
 
 
+
+
+let soloKept = null;
+function backToComputer() {
+  const kept = soloKept;
+  soloKept = null;
+  settings.mode = 'bot';
+  if (!kept || matchOver(kept.match) || kept.level !== settings.level || kept.rounds !== settings.rounds) { newMatch(); return; }
+  match = kept.match;
+  refresh();
+}
+
 function begin(m) {
+  soloKept = null;
   match = m;
   gameRound += 1;
   reportGate.begin(match.seats);
   startedAt = Date.now();
-  lastFlash = '';
+  lastResult = '';
   prizeLine = '';
   refresh();
 }
@@ -251,7 +270,7 @@ function tableRects() {
   return {
     hand,
     field,
-    backs: rectOf($('side-them').querySelector('.kk-backs .kk-card:last-child') || $('side-them')),
+    backs: rectOf($('side-them').querySelector('.kk-backs .kk-card:last-of-type') || $('side-them')),
     stock: rectOf(stockEl.querySelector('.kk-pile .kk-card') || stockEl),
     pending: pend ? { id: pend.dataset.id, rect: rectOf(pend) } : null,
     logLen: view ? view.log.length : 0,
@@ -320,6 +339,7 @@ async function flyMoves(before) {
       if (!e.took.length) {
         await flyCard({ ghost: cardEl(e.card), from, target: fieldEl.querySelector(`[data-id="${e.card}"]`) });
         sfx.play('card');
+        dip();
         continue;
       }
       
@@ -328,6 +348,7 @@ async function flyMoves(before) {
       const stand = e.took.map((c) => (before.field[c] ? pinned(c, before.field[c]) : null)).filter(Boolean);
       if (at) await flyCard({ ghost: cardEl(e.card), from, to: at });
       sfx.play('card');
+      dip();
       const mid = at ? pinned(e.card, at) : null;
       if (mid) stand.push(mid);
       await wait(PACE.settle / 2);
@@ -350,9 +371,15 @@ async function flyMoves(before) {
     const list = yaku(view.captured[view.turn]).list.map((y) => yakuName(T, y.id)).join(' · ');
     await banner(fill(T.made, { who: seatName(view.turn), yaku: list }), 'yaku');
   } else if (view.phase === 'over' && view.result && before.logLen !== view.log.length) {
-    resultBanner();
+    showResult();
     await wait(BANNER_MS);
   }
+}
+
+
+function dip() {
+  if (reducedMotion()) return;
+  try { $('table').animate([{ transform: 'none' }, { transform: 'translateY(2px) scale(0.997)' }, { transform: 'none' }], { duration: 190, easing: 'ease-out' }); } catch {  }
 }
 
 
@@ -361,13 +388,22 @@ async function flyMoves(before) {
 
 
 
+let dealNo = 0;
 async function dealIn() {
+  playEl.classList.remove('dealing');
   if (reducedMotion()) return;
+  dealNo += 1;
+  const mine = dealNo;
+  playEl.classList.add('dealing');   
   
   
   
   
   await new Promise((r) => { afterBoot(r); });
+  
+  await new Promise((r) => { whenPlaying(r); });
+  if (mine !== dealNo) return;
+  playEl.classList.remove('dealing');
   const stock = rectOf(stockEl.querySelector('.kk-pile .kk-card') || stockEl);
   if (!stock) return;
   const cards = [...fieldEl.querySelectorAll('.kk-card'), ...$('side-them').querySelectorAll('.kk-backs .kk-card'), ...handEl.querySelectorAll('.kk-card')];
@@ -405,13 +441,13 @@ function banner(text, kindName) {
   });
 }
 
-function resultBanner() {
-  const r = view?.result;
-  if (!r) return;
+
+function showResult() {
+  if (view?.phase !== 'over' || !view.result || resultReady) return;
+  resultReady = true;
   bannerEl.hidden = true;
-  if (r.noGame) { banner(T.noGame, 'none'); return; }
-  const names = r.handYaku ? yakuName(T, r.handYaku) : r.yaku.map((y) => yakuName(T, y.id)).join(' · ');
-  banner(`${fill(T.roundTo, { who: seatName(r.winner), n: r.points })} - ${names}`, r.winner === view.you ? 'win' : 'yaku');
+  if (!view.result.noGame) sfx.play('yaku');
+  draw();
 }
 
 let flying = Promise.resolve();
@@ -424,13 +460,13 @@ function refresh(before = null) {
   if (net?.hosting) net.publish();
   draw();
   stopTimers();
-  if (before) flying = flyMoves(before).catch(() => {}).then(() => wait(PACE.settle));
-  else if (view.phase === 'over' && view.result?.handYaku) { resultBanner(); flying = wait(BANNER_MS); }
+  if (before) flying = flyMoves(before).catch(() => {}).then(() => { showResult(); return wait(PACE.settle); });
+  else if (view.phase === 'over') { showResult(); flying = wait(BANNER_MS); }
   else if (view.log.length === 0 && view.phase !== 'over') flying = dealIn();
   else flying = Promise.resolve();
   const gen = timerGen;
   
-  if (match.state.phase === 'over') noteResult(); else flashEl.textContent = lastFlash;
+  if (match.state.phase === 'over') noteResult();
   if (matchOver(match)) { flying.then(() => finished()); return; }
   if (match.state.phase === 'over') {
     flying.then(() => { if (gen === timerGen) nextTimer = setTimeout(dealNext, NEXT_MS); });
@@ -464,7 +500,7 @@ function dealNext() {
   for (const who of queuedArrivals) match.seats = seatsWith(match.seats, who, false);
   queuedArrivals = [];
   if (!nextRound(match)) return;
-  lastFlash = '';
+  lastResult = '';
   ui.play('tap');
   refresh();
 }
@@ -540,33 +576,50 @@ function seatName(s) {
 function noteResult() {
   const r = view?.result;
   if (!r) return;
-  if (r.noGame) lastFlash = T.noGame;
-  else if (r.handYaku) lastFlash = fill(T.atDeal, { who: seatName(r.winner), yaku: yakuName(T, r.handYaku), n: r.points });
+  if (r.noGame) lastResult = T.noGame;
+  else if (r.handYaku) lastResult = fill(T.atDeal, { who: seatName(r.winner), yaku: yakuName(T, r.handYaku), n: r.points });
   else {
     const extra = [r.doubled7 ? T.doubled7 : '', r.koikoiDoubled ? T.koikoiDoubled : ''].filter(Boolean).join(' · ');
-    lastFlash = fill(T.roundTo, { who: seatName(r.winner), n: r.points }) + (extra ? ` (${extra})` : '');
+    lastResult = fill(T.roundTo, { who: seatName(r.winner), n: r.points }) + (extra ? ` (${extra})` : '');
   }
-  flashEl.textContent = lastFlash;
 }
 
 let flashTimer = null;
 function flash(text, ms = 2600) {
   flashEl.textContent = text;
   if (flashTimer) clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => { flashEl.textContent = lastFlash; }, ms);
+  flashTimer = setTimeout(() => { flashEl.textContent = ''; }, ms);
 }
 
 
 
 
 let fitScale = 1;
-const cardWidth = (size) => {
-  const w = Math.min(window.innerWidth || 400, 900);
-  const base = size === 'hand' ? Math.max(44, Math.min(86, Math.floor((w - 40) / 8.6)))
-    : size === 'field' ? Math.max(38, Math.min(70, Math.floor((w - 60) / 9)))
-      : Math.max(24, Math.min(36, Math.floor(w / 24)));
-  return Math.round(base * fitScale);
-};
+let layout = tableLayout({ w: 390, h: 620 });
+let placesKey = '';
+let fieldPlaces = null;   
+let handPlaces = null;
+
+const cardWidth = (size) => Math.round((layout[size] ?? layout.small) * fitScale * 10) / 10;
+
+function measure() {
+  
+  const key = view ? `${gameRound}/${view.roundNo}` : '';
+  const same = key !== '' && key === placesKey;
+  placesKey = key;
+  fieldPlaces = keepPlaces(same ? fieldPlaces : null, view ? (same ? view.field : [...view.field].sort(byMonth)) : [], FIELD_SLOTS);
+  handPlaces = keepPlaces(same ? handPlaces : null, view ? [...view.hand].sort(byMonth) : [], HAND_SLOTS);
+  const bar = document.querySelector('.studio-bar')?.offsetHeight ?? 0;
+  const w = document.documentElement.clientWidth || 390;
+  const h = Math.max(280, (window.innerHeight || 664) - bar);
+  layout = tableLayout({ w, h, fieldSlots: fieldPlaces.length });
+  playEl.dataset.mode = layout.mode;
+  const px = { hand: cardWidth('hand'), field: cardWidth('field'), small: cardWidth('small'), back: cardWidth('back'), thumb: cardWidth('thumb'),
+    gap: layout.gap, between: layout.between, gutter: layout.gutter, head: layout.head, zone: layout.zone, pad: layout.pad, h };
+  for (const [k, v] of Object.entries(px)) mainEl.style.setProperty(`--${k}`, `${v}px`);
+  mainEl.style.setProperty('--cols', String(layout.fieldCols));
+  mainEl.style.setProperty('--hcols', String(layout.handCols));
+}
 
 function cardEl(id, { size = 'field', onClick = null, faceDown = false } = {}) {
   const width = cardWidth(size);
@@ -590,90 +643,86 @@ function cardEl(id, { size = 'field', onClick = null, faceDown = false } = {}) {
 
 const byMonth = (a, b) => a.localeCompare(b);
 
-function drawScore() {
-  scoreEl.replaceChildren();
-  if (!view) return;
-  const me = viewSeat();
-  const month1 = document.createElement('span');
-  month1.className = 'kk-month';
-  skin(month1, 'badge');
-  month1.textContent = fill(T.monthOf, { n: view.roundNo, m: view.rounds });
-  for (const s of [me, 1 - me]) {
-    const row = document.createElement('div');
-    row.className = `kk-score-row ${s === me ? 'us' : 'them'}`;
-    skin(row, 'plaque');
-    row.classList.toggle('is-on', view.phase !== 'over' && view.turn === s);
-    const name = document.createElement('span');
-    name.className = 'kk-score-name';
-    name.textContent = seatName(s);
-    const n = document.createElement('strong');
-    n.className = 'kk-score-n';
-    skin(n, 'readout');
-    n.textContent = String(view.scores[s]);
-    row.append(name, n);
-    if (view.oya === s) {
-      const b = document.createElement('span');
-      b.className = 'kk-badge';
-      skin(b, 'badge');
-      b.textContent = T.oya;
-      row.append(b);
-    }
-    row.setAttribute('aria-label', `${seatName(s)}: ${fill(T.points, { n: view.scores[s] })}`);
-    scoreEl.append(row);
-  }
-  scoreEl.append(month1);
+const make = (tag, className, text) => {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
+
+
+function scoreOf(s) {
+  const r = view.result;
+  return view.scores[s] - (view.phase === 'over' && !resultReady && r?.winner === s ? r.points : 0);
 }
 
 
-function capturedGroups(cards) {
-  const wrap = document.createElement('div');
-  wrap.className = 'kk-cap';
-  for (const k of KINDS) {
-    const list = cards.filter((c) => kind(c) === k).sort(byMonth);
-    const g = document.createElement('div');
-    g.className = `kk-group kk-group-${k}`;
-    g.title = T[`kind_${k}`];
-    if (!list.length) g.classList.add('empty');
-    
-    const lap = `${-Math.round(cardWidth('small') * 0.45)}px`;
-    list.forEach((c, k) => {
-      const el = cardEl(c, { size: 'small' });
-      if (k) el.style.marginLeft = lap;
-      g.append(el);
-    });
-    const n = document.createElement('span');
-    n.className = 'kk-count';
-    n.textContent = String(list.length);
-    g.append(n);
-    wrap.append(g);
+function who(el, s) {
+  const name = make('span', 'kk-name', seatName(s));
+  const n = make('strong', 'kk-score-n', String(scoreOf(s)));
+  n.setAttribute('aria-label', fill(T.points, { n: scoreOf(s) }));
+  el.replaceChildren(name, n);
+  if (view.oya === s) el.append(make('span', 'kk-dealer', T.oya));
+  if (view.koikoi[s] > 0) el.append(make('span', 'kk-seal-mark', view.koikoi[s] > 1 ? `${T.koikoi} ×${view.koikoi[s]}` : T.koikoi));
+  el.classList.toggle('turn', view.phase !== 'over' && view.turn === s);
+}
+
+
+function drawHeads() {
+  const monthEl = $('month');
+  $('who-them').replaceChildren();
+  monthEl.replaceChildren();
+  if (!view) return;
+  who($('who-them'), 1 - viewSeat());
+  const lights = make('span', 'kk-lights');
+  lights.setAttribute('aria-hidden', 'true');
+  for (let n = 1; n <= view.rounds; n++) {
+    const h = view.history[n - 1];
+    const won = h && (n < view.roundNo || resultReady) ? (h.winner === viewSeat() ? 'mine' : h.winner === null ? 'none' : 'theirs') : '';
+    lights.append(make('i', `${won} ${n === view.roundNo ? 'now' : ''}`.trim()));
   }
+  monthEl.append(make('span', 'kk-month-n', fill(T.monthOf, { n: view.roundNo, m: view.rounds })), lights);
+}
+
+
+function fan(cards, step, { size = 'small', plain = false, faceDown = false } = {}) {
+  const g = make('div', 'kk-group');
+  const lap = `${Math.round((step - cardWidth(size)) * 10) / 10}px`;
+  cards.forEach((c, i) => {
+    const el = cardEl(c, { size, faceDown });
+    if (plain) delete el.dataset.id;
+    if (i) el.style.marginLeft = lap;
+    el.style.setProperty('--k', String(i));
+    g.append(el);
+  });
+  return g;
+}
+
+
+function capturedGroups(cards, width) {
+  const wrap = make('div', 'kk-cap');
+  const lists = KINDS.map((k) => cards.filter((c) => kind(c) === k).sort(byMonth));
+  const step = fanStep({ width, card: cardWidth('small'), counts: lists.map((l) => l.length) });
+  lists.forEach((list, i) => {
+    if (!list.length) return;
+    const g = fan(list, step);
+    g.title = `${T[`kind_${KINDS[i]}`]}: ${list.length}`;
+    wrap.append(g);
+  });
   return wrap;
 }
 
-function sideHead(s) {
-  const head = document.createElement('div');
-  head.className = 'kk-side-head';
-  const name = document.createElement('span');
-  name.className = 'kk-name';
-  name.textContent = fill(T.capturedOf, { who: seatName(s) });
-  head.append(name);
-  const total = yaku(view.captured[s]).total;
-  if (total > 0) {
-    const t = document.createElement('span');
-    t.className = 'kk-badge kk-yaku-total';
-    skin(t, 'badge');
-    t.textContent = fill(T.points, { n: total });
-    head.append(t);
-  }
-  if (view.koikoi[s] > 0) {
-    const k = document.createElement('span');
-    k.className = 'kk-bubble';
-    skin(k, 'badge').classList.add('is-on');
-    k.textContent = T.koikoi;
-    head.append(k);
-  }
-  return head;
+
+function bandWidth() {
+  const w = Math.min(document.documentElement.clientWidth || 390, 1180) - 2 * layout.gutter;
+  return layout.mode === 'side' ? (w - 16) / 2 : Math.min(w, 960);
 }
+
+const slot = () => {
+  const el = make('div', 'kk-slot');
+  el.setAttribute('aria-hidden', 'true');
+  return el;
+};
 
 function drawTable(legal) {
   const them = $('side-them');
@@ -686,34 +735,32 @@ function drawTable(legal) {
   const me = viewSeat();
   const o = 1 - me;
   const over = view.phase === 'over';
+  const band = bandWidth();
   them.classList.toggle('turn', !over && view.turn === o);
-  mine.classList.toggle('turn', !over && view.turn === me);
   
-  const backs = document.createElement('div');
-  backs.className = 'kk-backs';
-  if (over && view.hands) for (const c of [...view.hands[o]].sort(byMonth)) backs.append(cardEl(c, { size: 'small' }));
-  else for (let k = 0; k < view.handCounts[o]; k++) backs.append(cardEl('back', { size: 'small', faceDown: true }));
-  them.append(sideHead(o), backs, capturedGroups(view.captured[o]));
-  mine.append(sideHead(me), capturedGroups(view.captured[me]));
+  const backW = cardWidth('back');
+  const hand = (s) => {
+    const open = over && view.hands ? [...view.hands[s]].sort(byMonth) : null;
+    const g = open ? fan(open, backW * 0.8, { size: 'back' }) : fan(Array(view.handCounts[s]).fill('back'), backW * 0.5, { size: 'back', faceDown: true });
+    g.classList.add('kk-backs');
+    return g;
+  };
+  const backsRoom = backW * 0.8 * 7 + backW + 12;
+  them.append(capturedGroups(view.captured[o], band - backsRoom), hand(o));
+  const info = make('div', 'kk-who kk-who-me');
+  who(info, me);
   
-  if (view.you < 0) {
-    const b2 = document.createElement('div');
-    b2.className = 'kk-backs';
-    for (let k = 0; k < view.handCounts[me]; k++) b2.append(cardEl('back', { size: 'small', faceDown: true }));
-    mine.insertBefore(b2, mine.children[1]);
-  }
+  mine.append(info);
+  const infoRoom = Math.max(104, info.offsetWidth + 14);
+  info.before(capturedGroups(view.captured[me], band - infoRoom - (view.you < 0 ? backsRoom : 0)));
+  
+  if (view.you < 0) info.before(hand(me));
 
   
-  const pile = document.createElement('div');
-  pile.className = 'kk-pile';
-  if (view.stockCount > 0) pile.append(cardEl('back', { faceDown: true }));
-  const cnt = document.createElement('span');
-  cnt.className = 'kk-count';
-  cnt.textContent = String(view.stockCount);
-  pile.append(cnt);
-  stockEl.append(pile);
-  const pend = document.createElement('div');
-  pend.className = 'kk-pending';
+  const pile = make('div', 'kk-pile');
+  if (view.stockCount > 0) pile.append(cardEl('back', { faceDown: true })); else pile.append(slot());
+  pile.append(make('span', 'kk-count', String(view.stockCount)));
+  const pend = make('div', 'kk-pending');
   if (view.pending) {
     const el = cardEl(view.pending.card);
     el.classList.add('kk-lit');
@@ -723,19 +770,21 @@ function drawTable(legal) {
     el.classList.add('echo');
     pend.append(el);
   }
-  stockEl.append(pend);
+  stockEl.append(pile, pend);
 
   
   
   const picks = new Set(legal.filter((a) => a.type === 'pick').map((a) => a.card));
   const myMonths = new Set(legal.filter((a) => a.type === 'play').map((a) => month(a.card)));
-  for (const c of [...view.field].sort(byMonth)) {
+  for (const c of fieldPlaces) {
+    if (c === null) { fieldEl.append(slot()); continue; }
     const can = picks.has(c) && !waitingAnswer;
     const el = cardEl(c, { onClick: can ? () => doAction({ type: 'pick', card: c }) : null });
     if (can) el.classList.add('kk-choice');
     else if (myMonths.has(month(c))) el.classList.add('kk-match');
     fieldEl.append(el);
   }
+  fieldEl.classList.toggle('picking', picks.size > 0);
 }
 
 function drawHand(legal) {
@@ -746,19 +795,22 @@ function drawHand(legal) {
   if (!view || view.you < 0) return;
   const playable = new Set(legal.filter((a) => a.type === 'play').map((a) => a.card));
   const fieldMonths = new Set(view.field.map(month));
-  const cards = [...view.hand].sort(byMonth);
-  cursor = clampCursor(cursor, cards.length);
+  cursor = clampCursor(cursor, view.hand.length);
   let anyPlayable = false;
-  cards.forEach((c, i) => {
+  let i = -1;
+  for (const c of handPlaces) {
+    if (c === null) { handEl.append(slot()); continue; }
+    i += 1;
+    const at = i;
     const can = playable.has(c) && !waitingAnswer;
-    const el = cardEl(c, { size: 'hand', onClick: can ? () => { cursor = i; doAction({ type: 'play', card: c }); } : null });
+    const el = cardEl(c, { size: 'hand', onClick: can ? () => { cursor = at; doAction({ type: 'play', card: c }); } : null });
     el.classList.toggle('playable', can);
     if (can && fieldMonths.has(month(c))) el.classList.add('kk-match');
     el.dataset.i = String(i);
     
     if (can) { el.tabIndex = i === cursor ? 0 : -1; anyPlayable = true; }
     handEl.append(el);
-  });
+  }
   if (anyPlayable && !handEl.querySelector('[data-i][tabindex="0"]')) {
     const first = handEl.querySelector('.playable[data-i]');
     if (first) { first.tabIndex = 0; cursor = Number(first.dataset.i); }
@@ -766,16 +818,128 @@ function drawHand(legal) {
   if (hadFocus) handEl.querySelector('[data-i][tabindex="0"]')?.focus({ preventScroll: true });
 }
 
+
+function liftMonth(ev) {
+  const id = ev?.target?.closest?.('.playable[data-id]')?.dataset.id;
+  for (const el of fieldEl.querySelectorAll('[data-id]')) el.classList.toggle('kk-lift', !!id && month(el.dataset.id) === month(id));
+}
+for (const type of ['pointerover', 'focusin']) handEl.addEventListener(type, liftMonth);
+for (const type of ['pointerleave', 'focusout']) handEl.addEventListener(type, () => liftMonth(null));
+
+const shortYaku = (id) => yakuName(T, id).split(/ ?[(（]/)[0];
+
+const namedCards = (y) => y.need <= 5 && y.cards.length <= 5;
+
+
+function drawGoals() {
+  const line = $('yaku-line');
+  line.replaceChildren();
+  line.hidden = !view;
+  if (!view) return;
+  const me = viewSeat();
+  for (const y of nearestYaku(view.captured[me], view.captured[1 - me], 3)) {
+    const chip = make('span', `kk-goal-chip${y.made ? ' made' : ''}`);
+    const row = make('span', 'kk-thumbs');
+    const held = new Set(y.held);
+    if (namedCards(y)) {
+      for (const c of y.cards.filter((x) => !y.lost.includes(x))) {
+        const el = cardEl(c, { size: 'thumb' });
+        delete el.dataset.id;
+        el.setAttribute('aria-hidden', 'true');
+        if (!held.has(c)) el.classList.add('dim');
+        row.append(el);
+      }
+    } else row.append(make('b', 'kk-tally', y.made ? String(y.held.length) : `${y.have}/${y.need}`));
+    chip.append(make('span', 'kk-goal-name', shortYaku(y.id)), row);
+    line.append(chip);
+  }
+  line.setAttribute('aria-label', T.allYaku);
+}
+
+
+function drawYakuSheet() {
+  const list = $('yaku-list');
+  list.replaceChildren();
+  if (!view) return;
+  const me = viewSeat();
+  const cardW = cardWidth('small');
+  const width = Math.min(document.documentElement.clientWidth || 390, 760) - 88;
+  for (const y of yakuProgress(view.captured[me], view.captured[1 - me])) {
+    const li = make('li', `kk-yaku${y.made ? ' made' : ''}${y.open ? '' : ' closed'}`);
+    const top = make('div', 'kk-yaku-top');
+    top.append(make('span', 'kk-yaku-name', yakuName(T, y.id)), make('span', 'kk-yaku-have', `${y.have}/${y.need}`), make('strong', '', fill(T.points, { n: y.points })));
+    const row = fan(y.cards, Math.min(cardW + 4, fanStep({ width, card: cardW, counts: [y.cards.length] }) + 0), { plain: true });
+    y.cards.forEach((c, i) => {
+      const el = row.children[i];
+      const mine = y.held.includes(c);
+      const theirs = y.lost.includes(c);
+      el.classList.add(mine ? 'mine' : theirs ? 'theirs' : 'dim');
+      if (mine || theirs) el.title = `${cardName(T, c)}: ${mine ? T.heldMine : fill(T.heldTheirs, { who: seatName(1 - me) })}`;
+    });
+    li.append(top, row);
+    list.append(li);
+  }
+  const key = $('yaku-key');
+  key.replaceChildren(make('i', 'mine'), make('span', '', T.heldMine), make('i', 'theirs'), make('span', '', fill(T.heldTheirs, { who: seatName(1 - me) })));
+}
+
+
+function winningCards(id, winner) {
+  if (id === 'teshi' || id === 'kuttsuki') return [...(view.hands?.[winner] ?? [])].sort(byMonth);
+  const of = id === 'akatanAotan' ? [...AKATAN, ...AOTAN] : GOALS.find((g) => g.id === id)?.cards ?? [];
+  return of.filter((c) => view.captured[winner].includes(c));
+}
+
+
+function drawResult() {
+  const r = view?.result;
+  const show = !!r && view.phase === 'over' && resultReady;
+  const appears = show && resultEl.hidden;
+  resultEl.hidden = !show;
+  if (!show) return;
+  const won = r.winner !== null && r.winner === view.you;
+  resultEl.classList.toggle('won', won);
+  const line = r.winner === null ? T.noGame : fill(T.roundTo, { who: seatName(r.winner), n: r.points });
+  $('result-head').textContent = view.matchOver ? statusText() : line;
+  const me = viewSeat();
+  
+  $('result-sub').textContent = `${seatName(me)} ${view.scores[me]} : ${view.scores[1 - me]} ${seatName(1 - me)}${view.matchOver ? `\n${line}` : ''}`;
+  const yakus = r.handYaku ? [{ id: r.handYaku, points: r.points }] : r.yaku;
+  const width = Math.min(bandWidth(), 560) - 40;
+  $('result-yaku').replaceChildren(...yakus.map((y) => {
+    const row = make('div', 'kk-won');
+    const top = make('div', 'kk-yaku-top');
+    top.append(make('span', 'kk-yaku-name', yakuName(T, y.id)), make('strong', '', fill(T.points, { n: y.points })));
+    const cards = winningCards(y.id, r.winner);
+    row.append(top, fan(cards, Math.min(cardWidth('small') + 4, fanStep({ width, card: cardWidth('small'), counts: [cards.length] })), { plain: true }));
+    return row;
+  }));
+  $('result-why').textContent = [r.doubled7 ? T.doubled7 : '', r.koikoiDoubled ? T.koikoiDoubled : ''].filter(Boolean).join(' · ');
+  $('prize').textContent = view.matchOver ? prizeLine : '';
+  if (appears) {
+    resultEl.classList.remove('on');
+    void resultEl.offsetWidth;
+    resultEl.classList.add('on');
+  }
+}
+
+
+const madeNow = () => yaku(view.captured[view.you]).list.map((y) => y.id);
+
 function drawActions(legal) {
   actionsEl.replaceChildren();
-  if (!view || !legal.some((a) => a.type === 'stop')) return;
+  const deciding = !!view && legal.some((a) => a.type === 'stop');
+  $('zone').classList.toggle('deciding', deciding);
+  if (!deciding) return;
   const me = view.you;
   const pts = stopScore(view.lastTotal[me], view.koikoi[1 - me] > 0);
   const stop = document.createElement('button');
   stop.type = 'button';
   stop.className = 'kk-btn kk-call kk-call-stop';
   skin(stop, 'button_secondary', 'check');
-  stop.textContent = fill(T.stopBtn, { n: pts });
+  const words = make('span', 'kk-call-words');
+  words.append(make('span', '', fill(T.stopBtn, { n: pts })), make('small', '', madeNow().map(shortYaku).join(', ')));
+  stop.append(words);
   stop.dataset.action = 'stop';
   stop.disabled = waitingAnswer;
   stop.addEventListener('click', () => doAction({ type: 'stop' }));
@@ -827,16 +991,19 @@ function draw() {
   const watchersEl = $('watchers');
   watchersEl.textContent = watchingLabel(T.watchers, room.active ? (net?.watchers ?? 0) : 0);
   watchersEl.hidden = !watchersEl.textContent;
-  
-  statusEl.textContent = view?.matchOver && prizeLine ? `${statusText()} ${prizeLine}` : statusText();
-  drawScore();
+  if (view?.phase !== 'over') resultReady = false;
+  playEl.classList.toggle('is-over', !!view && view.phase === 'over' && resultReady);
+  statusEl.textContent = statusText();
+  measure();
+  drawHeads();
   drawTable(legal);
   drawHand(legal);
   drawActions(legal);
+  drawGoals();
+  drawResult();
   handEl.hidden = watching;
   nextEl.hidden = !(view && view.phase === 'over' && !view.matchOver && !guest && !watching);
   $('new-game').hidden = watching;
-  document.querySelector('.kk-foot').hidden = watching;
   again.update(!!view?.matchOver && !watching);
   drawProgress();
   syncMusic();
@@ -910,9 +1077,13 @@ for (const b of document.querySelectorAll('[data-mode]')) {
     if (mode === settings.mode) return;
     ui.play('toggleOn');
     if (settings.mode === 'room') leaveRoom();
+    if (mode === 'bot') { backToComputer(); return; }
     settings.mode = mode;
-    if (mode === 'bot') newMatch();
-    else { stopTimers(); match = null; view = null; draw(); }
+    soloKept = match ? { match, level: settings.level, rounds: settings.rounds } : null;
+    stopTimers();
+    match = null;
+    view = null;
+    draw();
   });
 }
 for (const b of document.querySelectorAll('[data-level]')) {
@@ -937,10 +1108,11 @@ nextEl.addEventListener('click', () => { if (!isGuest()) { stopTimers(); dealNex
 $('new-game').addEventListener('click', () => {
   if (watcher()) return;
   ui.play('tap');
-  if (isGuest()) { net.propose({ type: 'rematch' }); return; }
-  if (match && settings.mode === 'room') { restartRoom(); return; }
+  if (isGuest()) { net.propose({ type: 'rematch' }); closeMenu(); return; }
+  if (match && settings.mode === 'room') { restartRoom(); closeMenu(); return; }
   if (settings.mode === 'room') { flash(T.waiting); return; }
   newMatch();
+  closeMenu();
 });
 window.addEventListener('resize', () => draw());
 
@@ -982,10 +1154,13 @@ function onView(v, meta = {}) {
     reportGate.begin(v.seats);
     startedAt = Date.now();
   }
-  if (!real || v.roundNo !== real.roundNo) lastFlash = '';
-  if (v.phase === 'over') noteResult(); else flashEl.textContent = lastFlash;
+  if (!real || v.roundNo !== real.roundNo) lastResult = '';
+  if (v.phase === 'over') noteResult();
   draw();
-  if (shown && real && v.roundNo === real.roundNo) flyMoves(before).catch(() => {});
+  
+  if (!real && !$('options').hidden) closeMenu();
+  if (shown && real && v.roundNo === real.roundNo) flyMoves(before).catch(() => {}).then(showResult);
+  else showResult();
   if (v.matchOver) finished();
 }
 
@@ -1016,7 +1191,12 @@ function startNet() {
       if (match.seats.includes(who)) { net?.publish(); return; }
       if (freshMatch(match) || match.seats.includes('')) {
         const seats = seatsWith(match.seats, who, false);
-        if (seats !== match.seats) { restartRoom(seats); return; }
+        if (seats !== match.seats) {
+          restartRoom(seats);
+          
+          if (!$('options').hidden) closeMenu();
+          return;
+        }
       } else {
         queuedArrivals.push(who);
         flash(T.seatNext, 4000);
@@ -1173,27 +1353,27 @@ const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'
 
 const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
 let usedKeys = false;
-let setupFold = null;          
 let menuReturn = null;         
 
 function atTitle() { return document.body.classList.contains('at-title'); }
-function menuOpen() { return !document.getElementById('menu').hidden; }
+function openSheet() { return SHEETS.map($).find((el) => !el.hidden) ?? null; }
+function menuOpen() { return !!openSheet(); }
 const focusEl = (node) => node?.focus({ preventScroll: true });
 const cursorEl = () => handEl.querySelector(`[data-i="${cursor}"].playable`) || handEl.querySelector('.playable[data-i]');
 
 const focusPlay = () => focusEl(cursorEl() || actionsEl.querySelector('button:not(:disabled)')
-  || fieldEl.querySelector('.playable') || (!nextEl.hidden && nextEl) || $('new-game'));
+  || fieldEl.querySelector('.playable') || (!nextEl.hidden && nextEl) || (!again.el.hidden && again.el) || $('menu-btn'));
 
 
 
 let heldPlay = [];
 function whenPlaying(f) { if (atTitle() || menuOpen()) heldPlay.push(f); else f(); }
-function resumePlay() { const q = heldPlay; heldPlay = []; for (const f of q) f(); }
+function resumePlay() { if (atTitle() || menuOpen()) return; const q = heldPlay; heldPlay = []; for (const f of q) f(); }
 
 function showTitle() {
-  closeMenu(false);
   document.body.classList.remove('title-leaving');
   document.body.classList.add('at-title');
+  closeMenu(false);
   titleEl.hidden = false;
   mainEl.inert = true;
   syncMusic();
@@ -1214,30 +1394,43 @@ function leaveTitle(then) {
   document.body.classList.add('title-leaving');
   setTimeout(done, TITLE_OUT_MS);
 }
+
+function showSheet(id) {
+  if (!menuOpen()) menuReturn = document.activeElement;
+  for (const other of SHEETS) $(other).hidden = other !== id;
+  mainEl.inert = id === 'menu';
+  playEl.inert = id !== 'menu';
+  syncMusic();
+}
 function openOptions() {
-  if (setupFold) setupFold.open = true;
+  showSheet('options');
   ui.play(menuCue('menu-options'));
-  const first = document.querySelector('[data-mode][aria-pressed="true"]') || document.querySelector('[data-mode]');
-  focusEl(first);
-  first?.scrollIntoView?.({ block: 'nearest' });
+  focusEl($('options').querySelector('[data-mode][aria-pressed="true"]'));
+}
+function openYaku() {
+  if (menuOpen() || atTitle() || !view) return;
+  drawYakuSheet();
+  showSheet('yaku-sheet');
+  ui.play('open');
+  focusEl($('yaku-close'));
 }
 function openMenu() {
   if (menuOpen() || atTitle()) return;
-  menuReturn = document.activeElement;
-  $('menu').hidden = false;
-  mainEl.inert = true;
-  syncMusic();
+  showSheet('menu');
   ui.play('open');
   focusEl($('menu-resume'));
 }
 function closeMenu(restore = true) {
   if (!menuOpen()) return;
-  $('menu').hidden = true;
+  for (const id of SHEETS) $(id).hidden = true;
   mainEl.inert = false;
+  playEl.inert = false;
+  
+  if (settings.mode === 'room' && !room.active) backToComputer();
   syncMusic();
   if (restore) {
     
-    if (menuReturn && menuReturn !== document.body && document.contains(menuReturn)) focusEl(menuReturn);
+    if (menuReturn && menuReturn !== document.body && document.contains(menuReturn) && menuReturn.getClientRects().length) focusEl(menuReturn);
     else focusPlay();
   }
   if (!atTitle()) resumePlay();
@@ -1250,16 +1443,19 @@ $('see-options').addEventListener('click', () => leaveTitle(openOptions));
 $('menu-btn').addEventListener('click', openMenu);
 $('menu-resume').addEventListener('click', () => { ui.play(menuCue('menu-resume')); closeMenu(); });
 $('menu-new').addEventListener('click', () => { closeMenu(false); $('new-game').click(); focusPlay(); });
-$('menu-options').addEventListener('click', () => { closeMenu(false); openOptions(); });
+$('menu-options').addEventListener('click', openOptions);
+$('options-close').addEventListener('click', () => { ui.play('back'); closeMenu(); });
+$('yaku-line').addEventListener('click', openYaku);
+$('yaku-close').addEventListener('click', () => { ui.play('back'); closeMenu(); });
 $('menu-title').addEventListener('click', () => { ui.play(menuCue('menu-title')); showTitle(); });
 
-$('menu').addEventListener('click', (ev) => { if (ev.target === $('menu')) { ui.play('back'); closeMenu(); } });
+for (const id of SHEETS) $(id).addEventListener('click', (ev) => { if (ev.target === $(id)) { ui.play('back'); closeMenu(); } });
 
 
 function navList() {
   if (atTitle()) return TITLE_BUTTONS.map($);
-  if (menuOpen()) return MENU_BUTTONS.map($);
-  return [...mainEl.querySelectorAll('button, select, input, summary')]
+  if (!$('menu').hidden) return MENU_BUTTONS.map($);
+  return [...(openSheet() ?? playEl).querySelectorAll('button, select, input, summary')]
     .filter((b) => !b.disabled && b.getClientRects().length && !(handEl.contains(b) && b.tabIndex < 0));
 }
 
@@ -1307,7 +1503,7 @@ function pressKey(key) {
   let t = document.activeElement;
   if (!t || t === document.body) {
     if (atTitle()) focusEl($('start'));
-    else if (menuOpen()) focusEl($('menu-resume'));
+    else if (menuOpen()) focusEl(navList()[0]);
     else focusPlay();
     t = document.activeElement;
     if (key !== 'Escape') return; 
@@ -1342,7 +1538,6 @@ function fillTitleFan() {
 }
 
 
-setupFold = foldSetup();
 mountLevelChip(document.querySelector('.studio-bar'), { share: 'Hanawise' });
 const linkRoom = roomFromHref(location.href);
 const seatBefore = savedSeat();
@@ -1384,7 +1579,7 @@ globalThis.hanawise = Object.freeze({
   view: () => (view ? JSON.parse(JSON.stringify(view)) : null),
   legal: () => (view && view.you >= 0 ? viewActions(view) : []),
   status: () => statusEl.textContent,
-  flash: () => flashEl.textContent,
+  flash: () => flashEl.textContent || lastResult,
   scores: () => (view ? view.scores.slice() : null),
   over: () => !!view?.matchOver,
   atlas: () => !!atlas,
