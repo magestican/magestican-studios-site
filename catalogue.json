@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "f9ba507e-20261230T204939Z",
+ "buildId": "5a8f3c1a-20261230T210932Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -423,7 +423,7 @@
    "ageNote": null,
    "order": 12,
    "addedAt": "2026-10-15",
-   "bytes": 12438990
+   "bytes": 12258511
   },
   {
    "id": "buraco",

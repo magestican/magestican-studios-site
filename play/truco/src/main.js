@@ -28,8 +28,8 @@ import { applyGameName, gameLang, localGameName } from '../../../web-engine/i18n
 import { initAnalytics, trackEvent } from '../../../web-engine/visits/visits.js';
 import { startVersionChecker } from '../../../web-engine/updater/versionChecker.js';
 import {
-  showsTitle, TITLE_BUTTONS, MENU_BUTTONS, navKey, stepFocus, STEP, handStep, clampCursor, padHeld, padPresses, PAD_KEY,
-  MENU_CUES, MENU_GAINS, menuCue, TITLE_OUT_MS, FAN_CARDS,
+  showsTitle, navKey, stepFocus, STEP, handStep, boardStep, clampCursor, padHeld, padPresses, PAD_KEY,
+  MENU_CUES, MENU_GAINS, menuCue, TITLE_OUT_MS, RESULT_AFTER_MS,
 } from './menuNav.js';
 import { reportMatch } from '../../../web-engine/progress/report.js';
 import { CARDS, deviceId } from '../../../web-engine/progress/peerCards.js';
@@ -41,10 +41,6 @@ import { roomPresence } from '../../shared/net/roomPresence.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { wireTrackButton } from '../../shared/ui/trackButton.js';
-import { foldSetup } from '../../shared/ui/setupFold.js';
-import { skin } from '../../shared/ui/kit.js';
-import { mountPlayAgain } from '../../shared/ui/playAgain.js';
-import { mountLevelScene } from '../../shared/ui/levelScene.js';
 import { fitScreen, bootDone, afterBoot } from '../../shared/ui/fitScreen.js';
 import { wireMusicButton } from '../../shared/ui/musicButton.js';
 import { PACE, flyCard, rectOf, wait } from '../../shared/ui/cardFlight.js';
@@ -52,7 +48,7 @@ import { mountLevelChip } from '../../../web-engine/progress/levelChip.js';
 import { countPlay } from '../../../web-engine/stats/firebaseLeaderboard.js';
 import { stringsFor, fill, cardName } from './strings.js';
 import {
-  progressWords, nextGoal, goalFill, prizeLines, newPrizes, recordAfter, helpLines, cleanRecord, trucoHandWon,
+  progressWords, nextGoal, goalFill, prizeLines, earnedPrizes, PRIZES, newPrizes, recordAfter, helpLines, cleanRecord, trucoHandWon,
 } from './progress.js';
 import { createNet, canPlayTogether } from './net.js';
 import { forgetRoomCode } from './net.js';
@@ -103,21 +99,23 @@ const actionsEl = $('actions');
 const mineEl = $('mine');
 const scoreEl = $('score');
 const nextEl = $('next-hand');
-const again = mountPlayAgain({ anchor: $('table'), source: $('new-game') });
+const bazasEl = $('bazas');
+const mainEl = $('play');
+
+const titleEl = $('title');
+const boardsEl = $('boards');
+let usedKeys = false;
+let boardId = null;            
+let boardBack = [];            
+let boardReturn = null;        
+let heldPlay = [];
 
 
 const fit = fitScreen({
-  last: () => [$('seat'), $('table')],
+  last: () => [$('seat')],
   apply: (s) => { fitScale = s; draw(); },
-  min: 0.5,
+  min: 0.4,
 });
-
-
-mountLevelScene({ levels: ['easy', 'medium', 'hard'] });
-const roomEl = $('room');
-const targetEl = $('target');
-const florEl = $('flor');
-const variantEl = $('variant');
 
 
 document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
@@ -129,25 +127,31 @@ for (const el of document.querySelectorAll('[data-t-ph]')) {
   const v = T[el.dataset.tPh];
   if (v) { el.placeholder = v; el.setAttribute('aria-label', v); }
 }
+
+const longLabel = (el, n = 13) => el.classList.toggle('long', el.textContent.trim().length > n);
+
+function fitWord(el, least = 12) {
+  el.style.fontSize = '';
+  if (!el.getClientRects().length) return;
+  const cs = getComputedStyle(el);
+  const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const wide = range.getBoundingClientRect().width;
+  if (room > 0 && wide > room) el.style.fontSize = `${Math.max(least, Math.floor(parseFloat(cs.fontSize) * (room / wide) * 2) / 2)}px`;
+}
+function fitWords() {
+  for (const el of document.querySelectorAll('.tr-actions .tr-sign, .tr-calls > .tr-sign, .tr-title .tr-sign, .tr-board .tr-sign')) fitWord(el);
+  fitWord(statusEl);
+}
+document.fonts?.ready.then(fitWords);
+addEventListener('resize', fitWords);
+for (const b of document.querySelectorAll('.tr-choices .tr-sign')) longLabel(b, b.parentElement.childElementCount > 2 ? 7 : 10);
+$('menu-btn').setAttribute('aria-label', T.menu);
 $('rules-link').href = T.rules;
 handEl.setAttribute('aria-label', T.handLabel);
 $('table').setAttribute('aria-label', T.tableLabel);
 const GAME_NAME = localGameName(GAME_ID, lang);
-
-
-for (const [v, key] of [['ar', 'rulesAr'], ['uy', 'rulesUy']]) {
-  const o = document.createElement('option');
-  o.value = v;
-  o.textContent = T[key];
-  variantEl.append(o);
-}
-for (const n of [15, 30]) {
-  const o = document.createElement('option');
-  o.value = String(n);
-  o.textContent = fill(T.pointsN, { n });
-  targetEl.append(o);
-}
-
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {  } };
@@ -188,7 +192,6 @@ let cheatDeal = false;
 const PW = progressWords(lang, T);
 let record = cleanRecord(load(RECORD_KEY, null));
 let prizeLine = '';
-let prizesOpen = false;
 let trucoThisGame = false;
 
 
@@ -295,12 +298,10 @@ async function flyEvents(events, before) {
   const me = view ? view.you : -1;
   for (const e of events || []) {
     if (e.kind === 'play') {
-      const n = view.game.opts.players;
-      const spot = $(spotFor((e.seat - viewSeat() + n) % n, n));
       await flyCard({
         ghost: cardEl(e.card),
         from: me >= 0 && e.seat === me ? before.hand[e.card] : before.seats[e.seat],
-        target: spot.querySelector(`.tr-played [data-id="${e.card}"]`),
+        target: bazasEl.querySelector(`[data-id="${e.card}"]`),
       });
     } else if (e.kind === 'baza') await wait(PACE.baza);
   }
@@ -324,7 +325,7 @@ function refresh(move = null) {
   
   
   if (view.you >= 0 && trucoHandWon(view.game.hand, team(view.you), team)) trucoThisGame = true;
-  if (g.over) { flying.then(() => finished()); return; }
+  if (g.over) { flying.then(() => { finished(); showResult(); }); return; }
   const gen = timerGen;
   if (g.hand.over) {
     flying.then(() => { if (gen === timerGen) nextTimer = setTimeout(dealNext, NEXT_MS); });
@@ -427,6 +428,8 @@ function echoTimedOut() {
 }
 
 
+
+const PEOPLE = ['', 'Rubén', 'Beto', 'Oscar'];
 function seatName(s) {
   if (!view) return '';
   const me = view.you;
@@ -439,8 +442,9 @@ function seatName(s) {
     const p = fill(T.playerN, { n: s + 1 });
     return isBot(id) ? `${p} (${T.bot})` : p;
   }
-  if (n === 2) return isBot(id) ? T.bot : T.friendName;
+  if (n === 2) return isBot(id) ? PEOPLE[1] : T.friendName;
   const rel = (s - me + 4) % 4;
+  if (isBot(id)) return PEOPLE[rel];
   const pos = rel === 1 ? T.right : rel === 2 ? T.partner : T.left;
   return id && !isBot(id) ? `${T.friendName} (${pos})` : pos;
 }
@@ -492,8 +496,9 @@ function sounds(events) {
 let flashTimer = null;
 function flash(text, ms = 2600) {
   flashEl.textContent = text;
+  $('room-note').textContent = text;
   if (flashTimer) clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => { flashEl.textContent = lastFlash; }, ms);
+  flashTimer = setTimeout(() => { flashEl.textContent = lastFlash; $('room-note').textContent = ''; }, ms);
 }
 
 
@@ -501,23 +506,41 @@ function flash(text, ms = 2600) {
 
 
 let fitScale = 1;
-const cardWidth = (big, tiny = false) => {
-  const w = Math.min(window.innerWidth || 400, 640);
-  const base = big ? Math.max(64, Math.min(104, Math.floor((w - 48) / 3.3))) : Math.max(40, Math.min(66, Math.floor(w / 7.5)));
-  return Math.round(base * (tiny ? 0.6 : 1) * fitScale);
-};
 
-function cardEl(id, { big = false, tiny = false, onClick = null, faceDown = false } = {}) {
-  const width = cardWidth(big, tiny);
+const WIDTHS = {
+  small: { hand: 100, muestra: 84, play: 60, four: 54, back: 34 },
+  large: { hand: 150, muestra: 126, play: 102, four: 92, back: 48 },
+};
+function cardWidth(kind) {
+  const w = window.innerWidth || 390;
+  const base = WIDTHS[w >= 900 && (window.innerHeight || 0) >= 700 ? 'large' : 'small'];
+  const four = view?.game.opts.players === 4;
+  const muestra = !!view?.game.hand.muestra;
+  let px = base[kind === 'play' && four ? 'four' : kind];
+  if (kind === 'hand') px = Math.min(px, Math.floor((w - 52) / 3));
+  
+  if (w < 360 && kind !== 'hand') px = Math.round(px * 0.84);
+  if (four && muestra && w < 900) {
+    if (kind === 'muestra') px = Math.round(px * 0.66);
+    
+    if (kind === 'play') px = Math.min(px, Math.floor((w - 32 - 56 - 30) / 4.8));
+  }
+  return Math.round(px * fitScale);
+}
+
+function cardEl(id, { kind = 'play', onClick = null, faceDown = false } = {}) {
+  const width = cardWidth(kind);
   const label = faceDown ? T.faceDown : cardName(T, id);
   if (atlas) {
     const el = makeCard(document, atlas, id, { width, label, faceDown, onClick, className: 'tr-card' });
+    el.style.setProperty('--w', `${width}px`);
     return el;
   }
   
   const el = document.createElement(onClick ? 'button' : 'div');
   el.className = 'tr-card tr-card-text';
   if (onClick) { el.type = 'button'; el.addEventListener('click', onClick); }
+  el.style.setProperty('--w', `${width}px`);
   el.style.width = `${width}px`;
   el.style.height = `${Math.round(width * 1.55)}px`;
   el.textContent = faceDown ? '' : label;
@@ -526,78 +549,53 @@ function cardEl(id, { big = false, tiny = false, onClick = null, faceDown = fals
   return el;
 }
 
-function tally(points, target) {
-  
-  
-  const boxes = target / 5;
-  const W = 26;
-  const gap = 8;
-  const sep = target === 30 ? 10 : 0;
-  const width = boxes * (W + gap) + sep;
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${width} ${W + 6}`);
-  svg.setAttribute('width', String(width));
-  svg.setAttribute('height', String(W + 6));
-  svg.setAttribute('aria-hidden', 'true');
-  svg.classList.add('tr-tally');
-  let left = Math.min(points, target);
-  for (let b = 0; b < boxes; b++) {
-    const x = 3 + b * (W + gap) + (target === 30 && b >= 3 ? sep : 0);
-    const y = 3;
-    const segs = [[x, y, x + W, y], [x + W, y, x + W, y + W], [x + W, y + W, x, y + W], [x, y + W, x, y], [x, y, x + W, y + W]];
-    for (let k = 0; k < 5; k++) {
-      const line = document.createElementNS(ns, 'line');
-      const [x1, y1, x2, y2] = segs[k];
-      line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-      line.setAttribute('class', left > 0 ? 'on' : 'off');
-      left -= 1;
-      svg.append(line);
+
+function matches(points, target, from) {
+  const box = document.createElement('span');
+  box.className = `tr-sticks${target === 30 ? ' thirty' : ''}`;
+  box.setAttribute('aria-hidden', 'true');
+  for (let at = 0; at < Math.min(points, target); at += 5) {
+    const five = document.createElement('span');
+    five.className = 'tr-five';
+    for (let k = at; k < Math.min(at + 5, points); k++) {
+      const m = document.createElement('i');
+      if (k >= from) m.className = 'new';
+      five.append(m);
     }
+    box.append(five);
   }
-  if (target === 30) {
-    const l = document.createElementNS(ns, 'line');
-    const x = 3 + 3 * (W + gap) + sep / 2 - gap / 2;
-    l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('y1', 0); l.setAttribute('y2', W + 6);
-    l.setAttribute('class', 'mid');
-    svg.append(l);
-  }
-  return svg;
+  return box;
 }
 
+const laid = [0, 0];   
 function drawScore() {
   scoreEl.replaceChildren();
   if (!view) return;
   const g = view.game;
   
   const mine = team(viewSeat());
-  
-  
   const turn = actor(g);
   for (const t of [mine, 1 - mine]) {
     const row = document.createElement('div');
     row.className = `tr-score-row ${t === mine ? 'us' : 'them'}`;
-    skin(row, 'plaque');
     row.classList.toggle('is-on', turn != null && team(turn) === t);
-    const top = document.createElement('div');
-    top.className = 'tr-score-top';
     const name = document.createElement('span');
     name.className = 'tr-score-name';
     name.textContent = teamName(t);
     const n = document.createElement('strong');
     n.className = 'tr-score-n';
-    skin(n, 'readout');
     n.textContent = String(g.scores[t]);
+    row.append(name, n);
     const h = half(g, t);
-    top.append(name, n);
     if (h) {
       const tag = document.createElement('span');
       tag.className = 'tr-half';
-      skin(tag, 'badge');
       tag.textContent = T[h];
-      top.append(tag);
+      row.append(tag);
     }
-    row.append(top, tally(g.scores[t], g.opts.target));
+    row.append(matches(g.scores[t], g.opts.target, laid[t]));
+    laid[t] = g.scores[t];
+    row.setAttribute('role', 'group');
     row.setAttribute('aria-label', `${teamName(t)}: ${g.scores[t]} ${fill(T.pointsTo, { n: g.opts.target })}`);
     scoreEl.append(row);
   }
@@ -609,8 +607,11 @@ function spotFor(rel, n) {
   return rel === 1 ? 'spot-right' : rel === 2 ? 'spot-top' : 'spot-left';
 }
 
+let ribbonsShown = '';
 function drawTable() {
   for (const id of ['spot-top', 'spot-left', 'spot-right', 'spot-bottom']) { $(id).replaceChildren(); $(id).hidden = true; }
+  bazasEl.replaceChildren();
+  delete mainEl.dataset.turn;
   if (!view) return;
   const g = view.game;
   const h = g.hand;
@@ -618,11 +619,16 @@ function drawTable() {
   const lastCall = new Map();
   for (const c of h.calls || []) lastCall.set(c.seat, c);
   const turnSeat = actor(g);
-  $('table').classList.toggle('two', n === 2);
+  
+  if (turnSeat != null && !h.over && !g.over) mainEl.dataset.turn = turnSeat === viewSeat() ? 'me' : 'them';
+  $('table').classList.toggle('four', n === 4);
   
   const mu = $('muestra');
   mu.hidden = !h.muestra;
-  $('muestra-card').replaceChildren(...(h.muestra ? [cardEl(h.muestra, { tiny: true })] : []));
+  $('muestra-card').replaceChildren(...(h.muestra ? [cardEl(h.muestra, { kind: 'muestra' })] : []));
+  const key = `${g.handNo}:${JSON.stringify([...lastCall.values()].map((c) => [c.seat, callWord(c)]))}`;
+  const old = key === ribbonsShown;
+  ribbonsShown = key;
   for (let s = 0; s < n; s++) {
     
     
@@ -630,53 +636,56 @@ function drawTable() {
     const spot = $(spotFor(rel, n));
     spot.hidden = false;
     spot.classList.toggle('turn', turnSeat === s);
-    spot.classList.toggle('is-on', turnSeat === s); 
-    spot.classList.toggle('partner', view.you >= 0 && team(s) === team(view.you));
-    const head = document.createElement('div');
-    head.className = 'tr-spot-head';
-    const name = document.createElement('span');
-    name.className = 'tr-name';
-    name.textContent = seatName(s);
-    head.append(name);
-    if (g.mano === s) {
-      const b = document.createElement('span');
-      b.className = 'tr-badge';
-      skin(b, 'badge');
-      b.textContent = T.mano;
-      head.append(b);
-    }
-    const c = lastCall.get(s);
-    if (c) {
-      const bubble = document.createElement('span');
-      bubble.className = 'tr-bubble';
-      skin(bubble, 'badge').classList.add('is-on');
-      
-      if (c.echo) bubble.classList.add('echo');
-      bubble.textContent = callWord(c);
-      head.append(bubble);
-    }
-    spot.append(head);
-    const row = document.createElement('div');
-    row.className = 'tr-played';
-    h.bazas.forEach((baza, k) => {
-      const p = baza.find((x) => x.seat === s);
-      if (!p) return;
-      const el = cardEl(p.card);
-      el.dataset.id = p.card; 
-      
-      if (p.echo) el.classList.add('echo');
-      const res = h.results[k];
-      if (res !== undefined) el.classList.add(res === 'parda' ? 'parda' : (res === team(s) ? 'won' : 'lost'));
-      row.append(el);
-    });
     if (s !== view.you) {
       const backs = document.createElement('div');
       backs.className = 'tr-backs';
-      for (let k = 0; k < h.hands[s].length; k++) backs.append(cardEl('back', { faceDown: true, tiny: true }));
+      for (let k = 0; k < h.hands[s].length; k++) backs.append(cardEl('back', { faceDown: true, kind: 'back' }));
       spot.append(backs);
     }
-    spot.append(row);
+    const who = document.createElement('div');
+    who.className = 'tr-who';
+    const name = document.createElement('span');
+    name.className = 'tr-name';
+    name.textContent = seatName(s);
+    who.append(name);
+    const small = [n === 4 && view.you >= 0 && rel === 2 && isBot(view.seats[s]) ? T.partner : '', g.mano === s ? T.mano : ''].filter(Boolean).join(', ');
+    if (small) {
+      const b = document.createElement('span');
+      b.className = 'tr-badge';
+      b.textContent = small;
+      who.append(b);
+    }
+    spot.append(who);
+    const c = lastCall.get(s);
+    if (c) {
+      const ribbon = document.createElement('span');
+      ribbon.className = 'tr-ribbon';
+      if (old) ribbon.classList.add('shown');
+      
+      if (c.echo) ribbon.classList.add('echo');
+      ribbon.textContent = callWord(c);
+      longLabel(ribbon, n === 4 ? 5 : 11);
+      spot.append(ribbon);
+    }
   }
+  
+  h.bazas.forEach((baza, k) => {
+    if (!baza.length) return;
+    const pile = document.createElement('div');
+    pile.className = 'tr-baza';
+    const res = h.results[k];
+    for (const p of baza) {
+      const el = cardEl(p.card);
+      el.dataset.id = p.card; 
+      const rel = (p.seat - viewSeat() + n) % n;
+      el.classList.add(`p${n === 2 && rel === 1 ? 2 : rel}`);
+      
+      if (p.echo) el.classList.add('echo');
+      if (res !== undefined) el.classList.add(res === 'parda' ? 'parda' : (res === team(p.seat) ? 'won' : 'lost'));
+      pile.append(el);
+    }
+    bazasEl.append(pile);
+  });
 }
 
 function drawHand(legal) {
@@ -684,6 +693,8 @@ function drawHand(legal) {
   
   const hadFocus = handEl.contains(document.activeElement);
   handEl.replaceChildren();
+  
+  handEl.style.minHeight = `${Math.round(cardWidth('hand') * 1.57) + 6}px`;
   if (!view) return;
   const h = view.game.hand;
   const cards = sortHand((h.hands[view.you] || []).filter(Boolean), { key: (c) => power(c, h.muestra) });
@@ -692,7 +703,7 @@ function drawHand(legal) {
   let anyPlayable = false;
   cards.forEach((c, i) => {
     const can = playable.has(c) && !waitingAnswer;
-    const el = cardEl(c, { big: true, onClick: can ? () => { cursor = i; doAction({ type: 'play', card: c }); } : null });
+    const el = cardEl(c, { kind: 'hand', onClick: can ? () => { cursor = i; doAction({ type: 'play', card: c }); } : null });
     el.classList.toggle('playable', can);
     el.dataset.play = c;
     el.dataset.i = String(i);
@@ -707,26 +718,23 @@ function drawHand(legal) {
   if (hadFocus) handEl.querySelector('button[tabindex="0"]')?.focus({ preventScroll: true });
 }
 
-const CALL_SKIN = {
-  truco: ['button_primary', 'star'],
-  quiero: ['button_primary', 'check'],
-  noquiero: ['button_secondary', 'close'],
-  mazo: ['button_secondary', 'give_up'],
-};
+
+const CALL_SIGN = { truco: 's-red', contraflor: 's-red', quiero: 's-green', noquiero: 's-black', achico: 's-black', mazo: 's-black' };
+
+const CALL_ORDER = ['quiero', 'noquiero', 'achico', 'contraflor', 'truco', 'flor', 'envido', 'mazo'];
 
 function drawActions(legal) {
+  const hadFocus = actionsEl.contains(document.activeElement);
   actionsEl.replaceChildren();
   if (!view) return;
   const g = view.game;
-  for (const a of legal) {
-    if (a.type === 'play') continue;
+  const calls = legal.filter((a) => a.type !== 'play')
+    .sort((a, b) => CALL_ORDER.indexOf(a.type) - CALL_ORDER.indexOf(b.type));
+  actionsEl.dataset.n = String(Math.min(calls.length, 6));
+  for (const a of calls) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = `tr-btn tr-call tr-call-${a.type}`;
-    
-    
-    const [comp, icon] = CALL_SKIN[a.type] ?? ['button_secondary', null];
-    skin(b, comp, icon);
+    b.className = `tr-sign ${CALL_SIGN[a.type] ?? 's-navy'}`;
     let word;
     if (a.type === 'truco') {
       const p = g.hand.pending;
@@ -734,6 +742,7 @@ function drawActions(legal) {
       word = T[`call_${TRUCO_CALLS[level - 1]}`];
     } else word = callWord(a);
     b.textContent = word;
+    longLabel(b, 10);
     b.dataset.action = a.type;
     if (a.call) b.dataset.call = a.call;
     if (a.type === 'contraflor') b.dataset.resto = a.resto ? '1' : '0';
@@ -741,6 +750,8 @@ function drawActions(legal) {
     b.addEventListener('click', () => doAction({ type: a.type, call: a.call, resto: a.resto }));
     actionsEl.append(b);
   }
+  if (hadFocus) actionsEl.querySelector('button')?.focus({ preventScroll: true });
+  for (const b of actionsEl.children) fitWord(b);
 }
 
 function statusText(legal) {
@@ -771,20 +782,22 @@ function statusText(legal) {
 
 function draw() {
   const legal = view && !view.game.over && view.you >= 0 ? legalActions(view.game, view.you) : [];
-  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === settings.mode));
   for (const b of document.querySelectorAll('[data-size]')) b.setAttribute('aria-pressed', String(Number(b.dataset.size) === settings.size));
   for (const b of document.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed', String(b.dataset.level === settings.level));
-  targetEl.value = String(settings.target);
-  florEl.checked = settings.flor;
-  variantEl.value = view ? view.game.opts.variant || 'ar' : settings.variant;
-  roomEl.hidden = settings.mode !== 'room';
+  const guestOpts = isGuest() && view ? view.game.opts : settings; 
+  for (const b of document.querySelectorAll('[data-target]')) b.setAttribute('aria-pressed', String(Number(b.dataset.target) === guestOpts.target));
+  for (const b of document.querySelectorAll('[data-flor]')) b.setAttribute('aria-pressed', String((b.dataset.flor === '1') === !!guestOpts.flor));
+  for (const b of document.querySelectorAll('[data-variant]')) b.setAttribute('aria-pressed', String(b.dataset.variant === (guestOpts.variant || 'ar')));
+  $('rules-now').textContent = settings.variant === 'uy' ? T.rulesUy : T.rulesAr;
   $('room-start').hidden = room.active;
   $('room-live').hidden = !room.active;
   document.getElementById('new-room-code')?.toggleAttribute('hidden', !(room.active && net?.hosting));
   $('room-code').textContent = room.code ?? '-';
   const guest = isGuest();
   const watching = watcher();
-  for (const el of [targetEl, florEl, variantEl]) el.disabled = guest || watching;
+  for (const el of document.querySelectorAll('[data-target], [data-flor], [data-variant]')) el.disabled = guest || watching;
+  for (const el of document.querySelectorAll('[data-size]')) el.disabled = room.active;
+  $('menu-new').hidden = watching || (guest && !view?.game.over);
   
   $('copy-link').hidden = watching;
   const watchersEl = $('watchers');
@@ -792,6 +805,7 @@ function draw() {
   watchersEl.hidden = !watchersEl.textContent;
   
   statusEl.textContent = view?.game.over && prizeLine ? `${statusText(legal)} ${prizeLine}` : statusText(legal);
+  fitWord(statusEl);
   drawScore();
   drawTable();
   drawHand(legal);
@@ -805,11 +819,9 @@ function draw() {
   } else mineEl.textContent = '';
   
   nextEl.hidden = !(view && h && h.over && !view.game.over && !guest && !watching);
-  $('new-game').hidden = watching;
-  
-  
-  document.querySelector('.tr-foot').hidden = watching;
-  again.update(!!view?.game.over && !watching);
+  $('new-game').hidden = watching || !view?.game.over;
+  $('calls').hidden = watching;
+  if (!view?.game.over) hideResult();
   drawProgress();
   fit.refit();
 }
@@ -817,30 +829,25 @@ function draw() {
 
 
 function drawProgress() {
-  const solo = settings.mode === 'bot';
-  $('goal').hidden = !solo;
-  const tips = solo ? helpLines(PW, record, settings.level) : [];
+  const tips = settings.mode === 'bot' ? helpLines(PW, record, settings.level) : [];
   const tipEl = $('tip');
   tipEl.hidden = tips.length === 0;
   tipEl.textContent = tips.join(' ');
-  if (!solo) return;
   $('goal-line').textContent = nextGoal(PW, record);
-  const f = goalFill(PW, record);
-  $('goal-fill').style.width = `${Math.round(f.share * 100)}%`;
-  $('goal-count').textContent = f.text;
-  const btn = $('prizes-btn');
-  btn.textContent = prizesOpen ? PW.close : PW.open;
-  btn.setAttribute('aria-expanded', String(prizesOpen));
-  $('prizes').hidden = !prizesOpen;
-  $('prize-list').replaceChildren(...prizeLines(PW, record).map((line) => {
+  $('goal-count').textContent = goalFill(PW, record).text;
+  const won = earnedPrizes(record);
+  $('prize-list').replaceChildren(...prizeLines(PW, record).map((line, i) => {
     const li = document.createElement('li');
     li.textContent = line;
+    li.classList.toggle('won', won.includes(PRIZES[i].id));
     return li;
   }));
 }
-$('goal-head').textContent = PW.goal;
 $('prizes-head').textContent = PW.prizes;
-$('prizes-btn').addEventListener('click', () => { prizesOpen = !prizesOpen; ui.play(prizesOpen ? 'toggleOn' : 'toggleOff'); drawProgress(); });
+$('menu-prizes').textContent = PW.prizes;
+for (const b of document.querySelectorAll('.tr-board > .tr-sign, .tr-stack > .tr-sign, .tr-title .s-navy')) longLabel(b, 15);
+for (const b of document.querySelectorAll('.tr-board h2')) longLabel(b, 14);
+longLabel($('join-btn'), 6);
 
 
 function finished() {
@@ -879,76 +886,55 @@ function finished() {
 }
 
 
-function restartSolo() {
-  if (settings.mode === 'room') return;
-  newMatch();
-}
 
-for (const b of document.querySelectorAll('[data-mode]')) {
-  b.addEventListener('click', () => {
-    const mode = b.dataset.mode;
-    if (mode === settings.mode) return;
-    ui.play('toggleOn');
-    if (settings.mode === 'room') leaveRoom();
-    settings.mode = mode;
-    if (mode === 'bot') newMatch();
-    else { stopTimers(); match = null; view = null; draw(); }
-  });
-}
-for (const b of document.querySelectorAll('[data-size]')) {
-  b.addEventListener('click', () => {
-    if (room.active) return;
-    settings.size = Number(b.dataset.size);
-    persist();
-    ui.play('toggleOn');
-    if (settings.mode === 'bot') restartSolo(); else draw();
-  });
-}
-for (const b of document.querySelectorAll('[data-level]')) {
-  b.addEventListener('click', () => {
-    settings.level = b.dataset.level;
-    persist();
-    ui.play('toggleOn');
-    if (settings.mode === 'bot') restartSolo();
-    else if (match && !isGuest()) {
-      
-      match = { ...match, seats: match.seats.map((s) => (isBot(s) ? `bot:${settings.level}#${s.split('#')[1]}` : s)) };
-      refresh();
-    }
-  });
-}
-targetEl.addEventListener('change', () => {
-  settings.target = Number(targetEl.value) === 30 ? 30 : 15;
+
+function chose() {
   persist();
   ui.play('toggleOn');
-  if (settings.mode === 'bot') restartSolo(); else if (room.active && net?.hosting) newMatch();
-});
-florEl.addEventListener('change', () => {
-  settings.flor = florEl.checked;
-  persist();
-  ui.play('toggleOn');
-  if (settings.mode === 'bot') restartSolo(); else if (room.active && net?.hosting) newMatch();
-});
-variantEl.addEventListener('change', () => {
-  settings.variant = variantEl.value === 'uy' ? 'uy' : 'ar';
+  draw();
+}
+const dealKey = () => JSON.stringify([settings.size, settings.level, settings.target, settings.flor, settings.variant]);
+let dealtKey = '';   
+function applyOptions() {
+  if (dealKey() === dealtKey) return;
+  if (settings.mode === 'bot') { newMatch(); return; }
+  if (!room.active || !net?.hosting || !match) return;
+  const g = match.game.opts;
+  if (g.target !== settings.target || !!g.flor !== settings.flor || (g.variant || 'ar') !== settings.variant) {
+    stopTimers();
+    begin(createMatch({ seats: match.seats, target: settings.target, flor: settings.flor, variant: settings.variant, seed: freshSeed() }));
+  } else {
+    
+    match = { ...match, seats: match.seats.map((s) => (isBot(s) ? `bot:${settings.level}#${s.split('#')[1]}` : s)) };
+    refresh();
+  }
+}
+const onChoice = (key, set) => {
+  for (const b of document.querySelectorAll(`[data-${key}]`)) b.addEventListener('click', () => { set(b.dataset[key]); chose(); });
+};
+onChoice('size', (v) => { settings.size = Number(v); });
+onChoice('level', (v) => { settings.level = v; });
+onChoice('target', (v) => { settings.target = Number(v); });
+onChoice('flor', (v) => { settings.flor = v === '1'; });
+onChoice('variant', (v) => {
+  if (v === settings.variant) return;
+  settings.variant = v;
   
   
-  settings.target = settings.variant === 'uy' ? 30 : 15;
-  settings.flor = settings.variant === 'uy';
-  trackForRules(settings.variant);
-  persist();
-  ui.play('toggleOn');
-  if (settings.mode === 'bot') restartSolo(); else if (room.active && net?.hosting) newMatch();
+  settings.target = v === 'uy' ? 30 : 15;
+  settings.flor = v === 'uy';
+  trackForRules(v);
 });
 nextEl.addEventListener('click', () => { if (!isGuest()) dealNext(); });
-$('new-game').addEventListener('click', () => {
+$('new-game').addEventListener('click', () => { ui.play('tap'); startNew(); });
+
+function startNew() {
   if (watcher()) return;
-  ui.play('tap');
   if (isGuest()) { net.propose({ type: 'rematch' }); return; }
   if (match && settings.mode === 'room') { stopTimers(); begin(rematch(match, freshSeed())); return; }
   if (settings.mode === 'room') { flash(T.waiting); return; }
   newMatch();
-});
+}
 window.addEventListener('resize', () => draw());
 
 
@@ -995,7 +981,7 @@ function onView(v, meta = {}) {
   const plain = (bz) => JSON.stringify(bz, (k, x) => (k === 'echo' ? undefined : x));
   if (shown && plain(shown.game.hand.bazas) !== plain(v.game.hand.bazas)) sfx.play('card');
   draw();
-  if (v.game.over) finished();
+  if (v.game.over) { finished(); showResult(); }
 }
 
 function startNet() {
@@ -1095,6 +1081,7 @@ function startNet() {
 
 function openRoom() {
   if (!canPlayTogether()) { flash(T.noRooms, 4000); return; }
+  stopTimers();
   room.active = true;
   settings.mode = 'room';
   const seats = settings.size === 2 ? [HOST, ''] : botSeats(4, settings.level, HOST);
@@ -1187,36 +1174,99 @@ if (params.get('rules') !== null) trackForRules(settings.variant);
 
 
 
-
-
-
-const titleEl = $('title');
-const menuEl = $('menu');
-const mainEl = document.querySelector('main.tr');
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
-let usedKeys = false;
-let setupFold = null;          
-let menuReturn = null;         
 function atTitle() { return document.body.classList.contains('at-title'); }
-function menuOpen() { return !menuEl.hidden; }
+function menuOpen() { return boardId !== null; }
 const focusEl = (node) => node?.focus({ preventScroll: true });
 const cursorEl = () => handEl.querySelector(`button[data-i="${cursor}"]`) || handEl.querySelector('button[data-i]');
 
-const focusPlay = () => focusEl(cursorEl() || actionsEl.querySelector('button:not(:disabled)') || (!nextEl.hidden && nextEl) || $('new-game'));
+const focusPlay = () => focusEl(cursorEl() || actionsEl.querySelector('button:not(:disabled)') || (!nextEl.hidden && nextEl)
+  || (!$('new-game').hidden && $('new-game')) || $('menu-btn'));
 
 
-let heldPlay = [];
 function whenPlaying(f) { if (atTitle() || menuOpen()) heldPlay.push(f); else f(); }
 function resumePlay() { const q = heldPlay; heldPlay = []; for (const f of q) f(); }
 
+function hang(id) {
+  boardId = id;
+  for (const b of boardsEl.children) b.hidden = b.id !== `board-${id}`;
+  boardsEl.hidden = !id;
+  mainEl.inert = !!id || atTitle();
+  titleEl.inert = !!id;
+  boardsEl.scrollTop = 0;
+  fitWords();
+}
+
+function boardButtons() {
+  const root = menuOpen() ? $(`board-${boardId}`) : titleEl;
+  const rows = [];
+  for (const b of root.querySelectorAll('button, input')) {
+    if (b.disabled || !b.getClientRects().length) continue;
+    const row = b.closest('[data-row]');
+    const last = rows.at(-1);
+    if (row && last && last[0].closest('[data-row]') === row) last.push(b); else rows.push([b]);
+  }
+  return rows;
+}
+function openBoard(id) {
+  if (!menuOpen()) { boardReturn = document.activeElement; boardBack = []; } else boardBack.push({ id: boardId, focus: document.activeElement });
+  if (id === 'options') dealtKey = dealKey();
+  hang(id);
+  if (usedKeys || !coarse()) {
+    const rows = boardButtons();
+    focusEl(rows[0]?.find((b) => b.getAttribute('aria-pressed') === 'true') || rows[0]?.[0]);
+  }
+}
+
+function closeBoard() {
+  if (!menuOpen()) return;
+  if (boardId === 'options') applyOptions();
+  const under = boardBack.pop();
+  if (under && !(under.id === 'result' && !view?.game.over)) { hang(under.id); if (usedKeys || !coarse()) focusEl(under.focus); return; }
+  hang(null);
+  
+  if (usedKeys || !coarse()) {
+    if (boardReturn && boardReturn !== document.body && boardReturn.getClientRects().length) focusEl(boardReturn);
+    else if (atTitle()) focusEl($('start'));
+    else focusPlay();
+  }
+  if (!atTitle()) resumePlay();
+}
+function closeMenu() { boardBack = []; closeBoard(); }
+function openMenu() {
+  if (menuOpen() || atTitle()) return;
+  ui.play('open');
+  openBoard('menu');
+}
+
+
+function showResult() {
+  const round = gameRound;
+  setTimeout(() => {
+    if (round !== gameRound || !view?.game.over || watcher() || menuOpen() || atTitle()) return;
+    const mine = team(view.you);
+    $('result-head').textContent = view.game.winner === mine ? T.youWinGame : T.youLoseGame;
+    $('result-score').replaceChildren(...[mine, 1 - mine].map((t) => {
+      const p = document.createElement('span');
+      const b = document.createElement('b');
+      b.textContent = String(view.game.scores[t]);
+      p.append(teamName(t), b);
+      return p;
+    }));
+    if (prizeLine) { $('tip').textContent = prizeLine; $('tip').hidden = false; }
+    openBoard('result');
+  }, RESULT_AFTER_MS);
+}
+function hideResult() { if (boardId === 'result') closeMenu(); }
+
 function showTitle() {
-  closeMenu(false);
+  boardBack = [];
   document.body.classList.remove('title-leaving');
   document.body.classList.add('at-title');
   titleEl.hidden = false;
-  mainEl.inert = true;
+  hang(null);
   if (usedKeys || !coarse()) focusEl($('start'));
 }
 function leaveTitle(then) {
@@ -1233,50 +1283,32 @@ function leaveTitle(then) {
   document.body.classList.add('title-leaving');
   setTimeout(done, TITLE_OUT_MS);
 }
-function openOptions() {
-  if (setupFold) setupFold.open = true;
-  ui.play(menuCue('menu-options'));
-  const first = document.querySelector('[data-mode][aria-pressed="true"]') || document.querySelector('[data-mode]');
-  focusEl(first);
-  first?.scrollIntoView?.({ block: 'nearest' });
-}
-function openMenu() {
-  if (menuOpen() || atTitle()) return;
-  menuReturn = document.activeElement;
-  menuEl.hidden = false;
-  mainEl.inert = true;
-  ui.play('open');
-  focusEl($('menu-resume'));
-}
-function closeMenu(restore = true) {
-  if (!menuOpen()) return;
-  menuEl.hidden = true;
-  mainEl.inert = false;
-  if (restore) {
-    
-    if (menuReturn && menuReturn !== document.body && document.contains(menuReturn)) focusEl(menuReturn);
-    else focusPlay();
-  }
-  if (!atTitle()) resumePlay();
-}
 
 
+const press = (id, f) => $(id).addEventListener('click', () => { ui.play(menuCue(id)); f(); });
 
-$('start').addEventListener('click', () => { ui.play(menuCue('start')); leaveTitle(() => { if (usedKeys || !coarse()) focusPlay(); }); });
-$('see-options').addEventListener('click', () => leaveTitle(openOptions));
+
+press('start', () => leaveTitle(() => { if (usedKeys || !coarse()) focusPlay(); }));
+press('see-options', () => openBoard('options'));
 $('menu-btn').addEventListener('click', openMenu);
-$('menu-resume').addEventListener('click', () => { ui.play(menuCue('menu-resume')); closeMenu(); });
-$('menu-new').addEventListener('click', () => { closeMenu(false); $('new-game').click(); focusPlay(); });
-$('menu-options').addEventListener('click', () => { closeMenu(false); openOptions(); });
-$('menu-title').addEventListener('click', () => { ui.play(menuCue('menu-title')); showTitle(); });
+press('menu-resume', closeMenu);
+press('menu-new', () => { startNew(); closeMenu(); });
+press('menu-options', () => openBoard('options'));
+press('menu-prizes', () => openBoard('prizes'));
+press('menu-friend', () => openBoard('friend'));
+press('menu-title', showTitle);
+press('options-done', closeBoard);
+press('prizes-done', closeBoard);
+press('friend-done', closeMenu);
+press('result-again', () => { startNew(); closeMenu(); });
+press('result-options', () => openBoard('options'));
+press('result-title', () => { startNew(); showTitle(); });
 
-menuEl.addEventListener('click', (ev) => { if (ev.target === menuEl) { ui.play('back'); closeMenu(); } });
+boardsEl.addEventListener('click', (ev) => { if (ev.target === boardsEl) { ui.play('back'); closeBoard(); } });
 
 
 function navList() {
-  if (atTitle()) return TITLE_BUTTONS.map($);
-  if (menuOpen()) return MENU_BUTTONS.map($);
-  return [...mainEl.querySelectorAll('button, select, input, summary')]
+  return [...handEl.querySelectorAll('button'), ...$('calls').querySelectorAll('button'), $('menu-btn')]
     .filter((b) => !b.disabled && b.getClientRects().length && !(handEl.contains(b) && b.tabIndex < 0));
 }
 
@@ -1285,19 +1317,30 @@ document.addEventListener('keydown', (ev) => {
   if (/^(Arrow|Tab$|Enter$|Escape$| $)/.test(ev.key)) usedKeys = true;
   if (ev.defaultPrevented) return;
   if (ev.key === 'Escape') {
+    if (menuOpen()) { ev.preventDefault(); ui.play('back'); closeBoard(); return; }
     if (atTitle()) return;
     ev.preventDefault();
-    if (menuOpen()) { ui.play('back'); closeMenu(); return; }
     openMenu();
     return;
   }
   const word = navKey(ev.key);
   if (!word) return;
   const t = ev.target;
-  if (t?.tagName === 'SELECT' || t?.tagName === 'INPUT') return;
+  if (t?.tagName === 'INPUT' && (word === 'left' || word === 'right')) return;
   ev.preventDefault();
+  if (menuOpen() || atTitle()) {
+    const rows = boardButtons();
+    const r = rows.findIndex((row) => row.includes(document.activeElement));
+    const to = boardStep(rows.map((row) => row.length), r, rows[r]?.indexOf(document.activeElement) ?? 0, word);
+    if (!to) return;
+    const row = rows[to[0]];
+    
+    const next = (to[0] !== r && row.find((b) => b.getAttribute('aria-pressed') === 'true')) || row[to[1]];
+    if (next !== document.activeElement) { focusEl(next); next.scrollIntoView?.({ block: 'nearest' }); ui.play('focus'); }
+    return;
+  }
   
-  if (handEl.contains(t) && t.dataset?.i !== undefined && !menuOpen()) {
+  if (handEl.contains(t) && t.dataset?.i !== undefined) {
     const cards = [...handEl.querySelectorAll('button[data-i]')];
     const at = cards.indexOf(t);
     const next = handStep(at, word, cards.length);
@@ -1324,7 +1367,7 @@ function pressKey(key) {
   let t = document.activeElement;
   if (!t || t === document.body) {
     if (atTitle()) focusEl($('start'));
-    else if (menuOpen()) focusEl($('menu-resume'));
+    else if (menuOpen()) focusEl(boardButtons()[0]?.[0]);
     else focusPlay();
     t = document.activeElement;
     if (key !== 'Escape') return; 
@@ -1347,19 +1390,6 @@ function pollPad() {
 
 globalThis.addEventListener('gamepadconnected', () => { if (!padLoop) padLoop = requestAnimationFrame(pollPad); });
 
-
-function fillTitleFan() {
-  const fan = $('title-fan');
-  if (!fan || !atlas || fan.childElementCount) return;
-  FAN_CARDS.forEach((id, i) => {
-    const el = makeCard(document, atlas, id, { width: 64, className: 'tr-title-c' });
-    el.style.setProperty('--i', String(i));
-    fan.append(el);
-  });
-}
-
-
-setupFold = foldSetup();
 mountLevelChip(document.querySelector('.studio-bar'), { share: 'Trucowise' });
 
 
@@ -1371,7 +1401,7 @@ afterBoot(() => countPlay('truco', { isHost: !linkRoom }));
 
 
 
-const atlasReady = loadAtlas(DECK_URL).then((a) => { atlas = a; draw(); fillTitleFan(); }).catch(() => {  });
+const atlasReady = loadAtlas(DECK_URL).then((a) => { atlas = a; draw(); }).catch(() => {  });
 Promise.race([atlasReady, new Promise((r) => { setTimeout(r, 4000); })]).then(() => { fit.refit({ grow: true }); bootDone(); });
 
 function boot() {
@@ -1380,7 +1410,7 @@ function boot() {
   
   const framed = document.documentElement.classList.contains('framed');
   if (showsTitle(params, { linkRoom: !!linkRoom, framed })) showTitle();
-  else { document.body.classList.remove('at-title'); titleEl.hidden = true; }
+  else { document.body.classList.remove('at-title'); titleEl.hidden = true; mainEl.inert = false; }
   if (linkRoom) {
     settings.mode = 'room';
     if (!joinRoom(linkRoom.code, { watch: linkRoom.role === ROLE.WATCH })) { settings.mode = 'bot'; newMatch({ keepHand: true }); }

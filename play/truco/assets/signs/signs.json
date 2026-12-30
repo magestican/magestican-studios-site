@@ -1,0 +1,233 @@
+{
+ "face": "GrenzeGotisch.ttf",
+ "pieces": {
+  "title": {
+   "src": "signs/title.webp",
+   "w": 340,
+   "h": 204,
+   "scale": 2
+  },
+  "icon": {
+   "src": "signs/icon.webp",
+   "w": 256,
+   "h": 256,
+   "scale": 2
+  },
+  "board_navy": {
+   "src": "signs/board_navy.webp",
+   "w": 240,
+   "h": 240,
+   "scale": 2,
+   "slice": 92,
+   "ink": "#FFF3D0"
+  },
+  "board_red": {
+   "src": "signs/board_red.webp",
+   "w": 240,
+   "h": 240,
+   "scale": 2,
+   "slice": 92,
+   "ink": "#FFF3D0"
+  },
+  "start_red": {
+   "src": "signs/start_red.webp",
+   "w": 260,
+   "h": 72,
+   "scale": 2,
+   "slice": 52,
+   "ink": "#FFF3D0"
+  },
+  "start_red_hover": {
+   "src": "signs/start_red_hover.webp",
+   "w": 260,
+   "h": 72,
+   "scale": 2,
+   "slice": 52,
+   "ink": "#FFF3D0"
+  },
+  "start_red_pressed": {
+   "src": "signs/start_red_pressed.webp",
+   "w": 260,
+   "h": 72,
+   "scale": 2,
+   "slice": 52,
+   "ink": "#FFF3D0"
+  },
+  "button_red": {
+   "src": "signs/button_red.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_red_hover": {
+   "src": "signs/button_red_hover.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_red_pressed": {
+   "src": "signs/button_red_pressed.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_red_disabled": {
+   "src": "signs/button_red_disabled.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_navy": {
+   "src": "signs/button_navy.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_navy_hover": {
+   "src": "signs/button_navy_hover.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_navy_pressed": {
+   "src": "signs/button_navy_pressed.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_navy_disabled": {
+   "src": "signs/button_navy_disabled.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_green": {
+   "src": "signs/button_green.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_green_hover": {
+   "src": "signs/button_green_hover.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_green_pressed": {
+   "src": "signs/button_green_pressed.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_green_disabled": {
+   "src": "signs/button_green_disabled.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_black": {
+   "src": "signs/button_black.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_black_hover": {
+   "src": "signs/button_black_hover.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_black_pressed": {
+   "src": "signs/button_black_pressed.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_black_disabled": {
+   "src": "signs/button_black_disabled.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#FFF3D0"
+  },
+  "button_gold": {
+   "src": "signs/button_gold.webp",
+   "w": 140,
+   "h": 48,
+   "scale": 2,
+   "slice": 34,
+   "ink": "#3A0D0A"
+  },
+  "plate_black": {
+   "src": "signs/plate_black.webp",
+   "w": 120,
+   "h": 60,
+   "scale": 2,
+   "slice": 20,
+   "ink": "#FFF3D0"
+  },
+  "round_navy": {
+   "src": "signs/round_navy.webp",
+   "w": 48,
+   "h": 48,
+   "scale": 2
+  },
+  "round_navy_hover": {
+   "src": "signs/round_navy_hover.webp",
+   "w": 48,
+   "h": 48,
+   "scale": 2
+  },
+  "ribbon": {
+   "src": "signs/ribbon.webp",
+   "w": 150,
+   "h": 46,
+   "scale": 2,
+   "slice": 36,
+   "ink": "#0D2238"
+  },
+  "match": {
+   "src": "signs/match.webp",
+   "w": 12,
+   "h": 56,
+   "scale": 2
+  },
+  "rule": {
+   "src": "signs/rule.webp",
+   "w": 300,
+   "h": 22,
+   "scale": 2
+  }
+ }
+}

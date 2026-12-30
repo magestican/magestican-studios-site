@@ -33,7 +33,7 @@
   <title>Play Trucowise - free Argentine truco online</title>
   <meta name="description" content="Trucowise is free Argentine truco in your browser: envido, truco, retruco, vale cuatro and flor with the 40-card Spanish deck. Play the computer, 2 vs 2, or friends in a room.">
   <meta name="keywords" content="trucowise, truco, truco argentino, truco online, jugar truco, envido, truco 2 vs 2">
-  <meta name="build" content="f9ba507e-20261230T204939Z">
+  <meta name="build" content="5a8f3c1a-20261230T210932Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/truco/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Trucowise - free Argentine truco online">
@@ -51,8 +51,10 @@
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
   
 
-  <script src="../shared/ui/boot.js?v=f9ba507e-20261230T204939Z" data-game="truco" data-levels="easy,medium,hard" data-level-key="trucowise-settings-v1" data-level-default="medium" data-deck="../shared/cards/spanish40/"></script>
-  <link rel="stylesheet" href="./src/style.css?v=f9ba507e-20261230T204939Z">
+
+  <script src="../shared/ui/boot.js?v=5a8f3c1a-20261230T210932Z" data-game="truco" data-kit="none" data-deck="../shared/cards/spanish40/"></script>
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Grenze.woff2" crossorigin>
+  <link rel="stylesheet" href="./src/style.css?v=5a8f3c1a-20261230T210932Z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -83,7 +85,7 @@
 <body class="at-title">
   
 
-  <div class="studio-bar">
+  <header class="studio-bar">
     <a class="studio-home" href="/" aria-label="Magestican Studios home">
       <img src="/assets/logo.svg" width="36" height="36" alt="">
       <span>Magestican Studios</span>
@@ -101,127 +103,128 @@
               stroke-width="2.8" stroke-linecap="round"/>
       </svg>
     </button>
-  </div>
+  </header>
+
+  
+  <div class="tr-room-pic" aria-hidden="true"></div>
 
   
 
-
-
-
-  <section class="tr-title" id="title" aria-labelledby="title-name" translate="no">
-    <div class="tr-title-card">
-      <p class="tr-title-name" id="title-name" data-game-name>Trucowise</p>
-      <p class="tr-title-tag" data-t="tagline">Call it with a straight face</p>
-      <div class="tr-title-scene" aria-hidden="true">
-        <div class="tr-title-fan" id="title-fan"></div>
-        <span class="tr-say tr-say-call">¡Truco!</span>
-        <span class="tr-say tr-say-answer">¡Quiero!</span>
-      </div>
-      <button class="tr-start tr-btn skin-wood-button_primary" id="start" type="button" data-t="start">START</button>
-      <button class="tr-btn skin-wood-button_secondary mg-i mg-i-settings" id="see-options" type="button" data-t="seeOptions">See options</button>
-    </div>
+  <main>
+  <section class="tr-title" id="title" aria-label="Trucowise">
+    <img class="tr-title-sign" src="./assets/signs/title.webp" width="680" height="408" alt="Trucowise">
+    <p class="tr-title-rules" id="rules-now">Argentine truco</p>
+    <button class="tr-sign tr-start" id="start" type="button" data-t="start">Start</button>
+    <button class="tr-sign s-navy" id="see-options" type="button" data-t="options">Options</button>
   </section>
 
-  <main class="tr">
-    <h1 data-game-name>Trucowise</h1>
+  
 
-    <div class="tr-row" role="group" aria-label="Mode">
-      <button class="tr-btn skin-wood-toggle mg-i mg-i-computer" type="button" data-mode="bot" data-t="vsBot" aria-pressed="true">Vs computer</button>
-      <button class="tr-btn skin-wood-toggle mg-i mg-i-globe" type="button" data-mode="room" data-t="friend" aria-pressed="false">Friend online</button>
-      <span class="tr-gap"></span>
-      <button class="tr-btn skin-wood-toggle" type="button" data-size="2" data-t="size2" aria-pressed="true">1 vs 1</button>
-      <button class="tr-btn skin-wood-toggle" type="button" data-size="4" data-t="size4" aria-pressed="false">2 vs 2</button>
-    </div>
-
-    <div class="tr-row" id="opts-row">
-      <span class="tr-label" data-t="level">Level</span>
-      <button class="tr-btn skin-wood-toggle" type="button" data-level="easy" data-t="easy" aria-pressed="false">Easy</button>
-      <button class="tr-btn skin-wood-toggle" type="button" data-level="medium" data-t="medium" aria-pressed="true">Medium</button>
-      <button class="tr-btn skin-wood-toggle" type="button" data-level="hard" data-t="hard" aria-pressed="false">Hard</button>
-      <span class="tr-gap"></span>
-      <label class="tr-row"><span class="tr-label" data-t="rulesLabel">Rules</span>
-        <select class="tr-select skin-wood-select" id="variant"></select>
-      </label>
-      <label class="tr-row"><span class="tr-label" data-t="pointsLabel">Game to</span>
-        <select class="tr-select skin-wood-select" id="target"></select>
-      </label>
-      <label class="tr-check"><input class="skin-wood-checkbox" type="checkbox" id="flor"> <span data-t="withFlor">Play with flor</span></label>
-    </div>
-
-    <section class="tr-room mg-own" id="room" hidden aria-label="Room">
-      <div class="tr-row" id="room-start">
-        <button class="tr-btn skin-wood-button_primary mg-i mg-i-two_players" type="button" id="create-room" data-t="createRoom">Create a room</button>
-        <form class="tr-row" id="join-form">
-          <input class="tr-code-input skin-wood-select" id="join-code" name="code" autocomplete="off" maxlength="12" placeholder="Room code" data-t-ph="codePh" aria-label="Room code">
-          <button class="tr-btn skin-wood-button_secondary mg-i mg-i-link" type="submit" data-t="join">Join</button>
-        </form>
-      </div>
-      <div class="tr-row" id="room-live" hidden>
-        <span class="tr-label" data-t="roomCodeLabel">Code</span> <output class="tr-code" id="room-code">-</output>
-        <button class="tr-btn skin-wood-button_secondary mg-i mg-i-share" type="button" id="copy-link" data-t="copyLink">Share link</button>
-        <button class="tr-btn skin-wood-button_secondary mg-i mg-i-watch" type="button" id="watch-link" data-t="watchLink">Watch link</button>
-        <button class="tr-btn skin-wood-button_secondary mg-i mg-i-leave" type="button" id="leave-room" data-t="leave">Leave room</button>
-        <span class="tr-watchers skin-wood-chip mg-i mg-i-watchers" id="watchers" role="status" hidden></span>
-      </div>
-    </section>
-
-    
-    <div class="tr-hud">
+  <div class="tr" id="play">
+    <h1 class="tr-hidden" data-game-name>Trucowise</h1>
+    <div class="tr-scorebar">
       <section class="tr-score" id="score" aria-label="Score"></section>
-      <p class="tr-status" id="status" role="status" aria-live="polite"></p>
+      <button class="tr-round" id="menu-btn" type="button" aria-haspopup="dialog" aria-label="Menu"><i></i><i></i><i></i></button>
     </div>
 
-    <section class="tr-table mg-own" id="table" aria-label="Table">
-      <div class="tr-spot skin-wood-plaque" id="spot-top"></div>
-      <div class="tr-spot skin-wood-plaque" id="spot-left"></div>
-      <div class="tr-spot skin-wood-plaque" id="spot-right"></div>
-      <div class="tr-spot tr-me skin-wood-plaque" id="spot-bottom"></div>
+    <section class="tr-table" id="table" aria-label="Table">
+      <div class="tr-seats">
+        <div class="tr-spot" id="spot-left"></div>
+        <div class="tr-spot" id="spot-top"></div>
+        <div class="tr-spot" id="spot-right"></div>
+      </div>
+      <div class="tr-play">
+        <div class="tr-bazas" id="bazas"></div>
+        <p class="tr-muestra" id="muestra" hidden><span id="muestra-card"></span><span data-t="muestra">Muestra</span></p>
+        <div class="tr-spot tr-me" id="spot-bottom"></div>
+      </div>
     </section>
 
-    
     <section class="tr-seat" id="seat">
-      <p class="tr-muestra" id="muestra" hidden><span data-t="muestra">Muestra</span><span id="muestra-card"></span></p>
-      <p class="tr-mine" id="mine" aria-live="polite"></p>
+      <div class="tr-lines">
+        <p class="tr-status" id="status" role="status" aria-live="polite"></p>
+        <p class="tr-mine" id="mine" aria-live="polite"></p>
+        <p class="tr-flash" id="flash" aria-live="assertive"></p>
+      </div>
       <div class="tr-hand" id="hand" role="group" aria-label="Your cards"></div>
-      <div class="tr-calls">
+      <div class="tr-calls" id="calls">
         <div class="tr-actions" id="actions" role="group" aria-label="Calls"></div>
-        <button class="tr-btn skin-wood-button_primary mg-i mg-i-rematch" id="next-hand" type="button" data-t="nextHand" hidden>Next hand</button>
-      </div>
-      <p class="tr-flash" id="flash" aria-live="assertive"></p>
-    </section>
-
-    <div class="tr-foot">
-      <button class="tr-btn skin-wood-button_primary mg-i mg-i-new_game" id="new-game" type="button" data-t="newGame">New game</button>
-      <button class="tr-btn skin-wood-button_secondary mg-i mg-i-settings" id="menu-btn" type="button" data-t="menu" aria-haspopup="dialog">Menu</button>
-    </div>
-    <p class="tr-help" data-t="help">Win two of the three bazas. Sing envido before your first card; call truco on your turn. First to the target wins.</p>
-    
-
-    <p class="tr-tip" id="tip" role="status" hidden></p>
-    
-
-    <section class="tr-goal" id="goal" aria-labelledby="goal-head">
-      <h2 class="tr-goal-head" id="goal-head">Next goal</h2>
-      <p class="tr-goal-line" id="goal-line"></p>
-      <div class="tr-goal-bar" aria-hidden="true"><span id="goal-fill"></span></div>
-      <p class="tr-goal-count" id="goal-count"></p>
-      <button class="tr-btn skin-wood-button_secondary" type="button" id="prizes-btn" aria-expanded="false" aria-controls="prizes">See prizes</button>
-      <div class="tr-prizes" id="prizes" hidden>
-        <h3 class="tr-goal-head" id="prizes-head">Your prizes</h3>
-        <ul id="prize-list"></ul>
+        <button class="tr-sign s-navy" id="next-hand" type="button" data-t="nextHand" hidden>Next hand</button>
+        <button class="tr-sign s-red" id="new-game" type="button" data-t="rematch" hidden>Rematch</button>
       </div>
     </section>
+  </div>
   </main>
 
   
+  <div class="tr-boards" id="boards" hidden>
+    <div class="tr-board" id="board-menu" role="dialog" aria-modal="true" aria-labelledby="menu-head" hidden>
+      <h2 id="menu-head" data-t="menu">Menu</h2>
+      <button class="tr-sign s-red" id="menu-resume" type="button" data-t="resumeMenu">Resume</button>
+      <button class="tr-sign s-navy" id="menu-new" type="button" data-t="newGame">New game</button>
+      <button class="tr-sign s-navy" id="menu-options" type="button" data-t="options">Options</button>
+      <button class="tr-sign s-navy" id="menu-prizes" type="button">Your prizes</button>
+      <button class="tr-sign s-navy" id="menu-friend" type="button" data-t="friend">Friend online</button>
+      <button class="tr-sign s-black" id="menu-title" type="button" data-t="titleScreen">Title screen</button>
+    </div>
 
-  <div class="tr-menu" id="menu" hidden>
-    <div class="tr-menu-card" role="dialog" aria-modal="true" aria-labelledby="menu-head">
-      <h2 class="tr-menu-head" id="menu-head" data-t="menu">Menu</h2>
-      <button class="tr-btn skin-wood-button_primary" id="menu-resume" type="button" data-t="resumeMenu">Resume</button>
-      <button class="tr-btn skin-wood-button_secondary mg-i mg-i-new_game" id="menu-new" type="button" data-t="newGame">New game</button>
-      <button class="tr-btn skin-wood-button_secondary mg-i mg-i-settings" id="menu-options" type="button" data-t="options">Options</button>
-      <button class="tr-btn skin-wood-button_secondary mg-i mg-i-leave" id="menu-title" type="button" data-t="titleScreen">Title screen</button>
+    <div class="tr-board" id="board-options" role="dialog" aria-modal="true" aria-labelledby="options-head" hidden>
+      <h2 id="options-head" data-t="options">Options</h2>
+      <div class="tr-set" role="group" aria-labelledby="l-size"><p id="l-size" data-t="playersLabel">Players</p><div class="tr-choices" data-row>
+        <button class="tr-sign s-choice" type="button" data-size="2" data-t="size2" aria-pressed="true">1 vs 1</button>
+        <button class="tr-sign s-choice" type="button" data-size="4" data-t="size4" aria-pressed="false">2 vs 2</button></div></div>
+      <div class="tr-set" role="group" aria-labelledby="l-level"><p id="l-level" data-t="level">Level</p><div class="tr-choices" data-row>
+        <button class="tr-sign s-choice" type="button" data-level="easy" data-t="easy" aria-pressed="true">Easy</button>
+        <button class="tr-sign s-choice" type="button" data-level="medium" data-t="medium" aria-pressed="false">Medium</button>
+        <button class="tr-sign s-choice" type="button" data-level="hard" data-t="hard" aria-pressed="false">Hard</button></div></div>
+      <div class="tr-set" role="group" aria-labelledby="l-rules"><p id="l-rules" data-t="rulesLabel">Rules</p><div class="tr-choices" data-row>
+        <button class="tr-sign s-choice" type="button" data-variant="ar" data-t="rulesArShort" aria-pressed="true">Argentina</button>
+        <button class="tr-sign s-choice" type="button" data-variant="uy" data-t="rulesUyShort" aria-pressed="false">Uruguay</button></div></div>
+      <div class="tr-set" role="group" aria-labelledby="l-target"><p id="l-target" data-t="pointsLabel">Game to</p><div class="tr-choices" data-row>
+        <button class="tr-sign s-choice" type="button" data-target="15" aria-pressed="true">15</button>
+        <button class="tr-sign s-choice" type="button" data-target="30" aria-pressed="false">30</button></div></div>
+      <div class="tr-set" role="group" aria-labelledby="l-flor"><p id="l-flor" data-t="call_flor">Flor</p><div class="tr-choices" data-row>
+        <button class="tr-sign s-choice" type="button" data-flor="1" data-t="yes" aria-pressed="false">Yes</button>
+        <button class="tr-sign s-choice" type="button" data-flor="0" data-t="no" aria-pressed="true">No</button></div></div>
+      <button class="tr-sign s-red" id="options-done" type="button" data-t="done">Done</button>
+    </div>
+
+    
+    <div class="tr-board" id="board-prizes" role="dialog" aria-modal="true" aria-labelledby="prizes-head" hidden>
+      <h2 id="prizes-head">Your prizes</h2>
+      <p class="tr-goal-line" id="goal-line"></p>
+      <ul class="tr-prizes" id="prize-list"></ul>
+      <p class="tr-goal-count" id="goal-count"></p>
+      <button class="tr-sign s-red" id="prizes-done" type="button" data-t="done">Done</button>
+    </div>
+
+    <div class="tr-board" id="board-friend" role="dialog" aria-modal="true" aria-labelledby="friend-head" hidden>
+      <h2 id="friend-head" data-t="friend">Friend online</h2>
+      <div class="tr-stack" id="room-start">
+        <button class="tr-sign s-red" type="button" id="create-room" data-t="createRoom">Create a room</button>
+        <form class="tr-join" id="join-form">
+          <input class="tr-code-input" id="join-code" name="code" autocomplete="off" maxlength="12" placeholder="Room code" data-t-ph="codePh" aria-label="Room code">
+          <button class="tr-sign s-navy" type="submit" id="join-btn" data-t="join">Join</button>
+        </form>
+      </div>
+      <div class="tr-stack" id="room-live" hidden>
+        <p class="tr-room-code"><span data-t="roomCodeLabel">Code</span> <output id="room-code">-</output></p>
+        <button class="tr-sign s-navy" type="button" id="copy-link" data-t="copyLink">Share link</button>
+        <button class="tr-sign s-navy" type="button" id="watch-link" data-t="watchLink">Watch link</button>
+        <button class="tr-sign s-black" type="button" id="leave-room" data-t="leave">Leave room</button>
+        <p class="tr-watchers" id="watchers" role="status" hidden></p>
+      </div>
+      <p class="tr-note" id="room-note" role="status"></p>
+      <button class="tr-sign s-navy" id="friend-done" type="button" data-t="done">Done</button>
+    </div>
+
+    <div class="tr-board" id="board-result" role="dialog" aria-modal="true" aria-labelledby="result-head" hidden>
+      <h2 id="result-head"></h2>
+      <p class="tr-result-score" id="result-score"></p>
+      <p class="tr-tip" id="tip" role="status" hidden></p>
+      <button class="tr-sign s-red" id="result-again" type="button" data-t="rematch">Rematch</button>
+      <button class="tr-sign s-navy" id="result-options" type="button" data-t="options">Options</button>
+      <button class="tr-sign s-black" id="result-title" type="button" data-t="titleScreen">Title screen</button>
     </div>
   </div>
 
@@ -232,8 +235,8 @@
 
   
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=f9ba507e-20261230T204939Z"></script>
-  <script type="module" src="./src/main.js?v=f9ba507e-20261230T204939Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=f9ba507e-20261230T204939Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=5a8f3c1a-20261230T210932Z"></script>
+  <script type="module" src="./src/main.js?v=5a8f3c1a-20261230T210932Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=5a8f3c1a-20261230T210932Z"></script>
 </body>
 </html>

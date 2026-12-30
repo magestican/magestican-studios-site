@@ -21,12 +21,6 @@ export function showsTitle(params, { linkRoom = false, framed = false } = {}) {
 }
 
 
-export const TITLE_BUTTONS = Object.freeze(['start', 'see-options']);
-
-
-export const MENU_BUTTONS = Object.freeze(['menu-resume', 'menu-new', 'menu-options', 'menu-title']);
-
-
 export function navKey(key) {
   return { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[key] || null;
 }
@@ -43,6 +37,21 @@ export function stepFocus(at, step, n) {
 
 
 export const STEP = Object.freeze({ up: -1, left: -1, down: 1, right: 1 });
+
+
+
+
+
+export function boardStep(rows, r, c, word) {
+  if (!rows.length) return null;
+  if (r < 0) return [0, 0];
+  if (word === 'up' || word === 'down') {
+    const to = (r + STEP[word] + rows.length) % rows.length;
+    return [to, Math.min(c, rows[to] - 1)];
+  }
+  const to = c + STEP[word];
+  return to >= 0 && to < rows[r] ? [r, to] : null;
+}
 
 
 
@@ -114,18 +123,12 @@ export const MENU_GAINS = Object.freeze({ tap: 0.42, back: 0.42, toggleOn: 0.45,
 
 
 export function menuCue(id) {
-  if (id === 'menu-resume' || id === 'leave-room' || id === 'menu-title') return 'back';
-  if (id === 'see-options' || id === 'menu-options' || id === 'prizes-btn') return 'open';
+  if (/^(menu-resume|leave-room|.*-title|.*-done)$/.test(id)) return 'back';
+  if (/^(see-options|menu-options|menu-prizes|menu-friend|result-options)$/.test(id)) return 'open';
   return 'tap';
 }
 
 
-export const TITLE_OUT_MS = 220;
-export const TITLE_IN_MS = 260;
-export const MENU_IN_MS = 180;
+export const TITLE_OUT_MS = 520;
 
-
-export const FAN_CARDS = Object.freeze(['1e', '1b', '7e']);
-export const FAN_STAGGER_MS = 140;
-export const ANSWER_AFTER_MS = 600;
-export const SCENE_CYCLE_MS = 4800;
+export const RESULT_AFTER_MS = 1100;
