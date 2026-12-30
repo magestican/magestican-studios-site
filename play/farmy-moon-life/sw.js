@@ -1,8 +1,8 @@
 
 
 
-const CACHE = 'farmy-moon-round-8960bbe6';
-const CORE = ['./', 'src/ship/moon.js?v=b1853ac5', 'src/ship/things.bin?v=517308a1', 'src/ship/bodies.bin?v=99741e5f', 'src/ship/LilitaOne.ttf?v=f5b641c4', 'src/ship/folk.bin?v=a785081c'];
+const CACHE = 'farmy-moon-round-7fb88489';
+const CORE = ['./', 'src/ship/moon.js?v=e12f9927', 'src/ship/things.bin?v=517308a1', 'src/ship/bodies.bin?v=99741e5f', 'src/ship/LilitaOne.ttf?v=f5b641c4', 'src/ship/folk.bin?v=96ec63a6'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
