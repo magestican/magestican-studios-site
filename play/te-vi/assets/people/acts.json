@@ -1,0 +1,101 @@
+{
+ "fps": 25,
+ "size": 400,
+ "people": {
+  "teresa": {
+   "idle": {
+    "file": "teresa-idle.webp",
+    "n": 24,
+    "cols": 5,
+    "from": "rest",
+    "to": "rest"
+   },
+   "blink": {
+    "file": "teresa-blink.webp",
+    "n": 8,
+    "cols": 3,
+    "from": "rest",
+    "to": "rest"
+   },
+   "chin": {
+    "file": "teresa-chin.webp",
+    "n": 10,
+    "cols": 3,
+    "from": "rest",
+    "to": "go"
+   },
+   "go": {
+    "file": "teresa-go.webp",
+    "n": 16,
+    "cols": 4,
+    "from": "go",
+    "to": "go"
+   },
+   "nod": {
+    "file": "teresa-nod.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "go",
+    "to": "rest"
+   },
+   "tilt": {
+    "file": "teresa-tilt.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "go",
+    "to": "go"
+   },
+   "caught": {
+    "file": "teresa-caught.webp",
+    "n": 16,
+    "cols": 4,
+    "from": "go",
+    "to": "rest"
+   },
+   "wink": {
+    "file": "teresa-wink.webp",
+    "n": 16,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   }
+  },
+  "ruben": {
+   "watch": {
+    "file": "ruben-watch.webp",
+    "n": 16,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "down": {
+    "file": "ruben-down.webp",
+    "n": 10,
+    "cols": 3,
+    "from": "rest",
+    "to": "glass"
+   },
+   "glass": {
+    "file": "ruben-glass.webp",
+    "n": 16,
+    "cols": 4,
+    "from": "glass",
+    "to": "glass"
+   },
+   "up": {
+    "file": "ruben-up.webp",
+    "n": 10,
+    "cols": 3,
+    "from": "glass",
+    "to": "rest"
+   },
+   "te-vi": {
+    "file": "ruben-te-vi.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   }
+  }
+ }
+}

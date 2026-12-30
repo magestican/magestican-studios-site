@@ -1,0 +1,171 @@
+{
+ "fps": 25,
+ "size": 400,
+ "people": {
+  "teresa": {
+   "sign-brows": {
+    "file": "teresa-sign-brows.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "brows"
+   },
+   "sign-kiss": {
+    "file": "teresa-sign-kiss.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "kiss"
+   },
+   "sign-nose": {
+    "file": "teresa-sign-nose.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "nose"
+   },
+   "sign-right": {
+    "file": "teresa-sign-right.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "right"
+   },
+   "sign-left": {
+    "file": "teresa-sign-left.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "left"
+   },
+   "sign-mouth-right": {
+    "file": "teresa-sign-mouth-right.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "mouth-right"
+   },
+   "sign-mouth-left": {
+    "file": "teresa-sign-mouth-left.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "mouth-left"
+   },
+   "sign-bite": {
+    "file": "teresa-sign-bite.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "bite"
+   },
+   "sign-open": {
+    "file": "teresa-sign-open.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "open"
+   },
+   "sign-shut": {
+    "file": "teresa-sign-shut.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "shut"
+   },
+   "say": {
+    "file": "teresa-say.webp",
+    "n": 15,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "doubt": {
+    "file": "teresa-doubt.webp",
+    "n": 16,
+    "cols": 4,
+    "from": "go",
+    "to": "rest"
+   }
+  },
+  "ruben": {
+   "sign-brows": {
+    "file": "ruben-sign-brows.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "brows"
+   },
+   "sign-kiss": {
+    "file": "ruben-sign-kiss.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "kiss"
+   },
+   "sign-nose": {
+    "file": "ruben-sign-nose.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "nose"
+   },
+   "sign-right": {
+    "file": "ruben-sign-right.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "right"
+   },
+   "sign-left": {
+    "file": "ruben-sign-left.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "left"
+   },
+   "sign-mouth-right": {
+    "file": "ruben-sign-mouth-right.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "mouth-right"
+   },
+   "sign-mouth-left": {
+    "file": "ruben-sign-mouth-left.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "mouth-left"
+   },
+   "sign-bite": {
+    "file": "ruben-sign-bite.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "bite"
+   },
+   "sign-open": {
+    "file": "ruben-sign-open.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "open"
+   },
+   "sign-shut": {
+    "file": "ruben-sign-shut.webp",
+    "n": 5,
+    "cols": 2,
+    "from": "rest",
+    "to": "shut"
+   },
+   "say": {
+    "file": "ruben-say.webp",
+    "n": 15,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   }
+  }
+ }
+}

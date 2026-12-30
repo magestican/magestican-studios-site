@@ -1,0 +1,41 @@
+{
+ "stamp": 1,
+ "tool": "magestican-animator",
+ "animator_commit": "53455c0d6a44aa0f2ab0de2eccc023ee8890081f",
+ "brief": {
+  "name": "te-vi-signs.json",
+  "sha256": "049580efa69253ef3cf2abae88e33b82d48abd25515ed0a3d5921631beb35ba4"
+ },
+ "character": "te-vi-signs",
+ "template": "acts",
+ "status": "ok",
+ "clips": [],
+ "files": {
+  "acts.json": "f2a78836914366aac1b703d96af5ad3102baf6bec8dca0d367d85174413abe54",
+  "report.json": "a3511b62bf84c2e199a7e350f9c215fafb2c3b972def8345c363c09167b323d5",
+  "ruben-say.webp": "10897857484b385bae7d433efcb3859f1bd29b17aa0f96328b426576acccad35",
+  "ruben-sign-bite.webp": "cd9124810105c3b0b1b92926cfde8acb353e4d8eedcb89a000c45b64a59be6e1",
+  "ruben-sign-brows.webp": "c48e5026823bca1845b8366386792b1acc66885977b7a35f9de174eee9aaac89",
+  "ruben-sign-kiss.webp": "292fe229f41cbe39049b0fa91e531fed0cc14c03c19b127ba642c49228baa2ba",
+  "ruben-sign-left.webp": "1df2987725ffd77505eb6d4d4271ba77213b256c0884e67fd3b573b2618dc23d",
+  "ruben-sign-mouth-left.webp": "22b17c9c2db06763ceb0b9369b5724bdfc205a5ca2dc3b703abcf2f7a348c8d5",
+  "ruben-sign-mouth-right.webp": "4267d1d027f0514b4e8b63cf540b0152c52df2952242dc35fb8e9d71dd7a656e",
+  "ruben-sign-nose.webp": "037c561f9a4d0cff573f096351777db88f16d4b3325bee7a8b2658c7af03c3e1",
+  "ruben-sign-open.webp": "c29932c9d1c78cefb7aca27695c7feec8d639317b2a850ea91ddfe9a3e24b533",
+  "ruben-sign-right.webp": "134606b0a0ef102c781cca9143b58a95878b60ae9301212e4878d6b22e9888de",
+  "ruben-sign-shut.webp": "9f583c2fc25099a9976c2376fd740e3049bdab38a1cb7d5db05ac7ff0f8f614f",
+  "sheet.png": "b1ba276a7a6d1ad999b4991b13a33c41a3f31a4a90aece07c4e5e99c6f4c1c72",
+  "teresa-doubt.webp": "f00cd0f9a862f2db4e7d60e503e692e0c1da5c5d9fca58c5fb95d0e65f327746",
+  "teresa-say.webp": "456f01121b35c45f61d24b6eacb320a01468e5541a09b8b68fb42c708d3acce0",
+  "teresa-sign-bite.webp": "f38385206d1e0eaca091cbe98a43efd0488a618c8fc41174da15e10ecf215cd6",
+  "teresa-sign-brows.webp": "77a49eef0ec0277ce243c229d1f08fe488de8d603fd22fc972db198bc6046989",
+  "teresa-sign-kiss.webp": "3fd3e2d56249a0bb1546d6271c58519d3dd2007de127ffb80405112e097d30e3",
+  "teresa-sign-left.webp": "8722dce85aa996085399af0427b4729c4ad55cb625816434ef7f1a9c3e70a7b6",
+  "teresa-sign-mouth-left.webp": "7d803ab86eedcdd7a00134c467437cdb906e686a4226d7b1120f89f594340f08",
+  "teresa-sign-mouth-right.webp": "4d7600589f4f6ebd57de9714e332491b854e3cb4217d902e9f627c7c6fdbaa76",
+  "teresa-sign-nose.webp": "90f0cd35afc1b9a0a35d4894ec0452d4c693a0ccd5618f31e6c28096e39f6e43",
+  "teresa-sign-open.webp": "5ffd3687c06d67b1a046222017d197d338709070de05cb91ce241e38cab29cf6",
+  "teresa-sign-right.webp": "bd8735e00058f4c73c88429b69a23b0e270c0716d9fdf58e46c13c7df7cca934",
+  "teresa-sign-shut.webp": "1c429517430d9b687e5496a2284d31721dfb3450bbeb8861481993f33a09f605"
+ }
+}

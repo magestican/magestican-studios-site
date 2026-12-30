@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Magestican Studios">
+  <meta property="og:title" content="Te Vi, truco uruguayo con señas">
+  <meta property="og:description" content="Jugás al truco uruguayo con Teresa y le hacés las señas con tu cara, mientras Rubén te mira.">
+  <meta property="og:url" content="https://magesticanstudios.com/play/te-vi/">
+  <meta property="og:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <meta property="og:image:alt" content="Te Vi, truco uruguayo con señas">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Te Vi, truco uruguayo con señas">
+  <meta name="twitter:description" content="Jugás al truco uruguayo con Teresa y le hacés las señas con tu cara, mientras Rubén te mira.">
+  <meta name="twitter:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <style data-immersive-shell>
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable=""], [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  </style>
+  <script data-immersive-shell>
+  (function () {
+    var stop = function (e) { e.preventDefault(); };
+    // iOS pinch: Safari ignores user-scalable=no, so cancel its gesture events.
+    document.addEventListener('gesturestart', stop, { passive: false });
+    document.addEventListener('gesturechange', stop, { passive: false });
+    document.addEventListener('gestureend', stop, { passive: false });
+    // Two fingers moving = a pinch; cancelling the default stops the zoom, the game still gets the touches.
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    // Ctrl + wheel / trackpad pinch on a desktop browser.
+    window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    var editable = function (t) {
+      return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+    };
+    document.addEventListener('selectstart', function (e) { if (!editable(e.target)) e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) { if (!editable(e.target)) e.preventDefault(); }, { passive: false });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });
+  })();
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="robots" content="noindex">
+  <title>Te Vi, truco uruguayo con señas</title>
+  <meta name="description" content="Jugás al truco uruguayo con Teresa y le hacés las señas con tu cara, mientras Rubén te mira.">
+  <link rel="canonical" href="https://magesticanstudios.com/play/te-vi/">
+  <link rel="icon" href="./assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/icon.png">
+  <meta name="theme-color" content="#0b0a0c">
+  <link rel="preload" href="./assets/fonts/alfa-slab-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./src/style.css?v=c75fc80a-20261230T214648Z">
+</head>
+<body data-at="door">
+  <main id="stage">
+    <header>
+      <h1>Te Vi</h1>
+      <p id="score"><span id="us"><small data-w="us">Nosotros</small><b>0</b></span><span id="them"><small data-w="them">Ellos</small><b>0</b></span></p>
+      <button id="sound" type="button" aria-pressed="true" aria-label="Sonido prendido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5h3.6L12 19V5L6.6 9.5z"/><path class="on" d="M15 9.2q2 2.8 0 5.6M17.8 6.8q3.8 5.2 0 10.4"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+    </header>
+    <div id="people">
+      <div id="lamp"></div>
+      <canvas id="teresa" role="img" aria-label="Teresa"></canvas>
+      <canvas id="ruben" role="img" aria-label="Rubén"></canvas>
+      <button id="catch" type="button" aria-label="Rubén"></button>
+      <video id="mirror" muted playsinline aria-hidden="true"></video>
+      <b class="said" data-seat="1" lang="es"></b><b class="said" data-seat="2" lang="es"></b><b class="said" data-seat="3" lang="es"></b><b class="said" data-seat="0" lang="es"></b>
+    </div>
+    <p id="line" role="status"></p>
+    <div id="table">
+      <div class="seat" data-seat="3"><small>Rubén</small><i class="card" role="img"></i></div>
+      <div class="seat" data-seat="2"><small>Teresa</small><i class="card" role="img"></i></div>
+      <div class="seat" data-seat="0"><small data-w="you">Vos</small><i class="card" role="img"></i></div>
+      <div class="seat" data-seat="1"><small>Marta</small><i class="card" role="img"></i></div>
+    </div>
+    <div id="hand">
+      <div id="turned"><i class="card" id="muestra" role="img"></i><small data-w="muestra">Muestra</small></div>
+      <div id="mine"><button class="card" type="button"></button><button class="card" type="button"></button><button class="card" type="button"></button></div>
+      <button id="go" type="button" data-w="go">No hago señas</button>
+      <button id="switch" type="button"></button>
+    </div>
+    <div id="signs"></div>
+    <div id="calls"></div>
+    <div id="end">
+      <h2></h2>
+      <div id="shown"></div>
+      <button id="again" type="button"></button>
+    </div>
+    <div id="door">
+      <button id="by-face" type="button" data-w="face">Jugar con mi cara</button>
+      <button id="by-tap" type="button" data-w="tap">Jugar con el dedo</button>
+      <small data-w="privacy">La cámara te mira la cara y la imagen no sale de tu teléfono.</small>
+    </div>
+  </main>
+  <script type="module" src="./src/main.js?v=c75fc80a-20261230T214648Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=c75fc80a-20261230T214648Z"></script>
+</body>
+</html>
