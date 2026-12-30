@@ -1,6 +1,6 @@
 {
  "look": 1,
- "request": "2026-12-28-clashwell-ring-snowglobe-square",
+ "request": "2026-12-28-clashwell-ring-cloud-garden",
  "how": [
   "Open every file in `views` (whole first, then the crops). See-through pictures lie on a grey checker.",
   "crops_opened: true, once every view of the entry was opened.",
@@ -13,6 +13,43 @@
   "Then run the same `artist look` again: it checks the form and seals the verdicts into the stamp."
  ],
  "entries": [
+  {
+   "entry": "ring-cloud-garden",
+   "asset": "ring-cloud-garden",
+   "kind": "blockout_render",
+   "files": {
+    "ring-cloud-garden.webp": "57c7a4b466ca76318d9df7bff46c2a8de1d4a8af6039ab7e9ca708c2981ee0d8"
+   },
+   "baseline": null,
+   "verdict": {
+    "crops_opened": true,
+    "shape": "A giant garden on clouds: a white dandelion ball left of centre, a round glasshouse with a red door right of it, tall flowers on the left, a watering can cut by the right edge.",
+    "medium": "A clean 3D toy render with smooth round forms, no ink line.",
+    "light": "Dusk from blue to orange, the glasshouse glowing warm from inside, its two door panes the brightest thing in it; nothing is burnt white any more.",
+    "defects": [
+     {
+      "what": "the dandelion stem ends in a straight cut that stands on the clouds instead of going into them",
+      "where": "below the middle, under its leaves",
+      "ship_anyway_because": "the ring's gold floor covers it on the title and the match lies over it; it was in the live picture before, and the white square this render replaces was the fault everybody saw. Written down as CW-L4"
+     },
+     {
+      "what": "the purple tulip stem ends in the air in front of a cloud, its leaf not joined to it",
+      "where": "right of the glasshouse, low",
+      "ship_anyway_because": "it lies in the dark lower part of the title and behind the wells in a match; it was in the live picture before. Written down as CW-L4"
+     }
+    ],
+    "poorer_than_baseline": null,
+    "ship": true
+   },
+   "views": [
+    "E:\\magestican-artist\\looks\\ring-arenas-20e95627\\ring-cloud-garden\\ring-cloud-garden-webp-whole.png",
+    "E:\\magestican-artist\\looks\\ring-arenas-20e95627\\ring-cloud-garden\\ring-cloud-garden-webp-crop1-x0-y0.png",
+    "E:\\magestican-artist\\looks\\ring-arenas-20e95627\\ring-cloud-garden\\ring-cloud-garden-webp-crop2-x864-y0.png",
+    "E:\\magestican-artist\\looks\\ring-arenas-20e95627\\ring-cloud-garden\\ring-cloud-garden-webp-crop3-x0-y576.png",
+    "E:\\magestican-artist\\looks\\ring-arenas-20e95627\\ring-cloud-garden\\ring-cloud-garden-webp-crop4-x864-y576.png"
+   ],
+   "smaller": []
+  },
   {
    "entry": "ring-snowglobe-square",
    "asset": "ring-snowglobe-square",

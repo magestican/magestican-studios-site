@@ -45,6 +45,13 @@ export function posterLayout(width, height, below, scene) {
   };
 }
 
+
+
+
+
+
+export const roomFor = (screen, pageTop, bodyTop) => Math.max(320, screen - (pageTop - bodyTop));
+
 const bodyOf = (pose, more = {}) => ({ now: numbersOf(pose), face: POSES[pose].face, pose, shown: pose, since: 99, sweat: false, ...more });
 
 export const JAB_AT = 12;
@@ -112,7 +119,7 @@ export function createMenus({ T, reduced = false, picture, sheets, pages, onJab 
     const fold = column.querySelector('details[open] .cw-fold-body');
     const below = column.offsetHeight - (fold?.offsetHeight ?? 0);
     const width = page.clientWidth;
-    const height = Math.max(320, innerHeight - page.getBoundingClientRect().top - scrollY);
+    const height = roomFor(innerHeight, page.getBoundingClientRect().top, document.body.getBoundingClientRect().top);
     const made = posterLayout(width, height, below, name);
     const ratio = Math.min(2, devicePixelRatio || 1);
     if (layout?.name !== name || layout.width !== width || layout.height !== height || layout.under !== made.under || layout.ratio !== ratio) {

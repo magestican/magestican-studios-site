@@ -31,10 +31,9 @@ const ORB_TICKS = 24;
 
 
 export function dress() {
-  document.body.classList.add('ring-on');
-  const sheets = ['./ring.css', './kit.css'].map((file) => new Promise((ok) => {
-    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(file, import.meta.url).href });
-    link.onload = () => ok(frames(link)); link.onerror = ok; document.head.append(link);
+  const sheets = [...document.querySelectorAll('link[rel="stylesheet"][href*="/ring/"]')].map((link) => new Promise((ok) => {
+    if (link.sheet) ok(frames(link));
+    else { link.onload = () => ok(frames(link)); link.onerror = ok; }
   }));
   
   const type = Promise.race([document.fonts?.load('900 20px Nunito').catch(() => {}), new Promise((ok) => { setTimeout(ok, 1500); })]);

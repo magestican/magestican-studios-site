@@ -22,7 +22,7 @@ import { createFx } from './fx.js';
 import { loadArt } from './art.js';
 import { titleArena, megaRulePictures, arenaPicks } from './titleCard.js';
 import { CHEATS, applyCheat } from './cheats.js';
-import { createNet, canPlayTogether } from './net.js';
+import { createNet, canPlayTogether, fetchPeer } from './net.js';
 import { forgetRoomCode } from './net.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 import { STRINGS, stringsFor, fill } from './strings.js';
@@ -682,15 +682,26 @@ function drawRoom() {
   $('watchers').textContent = fill(T.watchers, { n: net.watchers });
 }
 
-function createRoom() {
-  if (!canPlayTogether()) { toast(T.noRooms, 4000); return; }
+
+let asking = false;
+async function mayOpenRoom() {
+  if (asking) return false;
+  asking = true;
+  const can = await canPlayTogether();
+  asking = false;
+  if (!can) toast(T.noRooms, 4000);
+  return can && screen === 'title';
+}
+
+async function createRoom() {
+  if (!await mayOpenRoom()) return;
   makeNet().host();
   show('room');
   drawRoom();
 }
 
-function joinRoom(typed, { watch = false } = {}) {
-  if (!canPlayTogether()) { toast(T.noRooms, 4000); return; }
+async function joinRoom(typed, { watch = false } = {}) {
+  if (!await mayOpenRoom()) return;
   const result = makeNet().join(typed, { watch });
   if (result.error) {
     net = null;
@@ -774,6 +785,8 @@ function wire() {
   $('pick-fighter').addEventListener('click', () => { drawSelect(); show('select'); });
   $('fight').addEventListener('click', () => startSolo());
   $('select-back').addEventListener('click', () => show('title'));
+  
+  $('more').addEventListener('toggle', () => { if ($('more').open) fetchPeer(); });
   $('create-room').addEventListener('click', createRoom);
   $('join-form').addEventListener('submit', (e) => {
     e.preventDefault();

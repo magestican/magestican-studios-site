@@ -35,7 +35,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <title>Play Clashwell - a falling-gem duel, free online</title>
   <meta name="description" content="Clashwell is a falling-gem duel: stack gems, throw punches and hit back in time to clash. Play the CPU or a friend, free, with no download.">
-  <meta name="build" content="0dabab1f-20261230T030549Z">
+  <meta name="build" content="4b471826-20261230T054911Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/clashwell/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Clashwell - a falling-gem duel">
@@ -47,15 +47,87 @@
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   
 
-  <link rel="modulepreload" href="../../web-engine/visits/visits.js">
-  
-
-  <script src="../shared/ui/boot.js?v=0dabab1f-20261230T030549Z" data-game="clashwell"></script>
+  <script src="../shared/ui/boot.js?v=4b471826-20261230T054911Z" data-game="clashwell"></script>
   <link rel="preload" href="./assets/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./src/style.css?v=0dabab1f-20261230T030549Z">
+  <link rel="stylesheet" href="./src/style.css?v=4b471826-20261230T054911Z">
+  <link rel="stylesheet" href="./src/ring/ring.css?v=4b471826-20261230T054911Z">
+  <link rel="stylesheet" href="./src/ring/kit.css?v=4b471826-20261230T054911Z">
+  
+  <link rel="modulepreload" href="../../web-engine/audio/lobbyMusic.js">
+  <link rel="modulepreload" href="../../web-engine/brand/uiSound.js">
+  <link rel="modulepreload" href="../../web-engine/brand/uiSoundPref.js">
+  <link rel="modulepreload" href="../../web-engine/brand/uiSounds.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/cpu.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/duel/cast.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/duel/cpu.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/duel/match.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/duel/pieces.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/duel/well.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/match.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/mega.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/pieces.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/session.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/well.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/wire.js">
+  <link rel="modulepreload" href="../../web-engine/i18n/gameNames.js">
+  <link rel="modulepreload" href="../../web-engine/i18n/tr.js">
+  <link rel="modulepreload" href="../../web-engine/net/hostElection.js">
+  <link rel="modulepreload" href="../../web-engine/net/peerMesh.js">
+  <link rel="modulepreload" href="../../web-engine/net/stickyRoomCode.js">
+  <link rel="modulepreload" href="../../web-engine/net/watchers.js">
+  <link rel="modulepreload" href="../../web-engine/share/shareInvite.js">
+  <link rel="modulepreload" href="../../web-engine/visits/visits.js">
+  <link rel="modulepreload" href="../../web-engine/words/coop.js">
+  <link rel="modulepreload" href="../shared/audio/gameSfx.js">
+  <link rel="modulepreload" href="../shared/audio/iosUnlock.js">
+  <link rel="modulepreload" href="../shared/audio/trackMusic.js">
+  <link rel="modulepreload" href="../shared/ui/fitScreen.js">
+  <link rel="modulepreload" href="./src/art.js">
+  <link rel="modulepreload" href="./src/cheats.js">
+  <link rel="modulepreload" href="./src/clock.js">
+  <link rel="modulepreload" href="./src/duel.js">
+  <link rel="modulepreload" href="./src/fx.js">
+  <link rel="modulepreload" href="./src/hands.js">
+  <link rel="modulepreload" href="./src/layout.js">
+  <link rel="modulepreload" href="./src/menuNav.js">
+  <link rel="modulepreload" href="./src/net.js">
+  <link rel="modulepreload" href="./src/palette.js">
+  <link rel="modulepreload" href="./src/progress.js">
+  <link rel="modulepreload" href="./src/render.js">
+  <link rel="modulepreload" href="./src/ring/cues.js">
+  <link rel="modulepreload" href="./src/ring/director.js">
+  <link rel="modulepreload" href="./src/ring/fighters.js">
+  <link rel="modulepreload" href="./src/ring/figureRects.js">
+  <link rel="modulepreload" href="./src/ring/figures.js">
+  <link rel="modulepreload" href="./src/ring/layout.js">
+  <link rel="modulepreload" href="./src/ring/lettering.js">
+  <link rel="modulepreload" href="./src/ring/light.js">
+  <link rel="modulepreload" href="./src/ring/menus.js">
+  <link rel="modulepreload" href="./src/ring/places.js">
+  <link rel="modulepreload" href="./src/ring/ring.js">
+  <link rel="modulepreload" href="./src/ring/sounds.js">
+  <link rel="modulepreload" href="./src/ring/sparks.js">
+  <link rel="modulepreload" href="./src/ring/well.js">
+  <link rel="modulepreload" href="./src/ring/words.js">
+  <link rel="modulepreload" href="./src/sound.js">
+  <link rel="modulepreload" href="./src/strings.js">
+  <link rel="modulepreload" href="./src/titleCard.js">
+  <link rel="modulepreload" href="./src/touch.js">
+  <link rel="modulepreload" href="./src/translations.js">
+  <link rel="preload" href="./art/brand/kit/svg/fight_night/button_primary-default.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="./art/brand/kit/svg/fight_night/button_primary-pressed.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="./art/brand/kit/svg/fight_night/button_round-default.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="./art/brand/kit/svg/fight_night/button_round-pressed.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="./art/brand/kit/svg/fight_night/button_secondary-default.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="./art/brand/kit/svg/fight_night/button_secondary-pressed.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="./art/brand/kit/svg/fight_night/chip-default.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="./art/brand/kit/svg/fight_night/chip-selected.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="./art/brand/kit/svg/fight_night/panel-default.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="./art/brand/kit/svg/fight_night/readout-default.svg" as="image" type="image/svg+xml">
+  
   <script type="module" src="/web-engine/library/openHook.js?play=clashwell"></script>
 </head>
-<body>
+<body class="ring-on">
   <div class="studio-bar">
     <a class="studio-home" href="/" aria-label="Magestican Studios home">
       <img src="/assets/logo.svg" width="36" height="36" alt="">
@@ -179,9 +251,7 @@
     <p class="cw-toast" id="toast" role="status" hidden></p>
   </main>
 
-  
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=0dabab1f-20261230T030549Z"></script>
-  <script type="module" src="./src/main.js?v=0dabab1f-20261230T030549Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=0dabab1f-20261230T030549Z"></script>
+  <script type="module" src="./src/main.js?v=4b471826-20261230T054911Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=4b471826-20261230T054911Z"></script>
 </body>
 </html>

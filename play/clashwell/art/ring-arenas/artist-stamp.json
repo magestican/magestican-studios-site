@@ -1,6 +1,6 @@
 {
  "stamp": 1,
- "request": "2026-12-28-clashwell-ring-snowglobe-square",
+ "request": "2026-12-28-clashwell-ring-cloud-garden",
  "assets": [
   {
    "name": "ring-snowglobe-square",
@@ -16,10 +16,25 @@
     "stream": "code",
     "models": []
    }
+  },
+  {
+   "name": "ring-cloud-garden",
+   "kind": {
+    "id": "blockout_render",
+    "sha256": "3632724753f82e5dd95cb8fdec3ac6e1cd10a7c0e1285cf9507b420abc0be0c8"
+   },
+   "style": {
+    "id": "versus-puzzle",
+    "sha256": "4b04bba01345d35fa46d643e1ae098394667c83177fa7a9b5a18dfa7a0e1d8d0"
+   },
+   "stream": {
+    "stream": "code",
+    "models": []
+   }
   }
  ],
  "engine": {
-  "artist_commit": "6332205665613742405cb8ed5eee61f552af47cf",
+  "artist_commit": "8cf5b82a6580268e51988fca0eabbe53bb4e7165",
   "engine": "artist-engine 0.2.0-phaseB"
  },
  "gates": {
@@ -78,7 +93,7 @@
  },
  "files": {
   "ring-candy-harbour.webp": "54adb5b3d0e5de1835ecf9e3b6bf3207b88d506e63997278a2e6f757003e98c3",
-  "ring-cloud-garden.webp": "b6d028d248a7d252ec7402c97964b4da58f2f941150b1902f15d4cbf126c0bd2",
+  "ring-cloud-garden.webp": "57c7a4b466ca76318d9df7bff46c2a8de1d4a8af6039ab7e9ca708c2981ee0d8",
   "ring-lantern-grove.webp": "b5a0bcf4f65aad3e7767e5cf807db4e8aea52d7b636fec8c7a77dabdc1124fb2",
   "ring-snowglobe-square.webp": "f9a2f8c703828b7d79e81ed735afb7e4a0be0d977c1af2ed0c28d8791cb3fe74",
   "ring-starlight-fair.webp": "d450366b4c268a68c629bd1e5c72d74c74ffd0cb3bccf1a9c8e771cad20ce2b9"
@@ -88,6 +103,11 @@
    "ring-snowglobe-square.webp": {
     "entry": "ring-snowglobe-square",
     "asset": "ring-snowglobe-square",
+    "kind": "blockout_render"
+   },
+   "ring-cloud-garden.webp": {
+    "entry": "ring-cloud-garden",
+    "asset": "ring-cloud-garden",
     "kind": "blockout_render"
    }
   },
@@ -107,9 +127,45 @@
     "project": "clashwell",
     "style": "versus-puzzle",
     "brief": "ring-arena-snowglobe-square"
+   },
+   "ring-cloud-garden": {
+    "kind": "blockout_render",
+    "mode": "",
+    "prompt": "",
+    "negative": "",
+    "size": [
+     1824,
+     1248
+    ],
+    "seed": null,
+    "settings": "fe4b0f1d96457cee",
+    "pictures": {},
+    "project": "clashwell",
+    "style": "versus-puzzle",
+    "brief": "ring-arena-cloud-garden"
    }
   },
   "verdicts": {
+   "ring-cloud-garden.webp": {
+    "sha256": "57c7a4b466ca76318d9df7bff46c2a8de1d4a8af6039ab7e9ca708c2981ee0d8",
+    "entry": "ring-cloud-garden",
+    "ship": true,
+    "shape": "A giant garden on clouds: a white dandelion ball left of centre, a round glasshouse with a red door right of it, tall flowers on the left, a watering can cut by the right edge.",
+    "medium": "A clean 3D toy render with smooth round forms, no ink line.",
+    "light": "Dusk from blue to orange, the glasshouse glowing warm from inside, its two door panes the brightest thing in it; nothing is burnt white any more.",
+    "defects": [
+     {
+      "what": "the dandelion stem ends in a straight cut that stands on the clouds instead of going into them",
+      "where": "below the middle, under its leaves",
+      "ship_anyway_because": "the ring's gold floor covers it on the title and the match lies over it; it was in the live picture before, and the white square this render replaces was the fault everybody saw. Written down as CW-L4"
+     },
+     {
+      "what": "the purple tulip stem ends in the air in front of a cloud, its leaf not joined to it",
+      "where": "right of the glasshouse, low",
+      "ship_anyway_because": "it lies in the dark lower part of the title and behind the wells in a match; it was in the live picture before. Written down as CW-L4"
+     }
+    ]
+   },
    "ring-snowglobe-square.webp": {
     "sha256": "f9a2f8c703828b7d79e81ed735afb7e4a0be0d977c1af2ed0c28d8791cb3fe74",
     "entry": "ring-snowglobe-square",

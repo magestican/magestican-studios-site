@@ -50,6 +50,13 @@ body {
   background-size: 220px 220px, 260px 260px, 180px 180px, 240px 240px, 100% 100%;}
 [hidden] { display: none !important; }
 
+
+html:not([data-mg-strip]):has(script[src*="siteControls"]) > body { margin-top: 44px; }
+html:not([data-mg-strip]):has(script[src*="siteControls"]) .studio-bar { position: fixed; top: 0; left: 0; right: 0; height: 44px; }
+
+html[data-mg-strip]:is(.mg-boot, .mg-boot-out) body::before { top: 0; }
+html[data-mg-strip]:is(.mg-boot, .mg-boot-out) body::after { top: calc(45% - 24.2px); }
+
 .studio-bar { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 16px 6px; height: 54px; background: var(--ink); }
 .studio-bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(90deg, var(--candy) 0 32px, var(--lemon) 32px 64px, var(--mint) 64px 96px, var(--lilac) 96px 128px); }
 .studio-home { display: flex; align-items: center; min-height: 44px; gap: 10px; color: var(--cloud); text-decoration: none; font-weight: 800; font-size: 14px; }

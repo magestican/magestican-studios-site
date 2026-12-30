@@ -111,6 +111,7 @@ const AIR = {
 };
 
 
+
 export function drawAlive(g, id, img, s, { H, t, mid, dim = 1, lampsTo = Infinity }) {
   const place = PLACES[id];
   if (!place || !img?.complete || !img.naturalWidth) return;
@@ -119,7 +120,8 @@ export function drawAlive(g, id, img, s, { H, t, mid, dim = 1, lampsTo = Infinit
   g.beginPath(); g.rect(s.x, s.y, s.w, s.h); g.clip();
   place.lamps.forEach(([x, y, r, c], i) => b.x + x * b.w < lampsTo && glow(g, b.x + x * b.w, b.y + y * b.h, r * b.w, r * b.w, c, dim * (0.26 + 0.16 * Math.sin(t / (52 + i * 7) + i * 2.1))));
   const air = AIR[place.air];
-  for (let i = 0; i < air.n; i += 1) { const r = part(i * 0.618 + 0.13); air.one(g, s, H, part(t / (air.slow * (0.8 + r * 0.4)) + i / air.n), r, t, b); g.globalAlpha = 1; }
+  const open = { ...s, w: Math.min(s.w, lampsTo - s.x) };
+  for (let i = 0; i < air.n; i += 1) { const r = part(i * 0.618 + 0.13); air.one(g, open, H, part(t / (air.slow * (0.8 + r * 0.4)) + i / air.n), r, t, b); g.globalAlpha = 1; }
   g.restore();
 }
 
