@@ -1,13 +1,9 @@
 {
  "file": "run_dive_01.ogg",
- "sha256": "5f5b5ae9fa7f0a67e98142863ad84699f794027b3a537fd3202982d020d47d60",
- "looked": {
-  "ship": true,
-  "seen": "five parallel lines that sink an octave from start to 280 ms, under a pluck's fuzz that is gone at 140 ms; no hit at the start",
-  "defects": []
- },
+ "sha256": "7b9fe4d041050cacafcb0d61a4e14b3d3b92b8c467274a426b3092ca798a2d89",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.3,
+ "seconds": 0.36,
  "chain": "sfx"
 }

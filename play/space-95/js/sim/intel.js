@@ -21,10 +21,18 @@ export function emptySave() {
     lives: 5,
     hearts: 3,
     coopClears: 0, 
+    
+    runs:  ({}),
   };
 }
 
 
+
+
+const loadRuns = (raw) =>
+  raw && typeof raw === 'object' && !Array.isArray(raw)
+    ? Object.fromEntries(Object.entries(raw).filter(([id, m]) => /^[a-z0-9-]{1,40}$/.test(id) && Number.isInteger(m) && m >= 0))
+    : {};
 
 
 export function secretIndex(level, kind) {
@@ -78,6 +86,7 @@ export function loadSave(raw) {
     lives: Number.isInteger(raw.lives) && raw.lives > 0 ? raw.lives : fresh.lives,
     hearts: Number.isInteger(raw.hearts) && raw.hearts >= 3 && raw.hearts <= 6 ? raw.hearts : fresh.hearts,
     coopClears: Number.isInteger(raw.coopClears) && raw.coopClears > 0 ? raw.coopClears : 0,
+    runs: loadRuns(raw.runs),
   };
 }
 
@@ -97,5 +106,6 @@ export function mergeSaves(a, b) {
     }),
     hearts: Math.max(a.hearts, b.hearts),
     coopClears: Math.max(a.coopClears ?? 0, b.coopClears ?? 0),
+    runs: Object.fromEntries(Object.entries({ ...a.runs, ...b.runs }).map(([id, m]) => [id, Math.max(m, a.runs?.[id] ?? 0)])),
   };
 }

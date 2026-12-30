@@ -1,13 +1,9 @@
 {
  "file": "run_tray_03.m4a",
- "sha256": "a6d14e313f80713ef991c2f5f2a6e40848d1f2b1dd889e969c4ffca9d616a640",
- "looked": {
-  "ship": true,
-  "seen": "Same, the lower note (330 Hz) leads and the upper one is weaker.",
-  "defects": []
- },
+ "sha256": "2603e77fc0419369532667081017b4530dc137245fa473556f134c204195dac9",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.34,
+ "seconds": 0.52,
  "chain": "sfx"
 }

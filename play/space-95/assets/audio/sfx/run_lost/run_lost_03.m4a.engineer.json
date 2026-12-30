@@ -1,13 +1,9 @@
 {
  "file": "run_lost_03.m4a",
- "sha256": "03e13790a631c768b645a1e3bb84aa42894439fd3d0fe5f3b6d91ade132edce9",
- "looked": {
-  "ship": true,
-  "seen": "Same, an extra rustle just before the thud.",
-  "defects": []
- },
+ "sha256": "a44e6553bb01df47053459faef03df4e6eaca88d65e14813a96e0e2c4637a4b3",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.76,
+ "seconds": 1.15,
  "chain": "sfx"
 }

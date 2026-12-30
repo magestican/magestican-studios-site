@@ -1,15 +1,9 @@
 {
  "file": "run_tunnel_01.ogg",
- "sha256": "235934c05f44310901f9f1ffa1347042b2c3201003ceb201b242887661ae62a7",
- "looked": {
-  "ship": true,
-  "seen": "an even band of sliding soil between 150 Hz and 2 kHz with small bright ticks, densest from 0.2 to 1.7 s, one louder crumb at 1.33 s, thinner after 2.5 s",
-  "defects": [
-   "the soil thins out and sinks to 38.4 dB below full scale (from 2.5 s to 4 s): stays because the longest dive ends at 2.64 s, where this take still stands at minus 34.8 dB; its thin part is not reached in play"
-  ]
- },
+ "sha256": "e1587be75590f6dd3cac8d9ff2e4e30bb441811438edb23ae18f15beb7747dc7",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 4.0,
+ "seconds": 5.0,
  "chain": "sfx"
 }

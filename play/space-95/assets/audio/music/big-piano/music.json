@@ -1,0 +1,42 @@
+{
+  "sampleRate": 48000,
+  "tracks": [
+    {
+      "id": "big-piano",
+      "title": "Big Piano",
+      "files": {
+        "webm": "big-piano.webm",
+        "ogg": "big-piano.ogg",
+        "m4a": "big-piano.m4a"
+      },
+      "loopSamples": 7209599,
+      "loopSeconds": 152,
+      "loop": "one shift with a beginning and an end: not a loop",
+      "bpm": 116,
+      "beats": 4,
+      "bars": 73,
+      "firstBar": 0.067,
+      "changes": [
+        2,
+        6,
+        14,
+        22,
+        25,
+        33,
+        42,
+        51,
+        55,
+        59,
+        67
+      ],
+      "key": "F major",
+      "lufsIntegrated": -16.0,
+      "source": {
+        "dj": "Magestican DJ neural lane (ACE-Step), genre brass-street-pop, brief briefs/audio/songs/big-piano-r1.yaml; sound engineer stems-B",
+        "seed": 95101,
+        "render": "F:/magestican-dj/renders/space95-big-piano-r1, finished without the singer in _s95/big-piano-band"
+      },
+      "truePeakDb": -2.2
+    }
+  ]
+}

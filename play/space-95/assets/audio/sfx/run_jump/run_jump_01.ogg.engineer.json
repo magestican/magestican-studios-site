@@ -1,13 +1,9 @@
 {
  "file": "run_jump_01.ogg",
- "sha256": "e8264e64ed7ee7550d7b74f94863d226cb6f792deceae90b0aaa007d7fd96f75",
- "looked": {
-  "ship": true,
-  "seen": "Short paper push at 0 with a line at 330 moving to 440 Hz, over by 190 ms.",
-  "defects": []
- },
+ "sha256": "a9084414890f3f03bbdf08e8a911e560a945e50097e992bfe1cb774e880f6c50",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.21,
+ "seconds": 0.3,
  "chain": "sfx"
 }

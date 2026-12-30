@@ -3,7 +3,11 @@
 
 
 
-const song = { id: 'punch-in', bpm: 120, bars: 71, phase: 1.1435 };
+
+
+
+
+const song = { id: 'big-piano', bpm: 116, bars: 73, phase: 0.067 };
 
 
 export const firstDay = {
@@ -14,24 +18,25 @@ export const firstDay = {
     { slot: 1, id: 'L01-intel-2', secret: 'cache' },
     { slot: 1, id: 'L01-intel-1', secret: 'deed' },
     { slot: 1, id: 'L01-pillbug-3', specimen: true },
-    { slot: 2, id: 'L02-intel-2', secret: 'cache' },
-    { slot: 2, id: 'L02-intel-1', secret: 'deed' },
-    { slot: 2, id: 'L02-aphid-8', specimen: true },
+    { slot: 2, id: 'L02-intel-2', secret: 'cache', find: { bar: 29, press: 'J----...', things: '.oooo...' } },
+    { slot: 2, id: 'L02-intel-1', secret: 'deed', find: { bar: 33, bars: 4 } },
+    { slot: 2, id: 'L02-aphid-8', specimen: true, find: { bar: 49, press: '..J--...', things: '....b...' } },
   ],
   song,
   hours: [9, 17],
   strikes: 4,
-  show: [32.6, 35.2], 
+  show: [33.6, 36.2], 
   road: { hills: (x) => 1.7 * Math.sin(x * 0.043) + 0.75 * Math.sin(x * 0.101 + 1.3) + 0.35 * Math.sin(x * 0.19 + 0.4) },
   tiles: { growth: 'growth', cliff: 'cliff' },
   cover: 'shred',
   front: true,
+  samples: ['jar_dew', 'jar_bloom', 'jar_moss'],
   crew: ['#e8564e', '#2fae92', '#f6f0de', '#4a78c0'], 
   places: [
     {
       id: 'clockin',
       bar: 0,
-      phrases: ['rest', 'rest', 'march', 'march', 'hop', 'march', 'hop', 'hops'],
+      phrases: ['rest', 'rest', 'march', 'march', 'hop', 'march'],
       ground: { a: '#6db4bc', b: '#2a6a94', path: '#c3d3cc', wall: '#b0b7b7', flora: ['#a8dcf8', '#ffffff', '#c4f0dc'] },
       grows: [
         ['fern', 6, -5, -26, 2.5, 6],
@@ -43,8 +48,8 @@ export const firstDay = {
     },
     {
       id: 'stamps',
-      bar: 8,
-      phrases: ['rest', 'launch', 'march', 'gap', 'launch', 'launch', 'hops', 'gap'],
+      bar: 6,
+      phrases: ['hop', 'hops', 'march', 'launch', 'march', 'gap', 'launch', 'hops'],
       ground: { a: '#61a454', b: '#256643', path: '#caca9d', wall: '#c3b58f', flora: ['#fff08a', '#a8dcf8', '#ffffff'] },
       grows: [
         ['stamp', 6, -5, -44, 2, 8],
@@ -55,8 +60,8 @@ export const firstDay = {
     },
     {
       id: 'crossing',
-      bar: 16,
-      phrases: ['march', 'bridge', 'bridge', 'bridgeHop', 'gap', 'bridge', 'bridgeHop', 'march'],
+      bar: 14,
+      phrases: ['bridge', 'bridgeHop', 'bridge', 'gap', 'bridge', 'bridgeHop', 'gap', 'march'],
       ground: { a: '#7fa63c', b: '#386c2f', path: '#d4cc91', wall: '#c7b385', flora: ['#fff08a', '#a8f0cc', '#a8dcf8'] },
       grows: [
         ['binder', 4, -5, -36, 1.6, 6],
@@ -67,8 +72,8 @@ export const firstDay = {
     },
     {
       id: 'lunch',
-      bar: 24,
-      phrases: ['rest', 'gaps', 'hops', 'gap', 'glide', 'march', 'hops', 'launch'],
+      bar: 22,
+      phrases: ['launch', 'gap', 'launch', 'march', 'hops', 'gaps', 'glide', 'march', 'hops', 'launch', 'gaps'],
       ground: { a: '#70af3c', b: '#286f2d', path: '#d8cf9a', wall: '#c9b88f', flora: ['#ffffff', '#fff08a', '#ffa89a'] },
       grows: [
         ['apple', 3, -6, -36, 1.8, 5],
@@ -79,8 +84,8 @@ export const firstDay = {
     },
     {
       id: 'notes',
-      bar: 32,
-      phrases: ['drum', 'launch', 'launch', 'hops', 'gaps', 'chain', 'drum', 'launch'],
+      bar: 33,
+      phrases: ['drum', 'launch', 'launch', 'hops', 'gaps', 'chain', 'drum', 'launch', 'gaps'],
       ground: { a: '#5fa06c', b: '#266350', path: '#d2cfab', wall: '#c5b694', flora: ['#fff08a', '#a8dcf8', '#a8f0cc', '#ffa89a'] },
       grows: [
         ['note', 62, 14, -20, 0.9, 1.9],
@@ -90,8 +95,8 @@ export const firstDay = {
     },
     {
       id: 'threads',
-      bar: 40,
-      phrases: ['bridge', 'bridgeHop', 'bridge', 'chain', 'drum', 'chain', 'chainOn', 'march'],
+      bar: 42,
+      phrases: ['bridge', 'bridgeHop', 'bridge', 'chain', 'drum', 'chain', 'chainOn', 'march', 'drum'],
       crossing: 'thread',
       ground: { a: '#5f9f7c', b: '#28586a', path: '#c2ccb9', wall: '#b9b099', flora: ['#a8dcf8', '#d4ccf8', '#fff08a'] },
       grows: [
@@ -103,8 +108,8 @@ export const firstDay = {
     },
     {
       id: 'rain',
-      bar: 48,
-      phrases: ['hops', 'gaps', 'glide', 'drum', 'glide', 'launch', 'bridge', 'bridgeHop'],
+      bar: 51,
+      phrases: ['glide', 'march', 'glide', 'drum', 'launch', 'bridge', 'bridgeHop', 'launch'],
       ground: { a: '#349060', b: '#0f4654', path: '#94bfa3', wall: '#9ba689', flora: ['#a8f0cc', '#a8dcf8', '#fff08a'] },
       grows: [
         ['puff', 7, -3, -30, 2.2, 7],
@@ -115,7 +120,7 @@ export const firstDay = {
     },
     {
       id: 'puddles',
-      bar: 56,
+      bar: 59,
       phrases: ['drum', 'bridge', 'bridgeGap', 'chain', 'hops', 'chain', 'chainOn', 'launch'],
       ground: { a: '#52a45c', b: '#195a5c', path: '#b1cca1', wall: '#b2b28f', flora: ['#a8f0cc', '#fff08a', '#ffffff'] },
       grows: [
@@ -127,8 +132,8 @@ export const firstDay = {
     },
     {
       id: 'hometime',
-      bar: 64,
-      phrases: ['drum', 'chain', 'launch', 'chain', 'chainOn', 'launch', 'finish'],
+      bar: 67,
+      phrases: ['drum', 'chain', 'launch', 'hops', 'launch', 'finish'],
       ground: { a: '#6aa878', b: '#23705c', path: '#e6dcae', wall: '#cfc4a4', flora: ['#ffffff', '#fff08a', '#a8f0cc', '#a8dcf8'] },
       grows: [
         ['note', 52, 14, -22, 0.9, 1.8],
@@ -166,7 +171,7 @@ export const firstDay = {
     },
     
     {
-      bar: 9,
+      bar: 7,
       top: '#1c74cc',
       mid: '#58b6f0',
       low: '#c2e6f4',
@@ -184,7 +189,7 @@ export const firstDay = {
     },
     
     {
-      bar: 27,
+      bar: 26,
       top: '#2a93d8',
       mid: '#66c6f6',
       low: '#d2f0fa',
@@ -201,7 +206,7 @@ export const firstDay = {
       rain: 0,
     },
     {
-      bar: 40,
+      bar: 42,
       top: '#2a5cb0',
       mid: '#5aa0e4',
       low: '#a8d6f8',
@@ -219,7 +224,7 @@ export const firstDay = {
     },
     
     {
-      bar: 47,
+      bar: 50,
       top: '#22507e',
       mid: '#4a9ab4',
       low: '#a2dece',
@@ -236,7 +241,7 @@ export const firstDay = {
       rain: 0.55,
     },
     {
-      bar: 54,
+      bar: 57,
       top: '#0e4250',
       mid: '#3c9886',
       low: '#b2e296',
@@ -254,7 +259,7 @@ export const firstDay = {
     },
     
     {
-      bar: 59.5,
+      bar: 62.5,
       top: '#1c74c6',
       mid: '#58c2ec',
       low: '#c0f0de',
@@ -272,7 +277,7 @@ export const firstDay = {
     },
     
     {
-      bar: 66,
+      bar: 68.75,
       top: '#1e68a8',
       mid: '#5ab4cc',
       low: '#f8dca4',
@@ -311,73 +316,73 @@ export const firstDay = {
   feet: ['fern', 'curl'],
   
   marks: [
-    ['clip', 1, 6, -7, 9, -0.35, '#ffffff'],
-    ['pencil', 3, 2, -11, 17, 0.3, '#ffffff'],
-    ['sign', 3, 7, -1.7, 1.9, 0.05, '#ffffff'],
-    ['stapler_red', 5, 2, -9, 5, 0.02, '#ffffff'],
-    ['pencil', 6, 4, -26, 26, -0.4, '#ffffff'],
-    ['stamp', 8, 5, -10, 12, 0.05, '#e8564e'],
-    ['stamp', 10, 4, -20, 20, -0.06, '#4a78c0'],
-    ['mug', 12, 0, -24, 13, 0.12, '#fff6e8'],
-    ['stamp', 14, 2, -8, 9, 0.08, '#2fae92'],
-    ['binder', 16, 2, -10, 10, 0.06, '#4a78c0'],
-    ['pencil', 18, 4, -20, 26, 0.25, '#ffffff'],
-    ['binder', 20, 0, -36, 20, -0.05, '#e8564e'],
-    ['mug', 22, 4, -30, 18, -0.5, '#bfe4ff'],
-    ['core', 24, 4, -6, 5, 0.12, '#ffffff'],
-    ['apple', 26, 0, -16, 13, 0.1, '#ff5040'],
-    ['apple', 27, 6, -9, 7, -0.2, '#a8d84a'],
+    ['clip', 1, 2, -7, 9, -0.35, '#ffffff'],
+    ['pencil', 2, 3, -11, 17, 0.3, '#ffffff'],
+    ['sign', 2, 7, -1.7, 1.9, 0.05, '#ffffff'],
+    ['stapler_red', 3, 7, -9, 5, 0.02, '#ffffff'],
+    ['pencil', 4, 7, -26, 26, -0.4, '#ffffff'],
+    ['stamp', 6, 5, -10, 12, 0.05, '#e8564e'],
+    ['stamp', 8, 4, -20, 20, -0.06, '#4a78c0'],
+    ['mug', 10, 0, -24, 13, 0.12, '#fff6e8'],
+    ['stamp', 12, 2, -8, 9, 0.08, '#2fae92'],
+    ['binder', 14, 2, -10, 10, 0.06, '#4a78c0'],
+    ['pencil', 16, 4, -20, 26, 0.25, '#ffffff'],
+    ['binder', 18, 0, -36, 20, -0.05, '#e8564e'],
+    ['mug', 20, 4, -30, 18, -0.5, '#bfe4ff'],
+    ['core', 22, 5, -6, 5, 0.12, '#ffffff'],
+    ['apple', 24, 6, -16, 13, 0.1, '#ff5040'],
+    ['apple', 27, 1, -9, 7, -0.2, '#a8d84a'],
     ['core', 29, 4, -8, 6.5, -0.2, '#ffffff'],
-    ['apple', 31, 0, -26, 22, -0.1, '#ff5a48'],
-    ['stapler_green', 33, 4, -13, 8, 0.03, '#ffffff'],
-    ['mug', 35, 4, -22, 15, 0.05, '#e4f4ff'],
-    ['pencil', 37, 0, -9, 17, -0.3, '#ffffff'],
-    ['pencil', 37, 3, -12, 21, 0.2, '#ffffff'],
-    ['pushpin', 39, 4, -11, 14, 0.12, '#e8564e'],
-    ['pushpin', 41, 4, -30, 26, -0.14, '#4a78c0'],
-    ['stamp', 43, 0, -36, 24, 0.06, '#e8564e'],
-    ['clip', 43, 6, -14, 17, -0.4, '#ffffff'],
-    ['pushpin', 45, 6, -12, 13, 0.1, '#2fae92'],
-    ['puff', 48, 6, -8, 13, 0.05, '#ffffff'],
-    ['lamp', 50, 4, -13, 17, 0, '#ffffff'],
-    ['puff', 52, 4, -14, 20, -0.08, '#ffffff'],
-    ['mug', 54, 4, -22, 16, 0.1, '#e4f4ff'],
-    ['lamp', 56, 4, -14, 20, 0, '#ffffff'],
-    ['pencil', 58, 6, -24, 24, 0.22, '#ffffff'],
-    ['stapler_blue', 61, 4, -9, 6, 0, '#ffffff'],
-    ['clip', 64, 2, -14, 16, 0.3, '#ffffff'],
-    ['pencil', 66, 0, -16, 24, 0.22, '#ffffff'],
-    ['mug', 68, 4, -24, 17, 0, '#ffe2d0'],
+    ['apple', 31, 5, -26, 22, -0.1, '#ff5a48'],
+    ['stapler_green', 34, 5, -13, 8, 0.03, '#ffffff'],
+    ['mug', 36, 7, -22, 15, 0.05, '#e4f4ff'],
+    ['pencil', 38, 5, -9, 17, -0.3, '#ffffff'],
+    ['pencil', 39, 0, -12, 21, 0.2, '#ffffff'],
+    ['pushpin', 41, 3, -11, 14, 0.12, '#e8564e'],
+    ['pushpin', 43, 5, -30, 26, -0.14, '#4a78c0'],
+    ['stamp', 45, 3, -36, 24, 0.06, '#e8564e'],
+    ['clip', 46, 1, -14, 17, -0.4, '#ffffff'],
+    ['pushpin', 48, 3, -12, 13, 0.1, '#2fae92'],
+    ['puff', 51, 6, -8, 13, 0.05, '#ffffff'],
+    ['lamp', 53, 4, -13, 17, 0, '#ffffff'],
+    ['puff', 55, 4, -14, 20, -0.08, '#ffffff'],
+    ['mug', 57, 4, -22, 16, 0.1, '#e4f4ff'],
+    ['lamp', 59, 4, -14, 20, 0, '#ffffff'],
+    ['pencil', 61, 6, -24, 24, 0.22, '#ffffff'],
+    ['stapler_blue', 64, 4, -9, 6, 0, '#ffffff'],
+    ['clip', 67, 1, -14, 16, 0.3, '#ffffff'],
+    ['pencil', 68, 5, -16, 24, 0.22, '#ffffff'],
+    ['mug', 70, 6, -24, 17, 0, '#ffe2d0'],
     ['clock', song.bars - 1, 7, -4.2, 10, 0, '#ffffff'],
   ],
   giants: [
-    ['snail', 9, 17, -13, 8, 2.2, '#8ecdf0'],
-    ['snail', 26, 34, -34, 20, 3, '#8ad0a0'],
-    ['bugright', 4, 9, -16, 4.5, 4.5, '#e8564e'],
-    ['bugright', 48, 56, -13, 5.5, 5, '#2fae92'],
-    ['bugright', 49, 57, -19, 7, 5, '#f6f0de'],
-    ['bugright', 50, 58, -11, 4, 5, '#4a78c0'],
-    ['snail', 60, 69, -18, 11, 3, '#f0a08c'],
+    ['snail', 7, 15, -13, 8, 2.2, '#8ecdf0'],
+    ['snail', 25, 35, -34, 20, 3, '#8ad0a0'],
+    ['bugright', 3, 7, -16, 4.5, 4.5, '#e8564e'],
+    ['bugright', 51, 59, -13, 5.5, 5, '#2fae92'],
+    ['bugright', 52, 60, -19, 7, 5, '#f6f0de'],
+    ['bugright', 53, 61, -11, 4, 5, '#4a78c0'],
+    ['snail', 63, 71, -18, 11, 3, '#f0a08c'],
   ],
   fliers: [
-    [30, 41, -9, 6.5, 2.6, '#8ecdf0'],
-    [33, 42, -20, 9, 5, '#a8e4c8'],
-    [65, song.bars - 1, -14, 8.5, 3.2, '#9adfe0'],
+    [30, 43, -9, 6.5, 2.6, '#8ecdf0'],
+    [34, 44, -20, 9, 5, '#a8e4c8'],
+    [68, song.bars - 1, -14, 8.5, 3.2, '#9adfe0'],
   ],
   shots: [
     [0, 0.95, -0.14],
-    [8, 1.1, 0.06],
-    [16, 1.15, -0.2],
-    [24, 1.05, 0.08],
-    [32, 1.3, -0.1],
-    [40, 1.1, -0.24],
-    [48, 1.25, 0.08],
-    [56, 1.1, -0.16],
-    [64, 1.35, 0],
+    [6, 1.1, 0.06],
+    [14, 1.15, -0.2],
+    [22, 1.05, 0.08],
+    [33, 1.3, -0.1],
+    [42, 1.1, -0.24],
+    [51, 1.25, 0.08],
+    [59, 1.1, -0.16],
+    [67, 1.35, 0],
     [song.bars - 1, 1.05, -0.05],
   ],
   days: [
-    { what: 'flood', from: 50 },
-    { what: 'memos', from: 61 },
+    { what: 'flood', from: 53 },
+    { what: 'memos', from: 64 },
   ],
 };

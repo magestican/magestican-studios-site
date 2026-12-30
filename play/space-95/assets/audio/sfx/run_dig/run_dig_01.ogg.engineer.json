@@ -1,13 +1,9 @@
 {
  "file": "run_dig_01.ogg",
- "sha256": "78262f9563f2f48a9ae5f28529e3e389f4fbc8cb89b5b0f5438d7ac21d7055c9",
- "looked": {
-  "ship": true,
-  "seen": "a small thump under 200 Hz in the first 15 ms, then a broad band of soil to 8 kHz, brightest round 100 ms, gone at 290 ms",
-  "defects": []
- },
+ "sha256": "80087bafb6199c057380bb1abaac949d344dfdfbc500b6a77dec892e9224abbf",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.32,
+ "seconds": 0.34,
  "chain": "sfx"
 }

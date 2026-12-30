@@ -8,6 +8,7 @@ import { createLoop } from './loop.js';
 import { duckGains, isStinger, MIX } from './mix.js';
 import { MUSIC_TRACKS } from './musicManifest.js';
 import { SFX } from './sfxManifest.js';
+import { createSoundReturn } from './soundReturn.js';
 import { takesToLoad } from './uiSounds.js';
 
 const VOICES_PER_SOUND = 4;
@@ -168,8 +169,17 @@ export function createAudio(base = 'assets/audio/', { sounds = Object.keys(SFX),
     });
   };
 
+  let woken = false; 
+  let held = false; 
+  
+  createSoundReturn({
+    contexts: () => (woken && !held ? [ctx] : []),
+    elements: () => (woken && !held && musicEl ? [musicEl] : []),
+  }).install();
   const unlock = () => {
+    woken = true;
     if (ctx.state !== 'running') ctx.resume();
+    if (musicEl?.paused && !held) musicEl.play().catch(() => {});
     startMusic();
     const b = ctx.createBuffer(1, 1, ctx.sampleRate); 
     const s = ctx.createBufferSource();
@@ -214,8 +224,14 @@ export function createAudio(base = 'assets/audio/', { sounds = Object.keys(SFX),
         time: () => (src && ctx.state === 'running' ? ctx.currentTime - zero - (ctx.outputLatency || 0) : null),
       };
     },
-    suspend: () => ctx.suspend(),
-    resume: () => ctx.resume(),
+    suspend() {
+      held = true;
+      return ctx.suspend();
+    },
+    resume() {
+      held = false;
+      return ctx.resume();
+    },
     
     has: (name) => requested.has(name),
     

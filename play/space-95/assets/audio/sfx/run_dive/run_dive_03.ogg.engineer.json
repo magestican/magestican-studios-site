@@ -1,13 +1,9 @@
 {
  "file": "run_dive_03.ogg",
- "sha256": "32d1d62dcb107d75f8e9a8b3f8bde5b828a1b10a8a9a05e6d984c395a5467b6f",
- "looked": {
-  "ship": true,
-  "seen": "the same sinking lines, the fuzz even and slightly brighter in the first 60 ms",
-  "defects": []
- },
+ "sha256": "4942728bc998bfdcd1262daa60dce50770ca53acdcaa56b1daf9ba15e606e99b",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.3,
+ "seconds": 0.36,
  "chain": "sfx"
 }

@@ -24,7 +24,7 @@ export const openAt = (t, paperAt) => (t - paperAt - FLOAT_AFTER) / OPENS;
 
 
 export const strideAt = (clock, t) => {
-  const p = ((t - clock.phase) / clock.beat + 0.5) % 1;
+  const p = (clock.beatAt(t) + 0.5) % 1;
   return p < 0 ? p + 1 : p;
 };
 

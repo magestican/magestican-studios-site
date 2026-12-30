@@ -1,13 +1,9 @@
 {
  "file": "run_dig_02.m4a",
- "sha256": "52ff31dad3ddc994fa7edaa53a4f101d76277b5b956b57df9b83d4efcd8746f6",
- "looked": {
-  "ship": true,
-  "seen": "the thump first, a thinner stretch to 60 ms, then the soil swells from 70 to 170 ms",
-  "defects": []
- },
+ "sha256": "fe4533355225aa4da3d67388426b74cc39b054640e7971b2becc85e495b03744",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.32,
+ "seconds": 0.34,
  "chain": "sfx"
 }

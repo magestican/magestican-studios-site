@@ -1,13 +1,9 @@
 {
  "file": "run_float_01.ogg",
- "sha256": "45548b0a7ed3c25e569799d72d331ede562f69c62d49836683b0b46959a04121",
- "looked": {
-  "ship": true,
-  "seen": "Soft paper flutter that swells from 40 ms, about 14 even puffs, one sharper tick near 530 ms, gone by 1.2 s.",
-  "defects": []
- },
+ "sha256": "53bb60d5197b4df8b4f337293395c9fad2911728d7e5a1374767e9e5f075a4d8",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 1.3,
+ "seconds": 2.6,
  "chain": "sfx"
 }

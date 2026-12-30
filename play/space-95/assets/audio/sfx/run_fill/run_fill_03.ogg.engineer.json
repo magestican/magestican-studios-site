@@ -1,13 +1,9 @@
 {
  "file": "run_fill_03.ogg",
- "sha256": "07dcbaf407b811e80ef817f777d9a03a63037dab9e2b3a179ef5fe407ac1a677",
- "looked": {
-  "ship": true,
-  "seen": "dense in the first 160 ms, clods at 245 and 310 ms, the thump at 430 ms, a last slide at 480 ms",
-  "defects": []
- },
+ "sha256": "6d4345fcd4780e5d5d123e26d2b3773ea45849701d30d769fdfd3590a5a21ea4",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.72,
+ "seconds": 0.78,
  "chain": "sfx"
 }

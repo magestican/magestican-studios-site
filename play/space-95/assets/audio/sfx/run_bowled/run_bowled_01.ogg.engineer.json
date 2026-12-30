@@ -1,13 +1,9 @@
 {
  "file": "run_bowled_01.ogg",
- "sha256": "9dadd1554fba7a71e7aa66fbb88ee4ba0f16c7ffe9362e3f095f2cdd5c432d51",
- "looked": {
-  "ship": true,
-  "seen": "a clack at 0 with a level line near 880 Hz, a second, higher line (1.3 kHz) from 80 ms to 410 ms, and a cloud of bits that is densest from 170 to 330 ms",
-  "defects": []
- },
+ "sha256": "c523dd4bc6cf5301627f37f5bd715421ea767bac44e59da0fe38edfd82c7f3c9",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.48,
+ "seconds": 1.15,
  "chain": "sfx"
 }

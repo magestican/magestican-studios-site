@@ -48,6 +48,7 @@ export const coopRun = (save, session, coop) => (save.coopClears ?? 0) + (coop &
 
 
 
+
 export function recordShift(level, session, coop = false) {
   const save = readProgress();
   const run = emptySave();
@@ -58,6 +59,7 @@ export function recordShift(level, session, coop = false) {
     if (kind) run.secrets[secretIndex(level.id, kind)] = true;
   }
   if (session.cleared) {
+    run.runs = session.runs ?? {};
     run.cleared[level.id - 1] = true;
     if (!session.partial) run.bestTimes[level.id - 1] = session.time;
   }

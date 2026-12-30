@@ -44,7 +44,7 @@ import { createLoadingCard } from './ui/loadingCard.js';
 import { createMenuShell } from './ui/menu/dom.js';
 import { createMenu, SCREENS, SLIDERS } from './ui/menu/machine.js';
 import { readSettings, saveSettings } from './ui/menu/settingsStore.js';
-import { clearedIds, pageFor, startFromUrl } from './ui/menu/view.js';
+import { clearedIds, openIds, pageFor, startFromUrl } from './ui/menu/view.js';
 import { createRescuePrompt } from './ui/rescue.js';
 import { createTimesheet } from './ui/timesheet.js';
 
@@ -257,7 +257,7 @@ const startPlay = () => {
 const save0 = readProgress();
 const menu = createMenuShell( (document.getElementById('menu')), {
   menu: createMenu({
-    save: { cleared: clearedIds(save0) },
+    save: { cleared: clearedIds(save0), open: openIds(save0) },
     variant: document.documentElement.dataset.variant ?? 'woman',
     settings,
     reduceMotion: calm,

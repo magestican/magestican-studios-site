@@ -1,13 +1,9 @@
 {
  "file": "run_jump_02.ogg",
- "sha256": "fbc9f31bc2fc6a6901cb85e513ec5ec058638434169371926480d77f34ab8642",
- "looked": {
-  "ship": true,
-  "seen": "Same, brighter in its first 40 ms.",
-  "defects": []
- },
+ "sha256": "b86467aae62edafafe8d05d2040a0eaf2e765b98aab2b513d95f8951afb6b651",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.21,
+ "seconds": 0.3,
  "chain": "sfx"
 }

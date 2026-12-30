@@ -1,13 +1,9 @@
 {
  "file": "run_stamp_3_03.ogg",
- "sha256": "64ba12ca5372464821e47efc6a4f543c001f5a59bbe3e0706c5afe2b6a41f891",
- "looked": {
-  "ship": true,
-  "seen": "Same, less noise between the thump and the lift.",
-  "defects": []
- },
+ "sha256": "a8c4069735cd3f9598f69bde2b1621329e5b45d5b233e5edbafac3335c784347",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.26,
+ "seconds": 0.33,
  "chain": "sfx"
 }

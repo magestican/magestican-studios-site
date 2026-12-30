@@ -67,6 +67,12 @@
   -webkit-text-stroke: var(--lift) var(--brand-plum);
   paint-order: stroke fill;
 }
+
+@media (min-aspect-ratio: 1 / 1) {
+  .run-hint {
+    bottom: max(var(--gutter), env(safe-area-inset-bottom));
+  }
+}
 .run-shade {
   position: absolute;
   inset: 0;
@@ -277,10 +283,11 @@
 @media (max-aspect-ratio: 1 / 1) {
   .run-title {
     padding-top: calc(env(safe-area-inset-top) + 9vh);
-    padding-bottom: calc(env(safe-area-inset-bottom) + 9vh);
+    padding-bottom: calc(env(safe-area-inset-bottom) + 4vh);
   }
   .run-title h1 img {
-    width: min(86vw, 60vh);
+    
+    width: min(86vw, 39vh);
   }
   .run-start {
     grid-template-columns: 1fr;

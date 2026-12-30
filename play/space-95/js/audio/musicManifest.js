@@ -1,12 +1,14 @@
 
 export const MUSIC_TRACKS = [
   'ant-highway',
+  'big-piano',
   'boss-mini',
   'canopy',
   'crumb-express',
   'deep-burrow',
   'desk',
   'dogfight',
+  'down-below',
   'gardener',
   'honeycomb',
   'kitchen',
@@ -16,12 +18,10 @@ export const MUSIC_TRACKS = [
   'night-bloom',
   'orchard',
   'puddle-sea',
-  'punch-in',
   'silk-span',
   'sovereign',
   'stampede',
   'stripecat',
-  'the-dig',
   'underground',
   'windward',
 ];

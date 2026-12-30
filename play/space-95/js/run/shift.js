@@ -9,13 +9,13 @@ import { secretIndex } from '../sim/intel.js';
 
 export const DARK = 0.42;
 
-
-export const INTEL = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
-
+export const INTEL = [0.5, 0.75, 0.9];
 
 
 
-export const intelFor = (shift, minutes, all) => shift.intel.filter((_, i) => minutes >= INTEL[i] * all - 1e-9);
+
+export const intelFor = (shift, samples, all, finds) =>
+  shift.intel.filter((e, i) => (e.find ? finds.includes(e.id) : samples >= INTEL[i] * all - 1e-9));
 
 
 export const mapPage = (save) => `?level=${nextShift(save)}&menu=map`;
@@ -27,14 +27,23 @@ export const mapPage = (save) => `?level=${nextShift(save)}&menu=map`;
 
 
 
-export function fileRun({ shift, end }, key, { minutes, all, lost, partial }, site) {
+export function fileRun({ shift, end }, key, { samples, all, lost, partial, finds }, site) {
   const time = end + lost;
-  const found = intelFor(shift, minutes, all);
+  const found = intelFor(shift, samples, all, finds);
   const before = readProgress();
   let save = before;
   for (const slot of shift.slots) {
     const entities = shift.intel.filter((e) => e.slot === slot);
-    save = recordShift({ id: slot, entities }, { cleared: true, time, found: new Set(found.map((e) => e.id)), partial });
+    save = recordShift(
+      { id: slot, entities },
+      {
+        cleared: true,
+        time,
+        found: new Set(found.map((e) => e.id)),
+        partial,
+        runs: { [shift.id]: samples },
+      },
+    );
   }
   for (const e of found) if (e.specimen) site.seen('specimens', e.id);
   for (const id of shift.met ?? []) site.seen('miniBosses', id);
@@ -46,7 +55,8 @@ export function fileRun({ shift, end }, key, { minutes, all, lost, partial }, si
   
   const lacks = own.indexOf(false);
   const won = sheetNews(before, save, level).prizes.map((p) => p.name);
-  const filed = intel === own.length ? `All ${own.length} Intel filed` : `Next Intel: ${Math.ceil(INTEL[lacks] * all)} minutes`;
+  const next = lacks < INTEL.length ? `Next Intel: ${Math.ceil(INTEL[lacks] * all)} samples` : 'Next Intel: gold row';
+  const filed = intel === own.length ? `All ${own.length} Intel filed` : next;
   return {
     intel,
     

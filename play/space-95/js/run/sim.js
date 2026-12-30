@@ -23,7 +23,7 @@ const LIP_ASSIST = 1.3;
 const LOST_DEPTH = 7; 
 
 const REACH = {
-  minute: [1.3, 1.1],
+  sample: [1.3, 1.1],
   bug: [1.4, 1.4],
   bounce: [1.3, 2.0],
   bell: [1, 1.2],
@@ -35,12 +35,19 @@ const REACH = {
 const SWIMS = 0.5;
 
 
-export const EARLY = { minute: 0.06, bug: 0.06, kick: 0.06 };
+export const EARLY = { sample: 0.06, bug: 0.06, kick: 0.06 };
 
 
-export const AHEAD = { minute: 0.6, bug: 0.6, kick: 0.6, bell: 0.3, tack: 0.35, block: 0.35 };
+export const AHEAD = { sample: 0.6, bug: 0.6, kick: 0.6, bell: 0.3, tack: 0.35, block: 0.35 };
 
 export const seenAt = (th) => th.x + (AHEAD[th.kind] ?? 0);
+
+
+export function touches(th, feet) {
+  const [under, over] = REACH[th.kind];
+  const d = feet -  (th.y);
+  return d >= -under && d <= over + (th.deep ? SWIMS : 0);
+}
 
 
 export const isHazard = (th) => th.kind === 'tack' || th.kind === 'block';
@@ -92,6 +99,10 @@ export function createRunSim(map, { easy = false } = {}) {
     events: [],
     
     met: new Uint8Array(map.things.length),
+    
+    finds: map.finds.map((f) => ({ state: 0, met: new Uint8Array(f.things.length) })),
+    
+    found: () => map.finds.flatMap((f, i) => (s.finds[i].state === 1 ? [f.id] : [])),
     step,
     seek,
     count,
@@ -130,17 +141,41 @@ export function createRunSim(map, { easy = false } = {}) {
     return floorAt(x + 0.1, t) ?? hillLine(x) + 0.7;
   }
 
+  
+  function hang(th) {
+    th.air = !s.grounded;
+    if (s.under && !isHazard(th)) th.deep = true;
+    th.y = isHazard(th) ? (groundAt(map, th.x, th.t) ?? s.y) : s.y;
+  }
+  
+  const reached = (th) => th.x <= s.x + (th.y === null ? 0 : (EARLY[th.kind] ?? 0) * RUN_SPEED);
+
+  
+  function seekGold() {
+    map.finds.forEach((f, k) => {
+      const mine = s.finds[k];
+      if (mine.state || s.t < f.t0 - 1) return;
+      f.things.forEach((th, i) => {
+        if (mine.met[i] || !reached(th)) return;
+        if (th.y === null) hang(th);
+        const touch = touches(th, s.y);
+        if (touch) s.events.push({ type: 'gold', x: seenAt(th), y:  (th.y), thing: th });
+        if (touch || th.x <= s.x) mine.met[i] = touch ? 1 : 2;
+      });
+      const row = f.at.length ? f.at.map((i) => s.met[i]) : [...mine.met];
+      const missed = row.filter((m) => m === 2).length;
+      if (missed > Math.min(easy ? 1 : 0, row.length - 1)) mine.state = 2;
+      else if (row.every(Boolean)) {
+        mine.state = 1;
+        s.events.push({ type: 'found', x: s.x, y: s.y });
+      }
+    });
+  }
+
   function meet( th,  i) {
-    const [under, over] = REACH[th.kind];
-    if (th.y === null) {
-      
-      th.air = !s.grounded;
-      if (s.under && !isHazard(th)) th.deep = true;
-      th.y = isHazard(th) ? (groundAt(map, th.x, th.t) ?? s.y) : s.y;
-    }
+    if (th.y === null) hang(th);
     if (s.met[i]) return; 
-    const d = s.y - th.y;
-    const touch = d >= -under && d <= over + (th.deep ? SWIMS : 0);
+    const touch = touches(th, s.y);
     if (!touch && th.x > s.x) return; 
     if (isHazard(th)) {
       s.met[i] = touch ? 2 : 1;
@@ -152,7 +187,7 @@ export function createRunSim(map, { easy = false } = {}) {
     s.met[i] = touch ? 1 : 2;
     s.events.push({ type: touch ? th.kind : 'miss', x: seenAt(th), y: th.y, thing: th });
     if (!touch) return;
-    s.light = Math.min(1, s.light + (th.kind === 'minute' ? 0.006 : 0.02));
+    s.light = Math.min(1, s.light + (th.kind === 'sample' ? 0.006 : 0.02));
     if (th.kind === 'kick') s.stone = s.t;
     if (th.kind === 'bell') throwUp(LAUNCH.beats, LAUNCH.height, floorAfter(LAUNCH.beats));
     if (th.kind === 'bounce') {
@@ -203,10 +238,9 @@ export function createRunSim(map, { easy = false } = {}) {
     
     for (let i = next; i < map.things.length && map.things[i].x <= s.x + SOONEST; i++) {
       const th = map.things[i];
-      
-      const early = th.y === null ? 0 : (EARLY[th.kind] ?? 0);
-      if (th.x <= s.x + early * RUN_SPEED) meet(th, i);
+      if (reached(th)) meet(th, i);
     }
+    seekGold();
     while (next < map.things.length && map.things[next].x <= s.x) next++;
     return s;
   }
@@ -291,6 +325,15 @@ export function createRunSim(map, { easy = false } = {}) {
     next = map.things.findIndex((th) => th.x > s.x);
     if (next < 0) next = map.things.length;
     s.met.fill(0, next);
+    map.finds.forEach((f, k) => {
+      const mine = s.finds[k];
+      f.things.forEach((th, i) => {
+        if (th.x > s.x) mine.met[i] = 0;
+      });
+      
+      if (f.t1 > t) mine.state = f.at.length && f.t0 < t - 0.1 ? 2 : 0;
+      else if (mine.state !== 1) mine.state = 2;
+    });
     s.events.length = 0;
   }
 

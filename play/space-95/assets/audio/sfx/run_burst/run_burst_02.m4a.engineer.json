@@ -1,13 +1,9 @@
 {
  "file": "run_burst_02.m4a",
- "sha256": "5d0e76e835b18b6a8eb0b1b03cadfc450c7859a1c51feb765501e54ca1b69c31",
- "looked": {
-  "ship": true,
-  "seen": "the same climb and glass notes; the spray is fullest from 40 to 120 ms, with crumbs at 210, 285 and 330 ms",
-  "defects": []
- },
+ "sha256": "d3d076c75e5127f1c859a65efbdb314c6e74820c41fbb29273d47dcd9d26aff7",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.46,
+ "seconds": 0.64,
  "chain": "sfx"
 }

@@ -1,13 +1,9 @@
 {
  "file": "run_fill_02.m4a",
- "sha256": "8801798891d9a176ba0dba023f91a44efe8a9587edf0e7d215a407efc9828340",
- "looked": {
-  "ship": true,
-  "seen": "one dense pour to 270 ms, then thin, the thump at 430 ms and a clod at 520 ms",
-  "defects": []
- },
+ "sha256": "cb7eae7dcaa01588ddfb120b7884a0e64023f37b175b4d78da501e2a8008a6aa",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.72,
+ "seconds": 0.78,
  "chain": "sfx"
 }

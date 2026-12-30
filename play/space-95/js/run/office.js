@@ -69,6 +69,28 @@ function stapler(enamel) {
   ]);
 }
 
+
+const glass = (w, h) =>
+  [0, 1, 2, 3].flatMap((q) =>
+    Array.from({ length: 7 }, (_, i) => {
+      const a = ((q + i / 6) * Math.PI) / 2;
+      const [cx, cy] = [q === 1 || q === 2 ? -1 : 1, q < 2 ? 1 : -1];
+      return [cx * (w - 0.12) + 0.12 * Math.cos(a), cy * (h - 0.12) + 0.12 * Math.sin(a)];
+    }),
+  );
+
+const jar = (...inside) =>
+  merge([
+    
+    part(slab(glass(0.37, 0.39), 0.08), INK, { p: [0, -0.07, -0.1] }),
+    part(box(0.68, 0.24, 0.1), INK, { p: [0, 0.36, -0.06] }),
+    part(slab(glass(0.32, 0.34), 0.08), '#f4fdff', { p: [0, -0.07, -0.06], g: 0.9 }),
+    part(box(0.58, 0.14, 0.12), '#f0484e', { p: [0, 0.36, -0.02], g: 0.5 }),
+    part(box(0.58, 0.03, 0.02), '#ffb0a8', { p: [0, 0.395, 0.05], g: 0.6 }),
+    ...inside,
+    part(box(0.035, 0.34, 0.02), '#c4e4f0', { p: [-0.25, -0.05, 0.05], g: 0.8 }),
+  ]);
+
 export const OFFICE = {
   
   note: () => {
@@ -179,14 +201,20 @@ export const OFFICE = {
   stapler_green: () => stapler('#2fae92'),
   stapler_blue: () => stapler('#4a78c0'),
   
-  minute: () =>
-    merge([
-      part(rod(1, 40), INK, { p: [0, 0, -0.04], r: [Math.PI / 2, 0, 0], s: [0.35, 0.05, 0.35] }),
-      part(rod(1, 40), '#e0484e', { p: [0, 0, -0.02], r: [Math.PI / 2, 0, 0], s: [0.315, 0.05, 0.315] }),
-      part(rod(1, 32), PAGE, { p: [0, 0, 0], r: [Math.PI / 2, 0, 0], s: [0.24, 0.05, 0.24], g: 0.35 }),
-      part(box(0.05, 0.18, 0.02), INK, { p: [0, 0.075, 0.06] }),
-      part(box(0.14, 0.05, 0.02), INK, { p: [0.055, 0, 0.06] }),
-    ]),
+  jar_dew: () => jar(part(ball(16, 10), '#2f9bff', { p: [0, -0.12, 0.03], s: [0.26, 0.2, 0.05], g: 0.8 })),
+  jar_bloom: () =>
+    jar(
+      ...ring(5, (a) =>
+        part(ball(10, 6), '#b04cf0', { p: [Math.sin(a) * 0.15, -0.04 + Math.cos(a) * 0.15, 0.04], s: [0.11, 0.11, 0.04], g: 0.7 }),
+      ),
+      part(ball(8, 6), PAGE, { p: [0, -0.04, 0.08], s: [0.06, 0.06, 0.03], g: 0.4 }),
+    ),
+  jar_moss: () =>
+    jar(
+      ...[-0.6, 0, 0.6].map((r) =>
+        part(ball(12, 8), '#12a88c', { p: [-0.14 * Math.sin(r) * 1.3, -0.08, 0.04], r: [0, 0, r], s: [0.08, 0.25, 0.04], g: 0.7 }),
+      ),
+    ),
   
   bell: () =>
     merge([
@@ -258,9 +286,13 @@ export const OFFICE = {
     return merge([
       part(slab(side(0.515), 0.48), INK, { p: [0, 0, -0.03] }),
       part(slab(side(0.475), 0.48), '#e0484e', { p: [0, 0, 0.04] }),
-      part(rod(1, 48), PAGE, { p: [0, 0.54, 0.26], r: [Math.PI / 2, 0, 0], s: [0.3, 0.05, 0.3], g: 0.2 }),
-      part(box(0.06, 0.2, 0.03), INK, { p: [0, 0.62, 0.33] }),
-      part(box(0.16, 0.06, 0.03), INK, { p: [0.06, 0.54, 0.33] }),
+      
+      part(box(0.7, 0.34, 0.05), INK, { p: [0, 0.56, 0.26] }),
+      part(box(0.64, 0.28, 0.05), '#ffd23c', { p: [0, 0.56, 0.28], g: 0.2 }),
+      ...[0, 1, 2, 3, 4].map((k) => {
+        const tall = k % 2 ? 0.1 : 0.18;
+        return part(box(0.045, tall, 0.03), INK, { p: [-0.25 + k * 0.125, 0.42 + tall / 2, 0.32] });
+      }),
     ]);
   },
   

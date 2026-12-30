@@ -1,13 +1,9 @@
 {
  "file": "run_float_02.m4a",
- "sha256": "ba351ba4ff8de6692090662b6e6b7acb6596b38cb58b6942e4519498f068ee98",
- "looked": {
-  "ship": true,
-  "seen": "Same flutter, first puff sharper at 130 ms, very even after it.",
-  "defects": []
- },
+ "sha256": "601908df1529a5a22cea98f9fd4fb8fbcadc3dceb8e6b70f880c03fd6e410975",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 1.3,
+ "seconds": 2.6,
  "chain": "sfx"
 }

@@ -1,13 +1,9 @@
 {
  "file": "run_float_03.ogg",
- "sha256": "c90c4af717ba219c234a323167fbf8b03767c47caed77f53e753de2c11367e85",
- "looked": {
-  "ship": true,
-  "seen": "Same flutter, less even: sharper puffs at 480 and 750 ms and one broad one at 900 ms.",
-  "defects": []
- },
+ "sha256": "6ffe2f53dbed3f32f2af731da9d08c1acff7aad4523e156b309c47b319636b14",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 1.3,
+ "seconds": 2.6,
  "chain": "sfx"
 }

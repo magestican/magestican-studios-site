@@ -4,7 +4,7 @@
 
 
 
-import { isWorked, nextShift, numberOf, RUNS, SHIFTS, shiftName, slotsOf } from '../../game/roster.js';
+import { isFiled, isWorked, nextShift, numberOf, RUNS, SHIFTS, shiftName, slotsOf } from '../../game/roster.js';
 import { intelPercent } from '../../sim/intel.js';
 import { CLOCKIN_MS, CYCLES, SCREENS, SLIDERS } from './machine.js';
 
@@ -108,6 +108,8 @@ const CREDITS = [
 
 
 export const clearedIds = ( save) => SHIFTS.filter((k) => isWorked(save, k));
+
+export const openIds = ( save) => SHIFTS.filter((k) => isFiled(save, k));
 
 
 export function startFromUrl( search,  levelId) {

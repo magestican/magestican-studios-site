@@ -1,13 +1,9 @@
 {
  "file": "run_kick_02.m4a",
- "sha256": "8e4ec5ebeee210d966da77857d42baa8aef5518cc16627e53f66ecae95c79ce1",
- "looked": {
-  "ship": true,
-  "seen": "the same tick with its upper lines stronger, the puffs lower and rounder",
-  "defects": []
- },
+ "sha256": "ea5c53e851a961709ba67974e50fae76b3d70a5506271d77d4ef974808b3237a",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.52,
+ "seconds": 0.56,
  "chain": "sfx"
 }

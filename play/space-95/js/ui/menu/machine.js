@@ -28,13 +28,15 @@ export const UI_CUES = ['ui.move', 'ui.confirm', 'ui.back', 'ui.error', 'ui.cloc
 
 
 
-const unlocked = ( cleared,  k) => {
+
+
+const unlocked = ( { open },  k) => {
   const at = SHIFTS.indexOf(k);
-  return at <= 0 || cleared.includes(SHIFTS[at - 1]) || cleared.includes(k);
+  return at <= 0 || open.includes(SHIFTS[at - 1]) || open.includes(k);
 };
 
-const nextShift = ( cleared) =>
-  SHIFTS.find((k) => !cleared.includes(k) && unlocked(cleared, k)) ?? SHIFTS[SHIFTS.length - 1];
+const nextShift = ( save) =>
+  SHIFTS.find((k) => !save.cleared.includes(k) && unlocked(save, k)) ?? SHIFTS[SHIFTS.length - 1];
 
 
 const OPTIONS = ['mode', 'music', 'sfx', 'ambience', 'brightness', 'reduceMotion', 'controls'];
@@ -96,12 +98,12 @@ export const SCREENS = {
   },
   map: {
     items: (ctx) => [
-      ...SHIFTS.map((k) => ({ id: 'shift', shift: k, locked: !unlocked(ctx.save.cleared, k) })),
+      ...SHIFTS.map((k) => ({ id: 'shift', shift: k, locked: !unlocked(ctx.save, k) })),
       { id: 'options', to: 'options' },
       { id: 'credits', to: 'credits' },
     ],
     back: 'title',
-    primary: (ctx) => SHIFTS.indexOf(nextShift(ctx.save.cleared)),
+    primary: (ctx) => SHIFTS.indexOf(nextShift(ctx.save)),
   },
   
   clockin: { items: () => [{ id: 'start' }, { id: 'mode' }], back: 'map' },
@@ -143,15 +145,16 @@ const OVERLAYS = new Set(['profile', 'options', 'credits', 'prizes']);
 
 export function createMenu(opts = {}) {
   const cleared = [...(opts.save?.cleared ?? [])];
+  const save = { cleared, open: [...(opts.save?.open ?? cleared)] };
   const start = opts.start && STARTS.has(opts.start.screen) ? opts.start.screen : ROOT;
   const pick = opts.start?.shift;
-  const shift = Number.isInteger(pick) && shiftName(pick) ? pick : nextShift(cleared);
+  const shift = Number.isInteger(pick) && shiftName(pick) ? pick : nextShift(save);
   return {
     screen: 'boot',
     focus: -1,
     stack: [],
     ctx: {
-      save: { cleared },
+      save,
       shift,
       reduceMotion: !!opts.reduceMotion,
       variant: opts.variant ?? 'woman',
@@ -168,7 +171,8 @@ const itemsOf = (s) => SCREENS[s.screen].items(s.ctx);
 
 
 function enter(s, screen, out, ctx = {}) {
-  const nctx = { ...s.ctx, ...ctx, save: { cleared: [...(ctx.save ?? s.ctx.save).cleared] }, clockMs: 0, clockHeld: false };
+  const { cleared, open } = ctx.save ?? s.ctx.save;
+  const nctx = { ...s.ctx, ...ctx, save: { cleared: [...cleared], open: [...open] }, clockMs: 0, clockHeld: false };
   let stack = s.stack;
   if (OVERLAYS.has(screen) && !OVERLAYS.has(s.screen)) stack = [...stack, s.screen];
   else if (!OVERLAYS.has(screen)) stack = [];
@@ -365,8 +369,9 @@ export function step(s, a) {
     }
     case 'event':
       if (a.name === 'shiftClear' && s.screen === 'play') {
-        const cleared = s.ctx.save.cleared.includes(s.ctx.shift) ? s.ctx.save.cleared : [...s.ctx.save.cleared, s.ctx.shift];
-        return { state: enter(s, 'timesheet', out, { save: { cleared } }), out };
+        const { cleared, open } = s.ctx.save;
+        const plus = ( keys) => (keys.includes(s.ctx.shift) ? keys : [...keys, s.ctx.shift]);
+        return { state: enter(s, 'timesheet', out, { save: { cleared: plus(cleared), open: plus(open) } }), out };
       }
       if (a.name === 'ending' && (s.screen === 'play' || s.screen === 'timesheet')) return { state: enter(s, 'ending', out), out };
       return { state: s, out };

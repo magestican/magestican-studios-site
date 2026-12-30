@@ -1,13 +1,9 @@
 {
  "file": "run_bell_01.m4a",
- "sha256": "670044bbc9083a7c52f07807e6a452da7592b85444af5f175799a1b11e635fc6",
- "looked": {
-  "ship": true,
-  "seen": "Strike at 0, three steady lines (about 890, 1320, 1760 Hz) ringing to 1.1 s, ratchet ticks above them until 600 ms.",
-  "defects": []
- },
+ "sha256": "dc6e8c3566fb5823a9195c93bafe0c334495cc7d17428ac6f207e9b5768623a8",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 1.2,
+ "seconds": 1.5,
  "chain": "sfx"
 }

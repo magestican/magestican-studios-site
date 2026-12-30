@@ -1,13 +1,9 @@
 {
  "file": "run_tray_02.ogg",
- "sha256": "352b95ec7bf7950e85af4859b81eb98fb1d238c824aca1a0495ec884defe59f7",
- "looked": {
-  "ship": true,
-  "seen": "Same, second note a little earlier, at 90 ms.",
-  "defects": []
- },
+ "sha256": "2bb391ba674ea529d069acb1f48a2e9a3fd6a8a51e324a499a9409a04c0589b4",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.34,
+ "seconds": 0.52,
  "chain": "sfx"
 }

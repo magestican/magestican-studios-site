@@ -1,13 +1,9 @@
 {
  "file": "run_burst_03.ogg",
- "sha256": "7eb1ae3af59afe9f0dee74d1381e7ae85ed06b4dce50eb078f4ec712525006fc",
- "looked": {
-  "ship": true,
-  "seen": "the same climb and glass notes; the spray comes in two swells, at 110 to 150 ms and at 220 ms with some low earth in it",
-  "defects": []
- },
+ "sha256": "7e05a6ab206f7dc48ef8b1d8f1644580e72144e38de07ec7baf301230097577d",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.46,
+ "seconds": 0.64,
  "chain": "sfx"
 }

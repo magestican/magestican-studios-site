@@ -1,13 +1,9 @@
 {
  "file": "run_foreman_01.m4a",
- "sha256": "177f907c2e57be7407111354885a626bb5630f284a08b9ebd573757da2f70349",
- "looked": {
-  "ship": true,
-  "seen": "five steps at 0, 270, 500, 700 and 870 ms, each louder and closer than the last, a thin metal line on the third and the fifth",
-  "defects": []
- },
+ "sha256": "5b5fdefc97d124c224e54231735d07cc987f1f1c30ad3a6c912ee8532472e65d",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 1.1,
+ "seconds": 1.2,
  "chain": "sfx"
 }

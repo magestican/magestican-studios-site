@@ -1,13 +1,9 @@
 {
  "file": "run_stamp_4_02.ogg",
- "sha256": "7d690b4282d46d7ccaf4fcedad1278685ee2c4cc22a5b94865014d45d14b82e8",
- "looked": {
-  "ship": true,
-  "seen": "Same, fuller first 20 ms, an extra tick at 45 ms.",
-  "defects": []
- },
+ "sha256": "a0e2612ce064ff5656e0a6083f86955b44024fe6c27fd38dce6b4227c4797f6f",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.26,
+ "seconds": 0.33,
  "chain": "sfx"
 }

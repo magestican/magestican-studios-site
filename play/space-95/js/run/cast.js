@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { RUN_SPEED } from '../sim/constants.js';
-import { pathAt } from './beatmap.js';
+import { looksAt, pathAt } from './beatmap.js';
 import { landY } from './land.js';
 import { bridgeY, groundAt, smooth } from './road.js';
 import { AHEAD, EARLY, placeOf, STONE, seenAt, stoneX } from './sim.js';
@@ -20,6 +20,8 @@ const put = (
 ) => mesh.setMatrixAt(i, M.compose(P.set(p[0], p[1], p[2]), Q.setFromEuler(E.set(r[0], r[1], r[2])), S.set(s[0], s[1], s[2])));
 
 const HOME = 0.42; 
+
+const BEHIND = -0.5;
 const SHEET = 0.6; 
 const BESIDE = -1.35; 
 
@@ -27,17 +29,41 @@ const SILK = { r: 0.13, gap: 0.7, colors: ['#fffaf0', '#e8564e'] };
 const [TAIL, NOSE] = [1.6, 1.6];
 const STRANDS = 3; 
 
-const DEEP = { crew: 1.6, minute: 1.9 };
+const DEEP = { crew: 1.6, sample: 1.9 };
 
 const BOWLED = { lasts: 1.5, ahead: 13, up: 13, turns: 1.6 };
 const STONE_R = 0.85;
+
+export const GOLD = '#ffb800';
+const PRIZE = 1.3; 
+const FADES = 0.25; 
 
 
 export function createCast(map, { crew, sceneAt }) {
   const { shift, clock, hill, lead } = map;
   const { beat } = clock;
   const group = new THREE.Group();
-  const things = map.things.map((th, i) => ({ th, i, hitAt: -1, gone: false }));
+  
+  const rowOf = ( i) => map.finds.findIndex((f) => f.at.includes(i));
+  
+  const things = [
+    ...map.things.map((th, i) => ({ th, i, find: rowOf(i), own: -1, hitAt: -1, gone: false })),
+    ...map.finds.flatMap((f, find) => f.things.map((th, own) => ({ th, i: own, find, own, hitAt: -1, gone: false }))),
+  ];
+  
+  const gold = new THREE.Color(GOLD).multiplyScalar(1.6);
+  
+  let finds = [];
+  const goneAt = map.finds.map(() => -1);
+  
+  const prize = { t: -9, x: 0, y: 0 };
+  
+  function shine( [x, y, z],  t) {
+    const k = (((clock.beatAt(t) + 0.15) % 1) + 1) % 1;
+    const r = 0.75 + 0.75 * k;
+    show('ringing', [x, y, z - 0.25], [0, 0, k], [r, r, 1 - k], gold);
+  }
+  const isGold = ( o) => o.find >= 0 && finds[o.find]?.state !== 2;
   const make = ( name,  n, shadow = true, shade = 1, level = 0) => {
     const m = crowd(name, Math.max(1, n), { shade, level });
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -56,23 +82,10 @@ export function createCast(map, { crew, sceneAt }) {
   const mesh = {};
   const own = new Set(shift.places.flatMap((p) => [p.block, p.stone]).filter((n) => n !== undefined));
   for (const name of own) mesh[name] = make(name, SLOTS, true, 2);
-  for (const name of [
-    'bug',
-    'bugright',
-    'bugcase',
-    'minute',
-    'tack',
-    'bell',
-    'wings',
-    'sheet',
-    'done',
-    'tray',
-    'ant',
-    'tapecase',
-    'ringing',
-  ]) {
-    mesh[name] = make(name, SLOTS, !['minute', 'wings', 'ringing'].includes(name), 2, ROUND.includes(name) ? 1 : 0);
+  for (const name of ['bug', 'bugright', 'bugcase', 'tack', 'bell', 'wings', 'sheet', 'done', 'tray', 'ant', 'tapecase', 'ringing']) {
+    mesh[name] = make(name, SLOTS, !['wings', 'ringing'].includes(name), 2, ROUND.includes(name) ? 1 : 0);
   }
+  for (const name of shift.samples) mesh[name] = make(name, SLOTS, false);
   for (const m of Object.values(mesh)) m.count = 0;
   
   const show = (
@@ -90,7 +103,7 @@ export function createCast(map, { crew, sceneAt }) {
 
   
   const standsAt = ( th,  t) => {
-    if (th.kind === 'minute') return (th.air ? th.y : (groundAt(map, th.x, t) ?? th.y)) + 0.8;
+    if (th.kind === 'sample') return (th.air ? th.y : (groundAt(map, th.x, t) ?? th.y)) + 0.8;
     if (th.kind === 'bounce') return th.y - 1.18; 
     if (th.air && isCrew(th)) return th.y - 0.1;
     return groundAt(map, th.x, t) ?? th.y;
@@ -101,7 +114,8 @@ export function createCast(map, { crew, sceneAt }) {
   
   function coworker( o,  t,  pulse) {
     const { th } = o;
-    const tint = crew[o.i % crew.length];
+    const golden = isGold(o);
+    const tint = golden ? gold : crew[o.i % crew.length];
     const s = 1.2;
     const f = o.hitAt < 0 ? -1 : t - o.hitAt;
     const carries = th.kind === 'bounce';
@@ -121,7 +135,15 @@ export function createCast(map, { crew, sceneAt }) {
     if (carries) show('tray', [x + 0.05, y + 0.92, z], [0, 0, 0.03 * Math.sin(t * 5 + th.x)], [1.25, 1, 1]);
     const top = y + (carries ? 1.15 : 0.95);
     if (f < 0) {
-      if (!carries) show('sheet', [x - 0.1, top + 0.06 * pulse, z + 0.2], [0, 0.12, 0.06 * Math.sin(t * 4 + th.x)], [1.15, 1.15, 1.15]);
+      if (golden) shine([x, y + 0.6, z], t);
+      if (!carries)
+        show(
+          'sheet',
+          [x - 0.1, top + 0.06 * pulse, z + 0.2],
+          [0, 0.12, 0.06 * Math.sin(t * 4 + th.x)],
+          [1.15, 1.15, 1.15],
+          golden ? gold : white,
+        );
       return;
     }
     
@@ -139,23 +161,32 @@ export function createCast(map, { crew, sceneAt }) {
      card,
   ) {
     const { th } = o;
+    
+    if (o.own >= 0 && o.hitAt < 0 && finds[o.find]?.state === 2 && t > goneAt[o.find] + FADES) return;
     if (isCrew(th)) {
       coworker(o, t, pulse);
       return;
     }
     const y = standsAt(th, t);
-    if (th.kind === 'minute') {
+    if (th.kind === 'sample') {
       const f = o.hitAt < 0 ? 0 : (t - o.hitAt) / HOME;
       if (o.gone && (f >= 1 || o.hitAt === 0)) return;
       
       const k = f * f;
-      const s = (1.25 + 0.15 * pulse) * (1 - 0.6 * k);
-      const z = th.deep ? DEEP.minute : 0;
+      const golden = isGold(o);
+      const s = ((golden ? 1.7 : 1.25) + 0.15 * pulse) * (1 - 0.6 * k);
+      const z = th.deep ? DEEP.sample : BEHIND;
+      if (golden && !o.gone) shine([seenAt(th), y, z], t);
       show(
-        'minute',
-        [seenAt(th) + (card.x - seenAt(th)) * k, y + (card.y - y) * k + Math.sin(f * Math.PI) * 0.8, z + (card.z - 0.1 - z) * k],
+        shift.samples[Math.floor(th.bar / 2) % shift.samples.length],
+        [
+          seenAt(th) + (card.x - seenAt(th)) * k,
+          y + (card.y - y) * k + Math.sin(f * Math.PI) * 0.8,
+          z + (card.z - 0.1 - z) * Math.max(0, 2 * f - 1) ** 2,
+        ],
         [0, 0.45 * Math.sin(t * 2 + th.x), 0.12 * Math.sin(t * 3 + th.x) + f * 7],
         [s, s, s],
+        golden ? gold : white,
       );
     } else if (th.kind === 'bell') {
       const [f, g] = [t - th.t, t - th.t + lead]; 
@@ -325,29 +356,57 @@ export function createCast(map, { crew, sceneAt }) {
     const end = RUN_SPEED * clock.at(shift.song.bars, 1); 
     const at = Math.min(x, end);
     const y = ( s) => (s < map.length - 0.2 ? pathAt(map, s) : hill(RUN_SPEED * s));
-    return { x: at, y: y(at / RUN_SPEED), vy: (y(at / RUN_SPEED + 0.03) - y(at / RUN_SPEED)) / 0.03, waits: x > end };
+    const [here, soon] = [y(at / RUN_SPEED), y(at / RUN_SPEED + 0.03)];
+    
+    const f = looksAt(map, t);
+    const first = f && (f.things[0] ?? map.things[f.at[0]]);
+    const looks = first ? Math.atan2( (first.y) + 0.8 - here, Math.max(1.5, first.x - at)) : null;
+    return { x: at, y: here, vy: (soon - here) / 0.03, waits: x > end, looks };
   }
 
   return {
     group,
     boltAt,
     hit( th,  t) {
-      const o = things[map.things.indexOf(th)];
+      const o =  (things.find((k) => k.th === th));
       o.gone = true;
       o.hitAt = t;
     },
     
-    reset( met) {
+    found(x, y, t) {
+      Object.assign(prize, { t, x, y });
+    },
+    
+    reset( met,  rows) {
+      prize.t = -9;
       for (const o of things) {
-        o.gone = met[o.i] === 1 && !['bell', 'tack', 'block'].includes(o.th.kind);
+        o.gone = (o.own < 0 ? met[o.i] : rows[o.find].met[o.own]) === 1 && !['bell', 'tack', 'block'].includes(o.th.kind);
         o.hitAt = o.gone ? 0 : -1;
       }
     },
     
-    update(t, pulse, card) {
+    update(t, pulse, card, rows) {
+      finds = rows;
+      rows.forEach((f, i) => {
+        if (f.state !== 2) goneAt[i] = t;
+      });
       const x = RUN_SPEED * Math.min(t, map.length);
       for (const m of Object.values(mesh)) m.count = 0;
       for (const o of things) if (o.th.x > x - 26 && o.th.x < x + 44) place(o, t, pulse, card);
+      const k = (t - prize.t) / PRIZE;
+      if (k >= 0 && k < 1) {
+        
+        const away = smooth(0.55, 1, k);
+        const from = [RUN_SPEED * t, prize.y + 2.6 + 0.6 * smooth(0, 0.3, k), 0.6];
+        const big = (0.5 + 2 * smooth(0, 0.25, k)) * (1 - 0.7 * away);
+        show(
+          'done',
+          [from[0] + (card.x - from[0]) * away, from[1] + (card.y - from[1]) * away, from[2] + (card.z - 0.1 - from[2]) * away],
+          [0, 0, 0.1 * Math.sin(t * 9)],
+          [big, big, big],
+          gold,
+        );
+      }
       const bolt = boltAt(t);
       for (const o of bridges) {
         const near = o.b.x1 > x - 40 && o.b.x0 < x + 60;
@@ -370,6 +429,6 @@ export function createCast(map, { crew, sceneAt }) {
 
 
 export const pulseAt = (clock, t) => {
-  const b = (t - clock.phase) / clock.beat;
+  const b = clock.beatAt(t);
   return Math.exp(-5 * (b - Math.floor(b)));
 };

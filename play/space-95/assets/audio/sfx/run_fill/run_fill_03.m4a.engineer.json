@@ -1,13 +1,9 @@
 {
  "file": "run_fill_03.m4a",
- "sha256": "eb0eb9a9fcb5fdc706b87cb38672f4691a49be06b0419713a4ca4829eafa3211",
- "looked": {
-  "ship": true,
-  "seen": "dense in the first 160 ms, clods at 245 and 310 ms, the thump at 430 ms, a last slide at 480 ms",
-  "defects": []
- },
+ "sha256": "853e87667fc297d8cc744c3c0cf2c09ecf0e1366f6eb574c87133abdd3a0f638",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.72,
+ "seconds": 0.78,
  "chain": "sfx"
 }

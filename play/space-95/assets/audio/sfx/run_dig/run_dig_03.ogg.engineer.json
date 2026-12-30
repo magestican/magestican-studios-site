@@ -1,13 +1,9 @@
 {
  "file": "run_dig_03.ogg",
- "sha256": "6cef1cc07d276a10ca8cd01bbf06d66b4511192bbd029635ea5f355a2f520531",
- "looked": {
-  "ship": true,
-  "seen": "the soil is there at once and brightest in the first 90 ms, a weaker second slide at 150 to 240 ms",
-  "defects": []
- },
+ "sha256": "ab7220d96e91679ad32a200d05fbfb93fd0af53e650dcc7aea5f288b82a405b9",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.32,
+ "seconds": 0.34,
  "chain": "sfx"
 }

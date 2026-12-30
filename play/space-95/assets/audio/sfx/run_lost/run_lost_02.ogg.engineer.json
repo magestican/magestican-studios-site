@@ -1,13 +1,9 @@
 {
  "file": "run_lost_02.ogg",
- "sha256": "04858fbb999e22d57dc66b7fc88cac10760b831a483cef9912068796711a3c8c",
- "looked": {
-  "ship": true,
-  "seen": "Same falling notes and rustle, with a sharper thud at 425 ms.",
-  "defects": []
- },
+ "sha256": "87edf850ada002f9d482840834338ee6535827208b1b2c652aa76e9ed88e5853",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.76,
+ "seconds": 1.15,
  "chain": "sfx"
 }

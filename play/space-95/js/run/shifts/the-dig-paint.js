@@ -179,7 +179,7 @@ const PICTURES = {
 };
 
 
-const PAINTED = [];
+const PAINTED = ['root', 'bone', 'acorn', 'thimble', 'edge', 'key', 'carrot', 'beet', 'garlic', 'shell', 'hat', 'crystal', 'wagon'];
 export const digBoard = createBoard('run-dig', PICTURES, PAINTED);
 const { put, bend } = digBoard;
 

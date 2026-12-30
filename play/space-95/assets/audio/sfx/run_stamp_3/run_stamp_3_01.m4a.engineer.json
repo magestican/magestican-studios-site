@@ -1,13 +1,9 @@
 {
  "file": "run_stamp_3_01.m4a",
- "sha256": "d65b72b95880d6ed139a31c6810625721acb87cd1a71a3d29ee7d23d92a0b62d",
- "looked": {
-  "ship": true,
-  "seen": "Thump at 0, strong line at E5 to 235 ms, paper lift from 140 ms.",
-  "defects": []
- },
+ "sha256": "9083970692eacad3e15aa61b9cc5af2a61b1560f4f10639f1ccffeccf7df5a79",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.26,
+ "seconds": 0.33,
  "chain": "sfx"
 }

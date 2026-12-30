@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { currentVariant } from '../render/joSheets.js';
 import { RUN_SPEED } from '../sim/constants.js';
 import { createBurrow, inFront } from './burrow.js';
-import { createCast, pulseAt } from './cast.js';
+import { createCast, GOLD, pulseAt } from './cast.js';
 import { air } from './haze.js';
 import { createFloatNote, createPuppet, openAt, poseOf, strideAt, swimTurn } from './hero.js';
 import { createLand } from './land.js';
@@ -14,6 +14,7 @@ import { createScenery, seeded } from './scenery.js';
 import { bring } from './shapes.js';
 import { hang } from './skins.js';
 import { createHalos, createSparks, pointScale } from './sparks.js';
+import { freeFor, liftIn, overTarget } from './title-frame.js';
 import { createWeather } from './weather.js';
 
 const FOV = 32;
@@ -25,6 +26,7 @@ const UPRIGHT = 0.92;
 const LEAN = 0.34; 
 const LARGER = 1.22; 
 const JO = 2.2; 
+const JO_TALL = 1.2; 
 const BOLT = 1.85;
 const FREE = 2.4; 
 const MIDRIFF = 0.95; 
@@ -125,7 +127,7 @@ export function createRunView(canvas, map, { calm = false } = {}) {
   jo.add(figure);
   const joPuppet = createPuppet(() => `jo-${currentVariant()}`);
   figure.add(joPuppet.mesh);
-  const stamps = map.things.filter(( th) => th.kind === 'bug').map(( th) => th.t);
+  const stamps = [...map.things, ...map.finds.flatMap((f) => f.things)].filter((th) => th.kind === 'bug');
   const note = createFloatNote();
   scene.add(note.mesh);
   let stamping = false;
@@ -202,8 +204,25 @@ export function createRunView(canvas, map, { calm = false } = {}) {
   function on(e, t) {
     news.push(e);
     const at = [e.x, e.y + 0.9, 0.3];
-    if (e.type === 'minute') sparks.burst(at, { n: 3, speed: 3, color: '#ffffff', life: 0.4, size: 0.22, vel: [RUN_SPEED * 0.6, 0, 0] });
-    if (e.type === 'bug') {
+    if (e.type === 'sample') sparks.burst(at, { n: 3, speed: 3, color: '#ffffff', life: 0.4, size: 0.22, vel: [RUN_SPEED * 0.6, 0, 0] });
+    if (e.type === 'gold') sparks.burst(at, { n: 9, speed: 5, up: 2, color: GOLD, life: 0.6, size: 0.3, vel: [RUN_SPEED * 0.6, 0, 0] });
+    if (e.type === 'found') {
+      sparks.burst([e.x, e.y + 1.6, -0.9], { n: 26, speed: 11, color: GOLD, life: 0.6, size: 0.45, ring: true, vel: [RUN_SPEED, 0, 0] });
+      for (const color of [GOLD, '#ffffff', GOLD])
+        sparks.burst([e.x, e.y + 2.6, 0.3], {
+          n: 9,
+          speed: 5,
+          up: 7,
+          color,
+          life: 1.1,
+          size: 0.45,
+          fall: 11,
+          vel: [RUN_SPEED * 0.8, 0, 0],
+        });
+      cast.found(e.x, e.y, t);
+      shake = 0.15;
+    }
+    if (e.type === 'bug' || (e.type === 'gold' && e.thing.kind === 'bug')) {
       
       sparks.burst([e.x, e.y + 1.6, -0.9], { n: 12, speed: 8, color: '#22b48c', life: 0.4, size: 0.3, ring: true });
       sparks.burst([e.x, e.y + 1.6, -0.9], { n: 7, speed: 5, up: 3, color: '#ffffff', life: 0.7, size: 0.3, fall: 12 });
@@ -260,7 +279,7 @@ export function createRunView(canvas, map, { calm = false } = {}) {
 
 
 
-  function draw(sim, dt, { running = true, after = 0 } = {}) {
+  function draw(sim, dt, { running = true, after = 0, over = null } = {}) {
     const t = sim.t + after;
     const bar = clock.barAt(t);
     const pulse = calm ? 0 : pulseAt(clock, t);
@@ -298,6 +317,13 @@ export function createRunView(canvas, map, { calm = false } = {}) {
       0,
     );
     const pitch = aspect < 1 ? LEAN : 0.13;
+    if (over) {
+      
+      const slope = Math.tan((FOV * Math.PI) / 360);
+      const u = Math.cos(pitch) / tall; 
+      const { rest, room } = freeFor(over, aspect < 1 ? 0.3 : 0.27, JO * JO_TALL * (aspect < 1 ? LARGER : 1) * u, aspect);
+      target.y = sim.y - overTarget(rest - liftIn((sim.y - hill(sim.x)) * u, room), dist, pitch, slope);
+    }
     camera.position.set(
       target.x + Math.sin(shot.turn) * dist,
       target.y + Math.sin(pitch) * dist + (calm ? 0 : shake * Math.sin(t * 70)),
@@ -358,7 +384,9 @@ export function createRunView(canvas, map, { calm = false } = {}) {
       note.clear();
     }
     if (!sim.floating || stamping) paperAt = t;
-    const stamp = stamps.find(( s) => s > t - 0.12) ?? null;
+    
+    const stamp =
+      stamps.find((th) => Math.abs(th.t - t) < 0.4 && th.t > t - 0.12 && Math.abs( (th.y) - sim.y) < 2.4)?.t ?? null;
     const pose = poseOf(clock, sim, { stamp, hurtAt, running, paperAt });
     stamping = pose.clip === 'air_stamp'; 
     joPuppet.show(pose.clip, pose.at);
@@ -375,8 +403,13 @@ export function createRunView(canvas, map, { calm = false } = {}) {
     const b = cast.boltAt(t);
     const dug = outAt(b.x, b.y);
     bolt.position.set(b.x, b.y + (b.waits ? 0.05 : 0.35) + 0.08 * Math.sin(t * 5), -0.5 + (FREE - 0.1) * dug);
-    bolt.rotation.z = b.waits ? 0 : Math.max(-0.4, Math.min(0.4, b.vy * 0.03)) - 0.14;
-    boltPuppet.show(b.waits ? 'wave' : 'fly', strideAt(clock, t));
+    const leansTo = b.waits
+      ? 0
+      : b.looks !== null
+        ? Math.max(-0.4, Math.min(0.45, b.looks))
+        : Math.max(-0.4, Math.min(0.4, b.vy * 0.03)) - 0.14;
+    bolt.rotation.z = jumped ? leansTo : bolt.rotation.z + (leansTo - bolt.rotation.z) * Math.min(1, dt * 16);
+    boltPuppet.show(b.waits || b.looks !== null ? 'wave' : 'fly', strideAt(clock, t));
     const slope = sim.grounded ? Math.atan2((groundAt(map, sim.x + 0.4, t) ?? sim.y) - sim.y, 0.4) : 0;
     const lies = sim.diving || sim.under;
     swims = jumped ? Number(lies) : swims + (Number(lies) - swims) * Math.min(1, dt * (lies ? 22 : 12));
@@ -391,7 +424,7 @@ export function createRunView(canvas, map, { calm = false } = {}) {
     sparks.time(t);
     if (jumped) {
       sparks.clear();
-      cast.reset(sim.met);
+      cast.reset(sim.met, sim.finds);
     }
     if (running) {
       
@@ -412,6 +445,11 @@ export function createRunView(canvas, map, { calm = false } = {}) {
           spread: 0.12,
           vel: [0, -2, 0],
         });
+      if (b.looks !== null && rnd() < 0.6) {
+        const v = 9 + 5 * rnd();
+        const [vx, vy] = [Math.cos(b.looks) * v, Math.sin(b.looks) * v];
+        sparks.burst([b.x + 0.5, b.y + 1.2, bolt.position.z + 0.3], { color: GOLD, life: 0.45, size: 0.26, spread: 0.2, vel: [vx, vy, 0] });
+      }
       dust(t, look);
     }
     card
@@ -421,7 +459,7 @@ export function createRunView(canvas, map, { calm = false } = {}) {
       .normalize()
       .multiplyScalar(dist * 0.6)
       .add(camera.position);
-    cast.update(t, pulse, card);
+    cast.update(t, pulse, card, sim.finds);
     day.update(t, look, target);
     scenery.front.group.visible = Boolean(shift.front);
     if (shift.front) scenery.front.update(camera, x);
@@ -490,5 +528,20 @@ export function createRunView(canvas, map, { calm = false } = {}) {
     for (const [o, v, f] of was) [o.visible, o.frustumCulled] = [v, f];
   }
 
-  return { resize, draw, clockOut, place, warm, on, rain: () => rain, renderer, info: () => renderer.info.render };
+  
+  function whereIsJo() {
+    const box = new THREE.Box2();
+    for (const [x, y] of [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ]) {
+      const p = new THREE.Vector3(x, y, 0).applyMatrix4(joPuppet.mesh.matrixWorld).project(camera);
+      box.expandByPoint(new THREE.Vector2((1 + p.x) / 2, (1 - p.y) / 2));
+    }
+    return [box.min.x, box.min.y, box.max.x, box.max.y];
+  }
+
+  return { resize, draw, clockOut, whereIsJo, place, warm, on, rain: () => rain, renderer, info: () => renderer.info.render };
 }

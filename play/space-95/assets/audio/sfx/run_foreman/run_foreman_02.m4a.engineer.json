@@ -1,13 +1,9 @@
 {
  "file": "run_foreman_02.m4a",
- "sha256": "221cdd64b2d9123297799dab1530c58401c684b2eade08931a7892a6a46270a4",
- "looked": {
-  "ship": true,
-  "seen": "the same five steps; the second is heavier and the fourth is the tallest in the waveform",
-  "defects": []
- },
+ "sha256": "a9c2f2f17304e7092f437f707b25d86b84a89951fa81e0077cbfa4850cd007c6",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 1.1,
+ "seconds": 1.2,
  "chain": "sfx"
 }

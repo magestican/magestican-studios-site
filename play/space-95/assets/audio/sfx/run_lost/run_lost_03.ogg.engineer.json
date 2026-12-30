@@ -1,13 +1,9 @@
 {
  "file": "run_lost_03.ogg",
- "sha256": "ff1e86c528fa052e9a26287a292df17d1aeac35b7df0efaae35b2f9c9ee13d63",
- "looked": {
-  "ship": true,
-  "seen": "Same, an extra rustle just before the thud.",
-  "defects": []
- },
+ "sha256": "ae2a2f5f3e75a7395d50d484568e1775010516fdfbd17b622847b9c9bb4ae388",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.76,
+ "seconds": 1.15,
  "chain": "sfx"
 }

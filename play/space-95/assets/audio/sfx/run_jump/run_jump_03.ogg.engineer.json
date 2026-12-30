@@ -1,13 +1,9 @@
 {
  "file": "run_jump_03.ogg",
- "sha256": "16cbf956bfc3aef7d6d1c60d4dd1f5523a168e32f2b175189edebdf2ce5231ef",
- "looked": {
-  "ship": true,
-  "seen": "Same, the start is a little slower, loudest near 20 ms.",
-  "defects": []
- },
+ "sha256": "7fc0efdfa46179daf61eccab1353f1675f778a7f4d94a4c756540b417a629a81",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.21,
+ "seconds": 0.3,
  "chain": "sfx"
 }

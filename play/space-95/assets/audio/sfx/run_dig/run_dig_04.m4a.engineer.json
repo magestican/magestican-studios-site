@@ -1,13 +1,9 @@
 {
  "file": "run_dig_04.m4a",
- "sha256": "f6c497e2dd4dbf1fb920ed5210915c597ff09b8db561d36363a5ef05fcddc967",
- "looked": {
-  "ship": true,
-  "seen": "early and dense to 90 ms, then even, with one crumb falling at 230 ms",
-  "defects": []
- },
+ "sha256": "fa4acc3fd322970f252d4c3096d9a6e4c03721dfe9f683e0b3bd07839742ba2e",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.32,
+ "seconds": 0.34,
  "chain": "sfx"
 }

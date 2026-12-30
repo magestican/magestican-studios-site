@@ -1,13 +1,9 @@
 {
  "file": "run_bowled_03.m4a",
- "sha256": "9f2f86a048589931952ce19e4ac637de285209ea07c5205bb95196a8b412351e",
- "looked": {
-  "ship": true,
-  "seen": "the same clack and two lines; the bits thicken once, at 195 ms, and are gone by 340 ms",
-  "defects": []
- },
+ "sha256": "339b29002d73b97bd208dd96d3ac9e89cbbda4546cb3f1cae3bc19708c76e6dd",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.48,
+ "seconds": 1.15,
  "chain": "sfx"
 }

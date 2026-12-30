@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "5bbad612-20261229T215025Z",
+ "buildId": "4fb23415-20261230T020049Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -719,7 +719,7 @@
    "statsId": "space-95",
    "title": "Space 95",
    "tagline": "A 9-to-5 survey job on a giant planet: run, jump and find its secrets.",
-   "description": "A platformer that runs in your browser. Jo Halley has an ordinary job on a planet where the ants are as big as people. Climb a trunk, sail a puddle, drive a toy train and get chased home by a shoe, over 20 shifts, alone or with a friend as Bolt the android.",
+   "description": "A platformer that runs in your browser. Jo Halley has an ordinary job on a planet where the ants are as big as people. Jump to the beat of a song, sail a puddle, drive a toy train and get chased home by a shoe, alone or with a friend as Bolt the android.",
    "dir": "play/space-95",
    "path": "play/space-95/index.html",
    "query": "",
@@ -744,7 +744,7 @@
    "ageNote": null,
    "order": 24,
    "addedAt": "2026-10-23",
-   "bytes": 365420767
+   "bytes": 364834112
   },
   {
    "id": "magic-mirror-moves",

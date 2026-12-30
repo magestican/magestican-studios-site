@@ -29,12 +29,12 @@ function print(clock, x0, long, plain = false) {
   g.fillRect(0, 0, cv.width, 96);
   g.fillStyle = '#4d2157';
   g.fillRect(0, 90, cv.width, 6);
-  const beatU = RUN_SPEED * clock.beat;
-  const first = RUN_SPEED * clock.at(0, 0);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  for (let q = Math.ceil(((x0 - first) / beatU) * 4); first + (q * beatU) / 4 < x0 + long; q++) {
-    const x = (first + (q * beatU) / 4 - x0) * px;
+  
+  const mark = (q) => RUN_SPEED * clock.at(0, q / 2);
+  for (let q = Math.ceil(clock.beatAt(x0 / RUN_SPEED) * 4); mark(q) < x0 + long; q++) {
+    const x = (mark(q) - x0) * px;
     const beat = q % 4 === 0;
     const bar = q % 16 === 0;
     g.fillStyle = bar ? '#d8363e' : '#4d2157';

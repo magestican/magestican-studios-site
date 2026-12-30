@@ -30,7 +30,7 @@ const ART = 'assets/art/brand/';
 export async function startRun(shift, key) {
   const { song } = shift;
   const q = new URLSearchParams(location.search);
-  const bot = q.get('bot') === '1';
+  const bot = ['1', 'gold'].includes(q.get('bot') ?? '');
   const silent = q.get('mute') === '1';
   const firstBar = Math.min(song.bars - 1, Math.max(0, Number(q.get('bar')) || 0));
   document.body.replaceChildren( (document.getElementById('stage')));
@@ -44,7 +44,7 @@ export async function startRun(shift, key) {
   ui.innerHTML = `
     <div class="run-hud" data-el="hud" hidden>
       <img src="${ART}timecard.webp" alt=""><img data-el="punched" src="${ART}timecard-full.webp" alt="">
-      <b data-el="clock"></b><b data-el="minutes">0 min</b>
+      <b data-el="clock"></b><b data-el="samples">0 samples</b>
     </div>
     <button class="run-pause" type="button" aria-label="Pause" hidden><img src="${ART}note-pause.webp" alt=""></button>
     <div class="run-hint" data-el="hint" hidden></div>
@@ -78,6 +78,7 @@ export async function startRun(shift, key) {
 
   const map = compileRun(shift);
   const { clock } = map;
+  const hands = q.get('bot') === 'gold' ? map.gold : map.presses;
   
   const lastHour = clock.at(song.bars - 1, 0);
   const settings = readSettings(); 
@@ -107,6 +108,19 @@ export async function startRun(shift, key) {
     },
   });
 
+  
+  let over = [];
+  const lay = [el.title.querySelector('h1 img'), el.who, el.go, el.line];
+  const measure = () => {
+    if (el.title.hidden) return;
+    over = lay.map((m) => {
+      const [x, y] = [m.offsetLeft / innerWidth, m.offsetTop / innerHeight];
+      return [x, y, x + m.offsetWidth / innerWidth, y + m.offsetHeight / innerHeight];
+    });
+  };
+  const sizes = new ResizeObserver(measure);
+  for (const m of [el.title, ...lay]) sizes.observe(m);
+
   let down = false;
   let state = 'card'; 
   let after = 0; 
@@ -115,8 +129,9 @@ export async function startRun(shift, key) {
   
   let filed = null;
   let zero = 0; 
-  const ALL = map.things.filter((th) => th.kind === 'minute').length;
-  const minutes = () => sim.count((th) => th.kind === 'minute');
+  const ALL = map.things.filter((th) => th.kind === 'sample').length;
+  const samples = () => sim.count((th) => th.kind === 'sample');
+  const counted = ( n) => `${n} ${n === 1 ? 'sample' : 'samples'}`;
   const wall = () => performance.now() / 1000;
   const seekTo = ( bar) => {
     const t = bar ? clock.at(bar, 0) + 0.02 : 0.01; 
@@ -189,8 +204,7 @@ export async function startRun(shift, key) {
     rain.stop();
     tunnel?.stop();
     audio.suspend();
-    const n = minutes();
-    card('Break', `${n} ${n === 1 ? 'minute' : 'minutes'} so far`, 'Back to work');
+    card('Break', `${counted(samples())} so far`, 'Back to work');
   }
   function fall() {
     state = 'fall';
@@ -230,7 +244,7 @@ export async function startRun(shift, key) {
 
   
   function step(now) {
-    sim.step(bot ? heldAt(map.presses, sim.t) : down);
+    sim.step(bot ? heldAt(hands, sim.t) : down);
     for (const e of sim.events) view.on(e, sim.t);
     const said = sounds.step(sim);
     if (silent) return;
@@ -238,7 +252,8 @@ export async function startRun(shift, key) {
       fold?.();
       fold = undefined;
     }
-    const beat = sim.events.find((e) => e.thing && e.type in EARLY)?.thing.t ?? 0;
+    
+    const beat = sim.events.find((e) => e.thing && (e.type in EARLY || e.type === 'gold'))?.thing.t ?? now;
     for (const name of said) {
       const [file, volume] = STAND_INS[name] ?? [name, 1];
       const end = audio.play(file, { volume, heardIn: ON_BEAT.has(name) ? beat - now : 0 });
@@ -259,7 +274,7 @@ export async function startRun(shift, key) {
     el.clock.textContent = `${((Math.floor(min / 60) + 11) % 12) + 1}:${String(Math.floor((min % 60) / 5) * 5).padStart(2, '0')}`;
     
     el.punched.style.clipPath = `inset(0 ${(97 - 11.83 * Math.floor(k * hours + 1e-6)).toFixed(1)}% 0 0)`;
-    el.minutes.textContent = `${minutes()} min`;
+    el.samples.textContent = counted(samples());
     const hint = hints.find(({ a, b }) => sim.t > a && sim.t < b)?.words ?? '';
     el.hint.hidden = !hint || state !== 'play';
     if (hint) el.hint.textContent = hint;
@@ -292,7 +307,7 @@ export async function startRun(shift, key) {
       if (sim.lost) fall();
       else if (sim.t >= map.end - STEP) {
         state = 'done';
-        if (!bot) filed = fileRun(map, key, { minutes: minutes(), all: ALL, lost, partial: from > 0 }, site);
+        if (!bot) filed = fileRun(map, key, { samples: samples(), all: ALL, lost, partial: from > 0, finds: sim.found() }, site);
         pauseBtn.hidden = el.hud.hidden = true;
         
         el.card.classList.add('is-end');
@@ -304,7 +319,7 @@ export async function startRun(shift, key) {
     } else if (state === 'done') {
       after += dt;
       if (after >= LINGER && el.card.hidden) {
-        const worked = `${minutes()} of ${ALL} minutes worked`;
+        const worked = `${samples()} of ${ALL} samples collected`;
         card('Clocked out', filed ? `${worked}\n${filed.line}` : worked, filed ? 'Next shift' : 'Again');
       }
     }
@@ -312,7 +327,11 @@ export async function startRun(shift, key) {
       show(dt);
       if (!calm) pick.tick(now);
     }
-    view.draw(sim, dt, { running: state === 'play' || state === 'fall' || (state === 'card' && !calm), after });
+    view.draw(sim, dt, {
+      running: state === 'play' || state === 'fall' || (state === 'card' && !calm),
+      after,
+      over: state === 'card' ? over : null,
+    });
     if (!silent) {
       rain.set(state === 'play' ? view.rain() : 0);
       tunnel?.set(state === 'play' && sim.under ? 1 : 0);
@@ -335,7 +354,7 @@ export async function startRun(shift, key) {
       const t = clock.at(0, bar * 8);
       let n = 0;
       while (sim.t < t) {
-        sim.step(heldAt(map.presses, sim.t));
+        sim.step(heldAt(hands, sim.t));
         if (sim.t < t - 1.5) continue;
         for (const e of sim.events) view.on(e, sim.t);
         if (n++ % 45 === 0) view.draw(sim, 45 * STEP);

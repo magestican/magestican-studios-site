@@ -682,8 +682,13 @@ export function emptyS95Save() {
     lives: 5,
     hearts: 3,
     coopClears: 0, 
+    runs: {}, 
   };
 }
+
+const s95Runs = (raw) => (raw && typeof raw === 'object' && !Array.isArray(raw)
+  ? Object.fromEntries(Object.entries(raw).filter(([id, m]) => /^[a-z0-9-]{1,40}$/.test(id) && Number.isInteger(m) && m >= 0))
+  : {});
 
 
 export function normaliseS95Save(raw) {
@@ -701,6 +706,7 @@ export function normaliseS95Save(raw) {
     lives: Number.isInteger(raw.lives) && raw.lives > 0 ? raw.lives : fresh.lives,
     hearts: Number.isInteger(raw.hearts) && raw.hearts >= 3 && raw.hearts <= 6 ? raw.hearts : fresh.hearts,
     coopClears: Number.isInteger(raw.coopClears) && raw.coopClears > 0 ? raw.coopClears : 0,
+    runs: s95Runs(raw.runs),
   };
 }
 
@@ -718,5 +724,6 @@ export function mergeS95Saves(a, b) {
     }),
     hearts: Math.max(x.hearts, y.hearts),
     coopClears: Math.max(x.coopClears, y.coopClears),
+    runs: Object.fromEntries(Object.entries({ ...x.runs, ...y.runs }).map(([id, m]) => [id, Math.max(m, x.runs[id] ?? 0)])),
   };
 }

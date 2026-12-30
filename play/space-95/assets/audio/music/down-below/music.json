@@ -1,0 +1,38 @@
+{
+  "sampleRate": 48000,
+  "tracks": [
+    {
+      "id": "down-below",
+      "title": "Down Below",
+      "files": {
+        "webm": "down-below.webm",
+        "ogg": "down-below.ogg",
+        "m4a": "down-below.m4a"
+      },
+      "loopSamples": 7680000,
+      "loopSeconds": 160,
+      "loop": "one shift with a beginning and an end: not a loop",
+      "bpm": 122,
+      "beats": 4,
+      "bars": 81,
+      "firstBar": 0.443,
+      "changes": [
+        9,
+        17,
+        26,
+        36,
+        42,
+        50,
+        64
+      ],
+      "key": "A minor",
+      "lufsIntegrated": -16.0,
+      "source": {
+        "dj": "Magestican DJ neural lane (ACE-Step), genre burrow-swing, brief briefs/audio/songs/down-below-r1.yaml; sound engineer stems-B",
+        "seed": 95204,
+        "render": "F:/magestican-dj/renders/space95-down-below-r1, finished without the singer in _s95/down-below-band"
+      },
+      "truePeakDb": -2.3
+    }
+  ]
+}

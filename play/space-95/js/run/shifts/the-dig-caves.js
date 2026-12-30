@@ -23,6 +23,12 @@ const TOP = 34;
 const MIDDLE = 8.9; 
 
 
+const halfBar = (clock) => {
+  const mid = (RUN_SPEED * clock.bar) / 2;
+  return { mid, tight: mid / MIDDLE };
+};
+
+
 
 
 
@@ -31,8 +37,8 @@ export const CAVES = {
   soft: { w: 5, h: 11.5, round: 2.3, near: '#1e3818', far: '#b4f060' },
   change: { w: 6.3, h: 14, round: 2.2, near: '#5c300c', far: '#ffc23c' },
   marbles: { w: 6.6, h: 13.5, round: 2, near: '#0a3850', far: '#4ce4ec' },
-  seam: { w: 6.6, h: 16, round: 1.15, near: '#241858', far: '#ff7ce0' },
   tea: { w: 7.4, h: 11.8, round: 3, near: '#6c2618', far: '#ffa860' },
+  seam: { w: 6.6, h: 16, round: 1.15, near: '#241858', far: '#ff7ce0' },
   shafts: { w: 6.4, h: 16, round: 2, near: '#6c3c10', far: '#ffd860' },
   foreman: { w: 6.2, h: 8.6, round: 9, near: '#401018', far: '#ff5a24' },
 };
@@ -46,8 +52,8 @@ const STOREY = {
   soft: [2.8, 16.2, 2],
   change: [0.6, 17.2, 2],
   marbles: [0, 16.8, 2.2],
-  seam: [8.9, 14, 2.6],
   tea: [8.6, 17, 2.3],
+  seam: [8.9, 14, 2.6],
   shafts: [8.3, 17, 2.2],
   foreman: [1.6, 13.9, 2.4],
 };
@@ -59,6 +65,7 @@ const OUTSIDE = ['#8a5c34', '#bfe4ee'];
 
 export function openings({ shift, clock }, wall) {
   const out = shift.places[shift.places.length - 1].bar;
+  const { mid, tight } = halfBar(clock);
   const list = [];
   for (let bar = -6; bar < out; bar++) {
     const { id } = shift.places.findLast((p) => p.bar <= bar) ?? shift.places[0];
@@ -66,8 +73,8 @@ export function openings({ shift, clock }, wall) {
     list.push({
       id,
       bar,
-      x: RUN_SPEED * clock.at(bar, 0) + MIDDLE + wall.shift,
-      w: Math.min(8.3, c.w * wall.wide),
+      x: RUN_SPEED * clock.at(bar, 0) + mid + wall.shift,
+      w: tight * Math.min(8.3, c.w * wall.wide),
       h: c.h * wall.high,
       round: c.round,
     });
@@ -86,9 +93,10 @@ export function openTo(holes, x) {
 
 export function windows(map) {
   const out = map.shift.places[map.shift.places.length - 1].bar;
+  const { tight } = halfBar(map.clock);
   return openings(map, WALLS[0])
     .filter((h) => h.bar >= -4 && h.bar < out - 1)
-    .map(({ id, bar, x }) => ({ id, bar, x: x + STOREY[id][0], up: STOREY[id][1], r: STOREY[id][2] }));
+    .map(({ id, bar, x }) => ({ id, bar, x: x + tight * STOREY[id][0], up: STOREY[id][1], r: STOREY[id][2] }));
 }
 
 export function windowAt(list, x) {
@@ -527,11 +535,12 @@ export const caves = (map, _from, { calm }) => {
   
   const out = shift.places[shift.places.length - 1].bar;
   const rnd = seeded(62);
+  const { mid } = halfBar(clock);
   for (let bar = -4; bar < out - 1; bar++) {
     const { id } = shift.places.findLast((p) => p.bar <= bar) ?? shift.places[0];
     const all = ROWS.map(({ z, k, size }, row) => {
-      const x = RUN_SPEED * clock.at(bar, 0) + MIDDLE + (row ? 7 : 0);
-      const g = drawnAt(1, () => merge(GIANTS[id]({ i: bar + 8, z: row, rnd }))); 
+      const x = RUN_SPEED * clock.at(bar, 0) + mid + (row ? 7 : 0);
+      const g = drawnAt(1 + row, () => merge(GIANTS[id]({ i: bar + 8, z: row, rnd }))); 
       g.scale(size, size, size).translate(x, -0.2, z);
       
       const p = g.attributes.position;
@@ -572,7 +581,7 @@ export const caves = (map, _from, { calm }) => {
   return {
     group,
     update(t) {
-      shine.opacity = calm ? 0.24 : 0.22 + 0.08 * Math.cos(((t - clock.phase) / clock.bar) * Math.PI * 2);
+      shine.opacity = calm ? 0.24 : 0.22 + 0.08 * Math.cos(clock.barAt(t) * Math.PI * 2);
     },
   };
 };

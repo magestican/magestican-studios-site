@@ -1,13 +1,9 @@
 {
  "file": "run_fill_01.ogg",
- "sha256": "15d0d5a60554712f69aa36d1c23a591ba8ee1fc35e95d04e41e1347db766fd65",
- "looked": {
-  "ship": true,
-  "seen": "soil pours from 15 ms, thins out at 160 ms, crumbs at 180, 220 and 270 ms, a low thump at 425 to 450 ms with a last slide over it, gone at 600 ms",
-  "defects": []
- },
+ "sha256": "c9a5d5a09d2df650d5441141f73d04756f1ed47a9d094810c71788519ab3fe91",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.72,
+ "seconds": 0.78,
  "chain": "sfx"
 }

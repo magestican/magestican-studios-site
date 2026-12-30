@@ -1,13 +1,9 @@
 {
  "file": "run_stamp_2_03.ogg",
- "sha256": "33cb4a629ff187211d389cd63e87dcc1b9896b3b1ec33d401dbded55b3953a0e",
- "looked": {
-  "ship": true,
-  "seen": "Same, loudest at 4 ms, dimmer paper lift.",
-  "defects": []
- },
+ "sha256": "90b18ac94193ba47c207cf19cc6d9aaeae7e4d5e58fa8eaf931d24c4f5128b84",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.26,
+ "seconds": 0.33,
  "chain": "sfx"
 }

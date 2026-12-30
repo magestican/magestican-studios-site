@@ -1,13 +1,9 @@
 {
  "file": "run_fill_01.m4a",
- "sha256": "91acb1fad53f395ad6db5ca26fa80861a13878349b10030a290b2caa9ab2370e",
- "looked": {
-  "ship": true,
-  "seen": "soil pours from 15 ms, thins out at 160 ms, crumbs at 180, 220 and 270 ms, a low thump at 425 to 450 ms with a last slide over it, gone at 600 ms",
-  "defects": []
- },
+ "sha256": "9e6fe70ff33ac025157ab9db880cd21bb07076d17f5543acf1ee6f6eafc8a2c3",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.72,
+ "seconds": 0.78,
  "chain": "sfx"
 }

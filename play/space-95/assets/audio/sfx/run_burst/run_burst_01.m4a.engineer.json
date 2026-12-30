@@ -1,13 +1,9 @@
 {
  "file": "run_burst_01.m4a",
- "sha256": "a1297ca6070b85fbecc3cf47a04b9f07321a337e80075d226e0502d5bdf68de9",
- "looked": {
-  "ship": true,
-  "seen": "a low note that climbs through the first 120 ms and lets go, soil sprayed over it from the start and thinning out, two level lines (the glass notes) from 95 and 158 ms, the upper one to 450 ms",
-  "defects": []
- },
+ "sha256": "f9537f92c58d2edf5254a709ce54207aaead3c4517ce68e56796b27fb0609790",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.46,
+ "seconds": 0.64,
  "chain": "sfx"
 }

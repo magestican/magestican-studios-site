@@ -1,13 +1,9 @@
 {
  "file": "run_stamp_4_03.ogg",
- "sha256": "31e9a2e9b495f041c1440191c2163d86a409687a54e83fd74bde1558000f98f5",
- "looked": {
-  "ship": true,
-  "seen": "Same without the extra tick, lift at 165 ms.",
-  "defects": []
- },
+ "sha256": "07bc1f8d06d14ce887a123c6ab18a6432a2ab918f334184bb9aa23edc70ae674",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.26,
+ "seconds": 0.33,
  "chain": "sfx"
 }

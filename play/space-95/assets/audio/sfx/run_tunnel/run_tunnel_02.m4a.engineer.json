@@ -1,15 +1,9 @@
 {
  "file": "run_tunnel_02.m4a",
- "sha256": "e0e8ad63aed27d37b00ee104b8c461a0e7f285c5cdae7e502133328203dde2e0",
- "looked": {
-  "ship": true,
-  "seen": "the same soil with its crumbs elsewhere: thick at 0.8 s, a bright one at 2.15 s, single crumbs at 3.5 and 3.8 s, the highest number of ticks of the three",
-  "defects": [
-   "the soil thins out and sinks to 37.8 dB below full scale (from 2.5 s to 4 s): stays because the longest dive ends at 2.64 s, where this take still stands at minus 32.1 dB; its thin part is not reached in play"
-  ]
- },
+ "sha256": "68ddf3f6fdcaca776634005f632e77028bb1164cbd7de849d4c87e8dcf7d5c0b",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 4.0,
+ "seconds": 5.0,
  "chain": "sfx"
 }

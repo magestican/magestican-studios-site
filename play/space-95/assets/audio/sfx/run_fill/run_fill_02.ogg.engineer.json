@@ -1,13 +1,9 @@
 {
  "file": "run_fill_02.ogg",
- "sha256": "597e049098e5dec002514424bb630772d4fc8db53a1529d5d4defcec18435b94",
- "looked": {
-  "ship": true,
-  "seen": "one dense pour to 270 ms, then thin, the thump at 430 ms and a clod at 520 ms",
-  "defects": []
- },
+ "sha256": "59cdf086eb22dc3d569887d892d55010219738aa30b208167e5938a03b71656d",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.72,
+ "seconds": 0.78,
  "chain": "sfx"
 }

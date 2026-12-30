@@ -1,13 +1,9 @@
 {
  "file": "run_stamp_3_02.m4a",
- "sha256": "063950eca4b727156ba14fea9da5c51d97a74cf35ef3f7cfb8123fe702d810bc",
- "looked": {
-  "ship": true,
-  "seen": "Same, paper lift a little earlier and shorter.",
-  "defects": []
- },
+ "sha256": "ca094fe115d6745d9fa61f026c144ad58f91c75b1c714a4ef095d426f113b68c",
+ "looked": null,
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.26,
+ "seconds": 0.33,
  "chain": "sfx"
 }

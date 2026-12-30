@@ -33,7 +33,6 @@ export const PARTS = {
   staple: { order: 2, px: 90 },
   tapecase: { order: 2, px: 170 },
   bell: { order: 2, px: 125 },
-  minute: { order: 2, px: 48 },
   tack: { order: 2, px: 85 },
   tray: { order: 2, px: 280 },
   sheet: { order: 2, px: 110 },

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RUN_SPEED } from '../../sim/constants.js';
 import { airMaterial } from '../haze.js';
-import { ball, box, hoop, merge, part, ring, rod, sweep } from '../parts.js';
+import { ball, box, drawnAt, hoop, merge, part, ring, rod, sweep } from '../parts.js';
 import { within } from '../road.js';
 import { seeded } from '../scenery.js';
 import { shape } from '../shapes.js';
@@ -36,7 +36,47 @@ const root = (
 
 const HORN = '#4a2a44';
 const SKIN = '#f0a878';
+
+const fossil = (...drawn) =>
+  merge([
+    part(ball(24, 12), '#3a1c40', { p: [0, 0, -0.06], s: [0.42, 0.42, 0.06] }),
+    part(ball(24, 12), '#e8fbf4', { p: [0, 0, -0.03], s: [0.375, 0.375, 0.06], g: 0.9 }),
+    ...drawn,
+  ]);
+const DEEPSEA = '#0f8f94';
 export const digShapes = {
+  
+  d_shell: () =>
+    fossil(
+      part(
+        sweep(
+          Array.from({ length: 15 }, (_, k) => {
+            const [a, r] = [0.5 - k * 0.8, 0.29 - k * 0.0185];
+            return [Math.cos(a) * r, Math.sin(a) * r, 0.062 - k * 0.0025, 0.05, 0.05];
+          }),
+          48,
+          6,
+        ),
+        DEEPSEA,
+        { g: 0.35 },
+      ),
+    ),
+  d_trilobite: () =>
+    fossil(
+      
+      part(ball(18, 10), DEEPSEA, { p: [0, 0.15, 0.04], s: [0.27, 0.13, 0.05], g: 0.35 }),
+      ...[0, 1, 2, 3, 4].flatMap((k) =>
+        [-1, 1].map((d) =>
+          part(ball(10, 6), DEEPSEA, {
+            p: [d * (0.12 - k * 0.014), 0.015 - k * 0.068, 0.04],
+            r: [0, 0, -d * 0.45],
+            s: [0.135 - k * 0.018, 0.03, 0.05],
+            g: 0.35,
+          }),
+        ),
+      ),
+      part(ball(10, 8), '#0a6a70', { p: [0, -0.06, 0.06], s: [0.05, 0.25, 0.05], g: 0.35 }),
+    ),
   d_pebble: () => merge([clod([0, 0, 0], [1, 0.92, 0.95], '#d8c8a8'), part(ball(8, 6), '#a89478', { p: [0.4, 0.45, 0.6], s: 0.32 })]),
   d_marble: () => marble([0, 0, 0], 1, '#38c8d8'),
   
@@ -252,7 +292,8 @@ export const buried = (map, _from, { calm }) => {
     
     const all = [];
     if (WALLS[id]) all.push(...WALLS[id]({ x, y: hill(x + 6), i: bar + 2, rnd, pick }));
-    if (HIGH[id]) all.push(...HIGH[id]({ x, y: hill(x + 6), i: bar + 2 }));
+    
+    if (HIGH[id]) all.push(...drawnAt(1, () => HIGH[id]({ x, y: hill(x + 6), i: bar + 2 })));
     for (let k = 0; k < 4; k++) {
       const [px, down] = [x + 2 + k * 4 + rnd(), 2 + 3 * rnd()];
       
@@ -266,7 +307,7 @@ export const buried = (map, _from, { calm }) => {
   }
 
   
-  const SEEDS = last * 9;
+  const SEEDS = Math.round((xOf(last) - xOf(0)) / 2); 
   const seeds = new THREE.InstancedMesh(merge([part(ball(8, 6), '#ffffff', { g: 1 })]), mat, SEEDS);
   const spots = Array.from({ length: SEEDS }, (_, i) => {
     const x = xOf(0) - 24 + (i / SEEDS) * (xOf(last) - xOf(0) + 20);
@@ -309,7 +350,7 @@ export const buried = (map, _from, { calm }) => {
   const fades = Array.from({ length: at.count }, (_, i) => (1 - (2 * at.getX(i)) ** 2) * (1 + at.getY(i)) ** 0.7).flatMap((k) => [k, k, k]);
   ray.setAttribute('color', new THREE.Float32BufferAttribute(fades, 3));
   const beams = Array.from({ length: 9 }, (_, i) => {
-    const x = xOf(48.3 + i * 0.93);
+    const x = xOf(barOf('shafts') + 0.3 + i * 0.66);
     const m = new THREE.Mesh(ray, beam);
     m.position.set(x, hill(x) + 24, -1.9);
     m.scale.set(3 + 2.4 * rnd(), 24.4, 1);
@@ -319,7 +360,8 @@ export const buried = (map, _from, { calm }) => {
   });
   
   const dark = new THREE.MeshBasicMaterial({ color: '#080404', vertexColors: true, transparent: true, depthWrite: false });
-  const pits = cuts.map(({ x0, x1 }) => {
+  const pits = cuts.flatMap(({ x0, x1, back }) => {
+    if (!back) return []; 
     const wide = x1 - x0;
     const g = new THREE.PlaneGeometry(wide, 12, Math.ceil(wide), 6).translate((x0 + x1) / 2, -6, 0);
     const p = g.attributes.position;
@@ -369,7 +411,7 @@ export const buried = (map, _from, { calm }) => {
       ants.count = 0;
       posts.forEach(([x, y, s], i) => {
         if (!s || !seen(x)) return;
-        const swing = Math.abs(Math.sin((t / clock.beat + (i % 3) * 0.33) * Math.PI));
+        const swing = Math.abs(Math.sin((clock.beatAt(t) + (i % 3) * 0.33) * Math.PI));
         o.position.set(x, y + (calm ? 0 : 0.18 * swing), -2.3 - 0.4 * (i % 2));
         o.rotation.set(0, 0, -0.12 - (calm ? 0 : 0.18 * swing));
         o.scale.setScalar(s);
