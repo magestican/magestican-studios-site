@@ -33,7 +33,7 @@
   <title>Play Congawise - free Uruguayan conga card game online</title>
   <meta name="description" content="Congawise is free Uruguayan conga, the card game, in your browser: the 50-card Spanish deck, escaleras and piernas, cut with 5 or less left over, over 100 you are out. Play the computer or friends in a room.">
   <meta name="keywords" content="congawise, conga, conga uruguaya, conga online, conga juego de cartas, jugar conga, chinchon">
-  <meta name="build" content="3a5e3b7d-20261230T114417Z">
+  <meta name="build" content="5788cdad-20261230T121031Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/conga/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Congawise - free Uruguayan conga card game online">
@@ -51,8 +51,8 @@
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
   
 
-  <script src="../shared/ui/boot.js?v=3a5e3b7d-20261230T114417Z" data-game="conga" data-levels="easy,medium,hard" data-level-key="congawise-settings-v1" data-level-default="medium" data-deck="../shared/cards/spanish50/"></script>
-  <link rel="stylesheet" href="./src/style.css?v=3a5e3b7d-20261230T114417Z">
+  <script src="../shared/ui/boot.js?v=5788cdad-20261230T121031Z" data-game="conga" data-deck="../shared/cards/spanish50/"></script>
+  <link rel="stylesheet" href="./src/style.css?v=5788cdad-20261230T121031Z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -120,88 +120,109 @@
     </div>
   </section>
 
+  
+
+
   <main class="cg">
-    <h1 data-game-name>Congawise</h1>
+    <h1 class="mg-own" data-game-name>Congawise</h1>
 
-    <div class="cg-row" role="group" aria-label="Mode">
-      <button class="cg-btn skin-wood-toggle mg-i mg-i-computer" type="button" data-mode="bot" data-t="vsBot" aria-pressed="true">Vs computer</button>
-      <button class="cg-btn skin-wood-toggle mg-i mg-i-globe" type="button" data-mode="room" data-t="friend" aria-pressed="false">Friend online</button>
-    </div>
-
-    <div class="cg-row" role="group" aria-label="Players">
-      <button class="cg-btn skin-wood-toggle" type="button" data-size="2" aria-pressed="true">2 players</button>
-      <button class="cg-btn skin-wood-toggle" type="button" data-size="3" aria-pressed="false">3 players</button>
-      <button class="cg-btn skin-wood-toggle" type="button" data-size="4" aria-pressed="false">4 players</button>
-    </div>
-
-    <div class="cg-row" id="opts-row">
-      <span class="cg-label" data-t="level">Level</span>
-      <button class="cg-btn skin-wood-toggle" type="button" data-level="easy" data-t="easy" aria-pressed="false">Easy</button>
-      <button class="cg-btn skin-wood-toggle" type="button" data-level="medium" data-t="medium" aria-pressed="true">Medium</button>
-      <button class="cg-btn skin-wood-toggle" type="button" data-level="hard" data-t="hard" aria-pressed="false">Hard</button>
-      <span class="cg-gap"></span>
-      <label class="cg-check"><input class="skin-wood-checkbox" type="checkbox" id="reenganche"> <span data-t="reenganche">Reenganche (one way back in)</span></label>
-    </div>
-
-    <section class="cg-room mg-own" id="room" hidden aria-label="Room">
-      <div class="cg-row" id="room-start">
-        <button class="cg-btn skin-wood-button_primary mg-i mg-i-two_players" type="button" id="create-room" data-t="createRoom">Create a room</button>
-        <form class="cg-row" id="join-form">
-          <input class="cg-code-input skin-wood-select" id="join-code" name="code" autocomplete="off" maxlength="12" placeholder="Room code" data-t-ph="codePh" aria-label="Room code">
-          <button class="cg-btn skin-wood-button_secondary mg-i mg-i-link" type="submit" data-t="join">Join</button>
-        </form>
+    <div class="cg-play mg-own" id="play">
+      <div class="cg-head">
+        <p class="cg-hand-no" id="hand-no"></p>
+        <p class="cg-status" id="status" role="status" aria-live="polite"></p>
+        <button class="cg-btn cg-menu-btn skin-wood-button_secondary mg-i mg-i-settings" id="menu-btn" type="button" data-t="menu" aria-haspopup="dialog">Menu</button>
       </div>
-      <div class="cg-row" id="room-live" hidden>
-        <span class="cg-label" data-t="roomCodeLabel">Code</span> <output class="cg-code" id="room-code">-</output>
-        <button class="cg-btn skin-wood-button_secondary mg-i mg-i-share" type="button" id="copy-link" data-t="copyLink">Share link</button>
-        <button class="cg-btn skin-wood-button_secondary mg-i mg-i-watch" type="button" id="watch-link" data-t="watchLink">Watch link</button>
-        <button class="cg-btn skin-wood-button_secondary mg-i mg-i-leave" type="button" id="leave-room" data-t="leave">Leave room</button>
-        <span class="cg-watchers skin-wood-chip mg-i mg-i-watchers" id="watchers" role="status" hidden></span>
-      </div>
-    </section>
 
-    
-    <div class="cg-hud">
-      <section class="cg-score" id="score" aria-label="Score"></section>
-      <p class="cg-status" id="status" role="status" aria-live="polite"></p>
-    </div>
-
-    <section class="cg-table mg-own" id="table" aria-label="Table">
-      <div class="cg-seats" id="seats"></div>
+      <section class="cg-seats" id="seats" aria-label="Table"></section>
       <div class="cg-centre" id="centre"></div>
-    </section>
 
-    
-    <section class="cg-seat-card" id="seat">
-      <p class="cg-flash" id="flash" aria-live="assertive"></p>
-      <div class="cg-actions" id="actions" role="group" aria-label="Moves"></div>
-      <div class="cg-hand" id="hand" role="group" aria-label="Your cards"></div>
-    </section>
-
-    <section class="cg-result mg-own skin-wood-plaque" id="result" hidden aria-live="polite"></section>
-
-    <div class="cg-foot">
-      <button class="cg-btn skin-wood-button_primary mg-i mg-i-rematch" id="next-hand" type="button" data-t="nextHand" hidden>Next hand</button>
-      <button class="cg-btn skin-wood-button_primary mg-i mg-i-new_game" id="new-game" type="button" data-t="newGame">New game</button>
-      <button class="cg-btn skin-wood-button_secondary mg-i mg-i-settings" id="menu-btn" type="button" data-t="menu" aria-haspopup="dialog">Menu</button>
-    </div>
-    <p class="cg-help" data-t="help">Take a card from the stock or the pile, then throw one. Make escaleras (3 or more in a row of one suit) and piernas (3 or 4 of one number); cut when what is left over adds up to 5 or less. Over 100 points you are out, and the last one in wins. A conga - all 7 in one escalera - wins at once.</p>
-    
-
-    <p class="cg-tip" id="tip" role="status" hidden></p>
-    
-
-    <section class="cg-goal" id="goal" aria-labelledby="goal-head">
-      <h2 class="cg-goal-head" id="goal-head">Next goal</h2>
-      <p class="cg-goal-line" id="goal-line"></p>
-      <div class="cg-goal-bar" aria-hidden="true"><span id="goal-fill"></span></div>
-      <p class="cg-goal-count" id="goal-count"></p>
-      <button class="cg-btn skin-wood-button_secondary" type="button" id="prizes-btn" aria-expanded="false" aria-controls="prizes">See prizes</button>
-      <div class="cg-prizes" id="prizes" hidden>
-        <h3 class="cg-goal-head" id="prizes-head">Your prizes</h3>
-        <ul id="prize-list"></ul>
+      <div class="cg-zone" id="zone">
+        <div class="cg-mine" id="score"></div>
+        <div class="cg-actions" id="actions" role="group" aria-label="Moves"></div>
       </div>
-    </section>
+
+      <section class="cg-seat-card" id="seat">
+        <div class="cg-hand" id="hand" role="group" aria-label="Your cards"></div>
+      </section>
+
+      
+      <section class="cg-pad" id="result" aria-labelledby="result-head" hidden>
+        <h2 class="cg-pad-head" id="result-head"></h2>
+        <div class="cg-pad-lines" id="result-lines"></div>
+        <p class="cg-pad-prize" id="prize" hidden></p>
+        
+        <p class="cg-tip" id="tip" role="status" hidden></p>
+        <button class="cg-btn skin-wood-button_primary mg-i mg-i-rematch" id="next-hand" type="button" data-t="nextHand" hidden>Next hand</button>
+      </section>
+
+      
+      <span class="cg-mate" id="mate" aria-hidden="true" hidden></span>
+    </div>
+
+    <div class="cg-sheet mg-own" id="options" hidden>
+      <div class="cg-menu-card cg-options-card" role="dialog" aria-modal="true" aria-labelledby="options-head">
+        <h2 class="cg-menu-head" id="options-head" data-t="options">Options</h2>
+        <div class="cg-row cg-two" role="group" aria-label="Mode">
+          <button class="cg-btn skin-wood-toggle mg-i mg-i-computer" type="button" data-mode="bot" data-t="vsBot" aria-pressed="true">Vs computer</button>
+          <button class="cg-btn skin-wood-toggle mg-i mg-i-globe" type="button" data-mode="room" data-t="friend" aria-pressed="false">Friend online</button>
+        </div>
+
+        <section class="cg-room" id="room" hidden aria-label="Room">
+          <div class="cg-row" id="room-start">
+            <button class="cg-btn skin-wood-button_primary mg-i mg-i-two_players" type="button" id="create-room" data-t="createRoom">Create a room</button>
+            <form class="cg-row" id="join-form">
+              <input class="cg-code-input skin-wood-select" id="join-code" name="code" autocomplete="off" maxlength="12" placeholder="Room code" data-t-ph="codePh" aria-label="Room code">
+              <button class="cg-btn skin-wood-button_secondary mg-i mg-i-link" type="submit" data-t="join">Join</button>
+            </form>
+          </div>
+          <div class="cg-row" id="room-live" hidden>
+            <span class="cg-label" data-t="roomCodeLabel">Code</span> <output class="cg-code" id="room-code">-</output>
+            <button class="cg-btn skin-wood-button_secondary mg-i mg-i-share" type="button" id="copy-link" data-t="copyLink">Share link</button>
+            <button class="cg-btn skin-wood-button_secondary mg-i mg-i-watch" type="button" id="watch-link" data-t="watchLink">Watch link</button>
+            <button class="cg-btn skin-wood-button_secondary mg-i mg-i-leave" type="button" id="leave-room" data-t="leave">Leave room</button>
+            <span class="cg-watchers skin-wood-chip mg-i mg-i-watchers" id="watchers" role="status" hidden></span>
+          </div>
+        </section>
+
+        <div class="cg-row cg-three" role="group" aria-label="Players">
+          <button class="cg-btn skin-wood-toggle" type="button" data-size="2" aria-pressed="true">2 players</button>
+          <button class="cg-btn skin-wood-toggle" type="button" data-size="3" aria-pressed="false">3 players</button>
+          <button class="cg-btn skin-wood-toggle" type="button" data-size="4" aria-pressed="false">4 players</button>
+        </div>
+        <div class="cg-row cg-three" id="opts-row" role="group" aria-label="Level">
+          <button class="cg-btn skin-wood-toggle" type="button" data-level="easy" data-t="easy" aria-pressed="false">Easy</button>
+          <button class="cg-btn skin-wood-toggle" type="button" data-level="medium" data-t="medium" aria-pressed="true">Medium</button>
+          <button class="cg-btn skin-wood-toggle" type="button" data-level="hard" data-t="hard" aria-pressed="false">Hard</button>
+        </div>
+        <label class="cg-check"><input class="skin-wood-checkbox" type="checkbox" id="reenganche"> <span data-t="reenganche">Reenganche (one way back in)</span></label>
+
+        <p class="cg-help" data-t="help">Take a card from the stock or the pile, then throw one. Make escaleras (3 or more in a row of one suit) and piernas (3 or 4 of one number); cut when what is left over adds up to 5 or less. Over 100 points you are out, and the last one in wins. A conga - all 7 in one escalera - wins at once.</p>
+
+        
+
+        <section class="cg-goal" id="goal" aria-labelledby="goal-head">
+          <h3 class="cg-goal-head" id="goal-head">Next goal</h3>
+          <p class="cg-goal-line" id="goal-line"></p>
+          <div class="cg-goal-bar" aria-hidden="true"><span id="goal-fill"></span></div>
+          <p class="cg-goal-count" id="goal-count"></p>
+          <button class="cg-btn skin-wood-button_secondary" type="button" id="prizes-btn" aria-expanded="false" aria-controls="prizes">See prizes</button>
+          <div class="cg-prizes" id="prizes" hidden>
+            <h3 class="cg-goal-head" id="prizes-head">Your prizes</h3>
+            <ul id="prize-list"></ul>
+          </div>
+        </section>
+        <div class="cg-row cg-two cg-sheet-foot">
+          <button class="cg-btn skin-wood-button_secondary mg-i mg-i-new_game" id="new-game" type="button" data-t="newGame">New game</button>
+          <button class="cg-btn skin-wood-button_primary mg-i mg-i-check" id="options-close" type="button" data-t="close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    
+    <p class="cg-say mg-own" id="say" aria-live="polite"></p>
+
+    
+    <p class="cg-flash mg-own" id="flash" aria-live="assertive"></p>
   </main>
 
   
@@ -223,8 +244,8 @@
 
   
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=3a5e3b7d-20261230T114417Z"></script>
-  <script type="module" src="./src/main.js?v=3a5e3b7d-20261230T114417Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=3a5e3b7d-20261230T114417Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=5788cdad-20261230T121031Z"></script>
+  <script type="module" src="./src/main.js?v=5788cdad-20261230T121031Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=5788cdad-20261230T121031Z"></script>
 </body>
 </html>

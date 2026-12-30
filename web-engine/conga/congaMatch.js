@@ -78,9 +78,10 @@ export function nextHand(match) {
 }
 
 
-export function rematch(match, seed) {
+export function rematch(match, seed, arrivals = []) {
   const g = match.game;
-  return createMatch({ seats: match.seats, reenganche: g.opts.reenganche, seed, dealer: (g.dealer + 1) % g.opts.players });
+  const seats = arrivals.reduce((all, who) => seatsWith(all, who, false), match.seats);
+  return createMatch({ seats, reenganche: g.opts.reenganche, seed, dealer: (g.dealer + 1) % g.opts.players });
 }
 
 
