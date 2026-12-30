@@ -21,10 +21,21 @@ export function showsTitle(params, { linkRoom = false, framed = false } = {}) {
 }
 
 
-export const TITLE_BUTTONS = Object.freeze(['daily-open', 'start', 'see-options']);
+export const TITLE_BUTTONS = Object.freeze(['daily-open', 'start', 'friend-open', 'prizes-open', 'settings-open']);
 
 
-export const MENU_BUTTONS = Object.freeze(['menu-resume', 'menu-new', 'menu-options', 'menu-title']);
+export const MENU_BUTTONS = Object.freeze(['menu-resume', 'new-game', 'give-up', 'menu-room', 'menu-options', 'menu-title']);
+
+
+export function screenOf({ daily = false, boards = [], title = false } = {}) {
+  if (daily) return 'daily';
+  return boards.at(-1) ?? (title ? 'title' : 'game');
+}
+
+
+export function oneBack(screen) {
+  return { title: 'none', daily: 'daily', game: 'title' }[screen] ?? 'board';
+}
 
 
 export function navKey(key) {
@@ -113,11 +124,6 @@ export const MENU_GAINS = Object.freeze({
 
 export function menuCue(id) {
   if (id === 'menu-resume' || id === 'leave-room' || id === 'menu-title') return 'back';
-  if (id === 'see-options' || id === 'menu-options' || id === 'see-prizes') return 'open';
+  if (['friend-open', 'prizes-open', 'settings-open', 'menu-options'].includes(id)) return 'open';
   return 'tap';
 }
-
-
-export const TITLE_OUT_MS = 220;
-export const TITLE_IN_MS = 260;
-export const MENU_IN_MS = 180;

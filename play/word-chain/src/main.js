@@ -35,30 +35,34 @@ import { CARDS, deviceId } from '../../../web-engine/progress/peerCards.js';
 import { twoSeatMatch, createReportGate } from '../../../web-engine/progress/matchArgs.js';
 import { shareLink } from '../../../web-engine/share/shareInvite.js';
 import { shareLinkFor } from '../../../web-engine/words/coop.js';
+import { shareBase } from './shareBase.js';
 import { ROLE, roomFromHref, watchLinkFor, watchingLabel } from '../../../web-engine/net/watchers.js';
 import { roomPresence } from '../../shared/net/roomPresence.js';
 import { createTrackMusic } from '../../shared/audio/trackMusic.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { wireTrackButton } from '../../shared/ui/trackButton.js';
-import { foldSetup } from '../../shared/ui/setupFold.js';
 import { mountPlayAgain } from '../../shared/ui/playAgain.js';
 import { fitScreen, bootDone, afterBoot } from '../../shared/ui/fitScreen.js';
-import { mountLevelScene } from '../../shared/ui/levelScene.js';
 import { wireMusicButton } from '../../shared/ui/musicButton.js';
 import { mountLevelChip } from '../../../web-engine/progress/levelChip.js';
 import { countPlay } from '../../../web-engine/stats/firebaseLeaderboard.js';
-import { stringsFor, fill, EXAMPLES, LANG_NAMES } from './strings.js';
+import { stringsFor, fill, TITLE_TRAIN, LANG_NAMES } from './strings.js';
 import { createDaily } from './dailyPage.js';
+import { dailyStrings } from './dailyStrings.js';
+import { dayNumber } from './daily.js';
+import { createStage, setClock, toLastCar, trainCars } from './stage.js';
+import { musicFor, trackAt } from './music.js';
+import { placeFor } from './places.js';
 import { createNet, canPlayTogether } from './net.js';
 import { forgetRoomCode, savedSeat } from './net.js';
 import { awayWords } from '../../../web-engine/net/roomSeat.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 import {
-  progressWords, nextGoal, goalFill, prizeLines, newPrizes, recordAfter, helpLines, cleanRecord, earnedPrizes, PRIZES,
+  progressWords, nextGoal, goalFill, prizeCount, prizeLines, newPrizes, recordAfter, helpLines, cleanRecord, earnedPrizes, PRIZES,
 } from './progress.js';
 import {
   showsTitle, TITLE_BUTTONS, MENU_BUTTONS, navKey, stepFocus, STEP, resumeDeadline, canPauseClock, padHeld,
-  padPresses, PAD_KEY, MENU_CUES, MENU_GAINS, menuCue, TITLE_OUT_MS,
+  padPresses, PAD_KEY, MENU_CUES, MENU_GAINS, menuCue, screenOf, oneBack,
 } from './menuNav.js';
 
 const GAME_ID = 'word-chain';
@@ -80,12 +84,12 @@ const lang = gameLang();
 
 
 
-const MUSIC_NAMES = {
-  main: { ja: 'ジャズ', ko: '재즈', default: 'Jazz' }, local: { ja: 'ボレロ', ko: '볼레로', default: 'Bolero' },
-};
+
+const ownMusic = musicFor(lang);
 const music = createTrackMusic({
-  game: 'word-chain', lang, homeLang: 'vi',
-  manifestUrl: new URL('../assets/music/music.json', import.meta.url),
+  game: 'word-chain', lang, homeLang: ownMusic.homeLang, trackIds: ownMusic.tracks,
+  manifestUrl: ownMusic.manifest === 'music.json'
+    ? new URL('../assets/music/music.json', import.meta.url) : new URL('../assets/music/music-ko.json', import.meta.url),
 });
 
 const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), ['word', 'wordThem', 'win', 'lose']);
@@ -108,17 +112,14 @@ const inputEl = $('word');
 const sendEl = $('send');
 const formEl = $('word-form');
 const clockEl = $('clock');
-const clockBar = $('clock-bar');
+const signEl = $('sign');
 const wordLangEl = $('word-lang');
 const linkEl = $('link');
 const timerEl = $('timer');
 const newGameEl = $('new-game');
-const again = mountPlayAgain({ anchor: statusEl, source: newGameEl });
 
-
-mountLevelScene({ levels: ['easy', 'medium', 'hard'] });
+const again = mountPlayAgain({ anchor: statusEl, source: newGameEl, scroll: false });
 const giveUpEl = $('give-up');
-const roomEl = $('room');
 
 
 document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
@@ -134,6 +135,8 @@ for (const el of document.querySelectorAll('[data-t-aria]')) el.setAttribute('ar
 $('rules-link').href = T.rules;
 const GAME_NAME = localGameName(GAME_ID, lang);
 const P = progressWords(lang, T);
+const D = dailyStrings(lang); 
+$('sign-strip').textContent = D.nextStop;
 
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -156,8 +159,14 @@ settings.link = isLink(settings.wordLang, params.get('link')) ? params.get('link
 
 let wordLangChosen = LANGS.includes(saved.wordLang);
 const linksChosen = { ...(saved.links ?? {}) };
+
+let ownMode = settings.mode;
+function intoRoomMode() {
+  if (settings.mode !== 'room') ownMode = settings.mode;
+  settings.mode = 'room';
+}
 const persist = () => save(SETTINGS_KEY, {
-  mode: settings.mode === 'room' ? 'bot' : settings.mode,
+  mode: settings.mode === 'room' ? ownMode : settings.mode,
   level: settings.level,
   timer: settings.timer,
   ...(wordLangChosen ? { wordLang: settings.wordLang } : {}),
@@ -169,28 +178,21 @@ let record = cleanRecord(load(RECORD_KEY, {}));
 let afterLines = [];
 function drawGoal() {
   $('goal-text').textContent = nextGoal(P, record);
-  const f = goalFill(P, record);
-  $('goal-fill').style.width = `${Math.round(f.share * 100)}%`;
-  $('goal-count').textContent = f.text;
+  $('goal-fill').style.width = `${Math.round(goalFill(P, record).share * 100)}%`;
+  $('prizes-open').textContent = prizeCount(P, record);
   const earned = earnedPrizes(record);
-  $('prizes-list').replaceChildren(...prizeLines(P, record).map((line, i) => {
+  const lines = prizeLines(P, record); 
+  $('prizes-list').replaceChildren(...PRIZES.map(({ id }, i) => {
     const li = document.createElement('li');
-    li.textContent = line;
-    li.classList.toggle('is-yours', earned.includes(PRIZES[i].id));
+    li.className = 'rk-ticket_small';
+    li.textContent = P.names[i];
+    li.setAttribute('aria-label', lines[i]);
+    li.classList.toggle('is-yours', earned.includes(id));
     return li;
   }));
 }
 $('goal-head').textContent = P.goal;
 $('prizes-head').textContent = P.prizes;
-const seeEl = $('see-prizes');
-seeEl.textContent = P.open;
-seeEl.addEventListener('click', () => {
-  const open = $('prizes').hidden;
-  $('prizes').hidden = !open;
-  seeEl.setAttribute('aria-expanded', String(open));
-  seeEl.textContent = open ? P.close : P.open;
-  ui.play('tap');
-});
 drawGoal();
 
 const seedParam = params.get('seed');
@@ -209,23 +211,18 @@ let state = null;
 let fit = null; 
 
 
+const stage = createStage();
 
-
-
-function keepInputInView() {
-  const vv = globalThis.visualViewport;
-  const input = document.getElementById('word');
-  if (!vv || !input) return;
-  const settle = () => {
-    if (document.activeElement !== input) return;
-    const card = document.querySelector('.wc-play') ?? input;
-    const top = card.getBoundingClientRect().top - vv.offsetTop;
-    const inputBottom = input.getBoundingClientRect().bottom - vv.offsetTop;
-    if (top < 8 || inputBottom > vv.height - 8) window.scrollBy(0, top - 12);
-  };
-  vv.addEventListener('resize', settle);
-  input.addEventListener('focus', () => { setTimeout(settle, 350); });
-}
+let stops = 0;
+const placeNow = () => placeFor({ lang, day: dayNumber(new Date()), stops });
+let trackBtn = null;
+const musicOfPlace = () => {
+  const next = trackAt({ lang, place: placeNow(), track: music.track() });
+  if (next === music.track()) return; 
+  music.setTrack(next);
+  trackBtn?.refreshTrack();
+};
+const nextStop = () => { stops += 1; stage.goTo(placeNow()); musicOfPlace(); };
 let dict = null;
 let loading = false;
 let net = null;
@@ -300,6 +297,13 @@ function nameOfSeat(seat) {
   return id === me() ? T.you : T.friendName;
 }
 
+
+function resultHead() {
+  const w = winner(state.game);
+  if (settings.mode === 'local' || seatOf(state, me()) < 0) return fill(T.wins, { who: nameOfSeat(w) });
+  return state.seats[w] === me() ? T.youWin : T.youLose;
+}
+
 function statusText() {
   if (loading || !state) return T.loading;
   const { game } = state;
@@ -308,17 +312,14 @@ function statusText() {
     if (!room.me) return T.connecting;
   }
   if (game.over) {
-    const w = winner(game);
     const loserName = nameOfSeat(game.loser);
     let why = '';
     if (game.reason === 'timeout') why = fill(T.whyTimeout, { who: loserName });
     else if (game.reason === 'n') why = fill(T.whyN, { who: loserName });
     else if (settings.mode === 'bot' && state.seats[game.loser] === BOT && botBlanked) why = T.botBlank;
     else why = fill(T.whyResign, { who: loserName });
-    let head;
-    if (settings.mode === 'local' || seatOf(state, me()) < 0) head = fill(T.wins, { who: nameOfSeat(w) });
-    else head = state.seats[w] === me() ? T.youWin : T.youLose;
-    return [head, why, ...afterLines].filter(Boolean).join(' ');
+    
+    return [resultHead(), why, ...afterLines].filter(Boolean).join(' ');
   }
   if (settings.mode === 'local') return fill(T.turnOf, { who: nameOfSeat(game.turn) });
   if (settings.mode === 'bot') return isMyTurn(state, SOLO) ? T.yourTurn : T.botThinking;
@@ -332,63 +333,94 @@ function statusText() {
   return isMyTurn(state, me()) ? T.yourTurn : T.theirTurn;
 }
 
+
+function drawStatus() {
+  const text = statusText();
+  const head = state?.game.over && !loading ? resultHead() : '';
+  if (!head || !text.startsWith(head)) { statusEl.textContent = text; return; }
+  statusEl.replaceChildren(Object.assign(document.createElement('span'), { className: 'rw-verdict', textContent: head }), text.slice(head.length));
+}
+
+
 function drawNeed() {
   needEl.replaceChildren();
+  $('sign-strip').textContent = D.nextStop;
+  needEl.classList.remove('is-long');
   if (!state || loading) return;
+  if (state.game.over) {
+    needEl.textContent = resultHead();
+    needEl.classList.add('is-long');
+    $('sign-strip').textContent = fill(T.wordCount, { n: state.game.chain.length });
+    return;
+  }
   const need = needed(dict, state.game);
+  needEl.classList.toggle('is-long', !need.length);
   if (!need.length) { needEl.textContent = T.anyWord; return; }
-  const [before, after = ''] = T.startsWith.split('{x}');
-  needEl.append(document.createTextNode(before));
+  signEl.setAttribute('aria-label', fill(T.startsWith, { x: need.join(' / ') }));
   need.forEach((x, k) => {
-    if (k) needEl.append(document.createTextNode(' / '));
+    if (k) needEl.append(document.createTextNode('/'));
     const chip = document.createElement('span');
     chip.className = 'wc-link';
     chip.lang = state.game.lang;
     chip.textContent = x;
     needEl.append(chip);
   });
-  needEl.append(document.createTextNode(after));
 }
 
+
+let drawnWords = 0;
 function drawChain() {
-  chainEl.replaceChildren();
   if (!state) return;
   const { game } = state;
-  countEl.textContent = game.chain.length ? `(${fill(T.wordCount, { n: game.chain.length })})` : '';
+  const n = game.chain.length;
+  const mineSeat = settings.mode === 'local' ? 0 : Math.max(0, seatOf(state, me()));
+  const words = game.chain.map((entry) => display(dict, entry));
+  const cars = trainCars({
+    words: n ? words : ['?'], lang: game.lang, link: game.link,
+    look: (k) => (k === n - 1 ? 'car_new' : k % 2 === mineSeat ? 'car' : 'car_friend'),
+  });
+  words.forEach((_, k) => cars[k].append(Object.assign(document.createElement('span'), { className: 'who', textContent: nameOfSeat(k % 2) })));
   if (echo) {
     
-    const li = document.createElement('li');
-    li.className = `p${game.chain.length % 2} wc-checking`;
+    const [li] = trainCars({ words: [echo.entry !== undefined ? display(dict, echo.entry) : echo.text], lang: game.lang, link: game.link, engine: false });
+    li.classList.add('wc-checking');
     li.setAttribute('aria-busy', 'true');
-    const word = document.createElement('span');
-    word.lang = game.lang;
-    word.textContent = echo.entry !== undefined ? display(dict, echo.entry) : echo.text;
-    const who = document.createElement('span');
-    who.className = 'who';
-    who.textContent = T.checking;
-    li.append(word, who);
-    chainEl.append(li);
+    li.append(Object.assign(document.createElement('span'), { className: 'who', textContent: T.checking }));
+    cars.push(li);
   }
-  for (let k = game.chain.length - 1; k >= 0; k--) {
-    const li = document.createElement('li');
-    const seat = k % 2;
-    li.className = `p${seat}`;
-    const word = document.createElement('span');
-    word.lang = game.lang;
-    word.textContent = display(dict, game.chain[k]);
-    const who = document.createElement('span');
-    who.className = 'who';
-    who.textContent = nameOfSeat(seat);
-    li.append(word, who);
-    chainEl.append(li);
-  }
+  const grown = n === drawnWords + 1;
+  chainEl.replaceChildren(...cars);
+  if (n !== drawnWords) chainEl.classList.toggle('has-shove', grown && n > 1);
+  if (grown && n > 1) cars[n - 1].classList.add('is-new');
+  if (grown && n > 1) stage.jolt();
+  drawnWords = n;
+  toLastCar(chainEl);
+}
+
+
+function drawBar() {
+  const at = screen();
+  const small = (text) => Object.assign(document.createElement('small'), { textContent: text });
+  const n = state?.game.chain.length ?? 0;
+  const bar = $('bar-title');
+  if (at === 'settings') bar.replaceChildren(T.options);
+  else if (at === 'pause') bar.replaceChildren(T.menu);
+  else if (at === 'room') bar.replaceChildren(T.friend);
+  else if (at === 'prizes') bar.replaceChildren(P.prizes, small(`${earnedPrizes(record).length}/${PRIZES.length}`));
+  else if (at === 'daily') bar.replaceChildren(...daily.heading());
+  else if (state?.game.over) bar.replaceChildren(GAME_NAME);
+  else bar.replaceChildren(statusText(), ...(n ? [small(fill(T.wordCount, { n }))] : []));
 }
 
 let flashTimer = null;
+
 function flash(text, ms = 2600) {
-  flashEl.textContent = text;
+  const roomFlash = $('room-flash');
+  const here = screen() === 'room' ? roomFlash : flashEl;
+  for (const el of [flashEl, roomFlash]) if (el !== here) el.textContent = '';
+  here.textContent = text;
   if (flashTimer) clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => { flashEl.textContent = ''; }, ms);
+  flashTimer = setTimeout(() => { here.textContent = ''; }, ms);
 }
 
 function drawControls() {
@@ -397,18 +429,24 @@ function drawControls() {
   $('bot-row').hidden = settings.mode !== 'bot';
   const lockSettings = settings.mode === 'room' && (!net?.hosting || (state?.game.chain.length ?? 0) > 0);
   const shown = match ?? settings;
-  wordLangEl.value = match?.lang ?? settings.wordLang;
-  fillLinks(match?.lang ?? settings.wordLang);
-  linkEl.value = match?.link ?? settings.link;
-  timerEl.value = String(shown.timer);
+  wordLangEl.value = shown.lang ?? settings.wordLang;
+  wordLangEl.lang = wordLangEl.value;
+  fillLinks(wordLangEl.value);
+  for (const [row, value] of [[linkEl, shown.link], [timerEl, shown.timer]]) {
+    for (const b of row.querySelectorAll('button')) {
+      b.setAttribute('aria-pressed', String(b.dataset.value === String(value)));
+      b.disabled = lockSettings;
+    }
+  }
   wordLangEl.disabled = lockSettings;
-  linkEl.disabled = lockSettings;
-  timerEl.disabled = lockSettings;
-  roomEl.hidden = settings.mode !== 'room';
+  
+  $('mode-row').hidden = settings.mode === 'room';
+  $('menu-room').hidden = settings.mode !== 'room';
   $('room-start').hidden = room.active;
   $('room-live').hidden = !room.active;
   document.getElementById('new-room-code')?.toggleAttribute('hidden', !(room.active && net?.hosting));
-  $('room-code').textContent = room.code ?? '-';
+  drawFlaps(room.code ?? '-');
+  $('room-wait').textContent = room.active ? statusText() : '';
   
   $('copy-link').hidden = room.watching;
   const watchersEl = $('watchers');
@@ -421,7 +459,6 @@ function drawControls() {
   newGameEl.hidden = watcher;
   giveUpEl.hidden = watcher;
   $('word-form').hidden = watcher;
-  document.querySelector('.wc-foot').hidden = watcher;
   newGameEl.disabled = settings.mode === 'room' && (room.watching || !room.active || (!over && !(net?.hosting && !state?.game.chain.length)));
   again.update(over && !watcher);
   giveUpEl.disabled = !canType();
@@ -429,19 +466,34 @@ function drawControls() {
   sendEl.disabled = !canType();
   inputEl.lang = match?.lang ?? settings.wordLang;
   const wl = match?.lang ?? settings.wordLang;
-  $('example').textContent = EXAMPLES[wl];
-  $('example').lang = wl;
+  
+  $('help').hidden = watcher || over || !state || state.game.chain.length > 0;
   $('n-loses').hidden = wl !== 'ja';
+  document.body.classList.toggle('is-over', over);
+  document.body.classList.toggle('is-watching', watcher);
+}
+
+
+function drawFlaps(code) {
+  const out = $('room-code');
+  if (out.dataset.code === code) return;
+  out.dataset.code = code;
+  out.classList.toggle('is-many', code.length > 6);
+  out.replaceChildren(...[...code].map((c, i) => {
+    const s = Object.assign(document.createElement('span'), { className: 'rk-flap', textContent: c });
+    s.style.setProperty('--n', i);
+    return s;
+  }));
 }
 
 function draw() {
-  statusEl.textContent = statusText();
-  
-  statusEl.classList.toggle('is-on', statusEl.textContent === T.yourTurn);
+  drawStatus();
   drawNeed();
   drawChain();
   drawControls();
+  drawBar();
   fit?.refit();
+  stage.lay();
 }
 
 
@@ -500,9 +552,7 @@ function tickClock() {
     return;
   }
   const left = clock.deadline - Date.now();
-  const frac = Math.max(0, Math.min(1, left / clock.total));
-  clockBar.style.transform = `scaleX(${frac})`;
-  clockEl.classList.toggle('low', left < TICK_FROM * 1000);
+  setClock(clockEl, left / 1000, { late: left < TICK_FROM * 1000 });
   const mine = settings.mode === 'local' || isMyTurn(state, me());
   const secs = Math.ceil(left / 1000);
   if (mine && secs <= TICK_FROM && secs > 0 && secs !== clock.lastTick) { clock.lastTick = secs; ui.play('tick'); }
@@ -686,16 +736,37 @@ inputEl.addEventListener('keydown', (e) => {
 });
 
 
+
+function tickets(row, choices, onPick) {
+  for (const b of row.querySelectorAll('button')) b.remove();
+  row.append(...choices.map(([value, label]) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'rw-ticket rk-ticket_small', textContent: label });
+    b.dataset.value = String(value);
+    b.addEventListener('click', () => {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      ui.play('toggleOn');
+      onPick(value);
+    });
+    return b;
+  }));
+}
 function fillLinks(wl) {
   const want = LINKS[wl].join(',');
   if (linkEl.dataset.for !== want) {
-    linkEl.replaceChildren(...LINKS[wl].map((l) => new Option(T[`link_${l}`] ?? l, l)));
+    tickets(linkEl, LINKS[wl].map((l) => [l, T[`link_${l}`] ?? l]), (l) => {
+      settings.link = l;
+      linksChosen[settings.wordLang] = l;
+      settingsChanged();
+    });
     linkEl.dataset.for = want;
   }
-  $('link-wrap').hidden = LINKS[wl].length < 2;
+  linkEl.hidden = LINKS[wl].length < 2;
 }
 wordLangEl.replaceChildren(...LANGS.map((l) => new Option(LANG_NAMES[l], l)));
-timerEl.replaceChildren(...TIMERS.map((n) => new Option(n ? fill(T.seconds, { n }) : T.timerOff, String(n))));
+tickets(timerEl, TIMERS.map((n) => [n, n ? fill(T.seconds, { n }) : T.timerOff]), (n) => {
+  settings.timer = n;
+  settingsChanged();
+});
 
 async function settingsChanged() {
   persist();
@@ -718,23 +789,11 @@ wordLangEl.addEventListener('change', () => {
   ui.play('toggleOn');
   settingsChanged();
 });
-linkEl.addEventListener('change', () => {
-  settings.link = linkEl.value;
-  linksChosen[settings.wordLang] = settings.link;
-  ui.play('toggleOn');
-  settingsChanged();
-});
-timerEl.addEventListener('change', () => {
-  settings.timer = Number(timerEl.value);
-  ui.play('toggleOn');
-  settingsChanged();
-});
 for (const b of document.querySelectorAll('[data-mode]')) {
   b.addEventListener('click', async () => {
     const mode = b.dataset.mode;
     if (mode === settings.mode) return;
     ui.play('toggleOn');
-    if (settings.mode === 'room') leaveRoom();
     settings.mode = mode;
     persist();
     await newMatch();
@@ -753,8 +812,10 @@ for (const b of document.querySelectorAll('[data-level]')) {
 }
 newGameEl.addEventListener('click', async () => {
   ui.play('tap');
+  closeBoards();
   if (settings.mode === 'room') {
     if (net?.hosting) {
+      if (state.game.chain.length) nextStop();
       await begin(state.game.chain.length || state.game.over ? rematch(match) : match);
       net.publish();
       afterChange();
@@ -763,12 +824,14 @@ newGameEl.addEventListener('click', async () => {
     }
     return;
   }
+  if (state?.game.chain.length) nextStop();
   await newMatch();
   afterChange();
 });
 giveUpEl.addEventListener('click', () => {
   if (!canType()) return;
   ui.play('toggleOff');
+  closeBoards();
   if (settings.mode === 'room' && !net?.hosting) { net?.propose({ kind: 'resign' }); return; }
   commit('!resign');
 });
@@ -853,6 +916,7 @@ function startNet() {
       afterChange();
     },
     onArrival: (who) => {
+      toTheGame(); 
       const seats = seatsWith(match.seats, who, match.log.length > 0);
       if (seats !== match.seats) {
         match = { ...match, seats };
@@ -872,7 +936,12 @@ function startNet() {
     onStatus: (kind) => {
       if (kind === 'open') flash(T.waiting);
       else if (kind === 'joined' && !room.watching) flash(T.joined);
-      else if (kind === 'failed') flash(T.badCode, 4000);
+      else if (kind === 'failed') {
+        
+        leaveRoom();
+        newMatch().then(() => { openBoard('room', { under: 'title' }); afterChange(); flash(T.badCode, 4000); });
+        return;
+      }
       else if (kind === 'away') flash(awayWords(lang), 6000);
       
       else if (kind === 'host' && net?.hosting && echo && state) {
@@ -891,6 +960,7 @@ function startNet() {
 async function openRoom() {
   if (!canPlayTogether()) { flash(T.noRooms, 4000); return; }
   room.active = true;
+  intoRoomMode();
   await begin(createMatch({ seats: [HOST, GUEST], lang: settings.wordLang, link: settings.link, timer: settings.timer }));
   startNet().host();
   afterChange();
@@ -902,8 +972,10 @@ async function joinRoom(code, { watch = false } = {}) {
   if (out?.error) { net = null; flash(T.badCode, 4000); return false; }
   room.active = true;
   room.watching = watch;
+  intoRoomMode();
   room.code = codeOf(code);
   await begin(createMatch({ seats: [GUEST, GUEST], lang: settings.wordLang, link: settings.link, timer: settings.timer }));
+  toTheGame();
   afterChange();
   return true;
 }
@@ -913,7 +985,7 @@ async function resumeRoom(rec) {
   if (!canPlayTogether() || !rec.state?.match) return false;
   const saved = sanitiseMatch(rec.state.match);
   if (saved.seats.length !== 2) return false;
-  settings.mode = 'room';
+  intoRoomMode();
   room.active = true;
   room.me = rec.id;
   room.watching = rec.watch === true;
@@ -935,6 +1007,7 @@ function leaveRoom() {
   try { net?.leave(); } catch {  }
   net = null;
   Object.assign(room, { active: false, me: null, peers: [], code: null, watching: false });
+  if (settings.mode === 'room') settings.mode = ownMode;
 }
 
 $('create-room').addEventListener('click', () => { ui.play('tap'); openRoom(); });
@@ -947,17 +1020,18 @@ $('leave-room').addEventListener('click', async () => {
   ui.play('toggleOff');
   leaveRoom();
   await newMatch();
+  openBoard('room', { under: 'title' });
   afterChange();
 });
 
 
-newCodeButton($('copy-link'), {
+newCodeButton($('watch-link'), {
   lang,
   onReset: () => { forgetRoomCode(); leaveRoom(); openRoom(); },
 });
 $('copy-link').addEventListener('click', () => {
   if (!net?.id) return;
-  const base = `${location.origin}${location.pathname}`;
+  const base = shareBase(location.href, lang);
   const link = shareLinkFor(base, net.hosting ? net.id : `fwc-${room.code}`, {});
   
   shareLink({ link, gameName: GAME_NAME, code: room.code })
@@ -970,7 +1044,7 @@ $('copy-link').addEventListener('click', () => {
 
 $('watch-link').addEventListener('click', () => {
   if (!net?.id) return;
-  const base = `${location.origin}${location.pathname}`;
+  const base = shareBase(location.href, lang);
   const link = watchLinkFor(base, net.hosting ? net.id : `fwc-${room.code}`);
   shareLink({ link, gameName: GAME_NAME, code: room.code, text: fill(T.watchInvite, { game: GAME_NAME }) })
     .then((res) => {
@@ -982,123 +1056,158 @@ $('watch-link').addEventListener('click', () => {
 
 
 
-
-
 const titleEl = $('title');
-const menuEl = $('menu');
-const mainEl = document.querySelector('main.wc');
-const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
 const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
-let usedKeys = false;
-let setupFold = null;          
-let menuReturn = null;         
-const atTitle = () => !titleEl.hidden;
-const menuOpen = () => !menuEl.hidden;
+let usedKeys = false;          
+let titleOn = false;
+let daily = null;
+let boards = [];               
+const atTitle = () => titleOn;
 const focusEl = (node) => node?.focus({ preventScroll: true });
 
-
 const focusPlay = () => { if (!inputEl.disabled) focusEl(inputEl); };
+function screen() { return screenOf({ daily: daily?.isOpen(), boards, title: titleOn }); }
 
 
-function drawTitleRelay() {
-  const words = String(EXAMPLES[settings.wordLang] || EXAMPLES.en).split('·')[0].split('→').map((w) => w.trim()).filter(Boolean).slice(0, 3);
-  const ol = $('title-relay');
-  ol.lang = settings.wordLang;
-  ol.replaceChildren(...words.map((w) => Object.assign(document.createElement('li'), { textContent: w })));
+function show() {
+  const at = screen();
+  for (const id of ['title', 'daily', 'game', 'settings', 'pause', 'room', 'prizes']) $(id).hidden = id !== at;
+  document.body.dataset.screen = at;
+  $('bar-back').hidden = at === 'title';
+  $('menu-btn').hidden = at !== 'game';
+  if (at === 'pause' || at === 'prizes') for (const ol of document.querySelectorAll('[data-copy] .is-running')) ol.replaceChildren(...[...copySource().children].map((li) => li.cloneNode(true)));
+  $('settings-go').textContent = boards.length > 1 ? T.resumeMenu : T.start;
+  drawBar();
+  fit?.refit({ grow: true });
+  stage.lay();
+}
+
+const copySource = () => (state?.game.chain.length ? chainEl : $('title-train'));
+
+
+function drawTitleTrain() {
+  const wl = settings.wordLang;
+  const words = TITLE_TRAIN[wl] ?? TITLE_TRAIN.en;
+  const cars = trainCars({ words: [fill(D.number, { n: dayNumber(new Date()) }), ...words], lang: wl, link: defaultLink(wl), look: (k) => (k === words.length ? 'car_new' : 'car') });
+  cars[0].lang = lang;
+  cars[1].querySelector('i')?.replaceWith(cars[1].querySelector('i').textContent); 
+  $('title-train').replaceChildren(...cars);
+  for (const ol of document.querySelectorAll('#room [data-copy] ol')) ol.replaceChildren(...trainCars({ words: [T.you], lang, link: 'letter' }));
 }
 
 function showTitle() {
-  closeMenu(false, false);
   holdClock();
-  drawTitleRelay();
+  boards = [];
+  titleOn = true;
+  drawTitleTrain();
   daily.refresh();
-  document.body.classList.remove('title-leaving');
-  document.body.classList.add('at-title');
-  titleEl.hidden = false;
-  mainEl.inert = true;
+  show();
   if (usedKeys || !coarse()) focusEl($(TITLE_BUTTONS[0]));
 }
-function leaveTitle(then) {
-  if (!atTitle()) { then?.(); return; }
-  mainEl.inert = false;
-  const done = () => {
-    document.body.classList.remove('at-title', 'title-leaving');
-    titleEl.hidden = true;
-    fit?.refit({ grow: true });
-    then?.();
-  };
-  if (reduced()) { done(); return; }
-  document.body.classList.add('title-leaving');
-  setTimeout(done, TITLE_OUT_MS);
+
+function toTheGame() {
+  boards = [];
+  titleOn = false;
+  show();
 }
-function openOptions() {
-  if (setupFold) setupFold.open = true;
-  ui.play(menuCue('menu-options'));
-  const first = document.querySelector('[data-mode][aria-pressed="true"]') || document.querySelector('[data-mode]');
-  focusEl(first);
-  first?.scrollIntoView?.({ block: 'nearest' });
+function openBoard(name, { under = null } = {}) {
+  if (under === 'title') { boards = []; titleOn = true; }
+  if (boards.includes(name)) return;
+  holdClock();
+  boards = [...boards, name];
+  if (name === 'settings') collectExtras();
+  drawControls();
+  show();
+  if (usedKeys || !coarse()) focusEl($(name).querySelector('button:not([disabled])'));
+}
+
+function closeBoard() {
+  boards = boards.slice(0, -1);
+  if (!boards.length && !titleOn) releaseClock();
+  show();
+  if (screen() === 'game') focusPlay();
+}
+function closeBoards() {
+  if (!boards.length) return;
+  boards = [];
+  show();
+  if (!titleOn) releaseClock();
 }
 function openMenu() {
-  if (menuOpen() || atTitle()) return;
-  menuReturn = document.activeElement;
+  if (screen() !== 'game') return;
   holdClock();
-  menuEl.hidden = false;
-  mainEl.inert = true;
   ui.play('open');
-  focusEl($('menu-resume'));
+  openBoard('pause');
 }
 
-function closeMenu(restore = true, release = true) {
-  if (!menuOpen()) return;
-  menuEl.hidden = true;
-  mainEl.inert = false;
-  if (release) releaseClock();
-  if (!restore) return;
-  if (menuReturn && menuReturn !== document.body && document.contains(menuReturn) && !menuReturn.disabled) focusEl(menuReturn);
-  else focusPlay();
+function stepBack() {
+  const to = oneBack(screen());
+  if (to === 'daily') { daily.back(); return; }
+  if (to === 'none') return;
+  ui.play('back');
+  if (to === 'board') closeBoard(); else showTitle();
+}
+
+function collectExtras() {
+  for (const el of document.querySelectorAll('.studio-bar > .studio-track, .studio-bar > .mg-share-game, .studio-bar > .mg-level-chip')) $('extras').append(el);
+}
+
+async function playMode(mode) {
+  const other = settings.mode !== mode;
+  if (other && settings.mode === 'room') leaveRoom();
+  if (other || state?.game.over) {
+    settings.mode = mode;
+    persist();
+    await newMatch();
+    afterChange();
+  }
+  toTheGame();
+  releaseClock({ fresh: true });
+  focusPlay();
 }
 
 
-const daily = createDaily({
+daily = createDaily({
   lang, words: T, gameName: GAME_NAME, params, getDict, sfx, ui,
   wordLang: () => settings.wordLang,
   onNormal: () => $('start').click(),
-  onClose: () => { if (usedKeys || !coarse()) focusEl($(TITLE_BUTTONS[0])); },
+  onOpen: show,
+  onDraw: drawBar,
+  onCouple: stage.jolt,
+  onClose: () => { show(); if (usedKeys || !coarse()) focusEl($(TITLE_BUTTONS[0])); },
 });
 
-$('start').addEventListener('click', () => {
-  ui.play(menuCue('start'));
-  
-  leaveTitle(() => { releaseClock({ fresh: true }); focusPlay(); });
+$('start').addEventListener('click', () => { ui.play(menuCue('start')); playMode('bot'); });
+$('friend-open').addEventListener('click', () => {
+  ui.play(menuCue('friend-open'));
+  if (settings.mode === 'room' && room.active && !state?.seats.includes(GUEST)) toTheGame(); else openBoard('room');
 });
-$('see-options').addEventListener('click', () => leaveTitle(() => { releaseClock({ fresh: true }); openOptions(); }));
+$('prizes-open').addEventListener('click', () => { ui.play(menuCue('prizes-open')); openBoard('prizes'); });
+$('settings-open').addEventListener('click', () => { ui.play(menuCue('settings-open')); openBoard('settings'); });
+$('settings-go').addEventListener('click', () => {
+  ui.play(menuCue('settings-go'));
+  if (titleOn) playMode(settings.mode); else { closeBoards(); focusPlay(); }
+});
+$('bar-back').addEventListener('click', stepBack);
 $('menu-btn').addEventListener('click', openMenu);
-$('menu-resume').addEventListener('click', () => { ui.play(menuCue('menu-resume')); closeMenu(); });
-$('menu-new').addEventListener('click', () => { closeMenu(false); newGameEl.click(); focusPlay(); });
-$('menu-options').addEventListener('click', () => { closeMenu(false); openOptions(); });
-$('menu-title').addEventListener('click', () => { ui.play(menuCue('menu-title')); showTitle(); });
-
-menuEl.addEventListener('click', (ev) => { if (ev.target === menuEl) { ui.play('back'); closeMenu(); } });
+$('menu-resume').addEventListener('click', () => { ui.play(menuCue('menu-resume')); closeBoard(); });
+$('menu-room').addEventListener('click', () => { ui.play('open'); openBoard('room'); });
+$('menu-options').addEventListener('click', () => { ui.play(menuCue('menu-options')); openBoard('settings'); });
+for (const id of ['menu-title', 'result-title']) $(id).addEventListener('click', () => { ui.play(menuCue('menu-title')); showTitle(); });
 
 
 function navList() {
   if (daily.isOpen()) return daily.controls();
-  if (atTitle()) return TITLE_BUTTONS.map($);
-  if (menuOpen()) return MENU_BUTTONS.map($);
-  return [...mainEl.querySelectorAll('button, select, input, summary')]
-    .filter((b) => !b.disabled && b.getClientRects().length);
+  return [...$(screen()).querySelectorAll('button, select, input, a')].filter((b) => !b.disabled && b.getClientRects().length);
 }
 
 document.addEventListener('keydown', (ev) => {
   if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
   if (/^(Arrow|Tab$|Enter$|Escape$| $)/.test(ev.key)) usedKeys = true;
   if (ev.defaultPrevented || ev.isComposing) return;
-  if (ev.key === 'Escape' && daily.isOpen()) { ev.preventDefault(); daily.back(); return; }
   if (ev.key === 'Escape') {
-    if (atTitle()) return;
     ev.preventDefault();
-    if (menuOpen()) { ui.play('back'); closeMenu(); } else openMenu();
+    if (screen() === 'game') openMenu(); else stepBack();
     return;
   }
   const word = navKey(ev.key);
@@ -1120,7 +1229,7 @@ function pressKey(key) {
   if (!t || t === document.body) {
     if (daily.isOpen()) focusEl(daily.controls()[0]);
     else if (atTitle()) focusEl($(TITLE_BUTTONS[0]));
-    else if (menuOpen()) focusEl($('menu-resume'));
+    else if (boards.length) focusEl(navList()[0]);
     else focusPlay();
     t = document.activeElement;
     if (key !== 'Escape') return; 
@@ -1148,10 +1257,9 @@ globalThis.addEventListener('gamepadconnected', () => { if (!padLoop) padLoop = 
 
 
 wireMusicButton({ music, sound: () => ui.play(music.isOn() ? 'toggleOn' : 'toggleOff') });
-wireTrackButton({ music, names: MUSIC_NAMES, lang });
-
-setupFold = foldSetup();
-mountLevelChip(document.querySelector('.studio-bar'), { share: 'Relaywise' });
+trackBtn = wireTrackButton({ music, names: ownMusic.names, lang });
+musicOfPlace();
+mountLevelChip(document.querySelector('.studio-bar'), { share: GAME_NAME, shareLink: shareBase(location.href, lang) });
 
 
 
@@ -1163,21 +1271,20 @@ afterBoot(() => countPlay('word-chain', { isHost: !roomFromHref(location.href) &
 
 
 
-
-
-const chainBox = document.getElementById('chain');
 fit = fitScreen({
-  last: () => [document.querySelector('.wc-play'), document.querySelector('.wc-foot')],
-  apply: (k) => { chainBox.style.maxHeight = `${Math.round(Math.max(96, (innerHeight || 600) * 0.46 * k))}px`; },
-  min: 0.1,
+  
+  last: () => [...document.querySelectorAll('.rw-screen:not([hidden]) :is(.rw-hung, .rw-panel, .rw-choices)')].filter((el) => el.offsetParent).map((el) => ({
+    getClientRects: () => [1],
+    getBoundingClientRect: () => ({ height: el.offsetHeight, bottom: el.offsetParent.getBoundingClientRect().top + el.offsetTop + el.offsetHeight }),
+  })),
+  apply: (k) => { document.documentElement.style.setProperty('--k', String(k)); },
+  min: 0.74,
 });
-keepInputInView();
 
 async function boot() {
   if (seatBefore && await resumeRoom(seatBefore)) return;
   const linkRoom = roomFromHref(location.href);
   if (linkRoom) {
-    settings.mode = 'room';
     await newMatch();
     if (!(await joinRoom(linkRoom.code, { watch: linkRoom.role === ROLE.WATCH }))) draw();
     return;
@@ -1201,12 +1308,13 @@ if (showsTitle(params, { linkRoom: !!roomFromHref(location.href) || !!seatBefore
   showTitle();
   daily.resume(); 
 }
+else show();
 
 
 afterBoot(() => {
   if (atTitle() && !daily.isOpen() && (usedKeys || !coarse()) && document.activeElement === document.body) focusEl($(TITLE_BUTTONS[0]));
 });
-boot().catch(() => { statusEl.textContent = T.loading; })
+boot().catch(() => { statusEl.textContent = T.loading; drawBar(); })
   
   .finally(() => { fit.refit({ grow: true }); bootDone(); });
 

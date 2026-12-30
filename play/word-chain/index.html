@@ -33,7 +33,7 @@
   <title>Play Relaywise - free word chain online</title>
   <meta name="description" content="Relaywise is a free word chain game in your browser: start your word where the last one ended. Eight languages, three computer levels, a friend room and a turn timer.">
   <meta name="keywords" content="relaywise, word chain, word chain game online, nối từ, しりとり, 끝말잇기, sambung kata, palabras encadenadas, palavras encadeadas">
-  <meta name="build" content="561646f2-20261230T222056Z">
+  <meta name="build" content="d6df5993-20261230T224134Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/word-chain/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Relaywise - free word chain online">
@@ -51,8 +51,35 @@
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
   
 
-  <script src="../shared/ui/boot.js?v=561646f2-20261230T222056Z" data-game="word-chain" data-levels="easy,medium,hard" data-level-key="relaywise-settings-v1" data-level-default="medium"></script>
-  <link rel="stylesheet" href="./src/style.css?v=561646f2-20261230T222056Z">
+  <script src="../shared/ui/boot.js?v=d6df5993-20261230T224134Z" data-game="word-chain" data-kit="rail"></script>
+  
+
+  <script>
+    (function (d, w) {
+      var lang = 'en', asked = [], at = 'jeongdongjin', now = new Date(), i, c;
+      try { asked.push(new URLSearchParams(w.location.search).get('lang')); } catch (e) {  }
+      try { asked.push(w.localStorage.getItem('ms-lang')); } catch (e) {  }
+      asked = asked.concat(w.navigator.languages || [w.navigator.language]);
+      for (i = 0; i < asked.length; i++) {
+        c = String(asked[i] || '').toLowerCase().split('-')[0];
+        if (/^(en|es|pt|tl|fil|ja|ko|id|in|vi)$/.test(c)) { lang = c; break; }
+      }
+      if (lang === 'ko') {
+        i = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 11, 31)) / 86400000);
+        at = ['seungbu', 'jeongdongjin', 'bukcheon'][Math.max(0, i) % 3];
+      }
+      d.documentElement.dataset.place = at;
+      w.rwPlace = ['./assets/places/' + at + '.webp', './assets/places/' + at + '-wide.webp'];
+      [['(max-width: 899.9px)', 0], ['(min-width: 900px)', 1]].forEach(function (m) {
+        var l = d.createElement('link');
+        l.rel = 'preload'; l.as = 'image'; l.media = m[0]; l.setAttribute('fetchpriority', 'high'); l.href = w.rwPlace[m[1]];
+        d.head.appendChild(l);
+      });
+    })(document, window);
+  </script>
+  <link rel="stylesheet" href="./src/fonts.css?v=d6df5993-20261230T224134Z">
+  <link rel="stylesheet" href="./src/kit.css?v=d6df5993-20261230T224134Z">
+  <link rel="stylesheet" href="./src/style.css?v=d6df5993-20261230T224134Z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -83,193 +110,227 @@
 <body>
   
 
-  <div class="studio-bar">
+  <div class="rw-place" id="place" aria-hidden="true">
+    <picture>
+      <source media="(min-width: 900px)" width="1344" height="768">
+      <img width="832" height="1216" alt="" fetchpriority="high">
+    </picture>
+    <script>(function (p) { p.querySelector('source').srcset = rwPlace[1]; p.querySelector('img').src = rwPlace[0]; })(document.getElementById('place'));</script>
+    
+    <div class="rw-live" data-at="jeongdongjin">
+      <i class="rw-haze"></i>
+      <i class="rw-pine"></i>
+      <i class="rw-glint"><b></b><b></b><b></b><b></b><b></b></i>
+    </div>
+    <div class="rw-live" data-at="bukcheon">
+      <i class="rw-shade"><b></b><b></b></i>
+      <i class="rw-crown"></i>
+      <i class="rw-bow"></i>
+      <i class="rw-petals"><b style="--y:7.4;--s:6.5;--d:19s;--o:-3.1s"></b><b style="--y:33.3;--s:6.1;--d:16.7s;--o:-7.1s"></b><b style="--y:66.3;--s:6.8;--d:16s;--o:-3.7s"></b><b style="--y:96.7;--s:7.6;--d:21.2s;--o:-13.4s"></b><b style="--y:28.1;--s:6.5;--d:18.7s;--o:-12.9s"></b><b style="--y:58.2;--s:7.1;--d:21.5s;--o:-5.4s"></b><b style="--y:88.8;--s:6;--d:18.3s;--o:-7.2s"></b><b style="--y:24;--s:5.3;--d:20.2s;--o:-16.5s"></b></i>
+      <i class="rw-gust"><b style="--x:8.6;--s:6.2;--o:0.1s"></b><b style="--x:21.6;--s:8;--o:0.1s"></b><b style="--x:39.1;--s:5.4;--o:0.2s"></b><b style="--x:51.7;--s:5.4;--o:0.5s"></b><b style="--x:67.1;--s:7.7;--o:0.4s"></b><b style="--x:80.3;--s:7.3;--o:0.1s"></b><b style="--x:86.1;--s:5.7;--o:0s"></b></i>
+      <i class="rw-fly"><b><svg viewBox="0 0 58 40" aria-hidden="true"><g class="w"><ellipse cx="17" cy="28" rx="3" ry="9" transform="rotate(16 17 20)"/><ellipse cx="23" cy="28" rx="3.4" ry="9" transform="rotate(-10 23 20)"/></g><path class="t" d="M22 17.6 55 22.5 55 25 22 23Z"/><ellipse class="t" cx="19" cy="20" rx="7" ry="4"/><circle class="h" cx="10" cy="19.5" r="3.8"/><g class="w"><ellipse cx="17" cy="8" rx="3.2" ry="12" transform="rotate(-20 17 19)"/><ellipse cx="23" cy="8" rx="3.8" ry="12" transform="rotate(14 23 19)"/></g></svg></b><b><svg viewBox="0 0 58 40" aria-hidden="true"><g class="w"><ellipse cx="17" cy="28" rx="3" ry="9" transform="rotate(16 17 20)"/><ellipse cx="23" cy="28" rx="3.4" ry="9" transform="rotate(-10 23 20)"/></g><path class="t" d="M22 17.6 55 22.5 55 25 22 23Z"/><ellipse class="t" cx="19" cy="20" rx="7" ry="4"/><circle class="h" cx="10" cy="19.5" r="3.8"/><g class="w"><ellipse cx="17" cy="8" rx="3.2" ry="12" transform="rotate(-20 17 19)"/><ellipse cx="23" cy="8" rx="3.8" ry="12" transform="rotate(14 23 19)"/></g></svg></b><b><svg viewBox="0 0 58 40" aria-hidden="true"><g class="w"><ellipse cx="17" cy="28" rx="3" ry="9" transform="rotate(16 17 20)"/><ellipse cx="23" cy="28" rx="3.4" ry="9" transform="rotate(-10 23 20)"/></g><path class="t" d="M22 17.6 55 22.5 55 25 22 23Z"/><ellipse class="t" cx="19" cy="20" rx="7" ry="4"/><circle class="h" cx="10" cy="19.5" r="3.8"/><g class="w"><ellipse cx="17" cy="8" rx="3.2" ry="12" transform="rotate(-20 17 19)"/><ellipse cx="23" cy="8" rx="3.8" ry="12" transform="rotate(14 23 19)"/></g></svg></b></i>
+    </div>
+    <div class="rw-live" data-at="seungbu">
+      <i class="rw-river"><b></b><b></b><b></b><b></b></i>
+      <i class="rw-lamp"></i>
+      <i class="rw-smoke"><b></b><b></b><b></b></i>
+      <i class="rw-snow"><b style="--x:5.5;--s:4.3;--d:11s;--o:-2.3s"></b><b style="--x:40.2;--s:4.3;--d:13.9s;--o:-10.5s"></b><b style="--x:77.3;--s:4.7;--d:14s;--o:-8.9s"></b><b style="--x:12.5;--s:4.4;--d:14.3s;--o:-10.1s"></b><b style="--x:48.3;--s:2.7;--d:23.3s;--o:-10.9s"></b><b style="--x:89.8;--s:2.1;--d:25.3s;--o:-13s"></b><b style="--x:26.1;--s:2.6;--d:25.3s;--o:-14.6s"></b><b style="--x:64.5;--s:2.4;--d:25.2s;--o:-8.5s"></b><b style="--x:98;--s:2.2;--d:24.5s;--o:-7.3s"></b><b style="--x:34.8;--s:2.9;--d:20.9s;--o:-11.6s"></b><b style="--x:75.3;--s:2.1;--d:23.6s;--o:-6.4s"></b><b style="--x:10.1;--s:2.4;--d:22s;--o:-4.3s"></b><b style="--x:44.3;--s:2.4;--d:25.2s;--o:-8.7s"></b></i>
+      <i class="rw-slip"><b></b><b></b><b></b></i>
+    </div>
+  </div>
+
+  
+  <div class="studio-bar rk-bar">
     <a class="studio-home" href="/" aria-label="Magestican Studios home">
       <img src="/assets/logo.svg" width="36" height="36" alt="">
       <span>Magestican Studios</span>
     </a>
-    <a class="studio-back" id="rules-link" href="/word-chain.html" data-t="back">How to play</a>
-    <button id="music-btn" class="studio-music" type="button"
+    <button class="rw-key rk-key" id="bar-back" type="button" aria-label="Back" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>
+    </button>
+    <p class="rw-bar-title" id="bar-title" aria-hidden="true"></p>
+    <a class="studio-back rw-key rk-key" id="rules-link" href="/word-chain.html" data-t-aria="back" aria-label="How to play">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.600 3.600 0 1 1 5.400 3.100c-1.300.8-1.900 1.500-1.900 2.900M12 19.500v.1"/></svg>
+    </a>
+    <button id="music-btn" class="studio-music rw-key rk-key" type="button"
             aria-pressed="false" aria-label="Play music" title="Play music">
-      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">
-        <path class="mg-note" d="M18 6.5 L27 4.5 V17.2" fill="none" stroke="currentColor"
-              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle class="mg-note" cx="15.4" cy="18.6" r="3.4" fill="currentColor"/>
-        <circle class="mg-note" cx="24.4" cy="16.6" r="3.4" fill="currentColor"/>
-        <path d="M3 12.5 H6.5 L11 8.5 V23.5 L6.5 19.5 H3 Z" fill="currentColor"/>
-        <path class="mg-slash" d="M4 27 L28 5" fill="none" stroke="currentColor"
-              stroke-width="2.8" stroke-linecap="round"/>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M9 18V6l10-2v12M9 18a2.600 2.600 0 1 1-5 0 2.600 2.600 0 0 1 5 0ZM19 16a2.600 2.600 0 1 1-5 0 2.600 2.600 0 0 1 5 0Z"/>
+        <path class="mg-slash" d="M3 21 21 3"/>
       </svg>
+    </button>
+    <button class="rw-key rk-key" id="menu-btn" type="button" data-t-aria="menu" aria-label="Menu" aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
   </div>
 
   
 
-
-
-
-  <section class="wc-title" id="title" aria-labelledby="title-name" hidden>
-    <div class="wc-title-card">
-      <p class="wc-title-name" id="title-name" data-game-name>Relaywise</p>
-      <p class="wc-title-tag" data-t="tagline">Pass the last letter on</p>
-      <ol class="wc-title-relay" id="title-relay" aria-hidden="true">
-        <li>apple</li><li>egg</li><li>giraffe</li>
-      </ol>
-      
-      <button class="wc-btn wc-today skin-parchment-button_primary" id="daily-open" type="button"><span id="daily-open-name">Today's train</span> <small id="daily-open-sub"></small></button>
-      <button class="wc-btn wc-start skin-parchment-button_secondary" id="start" type="button" data-t="start">START</button>
-      <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-settings" id="see-options" type="button" data-t="seeOptions">See options</button>
+  <section class="rw-screen rw-title" id="title" aria-labelledby="title-name" hidden>
+    <p class="visually-hidden" id="title-name" data-game-name>Relaywise</p>
+    <div class="rw-logo" id="title-logo" aria-hidden="true"></div>
+    <div class="rw-line" data-rail aria-hidden="true"><ol class="rw-train" id="title-train"></ol></div>
+    <div class="rw-choices">
+      <button class="rw-main rk-primary" id="daily-open" type="button"><span id="daily-open-name">Today's train</span> <small id="daily-open-sub"></small></button>
+      <div class="rw-tickets">
+        <button class="rw-ticket rk-ticket_small" id="start" type="button" data-t="vsBot">Vs computer</button>
+        <button class="rw-ticket rk-ticket_small" id="friend-open" type="button" data-t="friend">Friend online</button>
+        <button class="rw-ticket rk-ticket_small" id="prizes-open" type="button">See prizes</button>
+        <button class="rw-ticket rk-ticket_small" id="settings-open" type="button" data-t="options">Options</button>
+      </div>
     </div>
   </section>
 
   
 
-  <section class="wc-daily" id="daily" role="dialog" aria-modal="true" aria-labelledby="daily-head" hidden>
-    <header class="wcd-bar">
-      <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-leave" id="daily-back" type="button"></button>
-      <h2 class="wcd-head" id="daily-head"><span data-d="today">Today's train</span> <small id="daily-number"></small></h2>
-      <output class="wcd-clock skin-parchment-chip" id="daily-clock">60</output>
-    </header>
-    <div class="wc-clock wcd-clockline skin-parchment-progress_track" aria-hidden="true"><div class="wc-clock-bar skin-parchment-progress_fill" id="daily-clock-bar"></div></div>
+  <section class="rw-screen rw-daily" id="daily" aria-label="Today's train" hidden>
+    <div class="rw-clock rk-clock" id="daily-clock" role="timer" data-step-of="platform running">
+      <svg viewBox="0 0 92 92" aria-hidden="true"><path class="rw-hand" d="M46 46V13"/></svg><b>60</b>
+    </div>
+    <div class="rw-sign rk-sign is-total" data-step-of="arrived" hidden>
+      <b class="rw-sign-big" id="daily-total"></b><span class="rw-sign-strip" data-d="arrived"></span>
+    </div>
+    <div class="rw-line is-friend" id="daily-friend" hidden>
+      <span class="visually-hidden"><span data-d="friendTrain"></span> <b id="daily-friend-count"></b></span>
+      <ol class="rw-train" id="daily-friend-train" aria-hidden="true"></ol>
+    </div>
+    <div class="rw-line" data-rail><ol class="rw-train is-running" id="daily-train" tabindex="-1"></ol></div>
 
-    <div class="wcd-place">
-      <div class="wcd-line is-friend" id="daily-friend" hidden>
-        <p class="wcd-label skin-parchment-chip"><span data-d="friendTrain"></span> <b id="daily-friend-count"></b></p>
-        <ol class="wcd-train is-small" id="daily-friend-train" aria-hidden="true"></ol>
-      </div>
-      <div class="wcd-line is-mine">
-        <p class="wcd-label skin-parchment-chip" data-step-of="running"><span data-d="yourTrain"></span> <b id="daily-count"></b></p>
-        <ol class="wcd-train" id="daily-train" tabindex="-1"></ol>
-      </div>
+    <div class="rw-panel rk-panel" data-step-of="platform">
+      <p class="rw-say" id="daily-left" data-d="left" hidden></p>
+      <p class="rw-say" data-d="how"></p>
+      <p class="rw-more" data-d="about"></p>
+      <button class="rw-main rk-primary" id="daily-depart" type="button" data-d="depart">Depart</button>
     </div>
 
-    <div class="wcd-desk wc-play mg-own skin-parchment-plaque" data-step-of="platform">
-      <p class="wcd-about" id="daily-left" data-d="left" hidden></p>
-      <p class="wcd-about is-rule" data-d="how"></p>
-      <p class="wcd-about" data-d="about"></p>
-      <button class="wc-btn wcd-big skin-parchment-button_primary" id="daily-depart" type="button" data-d="depart">Depart</button>
-    </div>
-
-    <div class="wcd-desk wc-play mg-own skin-parchment-plaque" data-step-of="running" hidden>
-      <div class="wcd-signrow">
-        <p class="wcd-sign" aria-live="polite"><span data-d="nextStop"></span> <b class="wc-link" id="daily-next"></b></p>
-        <button class="wc-btn skin-parchment-button_secondary" id="daily-uncouple" type="button" data-d="uncouple">Unhook last</button>
+    <div class="rw-desk" data-step-of="running" hidden>
+      <div class="rw-signrow">
+        <p class="rw-sign rk-sign" id="daily-sign" aria-live="polite"><b class="rw-sign-big wc-link" id="daily-next"></b><span class="rw-sign-strip" data-d="nextStop"></span></p>
+        <button class="rw-ticket rk-ticket_small" id="daily-uncouple" type="button" data-d="uncouple">Unhook last</button>
       </div>
+      <p class="rw-flash" id="daily-flash" aria-live="assertive"></p>
       <form class="wc-form" id="daily-form" autocomplete="off">
-        <input class="wc-input skin-parchment-text_input" id="daily-word" name="daily-word" autocomplete="off" autocapitalize="off"
+        <input class="wc-input rk-slot" id="daily-word" name="daily-word" autocomplete="off" autocapitalize="off"
                autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="40">
-        <button class="wc-btn wc-go skin-parchment-button_primary" type="submit" id="daily-send" data-d="couple">Hook on</button>
+        <button class="wc-go rk-primary_small" type="submit" id="daily-send" data-d="couple">Hook on</button>
       </form>
-      <p class="wc-flash" id="daily-flash" aria-live="assertive"></p>
     </div>
 
-    <div class="wcd-desk wc-play mg-own skin-parchment-plaque" data-step-of="arrived" hidden>
-      <p class="wcd-total"><small data-d="arrived"></small> <b id="daily-total"></b></p>
-      <p class="wcd-about" id="daily-versus" hidden></p>
-      <button class="wc-btn wcd-big skin-parchment-button_primary mg-i mg-i-share" id="daily-share" type="button" data-d="share">Share my train</button>
-      <p class="wcd-about"><span id="daily-streak" hidden></span> <span id="daily-wait"></span></p>
-      <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-computer" id="daily-normal" type="button" data-d="normal">Play the computer</button>
+    <div class="rw-panel rk-panel" data-step-of="arrived" hidden>
+      <p class="rw-say" id="daily-versus" hidden></p>
+      <p class="rw-more"><span id="daily-streak" hidden></span> <span id="daily-wait"></span></p>
+      <button class="rw-main rk-primary" id="daily-share" type="button" data-d="share">Share my train</button>
+      <button class="rw-ticket rk-ticket" id="daily-normal" type="button" data-d="normal">Play the computer</button>
     </div>
   </section>
 
-  <main class="wc">
-    <h1 data-game-name>Relaywise</h1>
-
-    <div class="wc-row" role="group" aria-label="Mode" data-t-aria="mode">
-      <button class="wc-btn skin-parchment-toggle mg-i mg-i-computer" type="button" data-mode="bot" data-t="vsBot" aria-pressed="true">Vs computer</button>
-      <button class="wc-btn skin-parchment-toggle mg-i mg-i-two_players" type="button" data-mode="local" data-t="local" aria-pressed="false">Two players</button>
-      <button class="wc-btn skin-parchment-toggle mg-i mg-i-globe" type="button" data-mode="room" data-t="friend" aria-pressed="false">Friend online</button>
+  
+  <main class="rw-screen wc" id="game" hidden>
+    <h1 class="visually-hidden" data-game-name>Relaywise</h1>
+    <div class="rw-clock wc-clock rk-clock" id="clock" aria-hidden="true">
+      <svg viewBox="0 0 92 92"><path class="rw-hand" d="M46 46V13"/></svg><b id="clock-num"></b>
     </div>
-
-    <div class="wc-row" id="bot-row" role="group" aria-label="Level" data-t-aria="level">
-      <span class="wc-label" data-t="level">Level</span>
-      <button class="wc-btn skin-parchment-toggle" type="button" data-level="easy" data-t="easy" aria-pressed="false">Easy</button>
-      <button class="wc-btn skin-parchment-toggle" type="button" data-level="medium" data-t="medium" aria-pressed="true">Medium</button>
-      <button class="wc-btn skin-parchment-toggle" type="button" data-level="hard" data-t="hard" aria-pressed="false">Hard</button>
+    <span class="wc-watchers rk-ticket_small" id="watchers" role="status" hidden></span>
+    
+    <div class="rw-hung rw-help" id="help" hidden>
+      <div class="rk-panel wc-help"><span data-t="help">Each word must start where the last one ended. No repeats - and if your time runs out, you lose.</span>
+        <span id="n-loses" hidden data-t="nLoses">A word ending in ん loses.</span></div>
     </div>
-
-    <div class="wc-row">
-      <label class="wc-row"><span class="wc-label" data-t="wordsIn">Words</span>
-        <select class="wc-select skin-parchment-select" id="word-lang"></select>
-      </label>
-      <label class="wc-row" id="link-wrap"><span class="wc-label" data-t="linkLabel">Link</span>
-        <select class="wc-select skin-parchment-select" id="link"></select>
-      </label>
-      <label class="wc-row"><span class="wc-label" data-t="timerLabel">Timer</span>
-        <select class="wc-select skin-parchment-select" id="timer"></select>
-      </label>
-    </div>
-
-    <section class="wc-room" id="room" hidden aria-label="Room" data-t-aria="room">
-      <div class="wc-row" id="room-start">
-        <button class="wc-btn skin-parchment-button_primary mg-i mg-i-two_players" type="button" id="create-room" data-t="createRoom">Create a room</button>
-        <form class="wc-row" id="join-form">
-          <input class="wc-code-input skin-parchment-select" id="join-code" name="code" autocomplete="off" maxlength="12" placeholder="Room code" data-t-ph="codePh" aria-label="Room code">
-          <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-link" type="submit" data-t="join">Join</button>
-        </form>
+    <div class="wc-play">
+      <div class="rw-line" data-rail><ol class="rw-train is-running wc-chain" id="chain" data-t-aria="chainLabel"></ol></div>
+      <div class="rw-sign rk-sign" id="sign">
+        <b class="rw-sign-big wc-need" id="need" aria-live="polite"></b><span class="rw-sign-strip" id="sign-strip"></span>
       </div>
-      <div class="wc-row" id="room-live" hidden>
-        <span class="wc-label" data-t="roomCodeLabel">Code</span> <output class="wc-code" id="room-code">-</output>
-        <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-share" type="button" id="copy-link" data-t="copyLink">Share link</button>
-        <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-watch" type="button" id="watch-link" data-t="watchLink">Watch link</button>
-        <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-leave" type="button" id="leave-room" data-t="leave">Leave room</button>
-        <span class="wc-watchers skin-parchment-chip mg-i mg-i-watchers" id="watchers" role="status" hidden></span>
-      </div>
-    </section>
-
-    <p class="wc-status mg-own skin-parchment-plaque" id="status" role="status" aria-live="polite"></p>
-
-    <div class="wc-play mg-own skin-parchment-plaque">
-      <div class="wc-need" id="need" aria-live="polite"></div>
-      <div class="wc-clock skin-parchment-progress_track" id="clock" aria-hidden="true"><div class="wc-clock-bar skin-parchment-progress_fill" id="clock-bar"></div></div>
+      <p class="rw-flash wc-flash" id="flash" aria-live="assertive"></p>
       <form class="wc-form" id="word-form" autocomplete="off">
         <label class="visually-hidden" for="word" data-t="inputLabel">Your word</label>
-        <input class="wc-input skin-parchment-text_input" id="word" name="word" autocomplete="off" autocapitalize="off"
+        <input class="wc-input rk-slot" id="word" name="word" autocomplete="off" autocapitalize="off"
                autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="40"
                placeholder="Type a word" data-t-ph="inputPh">
-        <button class="wc-btn wc-go skin-parchment-button_primary mg-i mg-i-send" type="submit" id="send" data-t="play">Play</button>
+        <button class="wc-go rk-primary_small" type="submit" id="send" data-t="play">Play</button>
       </form>
-      <p class="wc-flash" id="flash" aria-live="assertive"></p>
-      <h2 class="wc-chain-title"><span data-t="chainLabel">The chain</span> <span class="wc-count" id="count"></span></h2>
-      <ol class="wc-chain" id="chain" reversed></ol>
-    </div>
-
-    <div class="wc-foot">
-      <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-give_up" id="give-up" type="button" data-t="giveUp">Give up</button>
-      <button class="wc-btn skin-parchment-button_primary mg-i mg-i-new_game" id="new-game" type="button" data-t="newGame">New game</button>
-      <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-settings" id="menu-btn" type="button" data-t="menu" aria-haspopup="dialog">Menu</button>
-    </div>
-    
-
-    <section class="wc-goal mg-own skin-parchment-plaque" id="goal" aria-labelledby="goal-head">
-      <h2 class="wc-goal-head" id="goal-head">Next goal</h2>
-      <p class="wc-goal-text" id="goal-text"></p>
-      <div class="wc-goal-track skin-parchment-progress_track" aria-hidden="true"><div class="wc-goal-fill skin-parchment-progress_fill" id="goal-fill"></div></div>
-      <div class="wc-goal-row">
-        <span class="wc-goal-count" id="goal-count"></span>
-        <button class="wc-btn skin-parchment-button_secondary" type="button" id="see-prizes" aria-expanded="false" aria-controls="prizes">See prizes</button>
+      
+      <div class="rw-result rk-panel" id="result">
+        <p class="wc-status" id="status" role="status" aria-live="polite"></p>
+        <button class="rw-ticket rk-ticket" id="result-title" type="button" data-t="titleScreen">Title screen</button>
       </div>
-      <div class="wc-prizes" id="prizes" hidden>
-        <h3 class="wc-prizes-head" id="prizes-head">Your prizes</h3>
-        <ul class="wc-prizes-list" id="prizes-list"></ul>
-      </div>
-    </section>
-    <p class="wc-help"><span data-t="help">Each word must start where the last one ended. No repeats - and if your time runs out, you lose.</span>
-      <span class="wc-example" id="example"></span> <span id="n-loses" hidden data-t="nLoses">A word ending in ん loses.</span></p>
-    <p class="wc-credit"><a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener" data-t="credit">Word lists: Wiktionary contributors, CC BY-SA 4.0.</a></p>
+    </div>
   </main>
 
   
+  <section class="rw-screen rw-board" id="settings" aria-labelledby="settings-head" hidden>
+    <h2 class="visually-hidden" id="settings-head" data-t="options">Options</h2>
+    <div class="rw-hung"><div class="rk-panel rw-sheet">
+      <div class="rw-set" id="mode-row" role="group" aria-label="Mode" data-t-aria="mode">
+        <button class="rw-ticket rk-ticket_small" type="button" data-mode="bot" data-t="vsBot" aria-pressed="true">Vs computer</button>
+        <button class="rw-ticket rk-ticket_small" type="button" data-mode="local" data-t="local" aria-pressed="false">Two players</button>
+      </div>
+      <div class="rw-set" id="bot-row" role="group" aria-label="Level" data-t-aria="level">
+        <span class="rw-label" data-t="level">Level</span>
+        <button class="rw-ticket rk-ticket_small" type="button" data-level="easy" data-t="easy" aria-pressed="false">Easy</button>
+        <button class="rw-ticket rk-ticket_small" type="button" data-level="medium" data-t="medium" aria-pressed="true">Medium</button>
+        <button class="rw-ticket rk-ticket_small" type="button" data-level="hard" data-t="hard" aria-pressed="false">Hard</button>
+      </div>
+      <div class="rw-set" id="timer" role="group" aria-label="Timer" data-t-aria="timerLabel"><span class="rw-label" data-t="timerLabel">Timer</span></div>
+      <div class="rw-set" id="link" role="group" aria-label="Link" data-t-aria="linkLabel"><span class="rw-label" data-t="linkLabel">Link</span></div>
+      <label class="rw-set"><span class="rw-label" data-t="wordsIn">Words</span>
+        <select class="wc-select rk-slot" id="word-lang"></select>
+      </label>
+      <button class="rw-main rk-primary" id="settings-go" type="button" data-t="start">START</button>
+      <div class="rw-set rw-extras" id="extras"></div>
+      <p class="wc-credit"><a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener" data-t="credit">Word lists: Wiktionary contributors, CC BY-SA 4.0.</a></p>
+    </div></div>
+  </section>
 
-  <div class="wc-menu" id="menu" hidden>
-    <div class="wc-menu-card" role="dialog" aria-modal="true" aria-labelledby="menu-head">
-      <h2 class="wc-menu-head" id="menu-head" data-t="menu">Menu</h2>
-      <button class="wc-btn skin-parchment-button_primary" id="menu-resume" type="button" data-t="resumeMenu">Resume</button>
-      <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-new_game" id="menu-new" type="button" data-t="newGame">New game</button>
-      <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-settings" id="menu-options" type="button" data-t="options">Options</button>
-      <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-leave" id="menu-title" type="button" data-t="titleScreen">Title screen</button>
-    </div>
-  </div>
+  
+
+  <section class="rw-screen rw-board" id="pause" role="dialog" aria-labelledby="menu-head" hidden>
+    <h2 class="visually-hidden" id="menu-head" data-t="menu">Menu</h2>
+    <div class="rw-hung"><div class="rk-panel rw-sheet wc-foot">
+      <button class="rw-main rk-primary" id="menu-resume" type="button" data-t="resumeMenu">Resume</button>
+      <button class="rw-ticket rk-ticket" id="new-game" type="button" data-t="newGame">New game</button>
+      <button class="rw-ticket rk-ticket" id="give-up" type="button" data-t="giveUp">Give up</button>
+      <button class="rw-ticket rk-ticket" id="menu-room" type="button" data-t="room" hidden>Room</button>
+      <button class="rw-ticket rk-ticket" id="menu-options" type="button" data-t="options">Options</button>
+      <button class="rw-ticket rk-ticket" id="menu-title" type="button" data-t="titleScreen">Title screen</button>
+    </div></div>
+    <div class="rw-line" data-rail data-copy aria-hidden="true"><ol class="rw-train is-running"></ol></div>
+  </section>
+
+  <section class="rw-screen rw-board" id="room" aria-label="Room" data-t-aria="room" hidden>
+    <div class="rw-hung"><div class="rk-panel rw-sheet">
+      <p class="rw-flash" id="room-flash" aria-live="assertive"></p>
+      <div id="room-start">
+        <button class="rw-main rk-primary" type="button" id="create-room" data-t="createRoom">Create a room</button>
+        <form id="join-form">
+          <label class="rw-label" for="join-code" data-t="codePh">Room code</label>
+          <input class="wc-code-input rk-slot" id="join-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="ABCDE">
+          <button class="rw-ticket rk-ticket_small" type="submit" data-t="join">Join</button>
+        </form>
+      </div>
+      <div id="room-live" hidden>
+        <span class="rw-label" data-t="codePh">Room code</span> <output class="rw-flaps" id="room-code">-</output>
+        <p class="rw-more" id="room-wait"></p>
+        <button class="rw-main rk-primary" type="button" id="copy-link" data-t="copyLink">Share link</button>
+        <button class="rw-ticket rk-ticket" type="button" id="watch-link" data-t="watchLink">Watch link</button>
+        <button class="rw-ticket rk-ticket" type="button" id="new-room-code" hidden>New code</button>
+        <button class="rw-ticket rk-ticket" type="button" id="leave-room" data-t="leave">Leave room</button>
+      </div>
+    </div></div>
+    <div class="rw-line" data-rail data-copy aria-hidden="true"><ol class="rw-train"></ol></div>
+  </section>
+
+  
+  <section class="rw-screen rw-board" id="prizes" aria-labelledby="prizes-head" hidden>
+    <h2 class="visually-hidden" id="prizes-head">Your prizes</h2>
+    <div class="rw-hung"><div class="rk-panel rw-sheet">
+      <p class="rw-label" id="goal-head">Next goal</p>
+      <p class="rw-say" id="goal-text"></p>
+      <div class="rw-meter" aria-hidden="true"><i id="goal-fill"></i></div>
+      <ul class="rw-prizes" id="prizes-list"></ul>
+    </div></div>
+    <div class="rw-line" data-rail data-copy aria-hidden="true"><ol class="rw-train is-running"></ol></div>
+  </section>
 
   <noscript>
     <p>Relaywise is a word chain game and needs JavaScript; there is nothing to download.
@@ -278,8 +339,8 @@
 
   
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=561646f2-20261230T222056Z"></script>
-  <script type="module" src="./src/main.js?v=561646f2-20261230T222056Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=561646f2-20261230T222056Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=d6df5993-20261230T224134Z"></script>
+  <script type="module" src="./src/main.js?v=d6df5993-20261230T224134Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=d6df5993-20261230T224134Z"></script>
 </body>
 </html>

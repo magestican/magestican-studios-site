@@ -33,7 +33,8 @@ export function gameLinkFor(href) {
   }
 }
 
-export function mountShareGame(host, gameName, { before = null } = {}) {
+
+export function mountShareGame(host, gameName, { before = null, link = null } = {}) {
   try {
     const doc = host?.ownerDocument ?? globalThis.document;
     if (!host || !doc || !gameName) return null;
@@ -54,7 +55,7 @@ export function mountShareGame(host, gameName, { before = null } = {}) {
     btn.innerHTML = ICON;
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const url = gameLinkFor(globalThis.location?.href ?? '');
+      const url = gameLinkFor(link || (globalThis.location?.href ?? ''));
       shareInvite({ url, title: gameName, text: inviteText({ gameName, level: myLevel() }) })
         .then((res) => {
           

@@ -101,6 +101,7 @@ function ringSvg(doc, fraction) {
 
 
 
+
 export function mountLevelChip(host, opts = {}) {
   try {
     const doc = host?.ownerDocument ?? globalThis.document;
@@ -108,7 +109,7 @@ export function mountLevelChip(host, opts = {}) {
     if (opts?.toast !== false) installProgressToast(doc);
     
     
-    if (opts?.share) mountShareGame(host, String(opts.share));
+    if (opts?.share) mountShareGame(host, String(opts.share), { link: opts.shareLink });
     let chip = null;
     const paint = () => {
       const model = chipModel(liveSnapshot());

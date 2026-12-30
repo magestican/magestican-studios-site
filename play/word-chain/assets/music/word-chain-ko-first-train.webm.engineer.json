@@ -1,0 +1,17 @@
+{
+ "file": "relaywise-bgm-korean-line-music-1.webm",
+ "sha256": "71c533b392e8eb745a24ee6f18d064d0993c32526f98a32da2c607595a9af2a0",
+ "looked": {
+  "ship": true,
+  "seen": "Plucked strokes in an even lilt from start to end, bass notes under them, long held upper lines (fiddle, flute) that come and go every few bars; thinner at 0:40 to 0:46 and at 1:18 to 1:21.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "song",
+ "seconds": 150.0,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 1.6,
+  "width_db": 0.54
+ }
+}

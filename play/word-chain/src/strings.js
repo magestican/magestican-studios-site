@@ -277,15 +277,19 @@ export const STRINGS = Object.freeze({
 });
 
 
-export const EXAMPLES = Object.freeze({
-  vi: 'con gà → gà trống → trống đồng',
-  ja: 'りんご → ゴリラ → ラッパ',
-  ko: '기차 → 차표 → 표정 · 능력 → 역사',
-  id: 'rumah → ahli → lilin',
-  tl: 'aso → orasyon → nanay',
-  es: 'canción → nube → elefante',
-  pt: 'casa → avião → ovo',
-  en: 'apple → egg → giraffe',
+
+
+
+
+export const TITLE_TRAIN = Object.freeze({
+  vi: ['con gà', 'gà trống', 'trống đồng', 'đồng hồ', 'hồ sơ', 'sơ đồ', 'đồ ăn'],
+  ja: ['りんご', 'ゴリラ', 'ラッパ', 'パンダ', 'だるま', 'まくら', 'らくだ'],
+  ko: ['기차', '차표', '표정', '정거장', '장미', '미소', '소나무', '무지개'],
+  id: ['ibu', 'buku', 'kuda', 'dapur', 'urat', 'atap', 'api'],
+  tl: ['araw', 'walis', 'sapatos', 'saging', 'gatas', 'susi', 'isda', 'aso'],
+  es: ['abeja', 'árbol', 'lápiz', 'zapato', 'oso', 'ojo', 'oveja', 'amigo'],
+  pt: ['abelha', 'árvore', 'escola', 'amigo', 'ovo', 'olho', 'ovelha', 'anel'],
+  en: ['apple', 'egg', 'giraffe', 'elephant', 'tiger', 'rabbit', 'teapot', 'tornado'],
 });
 
 

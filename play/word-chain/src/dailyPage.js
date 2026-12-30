@@ -17,10 +17,12 @@ import { trackEvent } from '../../../web-engine/visits/visits.js';
 import { shareLink } from '../../../web-engine/share/shareInvite.js';
 import {
   RIDE_SECONDS, dayNumber, openingDay, nextTrainIn, newRide, rideState, secondsLeft, tryWord, uncouple, readPace,
-  carriagesAt, shareQuery, cleanBook, rideOf, withRide, streak, splitWord,
+  carriagesAt, shareQuery, cleanBook, rideOf, withRide, streak,
 } from './daily.js';
 import { fill } from './strings.js';
 import { dailyStrings } from './dailyStrings.js';
+import { shareBase } from './shareBase.js';
+import { setClock, toLastCar, trainCars } from './stage.js';
 
 const BOOK_KEY = 'relaywise-daily-v1';
 const LAST_SECONDS = 5;
@@ -39,7 +41,8 @@ const PICTURE_MAX = 24;
 
 
 
-export function createDaily({ lang, words, gameName, params, wordLang, getDict, sfx, ui, onNormal, onClose }) {
+
+export function createDaily({ lang, words, gameName, params, wordLang, getDict, sfx, ui, onNormal, onOpen, onDraw, onClose, onCouple }) {
   const D = dailyStrings(lang);
   const $ = (id) => document.getElementById(id);
   const root = $('daily');
@@ -58,7 +61,6 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
   about.textContent = about.textContent.replace(/([.。])\s*(?=\S)/g, '$1\n');
   $('daily-open-name').textContent = D.today;
   inputEl.setAttribute('aria-label', words.inputLabel);
-  $('daily-back').setAttribute('aria-label', D.back);
   trainEl.setAttribute('aria-label', D.yourTrain);
 
   
@@ -97,23 +99,12 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
   const count = (n) => (n === 1 ? D.one : fill(D.many, { n }));
 
   
-  function carriage({ text }, k) {
-    const li = document.createElement('li');
-    li.className = `wcd-car skin-parchment-plaque${k ? '' : ' is-engine is-on'}`;
-    li.lang = words8;
-    const [head, middle, tail] = splitWord(words8, defaultLink(words8), text);
-    const join = (s, on) => (on && s ? Object.assign(document.createElement('b'), { textContent: s }) : document.createTextNode(s));
-    
-    li.append(join(head, k > 0), document.createTextNode(middle), join(tail, true));
-    return li;
-  }
-
   function drawTrain({ chain }, grown) {
-    trainEl.replaceChildren(...chain.map(carriage));
+    const n = chain.length;
+    trainEl.replaceChildren(...trainCars({ words: chain.map((c) => c.text), lang: words8, link: defaultLink(words8), look: (k) => (k === n - 1 ? 'car_new' : 'car') }));
     trainEl.classList.toggle('has-shove', grown);
-    if (grown) trainEl.lastElementChild.classList.add('is-new');
-    
-    trainEl.scrollLeft = trainEl.scrollWidth;
+    if (grown) { trainEl.lastElementChild.classList.add('is-new'); onCouple(); }
+    toLastCar(trainEl);
   }
 
   function drawFriend(second) {
@@ -125,7 +116,7 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
     $('daily-friend-count').textContent = count(n);
     const cars = $('daily-friend-train');
     while (cars.children.length > n + 1) cars.lastElementChild.remove();
-    while (cars.children.length < n + 1) cars.append(document.createElement('li'));
+    while (cars.children.length < n + 1) cars.append(Object.assign(document.createElement('li'), { className: `rw-car rk-${cars.children.length ? 'car_friend' : 'engine'}`, textContent: cars.children.length ? '' : words.friendName }));
     cars.scrollLeft = cars.scrollWidth;
   }
 
@@ -139,10 +130,8 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
   function drawClock(left) {
     const secs = Math.ceil(left);
     const clock = $('daily-clock');
-    clock.textContent = String(secs);
     clock.setAttribute('aria-label', fill(D.seconds, { n: secs }));
-    $('daily-clock-bar').style.transform = `scaleX(${left / RIDE_SECONDS})`;
-    root.classList.toggle('is-late', left > 0 && secs <= LAST_SECONDS);
+    setClock(clock, left, { late: left > 0 && secs <= LAST_SECONDS });
   }
 
   let shownStep = null;
@@ -150,11 +139,10 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
     if (!isOpen()) return;
     const now = step();
     root.dataset.step = now;
-    $('daily-number').textContent = fill(D.number, { n: day });
-    for (const part of root.querySelectorAll('[data-step-of]')) part.hidden = part.dataset.stepOf !== now;
+    for (const part of root.querySelectorAll('[data-step-of]')) part.hidden = !part.dataset.stepOf.split(' ').includes(now);
     const r = ride();
     if (now === 'platform') {
-      trainEl.replaceChildren();
+      trainEl.replaceChildren(...trainCars({ words: ['?'], lang, link: 'letter' }));
       $('daily-left').hidden = !hasLeft;
       drawFriend(RIDE_SECONDS);
       drawClock(RIDE_SECONDS);
@@ -162,14 +150,14 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
       const state = rideState(dict, r);
       const n = state.chain.length - 1;
       drawTrain(state, grown);
-      $('daily-count').textContent = count(n);
       $('daily-uncouple').disabled = n < 1;
       drawFriend(RIDE_SECONDS - secondsLeft(r, Date.now()));
       drawClock(secondsLeft(r, Date.now()));
       drawSign(state.game);
       if (now === 'arrived') drawArrival(n);
     }
-    if (now !== shownStep) { shownStep = now; fit(); focusStep(now); }
+    onDraw();
+    if (now !== shownStep) { shownStep = now; onOpen(); focusStep(now); }
   }
 
   function drawArrival(n) {
@@ -198,12 +186,10 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
     const l = wordLang();
     const r = rideOf(book, l, today());
     const done = !!r && secondsLeft(r, Date.now()) <= 0;
-    openEl.classList.toggle('skin-parchment-button_primary', !done);
-    openEl.classList.toggle('skin-parchment-button_secondary', done);
-    $('start').classList.toggle('skin-parchment-button_primary', done);
-    $('start').classList.toggle('skin-parchment-button_secondary', !done);
+    openEl.classList.toggle('is-ridden', done);
+    $('start').classList.toggle('is-next', done);
     const sub = $('daily-open-sub');
-    sub.textContent = fill(D.number, { n: today() });
+    sub.hidden = !done; 
     if (done) getDict(l).then((d) => { sub.textContent = `${fill(D.number, { n: r.day })} · ${count(rideState(d, r).chain.length - 1)}`; }, () => {});
   }
 
@@ -318,7 +304,7 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
     ui.play('tap');
     
     shareLink({
-      link: `${location.origin}${location.pathname}?${shareQuery(dict, r)}${page}`,
+      link: `${shareBase(location.href, lang)}?${shareQuery(dict, r)}${page}`,
       gameName,
       text: `${D.today} · ${fill(D.number, { n: r.day })}\n${picture} ${count(n)}\n${D.invite}`,
       button: $('daily-share'),
@@ -347,8 +333,7 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
     lastTick = null;
     dict = null;
     root.hidden = false;
-    document.body.classList.add('at-daily');
-    $('title').inert = true;
+    onOpen();
     history.pushState({ relaywiseDaily: true }, '');
     pushed = true;
     draw();
@@ -367,8 +352,6 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
     if (!isOpen()) return;
     root.hidden = true;
     pushed = false;
-    document.body.classList.remove('at-daily');
-    $('title').inert = false;
     drawTitleButton();
     const then = afterClose;
     afterClose = null;
@@ -382,19 +365,6 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
   }
 
   
-  const vv = globalThis.visualViewport;
-  function fit() {
-    if (!isOpen()) return;
-    const riding = root.dataset.step === 'running';
-    root.style.top = riding && vv ? `${vv.offsetTop}px` : '';
-    root.style.height = riding && vv ? `${vv.height}px` : '';
-    root.style.bottom = riding && vv ? 'auto' : '';
-    trainEl.scrollLeft = trainEl.scrollWidth;
-  }
-  vv?.addEventListener('resize', fit);
-  vv?.addEventListener('scroll', fit);
-
-  
   openEl.addEventListener('click', () => { ui.play('tap'); open(); });
   departEl.addEventListener('click', depart);
   formEl.addEventListener('submit', (e) => { e.preventDefault(); send(); });
@@ -406,7 +376,6 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
   for (const id of ['daily-send', 'daily-uncouple']) $(id).addEventListener('pointerdown', (e) => e.preventDefault());
   $('daily-share').addEventListener('click', share);
   $('daily-normal').addEventListener('click', () => back(onNormal));
-  $('daily-back').addEventListener('click', () => { ui.play('back'); back(); });
   globalThis.addEventListener('popstate', close);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
@@ -421,6 +390,13 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
     isOpen,
     back: () => { ui.play('back'); back(); },
     refresh: drawTitleButton,
+    
+    heading() {
+      const r = ride();
+      const riding = step() === 'running' && dict;
+      const small = riding ? count(rideState(dict, r).chain.length - 1) : fill(D.number, { n: day });
+      return [riding ? D.yourTrain : D.today, Object.assign(document.createElement('small'), { textContent: small })];
+    },
     
     resume() {
       const r = rideOf(book, wordLang(), today());
