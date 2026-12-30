@@ -162,7 +162,7 @@ export function createNet({
         
         if (fromHost(from) && message.game) {
           const key = puzzleKey(message.game, message.index);
-          if (key !== hostKey) { hostKey = key; onPuzzle(message.game, message.index, message.mode); }
+          if (key !== hostKey) { hostKey = key; onPuzzle(message.game, message.index, message.mode, mesh.hostId); }
           if (message.mode) onMode(message.mode);
           if (message.session) onSession(message.session);
         }

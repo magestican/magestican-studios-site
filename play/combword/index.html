@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-only="combword">
+<html lang="en">
 <head>
   <meta property="og:image:alt" content="Combword - free word game, no timer | Magestican Studios">
   <style data-immersive-shell>
@@ -32,7 +32,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Combword - free word game, no timer | Magestican Studios</title>
   <meta name="description" content="Here are seven letters: A, F, G, I, M, N and R. You'll have FARM before you've sat down.">
-  <meta name="build" content="571d7650-20261230T155226Z">
+  <meta name="build" content="7c858753-20261230T161540Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/combword/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Combword - free word game, no timer | Magestican Studios">
@@ -45,87 +45,41 @@
   <meta name="twitter:description" content="Here are seven letters: A, F, G, I, M, N and R. You'll have FARM before you've sat down.">
   <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/farmy-hive.jpg">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../farmy-crosswords/src/style.css?v=571d7650-20261230T155226Z">
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
+  <link rel="stylesheet" href="./src/style.css?v=7c858753-20261230T161540Z">
   <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "VideoGame",
-  "name": "Combword",
-  "url": "https://magesticanstudios.com/play/combword/",
-  "description": "Here are seven letters: A, F, G, I, M, N and R. You'll have FARM before you've sat down.",
-  "image": "https://magesticanstudios.com/assets/og/farmy-hive.jpg",
-  "publisher": {
-    "@type": "Organization",
-    "name": "Magestican Studios",
-    "url": "https://magesticanstudios.com"
-  },
-  "genre": [
-    "Word",
-    "Puzzle",
-    "Casual"
-  ],
-  "gamePlatform": [
-    "Web browser"
-  ],
-  "playMode": "SinglePlayer",
-  "operatingSystem": "Any (browser)",
-  "applicationCategory": "Game",
-  "inLanguage": "en",
-  "datePublished": "2026",
-  "accessibilityFeature": [
-    "highContrastDisplay",
-    "largePrint",
-    "structuralNavigation"
-  ],
-  "accessibilityHazard": [
-    "noFlashingHazard",
-    "noMotionSimulationHazard"
-  ],
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD",
-    "availability": "https://schema.org/InStock"
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Combword",
+    "alternateName": ["Panal de Letras"],
+    "url": "https://magesticanstudios.com/play/combword/",
+    "description": "Here are seven letters: A, F, G, I, M, N and R. You'll have FARM before you've sat down.",
+    "image": "https://magesticanstudios.com/assets/og/farmy-hive.jpg",
+    "publisher": { "@type": "Organization", "name": "Magestican Studios",
+                   "url": "https://magesticanstudios.com" },
+    "genre": ["Word", "Puzzle", "Casual"],
+    "gamePlatform": ["Web browser"],
+    "playMode": ["SinglePlayer", "MultiPlayer"],
+    "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 4 },
+    "operatingSystem": "Any (browser)",
+    "applicationCategory": "Game",
+    "inLanguage": ["en", "es", "pt-BR", "tl", "ja", "ko", "id", "vi"],
+    "datePublished": "2026",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock" }
   }
-}
   </script>
   <script type="module" src="/web-engine/library/openHook.js?play=farmy-crosswords"></script>
 </head>
-<body class="at-title">
-  
-
-
-
-
-
-
+<body>
   <div class="studio-bar">
     <a class="studio-home" href="/" aria-label="Magestican Studios home">
-      <img src="/assets/logo.svg" width="36" height="36" alt="">
-      <span>Magestican Studios</span>
+      <img src="/assets/logo.svg" width="28" height="28" alt=""><span data-t="allGames">All games</span>
     </a>
-
-    
-
-
-
-
-
-
-
-    
-
-
-
-
-
-    <button id="family-back" class="studio-back-btn" type="button" hidden>&larr; Games</button>
-
     <button id="music-btn" class="studio-music" type="button"
             aria-pressed="false" aria-label="Play music" title="Play music">
       <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">
-        
         <path class="mg-note" d="M18 6.5 L27 4.5 V17.2" fill="none" stroke="currentColor"
               stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
         <circle class="mg-note" cx="15.4" cy="18.6" r="3.4" fill="currentColor"/>
@@ -135,87 +89,42 @@
               stroke-width="2.8" stroke-linecap="round"/>
       </svg>
     </button>
-    
-
-
     <span class="studio-dock" data-mg-dock></span>
   </div>
-
   
-
-
-
-
-  <canvas id="board" tabindex="0" role="application"
-          aria-label="Combword. A word game. Use the arrow keys to move, Enter to choose, and type letters to play."></canvas>
-
-  
-
-
-
-
-
-
-
-
-
-  
-
-
-
-
-
-
-  <div id="title" class="title">
-    <button id="start" type="button">Start</button>
-    <button id="see-options" type="button">See options</button>
-    <section id="goal" class="goal" aria-label="Next goal">
-      <p class="goal-head">Next goal</p>
-      <p id="goal-line" class="goal-line">Solve one Guesswise word in six guesses.</p>
-      <span class="goal-bar" aria-hidden="true"><span id="goal-fill" class="goal-fill"></span></span>
-      <p id="goal-count" class="goal-count">0 of 8 prizes</p>
-    </section>
-    
-
-
-    <div class="title-mark" aria-hidden="true">
-      <img class="title-art" src="../farmy-crosswords/assets/title/combword.webp" alt="" width="1600" height="900" decoding="async">
-      <p class="title-tiles title-tiles--combword" style="--n:8"><span class="t-hex">C</span><span class="t-hex">O</span><span class="t-hex">M</span><span class="t-hex">B</span><span class="t-hex t-centre">W</span><span class="t-hex">O</span><span class="t-hex">R</span><span class="t-hex">D</span></p>
-      <p class="title-line">Seven letters, the middle one in every word</p>
+  <main class="cw" id="frame">
+    <div class="cw-play" id="play" inert>
+      <div class="cw-head">
+        <button class="cw-no" id="hive-no" type="button" aria-haspopup="dialog"></button>
+        <span class="cw-count" id="count"></span>
+        <button class="cw-pill" id="menu-btn" type="button" data-t="menu" aria-haspopup="dialog">Menu</button>
+      </div>
+      <button class="cw-comb" id="comb" type="button" aria-haspopup="dialog"></button>
+      <div class="cw-word" id="word"></div>
+      <div class="cw-hive" id="hive" role="group"></div>
+      <div class="cw-keys">
+        <button class="cw-key" id="del" type="button"><span data-t="del">Delete</span></button>
+        <button class="cw-key" id="mix" type="button"><span data-t="mix">Mix</span></button>
+        <button class="cw-key go" id="enter" type="button"><span data-t="enter">Enter</span></button>
+      </div>
+      <section class="cw-list" id="list"></section>
     </div>
-  </div>
-
-  <iframe id="family" class="family-frame" title="Magestican Studios game" hidden></iframe>
-
-  
-
-
-
-
-
-  <p id="family-loading" class="family-loading" role="status" hidden>Opening the game...</p>
-
-  <noscript>
-    <p>Combword needs JavaScript, and there is nothing else to download.
-    Here are seven letters: A, F, G, I, M, N and R. You'll have FARM before you've sat down.
-    <a href="../../farmy-hive.html">Read about the game</a>.</p>
-  </noscript>
-
-  
-
-
-
-  
-
-
-
-
-
-
-
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=571d7650-20261230T155226Z"></script>
-
-  <script type="module" src="../farmy-crosswords/src/main.js?v=571d7650-20261230T155226Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=571d7650-20261230T155226Z"></script>
+    <section class="cw-title" id="title">
+      <h1 class="cw-h1" data-game-name>Combword</h1>
+      <div class="cw-name" id="name" aria-hidden="true"></div>
+      <div class="cw-begin">
+        <p class="cw-sub" data-t="sub"></p>
+        <p class="cw-tag" data-t="tag"></p>
+        <button class="cw-key go cw-start" id="start" type="button"><span data-t="start">START</span></button>
+      </div>
+    </section>
+    <section class="cw-sheet" id="sheet" role="dialog" aria-modal="true" hidden></section>
+    <p class="cw-toast" id="toast" role="status" hidden></p>
+    <p id="say" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+  </main>
+  <noscript>Combword needs JavaScript to play.</noscript>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=7c858753-20261230T161540Z"></script>
+  <script type="module" src="./src/main.js?v=7c858753-20261230T161540Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=7c858753-20261230T161540Z"></script>
 </body>
 </html>

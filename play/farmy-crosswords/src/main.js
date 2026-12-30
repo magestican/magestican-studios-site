@@ -1337,11 +1337,13 @@ function startNet() {
       relayout();
       invalidate();
     },
-    onPuzzle: (game, index, mode) => {
+    onPuzzle: (game, index, mode, hostId) => {
       if (mode) roomState.mode = mode;
       
       
       
+      
+      if (game === 'bee-es') { location.assign(`/play/combword/?join=${encodeURIComponent(hostId)}`); return; }
       if (!MODULES[game]) return;
       if (current === game && indexFor[game] === index) return;
       indexFor[game] = index;
