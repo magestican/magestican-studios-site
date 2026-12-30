@@ -6,7 +6,7 @@ import { step, order, fingerprint, saveBattle, loadBattle } from './sim/battle.j
 import { think } from './sim/brain.js';
 import { SQUAD_SIZE, FIELD_W, FIELD_H } from './sim/data.js';
 
-const TYPES = new Set(['go', 'move', 'focus', 'hold', 'back']);
+const TYPES = new Set(['go', 'move', 'focus', 'hold', 'back', 'skill']);
 const whole = (n) => Number.isInteger(n) && Math.abs(n) < 1e9;
 
 
@@ -20,7 +20,7 @@ export function obey(b, { p, o }) {
 }
 
 const TIDEBREACH = Object.freeze({
-  version: 1, 
+  version: 5, 
   tick: (b) => b.tick,
   over: (b) => b.over,
   step(b, orders) {

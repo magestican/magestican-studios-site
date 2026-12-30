@@ -22,7 +22,7 @@ function clouds(seed, tone, { size = 128, tear = 1, soft = 0 } = {}) {
     const [ox, oy] = [r() * 60, r() * 60]; const lean = r() * 6.28; const thick = new Float32Array(size * size);
     for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
       const u = (x + 0.5) / size * 2 - 1; const v = (y + 0.5) / size * 2 - 1; const wx = fbm(u * 1.6 + ox, v * 1.6 + oy) - 0.5; const wy = fbm(u * 1.6 + ox + 31, v * 1.6 + oy) - 0.5;
-      const q = Math.hypot(u + wx * 0.9 * tear + 0.12 * Math.cos(lean), v + wy * 0.9 * tear + 0.12 * Math.sin(lean)); const rim = Math.max(0, 1 - Math.max(Math.abs(u), Math.abs(v))) * 6;
+      const q = Math.hypot(u + wx * 0.9 * tear + 0.12 * Math.cos(lean), v + wy * 0.9 * tear + 0.12 * Math.sin(lean)); const rim = Math.max(0, 1 - Math.hypot(u, v)) * 3.2; 
       const billow = 1 - Math.abs(2 * fbm(u * 2.4 + ox + wx * 1.4, v * 2.4 + oy + wy * 1.4) - 1); 
       thick[y * size + x] = Math.max(0, Math.min(1, (1.02 - q * 1.25) * 1.15 + (billow - 0.72) * 1.1 * tear)) * Math.min(1, rim);
     }

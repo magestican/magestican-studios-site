@@ -64,7 +64,7 @@ export function createNet({ squad, onRoom, onStart, onLost }) {
     if (seat < 0 || busy) { onRoom(); return; } 
     busy = true;
     seats = d.seats.map((s) => s.id); gave.clear();
-    onStart({ seed: d.seed, province: d.province, squads: d.seats.map((s) => s.squad), seat, peers: seats.map((_, i) => i), transport: wire.of(d.battle), hosting });
+    onStart({ seed: d.seed, province: d.province, foe: d.foe, squads: d.seats.map((s) => s.squad), seat, peers: seats.map((_, i) => i), transport: wire.of(d.battle), hosting });
   }
 
   function hear(from, msg) {

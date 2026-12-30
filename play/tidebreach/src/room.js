@@ -4,8 +4,8 @@
 
 
 
-import { CHASSIS, WEAPONS, FITTED, SQUAD_SIZE, COMMANDERS_PER_SIDE, START_SQUAD } from './sim/data.js';
-import { MOUNTS, PLATE_HP, PLATE_STEP } from './campaign.js';
+import { CHASSIS, WEAPONS, FITTED, PARTS, FITS, PART_SLOTS, WAYS, SQUAD_SIZE, COMMANDERS_PER_SIDE, START_SQUAD } from './sim/data.js';
+import { MOUNTS, PLATE_HP, PLATE_STEP, PAINTS, FOE_MOST } from './campaign.js';
 
 export const ROOM = 'sf'; 
 export const MAX_FRIENDS = COMMANDERS_PER_SIDE;
@@ -16,11 +16,14 @@ export function cleanSquad(raw) {
   const list = Array.isArray(raw) ? raw : [];
   return START_SQUAD.slice(0, SQUAD_SIZE).map((usual, i) => {
     const m = list[i];
-    const chassis = Object.hasOwn(CHASSIS, m?.chassis) ? m.chassis : usual;
+    const chassis = Object.hasOwn(MOUNTS, m?.chassis) ? m.chassis : usual;
     const weapon = MOUNTS[chassis].includes(m?.weapon) ? m.weapon : FITTED[chassis];
-    const most = Math.max(0, Math.trunc((CHASSIS[chassis].carry + TOP_CARRY - WEAPONS[weapon].weight) / PLATE_STEP));
+    const parts = Array.isArray(m?.parts) ? FITS[chassis].filter((p) => m.parts.includes(p)).slice(0, PART_SLOTS) : [];
+    const way = Number.isInteger(m?.way) && m.way > 0 && m.way <= WAYS[chassis].length ? m.way : 0;
+    const paint = Number.isInteger(m?.paint) && m.paint > 0 && m.paint < PAINTS.length ? m.paint : 0;
+    const most = Math.max(0, Math.trunc((CHASSIS[chassis].carry + TOP_CARRY - WEAPONS[weapon].weight - parts.reduce((s, p) => s + PARTS[p].weight, 0)) / PLATE_STEP));
     const plates = Number.isInteger(m?.plate) ? Math.max(0, Math.min(most, Math.trunc(m.plate / PLATE_HP))) : 0;
-    return { chassis, weapon, plate: plates * PLATE_HP };
+    return { chassis, weapon, plate: plates * PLATE_HP, way, parts, paint };
   });
 }
 
@@ -42,10 +45,12 @@ export function dismiss(room, id) {
 }
 
 
-export function deployment(room, { seed, province }) {
+const strength = (n) => (Number.isInteger(n) ? Math.max(50, Math.min(FOE_MOST, n)) : 100);
+
+export function deployment(room, { seed, province, foe }) {
   room.battle += 1;
   room.fighting = true;
-  return { battle: room.battle, seed: seed | 0, province: province | 0, seats: room.members.map((m) => ({ id: m.id, squad: m.squad })) };
+  return { battle: room.battle, seed: seed | 0, province: province | 0, foe: strength(foe), seats: room.members.map((m) => ({ id: m.id, squad: m.squad })) };
 }
 
 
@@ -58,5 +63,5 @@ export function readRoom(raw) {
 
 export function readDeployment(raw) {
   if (!raw || !Array.isArray(raw.seats) || !raw.seats.length || raw.seats.length > MAX_FRIENDS || !Number.isInteger(raw.seed) || !(raw.battle > 0)) return null;
-  return { battle: raw.battle | 0, seed: raw.seed | 0, province: raw.province | 0, seats: raw.seats.map((s) => ({ id: String(s?.id), squad: cleanSquad(s?.squad) })) };
+  return { battle: raw.battle | 0, seed: raw.seed | 0, province: raw.province | 0, foe: strength(raw.foe), seats: raw.seats.map((s) => ({ id: String(s?.id), squad: cleanSquad(s?.squad) })) };
 }

@@ -4,9 +4,9 @@
 
 
 
-import { createBattle, step, order, alive, beaconsOf, saveBattle, loadBattle, fingerprint } from './sim/battle.js';
+import { createBattle, step, order, alive, beaconsOf, saveBattle, loadBattle, fingerprint, ready, able, suits, using, unseen } from './sim/battle.js';
 import { think } from './sim/brain.js';
-import { TICKS, BATTLE_TICKS, LANDING_CLOSES, FIELD_W, FIELD_H, BEACON_FULL, BEACON_R, PULL_BACK_AT } from './sim/data.js';
+import { TICKS, BATTLE_TICKS, LANDING_CLOSES, FIELD_W, FIELD_H, BEACON_FULL, BEACON_R, PULL_BACK_AT, CHASSIS, SKILLS } from './sim/data.js';
 import { createView } from './view.js';
 import { HOUSES } from './machines.js';
 import * as war from './campaign.js';
@@ -27,13 +27,11 @@ const canvas = $('#field');
 const view = createView(canvas, { still });
 const sound = createSound({ phone: matchMedia('(pointer: coarse)').matches });
 sound.switches($('#setSound'));
-const faces = view.portraits();
+const FACES = Object.fromEntries(Object.keys(CHASSIS).map((c) => [c, view.face({ chassis: c })]));
 
-let store = null;
-try { store = war.load1(localStorage.getItem(war.SAVE_KEY) || ''); } catch {  }
-const camp = store || war.newCampaign((Date.now() % 100000) + 1);
+const camp = war.keptOrNew(() => localStorage, (Date.now() % 100000) + 1);
 const save = () => { try { localStorage.setItem(war.SAVE_KEY, JSON.stringify(camp)); } catch {  } };
-if (url.has('rich')) camp.salvage = 900;
+if (url.has('rich')) camp.credits = 900;
 
 let battle; let playing = false; let paused = false; let province = -1; let endAt = 0;
 let chosen = new Set(); let marker = null; let clock = 0; let last = 0;
@@ -89,7 +87,7 @@ function hush() { said.list.length = 0; said.on = null; clearTimeout(said.timer)
 $('#say').onclick = () => { const act = said.on?.act; if (act) { act(); speak(); } };
 
 for (const f of ['button', 'button-on', 'go', 'go-on', 'ask', 'card', 'card-on', 'card-hurt', 'lamp-0', 'lamp-1', 'pill', 'panel']) new Image().src = `./assets/ui/${f}.webp`;
-const art = (chassis) => `<img class="pic" src="${faces[chassis]}" alt="" draggable="false">`;
+const art = (m) => `<img class="pic" src="${view.face(m)}" alt="" draggable="false">`;
 
 
 const KEPT = 'tidebreach-battle-v1';
@@ -125,7 +123,7 @@ function deploy(id) {
   const open1 = war.front(camp);
   province = open1.includes(id) ? id : open1[0];
   const seed = Number(url.get('seed')) || camp.seed * 31 + camp.battles * 7 + province;
-  battle = createBattle({ seed, squad: war.muster(camp) });
+  battle = createBattle({ seed, squad: war.muster(camp), foe: war.foe(camp, province) });
   view.setBattle(battle);
   const skip = Number(url.get('skip')) || 0;
   battle.commanders[0].isPlayer = false;
@@ -155,25 +153,25 @@ function finish() {
   save();
   run = null;
   if (together) net.finished();
-  $('#spend').hidden = together; $('#spend').innerHTML = `${bargain()}<span>Hangar, ${camp.salvage} salvage</span>`;
+  $('#spend').hidden = together; const next = camp.squad.find(war.waiting); $('#spend').innerHTML = next ? `${art(next)}<span>Upgrade ${next.name}</span>` : `${bargain()}<span>Hangar, ${camp.credits} credits</span>`;
   $('#onward').textContent = together ? 'Back to the room' : 'War map';
   moved = province >= 0 ? r : null;
   $('#report').classList.toggle('lost', !r.won);
-  $('#verdict').textContent = r.ended ? 'The far gate is ours' : r.won ? `${place()} is ours` : r.draw ? 'Nobody holds the province' : `${place()} stays Ember`;
+  $('#verdict').textContent = r.ended ? 'The far gate is ours' : r.fallen ? 'Our gate has fallen' : r.won ? `${place()} is ours` : r.draw ? 'Nobody holds the province' : `${place()} stays Ember`;
   const { held } = battle.over; const lamp = (n, side) => `<span class="lamp"><i data-side="${side}" style="--p:${side === '' ? 0 : 100}%"></i></span>`.repeat(n);
   $('#held').innerHTML = lamp(held[0], 0) + lamp(battle.beacons.length - held[0] - held[1], '') + lamp(held[1], 1);
   $('#held').setAttribute('aria-label', `Beacons ${held[0]} to ${held[1]}`);
-  $('#pay').textContent = `+${r.salvage} salvage`;
+  $('#pay').textContent = `+${r.credits} credits`;
   $('#rank').hidden = !r.up; $('#rank').textContent = `Commander level ${r.level}`;
   const kills = (n) => `${n} kill${n === 1 ? '' : 's'}`; const pct = (v) => `${(v * 100).toFixed(1)}%`;
-  const cell = (m, best) => `<div class="card plate ${best ? 'on best' : ''}">${art(m.chassis)}<span class="did"><b>${m.name}</b><span>${kills(m.kills)}</span></span>
-    <${m.up ? 'em' : 'small'}>Level ${m.level}</${m.up ? 'em' : 'small'}><span class="bar"><i style="width:${pct(m.from)}"></i><i class="more" style="left:${pct(m.from)};width:${pct(m.to - m.from)}"></i></span></div>`;
+  const cell = (m, best) => `<div class="card plate ${best ? 'on best' : ''}">${art(m)}<span class="did"><b>${m.name}</b><span>${kills(m.kills)}</span></span>
+    <${m.up ? 'em' : 'small'}>Level ${m.level}</${m.up ? 'em' : 'small'}>${m.choice ? '<i class="wait"></i>' : ''}<span class="bar"><i style="width:${pct(m.from)}"></i><i class="more" style="left:${pct(m.from)};width:${pct(m.to - m.from)}"></i></span></div>`;
   $('#rows').innerHTML = [r.rows[r.best], ...r.rows.filter((_, i) => i !== r.best)].map((m, i) => cell(m, i === 0)).join('');
   open('#report');
 }
 
 
-const bargain = () => { const [c] = Object.keys(war.PRICE).filter((k) => !war.locked(camp, k)).sort((a, b) => war.PRICE[b] - war.PRICE[a]); return c ? art(c) : ''; };
+const bargain = () => { const [c] = Object.keys(war.PRICE).filter((k) => !war.locked(camp, k)).sort((a, b) => war.PRICE[b] - war.PRICE[a]); return c ? art({ chassis: c }) : ''; };
 const place = (id = province) => (id < 0 ? 'The province' : war.PROVINCES[id].name);
 let target = -1;
 
@@ -185,11 +183,11 @@ function world() {
   for (const t of turning) clearTimeout(t);
   turning = [];
   const m = moved; moved = null;
-  $('#news').hidden = !m || !(m.ended || m.moves.length);
+  $('#news').hidden = !m || !(m.ended || m.fallen || m.moves.length);
   if (m) {
-    $('#news').textContent = m.ended ? 'The war is won. A new one begins, and your squad stays with you.' : m.moves.map((k) => (k.to ? `Ember took ${place(k.id)}.` : `${place(k.id)} is ours.`)).join(' ');
+    $('#news').textContent = m.ended ? 'The war is won. A new one begins, and your squad stays with you.' : m.fallen ? 'Our gate has fallen. A new war begins, and your squad stays with you.' : m.moves.map((k) => (k.to ? `Ember took ${place(k.id)}.` : `${place(k.id)} is ours.`)).join(' ');
     const now = [...m.before]; map().hold(now);
-    if (m.ended) turning.push(setTimeout(() => map().hold(camp.map, true), 900));
+    if (m.ended || m.fallen) turning.push(setTimeout(() => map().hold(camp.map, true), 900));
     else m.moves.forEach((k, i) => turning.push(setTimeout(() => { now[k.id] = k.to; map().hold(now, true); }, 900 + i * 1700)));
   } else map().hold(camp.map);
   drawWorld();
@@ -207,7 +205,7 @@ function drawWorld() {
   $('#tally').innerHTML = `<span>Ours ${ours}</span><i style="--p:${(ours / (ours + theirs)) * 100}%"></i><span>Ember ${theirs}</span>`;
   $('#goal').textContent = place(target);
   $('#stake').textContent = s.gate ? 'Their gate. Take it and the war is won.' : s.opens.length ? `Opens the way to ${list(s.opens)}.` : `Ember strikes ${list(s.shields)} from here.`;
-  $('#purse').innerHTML = `<span class="wide">Commander level ${war.levelOf(camp.xp)}, </span>${camp.salvage} salvage`;
+  $('#purse').innerHTML = `<span class="wide">Commander level ${war.levelOf(camp.xp)}, </span>${camp.credits} credits`;
 }
 
 function layWorld() {
@@ -220,7 +218,7 @@ function layWorld() {
   }
 }
 
-const shop = createHangar({ camp, faces, sound, save, $, show: () => { if ($('#hangar').hidden) open('#hangar'); }, keep: (draw) => menus.keep(draw) });
+const shop = createHangar({ camp, faces: FACES, view, sound, save, $, show: () => { if ($('#hangar').hidden) open('#hangar'); }, keep: (draw) => menus.keep(draw) });
 const hangar = () => shop.reset();
 
 $('#deploy').onclick = () => deploy(-1);
@@ -243,8 +241,8 @@ const HOW = touch
   ? [['Tap the ground', 'the squad goes there'], ['Tap an enemy', 'the squad shoots it'], ['Tap a machine', 'only that one listens'], ['Drag', 'look around'], ['Two fingers', 'closer or further away']]
   : [['Click the ground', 'the squad goes there'], ['Click an enemy', 'the squad shoots it'], ['Drag a box, or 1 to 8', 'only those listen'], ['W A S D', 'look around'], ['Wheel', 'closer or further away'], ['Space', 'back to the squad']];
 $('#how').innerHTML = HOW.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-const ORDERS = [['all', 'Q', 'The whole squad listens'], ['take', 'E', 'To the nearest beacon'], ['hold', 'H', 'Stand and shoot'], ['back', 'R', 'To the dropship for repair']];
-$('#howOrders').innerHTML = ORDERS.map(([pic, key, says]) => `<div><img src="./assets/ui/${pic}.webp" alt=""><span>${says}</span>${touch ? '' : `<em>${key}</em>`}</div>`).join('');
+const ORDERS = [['all', 'Q', 'The whole squad listens'], ['take', 'E', 'To the nearest beacon'], ['', 'F', 'What only that machine can do'], ['hold', 'H', 'Stand and shoot'], ['back', 'R', 'To the dropship for repair']];
+$('#howOrders').innerHTML = ORDERS.map(([pic, key, says]) => `<div><img src="${pic ? `./assets/ui/${pic}.webp` : FACES.mauler}" alt=""><span>${says}</span>${touch ? '' : `<em>${key}</em>`}</div>`).join('');
 let from = '#title';
 const settings = () => { from = $('#pause').hidden ? '#title' : '#pause'; open('#settings'); };
 $('#toSettings').onclick = settings;
@@ -258,7 +256,7 @@ const net = createNet({
     hush();
     me = o.seat; crew = camp.squad.map((m) => m.name);
     province = o.hosting ? o.province : -1; 
-    battle = createBattle({ seed: o.seed, squads: o.squads });
+    battle = createBattle({ seed: o.seed, squads: o.squads, foe: o.foe });
     view.setBattle(battle);
     run = netBattle({
       battle, transport: o.transport, peers: o.peers, localSeat: o.seat,
@@ -289,7 +287,7 @@ function drawRoom() {
   const list = room?.members || (opening ? [{ id, squad: war.muster(camp) }] : []);
   $('#fRows').innerHTML = list.length ? Array.from({ length: MAX_FRIENDS }, (_, i) => {
     const m = list[i];
-    return m ? `<div class="card plate ${m.id === id ? 'on' : ''}"><b>${m.id === id ? 'You' : `Commander ${i + 1}`}</b><span>${m.squad.map((s) => art(s.chassis)).join('')}</span></div>` : `<div class="card plate free"><b>Commander ${i + 1}</b><span>Led by the computer</span></div>`;
+    return m ? `<div class="card plate ${m.id === id ? 'on' : ''}"><b>${m.id === id ? 'You' : `Commander ${i + 1}`}</b><span>${m.squad.map((s) => art(s)).join('')}</span></div>` : `<div class="card plate free"><b>Commander ${i + 1}</b><span>Led by the computer</span></div>`;
   }).join('') : '';
   $('#fStatus').textContent = trouble || status || (room?.fighting ? 'They are fighting. You drop with them next time.' : room && !hosting ? 'Commander 1 deploys all of you.' : '');
   $('#fShare').classList.toggle('go', list.length < 2); $('#fDeploy').classList.toggle('go', list.length > 1); 
@@ -304,7 +302,7 @@ function friends(code) {
   open('#friends');
 }
 $('#toFriends').onclick = () => friends();
-$('#fDeploy').onclick = () => { trouble = ''; const [p] = war.front(camp); const id = war.front(camp).includes(target) ? target : p; net.deploy({ province: id, seed: Number(url.get('seed')) || (camp.seed * 31 + camp.battles * 7 + id) | 0 }); };
+$('#fDeploy').onclick = () => { trouble = ''; const [p] = war.front(camp); const id = war.front(camp).includes(target) ? target : p; net.deploy({ province: id, foe: war.foe(camp, id), seed: Number(url.get('seed')) || (camp.seed * 31 + camp.battles * 7 + id) | 0 }); };
 $('#fNew').textContent = newCodeWords().label; $('#fNew').title = newCodeWords().title;
 $('#fNew').onclick = () => net.newCode();
 $('#fLeave').onclick = () => { net.leave(); open('#title'); };
@@ -316,7 +314,7 @@ let cards = []; let lamps = [];
 function buildHud() {
   $('#lamps').innerHTML = battle.beacons.map((k) => `<button class="lamp" data-k="${k.id}" aria-label="Go to beacon ${k.id + 1}"><i></i></button>`).join('');
   lamps = [...document.querySelectorAll('.lamp')];
-  $('#cards').innerHTML = mine().map((u, i) => `<button class="card plate" data-u="${u.id}">${art(u.chassis)}<span class="n"></span><b>${crew[i]}</b><span class="hp"><i></i></span></button>`).join('');
+  $('#cards').innerHTML = mine().map((u, i) => `<button class="card plate" data-u="${u.id}">${art(u)}<span class="n"></span><b>${crew[i]}</b><span class="hp"><i></i></span><i class="skill"></i></button>`).join('');
   cards = [...document.querySelectorAll('#cards .card')].map((el) => ({ el, fill: el.querySelector('.hp i'), n: el.querySelector('.n') }));
 }
 function drawHud() {
@@ -332,11 +330,14 @@ function drawHud() {
     const c = cards[i]; const here = alive(u);
     c.el.classList.toggle('on', here && chosen.has(u.id));
     c.el.classList.toggle('away', !here);
+    c.el.classList.toggle('can', ready(battle, u)); c.el.classList.toggle('using', here && using(battle, u));
     c.el.classList.toggle('hurt', here && u.order !== 'back' && u.hp * 100 < u.maxHp * PULL_BACK_AT);
     c.fill.style.width = `${here ? (u.hp / u.maxHp) * 100 : 0}%`;
     c.fill.style.background = u.hp * 3 < u.maxHp ? '#e8c04a' : '#7fe3b5';
     c.n.textContent = here ? '' : battle.tick >= LANDING_CLOSES ? 'X' : Math.ceil((u.returnAt - battle.tick) / TICKS);
   });
+  drawSkill();
+  if (said.on?.act && said.on.valid && !said.on.valid()) speak(); 
   const cv = $('#map canvas'); const g = cv.getContext('2d'); const k = cv.width / FIELD_W;
   
   g.fillStyle = '#2a251e'; g.fillRect(0, 0, cv.width, cv.height);
@@ -349,9 +350,30 @@ function drawHud() {
     g.globalAlpha = 0.45; g.fillStyle = b.side < 0 ? '#fff' : HOUSES[b.side].css;
     g.beginPath(); g.arc(b.x * k, b.y * k, BEACON_R * k, 0, 7); g.fill(); g.globalAlpha = 1;
   }
-  for (const u of battle.units) if (alive(u)) { const s = u.cmd === me ? 5 : 3; g.fillStyle = u.cmd === me ? '#fff' : HOUSES[u.side].css; g.fillRect(u.x * k - s / 2, u.y * k - s / 2, s, s); if (u.cmd === me) { g.strokeStyle = '#0b0a09'; g.strokeRect(u.x * k - s / 2, u.y * k - s / 2, s, s); } }
+  for (const u of battle.units) if (alive(u) && !hides(u)) { const s = u.cmd === me ? 5 : 3; g.fillStyle = u.cmd === me ? '#fff' : HOUSES[u.side].css; g.fillRect(u.x * k - s / 2, u.y * k - s / 2, s, s); if (u.cmd === me) { g.strokeStyle = '#0b0a09'; g.strokeRect(u.x * k - s / 2, u.y * k - s / 2, s, s); } }
   
   g.strokeStyle = '#d9cfb8'; g.beginPath(); for (const [x, y] of [[-1, -1], [1, -1], [1, 0.4], [-1, 0.4]]) { const p = view.ground(x, y); if (p) g.lineTo(p.x * 1000 * k, p.z * 1000 * k); } g.closePath(); g.stroke();
+}
+
+
+const hides = (u) => u.side === 1 && unseen(battle, u);
+
+
+
+const listening = () => { const l = mine().filter((u) => alive(u) && u.order !== 'back'); const c = l.filter((u) => chosen.has(u.id)); return c.length ? c : l; };
+const oneKind = (l) => (l.length && l.every((u) => u.chassis === l[0].chassis) ? l[0].chassis : null);
+const skillButton = { el: $('#orders [data-do="skill"]'), face: null, word: null };
+skillButton.img = skillButton.el.querySelector('img'); skillButton.text = skillButton.el.querySelector('span');
+function drawSkill() {
+  const l = listening(); const kind = oneKind(l); const s = skillButton;
+  const now = l.filter((u) => (kind ? able : suits)(battle, u));
+  const on = !!kind && l.some((u) => using(battle, u)) && !now.length;
+  const wait = kind && !now.length && !on ? Math.ceil((Math.min(...l.map((u) => u.ready)) - battle.tick) / TICKS) : 0;
+  const face = kind || (now[0] || l.find((u) => ready(battle, u)) || l[0] || mine()[0]).chassis;
+  const word = wait > 0 ? `${SKILLS[kind].name} ${wait}` : kind ? SKILLS[kind].name : 'Abilities';
+  if (face !== s.face) { s.face = face; s.img.src = FACES[face]; }
+  if (word !== s.word) { s.word = word; s.text.textContent = word; }
+  s.el.classList.toggle('spent', !now.length && !on); s.el.classList.toggle('on', on);
 }
 
 
@@ -411,13 +433,20 @@ function send(type, x, z, foe) {
   let ids = picked();
   if (!ids.length) { chosen = new Set(mine().map((u) => u.id)); ids = picked(); }
   if (!ids.length) return;
-  sound.field(`order_${{ go: 'move', focus: 'attack', hold: 'hold', back: 'back' }[type]}`);
+  sound.field(`order_${{ go: 'move', focus: 'attack', hold: 'hold', back: 'back', skill: 'hold' }[type]}`);
   give({ ids, type, x: Math.round(x * 1000), y: Math.round(z * 1000), target: foe ? foe.id : 0 });
   if (type === 'go' || type === 'focus') marker = { x: foe ? foe.x / 1000 : x, z: foe ? foe.y / 1000 : z, foe: !!foe, t: 0 };
 }
 const DO = {
   all() { chosen = new Set(mine().map((u) => u.id)); follow = true; },
   hold() { send('hold', 0, 0); },
+  skill() {
+    const l = listening(); const kind = oneKind(l); const can = (u) => (kind ? able : suits)(battle, u);
+    if (l.some(can)) { chosen = new Set([...chosen, ...l.map((u) => u.id)]); send('skill', 0, 0); return; }
+    sound.menu('refuse');
+    if (!l.some((u) => ready(battle, u))) return; 
+    say({ prowler: 'No enemy near enough to mark', kestrel: battle.tick >= LANDING_CLOSES ? 'The dropship has gone' : 'Nobody near is badly hit' }[kind] || 'Nobody can use an ability here yet', { ms: 2200, first: true });
+  },
   back() { if (battle.tick >= LANDING_CLOSES) say('The dropship has gone', { first: true }); else send('back', 0, 0); },
   beacon() { 
     const e = mine().find((u) => alive(u) && chosen.has(u.id)) || mine()[0];
@@ -488,7 +517,7 @@ canvas.addEventListener('wheel', (e) => { if (playing) { e.preventDefault(); vie
 function tap(x, y, right) {
   let best = null; let bestD = 30;
   for (const u of battle.units) {
-    if (!alive(u) || (u.side === 0 && (u.cmd !== me || right))) continue;
+    if (!alive(u) || hides(u) || (u.side === 0 && (u.cmd !== me || right))) continue;
     const [ux, uy] = px(u); const d = Math.hypot(ux - x, uy - y);
     if (d < bestD) { best = u; bestD = d; }
   }
@@ -509,7 +538,7 @@ addEventListener('keydown', (e) => {
   const n = Number(e.key);
   if (n >= 1 && n <= 8) { cards[n - 1].el.click(); return; }
   if (e.key === 'Enter') { $('#say').click(); return; }
-  const act = { q: 'all', e: 'beacon', h: 'hold', r: 'back' }[e.key.toLowerCase()];
+  const act = { q: 'all', e: 'beacon', f: 'skill', h: 'hold', r: 'back' }[e.key.toLowerCase()];
   if (act) DO[act]();
   else if (e.code === 'Space') { e.preventDefault(); toSquad(); } else keys.add(e.key.toLowerCase());
 });
@@ -597,7 +626,7 @@ const menus = installMenus({
   pan(x, y, dt) { if (playing) { follow = false; const go = dt * view.look.get().far * 0.9; view.look.move(x * go, y * go); } },
   battle(word) {
     if (!playing) return;
-    const act = { lb: 'all', x: 'beacon', y: 'hold', b: 'back' }[word];
+    const act = { lb: 'all', x: 'beacon', y: 'hold', b: 'back', lt: 'skill' }[word];
     if (act) DO[act]();
     else if (word === 'a') tap(innerWidth / 2, innerHeight * 0.42);
     else if (word === 'rt') $('#say').click();

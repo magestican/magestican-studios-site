@@ -2,23 +2,25 @@
 
 
 
-import { shell, turned, ball, join, coarse } from './armour.js';
+import { shell as skinned, turned, ball, join, coarse } from './armour.js';
 
 
 
 export const LIVERY = [
-  { side: 0, main: 0xcdc7b6, deep: 0x4c4f49, plate: 0x567565, frame: 0x33342f, glow: 0x7fe3b5 },
-  { side: 1, main: 0x3d352f, deep: 0x1f1a17, plate: 0x9a6a30, frame: 0x24201d, glow: 0xff7a1a },
+  { side: 0, main: 0xd6ceb8, deep: 0x2f6b56, plate: 0x2f9a78, frame: 0x33342f, glow: 0x7fe3b5 },
+  { side: 1, main: 0x92481a, deep: 0x2a1e18, plate: 0xe88b26, frame: 0x24201d, glow: 0xff7a1a },
 ];
 
 export const TREAD = 1.5;
-const DARK = 0x1a1917;
-const GUN = 0x3a3834;
-const STEEL = 0x76736b;
+export const DARK = 0x1a1917;
+export const GUN = 0x3a3834;
+export const STEEL = 0x76736b;
 
-const two = (make) => [-1, 1].map((s) => make(s));
+let stripe = null; 
+const shell = (path, rows, o) => skinned(path, rows, stripe && o.color === stripe.on ? { ...o, bands: [...(o.bands || []), ...stripe.bands] } : o);
+export const two = (make) => [-1, 1].map((s) => make(s));
 
-function gun(a, b, r, { sleeve = GUN, tube = STEEL } = {}) {
+export function gun(a, b, r, { sleeve = GUN, tube = STEEL } = {}) {
   const at = (t) => a.map((v, i) => v + (b[i] - v) * t);
   return [
     turned([a, at(0.42)], [[0, r * 1.5], [0.12, r * 1.95], [0.8, r * 1.7], [1, r * 1.25]], sleeve, { seams: [0.3, 0.62] }),
@@ -27,7 +29,7 @@ function gun(a, b, r, { sleeve = GUN, tube = STEEL } = {}) {
   ];
 }
 const nozzle = (a, b, r, glow) => turned([a, b], [[0, r * 0.7], [0.3, r * 1.05], [1, r * 0.82]], GUN, { seams: [0.55], ends: [GUN, glow] });
-const piston = (a, b, r) => [turned([a, b], [[0, r], [1, r]], STEEL), turned([a, a.map((v, i) => v + (b[i] - v) * 0.55)], [[0, r * 1.6], [1, r * 1.6]], DARK)];
+export const piston = (a, b, r) => [turned([a, b], [[0, r], [1, r]], STEEL), turned([a, a.map((v, i) => v + (b[i] - v) * 0.55)], [[0, r * 1.6], [1, r * 1.6]], DARK)];
 
 
 function leg(h, s, [hx, hy], k, step, heavy = 1) {
@@ -253,11 +255,11 @@ export function cityMachine(chassis, side, light = false) {
   try { const k = BUILD[chassis](LIVERY[side]); return { body: join([k.body, k.treads, k.legs?.map((g) => [g.thigh, g.shin, g.foot])]), turret: k.turret && join(k.turret), muzzle: k.muzzle }; } finally { coarse(false); }
 }
 
-export function machineParts(chassis, side, light = true) {
-  coarse(light);
+export function machineParts(chassis, side, light = true, h = LIVERY[side]) {
+  coarse(light); stripe = h.stripe || null;
   try {
-    const k = BUILD[chassis](LIVERY[side]); const legs = k.legs || [];
+    const k = BUILD[chassis](h); const legs = k.legs || [];
     const parts = [k.body, k.turret || [], ...legs.flatMap((g) => [g.thigh, g.shin, g.foot || []]), ...(k.treads || [])];
     return { parts, turret: !!k.turret, treads: (k.treads || []).length, muzzle: k.muzzle, legs: legs.map(({ thigh, shin, foot, ...joints }) => ({ ...joints, foot: !!foot })) };
-  } finally { coarse(false); }
+  } finally { coarse(false); stripe = null; }
 }

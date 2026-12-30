@@ -93,10 +93,16 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #say:not(.ask) { pointer-events: none; }
 .card.hurt { --f: url("./assets/ui/card-hurt.webp"); }
 .card.away .pic { opacity: .3; filter: grayscale(1); }
+#orders span i { font-style: normal; } #orders span::first-letter { text-transform: uppercase; }
 .card .n { position: absolute; font-size: 26px; top: 20px; }
+
+.card .skill { position: absolute; right: 5px; top: 5px; width: 15px; height: 18px; background: url("./assets/ui/lamp.webp") center / contain no-repeat; opacity: .55; pointer-events: none; }
+.card.can .skill, .card.using .skill { background-image: url("./assets/ui/lamp-0.webp"); opacity: 1; } .card.using .skill { filter: brightness(1.5) drop-shadow(0 0 5px #a8f0d0); } .card.away .skill { display: none; }
 #orders { display: flex; gap: 6px; }
 #orders .act { padding: 6px 10px; min-height: 84px; min-width: 80px; font-size: 14px; line-height: 1.05; letter-spacing: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 #orders img { width: 32px; height: 32px; pointer-events: none; }
+#orders [data-do="skill"] { min-width: 96px; } #orders [data-do="skill"] img { width: 40px; height: 40px; object-fit: contain; margin: -4px 0; } #orders .spent img { filter: grayscale(1) brightness(.75); } #orders .spent span { opacity: .75; }
+#orders .on { --f: url("./assets/ui/button-on.webp"); }
 #map { position: absolute; left: 12px; bottom: 12px; width: 140px; height: 209px; padding: 8px 8px 10px; }
 #map canvas { width: 100%; height: 100%; pointer-events: auto; touch-action: none; }
 #box { position: fixed; border: 2px solid #fff; background: rgba(255,255,255,.14); pointer-events: none; }
@@ -136,7 +142,7 @@ h2 { font-weight: 400; font-size: 34px; line-height: 1.1; }
 #stage { display: grid; grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 28px; row-gap: 12px; align-items: start; }
 .stand { grid-row: 1 / span 2; } .stand .big { width: 100%; height: auto; display: block; }
 .big.landed { animation: landed .24s ease-in; } @keyframes landed { from { transform: translateY(-26px); } }
-.says p { margin-top: 4px; min-height: 2.5em; }
+.says p { margin-top: 4px; min-height: 2.5em; } .says .does { min-height: 0; line-height: 1.3; } .does b { color: var(--sun); font-weight: 400; }
 #facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } #facts > div { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 20px repeat(3, 40px); gap: 8px 12px; align-items: center; } #facts b { grid-column: 1 / -1; font-weight: 400; font-size: 14px; color: var(--sun); }
 #facts .pic { width: 44px; height: 44px; }
 .bar { display: block; height: 14px; background: var(--ink); position: relative; overflow: hidden; } .bar i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--ours); } .bar .more { background: var(--sun); } .bar .less { background: var(--ember); } .bar.over i { background: var(--ember); }
@@ -146,6 +152,11 @@ h2 { font-weight: 400; font-size: 34px; line-height: 1.1; }
 .shelf .card { height: 122px; --w: 13px; } .shelf .pic { width: 66px; height: 62px; } .shelf b { font-size: 14px; line-height: 17px; } .shelf small { font-size: 14px; line-height: 17px; color: var(--sun); }
 .shelf .dim .pic { opacity: .5; } .shelf .dim small { color: #e0a06a; }
 .shelf.guns { grid-template-columns: repeat(3, minmax(0, 1fr)); } .guns .card { height: 142px; padding: 10px 12px; }
+
+#both { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; } .shelf.ways { grid-template-columns: 1fr 1fr; } .ways .card { padding: 8px 8px 10px; } .ways .pic { width: 100%; height: 66px; } .ways b { font-size: 16px; line-height: 20px; } .parts b { font-size: 13.5px; }
+.shelf.paints { grid-template-columns: repeat(5, minmax(0, 1fr)); } .paints .card { height: 152px; } .paints .pic { width: 100%; height: 100px; }
+
+.wait { width: 20px; height: 24px; background: url("./assets/ui/lamp-0.webp") center / contain no-repeat; filter: drop-shadow(0 0 6px #7fe3b5); pointer-events: none; } #bays .wait { position: absolute; right: 7px; top: 6px; } #rows .card { position: relative; } #rows .wait { position: absolute; right: 10px; bottom: 34px; }
 .mini { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 3px 8px; align-items: center; width: 100%; pointer-events: none; } .shelf .mini .pic { width: 26px; height: 26px; } .mini .bar { height: 8px; }
 #spend { display: flex; align-items: center; gap: 10px; } #spend .pic { width: 40px; height: 40px; margin: -6px 0; }
 
@@ -197,7 +208,9 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   #bench { padding: 11px 13px 13px; gap: 7px; } .tabs { flex-wrap: nowrap; gap: 8px; } #bench .tabs .act { flex: 1; font-size: 14px; padding: 6px 8px; white-space: nowrap; } #bench h2 { font-size: 22px; }
   #stage { grid-template-columns: 100px minmax(0, 1fr); column-gap: 14px; row-gap: 8px; } .stand { grid-row: 1; } .says p { font-size: 14px; } #facts { grid-column: 1 / -1; gap: 14px; font-size: 14px; } #facts > div { gap: 3px 8px; grid-template-rows: 16px repeat(3, 20px); } #facts .pic { width: 26px; height: 20px; } #facts b { font-size: 12.5px; } #facts .bar { height: 10px; }
   #deal { min-height: 48px; gap: 8px; font-size: 15px; } #deal .act { flex: 1; font-size: 15px; padding: 6px 10px; } #plates { flex: 1; flex-wrap: nowrap; } #plates .act { flex: none; min-width: 48px; } #plates span { flex: 1; text-align: center; }
-  .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .shelf .card { height: 86px; } .shelf .pic { width: 50px; height: 38px; } .guns .card { height: 134px; padding: 9px 7px; } .guns b { font-size: 13px; }
+  .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .shelf .card { height: 82px; padding-bottom: 6px; } .shelf .pic { width: 50px; height: 34px; } .guns .card { height: 134px; padding: 9px 7px; } .guns b { font-size: 13px; }
+  #both { grid-template-columns: minmax(0, 1fr); gap: 6px; } #stage.upgrades { grid-template-columns: 84px minmax(0, 1fr); } .ways .card { height: 50px; padding: 4px 8px 6px; grid-template-columns: 50px minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 8px; justify-items: start; } .ways .pic { grid-row: 1 / span 2; width: 50px; height: 38px; } .ways b { font-size: 14px; line-height: 17px; align-self: end; } .ways small { font-size: 13px; line-height: 16px; align-self: start; } .parts .card { height: 60px; padding: 4px 4px 6px; } .parts .pic { height: 22px; } .parts b { font-size: 12.5px; line-height: 14px; } .parts small { font-size: 12.5px; line-height: 14px; } .shelf.paints { grid-template-columns: repeat(3, minmax(0, 1fr)); } .paints .card { height: 90px; } .paints .pic { height: 44px; } .paints b { font-size: 13px; }
+  .wait { width: 13px; height: 16px; } #bays .wait { right: 2px; top: 2px; } #rows .wait { right: 6px; bottom: 28px; }
   
   #report .wrap { gap: 10px; } #report h2 { font-size: 26px; } #held { gap: 5px; } #held .lamp { width: 30px; height: 36px; } #pay { font-size: 18px; padding: 6px 16px; } #rank { order: 3; padding: 6px 16px; }
   #rows { gap: 5px; } #rows .card { height: 124px; padding: 5px 8px 11px; grid-template-columns: minmax(0, 1fr); grid-template-rows: 44px 1fr 16px; gap: 2px 7px; --w: 13px; } #rows .pic { height: 44px; } #rows .card:not(.best) .pic, #rows .card:not(.best) .did { grid-column: 1 / -1; } #rows .card:not(.best) { grid-template-columns: auto minmax(0, 1fr); } #rows .best { grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: 1fr 16px; } #rows .best .pic { height: 88px; margin: 0; }
@@ -209,13 +222,14 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   
   #hud { padding-left: 8px; padding-right: 8px; } #low { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); gap: 6px; }
   #cards { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; flex: none; } #cards .card { --w: 11px; height: 52px; padding: 5px 3px 7px; } #cards .pic { width: 34px; height: 32px; } #cards b { display: none; } #cards .n { top: 11px; font-size: 22px; }
-  #orders { gap: 4px; } #orders .act { flex: 1; flex-direction: row; min-height: 52px; min-width: 0; padding: 4px 7px 6px; font-size: 13px; gap: 5px; text-align: left; --w: 16px; } #orders img { width: 26px; height: 26px; flex: none; }
+  #orders { gap: 4px; } #orders .act { flex: 1 1 0; min-height: 56px; min-width: 0; padding: 5px 2px 7px; font-size: 12px; gap: 3px; white-space: nowrap; --w: 14px; } #orders img { width: 24px; height: 24px; flex: none; }
+  #orders [data-do="skill"] { min-width: 0; } #orders [data-do="skill"] img { width: 34px; height: 30px; margin: -3px 0; } #cards .skill { width: 11px; height: 13px; right: 2px; top: 2px; }
   #top { justify-content: flex-start; } #score { padding: 6px 16px; gap: 8px; } .lamp { width: 26px; height: 30px; }
   #leave { right: 8px; } #map { top: 72px; left: 8px; } #say, #wait { left: 100px; right: 8px; top: 72px; transform: none; max-width: none; padding: 8px 18px; font-size: 16px; width: auto; } #wait { top: 132px; }
 }
 @media (max-height: 520px) {
   .card { height: 62px; padding: 4px 2px 7px; } .card .pic { width: 32px; height: 30px; } #cards .card { height: 56px; } #cards b { display: none; } #cards .n { top: 12px; }
-  #low { left: 8px; right: 8px; bottom: 8px; gap: 8px; } #orders { gap: 4px; } #orders .act { min-height: 56px; min-width: 60px; font-size: 12px; padding: 4px 8px 6px; gap: 2px; } #orders img { width: 24px; height: 24px; } #map { width: 76px; height: 114px; }
+  #low { left: 8px; right: 8px; bottom: 8px; gap: 8px; } #orders { gap: 4px; } #orders .act { min-height: 56px; min-width: 60px; font-size: 12px; padding: 4px 8px 6px; gap: 2px; } #orders img { width: 24px; height: 24px; } #orders [data-do="skill"] { min-width: 72px; } #orders [data-do="skill"] img { width: 32px; height: 28px; margin: -2px 0; } #cards .skill { width: 11px; height: 13px; right: 2px; top: 2px; } #map { width: 76px; height: 114px; }
   #brief { width: 280px; padding: 14px 18px; gap: 8px; right: 12px; bottom: 10px; left: auto; } #brief h2 { font-size: 22px; } .prov { font-size: 12px; } span.prov:not(.gate) b { display: none; }
   #title { grid-template-columns: 1fr 1fr; align-items: center; } #title h1 img { width: min(46vw, 92vh); }
 }
@@ -237,7 +251,8 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   <div id="map" class="plate"><canvas width="132" height="201" aria-label="Map"></canvas></div>
   <div id="low"><div id="cards"></div><div id="orders">
     <button class="act plate" data-do="all"><kbd data-key="Q" data-pad="LB"></kbd><img src="./assets/ui/all.webp" alt=""><span>All</span></button>
-    <button class="act plate" data-do="beacon"><kbd data-key="E" data-pad="X"></kbd><img src="./assets/ui/take.webp" alt=""><span>Take beacon</span></button>
+    <button class="act plate" data-do="beacon"><kbd data-key="E" data-pad="X"></kbd><img src="./assets/ui/take.webp" alt=""><span><i class="wide">Take </i>beacon</span></button>
+    <button class="act plate" data-do="skill"><kbd data-key="F" data-pad="LT"></kbd><img alt=""><span>Abilities</span></button>
     <button class="act plate" data-do="hold"><kbd data-key="H" data-pad="Y"></kbd><img src="./assets/ui/hold.webp" alt=""><span>Hold</span></button>
     <button class="act plate" data-do="back"><kbd data-key="R" data-pad="B"></kbd><img src="./assets/ui/back.webp" alt=""><span>Pull back</span></button>
   </div></div>
@@ -285,8 +300,8 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   <img class="mark" src="./assets/brand/title.webp" width="1000" height="921" alt="Tidebreach"><button id="resume" class="act go plate">Resume</button><button id="pauseSettings" class="act plate">Settings</button><button id="quit" class="act plate" style="margin-bottom:0" data-sound="back">Leave battle</button>
 </div></section>
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=d94a7e6e-20261230T134205Z"></script>
-<script type="module" src="./src/main.js?v=d94a7e6e-20261230T134205Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=d94a7e6e-20261230T134205Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=3d78be52-20261230T141052Z"></script>
+<script type="module" src="./src/main.js?v=3d78be52-20261230T141052Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=3d78be52-20261230T141052Z"></script>
 </body>
 </html>

@@ -1,10 +1,11 @@
 
 
 import * as THREE from 'three';
-import { FIELD_W, FIELD_H, BEACON_R, BEACON_FULL, CHASSIS, LANDING_R } from './sim/data.js';
-import { alive, unitById } from './sim/battle.js';
+import { FIELD_W, FIELD_H, BEACON_R, BEACON_FULL, CHASSIS, LANDING_R, SKILLS } from './sim/data.js';
+import { alive, unitById, using, unseen } from './sim/battle.js';
 import { HOUSES } from './machines.js';
 import { machineKit, createMachine } from './machineRig.js';
+import { lookOf, lookKey } from './machineLook.js';
 import { beaconTower, lampStone } from './cityField.js';
 import { buildField, SKY, HAZE } from './seaField.js';
 import { createEffects } from './effects.js';
@@ -17,6 +18,8 @@ const H = FIELD_H / 1000;
 const NEUTRAL = 0xa39c8a; 
 
 const pitchFor = (far) => 0.38 + 0.36 * Math.max(0, Math.min(1, (far - 125) / 210));
+const BONE = 0xe6dcc0; const BRASS = 0xf3d08a; 
+const LIFT_S = 2.4; 
 const LOW = 0.13; 
 const M = new THREE.Matrix4();
 const Q = new THREE.Quaternion();
@@ -46,7 +49,7 @@ export function createView(canvas, { still = false } = {}) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -230, right: 230, top: 230, bottom: -230, near: 10, far: 760 });
-  sun.shadow.normalBias = 1.2;
+  sun.shadow.normalBias = 4; 
   sun.shadow.bias = -0.0006;
   scene.add(sun, sun.target);
 
@@ -63,6 +66,12 @@ export function createView(canvas, { still = false } = {}) {
   const hidden = (x, y, z) => world.tall.some((t) => t.z > z - t.r && Math.abs(t.x - x - ((eye.x - x) * (t.z - z)) / (Math.cos(eye.pitch) * eye.far + eye.z - z)) < t.r + 5 && y + Math.max(0, t.z - z - t.r) * Math.tan(eye.pitch) * 0.8 < t.h);
   const kits = {};
   for (const c of Object.keys(CHASSIS)) kits[c] = [machineKit(c, 0), machineKit(c, 1)];
+  const changed = new Map(); 
+  function kitOf(chassis, side, look) {
+    const key = lookKey(chassis, look); if (key === lookKey(chassis)) return kits[chassis][side];
+    if (!changed.has(key + side)) changed.set(key + side, machineKit(chassis, side, look));
+    return changed.get(key + side);
+  }
 
   
   const many = (geo, mat, n, shadow) => {
@@ -75,13 +84,24 @@ export function createView(canvas, { still = false } = {}) {
   const near = (x, y, r) => Math.hypot(x / 1000 - eye.x, y / 1000 - eye.z) < r;
   const fx = createEffects(scene, { still, seen: (x, z) => near(x * 1000, z * 1000, Math.max(240, eye.far * 1.4)) });
   const flatMat = (o) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, ...o });
+  
+  const shell = new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false });
+  shell.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float rim = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+      gl_FragColor = vec4(diffuseColor.rgb, 0.015 + 0.42 * pow(rim, 5.0));`); };
+  const domes = many(new THREE.SphereGeometry(1, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2), shell, 12); domes.renderOrder = 8;
+  const edges = many(new THREE.RingGeometry(0.975, 1, 72).rotateX(-Math.PI / 2), flatMat({ opacity: 0.8 }), 12);
+  const arrows = many(new THREE.ConeGeometry(1.5, 3.4, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ toneMapped: false, color: BRASS, depthTest: false, transparent: true }), 40); arrows.renderOrder = 9; 
+  
+  const ghost = new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, toneMapped: false, color: HOUSES[0].glow });
+  ghost.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float rim = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+      gl_FragColor = vec4(diffuseColor.rgb, 0.05 + 0.42 * smoothstep(0.45, 0.95, rim));`); };
   const ringGeo = new THREE.RingGeometry(0.91, 1, 40).rotateX(-Math.PI / 2);
-  const rings = many(ringGeo, flatMat({ opacity: 0.7 }), 100);
+  const rings = many(ringGeo, flatMat({ opacity: 0.7 }), 240);
   const beaconGeo = beaconTower();
   const barGeo = new THREE.PlaneGeometry(1, 1);
   const bars = many(barGeo, new THREE.MeshBasicMaterial({ depthTest: false, transparent: true, toneMapped: false }), 240);
   bars.renderOrder = 9;
-  for (const m of [rings, bars]) m.setColorAt(0, C.set(0xffffff));
+  for (const m of [rings, bars, domes, edges]) m.setColorAt(0, C.set(0xffffff));
 
   let waves = []; 
   let world = null; 
@@ -100,7 +120,7 @@ export function createView(canvas, { still = false } = {}) {
       const o = new THREE.Group();
       o.position.set(k.x / 1000, 0, k.y / 1000);
       const tower = new THREE.Mesh(beaconGeo, solid);
-      tower.castShadow = true;
+      tower.castShadow = true; tower.renderOrder = 3; 
       const lamp = new THREE.Mesh(lampStone(4.2), new THREE.MeshBasicMaterial({ toneMapped: false, vertexColors: true }));
       lamp.position.y = 27.5; lamp.scale.y = 1.35;
       const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 1.5, 34, 12, 1, true), flatMat({ opacity: 0.12, side: THREE.DoubleSide }));
@@ -125,7 +145,7 @@ export function createView(canvas, { still = false } = {}) {
     const lit = world.tall.filter((t) => t.h > 9 && t.r < 14).sort((p, q) => p.z - q.z);
     for (let i = 0; i < 4 && lit.length; i += 1) { const t = lit[Math.min(lit.length - 1, Math.floor((i + 0.2 + r() * 0.6) * lit.length / 4))]; fx.blaze({ x: t.x + (r() - 0.5) * t.r, y: t.h * 0.5, z: t.z + t.r * 0.8, flame: 4, size: 4.6, rise: 11 }); }
     for (const u of b.units) {
-      const rig = createMachine(kits[u.chassis][u.side], solid, through[u.side]); const o = rig.mesh;
+      const rig = createMachine(kitOf(u.chassis, u.side, lookOf(u)), solid, through[u.side]); const o = rig.mesh;
       o.renderOrder = 2; rig.through.renderOrder = 1; rig.through.visible = false;
       group.add(o);
       units.set(u.id, { o, rig, px: u.x, py: u.y, x: u.x, y: u.y, hull: 0, aim: 0, drop: 1, hp: u.hp, look: r() * 9 });
@@ -168,14 +188,35 @@ export function createView(canvas, { still = false } = {}) {
     guns.filter((g) => g.side === side).forEach((g) => fx.shot('mortar', g, { ...to, x: to.x + (Math.random() - 0.5) * 24 }, HOUSES[side].glow, (v) => v.set(g.x, g.y, g.z)));
   }
 
+  
+  function begin(e) {
+    const m = units.get(e.id); const u = unitById(world.b, e.id); const [x, z] = [e.x / 1000, e.y / 1000]; const glow = HOUSES[e.side].glow; const r = CHASSIS[u.chassis].r / 1000;
+    if (u.chassis === 'trooper') { fx.spark(x, 1, z, 8, BONE, 7, 0.35); waves.push({ x, z, t: 0, life: 0.35, r: 7, color: BONE }); } else if (u.chassis === 'prowler') {
+      const t = unitById(world.b, e.to); waves.push({ x, z, t: 0, life: 0.5, r: 16, color: glow }, { x: t.x / 1000, z: t.y / 1000, t: 0, life: 0.7, r: 26, color: BRASS });
+    } else if (u.chassis === 'bastion') { m.dome = 0; waves.push({ x, z, t: 0, life: 0.6, r: 26, color: glow }); } else if (u.chassis === 'longbow') {
+      for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { fx.splash(x + a * r * 0.9, z + c * r * 0.9, 7); }
+      if (near(e.x, e.y, 120)) eye.shake = Math.min(1, eye.shake + 0.25);
+    } else if (u.chassis === 'kestrel') { const t = units.get(e.to); const o = unitById(world.b, e.to); t.up = still ? null : 0; m.over = still ? null : { t: 0, x: (o.x - u.x) / 1000, z: (o.y - u.y) / 1000 }; } else fx.splash(x, z, 8);
+  }
+  const span = (a, b, t) => { const p = Math.max(0, Math.min(1, (t - a) / (b - a))); return p * p * (3 - 2 * p); };
+  
+  function winch(m, u, dt, bar) {
+    m.up += dt / LIFT_S; if (m.up >= 1) { m.up = null; return false; }
+    const y = 16 * span(0.25, 0.6, m.up) + 130 * span(0.65, 1.15, m.up); const [x, z] = [u.x / 1000, u.y / 1000];
+    m.o.position.set(x, y, z); m.rig.pose(m.hull, m.aim, true); m.rig.through.visible = false;
+    if (m.up > 0.2) bar(x, y + 6 + (28 - 16) / 2, z, 0.5, Math.max(1, m.up < 0.65 ? 28 - y - 4 : 14), BONE);
+    return true;
+  }
+
   function show(events) {
     for (const e of events) {
-      if (e.kind === 'shot') {
+      if (e.kind === 'skill') begin(e);
+      else if (e.kind === 'shot') {
         const m = units.get(e.id);
         const t = units.get(e.to);
         if (!still) m.rig.fire();
         const side = unitById(world.b, e.id).side;
-        if (e.weapon === 'claws') { fx.spark(e.tx / 1000, 4, e.ty / 1000 + 1, 9, 0xfff0c0, 13, 0.4); continue; }
+        if (e.weapon === 'claws') { if (e.pounce) { fx.splash(e.tx / 1000, e.ty / 1000 + 2, 12); fx.spark(e.tx / 1000, 5, e.ty / 1000 + 2, 34, 0xfff0c0, 24, 0.6); waves.push({ x: e.tx / 1000, z: e.ty / 1000, t: 0, life: 0.4, r: 16, color: BONE }); } fx.spark(e.tx / 1000, 4, e.ty / 1000 + 1, 9, 0xfff0c0, 13, 0.4); continue; }
         const mouth = (v) => m.rig.muzzle(v).add(m.o.position); const from = mouth(V); 
         fx.shot(e.weapon, { x: from.x, y: from.y, z: from.z }, { x: e.tx / 1000, y: (t.lift || 0) + 4, z: e.ty / 1000 }, HOUSES[side].glow, mouth);
       } else if (e.kind === 'down') {
@@ -226,16 +267,19 @@ export function createView(canvas, { still = false } = {}) {
     sun.position.set(eye.x - 260, 142, eye.z - 70 - 60);
     if (!still) clock.value = time;
 
-    let nr = 0; let nb = 0;
-    const ring = (x, z, r, color, y = 0.6) => { if (nr < 100) { M.compose(V.set(x, y, z), Q.identity(), S.set(r, 1, r)); rings.setMatrixAt(nr, M); rings.setColorAt(nr, C.set(color)); nr += 1; } };
+    let nr = 0; let nb = 0; let nd = 0; let na = 0;
+    const ring = (x, z, r, color, y = 0.6) => { if (nr < 240) { M.compose(V.set(x, y, z), Q.identity(), S.set(r, 1, r)); rings.setMatrixAt(nr, M); rings.setColorAt(nr, C.set(color)); nr += 1; } };
     const bar = (x, y, z, w, h, color) => { if (nb < 240) { M.compose(V.set(x, y, z), camera.quaternion, S.set(w, h, 1)); bars.setMatrixAt(nb, M); bars.setColorAt(nb, C.set(color)); nb += 1; } };
 
     for (const u of b.units) {
       const m = units.get(u.id);
-      m.o.visible = alive(u);
-      if (!m.o.visible) continue;
+      if (alive(u)) m.up = null;
+      m.o.visible = alive(u) || (m.up != null && winch(m, u, dt, bar));
+      if (!alive(u)) continue;
       const c = CHASSIS[u.chassis];
-      const x = (m.px + (u.x - m.px) * f) / 1000; const z = (m.py + (u.y - m.py) * f) / 1000;
+      let x = (m.px + (u.x - m.px) * f) / 1000; let z = (m.py + (u.y - m.py) * f) / 1000;
+      if (m.over) { m.over.t += dt / LIFT_S; const k = span(0, 0.28, m.over.t) * (1 - span(0.66, 1, m.over.t)); x += m.over.x * k; z += m.over.z * k; if (m.over.t >= 1) m.over = null; } 
+      const doing = using(b, u);
       m.drop = Math.min(1, m.drop + dt * 1.5);
       m.lift = (c.flies ? 27 + Math.sin(time * 2 + u.id) * 1.2 : 0) + (1 - m.drop) ** 2 * 95;
       const turnTo = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * (1 - Math.exp(-dt * k));
@@ -245,7 +289,7 @@ export function createView(canvas, { still = false } = {}) {
       m.aim = turnTo(m.aim, free ? m.hull + (still ? 0 : Math.sin(time * 0.5 + m.look) * 0.35) : Math.atan2(-(t.x - u.x), -(t.y - u.y)), free ? 3 : 12);
       const dx = x - (m.sx ?? x); const dz = z - (m.sz ?? z); m.sx = x; m.sz = z; const far = Math.hypot(dx, dz);
       if (u.hp < m.hp - u.maxHp * 0.01) m.rig.hit((m.hp - u.hp) / u.maxHp * 5); m.hp = u.hp;
-      m.rig.low += ((u.sup > 450 ? 0.9 : 0) - m.rig.low) * (1 - Math.exp(-dt * 8));
+      m.rig.low += ((u.sup > 450 || (doing && u.chassis === 'trooper') ? 0.9 : 0) - m.rig.low) * (1 - Math.exp(-dt * 8));
       m.rig.walk(far > 14 ? 0 : -(dx * Math.sin(m.hull) + dz * Math.cos(m.hull)) < 0 ? -far : far, Math.atan2(Math.sin(m.hull - was), Math.cos(m.hull - was)), dt, !still);
       m.o.position.set(x, m.lift, z); m.o.castShadow = near(u.x, u.y, eye.far * 0.9 + 50); 
       if (near(u.x, u.y, Math.max(260, eye.far * 1.5))) m.rig.pose(m.hull, m.aim, still);
@@ -253,9 +297,22 @@ export function createView(canvas, { still = false } = {}) {
       if (u.chassis === 'longbow' && V.set(x, 0, z).project(camera).y < -1.12) { m.o.visible = false; continue; }
       m.rig.through.visible = mine >= 0 && near(u.x, u.y, 150) && hidden(x, m.lift, z);
       if (!c.flies) wakes(m, u, x, z);
+      if (u.chassis === 'mauler') { 
+        const hides = doing && u.mark <= b.tick; m.o.material = hides ? ghost : solid; m.o.castShadow = m.o.castShadow && !hides; if (hides) m.rig.through.visible = false;
+        if (mine >= 0 && u.side === 1 && unseen(b, u)) { m.o.visible = false; continue; }
+      }
       if (u.hp * 3 < u.maxHp && near(u.x, u.y, 170) && Math.random() < dt * 5) fx.smoulder(x, m.lift + 6, z, 1.9, 8, 2, 0x1c1a17);
       const r = c.r / 1000 + 1.6;
       if (u.cmd === mine) ring(x, z, r + 0.6, chosen.has(u.id) ? 0xe9f2df : 0x4f8a72);
+      if (u.mark > b.tick) { 
+        for (const k of [0, 0.5]) { const p = still ? k : (time * 0.8 + k) % 1; ring(x, z, r + 1.5 + 9 * (1 - p), BRASS, 0.8); }
+        if (na < 40) { M.compose(V.set(x, m.lift + (u.chassis === 'longbow' ? 21 : 15.5) + (still ? 0 : Math.sin(time * 6) * 0.5), z), Q.setFromAxisAngle(UP, still ? 0 : time * 2), S.set(1, 1, 1)); arrows.setMatrixAt(na, M); na += 1; }
+      }
+      if (doing && (u.chassis === 'trooper' || u.chassis === 'longbow')) { ring(x, z, r + 1.8, BONE); ring(x, z, r + 2.6, BONE); }
+      if (doing && u.chassis === 'bastion' && nd < 12) {
+        m.dome = Math.min(1, (m.dome ?? 1) + dt * 4); const left = Math.min(1, (u.until - b.tick) / 8); const s = SKILLS.bastion.reach / 1000 * (still ? 1 : span(0, 1, m.dome) * left);
+        if (s > 0.1) { M.compose(V.set(x, 0, z), Q.identity(), S.set(s, s * 0.5, s)); domes.setMatrixAt(nd, M); domes.setColorAt(nd, C.set(HOUSES[u.side].glow)); M.compose(V.set(x, 0.7, z), Q, S.set(s, 1, s)); edges.setMatrixAt(nd, M); edges.setColorAt(nd, C); nd += 1; }
+      }
       if (mine >= 0 && (u.hp < u.maxHp || u.cmd === mine)) {
         const y = m.lift + (u.chassis === 'longbow' ? 17 : 11.5); const wide = u.cmd === mine ? 7 : 5.5; const part = Math.max(0, u.hp / u.maxHp);
         bar(x, y, z, wide + 0.5, 1.05, 0x070605);
@@ -280,8 +337,8 @@ export function createView(canvas, { still = false } = {}) {
 
     falling(dt); thunder(dt); fx.draw(dt, camera);
     waves = waves.filter((s) => { s.t += dt; const p = s.t / s.life; if (p < 1) ring(s.x, s.z, 1 + s.r * p, s.color, 0.9); return p < 1; });
-    rings.count = nr; bars.count = nb;
-    for (const m of [rings, bars]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+    rings.count = nr; bars.count = nb; domes.count = nd; edges.count = nd; arrows.count = na; arrows.instanceMatrix.needsUpdate = true;
+    for (const m of [rings, bars, domes, edges]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
     picture.draw(scene, camera, still ? 0 : time);
   }
 
@@ -314,23 +371,30 @@ export function createView(canvas, { still = false } = {}) {
     get: () => ({ ...eye }),
   };
   
-  function portraits(size = 384) {
-    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 200); const room = new THREE.Scene(); const out = {};
+  let studio = null; const faces = new Map();
+  function openStudio() {
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 200); const room = new THREE.Scene();
     const lamp = new THREE.DirectionalLight(0xfff0dc, 4.2); lamp.position.set(-30, 60, -40); room.add(lamp, new THREE.HemisphereLight(0xdcdad0, 0x4a443a, 2.4));
-    const cv = document.createElement('canvas'); const shot = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); shot.toneMapping = THREE.ACESFilmicToneMapping; room.environment = skyFor(shot, WEATHER).texture; shot.setPixelRatio(1); shot.setSize(size, size, false);
-    for (const c of Object.keys(CHASSIS)) {
-      const parts = [new THREE.Mesh(kits[c][0].geo, solid)]; room.add(...parts);
-      cam.position.set(-62, 38, -78); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
-      const box = new THREE.Box3(); for (const p of parts) { const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i += 3) box.expandByPoint(V.fromBufferAttribute(a, i).applyMatrix4(cam.matrixWorldInverse)); }
-      const mid = box.getCenter(new THREE.Vector3()); const half = Math.max(box.max.x - box.min.x, box.max.y - box.min.y) * 0.52;
-      Object.assign(cam, { left: mid.x - half, right: mid.x + half, top: mid.y + half, bottom: mid.y - half }); cam.updateProjectionMatrix();
-      shot.render(room, cam); out[c] = cv.toDataURL('image/webp', 0.9); room.remove(...parts);
-    }
-    shot.dispose(); shot.forceContextLoss();
-    return out;
+    const cv = document.createElement('canvas'); const shot = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); shot.setSize(384, 384, false); shot.toneMapping = THREE.ACESFilmicToneMapping; room.environment = skyFor(shot, WEATHER).texture;
+    return { cam, room, cv, shot };
   }
+  function photo(geo) {
+    studio ??= openStudio(); const { cam, room, cv, shot } = studio; const thing = new THREE.Mesh(geo, solid); room.add(thing);
+    cam.position.set(-62, 38, -78); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+    const box = new THREE.Box3(); const a = geo.attributes.position; for (let i = 0; i < a.count; i += 3) box.expandByPoint(V.fromBufferAttribute(a, i).applyMatrix4(cam.matrixWorldInverse));
+    const mid = box.getCenter(new THREE.Vector3()); const half = Math.max(box.max.x - box.min.x, box.max.y - box.min.y) * 0.52;
+    Object.assign(cam, { left: mid.x - half, right: mid.x + half, top: mid.y + half, bottom: mid.y - half }); cam.updateProjectionMatrix();
+    shot.render(room, cam); room.remove(thing);
+    clearTimeout(studio.shuts); studio.shuts = setTimeout(() => { shot.dispose(); shot.forceContextLoss(); studio = null; }, 20000); 
+    return cv.toDataURL('image/webp', 0.9);
+  }
+  const once = (key, take) => { if (!faces.has(key)) faces.set(key, take()); return faces.get(key); };
+  
+  const face = (m) => once(lookKey(m.chassis, lookOf(m)), () => photo(kitOf(m.chassis, 0, lookOf(m)).geo));
+  
+  const partFace = (chassis, part) => once(`${chassis} only ${part}`, () => { const { geo } = machineKit(chassis, 0, { parts: [part] }, true); const url = photo(geo); geo.dispose(); return url; });
   let war = null;
   
   const warMap = (o) => (war ??= createWarMap({ renderer, picture, sky: scene.environment, kits, solid, chance, still, ...o }));
-  return { scene, warMap, rigs: () => [...units.values()].map((m) => m.rig), portraits, setBattle, remember, show, draw, resize, quality, ground, onScreen, look, info: renderer.info };
+  return { scene, warMap, rigs: () => [...units.values()].map((m) => m.rig), face, partFace, setBattle, remember, show, draw, resize, quality, ground, onScreen, look, info: renderer.info };
 }

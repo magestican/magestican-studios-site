@@ -9,9 +9,11 @@ import { placeDeep, chart, inDeep, dryPlace, openWay, route, cellOf } from './gr
 import {
   FIELD_W, FIELD_H, BATTLE_TICKS, LANDING_CLOSES, LANDING_R, FORWARD_DROP, BACK_PERCENT, DAMAGE_PERCENT, RUN_PERCENT, REDROP_AFTER_RETREAT, REDROP_AFTER_LOSS,
   BEACON_R, BEACON_FULL, BEACON_RATE, BEACON_RATE_MAX, COMMANDERS_PER_SIDE, SQUAD_SIZE, SUPPRESSED, PINNED,
-  CHASSIS, WEAPONS, FITTED, COVER_REACH, COVER_PERCENT, FRONT_PERCENT, REAR_PERCENT, START_SQUAD, ALLY_SQUADS,
+  PULL_BACK_AT, CHASSIS, WEAPONS, FITTED, PLAIN, SKILLS, build, skillOf, TICKS, COVER_REACH, COVER_PERCENT, FRONT_PERCENT, REAR_PERCENT, START_SQUAD, ALLY_SQUADS,
 } from './data.js';
+import { missionOf, openMission, runMission, spared } from './missions.js';
 
+export const NEVER = 0x3fffffff; 
 export const dist = (ax, ay, bx, by) => isqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
 const near = (ax, ay, bx, by, r) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by) <= r * r;
 
@@ -42,54 +44,70 @@ function placeRocks(rng, beacons, deep) {
 }
 
 
-export function createBattle({ seed = 1, squad = START_SQUAD, squads = [squad], playerSide = 0 } = {}) {
+
+
+
+export function createBattle({ seed = 1, squad = START_SQUAD, squads = [squad], playerSide = 0, foe = 100, mission = '' } = {}) {
   const rng = new Rng(seed);
-  const beacons = [
+  const plan = mission ? missionOf(mission) : null;
+  const beacons = (plan ? plan.beacons : [
     { x: 210000, y: 520000, side: 0 }, { x: 90000, y: 350000, side: -1 }, { x: 210000, y: 320000, side: -1 },
     { x: 330000, y: 290000, side: -1 }, { x: 210000, y: 120000, side: 1 },
-  ].map((b, id) => ({ id, ...b, hold: b.side < 0 ? 0 : BEACON_FULL, taker: b.side, contested: false }));
+  ]).map((b, id) => ({ id, ...b, hold: b.side < 0 ? 0 : BEACON_FULL, taker: b.side, contested: false }));
   const landing = [{ x: 210000, y: 602000 }, { x: 210000, y: 38000 }];
-  const deep = placeDeep(rng, beacons, landing);
-  const rocks = placeRocks(rng, beacons, deep);
+  const clear = [...beacons, ...(plan?.clear || [])];
+  const deep = placeDeep(rng, clear, landing);
+  const rocks = placeRocks(rng, clear, deep);
   const b = {
-    tick: 0, rng, beacons, rocks, deep, nav: chart(deep, rocks, beacons[0]), units: [], commanders: [], events: [], over: null, playerSide, nextId: 1,
-    landing,
+    tick: 0, rng, beacons, rocks, deep, nav: chart(deep, rocks, beacons[0] || landing[0]), units: [], commanders: [], events: [], over: null, playerSide, nextId: 1,
+    landing, ends: BATTLE_TICKS, closes: LANDING_CLOSES, mission: null,
   };
+  if (plan) { openMission(b, plan, squad, foe); return b; }
   for (let side = 0; side < 2; side += 1) {
     for (let n = 0; n < COMMANDERS_PER_SIDE; n += 1) {
       const isPlayer = side === playerSide && n < squads.length;
       const list = isPlayer ? squads[n] : ALLY_SQUADS[(n + ALLY_SQUADS.length - 1) % ALLY_SQUADS.length];
       const cmd = { id: b.commanders.length, side, n, isPlayer, goal: -1, rally: null, thinkAt: 10 + n * 7 + side * 3 };
       b.commanders.push(cmd);
-      list.slice(0, SQUAD_SIZE).forEach((entry, slot) => {
-        const spec = typeof entry === 'string' ? { chassis: entry } : entry;
-        const c = CHASSIS[spec.chassis];
-        const u = {
-          id: b.nextId, side, cmd: cmd.id, slot, chassis: spec.chassis, weapon: spec.weapon || FITTED[spec.chassis],
-          maxHp: c.hp + (spec.plate || 0), kills: 0, dealt: 0, held: 0, lost: 0, state: 'field',
-        };
-        b.nextId += 1;
-        b.units.push(u);
-        land(b, u, true);
-      });
+      list.slice(0, SQUAD_SIZE).forEach((entry, slot) => land(b, enlist(b, cmd, entry, slot, side === playerSide ? 100 : foe), true));
     }
   }
   return b;
 }
 
 
-function land(b, u, first) {
+export function enlist(b, cmd, entry, slot, percent = 100) {
+  const spec = typeof entry === 'string' ? { chassis: entry } : entry;
+  const u = {
+    id: b.nextId, side: cmd.side, cmd: cmd.id, slot, chassis: spec.chassis, weapon: spec.weapon || FITTED[spec.chassis],
+    ...build(spec), parts: spec.parts || [], paint: spec.paint || 0, kills: 0, dealt: 0, held: 0, lost: 0, state: 'field',
+  };
+  u.maxHp = Math.trunc((u.maxHp * percent) / 100); u.power = Math.trunc((u.power * percent) / 100);
+  b.nextId += 1;
+  b.units.push(u);
+  return u;
+}
+
+
+export function place(b, u, x, y) {
+  u.x = x; u.y = y;
+  if (!CHASSIS[u.chassis].flies) Object.assign(u, dryPlace(b.nav, u.x, u.y));
+  Object.assign(u, {
+    hp: u.maxHp, sup: 0, cool: 10, state: 'field', order: 'hold', gx: u.x, gy: u.y, focus: 0, target: 0, fx: 0, fy: u.side === 0 ? -1000 : 1000, returnAt: 0, way: null, busy: false, aside: 0, ready: 0, until: 0, mark: 0, marked: 0,
+  });
+}
+
+
+export function land(b, u, first) {
   const cmd = b.commanders[u.cmd];
   const zone = b.landing[u.side];
   const up = u.side === 0 ? -1 : 1;
   
   const column = [2, 1, 3, 0, 4][cmd.n];
-  u.x = zone.x + (column - 2) * 66000 + ((u.slot % 4) - 1.5) * 13000;
-  u.y = zone.y + up * ((u.slot < 4 ? 14000 : 0) + (first ? FORWARD_DROP : 0));
-  if (!CHASSIS[u.chassis].flies) Object.assign(u, dryPlace(b.nav, u.x, u.y));
-  Object.assign(u, {
-    hp: u.maxHp, sup: 0, cool: 10, state: 'field', order: 'hold', gx: u.x, gy: u.y, focus: 0, target: 0, fx: 0, fy: up * 1000, returnAt: 0, way: null, busy: false, aside: 0,
-  });
+  
+  const own = cmd.at && (first || !cmd.isPlayer) ? cmd.at : null;
+  if (u.spot) place(b, u, u.spot.x, u.spot.y);
+  else place(b, u, (own ? own.x : zone.x + (column - 2) * 66000) + ((u.slot % 4) - 1.5) * 13000, own ? own.y + up * (u.slot < 4 ? 14000 : 0) : zone.y + up * ((u.slot < 4 ? 14000 : 0) + (first ? FORWARD_DROP : 0)));
   
   if (cmd.rally) order(b, cmd.id, { ids: [u.id], type: 'go', ...cmd.rally });
   b.events.push({ kind: 'land', id: u.id, x: u.x, y: u.y, side: u.side });
@@ -102,11 +120,85 @@ export const unitById = (b, id) => b.units[id - 1];
 
 
 
+export const using = (b, u) => (u.chassis === 'longbow' ? u.until > 0 : u.until > b.tick);
+const bracing = (b, u) => u.chassis === 'trooper' && using(b, u);
+const planted = (b, u) => u.chassis === 'longbow' && using(b, u);
+const rooted = (b, u) => bracing(b, u) || planted(b, u);
+const gunReach = (u) => Math.trunc((WEAPONS[u.weapon].range * u.reach) / 100);
+const PLANTED_REACH = (u) => Math.trunc((gunReach(u) * skillOf(u).range) / 100);
+const waitOf = (u) => Math.trunc((skillOf(u).wait * u.calm) / 100);
+
+const reachOf = (b, u) => (planted(b, u) ? PLANTED_REACH(u) : gunReach(u));
+
+export function unseen(b, u) {
+  if (u.chassis !== 'mauler' || !using(b, u) || u.mark > b.tick) return false;
+  return !b.units.some((e) => e.side !== u.side && alive(e) && near(e.x, e.y, u.x, u.y, skillOf(u).seenAt));
+}
+export const ready = (b, u) => alive(u) && u.chassis in SKILLS && u.order !== 'back' && b.tick >= u.ready && !planted(b, u);
+const closest = (u, list) => list.reduce((best, e) => (!best || dist(u.x, u.y, e.x, e.y) < dist(u.x, u.y, best.x, best.y) ? e : best), null);
+
+function toMark(b, u) {
+  const free = (e) => e && alive(e) && e.mark <= b.tick && near(u.x, u.y, e.x, e.y, skillOf(u).reach) && !unseen(b, e);
+  const shot = unitById(b, u.focus || u.target);
+  return free(shot) ? shot : closest(u, b.units.filter((e) => e.side !== u.side && free(e)));
+}
+
+function toLift(b, u) {
+  if (b.tick >= b.closes) return null;
+  return closest(u, b.units.filter((o) => o.cmd === u.cmd && alive(o) && !CHASSIS[o.chassis].flies && o.hp * 100 < o.maxHp * PULL_BACK_AT && near(o.x, o.y, u.x, u.y, skillOf(u).reach)));
+}
+
+export const able = (b, u) => ready(b, u) && (u.chassis === 'prowler' ? !!toMark(b, u) : u.chassis === 'kestrel' ? !!toLift(b, u) : true);
+
+export function suits(b, u) {
+  if (!able(b, u)) return false;
+  if (u.chassis === 'kestrel') return true;
+  const there = near(u.x, u.y, u.gx, u.gy, 9000);
+  if (u.chassis === 'longbow') return there && b.units.some((e) => e.side !== u.side && alive(e) && !unseen(b, e) && near(u.x, u.y, e.x, e.y, PLANTED_REACH(u)));
+  const t = u.target ? unitById(b, u.target) : null;
+  if (!t || !alive(t)) return false;
+  if (u.chassis === 'prowler') return true;
+  if (u.chassis === 'mauler') return !near(u.x, u.y, t.x, t.y, skillOf(u).seenAt + 4000);
+  if (u.chassis === 'bastion') return b.units.filter((o) => o !== u && o.side === u.side && alive(o) && near(o.x, o.y, u.x, u.y, skillOf(u).reach)).length > 1;
+  return there && (u.sup > 0 || u.hp * 10 < u.maxHp * 8 || b.beacons.some((k) => near(u.x, u.y, k.x, k.y, BEACON_R) && (k.side !== u.side || k.hold < BEACON_FULL)));
+}
+function doSkill(b, u) {
+  if (!able(b, u)) return false;
+  const k = skillOf(u);
+  const e = u.chassis === 'prowler' ? toMark(b, u) : u.chassis === 'kestrel' ? toLift(b, u) : null;
+  u.until = b.tick + k.lasts;
+  u.ready = b.tick + waitOf(u);
+  if (u.chassis === 'trooper') u.sup = 0;
+  if (u.chassis === 'prowler') { e.mark = b.tick + k.lasts; e.marked = k.percent; }
+  b.events.push({ kind: 'skill', id: u.id, to: e ? e.id : 0, x: u.x, y: u.y, side: u.side });
+  if (u.chassis === 'kestrel') goAboard(b, e, k.away);
+  return true;
+}
+function goAboard(b, u, away) {
+  u.state = 'aboard';
+  u.returnAt = b.tick + away;
+  b.events.push({ kind: 'aboard', id: u.id, x: u.x, y: u.y, side: u.side });
+}
+
+function uproot(b, u) {
+  if (planted(b, u)) u.ready = b.tick + waitOf(u);
+  if (rooted(b, u)) u.until = 0;
+}
+
+
+
+
+
 export function order(b, cmdId, { ids, type, x = 0, y = 0, target = 0 }) {
   let mine = ids.map((id) => unitById(b, id)).filter((u) => u && u.cmd === cmdId && alive(u));
   
   if (mine.length > 1 && type !== 'back') { const going = mine.filter((u) => u.order !== 'back'); if (going.length) mine = going; }
   if (!mine.length) return 0;
+  if (type === 'skill') {
+    const mixed = mine.some((u) => u.chassis !== mine[0].chassis);
+    return mine.filter((u) => alive(u) && (!mixed || suits(b, u)) && doSkill(b, u)).length;
+  }
+  const foe = type === 'focus' ? unitById(b, target) : null;
   const zone = b.landing[mine[0].side];
   const up = mine[0].side === 0 ? -1 : 1;
   const taken = [];
@@ -115,6 +207,7 @@ export function order(b, cmdId, { ids, type, x = 0, y = 0, target = 0 }) {
   const rank = { mauler: 0, bastion: 0, trooper: 1, prowler: 1, kestrel: 2, longbow: 3 };
   const sorted = [...mine].sort((p, q) => rank[p.chassis] - rank[q.chassis] || p.id - q.id);
   sorted.forEach((u, i) => {
+    if (type !== 'hold' && !(foe && near(u.x, u.y, foe.x, foe.y, reachOf(b, u)))) uproot(b, u);
     u.order = type;
     u.focus = type === 'focus' ? target : 0;
     u.way = null;
@@ -161,6 +254,7 @@ function coverSpot(b, u, gx, gy, taken) {
 
 export function inCover(b, u, fromX, fromY) {
   if (!CHASSIS[u.chassis].usesCover) return false;
+  if (bracing(b, u)) return true;
   const dx = fromX - u.x;
   const dy = fromY - u.y;
   const d = isqrt(dx * dx + dy * dy) || 1;
@@ -183,33 +277,48 @@ export function facingPercent(u, fromX, fromY) {
   const d = isqrt(dx * dx + dy * dy) || 1;
   const dot = Math.trunc((dx * u.fx + dy * u.fy) / d); 
   if (dot > 500) return FRONT_PERCENT;
-  if (dot < -400) return REAR_PERCENT;
+  if (dot < -400) return u.guard ? 100 : REAR_PERCENT;
   return 100;
 }
 
 export function damageTo(b, from, u, percent = 100) {
   const w = WEAPONS[from.weapon];
-  let d = w.dmg * w.vs[CHASSIS[u.chassis].cls];
+  let d = Math.trunc((w.dmg * w.vs[CHASSIS[u.chassis].cls] * from.power) / 100);
   d = Math.trunc((d * facingPercent(u, from.x, from.y)) / 100);
   if (inCover(b, u, from.x, from.y)) d = Math.trunc((d * COVER_PERCENT) / 100);
+  if (u.mark > b.tick) d = Math.trunc((d * u.marked) / 100);
+  if (planted(b, u) && skillOf(u).taken) d = Math.trunc((d * skillOf(u).taken) / 100);
   if (u.order === 'back') d = Math.trunc((d * BACK_PERCENT) / 100); 
   return Math.trunc((Math.trunc((d * DAMAGE_PERCENT) / 100) * percent) / 10000);
 }
 
+
+function wallFor(b, u) {
+  if (u.chassis === 'bastion' && using(b, u)) return null;
+  return b.units.find((o) => o.chassis === 'bastion' && o.side === u.side && using(b, o) && alive(o) && near(o.x, o.y, u.x, u.y, skillOf(o).reach)) || null;
+}
+
 function hurt(b, from, u, percent) {
-  const d = damageTo(b, from, u, percent);
+  const wall = wallFor(b, u);
+  const all = damageTo(b, from, u, percent);
+  const d = wall ? Math.trunc((all * skillOf(wall).through) / 100) : all;
   if (d <= 0) return;
   const w = WEAPONS[from.weapon];
-  if (CHASSIS[u.chassis].cls === 'frame' && u.chassis !== 'mauler') {
+  if (CHASSIS[u.chassis].cls === 'frame' && u.chassis !== 'mauler' && !bracing(b, u)) {
     const s = inCover(b, u, from.x, from.y) ? Math.trunc(w.suppress / 2) : w.suppress;
     u.sup = Math.min(1000, u.sup + Math.trunc((s * percent) / 100));
   }
+  if (wall) take(b, from, wall, Math.trunc((all * skillOf(wall).taken) / 100));
+  take(b, from, u, d);
+}
+
+function take(b, from, u, d) {
   from.dealt += Math.min(d, u.hp);
   u.hp -= d;
   if (u.hp > 0) return;
   u.state = 'lost';
   u.lost += 1;
-  u.returnAt = b.tick + REDROP_AFTER_LOSS;
+  u.returnAt = b.commanders[u.cmd].once ? NEVER : b.tick + REDROP_AFTER_LOSS;
   from.kills += 1;
   b.events.push({ kind: 'down', id: u.id, by: from.id, x: u.x, y: u.y, side: u.side, chassis: u.chassis });
 }
@@ -218,7 +327,7 @@ function pickTarget(b, u) {
   const w = WEAPONS[u.weapon];
   if (u.focus) {
     const f = unitById(b, u.focus);
-    if (f && alive(f)) { u.target = f.id; return; }
+    if (f && alive(f) && !unseen(b, f)) { u.target = f.id; return; }
     u.focus = 0;
     u.order = 'hold';
     u.gx = u.x;
@@ -226,15 +335,16 @@ function pickTarget(b, u) {
   }
   let best = 0;
   let bestScore = -1;
-  const reach = u.chassis === 'mauler' ? 62000 : w.range;
+  const reach = u.chassis === 'mauler' ? 62000 : reachOf(b, u);
   for (const e of b.units) {
-    if (e.side === u.side || !alive(e)) continue;
+    if (e.side === u.side || !alive(e) || e.chassis === 'wall') continue; 
     const good = w.vs[CHASSIS[e.chassis].cls];
     if (!good) continue;
     const dx = e.x - u.x;
     const dy = e.y - u.y;
     const d2 = dx * dx + dy * dy;
     if (d2 > reach * reach || (w.minRange && d2 < w.minRange * w.minRange)) continue;
+    if (unseen(b, e) || spared(b, e)) continue;
     
     const score = good * 4 + Math.trunc(((reach - isqrt(d2)) * 300) / reach) + (e.hp * 3 < e.maxHp ? 120 : 0) + (e.id === u.target ? 90 : 0);
     if (score > bestScore) { bestScore = score; best = e.id; }
@@ -244,15 +354,19 @@ function pickTarget(b, u) {
 
 function fire(b, u) {
   if (u.cool > 0) { u.cool -= 1; return; }
-  if (!u.target || u.order === 'back') return;
+  if (!u.target || u.order === 'back' || b.commanders[u.cmd].left || (planted(b, u) && u.until > b.tick)) return;
   const t = unitById(b, u.target);
   const w = WEAPONS[u.weapon];
   if (!t || !alive(t)) { u.target = 0; return; }
-  if (!near(u.x, u.y, t.x, t.y, w.range + CHASSIS[t.chassis].r) || (w.minRange && near(u.x, u.y, t.x, t.y, w.minRange))) return;
+  if (!near(u.x, u.y, t.x, t.y, reachOf(b, u) + CHASSIS[t.chassis].r) || (w.minRange && near(u.x, u.y, t.x, t.y, w.minRange))) return;
   u.cool = w.every + b.rng.below(1 + (w.every >> 2));
   if (u.sup >= SUPPRESSED) u.cool *= 2;
-  b.events.push({ kind: 'shot', id: u.id, to: t.id, weapon: u.weapon, x: u.x, y: u.y, tx: t.x, ty: t.y, air: !!CHASSIS[t.chassis].flies });
-  hurt(b, u, t, 100);
+  u.cool = Math.trunc((u.cool * u.pace) / 100);
+  if (using(b, u) && skillOf(u).every) u.cool = Math.trunc((u.cool * skillOf(u).every) / 100);
+  const pounce = u.chassis === 'mauler' && using(b, u);
+  if (pounce) u.until = 0;
+  b.events.push({ kind: 'shot', id: u.id, to: t.id, weapon: u.weapon, x: u.x, y: u.y, tx: t.x, ty: t.y, air: !!CHASSIS[t.chassis].flies, pounce });
+  hurt(b, u, t, pounce ? skillOf(u).percent : 100);
   if (!w.splash) return;
   for (const e of b.units) {
     if (e === t || e.side === u.side || !alive(e) || CHASSIS[e.chassis].flies) continue;
@@ -263,14 +377,16 @@ function fire(b, u) {
 function walk(b, u) {
   const c = CHASSIS[u.chassis];
   u.busy = false;
+  if (!c.speed) { const e = u.target ? unitById(b, u.target) : null; if (e && alive(e)) turn(u, e.x - u.x, e.y - u.y); return; } 
   let gx = u.gx;
   let gy = u.gy;
   const t = u.target ? unitById(b, u.target) : null;
   const w = WEAPONS[u.weapon];
   if (t && alive(t) && u.order !== 'back' && u.order !== 'move') {
+    if (rooted(b, u)) { turn(u, t.x - u.x, t.y - u.y); return; }
     const d = dist(u.x, u.y, t.x, t.y);
     
-    const inRange = d <= Math.trunc(((w.range + (u.chassis === 'mauler' ? CHASSIS[t.chassis].r : 0)) * 9) / 10);
+    const inRange = d <= Math.trunc(((reachOf(b, u) + (u.chassis === 'mauler' ? CHASSIS[t.chassis].r : 0)) * 9) / 10);
     const atGoal = near(u.x, u.y, u.gx, u.gy, 9000);
     if (u.focus || (u.chassis === 'mauler' && u.order === 'go')) {
       if (!inRange) { gx = t.x; gy = t.y; } else { gx = u.x; gy = u.y; }
@@ -278,12 +394,13 @@ function walk(b, u) {
     
     if (gx === u.x && gy === u.y) turn(u, t.x - u.x, t.y - u.y);
   }
+  if (rooted(b, u)) return;
   if (!c.flies && !(gx === u.x && gy === u.y)) { const p = corner(b, u, gx, gy); gx = p.x; gy = p.y; }
   const dx = gx - u.x;
   const dy = gy - u.y;
   const d = isqrt(dx * dx + dy * dy);
   if (d < 900 || (u.aside > b.tick && near(u.x, u.y, u.gx, u.gy, 14000))) return;
-  let step = c.speed;
+  let step = Math.trunc((c.speed * u.speed) / 100);
   if (u.order === 'back') step = Math.trunc((step * RUN_PERCENT) / 100);
   else if (u.sup >= PINNED) return;
   else if (u.sup >= SUPPRESSED) step = Math.trunc(step / 2);
@@ -385,6 +502,7 @@ function separate(b, field) {
 
 
 function keepDry(b, u) {
+  if (!CHASSIS[u.chassis].speed) { u.x = u.wasX; u.y = u.wasY; return; } 
   if (CHASSIS[u.chassis].flies || b.nav.cost[cellOf(u.x, u.y)] === 1 || !inDeep(b.deep, u.x, u.y, 2000)) return;
   if (!inDeep(b.deep, u.x, u.wasY, 2000)) u.y = u.wasY;
   else if (!inDeep(b.deep, u.wasX, u.y, 2000)) u.x = u.wasX;
@@ -393,12 +511,15 @@ function keepDry(b, u) {
 
 function takeBeacons(b, field) {
   for (const k of b.beacons) {
+    if (k.lock) continue; 
     const on = [[], []];
-    for (const u of field) if (!CHASSIS[u.chassis].flies && near(u.x, u.y, k.x, k.y, BEACON_R)) on[u.side].push(u);
+    for (const u of field) if (!CHASSIS[u.chassis].flies && u.weapon !== 'none' && near(u.x, u.y, k.x, k.y, BEACON_R)) on[u.side].push(u);
     k.contested = on[0].length > 0 && on[1].length > 0;
     if (k.contested || (!on[0].length && !on[1].length)) continue;
     const side = on[0].length ? 0 : 1;
-    const rate = Math.min(BEACON_RATE_MAX, BEACON_RATE + on[side].length - 1);
+    const count = on[side].reduce((n, u) => n + (bracing(b, u) ? skillOf(u).holds : 1), 0);
+    const pull = Math.min(BEACON_RATE_MAX, BEACON_RATE + count - 1);
+    const rate = side === 1 && k.slow ? Math.max(1, Math.trunc(pull / k.slow)) : pull; 
     if (k.taker === side) {
       if (k.hold >= BEACON_FULL) continue;
       k.hold = Math.min(BEACON_FULL, k.hold + rate);
@@ -420,13 +541,14 @@ function takeBeacons(b, field) {
 export const beaconsOf = (b, side) => b.beacons.filter((k) => k.side === side).length;
 
 function judge(b, field) {
+  if (b.mission) { runMission(b, field); if (b.over) b.events.push({ kind: 'over', ...b.over }); return; }
   const held = [beaconsOf(b, 0), beaconsOf(b, 1)];
   for (const side of [0, 1]) if (held[side] === b.beacons.length) b.over = { side, why: 'beacons', held };
-  if (!b.over && b.tick >= LANDING_CLOSES) {
+  if (!b.over && b.tick >= b.closes) {
     const left = [0, 1].map((s) => field.some((u) => u.side === s));
     if (left[0] !== left[1]) b.over = { side: left[0] ? 0 : 1, why: 'rout', held };
   }
-  if (!b.over && b.tick >= BATTLE_TICKS) b.over = { side: held[0] === held[1] ? -1 : Number(held[1] > held[0]), why: 'time', held };
+  if (!b.over && b.tick >= b.ends) b.over = { side: held[0] === held[1] ? -1 : Number(held[1] > held[0]), why: 'time', held };
   if (b.over) b.events.push({ kind: 'over', ...b.over });
 }
 
@@ -435,24 +557,22 @@ export function step(b, think) {
   if (b.over) return;
   b.tick += 1;
   if (think) for (const c of b.commanders) if (!c.isPlayer && b.tick >= c.thinkAt) think(b, c);
-  if (b.tick === LANDING_CLOSES) b.events.push({ kind: 'closed' });
+  if (b.tick === b.closes) b.events.push({ kind: 'closed' });
   for (const u of b.units) {
     if (alive(u)) continue;
-    if (b.tick >= u.returnAt && b.tick < LANDING_CLOSES) land(b, u);
+    if (b.tick >= u.returnAt && (b.tick < b.closes || b.commanders[u.cmd].comes)) land(b, u);
   }
   const field = b.units.filter(alive);
   for (const u of field) { u.wasX = u.x; u.wasY = u.y; }
   for (const u of field) {
     if (u.sup > 0) u.sup = Math.max(0, u.sup - 9);
+    if (u.mend && (b.tick + u.id) % TICKS === 0) u.hp = Math.min(u.maxHp, u.hp + Math.trunc((u.maxHp * u.mend) / 100));
     if ((b.tick + u.id) % 6 === 0) pickTarget(b, u);
     walk(b, u);
     const home = b.landing[u.side];
     if (u.order === 'back' && near(u.x, u.y, home.x, home.y, LANDING_R)) {
-      if (b.tick < LANDING_CLOSES) {
-        u.state = 'aboard';
-        u.returnAt = b.tick + REDROP_AFTER_RETREAT;
-        b.events.push({ kind: 'aboard', id: u.id, x: u.x, y: u.y, side: u.side });
-      } else { u.order = 'hold'; u.gx = u.x; u.gy = u.y; }
+      if (b.tick < b.closes) goAboard(b, u, REDROP_AFTER_RETREAT);
+      else { u.order = 'hold'; u.gx = u.x; u.gy = u.y; }
     }
   }
   for (const u of field) if (alive(u)) fire(b, u);
@@ -467,22 +587,24 @@ export function step(b, think) {
 export function fingerprint(b) {
   let h = (b.tick ^ b.rng.state) | 0;
   const mix = (n) => { h = (Math.imul(h ^ (h >>> 15), 0x9e3779b1) + n) | 0; };
-  for (const u of b.units) for (const n of [u.x, u.y, u.hp, u.kills, u.gx, u.gy, u.cool, u.sup, u.target, u.returnAt, u.order.length]) mix(n);
+  for (const u of b.units) for (const n of [u.x, u.y, u.hp, u.kills, u.gx, u.gy, u.cool, u.sup, u.target, u.returnAt, u.order.length, u.ready, u.until, u.mark, u.marked, u.maxHp, u.branch, u.speed, u.reach, u.power, u.pace, u.calm, u.mend, u.guard]) mix(n);
   for (const c of b.commanders) { mix(c.isPlayer ? 1 : 0); mix(c.thinkAt); }
   for (const k of b.beacons) { mix(k.hold); mix(k.side); }
+  if (b.mission) for (const n of [b.mission.step, b.mission.count, b.mission.since, b.mission.done, b.closes]) mix(n);
   return h;
 }
 
 
 export function saveBattle(b) {
-  const { tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing } = b;
-  return structuredClone({ v: 1, rng: b.rng.state, tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing });
+  const { tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing, ends, closes, mission } = b;
+  return structuredClone({ v: 1, rng: b.rng.state, tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing, ends, closes, mission });
 }
 
 export function loadBattle(blob) {
-  if (blob?.v !== 1 || !blob.units?.length || blob.beacons?.length !== 5) throw new Error('not a saved battle');
+  if (blob?.v !== 1 || !blob.units?.length || !Array.isArray(blob.beacons) || (blob.mission ? !missionOf(blob.mission.id) : blob.beacons.length !== 5)) throw new Error('not a saved battle');
   const { v, rng: state, ...rest } = structuredClone(blob);
+  rest.units = rest.units.map((u) => ({ ...PLAIN, ready: 0, until: 0, mark: 0, marked: 120, parts: [], paint: 0, ...u })); 
   const rng = new Rng(1);
   rng.state = state;
-  return { ...rest, rng, nav: chart(rest.deep, rest.rocks, rest.beacons[0]), events: [] };
+  return { ends: BATTLE_TICKS, closes: LANDING_CLOSES, mission: null, ...rest, rng, nav: chart(rest.deep, rest.rocks, rest.beacons[0] || rest.landing[0]), events: [] };
 }
