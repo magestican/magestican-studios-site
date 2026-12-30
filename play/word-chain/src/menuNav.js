@@ -27,14 +27,15 @@ export const TITLE_BUTTONS = Object.freeze(['daily-open', 'start', 'friend-open'
 export const MENU_BUTTONS = Object.freeze(['menu-resume', 'new-game', 'give-up', 'menu-room', 'menu-options', 'menu-title']);
 
 
-export function screenOf({ daily = false, boards = [], title = false } = {}) {
+export function screenOf({ dead = false, daily = false, boards = [], title = false } = {}) {
+  if (dead) return 'dead';
   if (daily) return 'daily';
   return boards.at(-1) ?? (title ? 'title' : 'game');
 }
 
 
 export function oneBack(screen) {
-  return { title: 'none', daily: 'daily', game: 'title' }[screen] ?? 'board';
+  return { title: 'none', daily: 'daily', dead: 'dead', game: 'title' }[screen] ?? 'board';
 }
 
 
@@ -118,7 +119,7 @@ export const PAD_KEY = Object.freeze({
 export const MENU_CUES = Object.freeze(['tap', 'back', 'toggleOn', 'toggleOff', 'open', 'focus', 'error', 'tick']);
 
 export const MENU_GAINS = Object.freeze({
-  tap: 0.55, back: 0.55, toggleOn: 0.6, toggleOff: 0.6, open: 0.5, focus: 0.3, error: 0.6, tick: 0.45,
+  tap: 1, back: 1, toggleOn: 1, toggleOff: 1, open: 1, focus: 0.8, error: 1, tick: 1,
 });
 
 

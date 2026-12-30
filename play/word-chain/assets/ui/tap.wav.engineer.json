@@ -1,8 +1,13 @@
 {
  "file": "tap.wav",
- "sha256": "abb32c33160767bce373d65fa824511762ee6fdef4adc6556bcfa003dda1f583",
+ "sha256": "b14e6aab5e07915a8f88d267b62336c3b003a5787f93aca3e586626221431cdf",
+ "looked": {
+  "ship": true,
+  "seen": "two clicks at 15 and 105 ms with one short note under the first, black after 220",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.12,
+ "seconds": 0.3,
  "chain": "sfx"
 }

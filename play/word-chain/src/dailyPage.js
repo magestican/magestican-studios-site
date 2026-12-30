@@ -221,7 +221,7 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
     keep({ ...r, done: true });
     const n = rideState(dict, r).chain.length - 1;
     trackEvent('daily_finished', { day, words: words8, carriages: n, friend: friend ? friend.length : -1 });
-    if (isOpen()) sfx.play('win');
+    if (isOpen()) sfx.play('arrive');
     draw();
     drawTitleButton();
   }
@@ -236,7 +236,7 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
     } finally {
       departEl.disabled = false;
     }
-    ui.play('open');
+    sfx.play('depart');
     lastTick = null;
     keep(newRide({ day, lang: words8, now: Date.now() }));
     trackEvent('daily_started', { day, words: words8, friend: friend ? friend.length : -1 });
@@ -389,6 +389,8 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
   return {
     isOpen,
     back: () => { ui.play('back'); back(); },
+    
+    leaveFor: back,
     refresh: drawTitleButton,
     
     heading() {

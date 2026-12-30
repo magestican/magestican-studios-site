@@ -1,8 +1,13 @@
 {
  "file": "open.wav",
- "sha256": "4d4cf7e1a7c93ddde557ff3be37fac4ae17cebc8d361cedfde21e5bfabef18c7",
+ "sha256": "ea324545b41629c6c64cadb805aee8d9e032f4af2cf5c2b9c5ac3705927dc305",
+ "looked": {
+  "ship": true,
+  "seen": "a rustling slide that grows to a stop at 400 ms, then a faint bell to 820",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.38,
+ "seconds": 0.85,
  "chain": "sfx"
 }

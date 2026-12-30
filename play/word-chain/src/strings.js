@@ -41,7 +41,8 @@ export const STRINGS = Object.freeze({
     badCode: 'That code does not look right.', noRooms: 'Rooms need a newer browser.', roomCodeLabel: 'Code',
     help: 'Each word must start where the last one ended. No repeats - and if your time runs out, you lose.',
     nLoses: 'A word ending in ん loses.',
-    credit: 'Word lists: Wiktionary contributors, CC BY-SA 4.0.',
+    credit: 'Word lists: Wiktionary contributors, CC BY-SA 4.0. Korean also: National Institute of Korean Language, KOGL 1.',
+    chip: 'Level {n}. Open your progress page',
   },
   es: {
     rules: '/es/palabras-encadenadas.html', back: 'Cómo jugar',
@@ -74,7 +75,8 @@ export const STRINGS = Object.freeze({
     badCode: 'Ese código no parece correcto.', noRooms: 'Las salas necesitan un navegador más reciente.', roomCodeLabel: 'Código',
     help: 'Cada palabra empieza donde terminó la anterior. No se repiten, y si se te acaba el tiempo, pierdes.',
     nLoses: 'Una palabra que termina en ん pierde.',
-    credit: 'Listas de palabras: colaboradores de Wiktionary, CC BY-SA 4.0.',
+    credit: 'Listas de palabras: colaboradores de Wiktionary, CC BY-SA 4.0. Coreano, también: Instituto Nacional de la Lengua Coreana, KOGL 1.',
+    chip: 'Nivel {n}. Abrir tu página de progreso',
   },
   pt: {
     rules: '/pt/palavras-encadeadas.html', back: 'Como jogar',
@@ -107,7 +109,8 @@ export const STRINGS = Object.freeze({
     badCode: 'Esse código não parece certo.', noRooms: 'As salas precisam de um navegador mais novo.', roomCodeLabel: 'Código',
     help: 'Cada palavra começa onde a anterior terminou. Sem repetir - e se o seu tempo acabar, você perde.',
     nLoses: 'Uma palavra terminada em ん perde.',
-    credit: 'Listas de palavras: colaboradores do Wiktionary, CC BY-SA 4.0.',
+    credit: 'Listas de palavras: colaboradores do Wiktionary, CC BY-SA 4.0. Coreano, também: Instituto Nacional da Língua Coreana, KOGL 1.',
+    chip: 'Nível {n}. Abrir sua página de progresso',
   },
   tl: {
     rules: '/tl/word-chain.html', back: 'Paano laruin',
@@ -140,7 +143,8 @@ export const STRINGS = Object.freeze({
     badCode: 'Mukhang mali ang code na iyan.', noRooms: 'Kailangan ng mas bagong browser para sa room.', roomCodeLabel: 'Code',
     help: 'Bawat salita ay nagsisimula kung saan nagtapos ang nauna. Bawal umulit - at talo ka kapag naubos ang oras mo.',
     nLoses: 'Talo ang salitang nagtatapos sa ん.',
-    credit: 'Mga listahan ng salita: mga kontributor ng Wiktionary, CC BY-SA 4.0.',
+    credit: 'Mga listahan ng salita: mga kontributor ng Wiktionary, CC BY-SA 4.0. Sa Koreano, pati: National Institute of Korean Language, KOGL 1.',
+    chip: 'Antas {n}. Buksan ang pahina ng iyong progreso',
   },
   ja: {
     rules: '/ja/shiritori.html', back: '遊び方',
@@ -173,7 +177,8 @@ export const STRINGS = Object.freeze({
     badCode: 'そのコードは正しくないようです。', noRooms: '部屋を使うには新しいブラウザが必要です。', roomCodeLabel: 'コード',
     help: '前のことばの最後の音から始まることばを言います。同じことばは使えません。時間切れは負けです。',
     nLoses: '「ん」で終わることばを言ったら負け。',
-    credit: '単語リスト：ウィクショナリーの執筆者（CC BY-SA 4.0）',
+    credit: '単語リスト：ウィクショナリーの執筆者（CC BY-SA 4.0）。韓国語は国立国語院（KOGL 1）も使用',
+    chip: 'レベル{n}。自分の記録のページを開く',
   },
   ko: {
     rules: '/ko/kkeutmal-itgi.html', back: '게임 방법',
@@ -206,7 +211,8 @@ export const STRINGS = Object.freeze({
     badCode: '코드가 올바르지 않은 것 같습니다.', noRooms: '방을 쓰려면 최신 브라우저가 필요합니다.', roomCodeLabel: '코드',
     help: '앞 단어의 끝 글자로 시작하는 단어를 이어 가세요. 두음법칙을 적용합니다 (력 → 역). 같은 단어는 다시 못 쓰고, 시간이 다 되면 집니다.',
     nLoses: 'ん으로 끝나는 단어를 내면 집니다.',
-    credit: '단어 목록: 위키낱말사전 기여자, CC BY-SA 4.0.',
+    credit: '단어 목록: 위키낱말사전 기여자, CC BY-SA 4.0. 국립국어원 현대 국어 사용 빈도 조사, 공공누리 제1유형.',
+    chip: '레벨 {n}. 내 기록 페이지 열기',
   },
   id: {
     rules: '/id/sambung-kata.html', back: 'Cara bermain',
@@ -239,7 +245,8 @@ export const STRINGS = Object.freeze({
     badCode: 'Kode itu sepertinya salah.', noRooms: 'Room butuh browser yang lebih baru.', roomCodeLabel: 'Kode',
     help: 'Setiap kata diawali dengan akhir kata sebelumnya. Tidak boleh mengulang - dan kalau waktumu habis, kamu kalah.',
     nLoses: 'Kata yang berakhir dengan ん kalah.',
-    credit: 'Daftar kata: kontributor Wiktionary, CC BY-SA 4.0.',
+    credit: 'Daftar kata: kontributor Wiktionary, CC BY-SA 4.0. Bahasa Korea juga: National Institute of Korean Language, KOGL 1.',
+    chip: 'Level {n}. Buka halaman kemajuanmu',
   },
   vi: {
     rules: '/vi/noi-tu.html', back: 'Cách chơi',
@@ -272,7 +279,8 @@ export const STRINGS = Object.freeze({
     badCode: 'Mã đó có vẻ không đúng.', noRooms: 'Phòng chơi cần trình duyệt mới hơn.', roomCodeLabel: 'Mã',
     help: 'Mỗi từ phải bắt đầu bằng tiếng cuối của từ trước. Không lặp lại từ đã dùng - hết giờ là thua.',
     nLoses: 'Từ kết thúc bằng ん là thua.',
-    credit: 'Danh sách từ: những người đóng góp Wiktionary, CC BY-SA 4.0.',
+    credit: 'Danh sách từ: những người đóng góp Wiktionary, CC BY-SA 4.0. Tiếng Hàn còn có: Viện Quốc ngữ Hàn Quốc, KOGL 1.',
+    chip: 'Cấp {n}. Mở trang tiến độ của bạn',
   },
 });
 
@@ -309,7 +317,7 @@ function koreanParticles(s) {
   const last = (c) => (/[가-힣]/.test(c) ? (c.charCodeAt(0) - 0xAC00) % 28 : /[013678]/.test(c) ? 1 : 0); 
   return s
     .replace(/(^|[\s"])나이\(가\)/g, '$1내가')
-    .replace(/(.)이\(가\)/g, (m, c) => c + (last(c) ? '이' : '가'))
+    .replace(/(.)("?)이\(가\)/g, (m, c, q) => c + q + (last(c) ? '이' : '가'))
     .replace(/(.)("?)\(으\)로/g, (m, c, q) => c + q + (last(c) && last(c) !== 8 ? '으로' : '로')); 
 }
 export const fill = (s, vars = {}) => koreanParticles(String(s).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)));

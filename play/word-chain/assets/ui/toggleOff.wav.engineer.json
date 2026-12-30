@@ -1,8 +1,13 @@
 {
  "file": "toggleOff.wav",
- "sha256": "1174293ea61c2589c600b9762ab6efd100ff917d943a769c1b3e16ccca20d4ab",
+ "sha256": "a836f2016accb7b1c63257ed79efbacb53cfca2cf8f751270a748d972f00b4e0",
+ "looked": {
+  "ship": true,
+  "seen": "a click with a higher line, then a rattle from 145 ms over a lower line that lasts to 450",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.16,
+ "seconds": 0.48,
  "chain": "sfx"
 }

@@ -1,8 +1,13 @@
 {
  "file": "back.wav",
- "sha256": "a7f3d12e936f7cd272b9184b70b3853a956482cb788d16348a28e7819a2dfb32",
+ "sha256": "49fad3f1d8be5e03db8d314933826e28e965a495b379294791c8b5c7910858ad",
+ "looked": {
+  "ship": true,
+  "seen": "a soft start, one round knock at 30 ms, a tail falling evenly to 300",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.16,
+ "seconds": 0.38,
  "chain": "sfx"
 }

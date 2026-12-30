@@ -33,7 +33,7 @@
   <title>Play Relaywise - free word chain online</title>
   <meta name="description" content="Relaywise is a free word chain game in your browser: start your word where the last one ended. Eight languages, three computer levels, a friend room and a turn timer.">
   <meta name="keywords" content="relaywise, word chain, word chain game online, nối từ, しりとり, 끝말잇기, sambung kata, palabras encadenadas, palavras encadeadas">
-  <meta name="build" content="d6df5993-20261230T224134Z">
+  <meta name="build" content="ed0166d0-20261230T230212Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/word-chain/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Relaywise - free word chain online">
@@ -51,7 +51,7 @@
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
   
 
-  <script src="../shared/ui/boot.js?v=d6df5993-20261230T224134Z" data-game="word-chain" data-kit="rail"></script>
+  <script src="../shared/ui/boot.js?v=ed0166d0-20261230T230212Z" data-game="word-chain" data-kit="rail"></script>
   
 
   <script>
@@ -77,9 +77,9 @@
       });
     })(document, window);
   </script>
-  <link rel="stylesheet" href="./src/fonts.css?v=d6df5993-20261230T224134Z">
-  <link rel="stylesheet" href="./src/kit.css?v=d6df5993-20261230T224134Z">
-  <link rel="stylesheet" href="./src/style.css?v=d6df5993-20261230T224134Z">
+  <link rel="stylesheet" href="./src/fonts.css?v=ed0166d0-20261230T230212Z">
+  <link rel="stylesheet" href="./src/kit.css?v=ed0166d0-20261230T230212Z">
+  <link rel="stylesheet" href="./src/style.css?v=ed0166d0-20261230T230212Z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -207,8 +207,8 @@
       <div class="rw-signrow">
         <p class="rw-sign rk-sign" id="daily-sign" aria-live="polite"><b class="rw-sign-big wc-link" id="daily-next"></b><span class="rw-sign-strip" data-d="nextStop"></span></p>
         <button class="rw-ticket rk-ticket_small" id="daily-uncouple" type="button" data-d="uncouple">Unhook last</button>
+        <p class="rw-flash" id="daily-flash" aria-live="assertive"></p>
       </div>
-      <p class="rw-flash" id="daily-flash" aria-live="assertive"></p>
       <form class="wc-form" id="daily-form" autocomplete="off">
         <input class="wc-input rk-slot" id="daily-word" name="daily-word" autocomplete="off" autocapitalize="off"
                autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="40">
@@ -221,6 +221,54 @@
       <p class="rw-more"><span id="daily-streak" hidden></span> <span id="daily-wait"></span></p>
       <button class="rw-main rk-primary" id="daily-share" type="button" data-d="share">Share my train</button>
       <button class="rw-ticket rk-ticket" id="daily-normal" type="button" data-d="normal">Play the computer</button>
+      <button class="rw-ticket rk-ticket" id="dead-from-daily" type="button" hidden></button>
+    </div>
+  </section>
+
+  
+
+  <section class="rw-screen rw-daily" id="dead" lang="ko" hidden>
+    <div class="rw-clock rk-clock" id="dead-clock" role="timer" hidden>
+      <svg viewBox="0 0 92 92" aria-hidden="true"><path class="rw-hand" d="M46 46V13"/></svg><b>20</b>
+    </div>
+    <div class="rw-sign rk-sign is-total" data-step-of="end" hidden>
+      <b class="rw-sign-big" id="dead-total"></b><span class="rw-sign-strip" id="dead-verdict"></span>
+    </div>
+    <div class="rw-line" data-rail><ol class="rw-train is-running" id="dead-train" tabindex="-1"></ol></div>
+
+    <div class="rw-panel rk-panel" data-step-of="lay">
+      <p class="rw-say" id="dead-choose"></p>
+      <div class="rw-set rw-three" id="dead-three" role="group"></div>
+      <p class="rw-more" data-k="about"></p>
+      <button class="rw-main rk-primary" id="dead-share" type="button" data-k="send"></button>
+    </div>
+
+    <div class="rw-panel rk-panel" data-step-of="platform" hidden>
+      <p class="rw-say rw-answer" id="dead-answer" hidden></p>
+      <p class="rw-say" data-k="hidden"></p>
+      <p class="rw-more" data-k="how"></p>
+      <button class="rw-main rk-primary" id="dead-depart" type="button" data-d="depart"></button>
+    </div>
+
+    <div class="rw-desk" data-step-of="ride" hidden>
+      <div class="rw-signrow">
+        <p class="rw-sign rk-sign" aria-live="polite"><b class="rw-sign-big wc-link" id="dead-next"></b><span class="rw-sign-strip" data-d="nextStop"></span></p>
+        <button class="rw-ticket rk-ticket_small" id="dead-stop" type="button"></button>
+        <p class="rw-flash" id="dead-flash" aria-live="assertive"></p>
+      </div>
+      <p class="rw-avoid" id="dead-avoid" aria-live="polite" hidden><i class="rk-buffer_stop" aria-hidden="true"></i><span></span></p>
+      <form class="wc-form" id="dead-form" autocomplete="off">
+        <input class="wc-input rk-slot" id="dead-word" name="dead-word" autocomplete="off" autocapitalize="off"
+               autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="40">
+        <button class="wc-go rk-primary_small" type="submit" id="dead-send" data-d="couple"></button>
+      </form>
+    </div>
+
+    <div class="rw-panel rk-panel" data-step-of="end" hidden>
+      <p class="rw-say" id="dead-said"></p>
+      <p class="rw-more" id="dead-more"></p>
+      <button class="rw-main rk-primary" id="dead-back" type="button" data-k="back"></button>
+      <button class="rw-ticket rk-ticket" id="dead-today" type="button" data-d="today"></button>
     </div>
   </section>
 
@@ -240,8 +288,8 @@
       <div class="rw-line" data-rail><ol class="rw-train is-running wc-chain" id="chain" data-t-aria="chainLabel"></ol></div>
       <div class="rw-sign rk-sign" id="sign">
         <b class="rw-sign-big wc-need" id="need" aria-live="polite"></b><span class="rw-sign-strip" id="sign-strip"></span>
+        <p class="rw-flash wc-flash" id="flash" aria-live="assertive"></p>
       </div>
-      <p class="rw-flash wc-flash" id="flash" aria-live="assertive"></p>
       <form class="wc-form" id="word-form" autocomplete="off">
         <label class="visually-hidden" for="word" data-t="inputLabel">Your word</label>
         <input class="wc-input rk-slot" id="word" name="word" autocomplete="off" autocapitalize="off"
@@ -252,6 +300,7 @@
       
       <div class="rw-result rk-panel" id="result">
         <p class="wc-status" id="status" role="status" aria-live="polite"></p>
+        <button class="rw-ticket rk-ticket" id="dead-from-result" type="button" hidden></button>
         <button class="rw-ticket rk-ticket" id="result-title" type="button" data-t="titleScreen">Title screen</button>
       </div>
     </div>
@@ -339,8 +388,8 @@
 
   
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=d6df5993-20261230T224134Z"></script>
-  <script type="module" src="./src/main.js?v=d6df5993-20261230T224134Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=d6df5993-20261230T224134Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=ed0166d0-20261230T230212Z"></script>
+  <script type="module" src="./src/main.js?v=ed0166d0-20261230T230212Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=ed0166d0-20261230T230212Z"></script>
 </body>
 </html>

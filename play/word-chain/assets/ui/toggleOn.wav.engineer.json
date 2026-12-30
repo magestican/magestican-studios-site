@@ -1,8 +1,13 @@
 {
  "file": "toggleOn.wav",
- "sha256": "098b68ec18f463f6402dd828e0e1b1ce5919fa68ee6efbb5d522e2d88f8ad203",
+ "sha256": "96f02cc0fe4f370cdcb4d43b4c3f999797701aa9b654abbec1e98565f4afc947",
+ "looked": {
+  "ship": true,
+  "seen": "a rattle first over the lower line, a clack at 170 ms with the higher line to 450, one tiny bounce at 315",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.16,
+ "seconds": 0.48,
  "chain": "sfx"
 }

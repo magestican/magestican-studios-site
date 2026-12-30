@@ -18,6 +18,7 @@
 
 
 
+
 import './lang.js';
 import { LANGS, LINKS, defaultLink, isLink } from '../../../web-engine/wordchain/wordchainLang.js';
 import { loadDict, display } from '../../../web-engine/wordchain/wordchainDict.js';
@@ -30,7 +31,7 @@ import {
 import { applyGameName, gameLang, localGameName } from '../../../web-engine/i18n/gameNames.js';
 import { initAnalytics, trackEvent } from '../../../web-engine/visits/visits.js';
 import { startVersionChecker } from '../../../web-engine/updater/versionChecker.js';
-import { reportMatch } from '../../../web-engine/progress/report.js';
+import { reportMatch, PROGRESS_EVENT } from '../../../web-engine/progress/report.js';
 import { CARDS, deviceId } from '../../../web-engine/progress/peerCards.js';
 import { twoSeatMatch, createReportGate } from '../../../web-engine/progress/matchArgs.js';
 import { shareLink } from '../../../web-engine/share/shareInvite.js';
@@ -49,6 +50,8 @@ import { countPlay } from '../../../web-engine/stats/firebaseLeaderboard.js';
 import { stringsFor, fill, TITLE_TRAIN, LANG_NAMES } from './strings.js';
 import { createDaily } from './dailyPage.js';
 import { dailyStrings } from './dailyStrings.js';
+import { createDeadEnd } from './deadEndPage.js';
+import { DEAD_STRINGS } from './deadEndStrings.js';
 import { dayNumber } from './daily.js';
 import { createStage, setClock, toLastCar, trainCars } from './stage.js';
 import { musicFor, trackAt } from './music.js';
@@ -92,7 +95,7 @@ const music = createTrackMusic({
     ? new URL('../assets/music/music.json', import.meta.url) : new URL('../assets/music/music-ko.json', import.meta.url),
 });
 
-const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), ['word', 'wordThem', 'win', 'lose']);
+const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), ['word', 'wordThem', 'depart', 'arrive', 'win', 'lose'], { word: 4, wordThem: 4 });
 
 
 
@@ -407,7 +410,7 @@ function drawBar() {
   else if (at === 'pause') bar.replaceChildren(T.menu);
   else if (at === 'room') bar.replaceChildren(T.friend);
   else if (at === 'prizes') bar.replaceChildren(P.prizes, small(`${earnedPrizes(record).length}/${PRIZES.length}`));
-  else if (at === 'daily') bar.replaceChildren(...daily.heading());
+  else if (at === 'daily' || at === 'dead') bar.replaceChildren(...overTitle().heading());
   else if (state?.game.over) bar.replaceChildren(GAME_NAME);
   else bar.replaceChildren(statusText(), ...(n ? [small(fill(T.wordCount, { n }))] : []));
 }
@@ -817,6 +820,7 @@ newGameEl.addEventListener('click', async () => {
     if (net?.hosting) {
       if (state.game.chain.length) nextStop();
       await begin(state.game.chain.length || state.game.over ? rematch(match) : match);
+      sfx.play('depart');
       net.publish();
       afterChange();
     } else if (state.game.over) {
@@ -826,6 +830,7 @@ newGameEl.addEventListener('click', async () => {
   }
   if (state?.game.chain.length) nextStop();
   await newMatch();
+  sfx.play('depart');
   afterChange();
 });
 giveUpEl.addEventListener('click', () => {
@@ -868,7 +873,7 @@ function adopt(incoming, meta = {}) {
     const before = match;
     match = incoming;
     await rederive();
-    if (fresh && (before?.log?.length || !before)) { reportGate.begin(match.seats); startedAt = Date.now(); }
+    if (fresh && (before?.log?.length || !before)) { reportGate.begin(match.seats); startedAt = Date.now(); sfx.play('depart'); }
     else if (fresh) reportGate.begin(match.seats);
     settings.wordLang = match.lang;
     settings.link = match.link;
@@ -1061,17 +1066,20 @@ const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
 let usedKeys = false;          
 let titleOn = false;
 let daily = null;
+let dead = null;               
 let boards = [];               
 const atTitle = () => titleOn;
 const focusEl = (node) => node?.focus({ preventScroll: true });
 
 const focusPlay = () => { if (!inputEl.disabled) focusEl(inputEl); };
-function screen() { return screenOf({ daily: daily?.isOpen(), boards, title: titleOn }); }
+function screen() { return screenOf({ dead: dead?.isOpen(), daily: daily?.isOpen(), boards, title: titleOn }); }
+
+const overTitle = () => [dead, daily].find((p) => p?.isOpen());
 
 
 function show() {
   const at = screen();
-  for (const id of ['title', 'daily', 'game', 'settings', 'pause', 'room', 'prizes']) $(id).hidden = id !== at;
+  for (const id of ['title', 'daily', 'dead', 'game', 'settings', 'pause', 'room', 'prizes']) $(id).hidden = id !== at;
   document.body.dataset.screen = at;
   $('bar-back').hidden = at === 'title';
   $('menu-btn').hidden = at !== 'game';
@@ -1142,7 +1150,7 @@ function openMenu() {
 
 function stepBack() {
   const to = oneBack(screen());
-  if (to === 'daily') { daily.back(); return; }
+  if (to === 'daily' || to === 'dead') { overTitle().back(); return; }
   if (to === 'none') return;
   ui.play('back');
   if (to === 'board') closeBoard(); else showTitle();
@@ -1163,6 +1171,7 @@ async function playMode(mode) {
   }
   toTheGame();
   releaseClock({ fresh: true });
+  if (!state.game.chain.length) sfx.play('depart');
   focusPlay();
 }
 
@@ -1176,6 +1185,26 @@ daily = createDaily({
   onCouple: stage.jolt,
   onClose: () => { show(); if (usedKeys || !coarse()) focusEl($(TITLE_BUTTONS[0])); },
 });
+
+
+if (lang === 'ko') {
+  dead = createDeadEnd({
+    words: T, gameName: GAME_NAME, params, getDict, rng, sfx, ui,
+    timer: () => settings.timer,
+    onOpen: show,
+    onDraw: drawBar,
+    onCouple: stage.jolt,
+    onClose: () => { show(); if (usedKeys || !coarse()) focusEl(navList()[0]); },
+    onToday: next(() => $('daily-open').click()),
+  });
+  for (const [id, open] of [['dead-from-result', () => dead.open()], ['dead-from-daily', () => daily.leaveFor(next(() => dead.open()))]]) {
+    $(id).textContent = DEAD_STRINGS.lay;
+    $(id).hidden = false;
+    $(id).addEventListener('click', open);
+  }
+}
+
+function next(open) { return () => setTimeout(open, 0); }
 
 $('start').addEventListener('click', () => { ui.play(menuCue('start')); playMode('bot'); });
 $('friend-open').addEventListener('click', () => {
@@ -1197,7 +1226,7 @@ for (const id of ['menu-title', 'result-title']) $(id).addEventListener('click',
 
 
 function navList() {
-  if (daily.isOpen()) return daily.controls();
+  if (overTitle()) return overTitle().controls();
   return [...$(screen()).querySelectorAll('button, select, input, a')].filter((b) => !b.disabled && b.getClientRects().length);
 }
 
@@ -1227,7 +1256,7 @@ function pressKey(key) {
   usedKeys = true;
   let t = document.activeElement;
   if (!t || t === document.body) {
-    if (daily.isOpen()) focusEl(daily.controls()[0]);
+    if (overTitle()) focusEl(overTitle().controls()[0]);
     else if (atTitle()) focusEl($(TITLE_BUTTONS[0]));
     else if (boards.length) focusEl(navList()[0]);
     else focusPlay();
@@ -1260,6 +1289,16 @@ wireMusicButton({ music, sound: () => ui.play(music.isOn() ? 'toggleOn' : 'toggl
 trackBtn = wireTrackButton({ music, names: ownMusic.names, lang });
 musicOfPlace();
 mountLevelChip(document.querySelector('.studio-bar'), { share: GAME_NAME, shareLink: shareBase(location.href, lang) });
+
+function nameLevelChip() {
+  const chip = document.querySelector('.mg-level-chip');
+  const n = chip?.textContent.match(/\d+/)?.[0];
+  if (!n) return;
+  chip.title = fill(T.chip, { n });
+  chip.setAttribute('aria-label', chip.title);
+}
+nameLevelChip();
+document.addEventListener(PROGRESS_EVENT, nameLevelChip);
 
 
 
@@ -1306,13 +1345,14 @@ async function boot() {
 
 if (showsTitle(params, { linkRoom: !!roomFromHref(location.href) || !!seatBefore, framed: document.documentElement.classList.contains('framed') })) {
   showTitle();
-  daily.resume(); 
+  
+  if (!dead?.resume()) daily.resume();
 }
 else show();
 
 
 afterBoot(() => {
-  if (atTitle() && !daily.isOpen() && (usedKeys || !coarse()) && document.activeElement === document.body) focusEl($(TITLE_BUTTONS[0]));
+  if (atTitle() && !overTitle() && (usedKeys || !coarse()) && document.activeElement === document.body) focusEl($(TITLE_BUTTONS[0]));
 });
 boot().catch(() => { statusEl.textContent = T.loading; drawBar(); })
   
@@ -1334,5 +1374,6 @@ globalThis.relaywise = Object.freeze({
   ready: () => !!state && !loading,
   dictSize: () => dict?.words.length ?? 0,
   daily: () => daily.view(),
+  dead: () => dead?.view() ?? null,
   room: () => ({ ...room, hosting: !!net?.hosting, seats: state ? [...state.seats] : [], watchers: net?.watchers ?? 0 }),
 });

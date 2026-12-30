@@ -1,8 +1,13 @@
 {
  "file": "error.wav",
- "sha256": "77442e93ca924b0aa7134076599eef69cb429e40ab445ff6c371b23eb5d7de76",
+ "sha256": "1ca7a03317ae11e28a6dd66abe1d5d5878d9be638d35e1e9b0f12d4a9d504d03",
+ "looked": {
+  "ship": true,
+  "seen": "two low knocks at 10 and 165 ms, no bell lines above, the second one longer",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.2,
+ "seconds": 0.42,
  "chain": "sfx"
 }
