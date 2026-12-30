@@ -1,0 +1,13 @@
+{
+ "file": "xi5.m4a",
+ "sha256": "f831219135c05ea43558bf0a7ac8e55dc7088a0fabb757a01e8b37ea0d98d9ca",
+ "looked": {
+  "ship": true,
+  "seen": "3 phrases, 0.07 to 0.89 s, 1.21 to 2.21 s, 2.64 to 3.24 s, the words \"Hesper-4, this is Xander. Open up.\"; pause of 0.32 s and 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.42
+}

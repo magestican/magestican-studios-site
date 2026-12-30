@@ -75,7 +75,7 @@ import { lockZoom } from '../../shared/input/zoomLock.js';
 import { SIGN, cameraFor, createCameraState, projectPoint, sealedView, stickBasis } from '../../../web-engine/horror/dollyCamera.js';
 import { aimKey, aimedBy, hudBandOf, grabBandOf, promptEdgeOf, darkInHold, grabKeyLight, heldLight, keyFor, keyShare, rockLight, wordsStep, leftEdge } from './render/grabFrame.js';
 import { touchBandOf, lyingBandOf } from './render/phoneFrame.js';
-import { bodyOnGlass, createMapSide, MAP_SIDE, stepMapSide } from './render/mapSide.js';
+import { bodyOnGlass, createMapSide, MAP_SIDE, stepMapSide, mapOverFind } from './render/mapSide.js';
 import { createHead, hairWithHead, headAt, sightOf } from './render/closeLens.js';
 import { createKeeper, keepLens, keepMan } from './render/goodNumbers.js';
 import { moveBasis, moveVector, steerYaw, aimBasis, MOVE } from '../../../web-engine/horror/moveFrame.js';
@@ -83,9 +83,9 @@ import { BACK_OFF, backsOff, byTheDoor, clearShot, phaseAfter, bootLands, throug
 import { chapterFor } from '../../../web-engine/horror/lore.js';
 import { stepSwingers, shotPastSwingers, tiltOf } from '../../../web-engine/horror/sway.js';
 import { MAP } from '../../../web-engine/horror/minimap.js';
-import { REST, restDistance, restDoor, restHeard } from '../../../web-engine/horror/restArea.js';
+import { REST, restHeard, signInHall } from '../../../web-engine/horror/restArea.js';
 import {
-  LIFT, LEAF, createLift, stepLift, mapRise, insideCar, keepOut, carIsSafe, clearOfCar,
+  LIFT, LEAF, createLift, stepLift, mapRise, rideIsShut, insideCar, keepOut, carIsSafe, clearOfCar, rideHasHim,
   carLocal, leafRects, sealedRect, leafContact, OFF_RECT, lieInCar,
 } from '../../../web-engine/horror/lift.js';
 import { liftShot, liftShotSide, rideFilms } from '../../../web-engine/horror/liftShot.js';
@@ -112,9 +112,10 @@ import { createStruggle, VERB_FOR, promptFor, keyToken } from '../../../web-engi
 
 
 import { ammoBark, boltsLeft,
-  createBarks, speakAs, clipOf, say, stepBarks, combatSay, currentBark, newDeck, breakOff,
+  BARKS, createBarks, speakAs, clipOf, say, stepBarks, combatSay, currentBark, newDeck, breakOff, heard, tellsStory,
 } from '../../../web-engine/horror/barks.js';
-import { atHisBack, squaresUp, sideOnTo, waistTo, waryOf } from '../../../web-engine/horror/aboutFace.js';
+import { findNear } from '../../../web-engine/horror/finds.js';
+import { atHisBack, squaresUp, sideOnTo, layGun, waistTo, waryOf } from '../../../web-engine/horror/aboutFace.js';
 import { STOOP, stoop } from '../../../web-engine/horror/xanderSkeleton.js';
 import { BLOW, blowShare, blowTarget, blowing, dropBlow, landBlow, readyBlow, squareTo, startBlow, stepBlow, toolLine, toolShare } from '../../../web-engine/horror/toolBlow.js';
 import { aimedAt, boltFrame, comesAtHim, farAsleep, hearsShot, insideWall, outranks } from '../../../web-engine/horror/shotLine.js';
@@ -214,7 +215,7 @@ import { rockSfx } from './audio/rockSfx.js';
 import { stepSfx } from './audio/stepSfx.js';
 import { weaponSfx } from './audio/weaponSfx.js';
 import { introMusic } from './audio/introMusic.js';
-import { fallen } from './render/introGround.js';
+import { fallen as fallenShip } from './render/introGround.js';
 import { makeIntroStage, INTRO_SET, INTRO_EARTH, INTRO_FALL, INTRO_SUN } from './render/introStage.js';
 import { makeIntroPlaces, plates } from './render/introPlaces.js';
 import { makeIntroHens } from './render/introHens.js';
@@ -316,6 +317,8 @@ export async function boot(canvas, hud) {
   
   const ctx = {
     get access() { return access; },
+    
+    get deadMan() { return deadMan; }, finds: [],
     get actCardT() { return actCardT; }, set actCardT(v) { actCardT = v; },
     get addChicken() { return addChicken; },
     get aimLatch() { return aimLatch; },
@@ -1247,6 +1250,7 @@ export async function boot(canvas, hud) {
   neck.add(xHead);
   xander.add(neck);
   const him = createLiveBody(bake, headMid);   
+  const deadMan = { frame: (seconds, clip) => him.riseFrame(seconds, clip), headGeo, sheet: XANDER_ATLAS.sheet, faceMap: faces.dead };
   let bakedNow = xGeo;
   
   const holdGeo = Array.from({ length: STRUGGLE_FRAMES }, (_, i) => him.holdFrame(i / STRUGGLE_FRAMES, 'off'));
@@ -1418,8 +1422,12 @@ export async function boot(canvas, hud) {
   }
 
   
+  let callsOf = 1;   
   function buildWorld(...args) {
     const r = buildWorldImpl(ctx, ...args);
+    const deck = args[0];   
+    if (barks.level !== deck) newDeck(barks, deck);   
+    if (callsOf !== deck) voxSheet.loadCalls(callsOf = deck);   
     
     
     
@@ -2040,7 +2048,7 @@ export async function boot(canvas, hud) {
     const holder = birds.find((b) => b.alive && b.latched && (id ? b.latchTo === id : b === player.latchedBy)) || null;
     return [
       [props, man, locker?.mesh], [arenaPillars, seen], [wires, seen], [u.doors, man], [swingers, man], [u.hung || [], man], [gateMeshes, man],
-      [pickups, man], [[u.bench, u.shelf, u.restSign, u.board], man], [boulder ? [rockFade.rock, rockFade.cable] : [], man],
+      [pickups, man], [[u.bench, u.shelf, u.restSign, u.board, ...(u.goodsSigns || [])], man], [boulder ? [rockFade.rock, rockFade.cable] : [], man],
       [isBoss ? birds : markBystanders(birds, holder, bodyHeightOf), man],
       
       [[manAt(me, pair || coopNet.watching || (hisHead.alpha ?? 1) < 1 ? null : player, player.dead || !!floor),
@@ -3016,6 +3024,7 @@ export async function boot(canvas, hud) {
       
       paVoice(PA_KINDS[Math.floor(Math.random() * PA_KINDS.length)]);
     }
+    if (line) heard(barks, line.id, dur || BARKS.hold);   
   }
   let breathIn = 2;
   
@@ -3318,6 +3327,7 @@ export async function boot(canvas, hud) {
       else if (e.act === 'ignite') { introActs.ignite = 0; introActs.shake = 0.3; }
       else if (e.act === 'shake') introActs.shake = 1;
       else if (e.act === 'stare') introSfx.cut(0.04);   
+      else if (e.act === 'hangUp') introSfx.cut(0.02);   
       else if (e.act === 'impact') {
         introActs.shake = 1.4;   
         introSfx.cut();   
@@ -3452,7 +3462,7 @@ export async function boot(canvas, hud) {
   function beginEnding() {
     rideHome = null;
     liftHum(false); tape.off(); roomToneLevel(false, 0); audio.duck(false);
-    barks.current = null; voxSheet.hush(); voxSheet.silence();
+    barks.current = null; voxSheet.hush(); voxSheet.silence(); voxSheet.loadDispatch();
     getUp(player.vitals.health); floor = null; document.body.classList.remove('floored');
     endingWatched = !!(coopNet && coopNet.watching);
     beginIntro(() => {
@@ -3537,7 +3547,7 @@ export async function boot(canvas, hud) {
       tally.down += 1;
       
       
-      if (isFinalDeck(level)) { bossWonIn = 0.9; introMusic.load(ENDING.music); paIn = ENDING.paAfter; }
+      if (isFinalDeck(level)) { bossWonIn = 0.9; introMusic.load(ENDING.music); voxSheet.loadDispatch(); paIn = ENDING.paAfter; }
     }
     b.mesh.position.set(b.x, 0, b.z);
     b.mesh.visible = true;
@@ -3713,7 +3723,7 @@ export async function boot(canvas, hud) {
     for (const e of r.events) routeIntroCue(e);
     
     endingLeft = intro.leaving >= 0;
-    if (intro.leaving >= 0) { introMusic.fade(INTRO.skipFade); introSfx.cut(INTRO.skipFade); } else introMusic.follow(intro.t);
+    if (intro.leaving >= 0) { introMusic.fade(INTRO.skipFade); introSfx.cut(INTRO.skipFade); voxSheet.silence(); } else introMusic.follow(intro.t);
     if (intro.done) { endIntro(); return; }
     
     
@@ -3744,7 +3754,7 @@ export async function boot(canvas, hud) {
     introPlaces.show(INTRO_PLACE[shotId] || 'moon', shotId);
     if (shotId === 'crash') {
       const F = INTRO_FALL; const { ship, burn, puffs, dirt } = introRefs.fall;
-      const at = fallen(intro.tShot, F);
+      const at = fallenShip(intro.tShot, F);
       ship.position.fromArray(at);
       _fallDir.set(F.to[0] - F.from[0], F.to[1] - F.from[1], F.to[2] - F.from[2]).normalize();
       ship.quaternion.setFromUnitVectors(_fallUp, _fallDir);
@@ -3756,7 +3766,7 @@ export async function boot(canvas, hud) {
         const age = (intro.tShot + i * 0.11) % 1.76; const born = intro.tShot - age;
         q.visible = born > 0;
         if (!q.visible) return;
-        fallen(born, F, p);
+        fallenShip(born, F, p);
         q.position.set(p[0] - _fallDir.x * 3, p[1] - _fallDir.y * 3 + age * 0.5, p[2] - _fallDir.z * 3);
         q.scale.setScalar(0.6 + age * 1.5); q.material.opacity = 0.75 * (1 - age / 1.76);
         q.quaternion.copy(camera.quaternion);
@@ -3973,7 +3983,7 @@ export async function boot(canvas, hud) {
     }
     b.latched = false;
     b.latchTo = null;
-    combatSay(barks, 'kill'); tally.down += 1;
+    combatSay(barks, 'kill', { of: b.kind }); tally.down += 1;
   }
 
   
@@ -6274,16 +6284,18 @@ export async function boot(canvas, hud) {
     else if (!aimLatch.up) aimAt = null;
     keepMan(numbers, player);
     placeCamera(menuUp ? wallDt : dt);
-    function restSign(room) { const s = restDoor(room).sign; return { x: s.x, z: s.z, top: s.y + s.size / 2 + 0.03, low: s.y - s.size / 2, half: s.size / 2 }; }
+    
+    function hallSign() { return signInHall([{ room: safeRoom, k: 1 }, ...ctx.goodsLamps], player); }
     
     function signHere(place) {
-      const s = safeRoom && Number.isFinite(restDistance(safeRoom, player)) ? restSign(safeRoom) : null;
+      const s = hallSign();
       return s && Math.hypot(s.x - place.eye.x, s.z - place.eye.z) < SIGN.gone ? s : null;
     }
     
     function placeMap(place, dtCam) {
-      let away = false; const tall = camera.aspect < 1;
-      if (tall !== mapTall) { mapTall = tall; mapSide = createMapSide(); }   
+      let away = false; let found = false; const tall = camera.aspect < 1;
+      
+      if (tall !== mapTall || $('mapScreen').style.visibility === 'hidden') { mapTall = tall; mapSide = createMapSide(); }
       if (!splitOn) {
         const c = canvas.getBoundingClientRect(); const m = $('mapScreen').getBoundingClientRect();
         const spot = m.width > 0 ? { left: m.left - c.left, right: m.right - c.left, top: m.top - c.top, bottom: m.bottom - c.top } : null;
@@ -6299,7 +6311,9 @@ export async function boot(canvas, hud) {
         const low = use && use.height > 0 && spot ? { left: MAP_SIDE.low3, top: use.top - c.top - MAP_SIDE.low3 - (spot.bottom - spot.top),
           bodies: [bodyOnGlass(place, player, c.width, c.height, { low: 0 }), ...others] } : null;
         away = stepMapSide(mapSide, spot, [bodyOnGlass(place, player, c.width, c.height), ...others], dtCam, !tall, low, aimLatch.up);
+        found = !aimLatch.up && mapOverFind(ctx.finds, player, place, spot, c.width, c.height);   
       }
+      document.body.classList.toggle('mapAway', found);
       document.body.classList.toggle('mapGhost', !splitOn && (mapSide.ghost || (tall && meetSeen(fight?.meet))));   
       document.body.classList.toggle('mapLeft', away && tall);
       document.body.classList.toggle('mapUp', away && !tall);
@@ -6374,7 +6388,7 @@ export async function boot(canvas, hud) {
       look: (isBoss && fight && !fight.dead && fight.boulder === 'hung')
         ? { x: deck.boulder.x, z: deck.boulder.z, top: ARENA.height } : null,
       
-      sign: safeRoom && Number.isFinite(restDistance(safeRoom, player)) ? restSign(safeRoom) : null,
+      sign: hallSign(),
       
       
       
@@ -6500,7 +6514,7 @@ export async function boot(canvas, hud) {
     fadeProps(pickups, place.eye, mine, dtCam);   
     if (deckGroup.userData.bench) fadeProps([deckGroup.userData.bench, deckGroup.userData.shelf], place.eye, sight, dtCam);   
     if (deckGroup.userData.board) fadeProps([deckGroup.userData.board], place.eye, mine, dtCam);   
-    if (deckGroup.userData.restSign) fadeProps([deckGroup.userData.restSign], place.eye, mine, dtCam);
+    fadeProps([deckGroup.userData.restSign, ...(deckGroup.userData.goodsSigns || [])].filter(Boolean), place.eye, mine, dtCam);
     
     if (boulder) {
       const hung = rockInSight(boulder.position, ARENA.boulderR, ARENA.height);
@@ -7274,8 +7288,7 @@ export async function boot(canvas, hud) {
       
       
       const ready = (fireT < FIRE_TIME * 2.2) || !!target;
-      gun.rotation.y = ready ? 0.02 : 0.78;
-      gun.rotation.z = ready ? 0 : -0.25;
+      layGun(gun, ready ? 0.02 : 0.78, ready ? 0 : -0.25);
       if (liveNow) {
         
         gun.rotation.y = 0.02 + 0.76 * (1 - liveNow.aim) - gunRaise * gunLatch.u; gun.rotation.z = 0;
@@ -7304,7 +7317,7 @@ export async function boot(canvas, hud) {
         const held = buttHeld(gun.position.x, stock, gun.rotation.y, waist);
         if (held > 0) { gun.rotation.y -= held * BUTT.climb * (fireT < FIRE_TIME ? 1 : 0); gun.translateX(buttHeld(gun.position.x, stock, gun.rotation.y, waist)); }
       }
-      if (waist) { him.unturn(gun.position, true); gun.quaternion.premultiply(gunRound.setFromAxisAngle(HIS_UP, waist)); }
+      if (waist) { him.unturn(gun.position, true); gun.quaternion.premultiply(gunRound.setFromAxisAngle(HIS_UP, waist)); }   
       
       
       
@@ -8071,7 +8084,7 @@ export async function boot(canvas, hud) {
       if (barks.current?.who === 'pa') { barks.current = null; voxSheet.silence(); }
     }
     if (!dread.quiet) paIn -= dt;
-    if (paIn <= 0 && !player.dead) {
+    if (paIn <= 0 && !player.dead && !tellsStory(barks)) {
       
       const last = goesHome(level, fight);
       paIn = last ? 1e9 : 22 + Math.random() * 26;
@@ -8092,7 +8105,10 @@ export async function boot(canvas, hud) {
     if (speakAs(barks, coopNet?.guest ? 'doyle' : 'xander')) voxSheet.hush();   
     if (coopNet?.guest) voxSheet.loadDoyle();   
     stepBarks(barks, dt, {
-      busy: barkSpotted || bossHoldsLift() || !!player.struggle || !!player.latchedBy || player.dead || dread.quiet,
+      busy: barkSpotted || !!player.struggle || !!player.latchedBy || !!player.away || !!player.scripted || rideIsQuiet()
+        || player.dead || dread.quiet,
+      horse: !isBoss ? null : !bossHoldsLift() ? 'down' : fight?.meet?.phase === 'wait' ? 'waits' : 'fights',
+      find: findNear(ctx.finds || [], player)?.id,   
     });
     
     
@@ -8111,7 +8127,6 @@ export async function boot(canvas, hud) {
           
           
           
-          
           const dv = voxSheet.speak(clipOf(cb));
           if (dv > 0 && barks.current) {
             barks.current.until = Math.max(barks.current.until, barks.t + dv + 0.3);
@@ -8123,7 +8138,13 @@ export async function boot(canvas, hud) {
     if (barkSpotted && !barkSpottedWas) {
       
       
-      if (!say(barks, 'firstSight')) say(barks, 'sight');
+      let near = null; let nearD = 16;
+      for (const b of birds) {
+        const d = Math.hypot(b.x - player.x, b.z - player.z);
+        if (b.alive && b.anim && b.anim.state !== 'dormant' && d < nearD) { near = b; nearD = d; }
+      }
+      const of = near?.kind ?? null;
+      if (!say(barks, 'firstSight', { of })) say(barks, 'sight', { of });
     }
     barkSpottedWas = barkSpotted;
     
@@ -8618,7 +8639,6 @@ export async function boot(canvas, hud) {
         
         player.weapon = readyWeapon('boltDriver', { ammo: 48 });
         safeResupplied = false;
-        hud.riding(true);
         liftHum(true);
         
         
@@ -8631,7 +8651,6 @@ export async function boot(canvas, hud) {
         if (!sfxSheet.play('liftChime', { gain: 0.9 })) {  }
         doorSfx(true);
       }
-      if (ride.event === 'ready') hud.riding(false);
       
       
       
@@ -8658,6 +8677,7 @@ export async function boot(canvas, hud) {
       }
       if (was === 'idle' && ride.phase === 'opening') doorSfx(true);
       deckGroup.userData.carNumber?.userData.show(lampSays(ride, level));   
+      hud.riding(rideHasHim(ride.phase));   
 
       
       
@@ -8722,10 +8742,8 @@ export async function boot(canvas, hud) {
       
       
       
-      
-      
       if (pieceBelow()) mapCv.getContext('2d').clearRect(0, 0, mapCv.width, mapCv.height);
-      else drawMap(mapCv, player, birds, EXIT, level, deck, mb, mapRise(ride, MAP.deckGap), pickups);
+      else drawMap(mapCv, player, birds, EXIT, level, deck, mb, rideIsShut(ride.phase) ? mapRise(ride, MAP.deckGap) : null, pickups);
     }
 
     
@@ -8799,7 +8817,7 @@ export async function boot(canvas, hud) {
         - Math.min(30, (level - 1) * 3)),
       deckNo: level,
       flash: shotFlash > 0 && flashK > 0.3 && (now - lastFlashAt) >= flashGap(access),
-      bark: currentBark(barks),
+      bark: currentBark(barks), barkT: barks.t,
     });
     requestAnimationFrame(step);
   }
@@ -9316,7 +9334,7 @@ async function start() {
   try { sfxSheet.load(); } catch {  }
   weaponSfx.load();   
   stepSfx.load('straw');   
-  try { voxSheet.load(); } catch {  }
+  try { voxSheet.load(); voxSheet.loadCalls(1); } catch {  }
   
   
   try { initAnalytics(); trackEvent('game_open', { game: 'farmy-evil-hills' }); } catch {  }

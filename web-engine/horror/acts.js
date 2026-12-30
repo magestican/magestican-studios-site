@@ -38,7 +38,7 @@
 
 import { ENTRANCE } from './entrance.js';
 import {
-  seededRng, insideLevel, progressAt, wallPointAt, corners,
+  seededRng, insideLevel, progressAt, routePointAt, wallPointAt, corners,
 } from './level.js';
 
 export const ACT_LEN = 4;   
@@ -59,6 +59,7 @@ export const ACTS = Object.freeze([
     
     
     opening: {
+      side: -1,   
       
       
       
@@ -67,8 +68,10 @@ export const ACTS = Object.freeze([
       
       
       
-      telegraph: { at: 8, kind: 'ductRattle', ahead: 12 },
-      first: { species: 'chicken', via: 'duct', ahead: 12, by: 12 },
+      
+      
+      telegraph: { at: 8, kind: 'ductRattle', ahead: 20 },
+      first: { species: 'chicken', via: 'duct', ahead: 20, by: 12, meets: true },
       teaches: 'struggle:chicken',
       
       
@@ -81,6 +84,13 @@ export const ACTS = Object.freeze([
       
       porkerNotBeforeRun: 3,
     },
+    
+    
+    
+    turns: [
+      { telegraph: { kind: 'ceilingGrit' }, first: { via: 'drop' } },   
+      { telegraph: { at: 4.5, ahead: 8 }, first: { ahead: 8, meets: false } },                       
+    ],
   },
   {
     name: 'ACT II - PROCESSING',
@@ -103,6 +113,10 @@ export const ACTS = Object.freeze([
       lightEvent: { at: 'control', kind: 'drop', seconds: 3 },
       porkerNotBeforeRun: 1,
     },
+    turns: [
+      { telegraph: { ahead: 20 }, first: { ahead: 20, meets: true } },                                   
+      { telegraph: { at: 4.5, ahead: 9 }, first: { ahead: 9 } },                                     
+    ],
   },
   {
     name: 'ACT III - THE DARK DECKS',
@@ -125,6 +139,10 @@ export const ACTS = Object.freeze([
       lightEvent: { at: 'control', kind: 'emergency', seconds: 6 },
       porkerNotBeforeRun: 1,
     },
+    turns: [
+      { telegraph: { ahead: 20 }, first: { via: 'drop', ahead: 20, meets: true } },                      
+      { telegraph: { ahead: 7 }, first: { ahead: 7 } },
+    ],
   },
 ]);
 
@@ -188,12 +206,25 @@ export const OPENING = Object.freeze({
   minFromDoor: 2.0,
   minFromCorner: 2.0,
   minFromBay: 2.0,
+  
+  
+  
+  
+  meets: Object.freeze({ burst: 4.9, clear: 3, slow: 0.6, late: 8 }),
+  
+  
+  bare: 2.2, tall: 1.2, view: 9,
+  dropSide: 0.8,      
 });
+
+
+const OPENINGS = ACTS.map(({ opening: o, turns }) => [{}, ...turns].map((t) => (
+  { ...o, ...t, telegraph: { ...o.telegraph, ...t.telegraph }, first: { ...o.first, ...t.first } })));
 
 
 export function openingFor(level) {
   if (isBossDeck(level)) return null;
-  return ACTS[actFor(level) - 1].opening;
+  return OPENINGS[actFor(level) - 1][(level - 1) % ACT_LEN];
 }
 
 
@@ -222,6 +253,18 @@ export function openingTimeline(level) {
     via: o.first.via,
     lightEvent: o.lightEvent,
   };
+}
+
+
+
+
+
+export function openingBegins(o, { t, p, here, pace }) {
+  const M = OPENING.meets; const clock = Math.max(0, o.telegraph.at - t);
+  if (!o.first.meets || pace < M.slow) return clock;
+  const e = ENTRANCE[o.first.via]; const soon = Math.max(0, M.burst - e.telegraph - t);
+  
+  return Math.min(Math.max(0, o.telegraph.at + M.late - t), Math.max(soon, (p - here - M.clear) / pace - e.telegraph - e.burst - e.emerge));
 }
 
 
@@ -263,12 +306,17 @@ export function openingGate(plan, level, seed = plan.seed) {
   if (!o) return null;
   const startP = progressAt(plan, plan.start.x, plan.start.z);
   const r = seededRng(seed * 48271 + level * 977 + 3);
-  const firstSide = r() < 0.5 ? -1 : 1;
+  const firstSide = o.side || (r() < 0.5 ? -1 : 1);
   const cs = corners(plan);
   const bays = plan.bays || [];
   for (const side of [firstSide, -firstSide]) {
     for (const nudge of OPENING.nudge) {
       const p = startP + o.first.ahead + nudge;
+      if (o.first.via === 'drop') {   
+        const q = routePointAt(plan, p); const w = { x: q.x - q.dir.z * OPENING.dropSide, z: q.z + q.dir.x * OPENING.dropSide, nx: -q.dir.x, nz: -q.dir.z };
+        if (!insideLevel(plan, w.x + w.nx, w.z + w.nz, 0.4) || cs.some((c) => Math.abs(c.progress - p) < OPENING.minFromCorner)) continue;
+        return { ...w, run: q.run, side, kind: 'drop', species: o.first.species, scripted: true, progress: p, ahead: p - startP };
+      }
       const w = wallPointAt(plan, p, side);
       if (insideLevel(plan, w.x - w.nx * 0.2, w.z - w.nz * 0.2, 0.05)) continue;    
       if (!insideLevel(plan, w.x + w.nx * 0.8, w.z + w.nz * 0.8, 0.3)) continue;    
@@ -283,6 +331,19 @@ export function openingGate(plan, level, seed = plan.seed) {
     }
   }
   return null;
+}
+
+
+export function clearOfOpening(plan, level, dressing) {
+  const g = openingFor(level)?.first.meets ? openingGate(plan, level, level) : null;
+  if (!g || g.kind === 'drop') return dressing;
+  const hides = (p) => {
+    const dx = p.x - g.x; const dz = p.z - g.z; const out = dx * g.nx + dz * g.nz; const along = dx * g.nz - dz * g.nx;
+    if (Math.hypot(dx, dz) < OPENING.bare) return true;
+    const near = g.progress - progressAt(plan, p.x, p.z);
+    return p.h > OPENING.tall && out < plan.width / 2 && near > 0 && Math.abs(along) < OPENING.view;
+  };
+  return { ...dressing, props: dressing.props.filter((p) => p.place === 'ceiling' || p.name === 'locker' || !hides(p)) };
 }
 
 

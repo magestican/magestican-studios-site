@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { boxGeo, cylGeo } from './geo.js';
+import { paintGoodsSign } from './doorSign.js';
 
 
 const COLOURS = Object.freeze({
@@ -84,6 +85,6 @@ export function stepGoodsLights(ctx, now, dt, { calm = false } = {}) {
     l.k = Math.max(0, l.k - dt / GOODS_LIGHT.fade);
     const i = look.fixtures.findIndex((f) => f.goods === l.room);
     if (i >= 0) look.override(i, l.k);
-    paintGlass(l.lantern, l.k);
+    paintGlass(l.lantern, l.k); paintGoodsSign(l.sign, l.k);
   }
 }

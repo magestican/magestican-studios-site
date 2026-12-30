@@ -1,0 +1,13 @@
+{
+ "file": "x-kill8.m4a",
+ "sha256": "615dd27ff089b916d677553c01d62be920be44a7db6e2eba8d2a029a5518f81f",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.09 to 2.48 s, the words \"I put that one down humanely, more or less.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.67
+}

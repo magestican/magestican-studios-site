@@ -18,6 +18,13 @@ export const REST = Object.freeze({
 
 
 
+
+export const SIGN_OUT = Object.freeze({ left: 1.6, right: 0.66 });
+
+
+
+
+
 export function restDoor(room, { width = 3.2 } = {}) {
   const { x, z, w } = room.door;
   const out = -room.side;                       
@@ -25,11 +32,23 @@ export function restDoor(room, { width = 3.2 } = {}) {
     out,
     
     
-    sign: { x: x + out * 0.66, y: 2.38, z: z - w / 2 - 0.35, size: 0.64 },
-    strips: [-1, 1].map((s) => ({ x: x + out * 0.08, y: 1.15, z: z + s * (w / 2 + 0.06), h: 2.1 })),
+    sign: { x: x + out * SIGN_OUT[room.side > 0 ? 'left' : 'right'], y: 2.38, z: z - w / 2 - 0.35, size: 0.64 },
+    
+    strips: [-1, 1].map((s) => ({ x: x + out * 0.08, y: 1.15, z: z + s * (w / 2 + 0.06), h: 2.1, t: 0.12 })),
     
     lamp: { x: x + out * Math.min(0.5, width / 4), y: 2.5, z },
   };
+}
+
+
+export const HANGS_LOW = Object.freeze({ names: Object.freeze(['heatLamp', 'meatHook']), before: 7, past: 0.6 });
+
+
+export function clearOfSigns(deck, dressing, { width = 3.2 } = {}) {
+  const { names, before, past } = HANGS_LOW;
+  const signs = deck.rooms.filter((m) => m.door && m.on).map((m) => ({ x: m.on.x0, z: restDoor(m).sign.z }));
+  const hides = (p) => signs.some((s) => Math.abs(p.x - s.x) < width / 2 && p.z > s.z - before && p.z < s.z + past);
+  return { ...dressing, props: dressing.props.filter((p) => !names.includes(p.name) || !hides(p)) };
 }
 
 
@@ -43,6 +62,23 @@ export function restDistance(room, at, { width = 3.2 } = {}) {
   }
   
   return Math.max(0.01, Math.abs(at.z - room.door.z));
+}
+
+
+export function signBox(room) { const s = restDoor(room).sign; return { x: s.x, z: s.z, top: s.y + s.size / 2 + 0.03, low: s.y - s.size / 2, half: s.size / 2 }; }
+
+
+
+
+
+export function signInHall(doors, at) {
+  let best = null; let near = Infinity;
+  for (const d of doors) {
+    if (!d.room || !(d.k > 0)) continue;
+    const far = restDistance(d.room, at);
+    if (far < near) { near = far; best = d; }
+  }
+  return best && { ...signBox(best.room), share: best.k };
 }
 
 

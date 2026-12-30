@@ -1,0 +1,13 @@
+{
+ "file": "call6a.m4a",
+ "sha256": "9fea860b5aea4ca953f287275250e4ba664ad003d853d5d7d68eea81c66bb2c7",
+ "looked": {
+  "ship": true,
+  "seen": "Hardly a pause: shouts from 100 to 2000 ms with a long bent line, 2200 to 4550 ms, then two pushes 4780 to 5600 and 5700 to 6000 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 6.21
+}

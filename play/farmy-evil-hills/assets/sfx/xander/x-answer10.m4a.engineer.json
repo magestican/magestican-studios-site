@@ -1,0 +1,13 @@
+{
+ "file": "x-answer10.m4a",
+ "sha256": "d1f8169c50d4fbda924e2c77585d0aaa1d816181da6e153dbaa7ab5198ee2ede",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 1.17 s, 1.60 to 2.98 s, the words \"I've got a suggestion. It won't fit in the box.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.16
+}

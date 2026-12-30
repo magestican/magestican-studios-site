@@ -1,0 +1,13 @@
+{
+ "file": "x-killhen1.m4a",
+ "sha256": "e753d8160ad25673b1932a850c4fd6abc318db65e07d53cf125544a48047ee78",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.71 s, 2.15 to 2.77 s, the words \"Why did the chicken cross the deck? It didn't.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.03
+}

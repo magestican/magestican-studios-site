@@ -1,0 +1,13 @@
+{
+ "file": "x-way5.m4a",
+ "sha256": "477bbe3094375dde477ae57308aa5b3b33869525a42cb6ab37f6867f1b056293",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.92 s, 3.35 to 4.44 s, the words \"People are calling from the cold store on deck six. I'm one deck away.\"; pause of 0.43 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.63
+}

@@ -1,0 +1,954 @@
+{
+ "name": "evil-hills-xander-q",
+ "voice": "xander",
+ "lang": "en-us",
+ "speed": 1.0,
+ "engine": "qwen3-tts-12hz-1.7b (xander, ref ref.wav, seed 4040)",
+ "lines": {
+  "xi1": {
+   "file": "xi1.m4a",
+   "ms": 2542,
+   "text": "Morning, ladies. Eggs by nine."
+  },
+  "xi2": {
+   "file": "xi2.m4a",
+   "ms": 3222,
+   "text": "You can't smell Earth from here. That's why I like it."
+  },
+  "xi3": {
+   "file": "xi3.m4a",
+   "ms": 1241,
+   "text": "It's my day off."
+  },
+  "xi4": {
+   "file": "xi4.m4a",
+   "ms": 1974,
+   "text": "It's always a one man job."
+  },
+  "xi5": {
+   "file": "xi5.m4a",
+   "ms": 3423,
+   "text": "Hesper-4, this is Xander. Open up."
+  },
+  "xi6": {
+   "file": "xi6.m4a",
+   "ms": 1046,
+   "text": "Is anybody there?"
+  },
+  "xi7": {
+   "file": "xi7.m4a",
+   "ms": 2908,
+   "text": "I'm back on Venus. I've parked worse."
+  },
+  "x-way1": {
+   "file": "x-way1.m4a",
+   "ms": 5103,
+   "text": "My ship is scrap. The freight shuttle is twelve decks down, so I'm going down."
+  },
+  "x-find1": {
+   "file": "x-find1.m4a",
+   "ms": 4234,
+   "text": "That handler still has one glove on. The hens took the other arm."
+  },
+  "x-find2": {
+   "file": "x-find2.m4a",
+   "ms": 3762,
+   "text": "These crates burst from the inside. Hens don't do that."
+  },
+  "x-find3": {
+   "file": "x-find3.m4a",
+   "ms": 4971,
+   "text": "Six months without an accident, says the sign. There's a dead man under the sign."
+  },
+  "x-way2": {
+   "file": "x-way2.m4a",
+   "ms": 3814,
+   "text": "Somebody ordered twice the feed. I want to know what they're feeding."
+  },
+  "x-find4": {
+   "file": "x-find4.m4a",
+   "ms": 4387,
+   "text": "These troughs are full. The animals haven't touched their feed in weeks."
+  },
+  "x-find5": {
+   "file": "x-find5.m4a",
+   "ms": 3567,
+   "text": "Those are beak marks on that man. The hens ate him."
+  },
+  "x-find6": {
+   "file": "x-find6.m4a",
+   "ms": 5385,
+   "text": "The label on this drum says to wear gloves. Somebody poured the drum into the feed."
+  },
+  "x-way3": {
+   "file": "x-way3.m4a",
+   "ms": 4177,
+   "text": "The animals don't eat their feed any more. I know what they eat."
+  },
+  "x-find7": {
+   "file": "x-find7.m4a",
+   "ms": 5607,
+   "text": "Seventy handlers on this board, and fifty-nine are crossed off. Eleven people could be alive."
+  },
+  "x-find8": {
+   "file": "x-find8.m4a",
+   "ms": 3966,
+   "text": "These bars are bent outward. The hogs let themselves out."
+  },
+  "x-find9": {
+   "file": "x-find9.m4a",
+   "ms": 4175,
+   "text": "That hog pen is full of boots. So that's where the handlers went."
+  },
+  "x-way4": {
+   "file": "x-way4.m4a",
+   "ms": 3579,
+   "text": "That's a stable. Nobody keeps a horse on a meat station."
+  },
+  "x-find10": {
+   "file": "x-find10.m4a",
+   "ms": 4505,
+   "text": "The plate on the stall says Nine C. I'd have called her Daisy."
+  },
+  "x-find11": {
+   "file": "x-find11.m4a",
+   "ms": 4299,
+   "text": "Somebody chalked a warning here. It says this horse was the small one."
+  },
+  "x-way5": {
+   "file": "x-way5.m4a",
+   "ms": 4629,
+   "text": "People are calling from the cold store on deck six. I'm one deck away."
+  },
+  "x-find12": {
+   "file": "x-find12.m4a",
+   "ms": 3858,
+   "text": "That's no carcass on the hook. Those are a man's coveralls."
+  },
+  "x-find13": {
+   "file": "x-find13.m4a",
+   "ms": 5635,
+   "text": "The hogs ate a man's hand, and they doubled their weight in a week. The office drew a chart of it."
+  },
+  "x-find14": {
+   "file": "x-find14.m4a",
+   "ms": 5018,
+   "text": "Look at this order. The office stopped buying feed and hired forty more handlers."
+  },
+  "x-way6": {
+   "file": "x-way6.m4a",
+   "ms": 4297,
+   "text": "The cold store is on this deck. Hold on in there, I'm coming."
+  },
+  "x-find15": {
+   "file": "x-find15.m4a",
+   "ms": 4214,
+   "text": "The key is on this side of the door. Somebody locked those people in."
+  },
+  "x-find16": {
+   "file": "x-find16.m4a",
+   "ms": 4367,
+   "text": "I count ten people in there, frozen solid. I'm weeks too late."
+  },
+  "x-find17": {
+   "file": "x-find17.m4a",
+   "ms": 3821,
+   "text": "The intercom is playing a recording. I've been running to help a tape."
+  },
+  "x-find18": {
+   "file": "x-find18.m4a",
+   "ms": 5048,
+   "text": "There are eleven names on the door and ten bodies inside. Nurse Okafor got out."
+  },
+  "x-way7": {
+   "file": "x-way7.m4a",
+   "ms": 3876,
+   "text": "The nurse got out, and she went down. I'm going after her."
+  },
+  "x-find19": {
+   "file": "x-find19.m4a",
+   "ms": 3881,
+   "text": "There's a chalk arrow on the wall. Okafor is showing me the way."
+  },
+  "x-find20": {
+   "file": "x-find20.m4a",
+   "ms": 5888,
+   "text": "These drums of additive are going out, not coming in. The station makes the additive itself."
+  },
+  "x-find21": {
+   "file": "x-find21.m4a",
+   "ms": 4993,
+   "text": "Every drum has the name of a farm on it. There must be forty farms here."
+  },
+  "x-way8": {
+   "file": "x-way8.m4a",
+   "ms": 4898,
+   "text": "The additive for the feed is made on this deck. I want to see what goes into it."
+  },
+  "x-find22": {
+   "file": "x-find22.m4a",
+   "ms": 5657,
+   "text": "There's a tap on that wall, as high as a horse's neck. Somebody was drawing the horse's blood."
+  },
+  "x-find23": {
+   "file": "x-find23.m4a",
+   "ms": 5602,
+   "text": "Nine brass plates for nine horses. Eight of them are dead, and the ninth had two foals."
+  },
+  "x-way9": {
+   "file": "x-way9.m4a",
+   "ms": 4312,
+   "text": "The lights are off from here down. Head office saved on the bulbs."
+  },
+  "x-find24": {
+   "file": "x-find24.m4a",
+   "ms": 5671,
+   "text": "Here are eleven tool bags, all packed like mine. Eleven repair men got here first."
+  },
+  "x-find25": {
+   "file": "x-find25.m4a",
+   "ms": 4669,
+   "text": "Every job sheet has the same words on it. It is a one man job."
+  },
+  "x-find26": {
+   "file": "x-find26.m4a",
+   "ms": 5674,
+   "text": "One repair man every nine days. This isn't a work rota, it's a feeding chart."
+  },
+  "x-way10": {
+   "file": "x-way10.m4a",
+   "ms": 4805,
+   "text": "Head office didn't send me to fix the station. I was sent to feed the animals."
+  },
+  "x-find27": {
+   "file": "x-find27.m4a",
+   "ms": 4718,
+   "text": "Okafor pushed her chair against this door. She lived in here for three weeks."
+  },
+  "x-find28": {
+   "file": "x-find28.m4a",
+   "ms": 4928,
+   "text": "She made a mark each time the animals looked up. They all look up at the same moment."
+  },
+  "x-find29": {
+   "file": "x-find29.m4a",
+   "ms": 4259,
+   "text": "Here's the key to the shuttle. She filled the tanks for whoever came next."
+  },
+  "x-way11": {
+   "file": "x-way11.m4a",
+   "ms": 4593,
+   "text": "Okafor wrote down everything head office did here. I want to shake her hand."
+  },
+  "x-find30": {
+   "file": "x-find30.m4a",
+   "ms": 4565,
+   "text": "So you're Okafor. You died holding this door open. Thank you."
+  },
+  "x-find31": {
+   "file": "x-find31.m4a",
+   "ms": 4632,
+   "text": "Forty-one farms got the new feed. The last farm on the sheet is mine."
+  },
+  "x-find32": {
+   "file": "x-find32.m4a",
+   "ms": 4761,
+   "text": "I've got a drum like this at home. I fed my hens from it before I left."
+  },
+  "x-way12": {
+   "file": "x-way12.m4a",
+   "ms": 4798,
+   "text": "There's one more horse between me and the shuttle. Then I'm going home to my hens."
+  },
+  "x-find33": {
+   "file": "x-find33.m4a",
+   "ms": 5126,
+   "text": "This stall is older than the walls. They built the whole station around one horse."
+  },
+  "x-find34": {
+   "file": "x-find34.m4a",
+   "ms": 4867,
+   "text": "This letter says the next station is ready. The dead on this one aren't even buried."
+  },
+  "x-rusty1": {
+   "file": "x-rusty1.m4a",
+   "ms": 3153,
+   "text": "This is a fence post driver. You'll do for a post."
+  },
+  "x-rusty2": {
+   "file": "x-rusty2.m4a",
+   "ms": 3556,
+   "text": "There's no safety catch on this thing. We'll get along fine."
+  },
+  "x-rusty3": {
+   "file": "x-rusty3.m4a",
+   "ms": 3273,
+   "text": "That bolt holds up a barn. It'll hold you down."
+  },
+  "x-see1": {
+   "file": "x-see1.m4a",
+   "ms": 2881,
+   "text": "I've plucked bigger hens. No, I haven't."
+  },
+  "x-see2": {
+   "file": "x-see2.m4a",
+   "ms": 2466,
+   "text": "Here comes another one. Take a number."
+  },
+  "x-see3": {
+   "file": "x-see3.m4a",
+   "ms": 3148,
+   "text": "Stay there. No? Suit yourself."
+  },
+  "x-see5": {
+   "file": "x-see5.m4a",
+   "ms": 3758,
+   "text": "There's one of me and a barn full of you. That sounds fair."
+  },
+  "x-see6": {
+   "file": "x-see6.m4a",
+   "ms": 2828,
+   "text": "You're early. Feeding time is at nine."
+  },
+  "x-see7": {
+   "file": "x-see7.m4a",
+   "ms": 3668,
+   "text": "Your tag says pen four. Go back to pen four."
+  },
+  "x-see8": {
+   "file": "x-see8.m4a",
+   "ms": 3525,
+   "text": "You're looking at the bolt driver. Good. It's loaded."
+  },
+  "x-see9": {
+   "file": "x-see9.m4a",
+   "ms": 2750,
+   "text": "Keep coming. You're saving me the walk."
+  },
+  "x-see10": {
+   "file": "x-see10.m4a",
+   "ms": 3109,
+   "text": "Legs don't bend that way. I can fix that."
+  },
+  "x-see11": {
+   "file": "x-see11.m4a",
+   "ms": 1991,
+   "text": "You came a long way to get shot."
+  },
+  "x-see12": {
+   "file": "x-see12.m4a",
+   "ms": 3481,
+   "text": "You're bigger than the last one. I'll need two bolts."
+  },
+  "x-see14": {
+   "file": "x-see14.m4a",
+   "ms": 2747,
+   "text": "Go on, run at me. It's a short run."
+  },
+  "x-seehen1": {
+   "file": "x-seehen1.m4a",
+   "ms": 3156,
+   "text": "I asked for eggs by nine. I didn't ask for you."
+  },
+  "x-seehen2": {
+   "file": "x-seehen2.m4a",
+   "ms": 3029,
+   "text": "Here, chick, chick. That's close enough."
+  },
+  "x-seehen3": {
+   "file": "x-seehen3.m4a",
+   "ms": 4119,
+   "text": "Somebody let these hens run free. That was the first mistake."
+  },
+  "x-seehog1": {
+   "file": "x-seehog1.m4a",
+   "ms": 2612,
+   "text": "There's my breakfast, and it's running at me."
+  },
+  "x-seehog2": {
+   "file": "x-seehog2.m4a",
+   "ms": 3172,
+   "text": "That's three hundred kilos of bacon, and all of it is angry."
+  },
+  "x-seecow1": {
+   "file": "x-seecow1.m4a",
+   "ms": 1817,
+   "text": "That's a lot of burger looking at me."
+  },
+  "x-seecow2": {
+   "file": "x-seecow2.m4a",
+   "ms": 2799,
+   "text": "Easy, girl. I'm not here for the milk."
+  },
+  "x-seehorse1": {
+   "file": "x-seehorse1.m4a",
+   "ms": 3284,
+   "text": "I don't look a horse in the mouth. I aim a bit higher."
+  },
+  "x-seehorse2": {
+   "file": "x-seehorse2.m4a",
+   "ms": 2221,
+   "text": "Somebody left the stable door open."
+  },
+  "x-kill1": {
+   "file": "x-kill1.m4a",
+   "ms": 3756,
+   "text": "That was nothing personal. All right, it was a bit personal."
+  },
+  "x-kill2": {
+   "file": "x-kill2.m4a",
+   "ms": 3406,
+   "text": "That's coming out of somebody's wages, and it won't be mine."
+  },
+  "x-kill3": {
+   "file": "x-kill3.m4a",
+   "ms": 4318,
+   "text": "Form nine, livestock loss. The cause of loss is me."
+  },
+  "x-kill4": {
+   "file": "x-kill4.m4a",
+   "ms": 2372,
+   "text": "You're retired. There's no cake."
+  },
+  "x-kill5": {
+   "file": "x-kill5.m4a",
+   "ms": 2609,
+   "text": "Stay down. I charge by the bolt."
+  },
+  "x-kill6": {
+   "file": "x-kill6.m4a",
+   "ms": 2593,
+   "text": "Lights out. The barn is closed."
+  },
+  "x-kill7": {
+   "file": "x-kill7.m4a",
+   "ms": 3382,
+   "text": "Head office can count the bodies. I just make the pile."
+  },
+  "x-kill8": {
+   "file": "x-kill8.m4a",
+   "ms": 2671,
+   "text": "I put that one down humanely, more or less."
+  },
+  "x-kill9": {
+   "file": "x-kill9.m4a",
+   "ms": 2302,
+   "text": "You're down. Get used to it."
+  },
+  "x-kill10": {
+   "file": "x-kill10.m4a",
+   "ms": 2589,
+   "text": "Who's next? There's always a next one."
+  },
+  "x-kill12": {
+   "file": "x-kill12.m4a",
+   "ms": 1789,
+   "text": "That's one less mouth to feed."
+  },
+  "x-killhen1": {
+   "file": "x-killhen1.m4a",
+   "ms": 3032,
+   "text": "Why did the chicken cross the deck? It didn't."
+  },
+  "x-killhen2": {
+   "file": "x-killhen2.m4a",
+   "ms": 1784,
+   "text": "I'm going to need a bigger oven."
+  },
+  "x-killhen3": {
+   "file": "x-killhen3.m4a",
+   "ms": 2869,
+   "text": "There are feathers everywhere, and I'm not sweeping."
+  },
+  "x-killhog1": {
+   "file": "x-killhog1.m4a",
+   "ms": 1798,
+   "text": "And that's how you cure a ham."
+  },
+  "x-killhog2": {
+   "file": "x-killhog2.m4a",
+   "ms": 2263,
+   "text": "This little piggy stays right here."
+  },
+  "x-killcow1": {
+   "file": "x-killcow1.m4a",
+   "ms": 2198,
+   "text": "I'd call that one medium rare."
+  },
+  "x-killcow2": {
+   "file": "x-killcow2.m4a",
+   "ms": 2947,
+   "text": "The herd is one short. The herd will cope."
+  },
+  "x-killhorse1": {
+   "file": "x-killhorse1.m4a",
+   "ms": 2213,
+   "text": "She had a long face and a short fight."
+  },
+  "x-killhorse2": {
+   "file": "x-killhorse2.m4a",
+   "ms": 2053,
+   "text": "You should have put your money on me."
+  },
+  "x-hurt1": {
+   "file": "x-hurt1.m4a",
+   "ms": 967,
+   "text": "Get off me!"
+  },
+  "x-hurt2": {
+   "file": "x-hurt2.m4a",
+   "ms": 1666,
+   "text": "You've got the wrong farmer!"
+  },
+  "x-hurt3": {
+   "file": "x-hurt3.m4a",
+   "ms": 1246,
+   "text": "Who gave you teeth?"
+  },
+  "x-hurt4": {
+   "file": "x-hurt4.m4a",
+   "ms": 2343,
+   "text": "Let go. I only ask once."
+  },
+  "x-hurt5": {
+   "file": "x-hurt5.m4a",
+   "ms": 1158,
+   "text": "Get off my boot!"
+  },
+  "x-hurt6": {
+   "file": "x-hurt6.m4a",
+   "ms": 2860,
+   "text": "I need that leg. It's my kicking leg!"
+  },
+  "x-hurt7": {
+   "file": "x-hurt7.m4a",
+   "ms": 2662,
+   "text": "Your breath smells like a silage pit!"
+  },
+  "x-hurt8": {
+   "file": "x-hurt8.m4a",
+   "ms": 1611,
+   "text": "Get your face out of mine!"
+  },
+  "x-hurt9": {
+   "file": "x-hurt9.m4a",
+   "ms": 1685,
+   "text": "I've had worse from a gate."
+  },
+  "x-hurt10": {
+   "file": "x-hurt10.m4a",
+   "ms": 1524,
+   "text": "That was my good shirt."
+  },
+  "x-hurt11": {
+   "file": "x-hurt11.m4a",
+   "ms": 2009,
+   "text": "Right. Now it's my turn."
+  },
+  "x-hurt12": {
+   "file": "x-hurt12.m4a",
+   "ms": 2772,
+   "text": "I felt that one. You won't get another."
+  },
+  "x-low1": {
+   "file": "x-low1.m4a",
+   "ms": 2486,
+   "text": "I'm fine. Most of me is fine."
+  },
+  "x-low2": {
+   "file": "x-low2.m4a",
+   "ms": 3089,
+   "text": "That's a lot of blood, and some of it's mine."
+  },
+  "x-low3": {
+   "file": "x-low3.m4a",
+   "ms": 2860,
+   "text": "I need a first aid kit, and I need it now."
+  },
+  "x-low4": {
+   "file": "x-low4.m4a",
+   "ms": 3297,
+   "text": "I don't bleed for free. Head office gets the bill."
+  },
+  "x-low5": {
+   "file": "x-low5.m4a",
+   "ms": 2748,
+   "text": "Walk it off, Xander. Walking is free."
+  },
+  "x-low6": {
+   "file": "x-low6.m4a",
+   "ms": 2814,
+   "text": "I'm not sitting down. I wouldn't get up again."
+  },
+  "x-ammo1": {
+   "file": "x-ammo1.m4a",
+   "ms": 3072,
+   "text": "I'm running low on bolts. I'll make them count."
+  },
+  "x-ammo2": {
+   "file": "x-ammo2.m4a",
+   "ms": 3692,
+   "text": "There are two crates of bolts for a whole station. That's cheap."
+  },
+  "x-ammo3": {
+   "file": "x-ammo3.m4a",
+   "ms": 3886,
+   "text": "I've got fewer bolts than there are animals. I've had worse odds."
+  },
+  "x-ammo4": {
+   "file": "x-ammo4.m4a",
+   "ms": 3866,
+   "text": "New bolts take two weeks to get here. I've got two minutes."
+  },
+  "x-ammo5": {
+   "file": "x-ammo5.m4a",
+   "ms": 3814,
+   "text": "Doyle took the spare crate of bolts. I'll send him the bill."
+  },
+  "x-empty1": {
+   "file": "x-empty1.m4a",
+   "ms": 2891,
+   "text": "I'm out of bolts. I've still got boots."
+  },
+  "x-empty2": {
+   "file": "x-empty2.m4a",
+   "ms": 3240,
+   "text": "Click. That's the worst sound on a farm."
+  },
+  "x-empty3": {
+   "file": "x-empty3.m4a",
+   "ms": 3334,
+   "text": "There's nothing left in the driver, and plenty left in me."
+  },
+  "x-safe1": {
+   "file": "x-safe1.m4a",
+   "ms": 3611,
+   "text": "A door that shuts. That's the best thing on this station."
+  },
+  "x-safe2": {
+   "file": "x-safe2.m4a",
+   "ms": 2934,
+   "text": "I'm taking two minutes. Then it's back to work."
+  },
+  "x-safe3": {
+   "file": "x-safe3.m4a",
+   "ms": 3015,
+   "text": "Nobody knows I'm in here, and that suits me."
+  },
+  "x-safe4": {
+   "file": "x-safe4.m4a",
+   "ms": 3880,
+   "text": "There's a chair in here. The chair looks as tired as I am."
+  },
+  "x-safe5": {
+   "file": "x-safe5.m4a",
+   "ms": 4198,
+   "text": "The kettle works and the lift doors don't. Somebody had priorities."
+  },
+  "x-safe6": {
+   "file": "x-safe6.m4a",
+   "ms": 3597,
+   "text": "Somebody left their lunch here on Tuesday. I'll pass."
+  },
+  "x-safe7": {
+   "file": "x-safe7.m4a",
+   "ms": 3386,
+   "text": "My boots stay on. I'm not stopping long."
+  },
+  "x-safe8": {
+   "file": "x-safe8.m4a",
+   "ms": 4225,
+   "text": "The poster says to bend my knees. I don't bend for anybody."
+  },
+  "x-lift1": {
+   "file": "x-lift1.m4a",
+   "ms": 3367,
+   "text": "I'm going down. Somebody ought to warn the animals."
+  },
+  "x-lift2": {
+   "file": "x-lift2.m4a",
+   "ms": 3757,
+   "text": "I get seven seconds off in this lift. That's my weekend."
+  },
+  "x-lift3": {
+   "file": "x-lift3.m4a",
+   "ms": 4301,
+   "text": "The doors are broken and the music is fine. That's head office for you."
+  },
+  "x-lift4": {
+   "file": "x-lift4.m4a",
+   "ms": 4271,
+   "text": "This lift was inspected in March. The tag doesn't say which year."
+  },
+  "x-lift5": {
+   "file": "x-lift5.m4a",
+   "ms": 3921,
+   "text": "If this lift sticks, I'll climb. I've climbed worse."
+  },
+  "x-lift6": {
+   "file": "x-lift6.m4a",
+   "ms": 2914,
+   "text": "This lift takes eight persons, or one hog."
+  },
+  "x-lift7": {
+   "file": "x-lift7.m4a",
+   "ms": 4495,
+   "text": "The deeper I go, the bigger the animals get. Bigger is easier to hit."
+  },
+  "x-lift8": {
+   "file": "x-lift8.m4a",
+   "ms": 3541,
+   "text": "Nobody has serviced this lift in years. I can hear it."
+  },
+  "x-cough1": {
+   "file": "x-cough1.m4a",
+   "ms": 1036,
+   "text": "That's not air!"
+  },
+  "x-cough2": {
+   "file": "x-cough2.m4a",
+   "ms": 3113,
+   "text": "That's gas. Somebody left a valve open."
+  },
+  "x-cough3": {
+   "file": "x-cough3.m4a",
+   "ms": 2917,
+   "text": "I can't see, but my boots still work."
+  },
+  "x-cough4": {
+   "file": "x-cough4.m4a",
+   "ms": 3122,
+   "text": "There's a valve on that pipe. I can shut it."
+  },
+  "x-answer1": {
+   "file": "x-answer1.m4a",
+   "ms": 2204,
+   "text": "Tell the stock. They started it."
+  },
+  "x-answer2": {
+   "file": "x-answer2.m4a",
+   "ms": 2739,
+   "text": "Have you got a pen? This will take a while."
+  },
+  "x-answer3": {
+   "file": "x-answer3.m4a",
+   "ms": 3174,
+   "text": "So is the rest of the station. I noticed."
+  },
+  "x-answer4": {
+   "file": "x-answer4.m4a",
+   "ms": 1496,
+   "text": "I'd like to meet the first one."
+  },
+  "x-answer5": {
+   "file": "x-answer5.m4a",
+   "ms": 2289,
+   "text": "My partner is a fence post driver."
+  },
+  "x-answer6": {
+   "file": "x-answer6.m4a",
+   "ms": 3846,
+   "text": "The canteen is open all night down here, and I'm on the menu."
+  },
+  "x-answer7": {
+   "file": "x-answer7.m4a",
+   "ms": 1835,
+   "text": "You'd better reset that sign."
+  },
+  "x-answer8": {
+   "file": "x-answer8.m4a",
+   "ms": 944,
+   "text": "Say that again?"
+  },
+  "x-answer9": {
+   "file": "x-answer9.m4a",
+   "ms": 3069,
+   "text": "Then value me in bolts. I need forty."
+  },
+  "x-answer10": {
+   "file": "x-answer10.m4a",
+   "ms": 3163,
+   "text": "I've got a suggestion. It won't fit in the box."
+  },
+  "x-answer11": {
+   "file": "x-answer11.m4a",
+   "ms": 1379,
+   "text": "I'd like to see the mop."
+  },
+  "x-answer12": {
+   "file": "x-answer12.m4a",
+   "ms": 3490,
+   "text": "The fire team is gone. You've got one farmhand."
+  },
+  "x-answer13": {
+   "file": "x-answer13.m4a",
+   "ms": 2260,
+   "text": "I told you, it's my day off."
+  },
+  "x-answer14": {
+   "file": "x-answer14.m4a",
+   "ms": 3496,
+   "text": "Then deduct Doyle. He took the lift home."
+  },
+  "x-answer15": {
+   "file": "x-answer15.m4a",
+   "ms": 1986,
+   "text": "I'm going to need more paper."
+  },
+  "x-answer16": {
+   "file": "x-answer16.m4a",
+   "ms": 1678,
+   "text": "Somebody tell the animals."
+  },
+  "x-answer17": {
+   "file": "x-answer17.m4a",
+   "ms": 3856,
+   "text": "Aldous fed the hogs by hand. The hogs kept the hand."
+  },
+  "x-answer18": {
+   "file": "x-answer18.m4a",
+   "ms": 3068,
+   "text": "I'll take the lift. The stairs have teeth."
+  },
+  "x-answer19": {
+   "file": "x-answer19.m4a",
+   "ms": 1978,
+   "text": "Then everybody who's left is here."
+  },
+  "x-answer20": {
+   "file": "x-answer20.m4a",
+   "ms": 1058,
+   "text": "Not a chance."
+  },
+  "x-answer21": {
+   "file": "x-answer21.m4a",
+   "ms": 2117,
+   "text": "You should have opened the cold store."
+  },
+  "x-answer22": {
+   "file": "x-answer22.m4a",
+   "ms": 3164,
+   "text": "I'm here. Keep that door shut and wait for me."
+  },
+  "x-answer23": {
+   "file": "x-answer23.m4a",
+   "ms": 3892,
+   "text": "I hear you. You've been dead for weeks, and I still hear you."
+  },
+  "x-idle1": {
+   "file": "x-idle1.m4a",
+   "ms": 2447,
+   "text": "Everybody smarter than me left this station."
+  },
+  "x-idle2": {
+   "file": "x-idle2.m4a",
+   "ms": 5048,
+   "text": "Doyle signed my job sheet every time I came here. He never looked me in the eye."
+  },
+  "x-idle3": {
+   "file": "x-idle3.m4a",
+   "ms": 5166,
+   "text": "The training video ran eleven minutes. Hogs with a taste for people weren't in it."
+  },
+  "x-idle4": {
+   "file": "x-idle4.m4a",
+   "ms": 3324,
+   "text": "I'm a farmhand. Today that covers a lot."
+  },
+  "x-idle5": {
+   "file": "x-idle5.m4a",
+   "ms": 4909,
+   "text": "Somebody in an office signed for all this. I bet they used a nice pen."
+  },
+  "x-idle6": {
+   "file": "x-idle6.m4a",
+   "ms": 4291,
+   "text": "Head office cut the safety budget twice. I'm what's left of the budget."
+  },
+  "x-idle7": {
+   "file": "x-idle7.m4a",
+   "ms": 3591,
+   "text": "I've got a warm bed on the Moon. I want to see it again."
+  },
+  "x-idle8": {
+   "file": "x-idle8.m4a",
+   "ms": 3426,
+   "text": "I'm not a hero. A hero would have packed more bolts."
+  },
+  "x-idle9": {
+   "file": "x-idle9.m4a",
+   "ms": 2875,
+   "text": "Everybody who could have stopped this got a bonus."
+  },
+  "x-idle10": {
+   "file": "x-idle10.m4a",
+   "ms": 3504,
+   "text": "If anything is listening down here, I'm in a bad mood."
+  },
+  "x-idle13": {
+   "file": "x-idle13.m4a",
+   "ms": 3591,
+   "text": "My contract says light maintenance. I'm maintaining."
+  },
+  "x-idle14": {
+   "file": "x-idle14.m4a",
+   "ms": 4665,
+   "text": "I once waited forty minutes on hold to report a leak. The music was nice."
+  },
+  "x-idle15": {
+   "file": "x-idle15.m4a",
+   "ms": 4467,
+   "text": "Somebody laminated the evacuation plan. The blood wipes right off."
+  },
+  "x-idle16": {
+   "file": "x-idle16.m4a",
+   "ms": 3597,
+   "text": "Head office is eleven weeks away. I call that smart."
+  },
+  "x-idle17": {
+   "file": "x-idle17.m4a",
+   "ms": 4260,
+   "text": "I was going to sit in a chair all day today. I miss that chair."
+  },
+  "x-idle18": {
+   "file": "x-idle18.m4a",
+   "ms": 3761,
+   "text": "The union man took the first shuttle out. That's solidarity."
+  },
+  "x-idle20": {
+   "file": "x-idle20.m4a",
+   "ms": 4357,
+   "text": "Every door here wants a pass card. Doyle took the cards home with him."
+  },
+  "x-idle22": {
+   "file": "x-idle22.m4a",
+   "ms": 3925,
+   "text": "I've seen the form for danger money. I've never seen the money."
+  },
+  "x-idle23": {
+   "file": "x-idle23.m4a",
+   "ms": 3619,
+   "text": "There was a memo about the lights. It was too dark to read it."
+  },
+  "x-idle24": {
+   "file": "x-idle24.m4a",
+   "ms": 4616,
+   "text": "The sign says to wash my hands before I leave. I'm going to need a hose."
+  },
+  "x-idle25": {
+   "file": "x-idle25.m4a",
+   "ms": 3599,
+   "text": "These are good boots. I can't say the same for the company."
+  },
+  "x-idle26": {
+   "file": "x-idle26.m4a",
+   "ms": 2814,
+   "text": "Whoever drew this station never had to walk through it."
+  },
+  "x-idle28": {
+   "file": "x-idle28.m4a",
+   "ms": 3884,
+   "text": "It's too quiet in here. Animals are only quiet when they're listening."
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "file": "call5b.m4a",
+ "sha256": "adf05dfa92fc61790e712eca407dcad821248f11bae47961b7177767c5aa5a6a",
+ "looked": {
+  "ship": true,
+  "seen": "Held back, in short groups: 100 to 1100, 1550 to 2950 ms, then with more force 3400 to 4600 and 5050 to 5750 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 6.0
+}

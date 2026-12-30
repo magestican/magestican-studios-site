@@ -1,0 +1,13 @@
+{
+ "file": "x-cough1.m4a",
+ "sha256": "bd4f51df9a5639155d8d264ea31004edccb5a42de1eb419245dcd31eeca6cfb1",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.07 to 0.85 s, the words \"That's not air!\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.04
+}

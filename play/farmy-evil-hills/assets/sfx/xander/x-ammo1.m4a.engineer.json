@@ -1,0 +1,13 @@
+{
+ "file": "x-ammo1.m4a",
+ "sha256": "2f19f6510f351c3c0b8d15291f1625d68cad22af80ad039cfa77d3d20c56c5d8",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.51 s, 1.94 to 2.89 s, the words \"I'm running low on bolts. I'll make them count.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.07
+}

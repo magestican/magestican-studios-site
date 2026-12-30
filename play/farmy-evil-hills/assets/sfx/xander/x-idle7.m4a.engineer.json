@@ -1,0 +1,13 @@
+{
+ "file": "x-idle7.m4a",
+ "sha256": "0ef0365a49c8fd719528b7ddda181d9d1fd3e49a841c86405653ec5b8727b1f0",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 1.80 s, 2.23 to 3.41 s, the words \"I've got a warm bed on the Moon. I want to see it again.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.59
+}

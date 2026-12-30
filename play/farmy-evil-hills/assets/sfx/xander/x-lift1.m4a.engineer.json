@@ -1,0 +1,13 @@
+{
+ "file": "x-lift1.m4a",
+ "sha256": "3cf629dc78f5bf66498c88cb4bfe46bb58aa39d239d4b134c26b2bd0b5df2421",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 0.98 s, 1.42 to 3.18 s, the words \"I'm going down. Somebody ought to warn the animals.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.37
+}

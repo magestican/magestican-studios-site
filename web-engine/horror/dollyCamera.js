@@ -844,7 +844,7 @@ export const SIGN = Object.freeze({ near: 2, full: 3.5, far: 9, gone: 12, edge: 
 
 export function signFit(placement, player, sign, aspect, band, share = 1) {
   if (!sign || !Number.isFinite(sign.top) || !(share > 0)) return placement;
-  return openFor(placement, player, sign, (k, at) => share
+  return openFor(placement, player, sign, (k, at) => share * (sign.share ?? 1)
     * clamp((at.depth - SIGN.near) / (SIGN.full - SIGN.near), 0, 1)
     * clamp((SIGN.gone - at.depth) / (SIGN.gone - SIGN.far), 0, 1)
     * clamp((SIGN.edge - Math.abs(at.x) * k) / SIGN.fade, 0, 1), aspect, band);
@@ -1352,6 +1352,39 @@ export function roundHim(level, eye, head, player, clear = ORBIT.clear, pad = DO
   }
   return head;
 }
+
+
+
+
+
+
+
+export const PASS = Object.freeze({ rings: Object.freeze([1.2, 1, 0.8]), tall: 1.25, upright: 1.7, fovMax: 88, far: 1.6 });
+
+
+
+
+export function passHim(level, eye, head, player, memo = null, blend = false) {
+  const from = Math.atan2(eye.z - player.z, eye.x - player.x);
+  const to = Math.atan2(head.z - player.z, head.x - player.x);
+  const near = Math.atan2(Math.sin(to - from), Math.cos(to - from)); const far = near - (Math.sign(near) || 1) * 2 * Math.PI;
+  const at = (a, r) => ({ x: player.x + Math.cos(a) * r, y: head.y, z: player.z + Math.sin(a) * r });
+  const free = (w) => eyeInside(level, w.x, w.z, DOLLY.eyePad);
+  const open = (arc, r) => { const n = Math.max(1, Math.ceil(Math.abs(arc) / 0.2)); for (let i = 0; i <= n; i += 1) if (!free(at(from + (arc * i) / n, r))) return false; return true; };
+  
+  const out = Math.hypot(head.x - player.x, head.z - player.z);
+  let arc = near; let ring;
+  for (const rings of blend ? [PASS.rings, [ORBIT.clear]] : [PASS.rings]) for (const w of [near, far]) {
+    if (!ring) { ring = rings.find((r) => (out >= r || blend) && open(w, r)); arc = w; }
+  }
+  if (!ring) return roundHim(level, eye, head, player, ORBIT.clear, DOLLY.eyePad, memo);
+  
+  if ((player.x - eye.x) * (head.x - eye.x) + (player.z - eye.z) * (head.z - eye.z) <= 0 || offSegment(player, eye, head) >= ring) return head;
+  
+  return at(from + Math.sign(arc) * Math.min(RING_STEP, Math.abs(arc)), ring);
+}
+
+export const passLens = (d, aspect) => Math.min(PASS.fovMax, (2 * Math.atan((aspect < 1 ? PASS.upright : PASS.tall) / 2 / Math.max(0.1, d))) / DEG);
 
 
 
@@ -2567,7 +2600,7 @@ export function cameraFor(level, player, mode, state, dt, opts) {
       }
     }
     if (base !== 'fixed') {
-      const round = roundHim(level, state.eye, head, player, ORBIT.clear, DOLLY.eyePad, grabbing ? state : null);
+      const round = passHim(level, state.eye, head, player, grabbing ? state : null, !grabbing && state.grab > 0.02);
       if (round === head || !grabbing) state.ringWay = 0;
       
       
@@ -2691,10 +2724,14 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   if (dt > 0) stepFrame(state, cfg, dt, base === 'orbit', passing || !!state.leaving);
   state.mode = goal.mode;
   state.frames += 1;
+  const off = Math.hypot(state.eye.x - player.x, state.eye.z - player.z);
+  
+  const gun = base === 'fixed' ? 0 : Math.min(1, 1.6 * Math.max(state.aim, state.grab));
+  state.passLens = Math.max(gun, state.passLens > 0.5 && off < PASS.far && base !== 'fixed' ? state.passLens : approach(state.passLens || 0, gun, cfg.rates.fov, dt));
   const seen = {
     eye: { ...state.eye },
     target: { ...state.target },
-    fov: state.fov,
+    fov: lerp(state.fov, Math.max(state.fov, passLens(off, cfg.aspect)), state.passLens),   
     shift: state.shift || 0,
     mode: state.mode,
   };

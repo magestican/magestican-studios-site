@@ -165,3 +165,72 @@ export function liftShot({ car, player, aspect, band, side = 1, lies = false, ma
   }
   return place(yaw, pitch);
 }
+
+
+
+
+
+
+
+
+
+
+
+export const HATCH_SHOT = Object.freeze({
+  u: -1.39, v: 1.2, 
+  y: 1.9, yDoors: 0.42, past: Object.freeze([0.2, 0.75]), 
+  fov: 78,
+  fovPortrait: 90,
+  wider: Object.freeze([0, 6, 12, 18]), 
+  near: 0.85, 
+  edge: 0.94, 
+  boots: -0.52, 
+  bootsWide: -0.9,
+  shoulder: 0.27,
+  head: Object.freeze([[0.5, 0, 2.4], [0.45, 0, 1.75], [0.5, -0.4, 2], [0.5, 0.4, 2]]), 
+});
+
+
+export function hatchCorner(car, player, corner) {
+  const S = HATCH_SHOT; const him = carLocal(car, player.x, player.z);
+  const far = (side) => Math.hypot(him.u - S.u, him.v - S.v * side);
+  return far(corner) < S.near && far(-corner) > far(corner) ? -corner : corner;
+}
+
+
+export function hatchShot(q) {
+  let shot = null;
+  for (const more of q.aspect < 1 ? HATCH_SHOT.wider : [0]) { shot = hatchAim(q, more); if (shot.holds) break; }
+  return { eye: shot.eye, target: shot.target, fov: shot.fov };
+}
+
+function hatchAim({ car, player, aspect, side = 1 }, more) {
+  const S = HATCH_SHOT; const tall = aspect < 1; const eu = S.u; const ev = S.v * side;
+  const him = carLocal(car, player.x, player.z);
+  const past = Math.max(0, Math.min(1, (him.u - S.past[0]) / (S.past[1] - S.past[0])));
+  const eye = { ...carWorld(car, eu, ev), y: S.y + (S.yDoors - S.y) * past }; const fov = (tall ? S.fovPortrait : S.fov) + more;
+  const place = (yaw, pitch) => ({ eye, fov, target: { ...carWorld(car, eu + Math.cos(yaw) * 2, ev + Math.sin(yaw) * 2), y: eye.y + 2 * Math.tan(pitch) } });
+  const across = Math.atan2(him.v - ev, him.u - eu);
+  const du = -Math.sin(across) * S.shoulder; const dv = Math.cos(across) * S.shoulder;
+  const man = [[him.u, him.v, 0], ...[0.9, 1.85].flatMap((y) => [[him.u + du, him.v + dv, y], [him.u - du, him.v - dv, y]])];
+  const low = tall ? S.boots : S.bootsWide;
+  
+  const yaw = across / 2 + Math.atan2(-ev, S.head[0][0] - eu) / 2; let pitch = 0;
+  
+  const into = (all, his, a, b) => {
+    const [lo, hi] = [Math.min(...all), Math.max(...all)];
+    if (hi - lo <= b - a) return (a + b) / 2 - (lo + hi) / 2;
+    const [l, h] = [Math.min(...his), Math.max(...his)];
+    return Math.abs(l - lo) < Math.abs(h - hi) ? a - l : b - h;
+  };
+  const half = Math.tan((fov * Math.PI) / 360);
+  let holds = false;
+  for (let k = 0; k < 8; k += 1) {
+    const see = ([u, v, y]) => projectPoint(place(yaw, pitch), { ...carWorld(car, u, v), y }, aspect);
+    const his = man.map(see); const all = [...his, ...S.head.map(see)];
+    const xs = all.map((p) => p.x); holds = Math.max(...xs) - Math.min(...xs) <= 2 * S.edge;
+    const dy = into(all.map((p) => p.y), his.map((p) => p.y), low, S.edge);
+    pitch -= Math.atan(dy * half) * 0.7;
+  }
+  return { ...place(yaw, pitch), holds };
+}

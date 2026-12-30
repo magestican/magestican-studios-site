@@ -1,0 +1,13 @@
+{
+ "file": "x-idle10.m4a",
+ "sha256": "6a2fd8bfc87e4f9747ffbea4e3c74f15569da3254320a532ea6600d9ab95cf45",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.70 s, 2.16 to 3.32 s, the words \"If anything is listening down here, I'm in a bad mood.\"; pause of 0.46 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.5
+}

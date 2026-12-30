@@ -1,0 +1,13 @@
+{
+ "file": "x-way12.m4a",
+ "sha256": "fbe7c2283d8919e2e8d56f78f7e56ee06e99aee2aee6d8bbc5ba3b7a5ffad15d",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.52 s, 2.96 to 4.61 s, the words \"There's one more horse between me and the shuttle. Then I'm going home to my hens.\"; pause of 0.44 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.8
+}

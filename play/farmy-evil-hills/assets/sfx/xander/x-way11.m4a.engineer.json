@@ -1,0 +1,13 @@
+{
+ "file": "x-way11.m4a",
+ "sha256": "e37c69aaa51e1e760da4e9eb2a604357d4468169f648b389e2f9245d056900b4",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.64 s, 3.07 to 4.40 s, the words \"Okafor wrote down everything head office did here. I want to shake her hand.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.59
+}

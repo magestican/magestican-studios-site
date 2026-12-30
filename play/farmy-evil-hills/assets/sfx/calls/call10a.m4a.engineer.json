@@ -1,0 +1,13 @@
+{
+ "file": "call10a.m4a",
+ "sha256": "cd1c9118376e890b1483fc1823aa56f18e77a0cabbd0f71ee72d4355bf12a00a",
+ "looked": {
+  "ship": true,
+  "seen": "A breath to 300 ms, a low voice's words 350 to 1500 ms, a gap, words 1900 to 3750 ms, two louder questions 3900 to 4700 and 4850 to 5200 ms. The darkest voice with 10b: single pulses are seen in the wave.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.42
+}

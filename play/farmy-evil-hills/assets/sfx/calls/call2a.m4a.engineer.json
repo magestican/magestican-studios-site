@@ -1,0 +1,13 @@
+{
+ "file": "call2a.m4a",
+ "sha256": "686c72c4d13848d69b5a3185fde6fb815da51939ff8150247d210513bead4838",
+ "looked": {
+  "ship": true,
+  "seen": "Quiet words to 1700 ms, a loud middle 1900 to 3500 ms with the strongest hit at 2850 ms, then two shorter calls 3750 to 4600 and 4880 to 5450 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.91
+}

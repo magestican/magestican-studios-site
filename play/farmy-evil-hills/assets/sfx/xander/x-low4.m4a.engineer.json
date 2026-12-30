@@ -1,0 +1,13 @@
+{
+ "file": "x-low4.m4a",
+ "sha256": "f4e15b99d1b82c25207cda0de88efbd24ce0efc59772a729e4dd7e8fcde9f2aa",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 1.37 s, 1.81 to 3.12 s, the words \"I don't bleed for free. Head office gets the bill.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.3
+}

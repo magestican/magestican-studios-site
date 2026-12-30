@@ -1,0 +1,13 @@
+{
+ "file": "x-idle17.m4a",
+ "sha256": "f89a32bcd4be0bd46180f0c1320e08c543a4678081d2440e87915216804bd340",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.60 s, 3.04 to 4.07 s, the words \"I was going to sit in a chair all day today. I miss that chair.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.26
+}

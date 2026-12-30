@@ -1,0 +1,13 @@
+{
+ "file": "x-find22.m4a",
+ "sha256": "a6cf971be7785cd113fbe81e3cbe4d6984bb9621b484b2530276e94cc133b136",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 3.13 s, 3.56 to 5.48 s, the words \"There's a tap on that wall, as high as a horse's neck. Somebody was drawing the horse's blood.\"; pause of 0.43 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.66
+}

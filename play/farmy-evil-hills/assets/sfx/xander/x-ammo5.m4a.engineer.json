@@ -1,0 +1,13 @@
+{
+ "file": "x-ammo5.m4a",
+ "sha256": "31b555e8bf89f1b1fb58bbd860f58776b48da0fd43176ef308b1c48bfd76223a",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.00 s, 2.43 to 3.62 s, the words \"Doyle took the spare crate of bolts. I'll send him the bill.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.81
+}

@@ -1,0 +1,13 @@
+{
+ "file": "x-killhen3.m4a",
+ "sha256": "1ac048bbcbba821fe5317c9f65b2a5ade10fbc98efd5d31d84dc262d76c0b404",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.27 s, 1.69 to 2.68 s, the words \"There are feathers everywhere, and I'm not sweeping.\"; pause of 0.42 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.87
+}

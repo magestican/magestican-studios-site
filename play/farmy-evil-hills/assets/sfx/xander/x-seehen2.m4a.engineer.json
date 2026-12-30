@@ -1,0 +1,13 @@
+{
+ "file": "x-seehen2.m4a",
+ "sha256": "3d8a157e385a9af8bc321f9acc66649606ad2ef39a5771945abc68485d7b2dc7",
+ "looked": {
+  "ship": true,
+  "seen": "3 phrases, 0.07 to 0.70 s, 1.13 to 1.47 s, 1.91 to 2.85 s, the words \"Here, chick, chick. That's close enough.\"; pause of 0.43 s and 0.44 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.03
+}

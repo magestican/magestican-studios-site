@@ -1,0 +1,13 @@
+{
+ "file": "x-find11.m4a",
+ "sha256": "49a9eae84c9049691a1310811ef5ace38c94f67f4ccd378d1e3fd84173ecadcb",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.82 s, 2.25 to 4.11 s, the words \"Somebody chalked a warning here. It says this horse was the small one.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.3
+}

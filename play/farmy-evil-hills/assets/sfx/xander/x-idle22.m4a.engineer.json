@@ -1,0 +1,13 @@
+{
+ "file": "x-idle22.m4a",
+ "sha256": "50d4ecd38ae986598c7e635741e13fc9b928e5a60303a3e3cbc4a05a5767418a",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.07 s, 2.52 to 3.74 s, the words \"I've seen the form for danger money. I've never seen the money.\"; pause of 0.45 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.92
+}

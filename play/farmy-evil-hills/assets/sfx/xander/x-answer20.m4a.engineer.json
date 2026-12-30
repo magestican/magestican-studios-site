@@ -1,0 +1,13 @@
+{
+ "file": "x-answer20.m4a",
+ "sha256": "62d3e733a9e7ec9f83e2058a3511412712d5a710fcb6d8ed413a5722b3264c52",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.06 to 0.87 s, the words \"Not a chance.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.06
+}

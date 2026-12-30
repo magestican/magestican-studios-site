@@ -1,0 +1,13 @@
+{
+ "file": "call9b.m4a",
+ "sha256": "5f73b8d570b5bfd1fbf3ee6a201b56f3ee02c0aacccc5592f04912c3a64b5187",
+ "looked": {
+  "ship": true,
+  "seen": "One word at 80 to 230 ms, a pause, words 950 to 2150 ms, then faster and higher 2650 to 3630, 3950 to 4830 and 5350 to 5720 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 6.04
+}

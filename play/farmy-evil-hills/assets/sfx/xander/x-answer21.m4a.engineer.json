@@ -1,0 +1,13 @@
+{
+ "file": "x-answer21.m4a",
+ "sha256": "5a7d92f1bdc8a3efa2a826db6691c18ad68d1afd5f2bf292fdf65555b868d421",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.07 to 1.93 s, the words \"You should have opened the cold store.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.12
+}

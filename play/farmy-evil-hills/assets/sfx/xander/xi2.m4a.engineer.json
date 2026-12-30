@@ -1,0 +1,13 @@
+{
+ "file": "xi2.m4a",
+ "sha256": "2d2d0af5a3dc1c34baceecb934bb0b8d1daad6199fa7c7557e43f6ce32086f48",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.60 s, 2.04 to 3.05 s, the words \"You can't smell Earth from here. That's why I like it.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.22
+}

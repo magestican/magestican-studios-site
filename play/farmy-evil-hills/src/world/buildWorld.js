@@ -18,12 +18,13 @@ import { bossLevel, createBossFight, pillars, ARENA } from '../../../../web-engi
 import { CLEAR, FADE } from '../../../../web-engine/horror/propFade.js';
 import { LIFT, OFF_RECT } from '../../../../web-engine/horror/lift.js';
 import { createShell } from './propFade.js';
+import { hangGoodsSign, hangRestSign } from './doorSign.js';
 import { CAR_NUMBER, LEAF_FIGURE, ROCK_LAMP, buildCarNumber, buildRockLamp, hangBoard, leafFigure } from './deckNumber.js';
 import { BAY_LAMP, CAR_CELL, CALL_PANEL, callPanelAt, SILL, sillSpan, carLight } from './liftCar.js';
 import { buildLevel, hallMouthAt, progressAt } from '../../../../web-engine/horror/level.js';
 import { WEAPONS } from '../../../../web-engine/horror/weapons.js';
 import {
-  isBossDeck, actFor,
+  isBossDeck, actFor, clearOfOpening,
 } from '../../../../web-engine/horror/acts.js';
 import { panelFade } from '../../../../web-engine/horror/doorFade.js';
 import { spillBlood } from './bloodMesh.js';
@@ -37,7 +38,7 @@ import { CREATURE_FACE } from '../creatures/rigs.js';
 import { texturedMaterial, grimeTexture, panel } from './textures.js';
 import { buildDeck } from './deck.js';
 import { dressDeck, archetypeFor } from '../../../../web-engine/horror/archetypes.js';
-import { REST, hungBeside, restDoor, shelfSpot } from '../../../../web-engine/horror/restArea.js';
+import { REST, clearOfSigns, hungBeside, restDoor, shelfSpot } from '../../../../web-engine/horror/restArea.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { kitFor, buildProp, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor, readyGeometry } from './kit.js';
 import { slabGeo } from './geo.js';
@@ -48,6 +49,8 @@ import { holeFixture } from './holeLight.js';
 import { goodsFixture, goodsGlint, goodsLantern } from './goodsLight.js';
 import { lightRoom, lightSign } from './roomLights.js';
 import { clearSigns, hangMarks, marksFor } from './deckMarks.js';
+import { FIND, before, clearOfFinds, findSpots } from '../../../../web-engine/horror/finds.js';
+import { hangFinds } from './findKit.js';
 import { MEET, newMeet } from '../../../../web-engine/horror/bossMeet.js';
 import { buildPost, dressHall, dressShaft } from './bossHalls.js';
 import { floorLampsFor, standFloorLamps, FLOOR_LAMP } from './deadLamps.js';
@@ -118,7 +121,8 @@ export function buildWorld(ctx, seed) {
   
   
   const arch = archetypeFor(seed);
-  ctx.dressing = ctx.isBoss ? null : dressDeck(ctx.deck, seed);
+  ctx.dressing = ctx.isBoss ? null : clearOfFinds(ctx.deck, clearOfSigns(ctx.deck, dressDeck(ctx.deck, seed)));
+  if (ctx.dressing) ctx.dressing = clearOfOpening(ctx.deck, seed, ctx.dressing);
   ctx.kit = kitFor(arch, seed);
   
   const piece = ctx.isBoss ? null : layPiece(ctx.deck, seed);
@@ -337,6 +341,7 @@ export function buildWorld(ctx, seed) {
   
   ctx.pickups = [];
   ctx.goodsLamps = [];
+  const doorOf = (room) => ({ group: ctx.deckGroup, frame: ctx.deckGroup.userData.doors.find((q) => q.room === room).mesh, roof: ctx.deck.height, steel: ctx.kit.mat.steel, room });
   for (const { room, goods, lamp } of roomGoods(ctx.deck, hash2)) {
     for (const { x, z, ammo, n } of goods) {
       const box = ammo ? boltCrate(ctx.kit, ctx.mat) : firstAidCase(ctx.kit, ctx.mat);
@@ -349,9 +354,12 @@ export function buildWorld(ctx, seed) {
     }
     const lantern = goodsLantern(ctx.kit, lamp, ctx.kit.arch.lights.kind, sparkSprite());
     ctx.deckGroup.add(lantern);
-    ctx.goodsLamps.push({ room, lantern, k: 1 });
+    
+    const sign = hangGoodsSign(doorOf(room), goods);
+    ctx.goodsLamps.push({ room, lantern, sign, k: 1 });
     extraFixtures.push(goodsFixture(lamp, room, ctx.kit.arch.lights.kind));
   }
+  ctx.deckGroup.userData.goodsSigns = ctx.goodsLamps.map((l) => l.sign);
 
   
   
@@ -480,31 +488,7 @@ export function buildWorld(ctx, seed) {
   
   if (ctx.safeRoom) {
     const D = restDoor(ctx.safeRoom);
-    const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(REST.colour), fog: false });
-    const hang = (m, x, y, z) => { m.position.set(x, y, z); ctx.deckGroup.add(m); return m; };
-    
-    const { mesh: frame } = ctx.deckGroup.userData.doors.find((q) => q.room === ctx.safeRoom);
-    const lit = (w, h, d, x, y, z) => { const m = hang(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glow), x, y, z); m.userData.noBake = true; frame.add(m); };
-    for (const q of D.strips) lit(0.05, q.h, 0.07, q.x, q.y, q.z);
-    const [a, b] = D.strips;
-    lit(0.05, 0.07, b.z - a.z + 0.07, a.x, a.y + a.h / 2 + 0.035, D.lamp.z);
-    
-    
-    
-    const S = D.sign; const sign = new THREE.Group(); ctx.deckGroup.add(sign);
-    ctx.deckGroup.userData.restSign = {
-      mesh: sign, circles: [{ x: S.x, z: S.z, r: S.size / 2 }], base: S.y - S.size / 2, h: ctx.deck.height, near: 2.8, focus: [],
-      fade: { ...FADE, alpha: 0.05 },
-    };
-    const hung = (m, x, y, z) => { sign.add(hang(m, x, y, z)); return m; };
-    hung(new THREE.Mesh(boxGeo(S.size + 0.06, S.size + 0.06, 0.05, 0.4), ctx.kit.mat.steel), S.x, S.y, S.z);
-    for (const f of [-1, 1]) {
-      const face = hung(new THREE.Mesh(new THREE.PlaneGeometry(S.size, S.size), ctx.kit.mat.restSign), S.x, S.y, S.z + f * 0.03);
-      face.rotation.y = f > 0 ? 0 : Math.PI;
-      face.userData.noBake = true;
-      const top = S.y + S.size / 2; const h = Math.max(0.05, ctx.deck.height - top);
-      hung(new THREE.Mesh(boxGeo(0.03, h, 0.03, 0.4), ctx.kit.mat.steel), S.x + f * S.size * 0.36, top + h / 2, S.z);
-    }
+    ctx.deckGroup.userData.restSign = hangRestSign({ ...doorOf(ctx.safeRoom), paint: ctx.kit.mat.restSign }, REST.colour);
     extraFixtures.push({ ...D.lamp, colour: [0x8c / 255, 1, 0xbe / 255], intensity: 2.4, radius: 1.8 });
   }
 
@@ -816,6 +800,10 @@ ctx.openingCooldown = 0;
 
 for (const d of ctx.debrisPool) { d.live = false; d.settled = false; if (d.mesh) { d.mesh.visible = false; if (!d.dust) d.mesh.material = ctx.kit.mat.wallA; } }
 if (ctx.isBoss) {
+  
+  ctx.finds = findSpots(ctx.deck, seed);
+  extraFixtures.push(...hangFinds(ctx.finds, ctx.kit, ctx.mat, ctx.deckGroup, ctx.deadMan));
+  for (const f of ctx.finds) ctx.solidProps.push(...f.solids);
   finishLook();
   ctx.addChicken(MEET.z, 0, 'horse');
   
@@ -991,6 +979,17 @@ if (ctx.isBoss) {
     
     const keep = [...near(ctx.gateMeshes.map((m) => m.gate), 1.1, 2), ...near(ctx.airDrift ? ctx.airDrift.vents : [], 0.5, 2), ...near(hazardList(ctx), 0.7, 2),
       ...near(piece ? [piece, piece.hole] : [], 2.4)];
+    
+    
+    ctx.finds = findSpots(ctx.deck, seed, [...keep, ...near(posts.standing, 0.9)], hazardList(ctx).filter((h) => h.kind === 'fire'));
+    
+    ctx.wires = ctx.wires.filter((w) => {
+      const off = w.hazard === undefined && ctx.finds.some((f) => before(f, { x: w.tip[0], z: w.tip[2] }));
+      if (off) { ctx.deckGroup.remove(w.line); w.line.geometry.dispose(); }
+      return !off;
+    });
+    extraFixtures.push(...hangFinds(ctx.finds, ctx.kit, ctx.mat, ctx.deckGroup, ctx.deadMan));
+    for (const f of ctx.finds) { keep.push({ x: f.x, z: f.z, r: FIND.wide / 2 }); ctx.solidProps.push(...f.solids); }
     ctx.deckMarks = marksFor(ctx.deck, ctx.dressing, seed, keep);
     extraFixtures.push(...hangMarks(ctx.deckMarks, ctx.kit, ctx.mat, ctx.deckGroup));
     

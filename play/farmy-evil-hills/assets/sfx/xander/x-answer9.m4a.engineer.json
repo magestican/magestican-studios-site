@@ -1,0 +1,13 @@
+{
+ "file": "x-answer9.m4a",
+ "sha256": "97ff714f5ececf801a22a42b4d59a02cf78773221f29596961cb749d5c318c1a",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.55 s, 1.98 to 2.88 s, the words \"Then value me in bolts. I need forty.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.07
+}

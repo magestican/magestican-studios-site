@@ -1,0 +1,13 @@
+{
+ "file": "x-idle28.m4a",
+ "sha256": "15472df459be365078c06f1f606a2fa1bc3315d2836a32b038ee322f3e896a06",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.29 s, 1.72 to 3.70 s, the words \"It's too quiet in here. Animals are only quiet when they're listening.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.88
+}

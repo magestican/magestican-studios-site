@@ -1,0 +1,13 @@
+{
+ "file": "x-rusty2.m4a",
+ "sha256": "74e1b6cb4f95ab9209193fd22d11e968cb0d43319ee5d5d68a0af5e014883a40",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 1.88 s, 2.31 to 3.37 s, the words \"There's no safety catch on this thing. We'll get along fine.\"; pause of 0.43 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.56
+}

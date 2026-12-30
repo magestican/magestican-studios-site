@@ -1,0 +1,13 @@
+{
+ "file": "call1b.m4a",
+ "sha256": "bee380026a5d048dac1b19d7226fa0d51b6cd098a95c3273368f79ecade80cfb",
+ "looked": {
+  "ship": true,
+  "seen": "One hurried run 100 to 1100 ms, then short shouts 1580 to 2000, 2550 to 3050 and one last word 3650 to 3930 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.28
+}

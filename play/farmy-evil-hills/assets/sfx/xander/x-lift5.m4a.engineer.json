@@ -1,0 +1,13 @@
+{
+ "file": "x-lift5.m4a",
+ "sha256": "f65a657d2f108ccb00d2d5d0e4c1261cdd3364a2513d856f8bd6894af27a7e98",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.20 s, 2.63 to 3.73 s, the words \"If this lift sticks, I'll climb. I've climbed worse.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.92
+}

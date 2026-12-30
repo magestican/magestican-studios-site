@@ -1,0 +1,13 @@
+{
+ "file": "x-low5.m4a",
+ "sha256": "152ed42c529509079913c206ebd729584ec2305b6be324190ac80b5997e53507",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.19 s, 1.63 to 2.56 s, the words \"Walk it off, Xander. Walking is free.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.75
+}

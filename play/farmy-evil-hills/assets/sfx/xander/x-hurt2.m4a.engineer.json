@@ -1,0 +1,13 @@
+{
+ "file": "x-hurt2.m4a",
+ "sha256": "026b776f4ed224d538d028597ca7663816ab2c29924b5a7dd651e712987bb513",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.06 to 1.49 s, the words \"You've got the wrong farmer!\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.67
+}

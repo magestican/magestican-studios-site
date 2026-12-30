@@ -1,0 +1,13 @@
+{
+ "file": "call8b.m4a",
+ "sha256": "09a8f82f0dd35cccf7789f055a87c1de87966b0601404cd4a0144127a39b2ec7",
+ "looked": {
+  "ship": true,
+  "seen": "Slow, with a breath before each phrase: 360 to 1750, 2120 to 3150, 3480 to 4700 ms, then two short warnings 5200 to 5750 and 6080 to 6420 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 6.75
+}

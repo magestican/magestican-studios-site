@@ -12,7 +12,9 @@ const GRAINS = 18;
 const GRAVITY = 2.4;               
 const FLOOR = 0.06;
 const TAKES = [-1, 3.9, 6.5];      
-const BUCKET_AT = [0.55, 0, 2.2]; 
+
+
+const BUCKET_AT = [1.15, 0, 2.39];
 
 export const RISE_ENDS = INTRO_ACTING.riseAt + FILM_CLIPS.rise.seconds;
 
@@ -50,14 +52,15 @@ function painted(geo, hex, mat) {
 }
 
 
-function makeBucket(mat) {
+
+function makeBucket(mat, down = false) {
   const b = new THREE.Group();
   const add = (geo, hex, y) => { const m = painted(geo, hex, mat); m.position.y = y; b.add(m); return m; };
   add(new THREE.CylinderGeometry(0.17, 0.125, 0.28, 14), 0xd3d9d6, -0.31);
   add(new THREE.CylinderGeometry(0.166, 0.154, 0.075, 14), 0xc2382b, -0.262);
   add(new THREE.CylinderGeometry(0.18, 0.18, 0.026, 14), 0xf0f2ec, -0.17);
   add(new THREE.CylinderGeometry(0.152, 0.152, 0.014, 14), 0xe0b552, -0.154);   
-  add(new THREE.TorusGeometry(0.172, 0.009, 5, 14, Math.PI), 0x6d7679, -0.165);
+  const bail = add(new THREE.TorusGeometry(0.176, 0.009, 5, 14, Math.PI), 0x6d7679, down ? -0.148 : -0.165); if (down) bail.rotation.x = 1.5;
   return b;
 }
 const STANDS = 0.45;   
@@ -69,7 +72,7 @@ const STANDS = 0.45;
 export function makeIntroActing({ him, xander, moon, mat }) {
   const carried = makeBucket(mat); carried.rotation.x = Math.PI / 2;
   const hang = new THREE.Group(); hang.add(carried); xander.add(hang); hang.visible = false;
-  const put = makeBucket(mat); put.position.set(BUCKET_AT[0], BUCKET_AT[1] + STANDS, BUCKET_AT[2]); put.rotation.y = 0.5;
+  const put = makeBucket(mat, true); put.position.set(BUCKET_AT[0], BUCKET_AT[1] + STANDS, BUCKET_AT[2]); put.rotation.y = 0.5;
   moon.add(put); put.visible = false;
   const grain = new THREE.InstancedMesh(new THREE.BoxGeometry(0.034, 0.022, 0.028), new THREE.MeshBasicMaterial({ color: 0xe2ba62 }), GRAINS * FEED_THROWS.length);
   grain.frustumCulled = false; moon.add(grain);

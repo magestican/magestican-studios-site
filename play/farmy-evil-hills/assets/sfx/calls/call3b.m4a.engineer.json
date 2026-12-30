@@ -1,0 +1,13 @@
+{
+ "file": "call3b.m4a",
+ "sha256": "bf62979071b9aa304399e66a5198a41e8f737dc76353eb7fd915e375d12312d8",
+ "looked": {
+  "ship": true,
+  "seen": "A strong first phrase 120 to 1780 ms, a weaker hoarse one 2150 to 3950 ms, then louder calls 4280 to 5450 ms and one long last word 5650 to 6050 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 6.27
+}

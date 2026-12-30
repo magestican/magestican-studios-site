@@ -1,0 +1,13 @@
+{
+ "file": "x-lift3.m4a",
+ "sha256": "8a43d321a313e0a98a97819c1ac18acef5b794b103dfa32bb72cf1b616423e25",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.39 s, 2.83 to 4.12 s, the words \"The doors are broken and the music is fine. That's head office for you.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.3
+}

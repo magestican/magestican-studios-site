@@ -1,0 +1,13 @@
+{
+ "file": "call4b.m4a",
+ "sha256": "02ea690e2294ce7cc0abf4d68055bd7c7e0735ebefa9ec4c8b79b29ed84ea702",
+ "looked": {
+  "ship": true,
+  "seen": "The calmest: single soft words at 80 and 1300 ms with long pauses, then 2400 to 3200, 3550 to 4450 ms, one word at 5050 and the last phrase 5520 to 6120 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 6.32
+}

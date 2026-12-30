@@ -1,0 +1,13 @@
+{
+ "file": "x-answer23.m4a",
+ "sha256": "1c1493e01900f3725af3077cd688eebac9ac41a54fc8e37b4a0594b1639177a1",
+ "looked": {
+  "ship": true,
+  "seen": "3 phrases, 0.08 to 0.65 s, 1.09 to 2.38 s, 2.66 to 3.71 s, the words \"I hear you. You've been dead for weeks, and I still hear you.\"; pause of 0.44 s and 0.28 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.89
+}

@@ -1,0 +1,13 @@
+{
+ "file": "xi3.m4a",
+ "sha256": "87c514a5ebe5a9117f1fd520146a103693f2a252e1ae7b63ffd2e868cf5378b9",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.06 to 1.06 s, the words \"It's my day off.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.24
+}

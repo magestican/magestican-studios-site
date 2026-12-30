@@ -1,0 +1,13 @@
+{
+ "file": "x-find12.m4a",
+ "sha256": "f47441e695bcb749fa1ffbc80b77d6b9a9c24fe7dac3fa52538149b7fa3b69d2",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.54 s, 1.98 to 3.67 s, the words \"That's no carcass on the hook. Those are a man's coveralls.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.86
+}

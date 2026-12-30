@@ -1,0 +1,13 @@
+{
+ "file": "x-find2.m4a",
+ "sha256": "0ce8bda43bc13e5435ab4b7d3bac7f866d4aac4d1e781bb88df284e884ec3da2",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.06 s, 2.48 to 3.58 s, the words \"These crates burst from the inside. Hens don't do that.\"; pause of 0.42 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.76
+}

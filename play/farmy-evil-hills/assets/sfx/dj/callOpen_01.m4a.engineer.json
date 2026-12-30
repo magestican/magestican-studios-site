@@ -1,0 +1,13 @@
+{
+ "file": "callOpen_01.m4a",
+ "sha256": "ac84be8f8adc0737ff45fbe462b2b360b4d4f448bded97d1f8fd39cc0fcd2efb",
+ "looked": {
+  "ship": true,
+  "seen": "A short dull knock at 0 to 60 ms, quiet, then a click at 225 ms and a thin steady tone near 700 Hz with overtones until 345 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.42,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "x-find21.m4a",
+ "sha256": "f401c1dd84265dec1d6b9469cf4a458c9054d065a988bf5b277fc4d1e41f45f8",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.58 s, 3.06 to 4.80 s, the words \"Every drum has the name of a farm on it. There must be forty farms here.\"; pause of 0.48 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.99
+}

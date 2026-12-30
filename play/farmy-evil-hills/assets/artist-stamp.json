@@ -1,0 +1,68 @@
+{
+ "stamp": 1,
+ "carried": [
+  {
+   "request": "2026-12-29-evil-hills-finds",
+   "artist_commit": "d2f6b9e0f6a8ac579d9bd643ff0bb7b4581127c2"
+  },
+  {
+   "request": "2026-12-30-evil-hills-finds-r2",
+   "artist_commit": "6f8759d1e03794fa632cccdadae9b00414784b26"
+  }
+ ],
+ "files": {
+  "finds/finds.webp": "e8eeeae80abb60fdfb76e8c4a2d1aa0ad41e0a8f9afb9cd541dbf4e739c93d65"
+ },
+ "look": {
+  "needs": {
+   "finds/finds.webp": {
+    "entry": "finds",
+    "asset": "finds",
+    "kind": "notice_sheet"
+   }
+  },
+  "verdicts": {
+   "finds/finds.webp": {
+    "sha256": "e8eeeae80abb60fdfb76e8c4a2d1aa0ad41e0a8f9afb9cd541dbf4e739c93d65",
+    "entry": "finds",
+    "ship": true,
+    "shape": "27 separate sheets laid in rows, each whole and with its own outline; the three new ones are square enamel signs: three bolts over BOLTS, a cross over FIRST AID, both over STORES",
+    "medium": "set type and plain shapes on worn enamel, brass, paper and painted board at a low texel size, with hard pixels like the walls of the game",
+    "light": "flat and even on every sheet, for the game lays its own lamps over them",
+    "defects": [
+     {
+      "what": "the eight small plates have letters of slightly different height, a long date being smaller than a short one",
+      "where": "plate board, top two rows",
+      "ship_anyway_because": "each plate is engraved to its own width, as separate plates are, and the line to read is the large ninth plate"
+     },
+     {
+      "what": "a thin yellow line runs between the collar and the shaft of every bolt",
+      "where": "goodsBolts and goodsBoth, the bolts",
+      "ship_anyway_because": "it is the groove under the collar, drawn on purpose, and at 60 pixels across the bolt reads as one piece"
+     },
+     {
+      "what": "the lowest quarter of the page is empty",
+      "where": "page under the drum labels",
+      "ship_anyway_because": "the page has to be a power of two high and empty pixels cost almost nothing in the file"
+     }
+    ],
+    "poorer_than_baseline": false
+   }
+  },
+  "asked": {
+   "finds": {
+    "kind": "notice_sheet",
+    "mode": "",
+    "prompt": "",
+    "negative": "",
+    "size": null,
+    "seed": null,
+    "settings": "f57e4bd8398319bc",
+    "pictures": {},
+    "project": "farmy-evil-hills",
+    "style": "psx-revival-horror",
+    "brief": "brief"
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "file": "x-idle23.m4a",
+ "sha256": "14235a7c30557feae7caf4fae371d1371970f7825574f6a1f94f112b18d765c5",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.64 s, 2.07 to 3.44 s, the words \"There was a memo about the lights. It was too dark to read it.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.62
+}

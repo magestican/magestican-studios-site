@@ -63,6 +63,13 @@ export function waistTo(was, player, at, dt) {
 
 
 
+
+export const layGun = (gun, pitch, roll = 0) => gun.rotation.set(0, pitch, roll);
+
+
+
+
+
 export const WARY = Object.freeze({ reach: 14 });   
 export function waryOf(player, beast) {
   if (!beast || !beast.alive) return null;

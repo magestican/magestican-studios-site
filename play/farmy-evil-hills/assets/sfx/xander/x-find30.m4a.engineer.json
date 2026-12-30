@@ -1,0 +1,13 @@
+{
+ "file": "x-find30.m4a",
+ "sha256": "6b49344d73273638ede88f9707b52b9c3518d3e77eb3665e36b0e395130dd975",
+ "looked": {
+  "ship": true,
+  "seen": "3 phrases, 0.07 to 1.23 s, 1.67 to 3.43 s, 3.86 to 4.39 s, the words \"So you're Okafor. You died holding this door open. Thank you.\"; pause of 0.44 s and 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.56
+}

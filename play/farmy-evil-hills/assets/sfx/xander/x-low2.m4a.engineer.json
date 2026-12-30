@@ -1,0 +1,13 @@
+{
+ "file": "x-low2.m4a",
+ "sha256": "fa92be43a7039d45bdd248da69eac9f6836abb58c995cc663b4e0409975c98d3",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.19 s, 1.62 to 2.90 s, the words \"That's a lot of blood, and some of it's mine.\"; pause of 0.43 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.09
+}

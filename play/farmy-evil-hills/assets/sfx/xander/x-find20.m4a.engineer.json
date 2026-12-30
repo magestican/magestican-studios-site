@@ -1,0 +1,13 @@
+{
+ "file": "x-find20.m4a",
+ "sha256": "57108e99e62bcb8ee096bacea27280058a16dae019bb398091904915b4adfbfc",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 3.34 s, 3.77 to 5.70 s, the words \"These drums of additive are going out, not coming in. The station makes the additive itself.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.89
+}

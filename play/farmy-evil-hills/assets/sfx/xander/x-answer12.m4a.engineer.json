@@ -1,0 +1,13 @@
+{
+ "file": "x-answer12.m4a",
+ "sha256": "cb9e09c32a8849f91d85084ed5871a0a815d6d4dd68f9f1405e783ac6503b936",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.48 s, 1.92 to 3.30 s, the words \"The fire team is gone. You've got one farmhand.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.49
+}

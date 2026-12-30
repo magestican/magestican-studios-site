@@ -1,0 +1,13 @@
+{
+ "file": "callGnaw_02.m4a",
+ "sha256": "83a362407eaac571c2de93deab28677fa4a646775bf33d24f9c6ea060864ca48",
+ "looked": {
+  "ship": true,
+  "seen": "Like the first, but the cracks start at 30 ms, are denser between 50 and 200 ms, and the second bite comes at 620 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.15,
+ "chain": "sfx"
+}

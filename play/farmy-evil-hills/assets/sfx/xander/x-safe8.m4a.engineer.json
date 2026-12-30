@@ -1,0 +1,13 @@
+{
+ "file": "x-safe8.m4a",
+ "sha256": "3b8e09df34bc35d65e3141d8e0ca7ab59c9ad62db39165f5d9188b1aca25372f",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.18 s, 2.61 to 4.04 s, the words \"The poster says to bend my knees. I don't bend for anybody.\"; pause of 0.43 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.22
+}

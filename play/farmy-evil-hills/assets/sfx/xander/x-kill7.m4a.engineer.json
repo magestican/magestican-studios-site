@@ -1,0 +1,13 @@
+{
+ "file": "x-kill7.m4a",
+ "sha256": "4ee4bc497be780b838237315627dc63e08ee475832b7eb02e8fb5b5d07f64c36",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.71 s, 2.15 to 3.20 s, the words \"Head office can count the bodies. I just make the pile.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.38
+}

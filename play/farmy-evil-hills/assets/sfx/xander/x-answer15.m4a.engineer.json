@@ -1,0 +1,13 @@
+{
+ "file": "x-answer15.m4a",
+ "sha256": "cd5002a206892738f0736d80f7901078b83974ca54fd3658c1a4f2a80ad8a4ae",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.06 to 1.81 s, the words \"I'm going to need more paper.\"; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.99
+}

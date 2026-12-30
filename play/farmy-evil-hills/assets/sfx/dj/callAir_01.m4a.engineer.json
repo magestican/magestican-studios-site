@@ -1,0 +1,13 @@
+{
+ "file": "callAir_01.m4a",
+ "sha256": "71289ed0b53faf0be4b3ab8af4270f4775854bbd9df1dcd2bd4f0e7731ef4691",
+ "looked": {
+  "ship": true,
+  "seen": "A steady buzzing hiss from a soft start to a soft end, swelling at 600, 1500, 3700 and 5400 ms and sinking around 2200 and 4500 ms; small upright ticks all along it.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 6.0,
+ "chain": "sfx"
+}

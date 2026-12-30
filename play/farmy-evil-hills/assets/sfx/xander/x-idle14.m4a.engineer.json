@@ -1,0 +1,13 @@
+{
+ "file": "x-idle14.m4a",
+ "sha256": "76d0d23cb929d2544177b71cf4658d39dfcee563c590ff9a0a2a3c577d4055af",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.88 s, 3.31 to 4.47 s, the words \"I once waited forty minutes on hold to report a leak. The music was nice.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.67
+}

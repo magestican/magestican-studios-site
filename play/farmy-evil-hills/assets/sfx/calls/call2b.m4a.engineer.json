@@ -1,0 +1,13 @@
+{
+ "file": "call2b.m4a",
+ "sha256": "2cfb3a05e7a143f48d4e89add0a2ea7194eaab05f7db40443616c66162af1cda",
+ "looked": {
+  "ship": true,
+  "seen": "Pleading, long sinking lines 180 to 1250 and 1550 to 3000 ms, small words 3450 to 4200 ms, one shout at 4300 to 4600 ms, a last one 5030 to 5420 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.8
+}

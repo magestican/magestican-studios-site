@@ -369,6 +369,7 @@ export const DRESSING = Object.freeze({
   signView: 10,          
   minFromDoor: 1.8,
   minFromBay: 1.0,          
+  lampAside: 0.95,          
   minFromGate: 2.2,
   minFromStart: 3.5,
   wallSpacing: 1.4,         
@@ -569,13 +570,17 @@ export function dressDeck(plan, level, { campaignSeed = 1 } = {}) {
     
     
     
+    
+    
+    const lift = ri === plan.runs.length - 1 && arch.lights.kind === 'emergency' ? bays.find((b) => b.kind === 'departure') : null;
     let prevDead = false;
     for (let u = offset; u < len - 1.2; u += spacing) {
       const rolled = r() < arch.lights.dead;
       const dead = rolled && !prevDead;
       prevDead = dead;
+      const aside = lift && u + spacing >= len - 1.2 ? DRESSING.lampAside : 0;
       fixtures.push({
-        x: run.x0 + dx * u, z: run.z0 + dz * u, run: ri, progress: progress + u,
+        x: run.x0 + dx * u + dz * aside, z: run.z0 + dz * u - dx * aside, run: ri, progress: progress + u,
         dead, flicker: !rolled && r() < arch.lights.flicker,
         phase: r() * 6.283,
       });

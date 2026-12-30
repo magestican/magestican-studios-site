@@ -1,0 +1,13 @@
+{
+ "file": "call5a.m4a",
+ "sha256": "2a6ea2f3e574952ce6db43436893e6fbf6d95402ec3bd303e60dfafa79a84450",
+ "looked": {
+  "ship": true,
+  "seen": "A shout 230 to 850 ms, a breath, a run 1520 to 2700 and 3230 to 4250 ms, then the shout again 4630 to 5180 and one word 5430 to 5700 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 6.03
+}

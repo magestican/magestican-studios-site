@@ -1,0 +1,13 @@
+{
+ "file": "x-idle6.m4a",
+ "sha256": "33673df28c14a63c57897b2fc54796cd03d522f247592d13595bd2a268b747b8",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.28 s, 2.71 to 4.11 s, the words \"Head office cut the safety budget twice. I'm what's left of the budget.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.29
+}

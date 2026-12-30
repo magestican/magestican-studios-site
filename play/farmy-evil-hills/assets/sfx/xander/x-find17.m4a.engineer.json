@@ -1,0 +1,13 @@
+{
+ "file": "x-find17.m4a",
+ "sha256": "3c3b9893edd72d206b69b48959890d03d9d2cdd16864c0cf9370b14ff728e2fa",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.75 s, 2.19 to 3.64 s, the words \"The intercom is playing a recording. I've been running to help a tape.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.82
+}

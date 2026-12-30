@@ -1,0 +1,13 @@
+{
+ "file": "xi1.m4a",
+ "sha256": "141c46ada01cf8f1b661e59f59882b20c8a1fbae73e7f5d1dd67332aeb9db1a8",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 0.94 s, 1.38 to 2.35 s, the words \"Morning, ladies. Eggs by nine.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.54
+}

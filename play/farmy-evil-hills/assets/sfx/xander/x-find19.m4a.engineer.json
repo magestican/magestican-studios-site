@@ -1,0 +1,13 @@
+{
+ "file": "x-find19.m4a",
+ "sha256": "8a6bd985e680c0a023cc917693c8654275f7de4a936bb15ce4f073cf5661654a",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.65 s, 2.08 to 3.69 s, the words \"There's a chalk arrow on the wall. Okafor is showing me the way.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.88
+}

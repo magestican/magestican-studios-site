@@ -1,0 +1,13 @@
+{
+ "file": "x-find10.m4a",
+ "sha256": "e858d67a28f882fa9d06e25e0a8a2ddd17da8b0205f557a0fa5cff8a4876d5ff",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.09 to 2.57 s, 3.00 to 4.32 s, the words \"The plate on the stall says Nine C. I'd have called her Daisy.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.5
+}

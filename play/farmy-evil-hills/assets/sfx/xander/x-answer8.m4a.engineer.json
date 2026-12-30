@@ -1,0 +1,13 @@
+{
+ "file": "x-answer8.m4a",
+ "sha256": "76fa2394d874d188724659f418ce6deee80a92dac135bf1b97a20dc2a2cd9f89",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.07 to 0.76 s, the words \"Say that again?\"; spoken again whole in session 212, its last word now fades out",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.94
+}

@@ -1,0 +1,13 @@
+{
+ "file": "x-idle26.m4a",
+ "sha256": "d2b9c25b48320ea32fe8439fe6e471a047afbd8a0ce87fec3bbc14f5a8231456",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.07 to 2.63 s, the words \"Whoever drew this station never had to walk through it.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.81
+}

@@ -1,0 +1,13 @@
+{
+ "file": "x-find9.m4a",
+ "sha256": "236bda8f009e519e26f4a5728cbff46bb10555f1ab0e87d99bdf2d7192db10c4",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.94 s, 2.37 to 3.99 s, the words \"That hog pen is full of boots. So that's where the handlers went.\"; pause of 0.43 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.18
+}

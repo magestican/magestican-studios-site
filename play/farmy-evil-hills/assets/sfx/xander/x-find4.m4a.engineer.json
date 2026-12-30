@@ -1,0 +1,13 @@
+{
+ "file": "x-find4.m4a",
+ "sha256": "48d09942f9ec15bb19a03e0cfc42f8441911b63c24e72a780505780aae008f51",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.46 s, 1.90 to 4.20 s, the words \"These troughs are full. The animals haven't touched their feed in weeks.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.39
+}

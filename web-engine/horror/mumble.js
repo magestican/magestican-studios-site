@@ -46,6 +46,7 @@ export const MUMBLE = Object.freeze({
   stopPause: 0.24,
   stressGain: 1.22,   
   wobble: 0.045,      
+  register: [76, 144], 
 });
 
 
@@ -129,6 +130,7 @@ export function compileMumble(text, seed = seedOf(text)) {
       let f0 = lineF0 * (1 - (1 - MUMBLE.declination) * u);
       if (asks && u > 0.7) f0 = lineF0 * (MUMBLE.declination + (MUMBLE.questionRise - MUMBLE.declination) * ((u - 0.7) / 0.3));
       f0 *= 1 + (rnd() * 2 - 1) * MUMBLE.wobble;
+      f0 = Math.min(MUMBLE.register[1], Math.max(MUMBLE.register[0], f0));
 
       let dur = MUMBLE.sylDur[0] + rnd() * (MUMBLE.sylDur[1] - MUMBLE.sylDur[0]);
       if (sy.stress) dur *= 1.15;

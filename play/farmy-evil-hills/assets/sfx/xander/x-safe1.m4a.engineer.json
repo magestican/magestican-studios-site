@@ -1,0 +1,13 @@
+{
+ "file": "x-safe1.m4a",
+ "sha256": "b7ef594e986feb295772a6b7f811746bd5dbe46e6acad8b6806114f8d8bc0916",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.16 s, 1.59 to 3.43 s, the words \"A door that shuts. That's the best thing on this station.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.61
+}

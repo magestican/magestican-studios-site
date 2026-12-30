@@ -59,10 +59,10 @@ export const INTRO = Object.freeze({
 
 
 export const FEED_THROWS = Object.freeze([0.98, 4.76, 8.7]);
-export const INTRO_ACTING = Object.freeze({ callAt: 1.5, riseAt: 0.35 });
+export const INTRO_ACTING = Object.freeze({ callAt: 1.0, riseAt: 0.35 });
 
 export const callClock = (t) => (t < 2 * INTRO_ACTING.callAt ? (t * t) / (4 * INTRO_ACTING.callAt) : t - INTRO_ACTING.callAt);
-const TITLE_SECONDS = 2.8;
+const TITLE_SECONDS = 2.4;
 const at2 = (film) => +(film - TITLE_SECONDS).toFixed(2);   
 
 
@@ -82,47 +82,47 @@ export const INTRO_SHOTS = Object.freeze([
     cam: { from: [1.2, 2.3, 13.5], to: [0.9, 2.1, 12.2], look: [0.2, 2.9, 0], fov: 50 },
     cues: [
       { at: 0.3, kind: 'sfx', effect: 'farmBed', gain: 0.34 },   
-      { at: 0.7, kind: 'caption', text: 'LUNA-9 SMALLHOLDING - THE MOON' },
+      { at: 0.45, kind: 'caption', text: 'LUNA-9 SMALLHOLDING - THE MOON' },
       { at: FEED_THROWS[0], kind: 'sfx', effect: 'feed', gain: 0.3 },   
     ],
   },
   {
     id: 'moonFarm',
-    dur: 6.5,
+    dur: 6.8,
     
     
     cam: { from: [5.5, 0.95, 1.75], to: [4.7, 1.0, 1.65], look: [1.2, 0.95, 1.35], fov: 50 },
     cues: [
       { at: 0.1, kind: 'sfx', effect: 'hens', gain: 0.6 },
-      { at: 0.7, kind: 'xander', voxId: 'xi1', dur: 3.14, text: 'Morning, ladies. Eggs by nine.' },
+      { at: 0.25, kind: 'xander', voxId: 'xi1', dur: 2.55, text: 'Morning, ladies. Eggs by nine.' },
       
       
       { at: at2(FEED_THROWS[1]), kind: 'sfx', effect: 'feed', gain: 0.5 },
-      { at: 3.9, kind: 'sfx', effect: 'hensAgain', gain: 0.6 },   
-      { at: 4.7, kind: 'xander', voxId: 'xi2', dur: 1.41, text: 'Earth looks good from here.' },
+      { at: 2.75, kind: 'sfx', effect: 'hensAgain', gain: 0.6 },   
+      { at: 3.25, kind: 'xander', voxId: 'xi2', dur: 3.23, text: "You can't smell Earth from here. That's why I like it." },
       { at: at2(FEED_THROWS[2]), kind: 'sfx', effect: 'feed', gain: 0.45 },
-      { at: 6.05, kind: 'sfx', effect: 'phone', gain: 0.8 },   
+      { at: 6.35, kind: 'sfx', effect: 'phone', gain: 0.8 },   
     ],
   },
   {
     id: 'call',
-    dur: 12.6,
+    dur: 13.1,
     
     
     
     cam: { from: [3.95, 1.5, 3.5], to: [3.35, 1.5, 3.35], look: [1.4, 1.08, 2.95], fov: 50, wide: 43 },   
     cues: [
-      { at: 1.05, kind: 'sfx', effect: 'lineOpen', gain: 0.3 },   
-      { at: 1.2, kind: 'agency', voxId: 'agency1', dur: 2.91, text: 'Agency dispatch calling Luna-9.' },
-      { at: 4.6, kind: 'xander', voxId: 'xi3', dur: 1.21, text: 'It is my day off.' },
-      { at: 6.25, kind: 'agency', voxId: 'agency2', dur: 4.62, text: 'Hesper-4 has stopped reporting. It is a one man job.' },
-      { at: 10.95, kind: 'sfx', effect: 'lineDrop', gain: 0.7 },
-      { at: 11.3, kind: 'xander', voxId: 'xi4', dur: 0.98, text: 'Of course it is.' },
+      { at: 0.55, kind: 'sfx', effect: 'lineOpen', gain: 0.3 },   
+      { at: 0.7, kind: 'agency', voxId: 'agency1', dur: 2.91, text: 'Agency dispatch calling Luna-9.' },
+      { at: 4.1, kind: 'xander', voxId: 'xi3', dur: 1.25, text: "It's my day off." },
+      { at: 5.75, kind: 'agency', voxId: 'agency2', dur: 4.61, text: 'Hesper-4 has stopped reporting. It is a one man job.' },
+      { at: 10.45, kind: 'sfx', effect: 'lineDrop', gain: 0.7 },
+      { at: 10.8, kind: 'xander', voxId: 'xi4', dur: 1.98, text: "It's always a one man job." },
     ],
   },
   {
     id: 'ship',
-    dur: 4.0,
+    dur: 3.4,
     
     cam: { from: [1.4, 0.9, 6.2], to: [2.2, 1.0, 7.6], look: [-2.9, 2.3, -2.6], lookTo: [-3.0, 7.0, -2.6], fov: 60 },
     cues: [
@@ -134,18 +134,18 @@ export const INTRO_SHOTS = Object.freeze([
   },
   {
     id: 'transit',
-    dur: 6.0,
+    dur: 6.5,
     cam: { from: [0, 0.4, 10], to: [1.8, 0.7, 7.6], look: [-0.6, 0.8, 0], fov: 55, wide: 58 },
     cues: [
       { at: 0.0, kind: 'sfx', effect: 'cabin', gain: 0.4 },
-      { at: 0.35, kind: 'sfx', effect: 'hail', gain: 0.6 },
-      { at: 0.6, kind: 'xander', voxId: 'xi5', dur: 2.61, text: 'Hesper-4 control, requesting approach.' },
-      { at: 3.5, kind: 'sfx', effect: 'deadAir', gain: 0.6 },
-      { at: 3.95, kind: 'sfx', effect: 'hail', gain: 0.6 },
+      { at: 0.25, kind: 'sfx', effect: 'hail', gain: 0.6 },
+      { at: 0.5, kind: 'xander', voxId: 'xi5', dur: 3.43, text: 'Hesper-4, this is Xander. Open up.' },
+      { at: 3.8, kind: 'sfx', effect: 'deadAir', gain: 0.6 },
+      { at: 4.05, kind: 'sfx', effect: 'hail', gain: 0.6 },
       
-      { at: 4.2, kind: 'xander', voxId: 'xi6', dur: 0.59, text: 'Anyone.' },
-      { at: 4.85, kind: 'sfx', effect: 'deadAir', gain: 0.75 },
-      { at: 5.5, kind: 'caption', text: 'Nobody answered.' },
+      { at: 4.35, kind: 'xander', voxId: 'xi6', dur: 1.05, text: 'Is anybody there?' },
+      { at: 5.45, kind: 'sfx', effect: 'deadAir', gain: 0.75 },
+      
     ],
   },
   {
@@ -163,13 +163,13 @@ export const INTRO_SHOTS = Object.freeze([
   },
   {
     id: 'wreck',
-    dur: 4.8, fadeIn: 0.9, fadeOut: 0.8,
+    dur: 4.5, fadeIn: 0.9, fadeOut: 0.8,
     cam: { from: [4.9, 1.7, 6.6], to: [3.9, 1.45, 5.2], look: [1.5, 0.85, 0.2], fov: 54 },
     cues: [
       { at: 0.0, kind: 'sfx', effect: 'wreck', gain: 0.8 },   
       
       { at: 0.0, kind: 'caption', text: 'HESPER-4 STOCK STATION - VENUS' },
-      { at: 1.4, kind: 'xander', voxId: 'xi7', dur: 2.11, text: 'Venus. Wonderful.' },
+      { at: 1.1, kind: 'xander', voxId: 'xi7', dur: 2.91, text: "I'm back on Venus. I've parked worse." },
     ],
   },
 ]);
@@ -249,6 +249,7 @@ export function introFade(state) {
   if (state.done) return 1;
   if (state.leaving >= 0) return Math.max(state.fadeAtSkip || 0, Math.min(1, state.leaving / INTRO.skipFade));
   const shot = shotOf(state);
+  if (shot.dark) return 1;   
   const in_ = shot.fadeIn ? Math.min(1, state.tShot / shot.fadeIn) : 1;
   const out = shot.fadeOut ? Math.min(1, (shot.dur - state.tShot) / shot.fadeOut) : 1;
   return 1 - Math.max(0, Math.min(in_, out));

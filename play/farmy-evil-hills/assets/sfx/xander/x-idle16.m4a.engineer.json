@@ -1,0 +1,13 @@
+{
+ "file": "x-idle16.m4a",
+ "sha256": "790f4c3c05c2d48ae300e432d45e53f1e70db8bd77307c44f75fa00db0f6c0e9",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.00 s, 2.44 to 3.41 s, the words \"Head office is eleven weeks away. I call that smart.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.6
+}

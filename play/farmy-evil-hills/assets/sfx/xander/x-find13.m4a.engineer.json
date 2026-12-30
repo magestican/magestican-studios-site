@@ -1,0 +1,13 @@
+{
+ "file": "x-find13.m4a",
+ "sha256": "f69e6b411330a398ade590f59e87c7d03ba30a109f2bef248a47b278830055ef",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 3.64 s, 4.08 to 5.44 s, the words \"The hogs ate a man's hand, and they doubled their weight in a week. The office drew a chart of it.\"; pause of 0.44 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.64
+}

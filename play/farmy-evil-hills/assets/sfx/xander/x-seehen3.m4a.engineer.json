@@ -1,0 +1,13 @@
+{
+ "file": "x-seehen3.m4a",
+ "sha256": "a363541bc16b828e765776d16829099dabce1054b1c1f144e17315170ec59a76",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.25 s, 2.70 to 3.94 s, the words \"Somebody let these hens run free. That was the first mistake.\"; pause of 0.45 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.12
+}

@@ -1,0 +1,13 @@
+{
+ "file": "x-see10.m4a",
+ "sha256": "878da1d3deef7ff5e8c07f81561deab95f8f8028e1631f8db064d0d1b3698a1d",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.59 s, 2.01 to 2.92 s, the words \"Legs don't bend that way. I can fix that.\"; pause of 0.42 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.11
+}

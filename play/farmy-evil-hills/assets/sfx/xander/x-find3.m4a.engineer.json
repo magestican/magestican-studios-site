@@ -1,0 +1,13 @@
+{
+ "file": "x-find3.m4a",
+ "sha256": "ea758e86b892b7b0382372fc19123f045ec0e325f0a72d7e48b10311bc24eab8",
+ "looked": {
+  "ship": true,
+  "seen": "3 phrases, 0.07 to 1.56 s, 1.78 to 2.54 s, 2.98 to 4.78 s, the words \"Six months without an accident, says the sign. There's a dead man under the sign.\"; pause of 0.22 s and 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.97
+}

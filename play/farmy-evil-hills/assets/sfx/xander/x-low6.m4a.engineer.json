@@ -1,0 +1,13 @@
+{
+ "file": "x-low6.m4a",
+ "sha256": "8a20207ea3c01c560f4c2c380361a9fa557a83d812775280d5d18fa1f36b6c4b",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.16 s, 1.60 to 2.63 s, the words \"I'm not sitting down. I wouldn't get up again.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.81
+}

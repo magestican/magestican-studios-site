@@ -1,0 +1,13 @@
+{
+ "file": "x-way7.m4a",
+ "sha256": "c3ff0719733ddc7c9d426ee12e5724237bb6dec653e68ec95b74fef44e1747fa",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.21 s, 2.65 to 3.69 s, the words \"The nurse got out, and she went down. I'm going after her.\"; pause of 0.44 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.88
+}

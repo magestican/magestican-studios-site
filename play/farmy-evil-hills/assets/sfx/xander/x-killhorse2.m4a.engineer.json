@@ -1,0 +1,13 @@
+{
+ "file": "x-killhorse2.m4a",
+ "sha256": "55457fb52d333a1ec5aaa9ac61d5113447b5d4887eb5cf52776120e21f58f94b",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.07 to 1.86 s, the words \"You should have put your money on me.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.05
+}

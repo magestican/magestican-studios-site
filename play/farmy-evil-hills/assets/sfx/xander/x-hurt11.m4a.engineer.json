@@ -1,0 +1,13 @@
+{
+ "file": "x-hurt11.m4a",
+ "sha256": "8c28b2afe8ef1c9529d64fa37a09d9c7db5e0f10a7ebc428192ad118fd7e5dab",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 0.38 s, 0.81 to 1.82 s, the words \"Right. Now it's my turn.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.01
+}

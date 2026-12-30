@@ -1,0 +1,13 @@
+{
+ "file": "x-answer3.m4a",
+ "sha256": "0e5fe93d9adc7ddb5dc57f59fc346d73aa069816017ade781bb88bc9d9dc3e10",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.81 s, 2.24 to 2.99 s, the words \"So is the rest of the station. I noticed.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.17
+}

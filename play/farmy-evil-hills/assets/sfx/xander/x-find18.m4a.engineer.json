@@ -1,0 +1,13 @@
+{
+ "file": "x-find18.m4a",
+ "sha256": "4c5875f09284956e20e0322dad8e10c5cd02531bcf76d7944893bd55386a081b",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 3.06 s, 3.53 to 4.86 s, the words \"There are eleven names on the door and ten bodies inside. Nurse Okafor got out.\"; pause of 0.47 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.05
+}

@@ -1,0 +1,13 @@
+{
+ "file": "x-idle13.m4a",
+ "sha256": "018057212e52df446a435a38b42f46067d56043897789af3874d8c59fbac4a8b",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.01 s, 2.45 to 3.41 s, the words \"My contract says light maintenance. I'm maintaining.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.59
+}

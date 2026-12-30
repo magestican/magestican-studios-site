@@ -1,0 +1,13 @@
+{
+ "file": "x-see3.m4a",
+ "sha256": "970ef40784731dfeb25d2ca46e279f6bfb74fc771e883bf56dfeac7f43ae457a",
+ "looked": {
+  "ship": true,
+  "seen": "3 phrases, 0.07 to 0.75 s, 1.18 to 1.55 s, 1.99 to 2.96 s, the words \"Stay there. No? Suit yourself.\"; pause of 0.43 s and 0.44 s; looked at enlarged: the f of the last word is a soft breath to its end, nothing of the word is missing",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.15
+}

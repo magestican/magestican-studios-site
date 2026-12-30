@@ -1,0 +1,13 @@
+{
+ "file": "call4a.m4a",
+ "sha256": "3b4d89854a2fa118b925e04c32c10f6d01abe965d9b3f3383663f3425a4e937b",
+ "looked": {
+  "ship": true,
+  "seen": "Four plain statements: 100 to 1500, 1750 to 3100, 3250 to 4200 ms, and one broken word 4600 to 4970 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.17
+}

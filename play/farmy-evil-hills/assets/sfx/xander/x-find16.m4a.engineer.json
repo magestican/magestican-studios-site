@@ -1,0 +1,13 @@
+{
+ "file": "x-find16.m4a",
+ "sha256": "6bfbdc5008fd6aa9a2b04810a62f9320b087821791ba97c5799751ae4ff41b20",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.65 s, 3.09 to 4.18 s, the words \"I count ten people in there, frozen solid. I'm weeks too late.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.37
+}

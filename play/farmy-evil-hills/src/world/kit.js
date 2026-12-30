@@ -65,6 +65,8 @@ export function kitFor(arch, deckNo = 1) {
     mat.doorLeaf = texturedMaterial(tex.door, { side: THREE.DoubleSide });
     
     mat.restSign = new THREE.MeshBasicMaterial({ map: bindSheet(RECIPES.restArea(128, 5), { repeat: false, flipY: true }), fog: false });
+    
+    mat.restSign.color.setScalar(1.8);
     k = { arch, sheets, tex, mat, signFor: -1, sign: null, signTex: null };
     KITS.set(arch.name, k);
   }

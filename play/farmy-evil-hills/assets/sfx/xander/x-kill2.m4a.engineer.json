@@ -1,0 +1,13 @@
+{
+ "file": "x-kill2.m4a",
+ "sha256": "7b37be6da528031386c68a9411e0f0b2ca1d78a34015c108b2dc2abbe6e762b4",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.07 to 3.22 s, the words \"That's coming out of somebody's wages, and it won't be mine.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.41
+}

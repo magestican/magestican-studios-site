@@ -1,0 +1,13 @@
+{
+ "file": "x-find6.m4a",
+ "sha256": "0d210e133d5d0eb5cdc2cdf83f4e7731a7221e0c6ec479a670814648f8bf115c",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.75 s, 3.19 to 5.20 s, the words \"The label on this drum says to wear gloves. Somebody poured the drum into the feed.\"; pause of 0.44 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.39
+}

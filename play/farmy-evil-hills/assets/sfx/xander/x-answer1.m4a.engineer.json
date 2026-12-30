@@ -1,0 +1,13 @@
+{
+ "file": "x-answer1.m4a",
+ "sha256": "e2bb7e269b544fc84708d63ded41f19aadd9efcc3007530960e9eeef466fce01",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 0.85 s, 1.28 to 2.01 s, the words \"Tell the stock. They started it.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.2
+}

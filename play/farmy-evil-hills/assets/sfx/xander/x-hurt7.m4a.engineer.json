@@ -1,0 +1,13 @@
+{
+ "file": "x-hurt7.m4a",
+ "sha256": "8b17949c9df3ce3f794d16de5c998c1bf0b2abeee38e9ddfd04b2acf77832ecc",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.06 to 2.48 s, the words \"Your breath smells like a silage pit!\"; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.66
+}

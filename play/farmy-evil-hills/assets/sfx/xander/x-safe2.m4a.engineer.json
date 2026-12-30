@@ -1,0 +1,13 @@
+{
+ "file": "x-safe2.m4a",
+ "sha256": "26e545182f58b0fb9c3feb9c77d2dec2a623df85364fb1b1cca250f4e92412be",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.32 s, 1.76 to 2.75 s, the words \"I'm taking two minutes. Then it's back to work.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.93
+}

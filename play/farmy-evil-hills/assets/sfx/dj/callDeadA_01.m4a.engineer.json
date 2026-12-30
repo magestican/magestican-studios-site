@@ -1,0 +1,13 @@
+{
+ "file": "callDeadA_01.m4a",
+ "sha256": "8c2f08b78a7c89b334d0f5e709c7c123b88e244bd73b3ca48c9fe5599c9c50f7",
+ "looked": {
+  "ship": true,
+  "seen": "One dense tear of static from 0 to 510 ms, a little thinner after 250 ms, cut off, then one dull knock at 520 ms that rings for 90 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.62,
+ "chain": "sfx"
+}

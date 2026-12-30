@@ -1,0 +1,13 @@
+{
+ "file": "call11b.m4a",
+ "sha256": "0a263b6b8e6b1aa3fadaa28422f1d2f1463b8d96646f00154001c66507903fa3",
+ "looked": {
+  "ship": true,
+  "seen": "A loud call 100 to 1400 ms, two shorter ones at 2000 to 2600 and 3100 to 3500 ms, a gap with a breath at 4050 ms, then smaller words 4350 to 6350 ms that sink into breath.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 6.98
+}

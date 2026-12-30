@@ -1,0 +1,13 @@
+{
+ "file": "x-kill3.m4a",
+ "sha256": "86b3c2d31b688e78b64ebea88fc65d037e42321ef6fa2a9aaf924f13f6511b6a",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.14 s, 2.58 to 4.14 s, the words \"Form nine, livestock loss. The cause of loss is me.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.32
+}

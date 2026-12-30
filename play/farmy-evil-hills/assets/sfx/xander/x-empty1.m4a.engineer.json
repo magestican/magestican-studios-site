@@ -1,0 +1,13 @@
+{
+ "file": "x-empty1.m4a",
+ "sha256": "9394eea027954839613499dc6d003ecc41345bce770a4f941fa383698e848f1b",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 1.02 s, 1.45 to 2.70 s, the words \"I'm out of bolts. I've still got boots.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.89
+}

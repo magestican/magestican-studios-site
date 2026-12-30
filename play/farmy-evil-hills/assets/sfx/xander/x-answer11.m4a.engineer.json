@@ -1,0 +1,13 @@
+{
+ "file": "x-answer11.m4a",
+ "sha256": "32f2aa868b3ed81d32c4e0294808147efaf3cbe65ff379f939f19ec1e21ad6aa",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.06 to 1.19 s, the words \"I'd like to see the mop.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.38
+}

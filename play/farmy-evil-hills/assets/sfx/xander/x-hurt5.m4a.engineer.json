@@ -1,0 +1,13 @@
+{
+ "file": "x-hurt5.m4a",
+ "sha256": "1594a21f86aed23a3749473f9d9540da1d149322390eae2ec448a9a9754a11b1",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.07 to 0.97 s, the words \"Get off my boot!\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.16
+}

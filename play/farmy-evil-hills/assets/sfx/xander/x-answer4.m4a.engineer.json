@@ -1,0 +1,13 @@
+{
+ "file": "x-answer4.m4a",
+ "sha256": "aaec7039cc20d91daed56bcd7f9cf793d90d075759904f03abf668beccf8c262",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.06 to 1.31 s, the words \"I'd like to meet the first one.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.5
+}

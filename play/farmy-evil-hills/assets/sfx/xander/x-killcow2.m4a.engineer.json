@@ -1,0 +1,13 @@
+{
+ "file": "x-killcow2.m4a",
+ "sha256": "8eb970b72454cfd258fc35b08f5f661d55e17c9b159f4edef9d6bfdf2332ac8f",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.34 s, 1.79 to 2.76 s, the words \"The herd is one short. The herd will cope.\"; pause of 0.45 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.95
+}

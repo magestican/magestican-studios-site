@@ -1,0 +1,13 @@
+{
+ "file": "x-idle18.m4a",
+ "sha256": "ca54843bf24a3996c97cebaf005ecefe22008a25e0bc2238a34d6e87bb1c5a72",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.20 s, 2.64 to 3.57 s, the words \"The union man took the first shuttle out. That's solidarity.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.76
+}

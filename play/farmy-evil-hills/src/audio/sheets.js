@@ -8,7 +8,10 @@
 
 
 import { audio } from './unlock.js';
-import { DOYLE_LINES } from '../../../../web-engine/horror/barks.js';
+import { CALL_LINES, DOYLE_LINES } from '../../../../web-engine/horror/barks.js';
+import { makeCallLine } from './callLine.js';
+import { DISPATCH, makeDispatch } from './dispatch.js';
+import { makeXanderVoice } from './xanderVoice.js';
 
 
 
@@ -60,7 +63,6 @@ export const gunSfx = { shots: 0, dry: 0, fromSheet: 0 };
 
 
 
-
 export const voxSheet = (() => {
   let manifest = null;
   let buffer = null;
@@ -73,6 +75,9 @@ export const voxSheet = (() => {
   const doyle = new Map();   
   let doyleAsked = false;
   let doyleFailed = null;
+  const xander = makeXanderVoice();
+  const calls = makeCallLine({ animals: (...a) => sfxSheet.play(...a) });
+  const dispatch = makeDispatch();   
 
   
 
@@ -88,7 +93,7 @@ export const voxSheet = (() => {
     }
   }
 
-  async function load() {
+  async function loadSheet() {
     const ctx = audio.ensure();
     if (!ctx) return false;
     if (buffer) return true;
@@ -108,11 +113,23 @@ export const voxSheet = (() => {
   }
 
   
+  async function load() {
+    const [up] = await Promise.all([loadSheet(), xander.loadFilm()]);
+    return up;
+  }
+
+  
 
   function speak(id, gain = 0.85, seconds = Infinity) {
     const ctx = audio.ensure();
     if (!ctx || !audio.running) return 0;
-    const own = doyle.get(id);
+    if (id === DISPATCH.id || CALL_LINES.some((l) => l.id === id)) {   
+      const on = id === DISPATCH.id ? dispatch.speak(gain) : calls.speak(id, gain);
+      if (!on) return 0;
+      theirs = on.gain; played += 1; lastId = id;
+      return on.seconds;
+    }
+    const own = doyle.get(id) || xander.get(id);
     const clip = own ? { offset: 0, duration: own.duration } : buffer && manifest?.clips[id];
     if (!clip) return 0;
     const src = ctx.createBufferSource();
@@ -145,8 +162,14 @@ export const voxSheet = (() => {
   return {
     load,
     loadDoyle,
+    
+    loadCalls: (deck) => Promise.all([calls.load(deck), xander.loadDeck(deck)]),
+    loadDispatch: () => dispatch.load(),
+    get dispatch() { return { ready: dispatch.ready, failure: dispatch.failure }; },
+    get calls() { return { ready: calls.ready, failure: calls.failure, played: calls.played }; },
     speak,
     hush,
+    get xander() { return { ready: xander.ready, failure: xander.failure }; },
     get doyle() { return { ready: doyle.size, failure: doyleFailed }; },
     silence,
     get ready() { return !!buffer; },

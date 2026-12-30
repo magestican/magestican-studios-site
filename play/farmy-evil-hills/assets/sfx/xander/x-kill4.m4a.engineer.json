@@ -1,0 +1,13 @@
+{
+ "file": "x-kill4.m4a",
+ "sha256": "2a77eac5d24ef122484ec95d13b1512b2fcd7ff9d1e28192eff6045990a6f034",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 0.89 s, 1.32 to 2.19 s, the words \"You're retired. There's no cake.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.37
+}

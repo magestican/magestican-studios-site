@@ -1,0 +1,13 @@
+{
+ "file": "call7a.m4a",
+ "sha256": "9424e27d79e30d3ca3c44b454f3d0bbbcda3c3b61a3c0979856ba096819a13d8",
+ "looked": {
+  "ship": true,
+  "seen": "The loudest: a quick run 80 to 1850 ms, a second 2000 to 3250 ms, a short one 3370 to 3980 ms with a long breath, silence, one word at 4580 to 4780 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.99
+}

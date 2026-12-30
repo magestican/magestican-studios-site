@@ -1,0 +1,13 @@
+{
+ "file": "x-low1.m4a",
+ "sha256": "800ad7b1355cd937ab3c788564458a626d5d1e5759d1f52eab954ee89b5ccef6",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 0.76 s, 1.19 to 2.30 s, the words \"I'm fine. Most of me is fine.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.49
+}

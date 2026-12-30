@@ -654,6 +654,8 @@ export function createDebug(ctx) {
     
     
     
+    
+    get deckFinds() { return ctx.finds; },
     get solidCircles() { return ctx.solidProps.map((o) => ({ x: o.x, z: o.z, r: o.r })); },
     get props() {
       return {
@@ -1298,6 +1300,7 @@ export function createDebug(ctx) {
       return {
         ready: voxSheet.ready, failure: voxSheet.failure,
         played: voxSheet.played, lastId: voxSheet.lastId,
+        xander: voxSheet.xander,
       };
     },
     

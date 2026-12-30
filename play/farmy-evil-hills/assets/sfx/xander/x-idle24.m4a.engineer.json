@@ -1,0 +1,13 @@
+{
+ "file": "x-idle24.m4a",
+ "sha256": "be71e4dde68d5578f5af0956036903009551e2f83670829799b9d5cbf133004e",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.63 s, 3.07 to 4.43 s, the words \"The sign says to wash my hands before I leave. I'm going to need a hose.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.62
+}

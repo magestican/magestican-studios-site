@@ -1,0 +1,13 @@
+{
+ "file": "x-seehen1.m4a",
+ "sha256": "6d3c256d74b09fe4c0505e452d6cde377404fa25c08a35006d7cea5b2d3a05a7",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.60 s, 2.03 to 2.97 s, the words \"I asked for eggs by nine. I didn't ask for you.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.16
+}

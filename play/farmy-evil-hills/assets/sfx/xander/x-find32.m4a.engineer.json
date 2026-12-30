@@ -1,0 +1,13 @@
+{
+ "file": "x-find32.m4a",
+ "sha256": "9845857c797fcbb60147f46477124acf98b428ae26b267f01be7e70ffbd2d67f",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.03 s, 2.47 to 4.58 s, the words \"I've got a drum like this at home. I fed my hens from it before I left.\"; pause of 0.44 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.76
+}

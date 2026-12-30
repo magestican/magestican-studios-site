@@ -1,0 +1,13 @@
+{
+ "file": "call7b.m4a",
+ "sha256": "39b7c3418ae65d89067463d946e0d9ebf35c00958afc7f7788e62832ac8daa4a",
+ "looked": {
+  "ship": true,
+  "seen": "Words 80 to 1150 ms, a pause, words from 1530 to 2600 ms, a long line 2730 to 3850 ms, breath, a last smaller phrase 4260 to 5100 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.54
+}

@@ -1,0 +1,13 @@
+{
+ "file": "x-find25.m4a",
+ "sha256": "ee5870561d33dedb0df9a79696186f7d18f7fca46dbd0072be6c16d80ba2adcc",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.69 s, 3.12 to 4.48 s, the words \"Every job sheet has the same words on it. It is a one man job.\"; pause of 0.43 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.67
+}

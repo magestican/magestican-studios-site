@@ -1,0 +1,13 @@
+{
+ "file": "x-find14.m4a",
+ "sha256": "eb491f33618fa21b75a9cc9ebe292f51004495677c5f6f95a18c6362f53faaf2",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.10 to 0.96 s, 1.39 to 4.83 s, the words \"Look at this order. The office stopped buying feed and hired forty more handlers.\"; pause of 0.43 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.02
+}

@@ -1,0 +1,13 @@
+{
+ "file": "x-idle4.m4a",
+ "sha256": "1f0a87eb9e8a2ce502fd2e80bf29141b619b38f79b6ae1e2f2d05bb81fca6a01",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 1.32 s, 1.75 to 3.14 s, the words \"I'm a farmhand. Today that covers a lot.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.32
+}

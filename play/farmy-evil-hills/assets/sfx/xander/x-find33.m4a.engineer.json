@@ -1,0 +1,13 @@
+{
+ "file": "x-find33.m4a",
+ "sha256": "da5fa8f1f581654079ff0b81520748039281d9c423188b1b2fa0e1f7122f25b6",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.00 s, 2.43 to 4.94 s, the words \"This stall is older than the walls. They built the whole station around one horse.\"; pause of 0.43 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.13
+}

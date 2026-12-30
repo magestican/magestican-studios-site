@@ -1,0 +1,13 @@
+{
+ "file": "x-cough3.m4a",
+ "sha256": "44acb0c307d95e55968036ec0e9a69074cf5e6223f48eb3d7374abc84308e546",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 0.88 s, 1.27 to 2.73 s, the words \"I can't see, but my boots still work.\"; pause of 0.39 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.92
+}

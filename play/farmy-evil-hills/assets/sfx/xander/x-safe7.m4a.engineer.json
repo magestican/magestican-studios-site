@@ -1,0 +1,13 @@
+{
+ "file": "x-safe7.m4a",
+ "sha256": "de66259885050bd68657102d73d4baf6d5f53b74cc662619ea5c2a15b8f8fa67",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 1.30 s, 1.73 to 3.20 s, the words \"My boots stay on. I'm not stopping long.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.39
+}

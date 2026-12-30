@@ -1,0 +1,13 @@
+{
+ "file": "x-lift8.m4a",
+ "sha256": "9db1df3f2281773bbbab80d291afebbbf5e8de803c5f1d381ab623ceaaadee36",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.26 s, 2.70 to 3.35 s, the words \"Nobody has serviced this lift in years. I can hear it.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.54
+}

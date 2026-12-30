@@ -1,0 +1,13 @@
+{
+ "file": "x-answer2.m4a",
+ "sha256": "36c47d0f43b27caf750ca900242408e59c5c5e025ff1bceb4bd449ab7566ed93",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.02 s, 1.46 to 2.56 s, the words \"Have you got a pen? This will take a while.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.74
+}

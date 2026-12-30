@@ -1,0 +1,13 @@
+{
+ "file": "x-answer22.m4a",
+ "sha256": "353c593bdb76c81b549806978495d1b9cfbf2bc5bf71b7dc51752d07891b311d",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 0.70 s, 1.13 to 2.98 s, the words \"I'm here. Keep that door shut and wait for me.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.16
+}

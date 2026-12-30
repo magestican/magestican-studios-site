@@ -1,0 +1,13 @@
+{
+ "file": "call1a.m4a",
+ "sha256": "089c569b870f5a3f5140d7ec9b2338e5765de292161a502da0a6d1b4924b5065",
+ "looked": {
+  "ship": true,
+  "seen": "Words 200 to 700 and 1050 to 1950 ms, a rise 2150 to 2900 ms, a breath, two shouted phrases 3500 to 4350 and 4780 to 5920 ms with lines gliding down.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 6.12
+}

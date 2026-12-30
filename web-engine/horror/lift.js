@@ -271,6 +271,10 @@ export function stepLift(l, dt, { near = false, inside = false, away = !near, lo
 }
 
 
+export const rideHasHim = (phase) => phase === 'riding' || phase === 'settling' || phase === 'arriving';
+
+
+export const rideIsShut = (phase) => phase === 'riding' || phase === 'settling';
 
 
 

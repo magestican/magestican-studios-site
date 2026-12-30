@@ -1,0 +1,13 @@
+{
+ "file": "x-find27.m4a",
+ "sha256": "d384b6fc9febf0cad21ca5fcb35b48681c380b2aa7204cc368522c0bc87cea25",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.32 s, 2.76 to 4.53 s, the words \"Okafor pushed her chair against this door. She lived in here for three weeks.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.72
+}

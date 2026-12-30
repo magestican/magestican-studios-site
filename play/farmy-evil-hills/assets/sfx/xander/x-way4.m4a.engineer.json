@@ -1,0 +1,13 @@
+{
+ "file": "x-way4.m4a",
+ "sha256": "ed13421d952fe1227c88c050130bd499b57583655c4bee0648315ef3ee7c926f",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 0.95 s, 1.39 to 3.39 s, the words \"That's a stable. Nobody keeps a horse on a meat station.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.58
+}

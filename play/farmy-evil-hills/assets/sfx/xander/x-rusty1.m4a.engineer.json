@@ -1,0 +1,13 @@
+{
+ "file": "x-rusty1.m4a",
+ "sha256": "ff980c22727f06ee401ac3d0617106570525e7b6e7753d2c07d1de3f590aad7b",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.56 s, 1.98 to 2.96 s, the words \"This is a fence post driver. You'll do for a post.\"; pause of 0.42 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.15
+}

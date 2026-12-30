@@ -1,0 +1,13 @@
+{
+ "file": "x-lift4.m4a",
+ "sha256": "cc6764e29830e6a131847a78234c3fe4b97e85242fdc1861b0d8e55460a9587c",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.11 s, 2.54 to 4.08 s, the words \"This lift was inspected in March. The tag doesn't say which year.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.27
+}

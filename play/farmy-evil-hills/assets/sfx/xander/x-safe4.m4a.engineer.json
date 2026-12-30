@@ -1,0 +1,13 @@
+{
+ "file": "x-safe4.m4a",
+ "sha256": "69d41bf860324768c9a1622e519ae242c7c123b557c7d7f6e14961fd9a65de9b",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.14 s, 1.57 to 3.69 s, the words \"There's a chair in here. The chair looks as tired as I am.\"; pause of 0.43 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.88
+}

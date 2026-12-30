@@ -1,0 +1,13 @@
+{
+ "file": "x-idle15.m4a",
+ "sha256": "61ec17f517c2a4bd1d10c77f7227859191fdbf549fefaa067521b6a0ef8a1b2a",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.52 s, 2.95 to 4.28 s, the words \"Somebody laminated the evacuation plan. The blood wipes right off.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.47
+}

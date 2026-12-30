@@ -1,0 +1,13 @@
+{
+ "file": "call3a.m4a",
+ "sha256": "5ddb7439564d1ef88742c98b4820f2243030be627290b81d1658758f04bb0b96",
+ "looked": {
+  "ship": true,
+  "seen": "The deepest wave of this sheet: words 100 to 1300 ms, a long run 1780 to 4450 ms, then the same command twice, 4870 to 5600 and 5880 to 6550 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 6.9
+}

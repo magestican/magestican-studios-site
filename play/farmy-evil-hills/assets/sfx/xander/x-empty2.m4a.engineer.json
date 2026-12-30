@@ -1,0 +1,13 @@
+{
+ "file": "x-empty2.m4a",
+ "sha256": "09b208fc824990625b5bb07eef093f8fdc11ae27214823bef73e6466e0043284",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.10 to 0.50 s, 0.93 to 3.06 s, the words \"Click. That's the worst sound on a farm.\"; pause of 0.43 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.24
+}

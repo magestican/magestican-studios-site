@@ -1,0 +1,13 @@
+{
+ "file": "x-idle25.m4a",
+ "sha256": "b43f52eb09a1eba384538e041843f725356eb00ae53fb80de62ffd63608260b0",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.14 s, 1.57 to 3.41 s, the words \"These are good boots. I can't say the same for the company.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.6
+}

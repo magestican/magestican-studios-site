@@ -1,0 +1,13 @@
+{
+ "file": "x-hurt12.m4a",
+ "sha256": "770132d2e1b6ba126cefbf27e9f7c1e4a4d3d7ae6a302f985e41972f014730ca",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 1.12 s, 1.56 to 2.58 s, the words \"I felt that one. You won't get another.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.77
+}

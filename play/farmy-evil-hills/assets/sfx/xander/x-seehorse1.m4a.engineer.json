@@ -1,0 +1,13 @@
+{
+ "file": "x-seehorse1.m4a",
+ "sha256": "0cb93272594f72cb69f38040e84fb39838d38a70ee26a27ba230b270a7162c23",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.48 s, 1.91 to 3.10 s, the words \"I don't look a horse in the mouth. I aim a bit higher.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.28
+}

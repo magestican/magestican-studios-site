@@ -1,0 +1,13 @@
+{
+ "file": "call12a.m4a",
+ "sha256": "533a205679dacca0ec98bc5aaaba7510a9665ff8fd8a323ab28c04f3f978b54f",
+ "looked": {
+  "ship": true,
+  "seen": "A small high voice in three soft phrases until 3100 ms, louder from 3400 to 4300 ms, then two cries at 4800 and 5450 to 5750 ms, the last the strongest.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 6.14
+}

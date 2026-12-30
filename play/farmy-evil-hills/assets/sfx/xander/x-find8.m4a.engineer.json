@@ -1,0 +1,13 @@
+{
+ "file": "x-find8.m4a",
+ "sha256": "2e01601e182cabfe8ea28963530a47258219180b95edd3be935647c24899840f",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.84 s, 2.28 to 3.78 s, the words \"These bars are bent outward. The hogs let themselves out.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.97
+}

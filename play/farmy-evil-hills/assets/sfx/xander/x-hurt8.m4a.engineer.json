@@ -1,0 +1,13 @@
+{
+ "file": "x-hurt8.m4a",
+ "sha256": "e3d8c9b1512640a83c5dac777b162c91d9a98c2249958dc1d9588531b3c5d662",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.07 to 1.43 s, the words \"Get your face out of mine!\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.61
+}

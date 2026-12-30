@@ -1,0 +1,13 @@
+{
+ "file": "x-way2.m4a",
+ "sha256": "7bd154dd2c9a34b12923483c63916a646eb1f82ca61674f2be71d65a623edf61",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.85 s, 2.28 to 3.63 s, the words \"Somebody ordered twice the feed. I want to know what they're feeding.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.81
+}

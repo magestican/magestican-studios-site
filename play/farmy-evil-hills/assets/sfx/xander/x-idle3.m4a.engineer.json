@@ -1,0 +1,13 @@
+{
+ "file": "x-idle3.m4a",
+ "sha256": "db223ea9ffd429a3a0c541966d954f170c1c507cc9570206abf654cf61fb9262",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.19 s, 2.63 to 4.98 s, the words \"The training video ran eleven minutes. Hogs with a taste for people weren't in it.\"; pause of 0.44 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.17
+}

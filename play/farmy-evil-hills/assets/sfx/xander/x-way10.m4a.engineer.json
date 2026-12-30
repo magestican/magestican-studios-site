@@ -1,0 +1,13 @@
+{
+ "file": "x-way10.m4a",
+ "sha256": "073f15d6d3dd6f8f690458e7f209cde19682651459d459f19240cedab1d36bef",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.42 s, 2.84 to 4.62 s, the words \"Head office didn't send me to fix the station. I was sent to feed the animals.\"; pause of 0.42 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.8
+}

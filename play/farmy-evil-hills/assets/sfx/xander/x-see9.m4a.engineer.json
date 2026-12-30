@@ -1,0 +1,13 @@
+{
+ "file": "x-see9.m4a",
+ "sha256": "605f2b3d049ee0e5bb6abd452bc61c42822a32c0838953a3488193bda9902135",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 0.83 s, 1.26 to 2.57 s, the words \"Keep coming. You're saving me the walk.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.75
+}

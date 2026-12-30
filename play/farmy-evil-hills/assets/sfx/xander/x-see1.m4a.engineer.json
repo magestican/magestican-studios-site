@@ -1,0 +1,13 @@
+{
+ "file": "x-see1.m4a",
+ "sha256": "88eb791a3d6601f2bb66c9b949e6eb9e4bec760ada773086c6207d14f836dec1",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 1.49 s, 1.92 to 2.69 s, the words \"I've plucked bigger hens. No, I haven't.\"; pause of 0.43 s; spoken again whole in session 212, its last word now fades out",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.88
+}

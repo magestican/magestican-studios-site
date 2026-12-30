@@ -1,12 +1,17 @@
 {
  "file": "introCue.m4a",
- "sha256": "235e2f03bfc51746ae8bdd28c2932366bc097033e2a632b3f0fa2c9304db5c92",
+ "sha256": "6cf1933a3625eea7ad5ff186d6240f14932e30cc8525d107f0bdd77183826bda",
+ "looked": {
+  "ship": true,
+  "seen": "fades in from nothing, stays low under the farm and the call, swells at the lift from 24 to 25.7 s, closes in from 32.2 to 34.9 s, one second of silence, then a quiet piano at 38.6 s that is gone by 42",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "music",
  "seconds": 42.0,
  "chain": "stems-B",
  "change": {
-  "crest_db": 1.05,
-  "width_db": -1.03
+  "crest_db": 0.16,
+  "width_db": -1.0
  }
 }

@@ -1,0 +1,13 @@
+{
+ "file": "x-find24.m4a",
+ "sha256": "16ff6cdbaaddaa5c6b59b535f1650acd0026557c103707a62cd9115d5667b400",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.83 s, 3.29 to 5.49 s, the words \"Here are eleven tool bags, all packed like mine. Eleven repair men got here first.\"; pause of 0.46 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.67
+}

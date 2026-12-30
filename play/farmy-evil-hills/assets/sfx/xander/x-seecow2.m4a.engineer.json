@@ -1,0 +1,13 @@
+{
+ "file": "x-seecow2.m4a",
+ "sha256": "93afb3d5cf5235add0fcf7260870c14f811e6c48f47f6a41dd89a850265444bf",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 0.93 s, 1.39 to 2.62 s, the words \"Easy, girl. I'm not here for the milk.\"; pause of 0.46 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.8
+}

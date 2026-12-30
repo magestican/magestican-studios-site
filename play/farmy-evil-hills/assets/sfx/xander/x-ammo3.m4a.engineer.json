@@ -1,0 +1,13 @@
+{
+ "file": "x-ammo3.m4a",
+ "sha256": "7cdf43a3f13fd329348d1a25e76c3a1fa0c24067d796341e0cb8bee1e547f054",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.18 s, 2.61 to 3.70 s, the words \"I've got fewer bolts than there are animals. I've had worse odds.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.89
+}

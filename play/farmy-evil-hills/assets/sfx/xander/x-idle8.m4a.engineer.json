@@ -1,0 +1,13 @@
+{
+ "file": "x-idle8.m4a",
+ "sha256": "1ab8914be9edb102c2931ffbc519439ee5b4869643dca4c2139bae8536986e26",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.01 s, 1.45 to 3.24 s, the words \"I'm not a hero. A hero would have packed more bolts.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.43
+}

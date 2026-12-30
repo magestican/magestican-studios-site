@@ -1,0 +1,13 @@
+{
+ "file": "x-hurt10.m4a",
+ "sha256": "e49d54600f0477f618d801ba42e7947dc39332353cef7427bd0cd886b1dc1629",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.06 to 1.34 s, the words \"That was my good shirt.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.52
+}

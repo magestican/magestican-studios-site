@@ -1,0 +1,13 @@
+{
+ "file": "x-lift7.m4a",
+ "sha256": "713a4082175f02025598db8edb1ae5d2b6d96b4b4f3fa8f0face7d4bda369cd7",
+ "looked": {
+  "ship": true,
+  "seen": "3 phrases, 0.07 to 1.03 s, 1.40 to 2.63 s, 3.07 to 4.31 s, the words \"The deeper I go, the bigger the animals get. Bigger is easier to hit.\"; pause of 0.37 s and 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.5
+}

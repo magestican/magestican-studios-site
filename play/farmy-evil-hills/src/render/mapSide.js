@@ -14,6 +14,10 @@
 
 
 
+
+
+
+
 import { projectPoint } from '../../../../web-engine/horror/dollyCamera.js';
 
 export const MAP_SIDE = Object.freeze({
@@ -52,6 +56,21 @@ export function bodyOnGlass(place, him, w, h, { low = MAP_SIDE.low, top = MAP_SI
     box.top = Math.min(box.top, py); box.bottom = Math.max(box.bottom, py);
   }
   return box;
+}
+
+
+export const FIND_VIEW = Object.freeze({ far: 9.5, side: 2.5, low: 0.3, top: 2.1, half: 0.9 });
+
+
+export function mapOverFind(finds, him, place, spot, w, h) {
+  if (!spot) return false;
+  return finds.some((s) => {
+    const sn = Math.sin(s.yaw); const cs = Math.cos(s.yaw); const dx = him.x - s.x; const dz = him.z - s.z;
+    const out = dx * sn + dz * cs;
+    if (out < 0 || out > FIND_VIEW.far || Math.abs(dx * cs - dz * sn) > FIND_VIEW.side) return false;
+    const b = bodyOnGlass(place, s, w, h, FIND_VIEW);
+    return !!b && b.right > spot.left && b.left < spot.right && b.bottom > spot.top && b.top < spot.bottom;
+  });
 }
 
 

@@ -40,7 +40,8 @@ import * as THREE from 'three';
 import { PEN_WINDOW, iron, penWindow, ventFrame, ventLouvres } from './ironwork.js';
 import { CLEAR } from '../../../../web-engine/horror/propFade.js';
 import { beatsFor } from '../../../../web-engine/horror/beats.js';
-import { openingFor, openingMet, openingTimeline } from '../../../../web-engine/horror/acts.js';
+import { openingBegins, openingFor, openingMet, openingTimeline } from '../../../../web-engine/horror/acts.js';
+import { paceOf } from '../../../../web-engine/horror/encounters.js';
 import {
   progressAt, routePointAt, wallPointAt, runAt, insideLevel, corners,
 } from '../../../../web-engine/horror/level.js';
@@ -631,10 +632,12 @@ function buildOpening(ctx, seed) {
   const gi = ctx.gateMeshes.findIndex((m) => m.gate && m.gate.scripted);
   return {
     rule, gi, gate: gi >= 0 ? ctx.gateMeshes[gi].gate : null, timeline: openingTimeline(seed),
-    control: false, t: 0, telegraphedAt: null, bird: null, awakeAt: null, runAtEncounter: null,
+    control: false, t: 0, was: null, pace: 0, telegraphedAt: null, bird: null, awakeAt: null, runAtEncounter: null,
     lightAt: null, cornerLightAt: null,
   };
 }
+
+const beginsIn = (op) => openingBegins(op.rule, { t: op.t, p: op.gate ? op.gate.progress : 0, here: op.was ?? 0, pace: op.pace });
 
 function stepOpening(ctx, rt, dt) {
   const op = rt.opening;
@@ -656,11 +659,13 @@ function stepOpening(ctx, rt, dt) {
   }
   op.t += dt;
   const o = op.rule;
+  const here = progressAt(ctx.deck, p.x, p.z);
+  op.pace = paceOf(op.pace, op.was, here, dt); op.was = here;
   
   
   
   
-  if (op.telegraphedAt === null && op.t >= o.telegraph.at) {
+  if (op.telegraphedAt === null && beginsIn(op) <= 0) {
     op.telegraphedAt = +op.t.toFixed(2);
     if (o.telegraph.kind === 'brownout') {
       startLight(ctx, 'emergency', (o.lightEvent && o.lightEvent.seconds) || 6);
@@ -783,10 +788,12 @@ export function openingIsMet() { return openingMet(S.rt && S.rt.opening); }
 
 export function openingIn(ctx) {
   const op = S.rt && S.rt.opening;
-  if (!op || !op.control || !op.timeline || op.awakeAt !== null || op.t >= op.timeline.firstAwakeAt) return 0;
+  if (!op || !op.control || !op.timeline || op.awakeAt !== null) return 0;
+  const { telegraph } = ENTRANCE[op.timeline.via];
+  if (op.telegraphedAt === null) return Math.max(0.01, beginsIn(op) + telegraph);
   const q = op.bird && ctx.entrances.find((e) => e.b === op.bird);
-  if (op.bird && !(q && q.e.phase === 'telegraph')) return 0;
-  return Math.max(0.01, op.timeline.telegraphAt + ENTRANCE[op.timeline.via].telegraph - op.t);
+  if ((op.bird && !(q && q.e.phase === 'telegraph')) || op.t >= op.telegraphedAt + telegraph) return 0;
+  return Math.max(0.01, op.telegraphedAt + telegraph - op.t);
 }
 
 

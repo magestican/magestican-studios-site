@@ -4,6 +4,7 @@
 
 
 
+import { captionNow } from '../../../../web-engine/horror/barks.js';
 import { promptFor } from '../../../../web-engine/horror/struggle.js';
 import { tape } from '../audio/music.js';
 import { countLine, keysAside } from './countLine.js';
@@ -168,7 +169,7 @@ export const hud = {
         const pa = s.bark.who === 'pa';
         
         
-        vox.textContent = pa ? `[ PA ] ${s.bark.text}` : s.bark.text;
+        vox.textContent = `${pa ? '[ PA ] ' : ''}${captionNow(s.bark, s.barkT)}`;
         vox.classList.toggle('pa', pa);
         vox.style.display = 'block';
       } else if (vox.textContent) {

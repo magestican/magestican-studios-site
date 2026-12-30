@@ -10,7 +10,7 @@
 
 
 
-import { createStage, gateHeld, holdsBack, stepStage } from '../../../../web-engine/horror/encounters.js';
+import { createStage, gateHeld, holdsBack, paceOf, stepStage } from '../../../../web-engine/horror/encounters.js';
 import { inShot, walkedOn } from '../../../../web-engine/horror/inShot.js';
 import { DIRECTOR } from '../../../../web-engine/horror/director.js';
 import { OPENING_FIRE } from '../../../../web-engine/horror/gates.js';
@@ -26,7 +26,6 @@ const rtOf = (ctx) => (S.rt && S.rt.ctx === ctx ? S.rt : null);
 
 const BUSY = Object.freeze({ within: 10, bodies: 2 });
 const LIFT_CLEAR = 7;      
-const PACE = Object.freeze({ max: 6, settle: 4 });   
 const TREMBLE = Object.freeze({ within: 5, seconds: 0.6 });
 
 
@@ -135,11 +134,7 @@ export function stepEncounters(ctx, dt, wait = false) {
   const p = ctx.player;
   const idle = rt.stage.t < 0;
   const here = progressAt(ctx.deck, p.x, p.z);
-  
-  if (rt.was !== null && dt > 0 && here - rt.was <= PACE.max * dt) {
-    const now = Math.max(0, (here - rt.was) / dt);
-    rt.pace += (now - rt.pace) * Math.min(1, dt * PACE.settle);
-  }
+  rt.pace = paceOf(rt.pace, rt.was, here, dt);
   rt.was = here;
   const r = stepStage(rt.stage, dt, {
     here,

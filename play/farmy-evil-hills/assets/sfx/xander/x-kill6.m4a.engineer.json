@@ -1,0 +1,13 @@
+{
+ "file": "x-kill6.m4a",
+ "sha256": "685e577ee1876dac7fa2ec1fd60179de84e6c2b3585155a26bd1c38402668d13",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 0.85 s, 1.28 to 2.41 s, the words \"Lights out. The barn is closed.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.59
+}

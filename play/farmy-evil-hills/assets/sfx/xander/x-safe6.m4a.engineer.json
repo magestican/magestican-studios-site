@@ -1,0 +1,13 @@
+{
+ "file": "x-safe6.m4a",
+ "sha256": "cd65bda9566d990ee2ae710cd9b9b7447cf574b02d02cc026d477b6369ecee6a",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.25 s, 2.69 to 3.41 s, the words \"Somebody left their lunch here on Tuesday. I'll pass.\"; pause of 0.44 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.6
+}

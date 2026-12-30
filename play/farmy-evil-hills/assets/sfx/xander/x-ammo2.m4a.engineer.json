@@ -1,0 +1,13 @@
+{
+ "file": "x-ammo2.m4a",
+ "sha256": "8b71d0a237c78cce6cd12767d65fc05f45f9b2242eba5be36dce1f94e83f7d1c",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.38 s, 2.82 to 3.51 s, the words \"There are two crates of bolts for a whole station. That's cheap.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.69
+}

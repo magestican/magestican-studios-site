@@ -1,0 +1,13 @@
+{
+ "file": "x-kill1.m4a",
+ "sha256": "f3681bc43e006a8e090e844c73a6d1b67d5fe7d6e6279988228023e55749fabe",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.29 s, 1.73 to 3.57 s, the words \"That was nothing personal. All right, it was a bit personal.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.76
+}

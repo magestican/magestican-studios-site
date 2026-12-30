@@ -1,0 +1,13 @@
+{
+ "file": "x-find31.m4a",
+ "sha256": "174f4cf1aa3797a9046dff8a5a8b4ab74017624f315e07031036fda845093198",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.26 s, 2.70 to 4.45 s, the words \"Forty-one farms got the new feed. The last farm on the sheet is mine.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.63
+}

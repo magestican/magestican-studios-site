@@ -8,6 +8,8 @@
 
 
 
+
+
 import { isFinalDeck } from './acts.js';
 
 export const ENDING = Object.freeze({
@@ -34,7 +36,7 @@ export const ENDING_SHOTS = Object.freeze([
       { at: 0.8, kind: 'caption', text: 'THE LAST SHUTTLE OUT OF HESPER-4' },
       { at: 3.6, kind: 'sfx', effect: 'lineOpen', gain: 0.3 },
       { at: 3.8, kind: 'agency', voxId: 'agency1', dur: 2.91, text: 'Agency dispatch calling Luna-9.' },
-      { at: 7.4, kind: 'xander', voxId: 'xi3', dur: 1.21, text: 'It is my day off.' },
+      { at: 7.4, kind: 'xander', voxId: 'xi3', dur: 1.25, text: "It's my day off." },
       { at: 8.75, kind: 'sfx', effect: 'lineDrop', gain: 0.7 },
     ],
   },
@@ -53,8 +55,19 @@ export const ENDING_SHOTS = Object.freeze([
     cam: { from: [5.5, 0.95, 1.75], to: [4.7, 1.0, 1.65], look: [1.2, 0.95, 1.35], fov: 50 },
     cues: [
       { at: 0.1, kind: 'sfx', effect: 'hens', gain: 0.6 },
-      { at: 1.5, kind: 'xander', voxId: 'xi1', dur: 3.14, text: 'Morning, ladies. Eggs by nine.' },
+      { at: 1.5, kind: 'xander', voxId: 'xi1', dur: 2.55, text: 'Morning, ladies. Eggs by nine.' },
       { at: 5.6, kind: 'act', act: 'stare' },   
+    ],
+  },
+  {
+    id: 'after', as: 'moonFarm', dark: true,
+    dur: 7,
+    cam: { from: [4.7, 1.0, 1.65], to: [4.7, 1.0, 1.65], look: [1.2, 0.95, 1.35], fov: 50 },
+    cues: [
+      { at: 1.3, kind: 'sfx', effect: 'lineOpen', gain: 0.3 },
+      { at: 1.5, kind: 'agency', voxId: 'agency3', dur: 4.5, text: 'Agency dispatch calling all farms. Your new feed is on its way.' },
+      { at: 6.1, kind: 'act', act: 'hangUp' },
+      { at: 6.1, kind: 'sfx', effect: 'lineDrop', gain: 0.7 },
     ],
   },
 ]);

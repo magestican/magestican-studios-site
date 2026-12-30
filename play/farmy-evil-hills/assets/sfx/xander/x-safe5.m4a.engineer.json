@@ -1,0 +1,13 @@
+{
+ "file": "x-safe5.m4a",
+ "sha256": "f1ff8805e1f68a22f7c6623e35191bde236fa3f58bcdf46680dac2c683e8c728",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.07 s, 2.51 to 4.02 s, the words \"The kettle works and the lift doors don't. Somebody had priorities.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.2
+}

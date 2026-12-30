@@ -1,0 +1,13 @@
+{
+ "file": "call12b.m4a",
+ "sha256": "68aa271400eab6e307b5be7278f12362646f5fda7cb2ea6bf1b69087f204bcf8",
+ "looked": {
+  "ship": true,
+  "seen": "Soft words to 1100 ms, then four cries from 1350, 2350, 3350 and 3950 ms, the first with a sharp start at 1680 ms, the last long until 4780 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.99
+}

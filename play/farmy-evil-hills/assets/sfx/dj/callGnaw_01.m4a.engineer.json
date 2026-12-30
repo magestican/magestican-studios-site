@@ -1,0 +1,13 @@
+{
+ "file": "callGnaw_01.m4a",
+ "sha256": "373b605bfa1638dde084c46762582ef73f5cfcedc17cf709570c72441720aec8",
+ "looked": {
+  "ship": true,
+  "seen": "A crunch of many small cracks from 0 to 230 ms ending in the strongest one, a faint tail, a gap of 100 ms, a second shorter bite of four cracks from 600 to 670 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.15,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "call10b.m4a",
+ "sha256": "12174437db207e7140ddec455762dd0035a9455e88faed668e12daea7245db03",
+ "looked": {
+  "ship": true,
+  "seen": "Words at once from 100 to 1750 ms, breath, words 2150 to 3250 ms, a longer run 3400 to 5200 ms falling away, breath to 5450 ms. Same low pulsing voice as 10a, louder at the start.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.67
+}

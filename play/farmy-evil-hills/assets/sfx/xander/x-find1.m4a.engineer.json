@@ -1,0 +1,13 @@
+{
+ "file": "x-find1.m4a",
+ "sha256": "fe1dcada06e5de8ce997cb7a835f922fccfb1dabd76932c25e6dea5decd9bc9b",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.19 s, 2.62 to 4.06 s, the words \"That handler still has one glove on. The hens took the other arm.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.23
+}

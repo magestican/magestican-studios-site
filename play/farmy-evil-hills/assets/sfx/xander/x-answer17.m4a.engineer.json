@@ -1,0 +1,13 @@
+{
+ "file": "x-answer17.m4a",
+ "sha256": "4e7811d3602d3af01ad69250af2bd5e619795477e83bd8562cf218c6873b8043",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.93 s, 2.36 to 3.67 s, the words \"Aldous fed the hogs by hand. The hogs kept the hand.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.86
+}

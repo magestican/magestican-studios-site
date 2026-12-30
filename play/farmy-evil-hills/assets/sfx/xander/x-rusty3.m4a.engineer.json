@@ -1,0 +1,13 @@
+{
+ "file": "x-rusty3.m4a",
+ "sha256": "3a8a560c741b83c8bbb06407950273a90cf685c5699c958aefdbaabf6e1b7059",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.11 to 1.66 s, 2.11 to 3.08 s, the words \"That bolt holds up a barn. It'll hold you down.\"; pause of 0.45 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.27
+}

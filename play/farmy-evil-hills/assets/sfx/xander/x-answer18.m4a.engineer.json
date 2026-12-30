@@ -1,0 +1,13 @@
+{
+ "file": "x-answer18.m4a",
+ "sha256": "c9b13ba0d3b388664ea765e9242eb17089e7c8a8e68861e964f8d2eb304cbd5a",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 0.94 s, 1.38 to 2.88 s, the words \"I'll take the lift. The stairs have teeth.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.07
+}

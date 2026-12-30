@@ -1,0 +1,13 @@
+{
+ "file": "call11a.m4a",
+ "sha256": "a8466190da14a44b64e0ab58481e3c179a6216512b6963d3882997ce39b14261",
+ "looked": {
+  "ship": true,
+  "seen": "Three short groups, small until 1600 ms, growing from 2000 to 3500 ms, then two shouts 3850 to 5000 and 5100 to 5600 ms with the highest lines.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.86
+}

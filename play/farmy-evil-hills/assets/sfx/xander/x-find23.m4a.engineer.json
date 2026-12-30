@@ -1,0 +1,13 @@
+{
+ "file": "x-find23.m4a",
+ "sha256": "2203d9e9b537c0c84d092903e9a65ee54084a5af8c7c3c7be6dfe63b7c29d80e",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.16 s, 2.60 to 5.41 s, the words \"Nine brass plates for nine horses. Eight of them are dead, and the ninth had two foals.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.6
+}

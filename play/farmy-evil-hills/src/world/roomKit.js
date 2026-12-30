@@ -11,7 +11,7 @@
 
 
 import * as THREE from 'three';
-import { cylGeo, heap } from './geo.js';
+import { cylGeo, heap, readyGeometry } from './geo.js';
 
 const HALF = Math.PI / 2;
 export const DARK = 0x23282a; export const METAL = 0xa7ada9; export const PAPER = 0xd9cfb0; const ENAMEL = 0xc4c6b8;
@@ -180,11 +180,27 @@ for (let i = 0; i < 4; i += 1) {
   },
 
   
+
+
+
   feedSack(k, spec, flat) {
-    const h = spec.h || 0.7; const cloth = heap(k.mat.hessian); const a = heap(flat); const lean = (pick(spec, 5) - 2) * 0.015;
-    cloth.put(stand(0.27, 0.235, h * 0.24, 0.74), 0, h * 0.12, 0); cloth.put(stand(0.245, 0.27, h * 0.3, 0.74), 0, h * 0.39, 0); cloth.put(stand(0.09, 0.245, h * 0.27, 0.74), lean, h * 0.67, 0, { rz: -lean });
-    cloth.put(stand(0.12, 0.05, h * 0.19, 0.6, 7), lean * 1.6, h * 0.89, 0, { rz: -lean * 2 }); a.put(stand(0.08, 0.08, 0.035, 0.74, 7), lean * 1.4, h * 0.8, 0, { hex: 0x4a3418 });
-    a.box(0.2, 0.15, 0.006, 0, h * 0.4, 0.195, { hex: 0x7c3324 }); a.box(0.14, 0.03, 0.004, 0, h * 0.44, 0.2, { hex: 0xd6c79a }); a.box(0.1, 0.025, 0.004, 0, h * 0.37, 0.2, { hex: 0xd6c79a });
+    const h = spec.h || 0.7; const cloth = heap(k.mat.hessian); const a = heap(flat); const lean = (pick(spec, 5) - 2) * 0.02;
+    
+    const R = [[0, 0.245, 0.17], [0.09, 0.3, 0.215], [0.32, 0.29, 0.205], [0.55, 0.265, 0.175], [0.72, 0.235, 0.12], [0.8, 0.245, 0.105], [0.93, 0.25, 0.035], [1, 0.262, 0.012]];
+    const N = 16; const sq = (v) => Math.sign(v) * Math.abs(v) ** 0.55;
+    const at = ([t, w, d], i) => {
+      const e = ((i % N) / N) * Math.PI * 2; const u = sq(Math.cos(e)); const ear = t > 0.9 ? 0.06 * Math.abs(u) ** 3 - 0.03 : 0;
+      return [u * w + lean * t * 2 + (t ? Math.sin(e * 3 + t * 9) * 0.008 : 0), t * h + ear, sq(Math.sin(e)) * d + t * 0.03];
+    };
+    const p = []; const uv = []; const tri = (...q) => q.forEach(([r, i]) => { p.push(...at(R[r], i)); uv.push((i / N) * 3, R[r][0] * 1.4); });
+    for (let r = 0; r < R.length - 1; r += 1) for (let i = 0; i < N; i += 1) tri([r, i], [r + 1, i], [r + 1, i + 1], [r, i], [r + 1, i + 1], [r, i + 1]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.computeVertexNormals(); cloth.put(readyGeometry(g), 0, 0, 0);
+    a.box(0.47, 0.014, 0.075, lean * 1.9, h * 0.925, 0.028, { hex: 0x4a3418 });   
+    
+    const z = (t) => 0.205 - (t - 0.32) * 0.13 + t * 0.03;
+    a.box(0.36, 0.2, 0.006, lean * 0.8, h * 0.4, z(0.4), { rx: -0.15, hex: 0x7c3324 });
+    a.box(0.26, 0.045, 0.005, lean * 0.8, h * 0.45, z(0.45) + 0.005, { rx: -0.15, hex: 0xd6c79a }); a.box(0.19, 0.028, 0.005, lean * 0.8, h * 0.35, z(0.35) + 0.005, { rx: -0.15, hex: 0xd6c79a });
     return group(cloth, a);
   },
 

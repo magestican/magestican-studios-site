@@ -1,0 +1,13 @@
+{
+ "file": "x-kill5.m4a",
+ "sha256": "010c52019341ab4c174e67b66a8cab4dfd97353280033c4fdbcb029ef239c80d",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 0.77 s, 1.21 to 2.42 s, the words \"Stay down. I charge by the bolt.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.61
+}

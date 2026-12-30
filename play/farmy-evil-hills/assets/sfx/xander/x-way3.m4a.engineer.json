@@ -1,0 +1,13 @@
+{
+ "file": "x-way3.m4a",
+ "sha256": "6254e5488541b56871922792ef157b11b1483e73fe05a4413b3eaebb8f9fa558",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.40 s, 2.84 to 4.00 s, the words \"The animals don't eat their feed any more. I know what they eat.\"; pause of 0.44 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.18
+}

@@ -1,0 +1,13 @@
+{
+ "file": "x-idle2.m4a",
+ "sha256": "2dc9ff04e765c1f0e5de678e7d5444495e1e6a8bd5d8738616b1fcb57cec4fa7",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 3.01 s, 3.44 to 4.87 s, the words \"Doyle signed my job sheet every time I came here. He never looked me in the eye.\"; pause of 0.43 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.05
+}

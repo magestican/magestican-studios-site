@@ -1,0 +1,13 @@
+{
+ "file": "x-low3.m4a",
+ "sha256": "1b3d96af50a4104a7384f255f002a59482617c49fc411ffbb36df1e9246787f1",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.39 s, 1.73 to 2.67 s, the words \"I need a first aid kit, and I need it now.\"; pause of 0.34 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.86
+}

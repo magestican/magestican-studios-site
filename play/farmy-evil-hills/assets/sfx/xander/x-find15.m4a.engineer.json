@@ -1,0 +1,13 @@
+{
+ "file": "x-find15.m4a",
+ "sha256": "ea9878dc9444b1fb327baf966db1c48836f732da7ada4b2c7a5745b6ec7f27ac",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.09 to 1.80 s, 2.24 to 4.02 s, the words \"The key is on this side of the door. Somebody locked those people in.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.21
+}

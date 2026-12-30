@@ -1,0 +1,13 @@
+{
+ "file": "x-find28.m4a",
+ "sha256": "7474322e5c3e9b689b11d304ed23ebd155a029b3f813af58f8fd657f351c27ef",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.46 s, 2.89 to 4.74 s, the words \"She made a mark each time the animals looked up. They all look up at the same moment.\"; pause of 0.43 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.93
+}

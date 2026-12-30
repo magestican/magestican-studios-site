@@ -1,0 +1,13 @@
+{
+ "file": "agency3.m4a",
+ "sha256": "950bd7f129ab82cf888fbce7c90d4fddc37bfa605688f66607432b9563c35abd",
+ "looked": {
+  "ship": true,
+  "seen": "Two spoken sentences with level voice lines: 80 to about 2100 ms and 2700 to 4250 ms, black between them for about 400 ms; the second starts strongest and glides down at its end.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.5
+}

@@ -1,0 +1,13 @@
+{
+ "file": "x-kill9.m4a",
+ "sha256": "854b667b07c0d118796462ab7352009851018c2828c1b04c4cc1a82164f725a2",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 0.81 s, 1.25 to 2.12 s, the words \"You're down. Get used to it.\"; pause of 0.44 s; spoken again whole in session 212, its last word now fades out",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.3
+}

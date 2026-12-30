@@ -1,0 +1,13 @@
+{
+ "file": "x-way8.m4a",
+ "sha256": "626db077bcad2671647aa1b174b6619ecfa44af8b24762983a65a7654ca9af5c",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.72 s, 3.15 to 4.71 s, the words \"The additive for the feed is made on this deck. I want to see what goes into it.\"; pause of 0.43 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.9
+}

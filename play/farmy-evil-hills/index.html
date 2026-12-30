@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="edb3ff7a-20261230T122744Z">
+<meta name="build" content="4c75d8d0-20261230T124606Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -562,6 +562,7 @@
   
   #mapScreen { transition: opacity .15s linear; }
   body.mapGhost #mapScreen { opacity: .12; }   
+  body.mapAway #mapScreen { opacity: 0; }   
   body.mapUp:not(.coopSplit) #mapScreen { top: 34px; bottom: auto; animation: mapSide .18s ease-out; }
   @keyframes mapSide { from { opacity: 0; } to { opacity: 1; } }
   
@@ -1234,6 +1235,8 @@
     body.riding:not(.coopSplit) #mapScreen { top: 19%; bottom: auto; }
     
     body.riding.coopSplit #mapScreen { visibility: hidden; } }
+  
+  body.riding #count { visibility: hidden; }
   #introTitle {
     position: fixed; top: 5%; left: 50%; transform: translateX(-50%);
     font-family: inherit; font-size: clamp(30px, 6.4vw, 58px);
@@ -1728,6 +1731,7 @@
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/weapons.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/struggle.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/barks.js">
+<link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/finds.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/aboutFace.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/xanderSkeleton.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/toolBlow.js">
@@ -1873,14 +1877,18 @@
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/doorWall.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/tools/stationMaterials.mjs">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/horseCollapse.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/world/drift.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/audioSpace.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/audio/callLine.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/audio/dispatch.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/audio/xanderVoice.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/audio/takes.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/render/introScenery.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/rockLanding.js">
-<link rel="modulepreload" fetchpriority="low" href="./src/world/drift.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/mapView.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/mumble.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/audio/dreadSfx.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/world/doorSign.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/bloodMesh.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/crackedWall.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/enemyPosts.js">
@@ -1889,6 +1897,7 @@
 <link rel="modulepreload" fetchpriority="low" href="./src/world/look.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/idle.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/roomLights.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/world/findKit.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/bossHalls.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/deadLamps.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/routeLights.js">
@@ -1922,7 +1931,9 @@
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/brand/uiSoundPref.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/deckExtras.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/drift.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/world/findPage.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/bloodMarks.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/world/findBody.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/shownPanels.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/liftStop.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/net/peerMesh.js">
@@ -1982,9 +1993,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=edb3ff7a-20261230T122744Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=4c75d8d0-20261230T124606Z"></script>
 
-<script type="module" src="./src/main.js?v=edb3ff7a-20261230T122744Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=edb3ff7a-20261230T122744Z"></script>
+<script type="module" src="./src/main.js?v=4c75d8d0-20261230T124606Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=4c75d8d0-20261230T124606Z"></script>
 </body>
 </html>

@@ -1,0 +1,13 @@
+{
+ "file": "x-killcow1.m4a",
+ "sha256": "38ddc1488ed6dfba3308da8d575406c1225a0656137d9b2fa0bbe5c1a64ec5b9",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.06 to 2.01 s, the words \"I'd call that one medium rare.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.2
+}

@@ -14,6 +14,7 @@
 
 import * as THREE from 'three';
 import { LIFT, carLocal, carWorld } from '../../../../web-engine/horror/lift.js';
+import { hatchCorner, hatchShot } from '../../../../web-engine/horror/liftShot.js';
 import { LIFT_STOP, canBeShot, createStop, hatchBent, reachOf, ridesOn, stepStop } from '../../../../web-engine/horror/liftStop.js';
 import { PORKER, chickenPose } from '../../../../web-engine/horror/creatureAnim.js';
 import { setPieceSfx } from '../audio/setPieceSfx.js';
@@ -40,7 +41,7 @@ const LAMP = Object.freeze({ dip: 0.35, dead: 0.05 });
 const SPARE = Object.freeze({ off: 0x1c1508, on: 0xff9a2e });   
 
 const WALLS = Object.freeze({ lit: [1, 1, 1], dip: [0.5, 0.5, 0.5], dead: [0.82, 0.44, 0.2] });
-const LENS = Object.freeze({ u: -1.39, v: 1.2, y: 0.72, from: 1 });   
+const LENS_FROM = 1;        
 const NEAR = 0.7;           
 const CRIES = Object.freeze([0.75, 2.2, 3.7]);
 
@@ -230,13 +231,13 @@ export function shootLiftPiece(ctx, L, from, yaw) {
 }
 
 
+
 export function liftPieceShot(ctx, L, aspect, corner) {
   const { phase, t } = L.stop;
-  if (!ctx.liftCar || !(phase === 'inside' || phase === 'out' || (phase === 'moment' && t >= LENS.from))) return null;
+  if (!ctx.liftCar || !(phase === 'inside' || phase === 'out' || (phase === 'moment' && t >= LENS_FROM))) return null;
   if (!L.corner) L.corner = corner || (carLocal(ctx.liftCar, ctx.player.x, ctx.player.z).v > 0.25 ? -1 : 1);
-  const tall = aspect < 1; const eye = carWorld(ctx.liftCar, LENS.u, LENS.v * L.corner); const to = carWorld(ctx.liftCar, 0.35, 0.1 * L.corner);
-  
-  return { eye: { ...eye, y: LENS.y }, target: { ...to, y: tall ? 1.45 : 1.75 }, fov: tall ? 86 : 78, rates: { eye: 2.6, target: 2.6, fov: 2.6 } };
+  const side = hatchCorner(ctx.liftCar, ctx.player, L.corner); const rate = side === L.corner ? 2.6 : 1000; L.corner = side;
+  return { ...hatchShot({ car: ctx.liftCar, player: ctx.player, aspect, side }), rates: { eye: rate, target: rate, fov: rate } };
 }
 
 

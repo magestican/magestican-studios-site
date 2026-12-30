@@ -1,0 +1,13 @@
+{
+ "file": "x-cough4.m4a",
+ "sha256": "e983eb2bddeccfe125a1e644665b5eecb2b8c3881f2987b33c839c971dd17482",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 1.75 s, 2.17 to 2.94 s, the words \"There's a valve on that pipe. I can shut it.\"; pause of 0.42 s; a soft breath before the first word",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.12
+}

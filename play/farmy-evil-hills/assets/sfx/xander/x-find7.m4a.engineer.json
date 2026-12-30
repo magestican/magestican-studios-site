@@ -1,0 +1,13 @@
+{
+ "file": "x-find7.m4a",
+ "sha256": "a082ce273115ef406fd25853f8bdb1688dd7cd6caa45ed1ecb4cf3785f0716e3",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 3.41 s, 3.84 to 5.42 s, the words \"Seventy handlers on this board, and fifty-nine are crossed off. Eleven people could be alive.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.61
+}

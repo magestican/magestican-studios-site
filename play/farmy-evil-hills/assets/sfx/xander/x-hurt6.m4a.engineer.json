@@ -1,0 +1,13 @@
+{
+ "file": "x-hurt6.m4a",
+ "sha256": "e4bcd2f8807ab086d96583462697101500bf038b55a60b3d26458ad38eee3ec0",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 1.13 s, 1.57 to 2.68 s, the words \"I need that leg. It's my kicking leg!\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.86
+}

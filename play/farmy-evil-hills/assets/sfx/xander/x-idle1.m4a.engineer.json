@@ -1,0 +1,13 @@
+{
+ "file": "x-idle1.m4a",
+ "sha256": "b232953454873ade4dd2521112f4793e9dea7fd23b50684f42744103ffab637c",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.07 to 2.26 s, the words \"Everybody smarter than me left this station.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.45
+}

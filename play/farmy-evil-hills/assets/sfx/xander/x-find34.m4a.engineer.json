@@ -1,0 +1,13 @@
+{
+ "file": "x-find34.m4a",
+ "sha256": "c262969b369b93ec6f46501297032e75600ae568fd68f4dc927634ab65891cb7",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 2.05 s, 2.48 to 4.68 s, the words \"This letter says the next station is ready. The dead on this one aren't even buried.\"; pause of 0.43 s; a soft breath in the pause",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.87
+}

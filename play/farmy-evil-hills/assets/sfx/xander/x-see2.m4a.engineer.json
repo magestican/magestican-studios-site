@@ -1,0 +1,13 @@
+{
+ "file": "x-see2.m4a",
+ "sha256": "345d1271996c6b4650aed1aa4d02a44a1177897c2e18b28632ed364c51c59411",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.14 s, 1.58 to 2.28 s, the words \"Here comes another one. Take a number.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.47
+}

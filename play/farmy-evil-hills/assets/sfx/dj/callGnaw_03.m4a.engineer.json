@@ -1,0 +1,13 @@
+{
+ "file": "callGnaw_03.m4a",
+ "sha256": "93da8defc4ba37302fa9f81a79e29f733740be4f160268c314e79652b799caed",
+ "looked": {
+  "ship": true,
+  "seen": "Like the first, but its low part sits near 300 Hz, the cracks come in three groups, and the second bite is latest, at 640 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.15,
+ "chain": "sfx"
+}

@@ -175,7 +175,7 @@ const TELL = {
   },
   voice(ctx) {
     const b = ctx.barks;
-    const line = say(b, null, { who: 'pa', force: true });
+    const line = say(b, null, { who: 'pa', force: true, whole: false });
     if (!line) return;
     voxSheet.speak(line.id, 0.85, VOICE.seconds);
     b.current.text = `${line.text.split(/\s+/).slice(0, VOICE.words).join(' ').replace(/[.,;:!?]+$/, '')}-`;

@@ -327,12 +327,15 @@ export function tramples(h, him) {
 export const CHARGE = Object.freeze({
   away: 5.8,     
   pace: 4.2,     
-  run: 0.5,      
+  run: 0.9,      
+                 
   swing: 0.5,    
   enough: 1.3,   
   least: 3.4,    
   gather: 0.35, 
-  up: 0.75,      
+  up: 1.4,       
+                 
+  off: 8,        
   dare: 3.9,     
 });
 
@@ -366,7 +369,7 @@ export function chargeHorse(h, him, dt, speed, posts = [], clear = (p) => p) {
     const p = clear({ x: aside, z: end });
     const moved = gone(p);
     const gap = Math.hypot(him.x - p.x, him.z - p.z);
-    const done = gap >= CHARGE.away || (h.back >= CHARGE.enough && (gap >= CHARGE.least || moved < step / 2));
+    const done = gap >= (him.down ? CHARGE.off : CHARGE.away) || (h.back >= CHARGE.enough && (gap >= CHARGE.least || moved < step / 2));
     return { x: p.x, z: p.z, yaw, metres: 0, moved: -moved, back: done ? 0 : h.back + dt, gather: done ? CHARGE.gather : 0, run: 0, stood: 0, blow: false };
   }
   if (h.gather > 0 && (h.gather > CHARGE.gather || Math.hypot(him.x - h.x, him.z - h.z) > CHARGE.dare)) {

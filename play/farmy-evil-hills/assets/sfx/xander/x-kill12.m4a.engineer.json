@@ -1,0 +1,13 @@
+{
+ "file": "x-kill12.m4a",
+ "sha256": "71fd1836df5bd01fef932be359ee0f2d6e65adb2c2819dc0cfeff43238cde2c5",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.07 to 1.60 s, the words \"That's one less mouth to feed.\"; looked at enlarged: the voice of the last word fades by itself, its d is not released, and it was understood as feed",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.79
+}

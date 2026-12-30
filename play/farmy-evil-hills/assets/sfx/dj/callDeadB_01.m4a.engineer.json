@@ -1,0 +1,13 @@
+{
+ "file": "callDeadB_01.m4a",
+ "sha256": "d6cffecf1220c15852679615ceae018f692da58fe4dd990ce30ac0104b720211",
+ "looked": {
+  "ship": true,
+  "seen": "Two low knocks at 0 and 210 ms, the second weaker, then a band of static from 330 to 740 ms with a tick at 560 ms and one at its end.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.78,
+ "chain": "sfx"
+}

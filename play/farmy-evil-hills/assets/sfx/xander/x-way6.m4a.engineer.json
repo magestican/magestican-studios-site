@@ -1,0 +1,13 @@
+{
+ "file": "x-way6.m4a",
+ "sha256": "009db20b3115546f28cc5693fe017f2bfee12e70abf50305a7b3de83934663c7",
+ "looked": {
+  "ship": true,
+  "seen": "3 phrases, 0.07 to 1.99 s, 2.42 to 3.29 s, 3.53 to 4.12 s, the words \"The cold store is on this deck. Hold on in there, I'm coming.\"; pause of 0.43 s and 0.24 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 4.3
+}

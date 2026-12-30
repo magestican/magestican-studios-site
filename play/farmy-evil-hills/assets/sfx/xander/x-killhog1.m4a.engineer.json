@@ -1,0 +1,13 @@
+{
+ "file": "x-killhog1.m4a",
+ "sha256": "f3e618bb7b24b8a9eec06b271ec84a5af1b28b37671b00e1a4b91326d3136259",
+ "looked": {
+  "ship": true,
+  "seen": "1 phrase, 0.07 to 1.61 s, the words \"And that's how you cure a ham.\"",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.8
+}

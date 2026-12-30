@@ -1,0 +1,13 @@
+{
+ "file": "x-lift2.m4a",
+ "sha256": "8f9bdd7e2be5f4e3b19e0e7d1f11ccc82e5ebb045e63fe35dd5a7fdc35521b54",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.06 to 2.19 s, 2.63 to 3.57 s, the words \"I get seven seconds off in this lift. That's my weekend.\"; pause of 0.44 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.76
+}

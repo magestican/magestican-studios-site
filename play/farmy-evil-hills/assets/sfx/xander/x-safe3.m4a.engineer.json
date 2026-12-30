@@ -1,0 +1,13 @@
+{
+ "file": "x-safe3.m4a",
+ "sha256": "fb2c514a157a2ae70e6435353eb68e8436c76bb2360a190ca2aedf43d0f22877",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.46 s, 1.81 to 2.83 s, the words \"Nobody knows I'm in here, and that suits me.\"; pause of 0.35 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 3.01
+}

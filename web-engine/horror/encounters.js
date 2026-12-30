@@ -31,7 +31,7 @@
 
 
 
-import { actFor, isBossDeck, openingFor, openingGate } from './acts.js';
+import { OPENING, actFor, isBossDeck, openingFor, openingGate } from './acts.js';
 import { ENTRANCE } from './entrance.js';
 import { GATES, gatesFor, porkerFloorAt } from './gates.js';
 import { showPanels } from './shownPanels.js';
@@ -124,7 +124,7 @@ export const STAGE = Object.freeze({
   nearest: 4,         
   gapWait: 5,         
   slipped: 2,         
-  dropSide: 0.8,      
+  dropSide: OPENING.dropSide,      
                       
   looked: 0.5,        
   lateMax: 30,        
@@ -320,6 +320,13 @@ function aheadOfHim(c, t, ctx) {
   const lead = ENTRANCE[c.kind].telegraph;
   if (t < c.when) return ctx.sees(c.gi, lead) && !ctx.sees(c.gi, lead + c.when - t);
   return ctx.sees(c.gi, lead) || t >= c.when + 2 * STAGE.gapWait;
+}
+
+const PACE = Object.freeze({ max: 6, settle: 4 });   
+
+export function paceOf(pace, was, here, dt) {
+  if (was === null || !(dt > 0) || here - was > PACE.max * dt) return pace;
+  return pace + (Math.max(0, (here - was) / dt) - pace) * Math.min(1, dt * PACE.settle);
 }
 
 

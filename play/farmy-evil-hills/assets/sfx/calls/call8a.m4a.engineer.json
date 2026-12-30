@@ -1,0 +1,13 @@
+{
+ "file": "call8a.m4a",
+ "sha256": "9b7b00f08274ea5c7b6aedd33f7b4e1c3284d85b38b8eae3d244e71095459c6c",
+ "looked": {
+  "ship": true,
+  "seen": "A breath, words 270 to 1850 ms, strongest at 1500 ms, a breath, 2260 to 3600 ms, one call at 3950 to 4370 ms, the last 4800 to 5420 ms.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 5.66
+}

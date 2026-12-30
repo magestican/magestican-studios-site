@@ -1,0 +1,13 @@
+{
+ "file": "x-see14.m4a",
+ "sha256": "69ee669b3bb7a5950a15d96d44df7d4c1eb7b4d6c6e17cac14195b4b9e4bf716",
+ "looked": {
+  "ship": true,
+  "seen": "2 phrases, 0.07 to 1.18 s, 1.61 to 2.56 s, the words \"Go on, run at me. It's a short run.\"; pause of 0.43 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 2.75
+}
