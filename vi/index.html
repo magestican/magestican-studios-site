@@ -1408,6 +1408,35 @@
       "position": 46,
       "item": {
         "@type": "VideoGame",
+        "name": "Siete Gemas: Trò chơi thẻ bài",
+        "url": "https://magesticanstudios.com/siete-gemas.html",
+        "image": "https://magesticanstudios.com/assets/covers/siete-gemas-16x9.webp",
+        "genre": [
+          "Bài",
+          "Chiến thuật",
+          "Giả tưởng"
+        ],
+        "gamePlatform": [
+          "Web browser",
+          "Mobile browser"
+        ],
+        "playMode": [
+          "SinglePlayer"
+        ],
+        "applicationCategory": "Game",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "alternateName": "Siete Gemas"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 47,
+      "item": {
+        "@type": "VideoGame",
         "name": "Aracstory",
         "url": "https://magesticanstudios.com/vi/#games",
         "image": "https://magesticanstudios.com/assets/aracstory-preview.png",
@@ -1425,7 +1454,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=90026c5c-20261230T183325Z">
+  <link rel="stylesheet" href="/styles.css?v=9f106d7d-20261230T185210Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -1487,6 +1516,15 @@
           <a class="cta cta-primary slide-play" href="/play/ringtitans-duel/?lang=vi">Chơi ngay</a>
         </div>
       </article>
+      <article class="slide" data-game="siete-gemas">
+        <a class="slide-art" href="/play/siete-gemas/?lang=vi" tabindex="-1" aria-hidden="true"><img src="/assets/covers/siete-gemas-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Siete Gemas: Trò chơi thẻ bài"></a>
+        <div class="slide-copy">
+          <h2 class="slide-name"><a href="/siete-gemas.html">Siete Gemas: Trò chơi thẻ bài</a></h2>
+          <span class="tag-new">Mới</span>
+          <p class="slide-line">Đưa các chiến binh đến hai ngôi đền và thắp sáng bảy viên ngọc trước đối thủ.</p>
+          <a class="cta cta-primary slide-play" href="/play/siete-gemas/?lang=vi">Chơi ngay</a>
+        </div>
+      </article>
       <article class="slide" data-game="tidebreach">
         <a class="slide-art" href="/play/tidebreach/?lang=vi" tabindex="-1" aria-hidden="true"><img src="/assets/covers/tidebreach-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Tidebreach"></a>
         <div class="slide-copy">
@@ -1503,15 +1541,6 @@
           <span class="tag-new">Mới</span>
           <p class="slide-line">Có một món đồ nhỏ bị mất trong bức ảnh. Hãy tìm ra nó trước mọi người.</p>
           <a class="cta cta-primary slide-play" href="/play/right-there/?lang=vi">Chơi ngay</a>
-        </div>
-      </article>
-      <article class="slide" data-game="bluesong">
-        <a class="slide-art" href="/play/bluesong/?lang=vi" tabindex="-1" aria-hidden="true"><img src="/assets/covers/bluesong-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Finsong: Trò chơi cá heo"></a>
-        <div class="slide-copy">
-          <h2 class="slide-name"><a href="/play/bluesong/?lang=vi">Finsong: Trò chơi cá heo</a></h2>
-          <span class="tag-new">Mới</span>
-          <p class="slide-line">Hóa thành chú cá heo bằng ánh sáng, bơi và hát để đánh thức mười người bạn biển.</p>
-          <a class="cta cta-primary slide-play" href="/play/bluesong/?lang=vi">Chơi ngay</a>
         </div>
       </article>
     </div>
@@ -1565,7 +1594,7 @@ out = `<div class="continue"><i></i><span class="continue-copy"><span class="con
 box.innerHTML = out + rail('favourites', favs) + rail('recent', played.slice(1));
 whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
 } catch {  }
-})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom: Đua Xe","farmy-scrabble":"Letterloft: Xếp Chữ","farmy-five":"Guesswise: Đoán Chữ","farmy-hive":"Combword: Ghép Chữ","farmy-herds":"Groupseek: Nhóm Từ","farmy-furrows":"Gridseek: Tìm Chữ","farmy-chess":"Rookwise: Cờ Vua","farmy-checkers":"Jumpwise: Cờ Đam","farmy-ludo":"Pawnrush: Cờ Cá Ngựa","minesweeper":"Sweepwise: Dò Mìn","gomoku":"Gomowise: Cờ Caro","word-chain":"Relaywise: Nối Từ","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Cờ tướng","go":"Weiqiwise: Cờ vây","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogram","fossick":"Fossick: Đào hóa thạch","clashwell":"Clashwell: Đấu đá quý","abc-jam":"ABC Jam: Trò chơi bảng chữ cái","flipwake":"Flipwake: Bắn súng đổi màu","tiny-throttle":"Tiny Throttle: Đua xe điều khiển","glimmercoil":"Glimmercoil: Trò chơi rắn săn mồi","ringtitans":"Ringtitans: Đại chiến robot khổng lồ","glassbreak":"Emberpane: Trò chơi phá gạch","mossbeard":"Lullabough: Phiêu lưu trỏ và nhấp","scribble-slurp":"Scribble Slurp: Trò chơi vẽ tranh","emberrise":"Emberrise: Trò chơi leo tháp","sparkle-scrub":"Sparkle Scrub: Trò chơi dọn dẹp cho bé","antics":"Antics: Nuôi Kiến","mages-story":"Mages Story: Trò chơi giả tưởng","bluesong":"Finsong: Trò chơi cá heo","right-there":"Right There: Tìm đồ bị mất","ringtitans-duel":"Ringtitans: Đại chiến robot khổng lồ Duel: Đấu tay đôi robot khổng lồ"}, addEventListener)</script>
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom: Đua Xe","farmy-scrabble":"Letterloft: Xếp Chữ","farmy-five":"Guesswise: Đoán Chữ","farmy-hive":"Combword: Ghép Chữ","farmy-herds":"Groupseek: Nhóm Từ","farmy-furrows":"Gridseek: Tìm Chữ","farmy-chess":"Rookwise: Cờ Vua","farmy-checkers":"Jumpwise: Cờ Đam","farmy-ludo":"Pawnrush: Cờ Cá Ngựa","minesweeper":"Sweepwise: Dò Mìn","gomoku":"Gomowise: Cờ Caro","word-chain":"Relaywise: Nối Từ","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Cờ tướng","go":"Weiqiwise: Cờ vây","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogram","fossick":"Fossick: Đào hóa thạch","clashwell":"Clashwell: Đấu đá quý","abc-jam":"ABC Jam: Trò chơi bảng chữ cái","flipwake":"Flipwake: Bắn súng đổi màu","tiny-throttle":"Tiny Throttle: Đua xe điều khiển","glimmercoil":"Glimmercoil: Trò chơi rắn săn mồi","ringtitans":"Ringtitans: Đại chiến robot khổng lồ","glassbreak":"Emberpane: Trò chơi phá gạch","mossbeard":"Lullabough: Phiêu lưu trỏ và nhấp","scribble-slurp":"Scribble Slurp: Trò chơi vẽ tranh","emberrise":"Emberrise: Trò chơi leo tháp","sparkle-scrub":"Sparkle Scrub: Trò chơi dọn dẹp cho bé","antics":"Antics: Nuôi Kiến","mages-story":"Mages Story: Trò chơi giả tưởng","bluesong":"Finsong: Trò chơi cá heo","right-there":"Right There: Tìm đồ bị mất","ringtitans-duel":"Ringtitans: Đại chiến robot khổng lồ Duel: Đấu tay đôi robot khổng lồ","siete-gemas":"Siete Gemas: Trò chơi thẻ bài"}, addEventListener)</script>
   
 
     
@@ -1581,7 +1610,7 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: Game online miễn phí&nbsp;— không cần tải, không cần đăng ký</h1>
-        <p class="section-note">Bốn mươi bảy trò chơi bạn có thể chơi ngay trong thẻ này.</p>
+        <p class="section-note">Bốn mươi tám trò chơi bạn có thể chơi ngay trong thẻ này.</p>
       </div>
       
       <h2 class="vh">Game</h2>
@@ -1822,6 +1851,11 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
       <div class="game-copy"><h3><a href="/play/ringtitans-duel/?lang=vi">Ringtitans: Đại chiến robot khổng lồ Duel: Đấu tay đôi robot khổng lồ</a></h3><div class="game-meta"><div class="t-genre">Hành động</div><div class="vh">Số người:</div><div class="t-players">1</div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Yêu thích</span></button>
     </article>
+    <article class="game-card tile" data-game="siete-gemas" data-chips="card" data-name="Siete Gemas: Trò chơi thẻ bài" data-search="card cards duel battle collect deck pack golden fantasy spanish español cartas gemas strategy trading wolf">
+      <div class="game-art"><a class="art-play" href="/play/siete-gemas/?lang=vi" aria-label="Chơi Siete Gemas: Trò chơi thẻ bài"><img src="/assets/covers/siete-gemas-16x9.webp" width="1920" height="1080" srcset="/assets/covers/siete-gemas-480.webp 480w, /assets/covers/siete-gemas-960.webp 960w, /assets/covers/siete-gemas-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Chơi</span></a></div>
+      <div class="game-copy"><h3><a href="/siete-gemas.html">Siete Gemas: Trò chơi thẻ bài</a></h3><div class="game-meta"><div class="t-genre">Bài</div><div class="vh">Số người:</div><div class="t-players">1</div></div></div>
+      <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Yêu thích</span></button>
+    </article>
   </div>
   
       <p class="no-match" hidden></p>
@@ -1917,6 +1951,7 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
       <li data-sitemap="sparkle-scrub"><a href="/sparkle-scrub.html">Sparkle Scrub: Trò chơi dọn dẹp cho bé</a>&nbsp;&middot; <a href="/play/sparkle-scrub/?lang=vi">chơi</a></li>
       <li data-sitemap="antics"><a href="/antics.html">Antics: Nuôi Kiến</a>&nbsp;&middot; <a href="/play/antics/?lang=vi">chơi</a></li>
       <li data-sitemap="mages-story"><a href="/mages-story.html">Mages Story: Trò chơi giả tưởng</a>&nbsp;&middot; <a href="/play/mages-story/?lang=vi">chơi</a></li>
+      <li data-sitemap="siete-gemas"><a href="/siete-gemas.html">Siete Gemas: Trò chơi thẻ bài</a>&nbsp;&middot; <a href="/play/siete-gemas/?lang=vi">chơi</a></li>
       <li data-sitemap="farmy-five"><a href="/vi/farmy-five.html">Guesswise: Đoán Chữ</a>&nbsp;&middot; <a href="/play/guesswise/?lang=vi">chơi</a></li>
       <li data-sitemap="farmy-hive"><a href="/vi/farmy-hive.html">Combword: Ghép Chữ</a>&nbsp;&middot; <a href="/play/combword/?lang=vi">chơi</a></li>
       <li data-sitemap="farmy-herds"><a href="/vi/farmy-herds.html">Groupseek: Nhóm Từ</a>&nbsp;&middot; <a href="/play/groupseek/?lang=vi">chơi</a></li>
@@ -1967,8 +2002,8 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     
   </footer>
 
-  <script type="module" src="/assets/site.js?v=90026c5c-20261230T183325Z"></script>
-  <script type="module" src="/assets/portal.js?v=90026c5c-20261230T183325Z"></script>
+  <script type="module" src="/assets/site.js?v=9f106d7d-20261230T185210Z"></script>
+  <script type="module" src="/assets/portal.js?v=9f106d7d-20261230T185210Z"></script>
 
   
 
@@ -2014,6 +2049,6 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     }
   </script>
   <p class="lang-note">Trang này bằng tiếng Việt. Bản thân các trò chơi bằng tiếng Anh; cờ vua, cờ đam và cờ cá ngựa hầu như không có chữ.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=90026c5c-20261230T183325Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=9f106d7d-20261230T185210Z"></script>
 </body>
 </html>

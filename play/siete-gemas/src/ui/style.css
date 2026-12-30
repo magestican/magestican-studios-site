@@ -1,0 +1,75 @@
+@font-face { font-family: Cinzel; src: url(../../assets/fonts/CinzelDecorative-Black.ttf); font-display: block }
+@font-face { font-family: Rubik; src: url(../../assets/fonts/Rubik-latin.woff2); font-weight: 300 900; font-display: block }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
+html, body { height: 100%; overflow: hidden; background: #0b1114; overscroll-behavior: none }
+body { color: #f6ecd2; font-family: Rubik, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none }
+
+body::before { content: ""; position: fixed; inset: -30px; background: url(../../assets/altar.webp) 50% 40%/cover; filter: blur(9px) brightness(.5) }
+#stage { position: absolute; left: 50%; top: 0; width: 390px; transform-origin: 0 0; overflow: hidden }
+#table { position: absolute; inset: 0; background: url(../../assets/altar.webp) 50% 50%/cover; transition: filter .7s }
+#table::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 42%, #0000 40%, #04080bb0) }
+#stage.his #table { filter: hue-rotate(38deg) brightness(.72) saturate(.9) }
+#screen, #fx, #top { position: absolute; inset: 0 } #fx, #top { pointer-events: none } #fx { width: 100%; height: 100%; z-index: 60 } #top { z-index: 70 }
+#top > * { pointer-events: auto }
+
+
+.card { position: absolute; left: 0; top: 0; width: 200px; height: 290px; transition: transform .34s cubic-bezier(.2, .9, .25, 1.05), opacity .3s; will-change: transform; transform-style: preserve-3d }
+.card.drag { transition: none } .card.gone { opacity: 0 }
+.card.apart { opacity: 0; transition: opacity .4s .06s } 
+.face, .back { position: absolute; inset: 0; border-radius: 15px; backface-visibility: hidden }
+.face { background: #15110b; box-shadow: 0 12px 20px #000a }
+.in { position: absolute; inset: 8px; overflow: hidden; border-radius: 9px } .art { position: absolute; inset: -6px; background-size: cover; background-position: 50% 0 } .big .art { background-position: 50% var(--low, 0) }
+.art.stone { background: radial-gradient(90% 70% at 50% 35%, #46565c, #1b2429 75%) } .art.stone svg { position: absolute; left: 22px; top: 24px; width: 152px }
+.frame { position: absolute; inset: 0; border: 14px solid transparent; border-image: url(../../assets/ui/frame.svg) 28 / 14px }
+.gold .frame { border-image-source: url(../../assets/ui/frame-gold.svg) }
+.gold .face { box-shadow: 0 12px 20px #000a, 0 0 22px 2px #ffc94aa0 }
+.sheen { position: absolute; inset: -60%; background: linear-gradient(115deg, #0000 47%, #fff6c870 49.5%, #ffd76a90 50.5%, #0000 53%); mix-blend-mode: screen; animation: sheen 3.4s linear infinite }
+@keyframes sheen { from { transform: translateX(-45%) } 60%, to { transform: translateX(45%) } }
+.cost, .might { position: absolute; width: 50px; overflow: visible } .cost { left: -5px; top: -5px } .might { right: -6px; bottom: -6px }
+.cost text, .might text { font: 900 34px Rubik; fill: #fff; text-anchor: middle; paint-order: stroke; stroke: #0b0d10; stroke-width: 5px }
+.might.up text { fill: #8dff7a } .might.down text { fill: #ff8e7d } .cost.less text { fill: #8dff7a }
+.break { position: absolute; left: 8px; top: 50px } .break b { display: block; width: 20px; height: 20px; margin-top: 3px; background: linear-gradient(135deg, #7ff3e6 46%, #15110b 46% 56%, #0f8f88 56%); clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%) }
+.words { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 24px 12px 9px; background: linear-gradient(#0000, #0a0d12e0 24px); border-radius: 0 0 9px 9px }
+.words h3 { font: 900 15px/1.1 Cinzel; margin-bottom: 5px } .words p { font: 500 12px/1.22 Rubik; padding-right: 20px } .words .more { color: #ffd76a; margin-top: 3px }
+.small .words p { display: none } .small .words h3 { font-size: 19px; padding-right: 40px; margin: 0 } .tiny .words { display: none } .small .cost, .small .might { width: 66px } .small .break { top: 66px; left: 10px } .small .break b { width: 28px; height: 28px }
+.tiny .cost, .tiny .break { display: none } .tiny .might { width: 104px; right: -14px; bottom: -14px }
+.back { transform: rotateY(180deg); background: #15110b url(../../assets/ui/back.svg) 50%/cover; box-shadow: 0 12px 20px #000a }
+.flip .face { transform: rotateY(-180deg) } .flip .back { transform: none } .turn .face, .turn .back { transition: transform .5s cubic-bezier(.4, 0, .2, 1) }
+.lit .face { box-shadow: 0 0 0 5px #dffffa, 0 0 26px 8px #35e0d2 } .chosen .face { box-shadow: 0 0 0 7px #fff, 0 0 34px 14px #35e0d2 }
+.tired .in { filter: saturate(.35) brightness(.62) } .dim .in { filter: brightness(.55) }
+.crack .in::after { content: ""; position: absolute; inset: 0; background: url(../../assets/ui/crack.svg) 50%/cover }
+.his .face { background: #1d0d14 } .hurt { animation: hurt .3s } @keyframes hurt { 25% { translate: -7px 0 } 60% { translate: 6px 0 } }
+.lunge-up { animation: lu .42s } .lunge-down { animation: ld .42s } @keyframes lu { 45% { translate: 0 -26px } } @keyframes ld { 45% { translate: 0 26px } }
+
+
+.shrine { position: absolute; width: 180px } .shrine svg { width: 100%; height: 100%; overflow: visible; display: block }
+.shrine .ring { fill: #0a0f12a0; stroke: #7a6a45; stroke-width: 4; transition: stroke .4s } .shrine.me .ring { stroke: #35e0d2 } .shrine.foe .ring { stroke: #b070ff }
+.shrine .line { stroke: #7a6a45; stroke-width: 2 } .zone.on .ring { stroke: #dffffa; stroke-width: 7; filter: drop-shadow(0 0 8px #35e0d2) }
+.shrine.turning { animation: ring .6s } @keyframes ring { 40% { scale: 1.05; filter: brightness(1.7) } }
+.base { position: absolute; left: 8px; right: 8px } .base svg { width: 100%; height: 100%; overflow: visible } .base .ring { fill: #0a0f1270; stroke: #7a6a4580; stroke-width: 2 }
+.gem { position: absolute; width: 30px; height: 30px; margin: -15px } .gem svg { width: 100%; overflow: visible } .gem.pop { animation: pop .5s } @keyframes pop { 40% { scale: 1.9; filter: brightness(2) } }
+.gem.small { width: 20px; height: 20px; margin: -10px } .gem.fall { animation: gfall .6s forwards } @keyframes gfall { to { translate: 6px 60px; rotate: 80deg; opacity: 0 } }
+.num { position: absolute; font: 900 34px Rubik; color: #fff; -webkit-text-stroke: 6px #7a1414; paint-order: stroke fill; translate: -50% -50%; animation: num .8s forwards; z-index: 80 } @keyframes num { 20% { scale: 1.4 } to { transform: translateY(-34px); opacity: 0 } }
+.mark { position: absolute; width: 44px; height: 44px; margin: -22px; opacity: .55 } .mark.near { opacity: 1; animation: near 2s ease-in-out infinite } @keyframes near { 50% { filter: drop-shadow(0 0 9px #ff5a6e) } }
+.hand2 { position: absolute; display: flex } .hand2 i { width: 15px; height: 22px; margin-left: -6px; background: url(../../assets/ui/back.svg) 50%/cover; border-radius: 2px }
+
+
+.slab { position: absolute; border: 0; background: none; color: #f6ecd2; font: 900 15px/1.1 Cinzel; min-height: 48px; padding: 6px 18px; border: 14px solid transparent; border-image: url(../../assets/ui/slab.svg) 30 fill / 18px; transition: translate .09s, filter .3s; text-shadow: 0 2px 0 #06100f; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer }
+.slab:active { translate: 0 3px; filter: brightness(.8) } .slab.big { font-size: 25px; border-image-width: 22px } .slab.go { filter: brightness(1.35) saturate(1.3) } .slab.off { filter: saturate(.2) brightness(.6); pointer-events: none }
+.slab:focus-visible { outline: 3px solid #dffffa }
+h1 { position: absolute; left: 0; right: 0; text-align: center; font: 900 56px/.92 Cinzel; color: #ffe9b0; text-shadow: 0 2px 0 #b98a35, 0 4px 0 #7a5718, 0 7px 0 #2a1c08, 0 12px 22px #000 }
+.coins { position: absolute; font: 800 19px Rubik; display: flex; align-items: center; gap: 7px; text-shadow: 0 2px 3px #000 } .coin { width: 22px; height: 22px; background: url(../../assets/ui/coin.svg) 50%/contain; display: inline-block }
+.veil { position: absolute; inset: 0; background: #04070bd0 } .tag { position: absolute; translate: -50% 0; font: 900 15px Cinzel; color: #ffd76a; text-shadow: 0 2px 3px #000; white-space: nowrap }
+.scroll { position: absolute; inset: 0; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch } .count { position: absolute; font: 800 15px Rubik; text-shadow: 0 2px 3px #000; translate: -50% 0; white-space: nowrap }
+.count em { color: #ffd76a; font-style: normal }
+.pack { position: absolute; left: 85px; width: 220px; height: 350px } .pack > div { position: absolute; inset: 0; background: url(../../assets/cards/queen.webp) 50% 10%/cover; border: 16px solid; border-image: url(../../assets/ui/frame-gold.svg) 28 fill / 16px; filter: drop-shadow(0 20px 22px #000c) }
+.pack .lid { clip-path: inset(0 0 83% 0); transform-origin: 100% 17% } .pack .body { clip-path: inset(17% 0 0 0) } .pack .seal { position: absolute; left: -14px; top: 38px; width: 44px; height: 44px; inset: auto; border: 0; background: url(../../assets/ui/seal.svg) 50%/contain }
+.pack .cut { inset: 57px 6px auto; height: 5px; border: 0; background: linear-gradient(90deg, #fff8d8 var(--p, 0%), #0000 0), repeating-linear-gradient(90deg, #ffe9a0 0 7px, #0000 7px 13px); filter: drop-shadow(0 0 6px #ffd76a) }
+.idle { animation: idle 4.5s ease-in-out infinite } @keyframes idle { 50% { transform: translateY(-7px) rotate(1.2deg) } }
+.hum::before { content: ""; position: absolute; inset: -20px; border-radius: 40px; background: radial-gradient(closest-side, #ffd76a, #ffd76a00); animation: near2 1.3s ease-in-out infinite } @keyframes near2 { 50% { opacity: .35 } }
+.calm *, .calm *::before { animation: none !important }
+.lesson { position: absolute; left: 14px; right: 14px; display: flex; align-items: center; gap: 14px; font: 500 15.5px/1.32 Rubik; text-shadow: 0 1px 2px #000 } .lesson svg { width: 74px; flex: none }
+
+.coming { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px }
+.coming i { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #a88238; background: #151d21; box-shadow: 0 2px 5px #000a; transition: background .3s, box-shadow .3s }
+.coming i.on { background: radial-gradient(circle at 38% 30%, #dffffa, #1fc4bd 45%, #0c6f73); box-shadow: 0 0 12px #35e0d288 }

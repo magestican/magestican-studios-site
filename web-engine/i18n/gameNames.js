@@ -122,6 +122,8 @@ export const GAME_NAMES = Object.freeze({
   
   'mages-story': { en: 'Mages Story', es: 'Mages Story: Juego de Fantasía', pt: 'Mages Story: Jogo de Fantasia', tl: 'Mages Story: Larong Pantasya', ja: 'Mages Story 塔登りファンタジーゲーム', ko: 'Mages Story 탑 오르기 판타지 게임', id: 'Mages Story: Game Fantasi', vi: 'Mages Story: Trò chơi giả tưởng' },
   
+  'siete-gemas': { en: 'Siete Gemas', es: 'Siete Gemas: Juego de Cartas', pt: 'Siete Gemas: Jogo de Cartas', tl: 'Siete Gemas: Laro ng Baraha', ja: 'Siete Gemas 対戦カードゲーム', ko: 'Siete Gemas 카드 대전 게임', id: 'Siete Gemas: Game Kartu', vi: 'Siete Gemas: Trò chơi thẻ bài' },
+  
   'right-there': { en: 'Right There', es: 'Right There: Busca el Objeto Perdido', pt: 'Right There: Ache o Objeto Perdido', tl: 'Right There: Hanapin ang Nawawalang Bagay', ja: 'Right There 落とし物さがしゲーム', ko: 'Right There 숨은 물건 찾기', id: 'Right There: Cari Barang Hilang', vi: 'Right There: Tìm đồ bị mất' },
   'ringtitans-duel': { en: 'Ringtitans Duel', es: 'Ringtitans Duel: Duelo de robots gigantes', pt: 'Ringtitans Duel: Duelo de robôs gigantes', tl: 'Ringtitans Duel: Tunggalian ng Higanteng Robot', ja: 'Ringtitans Duel 巨大ロボット決闘', ko: 'Ringtitans Duel 거대 로봇 결투', id: 'Ringtitans Duel: Duel Robot Raksasa', vi: 'Ringtitans Duel: Đấu tay đôi robot khổng lồ' },
   

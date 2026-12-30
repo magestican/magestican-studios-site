@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Magestican Studios">
+  <meta property="og:title" content="Siete Gemas - a card battle game">
+  <meta property="og:description" content="Two shrines, seven gems and twelve cards that each do something different. Free in your browser, in Spanish, and still being made.">
+  <meta property="og:url" content="https://magesticanstudios.com/play/siete-gemas/">
+  <meta property="og:image" content="https://magesticanstudios.com/assets/og/siete-gemas.jpg">
+  <meta property="og:image:alt" content="Siete Gemas gameplay screenshot">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Siete Gemas - a card battle game">
+  <meta name="twitter:description" content="Two shrines, seven gems and twelve cards that each do something different. Free in your browser, in Spanish, and still being made.">
+  <meta name="twitter:image" content="https://magesticanstudios.com/assets/og/siete-gemas.jpg">
+  <style data-immersive-shell>
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable=""], [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  </style>
+  <script data-immersive-shell>
+  (function () {
+    var stop = function (e) { e.preventDefault(); };
+    // iOS pinch: Safari ignores user-scalable=no, so cancel its gesture events.
+    document.addEventListener('gesturestart', stop, { passive: false });
+    document.addEventListener('gesturechange', stop, { passive: false });
+    document.addEventListener('gestureend', stop, { passive: false });
+    // Two fingers moving = a pinch; cancelling the default stops the zoom, the game still gets the touches.
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    // Ctrl + wheel / trackpad pinch on a desktop browser.
+    window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    var editable = function (t) {
+      return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+    };
+    document.addEventListener('selectstart', function (e) { if (!editable(e.target)) e.preventDefault(); });
+    document.addEventListener('dblclick', function (e) { if (!editable(e.target)) e.preventDefault(); }, { passive: false });
+    document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); });
+  })();
+  </script>
+  <meta name="robots" content="noindex"><meta charset="utf-8"><title>Siete Gemas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"><meta name="theme-color" content="#0b1114">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="src/ui/style.css?v=9f106d7d-20261230T185210Z"><link rel="stylesheet" href="src/ui/brand.css?v=9f106d7d-20261230T185210Z">  <link rel="canonical" href="https://magesticanstudios.com/play/siete-gemas/">
+  <script type="module" src="/web-engine/library/openHook.js?play=siete-gemas"></script>
+</head>
+<body><div id="stage"><div id="table"></div><div id="screen"></div><canvas id="fx"></canvas><div id="top"></div></div>
+<script type="module" src="src/ui/app.js?v=9f106d7d-20261230T185210Z"></script>  <script type="module" src="/web-engine/site/siteControls.js?v=9f106d7d-20261230T185210Z"></script>
+</body></html>

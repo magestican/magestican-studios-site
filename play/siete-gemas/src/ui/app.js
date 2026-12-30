@@ -1,0 +1,161 @@
+
+import { newDuel } from '../rules/duel.js';
+import { SET, DECK } from '../rules/cards.js';
+import { newPurse, settleDuel, buyPack, openPack, readyDeck, turns, ROAD, PACK, DRY } from '../rules/purse.js';
+import { duelScreen } from './duel-screen.js';
+import { make, place, sharp } from './card.js';
+import * as FX from './fx.js';
+import * as Sound from './sound.js';
+import { voice } from './cues.js';
+import { ready } from './ready.js';
+import { calm as calmFinish, wear, bag } from './finish.js';
+import { UI, BOSS, NAME, LESSON, GUIDE } from './text.js';
+import { newHelp, offerPack, learn } from './guide.js';
+import { line } from './line.js';
+
+const $ = id => document.getElementById(id), stage = $('stage'), root = $('screen'), top = $('top'), KEY = 'siete-gemas-1', Q = new URLSearchParams(location.search);
+let W = 390, H = 844, help = newHelp(), purse, duel = null, redo = null, live = null;
+const el = (cls, html = '', css = '', tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; e.style.cssText = css; return e; };
+const slab = (t, css, fn, cls = '') => { const b = el('slab ' + cls, t, css, 'button'); b.onclick = fn; root.append(b); return b; };
+const { say, sing } = Sound, wait = ms => new Promise(r => setTimeout(r, ms));
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d?.purse) { purse = d.purse; duel = d.duel; help = d.help || help; return; } } catch {  }
+  purse = newPurse();
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ purse, duel, help })); } catch {  } };
+function fit(wide = false) { 
+  const w = innerWidth, h = innerHeight, k = Math.min(w / 390, h / 640); H = Math.min(860, h / k); W = wide && w / h > 1.25 ? Math.min(1500, w / k) : 390;
+  stage.style.width = W + 'px'; stage.style.height = H + 'px'; stage.style.transform = `translateX(${-W / 2 * k}px) scale(${k})`; stage.style.top = (h - H * k) / 2 + 'px';
+  FX.size(W, H, Math.min(3, (devicePixelRatio || 1) * k));
+}
+function clean() { live?.stop(); live = null; root.innerHTML = ''; top.innerHTML = ''; stage.classList.remove('his'); if (W !== 390) fit(); }
+function coins(css) { const c = el('coins', `<i class="coin"></i><span>${purse.coins}</span>`, css); root.append(c); return c; }
+
+const LEVEL = [.55, .4, .3, .35, .22, .12, .15, .06, 0]; 
+function rivalDeck(stop, dice) { 
+  const all = SET.flatMap(card => [0, 1].map(() => ({ card, gold: stop >= 5 && dice() < .2 }))); for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  return all.slice(0, DECK);
+}
+function fight() {
+  clean(); redo = fight;
+  if (!duel || duel.phase === 'over') duel = newDuel({ seed: +Q.get('seed') || Date.now() % 2 ** 31, decks: [readyDeck(purse), rivalDeck(purse.stop, Math.random)], first: purse.stop === 0 ? 0 : Math.random() < .5 ? 0 : 1, boss: ROAD[purse.stop] ?? null });
+  sing('duel', duel.boss); live = duelScreen({ root, top, stage, H, state: duel, slack: LEVEL[purse.stop] ?? 0, save, help, leave: title, done: won => { duel = null; const got = settleDuel(purse, won); save(); result(won, got); } });
+}
+function road(y, from = 35, step = 40) {
+  ROAD.forEach((b, i) => {
+    const x = from + i * step, done = i < purse.stop, now = i === purse.stop;
+    root.append(el(`gem ${now ? 'idle' : ''}`, `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#110d07"/><circle cx="15" cy="15" r="12.5" fill="${b ? '#ffd76a' : '#a88238'}"/><circle cx="15" cy="15" r="9.5" fill="#110d07"/><circle cx="15" cy="15" r="8" fill="${done ? '#1fc4bd' : now ? '#dffffa' : '#263036'}"/></svg>`, `left:${x}px;top:${y}px;${b ? 'scale:1.45' : ''}`));
+  });
+  const b = ROAD[purse.stop]; if (b) root.append(el('tag', BOSS[b], `left:${Math.min(from + 285, from + purse.stop * step)}px;top:${y + 26}px`));
+}
+function title() {
+  clean(); redo = title; fit(true); sing('title');
+  const wide = W > 390, x = wide ? W * .24 - 195 : 0, mid = wide ? W * .69 : 195, size = wide ? 1.42 : Math.min(1, H / 730), y = H * (wide ? .52 : .463);
+  const h = el('name', 'Siete<br>Gemas', `left:${x}px;width:390px;top:${H * (wide ? .1 : .06)}px;${wide ? 'font-size:84px' : ''}`, 'h1'); root.append(h);
+  [['knight', -99, -11], ['wolf', 99, 11], ['queen', 0, 0]].forEach(([k, dx, r]) => { const top = k === 'queen', c = make(k, top); root.append(c); place(c, mid + dx * size * (wide ? 1.25 : 1), y + Math.abs(r), (top ? 178 : 146) * size, r, top ? 3 : 2); c.querySelector('.words').remove(); if (dx > 0) c.querySelector('.cost').remove(); });
+  const quiet = Sound.speaker(el('slab', '', 'left:14px;top:12px;width:48px;height:48px;padding:0', 'button')); root.append(quiet);
+  road(H * (wide ? .47 : .688), x + (wide ? 63 : 35), wide ? 33 : 40); coins('right:16px;top:22px');
+  slab(duel ? UI.resume : UI.play, `left:${x + 65}px;width:260px;height:74px;top:${H * (wide ? .6 : .755)}px`, () => { say('start'); fight(); }, 'big go').dataset.said = 1;
+  const low = `height:58px;top:${H * (wide ? .78 : .89)}px;width:118px;`;
+  slab(UI.rules, `left:${x + 10}px;${low}`, lesson); slab(UI.cards, `left:${x + 136}px;${low}`, album); slab(purse.packs ? `${UI.packs} · ${purse.packs}` : UI.packs, `left:${x + 262}px;padding:0;${low}`, packs, purse.packs || purse.coins >= PACK ? 'go' : '');
+}
+function result(won, got) {
+  say(won ? 'win' : 'loss'); say('coins', { after: won ? 1.6 : 1.9 }); clean(); sing('title'); redo = title; root.append(el('veil')); const h = el('', won ? UI.won : UI.lost, `top:${H * (H < 760 ? .09 : .16)}px;font-size:${won ? 48 : 44}px`, 'h1'); root.append(h);
+  const c = make(won ? 'stag' : 'moth', won); root.append(c); place(c, 195, H * .43, Math.min(170, H * .22)); c.querySelector('.words').remove(); FX.play(won ? 'stag' : 'moth', c.pos, { gold: won, n: 3 });
+  coins(`left:195px;translate:-50% 0;top:${H * .645}px;font-size:28px`).querySelector('span').textContent = `+${got.coins}`;
+  if (got.pack || purse.packs) slab(UI.open, `left:65px;width:260px;height:70px;top:${H * .72}px`, packs, 'big go'); else if (purse.coins >= PACK) slab(UI.buy, `left:65px;width:260px;height:70px;top:${H * .72}px`, packs, 'go'); else slab(UI.next, `left:65px;width:260px;height:70px;top:${H * .72}px`, fight, 'big go');
+  slab(UI.back, `left:115px;width:160px;height:56px;top:${H * .85}px`, title);
+}
+function packs() {
+  clean(); sing('title'); redo = packs; root.append(el('veil', '', 'opacity:.75')); coins('right:16px;top:14px'); slab(UI.back, 'left:12px;top:10px;width:110px;height:50px', title);
+  const P = Math.round(Math.min(290, H * .36)), where = `width:${P}px;height:${Math.round(P * 1.4615)}px;left:${(390 - P) / 2}px;top:${Math.round(H * .17)}px`, shine = p => wear(p, bag('assets/cards/queen.webp'), p);
+  if (!purse.packs) {
+    const p = el('pack idle', '<div class="body" style="clip-path:none"></div><div class="seal"></div>', where); root.append(p); shine(p);
+    slab(`${UI.buy} · ${PACK} <i class="coin"></i>`, `left:45px;width:300px;height:70px;top:${H * .8}px`, () => { say('coins'); buyPack(purse); save(); packs(); }, purse.coins >= PACK ? 'go' : 'off'); return odds();
+  }
+  const p = el('pack idle', '<div class="body"></div><div class="lid"></div><div class="cut"></div><div class="seal"></div>', where); root.append(p); shine(p); odds();
+  if (offerPack(help, 'pack')) { p.classList.add('told'); root.append(line(GUIDE.pack, `top:${Math.round(H * .17 + P * 1.4615) + 22}px`)); }
+  let from = null, done = false; const cut = p.querySelector('.cut'), seal = p.querySelector('.seal'), lid = p.querySelector('.lid');
+  const set = t => { cut.style.setProperty('--p', t * 100 + '%'); seal.style.left = -14 + t * (P - 16) + 'px'; lid.style.transform = `rotate(${t * 7}deg)`; };
+  p.style.touchAction = 'none'; p.onpointerdown = e => { if (done) return; from = e.clientX; p.setPointerCapture(e.pointerId); p.classList.remove('idle'); };
+  p.onpointermove = e => { if (from === null || done) return; const t = Math.max(0, Math.min(1, (e.clientX - from) / (P * .65 * stage.getBoundingClientRect().width / 390))); set(t); if (t >= 1) tear(); };
+  p.onpointerup = () => { if (from !== null && !done) { from = null; set(0); p.classList.add('idle'); } };
+  p.tabIndex = 0; p.setAttribute('role', 'button'); p.setAttribute('aria-label', UI.open); p.onkeydown = e => { if (e.key === 'Enter' && !done) tear(); };
+  async function tear() {
+    done = true; learn(help, 'pack'); root.querySelector('.says')?.remove(); say('pack-tear'); sing('pack'); const got = openPack(purse); save(); set(1); lid.style.transition = 'transform .5s ease-in, opacity .5s'; lid.style.transform = 'translate(150px,-190px) rotate(50deg)'; lid.style.opacity = 0; seal.style.opacity = 0; cut.style.opacity = 0;
+    FX.play('leaf', { x: 195, y: H * .28, w: 200, h: 60 }, { n: 1 }); await wait(450); reveal(got, p);
+  }
+  function odds() { root.append(el('count', UI.odds(purse.sure ? 1 : DRY - purse.dry), `left:195px;width:340px;white-space:normal;text-align:center;top:${H * .925}px`)); }
+}
+async function reveal(got, p) {
+  root.querySelectorAll('.slab,.count').forEach(e => e.remove());
+  const spots = [[105, .3], [285, .3], [105, .67], [285, .67]], W = Math.min(156, H * .2), cards = got.map(g => { const c = make(g.card, g.gold); c.classList.add('flip', 'turn'); root.append(c); place(c, 195, H * .45, 130); return c; });
+  await wait(60); say('pack-out'); p.style.transition = 'transform .5s ease-in, opacity .5s'; p.style.transform = 'translateY(300px)'; p.style.opacity = 0;
+  cards.forEach((c, i) => setTimeout(() => place(c, spots[i][0], H * spots[i][1] + 14, W), i * 110)); await wait(620); p.remove(); let left = got.length; const begun = new Set();
+  cards.forEach((c, i) => {
+    if (got[i].gold) c.classList.add('hum'); c.tabIndex = 0;
+    const touch = () => { 
+      if (!begun.has(i)) { turns(got, i, purse.opened).filter(k => !begun.has(k)).forEach((k, n) => { begun.add(k); setTimeout(() => turn(k), n * 420); }); return; }
+      if (c.classList.contains('flip')) return;
+      if (got[i].gold) { learn(help, 'golden'); save(); c.classList.remove('told'); root.querySelector('.says')?.remove(); } look(got[i]);
+    };
+    c.onclick = touch; c.onkeydown = e => { if (e.key === 'Enter') touch(); };
+  });
+  async function turn(i) {
+      const g = got[i], c = cards[i]; if (!c.isConnected) return; 
+      if (g.gold) { say('flip-gold'); const v = el('veil', '', 'opacity:0;transition:opacity .4s;z-index:40'); root.append(v); v.getBoundingClientRect(); v.style.opacity = 1; place(c, 195, H * .45, 250, 0, 45); await wait(480); sharp(c); c.classList.remove('flip', 'hum'); await wait(260); say(voice(g.card)); await FX.play(g.card, c.pos, { gold: true }); await wait(700); v.style.opacity = 0; sharp(c, false); place(c, spots[i][0], H * spots[i][1] + 14, W); setTimeout(() => v.remove(), 400);
+        if (offerPack(help, 'golden') && !root.querySelector('.says')) { c.classList.add('told'); root.append(line(GUIDE.golden, `top:${H * .3 + 14 - W * .725 - 74}px`)); } }
+      else { say('flip'); c.classList.remove('flip'); await wait(200); say(voice(g.card)); FX.play(g.card, c.pos); await wait(200); }
+      if (g.melted) { say('melt'); say('coins', { after: .5 }); } else if (g.first) say('new'); root.append(el('tag', g.melted ? `${UI.melted} +${g.melted}` : g.first ? UI.fresh : g.gold ? UI.golden : NAME[g.card], `left:${spots[i][0]}px;top:${H * spots[i][1] + 14 + W * .725 + 7}px;${g.first || g.gold || g.melted ? '' : 'color:#f6ecd2;'}font-size:${g.first || g.gold || g.melted ? 14 : 11}px`));
+      if (!--left) slab(purse.packs ? UI.open : UI.save, `left:85px;width:220px;height:58px;top:${H * .905}px`, purse.packs ? packs : title, 'go');
+  }
+}
+function look({ card, gold }) {
+  const v = el('veil'), c = make(card, gold); v.append(c); top.append(v); place(c, 195, H * .45, 300); sharp(c); say('look'); say(voice(card, gold), { after: .12 }); FX.play(card, c.pos, { gold, above: true }); v.onclick = () => { v.remove(); FX.stop(); Sound.hush(); };
+}
+function lesson() {
+  clean(); sing('title'); redo = lesson; root.append(el('veil')); slab(UI.back, 'left:12px;top:10px;width:110px;height:50px', title);
+  const no = '#263036', foe = '#a35cff';
+  const g = (x, y, r, c = '#1fc4bd') => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c79c48"/><circle cx="${x}" cy="${y}" r="${r - 2}" fill="#110d07"/><circle cx="${x}" cy="${y}" r="${r - 3.5}" fill="${c}"/>`;
+  const c = (x, y, k = '#1fc4bd', r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-10" y="-14" width="20" height="28" rx="3" fill="#110d07" stroke="#d9b45c" stroke-width="2"/><rect x="-6" y="-10" width="12" height="13" fill="${k}"/></g>`;
+  const s = (x, k = '#7a6a45', w = 34) => `<path d="M${x + 6} 8H${x + w - 6}L${x + w} 14V46L${x + w - 6} 52H${x + 6}L${x} 46V14z" fill="#0a0f12" stroke="${k}" stroke-width="2.5"/>`;
+  const arrow = x => `<path transform="translate(${x} 30)" d="M-9-3H1V-8L10 0 1 8V3H-9z" fill="#dffffa"/>`;
+  const PIC = {
+    gem: [0, 1, 2, 3, 4, 5, 6].map(i => { const a = i * .898 - 1.57; return g(37 + Math.cos(a) * 21, 30 + Math.sin(a) * 21, 8, i < 5 ? undefined : no); }).join(''),
+    play: g(12, 18, 8) + g(12, 41, 8) + arrow(34) + c(59, 30),
+    move: c(12, 30, '#5fce4a') + arrow(33) + s(44, '#dffffa', 29) + c(58, 30, '#5fce4a', 14),
+    take: s(3, '#35e0d2') + c(20, 30) + arrow(49) + g(66, 30, 8),
+    fight: s(12, '#ffd76a', 50) + c(26, 32) + c(48, 28, foe) + '<path d="M29 20L45 40M45 20L29 40" stroke="#ff6a4a" stroke-width="4"/>',
+    last: s(1, '#35e0d2', 24) + s(49, '#35e0d2', 24) + g(37, 30, 10, '#fff'),
+    break: c(16, 30) + arrow(39) + '<path d="M58 18l-6 8 4 5-4 5 6 8zM62 18l8 8v11l-8 7-4-9 4-5-4-5z" fill="#1fc4bd"/>',
+  };
+  const step = Math.min(98, (H - 84) / LESSON.length);
+  LESSON.forEach(([k, t], i) => root.append(el('lesson', `<svg viewBox="0 0 74 60">${PIC[k]}</svg><span>${t}</span>`, `top:${74 + i * step}px;height:${step}px`)));
+}
+function album() {
+  clean(); sing('title'); redo = album; root.append(el('veil', '', 'opacity:.6')); const s = el('scroll'), step = 178; root.append(s); s.append(el('', '', `height:${84 + 4 * step + 20}px`));
+  SET.forEach((k, i) => {
+    const o = purse.cards[k], gold = o.gold > 0, c = make(k, gold), x = 74 + (i % 3) * 121, y = 84 + Math.floor(i / 3) * step + 76; s.append(c); place(c, x, y, 97); if (!o.normal && !gold) c.classList.add('tired');
+    c.onclick = () => look({ card: k, gold }); s.append(el('count', `${o.normal}/2 · <em>${o.gold}/2</em>`, `left:${x}px;top:${y + 80}px`));
+  });
+  slab(UI.back, 'left:12px;top:10px;width:110px;height:50px', title); coins('right:16px;top:22px');
+}
+
+load();
+if (Q.has('new')) { purse = newPurse(); duel = null; help = newHelp(); } if (Q.get('help') === '0') help.on = false; for (const k of ['stop', 'coins', 'packs', 'sure']) if (Q.has(k)) { purse[k] = +Q.get(k); duel = null; }
+
+const SPOTS = [['.card:not(.flip) .cost, .card:not(.flip) .might', .5, .84], ['.card.big:not(.flip) .words, .card.small:not(.tiny):not(.flip) h3', 0, 1], ['.slab, .tag, .count, .coins, h1', 0, 1]];
+function spots() {
+  const o = stage.getBoundingClientRect(), k = o.width / W, L = [];
+  for (const [q, r, part] of SPOTS) for (const e of document.querySelectorAll(q)) { const b = e.getBoundingClientRect(); if (b.width > 0) L.push({ x: (b.x + b.width / 2 - o.x) / k, y: (b.y + b.height / 2 - o.y) / k, w: b.width / k * part, h: b.height / k * part, r: r ? b.width / k * part * r : 6 }); }
+  return L;
+}
+FX.mount($('fx'), spots); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { FX.calm(true); calmFinish(true); document.body.classList.add('calm'); }
+Sound.start(); 
+addEventListener('click', e => { const b = e.target.closest?.('button.slab'); if (b && !b.dataset.said) say(b.textContent === UI.back || b.textContent === '‹' ? 'back' : 'button'); }, true);
+fit(); let was = [innerWidth, innerHeight];
+addEventListener('resize', () => { if (was[0] === innerWidth && Math.abs(was[1] - innerHeight) < 2) return; was = [innerWidth, innerHeight]; fit(); redo?.(); });
+await ready(stage);
+({ duel: fight, pack: packs, cards: album, rules: lesson, won: () => result(true, { coins: 60, pack: true }) }[Q.get('go')] || title)();
+globalThis.game = { get duel() { return live?.state; }, get purse() { return purse; } };

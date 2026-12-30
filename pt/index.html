@@ -1408,6 +1408,35 @@
       "position": 46,
       "item": {
         "@type": "VideoGame",
+        "name": "Siete Gemas: Jogo de Cartas",
+        "url": "https://magesticanstudios.com/siete-gemas.html",
+        "image": "https://magesticanstudios.com/assets/covers/siete-gemas-16x9.webp",
+        "genre": [
+          "Cartas",
+          "Estratégia",
+          "Fantasia"
+        ],
+        "gamePlatform": [
+          "Web browser",
+          "Mobile browser"
+        ],
+        "playMode": [
+          "SinglePlayer"
+        ],
+        "applicationCategory": "Game",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "alternateName": "Siete Gemas"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 47,
+      "item": {
+        "@type": "VideoGame",
         "name": "Aracstory",
         "url": "https://magesticanstudios.com/pt/#games",
         "image": "https://magesticanstudios.com/assets/aracstory-preview.png",
@@ -1425,7 +1454,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=90026c5c-20261230T183325Z">
+  <link rel="stylesheet" href="/styles.css?v=9f106d7d-20261230T185210Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -1487,6 +1516,15 @@
           <a class="cta cta-primary slide-play" href="/play/ringtitans-duel/?lang=pt">Jogar agora</a>
         </div>
       </article>
+      <article class="slide" data-game="siete-gemas">
+        <a class="slide-art" href="/play/siete-gemas/?lang=pt" tabindex="-1" aria-hidden="true"><img src="/assets/covers/siete-gemas-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Siete Gemas: Jogo de Cartas"></a>
+        <div class="slide-copy">
+          <h2 class="slide-name"><a href="/siete-gemas.html">Siete Gemas: Jogo de Cartas</a></h2>
+          <span class="tag-new">Novo</span>
+          <p class="slide-line">Envie seus campeões a dois santuários e acenda sete gemas antes do seu rival.</p>
+          <a class="cta cta-primary slide-play" href="/play/siete-gemas/?lang=pt">Jogar agora</a>
+        </div>
+      </article>
       <article class="slide" data-game="tidebreach">
         <a class="slide-art" href="/play/tidebreach/?lang=pt" tabindex="-1" aria-hidden="true"><img src="/assets/covers/tidebreach-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Tidebreach"></a>
         <div class="slide-copy">
@@ -1503,15 +1541,6 @@
           <span class="tag-new">Novo</span>
           <p class="slide-line">Uma coisinha está perdida na imagem. Encontre antes de todo mundo.</p>
           <a class="cta cta-primary slide-play" href="/play/right-there/?lang=pt">Jogar agora</a>
-        </div>
-      </article>
-      <article class="slide" data-game="bluesong">
-        <a class="slide-art" href="/play/bluesong/?lang=pt" tabindex="-1" aria-hidden="true"><img src="/assets/covers/bluesong-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Finsong: Jogo de Golfinhos"></a>
-        <div class="slide-copy">
-          <h2 class="slide-name"><a href="/play/bluesong/?lang=pt">Finsong: Jogo de Golfinhos</a></h2>
-          <span class="tag-new">Novo</span>
-          <p class="slide-line">Nade como um golfinho feito de luzes e cante para acordar dez amigos do mar.</p>
-          <a class="cta cta-primary slide-play" href="/play/bluesong/?lang=pt">Jogar agora</a>
         </div>
       </article>
     </div>
@@ -1565,7 +1594,7 @@ out = `<div class="continue"><i></i><span class="continue-copy"><span class="con
 box.innerHTML = out + rail('favourites', favs) + rail('recent', played.slice(1));
 whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
 } catch {  }
-})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom: Corrida de Kart","farmy-scrabble":"Letterloft: Tabuleiro de Palavras","farmy-five":"Guesswise: Adivinhe a Palavra","farmy-hive":"Combword: Colmeia de Letras","farmy-herds":"Groupseek: Grupos de Palavras","farmy-furrows":"Gridseek: Caça-Palavras","farmy-chess":"Rookwise: Xadrez","farmy-checkers":"Jumpwise: Damas","farmy-ludo":"Pawnrush: Ludo","minesweeper":"Sweepwise: Campo Minado","gomoku":"Gomowise: Gomoku","word-chain":"Relaywise: Palavras Encadeadas","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Xiangqi","go":"Weiqiwise: Go","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogramas","fossick":"Fossick: Caça aos fósseis","clashwell":"Clashwell: Duelo de gemas","abc-jam":"ABC Jam: Jogo do alfabeto","flipwake":"Flipwake: Shooter de cores","tiny-throttle":"Tiny Throttle: Corrida de carrinhos RC","glimmercoil":"Glimmercoil: Jogo da cobrinha","ringtitans":"Ringtitans: Batalha de robôs gigantes","glassbreak":"Emberpane: Quebra-tijolos","mossbeard":"Lullabough: Aventura point-and-click","scribble-slurp":"Scribble Slurp: Jogo de desenhar","emberrise":"Emberrise: Jogo de plataforma","sparkle-scrub":"Sparkle Scrub: Jogo de limpar para crianças","antics":"Antics: Colônia de Formigas","mages-story":"Mages Story: Jogo de Fantasia","bluesong":"Finsong: Jogo de Golfinhos","right-there":"Right There: Ache o Objeto Perdido","ringtitans-duel":"Ringtitans: Batalha de robôs gigantes Duel: Duelo de robôs gigantes"}, addEventListener)</script>
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom: Corrida de Kart","farmy-scrabble":"Letterloft: Tabuleiro de Palavras","farmy-five":"Guesswise: Adivinhe a Palavra","farmy-hive":"Combword: Colmeia de Letras","farmy-herds":"Groupseek: Grupos de Palavras","farmy-furrows":"Gridseek: Caça-Palavras","farmy-chess":"Rookwise: Xadrez","farmy-checkers":"Jumpwise: Damas","farmy-ludo":"Pawnrush: Ludo","minesweeper":"Sweepwise: Campo Minado","gomoku":"Gomowise: Gomoku","word-chain":"Relaywise: Palavras Encadeadas","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Xiangqi","go":"Weiqiwise: Go","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogramas","fossick":"Fossick: Caça aos fósseis","clashwell":"Clashwell: Duelo de gemas","abc-jam":"ABC Jam: Jogo do alfabeto","flipwake":"Flipwake: Shooter de cores","tiny-throttle":"Tiny Throttle: Corrida de carrinhos RC","glimmercoil":"Glimmercoil: Jogo da cobrinha","ringtitans":"Ringtitans: Batalha de robôs gigantes","glassbreak":"Emberpane: Quebra-tijolos","mossbeard":"Lullabough: Aventura point-and-click","scribble-slurp":"Scribble Slurp: Jogo de desenhar","emberrise":"Emberrise: Jogo de plataforma","sparkle-scrub":"Sparkle Scrub: Jogo de limpar para crianças","antics":"Antics: Colônia de Formigas","mages-story":"Mages Story: Jogo de Fantasia","bluesong":"Finsong: Jogo de Golfinhos","right-there":"Right There: Ache o Objeto Perdido","ringtitans-duel":"Ringtitans: Batalha de robôs gigantes Duel: Duelo de robôs gigantes","siete-gemas":"Siete Gemas: Jogo de Cartas"}, addEventListener)</script>
   
 
     
@@ -1581,7 +1610,7 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: Jogos online grátis&nbsp;— sem baixar, sem cadastro</h1>
-        <p class="section-note">Quarenta e sete jogos para jogar nesta aba, agora mesmo.</p>
+        <p class="section-note">Quarenta e oito jogos para jogar nesta aba, agora mesmo.</p>
       </div>
       
       <h2 class="vh">Jogos</h2>
@@ -1822,6 +1851,11 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
       <div class="game-copy"><h3><a href="/play/ringtitans-duel/?lang=pt">Ringtitans: Batalha de robôs gigantes Duel: Duelo de robôs gigantes</a></h3><div class="game-meta"><div class="t-genre">Ação</div><div class="vh">Jogadores:</div><div class="t-players">1</div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favorito</span></button>
     </article>
+    <article class="game-card tile" data-game="siete-gemas" data-chips="card" data-name="Siete Gemas: Jogo de Cartas" data-search="card cards duel battle collect deck pack golden fantasy spanish español cartas gemas strategy trading wolf">
+      <div class="game-art"><a class="art-play" href="/play/siete-gemas/?lang=pt" aria-label="Jogar Siete Gemas: Jogo de Cartas"><img src="/assets/covers/siete-gemas-16x9.webp" width="1920" height="1080" srcset="/assets/covers/siete-gemas-480.webp 480w, /assets/covers/siete-gemas-960.webp 960w, /assets/covers/siete-gemas-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Jogar</span></a></div>
+      <div class="game-copy"><h3><a href="/siete-gemas.html">Siete Gemas: Jogo de Cartas</a></h3><div class="game-meta"><div class="t-genre">Cartas</div><div class="vh">Jogadores:</div><div class="t-players">1</div></div></div>
+      <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favorito</span></button>
+    </article>
   </div>
   
       <p class="no-match" hidden></p>
@@ -1917,6 +1951,7 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
       <li data-sitemap="sparkle-scrub"><a href="/sparkle-scrub.html">Sparkle Scrub: Jogo de limpar para crianças</a>&nbsp;&middot; <a href="/play/sparkle-scrub/?lang=pt">jogar</a></li>
       <li data-sitemap="antics"><a href="/antics.html">Antics: Colônia de Formigas</a>&nbsp;&middot; <a href="/play/antics/?lang=pt">jogar</a></li>
       <li data-sitemap="mages-story"><a href="/mages-story.html">Mages Story: Jogo de Fantasia</a>&nbsp;&middot; <a href="/play/mages-story/?lang=pt">jogar</a></li>
+      <li data-sitemap="siete-gemas"><a href="/siete-gemas.html">Siete Gemas: Jogo de Cartas</a>&nbsp;&middot; <a href="/play/siete-gemas/?lang=pt">jogar</a></li>
       <li data-sitemap="farmy-five"><a href="/pt/farmy-five.html">Guesswise: Adivinhe a Palavra</a>&nbsp;&middot; <a href="/play/guesswise/?lang=pt">jogar</a></li>
       <li data-sitemap="farmy-hive"><a href="/pt/farmy-hive.html">Combword: Colmeia de Letras</a>&nbsp;&middot; <a href="/play/combword/?lang=pt">jogar</a></li>
       <li data-sitemap="farmy-herds"><a href="/pt/farmy-herds.html">Groupseek: Grupos de Palavras</a>&nbsp;&middot; <a href="/play/groupseek/?lang=pt">jogar</a></li>
@@ -1967,8 +2002,8 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     
   </footer>
 
-  <script type="module" src="/assets/site.js?v=90026c5c-20261230T183325Z"></script>
-  <script type="module" src="/assets/portal.js?v=90026c5c-20261230T183325Z"></script>
+  <script type="module" src="/assets/site.js?v=9f106d7d-20261230T185210Z"></script>
+  <script type="module" src="/assets/portal.js?v=9f106d7d-20261230T185210Z"></script>
 
   
 
@@ -2014,6 +2049,6 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     }
   </script>
   <p class="lang-note">Esta página está em português. Os jogos em si estão em inglês; xadrez, damas e ludo quase não têm texto.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=90026c5c-20261230T183325Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=9f106d7d-20261230T185210Z"></script>
 </body>
 </html>

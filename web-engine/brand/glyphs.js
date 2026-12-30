@@ -120,6 +120,8 @@ export const GLYPHS = Object.freeze({
   
   'mages-story': 'M5 21V10.5C5 7 8 4.5 12 2C16 4.5 19 7 19 10.5V21ZM10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M12 14v4M3 21h18',
   
+  'siete-gemas': 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 7l3.5 5L12 17l-3.5-5Z',
+  
   'right-there': 'M18.5 5A9.5 9.5 0 1 0 21.5 12M6.5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M10.5 12H17M14 12v2.5M17 12v2.5',
   'ringtitans-duel': 'M4 20L20 4M20 20L4 4M3 16l5 5M21 16l-5 5M12 3v3',
   

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "90026c5c-20261230T183325Z",
+ "buildId": "9f106d7d-20261230T185210Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -904,7 +904,7 @@
    "ageNote": null,
    "order": 29,
    "addedAt": "2026-11-06",
-   "bytes": 26253086
+   "bytes": 26253153
   },
   {
    "id": "abc-jam",
@@ -1395,6 +1395,39 @@
    "bytes": 8593868
   },
   {
+   "id": "siete-gemas",
+   "statsId": "siete-gemas",
+   "title": "Siete Gemas",
+   "tagline": "Send your champions to two shrines and light seven gems before your rival does.",
+   "description": "A card battle game against the computer, on a phone or a computer. Take a shrine to light a gem, and hold it to light another. Twelve cards, and no two do the same thing. Each one has a golden version that does more. Beat a guardian or save your coins to open a pack. There is no real money in the game. The cards are in Spanish and the songs in Italian. The game is still being made.",
+   "dir": "play/siete-gemas",
+   "path": "play/siete-gemas/index.html",
+   "query": "",
+   "webUrl": "https://magesticanstudios.com/siete-gemas.html",
+   "orientation": "any",
+   "players": "1",
+   "online": false,
+   "offline": false,
+   "cover": "assets/covers/siete-gemas-16x9.webp",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "shots": [
+    "assets/shots/siete-gemas/0.webp",
+    "assets/shots/siete-gemas/1.webp",
+    "assets/shots/siete-gemas/2.webp"
+   ],
+   "accent": "#1fc4bd",
+   "glyph": "siete-gemas",
+   "pack": "mature",
+   "age": 10,
+   "ageNote": null,
+   "order": 45,
+   "addedAt": "2026-12-29",
+   "bytes": 20481027
+  },
+  {
    "id": "farmy-five",
    "statsId": "farmy-five",
    "title": "Guesswise",
@@ -1422,7 +1455,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 46,
+   "order": 47,
    "addedAt": "2026-09-21",
    "bytes": 8532
   },
@@ -1454,7 +1487,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 47,
+   "order": 48,
    "addedAt": "2026-09-21",
    "bytes": 2300913
   },
@@ -1486,7 +1519,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 48,
+   "order": 49,
    "addedAt": "2026-09-21",
    "bytes": 8352
   },
@@ -1518,7 +1551,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 49,
+   "order": 50,
    "addedAt": "2026-09-21",
    "bytes": 8504
   }

@@ -1,0 +1,59 @@
+
+[data-brand] .card { perspective: 760px }
+[data-brand] .face { background: none; box-shadow: none; border-radius: 0 }
+[data-brand] .in, [data-brand] .frame, [data-brand] .fin { position: absolute; inset: auto; left: -10.6px; top: -16.8px; width: 221.3px; height: 323.4px; border: 0; border-radius: 0; border-image: none }
+[data-brand] .in { -webkit-mask: var(--hole) 0 0/100% 100%; mask: var(--hole) 0 0/100% 100% }
+[data-brand] .art { inset: 6px 4px }
+[data-brand] .art.stone { inset: 0 } [data-brand] .art.stone svg { left: 38px; top: 52px; width: 146px }
+[data-brand] .frame { background: var(--frame) 0 0/100% 100% } [data-brand] .fin { pointer-events: none }
+[data-brand] .cost, [data-brand] .might { width: 56px } [data-brand] .cost { left: -14px; top: -14px } [data-brand] .might { right: -15px; bottom: -14px }
+[data-brand] .cost img, [data-brand] .might img { display: block; width: 100% } [data-brand] .cost svg, [data-brand] .might svg { position: absolute; inset: 0; overflow: visible } [data-brand] .cost .fin, [data-brand] .might .fin, [data-brand] .back .fin, [data-brand] .pack .fin { inset: 0; left: 0; top: 0; width: 100%; height: 100% }
+[data-brand] .cost text, [data-brand] .might text { font-size: 29px }
+[data-brand] .words { left: -1px; right: auto; top: auto; bottom: -2px; width: 202px; min-height: 100px; padding: 0; border-radius: 0; background: none; border: 0 solid #0000; border-image: var(--panel) 150 60 50 fill / 33px 13px 11px; text-align: center; display: flex; flex-direction: column }
+[data-brand] .words h3 { position: absolute; left: 14px; right: 14px; top: 5px; height: 27px; margin: 0; padding: 0; font-size: 13.5px; line-height: 27px; white-space: nowrap; text-shadow: 0 1px 2px #000 }
+[data-brand] .words h3.long { font-size: 12px }
+
+[data-brand] .words p { font: 500 12px/1.2 Rubik; padding: 0 17px; text-wrap: balance; text-shadow: 0 1px 1px #000 } [data-brand] .words div { flex: 1; padding: 41px 0 12px; display: flex; flex-direction: column; justify-content: center }
+[data-brand] .unit .words p { padding: 0 42px 0 15px } [data-brand] .words .more { margin-top: 3px }
+
+[data-brand] .card.big { will-change: auto }
+[data-brand] .swift { position: absolute; width: 40px; right: -10px; bottom: -10px } [data-brand] .break { left: -7px; top: 44px } [data-brand] .break b { width: 26px; height: 32px; margin-top: -2px; clip-path: none; background: var(--chip) 50%/100% 100% }
+
+[data-brand] .small .words { display: none } [data-brand] .small .cost, [data-brand] .small .might { width: 72px } [data-brand] .small .break { top: 58px; left: -8px } [data-brand] .small .break b { width: 36px; height: 44px } [data-brand] .small .swift { width: 60px }
+[data-brand] .tiny .might { width: 112px; right: -26px; bottom: -24px } [data-brand] .tiny .swift { display: none }
+[data-brand] .back { inset: auto; left: -10.6px; top: -16.8px; width: 221.3px; height: 323.4px; border-radius: 0; box-shadow: none; background: var(--back) 0 0/100% 100% }
+[data-brand] .gold .face, [data-brand] .his .face { background: none; box-shadow: none }
+
+[data-brand] .sheen { inset: 0; animation: none; background: linear-gradient(118deg, #0000 30%, #fff3c040 42%, #ffe08a66 50%, #fff3c030 57%, #0000 68%) } [data-brand] .fin ~ .none, [data-brand] .big .sheen { display: none }
+[data-brand] .lit .frame { filter: drop-shadow(0 0 2px #eafffc) drop-shadow(0 0 8px #35e0d2) } [data-brand] .chosen .frame { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 14px #35e0d2) }
+[data-brand] .lit .face, [data-brand] .chosen .face { box-shadow: none }
+[data-brand] .hand2 i { width: 17px; height: 25px; background: var(--back) 50%/118% 112% }
+
+
+[data-brand] .slab { border-image: var(--button) 120 186 fill / 17px 27px; font-size: 14px; text-shadow: 0 1px 1px #04181ccc, 0 2px 5px #04181c99; background: linear-gradient(100deg, #0c857c, #0b6a94) 50%/calc(100% - 38px) calc(100% - 36px) no-repeat border-box, linear-gradient(100deg, #0c857c, #0b6a94) 50%/calc(100% - 58px) calc(100% - 24px) no-repeat border-box } [data-brand] .slab.big { border-image-width: 23px 37px; font-size: 25px } [data-brand] .slab.go { filter: brightness(1.2) saturate(1.15) }
+[data-brand] .shrine::before, [data-brand] .base::before { content: ""; position: absolute; inset: -6px; border: 24px solid #0000; border-image: var(--shrine) 122 / 26px }
+[data-brand] .base::before { border-image-width: 18px; opacity: .8 }
+[data-brand] .shrine .ring, [data-brand] .base .ring { stroke: none } [data-brand] .zone.on .ring { stroke: #dffffa }
+[data-brand] .shrine.me::before { filter: drop-shadow(0 0 7px #35e0d2) brightness(1.15) } [data-brand] .shrine.foe::before { filter: drop-shadow(0 0 7px #b070ff) }
+[data-brand] h1.name { height: 178px; color: transparent; text-shadow: none; background: var(--title) 50%/contain no-repeat; margin-top: -14px }
+
+[data-brand] #screen:has(.pack) { perspective: 900px }
+[data-brand] .pack .lid { clip-path: inset(0 0 84% 0); transform-origin: 100% 16% } [data-brand] .pack .body { clip-path: inset(16% 0 0 0) }
+[data-brand] .pack > div { border: 0; border-image: none; background: var(--pack) 0 0/100% 100%; filter: none }
+[data-brand] .pack::before { content: ""; position: absolute; inset: 0; background: url(../../assets/cards/queen.webp) 50% 88%/78% auto no-repeat; -webkit-mask: var(--window-pack) 0 0/100% 100%; mask: var(--window-pack) 0 0/100% 100% }
+[data-brand] .pack > .seal { inset: auto; left: -14px; top: calc(16% - 22px); background: url(../../assets/ui/seal.svg) 50%/contain } [data-brand] .pack > .cut { inset: calc(16% - 2px) 3.5% auto; background: linear-gradient(90deg, #fff8d8 var(--p, 0%), #0000 0), repeating-linear-gradient(90deg, #ffe9a0 0 7px, #0000 7px 13px) }
+
+.plate { position: absolute; left: 40px; width: 310px; height: 260px; border: 0 solid #0000; border-image: var(--panel) 150 60 50 fill / 58px 22px 18px }
+.plate h2 { position: absolute; left: 0; right: 0; top: 9px; margin: 0; text-align: center; font: 900 22px/46px Cinzel; color: #f6ecd2; text-shadow: 0 1px 2px #000 }
+.plate .slab { left: 35px; width: 240px; top: 172px; height: 60px } .plate .slab.big { top: 84px; height: 74px; font-size: 19px }
+.plate { height: 330px } .plate .slab.help { top: 164px } .plate .slab.help ~ .slab { top: 232px }
+.plate .slab.sound, .plate .slab.help ~ .slab.sound { left: auto; right: 6px; top: 10px; width: 44px; height: 44px; min-height: 44px; padding: 0 }
+
+.says { position: absolute; left: 8px; right: 8px; z-index: 6; pointer-events: none; padding: 6px 14px 7px; border-radius: 10px; background: #0a0f12ee; box-shadow: inset 0 0 0 1.5px #c79c48, 0 4px 12px #000a; font: 500 13.5px/17px Rubik; text-align: center; text-wrap: balance; animation: said .3s }
+.says b { font: 900 13px/17px Cinzel; color: #ffd76a; margin-right: 5px } @keyframes said { from { opacity: 0; translate: 0 6px } }
+#stage:has(.guided) #table { filter: brightness(.55) } .guided .zone:not(.told):not(.on)::before { filter: brightness(.6) }
+
+.pick .card.small:not(.tiny):not(.told) .in { filter: brightness(.42) }
+[data-brand] .told .frame { filter: drop-shadow(0 0 2px #fff6d0) drop-shadow(0 0 9px #ffc53d) } [data-brand] .chosen.told .frame { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 14px #ffc53d) }
+[data-brand] .zone.told::before { filter: drop-shadow(0 0 3px #fff0b0) drop-shadow(0 0 10px #ffc53d) brightness(1.15) } .gem.told { filter: drop-shadow(0 0 3px #fff0b0) drop-shadow(0 0 7px #ffc53d) }
+[data-brand] .slab.told { filter: drop-shadow(0 0 3px #fff0b0) drop-shadow(0 0 9px #ffc53d) } .pack.told { filter: drop-shadow(0 0 14px #ffc53d) }

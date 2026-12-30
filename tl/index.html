@@ -1402,6 +1402,35 @@
       "position": 46,
       "item": {
         "@type": "VideoGame",
+        "name": "Siete Gemas: Laro ng Baraha",
+        "url": "https://magesticanstudios.com/siete-gemas.html",
+        "image": "https://magesticanstudios.com/assets/covers/siete-gemas-16x9.webp",
+        "genre": [
+          "Baraha",
+          "Estratehiya",
+          "Pantasya"
+        ],
+        "gamePlatform": [
+          "Web browser",
+          "Mobile browser"
+        ],
+        "playMode": [
+          "SinglePlayer"
+        ],
+        "applicationCategory": "Game",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "alternateName": "Siete Gemas"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 47,
+      "item": {
+        "@type": "VideoGame",
         "name": "Aracstory",
         "url": "https://magesticanstudios.com/tl/#games",
         "image": "https://magesticanstudios.com/assets/aracstory-preview.png",
@@ -1419,7 +1448,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=90026c5c-20261230T183325Z">
+  <link rel="stylesheet" href="/styles.css?v=9f106d7d-20261230T185210Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -1481,6 +1510,15 @@
           <a class="cta cta-primary slide-play" href="/play/ringtitans-duel/?lang=tl">Laruin na</a>
         </div>
       </article>
+      <article class="slide" data-game="siete-gemas">
+        <a class="slide-art" href="/play/siete-gemas/?lang=tl" tabindex="-1" aria-hidden="true"><img src="/assets/covers/siete-gemas-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Siete Gemas: Laro ng Baraha"></a>
+        <div class="slide-copy">
+          <h2 class="slide-name"><a href="/siete-gemas.html">Siete Gemas: Laro ng Baraha</a></h2>
+          <span class="tag-new">Bago</span>
+          <p class="slide-line">Ipadala ang mga kampeon mo sa dalawang dambana at paliwanagin ang pitong hiyas bago ang kalaban mo.</p>
+          <a class="cta cta-primary slide-play" href="/play/siete-gemas/?lang=tl">Laruin na</a>
+        </div>
+      </article>
       <article class="slide" data-game="tidebreach">
         <a class="slide-art" href="/play/tidebreach/?lang=tl" tabindex="-1" aria-hidden="true"><img src="/assets/covers/tidebreach-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Tidebreach"></a>
         <div class="slide-copy">
@@ -1497,15 +1535,6 @@
           <span class="tag-new">Bago</span>
           <p class="slide-line">May isang maliit na bagay na nawawala sa larawan. Hanapin mo ito bago ang iba.</p>
           <a class="cta cta-primary slide-play" href="/play/right-there/?lang=tl">Laruin na</a>
-        </div>
-      </article>
-      <article class="slide" data-game="bluesong">
-        <a class="slide-art" href="/play/bluesong/?lang=tl" tabindex="-1" aria-hidden="true"><img src="/assets/covers/bluesong-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Finsong: Larong Dolphin"></a>
-        <div class="slide-copy">
-          <h2 class="slide-name"><a href="/play/bluesong/?lang=tl">Finsong: Larong Dolphin</a></h2>
-          <span class="tag-new">Bago</span>
-          <p class="slide-line">Lumangoy bilang dolphin na gawa sa liwanag at umawit para gisingin ang sampung kaibigan sa dagat.</p>
-          <a class="cta cta-primary slide-play" href="/play/bluesong/?lang=tl">Laruin na</a>
         </div>
       </article>
     </div>
@@ -1559,7 +1588,7 @@ out = `<div class="continue"><i></i><span class="continue-copy"><span class="con
 box.innerHTML = out + rail('favourites', favs) + rail('recent', played.slice(1));
 whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
 } catch {  }
-})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom","farmy-scrabble":"Letterloft","farmy-five":"Guesswise","farmy-hive":"Combword","farmy-herds":"Groupseek","farmy-furrows":"Gridseek","farmy-chess":"Rookwise","farmy-checkers":"Jumpwise","farmy-ludo":"Pawnrush","minesweeper":"Sweepwise: Minesweeper","gomoku":"Gomowise: Gomoku","word-chain":"Relaywise: Word Chain","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Xiangqi","go":"Weiqiwise: Go","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogram","fossick":"Fossick: Hukay ng Fossil","clashwell":"Clashwell: Labanan ng Hiyas","abc-jam":"ABC Jam: Laro ng Alpabeto","flipwake":"Flipwake: Shooter ng Kulay","tiny-throttle":"Tiny Throttle: Karera ng RC na Kotse","glimmercoil":"Glimmercoil: Laro ng Ahas","ringtitans":"Ringtitans: Labanan ng Higanteng Robot","glassbreak":"Emberpane: Laro ng Pagbasag ng Laryo","mossbeard":"Lullabough: Point-and-click na Pakikipagsapalaran","scribble-slurp":"Scribble Slurp: Laro ng Pagguhit","emberrise":"Emberrise: Laro ng Pag-akyat","sparkle-scrub":"Sparkle Scrub: Laro ng Paglilinis para sa Bata","antics":"Antics: Ant Colony","mages-story":"Mages Story: Larong Pantasya","bluesong":"Finsong: Larong Dolphin","right-there":"Right There: Hanapin ang Nawawalang Bagay","ringtitans-duel":"Ringtitans: Labanan ng Higanteng Robot Duel: Tunggalian ng Higanteng Robot"}, addEventListener)</script>
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom","farmy-scrabble":"Letterloft","farmy-five":"Guesswise","farmy-hive":"Combword","farmy-herds":"Groupseek","farmy-furrows":"Gridseek","farmy-chess":"Rookwise","farmy-checkers":"Jumpwise","farmy-ludo":"Pawnrush","minesweeper":"Sweepwise: Minesweeper","gomoku":"Gomowise: Gomoku","word-chain":"Relaywise: Word Chain","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Xiangqi","go":"Weiqiwise: Go","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogram","fossick":"Fossick: Hukay ng Fossil","clashwell":"Clashwell: Labanan ng Hiyas","abc-jam":"ABC Jam: Laro ng Alpabeto","flipwake":"Flipwake: Shooter ng Kulay","tiny-throttle":"Tiny Throttle: Karera ng RC na Kotse","glimmercoil":"Glimmercoil: Laro ng Ahas","ringtitans":"Ringtitans: Labanan ng Higanteng Robot","glassbreak":"Emberpane: Laro ng Pagbasag ng Laryo","mossbeard":"Lullabough: Point-and-click na Pakikipagsapalaran","scribble-slurp":"Scribble Slurp: Laro ng Pagguhit","emberrise":"Emberrise: Laro ng Pag-akyat","sparkle-scrub":"Sparkle Scrub: Laro ng Paglilinis para sa Bata","antics":"Antics: Ant Colony","mages-story":"Mages Story: Larong Pantasya","bluesong":"Finsong: Larong Dolphin","right-there":"Right There: Hanapin ang Nawawalang Bagay","ringtitans-duel":"Ringtitans: Labanan ng Higanteng Robot Duel: Tunggalian ng Higanteng Robot","siete-gemas":"Siete Gemas: Laro ng Baraha"}, addEventListener)</script>
   
 
     
@@ -1575,7 +1604,7 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: Libreng browser games&nbsp;— walang download, walang sign-up</h1>
-        <p class="section-note">Apatnapu't pitong laro na malalaro mo sa tab na ito, ngayon din.</p>
+        <p class="section-note">Apatnapu't walong laro na malalaro mo sa tab na ito, ngayon din.</p>
       </div>
       
       <h2 class="vh">Mga laro</h2>
@@ -1816,6 +1845,11 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
       <div class="game-copy"><h3><a href="/play/ringtitans-duel/?lang=tl">Ringtitans: Labanan ng Higanteng Robot Duel: Tunggalian ng Higanteng Robot</a></h3><div class="game-meta"><div class="t-genre">Aksyon</div><div class="vh">Manlalaro:</div><div class="t-players">1</div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Paborito</span></button>
     </article>
+    <article class="game-card tile" data-game="siete-gemas" data-chips="card" data-name="Siete Gemas: Laro ng Baraha" data-search="card cards duel battle collect deck pack golden fantasy spanish español cartas gemas strategy trading wolf">
+      <div class="game-art"><a class="art-play" href="/play/siete-gemas/?lang=tl" aria-label="Laruin ang Siete Gemas: Laro ng Baraha"><img src="/assets/covers/siete-gemas-16x9.webp" width="1920" height="1080" srcset="/assets/covers/siete-gemas-480.webp 480w, /assets/covers/siete-gemas-960.webp 960w, /assets/covers/siete-gemas-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Laruin</span></a></div>
+      <div class="game-copy"><h3><a href="/siete-gemas.html">Siete Gemas: Laro ng Baraha</a></h3><div class="game-meta"><div class="t-genre">Baraha</div><div class="vh">Manlalaro:</div><div class="t-players">1</div></div></div>
+      <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Paborito</span></button>
+    </article>
   </div>
   
       <p class="no-match" hidden></p>
@@ -1911,6 +1945,7 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
       <li data-sitemap="sparkle-scrub"><a href="/sparkle-scrub.html">Sparkle Scrub: Laro ng Paglilinis para sa Bata</a>&nbsp;&middot; <a href="/play/sparkle-scrub/?lang=tl">laruin</a></li>
       <li data-sitemap="antics"><a href="/antics.html">Antics: Ant Colony</a>&nbsp;&middot; <a href="/play/antics/?lang=tl">laruin</a></li>
       <li data-sitemap="mages-story"><a href="/mages-story.html">Mages Story: Larong Pantasya</a>&nbsp;&middot; <a href="/play/mages-story/?lang=tl">laruin</a></li>
+      <li data-sitemap="siete-gemas"><a href="/siete-gemas.html">Siete Gemas: Laro ng Baraha</a>&nbsp;&middot; <a href="/play/siete-gemas/?lang=tl">laruin</a></li>
       <li data-sitemap="farmy-five"><a href="/tl/farmy-five.html">Guesswise</a>&nbsp;&middot; <a href="/play/guesswise/?lang=tl">laruin</a></li>
       <li data-sitemap="farmy-hive"><a href="/tl/farmy-hive.html">Combword</a>&nbsp;&middot; <a href="/play/combword/?lang=tl">laruin</a></li>
       <li data-sitemap="farmy-herds"><a href="/tl/farmy-herds.html">Groupseek</a>&nbsp;&middot; <a href="/play/groupseek/?lang=tl">laruin</a></li>
@@ -1961,8 +1996,8 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     
   </footer>
 
-  <script type="module" src="/assets/site.js?v=90026c5c-20261230T183325Z"></script>
-  <script type="module" src="/assets/portal.js?v=90026c5c-20261230T183325Z"></script>
+  <script type="module" src="/assets/site.js?v=9f106d7d-20261230T185210Z"></script>
+  <script type="module" src="/assets/portal.js?v=9f106d7d-20261230T185210Z"></script>
 
   
 
@@ -2008,6 +2043,6 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     }
   </script>
   <p class="lang-note">Nasa Tagalog ang pahinang ito. Nasa English ang mismong mga laro; halos walang text ang chess, checkers at ludo.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=90026c5c-20261230T183325Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=9f106d7d-20261230T185210Z"></script>
 </body>
 </html>
