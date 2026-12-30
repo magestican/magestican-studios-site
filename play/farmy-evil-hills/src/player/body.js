@@ -22,7 +22,8 @@
 
 
 
-import { closeJoints } from '../../../../web-engine/horror/xanderBend.js';
+import { closeJoints, settleCollar } from '../../../../web-engine/horror/xanderBend.js';
+import { xanderHand } from '../../../../web-engine/horror/xanderHand.js';
 import { solve, ARCH } from '../../../../web-engine/ps1/animeRig.mjs';
 import { gaitPose, standPose, gripOf, cycleTravel, STRUGGLE_CYCLE, DEATH_CLIP_TIME } from '../../../../web-engine/horror/gait.js';
 
@@ -91,19 +92,6 @@ export const WALK_FRAMES = 14;
 export const AIM_FRAMES = 10;
 
 export const RAISE_FRAMES = 7;
-
-export const TALK_FRAMES = 7;
-
-export const TALK_TIME = 1.5;
-
-export const FIDGET_TIME = 2.2;
-
-
-
-export const TALK_TO = Object.freeze({
-  hands: [[0.24, 0.60], [0.07, 0.51]],
-  twist: 0.14, lean: 0.02, grip: 'open',
-});
 
 export const SPRINT_FRAMES = 12;
 
@@ -254,8 +242,9 @@ const A = { ...ARCH.renji, hair: 'sleek', jaw: ARCH.renji.jaw, brow: ARCH.renji.
   const o = {
     flip: false, seg: XANDER_SEG, spans: XANDER_SPANS, depths: XANDER_DEPTHS,
   };
-  const built = closeJoints(buildFighter(K, {
-    segments: segmentsOf(K, o), torso: xanderTorso(torsoBoxOf(K, o)),
+  const drawn = segmentsOf(K, o);
+  const built = closeJoints({ ...buildFighter(K, {
+    segments: drawn, torso: xanderTorso(torsoBoxOf(K, o)),
     
     
     
@@ -274,8 +263,10 @@ const A = { ...ARCH.renji, hair: 'sleek', jaw: ARCH.renji.jaw, brow: ARCH.renji.
     
     
     
-    hands: gripOf(pose),
-  }));   
+    hands: gripOf(pose), handMesh: xanderHand,   
+  }), segments: drawn });   
+  const yoke = built.parts.find((p) => p.name === 'trapezius');
+  if (yoke) settleCollar(yoke.mesh, [K.neck[0], 0, K.neck[1]]);
   
   
   

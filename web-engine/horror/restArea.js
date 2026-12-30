@@ -11,6 +11,9 @@
 export const REST = Object.freeze({
   colour: 0x8cffbe,        
   words: 'REST AREA',      
+  
+  
+  paint: Object.freeze({ wall: 0xb4b8a6, trim: 0x2c5e44, floor: 0x86887a }),
   hearAt: 11,              
 });
 
@@ -99,6 +102,9 @@ export function restMix(heard) {
   const h = Math.min(1, Math.max(0, heard));
   return { tape: 1 - h, rest: h, cutoff: h === 1 ? 14000 : 700 };
 }
+
+
+export const crossSpot = (room) => ({ x: (room.side > 0 ? room.x1 : room.x0) - room.side * 0.012, y: 2.02, z: (room.z0 + room.z1) / 2, yaw: -room.side * Math.PI / 2, size: 0.72 });
 
 
 export const shelfSpot = (room) => ({ x: (room.x0 + room.x1) / 2 + room.side * 0.8, z: room.z1 - 0.32 });

@@ -92,7 +92,7 @@ export const buttHeld = (x, long, pitch, turn = 0) => Math.max(0, BUTT.most + BU
 export function lyingAt(b, heightOf) {
   if (!b || !b.fallWay) return [];
   const len = heightOf(b.kind);
-  return [0.5, 0.9].map((k) => ({ x: b.x + b.fallWay.x * (len * k - b.fallWay.slide), z: b.z + b.fallWay.z * (len * k - b.fallWay.slide) }));
+  return [0.5, 0.9].map((k) => ({ x: b.x + b.fallWay.x * (len * k - b.fallWay.slide), z: b.z + b.fallWay.z * (len * k - b.fallWay.slide), lies: true }));
 }
 
 

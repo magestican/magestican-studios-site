@@ -29,6 +29,7 @@ import { dreadSfx } from './audio/dreadSfx.js';
 import { setPieceSfx } from './audio/setPieceSfx.js';
 import { pieceDebug, pieceJump } from './world/setPiecesRuntime.js';
 import { weaponSfx } from './audio/weaponSfx.js';
+import { hurtSfx } from './audio/hurtSfx.js';
 import { rockSfx } from './audio/rockSfx.js';
 import { introMusic } from './audio/introMusic.js';
 import { introSfx } from './audio/introSfx.js';
@@ -280,7 +281,7 @@ export function createDebug(ctx) {
     
     get deck() {
       return {
-        start: ctx.deck.start, exit: ctx.deck.exit, bays: ctx.deck.bays,
+        start: ctx.deck.start, exit: ctx.deck.exit, bays: ctx.deck.bays, rooms: ctx.deck.rooms, halls: ctx.deck.halls,
         runs: ctx.deck.runs.map((r) => ({ x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1 })),
       };
     },
@@ -359,6 +360,7 @@ export function createDebug(ctx) {
     
     get dreadSfx() { return { ready: dreadSfx.ready, failure: dreadSfx.failure, byEffect: dreadSfx.byEffect }; },
     get setPieceSfx() { return setPieceSfx.byPiece; },
+    get hurtSfx() { return { ready: hurtSfx.ready, failure: hurtSfx.failure, byEffect: hurtSfx.byEffect }; },
     get weaponSfx() { return { ready: weaponSfx.ready, failure: weaponSfx.failure, byEffect: weaponSfx.byEffect, motor: weaponSfx.motor }; },
     get rockSfx() { return { ready: rockSfx.ready, failure: rockSfx.failure, byEffect: rockSfx.byEffect }; },
     
@@ -1318,6 +1320,7 @@ export function createDebug(ctx) {
     
     
     
+    get him() { return ctx.him || null; },
     get moveTrace() { return ctx.moveTrace || null; },
     get camBasis() {
       const f = { x: ctx.camTarget.x - ctx.camEye.x, z: ctx.camTarget.z - ctx.camEye.z };
@@ -1590,7 +1593,6 @@ export function createDebug(ctx) {
     get access() { return { ...ctx.access, shake: shakeScale(ctx.access), flash: flashScale(ctx.access) }; },
     get body() {
       return {
-        talking: ctx.talkT >= 0, fidget: ctx.fidgetT >= 0 ? ctx.fidgetWhich : -1,
         still: +ctx.stillFor.toFixed(1),
         roll: +ctx.xTilt.rotation.z.toFixed(4), flinchSide: ctx.flinchSide,
       };

@@ -35,7 +35,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="d9dc53e4-20261230T181242Z">
+<meta name="build" content="90026c5c-20261230T183325Z">
 <title>Play Evil Hills — free browser survival horror, no download | Magestican Studios</title>
 <meta name="description" content="Play Evil Hills free in your browser: PS1-era survival horror on a Space Farming Agency station on Venus. A virus has mutated the livestock. Take a chicken's leg off with a bolt driver, or mash one off your boot when it latches. Phone and desktop. No download, no install, no account.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2305060a'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-weight='700' font-size='19' text-anchor='middle' fill='%23b6392c'%3EE%3C/text%3E%3C/svg%3E">
@@ -132,10 +132,14 @@
 
 
   
-  #hint { font-size: 11px; opacity: .45; transition: opacity 2.5s linear; }
+  #hint { font-size: 11px; opacity: .7; transition: opacity 2.5s linear; }   
   body.taught #hint { display: none; }
+  
+
+  body:not(.reloadCall):not(.coopSplit) #vox:not(:empty) ~ #hint { opacity: 0; transition: opacity .3s linear; }
   body.keysAside:not(.reloadCall) #hint { opacity: 0; transition: opacity .3s linear; }   
   
+  body.lowCall #hint { display: block; opacity: .9; color: #ffd27a; }
   body.taught.reloadCall #hint, body.reloadCall #hint { display: block; opacity: .9; color: #ffd27a; }
 
   .hud { position: absolute; pointer-events: none; }
@@ -247,7 +251,7 @@
 
 
 
-  #msg { text-align: center; max-width: 80vw; text-shadow: 0 2px 6px #000; }
+  #msg { text-align: center; max-width: 80vw; text-shadow: 0 1px 2px #000, 0 0 5px #000, 0 0 12px rgba(0,0,0,.9); }
   #coopNote { text-align: center; max-width: 92vw; color: #ffc966; font-weight: 700;
     font-size: 13px; letter-spacing: .06em; text-shadow: 0 2px 6px #000; }
 
@@ -278,7 +282,7 @@
   #pause #paperClose { color: #fff; border-image-source: url("assets/menu/start.webp"); border-image-slice: 13% 6% fill; }
   #pgPaper .menuRow { margin-top: 0; }
   #paperNone { margin: 14px 0; font-size: 15px; }
-  #count { right: 14px; top: 14px; font-size: 11px; letter-spacing: .1em; opacity: .6; }
+  #count { right: 14px; top: 14px; font-size: 11px; letter-spacing: .1em; opacity: .88; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
   #flash { position: absolute; inset: 0; background: #ffe9a8; opacity: 0; pointer-events: none; }
   #over { position: absolute; inset: 0; background: rgba(2,6,5,.6); display: none;
     align-items: center; justify-content: center; text-align: center; pointer-events: auto; }
@@ -535,7 +539,9 @@
 
 
 
-  :root { --ink: #6ff0d8; --ink-dim: rgba(111,240,216,.45); --ink-faint: rgba(111,240,216,.18); }
+  :root { --ink: #6ff0d8; --ink-dim: rgba(111,240,216,.45); --ink-faint: rgba(111,240,216,.18);
+    
+    --ink-small: #93cfc0; --ink-pa: #c9e6da; }
   #bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--barH);
     display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
     padding: 0 12px 8px; pointer-events: none;
@@ -581,7 +587,7 @@
     gap: 3px; min-width: 0; }
   .row { display: flex; align-items: center; gap: 5px; font: 9px/1 ui-monospace, monospace;
     letter-spacing: .08em; color: var(--ink); }
-  .row .k { width: 15px; opacity: .55; }
+  .row .k { width: 15px; color: var(--ink-small); }
   .row .t { width: 62px; height: 4px; border: 1px solid var(--ink-faint); background: rgba(0,0,0,.55); }
   .row.hp .t { height: 8px; }
   .row .f { height: 100%; width: 100%; background: var(--ink); transition: width .12s linear; }
@@ -598,7 +604,7 @@
   #wpAmmo { font: 700 calc(var(--figH) * .46)/1 ui-monospace, monospace; color: var(--ink);
     letter-spacing: .04em; }
   #wpLine { display: flex; align-items: baseline; gap: 6px; }
-  #wpRange { font: 9px/1 ui-monospace, monospace; color: var(--ink-dim); letter-spacing: .1em; }
+  #wpRange { font: 9px/1 ui-monospace, monospace; color: var(--ink-small); letter-spacing: .1em; }
   #wpIcon { width: 22px; height: 7px; border: 1px solid var(--ink-dim); position: relative; }
   #wpIcon::after { content: ''; position: absolute; left: 2px; top: 1px; width: 14px; height: 3px;
     background: var(--ink-dim); }
@@ -631,6 +637,9 @@
 
 
   #aimBtn.on { background: rgba(255,196,84,.38) !important; color: #1a1206 !important; }
+  
+  body.lowCall #aimBtn { background: rgba(255,196,84,.85) !important; color: #1a1206 !important; border-color: #ffc454 !important;
+    box-shadow: 0 0 0 5px rgba(255,196,84,.28); transform: scale(1.14); }
   #retic.low { transform: rotate(45deg) scale(1.25); }
   #retic.low i, #retic.low b { background: rgba(255,196,84,.96); }
   #retic.hit { transform: scale(2.1); }
@@ -711,13 +720,14 @@
 
 
 
+
   #vox { text-align: center;
     max-width: 74vw; font: var(--voxSize)/1.5 ui-monospace, monospace; letter-spacing: .08em;
     color: var(--ink); text-shadow: 0 1px 3px #000, 0 0 14px rgba(0,0,0,.85);
     
     background: rgba(3, 10, 9, .72); padding: 3px 10px; border-radius: 3px; box-sizing: border-box;
     display: none; }
-  #vox.pa { color: var(--ink-dim); letter-spacing: .16em; }
+  #vox.pa { color: var(--ink-pa); letter-spacing: .16em; }
 
   
 
@@ -738,7 +748,7 @@
   }
 
 #tapeMini { display: flex; align-items: center; gap: 5px; margin-top: 5px;
-    font: 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--ink-dim);
+    font: 9px/1 ui-monospace, monospace; letter-spacing: .12em; color: var(--ink-small);
     pointer-events: auto; cursor: pointer; }
   #tapeMini .reel { width: 9px; height: 9px; border: 2px solid var(--ink-dim); border-radius: 50%;
     border-top-color: var(--ink); }
@@ -774,7 +784,8 @@
     background: radial-gradient(ellipse 62% 56% at 50% 52%,
       rgba(0,0,0,0) 34%, rgba(0,2,4,0.5) 66%, rgba(0,2,4,0.86) 100%); }
   
-  .hud, #bar, #mapScreen, #touch, #boot, #over { z-index: 6; }
+  .hud, #mapScreen, #touch, #boot, #over { z-index: 6; }
+  #bar { z-index: 5; }   
 
   
 
@@ -922,6 +933,10 @@
 
   body.coopSplit #bar { bottom: 50%; }
   body.coopSplit #mapScreen { top: auto; bottom: calc(50% + 6px); }
+  
+  body.coopSplit.mapThin #mapScreen { opacity: .72; }
+  body.coopSplit.mapThin #map { background: none; }
+  body.coopSplit.mapUp #mapScreen { top: 34px; bottom: auto; animation: mapSide .18s ease-out; }
   
   body.coopSplit #map { width: 160px; height: 99px; }
   body.coopSplit #retic { top: 25%; }
@@ -1143,6 +1158,9 @@
     
     body.coopSplit #mapScreen { top: 34px; bottom: auto; }
     body.coopSplit #map { width: 128px; height: 79px; }
+    
+    body.coopSplit.mapLeft #mapScreen { right: auto; left: 60px; top: 8px; animation: mapSide .18s ease-out; }
+    body.coopSplit.mapLow #mapScreen { right: auto; left: 8px; top: auto; bottom: calc(50% + var(--barH) + 8px); animation: mapSide .18s ease-out; }
     #bar { gap: 6px; padding: 0 8px 7px; }
     #barLeft { gap: 7px; }
     .row .t { width: 46px; }
@@ -1263,7 +1281,6 @@
   #runTally dt, #runTally dd { margin: 0; }
   #runTally dd { color: #ff9a1c; font: 400 20px/1.2 "Saira Stencil One", Impact, sans-serif; }
   @media (orientation: portrait) { body.introMode #vox { bottom: 13vh; max-width: 88vw; } }
-  body.introMode #vox.pa { color: #c9e6da; }   
   
 
 
@@ -1597,6 +1614,7 @@
           <label><span>Stick sensitivity</span><input type="range" id="setSens" min="50" max="180" step="5"><output id="outSens">100%</output></label>
           <label><span>Subtitle size</span><input type="range" id="setSubs" min="85" max="190" step="5"><output id="outSubs">100%</output></label>
           <label><input type="checkbox" id="setInvert"><span>Invert stick (push down to walk away)</span></label>
+          <label><input type="checkbox" id="setRumble"><span>Vibration</span></label>
           <label><input type="checkbox" id="psReduced"><span>Reduced motion</span></label>
           <label><input type="checkbox" id="psFlash"><span>Fewer flashes</span></label>
           <label><input type="checkbox" id="psHold"><span>Hold to struggle</span></label>
@@ -1762,6 +1780,7 @@
 <link rel="modulepreload" fetchpriority="low" href="../shared/ui/muteButton.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/render/geometry.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/player/liveBody.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/player/mateLive.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/player/shakeOff.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/ending.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/save/tally.js">
@@ -1793,6 +1812,7 @@
 <link rel="modulepreload" fetchpriority="low" href="./src/audio/rockSfx.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/audio/stepSfx.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/audio/weaponSfx.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/audio/hurtSfx.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/audio/introMusic.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/render/introGround.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/render/introStage.js">
@@ -1805,6 +1825,7 @@
 <link rel="modulepreload" fetchpriority="low" href="./src/fx/particles.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/fx/rockFx.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/creatures/emerging.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/creatures/eyeShine.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/hud/map.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/audio/mumble.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/save/progress.js">
@@ -1839,6 +1860,7 @@
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/archetypes.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/player/touchInput.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/player/padPlay.js">
+<link rel="modulepreload" fetchpriority="low" href="./src/player/rumble.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/roomGoods.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/hud/controlHints.js">
 <link rel="modulepreload" fetchpriority="low" href="./src/world/ductMouth.js">
@@ -1868,6 +1890,7 @@
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/hatchOut.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/ps1/ps1Head.mjs">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/ps1/faceChart.mjs">
+<link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/xanderHand.js">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/ps1/ps1Rig.mjs">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/tools/xanderAtlas.mjs">
 <link rel="modulepreload" fetchpriority="low" href="../../web-engine/horror/xanderUv.js">
@@ -1994,9 +2017,9 @@
 
 
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=d9dc53e4-20261230T181242Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=90026c5c-20261230T183325Z"></script>
 
-<script type="module" src="./src/main.js?v=d9dc53e4-20261230T181242Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=d9dc53e4-20261230T181242Z"></script>
+<script type="module" src="./src/main.js?v=90026c5c-20261230T183325Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=90026c5c-20261230T183325Z"></script>
 </body>
 </html>

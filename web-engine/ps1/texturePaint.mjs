@@ -175,9 +175,9 @@ const RAW = {
   
   
   hair: [['#1a1108', 'dark'], ['#33210f', 'deep'], ['#4d3418', 'shadow'], ['#6b4a24', 'base'], ['#8d6733', 'hi'], ['#a07d42', 'light']],
-  plaid: [['#241210', 'black'], ['#5a1f18', 'dark'], ['#9c4436', 'red'], ['#b85a48', 'redLit'], ['#c9a35a', 'mustard'], ['#e2c98a', 'mustardLit']],
-  denim: [['#151a29', 'dark'], ['#222c47', 'deep'], ['#2f4068', 'shadow'], ['#3a4f7d', 'base'], ['#5a6f9c', 'lit'], ['#8a9cc0', 'weft']],
-  leather: [['#1d120b', 'dark'], ['#3a2416', 'deep'], ['#5a3a22', 'shadow'], ['#7a5230', 'base'], ['#986b41', 'lit'], ['#b5895a', 'hi']],
+  plaid: [['#241210', 'black'], ['#5a1f18', 'dark'], ['#8c3b2f', 'redMid'], ['#9c4436', 'red'], ['#b85a48', 'redLit'], ['#a07e45', 'mustardDim'], ['#c9a35a', 'mustard'], ['#e2c98a', 'mustardLit']],
+  denim: [['#151a29', 'dark'], ['#222c47', 'deep'], ['#2f4068', 'shadow'], ['#354873', 'half'], ['#3a4f7d', 'base'], ['#4a5f8d', 'worn'], ['#5a6f9c', 'lit'], ['#8a9cc0', 'weft']],
+  leather: [['#1d120b', 'dark'], ['#3a2416', 'deep'], ['#5a3a22', 'shadow'], ['#6a4629', 'half'], ['#7a5230', 'base'], ['#895f39', 'worn'], ['#986b41', 'lit'], ['#b5895a', 'hi']],
   brass: [['#3f2c0c', 'dark'], ['#6e4f16', 'deep'], ['#96742a', 'shadow'], ['#b5893f', 'base'], ['#d3ab55', 'lit'], ['#f0d78c', 'hi']],
   steel: [['#22252a', 'dark'], ['#3c4047', 'deep'], ['#585d65', 'shadow'], ['#767c85', 'base'], ['#989ea6', 'lit'], ['#c4c9cf', 'hi']],
   rust: [['#2b170c', 'dark'], ['#4b2711', 'deep'], ['#6c3917', 'shadow'], ['#8c4e20', 'base'], ['#a8652c', 'lit'], ['#c48343', 'hi']],

@@ -55,7 +55,7 @@
 
 import {
   createSheet, palette, fill, shade, stitches, seam, rivet, patch, blit, set, get, atlas,
-  speckle, quantise, mulberry32,
+  speckle, quantise, mulberry32, valueNoise,
 } from '../../ps1/texturePaint.mjs';
 import { paintMaterial } from '../../ps1/materials.mjs';
 
@@ -129,10 +129,102 @@ export function xanderPlaid(w, h, seed, { period = 16, offset = [0, 0] } = {}) {
     for (let x = 0; x < w; x += 1) set(s, x, y, cross(at(x + offset[0]), at(y + offset[1])));
   }
   
-  
-  
-  speckle(s, B.dark, { seed, density: 0.02, over: [B.red] });
   return quantise(s, P);
+}
+
+
+
+
+
+
+
+
+const bump = (d, r) => Math.max(0, 1 - (d / r) ** 2);
+
+const fromFront = (x, W) => Math.min(x + 0.5, W - x - 0.5);
+
+
+function drift(x, y, W, seed, { round = 1.1, along = 0.07 } = {}) {
+  const a = (x / W) * Math.PI * 2;
+  return valueNoise(40 + round * Math.cos(a), y * along, seed) + valueNoise(80 + round * Math.sin(a), y * along + 31, seed + 5) - 1;
+}
+
+
+export function foldAt(x, y, W, folds) {
+  let deep = 0; let lit = 0;
+  for (const [x0, y0, x1, y1, depth, width] of folds) {
+    const dx = x1 - x0; const dy = y1 - y0; const L = dx * dx + dy * dy || 1;
+    for (const q of [x - W, x, x + W]) {
+      const t = Math.max(0, Math.min(1, ((q - x0) * dx + (y - y0) * dy) / L));
+      const ex = q - x0 - t * dx; const ey = y - y0 - t * dy; const ease = 1 - 0.6 * Math.abs(t * 2 - 1);   
+      deep = Math.max(deep, depth * ease * (1 - Math.hypot(ex, ey) / width));
+      lit = Math.max(lit, depth * 0.45 * ease * (1 - Math.hypot(ex, ey + width) / width));
+    }
+  }
+  return deep > 0.05 ? -deep : lit;
+}
+
+const WASH = ['dark', 'deep', 'shadow', 'half', 'base', 'worn', 'lit'];
+
+export function wornDenim(W, H, { seed = 1, wash = () => 0, folds = [] } = {}) {
+  const D = palette('denim').by; const s = createSheet(W, H);
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const v = 4 + drift(x, y, W, seed) * 0.9 + wash(x, y) + 1.5 * foldAt(x, y, W, folds) + ((x + y) % 3 === 0 ? -0.62 : 0.2);
+      set(s, x, y, D[WASH[Math.max(0, Math.min(6, Math.round(v)))]]);
+    }
+  }
+  return s;
+}
+
+const TAN = ['deep', 'shadow', 'half', 'base', 'worn', 'lit'];
+
+function hide(W, H, { seed = 1, wash = () => 0, folds = [], wrap = W } = {}) {
+  const L = palette('leather').by; const s = createSheet(W, H);
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const v = 3 + drift(x, y, wrap, seed, { along: 0.12 }) * 0.8 + wash(x, y) + foldAt(x, y, wrap, folds);
+      set(s, x, y, L[TAN[Math.max(0, Math.min(5, Math.round(v)))]]);
+    }
+  }
+  return s;
+}
+
+
+export function rumple(s, { seed = 1, folds = [], wash = () => 0 } = {}) {
+  const B = palette('plaid').by; const W = s.width; const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+  const down = [[B.redLit, B.red], [B.red, B.redMid], [B.mustardLit, B.mustard], [B.mustard, B.mustardDim]];
+  for (let y = 0; y < s.height; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const v = drift(x, y, W, seed) * 0.7 + foldAt(x, y, W, folds) + wash(x, y); const c = get(s, x, y);
+      let to = null;
+      if (v < -1.5 && (same(c, B.red) || same(c, B.redLit))) to = B.dark;
+      else if (v < -0.42) to = (down.find(([a]) => same(a, c)) || [])[1];
+      else if (v > 0.5 && same(c, B.red)) to = B.redLit;
+      if (to) set(s, x, y, to);
+    }
+  }
+  return s;
+}
+
+
+
+
+
+
+export function dirty(s, much, { seed = 1, wrap = s.width, thick = 0.42 } = {}) {
+  const L = palette('leather').by;
+  const damp = new Map([['denim', WASH], ['leather', TAN]].flatMap(([n, tones]) => tones.map((t, i) => [palette(n).by[t].slice(0, 3).join(), palette(n).by[tones[Math.max(n === 'denim' ? 1 : 0, i - 2)]]])));
+  for (let y = 0; y < s.height; y += 1) {
+    for (let x = 0; x < s.width; x += 1) {
+      const m = much(x, y); if (m <= 0) continue;
+      const v = m + drift(x, y, wrap, seed + 60, { round: 2.4, along: 0.22 }) * 0.5 - 0.5;
+      if (v <= 0) continue;
+      const to = v > thick && y > s.height * 0.8 ? L.deep : damp.get(get(s, x, y).slice(0, 3).join());
+      if (to) set(s, x, y, to);
+    }
+  }
+  return s;
 }
 
 
@@ -146,9 +238,15 @@ function denimInto(s, denim, x, y, w, h) {
 function torsoPanel(seed) {
   const [W, H] = XANDER_PARTS.torso;
   const D = palette('denim').by; const L = palette('leather').by;
-  const BR = palette('brass').by; const TH = palette('thread').by;
-  const s = xanderPlaid(W, H, seed);
-  const denim = paintMaterial('denim', { size: 128, seed: seed + 2 });
+  const BR = palette('brass').by;
+  
+  const s = rumple(xanderPlaid(W, H, seed), { seed: seed + 40, folds: [
+    [30, 46, 26, 34, 1.2, 3], [36, 46, 39, 30, 1.3, 3], [92, 46, 89, 30, 1.3, 3], [98, 46, 102, 34, 1.2, 3],
+    [58, 46, 56, 36, 1.1, 3], [70, 46, 73, 35, 1.1, 3], [40, 12, 47, 22, 1.2, 3], [88, 12, 81, 22, 1.2, 3], [8, 25, 20, 18, 0.9, 3], [120, 25, 108, 18, 0.9, 3],
+  ], wash: (x, y) => -0.5 * bump(y - 48, 9) });
+  
+  const denim = wornDenim(128, 64, { seed: seed + 2, wash: (x, y) => 0.8 * bump(fromFront(x, 128), 16) * bump(y - 40, 16) - 0.7 * bump(y - 49, 4)
+    + 1.4 * bump(fromFront(x, 128), 28) * bump(y - 66, 14) });
   const leather = paintMaterial('leather', { size: 128, seed: seed + 3 });
 
   
@@ -179,8 +277,10 @@ function torsoPanel(seed) {
   
   
   
-  stitches(s, { from: [BIB_W - 3, BIB_TOP + 2], to: [BIB_W - 3, WAIST - 2], light: TH.shadow, dash: 1, gap: 3 });
-  stitches(s, { from: [W - BIB_W + 2, BIB_TOP + 2], to: [W - BIB_W + 2, WAIST - 2], light: TH.shadow, dash: 1, gap: 3 });
+  
+  
+  seam(s, { from: [BIB_W - 3, BIB_TOP + 2], to: [BIB_W - 3, WAIST - 3], dark: D.worn });
+  seam(s, { from: [W - BIB_W + 2, BIB_TOP + 2], to: [W - BIB_W + 2, WAIST - 3], dark: D.worn });
   
   
   
@@ -191,15 +291,12 @@ function torsoPanel(seed) {
     set(s, x, PY + PH - 1, D.dark); set(s, W - 1 - x, PY + PH - 1, D.dark);
   }
   for (let y = PY; y < PY + PH; y += 1) { set(s, PW - 1, y, D.dark); set(s, W - PW, y, D.lit); }
-  stitches(s, { from: [1, PY + 1], to: [PW - 3, PY + 1], light: TH.shadow });
-  stitches(s, { from: [W - PW + 2, PY + 1], to: [W - 2, PY + 1], light: TH.shadow });
   
   
   for (const x0 of [BIB_W - SW - 1, W - BIB_W + 1]) {
     denimInto(s, denim, x0, 0, SW, BIB_TOP);
     seam(s, { from: [x0, 0], to: [x0, BIB_TOP - 1], dark: D.dark });
     seam(s, { from: [x0 + SW - 1, 0], to: [x0 + SW - 1, BIB_TOP - 1], dark: D.dark, light: D.lit });
-    stitches(s, { from: [x0 + 2, 0], to: [x0 + 2, BIB_TOP - 1], light: TH.shadow, dash: 1, gap: 3 });
     patch(s, { rect: { x: x0 - 1, y: BIB_TOP - 3, w: SW + 2, h: 5 }, colour: BR.base, light: BR.hi, dark: BR.dark });
     set(s, x0 + 1, BIB_TOP - 1, BR.dark); set(s, x0 + 2, BIB_TOP - 1, BR.dark); set(s, x0 + 3, BIB_TOP - 1, BR.dark);
   }
@@ -209,7 +306,6 @@ function torsoPanel(seed) {
     denimInto(s, denim, x0, 0, SW, WAIST);
     seam(s, { from: [x0, 0], to: [x0, WAIST - 1], dark: D.dark });
     seam(s, { from: [x0 + SW - 1, 0], to: [x0 + SW - 1, WAIST - 1], dark: D.dark, light: D.lit });
-    stitches(s, { from: [x0 + 2, 0], to: [x0 + 2, WAIST - 1], light: TH.shadow, dash: 1, gap: 3 });
   }
   
   
@@ -226,8 +322,11 @@ function torsoPanel(seed) {
   fill(s, L.hi, { x: 0, y: WAIST - 2, w: W, h: 1 });
   fill(s, L.deep, { x: 0, y: WAIST + 1, w: W, h: 1 });
   
-  stitches(s, { from: [0, WAIST + 3], to: [W - 1, WAIST + 3], light: TH.shadow, dash: 2, gap: 4 });
-  return s;
+  seam(s, { from: [0, WAIST + 3], to: [W - 1, WAIST + 3], dark: D.shadow });
+  for (const x of [14, 38, 62, 88, 112]) { fill(s, D.half, { x, y: WAIST - 2, w: 3, h: 5 }); fill(s, D.deep, { x: x + 2, y: WAIST - 2, w: 1, h: 5 }); }
+  
+  return dirty(s, (x, y) => (y > BIB_TOP + 3 && y < WAIST - 3 && (x < BIB_W - 3 || x >= W - BIB_W + 3)
+    ? Math.max(0.85 * bump(x - 13, 10) * bump(y - 42, 10), 0.8 * bump(x - 112, 9) * bump(y - 40, 9)) : 0), { seed: seed + 41, thick: 9 });
 }
 
 
@@ -235,13 +334,15 @@ function torsoPanel(seed) {
 
 function pelvisPanel(seed) {
   const [W, H] = XANDER_PARTS.pelvis;          
-  const D = palette('denim').by; const TH = palette('thread').by;
-  const s = createSheet(W, H);
-  blit(s, paintMaterial('denim', { size: 64, seed: seed + 4 }), 0, 0, { x: 0, y: 0, w: W, h: H });
+  const D = palette('denim').by;
+  
+  const s = wornDenim(W, H, { seed: seed + 4, wash: (x, y) => 0.7 * bump(x - 32, 15) * bump(y - 14, 14) + 1.7 * bump(fromFront(x, W), 15) * bump(y - 20, 34), folds: [
+    [3, 30, 13, 16, 1.4, 3], [61, 30, 51, 16, 1.4, 3], [4, 36, 14, 27, 1.2, 2.5], [60, 36, 50, 27, 1.2, 2.5], [28, 34, 19, 24, 1.3, 3], [36, 34, 45, 24, 1.3, 3],
+  ] });
   
   
-  seam(s, { from: [0, 0], to: [0, H - 1], dark: D.dark });
-  stitches(s, { from: [2, 1], to: [2, H - 3], light: TH.shadow, dash: 1, gap: 3 });
+  seam(s, { from: [0, 0], to: [0, H - 1], dark: D.deep });
+  seam(s, { from: [2, 1], to: [2, H - 8], dark: D.worn });
   
   seam(s, { from: [32, 0], to: [32, H - 1], dark: D.deep });
   
@@ -254,42 +355,25 @@ function pelvisPanel(seed) {
 
 function legPanel(seed) {
   const [W, H] = XANDER_PARTS.leg;             
-  const D = palette('denim').by; const TH = palette('thread').by;
-  const s = createSheet(W, H);
-  blit(s, paintMaterial('denim', { size: 128, seed: seed + 5 }), 0, 0, { x: 0, y: 0, w: W, h: H });
+  const D = palette('denim').by;
   
   
   
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  for (const x0 of [0, W - 8]) shade(s, D.lit, 0.18, { x: x0, y: 6, w: 8, h: 36 });
-  for (const x0 of [0, W - 5]) { shade(s, D.lit, 0.45, { x: x0, y: 12, w: 5, h: 24 }); shade(s, D.lit, 0.88, { x: x0, y: 16, w: 5, h: 16 }); }
-  
-  
-  
-  for (const x0 of [0, W - 7]) { shade(s, D.lit, 0.45, { x: x0, y: 41, w: 7, h: 14 }); shade(s, D.lit, 0.90, { x: x0, y: 44, w: 7, h: 8 }); }
-  for (const y of [40, 55]) {
-    seam(s, { from: [0, y], to: [6, y], dark: D.deep });
-    seam(s, { from: [W - 7, y], to: [W - 1, y], dark: D.deep });
-  }
-  
-  
+  const s = wornDenim(W, H, { seed: seed + 5,
+    wash: (x, y) => 1.6 * bump(fromFront(x, W), 8) * bump(y - 26, 26) + 1.9 * bump(fromFront(x, W), 8) * bump(y - 48, 9) + 0.6 * bump(x - 16, 7) * bump(y - 70, 16),
+    folds: [
+      [2, 6, 10, 15, 1.3, 3], [30, 5, 22, 13, 1.3, 3],
+      [10, 45, 22, 47, 1.8, 2.5], [11, 52, 21, 50, 1.6, 2.5], [6, 40, 12, 44, 1.3, 2.5], [26, 40, 20, 44, 1.3, 2.5], [5, 57, 12, 53, 1.3, 2.5], [27, 57, 20, 53, 1.3, 2.5],
+      [2, 82, 15, 79, 1.5, 2.5], [17, 86, 31, 82, 1.6, 2.5], [0, 89, 13, 87, 1.5, 2.2], [20, 77, 29, 75, 1.1, 2.5],
+    ] });
   
   for (const x of [8, 24]) seam(s, { from: [x, 0], to: [x, H - 1], dark: D.deep });
-  stitches(s, { from: [25, 0], to: [25, H - 1], light: TH.shadow, dash: 1, gap: 3 });
+  seam(s, { from: [25, 0], to: [25, H - 6], dark: D.worn });
   
   fill(s, D.shadow, { x: 0, y: H - 4, w: W, h: 4 });
-  seam(s, { from: [0, H - 4], to: [W - 1, H - 4], dark: D.dark, light: D.lit });
-  stitches(s, { from: [0, H - 6], to: [W - 1, H - 6], light: TH.shadow, dash: 2, gap: 4 });
+  seam(s, { from: [0, H - 4], to: [W - 1, H - 4], dark: D.dark, light: D.worn });
+  
+  dirty(s, (x, y) => Math.max(0.98 * Math.max(0, (y - 70) / 26) ** 1.4, 0.8 * bump(fromFront(x, W), 7) * bump(y - 51, 8)), { seed: seed + 42 });
   return s;
 }
 
@@ -300,7 +384,9 @@ function legPanel(seed) {
 function sleevePanel(seed) {
   const [W, H] = XANDER_PARTS.sleeve;          
   const B = palette('plaid').by;
-  const s = xanderPlaid(W, H, seed + 6);
+  const s = rumple(xanderPlaid(W, H, seed + 6), { seed: seed + 43, folds: [
+    [2, 6, 9, 13, 1.2, 3], [30, 6, 23, 13, 1.2, 3], [1, 30, 11, 35, 1.4, 3], [31, 24, 22, 29, 1.3, 3], [12, 26, 20, 22, 1.2, 3], [18, 36, 27, 34, 1.2, 2.5],
+  ] });
   seam(s, { from: [16, 0], to: [16, H - 1], dark: B.black });    
   
   
@@ -316,19 +402,17 @@ function sleevePanel(seed) {
 
 function trapPanel(seed) {
   const [W, H] = XANDER_PARTS.trap;            
-  const B = palette('plaid').by; const D = palette('denim').by; const TH = palette('thread').by;
-  const s = xanderPlaid(W, H, seed + 8);
+  const B = palette('plaid').by; const D = palette('denim').by;
+  const s = rumple(xanderPlaid(W, H, seed + 8), { seed: seed + 44 });
   blit(s, xanderPlaid(W, 4, seed + 9, { offset: [3, 6] }), 0, 1);
   seam(s, { from: [0, 5], to: [W - 1, 5], dark: B.black, light: B.redLit });
   
   
   
-  const denim = paintMaterial('denim', { size: 64, seed: seed + 10 });
+  const denim = wornDenim(64, 32, { seed: seed + 10, wash: () => 0.4 });
   for (const [x0, w] of [[6, 11], [31, 11]]) {
     blit(s, denim, x0, 15, { x: x0, y: 15, w, h: H - 15 });
     seam(s, { from: [x0, 15], to: [x0 + w - 1, 15], dark: D.dark, light: D.lit });
-    stitches(s, { from: [x0 + 1, 18], to: [x0 + w - 2, 18], light: TH.shadow, dash: 1, gap: 3 });
-    stitches(s, { from: [x0 + 1, 22], to: [x0 + w - 2, 22], light: TH.shadow, dash: 1, gap: 3, phase: 2 });
   }
   return s;
 }
@@ -340,18 +424,18 @@ function trapPanel(seed) {
 function bootPanel(seed) {
   const [W, H] = XANDER_PARTS.boot;
   const L = palette('leather').by; const BR = palette('brass').by; const TH = palette('thread').by;
-  const s = createSheet(W, H);
-  blit(s, paintMaterial('leather', { size: 64, seed: seed + 11 }), 0, 0, { x: 0, y: 0, w: W, h: H });
+  
+  const s = hide(W, H, { seed: seed + 11, wrap: 512,
+    wash: (x, y) => 1.5 * bump(y - 29, 5) * bump(x - 24, 16) - 1.3 * Math.max(0, 1 - fromFront(x, W) / 9) - 0.9 * Math.max(0, 1 - y / 7) + 0.5 * bump(x - 24, 10),
+    folds: [[10, 21, 22, 22, 1.8, 2], [38, 21, 26, 22, 1.8, 2], [12, 24, 20, 24, 1.1, 1.6], [36, 24, 28, 24, 1.1, 1.6], [9, 10, 15, 14, 1.2, 2], [39, 10, 33, 14, 1.2, 2]] });
   
   
   fill(s, L.dark, { x: 0, y: 0, w: 2, h: H }); fill(s, L.dark, { x: W - 2, y: 0, w: 2, h: H });
   seam(s, { from: [3, 0], to: [3, H - 1], dark: L.deep, light: L.hi });
   seam(s, { from: [W - 4, 0], to: [W - 4, H - 1], dark: L.deep, light: L.hi });
-  stitches(s, { from: [5, 1], to: [5, H - 2], light: TH.shadow, dash: 1, gap: 3 });
-  stitches(s, { from: [W - 6, 1], to: [W - 6, H - 2], light: TH.shadow, dash: 1, gap: 3 });
   
   
-  shade(s, L.shadow, 0.5, { x: 20, y: 6, w: 8, h: 14 });
+  fill(s, L.shadow, { x: 21, y: 6, w: 6, h: 13 });
   for (const y of [8, 12, 16]) {
     rivet(s, { x: 19, y, r: 1, base: BR.base, light: BR.hi, dark: BR.dark });
     rivet(s, { x: 28, y, r: 1, base: BR.base, light: BR.hi, dark: BR.dark });
@@ -360,7 +444,8 @@ function bootPanel(seed) {
   
   seam(s, { from: [4, 25], to: [W - 5, 25], dark: L.deep, light: L.hi });
   seam(s, { from: [4, 6], to: [W - 5, 6], dark: L.deep });
-  return s;
+  
+  return dirty(s, (x, y) => (x > 15 && x < 33 ? 0 : 0.85 * Math.max(0, 1 - Math.max(0, fromFront(x, W) - 3) / 7) - 0.2 * bump(y - 20, 12)), { seed: seed + 45, wrap: 512 });
 }
 
 
@@ -368,29 +453,12 @@ function bootPanel(seed) {
 
 function cuffPanel(seed) {
   const [W, H] = XANDER_PARTS.cuff;            
-  const L = palette('leather').by; const TH = palette('thread').by;
-  const s = createSheet(W, H);
-  blit(s, paintMaterial('leather', { size: 64, seed: seed + 12 }), 0, 0, { x: 0, y: 0, w: W, h: H });
+  const L = palette('leather').by;
+  const s = hide(W, H, { seed: seed + 12, wash: (x, y) => -0.12 * Math.max(0, y - 8) });
   fill(s, L.lit, { x: 0, y: 2, w: W, h: 2 }); fill(s, L.hi, { x: 0, y: 3, w: W, h: 1 });
   seam(s, { from: [0, 5], to: [W - 1, 5], dark: L.deep });
-  stitches(s, { from: [0, 7], to: [W - 1, 7], light: TH.shadow, dash: 1, gap: 3 });
-  shade(s, L.shadow, 0.5, { x: 0, y: 12, w: W, h: 4 });
   return s;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -407,16 +475,13 @@ function handPanel(seed) {
   const [W, H] = XANDER_PARTS.hand;                    
   const P = palette('skin'); const S = P.by;
   const s = createSheet(W, H, S.lit);
-  speckle(s, S.base, { seed: seed + 13, density: 0.04 });
-  const back = { tip: Math.round(H * 0.10), knuckle: Math.round(H * 0.22) };   
-  const palm = { crease: Math.round(H * 0.78), tip: Math.round(H * 0.90) };     
-  const x0 = Math.round(W * 0.34); const x1 = Math.round(W * 0.66);            
-  const fingers = [x0 + 2, x0 + 4, x0 + 6];                                     
-  for (const x of fingers) {
-    for (let y = back.tip; y < back.knuckle; y += 1) set(s, x, y, S.base);
-    for (let y = palm.crease + 1; y <= palm.tip; y += 1) set(s, x, y, S.base);
+  speckle(s, S.base, { seed: seed + 13, density: 0.03 });
+  const F = 9;   
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < F; x += 1) set(s, x, y, x === 0 || x === F - 1 ? S.shadow : x === 1 || x === F - 2 ? S.base : S.lit);
   }
-  for (let x = x0 + 1; x < x1; x += 1) { set(s, x, back.knuckle, S.shadow); set(s, x, palm.crease, S.shadow); }
+  for (const y of [9, 16]) fill(s, S.base, { x: 2, y, w: F - 4, h: 1 });   
+  for (let x = 12; x < W; x += 1) if ((x - 12) % 3 === 2) { set(s, x, H - 4, S.base); set(s, x, H - 3, S.base); }
   return quantise(s, P);
 }
 

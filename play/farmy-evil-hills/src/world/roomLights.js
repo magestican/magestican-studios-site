@@ -12,6 +12,7 @@
 
 
 
+
 import * as THREE from 'three';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { heap } from './geo.js';
@@ -20,13 +21,14 @@ import { DARK, pick } from './roomKit.js';
 const HALF = Math.PI / 2;
 
 
-export const SECOND = Object.freeze({ stock: 0x86bcff, processing: 0xff6c3a, dark: 0xa4d4ff });
+export const SECOND = Object.freeze({ stock: 0x86bcff, processing: 0xff6c3a, dark: 0xa4d4ff, rest: 0xffc987 });
 
 export const REACH = Object.freeze({
   stock: Object.freeze({ intensity: 13, radius: 1.9 }),
   
   processing: Object.freeze({ intensity: 15, radius: 2 }),
   dark: Object.freeze({ intensity: 15, radius: 2.1 }),
+  rest: Object.freeze({ intensity: 13, radius: 2 }),
 });
 
 
@@ -118,7 +120,7 @@ export function lightRoom(stood, act, flat, n = 1) {
     const s = Math.sin(p.yaw || 0); const c = Math.cos(p.yaw || 0); const [x, y, z] = L.at;
     return {
       x: p.x + x * c + z * s, y, z: p.z - x * s + z * c, colour: hexRgb(SECOND[act]), ...REACH[act], intensity: REACH[act].intensity / (on.length > 1 ? 1.4 : 1),
-      kind: 'prop', roomLight: p.name, glass: L.glass.map((m) => m.material),
+      kind: 'prop', ...(act === 'rest' ? { battery: true } : {}), roomLight: p.name, glass: L.glass.map((m) => m.material),
     };
   });
 }

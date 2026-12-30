@@ -73,21 +73,26 @@ function ring(z, rx, ry, n, { yaw = 0, cx = 0, cy = 0 } = {}) {
 
 
 
-function torso(n = 7) {
+function torso(n = 10) {
   const { lo, hi } = ZONES.torso;
   const h = hi - lo;
   const rings = [
     
     [-0.06, 0.080, 0.100, 0.012],   
-    [0.00, 0.130, 0.150, 0.010],
-    [0.26, 0.160, 0.190, -0.030],   
-    [0.55, 0.150, 0.180, -0.078],
-    [0.80, 0.125, 0.150, -0.108],
-    [1.00, 0.095, 0.115, -0.122],   
+    [0.00, 0.130, 0.152, 0.010],
     
-    [1.04, 0.072, 0.086, -0.116],
+    
+    [0.20, 0.156, 0.196, -0.022, 1.16],   
+    [0.44, 0.140, 0.160, -0.058, 0.98],   
+    [0.64, 0.146, 0.180, -0.086, 1.04],   
+    [0.82, 0.122, 0.174, -0.106, 1.15],   
+    
+    [0.99, 0.090, 0.116, -0.114],
     [1.07, 0.034, 0.040, -0.108],
-  ].map(([t, rx, ry, cx]) => ring(lo + h * t, rx, ry, n, { cx })).map((r, i, all) => (!i ? folded(r, lo) : i > all.length - 3 ? folded(r, hi) : r));
+  ].map(([t, rx, ry, cx, bone = 1]) => {
+    const r = ring(lo + h * t, rx, ry, n, { cx });
+    return { ...r, pts: r.pts.map(([x, y, z], j) => (Math.abs(j - n / 2) === 1 ? [cx + (x - cx) * bone, y * bone, z] : [x, y, z])) };
+  }).map((r, i, all) => (!i ? folded(r, lo) : i > all.length - 3 ? folded(r, hi) : r));
   return solid(rings, { capFirst: true, capLast: true });
 }
 

@@ -28,6 +28,7 @@ import { PLAIN_KIT } from './plainKit.js';
 import { STEEL_KIT, lockerDoor, hallFrame } from './steelKit.js';
 import { GEAR_KIT } from './gearKit.js';
 import { boulderShape, boulderStrap, stoneSheet } from '../../../../web-engine/horror/arenaBoulder.js';
+import { REST } from '../../../../web-engine/horror/restArea.js';
 import { lockerPaint, tintSheet, steelShade } from '../../../../web-engine/horror/steelLook.js';
 
 export { readyGeometry, boxGeo, cylGeo, quadGeo, lockerDoor, hallFrame };
@@ -52,6 +53,9 @@ export function kitFor(arch, deckNo = 1) {
     
     sheets.lockerPaint = tintSheet(sheets.steel, lockerPaint(arch, sheets));
     sheets.steel = tintSheet(sheets.steel, steelShade(sheets));
+    
+    sheets.restWall = RECIPES.wallBand(128, 61 + arch.act, REST.paint);
+    sheets.restFloor = RECIPES.floorConcrete(128, 71 + arch.act, REST.paint, { litter: null });
     
     sheets.stone = stoneSheet(sheets.concrete);
     const tex = {}; const mat = {};

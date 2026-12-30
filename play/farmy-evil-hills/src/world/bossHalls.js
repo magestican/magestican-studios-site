@@ -10,11 +10,20 @@
 
 
 
+
+
+
+
+
+
+
 import * as THREE from 'three';
 import { arenaLamps, hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { boxGeo, cylGeo, heap, quadGeo } from './geo.js';
 import { cloudAt } from './idle.js';
 import { DARK, METAL, PAPER, roll } from './roomKit.js';
+import { ROUTE, standRouteLights } from './routeLights.js';
+import { ARENA_GOODS } from '../../../../web-engine/horror/roomGoods.js';
 
 const HALF = Math.PI / 2;
 export const HALL = Object.freeze({ low: 2.62, out: 0.3, open: 0.62, over: 2.62, section: 11.2, step: 0.8 });
@@ -46,7 +55,7 @@ const glow = (geo, hex) => {
 
 
 const HALLS = {
-  stock({ h, W, H, z0, z1, at, free, light, glass }) {
+  stock({ h, W, H, z0, z1, at, free, light, glass, row }) {
     const PITCH = 2.8; const first = Math.ceil((z0 + at) / PITCH); const TIMBER = 0xe4d2b4; const DOOR = 0xd2ba92;
     for (const s of [-1, 1]) {
       
@@ -105,6 +114,14 @@ const HALLS = {
       }
     }
     
+    for (let k = first - 1; k * PITCH < z1 + at; k += 1) for (const s of [-1, 1]) {
+      const z = k * PITCH - at + (s > 0 ? 0 : 1.4); if (z < z0 || z >= z1 || z + at < 1 || z + at > 61) continue;
+      const x = s * (W - 0.74); h.flat.box(0.1, 0.03, 0.03, x + s * 0.03, 3.04, z, { hex: DARK }); h.flat.box(0.02, 0.08, 0.02, x, 3.0, z, { hex: DARK });
+      h.flat.box(0.15, 0.04, 0.15, x, 2.95, z, { hex: DARK }); h.flat.box(0.15, 0.03, 0.15, x, 2.69, z, { hex: DARK });
+      row.box(0.115, 0.23, 0.115, x, 2.82, z);
+      if (k % 2 === 0) light(x - s * 0.25, 2.75, z, 0xffa048, { intensity: 2.6, radius: 1.3, glass: null });
+    }
+    
     for (let z = z0 + 0.4; z < z1; z += 0.2) {
       if (!free(z)) continue;
       for (const s of [-1, 1]) {
@@ -117,7 +134,7 @@ const HALLS = {
     for (const s of [-1, 1]) bar(h.wood, [s * 0.86, H - 0.12, z0], [s * 0.86, H - 0.12, z1], 0.16, 0.2, TIMBER);
   },
 
-  processing({ h, W, H, z0, z1, at, light, glass }) {
+  processing({ h, W, H, z0, z1, at, light, glass, row }) {
     
     const T = 0.4; const white = new THREE.Color(0xd5dfdf); const blood = new THREE.Color(0x6a1712); const c = new THREE.Color();
     for (const s of [-1, 1]) {
@@ -131,6 +148,12 @@ const HALLS = {
       }
       bar(h.steel, [s * (W - 0.05), 2.44, z0], [s * (W - 0.05), 2.44, z1], 0.09, 0.09);
       bar(h.steel, [s * (W - 0.1), 0.07, z0], [s * (W - 0.1), 0.07, z1], 0.2, 0.14);     
+      
+      for (let k = Math.ceil((z0 + at) / 1.6); k * 1.6 < z1 + at; k += 1) {
+        const z = k * 1.6 - at; if (z < z0 || z >= z1 || z + at < 1 || z + at > 61 || (k + (s > 0 ? 2 : 0)) % 5 === 0) continue;   
+        h.flat.box(0.09, 0.05, 1.2, s * (W - 0.1), 2.52, z, { hex: METAL }); row.box(0.05, 0.05, 1.1, s * (W - 0.17), 2.52, z);
+        for (const e of [-1, 1]) h.flat.box(0.07, 0.07, 0.05, s * (W - 0.165), 2.52, z + e * 0.57, { hex: METAL });
+      }
       
       const X = s * (W - 0.8); const Y = H - 0.36;
       bar(h.steel, [X, Y, z0], [X, Y, z1], 0.07, 0.13);
@@ -177,7 +200,7 @@ const HALLS = {
     }
   },
 
-  dark({ h, W, H, z0, z1, at, free, light, glass }) {
+  dark({ h, W, H, z0, z1, at, free, light, glass, rib }) {
     
     const arc = (s, z, upTo, w = 0.17) => {
       bar(h.steel, [s * (W - 0.1), 0, z], [s * (W - 0.1), 2.4, z], 0.2, w, 0xd6b2a8);
@@ -191,7 +214,7 @@ const HALLS = {
     let k = 0;
     for (let z = z0 + 0.3; z < z1 - 0.1; z += 0.2) {
       if (!free(z)) continue;
-      const n = Math.round((z + at) * 2);
+      const n = Math.round((z + at) * 2); rib(z + at);
       for (const s of [-1, 1]) {
         const snapped = rnd(n, s + 4) < 0.3; const e = arc(s, z, snapped ? 3 : 6);
         if (snapped) {   
@@ -246,27 +269,50 @@ const HALLS = {
 
 
 const ENDS = {
-  stock(h, W, H, z) {
+  stock(h, W, H, z, { lit, light }) {
+    lit(2 * W - 0.08, H - 3.14, 0, (H + 3.12) / 2, 0.012, 0x86a8cc);   
+    light(0, 3.4, z - 1.1, 0xa8c8ec, { intensity: 5, radius: 1.8, glass: null });
     for (const s of [-1, 1]) {   
       for (let i = 0; i < 4; i += 1) h.wood.box(0.25, 3.0, 0.05, s * (1.63 + i * 0.26), 1.5, z - 0.05, { hex: i % 2 ? 0x8c3f2c : 0x7a3526 });
       for (const y of [0.15, 1.5, 2.88]) h.wood.box(1.04, 0.14, 0.05, s * 2.04, y, z - 0.1, { hex: 0xd8c8a4 });
       for (const [y0, y1] of [[0.2, 1.45], [1.55, 2.82]]) bar(h.wood, [s * 1.55, y0, z - 0.1], [s * 2.52, y1, z - 0.1], 0.13, 0.05, 0xd8c8a4);
     }
     h.steel.box(2 * W, 0.08, 0.1, 0, 3.08, z - 0.08);
-    for (let i = 0; i < 12; i += 1) h.wood.box(0.42, H - 3.12, 0.04, -W + 0.22 + i * 0.433, (H + 3.12) / 2, z - 0.03, { hex: i % 2 ? 0x8c3f2c : 0x7a3526 });
-    h.flat.box(1.1, 0.95, 0.03, 0, 3.8, z - 0.06, { hex: 0x0b0704 }); h.straw.box(1.0, 0.36, 0.2, 0, 3.52, z - 0.12);   
+    for (let i = 0; i < 12; i += 1) if (i % 4 !== 1) h.wood.box(0.39, H - 3.12, 0.04, -W + 0.22 + i * 0.433, (H + 3.12) / 2, z - 0.03, { hex: i % 2 ? 0x8c3f2c : 0x7a3526 });
+    lit(1.1, 0.95, 0, 3.8, 0.06, 0x9cbcdc); h.straw.box(1.0, 0.36, 0.2, 0, 3.52, z - 0.12);   
     for (const [x, y, w, t] of [[-0.6, 3.8, 0.1, 1.1], [0.6, 3.8, 0.1, 1.1], [0, 4.32, 1.3, 0.1]]) h.wood.box(w, t, 0.07, x, y, z - 0.08, { hex: 0xd8c8a4 });
   },
-  processing(h, W, H, z) {
+  processing(h, W, H, z, { lit, light }) {
+    lit(3.5, 1.3, 0, 3.86, 0.05, 0xc8542c);   
+    for (const s of [-1, 1]) lit(1.02, 2.8, s * 2.03, 1.6, 0.04, 0x7c3a20);
+    for (const x of [-1.79, -0.9, 0.9, 1.79]) h.steel.box(0.09, 1.42, 0.06, x, 3.86, z - 0.08);
+    for (const y of [3.18, 4.52]) h.steel.box(3.66, 0.08, 0.06, 0, y, z - 0.08);
+    light(0, 3.3, z - 1.1, 0xff6c3a, { intensity: 5, radius: 1.8, glass: null });
     for (const s of [-1, 1]) for (let i = 0; i < 5; i += 1) {   
-      const x = s * (1.62 + i * 0.21); h.flat.live('hang', [x, 3.0, z - 0.1], i + s, () => h.flat.box(0.2, 2.8, 0.012, x, 1.6, z - 0.08 - (i % 2) * 0.02, { hex: i % 2 ? 0xb9a45a : 0xa8924a }), 0.03);
+      const x = s * (1.62 + i * 0.21); h.flat.live('hang', [x, 3.0, z - 0.1], i + s, () => h.flat.box(0.165, 2.8, 0.012, x, 1.6, z - 0.08 - (i % 2) * 0.02, { hex: i % 2 ? 0xb9a45a : 0xa8924a }), 0.03);
     }
     h.steel.box(2 * W, 0.12, 0.14, 0, 3.06, z - 0.1);
     const saw = cylGeo(0.62, 0.62, 0.03, 20, 0.6); saw.rotateX(HALF); h.steel.put(saw, 0, 3.86, z - 0.16);   
     for (let i = 0; i < 20; i += 1) { const t = (i * Math.PI) / 10; h.steel.box(0.09, 0.09, 0.025, Math.cos(t) * 0.62, 3.86 + Math.sin(t) * 0.62, z - 0.16, { rz: t + 0.5 }); }
     h.flat.box(0.2, 0.2, 0.12, 0, 3.86, z - 0.18, { hex: 0x9a2a1c }); h.steel.box(0.16, 0.9, 0.1, 0.45, 4.2, z - 0.08, { rz: 0.9 });
   },
-  dark(h, W, H, z) {
+  dark(h, W, H, z, { glass, light }) {
+    
+    const R = 0.62; const N = 12; const y0 = 3.82; const at = []; const col = [];
+    const edge = (i) => { const u = (i / N) * 2 - 1; const f = Math.sqrt(1 - u * u); return [u * 2.1, f * R * (0.55 + 0.45 * rnd(i, 8)), -f * R * (0.5 + 0.5 * rnd(i, 9))]; };
+    for (let i = 0; i < N; i += 1) for (let r = 0; r < 4; r += 1) {
+      const p = (e, k) => [e[0], e[1] + ((e[2] - e[1]) * k) / 4, 0]; const A = edge(i); const B = edge(i + 1);
+      at.push(...p(A, r), ...p(A, r + 1), ...p(B, r + 1), ...p(A, r), ...p(B, r + 1), ...p(B, r));
+    }
+    const rgb = [0, 0, 0]; for (let i = 0; i < at.length; i += 3) { cloudAt(0, 3, at[i], at[i + 1], R, rgb); col.push(...rgb); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const day = glow(g, 0xffffff); day.material.vertexColors = true; day.position.set(0, y0, z - 0.03); day.rotation.y = Math.PI;
+    day.userData.live = [{ kind: 'cloud', at: [0, 0, 0], seed: 3, amp: R, from: 0, to: at.length / 3 }];
+    glass(day); light(0, y0 - 0.3, z - 1.1, 0xffa23c, { intensity: 5, radius: 1.8, glass: day });
+    for (let i = 1; i < N; i += 1) for (const k of [1, 2]) {   
+      const e = edge(i); const L = 0.14 + rnd(i, k) * 0.14; const o = k === 1 ? 1 : -1;
+      h.steel.put(boxGeo(0.3, L, 0.02, 0.4), e[0], y0 + e[k] + o * L * 0.3, z - 0.08, { rx: -o * 0.6, rz: (rnd(i, k + 3) - 0.5) * 0.7, hex: 0xb89690 });
+    }
     for (const s of [-1, 1]) {   
       for (let i = 0; i < 3; i += 1) h.steel.put(boxGeo(0.42, 1.1, 0.03, 0.6), s * (1.72 + i * 0.26), 0.55 + i * 0.95, z - 0.12, { rx: 0.16 - i * 0.1, rz: s * (0.12 - i * 0.14), hex: 0xac8a86 });
       bar(h.steel, [s * 1.6, 0, z - 0.1], [s * 2.3, 3.0, z - 0.1], 0.2, 0.14, 0xd6b2a8); bar(h.steel, [s * 2.4, 0, z - 0.1], [s * 1.75, H, z - 0.1], 0.18, 0.14, 0xd6b8ae);
@@ -317,6 +363,52 @@ export const POSTS = {
   },
 };
 
+
+
+
+
+const POST_LAMPS = {
+  stock: { x: 0.355, y: 2.12, colour: 0xffb45a, white: 0.25, make(f, x, y, s, r) {   
+    const z = r * 0.74 + 0.055;
+    f.box(0.03, 0.03, 0.16, x, y + 0.24, s * (z - 0.05), { hex: DARK }); for (const e of [-1, 1]) f.box(0.014, 0.115, 0.014, x + e * 0.03, y + 0.195, s * z, { rz: e * 0.5, hex: DARK }); f.box(0.14, 0.035, 0.1, x, y + 0.13, s * z, { hex: DARK }); f.box(0.14, 0.03, 0.1, x, y - 0.13, s * z, { hex: DARK });
+    return [[0.105, 0.225, 0.085, x, y, s * z]];
+  } },
+  processing: { x: 0.36, y: 1.85, colour: 0xcfe8ff, white: 0.5, make(f, x, y, s, r) {   
+    const z = r * 0.76; f.box(0.13, 1.0, 0.03, x, y, s * (z + 0.017), { hex: DARK }); for (const e of [-1, 1]) f.box(0.1, 0.06, 0.07, x, y + e * 0.44, s * (z + 0.045), { hex: METAL });
+    return [[0.06, 0.8, 0.045, x, y, s * (z + 0.052)]];
+  } },
+  dark: { x: 0.28, y: 0.69, colour: ROUTE.colour, white: 0, make(f, x, y, s) {   
+    f.box(0.18, 0.24, 0.1, x, y, s * 0.532, { hex: DARK });
+    return [-1, 0, 1].map((i) => [0.14, 0.042, 0.02, x, y + i * 0.066, s * 0.578]);
+  } },
+};
+export function lightPost(q, act, flat) {
+  const L = POST_LAMPS[act]; const x = -(Math.sign(q.x) || 1) * L.x; const g = new THREE.Group(); const f = heap(flat);
+  const pane = new THREE.MeshBasicMaterial({ color: new THREE.Color(L.colour).lerp(new THREE.Color(1, 1, 1), L.white), fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
+  const shine = heap(pane); for (const s of [-1, 1]) for (const [w, t, d, ...p] of L.make(f, x, L.y, s, q.r)) shine.box(w, t, d, ...p);
+  const m = shine.mesh(); m.userData.noBake = true; g.add(f.mesh(), m); g.userData.postLamp = act;
+  const lights = [-1, 1].map((s) => ({ x: q.x + x, y: Math.max(1, L.y), z: q.z + s * 1.05, colour: hexRgb(L.colour), intensity: 5, radius: 1.2, cutoff: 2.8, kind: 'prop', mark: 'postLamp', battery: act === 'dark', glass: s < 0 ? [pane] : [] }));
+  return { group: g, lights };
+}
+
+
+function hallRoute(ribs, W) {
+  const out = []; const at = [...ribs].sort((a, b) => a - b);
+  for (let i = 1; i < at.length; i += 1) {
+    const z = (at[i] + at[i - 1]) / 2; if (at[i] - at[i - 1] < 0.7 || z < 1 || z > 61) continue;
+    for (const side of [1, -1]) {
+      if (-side === Math.sign(ARENA_GOODS.x) && Math.abs(z - ARENA_GOODS.z) < 0.9) continue;
+      out.push({ x: -side * W, z, yaw: side * HALF, run: 0, u: z, side });
+    }
+  }
+  return out;
+}
+
+
+const ROW = Object.freeze({ stock: 0xffc477, processing: 0xe6f4ff });
+
+const HALL_ROUTE = 0.6;
+
 const meshes = (heaps) => heaps.map((h) => h.mesh()).filter((m) => m.geometry.attributes.position.count);
 
 export function buildPost(q, H, k) {
@@ -329,19 +421,26 @@ export function buildPost(q, H, k) {
 export function dressHall(deck, kit, flat, parent) {
   const name = kit.arch.name; const W = deck.width / 2; const H = deck.height; const lights = [];
   const from = -W; const to = deck.length + W; const n = Math.round((to - from) / HALL.section); const size = (to - from) / n;
-  const lamps = arenaLamps(deck.length, deck.posts).map((l) => l.u);
+  const lamps = arenaLamps(deck.length, deck.posts).map((l) => l.u); const ribs = [];
   for (let i = 0; i < n; i += 1) {
     const at = from + (i + 0.5) * size; const g = new THREE.Group(); g.position.set(0, 0, at); g.userData.hall = name; parent.add(g);
     const h = { flat: heap(flat) }; for (const m of ['wood', 'straw', 'steel', 'hide']) h[m] = heap(kit.mat[m]);
+    const light = (x, y, z, colour, { intensity, radius, glass }) => lights.push({ x, y, z: z + at, colour: hexRgb(colour), intensity, radius, cutoff: 3.4, kind: 'prop', mark: name, glass: glass ? [glass.material] : [] });
+    const pane = new THREE.MeshBasicMaterial({ color: ROW[name] ?? 0xffffff, fog: false }); const row = heap(pane);
     HALLS[name]({
-      h, W, H, z0: -size / 2, z1: size / 2, at,
+      row, h, W, H, z0: -size / 2, z1: size / 2, at, light, rib: (z) => ribs.push(z),
       free: (z) => lamps.every((u) => Math.abs(u - z - at) > 0.42) && deck.posts.every((q) => Math.abs(q.z - z - at) > 1.0),
       glass: (m) => g.add(m),
-      light: (x, y, z, colour, { intensity, radius, glass }) => lights.push({ x, y, z: z + at, colour: hexRgb(colour), intensity, radius, cutoff: 3.4, kind: 'prop', mark: name, glass: [glass.material] }),
     });
-    if (i === n - 1) ENDS[name](h, W, H, size / 2);
+    const line = row.mesh(); line.userData.noBake = true;
+    if (line.geometry.attributes.position.count) { g.add(line); lights.find((l) => l.z > at - size / 2 && l.z < at + size / 2)?.glass.push(pane); }
+    if (i === n - 1) {
+      const lit = (w, t, x, y, off, colour) => { const m = glow(new THREE.PlaneGeometry(w, t), colour); m.position.set(x, y, size / 2 - off); g.add(m); };
+      ENDS[name](h, W, H, size / 2, { lit, light, glass: (m) => g.add(m) });
+    }
     const made = meshes(Object.values(h)); if (made.length) g.add(...made);
   }
+  if (ribs.length) lights.push(...standRouteLights(hallRoute(ribs, W), flat, parent).map((l) => ({ ...l, intensity: l.intensity * HALL_ROUTE })));
   return lights;
 }
 
@@ -350,6 +449,6 @@ export function dressShaft(deck, kit, flat, parent) {
   const bay = deck.bays.find((b) => b.kind === 'arrival'); const half = (bay.z1 - bay.z0) / 2; const at = bay.z0 + half;
   const g = new THREE.Group(); g.position.set(0, 0, at); parent.add(g);
   const h = { flat: heap(flat) }; for (const m of ['wood', 'straw', 'steel', 'hide']) h[m] = heap(kit.mat[m]);
-  HALLS[kit.arch.name]({ h, W: deck.width / 2, H: deck.height, z0: -half, z1: half, at, free: () => true, glass: () => {}, light: () => {} });
+  HALLS[kit.arch.name]({ h, W: deck.width / 2, H: deck.height, z0: -half, z1: half, at, free: () => true, glass: () => {}, light: () => {}, rib: () => {}, row: heap(flat) });
   g.add(...meshes(Object.values(h)));
 }

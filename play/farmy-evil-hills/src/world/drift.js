@@ -8,7 +8,7 @@
 
 
 import * as THREE from 'three';
-import { DRIFT, ventsAlong, makeDrift, stepDrift, puffOf, partedBy } from '../../../../web-engine/horror/drift.js';
+import { DRIFT, ventsAlong, makeDrift, stepDrift, puffOf, partedBy, nearestBeasts } from '../../../../web-engine/horror/drift.js';
 
 let PUFF = null;
 
@@ -101,6 +101,9 @@ export function puffTint(col, i, L, white) {
 }
 
 
+export const DARK_AIR = 0.85;
+
+
 export function driftSources(vents, { height }) {
   const out = [];
   for (const v of vents) {
@@ -131,10 +134,12 @@ export function buildDrift({ runs, archetype, seed, width, height, doors = [], s
   let lastAlive = 0;
   return {
     points, vents, st,
-    step(dt, { focus = [], split = false, calm = false, camera = null, look = null, heightPx = 900 } = {}) {
+    step(dt, { focus = [], beasts = [], split = false, calm = false, camera = null, look = null, heightPx = 900 } = {}) {
       lastAlive = stepDrift(st, dt, { focus, budget: split ? DRIFT.splitBudget : DRIFT.budget, calm });
       puffs.scaleFor(camera, heightPx, split);
       const n = st.n; const eye = camera ? { x: camera.matrixWorld.elements[12], z: camera.matrixWorld.elements[14] } : null;
+      const lamp = 1 - DARK_AIR * (look && look.dark ? look.dark() : 0);
+      const bodies = eye && beasts.length ? [...focus, ...nearestBeasts(beasts, eye)] : focus;   
       for (let i = 0; i < n; i += 1) {
         const p = puffOf(st, i);
         pos[i * 3] = st.x[i]; pos[i * 3 + 1] = st.y[i]; pos[i * 3 + 2] = st.z[i];
@@ -142,7 +147,7 @@ export function buildDrift({ runs, archetype, seed, width, height, doors = [], s
         const L = look ? look.fieldAt(st.x[i], st.y[i] + 0.3, st.z[i]) : [0.4, 0.4, 0.4];
         
         const m = puffTint(col, i, L, st.kind.white || 0);
-        alpha[i] = p.alpha * Math.min(1, m * 1.6) * (eye ? partedBy(st.x[i], st.z[i], p.size, eye, focus) : 1);   
+        alpha[i] = p.alpha * lamp * Math.min(1, m * 1.6) * (eye ? partedBy(st.x[i], st.z[i], p.size, eye, bodies) : 1);   
       }
       puffs.commit(n);
       return n;

@@ -49,6 +49,13 @@ export function reloadCall(device) {
 }
 
 
+export function lowCall(device) {
+  if (device === 'pad') return '<kbd>LT</kbd> aim low';
+  if (device === 'touch') return '';
+  return '<kbd>Q</kbd> aim low';
+}
+
+
 
 
 

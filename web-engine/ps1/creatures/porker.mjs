@@ -37,7 +37,7 @@
 
 
 import { mergeMeshes, jointBall } from '../ps1Mesh.mjs';
-import { solid, folded, ringX, ringY, cloven } from './solid.mjs';
+import { solid, folded, ringX, ringY, cloven, across as crosswise } from './solid.mjs';
 
 const TAU = Math.PI * 2;
 
@@ -77,24 +77,30 @@ function ring(z, rx, ry, n, { yaw = 0, cx = 0, cy = 0 } = {}) {
 
 
 
-function torso(n = 7) {
+function torso(n = 9) {
   const { lo, hi } = ZONES.torso;
   const h = hi - lo;
   const rings = [
     
     [-0.07, 0.078, 0.100, 0.018],  
-    [0.00, 0.128, 0.152, 0.026],   
-    [0.22, 0.164, 0.181, 0.062],   
-    [0.48, 0.150, 0.175, 0.104],
-    [0.74, 0.126, 0.166, 0.128],   
-    [1.00, 0.088, 0.108, 0.145],   
+    [0.00, 0.128, 0.158, 0.026],   
+    
+    
+    [0.22, 0.158, 0.190, 0.060],   
+    [0.46, 0.146, 0.161, 0.100, 1.08],   
+    [0.72, 0.118, 0.169, 0.124, 1.20],   
+    [0.94, 0.087, 0.142, 0.139, 1.10],   
     
     
     
-    [1.10, 0.066, 0.076, 0.156],
-    [1.17, 0.030, 0.034, 0.160],
+    [1.10, 0.062, 0.076, 0.154],
+    [1.17, 0.026, 0.034, 0.158],
   
-  ].map(([t, rx, ry, cx]) => ring(lo + h * t, rx, ry, n, { cx, yaw: Math.PI / n })).map((r, i) => (i ? r : folded(r, lo)));
+  ].map(([t, rx, ry, cx, bone = 1]) => {
+    
+    const r = ring(lo + h * t, rx, ry, n, { cx, yaw: Math.PI / n });
+    return { ...r, pts: r.pts.map(([x, y, z], j) => (Math.abs(j - (n + 1) / 2) === 1 ? [cx + (x - cx) * bone, y * bone, z] : [x, y, z])) };
+  }).map((r, i) => (i ? r : folded(r, lo)));
   
   
   
@@ -108,10 +114,12 @@ function torso(n = 7) {
     return { ...r, uv: r.uv.map(([, v], j) => [0.765 + (0.11 * (r.pts[j][0] - cx) + 0.06 * (r.pts[j][2] - cz)) / far, v]) };
   };
   const yoke = solid([
-    [-0.226, 0.012, 0.012, 0.752], [-0.212, 0.046, 0.040, 0.750], [-0.170, 0.076, 0.064, 0.750], [-0.100, 0.096, 0.082, 0.760],
-    [0, 0.102, 0.088, 0.770],
-    [0.100, 0.096, 0.082, 0.760], [0.170, 0.076, 0.064, 0.750], [0.212, 0.046, 0.040, 0.750], [0.226, 0.012, 0.012, 0.752],
-  ].map(([y, rx, rz, cz]) => hide(ringY(y, rx, rz, 7, { cx: 0.116, cz, v: 0.76 - Math.abs(y) }))), { capFirst: true, capLast: true });
+    
+    
+    [-0.216, 0.032, 0.036, 0.733], [-0.170, 0.060, 0.067, 0.742], [-0.112, 0.074, 0.079, 0.757],
+    [0, 0.098, 0.088, 0.770],
+    [0.112, 0.074, 0.079, 0.757], [0.170, 0.060, 0.067, 0.742], [0.216, 0.032, 0.036, 0.733],
+  ].map(([y, rx, rz, cz]) => hide(ringY(y, rx, rz, 7, { cx: 0.104, cz, v: 0.76 - Math.abs(y) }))), { capFirst: true, capLast: true });
   
   
   
@@ -145,22 +153,39 @@ function head(n = 6) {
   
   const nose = solid([
     [0.196, 0.046, 0.070, 0.884, 0.88], [0.270, 0.043, 0.056, 0.888, 0.90], [0.346, 0.036, 0.046, 0.894, 0.92],
-  ].map(([x, rz, ry, cz, v]) => ringX(x, rz, ry, 7, { cz, v })), { capFirst: true, capLast: true });
+  ].map(([x, rz, ry, cz, v]) => ringX(x, rz, ry, 7, { cz, v })));   
   const jaw = solid([
     [0.180, 0.024, 0.062, 0.838, 0.84], [0.262, 0.016, 0.042, 0.822, 0.85], [0.322, 0.008, 0.028, 0.818, 0.86],
   ].map(([x, rz, ry, cz, v]) => ringX(x, rz, ry, 5, { cz, v })), { capLast: true });
-  return mergeMeshes([skull, nose, jaw]);
+  
+  const brows = [-1, 1].map((s) => rod([[0.256, s * 0.014, 0.938, 0.010], [0.248, s * 0.054, 0.959, 0.019], [0.196, s * 0.092, 0.966, 0.009]], 1.2, 3, (u) => 0.28 + 0.06 * u));   
+  return mergeMeshes([skull, nose, jaw, ...brows]);
+}
+
+
+function rod(line, flat = 1, n = 3, page = (u) => u) {
+  return solid(line.map(([x, y, z, r], i) => {
+    const a = line[Math.max(0, i - 1)]; const b = line[Math.min(line.length - 1, i + 1)];
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const m = Math.hypot(...d);
+    const q = crosswise([x, y, z], d.map((v) => v / m), r, r * flat, n, z);
+    return { ...q, uv: q.uv.map(([u, v]) => [page(u), v]) };
+  }), { capFirst: true });
+}
+
+
+function tusk(side) {
+  const line = [[0.262, side * 0.040, 0.822, 0.013], [0.286, side * 0.066, 0.842, 0.012], [0.300, side * 0.076, 0.880, 0.009], [0.294, side * 0.070, 0.922, 0.001]];
+  return rod(side < 0 ? line : [line[0], line[1], [0.296, side * 0.074, 0.866, 0.008]]);
 }
 
 
 function snout() {
   const disc = solid([
     [0.340, 0.042, 0.052, 0.898, 0.10], [0.372, 0.046, 0.056, 0.902, 0.55], [0.384, 0.038, 0.047, 0.902, 0.80],
-  ].map(([x, rz, ry, cz, v]) => ringX(x, rz, ry, 7, { cz, v })), { capFirst: true, capLast: true });
+  ].map(([x, rz, ry, cz, v]) => ringX(x, rz, ry, 7, { cz, v })), { capLast: true });
   const holes = [-1, 1].map((s) => solid([
-    ringX(0.374, 0.018, 0.012, 4, { cy: s * 0.019, cz: 0.903, v: 0.92 }), ringX(0.388, 0.016, 0.010, 4, { cy: s * 0.019, cz: 0.903, v: 0.96 }),
-    ringX(0.3885, 0.001, 0.001, 4, { cy: s * 0.019, cz: 0.903, v: 1.00 }),
-  ]));
+    ringX(0.374, 0.018, 0.012, 4, { cy: s * 0.019, cz: 0.903, v: 0.92 }), ringX(0.388, 0.016, 0.010, 4, { cy: s * 0.019, cz: 0.903, v: 1.00 }),
+  ], { capLast: true }));
   return mergeMeshes([disc, ...holes]);
 }
 
@@ -283,7 +308,7 @@ function leg(side, n = 6) {
   const rings = [
     folded(ring(hi + 0.080, 0.022, 0.018, n, { cx: -0.004, cy: side * 0.046 }), hi), 
     folded(ring(hi + 0.046, 0.064, 0.050, n, { cx: 0.002, cy: side * 0.060 }), hi),
-    ring(hi - 0.010, 0.088, 0.074, n, { cx: 0.014, cy: side * 0.077 }),              
+    ring(hi - 0.010, 0.086, 0.070, n, { cx: 0.026, cy: side * 0.074 }),              
     ring(hi - 0.070, 0.082, 0.072, n, { cx: 0.028, cy: y }),
     ring(hi - 0.135, 0.056, 0.056, n, { cx: 0.030, cy: y }),  
     ring(hi - 0.215, 0.040, 0.040, n, { cx: -0.020, cy: y }), 
@@ -327,8 +352,10 @@ export function buildPorker() {
     
     
     
-    { name: 'eyeL', zone: 'head', mesh: jointBall([0.232, -0.052, eyeZ], 0.024, { sides: 4 }) },
-    { name: 'eyeR', zone: 'head', mesh: jointBall([0.232, 0.052, eyeZ], 0.024, { sides: 4 }) },
+    { name: 'eyeL', zone: 'head', mesh: jointBall([0.240, -0.053, eyeZ - 0.005], 0.023, { sides: 4 }) },
+    { name: 'eyeR', zone: 'head', mesh: jointBall([0.240, 0.053, eyeZ - 0.005], 0.023, { sides: 4 }) },
+    { name: 'tuskL', zone: 'head', mesh: tusk(-1) },
+    { name: 'tuskR', zone: 'head', mesh: tusk(+1) },
     
     { name: 'snout', zone: 'head', mesh: snout() },
   ].filter((p) => p.mesh && p.mesh.indices && p.mesh.indices.length);

@@ -177,7 +177,13 @@ export function puffOf(st, i) {
 
 
 
-export const PART = Object.freeze({ left: 0.12, half: 0.25, stride: 0.45, soft: 0.5 });
+
+
+export const PART = Object.freeze({ left: 0.12, half: 0.25, stride: 0.45, soft: 0.5, beast: 0.3, beasts: 4 });
+export function nearestBeasts(beasts, eye, most = PART.beasts) {
+  const d = (b) => (b.x - eye.x) ** 2 + (b.z - eye.z) ** 2;
+  return beasts.filter((b) => d(b) < DRIFT.near ** 2).sort((a, b) => d(a) - d(b)).slice(0, most).map((b) => ({ x: b.x, z: b.z, left: PART.beast }));
+}
 export function partedBy(x, z, size, eye, bodies) {
   const ease = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
   let keep = 1;
@@ -189,7 +195,8 @@ export function partedBy(x, z, size, eye, bodies) {
     
     const at = Math.max(1, d / along);
     const past = ease((along - d - PART.stride) / PART.soft); const beside = ease((aside * at - PART.half - size * 0.3 * at) / PART.soft);
-    keep = Math.min(keep, PART.left + (1 - PART.left) * Math.max(past, beside));
+    const left = b.left ?? PART.left;
+    keep = Math.min(keep, left + (1 - left) * Math.max(past, beside));
   }
   return keep;
 }

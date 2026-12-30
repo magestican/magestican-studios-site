@@ -64,8 +64,8 @@ export const XANDER_UV_MAP = Object.freeze({
   neck: { part: 'skin', chart: BODY_UV.neck },
   thigh: { part: 'leg', chart: BODY_UV.thigh, v: [0, 0.5] },
   shin: { part: 'leg', chart: BODY_UV.shin, vIn: [0, HEM_T], v: [0.5, 1] },
-  hand: { part: 'hand', chart: BODY_UV.hand },
-  foot: { part: 'boot', chart: BODY_UV.foot },
+  hand: { part: 'hand', chart: BODY_UV.hand, whole: true },   
+  foot: { part: 'boot', chart: BODY_UV.foot, ends: true },
   footCuff: { part: 'cuff', chart: BODY_UV.foot },
   hair: { part: 'hair', chart: HEAD_UV.hair },
   shoulderBall: { part: 'sleeve', chart: BODY_UV.shoulder, v: [0.02, 0.30] },
@@ -74,6 +74,8 @@ export const XANDER_UV_MAP = Object.freeze({
   hipBall: { part: 'pelvis', chart: BODY_UV.shoulder, v: [0.05, 0.45] },
   kneeBall: { part: 'leg', chart: BODY_UV.shoulder, v: [0.44, 0.56] },
 });
+
+const END_U = Object.freeze([0.02, 0.26, 0.32, 0.26, 0.02]);
 
 
 export function uvKeyOf(name) {
@@ -115,7 +117,12 @@ export function remapMeshUvs(name, mesh, rects, map = XANDER_UV_MAP) {
     const flatV = Math.abs(v[0] - v[1]) < 1e-9 && Math.abs(v[1] - v[2]) < 1e-9;
     const distinct = new Set([u[0].toFixed(6), u[1].toFixed(6), u[2].toFixed(6)]).size;
     let collapse = false;
-    if (flatV) collapse = true;                                            
+    
+    
+    
+    if (spec.whole) collapse = false;
+    else if (flatV && spec.ends) for (let k = 0; k < 3; k += 1) u[k] = END_U[Math.max(0, Math.min(4, Math.round((u[k] - 0.1) / 0.2)))];
+    else if (flatV) collapse = true;                                            
     else if (distinct === 2 && hi - lo > 0.5) {                            
       for (let k = 0; k < 3; k += 1) if (u[k] < 0.5) u[k] += 1;
     } else if (hi - lo > 0.5) collapse = true;                             

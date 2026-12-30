@@ -1273,8 +1273,8 @@ export function reachPose(t) {
 
 
 
-export const gripOf = (pose) => ((pose && pose.grip) === 'fist'
-  ? ['fist', 'fist']
+export const gripOf = (pose) => (['fist', 'half'].includes(pose && pose.grip)   
+  ? [pose.grip, pose.grip]
   : ['open', 'open']);
 
 

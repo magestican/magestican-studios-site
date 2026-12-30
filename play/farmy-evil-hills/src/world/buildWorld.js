@@ -14,7 +14,7 @@
 
 
 import * as THREE from 'three';
-import { bossLevel, createBossFight, pillars, ARENA } from '../../../../web-engine/horror/boss.js';
+import { bossLevel, createBossFight, pillars, ARENA, ENDURANCE } from '../../../../web-engine/horror/boss.js';
 import { CLEAR, FADE } from '../../../../web-engine/horror/propFade.js';
 import { LIFT, OFF_RECT } from '../../../../web-engine/horror/lift.js';
 import { createShell } from './propFade.js';
@@ -38,10 +38,10 @@ import { CREATURE_FACE } from '../creatures/rigs.js';
 import { texturedMaterial, grimeTexture, panel } from './textures.js';
 import { buildDeck } from './deck.js';
 import { dressDeck, archetypeFor } from '../../../../web-engine/horror/archetypes.js';
-import { REST, clearOfSigns, hungBeside, restDoor, shelfSpot } from '../../../../web-engine/horror/restArea.js';
+import { REST, clearOfSigns, crossSpot, hungBeside, restDoor, shelfSpot } from '../../../../web-engine/horror/restArea.js';
 import { hexRgb } from '../../../../web-engine/horror/prelightDeck.mjs';
 import { kitFor, buildProp, buildBoulder, buildCable, hangCable, boxGeo, lockerDoor, readyGeometry } from './kit.js';
-import { slabGeo } from './geo.js';
+import { heap, slabGeo } from './geo.js';
 import { recordsShelf, firstAidCase, boltCrate, workBench } from './restKit.js';
 import { buildLook } from './look.js';
 import { buildIdle } from './idle.js';
@@ -52,7 +52,7 @@ import { clearSigns, hangMarks, marksFor } from './deckMarks.js';
 import { FIND, before, clearOfFinds, findSpots } from '../../../../web-engine/horror/finds.js';
 import { hangFinds } from './findKit.js';
 import { MEET, newMeet } from '../../../../web-engine/horror/bossMeet.js';
-import { buildPost, dressHall, dressShaft } from './bossHalls.js';
+import { buildPost, dressHall, dressShaft, lightPost } from './bossHalls.js';
 import { floorLampsFor, standFloorLamps, FLOOR_LAMP } from './deadLamps.js';
 import { ROUTE, routeLightsFor, standRouteLights } from './routeLights.js';
 import { ARENA_GOODS, GOODS_LAMP, roomGoods } from '../../../../web-engine/horror/roomGoods.js';
@@ -93,8 +93,7 @@ export function buildWorld(ctx, seed) {
   ctx.isBoss = isBossDeck(seed);
   ctx.deck = ctx.isBoss ? bossLevel() : buildLevel(seed);
   
-  
-  ctx.fight = ctx.isBoss ? createBossFight({ endurance: 1 + (actFor(seed) - 1) * 0.25 }) : null;
+  ctx.fight = ctx.isBoss ? createBossFight({ endurance: ENDURANCE[actFor(seed) - 1] }) : null;
   
   if (ctx.fight) { ctx.fight.meet = newMeet(ctx.bossMetOn === seed); ctx.bossMetOn = seed; }
   ctx.EXIT = ctx.deck.exit;
@@ -280,7 +279,7 @@ export function buildWorld(ctx, seed) {
       extraFixtures.push({ x: p.x, y: y + L.y, z: p.z, colour: hexRgb(L.colour), intensity: L.intensity, radius: L.radius, flicker: !!L.flicker });
     }
     if (p.solid && p.place !== 'ceiling' && p.solids && p.solids.length) {
-      for (const sd of p.solids) ctx.solidProps.push({ x: sd.x, z: sd.z, r: sd.r });
+      for (const sd of p.solids) ctx.solidProps.push({ x: sd.x, z: sd.z, r: sd.r, up: p.h || 0.8 });   
       const shGeo = new THREE.PlaneGeometry(1, 1);
       const shMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false });
       const sh = new THREE.Mesh(shGeo, shMat);
@@ -489,6 +488,10 @@ export function buildWorld(ctx, seed) {
   if (ctx.safeRoom) {
     const D = restDoor(ctx.safeRoom);
     ctx.deckGroup.userData.restSign = hangRestSign({ ...doorOf(ctx.safeRoom), paint: ctx.kit.mat.restSign }, REST.colour);
+    
+    const C = crossSpot(ctx.safeRoom); const cross = heap(ctx.mat);
+    for (const [w, h] of [[C.size, C.size / 3], [C.size / 3, C.size]]) cross.box(w, h, 0.012, 0, 0, 0, { hex: REST.paint.trim });
+    const painted = cross.mesh(); painted.rotation.y = C.yaw; painted.position.set(C.x, C.y, C.z); ctx.deckGroup.add(painted);
     extraFixtures.push({ ...D.lamp, colour: [0x8c / 255, 1, 0xbe / 255], intensity: 2.4, radius: 1.8 });
   }
 
@@ -513,7 +516,8 @@ export function buildWorld(ctx, seed) {
         stood.push({ p, g: placeProp(p, ctx.deckGroup) });
       }
       
-      if (room.room.kind !== 'safe') extraFixtures.push(...lightRoom(stood, ctx.kit.arch.name, ctx.mat, room.template.startsWith('hall') ? 2 : 1));
+      const rest = room.room.kind === 'safe';
+      extraFixtures.push(...lightRoom(stood, rest ? 'rest' : ctx.kit.arch.name, ctx.mat, rest || room.template.startsWith('hall') ? 2 : 1));
     }
   }
 
@@ -751,6 +755,7 @@ export function buildWorld(ctx, seed) {
     
     for (const q of pillars()) {
       const col = buildPost(q, ARENA.height, ctx.kit);   
+      const lamp = lightPost(q, ctx.kit.arch.name, ctx.mat); col.add(lamp.group); extraFixtures.push(...lamp.lights);   
       col.position.set(q.x, 0, q.z);
       ctx.deckGroup.add(col);
       ctx.arenaPillars.push({ ...q, mesh: col, h: ARENA.height, near: FADE.nearWide, circles: [q] });

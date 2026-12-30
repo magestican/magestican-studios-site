@@ -42,6 +42,22 @@ export function ringX(x, rz, ry, n, { cy = 0, cz = 0, v = 0 } = {}) {
 }
 
 
+export function across(c, t, rh, rw, n, v) {
+  
+  const m = Math.hypot(t[0], t[1]) || 1;
+  const sd = [-t[1] / m, t[0] / m, 0];
+  const ov = [t[1] * sd[2] - t[2] * sd[1], t[2] * sd[0] - t[0] * sd[2], t[0] * sd[1] - t[1] * sd[0]];
+  const pts = []; const uv = [];
+  for (let j = 0; j < n; j += 1) {
+    const a = -(j / n) * Math.PI * 2;
+    const p = Math.cos(a) * rw; const q = Math.sin(a) * rh;
+    pts.push([c[0] + sd[0] * p + ov[0] * q, c[1] + sd[1] * p + ov[1] * q, c[2] + sd[2] * p + ov[2] * q]);
+    uv.push([j / n, v]);
+  }
+  return { pts, uv };
+}
+
+
 export function ringY(y, rx, rz, n, { cx = 0, cz = 0, v = 0 } = {}) {
   return { pts: ringX(0, rz, rx, n).pts.map(([, a, b]) => [cx + a, y, cz + b]), uv: Array.from({ length: n }, (_, j) => [j / n, v]) };
 }

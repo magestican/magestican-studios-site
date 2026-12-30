@@ -46,7 +46,7 @@ const GONE = 0.22;
 const PUSH = 0.55;                               
 const LETS_GO = 0.2;                             
 const UNDER = 0.07;                              
-const OVER = 0.1;                                
+const OVER = 0.12;                               
 
 const ELBOW = Object.freeze([-0.85, 0.35, 0.1]);
 const BACK = 0.07;                               

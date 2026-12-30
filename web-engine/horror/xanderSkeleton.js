@@ -166,8 +166,9 @@ export function bindSkeleton(mesh, J, rest) {
   const hands = !mesh.fist ? [] : mesh.parts.filter((p) => /^hand/.test(p.name)).map((p) => {
     const at = base[BONE[p.name.slice(0, 5)]]; const a = p.start * 3; const b = a + p.count * 3;
     return {
-      a, side: Number(p.name[4]), grip: 0, open: offA.slice(a, b), shut: mesh.fist.positions.slice(a, b).map((v, k) => v - at[k % 3]),
-      openN: mesh.normals.slice(a, b), shutN: mesh.fist.normals.slice(a, b),
+      a, side: Number(p.name[4]), grip: 0,
+      at: [offA.slice(a, b), ...(mesh.half ? [mesh.half] : []), mesh.fist].map((s, j) => (j ? s.positions.slice(a, b).map((v, k) => v - at[k % 3]) : s)),
+      turned: [mesh, ...(mesh.half ? [mesh.half] : []), mesh.fist].map((s) => s.normals.slice(a, b)),
     };
   });
   const legOf = (h, k, a) => len(sub(k, h)) + len(sub(a, k));
@@ -356,9 +357,12 @@ export function gripBody(S, to) {
     const u = both[h.side];
     if (Math.abs(u - h.grip) < 0.004) continue;
     h.grip = u;
-    for (let k = 0; k < h.open.length; k += 1) {
-      const v = h.open[k] + (h.shut[k] - h.open[k]) * u;
-      S.offA[h.a + k] = v; S.offB[h.a + k] = v; S.normals[h.a + k] = h.openN[k] + (h.shutN[k] - h.openN[k]) * u;
+    
+    const legs = h.at.length - 1; const j = Math.min(legs - 1, Math.floor(u * legs)); const w = u * legs - j;
+    const [p, q, n, o] = [h.at[j], h.at[j + 1], h.turned[j], h.turned[j + 1]];
+    for (let k = 0; k < p.length; k += 1) {
+      const v = p[k] + (q[k] - p[k]) * w;
+      S.offA[h.a + k] = v; S.offB[h.a + k] = v; S.normals[h.a + k] = n[k] + (o[k] - n[k]) * w;
     }
   }
 }

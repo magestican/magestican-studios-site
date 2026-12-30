@@ -12,6 +12,27 @@ import * as THREE from 'three';
 
 const SOFT = new Set(['hair']);
 
+
+
+
+
+export function seatNormals(g, ranges) {
+  const seat = ranges.find((r) => r.name === 'pelvis'); const trunk = ranges.find((r) => r.name === 'torso'); if (!seat || !trunk) return;
+  const P = g.attributes.position; const N = g.attributes.normal; const near = new Map(); let hip = -Infinity;
+  for (let i = seat.start; i < seat.start + seat.count; i += 1) hip = Math.max(hip, P.getZ(i));
+  const at = (i) => `${P.getX(i).toFixed(4)},${P.getY(i).toFixed(4)},${P.getZ(i).toFixed(4)}`;
+  const mine = [];
+  for (const r of [seat, trunk]) for (let i = r.start; i < r.start + r.count; i += 1) if (r === seat || P.getZ(i) < hip + 1e-3) mine.push(i);
+  for (const i of mine) {
+    const flat = Math.hypot(N.getX(i), N.getY(i)); if (flat < 0.2) continue;   
+    const s = near.get(at(i)) || [0, 0]; s[0] += N.getX(i) / flat; s[1] += N.getY(i) / flat; near.set(at(i), s);
+  }
+  for (const i of mine) {
+    const s = near.get(at(i)); if (!s) continue;
+    const k = Math.hypot(...s) || 1; N.setXYZ(i, s[0] / k, s[1] / k, 0);
+  }
+}
+
 export function softNormals(g, r) {
   const P = g.attributes.position; const N = g.attributes.normal; const at = new Map();
   const key = (i) => `${P.getX(i).toFixed(4)},${P.getY(i).toFixed(4)},${P.getZ(i).toFixed(4)}`;
@@ -108,6 +129,7 @@ export function partsToGeometry(parts, colourOf, targetHeight, measureAgainst, k
   g.setIndex(idx);
   g.computeVertexNormals();
   for (const r of ranges) if (SOFT.has(r.name)) softNormals(g, r);
+  seatNormals(g, ranges);
   g.userData.parts = ranges;
   
   g.userData.unit = { scale: s, lo };

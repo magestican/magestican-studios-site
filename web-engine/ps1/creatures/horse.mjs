@@ -27,7 +27,7 @@
 
 
 import { mergeMeshes, jointBall } from '../ps1Mesh.mjs';
-import { solid } from './solid.mjs';
+import { solid, across } from './solid.mjs';
 
 const TAU = Math.PI * 2;
 
@@ -63,68 +63,45 @@ function ring(z, rx, ry, n, { yaw = 0, cx = 0, cy = 0 } = {}) {
 
 
 
-function barrel(n = 8) {
-  const { lo, hi } = ZONES.barrel;
-  const mid = (lo + hi) / 2;
-  const h = (hi - lo) / 2;
+function barrel(n = 12) {
+  
   
   
   
   const slices = [
-    [-0.425, h * 0.42, 0.070, mid + 0.030],  
-    [-0.37, h * 0.84, 0.128, mid + 0.004],   
-    [-0.25, h * 1.05, 0.165, mid - 0.004],   
-    [-0.06, h * 1.00, 0.150, mid],
-    [0.16, h * 0.98, 0.152, mid + 0.008],    
-    [0.42, h * 0.92, 0.140, mid + 0.020],    
-    [0.60, h * 0.78, 0.115, mid + 0.038],    
-    [0.70, h * 0.60, 0.090, mid + 0.056],
+    [-0.452, 0.714, 0.684, 0.698, 0.018],   
+    [-0.438, 0.736, 0.632, 0.682, 0.060],
+    [-0.412, 0.764, 0.574, 0.666, 0.104],
+    [-0.365, 0.793, 0.522, 0.652, 0.140],   
+    [-0.28, 0.822, 0.480, 0.645, 0.170],
+    [-0.17, 0.830, 0.476, 0.648, 0.171],    
+    [-0.04, 0.812, 0.472, 0.640, 0.156],    
+    [0.10, 0.792, 0.440, 0.622, 0.161],     
+    [0.25, 0.798, 0.412, 0.610, 0.163],     
+    [0.37, 0.830, 0.404, 0.604, 0.152],     
+    [0.46, 0.848, 0.410, 0.602, 0.138],     
+    [0.56, 0.826, 0.434, 0.608, 0.122],
+    [0.65, 0.775, 0.474, 0.612, 0.104],     
+    [0.70, 0.730, 0.512, 0.612, 0.084],
+    [0.735, 0.684, 0.552, 0.614, 0.055],
+    [0.750, 0.640, 0.592, 0.616, 0.020],
   ];
-  const rings = slices.map(([x, rz, ry, cz]) => {
+  
+  return solid(slices.map(([x, top, bottom, cz, ry]) => {
     const pts = []; const uv = [];
     for (let j = 0; j < n; j += 1) {
-      const a = -(j / n) * TAU;
-      pts.push([x, cz + Math.sin(a) * rz > 0 ? Math.cos(a) * ry : Math.cos(a) * ry, 0]);
-      uv.push([j / n, 0]);
-    }
-    return { pts, uv };
-  });
-  void rings;
-  
-  
-  
-  const real = slices.map(([x, rz, ry, cz]) => {
-    const pts = []; const uv = [];
-    for (let j = 0; j < n; j += 1) {
-      const a = -(j / n) * TAU;
-      pts.push([x, Math.cos(a) * ry, cz + Math.sin(a) * rz]);
+      const a = -(j / n) * TAU; const up = Math.sin(a);
+      pts.push([x, Math.cos(a) * ry, cz + up * (up > 0 ? top - cz : cz - bottom)]);
       uv.push([j / n, (x + 1) / 2]);
     }
     return { pts, uv };
-  });
-  return solid(real, { capFirst: true, capLast: true });
+  }), { capFirst: true, capLast: true });
 }
 
 
 
 
 
-
-
-function across(c, t, rh, rw, n, v) {
-  
-  const m = Math.hypot(t[0], t[1]) || 1;
-  const sd = [-t[1] / m, t[0] / m, 0];
-  const ov = [t[1] * sd[2] - t[2] * sd[1], t[2] * sd[0] - t[0] * sd[2], t[0] * sd[1] - t[1] * sd[0]];
-  const pts = []; const uv = [];
-  for (let j = 0; j < n; j += 1) {
-    const a = -(j / n) * TAU;
-    const p = Math.cos(a) * rw; const q = Math.sin(a) * rh;
-    pts.push([c[0] + sd[0] * p + ov[0] * q, c[1] + sd[1] * p + ov[1] * q, c[2] + sd[2] * p + ov[2] * q]);
-    uv.push([j / n, v]);
-  }
-  return { pts, uv };
-}
 
 
 
@@ -222,6 +199,9 @@ export function eyePoint(k, side) {
 }
 
 
+export const HORSE_DOCK = Object.freeze([-0.400, 0, (ZONES.barrel.lo + ZONES.barrel.hi) / 2 + 0.085]);
+
+
 export const HIND_X = -0.24;
 
 
@@ -260,22 +240,32 @@ function leg(front, side, n = 5) {
   const joint = front ? [null, at(1, 0.044, 0.043), at(2, 0.031, 0.033)]
     : [null, at(1, 0.072, 0.072), at(2, 0.048, 0.046), at(3, 0.031, 0.033)];
   const between = front ? [
-    [[hi + 0.15, 0.040, 0.030, x, y * 0.80],    
-      [hi + 0.04, 0.086, 0.078, x], [hi - 0.14, 0.058, 0.058, x + 0.012]],
+    [[hi + 0.20, 0.050, 0.024, x - 0.045, y * 0.66],   
+      [hi + 0.13, 0.086, 0.034, x - 0.030, y * 0.84],  
+      [hi + 0.08, 0.096, 0.050, x - 0.016, y * 0.92],
+      [hi + 0.02, 0.092, 0.070, x], [hi - 0.14, 0.058, 0.058, x + 0.012]],
     [[lo + 0.14, 0.029, 0.031, x]],   
   ] : [
-    [[hi + 0.18, 0.050, 0.036, x, y * 0.78],    
-      [hi + 0.06, 0.104, 0.088, x]],            
+    [[hi + 0.24, 0.060, 0.026, x - 0.010, y * 0.66],   
+      [hi + 0.17, 0.100, 0.042, x - 0.010, y * 0.86],
+      [hi + 0.11, 0.120, 0.060, x - 0.008, y * 0.94],
+      [hi + 0.04, 0.122, 0.080, x - 0.004],            
+      [hi - 0.05, 0.094, 0.078, x + 0.018]],
     [[hi - 0.20, 0.060, 0.057, x - 0.004]],     
     [[lo + 0.15, 0.030, 0.032, x - 0.022]],
   ];
-  const q = ([z, rx, ry, cx, cy = y]) => ring(z, rx, ry, n, { cx, cy });
-  const j = ({ x: cx, z, rx, ry }, k = 1, on = 0) => ring(z + on * rx, rx * k, ry * k, n, { cx, cy: y });
+  const q = ([z, rx, ry, cx, cy = y], m = n) => ring(z, rx, ry, m, { cx, cy });
+  const j = ({ x: cx, z, rx, ry }, k = 1, on = 0, m = n) => ring(z + on * rx, rx * k, ry * k, m, { cx, cy: y });
   
-  const round = (o, up) => (o.rx > 0.06 ? [j(o, 0.88, up * 0.52), j(o, 0.48, up * 0.92)] : [j(o, 0.66, up * 0.80)]);
-  const pieces = between.map((mid, i) => solid([
-    ...(i ? [...round(joint[i], 1).reverse(), j(joint[i])] : []), ...mid.map(q), j(joint[i + 1]), ...round(joint[i + 1], -1),
-  ], { capFirst: true, capLast: true }));
+  const round = (o, up, m) => (o.rx > 0.06 ? [j(o, 0.88, up * 0.52, m), j(o, 0.48, up * 0.92, m)] : [j(o, 0.66, up * 0.80, m)]);
+  const inner = (i) => ({ ...joint[i], rx: joint[i].rx * (i > 1 ? 0.97 : 0.92), ry: joint[i].ry * (i > 1 ? 0.97 : 0.92) });
+  const pieces = between.map((mid, i) => {
+    const m = i ? n : n + 3;   
+    return solid([
+      
+      ...(i ? [...round(inner(i), 1, m).reverse(), j(inner(i), 1, 0, m)] : []), ...mid.map((o) => q(o, m)), j(joint[i + 1], 1, 0, m), ...round(joint[i + 1], -1, m),
+    ], { capFirst: true, capLast: true });
+  });
   
   
   const last = joint[joint.length - 1];

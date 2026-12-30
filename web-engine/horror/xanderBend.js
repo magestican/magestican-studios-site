@@ -37,6 +37,38 @@ function turned(v, p, a, b) {
 
 
 
+
+export const COLLAR = Object.freeze({ in: 0.62 });
+export function settleCollar(mesh, neck) {
+  const V = mesh.positions; let top = -Infinity; let low = Infinity;
+  for (let i = 2; i < V.length; i += 3) { top = Math.max(top, V[i]); low = Math.min(low, V[i]); }
+  const cut = top - (top - low) * 0.12; let back = 0;
+  for (let i = 0; i < V.length; i += 3) if (V[i + 2] >= cut) back = Math.max(back, neck[0] - V[i]);
+  if (!(back > 0)) return mesh;
+  for (let i = 0; i < V.length; i += 3) {
+    const aft = neck[0] - V[i]; if (V[i + 2] < cut || aft <= 0) continue;
+    const k = aft / back; V[i] += aft * k * (1 - COLLAR.in);
+  }
+  relight(mesh);
+  return mesh;
+}
+
+
+function relight(m) {
+  const V = m.positions;
+  for (let t = 0; t < m.indices.length; t += 3) {
+    const at = [0, 1, 2].map((k) => m.indices[t + k] * 3); const q = at.map((i) => [V[i], V[i + 1], V[i + 2]]);
+    const n = unit(cross(sub(q[1], q[0]), sub(q[2], q[0]))); for (const i of at) for (let r = 0; r < 3; r += 1) m.normals[i + r] = n[r];
+  }
+}
+
+
+
+
+
+
+
+
 export function closeJoints(built, metres = 1.763) {
   const part = new Map(built.parts.map((p) => [p.name, p.mesh])); const bone = new Map(built.segments.map((s) => [s.part, s]));
   const DOWN = [0, 0, -1];   
@@ -48,12 +80,11 @@ export function closeJoints(built, metres = 1.763) {
       if (w <= 0) continue;
       const to = turned(v, p, own, other); for (let r = 0; r < 3; r += 1) V[i + r] += (to[r] - v[r]) * w;
     }
-    for (let t = 0; t < m.indices.length; t += 3) {
-      const at = [0, 1, 2].map((k) => m.indices[t + k] * 3); const q = at.map((i) => [V[i], V[i + 1], V[i + 2]]);
-      const n = unit(cross(sub(q[1], q[0]), sub(q[2], q[0]))); for (const i of at) for (let r = 0; r < 3; r += 1) m.normals[i + r] = n[r];
-    }
+    relight(m);
   };
   for (const i of [0, 1]) {
+    const ball = part.get(`elbow${i}Ball`); const j = (built.joints || []).find((q) => q.part === `elbow${i}`);
+    if (ball && j) { const by = sub(bone.get(`foreArm${i}`).a, j.centre); for (let k = 0; k < ball.positions.length; k += 1) ball.positions[k] += by[k % 3]; }
     for (const [joint, upper, lower] of [['knee', `thigh${i}`, `shin${i}`], ['elbow', `upperArm${i}`, `foreArm${i}`]]) {
       const A = bone.get(upper); const B = bone.get(lower); const p = B.a;
       const a = unit(sub(A.b, A.a)); const b = unit(sub(B.b, B.a));

@@ -108,6 +108,9 @@ export function emptyChickenAnim(seed = 0) {
     reelSide: 0,         
     reelAmt: 0,
     walked: 0,           
+    bodyHits: 0,         
+    bodyHitT: 0,         
+    braceT: 0,           
     react: null,         
   };
 }
@@ -160,7 +163,17 @@ export const HIT = Object.freeze({
   
   
   finishCrawler: 0.45,
+  
+  
+  
+  
+  
+  
+  brace: Object.freeze({ species: Object.freeze(['porker', 'cow']), hits: 5, forget: 1.8, seconds: 6, shove: 0, reel: 0.5, breaks: 0.6 }),
 });
+
+
+export const shoveShare = (a) => ((a?.braceT || 0) > 0 ? HIT.brace.shove : 1);
 
 
 
@@ -240,10 +253,21 @@ export function staggerHit(a, amount = 0.35, dir = Math.PI) {
 
 export function hitReact(a, species = 'chicken', limb = 'torso', amount = 1, dir = Math.PI) {
   const group = limbGroupOf(limb);
-  const n = kickStagger(a, amount, dir);
-  n.hitStopT = HIT.stopSeconds;
-  Object.assign(n, kickReel(a, String(limb), amount, dir));
-  n.react = { species, group, limb, interrupted: false, slowed: false };
+  const B = HIT.brace;
+  let braceT = a.braceT || 0; let bodyHits = a.bodyHits || 0; let braced = false;
+  if (B.species.includes(species)) {
+    if (group === 'legs' || amount >= B.breaks) { braceT = 0; bodyHits = 0; }
+    else if (!(braceT > 0) && a.state !== 'dormant') {
+      bodyHits = ((a.bodyHitT || 0) > 0 ? bodyHits : 0) + 1;
+      if (bodyHits >= B.hits) { braceT = B.seconds; bodyHits = 0; braced = true; }
+    }
+  }
+  const set = braceT > 0;
+  const felt = set ? amount * B.reel : amount;
+  const n = kickStagger(a, felt, dir);
+  n.hitStopT = set ? 0 : HIT.stopSeconds;
+  Object.assign(n, kickReel(a, String(limb), felt, dir), { braceT, bodyHits, bodyHitT: B.forget });
+  n.react = { species, group, limb, interrupted: false, slowed: false, braced };
   if (group === 'legs') {
     n.slowT = HIT.legSlow.seconds;
     n.react.slowed = true;
@@ -254,7 +278,7 @@ export function hitReact(a, species = 'chicken', limb = 'torso', amount = 1, dir
     n.t = 0;
     n.react.woke = true;
   }
-  if (a.state === 'windup' && HIT.interruptGroups.includes(group) && !((a.interruptGuardT || 0) > 0)) {
+  if (!set && a.state === 'windup' && HIT.interruptGroups.includes(group) && !((a.interruptGuardT || 0) > 0)) {
     n.state = 'recover';
     n.t = 0;
     n.interruptGuardT = HIT.interruptCooldown;
@@ -443,6 +467,8 @@ export function stepChicken(a, dt, dist, opt = {}) {
   
   n.slowT = Math.max(0, (a.slowT || 0) - dt);
   n.interruptGuardT = Math.max(0, (a.interruptGuardT || 0) - dt);
+  n.bodyHitT = Math.max(0, (a.bodyHitT || 0) - dt);
+  n.braceT = a.state === 'latched' ? 0 : Math.max(0, (a.braceT || 0) - dt);   
 
   
   

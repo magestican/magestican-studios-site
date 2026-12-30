@@ -20,7 +20,7 @@
 
 
 
-export const SETTINGS_KEYS = Object.freeze(['camDistance', 'sensitivity', 'subtitleScale', 'invertStick']);
+export const SETTINGS_KEYS = Object.freeze(['camDistance', 'sensitivity', 'subtitleScale', 'invertStick', 'rumble']);
 
 export const SETTINGS_DEFAULTS = Object.freeze({
   
@@ -41,6 +41,8 @@ export const SETTINGS_DEFAULTS = Object.freeze({
   
   
   invertStick: false,
+  
+  rumble: true,
 });
 
 export const SETTINGS_RANGE = Object.freeze({
@@ -63,7 +65,7 @@ export function resolveSettings(saved) {
   if (!saved || typeof saved !== 'object') return out;
   for (const k of SETTINGS_KEYS) {
     const v = saved[k];
-    if (k === 'invertStick') {
+    if (typeof SETTINGS_DEFAULTS[k] === 'boolean') {
       if (typeof v === 'boolean') out[k] = v;
       continue;
     }

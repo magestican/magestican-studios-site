@@ -115,6 +115,7 @@ export function createFatigue(species, opts = {}) {
     gaveUp: false,
     metresPerPoint: opts.metresPerPoint,
     giveUpSeconds: opts.giveUpSeconds,
+    recoverAt: opts.recoverAt,   
   };
 }
 
@@ -130,7 +131,7 @@ export function tickFatigue(f, dt, { pursuing, metres = 0 } = {}) {
     
     
     f.value = Math.max(0, f.value - FATIGUE_DECAY * step);
-    if (f.givenUpFor <= 0) { f.gaveUp = false; f.value = Math.min(f.value, GIVE_UP_AT * 0.5); }
+    if (f.givenUpFor <= 0) { f.gaveUp = false; f.value = f.recoverAt ?? Math.min(f.value, GIVE_UP_AT * 0.5); }
     return f;
   }
 

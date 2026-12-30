@@ -194,7 +194,7 @@ const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2],
 
 
 
-function frameOf(forward = [1, 0, 0], up = [0, 0, 1]) {
+export function frameOf(forward = [1, 0, 0], up = [0, 0, 1]) {
   const f = norm(forward);
   let u = norm(up);
   const s = norm(cross(u, f));
@@ -1928,10 +1928,11 @@ export function jointBall(centre, radius, opts = {}) {
 
 
 
+
 export function buildFighter(K, opts = {}) {
   const {
     segments = [], torso = null, joints = null, girdle = null,
-    headR = 0.118, arch = {}, flip = false, pose = null, hands: handStyles = null,
+    headR = 0.118, arch = {}, flip = false, pose = null, hands: handStyles = null, handMesh = hand,
     head: headMesh = true,
     
     
@@ -2189,7 +2190,7 @@ export function buildFighter(K, opts = {}) {
       
       
       const armDir = armEnd ? norm(sub(armEnd.b, armEnd.a)) : fwd;
-      add1(`hand${i}`, hand({
+      add1(`hand${i}`, handMesh({
         centre: [K.hands[i][0] * sx, armEnd ? armEnd.b[1] : fallbackY, K.hands[i][1]],
         forward: armDir,
         up: Math.abs(armDir[2]) > 0.90 ? fwd : [0, 0, 1],

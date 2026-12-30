@@ -5,7 +5,7 @@
 
 
 import * as THREE from 'three';
-import { bindSkeleton, jointsOf, anklesOf, solveBody, drawBody, gripBody, palmOf, carriedBy, turnBody, unturn, BONE } from '../../../../web-engine/horror/xanderSkeleton.js';
+import { bindSkeleton, jointsOf, anklesOf, solveBody, drawBody, gripBody, layPalm, palmOf, carriedBy, turnBody, unturn, BONE } from '../../../../web-engine/horror/xanderSkeleton.js';
 import { emptyPose, layLeftArm, layUpper, mirrorPose, mixPose, openClip, sampleShot, sampleClip } from '../../../../web-engine/horror/xanderPose.js';
 import { createMover } from '../../../../web-engine/horror/xanderMover.js';
 import { MOVES, HELD, STRUCK, REST } from '../../../../web-engine/horror/anim/xanderMoves.js';
@@ -19,7 +19,7 @@ import { standPose } from '../../../../web-engine/horror/gait.js';
 
 export const LIVE_CLIPS = Object.freeze(new Set(['idle', 'walk', 'walkaim', 'sprint', 'shuffle', 'stepoff', 'aim', 'fire', 'hurtidle']));
 
-export const BRACES_FROM = Object.freeze(new Set(['idle', 'hurtidle', 'talk', 'fidget']));
+export const BRACES_FROM = Object.freeze(new Set(['idle', 'hurtidle']));
 export const FADE = 0.14;
 
 export const FILM_FADE = 0.34;
@@ -35,15 +35,26 @@ export const GRIP = Object.freeze({ open: 0.25, slack: 0.55, held: 1 });
 const TOOL_HAND = 1;
 
 
+
+
+
+
+
+
+export const BOTTLE = Object.freeze({ up: 0.052, from: 0.27, to: 0.46 });
+
+
 export function createLiveBody(bake, headMid) {
   const bind = bake(bindPose());
   const J = jointsOf(humanise(solve(bindPose(), { flip: false }), {}), XANDER_SPANS, bind.userData.unit);
   const shut = bake({ ...bindPose(), grip: 'fist' });
+  const half = bake({ ...bindPose(), grip: 'half' });
   const S = bindSkeleton({
+    half: { positions: half.attributes.position.array, normals: half.attributes.normal.array },
     fist: { positions: shut.attributes.position.array, normals: shut.attributes.normal.array },
     positions: bind.attributes.position.array, normals: bind.attributes.normal.array, parts: bind.userData.parts,
   }, J, REST);
-  shut.dispose();
+  shut.dispose(); half.dispose();
   const clips = Object.fromEntries(Object.entries(MOVES).map(([k, v]) => [k, openClip(v)]));
   
 
@@ -104,6 +115,15 @@ export function createLiveBody(bake, headMid) {
   };
   
   const hit = (seconds, name) => { solveBody(S, sampleShot(struck[name], seconds, acted)); gripBody(S, GRIP.held); };
+  
+  const holdGun = (k, pitch, waist) => {
+    const c = Math.cos(pitch); const s = Math.sin(pitch); const right = unturn(S, palmOf(S, 1)); const left = unturn(S, palmOf(S, 0));
+    const along = Math.max(BOTTLE.from, Math.min(BOTTLE.to, (left[0] - right[0]) * c - (left[2] - right[2]) * s));
+    const on = [right[0] + along * c + BOTTLE.up * s, right[1], right[2] - along * s + BOTTLE.up * c];
+    const to = unturn(S, left.map((v, i) => v + (on[i] - v) * k), true);
+    const cw = Math.cos(waist); const sw = Math.sin(waist); const round = ([x, y, z]) => [x * cw - y * sw, x * sw + y * cw, z];
+    layPalm(S, 0, to, null, { down: round([s, -0.6, c]), fingers: round([0.4 * c, -0.8, -0.4 * s]), k });
+  };
   
   const swing = (P, o) => { if (o && o.share > 0) layUpper(P, sampleShot(struck.blow, o.t, acted), o.share); };
   
@@ -169,8 +189,12 @@ export function createLiveBody(bake, headMid) {
       const waist = (o.waist || 0) * m.aim;   
       swing(m.pose, o.blow);
       solveBody(S, m.pose, { ankles: m.ankles, footTurn: m.footTurn, look: o.look || 0, waist, blade: (o.blade || 0) * m.aim, kick: o.kick || 0, raise: o.raise || 0 });
+      
+      const onGun = m.aim * m.aim * (3 - 2 * m.aim) * (1 - ((o.blow && o.blow.share) || 0));
+      if (onGun > 0.001) holdGun(onGun, 0.02 + 0.76 * (1 - m.aim) - (o.raise || 0), waist);
       press(dt, o.wallLeft, m.aim > 0 || o.running ? 0 : out);
-      gripBody(S, GRIP.slack + (GRIP.held - GRIP.slack) * m.aim);
+      const grip = GRIP.slack + (GRIP.held - GRIP.slack) * m.aim;
+      gripBody(S, [grip + (GRIP.open - grip) * m.saying * (1 - m.aim), grip]);   
       drawBody(S, posA.array, norA.array);
       head.at.fromArray(carriedBy(S, BONE.head, mid)); head.turn.fromArray(S.turn[BONE.head]);
       blend(dt); upload();

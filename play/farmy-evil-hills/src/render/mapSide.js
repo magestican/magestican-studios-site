@@ -35,9 +35,11 @@ export const MAP_SIDE = Object.freeze({
   up: 34,         
   low3: 8,        
   pad: 8,         
+  edge: 0.35,     
   half: 0.3,      
   
   second: 6,      
+  lying: Object.freeze({ low: 0, top: 0.5, half: 0.8 }),   
   top: 1.9, low: 1.0,   
 });
 
@@ -62,6 +64,15 @@ export function bodyOnGlass(place, him, w, h, { low = MAP_SIDE.low, top = MAP_SI
 export const FIND_VIEW = Object.freeze({ far: 9.5, side: 2.5, low: 0.3, top: 2.1, half: 0.9 });
 
 
+
+
+
+
+export const MAP_REST = 1.2;
+
+export const mapRest = (left, armed, dt) => (armed ? MAP_REST : Math.max(0, left - Math.max(0, dt)));
+
+
 export function mapOverFind(finds, him, place, spot, w, h) {
   if (!spot) return false;
   return finds.some((s) => {
@@ -74,7 +85,7 @@ export function mapOverFind(finds, him, place, spot, w, h) {
 }
 
 
-export const createMapSide = () => ({ at: 0, left: false, third: false, t: 0, since: Infinity, spot: null, ghost: false });
+export const createMapSide = () => ({ at: 0, left: false, third: false, t: 0, since: Infinity, spot: null, ghost: false, thin: false });
 
 
 
@@ -94,8 +105,8 @@ export function stepMapSide(st, spot, bodies, dt, up = false, low = null, armed 
   const places = !q ? [] : [{ r: q, bodies },
     { r: size(up ? { left: q.left, top: MAP_SIDE.up } : { left: MAP_SIDE.left, top: MAP_SIDE.top0 }), bodies },
     ...(low ? [{ r: size({ left: low.left, top: low.top }), bodies: low.bodies }] : [])];
-  const over = ({ r, bodies: who }, pad) => who.some((b) => b && b.right > r.left - pad && b.left < r.right + pad
-    && b.bottom > r.top - pad && b.top < r.bottom + pad);
+  const over = ({ r, bodies: who }, pad, high = pad) => who.some((b) => b && b.right > r.left - pad && b.left < r.right + pad
+    && b.bottom > r.top - high && b.top < r.bottom + high);
   if (st.at >= places.length) st.at = 0;                                            
   const here = !!q && over(places[st.at], 0);                                       
   const to = places.findIndex((p, i) => i !== st.at && !over(p, MAP_SIDE.pad));     
@@ -104,6 +115,9 @@ export function stepMapSide(st, spot, bodies, dt, up = false, low = null, armed 
   const moved = go && (st.at !== 2 || st.since > MAP_SIDE.stay) && st.t > (here ? (armed ? MAP_SIDE.armed : MAP_SIDE.after) : MAP_SIDE.home);
   if (moved) { st.at = to; st.t = 0; st.since = 0; }
   st.ghost = here && !moved;   
+  
+  
+  st.thin = st.ghost && !over(places[st.at], -MAP_SIDE.edge * (q.right - q.left), 0);
   st.left = st.at === 1; st.third = st.at === 2;
   return st.left;
 }

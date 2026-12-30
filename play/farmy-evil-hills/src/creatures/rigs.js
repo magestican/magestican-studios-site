@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { CHICKEN_NECK_TOP_T } from '../../../../web-engine/ps1/creatures/chicken.mjs';
 import { tentacleJoints } from '../../../../web-engine/ps1/creatures/cow.mjs';
 import { porkerArmJoints } from '../../../../web-engine/ps1/creatures/porker.mjs';
-import { horseLegPivots } from '../../../../web-engine/ps1/creatures/horse.mjs';
+import { HORSE_DOCK, horseLegPivots } from '../../../../web-engine/ps1/creatures/horse.mjs';
 
 
 
@@ -56,6 +56,7 @@ export const CHICK_PIVOT = {
   wingR: [-0.010, 0.240 * 0.82, CZ.torso.lo + CT_H * 0.72],
   tail: [-0.190, 0, CZ.torso.lo + CT_H * 0.55],
   torso: [0, 0, (CZ.torso.lo + CZ.torso.hi) / 2],
+  ruff: [0, 0, (CZ.torso.lo + CZ.torso.hi) / 2],
   
   
   
@@ -85,7 +86,7 @@ export const PZ = { legs: { lo: 0.0, hi: 0.44 }, torso: { lo: 0.40, hi: 0.80 }, 
 export const PORKER_RIG = {
   bodyPivot: [0.04, 0, (PZ.torso.lo + PZ.torso.hi) / 2],
   headPivot: [0.15, 0, PZ.head.lo],
-  headParts: ['head', 'earL', 'earR', 'eyeL', 'eyeR', 'snout'],
+  headParts: ['head', 'earL', 'earR', 'eyeL', 'eyeR', 'snout', 'tuskL', 'tuskR'],
   legParts: ['legL', 'legR'],
   nest: { armL1: 'armL', armR1: 'armR' }, 
   pivots: {
@@ -97,7 +98,7 @@ export const PORKER_RIG = {
     head: [0.15, 0, PZ.head.lo],
     earL: [0.15, 0, PZ.head.lo], earR: [0.15, 0, PZ.head.lo],
     eyeL: [0.15, 0, PZ.head.lo], eyeR: [0.15, 0, PZ.head.lo],
-    snout: [0.15, 0, PZ.head.lo],
+    snout: [0.15, 0, PZ.head.lo], tuskL: [0.15, 0, PZ.head.lo], tuskR: [0.15, 0, PZ.head.lo],
   },
 };
 
@@ -162,7 +163,7 @@ export const HORSE_RIG = {
   pivots: {
     ...horseLegPivots(),
     barrel: [0, 0, (HRZ.barrel.lo + HRZ.barrel.hi) / 2],
-    tail: [0, 0, (HRZ.barrel.lo + HRZ.barrel.hi) / 2],
+    tail: [...HORSE_DOCK],   
     neckC: [0.66, 0, HRZ.necks.lo - 0.02],
     neckL: [0.66, -0.055, HRZ.necks.lo - 0.02],
     neckR: [0.66, 0.055, HRZ.necks.lo - 0.02],

@@ -584,7 +584,7 @@ export const XANDER_LIMB_PROFILE = Object.freeze({
   foreArm: Object.freeze([
     Object.freeze([0.00, 0.78, 0.78, 0.00, 0.00]),
     Object.freeze([0.24, 0.96, 0.95, 0.08, 0.00]),
-    Object.freeze([1.00, 0.56, 0.62, 0.00, 0.00]),
+    Object.freeze([1.00, 0.61, 0.66, 0.00, 0.00]),   
   ]),
   thigh: Object.freeze([
     Object.freeze([0.00, 0.80, 0.82, 0.08, 0.22]),  
@@ -661,9 +661,10 @@ const HIP_BREADTH = 0.204;
 
 
 
+
 const TRUNK_RINGS = Object.freeze({
   ringW: Object.freeze({ 3: 0.182, 4: HIP_BREADTH, 5: 0.150, 6: 0.040 }),
-  ringD: Object.freeze({ 5: 0.112, 6: 0.050 }),
+  ringD: Object.freeze({ 5: 0.100, 6: 0.050 }),
 });
 export const xanderTorso = (box) => ({ ...box, topW: XANDER_SPANS.shoulder * 1.04, bottomW: HIP_BREADTH, ...TRUNK_RINGS });
 
@@ -696,6 +697,8 @@ export function xanderJoints(list) {
     else if (/^shoulder\d$/.test(j.part)) out.push({ ...j, r: j.r * 0.66, along: 0.45, ball: SHOULDER_BALL });
     
     else if (/^elbow\d$/.test(j.part)) out.push({ ...j, r: j.r * 0.64, ball: ELBOW_BALL });
+    
+    else if (/^wrist\d$/.test(j.part)) out.push({ ...j, r: j.r * 0.72 });
     else out.push(j);
   }
   return out;

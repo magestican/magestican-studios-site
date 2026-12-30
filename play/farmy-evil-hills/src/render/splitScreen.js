@@ -117,6 +117,32 @@ export function yourHalf(rect, split) {
 }
 
 
+
+
+
+
+
+
+export const THUMBS = Object.freeze({ half: 0.34, most: 0.6, near: 0.6, full: 1.4 });
+
+
+export function freeStrip(ring, fire, picture) {
+  if (!ring || !fire || !(picture && picture.width > 0) || !(ring.width > 0) || !(fire.width > 0)) return null;
+  const left = (ring.right - picture.left) / picture.width; const right = (fire.left - picture.left) / picture.width;
+  return right > left ? { left, right } : null;
+}
+
+
+export function slideClear(at, fov, aspect, strip) {
+  if (!strip || !(at.depth > THUMBS.near)) return 0;
+  const wide = THUMBS.half / (at.depth * Math.tan((fov * Math.PI) / 360) * aspect);
+  const lo = 2 * strip.left - 1 + wide; const hi = 2 * strip.right - 1 - wide;
+  const to = lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, at.x));
+  const k = Math.min(1, (at.depth - THUMBS.near) / (THUMBS.full - THUMBS.near));
+  return Math.max(-THUMBS.most, Math.min(THUMBS.most, to - at.x)) * k;
+}
+
+
 export const aspectOf = (view) => (view.h > 0 ? view.w / view.h : 1);
 
 

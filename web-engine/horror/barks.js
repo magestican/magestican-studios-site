@@ -744,8 +744,8 @@ export function say(b, trigger, { who = 'xander', force = false, speaker = null,
   b.said.set(pick.id, b.t);
   if (pick.once) b.fired.add(pick.id);
   b.quietUntil = b.t + BARKS.hold + BARKS.gap;
-  b.current = { text: pick.text, until: b.t + BARKS.hold, who, speaker: pick.speaker || b.man, id: pick.id, trigger: pick.trigger || null };
-  if (pick.text.length > CAPTION) { b.current.from = b.t; b.current.parts = captionParts(pick.text); }
+  b.current = { text: pick.text, from: b.t, until: b.t + BARKS.hold, who, speaker: pick.speaker || b.man, id: pick.id, trigger: pick.trigger || null };
+  if (pick.text.length > CAPTION) b.current.parts = captionParts(pick.text);
   return pick;
 }
 
@@ -868,6 +868,12 @@ export const tellsStory = (b) => ['way', 'find'].includes(currentBark(b)?.trigge
 
 export function currentBark(b) {
   return b.current && b.t <= b.current.until ? b.current : null;
+}
+
+
+export function sayingFor(b) {
+  const c = currentBark(b);
+  return c && c.who === 'xander' ? b.t - c.from : -1;
 }
 
 

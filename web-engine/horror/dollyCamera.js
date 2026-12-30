@@ -404,7 +404,7 @@ export function stickBasis(live, state) {
   return { fx, fz, rx: -fz, rz: fx };
 }
 function stepFrame(state, cfg, dt, orbit, passing) {
-  if (!cfg.held) { state.frame = null; state.through = null; return; }
+  if (!cfg.held) { state.frame = null; state.through = null; state.killHeld = null; return; }
   const live = Math.atan2(state.target.x - state.eye.x, state.target.z - state.eye.z) - (state.beastTurn || 0) - (state.foeTurn || 0);   
   const to = orbit ? Math.atan2(state.dir.x, state.dir.z) : live;
   const was = Number.isFinite(state.frame) ? state.frame : live;
@@ -417,6 +417,11 @@ function stepFrame(state, cfg, dt, orbit, passing) {
     return;
   }
   state.through = null;
+  
+  
+  const h = state.kill > 0 ? cfg.held : null; const w = state.killHeld;
+  state.killHeld = h ? { ...h } : null;
+  if (h) { state.frame = w && w.x * h.x + w.z * h.z < 0 ? live : was; return; }
   const off = Math.atan2(Math.sin(to - was), Math.cos(to - was));
   state.frame = !orbit && Math.abs(off) < 0.02 ? live : was + off * (1 - Math.exp(-(orbit ? BACK.settle : BACK.settle * 3) * dt));
 }
@@ -435,7 +440,9 @@ export const AIM = Object.freeze({
   
   body: 0.34,         
   side: 1.15,         
-  turn: 0.3,          
+  
+  
+  turn: 1,
   edge: 1.5,          
   hairH: 1.88,
   at: Object.freeze({ d: 5, w: 0.4 }),   
@@ -459,11 +466,15 @@ export const AIM = Object.freeze({
   
   
   
-  tall: Object.freeze({ dist: 4.6, eyeH: 1.3, fov: 36, turn: 1.3 }),   
+  tall: Object.freeze({ dist: 4.6, eyeH: 1.3, fov: 32, turn: 1.35 }),   
   
   
   
-  third: Object.freeze({ fov: 47, x: 0.9, w: 0.6 }),
+  third: Object.freeze({ fov: 56, x: 0.75, w: 0.6 }),
+  
+  
+  
+  fell: Object.freeze({ w: 0.35, fov: 60, x: 0.8, rate: 8 }),
   
   
   under: 0.15,
@@ -479,7 +490,7 @@ export const AIM = Object.freeze({
 
 
 
-export const HOLD = Object.freeze({ x: 0.78, xTall: 0.55, xPair: 0.9, y: 0.8, headY: 1.6, minDist: 0.25 });
+export const HOLD = Object.freeze({ x: 0.78, xTall: 0.55, xPair: 0.9, y: 0.8, headY: 1.6, minDist: 0.25, arrived: 0.05, pass: 1, ride: 0.5 });
 
 
 
@@ -658,6 +669,10 @@ export const PHONE = Object.freeze({
   
   
   fovMax: 86,
+  
+  
+  
+  knee: 0.55,
 });
 
 
@@ -695,7 +710,7 @@ export function phoneLift(placement, player, aspect, band) {
 }
 
 
-export function phoneFit(placement, player, aspect, band, share = 1) {
+export function phoneFit(placement, player, aspect, band, share = 1, gun = null) {
   const as = { shift: 0, fov: placement ? placement.fov : 0 };
   if (!(aspect < 1) || !placement || !player) return as;
   const b = clamp(Number.isFinite(band) ? band : PHONE.band, 0, 0.5);
@@ -705,6 +720,12 @@ export function phoneFit(placement, player, aspect, band, share = 1) {
     const a = (k / 8) * Math.PI * 2;
     const p = projectPoint(flat, { x: player.x + Math.sin(a) * PHONE.footReach, y: 0, z: player.z + Math.cos(a) * PHONE.footReach }, aspect);
     if (p.depth > 0.1 && p.y < feet.y) feet = { ...p };
+  }
+  if (gun && gun.u > 0) {   
+    const knee = projectPoint(flat, { x: player.x, y: PHONE.knee, z: player.z }, aspect);
+    const f = facingOf(player.yaw); const near = Math.max(0, gun.d - PHONE.footReach);
+    const paws = projectPoint(flat, { x: player.x + f.x * near, y: 0, z: player.z + f.z * near }, aspect);
+    if (knee.depth > 0.1 && paws.depth > 0.1) feet = { ...feet, y: lerp(feet.y, Math.max(feet.y, Math.min(knee.y, paws.y)), gun.u) };
   }
   const hat = projectPoint(flat, { x: player.x, y: PHONE.headTop, z: player.z }, aspect);
   if (!(feet.depth > 0.1) || !(hat.depth > 0.1)) return as;
@@ -1841,6 +1862,8 @@ export function aimPlacement(level, player, cfg = DOLLY, state = null, dt = 0) {
   if (upright) {   
     const room = clampInsideLevel(level, player, { x: player.x - f.x * stand.back, z: player.z - f.z * stand.back }, cfg.eyePad, ORBIT.step).dist;
     if (room < stand.back) stand = aimStand(it, d, Math.max(AIM.dist, room));
+    if (state) state.fell = cfg.fell ? (dt > 0 ? approach(state.fell || 0, 1, AIM.fell.rate, dt) : 1) : 0;   
+    if (cfg.fell) stand = { back: lerp(stand.back, AIM.tall.dist, state?.fell ?? 1), step: lerp(stand.step, AIM.side, state?.fell ?? 1) };   
   }
   const back = lerp(stand.back, LOOK.aimDist, rock);   
   const step = lerp(stand.step, AIM.shoulder, rock);
@@ -1872,6 +1895,7 @@ export function aimPlacement(level, player, cfg = DOLLY, state = null, dt = 0) {
   const pair = cfg.aimAt && !(rock > 0)
     ? pairFit(e, player, { x: player.x + f.x * d, z: player.z + f.z * d, w: it.w }, target, fov, cfg.aspect) : { fov, tight: false };
   if (upright && cfg.beside && cfg.aimAt && !(rock > 0) && thirdFit(e, player, f, cfg.beside, target, pair, cfg.aspect)) pair.tight = true;
+  if (upright && cfg.fell && !(rock > 0) && fellFit(e, player, cfg.fell, target, pair, cfg.aspect, state?.fell ?? 1)) pair.tight = true;
   return { eye: { x: e.x, y, z: e.z }, target, fov: pair.fov, tight: pair.tight, mode: 'aim' };
 }
 
@@ -1890,6 +1914,24 @@ function thirdFit(e, player, f, it, target, pair, aspect) {
   const reach = Math.hypot(target.x - e.x, target.z - e.z);
   target.x = e.x + Math.sin(a) * reach; target.z = e.z + Math.cos(a) * reach;
   return Math.abs(wrapA(a - him)) > Math.atan(Math.tan(halfOf(pair.fov)) * HOLD.xTall);
+}
+
+
+function fellFit(e, player, places, target, pair, aspect, u) {
+  const him = Math.atan2(player.x - e.x, player.z - e.z); let lo = Infinity; let hi = -Infinity;
+  for (const q of places) {
+    const a = wrapA(Math.atan2(q.x - e.x, q.z - e.z) - him); const w = Math.atan(AIM.fell.w / Math.max(0.5, Math.hypot(q.x - e.x, q.z - e.z)));
+    lo = Math.min(lo, a - w); hi = Math.max(hi, a + w);
+  }
+  const halfOf = (fov, x) => Math.atan(Math.tan((fov * DEG) / 2) * aspect * x);
+  const fits = (fov) => Math.max(hi, -lo) <= halfOf(fov, AIM.fell.x) + halfOf(fov, 1) && hi - lo <= 2 * halfOf(fov, 1);
+  while (pair.fov < AIM.fell.fov && !fits(pair.fov)) pair.fov = Math.min(AIM.fell.fov, pair.fov + 0.25);
+  const half = halfOf(pair.fov, 1); const most = halfOf(pair.fov, AIM.fell.x);
+  const now = wrapA(Math.atan2(target.x - e.x, target.z - e.z) - him);
+  const a = lerp(now, clamp(clamp(now, hi - half, Math.max(hi - half, lo + half)), -most, most), u);
+  const reach = Math.hypot(target.x - e.x, target.z - e.z);
+  target.x = e.x + Math.sin(him + a) * reach; target.z = e.z + Math.cos(him + a) * reach;
+  return Math.abs(a) > halfOf(pair.fov, HOLD.xTall);
 }
 
 
@@ -2052,6 +2094,12 @@ export function grabPassing(shot, player, grab, hold, cfg = DOLLY) {
 
 
 
+
+
+
+
+
+
 export const KILL = Object.freeze({
   back: 5.5, lateral: 1.0, eyeH: 2.35,
   turn: 3.4,        
@@ -2062,6 +2110,8 @@ export const KILL = Object.freeze({
   band: 0.17,       
   rockR: 0.85, horseR: 1.5, himR: 0.45,
   sideRoom: 0.92,   
+  near: 0.4,        
+  wrong: 1.4,       
 });
 
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -2088,6 +2138,12 @@ function killGoal(level, player, goal, cfg, state, dt, band) {
   const al = state.killEnd * KILL.back; const ac = state.killLat * KILL.lateral;
   const wantA = on ? Math.atan2(t.z * al + r.z * ac, t.x * al + r.x * ac) : fromHim(goal.eye);
   let e = wrapA(wantA - state.killA);
+  if (on && k.cut && !state.killCut && dt > 0 && state.eye && (state.kill < 0.9 || Math.abs(wrapA(wantA - fromHim(state.eye))) > KILL.near)) { state.killSnap = true; dt = 0; }   
+  state.killCut = !!(on && k.cut);
+  
+  
+  if (on && k.lead && !state.killLed && dt > 0 && state.eye && Math.abs(wrapA(wantA - fromHim(state.eye))) > KILL.wrong) { state.killSnap = true; dt = 0; }
+  state.killLed = on;
   if (Math.abs(e) > 1.9) {
     
     if (!state.killTurn) {
@@ -2137,7 +2193,7 @@ function killGoal(level, player, goal, cfg, state, dt, band) {
   const aLow = Math.atan2(-from.y, Math.max(0.4, dHim - PHONE.footReach));
   const tMax = Math.tan((PHONE.fovMax * DEG) / 2);
   const tMin = Math.min(tMax, Math.max(Math.tan((fovFor(cfg, 'dolly') * DEG) / 2), tSide));
-  const a = grabAim(aTop, aLow, cfg.aspect < 1 ? band : KILL.band, tMin, tMax);
+  const a = grabAim(aTop, aLow, cfg.aspect < 1 ? Math.max(band, k.band || 0) : KILL.band, tMin, tMax);
   const d = 6;
   const target = { x: from.x + Math.cos(yaw) * d, y: from.y + Math.tan(a.p) * d, z: from.z + Math.sin(yaw) * d };
   return {
@@ -2372,7 +2428,7 @@ const dist3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 
 
-export function holdHim(shot, player, aspect, xTall = HOLD.xTall, corner = 0) {
+export function holdHim(shot, player, aspect, xTall = HOLD.xTall, corner = 0, yMax = HOLD.y, xWide = HOLD.x) {
   const e = shot.eye; let t = shot.target;
   const hx = player.x - e.x; const hz = player.z - e.z; const flat = Math.hypot(hx, hz);
   if (flat < HOLD.minDist) return t;
@@ -2383,7 +2439,7 @@ export function holdHim(shot, player, aspect, xTall = HOLD.xTall, corner = 0) {
   const reach = Math.hypot(t.x - e.x, t.z - e.z);
   let off = wrap(him - view);
   
-  const half = Math.atan(lerp(aspect < 1 ? xTall : HOLD.x, SWING.x, corner) * th * aspect);
+  const half = Math.atan(lerp(aspect < 1 ? xTall : xWide, SWING.x, corner) * th * aspect);
   if (Math.abs(off) > half) {
     const a = him - Math.sign(off) * half;
     off = Math.sign(off) * half;
@@ -2391,9 +2447,9 @@ export function holdHim(shot, player, aspect, xTall = HOLD.xTall, corner = 0) {
   }
   
   const y = projectPoint({ ...shot, target: t }, { x: player.x, y: HOLD.headY, z: player.z }, aspect).y;
-  if (Math.abs(y) > HOLD.y) {
+  if (Math.abs(y) > yMax) {
     const up = Math.atan2(HOLD.headY - e.y, flat * Math.cos(off));
-    const at = Math.atan(th * (Math.sign(y) * HOLD.y - (shot.shift || 0)));
+    const at = Math.atan(th * (Math.sign(y) * yMax - (shot.shift || 0)));
     t = { x: t.x, y: e.y + Math.tan(up - at) * reach, z: t.z };
   }
   return t;
@@ -2483,8 +2539,9 @@ export function cameraFor(level, player, mode, state, dt, opts) {
     state.doorway = Math.max(0, state.doorway - dt / DOORWAY.let);
   }
   const share = () => (state.doorway > 0 && !cfg.half ? lerp(1, ROOM.share, state.doorway * (1 - state.aim)) : 1);   
+  const gun = cfg.half ? null : { u: state.aim * (1 - lookWeight(player, cfg.look, facingOf(player.yaw))), d: (cfg.aimAt || AIM.at).d };   
   const framed = (pl) => (base === 'fixed' ? { ...pl, shift: 0 }
-    : signFit(lookFit({ ...pl, ...phoneFit(pl, player, cfg.aspect, band, share()) }, player, cfg.look, cfg.aspect, band),
+    : signFit(lookFit({ ...pl, ...phoneFit(pl, player, cfg.aspect, band, share(), gun) }, player, cfg.look, cfg.aspect, band),
       player, cfg.sign, cfg.aspect, band, 1 - state.aim));
   let goal = framed(shot); let tight = false; let aimEye = null;
   if (state.aim > 1e-4) {
@@ -2535,7 +2592,8 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   }
 
   const fresh = !state.eye;
-  const relocated = !fresh && dt > 0 && dist3(state.eye, goal.eye) > cfg.snap;
+  const relocated = !fresh && dt > 0 && (state.killSnap || dist3(state.eye, goal.eye) > cfg.snap);
+  state.killSnap = false;
   if (fresh || relocated) {
     if (relocated) state.snaps += 1;
     state.eye = { ...goal.eye };
@@ -2607,6 +2665,8 @@ export function cameraFor(level, player, mode, state, dt, opts) {
       const lead = { x: round.x + vx / cfg.rates.eye, z: round.z + vz / cfg.rates.eye };
       head = round !== head && eyeInside(level, lead.x, lead.z, cfg.eyePad) ? { ...round, ...lead } : round;
     }
+    
+    else if (cfg.fixed.hold) head = roundHim(level, state.eye, head, player, HOLD.pass, 0.15);
     
     
     
@@ -2717,17 +2777,21 @@ export function cameraFor(level, player, mode, state, dt, opts) {
   const at = (cfg.aimAt || AIM.at).d;
   const behind = aiming && aimEye && base !== 'fixed' && !(state.grab > 0.05) && !(state.kill > 0)
     && aimHidden(level, state.eye, player, at) && !aimHidden(level, aimEye, player, at);
-  const late = base !== 'fixed' && !(state.kill > 0) && aiming && !!aimEye && at < SWING.near
+  const late = base !== 'fixed' && !(state.kill > 0) && aiming && !!aimEye && !cfg.fell && at < SWING.near
     && Math.hypot(state.eye.x - player.x, state.eye.z - player.z) > SWING.late;
   state.corner = approach(state.corner || 0, behind || late ? 1 : 0, SWING.rate, dt);
   if (base !== 'fixed') state.target = holdHim(state, player, cfg.aspect, state.hold, state.corner);   
+  
+  
+  
+  else if (cfg.fixed.hold && dist3(state.eye, goal.eye) > HOLD.arrived) state.target = holdHim(state, player, cfg.aspect, HOLD.ride, 0, HOLD.ride, HOLD.ride);
   if (dt > 0) stepFrame(state, cfg, dt, base === 'orbit', passing || !!state.leaving);
   state.mode = goal.mode;
   state.frames += 1;
   const off = Math.hypot(state.eye.x - player.x, state.eye.z - player.z);
   
-  const gun = base === 'fixed' ? 0 : Math.min(1, 1.6 * Math.max(state.aim, state.grab));
-  state.passLens = Math.max(gun, state.passLens > 0.5 && off < PASS.far && base !== 'fixed' ? state.passLens : approach(state.passLens || 0, gun, cfg.rates.fov, dt));
+  const armed = base === 'fixed' ? 0 : Math.min(1, 1.6 * Math.max(state.aim, state.grab));
+  state.passLens = Math.max(armed, state.passLens > 0.5 && off < PASS.far && base !== 'fixed' ? state.passLens : approach(state.passLens || 0, armed, cfg.rates.fov, dt));
   const seen = {
     eye: { ...state.eye },
     target: { ...state.target },

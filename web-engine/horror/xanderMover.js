@@ -37,6 +37,7 @@ export const MOVER = Object.freeze({
   mostTurn: 1.0,      
   hurting: 0.5,       
   toWall: 0.3,        
+  toSay: 0.2, unsaid: 0.45,   
 });
 
 
@@ -53,7 +54,7 @@ export function createMover({ clips, scale, anklesOf }) {
     down: true, held: false, x: 0, z: 0, turn: 0, slip: 0, air: 0, off: [0, 0, 0], offTurn: 0, shown: null,
   }));
   let phase = 0; let time = 0; let amp = 1; let going = false; let step = null; let last = null; let lastFoot = 1; let raised = 0; let shooting = 0; let aim = 0;
-  let wound = 0; let grave = 0; let wall = 0; let reach = 0;   
+  let wound = 0; let grave = 0; let wall = 0; let reach = 0; let saying = 0; let said = 0;   
 
   
   function gaitPose(out, ph) {
@@ -148,6 +149,12 @@ export function createMover({ clips, scale, anklesOf }) {
       if (near > 0) reach = wall > 0 ? reach + clamp(near - reach, -go, go) : near;
       wall = clamp(wall + (near > 0 ? go : -go), 0, 1);
       if (wall > 0) layLeftArm(P, sampleClip(clips.wall, time / clips.wall.seconds, W), ease(wall) * reach);
+      
+      
+      const free = wound === 0 && want !== 'run' && !(o.aim > 0) && !o.shot && o.say >= 0 && o.say < clips.talk.seconds;
+      if (free) said = o.say / clips.talk.seconds;
+      saying = clamp(saying + (free ? dt / MOVER.toSay : -dt / MOVER.unsaid), 0, 1);
+      if (saying > 0) layLeftArm(P, sampleClip(clips.talk, said, W), ease(saying));
       if (aim > 0) layUpper(P, sampleClip(clips.aim, time / clips.aim.seconds, W), ease(aim));
 
       
@@ -245,7 +252,7 @@ export function createMover({ clips, scale, anklesOf }) {
         }
       }
       for (let i = 0; i < 2; i += 1) feet[i].shown = [...at[i]];
-      return { pose: P, aim: ease(aim), ankles: at, footTurn, events, down: feet.map((f, i) => f.down && f.held && !(step && step.i === i)) };
+      return { pose: P, aim: ease(aim), saying: ease(saying), ankles: at, footTurn, events, down: feet.map((f, i) => f.down && f.held && !(step && step.i === i)) };
     },
   };
   return api;

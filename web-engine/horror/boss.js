@@ -140,10 +140,35 @@ export const HORSE = Object.freeze({
   rewind: 16,
   
   rockFall: 0.42,
+  
+  
+  
+  
+  recoverAt: 75,
 });
 
 
 
+
+
+export const ENDURANCE = Object.freeze([1, 0.75, 0.5]);
+
+
+export const DRAG = Object.freeze({
+  wait: 1,       
+  pace: 1.8,     
+  breath: 0.35,  
+  under: 0.6,    
+  window: 4,     
+});
+
+
+export function dragHorse(h, him, dt, { since = 99, toRock = 99 } = {}, posts = [], clear = (p) => p) {
+  if (since < DRAG.wait || toRock <= ARENA.crushRadius - DRAG.under || !(dt > 0)) return { x: h.x, z: h.z, yaw: h.yaw, moved: 0 };
+  const to = steerHorse(h, him, dt, DRAG.pace, posts);
+  const p = clear({ x: to.x, z: to.z });
+  return { x: p.x, z: p.z, yaw: to.yaw, moved: Math.hypot(p.x - h.x, p.z - h.z) };
+}
 
 
 
@@ -160,6 +185,7 @@ export function createBossFight({ endurance = 1 } = {}) {
     fatigue: createFatigue('horse', {
       metresPerPoint: HORSE.metresPerPoint * endurance,
       giveUpSeconds: HORSE.giveUpSeconds,
+      recoverAt: HORSE.recoverAt,
     }),
     
     boulder: 'hung',
@@ -182,7 +208,7 @@ export function createBossFight({ endurance = 1 } = {}) {
 
 
 
-export function stepBossFight(f, dt, { dist = 99, metres = 0, toBoulder = 99 } = {}) {
+export function stepBossFight(f, dt, { dist = 99, metres = 0, toBoulder = 99, dragged = 0 } = {}) {
   const n = {
     ...f,
     fatigue: { ...f.fatigue },
@@ -233,9 +259,12 @@ export function stepBossFight(f, dt, { dist = 99, metres = 0, toBoulder = 99 } =
 
   
   const wasBlown = n.fatigue.gaveUp;
-  n.fatigue = tickFatigue(n.fatigue, dt, { pursuing: true, metres });
+  n.fatigue = tickFatigue(n.fatigue, wasBlown && dragged > 0 ? dt * DRAG.breath : dt, { pursuing: true, metres });
   if (!wasBlown && n.fatigue.gaveUp) n.event = 'blown';
   if (wasBlown && !n.fatigue.gaveUp) n.event = 'recovered';
+  
+  if (!n.fatigue.gaveUp) n.under = false;
+  else if (!n.under && toBoulder <= ARENA.crushRadius) { n.under = true; n.fatigue.givenUpFor = Math.max(n.fatigue.givenUpFor, DRAG.window); }
 
   const blown = n.fatigue.gaveUp;
   return {
@@ -336,6 +365,11 @@ export const CHARGE = Object.freeze({
   up: 1.4,       
                  
   off: 8,        
+  past: 4,       
+                 
+  inward: 0.5,   
+                 
+  picks: 0.7,    
   dare: 3.9,     
 });
 
@@ -348,7 +382,7 @@ export const CHARGE = Object.freeze({
 export function chargeHorse(h, him, dt, speed, posts = [], clear = (p) => p) {
   if (!(speed > 0) || !(dt > 0)) return { x: h.x, z: h.z, yaw: h.yaw, metres: 0, moved: 0, back: 0, gather: 0, run: 0, stood: 0, blow: false };
   const gone = (p) => Math.hypot(p.x - h.x, p.z - h.z);
-  if (him.down && !(h.back > 0)) h = Math.hypot(him.x - h.x, him.z - h.z) < CHARGE.least && !(h.gather > 0) ? { ...h, back: dt } : { ...h, gather: CHARGE.up + dt };
+  if (him.down && !(h.back > 0)) h = Math.hypot(him.x - h.x, him.z - h.z) < CHARGE.least && !(h.gather > 0) ? { ...h, back: dt, line: true } : { ...h, gather: CHARGE.up + dt, line: true };
   if (h.back > 0) {
     const dx = him.x - h.x; const dz = him.z - h.z;
     const off = Math.atan2(dx, dz) - h.yaw;
@@ -370,22 +404,36 @@ export function chargeHorse(h, him, dt, speed, posts = [], clear = (p) => p) {
     const moved = gone(p);
     const gap = Math.hypot(him.x - p.x, him.z - p.z);
     const done = gap >= (him.down ? CHARGE.off : CHARGE.away) || (h.back >= CHARGE.enough && (gap >= CHARGE.least || moved < step / 2));
-    return { x: p.x, z: p.z, yaw, metres: 0, moved: -moved, back: done ? 0 : h.back + dt, gather: done ? CHARGE.gather : 0, run: 0, stood: 0, blow: false };
+    return { x: p.x, z: p.z, yaw, metres: 0, moved: -moved, back: done ? 0 : h.back + dt, gather: done ? CHARGE.gather : 0, run: 0, stood: 0, blow: false, line: h.line };
   }
   if (h.gather > 0 && (h.gather > CHARGE.gather || Math.hypot(him.x - h.x, him.z - h.z) > CHARGE.dare)) {
-    const off = Math.atan2(him.x - h.x, him.z - h.z) - h.yaw; const rate = HORSE.turnStand * dt;
+    const line = h.line && h.gather <= CHARGE.picks ? holdLine(h, him) : h.line;
+    const eye = line && line !== true ? line : him;
+    const off = Math.atan2(eye.x - h.x, eye.z - h.z) - h.yaw; const rate = HORSE.turnStand * dt;
     const yaw = h.yaw + Math.max(-rate, Math.min(rate, Math.atan2(Math.sin(off), Math.cos(off))));
-    return { x: h.x, z: h.z, yaw, metres: 0, moved: 0, back: 0, gather: Math.max(0, h.gather - dt), run: 0, stood: 0, blow: false };
+    return { x: h.x, z: h.z, yaw, metres: 0, moved: 0, back: 0, gather: Math.max(0, h.gather - dt), run: 0, stood: 0, blow: false, line };
   }
-  const to = steerHorse(h, him, dt, speed, posts);
+  const line = holdLine(h, him);
+  const to = steerHorse(h, line || him, dt, speed, posts);
   const p = clear({ x: to.x, z: to.z });
   const metres = gone(p);
   const at = { x: p.x, z: p.z, yaw: to.yaw };
   const stood = metres > speed * dt * 0.25 ? 0 : (h.stood || 0) + dt;
-  const run = stood > CHARGE.swing ? 0 : (h.run || 0) + (stood ? 0 : metres);   
+  const run = stood > CHARGE.swing ? 0 : (h.line && !line ? 0 : h.run || 0) + (stood ? 0 : metres);   
   const reach = tramples(at, him);
   const blow = reach && run >= CHARGE.run;
-  return { ...at, metres, moved: metres, gather: 0, run, stood, blow, back: reach && !blow && to.metres === 0 ? dt : 0 };
+  return { ...at, metres, moved: metres, gather: 0, run, stood, blow, line: blow || stood > CHARGE.swing ? null : line, back: reach && !blow && to.metres === 0 ? dt : 0 };
+}
+
+
+function holdLine(h, him) {
+  if (!h.line) return null;
+  if (h.line === true) return { x: him.x - Math.sign(him.x) * Math.min(CHARGE.inward, Math.abs(him.x)), z: him.z, on: false };
+  const { line } = h; const sx = Math.sin(h.yaw); const cz = Math.cos(h.yaw);
+  if ((him.x - h.x) * sx + (him.z - h.z) * cz < 0) return null;
+  const left = Math.hypot(line.x - h.x, line.z - h.z);
+  if (left > HORSE.stand + 0.1) return line;
+  return line.on ? null : { x: h.x + sx * (left + CHARGE.past), z: h.z + cz * (left + CHARGE.past), on: true };
 }
 
 
@@ -409,6 +457,9 @@ export const KILL_HOLD = 1.8;
 export const CABLE_REACH = 9;
 
 
+const LEAD_PAST = 1.2;
+
+
 export function atCable(p, yaw, rock) {
   if (Math.hypot(p.x - rock.x, p.z - rock.z) >= CABLE_REACH) return false;
   const off = Math.atan2(-(rock.x - p.x), rock.z - p.z) - yaw;
@@ -426,6 +477,19 @@ export function killShot(f, toBoulder, stoodStill = false) {
   if (f.dead) return f.boulderT < KILL_HOLD || stoodStill;
   if (!f.fatigue.gaveUp || toBoulder > ARENA.crushRadius) return false;
   return f.boulder !== 'rewinding';
+}
+
+
+
+
+
+
+
+export function leadShot(f, him, h, rock, was = false) {
+  if (f.dead || !f.fatigue.gaveUp || f.boulder !== 'hung') return false;
+  const past = him.z - rock.z;
+  if (Math.hypot(him.x - rock.x, past) >= CABLE_REACH) return false;
+  return Math.abs(past) > (was ? 0.2 : LEAD_PAST) && past * (h.z - rock.z) < 0;
 }
 
 

@@ -11,9 +11,9 @@
 
 export const DOYLE_DYE = Object.freeze({
   
-  '5a1f18': '27424f', '9c4436': '4a7a9a', b85a48: '6496b4', c9a35a: 'b4c4c8', e2c98a: 'd6e0e0',
+  '5a1f18': '27424f', '8c3b2f': '426d88', a07e45: '8f9fa2', '9c4436': '4a7a9a', b85a48: '6496b4', c9a35a: 'b4c4c8', e2c98a: 'd6e0e0',
   
-  '151a29': '1a1c14', '222c47': '2c2f22', '2f4068': '41452f', '3a4f7d': '545a3e', '5a6f9c': '757b5a', '8a9cc0': '9da383',
+  '151a29': '1a1c14', '222c47': '2c2f22', '2f4068': '41452f', '354873': '4b5037', '4a5f8d': '656b4c', '3a4f7d': '545a3e', '5a6f9c': '757b5a', '8a9cc0': '9da383',
 });
 
 import { freshKneel, kneelAt, RISE_CLIP, riseAt, stepFloor, stepKneel, TEND_CLIP } from './player/onTheFloor.js';

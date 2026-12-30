@@ -31,6 +31,10 @@ export const LIFT_SHOT = Object.freeze({
   panPortrait: 0.49,
   
   
+  panFar: 1.2,
+  sideFar: 1.02,
+  
+  
   tiltPortrait: 0.46,
   side: 0.72, 
   shoulder: 0.27,
@@ -59,6 +63,15 @@ export function liftFov(aspect) {
   return aspect <= S.wide ? S.fov : (Math.atan(Math.tan((S.acrossWide * Math.PI) / 360) / aspect) * 360) / Math.PI;
 }
 
+
+
+
+
+
+
+export const LET_GO = 3;
+export const lensFree = (was, ride, dist) => ride.phase === 'clear' && ride.rise > 0 && (!!was || dist > LET_GO);
+
 const RIDES = new Set(['riding', 'settling', 'arriving', 'clear']);
 
 
@@ -66,10 +79,10 @@ const RIDES = new Set(['riding', 'settling', 'arriving', 'clear']);
 
 
 
-export function rideFilms(ride, { inside = false, dist = 0 } = {}) {
+export function rideFilms(ride, { inside = false, free = false } = {}) {
   if (ride.phase === 'closing' || ride.phase === 'held') return inside;
   if (!RIDES.has(ride.phase)) return false;
-  return ride.phase !== 'clear' || (ride.rise > 0 && dist <= LIFT.clearRadius);
+  return ride.phase !== 'clear' || (ride.rise > 0 && !free);
 }
 
 
@@ -96,7 +109,7 @@ export function liftShot({ car, player, aspect, band, side = 1, lies = false, ma
   const eye = { ...carWorld(car, eu, ev), y: S.height };
   const wide = aspect > S.wide; let fov = liftFov(aspect);
   const place = (yaw, pitch) => ({
-    eye, fov,
+    eye, fov, hold: !lies,   
     target: { ...carWorld(car, eu + Math.cos(yaw) * 8, ev + Math.sin(yaw) * 8), y: eye.y - 8 * Math.tan(pitch) },
   });
   const him = carLocal(car, player.x, player.z);
@@ -143,9 +156,11 @@ export function liftShot({ car, player, aspect, band, side = 1, lies = false, ma
       )));
       const p0 = pitch;
       const pan = (t) => doorYaw + t * (himYaw - doorYaw);
-      yaw = pan(Math.min(
-        Math.max(wide ? S.toHimWide : 0, least((t) => { const p = see(pan(t), p0, su, sv, 1.4); return p.depth > 0.1 && Math.abs(p.x) <= S.side; })),
-        least((t) => Math.abs(see(pan(t), p0, door.u, door.v, door.y).x) >= panMax),
+      const himIn = (side) => least((t) => { const p = see(pan(t), p0, su, sv, 1.4); return p.depth > 0.1 && Math.abs(p.x) <= side; });
+      const doorAt = (x) => least((t) => Math.abs(see(pan(t), p0, door.u, door.v, door.y).x) >= x);
+      yaw = pan(Math.max(
+        Math.min(Math.max(wide ? S.toHimWide : 0, himIn(S.side)), doorAt(panMax)),
+        aspect < 1 ? Math.min(himIn(S.sideFar), doorAt(S.panFar)) : 0,
       ));
     }
   };

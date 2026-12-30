@@ -192,13 +192,13 @@ export const HCOL = {
 export const PCOL = {
   torso: 0xb08a86, head: 0xbe9691, earL: 0xa87f7c, earR: 0xa87f7c,
   snout: 0xc9a09a, armL: 0xb5908b, armL1: 0xb5908b, armR: 0xa17c78, armR1: 0xa17c78,
-  legL: 0x9c7874, legR: 0x9c7874, eyeL: 0x1a1416, eyeR: 0x1a1416,
+  legL: 0x9c7874, legR: 0x9c7874, eyeL: 0xffffff, eyeR: 0xffffff, tuskL: 0xffffff, tuskR: 0xffffff,   
 };
 
 export const CCOL = {
   torso: 0xb9b07a, wingL: 0xa89a68, wingR: 0xa89a68, tail: 0x8d8352,
   head: 0xc9a98c, beak: 0xd8c27a, comb: 0x8e3b46,
-  legL: 0xc4a06d, legR: 0xc4a06d, eyeL: 0x241a1c, eyeR: 0x241a1c,
+  legL: 0xc4a06d, legR: 0xc4a06d, eyeL: 0xffffff, eyeR: 0xffffff,   
 };
 
 

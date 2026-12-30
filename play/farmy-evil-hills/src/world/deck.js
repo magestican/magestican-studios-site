@@ -87,8 +87,8 @@ export function buildDeck(scene, level, opts = {}) {
     floors = [kit.mat.floor, kit.mat.floor, kit.mat.floorAlt];
     ceils = [kit.mat.ceiling];
     endMat = kit.mat.wallA;
-    safeMat = kit.mat.wallC;
-    safeFloor = kit.mat.floorAlt;
+    safeMat = kit.mat.restWall;
+    safeFloor = kit.mat.restFloor;
   } else {
     walls = [
       grimeTexture({ base: 0x9aa48c, seams: true, rivets: true, mud: 5, blood: 4, hay: 0 }),

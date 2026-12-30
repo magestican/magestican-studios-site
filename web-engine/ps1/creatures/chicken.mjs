@@ -31,8 +31,8 @@
 
 
 
-import { emptyMesh, mergeMeshes, jointBall } from '../ps1Mesh.mjs';
-import { solid, ringX, folded } from './solid.mjs';
+import { emptyMesh, mergeMeshes } from '../ps1Mesh.mjs';
+import { solid, ringX, folded, across } from './solid.mjs';
 
 
 
@@ -131,11 +131,13 @@ function torso(n = 6) {
 
 const NECK_HEAD_PROFILE = [
   [0.00, 0.085, 0.078, 0.040],
-  [0.30, 0.068, 0.062, 0.070],   
-  [0.55, 0.072, 0.066, 0.098],   
-  [0.74, 0.098, 0.090, 0.118],   
-  [0.90, 0.086, 0.079, 0.124],
-  [1.00, 0.042, 0.038, 0.118],
+  [0.30, 0.066, 0.060, 0.070],   
+  [0.55, 0.070, 0.064, 0.098],   
+  [0.66, 0.088, 0.078, 0.112],   
+  [0.79, 0.098, 0.088, 0.120],   
+  [0.90, 0.086, 0.077, 0.120],
+  [0.97, 0.060, 0.052, 0.112],   
+  [1.00, 0.026, 0.022, 0.106],
 ];
 
 
@@ -170,13 +172,23 @@ function neckHeadRings(rows, n) {
 
 
 
-function neck(n = 5) {
+function neck(n = 8) {
   return solid(neckHeadRings(NECK_HEAD_PROFILE.slice(0, NECK_TOP_ROW + 1), n), { capFirst: true, capLast: true });
 }
 
 
-function skull(n = 5) {
-  return solid(neckHeadRings(NECK_HEAD_PROFILE.slice(NECK_TOP_ROW), n), { capFirst: true, capLast: true });
+function skull(n = 8) {
+  const { lo, hi } = ZONES.head; const up = lo + (hi - lo) * 0.83;
+  
+  const brows = [-1, 1].map((s) => {
+    const line = [[0.204, 0.020, 0.006, 0.005], [0.184, 0.059, 0.019, 0.011], [0.138, 0.074, 0.024, 0.005]];   
+    return solid(line.map(([x, y, z, r], i) => {
+      const a = line[Math.max(0, i - 1)]; const b = line[Math.min(line.length - 1, i + 1)];
+      const d = [b[0] - a[0], s * (b[1] - a[1]), b[2] - a[2]]; const m = Math.hypot(...d);
+      return across([x, s * y, up + z], d.map((v) => v / m), r, r * 1.5, 4, up + z);
+    }), { capFirst: true });
+  });
+  return mergeMeshes([solid(neckHeadRings(NECK_HEAD_PROFILE.slice(NECK_TOP_ROW), n), { capFirst: true, capLast: true }), ...brows]);
 }
 
 
@@ -194,6 +206,42 @@ function beak() {
     ringX(0.250, 0.006, 0.007, 5, { cz: z - 0.026, v: z + 0.02 }),  
   ];
   return solid(rings, { capFirst: true, capLast: true });
+}
+
+
+export function henEye(side) {
+  const { lo, hi } = ZONES.head; const t = [0.70, side * 0.70, -0.10]; const m = Math.hypot(...t);
+  return { at: [0.172, side * 0.066, lo + (hi - lo) * 0.83], way: t.map((v) => v / m) };
+}
+
+
+
+
+
+
+
+function eye(side) {
+  const { at, way } = henEye(side); const out = (d) => at.map((v, i) => v + way[i] * d);
+  return solid([
+    across(out(-0.016), way, 0.024, 0.025, 6, 0), across(out(0.004), way, 0.021, 0.023, 6, 0.30),
+    across(out(0.011), way, 0.011, 0.012, 6, 0.66), across(out(0.013), way, 0.003, 0.003, 6, 1),
+  ], { capLast: true });
+}
+
+
+function ruff(blades = 9) {
+  const z = ZONES.torso.hi; const out = [];
+  for (let i = 0; i < blades; i += 1) {
+    const a = (i / blades) * TAU; const c = Math.cos(a); const s = Math.sin(a); const long = [0.094, 0.126, 0.080, 0.112, 0.134, 0.086, 0.118, 0.076, 0.104][i % 9];
+    const at = (r, h) => [0.050 + c * (0.088 + r), s * (0.074 + r), z + h];
+    
+    const lean = [c * 0.62, s * 0.62, -0.78]; const m = Math.hypot(...lean); const way = lean.map((v) => v / m);
+    out.push(solid([
+      across(at(-0.016, 0.012), way, 0.010, 0.030, 3, 0), across(at(long * 0.40, -long * 0.36), way, 0.012, 0.034, 3, 0.5),
+      across(at(long * 0.80, -long * 0.80), way, 0.002, 0.003, 3, 1),
+    ]));   
+  }
+  return mergeMeshes(out);
 }
 
 
@@ -318,11 +366,9 @@ export function buildChicken() {
     { name: 'wingL', zone: 'torso', mesh: wing(-1) },
     { name: 'wingR', zone: 'torso', mesh: wing(+1) },
     { name: 'tail', zone: 'torso', mesh: tail() },
-    
-    
-    
-    { name: 'eyeL', zone: 'head', mesh: jointBall([0.128, 0.048, ZONES.head.lo + (ZONES.head.hi - ZONES.head.lo) * 0.86], 0.021, { sides: 4 }) },
-    { name: 'eyeR', zone: 'head', mesh: jointBall([0.128, -0.048, ZONES.head.lo + (ZONES.head.hi - ZONES.head.lo) * 0.86], 0.021, { sides: 4 }) },
+    { name: 'ruff', zone: 'torso', mesh: ruff() },
+    { name: 'eyeL', zone: 'head', mesh: eye(-1) },
+    { name: 'eyeR', zone: 'head', mesh: eye(1) },
   ].filter((p) => p.mesh && p.mesh.indices && p.mesh.indices.length);
 
   return { parts, tris: parts.reduce((n, p) => n + p.mesh.tris, 0) };

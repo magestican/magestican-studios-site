@@ -42,8 +42,8 @@ export const CREATURE_SPECIES = Object.freeze(['chicken', 'porker', 'cow', 'hors
 
 
 export const CREATURE_ATLAS_PARTS = Object.freeze({
-  chicken: Object.freeze(['torso', 'wing', 'neck', 'head', 'leg', 'tail', 'comb', 'beak']),
-  porker: Object.freeze(['torso', 'arm', 'head', 'leg', 'snout', 'ear']),
+  chicken: Object.freeze(['torso', 'wing', 'neck', 'head', 'leg', 'tail', 'comb', 'beak', 'eye']),
+  porker: Object.freeze(['torso', 'arm', 'head', 'leg', 'snout', 'ear', 'eye', 'tusk']),
   cow: Object.freeze(['torso', 'udder', 'tentacle', 'head', 'snout', 'leg', 'horn', 'tail', 'eye']),
   horse: Object.freeze(['barrel', 'neck', 'leg', 'tail']),
 });
@@ -124,7 +124,19 @@ function chickenParts(seed) {
   gradient(comb, b, { axis: 'y', from: 4, to: 1, dither: true });
   noise(comb, [b.by.deep, b.by.base, b.by.fresh], { seed: seed + 11, freq: 0.9 });
 
-  return { torso, wing, neck, head, leg, tail, comb, beak };
+  
+  const E = P / 2;   
+  const eye = createSheet(E, E);
+  for (let y = 0; y < E; y += 1) {
+    for (let x = 0; x < E; x += 1) {
+      const v = (y + 0.5) / E; const n = valueNoise(x * 0.4, y * 0.3, seed + 17);
+      const iris = mix([128, 48, 12], [224, 134, 30], Math.min(1, Math.max(0, (v - 0.24) / 0.4)));
+      const c = v < 0.12 ? RED : v < 0.24 ? [40, 14, 12] : v < 0.72 ? mix(iris, [110, 30, 14], n * 0.45) : [10, 8, 8];
+      set(eye, x, y, to15(v > 0.60 && v < 0.74 && x > E * 0.66 && x < E * 0.80 ? [238, 232, 214] : c));
+    }
+  }
+
+  return { torso, wing, neck, head, leg, tail, comb, beak, eye };
 }
 
 
@@ -153,7 +165,11 @@ function porkerParts(seed) {
     return 0.60 - 0.32 * back(u) ** 1.4   
       - 0.24 * fold * (0.35 + 0.65 * front) + (n - 0.5) * 0.42 - 0.18 * Math.max(0, 1 - v / 0.2);
   });
-  tint(torso, [112, 66, 84], seed + 1, (u, v, n) => (n - 0.60) * 2.4);   
+  tint(torso, [104, 56, 76], seed + 1, (u, v, n) => (n - 0.52) * 3.4);   
+  
+  
+  const clots = (sheet, s, k = 1) => tint(sheet, SOIL, s, (u, v, n) => (n - 0.56) * 6 * k);
+  clots(torso, seed + 21);
   tint(torso, SOIL, seed + 2, (u, v, n) => 0.72 - v * 2.0 + (n - 0.5) * 1.5);
   bristles(torso, seed + 12, h.by.deep, { count: 260, long: 5, k: 0.42 });
   tint(torso, BRISTLE, seed + 4, (u, v, n, hair) => (back(u) - 0.90) * 9 + (hair - 0.5) * 1.6);
@@ -165,6 +181,7 @@ function porkerParts(seed) {
   const arm = createSheet(FINE, FINE);
   hide(arm, pink, seed + 5, (u, v, n) => 0.26 + 0.28 * Math.min(1, v / 0.55) + 0.12 * Math.sin(TAU * u) + (n - 0.5) * 0.5);
   tint(arm, SOIL, seed + 7, (u, v, n) => 0.95 - v * 1.8 + (n - 0.5) * 1.5);
+  clots(arm, seed + 22);
   bristles(arm, seed + 6, h.by.deep, { count: 150, long: 5, k: 0.5 });
   for (let y = 0; y < FINE * 0.09; y += 1) for (let x = 0; x < FINE; x += 1) set(arm, x, y, to15(HORN));
 
@@ -175,6 +192,7 @@ function porkerParts(seed) {
     const wrinkle = Math.max(0, 1 - Math.abs(((v * 11 + (n - 0.5) * 0.8) % 1) - 0.5) / 0.16) * bump(v, 0.32, 0.66);
     return 0.56 - 0.24 * behind * Math.min(1, v / 0.4) + (n - 0.5) * 0.4 - 0.14 * wrinkle - 0.5 * Math.max(0, 1 - Math.hypot(eye / 0.09, (v - 0.66) / 0.15));
   });
+  clots(head, seed + 23, 0.8);
   tint(head, BRISTLE, seed + 15, (u, v, n, hair) => (Math.min(1, v / 0.75) * (0.5 - 0.5 * Math.cos(u * TAU)) - 0.72) * 4 + (hair - 0.5) * 1.4);
   bristles(head, seed + 16, h.by.deep, { count: 90, long: 4, k: 0.45 });
   for (let x = 0; x < FINE; x += 1) {   
@@ -197,7 +215,16 @@ function porkerParts(seed) {
   const ear = createSheet(FINE, FINE);
   hide(ear, pink, seed + 19, (u, v, n) => 0.46 - 0.26 * v + 0.2 * Math.cos(TAU * u) + (n - 0.5) * 0.4);
 
-  return { torso, arm, head, leg, snout, ear };
+  
+  const eye = createSheet(P, P, to15([168, 74, 30]));
+  
+  const tusk = createSheet(P, P);
+  for (let y = 0; y < P; y += 1) for (let x = 0; x < P; x += 1) {
+    const t = Math.min(1, (y / P) * 2.2) * (0.86 + 0.14 * ((x * 7) % 5) / 4);
+    set(tusk, x, y, to15([[96, 206], [66, 190], [46, 150]].map(([gum, tip]) => gum + (tip - gum) * t)));
+  }
+
+  return { torso, arm, head, leg, snout, ear, eye, tusk };
 }
 
 
@@ -601,7 +628,7 @@ export function paintCreatureAtlas(species, { seed = 11, size = 256 } = {}) {
   const paint = PAINTERS[species];
   if (!paint) throw new Error(`paintCreatureAtlas: no painter for "${species}" (have ${CREATURE_SPECIES.join(', ')})`);
   const parts = paint(seed);
-  for (const [n, sheet] of Object.entries(parts)) if (sheet.width === P && n !== 'eye' && n !== 'beak') parts[n] = finer(sheet, n, seed);
+  for (const [n, sheet] of Object.entries(parts)) if (sheet.width === P && n !== 'eye' && n !== 'beak' && n !== 'tusk') parts[n] = finer(sheet, n, seed);
   
   
   
