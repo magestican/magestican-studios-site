@@ -5,6 +5,7 @@
 
 
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
+import { createSoundReturn } from '../../shared/audio/soundReturn.js';
 import { readyEarly } from '../../../web-engine/brand/uiSound.js';
 import { AIR } from './pictures.js';
 
@@ -113,6 +114,8 @@ export function createTune({ element, url, later = (f, ms) => setTimeout(f, ms) 
     },
     rest() { awake = false; el?.pause(); },
     playing: () => !!el && !el.paused,
+    
+    due: () => (el && awake && wanted && !waiting ? [el] : []),
   };
 }
 
@@ -168,11 +171,14 @@ export function pageSound({ read, write }) {
   const ui = kit('ui', UI_TAKES);
   if (read() !== false) for (const u of ui.urls.press) readyEarly(u); 
   const at = (path) => new URL(`../assets/${path}.${ext}`, import.meta.url).href;
+  let clock = null;
   const beds = createBeds({
-    context: () => { const C = globalThis.AudioContext ?? globalThis.webkitAudioContext; return C ? new C() : null; },
+    context: () => { const C = globalThis.AudioContext ?? globalThis.webkitAudioContext; clock = C ? new C() : null; return clock; },
     load: async (n) => { const r = await fetch(at(`ambience/${n}`)); if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); },
   });
   const tune = createTune({ element: () => new Audio(), url: at('music/title') });
   const sound = createSound({ sfx: kit('sfx', SFX_TAKES), ui, beds, tune, read, write });
+  
+  createSoundReturn({ contexts: () => (clock && sound.isOn() ? [clock] : []), elements: () => (sound.isOn() ? tune.due() : []) }).install();
   return Object.assign(sound, { heard: () => ({ bed: beds.playing(), tune: tune.playing() }) });
 }

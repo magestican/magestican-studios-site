@@ -28,6 +28,7 @@
 import {
   buildSong, midiToHz, VOICES, VOICE_NAMES, openingTrackFor, nextTrackName,
 } from '../../../../web-engine/audio/songSpec.js';
+import { createSoundReturn } from '../../../shared/audio/soundReturn.js';
 import { settingsFor, trackFor, shouldSwitchTrack } from '../../../../web-engine/audio/scenarioMusic.js';
 import { SeededRng } from '../../../../web-engine/rng/seededRng.js';
 
@@ -160,8 +161,14 @@ export class Chiptune {
   
   
   async start() {
+    this._wanted = true;
+    this._return ||= createSoundReturn({
+      contexts: () => (this._wanted && this._fallbackPlaying && this._fallbackCtx ? [this._fallbackCtx] : []),
+      elements: () => (this._wanted && this._audio ? [this._audio] : []),
+    });
+    this._return.install();
     
-    if (this._fallbackCtx && this._fallbackCtx.state === 'suspended') {
+    if (this._fallbackCtx && this._fallbackCtx.state !== 'running') {
       try { await this._fallbackCtx.resume(); } catch (_) {}
       if (this._fallbackCtx.state === 'running') return;
     }
@@ -240,7 +247,7 @@ export class Chiptune {
     this._fallbackMaster = this._fallbackCtx.createGain();
     this._fallbackMaster.gain.value = this.muted ? 0 : MUSIC_LEVEL_SYNTH;
     this._fallbackMaster.connect(this._fallbackCtx.destination);
-    if (this._fallbackCtx.state === 'suspended') {
+    if (this._fallbackCtx.state !== 'running') {
       this._fallbackCtx.resume().catch(() => {});
     }
     this._fallbackPlaying = true;
@@ -394,6 +401,7 @@ export class Chiptune {
   }
 
   stop() {
+    this._wanted = false;
     if (this._audio) this._audio.pause();
     this._fallbackPlaying = false;
   }

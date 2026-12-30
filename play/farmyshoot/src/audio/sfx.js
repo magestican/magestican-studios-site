@@ -29,6 +29,7 @@
 
 
 
+import { createSoundReturn } from '../../../shared/audio/soundReturn.js';
 import { speakInto, PHRASES } from './announcerVoice.js';
 
 import { WEAPON_LEVEL } from '../../../../web-engine/audio/weaponSfxSpec.js';
@@ -74,6 +75,9 @@ function _muted() {
   } catch {  }
   return _sessionMuted;
 }
+
+
+if (globalThis.document) createSoundReturn({ contexts: () => (_ctx ? [_ctx] : []) }).install();
 
 function ensureCtx() {
   if (!_ctx) {
@@ -125,7 +129,7 @@ function ensureCtx() {
     verbOut.gain.value = 0.55;
     _verbSend.connect(_verb).connect(verbOut).connect(_limiter);
   }
-  if (_ctx.state === 'suspended') _ctx.resume().catch(() => {});
+  if (_ctx.state !== 'running') _ctx.resume().catch(() => {});
   return _ctx;
 }
 

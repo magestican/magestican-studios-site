@@ -31,7 +31,7 @@ const SEA_V = `#version 300 es
 in vec2 q; out vec2 v; void main(){v=q*2.-1.; gl_Position=vec4(v,0,1);}`;
 const SEA_F = `#version 300 es
 precision highp float; in vec2 v; out vec4 o; ${COMMON}
-uniform vec4 lamp; uniform float moonlit, hud;
+uniform vec4 lamp; uniform float moonlit;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float cloud(vec2 p){return noise(p)*.55+noise(p*2.1+7.)*.3+noise(p*4.3+3.)*.15;}
@@ -39,7 +39,7 @@ float swell(float x){return sin(x*.012+time*.9)*7.+sin(x*.027-time*1.3)*4.+sin(x
 void main(){
   vec2 rel=v*half_, w=cam+rel; float s=w.y-swell(w.x), edge=1.5*half_.y*abs(dFdy(v.y)), air=smoothstep(-edge,edge,s); vec3 c, sky;      // the line between air and water is mixed over three small pixels, or it has steps
   vec4 water=landAt(w.x,1); vec3 T=water.rgb;
-  vec2 moon=vec2(half_.x*.42,min(360.,cam.y+half_.y*(1.-hud)-64.));      // never behind the stars and counters: it hangs lower, and sinks into the sea when the eye goes down
+  vec2 moon=vec2(half_.x*.42,min(360.,cam.y+half_.y-64.));      // it hangs in the picture, and sinks into the sea when the eye goes down
   float mx=rel.x-moon.x;
   if(air>0.){
     c=mix(vec3(.050,.105,.215),vec3(.012,.018,.066),smoothstep(0.,640.,w.y));
@@ -77,7 +77,7 @@ void main(){ o=vec4(texture(under,v*.5+.5).rgb+(hash(gl_FragCoord.xy)-.5)/170.,1
 const BEAST_V = `#version 300 es
 precision highp float; ${COMMON}
 layout(location=0) in vec3 a_p; layout(location=1) in vec3 a_n; layout(location=2) in vec3 a_c; layout(location=3) in vec4 a_m; layout(location=4) in vec3 a_f;
-uniform vec4 put; uniform vec4 turn; uniform vec4 life; uniform vec4 look; uniform vec2 loose; uniform vec3 push; uniform float hud; uniform vec4 hull;   // hull middle x y, half length, half height of the body that hides, put x y scale angle, turn roll yaw tilt bend, life beat much gather star, look lit alpha size tint
+uniform vec4 put; uniform vec4 turn; uniform vec4 life; uniform vec4 look; uniform vec2 loose; uniform vec3 push; uniform vec4 hull;   // hull middle x y, half length, half height of the body that hides, put x y scale angle, turn roll yaw tilt bend, life beat much gather star, look lit alpha size tint
 out vec3 col; out float soft;
 vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
 float open_(vec3 p){      // how far a light of the animal is seen past its own body: a flipper shone through the whale's head while it turned (BS-57). The way to the eye is turned back into the animal, and asked whether it goes through the hull
@@ -97,7 +97,7 @@ void main(){
   g*=.80+.20*mix(1.,sin(time*(1.+2.*s2)+seed*90.),still); g=mix(g,.9*a_m.w,life.w);
   g*=mix(1.,open_(a_p),e*(1.-life.w)); g*=look.x+song(w)*.75*(1.-life.w);
   vec2 r=w-cam; gl_Position=vec4(r/half_,0,1);
-  float big=a_m.x*look.z*(1.+.22*p.z)*mix(1.35,1.,e); gl_PointSize=clamp(big*k*5.4,2.,90.); soft=0.; g*=mix(.07,1.,smoothstep(hud,hud*1.45,1.-gl_Position.y));
+  float big=a_m.x*look.z*(1.+.22*p.z)*mix(1.35,1.,e); gl_PointSize=clamp(big*k*5.4,2.,90.); soft=0.; 
   col=mix(pow(a_c,vec3(1.7)),vec3(.80,.93,1.),look.w)*pow(max(g,0.),.8)*look.y;
   if(look.x<0.) col=vec3(look.y*(1.-rim)*e*smoothstep(-.95,-.5,a_p.x)*smoothstep(1.,.78,a_p.x)); }`;      
 
@@ -219,13 +219,13 @@ export class GL {
     for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.bindFramebuffer(g.FRAMEBUFFER, at.f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, at.t, 0);
     g.bindRenderbuffer(g.RENDERBUFFER, at.s); g.renderbufferStorageMultisample(g.RENDERBUFFER, 4, g.RGBA8, w, h); g.bindFramebuffer(g.FRAMEBUFFER, at.m); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.RENDERBUFFER, at.s); g.activeTexture(g.TEXTURE0); return at;
   }
-  water(lamp, moonlit) { const g = this.g, u = this.use('sea'); g.disable(g.BLEND); g.bindVertexArray(this.quad.vao); g.uniform4fv(u.lamp, lamp); g.uniform1f(u.moonlit, moonlit); g.uniform1f(u.hud, this.f.hud || 0); this.draw(g.TRIANGLE_STRIP, 0, 4); g.enable(g.BLEND); }
+  water(lamp, moonlit) { const g = this.g, u = this.use('sea'); g.disable(g.BLEND); g.bindVertexArray(this.quad.vao); g.uniform4fv(u.lamp, lamp); g.uniform1f(u.moonlit, moonlit); this.draw(g.TRIANGLE_STRIP, 0, 4); g.enable(g.BLEND); }
   drawForm(p, awake, i, depth, whole) { const g = this.g, u = this.use('form'); if (whole) g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); else this.nearer(depth); g.bindVertexArray(p.vao); g.uniform1f(u.awake, awake); g.uniform1f(u.whole, whole ? 1 : 0); this.draw(g.TRIANGLES, p.cuts.slice(0, i).reduce((a, b) => a + b, 0), p.cuts[i]); }
   drawDust(p, her, awake = 1) { const g = this.g, u = this.use('dust'); g.bindVertexArray(p.vao); g.uniform3fv(u.her, her); g.uniform1f(u.awake, awake); this.draw(g.POINTS, 0, p.n); }
   drawBeast(p, { x, y, scale, angle = 0, roll = 0, yaw = 0, tilt = .3, bend = 0, beat = 0, much = 1, gather = 1, star = 0, lit = 1, alpha = 1, size = 1, tint = 0, loose = [100, 100], push = [0, 0, 0], part = 1, most = 1e9, solid = 0 }) {
     if (!p) return;      
     const g = this.g, u = this.use('beast'); g.bindVertexArray(p.vao);
-    g.uniform4f(u.put, x, y, scale, angle); g.uniform4f(u.turn, roll, yaw, tilt, bend); g.uniform4f(u.life, beat, much, gather, star); g.uniform4f(u.look, lit, alpha, size, tint); g.uniform2fv(u.loose, loose); g.uniform1f(u.hud, star ? 0 : this.f.hud || 0); g.uniform3fv(u.push, push); g.uniform4fv(u.hull, p.hull || NONE);
+    g.uniform4f(u.put, x, y, scale, angle); g.uniform4f(u.turn, roll, yaw, tilt, bend); g.uniform4f(u.life, beat, much, gather, star); g.uniform4f(u.look, lit, alpha, size, tint); g.uniform2fv(u.loose, loose); g.uniform3fv(u.push, push); g.uniform4fv(u.hull, p.hull || NONE);
     if (solid > .001) { g.blendFunc(g.ZERO, g.ONE_MINUS_SRC_COLOR); g.uniform4f(u.look, -1, solid, size * 7, 0); this.draw(g.POINTS, 0, Math.floor(p.n * .12)); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_COLOR); g.uniform4f(u.look, lit, alpha, size, tint); }      
     this.draw(g.POINTS, 0, Math.min(most, Math.floor(p.n * part)));
     if (!star) { g.uniform4f(u.look, lit, alpha * .10, size * 6, tint); this.draw(g.POINTS, 0, Math.floor(p.n * .12)); }      

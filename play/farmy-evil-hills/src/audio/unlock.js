@@ -8,6 +8,7 @@
 
 
 
+import { createSoundReturn } from '../../../shared/audio/soundReturn.js';
 import { panOf, levelAt, makeImpulse } from '../../../../web-engine/horror/audioSpace.js';
 
 
@@ -77,7 +78,7 @@ export function installAudioUnlock() {
   const unlock = () => {
     const ctx = audio.ensure();
     if (!ctx) return;
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume();
     
     
     try {
@@ -92,13 +93,7 @@ export function installAudioUnlock() {
   for (const t of ['pointerdown', 'touchend', 'keydown', 'click']) {
     window.addEventListener(t, unlock, true);
   }
-  const wake = () => {
-    if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume();
-    if (silentEl && silentEl.paused) silentEl.play().catch(() => {});
-  };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-  window.addEventListener('focus', wake);
-  window.addEventListener('pageshow', wake);
+  createSoundReturn({ contexts: () => (audio.ctx ? [audio.ctx] : []), elements: () => (silentEl ? [silentEl] : []) }).install();
 }
 
 export const audio = (() => {

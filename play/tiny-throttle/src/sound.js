@@ -12,6 +12,8 @@
 
 
 
+import { createSoundReturn } from '../../shared/audio/soundReturn.js';
+
 const EPS = 0.005;
 
 
@@ -22,6 +24,7 @@ export function createSound({ base = './assets', Ctx = globalThis.AudioContext ?
   let ctx = null;
   const buffers = new Map(); 
   const loops = new Map(); 
+  createSoundReturn({ contexts: () => (ctx ? [ctx] : []) }).install();
 
   function context() {
     if (ctx || !Ctx) return ctx;
@@ -104,7 +107,7 @@ export function createSound({ base = './assets', Ctx = globalThis.AudioContext ?
   function unlock() {
     const c = context();
     if (!c) return;
-    if (c.state === 'suspended') { try { c.resume(); } catch {  } }
+    if (c.state !== 'running') { try { c.resume(); } catch {  } }
     try { 
       const s = c.createBufferSource();
       s.buffer = c.createBuffer(1, 1, 22050);

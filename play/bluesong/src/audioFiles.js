@@ -104,4 +104,4 @@ export const AUDIO = {
   'music': 'music/lanterns-below.m4a',
 };
 
-export const MISSING = [];
+export const MISSING = ["join-seahorse", "join-turtle", "join-crab", "join-ray", "join-octopus", "join-whale", "finale-count", "finale-jump"];

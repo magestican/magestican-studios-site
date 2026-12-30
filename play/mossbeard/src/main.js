@@ -9,10 +9,11 @@ import { itemArtUrl, memoryArtUrl } from './items.js';
 import { parseCheat, isDev } from './cheats.js';
 import { loadSave, writeSave, clearSave } from './save.js';
 import { playSfx, pickExt, playMenu, isMuted, setMuted, loadMuted, onMute } from './sfx.js';
-import { playCue, cueFor, duckMusic } from './music.js';
+import { playCue, cueFor, duckMusic, musicNow } from './music.js';
+import { createSoundReturn } from '../../shared/audio/soundReturn.js';
 import { Voice, VOICED, loadVoices } from './voice.js';
 import { Help, loadHelp, FULL_MS } from './help.js';
-import { playBed, bedFor, ENV_TRIM, EnvSfx, fetchBuffer } from './ambience.js';
+import { playBed, bedsNow, bedFor, ENV_TRIM, EnvSfx, fetchBuffer } from './ambience.js';
 import { TEXT } from './menuText.js';
 import { mapOf, mapLabels, mapBox, MEDAL_R } from './mapPage.js';
 import { titleMenu, titleGrey, backTarget, stepIndex, targetsInOrder, spotName, padPresses, loadStill, setStill, MOTES, ringPlace } from './menus.js';
@@ -1288,6 +1289,8 @@ addEventListener('gamepadconnected', () => { if (!padBefore) pollPad(); });
 
 
 for (const e of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(e, () => voice.unlock(), { capture: true, passive: true });
+
+createSoundReturn({ contexts: () => (voice.ctx ? [voice.ctx] : []), elements: () => [...musicNow(), ...bedsNow()] }).install();
 
 
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (screen === 'title') { playCue(cueFor('title')); playBed(bedFor('title')); } }, { once: true });

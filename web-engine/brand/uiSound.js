@@ -226,7 +226,7 @@ function play(key, fetchIt, gain = 1, rate = 1, how = null) {
   if (silenced()) return false;
   const c = ensureContext();
   if (!c || !bus) return false;
-  if (c.state === 'suspended') {
+  if (c.state !== 'running' && c.state !== 'closed') { 
     try { c.resume()?.catch?.(() => {}); } catch {  }
   }
   const have = buffers.get(key);

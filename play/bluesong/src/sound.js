@@ -41,8 +41,6 @@ export class Sound {
     if (this.ctx.state !== 'running') this.ctx.resume();
     return this.ctx;
   }
-  
-  sleep() { this.ctx?.suspend(); }
   turn(on) { this.on = on; if (this.ctx) this.out.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, .05); }
   source(buffer, gain, to) { const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = buffer; g.gain.value = gain; s.connect(g).connect(to); return { s, g }; }
   play(name, { gain = 1, after } = {}) {

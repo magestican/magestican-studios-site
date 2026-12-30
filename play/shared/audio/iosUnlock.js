@@ -46,6 +46,9 @@
 
 
 
+import { createSoundReturn } from './soundReturn.js';
+
+
 
 
 
@@ -127,10 +130,17 @@ export const WAKE_EVENTS = ['visibilitychange', 'focus', 'pageshow'];
 
 
 
+
+
 export function createAudioUnlock({
-  ensureContext, currentContext = () => null, isMuted = () => false,
+  ensureContext, currentContext = () => null, isMuted = () => false, sleepWhenHidden = false,
 }) {
   let keepAlive = null;
+  const sound = createSoundReturn({
+    contexts: () => [currentContext()].filter(Boolean),
+    elements: () => (keepAlive && !isMuted() ? [keepAlive] : []),
+    sleep: sleepWhenHidden,
+  });
   let installed = false;
 
   
@@ -182,7 +192,8 @@ export function createAudioUnlock({
   function unlock() {
     const ctx = ensureContext();
     if (!ctx) return false;
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume();
+    sound.watch(ctx);
     feed(ctx);
     startKeepAlive();
     return true;
@@ -195,11 +206,7 @@ export function createAudioUnlock({
 
 
   function wake() {
-    const ctx = currentContext();
-    if (ctx && ctx.state === 'suspended') ctx.resume();
-    if (keepAlive && keepAlive.paused && !isMuted()) {
-      keepAlive.play().catch(() => {  });
-    }
+    if (currentContext()) sound.back();
   }
 
   return {
@@ -224,10 +231,8 @@ export function createAudioUnlock({
       globalThis.document?.addEventListener('visibilitychange', () => {
         
         if (globalThis.document.hidden) stopKeepAlive();
-        else wake();
       });
-      globalThis.addEventListener?.('focus', wake);
-      globalThis.addEventListener?.('pageshow', wake);
+      sound.install();
     },
     
 

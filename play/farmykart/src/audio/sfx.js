@@ -36,6 +36,7 @@ import {
   voiceFor, harmonicsFor, airboxHz, subLevel,
   firingWobble, lumpHz, lumpDepth, slowDrift, enginePitch,
 } from '../../../../web-engine/audio/engineVoice.js';
+import { createSoundReturn } from '../../../shared/audio/soundReturn.js';
 import { rivalMix, MAX_VOICES } from '../../../../web-engine/audio/rivalMix.js';
 import {
   playSample, loadSampleBank, countdownRate, turboRate, EMOTE_SOUND,
@@ -139,7 +140,7 @@ export function resumeAudio(audio) {
     
     loadSampleBank(audio);
   }
-  if (audio.ctx.state === 'suspended') audio.ctx.resume();
+  if (audio.ctx.state !== 'running') audio.ctx.resume();
   
   
   try {
@@ -183,15 +184,10 @@ export function installAudioUnlock(audio) {
     window.addEventListener(t, unlock, true);
   }
 
-  const wake = () => {
-    if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume();
-    if (audio.silent && audio.silent.paused && !audio.muted) {
-      audio.silent.play().catch(() => {  });
-    }
-  };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-  window.addEventListener('focus', wake);
-  window.addEventListener('pageshow', wake);
+  createSoundReturn({
+    contexts: () => (audio.ctx ? [audio.ctx] : []),
+    elements: () => (audio.silent && !audio.muted ? [audio.silent] : []),
+  }).install();
 }
 
 

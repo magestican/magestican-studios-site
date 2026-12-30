@@ -73,6 +73,9 @@ export function playCue(cue) {
   } catch { return null; }
 }
 
+
+export const musicNow = () => (current && !isMuted() ? [current.audio] : []);
+
 export function duckMusic(on) {
   if (ducked === on) return;
   ducked = on;

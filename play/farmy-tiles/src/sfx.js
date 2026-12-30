@@ -107,7 +107,7 @@ export function play(event, { index = 0 } = {}) {
   const audio = ctx ?? ensure();
   if (!audio || !master) return;
   try {
-    if (audio.state === 'suspended') audio.resume();
+    if (audio.state !== 'running') audio.resume();
     const now = audio.currentTime;
     const level = gainFor(cue, { muted, master: MASTER });
     if (level <= 0) return;

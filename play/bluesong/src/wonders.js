@@ -34,7 +34,7 @@ export const SHAPES = {
   },
   
   drawing(put, k, t) {
-    for (let i = 0; i < 46; i++) { const a = i / 46 * TAU, r = 78 + 4 * Math.sin(i * 5.3); put(Math.cos(a) * r, Math.sin(a) * r, i % 4 ? 2.4 : 4, i % 4 ? P.cyan : P.white, .55 + .4 * k); }
+    for (let i = 0; i < 46; i++) { const a = i / 46 * TAU, r = (78 + 4 * Math.sin(i * 5.3)) * (1 + .3 * k); put(Math.cos(a) * r, Math.sin(a) * r, i % 4 ? 2.4 : 4, i % 4 ? P.cyan : P.white, .55 - .43 * k); }
     for (let i = 0; i < 9; i++) { const a = i * 2.4 + t * .1 * k, r = 14 + 6 * i; put(Math.cos(a) * r, Math.sin(a) * r, 3, P.teal, .8 * (1 - k)); } put(0, 0, 120, P.cyan, .1 + .2 * k);
   },
   

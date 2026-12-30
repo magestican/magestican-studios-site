@@ -48,7 +48,7 @@ export function makeReader({ out = audio, get = (url) => fetch(url), onLine = ()
     stop();
     const me = run; const ctx = out.ensure();
     if (!ctx) return false;
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume();
     failed = null;
     const n = spokenOf(ch).length;
     for (let i = 0; i < n; i++) load(ch, i);

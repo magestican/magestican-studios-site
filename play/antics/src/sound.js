@@ -4,6 +4,7 @@
 
 
 
+import { createSoundReturn } from '../../shared/audio/soundReturn.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createVoice } from './voice.js';
 import { dark } from './sim/hours.js';
@@ -158,9 +159,11 @@ export function pageSound({ read, write, first = 'leaf', founded = false }) {
   const load = (dir) => async (n) => { const r = await fetch(new URL(`../assets/${dir}/${n}.${ext}`, import.meta.url)); if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); };
   const beds = createBeds({ context, load: load('ambience') });
   const music = createMusic({ element: () => new Audio(), url: (m) => new URL(`../assets/music/${m}.${ext}`, import.meta.url).href });
-  return createSound({
+  const all = createSound({
     sfx, ui,
     beds, music, voice: createVoice({ context, load: load('voice'), has: (id) => id in VOICE_SECONDS, first, duck: (is) => { beds.duck(is); music.duck(is); } }),
     read, write,
   });
+  createSoundReturn({ contexts: () => (clock && !all.isMuted() ? [clock] : []) }).install(); 
+  return all;
 }

@@ -30,6 +30,7 @@ import {
   BAR_SECONDS, LOOP_BARS, eventsForBar, noteHz,
 } from '../../../web-engine/words/lofi.js';
 import { createAudioUnlock } from './iosUnlock.js';
+import { createSoundReturn } from './soundReturn.js';
 
 
 
@@ -267,6 +268,8 @@ const unlock = createAudioUnlock({
   currentContext: () => ctx,
   isMuted: () => !on,
 });
+
+createSoundReturn({ contexts: () => (on && ctx ? [ctx] : []) }).install();
 
 export function isOn() { return on; }
 

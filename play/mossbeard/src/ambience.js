@@ -135,3 +135,5 @@ function pickExt() {
 const room = new Ambience({ makeAudio: (bed) => { try { return new Audio(bedUrl(bed, pickExt())); } catch { return null; } } });
 onMute((m) => room.mute(m));
 export const playBed = (bed, hush) => room.play(bed, hush);
+
+export const bedsNow = () => (isMuted() ? [] : room.turns.filter((q) => q.to > 0).map((q) => q.a));

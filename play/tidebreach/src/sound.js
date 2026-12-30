@@ -3,6 +3,7 @@
 
 
 import { createAudioUnlock } from '../../shared/audio/iosUnlock.js';
+import { createSoundReturn } from '../../shared/audio/soundReturn.js';
 import { mountSoundToggle } from '../../shared/ui/muteButton.js';
 import { claimUiSounds } from '../../../web-engine/brand/uiSound.js';
 import { SOUNDS, MENU, FIRST, PIECES, FAR, heard, piece } from './soundPlan.js';
@@ -69,10 +70,11 @@ export function createSound({ phone = false } = {}) {
       tune.gain.cancelScheduledValues(ctx.currentTime); tune.gain.setTargetAtTime(amp(PIECES[name].db), ctx.currentTime, 0.25);
     }, was ? 700 : 0);
   }
-  const unlock = createAudioUnlock({ ensureContext: start, currentContext: () => ctx, isMuted: () => off.sound && off.music });
+  const unlock = createAudioUnlock({ ensureContext: start, currentContext: () => ctx, isMuted: () => off.sound && off.music, sleepWhenHidden: true });
   unlock.install();
+  createSoundReturn({ elements: () => (now && !off.music ? [el] : []) }).install();      
   for (const t of ['pointerup', 'keydown']) addEventListener(t, () => { if (ctx && want && !now) turn(want); }, true);
-  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { el.pause(); ctx.suspend(); } else { ctx.resume(); if (now && !off.music) el.play().catch(() => {}); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) el?.pause(); });
 
   function set(which, muted) {
     off = { ...off, [which]: muted }; try { localStorage.setItem(KEY, JSON.stringify(off)); } catch {  }

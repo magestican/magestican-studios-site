@@ -767,7 +767,7 @@ export function resumeAudio(audio) {
       return false;
     }
   }
-  if (audio.ctx.state === 'suspended' && audio.ctx.resume) audio.ctx.resume();
+  if (audio.ctx.state !== 'running' && audio.ctx.resume) audio.ctx.resume();
   
   
   try {
@@ -1253,6 +1253,7 @@ export function createMusic(audio) {
 
 
 
+import { createSoundReturn } from '../../shared/audio/soundReturn.js';
 import {
   mountSoundToggle, onSoundChange, syncSoundToggles, soundLabel,
 } from '../../shared/ui/muteButton.js';
@@ -1388,11 +1389,13 @@ export function installAudio({ mount = null, search = '' } = {}) {
     
     const back = () => {
       if (audio.muted) return;
-      if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume();
-      if (audio.silent && audio.silent.paused) audio.silent.play().catch(() => {});
       wakeMusic();
       paint();
     };
+    createSoundReturn({
+      contexts: () => (audio.ctx && !audio.muted ? [audio.ctx] : []),
+      elements: () => (audio.silent && !audio.muted ? [audio.silent] : []),
+    }).install();
     globalThis.addEventListener('focus', back);
     globalThis.addEventListener('pageshow', back);
     
