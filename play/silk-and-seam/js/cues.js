@@ -38,7 +38,7 @@ export const FX = ['click', 'pin', 'shelf', 'bobbinOut', 'wind', 'lampOn', 'erro
 export function pickFormat(canPlay) {
   try {
     if (canPlay('audio/webm; codecs="opus"')) return 'webm';
-    if (canPlay('audio/ogg; codecs="vorbis"')) return 'ogg';
+    if (canPlay('audio/ogg; codecs="opus"')) return 'ogg'; 
   } catch (e) {  }
   return null;
 }
