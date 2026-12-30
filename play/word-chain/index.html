@@ -33,7 +33,7 @@
   <title>Play Relaywise - free word chain online</title>
   <meta name="description" content="Relaywise is a free word chain game in your browser: start your word where the last one ended. Eight languages, three computer levels, a friend room and a turn timer.">
   <meta name="keywords" content="relaywise, word chain, word chain game online, nối từ, しりとり, 끝말잇기, sambung kata, palabras encadenadas, palavras encadeadas">
-  <meta name="build" content="79255f96-20261230T152957Z">
+  <meta name="build" content="571d7650-20261230T155226Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/word-chain/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Relaywise - free word chain online">
@@ -51,8 +51,8 @@
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
   
 
-  <script src="../shared/ui/boot.js?v=79255f96-20261230T152957Z" data-game="word-chain" data-levels="easy,medium,hard" data-level-key="relaywise-settings-v1" data-level-default="medium"></script>
-  <link rel="stylesheet" href="./src/style.css?v=79255f96-20261230T152957Z">
+  <script src="../shared/ui/boot.js?v=571d7650-20261230T155226Z" data-game="word-chain" data-levels="easy,medium,hard" data-level-key="relaywise-settings-v1" data-level-default="medium"></script>
+  <link rel="stylesheet" href="./src/style.css?v=571d7650-20261230T155226Z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -115,21 +115,73 @@
       <ol class="wc-title-relay" id="title-relay" aria-hidden="true">
         <li>apple</li><li>egg</li><li>giraffe</li>
       </ol>
-      <button class="wc-btn wc-start skin-parchment-button_primary" id="start" type="button" data-t="start">START</button>
+      
+      <button class="wc-btn wc-today skin-parchment-button_primary" id="daily-open" type="button"><span id="daily-open-name">Today's train</span> <small id="daily-open-sub"></small></button>
+      <button class="wc-btn wc-start skin-parchment-button_secondary" id="start" type="button" data-t="start">START</button>
       <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-settings" id="see-options" type="button" data-t="seeOptions">See options</button>
+    </div>
+  </section>
+
+  
+
+  <section class="wc-daily" id="daily" role="dialog" aria-modal="true" aria-labelledby="daily-head" hidden>
+    <header class="wcd-bar">
+      <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-leave" id="daily-back" type="button"></button>
+      <h2 class="wcd-head" id="daily-head"><span data-d="today">Today's train</span> <small id="daily-number"></small></h2>
+      <output class="wcd-clock skin-parchment-chip" id="daily-clock">60</output>
+    </header>
+    <div class="wc-clock wcd-clockline skin-parchment-progress_track" aria-hidden="true"><div class="wc-clock-bar skin-parchment-progress_fill" id="daily-clock-bar"></div></div>
+
+    <div class="wcd-place">
+      <div class="wcd-line is-friend" id="daily-friend" hidden>
+        <p class="wcd-label skin-parchment-chip"><span data-d="friendTrain"></span> <b id="daily-friend-count"></b></p>
+        <ol class="wcd-train is-small" id="daily-friend-train" aria-hidden="true"></ol>
+      </div>
+      <div class="wcd-line is-mine">
+        <p class="wcd-label skin-parchment-chip" data-step-of="running"><span data-d="yourTrain"></span> <b id="daily-count"></b></p>
+        <ol class="wcd-train" id="daily-train" tabindex="-1"></ol>
+      </div>
+    </div>
+
+    <div class="wcd-desk wc-play mg-own skin-parchment-plaque" data-step-of="platform">
+      <p class="wcd-about" id="daily-left" data-d="left" hidden></p>
+      <p class="wcd-about is-rule" data-d="how"></p>
+      <p class="wcd-about" data-d="about"></p>
+      <button class="wc-btn wcd-big skin-parchment-button_primary" id="daily-depart" type="button" data-d="depart">Depart</button>
+    </div>
+
+    <div class="wcd-desk wc-play mg-own skin-parchment-plaque" data-step-of="running" hidden>
+      <div class="wcd-signrow">
+        <p class="wcd-sign" aria-live="polite"><span data-d="nextStop"></span> <b class="wc-link" id="daily-next"></b></p>
+        <button class="wc-btn skin-parchment-button_secondary" id="daily-uncouple" type="button" data-d="uncouple">Unhook last</button>
+      </div>
+      <form class="wc-form" id="daily-form" autocomplete="off">
+        <input class="wc-input skin-parchment-text_input" id="daily-word" name="daily-word" autocomplete="off" autocapitalize="off"
+               autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="40">
+        <button class="wc-btn wc-go skin-parchment-button_primary" type="submit" id="daily-send" data-d="couple">Hook on</button>
+      </form>
+      <p class="wc-flash" id="daily-flash" aria-live="assertive"></p>
+    </div>
+
+    <div class="wcd-desk wc-play mg-own skin-parchment-plaque" data-step-of="arrived" hidden>
+      <p class="wcd-total"><small data-d="arrived"></small> <b id="daily-total"></b></p>
+      <p class="wcd-about" id="daily-versus" hidden></p>
+      <button class="wc-btn wcd-big skin-parchment-button_primary mg-i mg-i-share" id="daily-share" type="button" data-d="share">Share my train</button>
+      <p class="wcd-about"><span id="daily-streak" hidden></span> <span id="daily-wait"></span></p>
+      <button class="wc-btn skin-parchment-button_secondary mg-i mg-i-computer" id="daily-normal" type="button" data-d="normal">Play the computer</button>
     </div>
   </section>
 
   <main class="wc">
     <h1 data-game-name>Relaywise</h1>
 
-    <div class="wc-row" role="group" aria-label="Mode">
+    <div class="wc-row" role="group" aria-label="Mode" data-t-aria="mode">
       <button class="wc-btn skin-parchment-toggle mg-i mg-i-computer" type="button" data-mode="bot" data-t="vsBot" aria-pressed="true">Vs computer</button>
       <button class="wc-btn skin-parchment-toggle mg-i mg-i-two_players" type="button" data-mode="local" data-t="local" aria-pressed="false">Two players</button>
       <button class="wc-btn skin-parchment-toggle mg-i mg-i-globe" type="button" data-mode="room" data-t="friend" aria-pressed="false">Friend online</button>
     </div>
 
-    <div class="wc-row" id="bot-row" role="group" aria-label="Level">
+    <div class="wc-row" id="bot-row" role="group" aria-label="Level" data-t-aria="level">
       <span class="wc-label" data-t="level">Level</span>
       <button class="wc-btn skin-parchment-toggle" type="button" data-level="easy" data-t="easy" aria-pressed="false">Easy</button>
       <button class="wc-btn skin-parchment-toggle" type="button" data-level="medium" data-t="medium" aria-pressed="true">Medium</button>
@@ -148,7 +200,7 @@
       </label>
     </div>
 
-    <section class="wc-room" id="room" hidden aria-label="Room">
+    <section class="wc-room" id="room" hidden aria-label="Room" data-t-aria="room">
       <div class="wc-row" id="room-start">
         <button class="wc-btn skin-parchment-button_primary mg-i mg-i-two_players" type="button" id="create-room" data-t="createRoom">Create a room</button>
         <form class="wc-row" id="join-form">
@@ -226,8 +278,8 @@
 
   
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=79255f96-20261230T152957Z"></script>
-  <script type="module" src="./src/main.js?v=79255f96-20261230T152957Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=79255f96-20261230T152957Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=571d7650-20261230T155226Z"></script>
+  <script type="module" src="./src/main.js?v=571d7650-20261230T155226Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=571d7650-20261230T155226Z"></script>
 </body>
 </html>

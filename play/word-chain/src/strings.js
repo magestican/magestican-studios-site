@@ -13,6 +13,7 @@ export const STRINGS = Object.freeze({
   en: {
     rules: '/word-chain.html', back: 'How to play',
     vsBot: 'Vs computer', local: 'Two players', friend: 'Friend online',
+    mode: 'Mode', room: 'Room',
     level: 'Level', easy: 'Easy', medium: 'Medium', hard: 'Hard',
     wordsIn: 'Words', linkLabel: 'Link', link_letter: 'Last letter', link_two: 'Last two letters',
     timerLabel: 'Timer', timerOff: 'No timer', seconds: '{n} s',
@@ -26,6 +27,7 @@ export const STRINGS = Object.freeze({
     whyTimeout: '{who} ran out of time.', whyResign: '{who} gave up.', whyN: '{who} played a word ending in ん.',
     botBlank: 'The computer could not find a word.',
     errShape: 'That is not one word in this language.', errShapeVi: 'Nối từ words have two syllables, like "gà trống".',
+    errShapeKo: 'A Korean word needs two syllables or more, like "기차".',
     errShapeJa: 'Type the word in kana or kanji.', errNotWord: 'Not in the dictionary.', errLink: 'It must start with {x}.',
     errUsed: 'Already played this game.', errKiller: 'Nothing can follow that word - open with another.', errTurn: 'Wait for your turn.',
     loading: 'Loading the dictionary...', chainLabel: 'The chain', wordCount: '{n} words',
@@ -44,6 +46,7 @@ export const STRINGS = Object.freeze({
   es: {
     rules: '/es/palabras-encadenadas.html', back: 'Cómo jugar',
     vsBot: 'Contra la computadora', local: 'Dos jugadores', friend: 'Con un amigo en línea',
+    mode: 'Modo', room: 'Sala',
     level: 'Nivel', easy: 'Fácil', medium: 'Medio', hard: 'Difícil',
     wordsIn: 'Palabras', linkLabel: 'Enlace', link_letter: 'Última letra', link_two: 'Últimas dos letras',
     timerLabel: 'Tiempo', timerOff: 'Sin tiempo', seconds: '{n} s',
@@ -57,6 +60,7 @@ export const STRINGS = Object.freeze({
     whyTimeout: 'A {who} se le acabó el tiempo.', whyResign: '{who} se rindió.', whyN: '{who} jugó una palabra que termina en ん.',
     botBlank: 'La computadora no encontró ninguna palabra.',
     errShape: 'Eso no es una sola palabra en este idioma.', errShapeVi: 'En nối từ las palabras tienen dos sílabas, como "gà trống".',
+    errShapeKo: 'En coreano la palabra tiene dos sílabas o más, como "기차".',
     errShapeJa: 'Escribe la palabra en kana o kanji.', errNotWord: 'No está en el diccionario.', errLink: 'Tiene que empezar por {x}.',
     errUsed: 'Ya se jugó en esta partida.', errKiller: 'Ninguna palabra puede seguir a esa: empieza con otra.', errTurn: 'Espera tu turno.',
     loading: 'Cargando el diccionario...', chainLabel: 'La cadena', wordCount: '{n} palabras',
@@ -75,6 +79,7 @@ export const STRINGS = Object.freeze({
   pt: {
     rules: '/pt/palavras-encadeadas.html', back: 'Como jogar',
     vsBot: 'Contra o computador', local: 'Dois jogadores', friend: 'Com um amigo online',
+    mode: 'Modo', room: 'Sala',
     level: 'Nível', easy: 'Fácil', medium: 'Médio', hard: 'Difícil',
     wordsIn: 'Palavras', linkLabel: 'Ligação', link_letter: 'Última letra', link_two: 'Últimas duas letras',
     timerLabel: 'Tempo', timerOff: 'Sem tempo', seconds: '{n} s',
@@ -88,6 +93,7 @@ export const STRINGS = Object.freeze({
     whyTimeout: 'O tempo de {who} acabou.', whyResign: '{who} desistiu.', whyN: '{who} jogou uma palavra terminada em ん.',
     botBlank: 'O computador não encontrou nenhuma palavra.',
     errShape: 'Isso não é uma palavra só neste idioma.', errShapeVi: 'No nối từ as palavras têm duas sílabas, como "gà trống".',
+    errShapeKo: 'Em coreano a palavra tem duas sílabas ou mais, como "기차".',
     errShapeJa: 'Digite a palavra em kana ou kanji.', errNotWord: 'Não está no dicionário.', errLink: 'Tem que começar com {x}.',
     errUsed: 'Já foi jogada nesta partida.', errKiller: 'Nenhuma palavra continua essa: comece com outra.', errTurn: 'Espere a sua vez.',
     loading: 'Carregando o dicionário...', chainLabel: 'A corrente', wordCount: '{n} palavras',
@@ -106,6 +112,7 @@ export const STRINGS = Object.freeze({
   tl: {
     rules: '/tl/word-chain.html', back: 'Paano laruin',
     vsBot: 'Laban sa computer', local: 'Dalawang manlalaro', friend: 'Kaibigan online',
+    mode: 'Paraan ng laro', room: 'Room',
     level: 'Antas', easy: 'Madali', medium: 'Katamtaman', hard: 'Mahirap',
     wordsIn: 'Mga salita', linkLabel: 'Dugtong', link_letter: 'Huling titik', link_two: 'Huling dalawang titik',
     timerLabel: 'Oras', timerOff: 'Walang oras', seconds: '{n} s',
@@ -119,6 +126,7 @@ export const STRINGS = Object.freeze({
     whyTimeout: 'Naubusan ng oras si {who}.', whyResign: 'Sumuko si {who}.', whyN: 'Naglaro si {who} ng salitang nagtatapos sa ん.',
     botBlank: 'Walang mahanap na salita ang computer.',
     errShape: 'Hindi iyan iisang salita sa wikang ito.', errShapeVi: 'Sa nối từ, dalawang pantig ang salita, gaya ng "gà trống".',
+    errShapeKo: 'Sa Koreano, dalawang pantig o higit pa ang salita, gaya ng "기차".',
     errShapeJa: 'I-type ang salita sa kana o kanji.', errNotWord: 'Wala sa diksiyonaryo.', errLink: 'Dapat magsimula sa {x}.',
     errUsed: 'Nagamit na sa larong ito.', errKiller: 'Walang salitang makasusunod diyan - iba ang ipansimula.', errTurn: 'Hintayin ang turn mo.',
     loading: 'Nilo-load ang diksiyonaryo...', chainLabel: 'Ang dugtungan', wordCount: '{n} salita',
@@ -137,6 +145,7 @@ export const STRINGS = Object.freeze({
   ja: {
     rules: '/ja/shiritori.html', back: '遊び方',
     vsBot: 'コンピューター対戦', local: '2人で対戦', friend: '友達とオンライン',
+    mode: 'モード', room: '部屋',
     level: 'レベル', easy: 'やさしい', medium: 'ふつう', hard: 'むずかしい',
     wordsIn: 'ことば', linkLabel: 'つなぎ方', link_letter: '最後の1文字', link_two: '最後の2文字',
     timerLabel: '制限時間', timerOff: 'なし', seconds: '{n}秒',
@@ -150,6 +159,7 @@ export const STRINGS = Object.freeze({
     whyTimeout: '{who}の時間切れ。', whyResign: '{who}が降参しました。', whyN: '{who}が「ん」で終わることばを言いました。',
     botBlank: 'コンピューターはことばが見つかりませんでした。',
     errShape: 'この言語の1つのことばではありません。', errShapeVi: 'nối từ は「gà trống」のような2音節のことばです。',
+    errShapeKo: '韓国語のことばは「기차」のように2文字以上です。',
     errShapeJa: 'ひらがな・カタカナか漢字で入力してください。', errNotWord: '辞書にありません。', errLink: '「{x}」から始めてください。',
     errUsed: 'このゲームでもう使われました。', errKiller: 'そのことばに続くことばがありません。別のことばで始めてください。', errTurn: '自分の番まで待ってください。',
     loading: '辞書を読み込んでいます...', chainLabel: 'しりとりの流れ', wordCount: '{n}語',
@@ -168,6 +178,7 @@ export const STRINGS = Object.freeze({
   ko: {
     rules: '/ko/kkeutmal-itgi.html', back: '게임 방법',
     vsBot: '컴퓨터와 대전', local: '2인용 (한 기기)', friend: '친구랑 온라인',
+    mode: '게임 방식', room: '방',
     level: '난이도', easy: '쉬움', medium: '보통', hard: '어려움',
     wordsIn: '단어', linkLabel: '잇는 방법', link_letter: '마지막 글자', link_two: '마지막 두 글자',
     timerLabel: '제한 시간', timerOff: '없음', seconds: '{n}초',
@@ -181,6 +192,7 @@ export const STRINGS = Object.freeze({
     whyTimeout: '{who}의 시간이 다 됐습니다.', whyResign: '{who}이(가) 포기했습니다.', whyN: '{who}이(가) ん으로 끝나는 단어를 냈습니다.',
     botBlank: '컴퓨터가 단어를 찾지 못했습니다.',
     errShape: '이 언어의 한 단어가 아닙니다.', errShapeVi: 'nối từ 단어는 "gà trống"처럼 두 음절입니다.',
+    errShapeKo: '두 글자 이상인 한글 단어를 써 주세요. 예: 기차',
     errShapeJa: '가나나 한자로 입력하세요.', errNotWord: '사전에 없는 단어입니다.', errLink: '"{x}"(으)로 시작해야 합니다.',
     errUsed: '이번 게임에서 이미 나온 단어입니다.', errKiller: '이 단어로 이을 단어가 없습니다 (한방단어). 다른 단어로 시작하세요.', errTurn: '차례를 기다리세요.',
     loading: '사전을 불러오는 중...', chainLabel: '끝말잇기', wordCount: '{n}단어',
@@ -199,6 +211,7 @@ export const STRINGS = Object.freeze({
   id: {
     rules: '/id/sambung-kata.html', back: 'Cara bermain',
     vsBot: 'Lawan komputer', local: 'Dua pemain', friend: 'Teman online',
+    mode: 'Mode', room: 'Ruang',
     level: 'Level', easy: 'Mudah', medium: 'Sedang', hard: 'Sulit',
     wordsIn: 'Kata', linkLabel: 'Sambungan', link_letter: 'Huruf terakhir', link_two: 'Dua huruf terakhir',
     timerLabel: 'Waktu', timerOff: 'Tanpa waktu', seconds: '{n} dtk',
@@ -212,6 +225,7 @@ export const STRINGS = Object.freeze({
     whyTimeout: 'Waktu {who} habis.', whyResign: '{who} menyerah.', whyN: '{who} memakai kata yang berakhir dengan ん.',
     botBlank: 'Komputer tidak menemukan kata.',
     errShape: 'Itu bukan satu kata dalam bahasa ini.', errShapeVi: 'Kata nối từ terdiri dari dua suku kata, seperti "gà trống".',
+    errShapeKo: 'Kata Korea terdiri dari dua suku kata atau lebih, seperti "기차".',
     errShapeJa: 'Ketik katanya dalam kana atau kanji.', errNotWord: 'Tidak ada di kamus.', errLink: 'Harus diawali {x}.',
     errUsed: 'Sudah dipakai di permainan ini.', errKiller: 'Tidak ada kata yang bisa menyambung kata itu - mulai dengan kata lain.', errTurn: 'Tunggu giliranmu.',
     loading: 'Memuat kamus...', chainLabel: 'Rantai kata', wordCount: '{n} kata',
@@ -230,6 +244,7 @@ export const STRINGS = Object.freeze({
   vi: {
     rules: '/vi/noi-tu.html', back: 'Cách chơi',
     vsBot: 'Chơi với máy', local: 'Hai người chơi', friend: 'Chơi với bạn online',
+    mode: 'Chế độ', room: 'Phòng',
     level: 'Mức độ', easy: 'Dễ', medium: 'Vừa', hard: 'Khó',
     wordsIn: 'Từ', linkLabel: 'Cách nối', link_letter: 'Chữ cái cuối', link_two: 'Hai chữ cái cuối',
     timerLabel: 'Thời gian', timerOff: 'Không giới hạn', seconds: '{n} giây',
@@ -243,6 +258,7 @@ export const STRINGS = Object.freeze({
     whyTimeout: '{who} đã hết giờ.', whyResign: '{who} chịu thua.', whyN: '{who} đã nói một từ kết thúc bằng ん.',
     botBlank: 'Máy không tìm được từ nào.',
     errShape: 'Đó không phải là một từ trong ngôn ngữ này.', errShapeVi: 'Nối từ dùng từ có hai tiếng, ví dụ "gà trống".',
+    errShapeKo: 'Từ tiếng Hàn có từ hai âm tiết trở lên, ví dụ "기차".',
     errShapeJa: 'Hãy nhập từ bằng kana hoặc kanji.', errNotWord: 'Không có trong từ điển.', errLink: 'Phải bắt đầu bằng "{x}".',
     errUsed: 'Từ này đã dùng trong ván.', errKiller: 'Không có từ nào nối tiếp được từ đó - hãy mở đầu bằng từ khác.', errTurn: 'Hãy chờ đến lượt bạn.',
     loading: 'Đang tải từ điển...', chainLabel: 'Chuỗi từ', wordCount: '{n} từ',
@@ -281,4 +297,15 @@ export const LANG_NAMES = Object.freeze({
 export const stringsFor = (lang) => STRINGS[lang] ?? STRINGS.en;
 
 
-export const fill = (s, vars = {}) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+
+
+
+
+function koreanParticles(s) {
+  const last = (c) => (/[가-힣]/.test(c) ? (c.charCodeAt(0) - 0xAC00) % 28 : /[013678]/.test(c) ? 1 : 0); 
+  return s
+    .replace(/(^|[\s"])나이\(가\)/g, '$1내가')
+    .replace(/(.)이\(가\)/g, (m, c) => c + (last(c) ? '이' : '가'))
+    .replace(/(.)("?)\(으\)로/g, (m, c, q) => c + q + (last(c) && last(c) !== 8 ? '으로' : '로')); 
+}
+export const fill = (s, vars = {}) => koreanParticles(String(s).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)));

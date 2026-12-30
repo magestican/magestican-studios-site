@@ -17,6 +17,8 @@
 
 
 
+
+import './lang.js';
 import { LANGS, LINKS, defaultLink, isLink } from '../../../web-engine/wordchain/wordchainLang.js';
 import { loadDict, display } from '../../../web-engine/wordchain/wordchainDict.js';
 import { needed, winner } from '../../../web-engine/wordchain/wordchainRules.js';
@@ -46,6 +48,7 @@ import { wireMusicButton } from '../../shared/ui/musicButton.js';
 import { mountLevelChip } from '../../../web-engine/progress/levelChip.js';
 import { countPlay } from '../../../web-engine/stats/firebaseLeaderboard.js';
 import { stringsFor, fill, EXAMPLES, LANG_NAMES } from './strings.js';
+import { createDaily } from './dailyPage.js';
 import { createNet, canPlayTogether } from './net.js';
 import { forgetRoomCode, savedSeat } from './net.js';
 import { awayWords } from '../../../web-engine/net/roomSeat.js';
@@ -77,7 +80,9 @@ const lang = gameLang();
 
 
 
-const MUSIC_NAMES = { main: { ja: 'ジャズ', default: 'Jazz' }, local: 'Bolero' };
+const MUSIC_NAMES = {
+  main: { ja: 'ジャズ', ko: '재즈', default: 'Jazz' }, local: { ja: 'ボレロ', ko: '볼레로', default: 'Bolero' },
+};
 const music = createTrackMusic({
   game: 'word-chain', lang, homeLang: 'vi',
   manifestUrl: new URL('../assets/music/music.json', import.meta.url),
@@ -125,6 +130,7 @@ for (const el of document.querySelectorAll('[data-t-ph]')) {
   const v = T[el.dataset.tPh];
   if (v) { el.placeholder = v; el.setAttribute('aria-label', v); }
 }
+for (const el of document.querySelectorAll('[data-t-aria]')) el.setAttribute('aria-label', T[el.dataset.tAria]);
 $('rules-link').href = T.rules;
 const GAME_NAME = localGameName(GAME_ID, lang);
 const P = progressWords(lang, T);
@@ -525,7 +531,7 @@ function canType() {
 
 function errorText(code, need) {
   switch (code) {
-    case 'shape': return state.game.lang === 'vi' ? T.errShapeVi : state.game.lang === 'ja' ? T.errShapeJa : T.errShape;
+    case 'shape': return state.game.lang === 'vi' ? T.errShapeVi : state.game.lang === 'ja' ? T.errShapeJa : state.game.lang === 'ko' ? T.errShapeKo : T.errShape;
     case 'notWord': return T.errNotWord;
     case 'link': return fill(T.errLink, { x: need.join(' / ') });
     case 'used': return T.errUsed;
@@ -1006,11 +1012,12 @@ function showTitle() {
   closeMenu(false, false);
   holdClock();
   drawTitleRelay();
+  daily.refresh();
   document.body.classList.remove('title-leaving');
   document.body.classList.add('at-title');
   titleEl.hidden = false;
   mainEl.inert = true;
-  if (usedKeys || !coarse()) focusEl($('start'));
+  if (usedKeys || !coarse()) focusEl($(TITLE_BUTTONS[0]));
 }
 function leaveTitle(then) {
   if (!atTitle()) { then?.(); return; }
@@ -1052,6 +1059,14 @@ function closeMenu(restore = true, release = true) {
   else focusPlay();
 }
 
+
+const daily = createDaily({
+  lang, words: T, gameName: GAME_NAME, params, getDict, sfx, ui,
+  wordLang: () => settings.wordLang,
+  onNormal: () => $('start').click(),
+  onClose: () => { if (usedKeys || !coarse()) focusEl($(TITLE_BUTTONS[0])); },
+});
+
 $('start').addEventListener('click', () => {
   ui.play(menuCue('start'));
   
@@ -1068,6 +1083,7 @@ menuEl.addEventListener('click', (ev) => { if (ev.target === menuEl) { ui.play('
 
 
 function navList() {
+  if (daily.isOpen()) return daily.controls();
   if (atTitle()) return TITLE_BUTTONS.map($);
   if (menuOpen()) return MENU_BUTTONS.map($);
   return [...mainEl.querySelectorAll('button, select, input, summary')]
@@ -1078,6 +1094,7 @@ document.addEventListener('keydown', (ev) => {
   if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
   if (/^(Arrow|Tab$|Enter$|Escape$| $)/.test(ev.key)) usedKeys = true;
   if (ev.defaultPrevented || ev.isComposing) return;
+  if (ev.key === 'Escape' && daily.isOpen()) { ev.preventDefault(); daily.back(); return; }
   if (ev.key === 'Escape') {
     if (atTitle()) return;
     ev.preventDefault();
@@ -1101,13 +1118,14 @@ function pressKey(key) {
   usedKeys = true;
   let t = document.activeElement;
   if (!t || t === document.body) {
-    if (atTitle()) focusEl($('start'));
+    if (daily.isOpen()) focusEl(daily.controls()[0]);
+    else if (atTitle()) focusEl($(TITLE_BUTTONS[0]));
     else if (menuOpen()) focusEl($('menu-resume'));
     else focusPlay();
     t = document.activeElement;
     if (key !== 'Escape') return; 
   }
-  if (key === 'Enter' && t === inputEl) { formEl.requestSubmit(); return; }
+  if (key === 'Enter' && t?.tagName === 'INPUT' && t.form) { t.form.requestSubmit(); return; }
   
   if (key === 'Enter' && t && t !== document.body) { t.click(); return; }
   (t || document).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
@@ -1179,11 +1197,14 @@ async function boot() {
 
 
 
-if (showsTitle(params, { linkRoom: !!roomFromHref(location.href) || !!seatBefore, framed: document.documentElement.classList.contains('framed') })) showTitle();
+if (showsTitle(params, { linkRoom: !!roomFromHref(location.href) || !!seatBefore, framed: document.documentElement.classList.contains('framed') })) {
+  showTitle();
+  daily.resume(); 
+}
 
 
 afterBoot(() => {
-  if (atTitle() && (usedKeys || !coarse()) && document.activeElement === document.body) focusEl($('start'));
+  if (atTitle() && !daily.isOpen() && (usedKeys || !coarse()) && document.activeElement === document.body) focusEl($(TITLE_BUTTONS[0]));
 });
 boot().catch(() => { statusEl.textContent = T.loading; })
   
@@ -1204,5 +1225,6 @@ globalThis.relaywise = Object.freeze({
   status: () => statusEl.textContent,
   ready: () => !!state && !loading,
   dictSize: () => dict?.words.length ?? 0,
+  daily: () => daily.view(),
   room: () => ({ ...room, hosting: !!net?.hosting, seats: state ? [...state.seats] : [], watchers: net?.watchers ?? 0 }),
 });
