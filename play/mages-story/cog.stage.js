@@ -59,6 +59,7 @@ export const LOOK = {
           if (now && !shut) { glow(p, y - 112, 44 + 30 * soon, 40 + 40 * soon, WARM, .15 + .4 * soon); if (since < 1) show('steam', p, y - 112, { k: (.35 + .75 * share) * Math.min(1, since * 5), alpha: 1 - since }); }
           const left = now ? room.left(p) : null; if (left !== null) for (let m = 0; m < PIPES.again; m++) glow(p - 44 + 22 * m, y - 152, 12, 12, m < left ? GREEN : RED, m < left ? .95 : .25);      
         }
+        if (f.twin) for (const m of [-9, 9]) rect(n === room.floor && room.shut.has(f.twin[0]) ? CYAN : GOLD, f.twin[0], y - 56 + m, f.twin[1] - f.twin[0], 2, .6);      
         if (f.broken && n >= room.floor && !room.wheel) { const x = f.plate + 52, h = y - UP / 2 - 118; rect(PALE, x - 1, y - UP + 21, 2, UP / 2 - 160 + 90, .5); show('wheel', x, h, { turn: .12 * k.beat(1) }); glow(x, h, 66, 66, GOLD, .5 + .1 * k.beat(2)); for (let m = 0; m < 6; m++) rect(GOLD, x - 60 - 16 * m, y - UP / 2, 9, 3, .6); }      
         const lift = now && room.trip ? room.level - n : 0, py = y - lift * UP; if (n) show('pipe', f.plate, y + 86, { k: .4 }); show('plate', f.plate, py + 2); glow(f.plate, py + 4, 90, 30, now && !room.others ? GREEN : GOLD, now ? .3 + .35 * soon : .12);
         if (now && since < 1) show('steam', f.plate, py + 190 * share + 6, { k: (.35 + .75 * share) * Math.min(1, since * 5), alpha: .8 * (1 - since) });

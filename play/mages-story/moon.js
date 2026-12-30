@@ -8,6 +8,8 @@ export const SHIFT = {
   speed: 75, opens: 1.3, end: 4820,
   rounds: [{ from: 0, gate: 1000, doors: row(420, 3), men: [[700, 1]] }, { from: 1080, gate: 2200, doors: row(1260, 5), men: [[1700, 1]] }, { from: 2280, gate: 3300, doors: row(2380, 5), men: [[2600, -1], [2960, 1]] }, { from: 3380, gate: 4540, doors: row(3560, 5), men: [[4320, -1]], warm: 3560 }],      
 };
+
+export const PUSH = [1, 2, 3, 3];
 export class Shift extends Place {
   static asks = 'outrunning'; static says = ['shift-in', 'shift-one', 'shift-five', 'shift-sold', 'shift-men', 'shift-bread', 'shift-hot', 'shift-out'];
   constructor(words) { super('moon-shift', words, { end: SHIFT.end, tells: [[SHIFT.rounds[1].from, 'shift-five'], [SHIFT.rounds[2].from, 'shift-men'], [SHIFT.rounds[3].from, 'shift-bread']] }); this.round = 0; this.asleep = new Map(); this.enter(); this.talk.say('shift-in'); }
@@ -17,7 +19,7 @@ export class Shift extends Place {
   get help() { return this.round; }
   
   get left() { return this.now ? this.now.doors.filter(d => (d === this.now.warm) === this.shut.has(d)).length : 0; }
-  use(x) { const d = this.now?.doors.find(d => near(x, d) && (d === this.now.warm || !this.shut.has(d))); if (!d) return false; if (d === this.now.warm) { this.no('shift-hot'); return true; } this.shut.add(d); this.heard.push('gate'); return true; }
+  use(x) { const d = this.now?.doors.find(d => near(x, d) && (d === this.now.warm || !this.shut.has(d))); if (!d) return false; if (d === this.now.warm) { this.no('shift-hot'); return true; } for (const o of this.now.doors.filter(o => o !== this.now.warm && !this.shut.has(o)).sort((a, b) => Math.abs(a - d) - Math.abs(b - d)).slice(0, PUSH[this.round])) this.shut.add(o); this.heard.push('gate'); return true; }
   live(dt, x) {
     if (!this.now || x < this.now.from) return null; const { doors } = this.now;
     if (!this.left) { this.asleep.set(this.round, this.men.map(m => m.x)); this.heard.push('hush'); const say = ['shift-one', 'shift-sold', null, 'shift-out'][this.round]; if (say) this.talk.say(say, { now: true }); this.round++; this.slips = 0; this.went(); this.enter(); return null; }
@@ -29,7 +31,7 @@ export class Shift extends Place {
     return null;
   }
   way(x) {
-    if (!this.now) return { do: 'go', x: SHIFT.end }; const { from, doors, warm } = this.now; if (x < from + 30) return { do: 'go', x: from + 60 };
+    if (!this.now) return { do: 'go', x: SHIFT.end }; const { from, doors, warm } = this.now; if (x < from + 30) return { do: 'go', x: from + 60 }; if (this.shut.has(warm)) return { do: 'still' };      
     const open = doors.filter(d => d !== warm && !this.shut.has(d)).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0]; return open === undefined ? { do: 'still' } : { do: 'hand', x: open };
   }
 }
@@ -38,6 +40,7 @@ export class Shift extends Place {
 export const BEDS = {
   first: 240, apart: 270, wide: 220, comes: 1.5, stays: 4, passes: 1.8, off: 1.2, sleep: 6, warn: 1.7, end: 3480,
   kinds: ['near', 'near', 'near', 'far', 'far', 'far', 'pass', 'pass', 'pass', 'pass'],
+  rings: [1, 1, 1, 2, 1, 0, 1, 1, 0, 0],                                     
 };
 export class Beds extends Place {
   static asks = 'stepping over'; static says = ['beds-in', 'beds-two', 'beds-who', 'beds-pass', 'beds-out', 'beds-hit'];
@@ -51,7 +54,9 @@ export class Beds extends Place {
   get open() { return !this.kind; }
   get help() { return this.on < 3 ? 0 : this.on < 6 ? 1 : 2; }
   get clear() { return this.near || this.sink > 0; }
-  get needs() { return this.kind === 'far' ? 2 : 1; }
+  get needs() { return Math.max(1, BEDS.rings[this.on]); }
+  
+  get alone() { return BEDS.rings[this.on] === 0; }
   
   get drift() { return this.where ?? 0; }
   get near() { return !!this.kind && this.drift >= .94 && this.drift <= 1.06; }
@@ -61,12 +66,12 @@ export class Beds extends Place {
     if (!this.kind) return false; if (this.drift > 1.06) this.where = 2 - this.where; else if (this.rung >= this.needs) return false; else this.rung++;      
     this.t = 0; this.heard.push('desk-bell'); return true;
   }
-  lie() { this.rung = 0; this.where = 0; this.t = 0; this.quiet = 0; }
+  lie() { this.rung = this.alone ? 1 : 0; this.where = 0; this.t = 0; this.quiet = 0; }
   live(dt, x) {
     if (!this.kind) return null; if (x > this.edge) { this.on++; this.lie(); this.slips = 0; this.went(); const say = { 3: 'beds-two', 6: 'beds-who', 10: 'beds-out' }[this.on]; if (say) this.talk.say(say, { now: true }); if (this.on === 6) this.talk.say('beds-pass'); return null; }
     const w = this.where ?? 0, all = this.rung / this.needs;
     if (this.rung && w < all) this.where = Math.min(all, w + dt / BEDS.comes / this.needs);
-    else if (w >= 1) { this.t += dt; const stays = this.kind === 'pass' ? BEDS.passes : BEDS.stays; if (this.kind === 'pass') this.where = 1 + .06 * Math.min(1, this.t / stays); if (this.t > stays) { this.where = w + dt / BEDS.off; if (this.where >= 2) { this.rung = 0; this.where = 0; this.t = 0; this.slips = 9; } } }
+    else if (w >= 1) { this.t += dt; const stays = this.kind === 'pass' ? BEDS.passes : BEDS.stays; if (this.kind === 'pass') this.where = 1 + .06 * Math.min(1, this.t / stays); if (this.t > stays) { this.where = w + dt / BEDS.off; if (this.where >= 2) { this.rung = this.alone ? 1 : 0; this.where = 0; this.t = 0; this.slips = 9; } } }
     if (!this.talk.quiet) { this.quiet = 0; return null; } this.quiet += dt; if (this.sink < 1) return null; this.lie(); return this.strike(this.mid, 'beds-hit');
   }
   way(x) {

@@ -43,6 +43,7 @@ export const LOOK = {
         if (r.traded && Math.abs(r.traded - him.x) < 700) { const X = r.traded, y = lane(1.3); show('beam', X, FLOOR - 16, { k: .62 }); glow(X, y, 90, 30, WARM, .3 + .06 * k.beat(1)); for (const m of [-1, 1]) for (const [f, o] of [['shoe', -1], ['bare', 1]]) show(f, X + 40 * o + 11 * m, y - 4, { turn: 1.57, k: .8 }); for (const m of [-1, 1]) show('point', X + 9 * m, y - 2, { k: .5 }, m, PALE); }      
         if (i === room.round) for (const j of room.loose) { if (room.tag && j === room.which) continue; const [x, l] = r.trails[j].path[0], y = lane(l); show('tag', x, y, { k: 1.3 }); glow(x, y, 70, 34, PALE, (room.tag ? .2 : .4) + .12 * k.beat(j)); }
       });
+      if (room.flown && room.age - room.flown.t < 1.1) { const { from, to, t } = room.flown, u = clamp((room.age - t) / 1.1), x = mix(from, to, u), y = mix(FLOOR, HANG + 46, u) - 120 * Math.sin(Math.PI * u); show('tag', x, y, { k: 1.1, turn: 4 * u }); glow(x, y, 60, 50, WARM, .5); }      
       if (room.tag && !him.away) { const y = FLOOR - 262 + 3 * k.beat(1); show('tag', him.x - 26, y, { k: 1.1 }); const t = room.now.trails[room.which]; show(t.then && him.x > room.now.traded ? t.then : t.foot, him.x + 22, y, {}); glow(him.x, y, 76, 34, WARM, .25); }      
       const m = ladder(him.x); if (!k.folk.thing('ladder', ...k.by(m, FLOOR), { k: SMALL })) show('ladder', ...k.by(m, FLOOR), { k: SMALL }); k.stand('man', m, FLOOR - 67, { ground: false, turn: .015 * k.beat(2), who: 'mother', says: k.says('MOTHER') }, 'stand', CYAN);
     },
@@ -65,7 +66,7 @@ export const LOOK = {
         if (d.lamps && here) for (const l of d.loops) for (let n = 0; n < d.lamps; n++) { const x = l.x + 122, a = y - 60 - 54 * n; show('lamp', x, a, { k: .8, turn: .06 * k.beat(n + l.x) }); glow(x, a, 46, 40, GOLD, .3 + .05 * k.beat(n)); }
       }
       for (const [x, n] of [[640, 1], [1960, 3], [LIFT.end - 40, TOP]]) if (n !== 1) glow(x, high(n) - 110, 130, 170, WARM, n === TOP ? .34 + .05 * k.beat(3) : .1);
-      if (room.coat && !him.away) { const y = high(room.level) - 158, x = him.x + 36 * (him.face || 1); show('coat', x, y, { k: .62, turn: .08 * k.beat(5) }, WARM); glow(x, y + 40, 46, 56, GREEN, .3); }
+      if (!him.away) for (let n = 0; n < room.coat; n++) { const y = high(room.level) - 158, x = him.x + (36 + 44 * n) * (him.face || 1); if (!n && room.coat > 1) { const l = 44 * room.coat + 4; rect(PALE, him.face < 0 ? him.x - l : him.x, y - 2, l, 4, .85); } show('coat', x, y, { k: .62, turn: .08 * k.beat(5) }, WARM); glow(x, y + 40, 46, 56, GREEN, .3); }
       if (trip) rect(PALE, trip.x - 1, high(room.level) - 1500, 2, 1310, .55);      
       const [tx, ty] = tailor(room); if (!k.folk.lay('tailor', ...k.by(tx, ty + 184), { id: 'tailor', says: k.says('TAILOR') })) show('man', ...k.by(tx, ty + 184), { k: SMALL, turn: .015 * k.beat(2) }, 'sit', CYAN);
       for (let n = 0; n < 9; n++) { const x = him.x - 700 + (n * 173) % 1400, t = time * .5 + n; rect(VIOLET, x + 14 * Math.sin(t), high(room.level) - 1100, 1.5, 1800, .16); }

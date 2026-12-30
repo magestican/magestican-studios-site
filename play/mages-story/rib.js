@@ -14,7 +14,7 @@ export const TRENCH = {
 };
 export class Trench extends Place {
   static asks = 'sharing'; static says = ['trench-in', 'trench-lift', 'trench-hold', 'trench-three', 'trench-out', 'trench-wrong', 'trench-alone'];
-  constructor(words) { super('rib-trench', words, { end: TRENCH.end, tells: [[TRENCH.parts[1].from, 'trench-hold'], [TRENCH.parts[2].from, 'trench-three']] }); this.part = 0; this.at = {}; this.over = []; this.enter(); WHO.forEach((w, i) => { this.at[w] = this.to[w]; }); this.talk.say('trench-in'); }
+  constructor(words) { super('rib-trench', words, { end: TRENCH.end, tells: [[TRENCH.parts[1].from, 'trench-hold'], [TRENCH.parts[2].from, 'trench-three']] }); this.part = 0; this.at = {}; this.over = []; this.knows = new Set(); this.enter(); WHO.forEach((w, i) => { this.at[w] = this.to[w]; }); this.talk.say('trench-in'); }
   get now() { return TRENCH.parts[this.part]; }
   
   get hi() { const j = this.now?.jobs.find(j => !this.done1.has(j.who)); return j ? j.x + 40 : TRENCH.end; } set hi(v) {}
@@ -22,22 +22,29 @@ export class Trench extends Place {
   
   enter() { this.with = null; this.done1 = new Map(); this.to = Object.fromEntries(WHO.map((w, i) => [w, this.now ? this.now.wait[i] : TRENCH.end - 60 - 150 * i])); }
   
+  does(who, x) {
+    this.done1.set(who, x); this.to[who] = x; if (this.with === who) this.with = null; this.heard.push('gate'); if (this.done1.size < this.now.jobs.length) return;
+    for (const j of this.now.jobs) this.knows.add(j.who); this.over.push(this.part); this.part++; const say = ['trench-lift', null, 'trench-out'][this.part - 1]; if (say) this.talk.say(say, { now: true }); this.freed = this.age; this.later = 1.2;
+  }
+  
   works(who) { return this.done1.has(who); }
   use(x) {
     if (!this.now) return false; const job = this.now.jobs.find(j => near(x, j.x) && !this.done1.has(j.who)), who = this.with;
-    if (job && who === job.who) { this.done1.set(who, job.x); this.to[who] = job.x; this.with = null; this.slips = 0; this.heard.push('gate'); if (this.done1.size === this.now.jobs.length) { this.over.push(this.part); this.part++; const say = ['trench-lift', null, 'trench-out'][this.part - 1]; if (say) this.talk.say(say, { now: true }); this.freed = this.age; this.later = 1.2; } return true; }
+    if (job && who === job.who) { this.slips = 0; this.does(who, job.x); return true; }
     if (job) { if (who) { this.with = null; this.to[who] = this.now.wait[WHO.indexOf(who)]; this.no('trench-wrong'); } else this.no('trench-alone'); return true; }
     const w = WHO.filter(w => w !== who && !this.done1.has(w) && near(x, this.at[w])).sort((a, b) => Math.abs(this.at[a] - x) - Math.abs(this.at[b] - x))[0]; if (!w) return false;
     if (who) this.to[who] = this.now.wait[WHO.indexOf(who)]; this.with = w; this.heard.push('step'); return true;
   }
   live(dt, x) {
     if (this.later !== undefined && (this.later -= dt) <= 0) { this.later = undefined; this.enter(); }
+    const own = this.later === undefined && x > (this.now?.from ?? Infinity) && this.now.jobs.find(j => !this.done1.has(j.who));
+    if (own && this.knows.has(own.who) && this.with !== own.who) { this.to[own.who] = own.x; if (near(this.at[own.who], own.x, 3)) this.does(own.who, own.x); }
     for (const w of WHO) { const to = this.with === w ? x - 112 : this.to[w], off = to - this.at[w]; if (Math.abs(off) > (this.with === w ? 24 : 2)) this.at[w] += Math.sign(off) * Math.min(Math.abs(off), TRENCH.walks * dt * (Math.abs(off) > 200 ? 1.4 : 1)); }
     return null;
   }
   way(x) {
     if (!this.now) return { do: 'go', x: TRENCH.end }; if (x < this.now.from + 60) return { do: 'go', x: this.now.from + 90 }; if (this.later !== undefined) return { do: 'still' };
-    const job = this.now.jobs.find(j => !this.done1.has(j.who)); return this.with === job.who ? { do: 'hand', x: job.x } : { do: 'hand', x: this.at[job.who] };
+    const job = this.now.jobs.find(j => !this.done1.has(j.who) && !this.knows.has(j.who)); if (!job) return { do: 'still' }; return this.with === job.who ? { do: 'hand', x: job.x } : { do: 'hand', x: this.at[job.who] };
   }
 }
 
@@ -73,7 +80,7 @@ export class Tents extends Place {
     const p = this.now; if (!p) return false; if (p.cart && near(x, p.cart)) { if (this.holds || !this.brings) return false; this.holds = this.brings; this.heard.push('step'); return true; }
     const t = p.things.find(t => near(x, t.x)); if (!t || this.found.has(t.x)) return false; if (!this.burns) { this.no('tents-dark'); return true; }
     if (p.cart ? this.holds !== t.name : !this.asked.includes(t)) { this.no(HOW[p.kind] || 'tents-wrong'); return true; }
-    this.holds = null; this.found.set(t.x, this.age); this.slips = 0; this.heard.push('light'); if (this.asked.length) { if (this.part === 1) this.talk.say('tents-half', { now: true }); return true; }
+    this.holds = null; for (const o of p.cart ? this.asked : [t]) this.found.set(o.x, this.age); this.slips = 0; this.heard.push('light'); if (this.asked.length) { if (this.part === 1) this.talk.say('tents-half', { now: true }); return true; }
     const say = ['tents-one', 'tents-bought', null, null, null, 'tents-out'][this.part++]; if (say) this.talk.say(say, { now: true }); return true;
   }
   way(x) {
@@ -84,7 +91,7 @@ export class Tents extends Place {
 }
 
 
-export const BOY = { from: 300, tires: 1000, boy: 2060, end: 3400, speed: 88, reach: 230, least: 70, holds: 7, dark: 5 };
+export const BOY = { from: 300, tires: 1000, boy: 2060, end: 3400, speed: 88, reach: 230, least: 70, holds: 7, dark: 8 };
 export class Boy extends Place {
   static asks = 'staying near'; static says = ['boy-in', 'boy-arm', 'boy-why', 'boy-found', 'boy-dark', 'boy-out', 'boy-stop'];
   constructor(words) { super('rib-boy', words, { end: BOY.end }); this.goblin = BOY.from; this.arm = 1; this.has = false; this.lost = 0; this.talk.say('boy-in'); }

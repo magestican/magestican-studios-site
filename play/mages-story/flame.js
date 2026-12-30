@@ -58,7 +58,7 @@ export class Flue extends Place {
   get lo() { return this.inside && !this.trip ? this.now.x - FLUE.wide : FLUE.a; } set lo(v) {}
   get hi() { return !this.now ? FLUE.end : this.inside && !this.trip ? this.now.x + FLUE.wide : FLUE.b; } set hi(v) {}
   shut(n = this.n) { return !!FLUE.holes[n - 1]?.chain && !this.opened.has(n); }
-  use(x) { if (!this.now || !this.shut() || !near(x, this.now.chain)) return false; this.opened.add(this.n); this.pulled = this.age; this.heard.push('gate'); return true; }
+  use(x) { if (!this.now || !this.shut() || !near(x, this.now.chain)) return false; this.opened.add(this.n); if (this.n === FLUE.holes.length - 1) this.opened.add(this.n + 1);  this.pulled = this.age; this.heard.push('gate'); return true; }
   live(dt, x) {
     const h = this.now; if (!h) return null; if (!this.talk.quiet && this.up - (this.n - 1) < .05) return null;      
     const was = this.inside; this.up += (was ? FLUE.slips : h.chain ? FLUE.slow : FLUE.rises) * dt / FLUE.storey;

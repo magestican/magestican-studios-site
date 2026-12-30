@@ -75,18 +75,22 @@ export class Minute extends Place {
   
   get next() { return this.now?.things.find(t => !this.did.has(t.name)); }
   
+  self(t) { return this.part > 0 && t === this.now?.things.at(-1); }
+  
   ripe(t) { return this.t >= t.a && this.t <= t.b; }
   use(x) {
-    const t = this.now?.things.find(t => near(x, t.x) && !this.did.has(t.name)); if (!t) return false; if (!this.ripe(t)) { if (this.talk.now) return false; this.no('minute-wait'); return true; } if (t !== this.next) { this.no('minute-first'); return true; }
+    const t = this.now?.things.find(t => near(x, t.x) && !this.did.has(t.name)); if (!t) return false; if (!this.ripe(t)) { if (this.talk.now) return false; this.no('minute-wait'); return true; } if (t !== this.next) { this.no('minute-first'); return true; } return this.does(t);
+  }
+  does(t) {
     this.did.add(t.name); this.slips = 0; this.heard.push('light'); if (this.next) return true;
     this.talk.say(['minute-one', 'minute-wish', 'minute-out'][this.part], { now: true }); this.heard.push('gate'); this.part++; this.did = new Set(); return true;
   }
-  live(dt) {
-    if ((this.t += dt) < MINUTE.secs) return null; this.t -= MINUTE.secs; this.turned = this.age; if (this.now) this.heard.push('desk-bell'); if (!this.did.size) return null; this.did.clear(); this.no('minute-again'); return { put: this.now.from + 90 };
+  live(dt, x) {
+    const n = this.next; if (n && this.self(n) && this.ripe(n) && near(x, n.x, 45)) { this.does(n); this.went(); } if ((this.t += dt) < MINUTE.secs) return null; this.t -= MINUTE.secs; this.turned = this.age; if (this.now) this.heard.push('desk-bell'); if (this.did.size) this.once('minute-again', { now: true }); return null;
   }
   way(x) {
     const t = this.next; if (!t) return { do: 'go', x: MINUTE.end }; if (x < this.now.from + 60) return { do: 'go', x: this.now.from + 90 };
-    return this.t > t.a + .15 && this.t < t.b - .1 ? { do: 'hand', x: t.x } : near(x, t.x, 30) ? { do: 'still' } : { do: 'go', x: t.x };
+    return !this.self(t) && this.t > t.a + .15 && this.t < t.b - .1 ? { do: 'hand', x: t.x } : near(x, t.x, 30) ? { do: 'still' } : { do: 'go', x: t.x };
   }
 }
 export const ORDER = ['eye-street', 'eye-pose', 'eye-minute', 'light'];

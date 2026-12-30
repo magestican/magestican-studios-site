@@ -64,7 +64,7 @@
   ],
   [
    "NEIGHBOUR",
-   "Now fetch the string. Go to your own front door and tie the door open."
+   "Pull the string off these gates. Then tie your own front door open."
   ]
  ],
  "yard-out": [
@@ -80,7 +80,7 @@
  "yard-far": [
   [
    "NEIGHBOUR",
-   "The string is still tied somewhere else. Go back and untie the string first."
+   "The string is still tied to the first gate. Go back and untie the string first."
   ]
  ],
  "yard-full": [

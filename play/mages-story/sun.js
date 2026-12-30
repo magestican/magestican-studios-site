@@ -29,7 +29,8 @@ export class Letters extends Place {
   use(x) {
     const p = this.now; if (!p || this.talk.now) return false; if (!this.hands.length) { if (!near(x, p.pile)) return false; this.hands = [...p.letters[this.n]]; this.took = this.age; this.heard.push('step'); return true; }
     const f = p.faces.filter(f => near(x, f)).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0]; if (f === undefined) return false; if (!this.hands.includes(f)) { this.no('letter-hit'); return true; }
-    this.hands = this.hands.filter(h => h !== f); this.read.add(f); this.last = { x: f, at: this.age }; this.slips = 0; this.heard.push('light'); if (this.hands.length || ++this.n < p.letters.length) return true;
+    this.hands = this.hands.filter(h => h !== f); this.read.add(f); this.last = { x: f, at: this.age }; this.slips = 0; this.heard.push('light'); if (this.hands.length === 1 && this.n === p.letters.length - 1) this.read.add(this.hands.pop());      
+    if (this.hands.length) return true; if (++this.n < p.letters.length) { if (this.part) { this.hands = [...p.letters[this.n]]; this.took = this.age; } return true; }      
     this.talk.say(['letter-one', 'letter-thanks', 'letter-out'][this.part], { now: true }); this.heard.push('gate'); this.enter(this.part + 1); return true;
   }
   way(x) { const p = this.now; if (!p) return { do: 'go', x: STAIR.end }; if (x < p.from) return { do: 'go', x: p.from + 60 }; const to = this.hands.length ? this.hands.slice().sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0] : p.pile; return !this.talk.now ? { do: 'hand', x: to } : near(x, to, 20) ? { do: 'still' } : { do: 'go', x: to }; }

@@ -220,13 +220,13 @@
  "minute-first": [
   [
    "MECHANO",
-   "You missed something in this minute. Wait until the clock goes back, then start again."
+   "You missed something in this minute. Wait until the clock goes back, then try again."
   ]
  ],
  "minute-again": [
   [
    "MECHANO",
-   "The clock has gone back. Everything you did in the last minute is undone."
+   "The clock has gone back. Everything you did happens again by itself."
   ]
  ]
 }

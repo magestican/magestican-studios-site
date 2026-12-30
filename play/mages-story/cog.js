@@ -28,6 +28,7 @@ export class Sort extends Place {
   live(dt, x) {
     if (!this.now || x < this.now.from) return null; const { men, at } = this.now;
     if (this.due.length && this.arms.length < at) { const a = { man: this.due.shift(), x: 0 }; this.arms.push(a); this.again(a); }
+    const left = men.map((_, i) => i).filter(i => !this.whole.has(men[i].x) && !this.up.has(i)), own = this.arms.find(a => a.man === left[0]); if (men.length > 1 && left.length === 1 && own && this.next(left[0]) === own) { this.up.add(left[0]); this.heard.push('trap'); }      
     for (const a of [...this.arms]) {
       const was = a.x; a.x += SORT.speed * dt; const i = men.findIndex((m, i) => this.up.has(i) && was < m.x && a.x >= m.x); if (a.x > this.belt[1]) this.again(a); if (i < 0) continue;
       this.up.delete(i); this.falls.push({ edge: men[a.man].edge, x: men[i].x, right: i === a.man, t: this.age }); if (i !== a.man) { this.no('sort-wrong'); this.again(a); continue; }
@@ -49,7 +50,7 @@ export class Sort extends Place {
 
 export const PIPES = {
   beat: 2.4, storey: 330, again: 5, end: 1560,
-  floors: [{ plate: 760, pipes: [420] }, { plate: 540, pipes: [200, 980] }, { plate: 640, pipes: [240, 860, 1080], worn: true }, { plate: 760, pipes: [300, 1120], broken: 1120 }],      
+  floors: [{ plate: 760, pipes: [420] }, { plate: 540, pipes: [200, 980] }, { plate: 640, pipes: [240, 860, 1080], worn: true, twin: [860, 1080] }, { plate: 760, pipes: [300, 1120], broken: 1120 }],      
 };
 export class Pipes extends Place {
   static asks = 'pressure'; static says = ['pipes-in', 'pipes-half', 'pipes-whose', 'pipes-worn', 'pipes-missing', 'pipes-wheel', 'pipes-out'];
@@ -65,7 +66,7 @@ export class Pipes extends Place {
   
   left(p) { return this.now?.worn && this.shut.has(p) ? PIPES.again - (this.beats - this.shut.get(p)) : null; }
   get level() { const t = this.gone; return this.floor + (!this.trip ? 0 : this.high === 1 ? t * t * (3 - 2 * t) : this.high * Math.sin(Math.PI * t)); }
-  use(x) { const p = !this.held && this.now?.pipes.find(p => near(x, p)); if (!p) return false; if (p === this.now.broken && !this.wheel) { this.no('pipes-missing'); return true; } if (!this.shut.delete(p)) this.shut.set(p, this.beats); this.heard.push('valve'); return true; }
+  use(x) { const p = !this.held && this.now?.pipes.find(p => near(x, p)); if (!p) return false; if (p === this.now.broken && !this.wheel) { this.no('pipes-missing'); return true; } const open = this.shut.has(p); for (const q of this.now.twin?.includes(p) ? this.now.twin : [p]) if (open) this.shut.delete(q); else this.shut.set(q, this.beats); this.heard.push('valve'); return true; }
   clock(dt, x) {
     if ((this.t += dt) < PIPES.beat) return; this.t -= PIPES.beat; this.beats++; this.beaten = this.age; this.heard.push('beat');
     if (this.now?.worn) for (const [p, n] of this.shut) if (this.beats - n >= PIPES.again) this.shut.delete(p);

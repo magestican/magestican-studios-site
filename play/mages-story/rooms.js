@@ -61,6 +61,7 @@ export const FLIGHTS = [
   { from: 1990, to: 90, bells: 2, meet: 1040 },
 ];
 const LANDING = 150, CLERK = 90;
+const KNOWN = 3;                                                             
 export const PUMP = { turn: 1.5, most: 4.6, warn: 1.2, see: .7 };              
 export class Stair extends Room {
   static asks = 'breath';
@@ -81,7 +82,7 @@ export class Stair extends Room {
   
   get level() { return this.f.bells ? 1 : this.f.wheels ? clamp(1 - this.dry / .5, this.dry < PUMP.warn ? .12 : 0, 1) : this.tide.level * (this.floor === 0 && this.tide.mild ? .3 : 1); }
   wheel(x) { return this.f.wheels?.find(w => near(x, w)); }
-  use(x) { const w = this.wheel(x); if (!w || this.held || this.lift !== undefined) return false; this.dry = Math.min(PUMP.most, Math.max(0, this.dry) + PUMP.turn); this.turned = { x: w, t: this.age }; return true; }
+  use(x) { const w = this.wheel(x); if (!w || this.held || this.lift !== undefined) return false; this.dry = this.floor === KNOWN && w !== this.f.wheels[0] ? PUMP.most : Math.min(PUMP.most, Math.max(0, this.dry) + PUMP.turn); this.turned = { x: w, t: this.age }; return true; }
   
   get airs() { const { from, to, air = [] } = this.f, end = p => p < 1000 ? [0, p + LANDING - 90] : [p - LANDING + 90, 2100]; return [end(from), ...air, ...this.bells.map(b => [b.x - this.bell, b.x + this.bell]), end(to)]; }
   safe(x, pad = 0) { return this.airs.some(([a, b]) => x >= a - pad && x <= b + pad); }
@@ -143,6 +144,11 @@ export class Office extends Room {
   get clear() { return false; }
   get things() { return ROUNDS[Math.min(KEY, this.round)]; }
   
+  get quick() { return this.round > 0 && this.round < CALLERS; }
+  
+  get load() { return Object.keys(this.at).filter(n => this.at[n] === 'hand'); }
+  weigh() { for (const n of this.load) if (!this.weighed.has(n)) { this.weighed.add(n); this.passed = this.age; } }
+  
   get asked() { return this.round === CALLERS ? this.things.find(n => this.at[n] !== 'given') : null; }
   get carries() { return Object.keys(this.at).find(n => this.at[n] === 'hand') || null; }
   get onScales() { return Object.keys(this.at).find(n => this.at[n] === 'scales') || null; }
@@ -161,24 +167,24 @@ export class Office extends Room {
       if (has) { if (!near(x, THINGS[has].gap, 64)) return false; this.at[has] = 'gap'; return true; } if (!all.length) return false; this.at[all[0]] = 'hand'; return true;
     }
     if (has) {
-      if (near(x, SCALES)) { this.at[has] = 'scales'; this.weighed.add(has); if (has === 'key') this.talk.say('office-heavy', { now: true }); return true; }
+      if (near(x, SCALES)) { if (this.quick) { this.weigh(); return true; } this.at[has] = 'scales'; this.weighed.add(has); if (has === 'key') this.talk.say('office-heavy', { now: true }); return true; }
       const g = this.gaps.filter(g => near(x, g.x, 64)).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; if (!g) return false;
       if (!this.weighed.has(has)) { this.no('office-unweighed'); return true; } if (!g.for.includes(has)) { this.no('office-wrong'); return true; }
-      this.at[has] = 'gap'; this.slips = 0; this.talk.say(has === 'key' ? 'office-fits' : `office-${has}`, { now: true });
+      this.slips = 0; this.load.filter(n => g.for.includes(n)).forEach((n, i) => { this.at[n] = 'gap'; this.talk.say(n === 'key' ? 'office-fits' : `office-${n}`, { now: !i }); });      
       if (this.things.every(n => this.at[n] === 'gap')) { if (this.round === 1) { this.talk.say('office-street'); this.talk.say('office-two'); } this.more(); if (this.round > KEY) this.at.key = 'sill'; } return true;
     }
     if (this.onScales && near(x, SCALES)) { this.at[this.onScales] = 'hand'; return true; }
     const n = this.onScales ? null : this.things.filter(n => this.at[n] === 'bench' && near(x, THINGS[n].x, 80)).sort((a, b) => Math.abs(THINGS[a].x - x) - Math.abs(THINGS[b].x - x))[0]; if (!n) return false;
-    this.at[n] = 'hand'; return true;
+    for (const m of this.quick ? this.things : [n]) if (this.at[m] === 'bench') this.at[m] = 'hand'; return true;
   }
   no(key) { this.slips = 9; this.wrong = this.age; if (!this.talk.has(key)) this.talk.say(key, { now: true }); }
-  act(dt, x) { if (this.post && x >= SHUT - 40 && this.talk.quiet) this.done = true; return null; }
+  act(dt, x) { if (this.quick && near(x, SCALES, 40)) this.weigh(); if (this.post && x >= SHUT - 40 && this.talk.quiet) this.done = true; return null; }
   way(x) {
     const has = this.carries; if (this.round > KEY) return this.post ? { do: 'go', x: SHUT } : this.talk.due.length + !!this.talk.now <= 1 ? { do: 'hand', x: SILL } : { do: 'go', x: SILL };
     if (this.asked) return { do: 'hand', x: has === this.asked ? SILL : THINGS[has || this.asked].gap };
     if (this.onScales) return { do: 'hand', x: SCALES };
     if (!has) return { do: 'hand', x: THINGS[this.things.find(n => this.at[n] === 'bench')].x };
-    return { do: 'hand', x: this.weighed.has(has) ? THINGS[has].gap : SCALES };
+    return { do: 'hand', x: this.quick || this.weighed.has(has) ? THINGS[has].gap : SCALES };
   }
 }
 

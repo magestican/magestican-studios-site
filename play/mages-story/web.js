@@ -8,13 +8,13 @@ export const ROAD = {
     { tag: 330, coats: [760, 1120], gate: 1400, trails: [{ foot: 'shoe', path: [[330, 1], [700, 2], [960, 1.4], [1120, 0]] }] },
     { tag: 1580, coats: [2000, 2380, 2760], gate: 3020, trails: [{ foot: 'bare', path: [[1580, 0], [1860, .2], [2160, 2], [2380, 0]] }, { foot: 'shoe', path: [[1470, 2], [1800, 2], [2120, .4], [2480, 2], [2760, 0]] }] },
     { tag: 3180, coats: [3560, 3900, 4250, 4600], gate: 4840, trails: [{ foot: 'hop', path: [[3180, 1], [4380, 1], [4450, 1.7], [4380, 2.4], [4060, 2.4], [3900, 0]] }, { foot: 'shoe', path: [[3080, 2.2], [3300, 2.2], [3620, 1], [4080, 1], [4340, .1], [4600, 0]] }, { foot: 'bare', path: [[3100, 0], [3560, 0]] }] },      
-    { tag: 5080, both: true, traded: 5440, coats: [5560, 5800, 6040, 6280], gate: 6480, trails: [{ foot: 'bare', then: 'shoe', path: [[5080, 0], [5300, .3], [5440, 1.2], [5700, 2], [5920, 1.4], [6040, 0]] }, { foot: 'shoe', then: 'bare', path: [[5280, 2.4], [5440, 1.4], [5600, .7], [5720, .7], [5800, 0]] }] },      
+    { tag: 5080, both: true, traded: 5440, coats: [5560, 5800, 6040, 6280], gate: 6480, trails: [{ foot: 'bare', then: 'shoe', path: [[5080, 0], [5300, .3], [5440, 1.2], [5600, 1.9], [5720, 1.5], [5800, 0]] }, { foot: 'shoe', then: 'bare', path: [[5280, 2.4], [5440, 1.4], [5560, .7], [5900, .7], [6040, 0]] }] },      
   ],
   sees: 260, end: 6640,                                                      
 };
 export class Road extends Place {
   static asks = 'trail'; static says = ['road-in', 'road-one', 'road-two', 'road-took', 'road-three', 'road-traded', 'road-out', 'road-wrong'];
-  constructor(words) { super('web-road', words, { end: ROAD.end, tells: [[1450, 'road-two'], [3060, 'road-three'], [4900, 'road-traded']] }); this.round = 0; this.which = 0; this.pinned = new Set(); this.tag = false; this.named = []; this.talk.say('road-in'); }
+  constructor(words) { super('web-road', words, { end: ROAD.end, tells: [[1450, 'road-two'], [3060, 'road-three'], [4900, 'road-traded']] }); this.round = 0; this.which = 0; this.pinned = new Set(); this.tag = false; this.named = []; this.flown = null; this.talk.say('road-in'); }
   get now() { return ROAD.rounds[this.round]; }
   get hi() { return this.now ? this.now.gate - 60 : ROAD.end; } set hi(v) {}      
   get help() { return this.round; }
@@ -22,13 +22,16 @@ export class Road extends Place {
   get pairs() { return (this.now.both ? this.now.trails : this.now.trails.slice(0, 1)).map(t => [t.path[0][0], t.path.at(-1)[0]]); }
   get loose() { return this.pairs.map((p, i) => i).filter(i => !this.pinned.has(i)); }
   get coat() { return this.pairs[this.which][1]; }
+  
+  live(dt, x) { if (this.now && this.round && !this.tag && this.loose.some(i => near(x, this.pairs[i][0], 30))) { this.use(x); this.went(); } return null; }
   use(x) {
     if (!this.now) return false; if (!this.tag) { const i = this.loose.find(i => near(x, this.pairs[i][0])); if (i === undefined) return false; this.which = i; this.tag = true; this.heard.push('tag'); return true; }
     const at = this.now.coats.find(c => near(x, c)); if (at === undefined) return false; if (at !== this.coat) { this.no(this.now.both ? 'road-traded' : 'road-wrong'); return true; }
-    this.named.push(at); this.tag = false; this.slips = 0; this.pinned.add(this.which); if (this.loose.length) { this.heard.push('light'); return true; } this.pinned.clear(); this.which = 0;
+    this.named.push(at); this.tag = false; this.slips = 0; this.pinned.add(this.which); for (const i of this.loose) { const [from, to] = this.pairs[i]; this.named.push(to); this.flown = { from, to, t: this.age }; this.heard.push('light'); }      
+    this.pinned.clear(); this.which = 0;
     const say = ['road-one', 'road-took', null, 'road-out'][this.round++]; if (say) this.talk.say(say, { now: true }); this.heard.push('gate'); return true;
   }
-  way() { return !this.now ? { do: 'go', x: ROAD.end } : { do: 'hand', x: this.tag ? this.coat : this.pairs[this.loose[0]][0] }; }
+  way() { return !this.now ? { do: 'go', x: ROAD.end } : { do: this.tag || !this.round ? 'hand' : 'go', x: this.tag ? this.coat : this.pairs[this.loose[0]][0] }; }
 }
 
 
@@ -57,7 +60,7 @@ export const LIFT = {
 const ARRIVE = { one: 'lift-count', middle: 'lift-coats', top: 'lift-down', cellar: 'lift-light', out: 'lift-out' };
 export class Lift extends Place {
   static asks = 'counterweight'; static says = ['lift-in', 'lift-count', 'lift-coats', 'lift-three', 'lift-down', 'lift-light', 'lift-wrong', 'lift-out'];
-  constructor(words) { super('web-lift', words, { end: LIFT.end, tells: [[1250, 'lift-three']] }); this.at = 'ground'; this.from = 'ground'; this.rides = 0; this.coat = false; this.hung = {}; this.off = new Set(); this.talk.say('lift-in'); }
+  constructor(words) { super('web-lift', words, { end: LIFT.end, tells: [[1250, 'lift-three']] }); this.at = 'ground'; this.from = 'ground'; this.rides = 0; this.coat = 0; this.hung = {}; this.off = new Set(); this.talk.say('lift-in'); }
   get deck() { return LIFT.decks[this.at]; }
   get lo() { return this.deck.a; } set lo(v) {}
   get hi() { return this.deck.b; } set hi(v) {}
@@ -69,12 +72,16 @@ export class Lift extends Place {
   get help() { return this.at === 'ground' ? 0 : this.deck.n === 1 ? 1 : 2; }
   
   get level() { const t = this.gone, a = this.deck.n; return this.trip ? a + (LIFT.decks[this.to].n - a) * t * t * (3 - 2 * t) : a; }
+  
+  get takes() { return this.at !== 'cellar'; }
+  pick(peg) { this.coat++; this.off.add(this.at + peg); this.heard.push('step'); this.went(); return true; }
+  live(dt, x) { const peg = this.takes && this.pegs.find(p => near(x, p, 40)); if (peg) this.pick(peg); return null; }
   use(x) {
-    if (this.held) return false; const peg = this.pegs.find(p => near(x, p, 80)); if (peg) { if (this.coat) return false; this.coat = true; this.off.add(this.at + peg); this.heard.push('step'); return true; }
-    const l = this.deck.loops.find(l => near(x, l.x, 80)); if (!l) return false; if (this.coat && l.coats) { this.coat = false; this.hung[this.at] = (this.hung[this.at] || 0) + 1; this.slips = 0; this.heard.push('tag'); return true; }
+    if (this.held) return false; const peg = this.pegs.find(p => near(x, p, 80)); if (peg) return this.pick(peg);
+    const l = this.deck.loops.find(l => near(x, l.x, 80)); if (!l) return false; if (this.coat && l.coats) { this.hung[this.at] = (this.hung[this.at] || 0) + this.coat; this.coat = 0; this.slips = 0; this.heard.push('tag'); return true; }
     const to = l.by?.[this.coats(l)] || l.to, far = Math.abs(LIFT.decks[to].n - this.deck.n); this.to = to; this.cut = l; this.heard.push('cut'); this.take(.7 + .4 * far, () => { this.at = to; this.rides++; this.cut = null; if (ARRIVE[to]) { this.slips = 0; this.once(ARRIVE[to], { now: true }); } else if (l.coats) this.no('lift-wrong'); }); return true;
   }
-  way() { if (!this.held && this.deck.pegs && !this.coat && this.pegs.length) return { do: 'hand', x: this.pegs[0] }; return this.held ? { do: 'still' } : this.deck.right ? { do: 'hand', x: this.deck.right } : { do: 'go', x: LIFT.end }; }
+  way() { if (!this.held && this.pegs.length) return { do: this.takes ? 'go' : 'hand', x: this.pegs[0] }; return this.held ? { do: 'still' } : this.deck.right ? { do: 'hand', x: this.deck.right } : { do: 'go', x: LIFT.end }; }
 }
 
 

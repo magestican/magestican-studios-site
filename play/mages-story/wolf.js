@@ -50,6 +50,8 @@ export const PIT = { bench: 200, step: 100, shaft: 820, bell: 960, hook: 1220, a
 
 export const SHIFT = [{ bench: ['bird', 'cart'], men: ['cart', 'bird'] }, { bench: ['candle', 'shoe', 'clover'], men: ['shoe', 'candle', 'clover'] }, { bench: ['heart', 'hat', 'jug', 'spade', 'mushroom'], men: ['jug', 'mushroom', 'heart', 'spade'] }];
 export const ANSWER = { first: .8, each: 1.35, lit: 1.05 };                   
+
+export const GRASP = [1, 2, 9];
 export class Pit extends Place {
   static asks = 'order';
   constructor(words) { super('pit', words, { end: PIT.end }); this.hi = PIT.hook + PIT.apart * (PIT.hooks - 1) + 60; this.round = 0; this.hung = []; this.takes = []; this.rang = null; this.fresh(); this.talk.say('pit-in'); }
@@ -72,19 +74,19 @@ export class Pit extends Place {
     const lamp = this.now.bench.filter(n => this.at[n] !== 'hook' && near(x, this.place(n), 62)).sort((a, b) => Math.abs(this.place(a) - x) - Math.abs(this.place(b) - x))[0];
     if (lamp) {
       if (!this.rung) { this.no('pit-ring'); return true; }
-      if (this.at[lamp] === 'hand') { this.at[lamp] = 'bench'; this.takes = this.takes.filter(n => n !== lamp); } else { this.at[lamp] = 'hand'; this.takes.push(lamp); } this.heard.push('lamp'); return true;
+      const need = this.now.men.slice(this.home).filter(n => !this.takes.includes(n)); if (this.takes.includes(lamp)) return false;
+      if (lamp !== need[0]) { this.no(this.now.men.includes(lamp) ? 'pit-order' : 'pit-nobody'); return true; }      
+      for (const n of need.slice(0, GRASP[this.round])) { this.at[n] = 'hand'; this.takes.push(n); } this.heard.push('lamp'); return true;
     }
-    if (!this.takes.length || !this.onBoard(x)) return false; const n = this.takes[0];
-    if (n !== this.now.men[this.home]) { this.takes.forEach(m => { this.at[m] = 'bench'; }); this.takes = []; this.no(this.now.men.includes(n) ? 'pit-order' : 'pit-nobody'); return true; }
-    this.takes.shift(); this.at[n] = 'hook'; this.hung.push(n); this.heard.push('lamp'); if (this.home < this.now.men.length) return true;
+    if (!this.takes.length || !this.onBoard(x)) return false;
+    for (const n of this.takes) { this.at[n] = 'hook'; this.hung.push(n); } this.takes = []; this.heard.push('lamp'); if (this.home < this.now.men.length) return true;
     this.slips = 0; this.round++; this.rang = null; this.talk.say(['pit-one', 'pit-two', 'pit-three'][this.round - 1], { now: true }); if (this.round === 2) this.talk.say('pit-silent'); this.fresh(); return true;
   }
   live() { const l = this.lit; if (l !== this.seen) { this.seen = l; if (l) this.heard.push('answer'); } return null; }
   way(x) {
     if (!this.now) return this.touched ? { do: 'go', x: PIT.end } : { do: 'hand', x: this.hook(PIT.hooks - 1) };
     if (!this.rung) return { do: 'hand', x: PIT.bell }; if (this.answering) return { do: 'still' };
-    const need = this.now.men.slice(this.home), good = this.takes.every((n, i) => n === need[i]);
-    if (!good) return { do: 'hand', x: this.place(this.takes.find((n, i) => n !== need[i])) };      
+    const need = this.now.men.slice(this.home);
     return this.takes.length < need.length ? { do: 'hand', x: this.place(need[this.takes.length]) } : { do: 'hand', x: this.hook(this.hung.length) };
   }
 }
