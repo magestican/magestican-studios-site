@@ -2,7 +2,7 @@
 
 
 
-import { ARENA_IDS } from '../../../web-engine/clashwell/mega.js';
+import { ARENA_IDS } from '../../../web-engine/clashwell/tour.js';
 
 export const SAVE_KEY = 'clashwell.progress';
 

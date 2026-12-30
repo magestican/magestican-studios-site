@@ -2,17 +2,15 @@
 
 
 
-
 import * as rules from '../../../../web-engine/clashwell/duel/match.js';
-import * as brains from '../../../../web-engine/clashwell/duel/cpu.js';
-import { CAST, FIGHTER_IDS, fighterOf, rivalFor } from '../../../../web-engine/clashwell/duel/cast.js';
+import { fighterOf } from '../../../../web-engine/clashwell/duel/cast.js';
 import { FLAT, HEIGHT, WIDTH } from '../../../../web-engine/clashwell/duel/well.js';
 import { ringLayout, trayRow, GAP } from './layout.js';
 import { drawFighter, hitOf, lookOf, POSES } from './fighters.js';
 import { FIGURES, sheetUrl } from './figures.js';
 import { createDirector, CAP_TICKS, FLIGHT_TICKS } from './director.js';
 import { COLOUR, createWatch, drawNext, drawWell } from './well.js';
-import { createEar, cuesFor, menuCue, oldEvents } from './cues.js';
+import { createEar, cuesFor, menuCue, tallyEvents } from './cues.js';
 import { createBand, MUSIC_MANIFEST } from './sounds.js';
 import { beam, down, drawSparks, glow, kept, lit, shade, sheen } from './light.js';
 import { FONT, INK, burst, namePlate, word } from './lettering.js';
@@ -21,7 +19,7 @@ import { createMenus, portrait } from './menus.js';
 import { wordsFor } from './words.js';
 import { createSparks } from './sparks.js';
 
-export { wordsFor, placeUrl, createMenus, portrait, rules, brains, CAST, FIGHTER_IDS, rivalFor, createBand, MUSIC_MANIFEST, createEar, cuesFor, menuCue, oldEvents };
+export { wordsFor, placeUrl, createMenus, portrait, createBand, MUSIC_MANIFEST, createEar, cuesFor, menuCue, tallyEvents };
 
 const TAU = Math.PI * 2;
 const PANEL = 'rgba(24,16,48,.92)';

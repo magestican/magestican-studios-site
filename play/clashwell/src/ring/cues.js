@@ -141,7 +141,7 @@ export function menuCue(button) {
 }
 
 
-export function oldEvents(e) {
+export function tallyEvents(e) {
   if (e.type === 'fire') {
     return [
       { type: 'fire', from: e.from, kind: e.steps > 1 ? 'heavy' : 'light', stones: e.stones },

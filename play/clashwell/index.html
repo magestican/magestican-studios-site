@@ -35,7 +35,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <title>Play Clashwell - a falling-gem duel, free online</title>
   <meta name="description" content="Clashwell is a falling-gem duel: stack gems, throw punches and hit back in time to clash. Play the CPU or a friend, free, with no download.">
-  <meta name="build" content="5788cdad-20261230T121031Z">
+  <meta name="build" content="edb3ff7a-20261230T122744Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/clashwell/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Clashwell - a falling-gem duel">
@@ -47,27 +47,23 @@
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   
 
-  <script src="../shared/ui/boot.js?v=5788cdad-20261230T121031Z" data-game="clashwell"></script>
+  <script src="../shared/ui/boot.js?v=edb3ff7a-20261230T122744Z" data-game="clashwell"></script>
   <link rel="preload" href="./assets/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./src/style.css?v=5788cdad-20261230T121031Z">
-  <link rel="stylesheet" href="./src/ring/ring.css?v=5788cdad-20261230T121031Z">
-  <link rel="stylesheet" href="./src/ring/kit.css?v=5788cdad-20261230T121031Z">
+  <link rel="stylesheet" href="./src/style.css?v=edb3ff7a-20261230T122744Z">
+  <link rel="stylesheet" href="./src/ring/ring.css?v=edb3ff7a-20261230T122744Z">
+  <link rel="stylesheet" href="./src/ring/kit.css?v=edb3ff7a-20261230T122744Z">
   
   <link rel="modulepreload" href="../../web-engine/audio/lobbyMusic.js">
   <link rel="modulepreload" href="../../web-engine/brand/uiSound.js">
   <link rel="modulepreload" href="../../web-engine/brand/uiSoundPref.js">
   <link rel="modulepreload" href="../../web-engine/brand/uiSounds.js">
-  <link rel="modulepreload" href="../../web-engine/clashwell/cpu.js">
   <link rel="modulepreload" href="../../web-engine/clashwell/duel/cast.js">
   <link rel="modulepreload" href="../../web-engine/clashwell/duel/cpu.js">
   <link rel="modulepreload" href="../../web-engine/clashwell/duel/match.js">
   <link rel="modulepreload" href="../../web-engine/clashwell/duel/pieces.js">
   <link rel="modulepreload" href="../../web-engine/clashwell/duel/well.js">
-  <link rel="modulepreload" href="../../web-engine/clashwell/match.js">
-  <link rel="modulepreload" href="../../web-engine/clashwell/mega.js">
-  <link rel="modulepreload" href="../../web-engine/clashwell/pieces.js">
   <link rel="modulepreload" href="../../web-engine/clashwell/session.js">
-  <link rel="modulepreload" href="../../web-engine/clashwell/well.js">
+  <link rel="modulepreload" href="../../web-engine/clashwell/tour.js">
   <link rel="modulepreload" href="../../web-engine/clashwell/wire.js">
   <link rel="modulepreload" href="../../web-engine/i18n/gameNames.js">
   <link rel="modulepreload" href="../../web-engine/i18n/tr.js">
@@ -78,22 +74,17 @@
   <link rel="modulepreload" href="../../web-engine/share/shareInvite.js">
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
   <link rel="modulepreload" href="../../web-engine/words/coop.js">
-  <link rel="modulepreload" href="../shared/audio/gameSfx.js">
   <link rel="modulepreload" href="../shared/audio/iosUnlock.js">
   <link rel="modulepreload" href="../shared/audio/trackMusic.js">
   <link rel="modulepreload" href="../shared/ui/fitScreen.js">
-  <link rel="modulepreload" href="./src/art.js">
-  <link rel="modulepreload" href="./src/cheats.js">
+  <link rel="modulepreload" href="./src/arenaPicks.js">
   <link rel="modulepreload" href="./src/clock.js">
   <link rel="modulepreload" href="./src/duel.js">
-  <link rel="modulepreload" href="./src/fx.js">
   <link rel="modulepreload" href="./src/hands.js">
-  <link rel="modulepreload" href="./src/layout.js">
   <link rel="modulepreload" href="./src/menuNav.js">
+  <link rel="modulepreload" href="./src/music.js">
   <link rel="modulepreload" href="./src/net.js">
-  <link rel="modulepreload" href="./src/palette.js">
   <link rel="modulepreload" href="./src/progress.js">
-  <link rel="modulepreload" href="./src/render.js">
   <link rel="modulepreload" href="./src/ring/cues.js">
   <link rel="modulepreload" href="./src/ring/director.js">
   <link rel="modulepreload" href="./src/ring/fighters.js">
@@ -109,9 +100,7 @@
   <link rel="modulepreload" href="./src/ring/sparks.js">
   <link rel="modulepreload" href="./src/ring/well.js">
   <link rel="modulepreload" href="./src/ring/words.js">
-  <link rel="modulepreload" href="./src/sound.js">
   <link rel="modulepreload" href="./src/strings.js">
-  <link rel="modulepreload" href="./src/titleCard.js">
   <link rel="modulepreload" href="./src/touch.js">
   <link rel="modulepreload" href="./src/translations.js">
   <link rel="preload" href="./art/brand/kit/svg/fight_night/button_primary-default.svg" as="image" type="image/svg+xml">
@@ -141,22 +130,9 @@
         <h1>Clashwell</h1>
         <p id="pitch"></p>
       </header>
-      
-
-      <div class="cw-arena" id="arena-card">
-        <img id="arena-pic" alt="" width="640" height="360" decoding="async">
-        <img class="cw-arena-sign" id="arena-sign" alt="" width="96" height="96" decoding="async">
-        <p class="cw-arena-name" id="arena-name"></p>
-        <ol class="cw-tour" id="tour" aria-hidden="true"></ol>
-      </div>
       <button class="cw-go" id="play-now" type="button"></button>
       
       <p class="cw-next" id="next-rival" hidden></p>
-      <ul class="cw-mega" id="mega-rules">
-        <li><img id="mega-pal-pic" alt="" width="64" height="64" decoding="async"><span id="mega-pal"></span></li>
-        <li><img id="mega-star-pic" alt="" width="64" height="64" decoding="async"><span id="mega-star"></span></li>
-        <li><img id="mega-twist-pic" alt="" width="64" height="64" decoding="async"><span id="mega-twist"></span></li>
-      </ul>
       <div class="cw-card cw-goal" id="goal-card">
         <p class="cw-goal-line" id="goal"></p>
         <p class="cw-dim" id="prize-count"></p>
@@ -251,7 +227,7 @@
     <p class="cw-toast" id="toast" role="status" hidden></p>
   </main>
 
-  <script type="module" src="./src/main.js?v=5788cdad-20261230T121031Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=5788cdad-20261230T121031Z"></script>
+  <script type="module" src="./src/main.js?v=edb3ff7a-20261230T122744Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=edb3ff7a-20261230T122744Z"></script>
 </body>
 </html>

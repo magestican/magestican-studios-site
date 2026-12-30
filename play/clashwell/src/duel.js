@@ -9,7 +9,7 @@
 
 
 import { createSession } from '../../../web-engine/clashwell/session.js';
-import * as firstBrains from '../../../web-engine/clashwell/cpu.js';
+import { afterRound, cpuKeys, createCpu } from '../../../web-engine/clashwell/duel/cpu.js';
 
 
 export const HOLD_LEAD_TICKS = 300;
@@ -26,13 +26,10 @@ const SEND_EVERY = 2;
 
 
 
-
-
 export function createDuel({
-  seed = 1, match = null, local = [0, 1], human = null, cpus = {}, send = null, sendEvery = SEND_EVERY, rules, brains: cpu = firstBrains,
+  seed = 1, match = null, local = [0, 1], human = null, cpus = {}, send = null, sendEvery = SEND_EVERY,
 }) {
-  const { createCpu, cpuKeys, afterRound } = cpu;
-  const session = createSession({ seed, match, local, rules });
+  const session = createSession({ seed, match, local });
   const brains = new Map(Object.entries(cpus).map(([seat, options]) => [Number(seat), createCpu(options)]));
   const who = human ?? (local.length === 1 && !brains.has(local[0]) ? local[0] : null);
   const outbox = new Map(local.map((seat) => [seat, []]));

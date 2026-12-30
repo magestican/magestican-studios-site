@@ -1,6 +1,6 @@
 
 
-import { TICKS_PER_SECOND } from '../../../web-engine/clashwell/match.js';
+import { TICKS_PER_SECOND } from '../../../web-engine/clashwell/duel/match.js';
 
 const TICK_MS = 1000 / TICKS_PER_SECOND;
 export const MAX_TICKS_PER_WAKE = 30;

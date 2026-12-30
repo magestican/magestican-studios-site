@@ -96,15 +96,18 @@ export function createNet({
   }
 
   function wire() {
+    
+    const mine = mesh;
+    const on = (kind, hear) => mine.addEventListener(kind, (e) => { if (mesh === mine) hear(e); });
     clearInterval(beatTimer);
     
     beatTimer = setInterval(() => mesh?.broadcast({ t: BEAT }), BEAT_MS);
-    mesh.addEventListener('open', (e) => {
+    on('open', (e) => {
       myId = e.detail.id;
       onPeers(peers(), myId);
       say(hosting ? 'open' : 'joining');
     });
-    mesh.addEventListener('peer-joined', (e) => {
+    on('peer-joined', (e) => {
       const who = e.detail?.peerId ?? e.detail?.id;
       if (who) departed.delete(who);
       onPeers(peers(), myId);
@@ -114,18 +117,18 @@ export function createNet({
       else say(e.detail?.back ? 'back' : 'joined');
       if (hosting && who && e.detail?.back) onBack(who);
     });
-    mesh.addEventListener('peer-away', (e) => {
+    on('peer-away', (e) => {
       if (hosting || e.detail.id !== mesh.hostId) return;
       say('away');
       mesh.resume({ hostId: mesh.hostId, hosting: false, peers: [] });
     });
-    mesh.addEventListener('peer-left', (e) => {
+    on('peer-left', (e) => {
       const who = e.detail?.peerId ?? e.detail?.id;
       if (who) { departed.add(who); book.left(who); onGone(who); }
       onPeers(peers(), myId);
       say('left');
     });
-    mesh.addEventListener('message', (e) => {
+    on('message', (e) => {
       const { message, from } = e.detail;
       if (!message || typeof message !== 'object') return;
       switch (message.t) {
@@ -179,14 +182,14 @@ export function createNet({
         default:
       }
     });
-    mesh.addEventListener('host-changed', (e) => {
+    on('host-changed', (e) => {
       hosting = !!e.detail.iAmHost;
       say('host');
       onPeers(peers(), myId);
       if (hosting) sendRoom();
     });
-    mesh.addEventListener('join-failed', (e) => say('failed', e.detail?.reason ?? ''));
-    mesh.addEventListener('error', (e) => {
+    on('join-failed', (e) => say('failed', e.detail?.reason ?? ''));
+    on('error', (e) => {
       const message = e.detail?.message ?? 'unknown';
       if (/unavailable-id/.test(message)) return; 
       say('trouble', message);
@@ -229,8 +232,10 @@ export function createNet({
       hosting = false;
       myRole = watch ? ROLE.WATCH : ROLE.PLAY;
       wire();
-      mesh.addEventListener('open', () => {
-        mesh.connectTo(hostId);
+      const mine = mesh;
+      mine.addEventListener('open', () => {
+        if (mesh !== mine) return;
+        mine.connectTo(hostId);
         if (myRole === ROLE.WATCH) book.hello(myId, ROLE.WATCH);
         setTimeout(() => { mesh?.broadcast(hello()); }, 400);
       }, { once: true });
