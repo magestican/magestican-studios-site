@@ -7,7 +7,10 @@
       "id": "shoot-lobby",
       "side": "A",
       "title": "BEFORE THE WHISTLE",
-      "file": "shoot-lobby.webm"
+      "file": "shoot-lobby.webm",
+      "role": "bed",
+      "loopSamples": 4194304,
+      "loopSeconds": 87.381333
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "84043656-20261230T171624Z",
+ "buildId": "c119659c-20261230T175039Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -40,7 +40,7 @@
    "ageNote": "Frequent cartoon shooting between farm animals. No gore and no realistic weapons, but it is a first-person shooter and is rated as one.",
    "order": 0,
    "addedAt": "2026-08-30",
-   "bytes": 12147611
+   "bytes": 13419571
   },
   {
    "id": "tidebreach",
@@ -104,7 +104,7 @@
    "ageNote": "Frequent and intense horror themes: body horror, dread, jump scares and sustained tension. This is the game the pack is rated for.",
    "order": 2,
    "addedAt": "2026-08-31",
-   "bytes": 22479546
+   "bytes": 28318732
   },
   {
    "id": "farmykart",
@@ -1000,7 +1000,7 @@
    "ageNote": null,
    "order": 32,
    "addedAt": "2026-11-19",
-   "bytes": 9254453
+   "bytes": 9635242
   },
   {
    "id": "glimmercoil",
@@ -1129,7 +1129,7 @@
    "ageNote": null,
    "order": 36,
    "addedAt": "2026-12-04",
-   "bytes": 71771697
+   "bytes": 89130011
   },
   {
    "id": "scribble-slurp",
@@ -1261,7 +1261,7 @@
    "ageNote": null,
    "order": 40,
    "addedAt": "2026-12-25",
-   "bytes": 23257946
+   "bytes": 32049236
   },
   {
    "id": "mages-story",
@@ -1360,7 +1360,7 @@
    "ageNote": null,
    "order": 43,
    "addedAt": "2026-12-27",
-   "bytes": 48625212
+   "bytes": 56711640
   },
   {
    "id": "ringtitans-duel",

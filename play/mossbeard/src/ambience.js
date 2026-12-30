@@ -129,7 +129,7 @@ export class Ambience {
 let ext = null;
 function pickExt() {
   if (ext) return ext;
-  try { ext = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'm4a'; } catch { ext = 'm4a'; }
+  try { ext = new Audio().canPlayType('audio/ogg; codecs="opus"') ? 'ogg' : 'm4a'; } catch { ext = 'm4a'; }
   return ext;
 }
 const room = new Ambience({ makeAudio: (bed) => { try { return new Audio(bedUrl(bed, pickExt())); } catch { return null; } } });
