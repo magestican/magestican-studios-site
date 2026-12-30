@@ -1381,6 +1381,33 @@
       "position": 45,
       "item": {
         "@type": "VideoGame",
+        "name": "Ringtitans: Batalha de robôs gigantes Duel: Duelo de robôs gigantes",
+        "url": "https://magesticanstudios.com/play/ringtitans-duel/",
+        "image": "https://magesticanstudios.com/assets/covers/ringtitans-duel-16x9.webp",
+        "genre": [
+          "Ação",
+          "Luta"
+        ],
+        "gamePlatform": [
+          "Web browser",
+          "Mobile browser"
+        ],
+        "playMode": [
+          "SinglePlayer"
+        ],
+        "applicationCategory": "Game",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 46,
+      "item": {
+        "@type": "VideoGame",
         "name": "Aracstory",
         "url": "https://magesticanstudios.com/pt/#games",
         "image": "https://magesticanstudios.com/assets/aracstory-preview.png",
@@ -1398,7 +1425,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=54a9932f-20261230T143627Z">
+  <link rel="stylesheet" href="/styles.css?v=2ae6ccbb-20261230T150539Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -1451,6 +1478,15 @@
           <a class="cta cta-primary slide-play" href="/play/dachis/?lang=pt">Jogar agora</a>
         </div>
       </article>
+      <article class="slide" data-game="ringtitans-duel">
+        <a class="slide-art" href="/play/ringtitans-duel/?lang=pt" tabindex="-1" aria-hidden="true"><img src="/assets/covers/ringtitans-duel-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Ringtitans: Batalha de robôs gigantes Duel: Duelo de robôs gigantes"></a>
+        <div class="slide-copy">
+          <h2 class="slide-name"><a href="/play/ringtitans-duel/?lang=pt">Ringtitans: Batalha de robôs gigantes Duel: Duelo de robôs gigantes</a></h2>
+          <span class="tag-new">Novo</span>
+          <p class="slide-line">Duas máquinas gigantes e uma cidade à noite. Dê a volta pelo lado da rival e arranque o braço da arma.</p>
+          <a class="cta cta-primary slide-play" href="/play/ringtitans-duel/?lang=pt">Jogar agora</a>
+        </div>
+      </article>
       <article class="slide" data-game="tidebreach">
         <a class="slide-art" href="/play/tidebreach/?lang=pt" tabindex="-1" aria-hidden="true"><img src="/assets/covers/tidebreach-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Tidebreach"></a>
         <div class="slide-copy">
@@ -1476,15 +1512,6 @@
           <span class="tag-new">Novo</span>
           <p class="slide-line">Nade como um golfinho feito de luzes e cante para acordar dez amigos do mar.</p>
           <a class="cta cta-primary slide-play" href="/play/bluesong/?lang=pt">Jogar agora</a>
-        </div>
-      </article>
-      <article class="slide" data-game="antics">
-        <a class="slide-art" href="/play/antics/?lang=pt" tabindex="-1" aria-hidden="true"><img src="/assets/covers/antics-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Antics: Colônia de Formigas"></a>
-        <div class="slide-copy">
-          <h2 class="slide-name"><a href="/antics.html">Antics: Colônia de Formigas</a></h2>
-          <span class="tag-new">Novo</span>
-          <p class="slide-line">O seu formigueiro: dê uma folha às formigas e veja como elas a levam para casa, pedaço por pedaço.</p>
-          <a class="cta cta-primary slide-play" href="/play/antics/?lang=pt">Jogar agora</a>
         </div>
       </article>
     </div>
@@ -1538,7 +1565,7 @@ out = `<div class="continue"><i></i><span class="continue-copy"><span class="con
 box.innerHTML = out + rail('favourites', favs) + rail('recent', played.slice(1));
 whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
 } catch {  }
-})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom: Corrida de Kart","farmy-scrabble":"Letterloft: Tabuleiro de Palavras","farmy-five":"Guesswise: Adivinhe a Palavra","farmy-hive":"Combword: Colmeia de Letras","farmy-herds":"Groupseek: Grupos de Palavras","farmy-furrows":"Gridseek: Caça-Palavras","farmy-chess":"Rookwise: Xadrez","farmy-checkers":"Jumpwise: Damas","farmy-ludo":"Pawnrush: Ludo","minesweeper":"Sweepwise: Campo Minado","gomoku":"Gomowise: Gomoku","word-chain":"Relaywise: Palavras Encadeadas","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Xiangqi","go":"Weiqiwise: Go","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogramas","fossick":"Fossick: Caça aos fósseis","clashwell":"Clashwell: Duelo de gemas","abc-jam":"ABC Jam: Jogo do alfabeto","flipwake":"Flipwake: Shooter de cores","tiny-throttle":"Tiny Throttle: Corrida de carrinhos RC","glimmercoil":"Glimmercoil: Jogo da cobrinha","ringtitans":"Ringtitans: Batalha de robôs gigantes","glassbreak":"Emberpane: Quebra-tijolos","mossbeard":"Lullabough: Aventura point-and-click","scribble-slurp":"Scribble Slurp: Jogo de desenhar","emberrise":"Emberrise: Jogo de plataforma","sparkle-scrub":"Sparkle Scrub: Jogo de limpar para crianças","antics":"Antics: Colônia de Formigas","mages-story":"Mages Story: Jogo de Fantasia","bluesong":"Finsong: Jogo de Golfinhos","right-there":"Right There: Ache o Objeto Perdido"}, addEventListener)</script>
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom: Corrida de Kart","farmy-scrabble":"Letterloft: Tabuleiro de Palavras","farmy-five":"Guesswise: Adivinhe a Palavra","farmy-hive":"Combword: Colmeia de Letras","farmy-herds":"Groupseek: Grupos de Palavras","farmy-furrows":"Gridseek: Caça-Palavras","farmy-chess":"Rookwise: Xadrez","farmy-checkers":"Jumpwise: Damas","farmy-ludo":"Pawnrush: Ludo","minesweeper":"Sweepwise: Campo Minado","gomoku":"Gomowise: Gomoku","word-chain":"Relaywise: Palavras Encadeadas","truco":"Trucowise: Truco","buraco":"Buracowise: Buraco","conga":"Congawise: Conga","koikoi":"Hanawise: Koi-Koi","shogi":"Shogiwise: Shogi","xiangqi":"Xiangqiwise: Xiangqi","go":"Weiqiwise: Go","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters: Nonogramas","fossick":"Fossick: Caça aos fósseis","clashwell":"Clashwell: Duelo de gemas","abc-jam":"ABC Jam: Jogo do alfabeto","flipwake":"Flipwake: Shooter de cores","tiny-throttle":"Tiny Throttle: Corrida de carrinhos RC","glimmercoil":"Glimmercoil: Jogo da cobrinha","ringtitans":"Ringtitans: Batalha de robôs gigantes","glassbreak":"Emberpane: Quebra-tijolos","mossbeard":"Lullabough: Aventura point-and-click","scribble-slurp":"Scribble Slurp: Jogo de desenhar","emberrise":"Emberrise: Jogo de plataforma","sparkle-scrub":"Sparkle Scrub: Jogo de limpar para crianças","antics":"Antics: Colônia de Formigas","mages-story":"Mages Story: Jogo de Fantasia","bluesong":"Finsong: Jogo de Golfinhos","right-there":"Right There: Ache o Objeto Perdido","ringtitans-duel":"Ringtitans: Batalha de robôs gigantes Duel: Duelo de robôs gigantes"}, addEventListener)</script>
   
 
     
@@ -1554,7 +1581,7 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: Jogos online grátis&nbsp;— sem baixar, sem cadastro</h1>
-        <p class="section-note">Quarenta e seis jogos para jogar nesta aba, agora mesmo.</p>
+        <p class="section-note">Quarenta e sete jogos para jogar nesta aba, agora mesmo.</p>
       </div>
       
       <h2 class="vh">Jogos</h2>
@@ -1790,6 +1817,11 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
       <div class="game-copy"><h3><a href="/play/right-there/?lang=pt">Right There: Ache o Objeto Perdido</a></h3><div class="game-meta"><div class="t-genre">Quebra-cabeça</div><div class="vh">Jogadores:</div><div class="t-players">1&ndash;15</div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favorito</span></button>
     </article>
+    <article class="game-card tile" data-game="ringtitans-duel" data-chips="action" data-name="Ringtitans: Batalha de robôs gigantes Duel: Duelo de robôs gigantes" data-search="mecha mech robots fighting sword flying giant machines">
+      <div class="game-art"><a class="art-play" href="/play/ringtitans-duel/?lang=pt" aria-label="Jogar Ringtitans: Batalha de robôs gigantes Duel: Duelo de robôs gigantes"><img src="/assets/covers/ringtitans-duel-16x9.webp" width="1920" height="1080" srcset="/assets/covers/ringtitans-duel-480.webp 480w, /assets/covers/ringtitans-duel-960.webp 960w, /assets/covers/ringtitans-duel-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Jogar</span></a></div>
+      <div class="game-copy"><h3><a href="/play/ringtitans-duel/?lang=pt">Ringtitans: Batalha de robôs gigantes Duel: Duelo de robôs gigantes</a></h3><div class="game-meta"><div class="t-genre">Ação</div><div class="vh">Jogadores:</div><div class="t-players">1</div></div></div>
+      <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favorito</span></button>
+    </article>
   </div>
   
       <p class="no-match" hidden></p>
@@ -1935,8 +1967,8 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     
   </footer>
 
-  <script type="module" src="/assets/site.js?v=54a9932f-20261230T143627Z"></script>
-  <script type="module" src="/assets/portal.js?v=54a9932f-20261230T143627Z"></script>
+  <script type="module" src="/assets/site.js?v=2ae6ccbb-20261230T150539Z"></script>
+  <script type="module" src="/assets/portal.js?v=2ae6ccbb-20261230T150539Z"></script>
 
   
 
@@ -1982,6 +2014,6 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     }
   </script>
   <p class="lang-note">Esta página está em português. Os jogos em si estão em inglês; xadrez, damas e ludo quase não têm texto.</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=54a9932f-20261230T143627Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=2ae6ccbb-20261230T150539Z"></script>
 </body>
 </html>

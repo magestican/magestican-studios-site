@@ -1381,6 +1381,33 @@
       "position": 45,
       "item": {
         "@type": "VideoGame",
+        "name": "Ringtitans 巨大ロボット対戦 Duel 巨大ロボット決闘",
+        "url": "https://magesticanstudios.com/play/ringtitans-duel/",
+        "image": "https://magesticanstudios.com/assets/covers/ringtitans-duel-16x9.webp",
+        "genre": [
+          "アクション",
+          "対戦格闘"
+        ],
+        "gamePlatform": [
+          "Web browser",
+          "Mobile browser"
+        ],
+        "playMode": [
+          "SinglePlayer"
+        ],
+        "applicationCategory": "Game",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 46,
+      "item": {
+        "@type": "VideoGame",
         "name": "Aracstory",
         "url": "https://magesticanstudios.com/ja/#games",
         "image": "https://magesticanstudios.com/assets/aracstory-preview.png",
@@ -1398,7 +1425,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=54a9932f-20261230T143627Z">
+  <link rel="stylesheet" href="/styles.css?v=2ae6ccbb-20261230T150539Z">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -1451,6 +1478,15 @@
           <a class="cta cta-primary slide-play" href="/play/dachis/?lang=ja">今すぐプレイ</a>
         </div>
       </article>
+      <article class="slide" data-game="ringtitans-duel">
+        <a class="slide-art" href="/play/ringtitans-duel/?lang=ja" tabindex="-1" aria-hidden="true"><img src="/assets/covers/ringtitans-duel-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Ringtitans 巨大ロボット対戦 Duel 巨大ロボット決闘"></a>
+        <div class="slide-copy">
+          <h2 class="slide-name"><a href="/play/ringtitans-duel/?lang=ja">Ringtitans 巨大ロボット対戦 Duel 巨大ロボット決闘</a></h2>
+          <span class="tag-new">新作</span>
+          <p class="slide-line">夜の街で、巨大な2機が一騎打ち。相手の横に回り込み、銃を持つ腕を落としましょう。</p>
+          <a class="cta cta-primary slide-play" href="/play/ringtitans-duel/?lang=ja">今すぐプレイ</a>
+        </div>
+      </article>
       <article class="slide" data-game="tidebreach">
         <a class="slide-art" href="/play/tidebreach/?lang=ja" tabindex="-1" aria-hidden="true"><img src="/assets/covers/tidebreach-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Tidebreach"></a>
         <div class="slide-copy">
@@ -1476,15 +1512,6 @@
           <span class="tag-new">新作</span>
           <p class="slide-line">光でできたイルカになって泳ぎ、歌で10ぴきの海の友だちを起こそう。</p>
           <a class="cta cta-primary slide-play" href="/play/bluesong/?lang=ja">今すぐプレイ</a>
-        </div>
-      </article>
-      <article class="slide" data-game="antics">
-        <a class="slide-art" href="/play/antics/?lang=ja" tabindex="-1" aria-hidden="true"><img src="/assets/covers/antics-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Antics アリの巣観察"></a>
-        <div class="slide-copy">
-          <h2 class="slide-name"><a href="/antics.html">Antics アリの巣観察</a></h2>
-          <span class="tag-new">新作</span>
-          <p class="slide-line">あなたのアリの巣。葉っぱを1枚あげると、アリたちが少しずつ切って巣へ運びます。</p>
-          <a class="cta cta-primary slide-play" href="/play/antics/?lang=ja">今すぐプレイ</a>
         </div>
       </article>
     </div>
@@ -1538,7 +1565,7 @@ out = `<div class="continue"><i></i><span class="continue-copy"><span class="con
 box.innerHTML = out + rail('favourites', favs) + rail('recent', played.slice(1));
 whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
 } catch {  }
-})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom カートレース","farmy-scrabble":"Letterloft 単語ボードゲーム","farmy-five":"Guesswise 単語当て","farmy-hive":"Combword ハチの巣パズル","farmy-herds":"Groupseek 仲間分け","farmy-furrows":"Gridseek 単語探し","farmy-chess":"Rookwise チェス","farmy-checkers":"Jumpwise チェッカー","farmy-ludo":"Pawnrush ルドー","minesweeper":"Sweepwise マインスイーパー","gomoku":"Gomowise 五目並べ","word-chain":"Relaywise しりとり","truco":"Trucowise トゥルーコ","buraco":"Buracowise ブラーコ","conga":"Congawise コンガ","koikoi":"Hanawise こいこい 花札","shogi":"Shogiwise 将棋","xiangqi":"Xiangqiwise シャンチー","go":"Weiqiwise 囲碁","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters お絵かきロジック","fossick":"Fossick 化石発掘","clashwell":"Clashwell 落ち物ジェム対戦","abc-jam":"ABC Jam アルファベットゲーム","flipwake":"Flipwake 色切り替えシューティング","tiny-throttle":"Tiny Throttle ラジコンレース","glimmercoil":"Glimmercoil スネークゲーム","ringtitans":"Ringtitans 巨大ロボット対戦","glassbreak":"Emberpane ブロック崩し","mossbeard":"Lullabough ポイント＆クリックアドベンチャー","scribble-slurp":"Scribble Slurp お絵かきゲーム","emberrise":"Emberrise 登りアクションゲーム","sparkle-scrub":"Sparkle Scrub 子ども向けおそうじゲーム","antics":"Antics アリの巣観察","mages-story":"Mages Story 塔登りファンタジーゲーム","bluesong":"Finsong イルカの海ゲーム","right-there":"Right There 落とし物さがしゲーム"}, addEventListener)</script>
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom カートレース","farmy-scrabble":"Letterloft 単語ボードゲーム","farmy-five":"Guesswise 単語当て","farmy-hive":"Combword ハチの巣パズル","farmy-herds":"Groupseek 仲間分け","farmy-furrows":"Gridseek 単語探し","farmy-chess":"Rookwise チェス","farmy-checkers":"Jumpwise チェッカー","farmy-ludo":"Pawnrush ルドー","minesweeper":"Sweepwise マインスイーパー","gomoku":"Gomowise 五目並べ","word-chain":"Relaywise しりとり","truco":"Trucowise トゥルーコ","buraco":"Buracowise ブラーコ","conga":"Congawise コンガ","koikoi":"Hanawise こいこい 花札","shogi":"Shogiwise 将棋","xiangqi":"Xiangqiwise シャンチー","go":"Weiqiwise 囲碁","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters お絵かきロジック","fossick":"Fossick 化石発掘","clashwell":"Clashwell 落ち物ジェム対戦","abc-jam":"ABC Jam アルファベットゲーム","flipwake":"Flipwake 色切り替えシューティング","tiny-throttle":"Tiny Throttle ラジコンレース","glimmercoil":"Glimmercoil スネークゲーム","ringtitans":"Ringtitans 巨大ロボット対戦","glassbreak":"Emberpane ブロック崩し","mossbeard":"Lullabough ポイント＆クリックアドベンチャー","scribble-slurp":"Scribble Slurp お絵かきゲーム","emberrise":"Emberrise 登りアクションゲーム","sparkle-scrub":"Sparkle Scrub 子ども向けおそうじゲーム","antics":"Antics アリの巣観察","mages-story":"Mages Story 塔登りファンタジーゲーム","bluesong":"Finsong イルカの海ゲーム","right-there":"Right There 落とし物さがしゲーム","ringtitans-duel":"Ringtitans 巨大ロボット対戦 Duel 巨大ロボット決闘"}, addEventListener)</script>
   
 
     
@@ -1554,7 +1581,7 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: 無料ブラウザゲーム&nbsp;— ダウンロード不要、登録不要</h1>
-        <p class="section-note">このタブで今すぐ遊べる46本のゲーム。</p>
+        <p class="section-note">このタブで今すぐ遊べる47本のゲーム。</p>
       </div>
       
       <h2 class="vh">ゲーム</h2>
@@ -1790,6 +1817,11 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
       <div class="game-copy"><h3><a href="/play/right-there/?lang=ja">Right There 落とし物さがしゲーム</a></h3><div class="game-meta"><div class="t-genre">パズル</div><div class="vh">人数:</div><div class="t-players">1&ndash;15</div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">お気に入り</span></button>
     </article>
+    <article class="game-card tile" data-game="ringtitans-duel" data-chips="action" data-name="Ringtitans 巨大ロボット対戦 Duel 巨大ロボット決闘" data-search="mecha mech robots fighting sword flying giant machines">
+      <div class="game-art"><a class="art-play" href="/play/ringtitans-duel/?lang=ja" aria-label="Ringtitans 巨大ロボット対戦 Duel 巨大ロボット決闘をプレイ"><img src="/assets/covers/ringtitans-duel-16x9.webp" width="1920" height="1080" srcset="/assets/covers/ringtitans-duel-480.webp 480w, /assets/covers/ringtitans-duel-960.webp 960w, /assets/covers/ringtitans-duel-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; プレイ</span></a></div>
+      <div class="game-copy"><h3><a href="/play/ringtitans-duel/?lang=ja">Ringtitans 巨大ロボット対戦 Duel 巨大ロボット決闘</a></h3><div class="game-meta"><div class="t-genre">アクション</div><div class="vh">人数:</div><div class="t-players">1</div></div></div>
+      <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">お気に入り</span></button>
+    </article>
   </div>
   
       <p class="no-match" hidden></p>
@@ -1935,8 +1967,8 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     
   </footer>
 
-  <script type="module" src="/assets/site.js?v=54a9932f-20261230T143627Z"></script>
-  <script type="module" src="/assets/portal.js?v=54a9932f-20261230T143627Z"></script>
+  <script type="module" src="/assets/site.js?v=2ae6ccbb-20261230T150539Z"></script>
+  <script type="module" src="/assets/portal.js?v=2ae6ccbb-20261230T150539Z"></script>
 
   
 
@@ -1982,6 +2014,6 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     }
   </script>
   <p class="lang-note">このページは日本語です。ゲーム本体は英語ですが、チェス・チェッカー・ルドーには文字がほとんどありません。</p>
-  <script type="module" src="/web-engine/site/siteControls.js?v=54a9932f-20261230T143627Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=2ae6ccbb-20261230T150539Z"></script>
 </body>
 </html>

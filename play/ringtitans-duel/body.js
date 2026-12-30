@@ -53,7 +53,7 @@ export function makeBody(scene, fx, kitName, rival, twin = false) {
       off[part] = true; off.push({ o, v: V(away.x * 7 + Math.cos(yaw) * side * 9, 11, away.z * 7 - Math.sin(yaw) * side * 9), spin: V(rv(3).x, 1.5 * side, 2.4), rest: 0, flat: part === 'back' ? 1.2 : 1.1, part });
       return o.position.clone();
     },
-    glow: col,
+    glow: col, trod: 0, 
     pose(u, foe, dt, reduced, eye, title) {
       const face = bearing(u, foe), sp = Math.hypot(u.vx, u.vz);
       const act = u.act, k = act && act.k, rush = k === 'rush', melee = k === 'cut' || k === 'charge', jet = u.boosting || (rush && act.t >= 0), hot = u.burst > 0, stop = u.stagger > 0 || u.clash < T.clash.from;
@@ -104,7 +104,7 @@ export function makeBody(scene, fx, kitName, rival, twin = false) {
       if (jet && u.y < 4 && Math.random() < dt * 18) fx.dust(u, 1, 1.7); if (off.back && Math.random() < dt * (jet ? 26 : 8)) fx.smoke(wp(J.torso).add(V(-Math.sin(u.yaw) * 2, 3, -Math.cos(u.yaw) * 2)), 1.2, 1);
       power(u, foe, jet, hot, dt, reduced, off.back);
       if (u.vent > 0 && Math.random() < dt * 40) fx.steam(wp(J.torso).add(V(-Math.sin(u.yaw) * 3 + rv(3).x, 4, -Math.cos(u.yaw) * 3)));
-      const half = Math.floor(state.steps * 2); if (half !== f.foot) { f.foot = half; if ((move.weights.legs.walk_fwd || 0) + (move.weights.legs.walk_back || 0) > .6) fx.dust(wp(half % 2 ? J.ankR : J.ankL).setY(u.y), 3, 1.3); }
+      const half = Math.floor(state.steps * 2); if (half !== f.foot) { f.foot = half; if ((move.weights.legs.walk_fwd || 0) + (move.weights.legs.walk_back || 0) > .6) { fx.dust(wp(half % 2 ? J.ankR : J.ankL).setY(u.y), 3, 1.3); body.trod++; } }
       if ((act && act.t < 0) || u.charged) { const p = body.muzzle(k || (u.machine === 'bulwark' ? 'racks' : 'shot'), off.gun); const w = u.charged ? 2.1 : .8 + 2 * (1 + act.t / Math.max(.01, u.cue / 60)); B.add(p, p, w, col, 1, .34); if (Math.random() < dt * 40) { const o = rv(9); fx.puff(2, p.clone().add(o), o.multiplyScalar(-4), .12, 0, .22, col); } } 
       if (f.sword > .03 && !off.blade) {
         const a = wp(J.bladeA), tip = wp(J.bladeB), z = a.clone().lerp(tip, Math.min(1, f.sword)), w = J.blade[1] * (cutting ? 1.25 : 1) * (1 + Math.sin(f.ring * 40) * .03); B.add(a, z, w, col, 1, .19, .75); lights.add(a.clone().lerp(z, .75).setY(Math.max(1.5, mix(a.y, z.y, .75))), col, cutting ? 1.1 : .7, cutting ? 15 : 10);

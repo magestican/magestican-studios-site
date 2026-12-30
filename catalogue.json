@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "54a9932f-20261230T143627Z",
+ "buildId": "2ae6ccbb-20261230T150539Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1064,7 +1064,7 @@
    "ageNote": null,
    "order": 34,
    "addedAt": "2026-11-24",
-   "bytes": 12101662
+   "bytes": 7622961
   },
   {
    "id": "emberpane",
@@ -1363,6 +1363,38 @@
    "bytes": 48625212
   },
   {
+   "id": "ringtitans-duel",
+   "statsId": "ringtitans-duel",
+   "title": "Ringtitans Duel",
+   "tagline": "Two giant machines, one city at night. Get round to its side and take the gun arm off.",
+   "description": "You stand behind an eighteen metre machine with one rival in front of you. Boost across the street or fly above it, shoot from far away and swing the blade up close. The side you hit is the part that breaks, so circle until its gun arm is open. Towers fall when they are shot. It is one player against the computer, and the first to win two rounds wins the duel.",
+   "dir": "play/ringtitans-duel",
+   "path": "play/ringtitans-duel/index.html",
+   "query": "",
+   "webUrl": "https://magesticanstudios.com/play/ringtitans-duel/",
+   "orientation": "any",
+   "players": "1",
+   "online": false,
+   "offline": false,
+   "cover": "assets/covers/ringtitans-duel-16x9.webp",
+   "focus": [
+    0.45,
+    0.5
+   ],
+   "shots": [
+    "assets/shots/ringtitans-duel/0.webp",
+    "assets/shots/ringtitans-duel/1.webp"
+   ],
+   "accent": "#2fd6e0",
+   "glyph": "ringtitans-duel",
+   "pack": "family",
+   "age": 8,
+   "ageNote": null,
+   "order": 44,
+   "addedAt": "2026-12-30",
+   "bytes": 8593868
+  },
+  {
    "id": "farmy-five",
    "statsId": "farmy-five",
    "title": "Guesswise",
@@ -1390,7 +1422,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 45,
+   "order": 46,
    "addedAt": "2026-09-21",
    "bytes": 8532
   },
@@ -1422,7 +1454,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 46,
+   "order": 47,
    "addedAt": "2026-09-21",
    "bytes": 8311
   },
@@ -1454,7 +1486,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 47,
+   "order": 48,
    "addedAt": "2026-09-21",
    "bytes": 8352
   },
@@ -1486,7 +1518,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 48,
+   "order": 49,
    "addedAt": "2026-09-21",
    "bytes": 8504
   }

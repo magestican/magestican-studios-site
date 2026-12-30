@@ -8,6 +8,8 @@ import { makeBody } from './body.js';
 import { loadMachines } from './machine.js';
 import { makeCloud } from './power.js';
 import { makeWreck } from './wreck.js';
+import { makeSound } from './sound.js';
+import { createAudioUnlock } from '../shared/audio/iosUnlock.js';
 import { DT, T } from 'duel/data.js';
 import { bearing, struckPart, wrap } from 'duel/rules.js';
 import { choose, createDuel, press, stepDuel } from 'duel/match.js';
@@ -51,6 +53,7 @@ for (const n of ['attack', 'boost', 'burst']) {
 const keys = {}, KEY = { KeyJ: 'attack', KeyK: 'boost', Space: 'boost', KeyL: 'burst' };
 const onKey = v => e => {
   if (e.repeat) return e.preventDefault();
+  if (v) sound.wake(); if (v && e.code === 'KeyM') return hush();
   if (v && (e.code === 'Escape' || e.code === 'KeyP')) return pause();
   if (duel.phase === 'title' || duel.phase === 'done' || paused) { if (v && e.code === 'KeyJ') go(); return; }
   keys[e.code] = v; const ax = (a, b, c, d) => (keys[a] || keys[b] ? 1 : 0) - (keys[c] || keys[d] ? 1 : 0);
@@ -61,14 +64,31 @@ addEventListener('keydown', onKey(true)); addEventListener('keyup', onKey(false)
 const letGo = () => { Object.assign(input, { x: 0, y: 0, boost: false, attack: false, burst: false }); for (const k in keys) keys[k] = false; ring.classList.remove('on'); thumb = null; document.querySelectorAll('.plate.on').forEach(b => b.classList.remove('on')); };
 function pad() { const p = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean); if (!p) return null; const [x, y] = p.axes, on = i => p.buttons[i] && p.buttons[i].pressed; if (Math.hypot(x, y) < .2 && !on(0) && !on(2) && !on(3)) return null; return { x: Math.abs(x) < .15 ? 0 : x, y: Math.abs(y) < .15 ? 0 : -y, boost: on(0), attack: on(2), burst: on(3) }; }
 
+
+const sound = makeSound(); sound.ready();
+const phone = createAudioUnlock({ ensureContext: () => { sound.wake(); return sound.ctx; }, currentContext: () => (document.hidden ? null : sound.ctx), isMuted: () => sound.muted }); phone.install(); 
+const spot = p => { const dx = p.x - cam.position.x, dz = p.z - cam.position.z, a = cam.rotation.y; return { d: Math.hypot(dx, (p.y || 0) - cam.position.y, dz), side: (dx * Math.cos(a) - dz * Math.sin(a)) / Math.max(12, Math.hypot(dx, dz) * .6) }; };
+const where = e => spot(e.x !== undefined ? e : e.k === 'fall' ? { x: city.towers[e.id].x, y: 0, z: city.towers[e.id].z } : duel.state.units[e.id]);
+const hush = () => { sound.mute(); hushed(); }, hushed = () => { $('#mute').classList.toggle('off', sound.muted); $('#mute').setAttribute('aria-pressed', String(sound.muted)); };
+let gather = null; const trod = [0, 0], jets = [false, false];
+function hum(U) { 
+  if (!sound.on) return; const live = !paused && (duel.phase === 'bout' || duel.phase === 'fallen');
+  U.forEach((u, i) => {
+    const at = spot(u), jet = !!(live && !u.down && (u.boosting || (u.act && u.act.k === 'rush'))); if (jet && !jets[i]) sound.play('boost-start', { at, gain: i ? -3 : -1 }); jets[i] = jet;
+    sound.loop('boost-loop', jet ? (i ? .7 : 1) : live && u.air && !u.down ? .35 : 0, at, 'boost-loop' + i, (u.burst > 0 ? 1.12 : 1) * (i ? .94 : 1));
+    if (bodies[i].trod !== trod[i]) { trod[i] = bodies[i].trod; if (live) sound.play('step', { at, gain: -4 }); }
+  });
+  const u = U[0], on = live && input.attack && u.holdT > .1 && u.held <= 0 && !u.act; if (on && !gather) gather = sound.play('charge', { gain: -2 }) || {}; else if (!on && gather) { if (gather.s) sound.stop(gather); gather = null; }
+}
+
 let paused = false, bout = 0;
 const label = t => { $('#go span').textContent = t; };
-function pause() { if (duel.phase !== 'bout' && !paused) return; paused = !paused; letGo(); label('Resume'); show(); if (!paused) say(''); }
-function go() { if (paused) return pause(); if (duel.phase === 'title' || duel.phase === 'done') { press(duel); if (duel.bout !== bout || duel.state.t === 0) begin(); letGo(); show(); } }
+function pause() { if (duel.phase !== 'bout' && !paused) return; paused = !paused; letGo(); label('Resume'); show(); if (!paused) say(''); sound.hold(paused); sound.play(paused ? 'pause' : 'resume', { menu: true }); }
+function go() { if (paused) return pause(); if (duel.phase === 'title' || duel.phase === 'done') { press(duel); sound.play('fight', { menu: true }); sound.music('bout'); if (duel.bout !== bout || duel.state.t === 0) begin(); letGo(); show(); } }
 const MINE = ['lancer', 'wisp', 'bulwark'];
-$('#pick').addEventListener('click', () => { const n = MINE[(MINE.indexOf(duel.mine) + 1) % MINE.length]; choose(duel, n); bodies.forEach(b => b.leave()); duel.state.units.forEach((u, i) => { bodies[i] = makeBody(scene, fx, u.machine, i > 0, i > 0 && twin()); }); dress(); $('#pick span').textContent = n[0].toUpperCase() + n.slice(1); begin(); });
-$('#go').addEventListener('click', go); $('#pause').addEventListener('click', pause);
-document.addEventListener('visibilitychange', () => { if (document.hidden && duel.phase === 'bout' && !paused) pause(); });
+$('#pick').addEventListener('click', () => { const n = MINE[(MINE.indexOf(duel.mine) + 1) % MINE.length]; choose(duel, n); bodies.forEach(b => b.leave()); duel.state.units.forEach((u, i) => { bodies[i] = makeBody(scene, fx, u.machine, i > 0, i > 0 && twin()); }); dress(); $('#pick span').textContent = n[0].toUpperCase() + n.slice(1); begin(); sound.play('pick', { menu: true }); });
+$('#go').addEventListener('click', go); $('#pause').addEventListener('click', pause); $('#mute').addEventListener('click', hush); hushed();
+document.addEventListener('visibilitychange', () => { if (document.hidden && duel.phase === 'bout' && !paused) pause(); if (document.hidden) sound.sleep(); else if (sound.on) sound.wake(); });
 const show = () => { document.body.dataset.phase = paused ? 'paused' : duel.phase; };
 
 
@@ -97,6 +117,7 @@ function bells() { const m = duel.wins, row = (n, c) => [0, 1].map(i => `<i clas
 let soon = []; const after = (t, fn) => soon.push({ t, fn }); 
 function begin() { bout = duel.bout; bodies.forEach(b => b.reset()); city.reset(); shots.clear(); fx.clear(); wreck.clear(); soon = []; shown = T.ap; prev = null; bells(); say(''); view.bearing = null; }
 function tell(s) {
+  sound.tell(s.events, where, T.fly.hard);
   for (const e of s.events) {
     const b = bodies[e.id];
     if (e.k === 'shot') { const u = s.units[e.id], p = b.muzzle(e.act, u.broken.gun); fx.muzzle(p, V(u.vx, u.vy, u.vz), b.glow, e.act === 'shot' ? 2 : 1); if (e.act === 'shot') fx.lamp(p, b.glow, 2.2, 26, .35); if (e.act === 'shot') for (const [n, w] of [[7, .3], [12, .42]]) fx.burst(p, V(Math.sin(u.yaw), 0, Math.cos(u.yaw)), b.glow, n, w); b.kick(); const q = s.shots.filter(q => q.owner === e.id).at(-1); if (q) shots.born(q.id, p, b.kit.glow, e.act); }
@@ -154,8 +175,8 @@ function advance() {
   if (duel.bout !== bout) { begin(); show(); return; }
   tell(s); teach(s);
   if (was !== duel.phase) {
-    if (duel.phase === 'fallen') { bells(); letGo(); hint(''); say(''); }
-    if (duel.phase === 'done') { const won = duel.wins[0] > duel.wins[1]; say(won ? 'Duel won' : 'Duel lost', won ? 'good' : 'bad', 1e9); label('Again'); }
+    if (duel.phase === 'fallen') { bells(); letGo(); hint(''); say(''); if (Math.max(...duel.wins) < 2) sound.play(duel.last.winner === 0 ? 'bout-won' : 'bout-lost', { after: 2.1 }); }
+    if (duel.phase === 'done') { const won = duel.wins[0] > duel.wins[1]; say(won ? 'Duel won' : 'Duel lost', won ? 'good' : 'bad', 1e9); sound.play(won ? 'duel-won' : 'duel-lost', { menu: true }); sound.music('title'); label('Again'); }
     show();
   }
 }
@@ -171,7 +192,7 @@ function render(dt, k) {
   fx.beams.end();
   wreck.step(dt, cam.position, V(foe.x, foe.y + 9, foe.z), U); fx.cloud.step(dt); fx.step(dt); look(me, foe, dt); city.clear(cam.position, [[me, 6.5], [foe, 4.5]].flatMap(([u, w]) => [-w, 0, w].map(q => ({ x: u.x + Math.cos(cam.rotation.y) * q, y: u.y + 9, z: u.z - Math.sin(cam.rotation.y) * q }))), dt); 
    city.sky.position.copy(cam.position);
-  rush = mix(rush, duel.phase === 'bout' && s.units[0].boosting ? (s.units[0].burst > 0 ? 1.5 : 1) : 0, ease(7, dt)); counters(s.units[0], dt); return U;
+  rush = mix(rush, duel.phase === 'bout' && s.units[0].boosting ? (s.units[0].burst > 0 ? 1.5 : 1) : 0, ease(7, dt)); counters(s.units[0], dt); hum(U); return U;
 }
 const draw = U => { screen.draw(scene, cam, time, reduced ? 0 : rush, bodies[0].glow); lockMark(duel.state, U[0], U[1]); };
 
@@ -182,7 +203,7 @@ function loop(t) {
   if (!paused) { acc += dt; while (acc >= DT) { advance(); acc -= DT; } }
   draw(render(paused ? 0 : dt, acc / DT));
 }
-label('Fight'); $('#go').disabled = false; begin(); show(); requestAnimationFrame(loop);
+sound.music('title'); label('Fight'); $('#go').disabled = false; begin(); show(); requestAnimationFrame(loop);
 
 
-window.duel = { m: duel, input, view, bodies, cam, city, press: go, manual: v => { manual = v; }, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, scale: sharp.scale, slow: sharp.slow }), run(seconds, each) { for (let i = 0; i < Math.round(seconds * 60); i++) { if (each && each(duel, i) === false) return i / 60; advance(); render(DT, 1); } return seconds; }, draw() { draw(between(duel.state, 1)); } };
+window.duel = { m: duel, sound, input, view, bodies, cam, city, press: go, manual: v => { manual = v; }, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, scale: sharp.scale, slow: sharp.slow }), run(seconds, each) { for (let i = 0; i < Math.round(seconds * 60); i++) { if (each && each(duel, i) === false) return i / 60; advance(); render(DT, 1); } return seconds; }, draw() { draw(between(duel.state, 1)); } };

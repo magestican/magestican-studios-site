@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import { V, rgb } from './look.js';
-import { GLTFLoader } from '../../../web-engine/vendor/three-0.161.0/addons/loaders/GLTFLoader.js';
+import { GLTFLoader } from '../../web-engine/vendor/three-0.161.0/addons/loaders/GLTFLoader.js';
 
 
 

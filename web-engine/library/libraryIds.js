@@ -21,6 +21,7 @@ export const LIBRARY_GAME_IDS = Object.freeze([
   'bluesong',
   'right-there',
   'tidebreach',
+  'ringtitans-duel',
 ]);
 
 const IDS = new Set(LIBRARY_GAME_IDS);
@@ -49,6 +50,7 @@ export const PLAY_DIRS = Object.freeze({
   'scribble-slurp': 'scribble-slurp', emberrise: 'emberrise', 'sparkle-scrub': 'sparkle-scrub', antics: 'antics', 'mages-story': 'mages-story',
   bluesong: 'bluesong',
   'right-there': 'right-there',
+  'ringtitans-duel': 'ringtitans-duel',
   'tidebreach': 'tidebreach',
 });
 
