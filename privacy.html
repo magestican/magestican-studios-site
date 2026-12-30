@@ -53,8 +53,8 @@
     "about": "What the Magestican Studios website and games collect, and how the anonymous analytics are configured."
   }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=4c75d8d0-20261230T124606Z">
-  <link rel="stylesheet" href="./magazine.css?v=4c75d8d0-20261230T124606Z">
+  <link rel="stylesheet" href="./styles.css?v=72f950df-20261230T131050Z">
+  <link rel="stylesheet" href="./magazine.css?v=72f950df-20261230T131050Z">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 </head>
 <body class="mag-body">
@@ -76,7 +76,7 @@
 
   <main>
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: 27 December 2026 · <em>Applies to magesticanstudios.com, all Magestican Studios games, the Multi Game Madness apps for iOS, and the Fossick and Moon Life apps for Android.</em></p>
+    <p class="updated">Last updated: 29 December 2026 · <em>Applies to magesticanstudios.com, all Magestican Studios games, the Multi Game Madness apps for iOS, and the Fossick and Moon Life apps for Android.</em></p>
 
     <p>This policy explains what personal information Magestican Studios (a trading name of Ultra Task Pty Ltd, an Australian proprietary limited company, hereafter "we" or "us") collects, why, and how you can exercise your rights over it. This policy is written to satisfy the Australian Privacy Act 1988 (Cth) and, where our audience overlaps, the EU General Data Protection Regulation (GDPR).</p>
 
@@ -166,13 +166,15 @@
     <p>The app's analytics and crash data are processed by Google LLC under the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Google Play handles your download under Google's own policy. Uninstalling the app stops all of it. Deletion requests and questions about this data go to <a href="mailto:support@ultratask.com.au">support@ultratask.com.au</a>, and a person answers them.</p>
 
     <h2>Our app for Android: Moon Life</h2>
-    <p>Moon Life is our app on Google Play. The whole game ships inside the app, so it works offline, and the app collects no data about you.</p>
+    <p>Moon Life is our app on Google Play. The whole game ships inside the app, so you can play it offline. The game sends nothing unless you choose to walk with friends.</p>
     <ul>
       <li><strong>No account and nothing to sign in to.</strong> There is no login anywhere in the app.</li>
       <li><strong>No ads, no in-app purchases, and no advertising ID.</strong> The app contains no advertising code, so there is nothing in it that could read that ID.</li>
       <li><strong>No analytics and no crash reports.</strong> The app does not count visits, screens or cups of tea. If it crashes, we do not hear about it unless you write to us.</li>
       <li><strong>Saved progress stays on your phone.</strong> Your cups, coins and place on the moon live in the app's own storage, and we never receive them. If you use Android's backup, your phone may keep a copy in your own Google account.</li>
-      <li><strong>Two permissions.</strong> The app may use the internet, because the Android part that shows the game is built with it. The game itself opens only files that came with the app. The app may also vibrate your phone, for the light tap you feel when you pick something up. It has no camera, microphone or location permission.</li>
+      <li><strong>Friends use the internet, and only when you ask for them.</strong> If you open your moon to friends or type a friend's code, your phone finds theirs through <code>PeerJS</code>, a free public service. PeerJS sees the code of the moon, a number drawn for that connection and your internet address. Google and Metered help the phones reach each other and see your internet address too.</li>
+      <li><strong>What friends see is your walk.</strong> The phones send each other which hero you are, where you stand, what you do there and what you have built. This is encrypted from phone to phone, and none of it reaches us. There is no chat, no voice and no name to fill in.</li>
+      <li><strong>Two permissions.</strong> The app may use the internet, for friends. The app may also vibrate your phone, for the light tap you feel when you pick something up. It has no camera, microphone or location permission.</li>
     </ul>
     <p>The web version is different. Moon Life on our website is counted like the other games on the site, as described under "Analytics".</p>
     <p>Google Play handles your download under Google's own policy. Uninstalling the app deletes your progress from the phone. Questions go to <a href="mailto:support@ultratask.com.au">support@ultratask.com.au</a>, and a person answers them.</p>
@@ -224,7 +226,7 @@
     initAnalytics({ page: 'privacy' });
     trackPlayClicks();
   </script>
-  <script type="module" src="./assets/studioBanner.js?v=4c75d8d0-20261230T124606Z"></script>
+  <script type="module" src="./assets/studioBanner.js?v=72f950df-20261230T131050Z"></script>
   <script>
     
     
@@ -245,6 +247,6 @@ var langs=navigator.languages||[navigator.language||''];var code=null;
 for(var i=0;i<langs.length&&!code;i++){var p=String(langs[i]).toLowerCase().split('-')[0];if(p==='en')break;if(p==='fil')p='tl';if(p==='in')p='id';if(p==='zh')p=/hant|-(tw|hk|mo)(-|$)/.test(String(langs[i]).toLowerCase())?'zh-hant':'zh-hans';if(T[p])code=p;}
 if(!code)return;location.replace(T[code].href+location.search+location.hash);}catch(e){}})();
 </script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=4c75d8d0-20261230T124606Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=72f950df-20261230T131050Z"></script>
 </body>
 </html>
