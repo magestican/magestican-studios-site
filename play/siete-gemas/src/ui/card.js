@@ -5,8 +5,8 @@ import { brand, border } from './brand.js';
 import * as Finish from './finish.js';
 
 export const CW = 200, CH = 290;
-export const COLOR = { wolf: '#f4d52c', stag: '#5fce4a', jelly: '#ff4fa8', knight: '#a35cff', moth: '#ff7a2b', queen: '#1fc4bd', bell: '#d9a441', weaver: '#cfe6ff', giant: '#efe7da', bolt: '#ffd23a', root: '#a87840', eclipse: '#ff4a62', bud: '#ff9ccb' };
-export const PAINTED = ['wolf', 'stag', 'jelly', 'knight', 'moth', 'queen', 'bell', 'weaver', 'bolt', 'root'];
+export const COLOR = { wolf: '#f4d52c', stag: '#5fce4a', jelly: '#ff4fa8', knight: '#a35cff', moth: '#ff7a2b', queen: '#1fc4bd', bell: '#d9a441', weaver: '#cfe6ff', giant: '#efe7da', bolt: '#ffd23a', root: '#a87840', eclipse: '#ff4a62', pawn: '#ffe2b0', ferry: '#8aa4c8', sphinx: '#3f74ff', basilisk: '#18b877', thread: '#c8102e', rose: '#f2a58e', bud: '#ff9ccb' };
+export const PAINTED = ['wolf', 'stag', 'jelly', 'knight', 'moth', 'queen', 'bell', 'weaver', 'bolt', 'root', 'pawn', 'ferry', 'sphinx', 'basilisk', 'thread', 'rose'];
 
 const SIGN = {
   giant: 'M26 90V54l-14 8V38l22-12V10h32v16l22 12v24l-14-8v36H58V66H42v24z',

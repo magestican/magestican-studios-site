@@ -4,6 +4,7 @@ export const NAME = {
   wolf: 'Lobo de Tormenta', stag: 'Ciervo de Musgo', jelly: 'Medusa en Flor', knight: 'Caballero del Vacío',
   moth: 'Polilla de Ceniza', queen: 'Reina de Coral', bell: 'Campanero Hundido', weaver: 'Tejedora de Vidrio',
   giant: 'Gigante de Sal', bolt: 'Rayo Partido', root: 'Raíz Vieja', eclipse: 'Eclipse', bud: 'Brote',
+  pawn: 'Peón de Marfil', ferry: 'Barquero de la Noche', sphinx: 'Esfinge de Arena', basilisk: 'Basilisco Coronado', thread: 'Hilo de Ariadna', rose: 'Rosa de Midas',
 };
 export const RULE = {
   wolf: ['Entra listo para moverse.', 'En su primer movimiento hace 1 de daño a cada enemigo de ese santuario.'],
@@ -19,10 +20,16 @@ export const RULE = {
   root: ['Rápida. Un campeón tuyo que defiende gana 3 de poder en este combate.', 'Nadie puede moverlo hasta tu próximo turno.'],
   eclipse: ['Elige un santuario. Caen todos los campeones que están ahí.', 'Se salva el más débil de los tuyos.'],
   bud: ['Nació de una medusa.', ''],
+  pawn: ['La primera vez que toma un santuario, gana 3 de poder para siempre.', 'Gana 4 en lugar de 3.'],
+  ferry: ['Al entrar, devuelve a tu mano al último campeón tuyo que cayó.', 'También enciende dos gemas pequeñas que ya gastaste.'],
+  sphinx: ['Mientras está en un santuario, las cartas de tu rival cuestan 1 más.', 'Tu rival no puede jugar cartas rápidas en ese santuario.'],
+  basilisk: ['Después de su combate cae el enemigo más fuerte que sigue en pie, aunque el basilisco también haya caído.', 'Ese enemigo se vuelve piedra. No cumple su regla al caer y su carta sale del duelo.'],
+  thread: ['Rápida. Un campeón tuyo deja el combate y vuelve a tu base.', 'La primera vez que la juegas, la carta vuelve a tu mano.'],
+  rose: ['Un campeón tuyo se vuelve oro y cae. Recibes dos gemas pequeñas más, ya encendidas, hasta diez en total.', 'Recibes tres en lugar de dos.'],
 };
 export const BOSS = { tide: 'La Marea', clock: 'El Relojero', hollow: 'La Reina Vacía' };
 export const UI = {
-  play: 'Jugar', resume: 'Seguir el duelo', cards: 'Cartas', packs: 'Sobres', rules: 'Reglas', end: 'Terminar turno', pass: 'Pasar',
+  play: 'Jugar', skip: 'Saltar', story: 'La historia', resume: 'Seguir el duelo', cards: 'Cartas', packs: 'Sobres', rules: 'Reglas', end: 'Terminar turno', pass: 'Pasar',
   keep: 'Empezar así', swap: 'Cambiar', next: 'Jugar otro duelo', open: 'Abrir sobre', buy: 'Comprar sobre', back: 'Volver', save: 'Guardar', leave: 'Dejar el duelo', sound: 'Sonido', pause: 'Pausa', stay: 'Seguir jugando', guideOn: 'Encender la ayuda', guideOff: 'Apagar la ayuda', guide: 'Beatriz',
   rival: 'Turno del rival', lay: 'Elige una carta', won: 'Victoria', lost: 'Derrota', melted: 'Repetida', fresh: 'Nueva', golden: 'Dorada',
   odds: n => n <= 1 ? 'Este sobre trae una carta dorada segura.' : `Una carta de cada diez es dorada. Hay una segura en los próximos ${n} sobres.`,
@@ -37,6 +44,8 @@ export const LESSON = [
   ['last', 'Para encender la séptima gema, conserva un santuario o toma los dos en el mismo turno.'],
   ['break', 'Si la carta lleva una gema rota, al jugarla pierdes una de tus gemas pequeñas.'],
 ];
+
+export const WHO = { beatriz: 'Beatriz', alfonso: 'Alfonso', tide: 'La Marea', clock: 'El Relojero', hollow: 'La Reina Vacía', rider: 'El jinete' };
 
 export const GUIDE = {
   swap: 'Toca hasta dos cartas que no quieras y recibes otras. Después empieza el duelo.',
@@ -54,3 +63,13 @@ export const GUIDE = {
   golden: 'Toca la carta dorada y lee su última línea. Dice qué hace de más que la carta normal.',
   done: 'Ya sabes jugar. Si me necesitas otra vez, enciende la ayuda en la pausa.',
 };
+
+
+export const TALES = { intro: 'El rey', end: 'El final' };
+export const INTRO = [
+  ['king', 'Beatriz', 'Sevilla, 1284. Mi padre, el rey Alfonso, se está muriendo. Mi hermano Sancho le quitó el reino y casi toda la familia se fue con él.'],
+  ['river', 'Beatriz', 'Yo volví de Portugal para cuidar a mi padre.'],
+  ['book', 'Beatriz', 'El rey escribió un libro de juegos, pero el último no está en el libro. Se juega de noche, contra la Luna, el Tiempo y la reina de los muertos.'],
+  ['sockets', 'Alfonso', 'Cada gema que se enciende es un día más de vida. Quiero siete.'],
+  ['table', 'Beatriz', 'Mi padre ya casi no ve. Tú pintaste estas cartas y conoces cada figura. Siéntate y juega por el rey.'],
+];

@@ -1,14 +1,16 @@
 
-import { SET, COPIES, DECK, BOSSES } from './cards.js';
+import { CARDS, SET, COPIES, DECK, BOSSES } from './cards.js';
 
 export const PAY = { win: 30, loss: 10, boss: 60 }, PACK = 100, IN_PACK = 4, GOLD = .1, DRY = 6, MELT = { normal: 20, gold: 80 };
 
 export const ROAD = BOSSES.flatMap(b => [null, null, b]);
 
-export const newPurse = () => ({
+export const newPurse = (set = SET) => ({
   coins: 0, packs: 0, opened: 0, sure: 0, dry: 0, stop: 0,
-  cards: Object.fromEntries(SET.map(k => [k, { normal: ['queen', 'eclipse'].includes(k) ? 0 : 2, gold: 0 }])),
+  cards: Object.fromEntries(set.map(k => [k, { normal: CARDS[k].second || ['queen', 'eclipse'].includes(k) ? 0 : 2, gold: 0 }])),
 });
+
+export function mendPurse(p, set = SET) { for (const k of set) p.cards[k] ??= { normal: 0, gold: 0 }; return p; }
 
 
 export function settleDuel(p, won) {
@@ -50,4 +52,10 @@ export const turns = (got, i, opened) => opened > 1 && !got[i].gold ? got.map((_
 export function readyDeck(p) {
   const all = SET.flatMap(card => { const o = p.cards[card]; return [...Array(o.gold).fill({ card, gold: true }), ...Array(o.normal).fill({ card, gold: false })].slice(0, COPIES).map((c, i) => ({ ...c, i })); });
   return all.sort((a, b) => a.i - b.i || b.gold - a.gold).slice(0, DECK).map(({ card, gold }) => ({ card, gold }));
+}
+
+export function rivalDeck(stop, dice = Math.random) {
+  const all = SET.filter(k => stop >= 3 || !CARDS[k].second).flatMap(card => [0, 1].map(() => ({ card, gold: stop >= 5 && dice() < .2 })));
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  return all.slice(0, DECK);
 }

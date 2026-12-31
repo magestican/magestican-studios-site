@@ -35,9 +35,11 @@ const say = (s, type, more = {}) => s.events.push({ type, ...more });
 export const might = u => Math.max(0, CARDS[u.card].might + u.plus + u.temp);
 export const unit = (s, id) => s.units.find(u => u.id === id);
 export const at = (s, place, owner) => s.units.filter(u => u.at === place && (owner === undefined || u.owner === owner));
-export const costOf = c => Math.max(0, CARDS[c.card].cost - (c.less || 0));
+
+export const costOf = (s, who, c) => Math.max(0, CARDS[c.card].cost - (c.less || 0) + s.units.filter(u => u.card === 'sphinx' && u.owner !== who && u.at !== 'base').length);
+const hushed = (s, who, place) => place !== 'base' && at(s, place, other(who)).some(u => u.card === 'sphinx' && u.gold);
 const isGuard = u => !!CARDS[u.card].guard || (u.card === 'giant' && u.gold && (u.tired || u.asleep));
-export const canPay = (p, c) => p.ready >= costOf(c) && p.gems >= (CARDS[c.card].break || 0);
+export const canPay = (s, who, c) => s.players[who].ready >= costOf(s, who, c) && s.players[who].gems >= (CARDS[c.card].break || 0);
 
 function draw(s, who) {
   const p = s.players[who];
@@ -72,6 +74,10 @@ function take(s, who, i) {
   s.shrines[i].owner = who;
   say(s, 'take', { who, shrine: i });
   score(s, who, i, 'take');
+  for (const u of at(s, i, who).filter(u => u.card === 'pawn' && !u.crowned)) {
+    u.crowned = true; u.plus += u.gold ? 4 : 3;
+    say(s, 'rule', { id: u.id, card: 'pawn', gold: u.gold });
+  }
   for (const b of at(s, i, who).filter(u => u.card === 'bell')) {
     if (s.winner !== null) return;
     say(s, 'rule', { id: b.id, card: 'bell', gold: b.gold });
@@ -84,17 +90,19 @@ function addUnit(s, who, c, place, ready) {
   s.units.push(u);
   return u;
 }
-function fall(s, dead) {
+
+function fall(s, dead, stone = false) {
   for (const u of dead) {
     s.units.splice(s.units.indexOf(u), 1);
-    say(s, 'fall', { id: u.id, card: u.card, gold: u.gold, at: u.at });
+    say(s, 'fall', { id: u.id, card: u.card, gold: u.gold, at: u.at, ...(stone && { stone, who: u.owner }) });
     const p = s.players[u.owner];
-    if (u.card === 'moth' && !u.ash) {
+    if (stone) {  }
+    else if (u.card === 'moth' && !u.ash) {
       say(s, 'rule', { id: u.id, card: 'moth', gold: u.gold });
       if (u.gold) addUnit(s, u.owner, { ...u, ash: true }, 'base', false);
       else p.hand.push({ id: u.id, card: 'moth', gold: false, less: 2, ash: true });
     } else if (!CARDS[u.card].token) p.trash.push({ id: u.id, card: u.card, gold: u.gold });
-    if (u.card === 'jelly') {
+    if (u.card === 'jelly' && !stone) {
       say(s, 'rule', { id: u.id, card: 'jelly', gold: u.gold });
       for (let i = 0; i < 2; i++) { const b = addUnit(s, u.owner, { id: s.next++, card: 'bud' }, 'base', u.gold); say(s, 'arrive', { id: b.id, card: 'bud', who: u.owner, at: 'base' }); }
     }
@@ -148,13 +156,15 @@ function bossTrick(s, n) {
 }
 function heal(s) { for (const u of s.units) { u.damage = 0; u.temp = 0; } }
 
+const strongest = l => l.sort((a, b) => might(b) - might(a) || a.id - b.id)[0];
+
 
 function openFight(s, i, who, movers) {
   s.phase = 'showdown';
   s.fight = { shrine: i, attacker: who, turn: who, passes: 0 };
   say(s, 'showdown', { shrine: i, attacker: who, movers });
   for (const k of at(s, i, other(who)).filter(u => u.card === 'knight')) {
-    const foe = at(s, i, who).sort((a, b) => might(b) - might(a) || a.id - b.id)[0];
+    const foe = strongest(at(s, i, who));
     const n = foe ? Math.min(2, might(foe)) : 0;
     if (!n) continue;
     foe.temp -= n;
@@ -187,6 +197,12 @@ function endFight(s) {
     say(s, 'strike', { shrine: i, hits });
     for (const g of [...A, ...D]) if (g.card === 'giant') g.tired = true;
     fall(s, lethal(s));
+    for (const b of [...A, ...D].filter(u => u.card === 'basilisk')) { 
+      const foe = strongest(at(s, i, other(b.owner)));
+      if (!foe) continue;
+      say(s, 'rule', { id: b.id, card: 'basilisk', gold: b.gold, target: foe.id });
+      fall(s, [foe], b.gold);
+    }
   }
   finishFight(s, i, a);
 }
@@ -202,15 +218,18 @@ function finishFight(s, i, a) {
 const fail = m => { throw new Error(m); };
 function pay(s, who, c) {
   const p = s.players[who], b = CARDS[c.card].break || 0;
-  if (!canPay(p, c)) fail(`${c.card} cannot be paid`);
-  p.ready -= costOf(c); p.gems -= b; p.ready = Math.min(p.ready, p.gems);
+  if (!canPay(s, who, c)) fail(`${c.card} cannot be paid`);
+  p.ready -= costOf(s, who, c); p.gems -= b; p.ready = Math.min(p.ready, p.gems);
   if (b) say(s, 'break', { who, n: b });
   p.hand.splice(p.hand.indexOf(c), 1);
 }
 export function targets(s, who, card) {
+  if (CARDS[card].type === 'quick' && s.fight && hushed(s, who, s.fight.shrine)) return [];
   switch (CARDS[card].target) {
     case 'enemyAtShrine': { const t = s.units.filter(u => u.owner !== who && u.at !== 'base' && !u.rooted).map(u => u.id); return t.length ? t : [null]; }
-    case 'unit': return s.units.map(u => u.id);
+    case 'unit': return s.units.filter(u => !hushed(s, who, u.at)).map(u => u.id);
+    case 'own': return s.units.filter(u => u.owner === who).map(u => u.id);
+    case 'ownFighter': return s.fight ? at(s, s.fight.shrine, who).filter(u => !u.rooted).map(u => u.id) : [];
     case 'ownDefender': return s.fight && s.fight.attacker !== who ? at(s, s.fight.shrine, who).map(u => u.id) : [];
     case 'shrine': return [0, 1];
     default: return [null];
@@ -225,8 +244,8 @@ function play(s, who, { card: id, to = 'base', target = null }) {
   if (s.phase !== 'main' && !(quick && s.phase === 'showdown')) fail(`${c.card} cannot be played now`);
   if (!targets(s, who, c.card).includes(target)) fail(`${c.card} cannot choose that`);
   if (def.type === 'unit' && !placesFor(s, who).includes(to)) fail('no room there');
-  pay(s, who, c);
-  say(s, 'play', { who, id, card: c.card, gold: c.gold, to, target });
+  const cost = costOf(s, who, c); pay(s, who, c);
+  say(s, 'play', { who, id, card: c.card, gold: c.gold, to, target, cost });
   if (def.type === 'unit') {
     addUnit(s, who, c, to, !!def.ready);
     say(s, 'arrive', { id, card: c.card, who, at: to });
@@ -236,10 +255,16 @@ function play(s, who, { card: id, to = 'base', target = null }) {
       goHome(s, u, 'queen');
       if (c.gold) { u.ready = false; u.stunned = true; }
       settle(s);
+    } else if (c.card === 'ferry') {
+      const p = s.players[who], i = p.trash.findLastIndex(t => CARDS[t.card].type === 'unit'), back = i < 0 ? null : p.trash.splice(i, 1)[0];
+      if (back) p.hand.push(back);
+      if (c.gold) p.ready = Math.min(p.gems, p.ready + 2);
+      if (back || c.gold) say(s, 'rule', { id, card: 'ferry', gold: c.gold, back: back?.id ?? null });
     }
     return;
   }
-  s.players[who].trash.push({ id: c.id, card: c.card, gold: c.gold });
+  const again = c.card === 'thread' && c.gold && !c.back;
+  if (again) s.players[who].hand.push({ ...c, back: true }); else s.players[who].trash.push({ id: c.id, card: c.card, gold: c.gold });
   say(s, 'rule', { id, card: c.card, gold: c.gold, target });
   if (c.card === 'bolt') {
     const hit = (u, n) => { u.damage += n; say(s, 'hit', { id: u.id, n }); const down = lethal(s).includes(u); if (down) fall(s, [u]); return down; };
@@ -248,6 +273,12 @@ function play(s, who, { card: id, to = 'base', target = null }) {
     if (s.phase !== 'showdown') settle(s);
   } else if (c.card === 'root') {
     const u = unit(s, target); u.temp += 3; if (c.gold) u.rooted = true;
+  } else if (c.card === 'thread') {
+    goHome(s, unit(s, target), 'thread');
+  } else if (c.card === 'rose') {
+    const p = s.players[who], n = Math.min(MAX_GEMS - p.gems, CARDS.rose.gives[+!!c.gold]);
+    fall(s, [unit(s, target)]); settle(s);
+    p.gems += n; p.ready += n; say(s, 'set', { who, n });
   } else if (c.card === 'eclipse') {
     const mine = at(s, target, who).sort((a, b) => might(a) - might(b));
     fall(s, at(s, target).filter(u => !(c.gold && u === mine[0])));
@@ -330,7 +361,7 @@ export function legal(s) {
   if (s.phase === 'choose') return p.hand.map(c => ({ type: 'lay', card: c.id }));
   for (const c of p.hand) {
     const d = CARDS[c.card];
-    if (!canPay(p, c) || (s.phase === 'showdown' && d.type !== 'quick')) continue;
+    if (!canPay(s, who, c) || (s.phase === 'showdown' && d.type !== 'quick')) continue;
     for (const target of targets(s, who, c.card)) for (const to of d.type === 'unit' ? placesFor(s, who) : ['base']) out.push({ type: 'play', card: c.id, to, target });
   }
   if (s.phase === 'showdown') { out.push({ type: 'pass' }); return out; }

@@ -99,7 +99,7 @@ export const under = (x, y, cx, cy, w) => { const c = v => Math.max(-1, Math.min
 
 
 
-export const LOWER = { weaver: .06 };
+export const LOWER = { weaver: .06, basilisk: .06 };
 
 export function coats(card, type, gold, art) {
   const k = border(type, gold), stone = n => ({ into: '.' + n, kind: 'stone', side: 'front', w: 160, h: n === 'cost' ? 160 : 168, pics: ['', brand(`${n}-${card}`), brand(`relief-${n}`), brand(`window-${n}`)] });

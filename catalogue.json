@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "a4745d2a-20261231T043339Z",
+ "buildId": "7ff87158-20261231T045248Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1399,7 +1399,7 @@
    "statsId": "siete-gemas",
    "title": "Siete Gemas",
    "tagline": "Send your champions to two shrines and light seven gems before your rival does.",
-   "description": "A card battle game against the computer, on a phone or a computer. Take a shrine to light a gem, and hold it to light another. Twelve cards, and no two do the same thing. Each one has a golden version that does more. Beat a guardian or save your coins to open a pack. There is no real money in the game. The cards are in Spanish and the songs in Italian. The game is still being made.",
+   "description": "A card battle game against the computer, on a phone or a computer. Take a shrine to light a gem, and hold it to light another. Eighteen cards, and no two do the same thing. Each one has a golden version that does more. Beat a guardian or save your coins to open a pack. There is no real money in the game. The cards and voices are in Spanish and the songs in Italian. The game is still being made.",
    "dir": "play/siete-gemas",
    "path": "play/siete-gemas/index.html",
    "query": "",
@@ -1425,7 +1425,7 @@
    "ageNote": null,
    "order": 45,
    "addedAt": "2026-12-29",
-   "bytes": 20481027
+   "bytes": 27047513
   },
   {
    "id": "farmy-five",

@@ -63,14 +63,25 @@ function spark(P, w, color, t, seed, wild = 7) {
 }
 const line = (x1, y1, x2, y2, n) => Array.from({ length: n + 1 }, (_, i) => [mix(x1, x2, i / n), mix(y1, y2, i / n)]);
 
-function ripple(x, y, r, w, a) {
+const SEA = ['#dffffa', '#5fd6cb', '#04343a', '#f2fffc', '#0c6f73'], NIGHT = ['#dce9ff', '#6f93c4', '#040b1c', '#f4f8ff', '#1c3a66'];
+function ripple(x, y, r, w, a, c = SEA) {
   if (r <= 1 || a <= .01) return; const d = r * .7;
-  for (const [k, c1, c2, o] of [[1.9, '#dffffa', '#04343a', .3], [1, '#f2fffc', '#0c6f73', .95]]) {
-    const q = g.createLinearGradient(x - d, y - d, x + d, y + d); q.addColorStop(0, c1); q.addColorStop(.5, '#5fd6cb'); q.addColorStop(1, c2);
+  for (const [k, c1, c2, o] of [[1.9, c[0], c[2], .3], [1, c[3], c[4], .95]]) {
+    const q = g.createLinearGradient(x - d, y - d, x + d, y + d); q.addColorStop(0, c1); q.addColorStop(.5, c[1]); q.addColorStop(1, c2);
     g.globalAlpha = a * o; g.strokeStyle = q; g.lineWidth = w * k; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
   }
   g.globalAlpha = 1;
 }
+
+function yarn(P, w, a) {
+  if (P.length < 2 || a <= .01) return; g.save(); g.lineCap = g.lineJoin = 'round'; w *= u ** .6;
+  for (const [k, c, o, d] of [[1.3, '#000000', .35, 2.4], [1, '#6d0716', 1, 0], [.7, '#d2162f', 1, -.3], [.34, '#f2616a', .6, -.5]]) { g.globalAlpha = a * o; g.strokeStyle = c; g.lineWidth = w * k; g.setLineDash(k < .5 ? [w * .22, w * .5] : []); g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x + d, y + d) : g.moveTo(x + d, y + d)); g.stroke(); }
+  g.setLineDash([]); g.restore();
+}
+
+const round = (P, k = 3) => P.map((_, i) => { const N = P.slice(Math.max(0, i - k), i + k + 1); return [N.reduce((v, q) => v + q[0], 0) / N.length, N.reduce((v, q) => v + q[1], 0) / N.length]; });
+
+const on = (m, b) => Math.abs(m.x - b.x) < b.w * .62 && Math.abs(m.y - b.y) < b.h * .62;
 
 function whorl(x, y, s, open, a, n = 5) { for (let i = 0; i < n; i++) { const q = i * TAU / n - 1.57, r = s * (.12 + .24 * open) * u; bit('petal', i, x + Math.cos(q) * r, y + Math.sin(q) * r, s * (.62 + .22 * open), { rot: q + 1.57, a, face: true }); } }
 
@@ -177,7 +188,7 @@ const DRAW = {
       for (let i = 0; i <= n; i += 2) { const [x0, y0] = P[Math.max(0, i - 1)], [x1, y1] = P[Math.min(P.length - 1, i + 1)], thin = 1 - i / P.length * .62; bit('bark', i >> 1, ...P[i], w * 2.5 * thin * Math.min(1, (P.length * p - i) / 3), { rot: Math.atan2(y1 - y0, x1 - x0) + 1.57, turn: i % 4 ? .9 : 0, face: true, long: 1.2, a: out }); }
     };
     
-    const round = P => P.map((_, i) => { const N = P.slice(Math.max(0, i - 3), i + 4); return [N.reduce((v, q) => v + q[0], 0) / N.length, N.reduce((v, q) => v + q[1], 0) / N.length]; }), along = (p0, p1, off) => round(Array.from({ length: 28 }, (_, i) => { const q = i / 27, [x, y, ox, oy] = edge(a, mix(p0, p1, q)), d = (1 - q) * 14 + 3 + Math.sin(q * 9 + off) * 3; return [x + ox * d * u, y + oy * d * u]; }));
+    const along = (p0, p1, off) => round(Array.from({ length: 28 }, (_, i) => { const q = i / 27, [x, y, ox, oy] = edge(a, mix(p0, p1, q)), d = (1 - q) * 14 + 3 + Math.sin(q * 9 + off) * 3; return [x + ox * d * u, y + oy * d * u]; }));
     arm(along(-.2, .2, 0), 0, 9); arm(along(.06, .42, 2), .1, 8); arm(along(-.06, -.42, 4), .18, 8);
     if (gold) { arm(along(.3, .62, 1), .26, 7); arm(along(-.3, -.62, 3), .3, 7); const on = ease(part(t, .5, .7)); light('amber', a.x, a.y + a.h * .5, 60 * u, on * .7 * out); for (let i = 0; i < 3; i++) bit('bark', i, a.x + (i - 1) * 9 * u, a.y + a.h * .53, 24 * on, { rot: i * 2, a: out, h: 3 }); }
     for (let i = 0; i < 7; i++) toss('bark', i, a.x + (i - 3) * a.w * .2, a.y + a.h * .55, 1.57 + (i - 3) * .3, 20, 22, 12, part(t, .02 + i * .02, .74));
@@ -198,6 +209,118 @@ const DRAW = {
     night = () => { const d = g.createRadialGradient(x, y, R * .9, x, y, R * 5); d.addColorStop(0, '#12040a'); d.addColorStop(1, '#030205'); g.globalAlpha = .74 * Math.min(1, over * 1.2) * (1 - back); g.fillStyle = d; g.beginPath(); g.rect(0, 0, W, H); if (s) plate(s); g.fill('evenodd'); };
   },
   
+  
+  pawn(t, b, { gold, n }) {
+    const many = Math.max(3, Math.min(6, n || (gold ? 4 : 3))), out = fade(t, .9), up = ease(part(t, .6, .74)), L = b.w * .4, foot = b.y - b.h / 2 + 2 * u;
+    if (up > 0) { 
+      light('amber', b.x, foot - 12 * u, b.w * 2.1, up * out * (gold ? .8 : .55), .7);
+      const tip = i => b.x + (i / (many - 1 || 1) - .5) * 2 * L, high = 9 * up * u, sag = 3 * u, q = g.createLinearGradient(b.x - L, foot - high, b.x + L, foot + 5 * u); for (const [p, c] of [[0, '#fffaf0'], [.45, gold ? '#ffcf5a' : '#f0dcb4'], [1, gold ? '#7a3d08' : '#7a4a26']]) q.addColorStop(p, c);
+      g.save(); g.globalAlpha = out * up; g.fillStyle = q; g.strokeStyle = '#3a1f0c'; g.lineWidth = .8 * u; g.beginPath(); g.moveTo(b.x - L, foot + 4 * u);
+      for (let i = 0; i < many; i++) { g.lineTo(tip(i), foot - high); if (i < many - 1) g.lineTo((tip(i) + tip(i + 1)) / 2, foot - high * .25); } g.lineTo(b.x + L, foot + 4 * u); g.quadraticCurveTo(b.x, foot + 4 * u + sag * 2, b.x - L, foot + 4 * u); g.closePath(); g.fill(); g.stroke();
+      for (const [d, c, w] of [[.6, '#5a3216', 2.6], [0, gold ? '#ffe9a8' : '#fffdf6', 1.4]]) { g.strokeStyle = c; g.lineWidth = w * u; g.beginPath(); g.moveTo(b.x - L, foot + (2.4 + d) * u); g.quadraticCurveTo(b.x, foot + (2.4 + d) * u + sag * 2, b.x + L, foot + (2.4 + d) * u); g.stroke(); } g.restore();
+    }
+    for (let i = 0; i < many; i++) {
+      const k = i - (many - 1) / 2, side = k < 0 || (!k && i % 2) ? 1 : -1, from = side > 0 ? .06 : .94, to = .5 + k / (many - 1 || 1) * b.w * .8 / (2 * (b.w + b.h)), s0 = (many - 1 - Math.abs(k) * 2) * .03, q = part(t, s0, s0 + .56) * 6, step = Math.min(5, Math.floor(q)), hop = soft(clip((q - step) * 1.5)), [x, y, ox] = edge(b, mix(from, to, (step + hop) / 6)), lift = ease(part(t, .6, .74));
+      if (q > 0 && q < 6) light('amber', x, y, 30 * u, (1 - hop) * .5);
+      bit('ivory', i, x + ox * 7 * u * (1 - lift), y - (5 + 13 * lift + hump(hop) * 9) * u, mix(20, 25, lift), { face: true, rot: k * .12 * lift - .33, h: hump(hop) * 12 + 3 * lift, a: Math.min(1, t * 12) * out });
+    }
+  },
+  
+  
+  ferry(t, b, { to, gold, n }) {
+    const a = to[0] || { x: b.x, y: b.y + b.h * .5 }, p = part(t, 0, .5), arc = (x0, y0, x1, y1, q, high) => [mix(x0, x1, q), mix(y0, y1, q) - hump(q) * high * u], swing = hump(p) * (a.x > 250 ? -1 : 1) * 46 * u, wet = part(t, .46, 1), still = fade(t, .8), R = (to[0] ? 58 : 40) * u;
+    if (wet > 0) {
+      const q = g.createRadialGradient(a.x, a.y, 0, a.x, a.y, R * 1.25); q.addColorStop(0, '#02060f'); q.addColorStop(.62, '#06122a'); q.addColorStop(1, '#06122a00');
+      g.save(); g.globalAlpha = ease(clip(wet * 3)) * .9 * still; g.fillStyle = q; g.beginPath(); g.arc(a.x, a.y, R * 1.25, 0, TAU); g.fill(); g.restore();
+      for (let i = 0; i < 4; i++) { const k = part(t, .48 + i * .07, .86 + i * .05); ripple(a.x, a.y, ease(k) * (R + i * 3), (4 - i * .6) * (1 - k) + .7, k > 0 ? 1 - k : 0, NIGHT); }
+      const rise = soft(part(t, .58, .86)), w = 34 * u, h = 49 * u, Y = a.y + (18 - rise * 34) * u, seen = Math.min(1, rise * 3) * fade(t, .88); if (seen > 0 && n !== 0) {
+        light('storm', a.x, Y, 130 * u, seen * .7); light('storm', a.x, a.y + 10 * u, 110 * u, seen * .5, .4); const c = g.createLinearGradient(0, Y - h / 2, 0, Y + h / 2); for (const [k, v] of [[0, '#f4f8ffff'], [.35, '#9db9e6e0'], [1, '#1c3a6600']]) c.addColorStop(k, v);
+        g.save(); g.globalAlpha = seen; g.fillStyle = c; g.beginPath(); plate({ x: a.x, y: Y, w, h }); g.fill(); g.restore();
+      }
+    }
+    for (let i = 0; i < 7; i++) toss('drop', i, a.x, a.y, i * TAU / 7 + .3, 34, 34, 19, part(t, .48, .8));
+    if (p < 1) { const [x, y] = arc(b.x, b.y - b.h * .2, a.x, a.y, p ** 1.15, 60).map((v, i) => i ? v : v + swing); light('amber', x, y, 60 * u, .35 * hump(p)); bit('coin', 0, x, y, 30 + hump(p) * 14, { turn: p * 3, h: hump(p) * 44, a: Math.min(1, p * 9) }); }
+    else { const s = part(t, .5, .6); bit('coin', 0, a.x, a.y + 3 * s, 30 * (1 - s * .5), { a: 1 - s, face: true }); }
+    if (gold) for (const s of [0, 1]) {
+      const goal = to[1 + s] || { x: a.x + (s ? 1 : -1) * 48 * u, y: a.y - (to[0] ? 34 : 6) * u }, q = part(t, .62 + s * .07, .88 + s * .05), [x, y] = arc(a.x, a.y, goal.x, goal.y, soft(q), 34);
+      if (q > 0) { light('amber', x, y, 58 * u, .8 * fade(t, .9)); bit('coin', s, x, y, 25, { turn: q * 2, face: true, h: hump(q) * 26, a: Math.min(1, q * 8) * fade(t, .94) }); }
+    }
+  },
+  
+  sphinx(t, b, { to, gold }) {
+    const a = to[0] && { ...to[0], x: Math.max(78 * u, Math.min(cv.clientWidth - 78 * u, to[0].x)) }, many = a ? 6 : 8, own = a ? 4 : many, out = fade(t, .9), down = a && a.y < b.y ? 1 : -1;
+    const slab = (i, x, y, s, s0, go) => { 
+      const rise = ease(part(t, s0, s0 + .2)), wake = part(t, go, go + .1); if (rise <= 0) return;
+      for (const k of [0, 1, 2]) toss('stone', i + k, x, y + s * .5 * u, 1.57 + (k - 1) * 1.1, 11, 9, 6, part(t, s0, s0 + .34));
+      light('storm', x, y, s * 4.6 * u, wake * .75 * out); bit('glyph', i, x, y + (1 - rise) * s * .6 * u, s, { long: rise, face: true, rot: Math.sin(i * 2.3) * .06, a: out, h: 2 }); light('storm', x, y, s * 1.25 * u, wake * .45 * out);
+    };
+    if (a) for (let i = 0; i < many; i++) {
+      const q = Math.PI * (.08 + .84 * i / (many - 1)), X = a.x + Math.cos(q) * 62 * u, Y = a.y + Math.sin(q) * 50 * u * down, s0 = i * .025, go = soft(part(t, .22 + s0, .54 + s0)), x0 = b.x + (i - (many - 1) / 2) * b.w * .3, y0 = b.y + b.h * .5;
+      slab(i, mix(x0, X, go), mix(y0, Y, go) - hump(go) * 26 * u, mix(19, 25, go), s0, .56 + s0);
+    }
+    if (!a || gold) for (let i = 0; i < own; i++) { const k = i - (own - 1) / 2, row = own / 2 - 1 || 1, side = k < 0 ? 1 : -1, j = k < 0 ? i : own - 1 - i, [x, y, ox] = edge(b, .5 - side * (.31 - j / row * .15)); slab(i + 1, x + ox * 3 * u, y, 21, (a ? .34 : .02) + j * .05, (a ? .62 : .36) + j * .05); }
+  },
+  
+  basilisk(t, b, { to, gold }) {
+    const a = to[0], look = part(t, 0, .16) * (1 - part(t, .42, .6));
+    if (!a) { 
+      const many = more(26), go = soft(part(t, 0, .62)) * 1.02;
+      for (let i = many - 1; i >= 0; i--) { const q = go - i / many * .92; if (q <= 0) continue; const [x, y, ox, oy] = edge(b, q + .02), [x2, y2] = edge(b, q + .035), w = Math.sin(q * 60 - t * 9) * 2.4 * u; bit('scale', i, x + ox * w, y + oy * w, 24 * (1 - i / many * .5), { rot: Math.atan2(y2 - y, x2 - x) + 1.57, face: true, a: Math.min(1, q * 20) * fade(t, .88) }); }
+      const [hx, hy] = edge(b, go + .02); light('sea', hx, hy, 60 * u, .7 * fade(t, .8)); return;
+    }
+    const from = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) > 9 ? b : { ...b, y: b.y - b.h }, dx = a.x - from.x, dy = a.y - from.y, far = Math.hypot(dx, dy), nx = -dy / far, ny = dx / far, reach = ease(part(t, .04, .2));
+    const q = g.createLinearGradient(from.x, from.y, a.x, a.y); q.addColorStop(0, '#eafff2'); q.addColorStop(.3, '#27d98a'); q.addColorStop(1, '#0c7a4c55');
+    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = q;
+    for (const [w, o] of [[.62, .26], [.4, .24], [.2, .16]]) { g.globalAlpha = look * o; const W = a.w * w * reach, X = from.x + dx * reach, Y = from.y + dy * reach; g.beginPath(); g.moveTo(from.x - nx * 2, from.y - ny * 2); g.lineTo(X - nx * W, Y - ny * W); g.lineTo(X + nx * W, Y + ny * W); g.lineTo(from.x + nx * 2, from.y + ny * 2); g.fill(); } g.restore();
+    for (const s of [-1, 1]) light('sea', from.x + s * b.w * .1, from.y - b.h * .12, 30 * u, look); light('sea', a.x, a.y, a.w * 2.2, look * .5);
+    const cols = 5, rows = 7, shed = part(t, .74, 1), k = a.w * .42 / 1.25 / u;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols - y % 2; x++) {
+      const px = (x - (cols - 1 - y % 2) / 2) / cols * 1.1 + .05, py = (y - (rows - 1) / 2) / rows * 1.06, deep = 1 - Math.max(Math.abs(px), Math.abs(py)) * 2, i = y * cols + x, s0 = .16 + deep * .26, p = ease(part(t, s0, s0 + .14)); if (p <= 0) continue;
+      const wide = 1 + (1 - p) * .5, down = shed * shed * (30 + i * 13 % 40) * u;
+      bit(gold && shed > 0 && i % 2 ? 'stone' : 'scale', i, a.x + px * a.w * wide * (1 + shed * .5), a.y + py * a.h * wide + down, k * mix(.5, 1, p), { face: !shed, turn: shed * .7, rot: shed * (i % 5 - 2) * .5, h: (1 - p) * 20, a: p * (1 - shed) });
+    }
+    if (gold) for (let i = 0; i < 10; i++) toss('stone', i, a.x + Math.cos(i * TAU / 10) * a.w * .3, a.y + Math.sin(i * TAU / 10) * a.h * .3, i * TAU / 10, 30 + i % 3 * 12, 30, 15, part(t, .72, 1));
+    swallowed = m => t > .4 && on(m, a);
+  },
+  
+  thread(t, b, { to, gold }) {
+    const a = to[0], home = to[1] || b, out = fade(t, .9), run = soft(part(t, 0, .4)), wind = soft(part(t, .36, .56)), taut = soft(part(t, .58, .72));
+    if (!a) { 
+      const P = [], many = 300, r = 13 * u; for (let i = 0; i <= many * soft(part(t, 0, .7)); i++) { const [x, y, ox, oy] = edge(b, .02 + i / many * .96), key = Math.floor(i / 7.5) % 2; P.push([x + ox * key * r, y + oy * key * r]); }
+      yarn(round(P, 1), 3.8, out); if (P.length) bit('wool', 0, ...P.at(-1), 34, { turn: t * 2, h: 5, a: out });
+      const [kx, ky] = edge(b, .02); for (let i = 0; i < 3; i++) bit('wool', i, kx + (i - 1) * 13 * u, ky + 4 * u, 22, { rot: i * 2, a: out, face: true }); return;
+    }
+    const foot = [a.x, a.y + a.h / 2 + 3 * u], wide = 34 * u, W = [[b.x, b.y]]; 
+    for (let i = 1; i <= 5; i++) { const s = i % 2 ? 1 : -1, y = mix(b.y, foot[1], i / 6), x = i === 5 ? foot[0] : mix(b.x, foot[0], i / 5) + s * wide; W.push([x, W.at(-1)[1]], [x, y]); if (i === 2 || i === 3) W.push([x - s * wide * .7, y], [x - s * wide * .7, y + (b.y > foot[1] ? 9 : -9) * u]); }
+    W.push(foot);
+    const D = [W[0]]; for (let i = 1; i < W.length; i++) { const [x, y] = W[i], [X, Y] = W[i - 1], n = Math.max(1, Math.round(Math.hypot(x - X, y - Y) / 5)); for (let k = 1; k <= n; k++) D.push([mix(X, x, k / n), mix(Y, y, k / n)]); }
+    const S = round(D, 2), n = S.length - 1, x0 = mix(b.x, home.x, taut), y0 = mix(b.y, home.y, taut), hum = taut === 1 ? (1 - part(t, .72, .82)) * 1.5 : 0;
+    const way = S.slice(0, Math.max(2, Math.ceil(n * run) + 1)).map(([x, y], i) => [mix(x, mix(x0, foot[0], i / n), taut) + Math.sin(i * .5 + t * 60) * hum, mix(y, mix(y0, foot[1], i / n), taut)]);
+    if (wind > 0) { const L = []; for (let q = 0; q <= wind * 1.03; q += .012) { const [x, y, ox, oy] = edge(a, q); L.push([x + ox * 3 * u, y + oy * 3 * u]); } yarn(round(L, 1), 3.5, out); if (wind < 1) bit('wool', 1, ...L.at(-1), 22, { turn: wind * 3, h: 6, a: out }); }
+    yarn(way, 3.5, out); if (run < 1) bit('wool', 0, ...way.at(-1), 28, { turn: run * 4, h: 7, a: Math.min(1, t * 12) });
+    if (wind === 1) for (let i = 0; i < 3; i++) bit('wool', i, foot[0] + (i - 1) * 8 * u, foot[1] + 2 * u, i === 1 ? 24 : 16, { rot: i * 2.1, a: out, face: true, h: 3 });
+    const back = gold ? soft(part(t, .7, .96)) : 0, bx = mix(x0, b.x, back) + hump(back) * 40 * u, by = mix(y0, b.y, back) - hump(back) * 22 * u; if (gold) light('amber', bx, by, 74 * u, hump(back) * .9);
+    for (let i = 0; i < 5; i++) { const r = i ? 5 * u : 0, q = i * 1.26 + back * 6; bit('wool', i, bx + Math.cos(q) * r, by + Math.sin(q) * r, (gold ? mix(20, 26, back) : 20) * (1 - run * .35), { rot: q, a: Math.min(1, t * 12) * out, face: true, h: 3 + hump(back) * 10 }); }
+  },
+  
+  rose(t, b, { to, gold, n }) {
+    const a = to[0], shut = soft(part(t, 0, .4)), open = ease(part(t, .56, .86)), many = Math.max(2, n || (gold ? 3 : 2)), box = a || b, gem = to[1] || { x: box.x, y: box.y - box.h * (a ? 1 : .62) };
+    if (!a) { 
+      const all = more(20); for (let i = 0; i < all; i++) { const [x, y, ox, oy] = edge(b, (i + .5) / all), s0 = i % 3 * .05, d = (1 - ease(part(t, s0, s0 + .36))) * 26 + 5 + open * 16; bit('gildpetal', i, x + ox * d * u, y + oy * d * u, 21 + i % 3 * 3, { rot: Math.atan2(oy, ox) + 1.57 + open * .5 * (i % 2 ? 1 : -1), face: true, h: (1 - shut) * 18, a: Math.min(1, t * 8) * fade(t, .88) }); }
+    } else {
+      const s = a.h * .66 / 1.25 / u; light('amber', a.x, a.y, a.h * 2.3, hump(part(t, .3, .9)) * .85);
+      for (const [ring, count, off, r1] of [[0, 9, 0, .34], [1, 7, .4, .2], [2, 5, .9, .08]]) for (let i = 0; i < count; i++) {
+        const q = i * TAU / count + off + shut * .7 - open * .35, late = ring * .06, c = soft(part(t, late, .34 + late)), R = a.h * (mix(1.05, r1, c) + open * (.62 - ring * .12));
+        bit('gildpetal', i + ring, a.x + Math.cos(q) * R * .8, a.y + Math.sin(q) * R, s * mix(.55, 1 - ring * .13, c) * (1 - open * .35), { rot: q + 1.57, face: true, h: (1 - c) * 24 + ring * 3 + open * 12, a: Math.min(1, t * 9) * (1 - part(t, .7, .92)) });
+      }
+      swallowed = m => t > .3 && on(m, a);
+    }
+    for (let i = 0; i < many; i++) {
+      const p = part(t, .58 + i * .05, .9 + i * .04), q = soft(p), side = i - (many - 1) / 2, x = mix(box.x, gem.x + side * 20 * u, q) + hump(q) * side * 26 * u, y = mix(a ? box.y : box.y - box.h * .5, gem.y, q) - hump(q) * 18 * u;
+      if (p > 0) { light('amber', x, y, 54 * u, Math.min(1, p * 5) * fade(t, .92)); bit('gildpetal', i, x, y, 20, { turn: p * 1.5, h: hump(p) * 22, a: Math.min(1, p * 8) * fade(t, .92) }); }
+    }
+  },
+  
   bud(t, b) { whorl(b.x, b.y + b.h * .1, 34, ease(part(t, .1, .7)), Math.min(1, t * 6) * fade(t, .75)); },
   
   land(t, b, { of, n }) { const M = MATTER[of] || ['stone'], many = 3 + Math.min(7, n || 1); for (let i = 0; i < many; i++) { const [x, y, ox, oy] = edge(b, (i + .5) / many * .9 - .45); toss(M[i % M.length], i, x, y, Math.atan2(oy, ox) + (i % 3 - 1) * .35, 11 + i % 3 * 7, 16, 16 + i % 2 * 5, part(t, 0, 1)); } },
@@ -205,9 +328,10 @@ const DRAW = {
   leaf(t, b, { n }) { for (let i = 0; i < 9; i++) { const [x, y, ox, oy] = edge(b, n ? .3 + i * .05 : i / 9 + .04), s0 = i % 5 * .07; drift('goldleaf', i, x + ox * 9 * u, y + oy * 5 * u, n ? -95 : 34 + i % 3 * 13, 17 + i % 3 * 4, part(t, s0, s0 + .7), n ? 24 : 9); } },
 };
 
-export const MATTER = { wolf: ['iron', 'fur'], stag: ['moss', 'oakleaf'], jelly: ['petal'], knight: ['ink'], moth: ['ash', 'paper'], queen: ['coral', 'pearl', 'drop'], bell: ['ring', 'drop'], weaver: ['pane'], giant: ['salt'], bolt: ['stone'], root: ['bark'], eclipse: ['rim'], bud: ['petal'] };
+export const MATTER = { wolf: ['iron', 'fur'], stag: ['moss', 'oakleaf'], jelly: ['petal'], knight: ['ink'], moth: ['ash', 'paper'], queen: ['coral', 'pearl', 'drop'], bell: ['ring', 'drop'], weaver: ['pane'], giant: ['salt'], bolt: ['stone'], root: ['bark'], eclipse: ['rim'], bud: ['petal'],
+  pawn: ['ivory'], ferry: ['coin', 'drop'], sphinx: ['glyph', 'stone'], basilisk: ['scale'], thread: ['wool'], rose: ['gildpetal'] };
 export const DRAWN = Object.keys(DRAW);
-export const MS = { wolf: 1000, stag: 1300, jelly: 1400, knight: 1150, moth: 1350, queen: 1250, bell: 1300, weaver: 1050, giant: 1250, bolt: 950, root: 1200, eclipse: 1700, bud: 650, land: 620, leaf: 1500 };
+export const MS = { wolf: 1000, stag: 1300, jelly: 1400, knight: 1150, moth: 1350, queen: 1250, bell: 1300, weaver: 1050, giant: 1250, bolt: 950, root: 1200, eclipse: 1700, bud: 650, land: 620, leaf: 1500, pawn: 1300, ferry: 1400, sphinx: 1350, basilisk: 1300, thread: 1400, rose: 1450 };
 
 
 function one(e, t) { const { x, y, w, h } = e.box, b = { x, y, w, h }; u = Math.max(.8, ((w || 56) / 56) ** .55); g.save(); g.globalAlpha = 1; DRAW[e.name](t, b, e); g.restore(); }

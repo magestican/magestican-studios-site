@@ -3,9 +3,11 @@ import { TAKES } from './sounds.js';
 import { SONGS } from './songs.js';
 import { speaks, aria } from './cues.js';
 import { jukebox } from './music.js';
+import { SPOKEN } from './voices.js';
+import { mouth } from './mouth.js';
 import { UI } from './text.js';
 
-const KEY = 'siete-gemas-sound', LEVEL = .9, GIVE_WAY = .35;
+const KEY = 'siete-gemas-sound', LEVEL = .9, GIVE_WAY = .35, BEHIND = .4; 
 
 export const pick = (n, last, dice = Math.random) => n < 2 ? 0 : last === undefined ? Math.floor(dice() * n) : (last + 1 + Math.floor(dice() * (n - 1))) % n;
 
@@ -60,6 +62,20 @@ export function start() {
   for (const e of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListener(e, wake, true);
   document.addEventListener('visibilitychange', () => { if (!ctx) return; box.rest(quiet()); (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); });
 }
+
+const low = () => box.under(!!speaking || person);
+let person = false, ear = null, wave = null; 
+const people = mouth({
+  load: id => fetch(`assets/voice/${id}.m4a`).then(r => { if (!r.ok) throw new Error(`${r.status} ${id}`); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).catch(() => null),
+  play: (b, id, done) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = SPOKEN[id]; s.connect(g).connect(out); if (!ear) { ear = ctx.createAnalyser(); ear.fftSize = 512; wave = new Float32Array(512); } g.connect(ear); s.onended = done; s.start(); told.push(id); return () => give({ s, g }); },
+  under: yes => { person = yes; low(); },
+});
+
+export const speak = id => ctx && on && SPOKEN[id] ? people.speak(id) : Promise.resolve(false);
+
+export function loud() { if (!person || !ear) return 0; ear.getFloatTimeDomainData(wave); let e = 0; for (const v of wave) e += v * v; return Math.min(1, Math.sqrt(e / wave.length) * 5); }
+
+export const still = () => people.still();
 const give = v => { const t = ctx.currentTime; v.g.gain.setTargetAtTime(0, t, GIVE_WAY / 3); v.s.stop(t + GIVE_WAY * 2); };
 
 export function say(names, { after = 0, soft = 1 } = {}) {
@@ -69,8 +85,8 @@ export function say(names, { after = 0, soft = 1 } = {}) {
     const k = last[name] = pick(n, last[name]), due = ctx.currentTime + after;
     take(name, k).then(b => {
       if (!b || !on || ctx.currentTime > due + .4) return; 
-      const s = ctx.createBufferSource(), g = ctx.createGain(), me = { s, g }; s.buffer = b; g.gain.value = soft; s.connect(g).connect(out);
-      if (speaks(name)) { if (speaking) give(speaking); speaking = me; box.under(true); s.onended = () => { if (speaking === me) { speaking = null; box.under(false); } }; }
+      const s = ctx.createBufferSource(), g = ctx.createGain(), me = { s, g }; s.buffer = b; g.gain.value = speaks(name) && person ? soft * BEHIND : soft; s.connect(g).connect(out);
+      if (speaks(name)) { if (speaking) give(speaking); speaking = me; low(); s.onended = () => { if (speaking === me) { speaking = null; low(); } }; }
       s.start(Math.max(ctx.currentTime, due)); told.push(name); if (told.length > 400) told.shift();
     });
   }
@@ -80,7 +96,7 @@ export const ready = () => all;
 
 export const told = [];
 
-export function hush() { if (speaking) { give(speaking); box.under(false); } speaking = null; }
+export function hush() { people.still(); if (speaking) { give(speaking); speaking = null; low(); } }
 export const heard = () => on;
 
 export function speaker(b) {

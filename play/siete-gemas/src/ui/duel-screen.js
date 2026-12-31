@@ -5,7 +5,7 @@ import { choose } from '../rules/rival.js';
 import { CARDS, GOAL, MAX_GEMS, MAX_SWAP } from '../rules/cards.js';
 import { make, place, sharp, box, CH, CW } from './card.js';
 import * as FX from './fx.js';
-import { say, hush, speaker } from './sound.js';
+import { say, hush, speak, still, speaker } from './sound.js';
 import * as Cue from './cues.js';
 import { UI, GUIDE } from './text.js';
 import * as Guide from './guide.js';
@@ -26,7 +26,7 @@ export function slots(H) {
   return { w, h, foeBase: top + baseH / 2, row: [row2, row1], base, score, energy: score + 31, handW: 94 + u * .15, hand: H - (94 + u * .15) * .725 - 14, sx: [100, 290] };
 }
 
-export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = Math.random, save = () => {}, help = { on: false, seen: [] }, done, leave }) {
+export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = Math.random, save = () => {}, help = { on: false, seen: [] }, between = null, done, leave }) { 
   const S = slots(H), cards = new Map(), zone = {};
   let busy = true, sel = null, hurry = false, dead = false, halt = null, asked = null, swapping = [];
   root.innerHTML = ''; top.innerHTML = '';
@@ -82,6 +82,8 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = M
     s.shrines.forEach((h, i) => { zone[i].classList.toggle('me', h.owner === ME); zone[i].classList.toggle('foe', h.owner === FOE); });
     if (mark) mark.classList.toggle('near', s.boss === 'hollow' || (s.bossTurns + 1) % 3 === 0);
   }
+  
+  function price(e, n) { const t = e.querySelector('.cost'), own = CARDS[e.dataset.card].cost; t.querySelector('text').textContent = n; t.classList.toggle('less', n < own); t.classList.toggle('dear', n > own); }
   function sync() {
     const keep = new Set(), me = s.players[ME];
     view.zone = new Map(s.units.map(u => [u.id, u.at])); view.hand = me.hand.map(c => c.id); view.foe = s.players[FOE].hand.length;
@@ -90,7 +92,7 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = M
       t.querySelector('text').textContent = m; t.classList.toggle('up', m > CARDS[u.card].might); t.classList.toggle('down', m < CARDS[u.card].might || u.damage > 0);
       e.classList.toggle('tired', !u.ready || !!u.asleep);
     }
-    for (const c of me.hand) { keep.add(c.id); const e = ensure(c.id, c.card, c.gold, ME), t = e.querySelector('.cost'); t.querySelector('text').textContent = costOf(c); t.classList.toggle('less', !!c.less); e.classList.remove('tired'); }
+    for (const c of me.hand) { keep.add(c.id); const e = ensure(c.id, c.card, c.gold, ME); price(e, costOf(s, ME, c)); e.classList.remove('tired'); }
     for (const id of [...cards.keys()]) if (!keep.has(id)) drop(id);
     numbers(); layout();
   }
@@ -110,14 +112,26 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = M
       case 'bell': { const k = after.findIndex(x => x.type !== 'draw'); return { n: k < 0 ? after.length : k, to: hand(who) }; }
       case 'bolt': { const next = hits.find(x => x.id !== v.target); return { to: [...B(v.target), ...B(next?.id)], n: next?.n }; }
       case 'eclipse': return { to: [middle(v.target), ...(v.gold ? s.units.filter(x => x.at === v.target && x.owner === who && E(x.id)).map(x => follow(E(x.id))) : [])] };
+      case 'ferry': return { n: who === FOE && v.back != null ? 1 : 0, to: [hand(who), ...(v.gold && who === ME ? [0, 1].map(k => energy[s.players[ME].ready - 1 - k]).filter(Boolean).map(spot) : [])] };
+      case 'thread': return { to: E(v.target) ? [follow(E(v.target)), side(who)] : [] };
+      case 'rose': { const k = after.find(x => x.type === 'set')?.n, g = who === ME && energy[s.players[ME].gems - 1]; return { n: k, to: [...B(v.target), g ? spot(g) : hand(who)] }; }
       default: return { to: B(v.target) };
     }
   }
+  const spot = g => ({ x: parseFloat(g.style.left), y: parseFloat(g.style.top) });
+  
+  function along(v) {
+    const when = { thread: .62, rose: .5, basilisk: .62 }[v.card]; if (!when || v.target == null) return;
+    setTimeout(() => { if (dead || !E(v.target)) return; if (v.card === 'thread') { view.zone.set(v.target, 'base'); layout(); } else E(v.target).classList.add('apart'); }, FX.time(v.card, { gold: v.gold }) / .72 * when);
+  }
+  
+  const riddle = (e, at) => at !== 'base' && e?.dataset.card === 'sphinx' ? (say(Cue.rule(e.dataset.card, !!e.dataset.gold)), fx('sphinx', follow(e), { to: hand(e.owner === ME ? FOE : ME), gold: !!e.dataset.gold })) : null;
   
   const follow = e => { const at = () => { const r = e.getBoundingClientRect(), S = stage.getBoundingClientRect(), k = S.width / 390; return [(r.x + r.width / 2 - S.x) / k, (r.y + r.height / 2 - S.y) / k]; }; return { w: e.pos.w, h: e.pos.h, get x() { return at()[0]; }, get y() { return at()[1]; } }; };
   const middle = z => ({ x: S.sx[z], y: (S.row[0] + S.row[1]) / 2, w: 120, h: shrineH });
   const float = (b, t) => { const n = el('num', t); n.style.left = b.x + 'px'; n.style.top = b.y + 'px'; top.append(n); setTimeout(() => n.remove(), 850); };
   const flick = (e, c, ms = 450) => { if (!e) return; e.classList.remove(c); void e.offsetWidth; e.classList.add(c); setTimeout(() => e.classList.remove(c), ms); };
+  const who = v => E(v.id)?.owner;
   async function show(events) {
     let from = null;
     for (let i = 0; i < events.length && !dead; i++) {
@@ -128,22 +142,27 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = M
         case 'draw': say('card-draw', { soft: v.who === ME ? 1 : .5 }); if (v.who === ME) { ensure(v.id, v.card, v.gold, ME); if (!view.hand.includes(v.id)) view.hand.push(v.id); } else view.foe++; layout(); await hold(190); break;
         case 'play': {
           view.hand = view.hand.filter(h => h !== v.id); if (v.who === FOE) view.foe--;
-          const c = ensure(v.id, v.card, v.gold, v.who); c.held = true;
+          const c = ensure(v.id, v.card, v.gold, v.who); c.held = true; price(c, v.cost);
           if (v.who === FOE) { say('look'); place(c, 195, H * .45, 190, 0, 50); layout(); await hold(1250); }
-          else if (CARDS[v.card].type !== 'unit') { place(c, 195, S.base + 20, 130, 0, 50); layout(); await hold(240); }
+          else if (CARDS[v.card].type !== 'unit') { place(c, 195, CARDS[v.card].target?.startsWith('own') && v.card !== 'root' ? H - 112 : S.base + 20, 130, 0, 50); layout(); await hold(240); } 
           c.held = false; break;
         }
-        case 'arrive': { const c = ensure(v.id, v.card, e?.dataset.gold, v.who); view.zone.set(v.id, v.at); layout(); await hold(260); say(Cue.arrive(v.card, !!c.dataset.gold)); FX.play(v.card === 'bud' ? 'bud' : 'land', follow(c), { of: v.card, n: CARDS[v.card].might }); if (v.card === 'wolf') await fx('wolf', box(c), { gold: !!c.dataset.gold }); break; }
-        case 'move': from = view.zone.get(v.units[0]); for (const id of v.units) view.zone.set(id, v.to); say('card-move'); layout(); await hold(380); break;
+        case 'arrive': { const c = ensure(v.id, v.card, e?.dataset.gold, v.who); view.zone.set(v.id, v.at); layout(); await hold(260); say(Cue.arrive(v.card, !!c.dataset.gold)); FX.play(v.card === 'bud' ? 'bud' : 'land', follow(c), { of: v.card, n: CARDS[v.card].might }); if (v.card === 'wolf') await fx('wolf', box(c), { gold: !!c.dataset.gold }); await riddle(c, v.at); break; }
+        case 'move': from = view.zone.get(v.units[0]); for (const id of v.units) view.zone.set(id, v.to); say('card-move'); layout(); await hold(380); for (const id of v.units) await riddle(E(id), v.to); break;
         case 'home': { view.zone.set(v.id, 'base'); say('card-move', { soft: .7 }); layout(); await hold(330); break; }
         case 'rule': {
           const t = v.target != null && E(v.target) ? box(E(v.target)) : null, two = v.card === 'weaver' ? [e, E(v.target)] : []; let ends;
           if (two[0] && two[1]) { const was = view.zone.get(v.target); view.zone.set(v.target, from); layout(); ends = two.map(box); view.zone.set(v.target, was); layout(); } 
           for (const c of two) c?.classList.add('apart');
-          if (e) { say(Cue.rule(v.card, v.gold)); await fx(v.card, box(e), { ...deed(v, i, events), gold: v.gold, ends }); }
+          const own = e ? box(e) : v.card === 'basilisk' && t; 
+          if (own) { say(Cue.rule(v.card, v.gold)); along(v); await fx(v.card, own, { ...deed(v, i, events), gold: v.gold, ends }); }
           if (two.length) { view.zone.set(v.target, from); layout(); void stage.offsetWidth; for (const c of two) c?.classList.remove('apart'); await hold(250); }
           if (v.n && t) float(t, '−' + v.n);
           if (CARDS[v.card].type !== 'unit') drop(v.id);
+          if (v.back != null) { 
+            const c = s.players[who(v)].hand.find(c => c.id === v.back);
+            say('card-draw'); if (who(v) === FOE) view.foe++; else if (c) { const e = ensure(c.id, c.card, c.gold, ME), a = hand(ME); e.style.transition = 'none'; place(e, a.x, a.y, 34); void e.offsetWidth; e.style.transition = ''; price(e, costOf(s, ME, c)); view.hand.push(c.id); } layout(); await hold(260);
+          }
           break;
         }
         case 'hit': if (e) { say('hit'); float(box(e), v.n); flick(e, 'hurt', 300); await hold(280); } break;
@@ -152,7 +171,7 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = M
         case 'strike': say('strike', { after: .14 }); for (const [id] of view.zone) if (view.zone.get(id) === v.shrine) flick(E(id), E(id).owner === ME ? 'lunge-up' : 'lunge-down'); await hold(190); for (const [id, n] of v.hits) if (E(id)) { float(box(E(id)), n); flick(E(id), 'hurt', 300); } await hold(520);
           for (const [id, z] of view.zone) if (z === v.shrine && E(id)?.dataset.card === 'giant' && unit(s, id)) { E(id).salt = 2; say('giant-rest', { after: .3 }); FX.play('giant', follow(E(id)), { gold: !!E(id).dataset.gold }); } 
           break;
-        case 'fall': { const r = events[i + 1]; if (e && r?.type === 'rule' && r.id === v.id) { e.classList.add('apart'); say(Cue.rule(r.card, r.gold)); await fx(r.card, box(e), { ...deed(r, i + 1, events), gold: r.gold }); i++; } else if (e) say(Cue.fall(v.card)); drop(v.id); layout(); await hold(260); break; }
+        case 'fall': { const r = events[i + 1]; if (e && r?.type === 'rule' && r.id === v.id) { e.classList.add('apart'); say(Cue.rule(r.card, r.gold)); along(r); await fx(r.card, box(e), { ...deed(r, i + 1, events), gold: r.gold }); i++; } else if (e) say(Cue.fall(v.card)); drop(v.id); layout(); await hold(260); break; }
         case 'take': say(Cue.take(v.who === ME)); zone[v.shrine].classList.remove('me', 'foe'); zone[v.shrine].classList.add(v.who === ME ? 'me' : 'foe'); flick(zone[v.shrine], 'turning', 600); await hold(320); break;
         case 'gem': { const g = gems[v.who][v.score - 1]; if (v.shrine !== null) await beam(middle(v.shrine), g, v.who); say(Cue.gem(v.who === ME, v.score)); paint(g, v.who === ME ? 'me' : 'foe'); flick(g, 'pop', 500); await hold(420); break; }
         case 'notyet': say('notyet'); flick(gems[v.who][GOAL - 1], 'pop', 500); await hold(500); break;
@@ -195,13 +214,13 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = M
     button(); guide(L);
   }
   
-  let word = null;
+  let word = null; const spoken = new Set(); 
   function guide(L) {
     const o = L.length ? Guide.offer(help, s, L) : null; for (const e of root.querySelectorAll('.told')) e.classList.remove('told');
-    root.classList.toggle('guided', !!o && o.step !== 'done'); root.classList.toggle('pick', !!o?.cards.some(id => view.hand.includes(id))); if (word && (o?.step !== word.step || sel?.card)) { word.remove(); word = null; } if (!o) return; 
+    root.classList.toggle('guided', !!o && o.step !== 'done'); root.classList.toggle('pick', !!o?.cards.some(id => view.hand.includes(id))); if (word && (o?.step !== word.step || sel?.card)) { if (o?.step !== word.step) still(); word.remove(); word = null; } if (!o) return still(); 
     for (const id of o.cards) E(id)?.classList.add('told'); for (const z of o.zones) zone[z].classList.add('told');
     if (o.button) btn.classList.add('told'); if (o.energy) energy.slice(0, s.players[ME].gems).forEach(g => g.classList.add('told')); if (o.last) gems[ME][GOAL - 1].classList.add('told');
-    if (!word && !sel?.card) { root.append(word = line(GUIDE[o.step], `bottom:${H - S.hand + S.handW * CH / CW / 2 + 9}px`)); word.step = o.step; } 
+    if (!word && !sel?.card) { root.append(word = line(GUIDE[o.step], `bottom:${H - S.hand + S.handW * CH / CW / 2 + 9}px`)); word.step = o.step; if (!spoken.has(o.step)) { spoken.add(o.step); speak(`guide-${o.step}`); } } 
   }
   function forecast(a) { 
     if (a.to === 'base' || !at(s, a.to, FOE).length) return;
@@ -290,10 +309,10 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = M
   for (const [k, f] of on) stage.addEventListener(k, f);
   
   function pause() {
-    if (halt || dead) return; if (asked) closeLook(); clear(); halt = el('veil'); const p = el('plate', `<h2>${UI.pause}</h2>`); p.style.top = H * .46 - 165 + 'px'; halt.append(p); top.append(halt);
+    if (halt || dead) return; if (asked) closeLook(); clear(); still(); halt = el('veil'); const p = el('plate', `<h2>${UI.pause}</h2>`); p.style.top = H * .46 - 165 + 'px'; halt.append(p); top.append(halt);
     for (const [t, cls, f] of [[UI.stay, 'big go', resume], [UI.leave, '', () => { stop(); leave(); }]]) { const b = el('slab ' + cls, t, 'button'); b.onclick = f; p.append(b); }
     const g = el('slab help', '', 'button'), name = () => { g.textContent = help.on ? UI.guideOff : UI.guideOn; }; name(); p.querySelector('.big').after(g); p.append(speaker(el('slab sound', '', 'button')));
-    g.onclick = () => { Guide.flip(help); save(s); name(); light(); };
+    g.onclick = () => { Guide.flip(help); spoken.clear(); save(s); name(); light(); };
     p.querySelector('button').focus({ preventScroll: true });
   }
   function resume() { halt?.remove(); halt = null; }
@@ -307,10 +326,11 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = M
   async function next() {
     while (!dead && s.phase !== 'over') {
       const who = toAct(s); hurry = false;
-      if (who === ME) { if (s.phase === 'showdown' && legal(s).length === 1) { await hold(350); await show(act(s, { type: 'pass' })); save(s); continue; } busy = false; light(); return; }
+      if (who === ME) { if (between && s.phase === 'main') { await between(s.players[ME].score); if (dead) return; } if (s.phase === 'showdown' && legal(s).length === 1) { await hold(350); await show(act(s, { type: 'pass' })); save(s); continue; } busy = false; light(); return; }
       button(); await hold(s.phase === 'swap' ? 100 : 520); if (dead) return;
       const ev = act(s, choose(s, slack, dice)); save(s); await show(ev);
     }
+    if (!dead && between && s.winner === ME) await between(s.players[ME].score);
     if (!dead) { await hold(900); stop(); done(s.winner === ME); }
   }
   stage.classList.toggle('his', s.phase !== 'swap' && s.active === FOE); sync(); light();
