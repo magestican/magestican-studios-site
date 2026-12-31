@@ -52,7 +52,10 @@ export async function loadPeople(base, into = { book: null, pictures: {} }, firs
   }
   
   if (!into.book) into.book = book;
-  else for (const [who, acts] of Object.entries(book.people)) Object.assign(into.book.people[who], acts);
+  else {
+    for (const [who, acts] of Object.entries(book.people)) Object.assign(into.book.people[who] ??= {}, acts); 
+    into.book.stills = { ...book.stills, ...into.book.stills }; 
+  }
   return into;
 }
 

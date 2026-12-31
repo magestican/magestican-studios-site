@@ -1,0 +1,24 @@
+{
+ "stamp": 1,
+ "tool": "magestican-animator",
+ "animator_commit": "35899f68884cfbd4255d6e73dd902735b38b84fe",
+ "brief": {
+  "name": "te-vi-marta.json",
+  "sha256": "04318f0246f17952ebc335d53ce3726b4a67b0d2ac63c939752d6696788e2eaf"
+ },
+ "character": "te-vi-marta",
+ "template": "acts",
+ "status": "ok",
+ "clips": [],
+ "files": {
+  "acts.json": "eed10f3445c3953d88e6faf7ccc175de56f4fda386aa8cb73fcd0c60104d28f7",
+  "marta-down.webp": "e349ab22c102ce0a619d901872c4af5bb5de8fdb0d22dab6320e0e0940fe49d3",
+  "marta-glass.webp": "910e0320e6b812f74b4a8e20290cce718477242e20fc4353bc8a10777f0760f1",
+  "marta-mate.webp": "231eaef04b5ea5ab87bbf723010c43495e2904aa2c16b14127796e2e730f1647",
+  "marta-say.webp": "09935ff3a3a0be894f8667a8970b2e487220a182871e58e499ddc73a9b739ed6",
+  "marta-still.webp": "8f975291fc84f4e4acc37b18e9e31777679c6e8346ebc1de08363c61f17b5448",
+  "marta-up.webp": "986dfdf381e0557fe8eef8c5d9efcb8d23d9e4b2d24f0c37798f5fd0eb12a9eb",
+  "report.json": "ca09fc0c1ebd6fc9d2c46c4215238fd3e23a67a935a2cb2da5e49b5eefc1f21d",
+  "sheet.png": "13bc1778afcb5d759df704feb890747d074a5700b52616eb7185687d9b74b96c"
+ }
+}

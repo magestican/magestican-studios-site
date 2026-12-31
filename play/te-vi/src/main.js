@@ -8,7 +8,7 @@ import { createFace, loadPeople } from './people.js';
 import { MATE_MS } from './rival.js';
 import { cardsOf, signOf, SIGNS, signsIn } from './signs.js';
 import { createEngine, createTableSound } from './sound.js';
-import { BAZA_MS, createTable, NAMES, RUBEN, TAP_MS, TERESA, YOU } from './table.js';
+import { BAZA_MS, createTable, MARTA, NAMES, RUBEN, TAP_MS, TERESA, YOU } from './table.js';
 import { pick, WORDS } from './words.js';
 
 const $ = (id) => document.getElementById(id);
@@ -119,6 +119,9 @@ void peopleReady.then(() => { for (const name of ['title_short', 'title_short_wi
 const teresa = createFace($('teresa'), 'teresa', people, { still });
 const ruben = createFace($('ruben'), 'ruben', people, { still });
 
+let marta = null;
+void peopleReady.then(() => loadPeople(new URL('../assets/marta/', import.meta.url), people)).then(() => { marta = createFace($('marta'), 'marta', people, { still }); marta.go('glass'); }).catch((e) => console.warn('te-vi marta:', e.message));
+
 const air = createAir($('air'), { still, onWipe() { teresa.play('wink'); winkAt = clock() + 5200; } });
 for (const [on, act] of [['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'up'], ['pointerleave', 'up']]) $('door').addEventListener(on, air.finger[act]);
 const nameOf = (sign) => W[sign.replace(/-(\w)/, (_, c) => c.toUpperCase())];
@@ -175,6 +178,8 @@ const deal = ({ mine, muestra }) => {
   for (const el of document.querySelectorAll('.said')) el.classList.remove('now', 'stays');
   teresa.reset();
   ruben.reset();
+  marta?.reset();
+  marta?.go('glass');
   setCard($('muestra'), muestra);
   [...$('mine').children].forEach((el, i) => { setCard(el, mine[i]); el.classList.toggle('lit', Boolean(signOf(mine[i], muestra))); });
   const mySigns = signsIn(mine, muestra);
@@ -203,6 +208,9 @@ const spoke = ({ who, seat, say: what }) => {
   
   if (seat === TERESA) lead = teresa.play('say');
   if (seat === RUBEN && table.eyes === 'you') lead = ruben.play('say');
+  if (seat === MARTA) { lead = marta?.play('say') ?? 0; marta?.go('glass'); }
+  else if (seat !== YOU) marta?.play('mate'); 
+  else if (marta) { marta.go('rest'); later(1500, () => { if (marta.pose === 'rest') marta.go('glass'); }); }
   called(seat, WORDS.es[what === 'contraflor-resto' ? 'contraflorResto' : what]);
   sound.call(who, what, lead);
   if (TRUCO_CALLS.includes(what)) later(lead + 260, () => { again($('stage'), 'jump'); for (const x of [0.2, 0.5, 0.8]) air.puff(x); });
@@ -245,7 +253,7 @@ const HAPPENS = {
   tilt() { teresa.play('tilt'); say('tilt', 3200); },
   'te-vi'() { sound.teVi(ruben.play('te-vi')); called(RUBEN, 'Te vi.'); eyesBack(); },
   signs({ seat, sign }) {
-    if (seat === TERESA) { teresa.play(`sign-${sign}`); } else { ruben.play(`sign-${sign}`); say('his', MATE_MS, 3); }
+    if (seat === TERESA) { teresa.play(`sign-${sign}`); } else { ruben.play(`sign-${sign}`); marta?.play('mate'); say('his', MATE_MS, 3); }
   },
   points({ seat, points }) { later(900, () => called(seat, String(points))); },
   baza({ seat }) {
@@ -331,6 +339,7 @@ const frame = () => {
   const face = performance.now();
   teresa.draw(face);
   ruben.draw(face);
+  marta?.draw(face);
   air.draw(face, table !== null);
 };
 requestAnimationFrame(frame);
@@ -463,5 +472,5 @@ addEventListener('keydown', (e) => {
 });
 
 
-window.__teVi = { get table() { return table; }, get shown() { return { line, tray: document.body.dataset.tray, may: document.body.dataset.may }; }, sound, engine, teresa, ruben, reader, signsReady, NAMES, BAZA_MS, clock };
+window.__teVi = { get table() { return table; }, get shown() { return { line, tray: document.body.dataset.tray, may: document.body.dataset.may }; }, sound, engine, teresa, ruben, get marta() { return marta; }, reader, signsReady, NAMES, BAZA_MS, clock };
 document.body.dataset.ready = '1';

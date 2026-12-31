@@ -1,0 +1,53 @@
+{
+ "fps": 25,
+ "size": 400,
+ "people": {
+  "marta": {
+   "glass": {
+    "file": "marta-glass.webp",
+    "n": 14,
+    "cols": 4,
+    "from": "glass",
+    "to": "glass"
+   },
+   "down": {
+    "file": "marta-down.webp",
+    "n": 9,
+    "cols": 3,
+    "from": "rest",
+    "to": "glass"
+   },
+   "up": {
+    "file": "marta-up.webp",
+    "n": 6,
+    "cols": 2,
+    "from": "glass",
+    "to": "rest"
+   },
+   "say": {
+    "file": "marta-say.webp",
+    "n": 15,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "mate": {
+    "file": "marta-mate.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "glass",
+    "to": "glass"
+   }
+  }
+ },
+ "stills": {
+  "marta": {
+   "file": "marta-still.webp",
+   "box": [
+    0.060546875,
+    0.0078125,
+    0.89453125
+   ]
+  }
+ }
+}

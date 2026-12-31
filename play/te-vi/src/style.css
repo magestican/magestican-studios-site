@@ -46,12 +46,15 @@ button:active:enabled:not(.k) { transform: scale(.95); }
 #people #air { inset: 0; width: 100%; height: 100%; margin: 0; pointer-events: none; }
 
 .in #people { isolation: isolate; }
-.in :is(#teresa, #ruben) { z-index: 1; }
+.in :is(#teresa, #ruben) { z-index: 2; }
+.in #marta { z-index: 1; } 
 
-#dim { position: absolute; inset: 0; background: #1a0903; opacity: 0; animation: dim 9.7s infinite; }
-@keyframes dim { 0%, 52%, 61%, 100% { opacity: 0; } 56% { opacity: .2; } 58% { opacity: .06; } }
+
+#dim { position: absolute; inset: 0; background: #f0b868; mix-blend-mode: multiply; opacity: 0; animation: dim 9.7s infinite; }
+@keyframes dim { 0%, 52%, 61%, 100% { opacity: 0; } 56% { opacity: .45; } 58% { opacity: .15; } }
 #teresa { filter: brightness(.98) sepia(.14) saturate(1.12); }
 #ruben { filter: brightness(.86) sepia(.08) saturate(1.05); }
+#marta { filter: brightness(.96) sepia(.08) saturate(1.05); }
 #front { --pic: url("../assets/brand/kit/kit/front.webp"); pointer-events: none; background: var(--pic) center top / 100% auto no-repeat; }
 
 
@@ -66,11 +69,11 @@ body:not(.in) #teresa { --w: calc(480 * var(--u)); left: calc(-134 * var(--u)); 
 #front { left: 0; top: 0; width: 100%; height: calc(844 * var(--u)); clip-path: inset(0 var(--side)); }
 body:not([data-ready]) #teresa { background: url("../assets/people/teresa-still.webp") center / 100% 100% no-repeat; } 
 
-#front::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse calc(190 * var(--u)) calc(130 * var(--u)) at 46% calc(46 * var(--u)), #050a1c, transparent); opacity: .08; animation: lamp 7.3s infinite ease-in-out; }
-@keyframes lamp { 0%, 100% { opacity: .05; } 45% { opacity: .42; } 50% { opacity: .3; } 55% { opacity: .42; } }
+#front::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse calc(190 * var(--u)) calc(130 * var(--u)) at 46% calc(46 * var(--u)), #b05c50, transparent); mix-blend-mode: multiply; mask: radial-gradient(circle at 46% calc(12 * var(--u)), transparent calc(7 * var(--u)), #000 calc(11 * var(--u))); opacity: .08; animation: lamp 7.3s infinite ease-in-out; }
+@keyframes lamp { 0%, 100% { opacity: .05; } 45% { opacity: .5; } 50% { opacity: .36; } 55% { opacity: .5; } }
 #front i { position: absolute; top: -50%; height: 200%; width: 70%; left: -110%; rotate: 9deg; background: linear-gradient(90deg, transparent, #ffe9bd24 35%, #fff3d83d 50%, #ffe9bd24 62%, transparent); animation: bus 17s -7s infinite linear; }
 @keyframes bus { 0%, 58% { transform: translateX(0); } 76%, 100% { transform: translateX(340%); } }
-body:not(.in) :is(#ruben, #catch, #felt, #table, #hand, #signs, #calls, #end, header, .said, #line), .in :is(#front, #door) { display: none; }
+body:not(.in) :is(#ruben, #marta, #catch, #felt, #table, #hand, #signs, #calls, #end, header, .said, #line), .in :is(#front, #door) { display: none; }
 
 #door { inset: 0; }
 #door > * { position: absolute; }
@@ -85,10 +88,12 @@ body:not(.in) :is(#ruben, #catch, #felt, #table, #hand, #signs, #calls, #end, he
 
 
 .in #stage { --e: clamp(0px, 100dvh - 664 * var(--u), 220 * var(--u)); height: calc(664 * var(--u) + var(--e)); }
-.in #people { left: var(--side); right: var(--side); top: 0; height: calc(330 * var(--u) + var(--e)); }
+
+.in #people { --bar: calc(510 * var(--u) + 1.56 * var(--e)); left: var(--side); right: var(--side); top: 0; height: calc(330 * var(--u) + var(--e)); background-size: max(var(--bar), 100vw) auto; background-position: center calc(max(var(--bar), 100vw) * -.285); }
 .in #people canvas { margin-left: calc(var(--side) * -1); }
-.in #teresa { --w: calc(272 * var(--u) + .45 * var(--e)); left: calc(62 * var(--u) - .2 * var(--e)); top: calc(66 * var(--u) + .55 * var(--e)); }
+.in #teresa { --w: calc(272 * var(--u) + .45 * var(--e)); left: calc(48 * var(--u) - .3 * var(--e)); top: calc(66 * var(--u) + .55 * var(--e)); }
 .in #ruben { --w: calc(252 * var(--u) + .45 * var(--e)); left: calc(-48 * var(--u) - .38 * var(--e)); top: calc(86 * var(--u) + .55 * var(--e)); }
+.in #marta { --w: calc(192 * var(--u) + .3 * var(--e)); left: calc(228 * var(--u) - .12 * var(--e)); top: calc(94 * var(--u) + .72 * var(--e)); }
 #felt { left: var(--side); right: var(--side); top: calc(316 * var(--u) + var(--e)); bottom: calc((100dvh - 664 * var(--u) - var(--e)) * -1); background: url("../assets/brand/kit/kit/table.webp") center top / 100% auto no-repeat #232a4c; }
 #catch { left: 0; top: calc(90 * var(--u) + .55 * var(--e)); width: calc(140 * var(--u)); height: calc(200 * var(--u) + .4 * var(--e)); cursor: default; }
 #catch:active:enabled { transform: none; }
@@ -210,7 +215,7 @@ header .up b { animation: up .9s; }
 #pause::before { content: ""; position: absolute; left: var(--side); right: var(--side); top: calc(300 * var(--u) + var(--e)); bottom: calc((100dvh - 664 * var(--u) - var(--e)) * -1); background: linear-gradient(transparent, #0b1732 calc(90 * var(--u))); }
 #pause > .score { position: absolute; right: calc(10 * var(--u)); top: calc(10 * var(--u)); width: calc(176 * var(--u)); height: calc(92 * var(--u)); }
 #pause > .score::after { content: ""; position: absolute; inset: calc(10 * var(--u)) calc(12 * var(--u)); background: url("../assets/brand/kit/kit/title_wink.webp") center / contain no-repeat; }
-.rest :is(#ruben, #catch, #felt, #table, #hand, #signs, #calls, #end, #mirror, header, .said, #line) { display: none !important; }
+.rest :is(#ruben, #marta, #catch, #felt, #table, #hand, #signs, #calls, #end, #mirror, header, .said, #line) { display: none !important; }
 .in.rest #people { height: 100dvh; background-size: auto calc(560 * var(--u) + var(--e)); background-position: center calc(-56 * var(--u)); background-color: #0b1732; }
 .in.rest #teresa { --w: calc(656 * var(--u) + .5 * var(--e)); left: calc(-221 * var(--u) - .25 * var(--e)); top: calc(33 * var(--u) + .6 * var(--e)); }
 #pause:has(#book:not([hidden])) > .score { display: none; }
@@ -232,8 +237,9 @@ header .up b { animation: up .9s; }
 
 @media (min-aspect-ratio: 5 / 4) {
   body:not(.in) #stage { --u: min(100vw / 1440, 100dvh / 800); --door: calc(1440 * var(--u)); --side: calc((100vw - 1440 * var(--u)) / -2); width: calc(1440 * var(--u)); height: calc(900 * var(--u)); }
-  body:not(.in) #front { --pic: url("../assets/brand/kit/kit/front_wide.webp"); height: 100%; }
-  #front::after { background: radial-gradient(ellipse calc(420 * var(--u)) calc(290 * var(--u)) at 27.7% calc(60 * var(--u)), #050a1c, transparent); }
+  body:not(.in) #front { --pic: url("../assets/brand/kit/kit/front_wide.webp"); height: 100%;
+    clip-path: polygon(evenodd, var(--side) 0, calc(100% - var(--side)) 0, calc(100% - var(--side)) 100%, var(--side) 100%, var(--side) 0, calc(1334 * var(--u)) calc(121 * var(--u)), calc(1344 * var(--u)) calc(121 * var(--u)), calc(1344 * var(--u)) calc(672.5 * var(--u)), calc(1334 * var(--u)) calc(672.5 * var(--u)), calc(1334 * var(--u)) calc(121 * var(--u))); } 
+  #front::after { background: radial-gradient(ellipse calc(420 * var(--u)) calc(290 * var(--u)) at 27.7% calc(60 * var(--u)), #b05c50, transparent); mask-image: radial-gradient(circle at 27.7% calc(46 * var(--u)), transparent calc(12 * var(--u)), #000 calc(18 * var(--u))); }
   body:not(.in) #people { left: calc(806 * var(--u)); top: calc(116 * var(--u)); width: calc(540 * var(--u)); height: calc(560 * var(--u)); background-size: calc(659 * var(--u)) auto; background-position: calc(-72 * var(--u)) calc(-40 * var(--u)); }
   body:not(.in) #teresa { --w: calc(896 * var(--u)); left: calc(-243 * var(--u)); top: 0; }
   #door button { --b: 38; top: calc(496 * var(--u)); width: calc(270 * var(--u)); height: calc(108 * var(--u)); font-size: calc(34 * var(--u)); padding: 0 calc(30 * var(--u)); }
@@ -245,24 +251,25 @@ header .up b { animation: up .9s; }
 
   .in #stage { --e: 0px; --u: min(100vw / 960, 100dvh / 600); --side: calc((100vw - 960 * var(--u)) / -2); --card: calc(92 * var(--u)) !important; --down: calc(56 * var(--u)); width: calc(960 * var(--u)); height: calc(600 * var(--u)); }
   
-  .in #people { height: calc(314 * var(--u)); isolation: isolate; --bar: calc(560 * var(--u)); --at: calc(200 * var(--u) - var(--side)); background-size: var(--bar) auto; background-position: var(--at) 0; background-repeat: no-repeat; }
-  .in #people::before, .in #people::after { content: ""; position: absolute; z-index: -1; top: 0; height: 100%; width: calc(var(--bar) + 1px); left: calc(var(--at) + var(--bar) - 1px); transform: scaleX(-1); background: url("../assets/brand/kit/kit/inside.webp") 0 0 / var(--bar) auto no-repeat; }
+  .in #people { height: calc(314 * var(--u)); isolation: isolate; --bar: calc(560 * var(--u)); --at: calc(200 * var(--u) - var(--side)); background-size: var(--bar) auto; background-position: var(--at) calc(var(--bar) * -.285); background-repeat: no-repeat; }
+  .in #people::before, .in #people::after { content: ""; position: absolute; z-index: -1; top: 0; height: 100%; width: calc(var(--bar) + 1px); left: calc(var(--at) + var(--bar) - 1px); transform: scaleX(-1); background: url("../assets/brand/kit/kit/inside.webp") 0 calc(var(--bar) * -.285) / var(--bar) auto no-repeat; }
   .in #people::after { left: calc(var(--at) - var(--bar)); }
   .in #teresa { --w: calc(392 * var(--u)); left: calc(296 * var(--u)); top: calc(4 * var(--u)); }
-  .in #ruben { --w: calc(372 * var(--u)); left: calc(20 * var(--u)); top: calc(20 * var(--u)); }
+  .in #marta { --w: calc(290 * var(--u)); left: calc(636 * var(--u)); top: calc(58 * var(--u)); }
+  .in #ruben { --w: calc(312 * var(--u)); left: calc(120 * var(--u)); top: calc(42 * var(--u)); }
   #felt { top: calc(300 * var(--u)); bottom: calc((100dvh - 600 * var(--u)) * -1); background-size: 100% auto; }
-  .in #catch { left: calc(80 * var(--u)); top: calc(40 * var(--u)); width: calc(240 * var(--u)); height: calc(260 * var(--u)); }
+  .in #catch { left: calc(161 * var(--u)); top: calc(58 * var(--u)); width: calc(230 * var(--u)); height: calc(260 * var(--u)); }
   #us { left: calc(16 * var(--u)); }
   #them { left: calc(130 * var(--u)); right: auto; }
   #sign { left: calc(714 * var(--u)); top: calc(10 * var(--u)); width: calc(160 * var(--u)); height: calc(57 * var(--u)); }
   #stop { right: calc(16 * var(--u)); top: calc(14 * var(--u)); }
   #mirror { right: calc(24 * var(--u)); top: calc(84 * var(--u)); width: calc(110 * var(--u)); height: calc(110 * var(--u)); }
   .said { top: calc(278 * var(--u)); height: calc(48 * var(--u)); font-size: calc(29 * var(--u)); }
-  .said[data-seat="3"] { left: calc(110 * var(--u)); }
+  .said[data-seat="3"] { left: calc(180 * var(--u)); }
   .said[data-seat="2"] { left: calc(480 * var(--u)); }
-  .said[data-seat="1"] { right: calc(60 * var(--u)); }
+  .said[data-seat="1"] { right: calc(110 * var(--u)); }
   .said[data-seat="0"] { left: calc(480 * var(--u)); top: calc(347 * var(--u)); }
-  #line { left: calc(640 * var(--u)); right: calc(24 * var(--u)); bottom: calc(336 * var(--u)); font-size: calc(21 * var(--u)); }
+  #line { left: calc(710 * var(--u)); right: calc(24 * var(--u)); bottom: auto; top: calc(326 * var(--u)); font-size: calc(21 * var(--u)); } 
   #table { left: calc(250 * var(--u)); right: calc(250 * var(--u)); top: calc(328 * var(--u)); }
   #hand { left: calc(24 * var(--u)); right: calc(490 * var(--u)); top: calc(446 * var(--u)); justify-content: flex-start; }
   #go, #switch { max-width: calc(130 * var(--u)); height: calc(64 * var(--u)); }
