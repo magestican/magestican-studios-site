@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "b6094ae5-20261231T092104Z",
+ "buildId": "6c9b0587-20261231T100946Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -391,7 +391,7 @@
    "ageNote": null,
    "order": 11,
    "addedAt": "2026-10-15",
-   "bytes": 23369381
+   "bytes": 24340813
   },
   {
    "id": "truco",

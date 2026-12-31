@@ -5,7 +5,7 @@
 
 
 import { useLanguage } from '../../../web-engine/i18n/tr.js';
-import { gameLang } from '../../../web-engine/i18n/gameNames.js';
+import { gameLang, zhScript } from '../../../web-engine/i18n/gameNames.js';
 
 const KEYS = [
   'Play music', 'Stop the music', 'Music on.', 'Music off.', 'Share {game}', 'Link copied', 'Copy this link:',
@@ -44,7 +44,20 @@ export const DICTS = Object.freeze({
     ' (tôi ở cấp {level})',
     'Vào ván {game} của tôi nhé{lv}: phòng {code}. Mở ngay trong trình duyệt, không cần tải về:',
     'Chơi {game} với tôi nhé{lv}. Mở ngay trong trình duyệt, không cần tải về:'),
+  zh: table('播放音乐', '关闭音乐', '音乐已打开。', '音乐已关闭。', '分享 {game}', '链接已复制', '复制这个链接：',
+    '（我是 {level} 级）',
+    '来和我一起玩 {game} 吧{lv}。房间号是 {code}，在浏览器里打开，不用下载：',
+    '来和我一起玩 {game} 吧{lv}。在浏览器里打开，不用下载：'),
 });
 
 
-useLanguage(DICTS, gameLang(), null);
+
+
+
+export function pageLang(...from) {
+  const l = gameLang(from[0] ?? globalThis.location, from[1] ?? globalThis.localStorage, from[2] ?? globalThis.navigator, { zh: true });
+  return zhScript(l) ? 'zh' : l;
+}
+
+
+useLanguage(DICTS, pageLang(), null);

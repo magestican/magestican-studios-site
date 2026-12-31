@@ -257,7 +257,7 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
     const { game } = rideState(dict, ride());
     switch (code) {
       case 'dead': return D.dead;
-      case 'shape': return words8 === 'vi' ? words.errShapeVi : words8 === 'ja' ? words.errShapeJa : words8 === 'ko' ? words.errShapeKo : words.errShape;
+      case 'shape': return words8 === 'vi' ? words.errShapeVi : words8 === 'ja' ? words.errShapeJa : words8 === 'ko' ? words.errShapeKo : words8 === 'zh' ? words.errShapeZh : words.errShape;
       case 'notWord': return words.errNotWord;
       case 'link': return fill(words.errLink, { x: needed(dict, game).join(' / ') });
       case 'used': return words.errUsed;

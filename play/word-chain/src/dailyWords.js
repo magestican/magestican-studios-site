@@ -12,7 +12,7 @@
 const list = (s) => Object.freeze(s.split('|').map((w) => w.trim()));
 
 
-export const FOLLOWERS = Object.freeze({ ko: 25, en: 25, es: 25, pt: 25, ja: 25, tl: 13, id: 12, vi: 3 });
+export const FOLLOWERS = Object.freeze({ ko: 25, en: 25, es: 25, pt: 25, ja: 25, tl: 13, id: 12, vi: 3, zh: 15 });
 
 export const DAILY_WORDS = Object.freeze({
   ko: list(`
@@ -64,4 +64,12 @@ export const DAILY_WORDS = Object.freeze({
     học sinh|trà đá|con gà|anh em|con mèo|ngôi nhà|công viên|mùa thu|chị em|giọng nói|cái áo|bông hoa|
     đá bóng|tàu thủy|máy bay|ông bà|mẹ con|khiêu vũ|cái bát|bữa ăn|cây cầu|trái cây|cơm nước|đàn bầu|
     con chó|giáo viên|con đường|quả cam|bức thư|cái cây|nông dân|phòng khách`),
+  
+  zh: list(`
+    一心一意|齐心协力|鸟语花香|坚定不移|见义勇为|水落石出|五彩缤纷|全力以赴|天衣无缝|风平浪静|大开眼界|再接再厉|顺手牵羊|日新月异|
+    水涨船高|聚精会神|小心翼翼|光明正大|风和日丽|自言自语|欢欣鼓舞|一鸣惊人|各式各样|喜气洋洋|同舟共济|百发百中|
+    火眼金睛|推陈出新|大同小异|热火朝天|万里长城|心平气和|实事求是|画龙点睛|众志成城|春风化雨|四通八达|
+    举一反三|走马观花|勇往直前|栩栩如生|千变万化|翩翩起舞|载歌载舞|谈笑风生|自强不息|集思广益|川流不息|
+    大海捞针|同心协力|东张西望|三心二意|锦上添花|多才多艺|夜深人静|乐在其中|吉祥如意|尽心尽力|大吃一惊|
+    心想事成|灵机一动|家喻户晓|古色古香|恍然大悟|千家万户|脱颖而出|名胜古迹`),
 });

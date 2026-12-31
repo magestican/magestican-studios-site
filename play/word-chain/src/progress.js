@@ -123,6 +123,17 @@ export const WORDS = Object.freeze({
     tipEasier: 'Thử mức {easy}, hoặc thời gian dài hơn.', tipWord: 'Tìm từ mà nhiều từ có thể nối tiếp.',
     names: ['Ván đầu tiên', 'Thắng lần đầu', 'Chuỗi mười từ', 'Ba lần thắng', 'Thắng mức {hard}', 'Chuỗi hai mươi từ', 'Mười lần thắng', 'Hai mươi lăm ván'],
   },
+  zh: {
+    goal: '下一个目标', prizes: '你的奖章', open: '查看奖章', close: '收起奖章',
+    count: '奖章 {n}/{m}', yours: '{name}，已获得', along: '{name}，{have}/{need}',
+    newPrize: '新奖章：{name}', playOn: '想玩多久就玩多久。',
+    firstGame: '和电脑玩完一局。', firstWin: '赢电脑一局。',
+    chain: '一局里接满 {need} 个成语。', longest: '你的最长纪录是 {n} 个。',
+    wins: '赢 {need} 局，现在赢了 {n} 局。', hardWin: '在“{hard}”难度赢一局。',
+    games: '玩 {need} 局，现在玩了 {n} 局。',
+    tipEasier: '试试“{easy}”难度，或者把时间放长一点。', tipWord: '找一个后面好接的成语。',
+    names: ['第一局', '第一胜', '十连接龙', '三胜', '{hard}难度取胜', '二十连接龙', '十胜', '二十五局'],
+  },
 });
 
 const fill = (s, vars) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));

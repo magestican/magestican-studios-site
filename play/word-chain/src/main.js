@@ -19,7 +19,7 @@
 
 
 
-import './lang.js';
+import { pageLang } from './lang.js';
 import { LANGS, LINKS, defaultLink, isLink } from '../../../web-engine/wordchain/wordchainLang.js';
 import { loadDict, display } from '../../../web-engine/wordchain/wordchainDict.js';
 import { needed, winner } from '../../../web-engine/wordchain/wordchainRules.js';
@@ -28,7 +28,7 @@ import {
   SOLO, TIMERS, DEFAULT_TIMER, createMatch, replayMatch, applyAction, withToken, seatsWith,
   rematch, isMyTurn, seatOf, sanitiseMatch,
 } from '../../../web-engine/wordchain/wordchainMatch.js';
-import { applyGameName, gameLang, localGameName } from '../../../web-engine/i18n/gameNames.js';
+import { applyGameName, localGameName } from '../../../web-engine/i18n/gameNames.js';
 import { initAnalytics, trackEvent } from '../../../web-engine/visits/visits.js';
 import { startVersionChecker } from '../../../web-engine/updater/versionChecker.js';
 import { reportMatch, PROGRESS_EVENT } from '../../../web-engine/progress/report.js';
@@ -84,7 +84,8 @@ const HOST = 'host';
 const GUEST_GRACE_MS = 1500;  
 const TICK_FROM = 5;      
 
-const lang = gameLang();
+const lang = pageLang();
+const siteLang = lang === 'zh' ? 'zh-Hans' : lang; 
 
 const music = createTrackMusic({
   game: 'word-chain', lang, homeLang: 'ko', trackIds: ['main', 'local', 'snow'],
@@ -97,7 +98,7 @@ const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), ['word', '
 
 const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES, {}, Math.random, MENU_GAINS);
 const T = stringsFor(lang);
-applyGameName(GAME_ID);
+applyGameName(GAME_ID, document, siteLang);
 initAnalytics({ page: GAME_ID });
 startVersionChecker({ versionUrl: './version.json', label: 'A new version of Relaywise is available.' });
 
@@ -124,7 +125,7 @@ const running = () => !!state && !state.game.over && state.game.chain.length > 0
 const ask = { newGame: createAsk({ risks: running }), giveUp: createAsk({ risks: running }) };
 
 
-document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
+document.documentElement.lang = lang === 'pt' ? 'pt-BR' : siteLang;
 for (const el of document.querySelectorAll('[data-t]')) {
   const v = T[el.dataset.t];
   if (v) el.textContent = v;
@@ -135,7 +136,7 @@ for (const el of document.querySelectorAll('[data-t-ph]')) {
 }
 for (const el of document.querySelectorAll('[data-t-aria]')) el.setAttribute('aria-label', T[el.dataset.tAria]);
 $('rules-link').href = T.rules;
-const GAME_NAME = localGameName(GAME_ID, lang);
+const GAME_NAME = localGameName(GAME_ID, siteLang);
 const P = progressWords(lang, T);
 const D = dailyStrings(lang); 
 $('sign-strip').textContent = D.nextStop;
@@ -419,7 +420,7 @@ function drawChain() {
 }
 
 
-const SHORT_NAME = { ko: '끝말잇기', ja: 'しりとり', vi: 'Nối từ' };
+const SHORT_NAME = { ko: '끝말잇기', ja: 'しりとり', vi: 'Nối từ', zh: '成语接龙' };
 
 function drawBar() {
   const at = screen();
@@ -447,6 +448,12 @@ function flash(text, ms = 2600) {
   flashTimer = setTimeout(() => { here.textContent = ''; }, ms);
 }
 
+
+function chineseFaces(...langs) {
+  if (!langs.includes('zh') || document.getElementById('fonts-zh')) return;
+  document.head.append(Object.assign(document.createElement('link'), { id: 'fonts-zh', rel: 'stylesheet', href: new URL('./fonts-zh.css', import.meta.url).href }));
+}
+
 function drawControls() {
   for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === settings.mode));
   for (const b of document.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed', String(b.dataset.level === settings.level));
@@ -456,6 +463,7 @@ function drawControls() {
   wordLangEl.value = shown.lang ?? settings.wordLang;
   wordLangEl.lang = wordLangEl.value;
   fillLinks(wordLangEl.value);
+  drawCredit(wordLangEl.value);
   for (const [row, value] of [[linkEl, shown.link], [timerEl, shown.timer]]) {
     for (const b of row.querySelectorAll('button')) {
       b.setAttribute('aria-pressed', String(b.dataset.value === String(value)));
@@ -491,6 +499,7 @@ function drawControls() {
   inputEl.disabled = !canType();
   sendEl.disabled = !canType();
   inputEl.lang = match?.lang ?? settings.wordLang;
+  chineseFaces(lang, inputEl.lang);
   const wl = match?.lang ?? settings.wordLang;
   
   $('help').hidden = watcher || over || !state || state.game.chain.length > 0;
@@ -607,7 +616,7 @@ function canType() {
 
 function errorText(code, need) {
   switch (code) {
-    case 'shape': return state.game.lang === 'vi' ? T.errShapeVi : state.game.lang === 'ja' ? T.errShapeJa : state.game.lang === 'ko' ? T.errShapeKo : T.errShape;
+    case 'shape': return state.game.lang === 'vi' ? T.errShapeVi : state.game.lang === 'ja' ? T.errShapeJa : state.game.lang === 'ko' ? T.errShapeKo : state.game.lang === 'zh' ? T.errShapeZh : T.errShape;
     case 'notWord': return T.errNotWord;
     case 'link': return fill(T.errLink, { x: need.join(' / ') });
     case 'used': return T.errUsed;
@@ -787,6 +796,12 @@ function fillLinks(wl) {
     linkEl.dataset.for = want;
   }
   linkEl.hidden = LINKS[wl].length < 2;
+}
+
+function drawCredit(wl) {
+  const el = $('credit');
+  el.textContent = wl === 'zh' ? T.credit_zh : [T.credit_wiki, wl === 'ko' ? T.credit_ko : ''].join(' ').trim();
+  el.href = wl === 'zh' ? 'https://github.com/pwxcoo/chinese-xinhua' : 'https://creativecommons.org/licenses/by-sa/4.0/';
 }
 wordLangEl.replaceChildren(...LANGS.map((l) => new Option(LANG_NAMES[l], l)));
 tickets(timerEl, TIMERS.map((n) => [n, n ? fill(T.seconds, { n }) : T.timerOff]), (n) => {

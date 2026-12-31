@@ -121,12 +121,25 @@ export const STRINGS = {
     iosHint: 'Tippe auf Teilen und dann auf „Zum Home-Bildschirm“. Die Spiele öffnen sich dann im Vollbild.',
     manualHint: 'Öffne das Browsermenü und wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“.',
   },
+  
+  zh: {
+    home: '全部游戏',
+    open: '屏幕和应用选项',
+    close: '关闭',
+    fullscreen: '全屏',
+    exitFullscreen: '退出全屏',
+    install: '安装应用',
+    offline: '离线玩',
+    iosHint: '点“分享”，再选“添加到主屏幕”。之后游戏会全屏打开。',
+    manualHint: '打开浏览器菜单，选择“安装”或“添加到主屏幕”。',
+  },
 };
 
 
 export function stringsFor(lang) {
-  const base = String(lang || '').toLowerCase().split('-')[0];
-  return STRINGS[base] || STRINGS.en;
+  const l = String(lang || '').toLowerCase();
+  if (/^zh-(hant|tw|hk|mo)/.test(l)) return STRINGS.en;
+  return STRINGS[l.split('-')[0]] || STRINGS.en;
 }
 
 
@@ -278,7 +291,7 @@ export function squeezed(items) {
 }
 
 
-const UNSPACED = { 'すべてのゲーム': ['すべての', 'ゲーム'] };
+const UNSPACED = { 'すべてのゲーム': ['すべての', 'ゲーム'], '全部游戏': ['全部', '游戏'] };
 
 
 

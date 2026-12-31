@@ -144,10 +144,28 @@ export const TOAST_WORDS = Object.freeze({
       'Dạo quanh nông trại', 'Vé cả mùa', 'Hướng dẫn viên', 'Tròn một tuần', 'Tròn trăm ngày', 'Tròn một năm',
       'Nhà thám hiểm', 'Nhà sưu tầm', 'Đa tài', 'Cú đêm', 'Đông vui', 'Kỳ phùng địch thủ', 'Bạn cuối tuần'),
   },
+  zh: {
+    level: '等级 {n}', trophy: '奖杯：{name}', badge: '徽章：{name}', rating: '{game} 等级分 {r}',
+    more: '还有 {n} 枚徽章', seeAll: '都在你的个人页里', share: '分享', copied: '链接已复制', copy: '复制这个链接：',
+    shareLevel: '我在 Magestican Studios 升到了“{name}”。免费游戏，不用下载：',
+    shareTrophy: '我在 Magestican Studios 拿到了奖杯“{name}”。免费游戏，不用下载：',
+    shareBadge: '我在 Magestican Studios 拿到了徽章“{name}”。免费游戏，不用下载：',
+    grandTour: '玩遍所有游戏', firstRated: '排位赛首胜', rated: '等级分 {n}', season: '第 {n} 赛季完成',
+    firstWin: '{game} 首胜', tenWins: '{game} 十胜', mastered: '{game} 精通',
+    tiers: tiers('普通', '少见', '稀有', '传说'),
+    ranks: ranks('学徒', '熟手', '匠人', '名家', '特级大师', 'Magestican 传奇'),
+    badges: badges(
+      '第一步', '再来一局', '农场走一圈', '赶牛人', '牧场帮手', '牧场主', '谷仓传奇',
+      '连续三天', '连续一周', '一个月的早晨', '连续一百天', '常客', '天天见', '像一家人',
+      '农场游览', '季票', '农场导游', '相识一周', '相识百日', '一周年',
+      '探险家', '收藏家', '多面手', '夜猫子', '好人缘', '老对手', '周末玩家'),
+  },
 });
 
 
 export function toastWords(lang) {
+  
+  if (/^zh-(hant|tw|hk|mo)\b/i.test(lang ?? '')) return TOAST_WORDS.en;
   const code = String(lang ?? '').toLowerCase().split('-')[0];
   return Object.hasOwn(TOAST_WORDS, code) ? TOAST_WORDS[code] : TOAST_WORDS.en;
 }

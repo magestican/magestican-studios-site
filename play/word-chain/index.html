@@ -31,13 +31,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Play Relaywise - free word chain online</title>
-  <meta name="description" content="Relaywise is a free word chain game in your browser: start your word where the last one ended. Eight languages, three computer levels, a friend room and a turn timer.">
-  <meta name="keywords" content="relaywise, word chain, word chain game online, nối từ, しりとり, 끝말잇기, sambung kata, palabras encadenadas, palavras encadeadas">
-  <meta name="build" content="b6094ae5-20261231T092104Z">
+  <meta name="description" content="Relaywise is a free word chain game in your browser: start your word where the last one ended. Nine languages, three computer levels, a friend room and a turn timer.">
+  <meta name="keywords" content="relaywise, word chain, word chain game online, nối từ, しりとり, 끝말잇기, sambung kata, palabras encadenadas, palavras encadeadas, 成语接龙">
+  <meta name="build" content="6c9b0587-20261231T100946Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/word-chain/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Relaywise - free word chain online">
-  <meta property="og:description" content="Start your word where the last one ended: play the computer at three levels, a friend on the same device, or a friend in a room. Eight languages.">
+  <meta property="og:description" content="Start your word where the last one ended: play the computer at three levels, a friend on the same device, or a friend in a room. Nine languages.">
   <meta property="og:url" content="https://magesticanstudios.com/play/word-chain/">
   <meta property="og:image" content="https://magesticanstudios.com/assets/og/word-chain.jpg">
   <meta property="og:site_name" content="Magestican Studios">
@@ -51,7 +51,7 @@
   <link rel="modulepreload" href="../../web-engine/visits/visits.js">
   
 
-  <script src="../shared/ui/boot.js?v=b6094ae5-20261231T092104Z" data-game="word-chain" data-kit="rail"></script>
+  <script src="../shared/ui/boot.js?v=6c9b0587-20261231T100946Z" data-game="word-chain" data-zh="1" data-kit="rail"></script>
   
 
   <script>
@@ -62,7 +62,7 @@
       asked = asked.concat(w.navigator.languages || [w.navigator.language]);
       for (i = 0; i < asked.length; i++) {
         c = String(asked[i] || '').toLowerCase().split('-')[0];
-        if (/^(en|es|pt|tl|fil|ja|ko|id|in|vi)$/.test(c)) { lang = c; break; }
+        if (/^(en|es|pt|tl|fil|ja|ko|id|in|vi|zh)$/.test(c)) { lang = c; break; }
       }
       if (lang === 'ko') {
         i = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 11, 31)) / 86400000);
@@ -79,17 +79,17 @@
       });
     })(document, window);
   </script>
-  <link rel="stylesheet" href="./src/fonts.css?v=b6094ae5-20261231T092104Z">
-  <link rel="stylesheet" href="./src/kit.css?v=b6094ae5-20261231T092104Z">
-  <link rel="stylesheet" href="./src/style.css?v=b6094ae5-20261231T092104Z">
+  <link rel="stylesheet" href="./src/fonts.css?v=6c9b0587-20261231T100946Z">
+  <link rel="stylesheet" href="./src/kit.css?v=6c9b0587-20261231T100946Z">
+  <link rel="stylesheet" href="./src/style.css?v=6c9b0587-20261231T100946Z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "VideoGame",
     "name": "Relaywise",
-    "alternateName": ["Word Chain", "Nối Từ", "しりとり", "끝말잇기", "Sambung Kata", "Palabras Encadenadas", "Palavras Encadeadas"],
+    "alternateName": ["Word Chain", "Nối Từ", "しりとり", "끝말잇기", "Sambung Kata", "Palabras Encadenadas", "Palavras Encadeadas", "成语接龙"],
     "url": "https://magesticanstudios.com/play/word-chain/",
-    "description": "A word chain game in the browser: every word starts where the last one ended. Vietnamese nối từ, Japanese shiritori, Korean kkeutmal-itgi with the initial-sound rule, Indonesian sambung kata, Spanish, Portuguese, Tagalog and English, with Wiktionary dictionaries. Play the computer at three levels, two players on one device, or a friend in a peer-to-peer room.",
+    "description": "A word chain game in the browser: every word starts where the last one ended. Vietnamese nối từ, Japanese shiritori, Korean kkeutmal-itgi with the initial-sound rule, Indonesian sambung kata, Chinese idioms (chengyu jielong), Spanish, Portuguese, Tagalog and English, with open dictionaries. Play the computer at three levels, two players on one device, or a friend in a peer-to-peer room.",
     "image": "https://magesticanstudios.com/assets/og/word-chain.jpg",
     "publisher": { "@type": "Organization", "name": "Magestican Studios",
                    "url": "https://magesticanstudios.com" },
@@ -99,7 +99,7 @@
     "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 2 },
     "operatingSystem": "Any (browser)",
     "applicationCategory": "Game",
-    "inLanguage": ["en", "es", "pt-BR", "tl", "ja", "ko", "id", "vi"],
+    "inLanguage": ["en", "es", "pt-BR", "tl", "ja", "ko", "id", "vi", "zh-Hans"],
     "datePublished": "2026-10-15",
     "accessibilityFeature": ["highContrastDisplay", "structuralNavigation"],
     "accessibilityHazard": ["noFlashingHazard", "noMotionSimulationHazard"],
@@ -342,7 +342,7 @@
       <div class="rw-set rw-extras" id="extras">
         <button class="rw-ticket rk-ticket_small" id="place-sound" type="button" data-t="placeSound" aria-pressed="true">Sounds around</button>
       </div>
-      <p class="wc-credit"><a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener" data-t="credit">Word lists: Wiktionary contributors, CC BY-SA 4.0.</a></p>
+      <p class="wc-credit"><a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener" id="credit">Word lists: Wiktionary contributors, CC BY-SA 4.0.</a></p>
     </div></div>
   </section>
 
@@ -403,8 +403,8 @@
 
   
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=b6094ae5-20261231T092104Z"></script>
-  <script type="module" src="./src/main.js?v=b6094ae5-20261231T092104Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=b6094ae5-20261231T092104Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=6c9b0587-20261231T100946Z"></script>
+  <script type="module" src="./src/main.js?v=6c9b0587-20261231T100946Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=6c9b0587-20261231T100946Z"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
 
 
 import { normalise, endsGame, isLink, defaultLink } from './wordchainLang.js';
-import { lookup, tailsOf, headOf, isKiller } from './wordchainDict.js';
+import { lookup, tailsOf, headOf, isKiller, soundAsked } from './wordchainDict.js';
 
 export const REASONS = Object.freeze(['timeout', 'resign', 'n']);
 
@@ -91,5 +91,6 @@ export function needed(dict, game) {
     const p = dict.words[prev].split(' ');
     return [p[p.length - 1]];
   }
+  if (game.link === 'sound') return soundAsked(dict, prev);
   return tailsOf(dict, game.link, prev);
 }

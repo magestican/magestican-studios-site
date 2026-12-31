@@ -6,6 +6,7 @@
 .rk-title-en { background: url('../assets/kit/title-en.webp') center / 656.667px 126.667px no-repeat; }
 .rk-title-vi { background: url('../assets/kit/title-vi.webp') center / 391.333px 112px no-repeat; }
 .rk-title-ja { background: url('../assets/kit/title-ja.webp') center / 429.667px 114.667px no-repeat; }
+.rk-title-zh { background: url('../assets/kit/title-zh.webp') center / 303.333px 111.333px no-repeat; }
 .rk-car { border: 1px solid transparent; border-image: url('../assets/kit/car.webp') 68 128 76 128 fill / 34px 64px 38px 64px / 14px; }
 .rk-engine { border: 1px solid transparent; border-image: url('../assets/kit/engine.webp') 80 100 80 148 fill / 40px 50px 40px 74px / 14px; }
 .rk-panel { border: 1px solid transparent; border-image: url('../assets/kit/panel.webp') 100 100 100 100 fill / 50px 50px 50px 50px / 14px; }

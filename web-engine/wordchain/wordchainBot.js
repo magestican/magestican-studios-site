@@ -53,7 +53,7 @@ export function candidates(dict, game) {
   const pool = last === undefined
     ? [...dict.common].filter((i) => !isKiller(dict, game.link, i))
     : followers(dict, game.link, last, game.used);
-  return pool.filter((i) => !game.used.has(i) && !endsGame(game.lang, game.link, dict.words[i]));
+  return pool.filter((i) => !game.used.has(i) && !dict.unsaid?.has(i) && !endsGame(game.lang, game.link, dict.words[i]));
 }
 
 
@@ -77,6 +77,12 @@ export const RECALL = Object.freeze({
 });
 
 
+
+
+
+const RECALL_OF = Object.freeze({ zh: Object.freeze({ hard: Object.freeze({ common: 0.6, rare: 0.05 }) }) });
+
+
 export function recallRoll(i, seed) {
   let h = (Math.imul(i + 1, 2654435761) ^ Math.imul(seed + 7, 2246822519)) >>> 0;
   h = Math.imul(h ^ (h >>> 16), 2246822507) >>> 0;
@@ -86,7 +92,7 @@ export function recallRoll(i, seed) {
 
 
 export function recalledBy(dict, game, level, all) {
-  const r = RECALL[level] ?? RECALL.medium;
+  const r = RECALL_OF[dict.lang]?.[level] ?? RECALL[level] ?? RECALL.medium;
   
   const salt = ((game.chain[0] ?? 0) * 131 + LEVELS.indexOf(level) * 7919 + 17) >>> 0;
   return all.filter((i) => recallRoll(i, salt) < (dict.common.has(i) ? r.common : r.rare));

@@ -65,7 +65,7 @@ export const GAME_NAMES = Object.freeze({
   gomoku: { en: 'Gomowise', es: 'Gomowise: Gomoku', pt: 'Gomowise: Gomoku', tl: 'Gomowise: Gomoku', ja: 'Gomowise 五目並べ', ko: 'Gomowise 오목', id: 'Gomowise: Gomoku', vi: 'Gomowise: Cờ Caro' },
   
   
-  'word-chain': { en: 'Relaywise', es: 'Relaywise: Palabras Encadenadas', pt: 'Relaywise: Palavras Encadeadas', tl: 'Relaywise: Word Chain', ja: 'Relaywise しりとり', ko: 'Relaywise 끝말잇기', id: 'Relaywise: Sambung Kata', vi: 'Relaywise: Nối Từ' },
+  'word-chain': { en: 'Relaywise', es: 'Relaywise: Palabras Encadenadas', pt: 'Relaywise: Palavras Encadeadas', tl: 'Relaywise: Word Chain', ja: 'Relaywise しりとり', ko: 'Relaywise 끝말잇기', id: 'Relaywise: Sambung Kata', vi: 'Relaywise: Nối Từ', 'zh-Hans': 'Relaywise 成语接龙', 'zh-Hant': 'Relaywise 成語接龍' },
   
   
   truco: { en: 'Trucowise', es: 'Trucowise: Truco Argentino', pt: 'Trucowise: Truco', tl: 'Trucowise: Truco', ja: 'Trucowise トゥルーコ', ko: 'Trucowise 트루코', id: 'Trucowise: Truco', vi: 'Trucowise: Truco' },
@@ -146,7 +146,7 @@ export const NAME_LANGS = Object.freeze(['en', 'es', 'pt', 'tl', 'ja', 'ko', 'id
 
 
 export const ZH_LANGS = Object.freeze(['zh-Hant', 'zh-Hans']);
-export const ZH_GAMES = Object.freeze(['koikoi', 'shogi', 'xiangqi', 'go']);
+export const ZH_GAMES = Object.freeze(['koikoi', 'shogi', 'xiangqi', 'go', 'word-chain']);
 export function zhScript(s) {
   const c = String(s || '').toLowerCase();
   if (c !== 'zh' && !c.startsWith('zh-') && !c.startsWith('zh_')) return null;

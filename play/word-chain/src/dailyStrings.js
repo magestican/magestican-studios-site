@@ -109,6 +109,19 @@ export const DAILY_STRINGS = Object.freeze({
     nextTrain: 'Chuyến sau: {h} giờ {m} phút nữa', streak: '{n} ngày liên tiếp', normal: 'Chơi với máy', back: 'Xuống tàu',
     seconds: 'Còn {n} giây',
   },
+  zh: {
+    today: '今日列车', number: '第 {n} 班', depart: '发车',
+    how: '用上一个成语的最后一个字接下去，同音也行。',
+    about: '每天一次，限时一分钟。大家的第一个成语都一样。',
+    left: '那班车已经开走了，这是今天的列车。',
+    nextStop: '下一站', ph: '用“{x}”开头', couple: '挂上', uncouple: '摘掉一节',
+    dead: '这个成语后面接不下去，换一个试试。',
+    one: '1 节车厢', many: '{n} 节车厢', yourTrain: '你的列车', friendTrain: '好友的列车',
+    ahead: '你的列车多 {n} 节。', behind: '好友的列车多 {n} 节。', level: '两列车一样长。',
+    arrived: '到站了', share: '分享我的列车', invite: '第一个成语一样，时间也是一分钟。现在看你的了！',
+    nextTrain: '下一班车还有 {h} 小时 {m} 分钟。', streak: '连续 {n} 天', normal: '和电脑玩', back: '下车',
+    seconds: '还剩 {n} 秒',
+  },
 });
 
 export const dailyStrings = (lang) => DAILY_STRINGS[lang] ?? DAILY_STRINGS.en;

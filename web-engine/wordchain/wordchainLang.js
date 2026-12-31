@@ -20,13 +20,19 @@
 
 
 
-export const LANGS = Object.freeze(['en', 'es', 'pt', 'tl', 'ja', 'ko', 'id', 'vi']);
+
+
+
+
+
+export const LANGS = Object.freeze(['en', 'es', 'pt', 'tl', 'ja', 'ko', 'id', 'vi', 'zh']);
 
 
 export const LINKS = Object.freeze({
   vi: Object.freeze(['syllable']),
   ja: Object.freeze(['kana']),
   ko: Object.freeze(['hangul']),
+  zh: Object.freeze(['sound', 'char']),
   id: Object.freeze(['two', 'letter']),
   en: Object.freeze(['letter', 'two']),
   es: Object.freeze(['letter', 'two']),
@@ -98,6 +104,9 @@ export function dueum(syllable) {
 }
 
 
+const IDIOM = /^\p{Script=Han}{4}$/u;
+
+
 const LATIN = /^\p{Script=Latin}+$/u;
 
 
@@ -122,6 +131,11 @@ export function normalise(lang, text) {
     return KANA.test(r) && morae(r).length >= 2 && !SMALL[r[0]] && r[0] !== 'ー' ? r : null;
   }
   if (lang === 'ko') return HANGUL.test(s) && s.length >= 2 ? s : null;
+  if (lang === 'zh') {
+    
+    const w = s.replace(/[\s，。！？、,.!?]/g, '');
+    return IDIOM.test(w) ? w : null;
+  }
   return LATIN.test(s) && s.length >= 2 ? s : null;
 }
 
@@ -135,6 +149,7 @@ export function keyOf(lang, text) {
 
 function checkLink(lang, link) {
   if (!isLink(lang, link)) throw new Error(`${lang} has no link rule "${link}"`);
+  if (link === 'sound') throw new Error('"sound" needs the dictionary: headOf and tailsOf in wordchainDict.js');
 }
 
 
@@ -142,7 +157,7 @@ export function head(lang, link, word) {
   checkLink(lang, link);
   if (lang === 'vi') return viSyllableKey(word.split(' ')[0]);
   if (lang === 'ja') return jaHead(word);
-  if (lang === 'ko') return word[0];
+  if (lang === 'ko' || lang === 'zh') return word[0];
   const f = fold(word);
   return link === 'two' ? f.slice(0, 2) : f[0];
 }
@@ -152,6 +167,7 @@ export function tails(lang, link, word) {
   checkLink(lang, link);
   if (lang === 'vi') { const p = word.split(' '); return [viSyllableKey(p[p.length - 1])]; }
   if (lang === 'ja') return jaTails(word);
+  if (lang === 'zh') return [word[word.length - 1]];
   if (lang === 'ko') {
     const last = word[word.length - 1];
     const alt = dueum(last);
@@ -171,6 +187,7 @@ export function links(lang, link, prev, next) {
 
 
 export function endsGame(lang, link, word) {
+  if (lang !== 'ja') return false;
   checkLink(lang, link);
-  return lang === 'ja' && /ん$/.test(String(word).replace(/ー+$/, ''));
+  return /ん$/.test(String(word).replace(/ー+$/, ''));
 }
