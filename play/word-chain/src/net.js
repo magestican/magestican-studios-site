@@ -144,7 +144,7 @@ export function createNet({ snapshot, onMatch, onProposal, onPeers, onStatus, on
       const who = e.detail?.peerId ?? e.detail?.id;
       if (who) { book.left(who); syncing.delete(who); }
       onPeers(peers(), myId);
-      say('left');
+      say('left', who); 
     });
     mesh.addEventListener('message', (e) => {
       const { message, from } = e.detail;

@@ -24,7 +24,7 @@ import { DEAD_STRINGS as K } from './deadEndStrings.js';
 import { dayNumber } from './daily.js';
 import { fill } from './strings.js';
 import { dailyStrings } from './dailyStrings.js';
-import { shareBase } from './shareBase.js';
+import { trapBase } from './shareBase.js';
 import { createMeant } from './meant.js';
 import { setClock, toLastCar, trainCars } from './stage.js';
 
@@ -94,6 +94,7 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
   let pushed = false;
   let afterClose = null;
   let shownStep = null;
+  let door = null;       
 
   const ride = () => (link ? trapRideOf(book, link) : null);
   const isOpen = () => !root.hidden;
@@ -375,22 +376,24 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
     
     
     shareLink({
-      link: `${shareBase(location.href, LANG)}?${trapQuery({ ...trap, how: answers })}&lang=${LANG}`,
+      link: `${trapBase(location.href)}?${trapQuery({ ...trap, how: answers })}&lang=${LANG}`,
       gameName,
       text: `${K.name}\n${picture}\n${line}`,
       button: sendEl,
     }).then((res) => {
       if (res?.via === 'cancelled') return;
       save(withLaid(book, trap));
-      trackEvent('trap_laid', { via: res?.via });
+      trackEvent('trap_laid', { via: res?.via, door });
       if (answers) trackEvent('trap_answered', { end: answers.end, carriages: answers.n });
     }, () => {});
   }
 
   
-  function open({ fromLink = false } = {}) {
+  function open({ fromLink = false, from = 'link' } = {}) {
     if (isOpen()) return;
     meant();
+    door = from;
+    if (!fromLink) trackEvent('trap_board', { door });
     laying = !fromLink;
     how = null;
     own = false;
@@ -412,10 +415,13 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
     onOpen();
     history.pushState({ relaywiseDead: true }, '');
     pushed = true;
-    draw();
+    
+    
+    const drawn = !!dict && laying;
+    if (drawn) lay(); else draw();
     getDict(LANG).then((d) => {
       dict = d;
-      if (!isOpen()) return;
+      if (!isOpen() || drawn) return;
       if (laying) { lay(); return; }
       const r = ride();
       if (r?.end) { finish(); return; }
@@ -458,7 +464,13 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
 
   return {
     isOpen,
-    open: () => { ui.play('open'); open(); },
+    open: (from) => { ui.play('open'); open({ from }); },
+    
+    async front() {
+      dict = await getDict(LANG);
+      save(withThree(dict, book, dayNumber(new Date()), rng));
+      $('dead-front-word').textContent = DEAD_ENDS[book.three[0].dead];
+    },
     back: () => { ui.play('back'); back(); },
     
     heading() {

@@ -253,6 +253,8 @@ html[data-mg-strip] .rw-bar-title { font-size: 18px; line-height: 1.05; padding-
 .rw-line.is-out { visibility: hidden; }
 .has-shove .is-new { animation: rw-couple .38s cubic-bezier(.3, .7, .3, 1.2); }
 .has-shove > :not(.is-new) { animation: rw-shove .3s .3s ease-out; }
+
+.has-shove > .is-new + .rw-stop { animation: rw-couple .38s cubic-bezier(.3, .7, .3, 1.2); }
 @keyframes rw-couple { from { transform: translateX(150px); } }
 @keyframes rw-shove { 40% { transform: translateX(-5px); } }
 .rw-train li.wc-checking { opacity: .62; outline: 3px dashed var(--navy); outline-offset: -4px; border-radius: 10px; }
@@ -297,6 +299,11 @@ html:not(.has-keys) button:focus-visible { outline: none; }
 .rw-logo:lang(zh) { background-image: url('../assets/kit/title-zh.webp'); }
 .rw-choices { width: min(326px, 100%); margin-top: 18px; }
 .rw-tickets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; margin-top: 10px; }
+
+.rw-ticket.rw-front { gap: 14px; margin-top: 10px; padding-inline: 44px 12px; font-size: 19px; white-space: pre-line; text-align: left; justify-content: flex-start; }
+.rw-front-train { display: flex; align-items: flex-end; zoom: .6; --dp: calc(var(--px) / .6); }
+.rw-front-train .rw-car { margin: 0; font-size: 23px; font-weight: 400; }
+.rw-front-train .rk-buffer_stop { width: 72px; height: 64px; margin-left: 4px; }
 
 :lang(vi) .rw-tickets .rw-ticket.rk-ticket_small { font-size: 13.5px; padding-inline: 2px; }
 :lang(vi) .rw-bar-title { font-size: 17px; } :lang(vi) .rw-bar-title small { font-size: 13px; }
@@ -385,6 +392,10 @@ body:not(.is-over):not(.is-watching) .rw-result .rw-ticket { display: none; }
 
 .is-over .wc-play > .rw-sign .rw-sign-strip, .rw-sign.is-total .rw-sign-strip { text-align: left; }
 body .mg-toast-host { top: calc(var(--vt) + var(--beam) + 95px); left: auto; right: calc(max(16px, 50vw - 260px) + 10px); transform: none; align-items: flex-end; max-width: calc(min(100vw - 32px, 520px) - 110px); }
+
+body[data-screen=game]:not(.is-over) .mg-toast-host { top: calc(var(--vt) + var(--beam) + 178px); }
+
+body[data-screen=room] .mg-toast-host { top: auto; bottom: 14px; }
 body .mg-toast { border: 0; border-bottom: 3px solid var(--coral); border-radius: 4px; background: #f6ebcf; color: var(--navy); font: 17px/1.25 var(--face), var(--system); box-shadow: 0 3px 0 rgba(23, 32, 47, .55); }
 body .mg-toast-art { background: var(--navy); color: var(--cream); }
 body .mg-toast-share { border: 2px solid var(--navy); border-radius: 4px; color: var(--navy); font: 16px/1 var(--face), var(--system); }
@@ -484,6 +495,7 @@ html[data-mg-strip] .is-short .rw-clock { width: 60px; height: 60px; background-
   .rw-logo { width: min(560px, 60vh); margin-top: 16px; }
   .rw-choices { width: 680px; margin-top: 26px; }
   .rw-choices .rw-main { width: 380px; margin: 0 auto; }
+  .rw-ticket.rw-front { width: 380px; margin: 14px auto 0; justify-content: center; }
   .rw-tickets { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
   .rw-clock { right: calc(50vw - 330px); top: 20px; }
   .rw-panel { --col: 440px; } .rw-hung { --col: 440px; }

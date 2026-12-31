@@ -64,6 +64,7 @@ import { asked, createAsk } from './meant.js';
 import { placeFor } from './places.js';
 import { createNet, canPlayTogether } from './net.js';
 import { forgetRoomCode, savedSeat } from './net.js';
+import { friendGone, wonByLeaving, greeting } from './roomEnd.js';
 import { awayWords } from '../../../web-engine/net/roomSeat.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 import {
@@ -167,6 +168,9 @@ let ownMode = settings.mode;
 function intoRoomMode() {
   if (settings.mode !== 'room') ownMode = settings.mode;
   settings.mode = 'room';
+  
+  
+  clockHeld = null;
 }
 const persist = () => save(SETTINGS_KEY, {
   mode: settings.mode === 'room' ? ownMode : settings.mode,
@@ -245,7 +249,7 @@ let botBlanked = false;
 let echo = null;
 const ECHO_TIMEOUT_MS = 8000;         
 
-const room = { active: false, me: null, peers: [], code: null, watching: false };
+const room = { active: false, me: null, peers: [], code: null, watching: false, gone: null };
 
 
 
@@ -335,7 +339,8 @@ function statusText() {
     const loserName = nameOfSeat(game.loser);
     const mine = loserName === T.you;
     let why = '';
-    if (game.reason === 'timeout') why = mine ? T.myTimeout : fill(T.whyTimeout, { who: loserName });
+    if (game.reason === 'left') why = T.friendLeft;
+    else if (game.reason === 'timeout') why = mine ? T.myTimeout : fill(T.whyTimeout, { who: loserName });
     else if (game.reason === 'n') why = mine ? T.myN : fill(T.whyN, { who: loserName });
     else if (settings.mode === 'bot' && state.seats[game.loser] === BOT && botBlanked) why = T.botBlank;
     else why = mine ? T.myResign : fill(T.whyResign, { who: loserName });
@@ -486,7 +491,7 @@ function drawControls() {
   watchersEl.hidden = !watchersEl.textContent;
   const over = !!state?.game.over;
   const watcher = settings.mode === 'room' && room.watching;
-  const newWord = settings.mode === 'room' ? T.rematch : T.newGame;
+  const newWord = settings.mode !== 'room' ? T.newGame : isFriendGone() ? T.createRoom : T.rematch;
   newGameEl.textContent = ask.newGame.asking() ? asked(newWord, lang) : newWord;
   giveUpEl.textContent = ask.giveUp.asking() ? asked(T.giveUp, lang) : T.giveUp;
   
@@ -495,6 +500,7 @@ function drawControls() {
   $('word-form').hidden = watcher;
   newGameEl.disabled = settings.mode === 'room' && (room.watching || !room.active || (!over && !(net?.hosting && !state?.game.chain.length)));
   again.update(over && !watcher);
+  if (over && newWord === T.createRoom) again.el.textContent = newWord; 
   giveUpEl.disabled = !canType();
   inputEl.disabled = !canType();
   sendEl.disabled = !canType();
@@ -856,6 +862,8 @@ newGameEl.addEventListener('click', async () => {
   ui.play('tap');
   closeBoards();
   if (settings.mode === 'room') {
+    
+    if (isFriendGone()) { leaveRoom(); openBoard('room', { under: 'title' }); openRoom(); return; }
     if (net?.hosting) {
       if (state.game.chain.length) nextStop();
       await begin(state.game.chain.length || state.game.over ? rematch(match) : match);
@@ -938,6 +946,24 @@ function onProposal(action, from) {
   commit(check.token);
 }
 
+const isFriendGone = () => settings.mode === 'room' && friendGone({ ...room, seats: match?.seats, hosting: !!net?.hosting });
+
+
+
+
+function afterFriendLeft() {
+  if (!state || !isFriendGone()) return;
+  if (state.game.over) { flash(T.friendLeft, 5000); return; }
+  if (!state.game.chain.length) {
+    leaveRoom();
+    newMatch().then(() => { openBoard('room', { under: 'title' }); afterChange(); flash(T.friendLeft, 5000); });
+    return;
+  }
+  clearEcho();
+  closeBoards();
+  state = { ...state, game: wonByLeaving(state.game, seatOf(state, me())) };
+}
+
 function startNet() {
   if (net) return net;
   net = createNet({
@@ -978,9 +1004,10 @@ function startNet() {
       state = replayMatch(dict, match);
       reportGate.begin(match.seats);
     },
-    onStatus: (kind) => {
+    onStatus: (kind, detail) => {
+      if (kind === 'left' && detail) room.gone = detail;
       if (kind === 'open' && screen() !== 'room') flash(T.waiting); 
-      else if (kind === 'joined' && !room.watching) flash(T.joined);
+      else if (kind === 'joined' && !room.watching) flash(T[greeting(match)]); 
       else if (kind === 'failed') {
         
         leaveRoom();
@@ -996,6 +1023,7 @@ function startNet() {
         if (check.error) rollBack(was);
         else { commit(check.token); return; }
       }
+      if (kind === 'left' || kind === 'host') afterFriendLeft();
       if (state) afterChange();
     },
   });
@@ -1051,7 +1079,7 @@ function leaveRoom() {
   presence.withdraw();
   try { net?.leave(); } catch {  }
   net = null;
-  Object.assign(room, { active: false, me: null, peers: [], code: null, watching: false });
+  Object.assign(room, { active: false, me: null, peers: [], code: null, watching: false, gone: null });
   if (settings.mode === 'room') settings.mode = ownMode;
 }
 
@@ -1261,8 +1289,10 @@ if (lang === 'ko') {
     onClose: () => { show(); if (usedKeys || !coarse()) focusEl(navList()[0]); },
     onToday: next(() => $('daily-open').click()),
   });
-  for (const [id, open] of [['dead-from-result', () => dead.open()], ['dead-from-daily', () => daily.leaveFor(next(() => dead.open()))]]) {
-    $(id).textContent = DEAD_STRINGS.lay;
+  
+  $('dead-front').textContent = DEAD_STRINGS.front;
+  for (const id of ['dead-from-result', 'dead-from-daily']) $(id).textContent = DEAD_STRINGS.lay;
+  for (const [id, open] of [['dead-from-title', () => dead.open('title')], ['dead-from-result', () => dead.open('result')], ['dead-from-daily', () => daily.leaveFor(next(() => dead.open('daily')))]]) {
     $(id).hidden = false;
     $(id).addEventListener('click', open);
   }
@@ -1457,6 +1487,8 @@ afterBoot(() => {
 const booted = boot().catch(() => { statusEl.textContent = T.loading; drawBar(); })
   
   .finally(cardOff);
+
+booted.then(() => afterBoot(() => { if (dead && settings.wordLang === 'ko') setTimeout(() => dead.front().catch(() => {}), 200); }));
 booted.then(() => afterBoot(() => countPlay('word-chain', { isHost: !roomFromHref(location.href) && !seatBefore })));
 
 trackEvent('game_start', { game: GAME_ID, mode: settings.mode, words: settings.wordLang });
