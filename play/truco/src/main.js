@@ -53,6 +53,11 @@ import {
 import { createNet, canPlayTogether } from './net.js';
 import { forgetRoomCode } from './net.js';
 import { openingSettings, nameFor, USUAL } from './settings.js';
+import { startRoom } from './roomLife.js';
+import { createRoomSound } from './roomSound.js';
+import { guideStep, GUIDE_WORDS, openGuide, flipGuide, learned, guideAfterWin } from './guide.js';
+import { keep, revive } from './kept.js';
+import { playFile, stopFile, preloadFiles, uiSoundOn } from '../../../web-engine/brand/uiSound.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 
 const GAME_ID = 'truco';
@@ -62,6 +67,8 @@ const GAME_ID = 'truco';
 const SETTINGS_KEY = 'trucowise-settings-v2';
 
 const RECORD_KEY = 'trucowise-record-v1';
+const GUIDE_KEY = 'trucowise-guide-v1';   
+const KEPT_KEY = 'trucowise-kept-v1';     
 const SOLO = 'you';
 const HOST = 'host';      
 
@@ -110,6 +117,12 @@ let boardId = null;
 let boardBack = [];            
 let boardReturn = null;        
 let heldPlay = [];
+
+const roomSound = createRoomSound({
+  play: playFile, stop: stopFile, preload: preloadFiles, on: uiSoundOn, still: () => boardId !== null, base: new URL('../assets/room-sound/', import.meta.url),
+});
+for (const e of ['click', 'keydown']) addEventListener(e, () => roomSound.start(), { once: true, capture: true });
+const bar = startRoom(document.querySelector('.tr-room-pic'), { still: () => boardId !== null, onBus: () => roomSound.bus() });
 
 
 const fit = fitScreen({
@@ -180,6 +193,8 @@ let cheatDeal = false;
 
 const PW = progressWords(lang, T);
 let record = cleanRecord(load(RECORD_KEY, null));
+let guide = openGuide(load(GUIDE_KEY, null), record);
+let guideShown = null;   
 let prizeLine = '';
 let trucoThisGame = false;
 
@@ -241,13 +256,13 @@ function botRng(id) {
 }
 
 
-function begin(m) {
+function begin(m, { truco = false } = {}) {
   match = m;
   gameRound += 1;
   reportGate.begin(match.seats);
   startedAt = Date.now();
   prizeLine = '';
-  trucoThisGame = false;
+  trucoThisGame = truco;
   refresh();
 }
 
@@ -314,6 +329,7 @@ function refresh(move = null) {
   
   
   if (view.you >= 0 && trucoHandWon(view.game.hand, team(view.you), team)) trucoThisGame = true;
+  if (settings.mode === 'bot' && !cheatDeal) save(KEPT_KEY, keep(match, { truco: trucoThisGame }));
   if (g.over) { flying.then(() => { finished(); showResult(); }); return; }
   const gen = timerGen;
   if (g.hand.over) {
@@ -389,6 +405,8 @@ function doAction(a) {
   const r = act(match, myId(), a);
   if (r.error) { flash(r.error); ui.play('error'); return; }
   match = r.match;
+  
+  if (guideShown) setGuide(learned(guide, guideShown.id));
   sounds(match.game.events);
   noteEvents(match.game.events);
   refresh({ events: match.game.events, before });
@@ -476,10 +494,11 @@ function noteEvents(events) {
 
 function sounds(events) {
   const kinds = new Set((events || []).map((e) => e.kind));
+  if ((events || []).some((e) => e.kind === 'call' && /^(truco|retruco|vale4)$/.test(e.call))) bar.truco();
   if (kinds.has('call')) sfx.play('call');
-  else if (kinds.has('points')) sfx.play('point');
-  else if (kinds.has('play')) sfx.play('card');
-  else ui.play('toggleOn');
+  else if (kinds.has('play')) sfx.play('card'); 
+  else if (!kinds.has('points')) ui.play('toggleOn');
+  if (kinds.has('points') && !kinds.has('call')) setTimeout(() => sfx.play('point'), kinds.has('play') ? 220 : 0);
 }
 
 let flashTimer = null;
@@ -497,13 +516,16 @@ function flash(text, ms = 2600) {
 let fitScale = 1;
 
 
+
 const WIDTHS = {
   small: { hand: 94, muestra: 94, play: 76, done: 36, back: 34, four: { muestra: 66, play: 60, done: 28 } },
-  large: { hand: 150, muestra: 150, play: 140, done: 68, back: 48, four: { muestra: 120, play: 100, done: 50 } },
+  large: { hand: 175, muestra: 175, play: 165, done: 76, back: 50, four: { hand: 160, muestra: 150, play: 160, done: 54 } },
 };
+
+const isLarge = () => (window.innerWidth || 390) >= 900 && (window.innerHeight || 0) >= 700;
 function cardWidth(kind) {
   const w = window.innerWidth || 390;
-  const base = WIDTHS[w >= 900 && (window.innerHeight || 0) >= 700 ? 'large' : 'small'];
+  const base = WIDTHS[isLarge() ? 'large' : 'small'];
   let px = (view?.game.opts.players === 4 && base.four[kind]) || base[kind];
   if (kind === 'hand') px = Math.min(px, Math.floor((w - 52) / 3));
   if (w < 360 && kind !== 'hand') px = Math.round(px * 0.84);
@@ -601,7 +623,7 @@ function drawTable() {
   const n = g.opts.players;
   
   
-  const pile = n === 4 ? 2.25 : 1.75;   
+  const pile = n !== 4 ? 1.75 : isLarge() ? 1.95 : 2.25;   
   bazasEl.style.minHeight = `${Math.ceil(Math.max(pile * cardWidth('play'), 2 * pile * cardWidth('done') + parseFloat(getComputedStyle(bazasEl).rowGap)))}px`;
   const lastCall = new Map();
   for (const c of h.calls || []) lastCall.set(c.seat, c);
@@ -775,6 +797,31 @@ function statusText(legal) {
 }
 
 
+function setGuide(g) {
+  guide = g;
+  save(GUIDE_KEY, guide);
+}
+
+function drawGuide(legal) {
+  const numbers = view && myNumbers(view);
+  guideShown = guide.on && settings.mode === 'bot' && !view?.game.over
+    ? guideStep({ view, legal, taught: guide.taught, envido: numbers?.envido ?? 0 }) : null;
+  const el = $('guide');
+  el.hidden = !guideShown;
+  mainEl.classList.toggle('guided', !!guideShown);
+  $('menu-guide').textContent = `${T.guideSign}: ${guide.on ? T.yes : T.no}`;
+  $('menu-guide').setAttribute('aria-pressed', String(guide.on));
+  if (!guideShown) return;
+  const { cards, calls, muestra, id, n } = guideShown;
+  for (const c of cards) handEl.querySelector(`[data-play="${c}"]`)?.classList.add('lit');
+  for (const c of calls) (actionsEl.querySelector(`[data-call="${c}"]`) || actionsEl.querySelector(`[data-action="${c}"]`))?.classList.add('lit');
+  if (muestra) $('muestra-card').firstElementChild?.classList.add('lit');
+  const line = `${PEOPLE[view.game.opts.players === 4 ? 2 : 1]}: ${fill(T[GUIDE_WORDS[id]], { n })}`;
+  if (el.textContent !== line) el.textContent = line;   
+  fitWord(el, 14);
+}
+
+
 function drawName(variant) {
   const said = nameFor(LOCAL_NAME, variant);
   if (nameShown === said) return;
@@ -816,6 +863,8 @@ function draw() {
   drawActions(view ? legal : []);
   
   handEl.hidden = watching;
+  drawGuide(view ? legal : []);
+  if (atTitle()) sayStart();
   const nums = view && myNumbers(view);
   const h = view?.game.hand;
   if (nums && h && h.results.length === 0 && !h.over) {
@@ -879,6 +928,7 @@ function finished() {
       const before = record;
       record = recordAfter(record, { result, level: settings.level, truco: trucoThisGame });
       save(RECORD_KEY, record);
+      if (result === 'won') setGuide(guideAfterWin(guide));
       prizeLine = newPrizes(PW, before, record).map((name) => fill(PW.newPrize, { name })).join(' ');
       draw();
     }
@@ -1219,6 +1269,7 @@ function boardButtons() {
 function openBoard(id) {
   if (!menuOpen()) { boardReturn = document.activeElement; boardBack = []; } else boardBack.push({ id: boardId, focus: document.activeElement });
   if (id === 'options') dealtKey = dealKey();
+  roomSound.hush();
   hang(id);
   if (usedKeys || !coarse()) {
     const rows = boardButtons();
@@ -1267,6 +1318,13 @@ function showResult() {
 }
 function hideResult() { if (boardId === 'result') closeMenu(); }
 
+
+function sayStart() {
+  const h = view?.game.hand;
+  const begun = !!h && view.you >= 0 && !view.game.over && (view.game.handNo > 0 || h.bazas[0].length > 0 || (h.calls || []).length > 0);
+  $('start').textContent = begun ? T.resumeMenu : T.start;
+  fitWord($('start'));
+}
 function showTitle() {
   boardBack = [];
   document.body.classList.remove('title-leaving');
@@ -1300,6 +1358,7 @@ $('menu-btn').addEventListener('click', openMenu);
 press('menu-resume', closeMenu);
 press('menu-new', () => { startNew(); closeMenu(); });
 press('menu-options', () => openBoard('options'));
+press('menu-guide', () => { setGuide(flipGuide(guide)); draw(); closeMenu(); });
 press('menu-prizes', () => openBoard('prizes'));
 press('menu-friend', () => openBoard('friend'));
 press('menu-title', showTitle);
@@ -1406,14 +1465,15 @@ const linkRoom = roomFromHref(location.href);
 afterBoot(() => countPlay('truco', { isHost: !linkRoom }));
 
 
-afterBoot(() => {
-  for (const f of ['ribbon', 'match', 'button_green', 'button_black', 'button_red', 'button_navy']) new Image().src = new URL(`../assets/signs/${f}.webp`, import.meta.url);
-});
+
+const fetchSigns = (names) => names.map((n) => { const i = new Image(); i.src = new URL(`../assets/signs/${n}.webp`, import.meta.url).href; return i; });
+const signsReady = Promise.all(fetchSigns(['ribbon', 'match', 'button_green', 'button_black', 'button_red', 'button_navy']).map((i) => i.decode().catch(() => {})));
+afterBoot(() => fetchSigns(['button_gold', 'button_green_pressed', 'button_black_pressed', 'button_red_pressed', 'button_navy_pressed']));
 
 
 
 const atlasReady = loadAtlas(DECK_URL).then((a) => { atlas = a; draw(); }).catch(() => {  });
-Promise.race([atlasReady, new Promise((r) => { setTimeout(r, 4000); })]).then(() => { fit.refit({ grow: true }); bootDone(); });
+Promise.race([Promise.all([atlasReady, signsReady]), new Promise((r) => { setTimeout(r, 4000); })]).then(() => { fit.refit({ grow: true }); bootDone(); });
 
 function boot() {
   
@@ -1427,7 +1487,9 @@ function boot() {
     if (!joinRoom(linkRoom.code, { watch: linkRoom.role === ROLE.WATCH })) { settings.mode = 'bot'; newMatch({ keepHand: true }); }
     return;
   }
-  newMatch({ keepHand: true });
+  
+  const kept = seedParam === null && !handParam.length && muestraParam === null ? revive(load(KEPT_KEY, null), settings, SOLO) : null;
+  if (kept) begin(kept.match, { truco: kept.truco }); else newMatch({ keepHand: true });
 }
 boot();
 
@@ -1450,6 +1512,7 @@ globalThis.trucowise = Object.freeze({
   legal: () => (view && view.you >= 0 ? legalActions(view.game, view.you) : []),
   status: () => statusEl.textContent,
   flash: () => flashEl.textContent,
+  guide: () => (guideShown ? { ...guideShown } : null),
   scores: () => (view ? view.game.scores.slice() : null),
   over: () => !!view?.game.over,
   atlas: () => !!atlas,

@@ -33,7 +33,7 @@
   <title>Play Trucowise - free Argentine truco online</title>
   <meta name="description" content="Trucowise is free Argentine truco in your browser: envido, truco, retruco, vale cuatro and flor with the 40-card Spanish deck. Play the computer, 2 vs 2, or friends in a room.">
   <meta name="keywords" content="trucowise, truco, truco argentino, truco online, jugar truco, envido, truco 2 vs 2">
-  <meta name="build" content="6c9b0587-20261231T100946Z">
+  <meta name="build" content="5138a53a-20261231T110436Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/truco/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Trucowise - free Argentine truco online">
@@ -52,9 +52,9 @@
   
 
 
-  <script src="../shared/ui/boot.js?v=6c9b0587-20261231T100946Z" data-game="truco" data-kit="none" data-deck="../shared/cards/spanish40/"></script>
+  <script src="../shared/ui/boot.js?v=5138a53a-20261231T110436Z" data-game="truco" data-kit="none" data-deck="../shared/cards/spanish40/"></script>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Grenze.woff2" crossorigin>
-  <link rel="stylesheet" href="./src/style.css?v=6c9b0587-20261231T100946Z">
+  <link rel="stylesheet" href="./src/style.css?v=5138a53a-20261231T110436Z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -142,6 +142,7 @@
 
     <section class="tr-seat" id="seat">
       <div class="tr-lines">
+        <p class="tr-guide" id="guide" role="status" aria-live="polite" hidden></p>
         <p class="tr-status" id="status" role="status" aria-live="polite"></p>
         <p class="tr-mine" id="mine" aria-live="polite"></p>
         <p class="tr-flash" id="flash" aria-live="assertive"></p>
@@ -163,6 +164,7 @@
       <button class="tr-sign s-red" id="menu-resume" type="button" data-t="resumeMenu">Resume</button>
       <button class="tr-sign s-navy" id="menu-new" type="button" data-t="newGame">New game</button>
       <button class="tr-sign s-navy" id="menu-options" type="button" data-t="options">Options</button>
+      <button class="tr-sign s-navy" id="menu-guide" type="button" aria-pressed="true">Help</button>
       <button class="tr-sign s-navy" id="menu-prizes" type="button">Your prizes</button>
       <button class="tr-sign s-navy" id="menu-friend" type="button" data-t="friend">Friend online</button>
       <button class="tr-sign s-black" id="menu-title" type="button" data-t="titleScreen">Title screen</button>
@@ -235,8 +237,8 @@
 
   
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=6c9b0587-20261231T100946Z"></script>
-  <script type="module" src="./src/main.js?v=6c9b0587-20261231T100946Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=6c9b0587-20261231T100946Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=5138a53a-20261231T110436Z"></script>
+  <script type="module" src="./src/main.js?v=5138a53a-20261231T110436Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=5138a53a-20261231T110436Z"></script>
 </body>
 </html>
