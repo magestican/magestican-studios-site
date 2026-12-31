@@ -80,7 +80,8 @@ const saying = new WeakMap();
 
 
 
-export function announceShare(result, { button = null, field = null, doc = globalThis.document, idle = null, ms = 2200 } = {}) {
+
+export function announceShare(result, { button = null, field = null, doc = globalThis.document, idle = null, copied = null, ms = 2200 } = {}) {
   try {
     const via = result?.via;
     if (via === 'clipboard' && button) {
@@ -88,7 +89,7 @@ export function announceShare(result, { button = null, field = null, doc = globa
       const now = saying.get(button);
       clearTimeout(now?.timer);
       const before = idle ?? now?.before ?? button.textContent;
-      button.textContent = t('Link copied');
+      button.textContent = copied ?? t('Link copied');
       const timer = setTimeout(() => { button.textContent = before; saying.delete(button); }, ms);
       saying.set(button, { before, timer });
     } else if (via === 'manual') {

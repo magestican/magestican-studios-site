@@ -14,7 +14,10 @@
 
 
 
+
+
 import { queueFrom, shareTextFor } from './toastModel.js';
+import { toastWords } from './toastWords.js';
 import { shareInvite, publicUrlFor, announceShare } from '../share/shareInvite.js';
 import { TIER_COLOUR } from '../account/achievements.js';
 import { COLOUR, FONT, MOTION, alpha } from '../brand/tokens.js';
@@ -60,7 +63,7 @@ function injectStyle(doc) {
   st.id = STYLE_ID;
   st.textContent = `
 .mg-toast-host{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);
-  z-index:2147483000;pointer-events:none;display:flex;flex-direction:column;align-items:center;max-width:min(92vw,420px)}
+  z-index:2147483000;pointer-events:none;display:flex;flex-direction:column;align-items:center;width:max-content;max-width:min(92vw,420px)}
 .mg-toast{display:flex;align-items:center;gap:10px;padding:9px 16px 9px 10px;border-radius:999px;
   background:${alpha(COLOUR.ink, 0.92)};color:${COLOUR.card};font:600 14px/1.25 ${FONT.sans};
   box-shadow:0 6px 24px ${alpha(COLOUR.night, 0.35)};border:1px solid ${alpha(COLOUR.card, 0.14)};
@@ -79,7 +82,10 @@ function injectStyle(doc) {
   (doc.head ?? doc.documentElement).appendChild(st);
 }
 
+const pageLang = (doc) => doc.documentElement?.lang;
+
 function render(doc, host, item) {
+  const w = toastWords(pageLang(doc));
   const el = doc.createElement('div');
   el.className = 'mg-toast';
   el.setAttribute('role', 'status');
@@ -105,7 +111,7 @@ function render(doc, host, item) {
     const btn = doc.createElement('button');
     btn.type = 'button';
     btn.className = 'mg-toast-share';
-    btn.textContent = 'Share';
+    btn.textContent = w.share;
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       playToastSound('share');
@@ -118,10 +124,10 @@ function render(doc, host, item) {
             
             
             if (res?.via === 'manual') {
-              try { globalThis.prompt?.('Copy this link:', res.url); } catch {  }
+              try { globalThis.prompt?.(w.copy, res.url); } catch {  }
               return;
             }
-            announceShare(res, { button: btn, idle: 'Share' });
+            announceShare(res, { button: btn, idle: w.share, copied: w.copied });
           }, () => {});
       } catch {  }
     });
@@ -165,7 +171,7 @@ export function installProgressToast(doc = globalThis.document) {
 
     doc.addEventListener(PROGRESS_EVENT, (ev) => {
       try {
-        queue.push(...queueFrom(ev?.detail));
+        queue.push(...queueFrom(ev?.detail, pageLang(doc)));
         if (!busy) next();
       } catch {  }
     });
