@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "41885fb0-20261231T210851Z",
+ "buildId": "0282ca6f-20261231T212202Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -423,7 +423,7 @@
    "ageNote": null,
    "order": 12,
    "addedAt": "2026-10-15",
-   "bytes": 20370480
+   "bytes": 20369464
   },
   {
    "id": "buraco",
@@ -649,7 +649,7 @@
    "ageNote": null,
    "order": 21,
    "addedAt": "2026-09-14",
-   "bytes": 37520410
+   "bytes": 42920747
   },
   {
    "id": "silk-and-seam",
