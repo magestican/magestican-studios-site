@@ -230,6 +230,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .type:focus-visible { box-shadow: inset 0 0 0 4px var(--ink), 0 0 0 5px var(--apricot); }
 
 
+.hud .corner .note.rounds { display: flex; gap: 4px; padding: 5px 7px; bottom: -13px; }
+.rounds s { display: none; } .rounds i { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--cream); } .rounds i.in { background: var(--apricot); }
+
+.paw { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.paw.on { opacity: 1; }
+.paw b { position: absolute; left: -38px; top: -7px; width: 76px; height: 98px; background: url(src/ship/paw.webp?v=50c11cb8) center top / contain no-repeat; transform-origin: 50% 8%; transform: rotate(-30deg); animation: press 1.5s ease-in-out infinite; filter: drop-shadow(0 4px 3px #46589a66); }
+.paw i { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; border: 5px solid #fffaf0; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink); animation: pressed 1.5s ease-out infinite; }
+@keyframes press { 0%, 100% { transform: translate(17px, 24px) rotate(-30deg); } 38%, 52% { transform: rotate(-30deg) scale(.94); } }
+@keyframes pressed { 0%, 36% { opacity: 0; scale: .35; } 46% { opacity: 1; } 100% { opacity: 0; scale: 1.15; } }
+.paw.from-left b { scale: -1 1; } @media (min-width: 900px) and (min-height: 700px) { .paw i, .paw b { zoom: 1.35; } }
+.paw.still b { animation: none; } .paw.still i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .paw b, .paw i { animation: none; } }
+
+
 .moth { position: absolute; z-index: 2; left: 87%; top: 8%; width: 13%; min-width: 44px; aspect-ratio: 1; pointer-events: none; animation: visit 17s linear infinite; }
 .moth svg { width: 100%; overflow: visible; filter: drop-shadow(0 3px 2px #46589a55); }
 .moth .wing { transform-origin: 32px 32px; animation: flap 2.6s ease-in-out infinite; }
@@ -258,7 +272,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <div class="stick" aria-hidden="true"><i></i></div>
 <main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Moon Life"><span>Moon</span><span>Life</span></h1></section></main>
 <noscript>This game needs JavaScript.</noscript>
-<script type="module" src="src/ship/moon.js?v=8e15e553"></script>
+<script type="module" src="src/ship/moon.js?v=d7afa027"></script>
 
 <script type="module">
 if (/^\/play\//.test(location.pathname)) {
@@ -267,6 +281,6 @@ if (/^\/play\//.test(location.pathname)) {
 }
 </script>
 
-  <script type="module" src="/web-engine/site/siteControls.js?v=f2d6b555-20261231T055624Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=6ec36151-20261231T063626Z"></script>
 </body>
 </html>
