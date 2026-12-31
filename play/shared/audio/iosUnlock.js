@@ -46,7 +46,7 @@
 
 
 
-import { createSoundReturn } from './soundReturn.js';
+import { createSoundReturn, askPlayback } from './soundReturn.js';
 
 
 
@@ -160,9 +160,7 @@ export function createAudioUnlock({
     
     
     
-    try {
-      if (globalThis.navigator?.audioSession) globalThis.navigator.audioSession.type = 'playback';
-    } catch {  }
+    askPlayback();
 
     
     if (!needsKeepAliveElement()) return;

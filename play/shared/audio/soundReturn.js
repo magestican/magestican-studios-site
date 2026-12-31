@@ -12,6 +12,22 @@
 
 
 
+
+
+
+
+
+
+
+
+export function askPlayback(nav = globalThis.navigator) {
+  try {
+    if (!nav?.audioSession) return false;
+    if (nav.audioSession.type !== 'playback') nav.audioSession.type = 'playback';
+    return nav.audioSession.type === 'playback';
+  } catch { return false; }
+}
+
 export const LOOK_MS = 250;
 export const LOOKS = 24;        
 export const STILL_LOOKS = 4;   
@@ -27,7 +43,7 @@ const soon = (f, ms) => { const id = setTimeout(f, ms); id?.unref?.(); return id
 
 export function createSoundReturn({
   contexts = () => [], elements = () => [], sleep = false,
-  doc = globalThis.document, win = globalThis, later = soon,
+  doc = globalThis.document, win = globalThis, later = soon, nav = globalThis.navigator,
 } = {}) {
   const watched = new WeakSet(), kicked = new WeakSet();
   let marks = new Map(), left = 0, waiting = false, installed = false;
@@ -36,6 +52,7 @@ export function createSoundReturn({
 
   
   function watch(ctx) {
+    if (ctx) askPlayback(nav);
     if (!ctx?.addEventListener || watched.has(ctx)) return;
     watched.add(ctx);
     ctx.addEventListener('statechange', () => {
@@ -95,6 +112,8 @@ export function createSoundReturn({
       });
       win?.addEventListener?.('pageshow', back);
       win?.addEventListener?.('focus', back);
+      const touched = () => { if (live().length || elements().length) askPlayback(nav); };
+      for (const e of ['pointerdown', 'touchend', 'click', 'keydown']) win?.addEventListener?.(e, touched, { capture: true, passive: true });
     },
   };
 }

@@ -892,7 +892,24 @@ export function mountSiteControls({ doc = document, win = window } = {}) {
 }
 
 
+
+
+
+
+
+export function soundPastSilentSwitch(win) {
+  try {
+    const session = win.navigator.audioSession, media = win.navigator.mediaDevices;
+    if (!session || !/^\/play\//.test(win.location?.pathname || '')) return;
+    session.type = 'playback';
+    const ask = media?.getUserMedia;
+    if (ask) media.getUserMedia = (wish) => { if (wish?.audio) session.type = 'auto'; return ask.call(media, wish); };
+  } catch {  }
+}
+
+
 if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+  soundPastSilentSwitch(window);
   
   
   
