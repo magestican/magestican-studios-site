@@ -184,6 +184,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tray .leave, .map .leave { position: absolute; left: var(--edge); top: max(14px, env(safe-area-inset-top)); }
 .tray .shut, .map .shut { position: absolute; right: var(--edge); top: max(14px, env(safe-area-inset-top)); }
 
+
+@media (orientation: portrait) { .tray[data-view=camera] .say { position: absolute; top: max(14px, env(safe-area-inset-top)); left: calc(var(--edge) + 76px); right: calc(var(--edge) + 76px); max-width: none; font-size: 17px; border-radius: 26px; padding: 9px 14px 8px; } }
 @media (orientation: portrait) { .tray:not(.low) { padding-top: calc(max(14px, env(safe-area-inset-top)) + 60px); } }
 
 #screens:has(.tray.low.on) .wash { opacity: 0; }
@@ -198,7 +200,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 
 .hands .lay { --d: 66px; display: none; } .hands .lay.on { display: grid; }
-.more { display: none; } .more.on { display: grid; } .corner.two { display: flex; gap: 10px; } .corner.two .saucer { --d: 58px; }
+.more { display: none; } .more.on { display: grid; } .corner.two { display: flex; gap: 12px; } .corner.two .saucer { --d: min(58px, 15vw); }
+
+.hud .corner .note { right: auto; left: 50%; translate: -50% 0; bottom: -9px; font-size: 14px; padding: 3px 7px 2px; }
 
 .lit .china { filter: sepia(.35) saturate(1.7) hue-rotate(-14deg) drop-shadow(0 0 3px #fff) drop-shadow(0 0 11px #ffb861); animation: beckon 1.5s ease-in-out infinite; }
 .lit .face { animation: beckon 1.5s ease-in-out infinite; }
@@ -252,7 +256,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <div class="stick" aria-hidden="true"><i></i></div>
 <main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Moon Life"><span>Moon</span><span>Life</span></h1></section></main>
 <noscript>This game needs JavaScript.</noscript>
-<script type="module" src="src/ship/moon.js?v=6c84de8d"></script>
+<script type="module" src="src/ship/moon.js?v=9a01d419"></script>
 
 <script type="module">
 if (/^\/play\//.test(location.pathname)) {
@@ -261,6 +265,6 @@ if (/^\/play\//.test(location.pathname)) {
 }
 </script>
 
-  <script type="module" src="/web-engine/site/siteControls.js?v=c846bab0-20261231T011325Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=14c2ca14-20261231T014009Z"></script>
 </body>
 </html>
