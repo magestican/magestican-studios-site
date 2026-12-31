@@ -42,8 +42,9 @@ const FOOLED = 2;
 
 const between = ([a, b], roll) => a + (b - a) * roll;
 
-export function createTable(start, { random = Math.random, seed = Math.floor(random() * 2 ** 32), match: first = {} } = {}) {
+export function createTable(start, { random = Math.random, seed = Math.floor(random() * 2 ** 32), match: first = {}, scores = null } = {}) {
   let match = createMatch({ seats: SEATS, variant: 'uy', target: 40, seed, mano: YOU, ...first });
+  if (scores) match = { ...match, game: { ...match.game, scores: [...scores] } }; 
   let hands = 0;
   let lies = 0; 
   let t; 
@@ -138,6 +139,7 @@ export function createTable(start, { random = Math.random, seed = Math.floor(ran
   return {
     get phase() { return t.phase; },
     get eyes() { return t.eyes; },
+    get chin() { return t.chin; },
     get open() { return t.chin && !t.made && !t.hers?.at; },
     get game() { return match.game; },
     get signs() { return t.signs; },

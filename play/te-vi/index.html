@@ -1,17 +1,11 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta property="og:type" content="website">
   <meta property="og:site_name" content="Magestican Studios">
-  <meta property="og:title" content="Te Vi, truco uruguayo con señas">
-  <meta property="og:description" content="Jugás al truco uruguayo con Teresa y le hacés las señas con tu cara, mientras Rubén te mira.">
-  <meta property="og:url" content="https://magesticanstudios.com/play/te-vi/">
-  <meta property="og:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
-  <meta property="og:image:alt" content="Te Vi, truco uruguayo con señas">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Te Vi, truco uruguayo con señas">
+  <meta property="og:image:alt" content="Te Vi, truco uruguayo">
+  <meta name="twitter:title" content="Te Vi, truco uruguayo">
   <meta name="twitter:description" content="Jugás al truco uruguayo con Teresa y le hacés las señas con tu cara, mientras Rubén te mira.">
-  <meta name="twitter:image" content="https://magesticanstudios.com/assets/tb-menu-with-bots.png">
+  <meta name="twitter:image" content="https://magesticanstudios.com/play/te-vi/assets/share.jpg">
   <style data-immersive-shell>
   html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -43,54 +37,84 @@
   <title>Te Vi, truco uruguayo con señas</title>
   <meta name="description" content="Jugás al truco uruguayo con Teresa y le hacés las señas con tu cara, mientras Rubén te mira.">
   <link rel="canonical" href="https://magesticanstudios.com/play/te-vi/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Te Vi, truco uruguayo">
+  <meta property="og:description" content="Jugás al truco uruguayo con Teresa y le hacés las señas con tu cara, mientras Rubén te mira.">
+  <meta property="og:url" content="https://magesticanstudios.com/play/te-vi/">
+  <meta property="og:image" content="https://magesticanstudios.com/play/te-vi/assets/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./assets/icon.png" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icon.png">
-  <meta name="theme-color" content="#0b0a0c">
-  <link rel="preload" href="./assets/fonts/alfa-slab-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./src/style.css?v=14c2ca14-20261231T014009Z">
+  <meta name="theme-color" content="#0d1a36">
+  <link rel="preload" href="./assets/fonts/rufina-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/fenix-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./src/style.css?v=a8550f9e-20261231T021316Z">
 </head>
 <body data-at="door">
   <main id="stage">
-    <header>
-      <h1>Te Vi</h1>
-      <p id="score"><span id="us"><small data-w="us">Nosotros</small><b>0</b></span><span id="them"><small data-w="them">Ellos</small><b>0</b></span></p>
-      <button id="sound" type="button" aria-pressed="true" aria-label="Sonido prendido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5h3.6L12 19V5L6.6 9.5z"/><path class="on" d="M15 9.2q2 2.8 0 5.6M17.8 6.8q3.8 5.2 0 10.4"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
-    </header>
+    <h1>Te Vi, truco uruguayo</h1>
     <div id="people">
-      <div id="lamp"></div>
       <canvas id="teresa" role="img" aria-label="Teresa"></canvas>
       <canvas id="ruben" role="img" aria-label="Rubén"></canvas>
-      <button id="catch" type="button" aria-label="Rubén"></button>
-      <video id="mirror" muted playsinline aria-hidden="true"></video>
-      <b class="said" data-seat="1" lang="es"></b><b class="said" data-seat="2" lang="es"></b><b class="said" data-seat="3" lang="es"></b><b class="said" data-seat="0" lang="es"></b>
     </div>
+    <i id="front"></i>
+    <i id="felt"></i>
+    <header>
+      <span id="us" class="k score"><small data-w="us">Nosotros</small><b>0</b></span>
+      <i id="sign"></i>
+      <span id="them" class="k score"><small data-w="them">Ellos</small><b>0</b></span>
+      <button id="stop" class="k btn" type="button" data-label="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
+    </header>
+    <button id="catch" type="button" aria-label="Rubén"></button>
+    <video id="mirror" muted playsinline aria-hidden="true"></video>
+    <b class="said k label" data-seat="1" lang="es"></b><b class="said k label" data-seat="2" lang="es"></b><b class="said k label" data-seat="3" lang="es"></b><b class="said k label" data-seat="0" lang="es"></b>
     <p id="line" role="status"></p>
     <div id="table">
-      <div class="seat" data-seat="3"><small>Rubén</small><i class="card" role="img"></i></div>
-      <div class="seat" data-seat="2"><small>Teresa</small><i class="card" role="img"></i></div>
-      <div class="seat" data-seat="0"><small data-w="you">Vos</small><i class="card" role="img"></i></div>
-      <div class="seat" data-seat="1"><small>Marta</small><i class="card" role="img"></i></div>
+      <div class="seat" data-seat="3"><i class="card" role="img"></i><small>Rubén</small></div>
+      <div class="seat" data-seat="2"><i class="card" role="img"></i><small>Teresa</small></div>
+      <div class="seat" data-seat="0"><i class="card" role="img"></i><small data-w="you">Vos</small></div>
+      <div class="seat" data-seat="1"><i class="card" role="img"></i><small>Marta</small></div>
+      <div id="turned"><i class="card" id="muestra" role="img"></i><small data-w="muestra">Muestra</small></div>
     </div>
     <div id="hand">
-      <div id="turned"><i class="card" id="muestra" role="img"></i><small data-w="muestra">Muestra</small></div>
       <div id="mine"><button class="card" type="button"></button><button class="card" type="button"></button><button class="card" type="button"></button></div>
-      <button id="go" type="button" data-w="go">No hago señas</button>
-      <button id="switch" type="button"></button>
+      <button id="go" class="k btn" type="button" data-w="go">No hago señas</button>
+      <button id="switch" class="k btn" type="button" data-w="showCalls">Cantar</button>
     </div>
     <div id="signs"></div>
     <div id="calls"></div>
-    <div id="end">
-      <h2></h2>
+    <div id="end" class="k panel">
+      <h2 class="k label"></h2>
       <div id="shown"></div>
-      <button id="again" type="button"></button>
+      <button id="again" class="k go" type="button"></button>
     </div>
     <div id="door">
-      <button id="by-face" type="button" data-w="face">Jugar con mi cara</button>
-      <button id="by-tap" type="button" data-w="tap">Jugar con el dedo</button>
-      <small data-w="privacy">La cámara te mira la cara y la imagen no sale de tu teléfono.</small>
+      <button id="by-face" class="k go" type="button" data-w="face">Jugar con mi cara</button>
+      <button id="by-tap" class="k btn" type="button" data-w="tap">Jugar con el dedo</button>
+      <p id="saved" class="k label" hidden></p>
+      <button id="fresh" class="k btn" type="button" data-w="fresh" hidden>Empezar de cero</button>
+      <p id="privacy">La cámara te mira la cara y la imagen no sale de tu teléfono.</p>
     </div>
+    <section id="pause" aria-labelledby="nobody" hidden>
+      <i class="k score"></i>
+      <div class="k panel" id="menu">
+        <h2 id="nobody" class="k label" data-w="nobody">Ahora nadie mira</h2>
+        <button id="resume" class="k go" type="button" data-w="resume">Seguir</button>
+        <button id="list" class="k btn" type="button" data-w="list">Las señas</button>
+        <button id="sound" class="k btn" type="button" aria-pressed="true">Con sonido</button>
+        <button id="leave" class="k btn" type="button" data-w="leave">Dejar la partida</button>
+        <p id="kept"></p>
+      </div>
+      <div class="k panel" id="book" hidden>
+        <h2 class="k label" data-w="list">Las señas</h2>
+        <ul></ul>
+        <button id="back" class="k btn" type="button" data-w="back">Volver</button>
+      </div>
+    </section>
   </main>
-  <script type="module" src="./src/main.js?v=14c2ca14-20261231T014009Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=14c2ca14-20261231T014009Z"></script>
+  <script type="module" src="./src/main.js?v=a8550f9e-20261231T021316Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=a8550f9e-20261231T021316Z"></script>
 </body>
 </html>

@@ -30,16 +30,26 @@ export function wayTo(acts, from, to) {
 }
 
 
-export async function loadPeople(base, into = { book: null, pictures: {} }) {
+
+export async function loadPeople(base, into = { book: null, pictures: {} }, first = null) {
   const r = await fetch(new URL('acts.json', base));
   if (!r.ok) throw new Error(`${r.status} ${r.url}`);
   const book = await r.json();
+  if (first) for (const [who, acts] of Object.entries(book.people)) for (const name of Object.keys(acts)) if (!first.includes(`${who} ${name}`)) delete acts[name];
   await Promise.all(Object.entries(book.people).flatMap(([who, acts]) => Object.entries(acts).map(async ([name, act]) => {
+    if (into.pictures[`${who} ${name}`]) return;
     const im = new Image();
     im.src = new URL(act.file, base).href;
     await im.decode();
     into.pictures[`${who} ${name}`] = im;
   })));
+  for (const [who, { file }] of Object.entries(book.stills ?? {})) { 
+    if (into.pictures[who]) continue;
+    const im = new Image();
+    im.src = new URL(file, base).href;
+    await im.decode();
+    into.pictures[who] = im;
+  }
   
   if (!into.book) into.book = book;
   else for (const [who, acts] of Object.entries(book.people)) Object.assign(into.book.people[who], acts);
@@ -107,11 +117,22 @@ export function createFace(canvas, who, { book, pictures }, options) {
   const acts = book.people[who];
   const actor = createActor(acts, book.fps, options);
   const s = book.size;
-  const put = (target, name, i, [x, y, side]) => {
+  const one = document.createElement('canvas'); 
+  one.width = one.height = s;
+  const put = (target, name, i, [x, y, side], at) => {
     const { cols } = acts[name];
-    target.getContext('2d').drawImage(pictures[`${who} ${name}`], ((i % cols) + x) * s, (Math.floor(i / cols) + y) * s, side * s, side * s, 0, 0, target.width, target.height);
+    const [left, top, wide] = at;
+    const g = target.getContext('2d');
+    g.clearRect(left, top, wide, wide); 
+    const f = one.getContext('2d');
+    f.clearRect(0, 0, s, s);
+    f.drawImage(pictures[`${who} ${name}`], (i % cols) * s, Math.floor(i / cols) * s, s, s, 0, 0, s, s);
+    g.drawImage(one, x * s, y * s, side * s, side * s, left, top, wide, wide);
   };
-  canvas.width = canvas.height = s;
+  const whole = pictures[who];
+  canvas.width = canvas.height = whole.width;
+  canvas.getContext('2d').drawImage(whole, 0, 0);
+  const square = book.stills[who].box.map((v) => Math.round(v * whole.width)); 
   let drawn = '';
   return {
     get pose() { return actor.pose; },
@@ -124,9 +145,9 @@ export function createFace(canvas, who, { book, pictures }, options) {
       const f = actor.frame(ms);
       if (!f || drawn === `${f.name} ${f.i}`) return;
       drawn = `${f.name} ${f.i}`;
-      put(canvas, f.name, f.i, [0, 0, 1]);
+      put(canvas, f.name, f.i, [0, 0, 1], square);
     },
     
-    still(name, target, box = [0, 0, 1]) { put(target, name, acts[name].n - 1, box); },
+    still(name, target, box = [0, 0, 1]) { put(target, name, acts[name].n - 1, box, [0, 0, target.width]); },
   };
 }

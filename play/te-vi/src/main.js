@@ -15,6 +15,8 @@ const lang = pick(navigator.languages);
 const W = WORDS[lang];
 document.documentElement.lang = lang;
 for (const el of document.querySelectorAll('[data-w]')) el.textContent = W[el.dataset.w];
+for (const el of document.querySelectorAll('[data-label]')) el.setAttribute('aria-label', W[el.dataset.label]);
+$('privacy').textContent = W[matchMedia('(pointer: coarse)').matches ? 'privacy' : 'privacyDesk'];
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SUITS = { o: 'oros', c: 'copas', e: 'espadas', b: 'bastos' }; 
@@ -28,6 +30,15 @@ const sound = createTableSound(engine);
 let away = 0;
 let left = 0;
 const clock = () => (left || performance.now()) - away;
+const stand = () => { left ||= performance.now(); };
+const goOn = () => { if (left) { away += performance.now() - left; left = 0; } };
+let resting = false;
+
+
+const KEPT = 'te-vi.game';
+const kept = () => { try { const s = JSON.parse(localStorage.getItem(KEPT)); return Array.isArray(s) && s.length === 2 && s.every((n) => Number.isInteger(n) && n >= 0 && n < 40) && (s[0] || s[1]) ? s : null; } catch { return null; } };
+const keep = (scores) => { try { if (scores) localStorage.setItem(KEPT, JSON.stringify(scores)); else localStorage.removeItem(KEPT); } catch {  } };
+const points = (key, [us, them]) => W[key].replace('{us}', us).replace('{them}', them);
 
 let table = null;
 let camera = null;
@@ -79,9 +90,9 @@ const setCard = (el, card) => {
   el.style.setProperty('--y', Object.keys(SUITS).indexOf(suit));
   el.setAttribute('aria-label', `${rank} de ${SUITS[suit]}`);
 };
-const seatOf = (seat) => document.querySelector(`.seat[data-seat="${seat}"]`);
+const seatCard = (seat) => document.querySelector(`.seat[data-seat="${seat}"] .card`);
 const clearRow = () => {
-  for (const el of document.querySelectorAll('.seat')) { el.classList.remove('won', 'beaten'); el.lastElementChild.classList.remove('fell'); setCard(el.lastElementChild, null); }
+  for (const el of document.querySelectorAll('.seat')) { el.classList.remove('won', 'beaten'); const c = el.querySelector('.card'); c.classList.remove('fell'); setCard(c, null); }
 };
 const again = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };
 
@@ -92,17 +103,27 @@ const called = (seat, text) => {
   again(el, 'now');
 };
 
-const later = (ms, fn) => { const { hands } = table; setTimeout(() => { if (table.hands === hands) fn(); }, ms); };
+const later = (ms, fn) => {
+  const { hands } = table;
+  const due = clock() + ms;
+  const look = () => { if (table.hands !== hands) return; if (clock() < due) setTimeout(look, Math.max(30, due - clock())); else fn(); };
+  setTimeout(look, ms);
+};
 
 
-const people = await loadPeople(new URL('../assets/people/', import.meta.url));
+const PEOPLE = new URL('../assets/people/', import.meta.url);
+const people = await loadPeople(PEOPLE, undefined, ['teresa idle', 'teresa blink', 'teresa wink']);
+const peopleReady = loadPeople(PEOPLE, people); 
+void peopleReady.then(() => { for (const name of ['title_short', 'title_short_wink', 'title_wink', 'button_down', 'start_down']) new Image().src = new URL(`../assets/brand/kit/kit/${name}.webp`, import.meta.url).href; }, () => {}); 
 const teresa = createFace($('teresa'), 'teresa', people, { still });
 const ruben = createFace($('ruben'), 'ruben', people, { still });
+const nameOf = (sign) => W[sign.replace(/-(\w)/, (_, c) => c.toUpperCase())];
 const signButtons = SIGNS.map((sign, i) => {
   const b = document.createElement('button');
   b.type = 'button';
+  b.className = 'tile';
   b.dataset.sign = sign;
-  b.setAttribute('aria-label', W[sign.replace(/-(\w)/, (_, c) => c.toUpperCase())]);
+  b.setAttribute('aria-label', nameOf(sign));
   b.setAttribute('aria-keyshortcuts', String((i + 1) % 10));
   const face = document.createElement('canvas');
   face.width = face.height = 224;
@@ -114,9 +135,28 @@ const signButtons = SIGNS.map((sign, i) => {
   return b;
 });
 
-const signsReady = loadPeople(new URL('../assets/signs/', import.meta.url), people)
+const signsReady = peopleReady.then(() => loadPeople(new URL('../assets/signs/', import.meta.url), people))
   .then(() => { for (const b of signButtons) teresa.still(`sign-${b.dataset.sign}`, b.firstChild, SIGN_BOX); })
   .catch((e) => console.warn('te-vi signs:', e.message));
+
+
+const showBook = () => {
+  $('book').querySelector('ul').replaceChildren(...signButtons.map((b) => {
+    const li = document.createElement('li');
+    const tile = document.createElement('i');
+    tile.className = 'tile';
+    const face = document.createElement('canvas');
+    face.width = face.height = b.firstChild.width;
+    face.getContext('2d').drawImage(b.firstChild, 0, 0);
+    tile.append(face, b.lastChild.cloneNode());
+    li.append(tile, nameOf(b.dataset.sign));
+    return li;
+  }));
+};
+
+
+let signShut = 0;
+const signWinks = () => { $('sign').classList.add('wink'); clearTimeout(signShut); signShut = setTimeout(() => $('sign').classList.remove('wink'), 420); };
 
 
 const eyesBack = () => { if (table.eyes === 'glass') ruben.go('glass'); };
@@ -145,7 +185,7 @@ const deal = ({ mine, muestra }) => {
 
 const card = ({ seat, card: c, baza }) => {
   if (baza !== row) { clearRow(); row = baza; }
-  const el = seatOf(seat).lastElementChild;
+  const el = seatCard(seat);
   setCard(el, c);
   again(el, 'fell');
   sound.card();
@@ -192,7 +232,7 @@ const HAPPENS = {
   up() { ruben.go('rest'); },
   tells() { say('mine', 9000, 2); }, 
   rests() { teresa.go('rest'); if (line === 'mine') lineUntil = 0; },
-  nod() { teresa.play('nod'); sound.passed(); },
+  nod() { teresa.play('nod'); signWinks(); sound.passed(); },
   doubt() { teresa.play('doubt'); },
   caught() { teresa.play('caught'); say('caught', 4200, 1); },
   tilt() { teresa.play('tilt'); say('tilt', 3200); },
@@ -209,6 +249,7 @@ const HAPPENS = {
     const el = $(team === 0 ? 'us' : 'them');
     $('us').lastElementChild.textContent = scores[0];
     $('them').lastElementChild.textContent = scores[1];
+    keep(table.game.over ? null : scores);
     again(el, 'up');
   },
 };
@@ -229,6 +270,7 @@ const turnNow = () => {
   const { hands, phase, moves, game: { hand } } = table;
   return [hands, phase, moves.length > 0, Boolean(hand.pending), hand.results.length].join(' ');
 };
+function turnTray() { tray = { turn: turnNow(), name: document.body.dataset.tray === 'signs' ? 'calls' : 'signs' }; }
 const refresh = () => {
   const { moves, phase, open, game } = table;
   const mine = moves.length > 0;
@@ -243,18 +285,25 @@ const refresh = () => {
   document.body.dataset.tray = name;
   document.body.dataset.may = may;
   document.body.dataset.at = phase;
-  $('switch').textContent = name === 'signs' ? W.showCalls : W.showSigns;
   for (const b of signButtons) { b.disabled = !open; b.classList.toggle('made', made?.sign === b.dataset.sign); }
   for (const el of document.querySelectorAll('.seat')) el.classList.toggle('acts', Number(el.dataset.seat) === seat);
   [...$('mine').children].forEach((el, i) => { el.disabled = !moves.some((a) => a.type === 'play' && a.card === dealt[i]); });
   if (name === 'calls') {
-    $('calls').replaceChildren(...calls.map((a) => {
+    document.body.dataset.rows = calls.length > 2 ? 2 : 1;
+    $('calls').style.setProperty('--cols', Math.ceil((calls.length + 1) / 2));
+    $('calls').toggleAttribute('data-odd', calls.length % 2 === 0);
+    const signs = document.createElement('button');
+    signs.type = 'button';
+    signs.className = 'k btn signs';
+    signs.textContent = W.showSigns;
+    signs.addEventListener('click', turnTray);
+    $('calls').replaceChildren(signs, ...calls.map((a) => {
       const b = document.createElement('button');
       const key = callName(a);
       b.type = 'button';
+      b.className = `k ${key === 'quiero' ? 'go' : 'btn'}`;
       b.textContent = W[key];
       b.dataset.call = key;
-      b.classList.toggle('quiet', key === 'noquiero' || key === 'mazo');
       b.addEventListener('click', () => happen(table.act(clock(), a)));
       return b;
     }));
@@ -265,19 +314,21 @@ const refresh = () => {
 const frame = () => {
   requestAnimationFrame(frame);
   const ms = clock();
-  if (table) {
+  if (table && !resting) {
     happen(table.tick(ms));
     if (made && ms > made.until) made = null;
     if (ms >= lineUntil) put(standing());
     refresh();
-  } else if (ms > winkAt) { teresa.play('wink'); winkAt = ms + 5200; } 
-  teresa.draw(ms);
-  ruben.draw(ms);
+  } else if (!table && ms > winkAt) { teresa.play('wink'); winkAt = ms + 5200; } 
+  
+  const face = performance.now();
+  teresa.draw(face);
+  ruben.draw(face);
 };
 requestAnimationFrame(frame);
 
 
-function makeSign(s) { return table?.sign(s) ?? false; }
+function makeSign(s) { return (!resting && table?.sign(s)) || false; }
 
 
 const firstHand = () => {
@@ -287,13 +338,16 @@ const firstHand = () => {
   return { fixedHand: hand, fixedMuestra: `7${a}` };
 };
 
-const start = (way) => {
+const start = async (way) => {
   how = 'tap';
   document.body.classList.add('in');
-  table = createTable(clock(), { match: firstHand() });
+  if (way === 'face') void withFace();
+  await peopleReady.catch((e) => console.warn('te-vi people:', e.message)); 
+  const scores = kept();
+  table = createTable(clock(), scores ? { scores } : { match: firstHand() });
+  if (scores) [$('us'), $('them')].forEach((el, i) => { el.lastElementChild.textContent = scores[i]; });
   told = {};
   say('sit', 1700);
-  if (way === 'face') void withFace();
 };
 
 async function withFace() {
@@ -320,16 +374,54 @@ async function withFace() {
 }
 
 
+const showKept = () => {
+  const scores = kept();
+  $('saved').hidden = $('fresh').hidden = !scores;
+  if (scores) $('saved').textContent = points('saved', scores);
+};
+showKept();
+$('fresh').addEventListener('click', () => { keep(null); showKept(); });
+
+
+const rest = () => {
+  if (!table || resting) return;
+  resting = true;
+  stand();
+  sound.hush();
+  document.body.classList.add('rest');
+  $('kept').textContent = points('kept', table.game.scores);
+  $('pause').hidden = false;
+  $('menu').hidden = false;
+  $('book').hidden = true;
+  teresa.play('sign-shut');
+  $('resume').focus({ preventScroll: true });
+};
+const resume = () => {
+  if (!resting) return;
+  resting = false;
+  goOn();
+  document.body.classList.remove('rest');
+  $('pause').hidden = true;
+  teresa.go(table.chin ? 'go' : 'rest');
+};
+$('stop').addEventListener('click', rest);
+$('resume').addEventListener('click', resume);
+$('leave').addEventListener('click', () => { if (!table.game.over) keep(table.game.scores); location.reload(); });
+$('list').addEventListener('click', () => { showBook(); $('menu').hidden = true; $('book').hidden = false; });
+$('back').addEventListener('click', () => { $('menu').hidden = false; $('book').hidden = true; });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat) { if (resting && !$('book').hidden) $('back').click(); else if (resting) resume(); else rest(); } });
+
+
 const showSound = () => {
   $('sound').setAttribute('aria-pressed', String(sound.on));
-  $('sound').setAttribute('aria-label', sound.on ? W.soundOn : W.soundOff);
+  $('sound').textContent = sound.on ? W.soundOn : W.soundOff;
 };
 showSound();
 $('sound').addEventListener('click', () => { sound.toggle(); showSound(); });
 document.addEventListener('visibilitychange', () => {
   sound.hidden(document.hidden);
-  if (document.hidden) left = performance.now();
-  else if (left) { away += performance.now() - left; left = 0; }
+  if (document.hidden) stand();
+  else if (!resting) goOn();
 });
 addEventListener('click', (e) => { 
   const b = e.target.closest?.('button');
@@ -341,9 +433,7 @@ addEventListener('click', (e) => {
 $('by-face').addEventListener('click', () => start('face'));
 $('by-tap').addEventListener('click', () => start('tap'));
 $('go').addEventListener('click', () => table.go(clock()));
-$('switch').addEventListener('click', () => {
-  tray = { turn: turnNow(), name: document.body.dataset.tray === 'signs' ? 'calls' : 'signs' };
-});
+$('switch').addEventListener('click', turnTray);
 $('again').addEventListener('click', () => {
   if (table.game.over) for (const id of ['us', 'them']) $(id).lastElementChild.textContent = '0';
   sound.hush();

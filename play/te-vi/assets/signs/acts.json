@@ -167,5 +167,23 @@
     "to": "rest"
    }
   }
+ },
+ "stills": {
+  "teresa": {
+   "file": "teresa-still.webp",
+   "box": [
+    0.2578125,
+    0.01953125,
+    0.625
+   ]
+  },
+  "ruben": {
+   "file": "ruben-still.webp",
+   "box": [
+    0.009765625,
+    0.009765625,
+    0.869140625
+   ]
+  }
  }
 }

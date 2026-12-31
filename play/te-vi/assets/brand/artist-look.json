@@ -1,0 +1,71 @@
+{
+ "look": 1,
+ "request": "2026-12-31-te-vi-brand-shop-front-1",
+ "how": [
+  "Open every file in `views` (whole first, then the crops). See-through pictures lie on a grey checker.",
+  "crops_opened: true, once every view of the entry was opened.",
+  "defects: every fault a person would point at, as {what, where, ship_anyway_because}; [] only when there is none.",
+  "shape / medium / light: one sentence each on the whole form, the medium it reads as, and the light.",
+  "poorer_than_baseline: true or false when the entry has a baseline; true cannot ship.",
+  "ship: true or false. With ship true every listed defect needs its own ship_anyway_because.",
+  "With ship false every defect needs `cause` (what in the prompt, settings, control, refs or tool made it) and `change` (the one thing the next draft does differently): {what, where, cause, change}. The next brief must carry them.",
+  "An entry with `refused: true` is a picture the local judge refused; `asks` is what its brief wanted. Answer before you read why: a no is ship: false and nothing else; a yes needs the whole form and text_seen: false, then `judge_said` appears and each problem in it needs its own ship_anyway_because. At most one yes per asset.",
+  "Then run the same `artist look` again: it checks the form and seals the verdicts into the stamp."
+ ],
+ "entries": [
+  {
+   "entry": "kit",
+   "asset": "kit",
+   "kind": "shop_front",
+   "files": {
+    "kit/kit/button.webp": "053679acc67707d1d8ac697acb30da38137504a6d1ef74ef4193f9fa187ba22d",
+    "kit/kit/button_down.webp": "173ac0aa431d442cf51c42202b797d32233347d4476f1d25fd1de4680b399842",
+    "kit/kit/front.webp": "259befb5d1c50ffab587a71908f4f6c121765d1e125b4e011454a90d925ebfbf",
+    "kit/kit/front_wide.webp": "14e6ab6728041f7c679f2756342abc2b8305cb229fa63e64eeff88fee93ab0e8",
+    "kit/kit/inside.webp": "2d282cf9dbc79b3116f3e5b5b187728df7544f5b25c48fcb0aa517a0c1550155",
+    "kit/kit/label.webp": "c74d6dd3d3cf567d3183a3117210a7287511904670d1e12a166c4d9b282d3b42",
+    "kit/kit/panel.webp": "bbdb616b359c6239f3399380b5953e4cc7e5853aca099216955bb30437fb325b",
+    "kit/kit/score.webp": "d68ac56c429bf4d44d55ec85857125fc6f4b96c9a35ece4e04a96d8f9c8c6102",
+    "kit/kit/start.webp": "688ed8196406943963f08887576b18b2c470293dbd1546a9860b75861c811302",
+    "kit/kit/start_down.webp": "8d39dc59954d764e07b1ca5b621c43faea12ce64b3e55874a979fe2312c45418",
+    "kit/kit/title_short.webp": "a9ccd346b429b42f6dc1e20c6753ed0778f814a8f0d949cdb587f86fa2491638",
+    "kit/kit/title_short_wink.webp": "fa90872ddb6b880cf18f30ee24c45dc37c0f20060cf7d19dd2e2911ccb8ccc89",
+    "kit/kit/title_wink.webp": "61a167c6b1a32343b3e2dca17a341ba330c8009a795e98f8ffbd2310e68ed963"
+   },
+   "baseline": null,
+   "verdict": {
+    "crops_opened": true,
+    "shape": "A bar front seen straight on: sign above, open pane, sill, panel for the buttons and a pavement; the plates are clean rounded rectangles that share one frame.",
+    "medium": "Rendered 3D of painted wood and gilded letters; it reads as a real shop front at night, not as flat web shapes.",
+    "light": "One warm lamp over the sign lights the letters from above, the rest falls off to night blue, and all pieces share that light.",
+    "defects": [
+     {
+      "what": "the letters of title_short and title_wink are a flatter orange than the gilded ones on the front",
+      "where": "title_short.webp, title_short_wink.webp, title_wink.webp",
+      "ship_anyway_because": "they stand alone at 45 px high over the dark bar, where the flatter gold keeps the name readable; they are never beside the front"
+     },
+     {
+      "what": "the floor under the bar counter in inside.webp is almost black with nothing in it",
+      "where": "inside.webp, lower quarter",
+      "ship_anyway_because": "it is always behind a person or under the table edge"
+     }
+    ],
+    "poorer_than_baseline": false,
+    "ship": true
+   },
+   "views": [
+    "E:\\magestican-artist\\looks\\brand-56218fb6\\kit\\kit-kit-front-webp-whole.png",
+    "E:\\magestican-artist\\looks\\brand-56218fb6\\kit\\kit-kit-front-webp-crop1-x0-y0.png",
+    "E:\\magestican-artist\\looks\\brand-56218fb6\\kit\\kit-kit-front-webp-crop2-x0-y796.png",
+    "E:\\magestican-artist\\looks\\brand-56218fb6\\kit\\kit-kit-front_wide-webp-whole.png",
+    "E:\\magestican-artist\\looks\\brand-56218fb6\\kit\\kit-kit-front_wide-webp-crop1-x0-y0.png",
+    "E:\\magestican-artist\\looks\\brand-56218fb6\\kit\\kit-kit-front_wide-webp-crop2-x1032-y0.png",
+    "E:\\magestican-artist\\looks\\brand-56218fb6\\kit\\kit-kit-front_wide-webp-crop3-x0-y627.png",
+    "E:\\magestican-artist\\looks\\brand-56218fb6\\kit\\kit-kit-front_wide-webp-crop4-x1032-y627.png",
+    "E:\\magestican-artist\\looks\\brand-56218fb6\\kit\\small-page1.png",
+    "E:\\magestican-artist\\looks\\brand-56218fb6\\kit\\small-page2.png"
+   ],
+   "smaller": []
+  }
+ ]
+}

@@ -1,31 +1,33 @@
 {
  "stamp": 1,
  "tool": "magestican-animator",
- "animator_commit": "50331e6d2331f9bd6b09a3cf6fa57a8afd3216a1",
+ "animator_commit": "bf991805b5f0fd7d2fb9f86cbacceedc8e0428d3",
  "brief": {
   "name": "te-vi-acts.json",
-  "sha256": "834cb0b4811b23a22908d21bca9ca567a3e1545c7c13d5335e548df4e82b6ee6"
+  "sha256": "2dde2f0d3f32c177984c7698880cad015099097e07decea84b7a21bb1a765748"
  },
  "character": "te-vi-acts",
  "template": "acts",
  "status": "ok",
  "clips": [],
  "files": {
-  "acts.json": "8f38157c61cfa184baf64f7a2e41d256e23e2187966dfddd244e1f24ad58b240",
-  "report.json": "32dd98cd7ef0a1cca57af3bd29ee36c28349c5b9a986e20a55745d312279a86f",
-  "ruben-down.webp": "47e8f588616acaa80dc019cc27f5ffbe5cfcc0dd8b71bb7bb2a31c2c670ea03d",
-  "ruben-glass.webp": "df4418918af6bd47e74b3fed2ef3db2a226cfaa7777c992edf8269a08b75b1aa",
-  "ruben-te-vi.webp": "a3c7901f407b841d5750828cc6a0d99d26961dc85d34885f02687a9c8ba2a31c",
-  "ruben-up.webp": "58421b4cf98d996578db5d75425542a5c5316d2b25b08ac25b900c09ea3e8f7b",
-  "ruben-watch.webp": "c265c5e7efb4312d7f9bda1fde3a171ea67229de61e74953abb66470796fc0fa",
-  "sheet.png": "c7f87451e87ff4f9e0e9eb13ed009d9cbe637151e0e113b59476743cef8f1b9b",
-  "teresa-blink.webp": "ea0f0609319b5408fee990cde0dac1ea04577a863faf15303aeebe7dd39528a1",
-  "teresa-caught.webp": "4efb9c72e6a1e9cd88edb191bfd929ee6e91991b8db2c0a81a8f13c81e1bde27",
-  "teresa-chin.webp": "5e26add1d9919346e40a93bc9a6d898eec78d19093deeb870383da9df0efbdf0",
-  "teresa-go.webp": "8b66953a6555e0dbd807435e20a0bf7ccd3af28699e97b166cdf503545da39f4",
-  "teresa-idle.webp": "f5e8ae94228ec93846b97c8e92c70b503fac93d7090d1c7376b82602ff29f1bb",
-  "teresa-nod.webp": "ab359e0df0ebd86567d4540c66c6799bab6b7a898c6b186e2067eabf1caca617",
-  "teresa-tilt.webp": "4d58200b520e5cf557b99a6d90fdd81c9b169c9f75fd0320f1190137bf687fcd",
-  "teresa-wink.webp": "1f90d46b989279658ed81a19f47353d99578f893ee324993b26e98cb9ae3a93a"
+  "acts.json": "5383fae9165abd1330c5c3f715088443f6729e96db14222e0968cc086c1f8f38",
+  "report.json": "9d76930f2343560c58b46893c1ceb3e39b82412ed21e96dad177458c94ba0911",
+  "ruben-down.webp": "b2b17b387e782a5aac4352a4321f00ff44781527efa35ea7878be51d7c076c20",
+  "ruben-glass.webp": "af8cae4fee380e633525f9c9ada98788f64a908f2d2c2d2164c17f2b41d2933d",
+  "ruben-still.webp": "54e2671550e02deb31b063c6a749a9c7bf7d83fab516481b4a07329017ac5c3c",
+  "ruben-te-vi.webp": "fe7bf958480ac1611cdac3b1c278b6f3389823c3394321ad0df973a9044631ff",
+  "ruben-up.webp": "d3e0596f67cf28536c611aaa9d8a03c6d43c857bdec03ac338dc313b2510139d",
+  "ruben-watch.webp": "c37d064e12d6f90f5989b2d3d3d6de3609fb9fe5b8cc9e1e96e943795caee8c7",
+  "sheet.png": "2e6164295ab2954bc26178dcebba488c087e393adc1be90dd8ef608c672c61e2",
+  "teresa-blink.webp": "9e0f45b84fdb78290ef04b6aa58191810596d1401bfb6d7bc3f5e99d05c54fe5",
+  "teresa-caught.webp": "05de33fed2d1f3e0623057fd64133bc8c1e143148aacbbbc7a6e888a438a68de",
+  "teresa-chin.webp": "a5b6647688e67c5e0d9fa20aa49045c5f825278cc2865e02a3d4a5ec44e6bdf0",
+  "teresa-go.webp": "b076c889b2a9c9f0eff7f91489fb28bf776a1283bd1d58ecc5014e03818049ea",
+  "teresa-idle.webp": "f058e897f18b8675d2f0a3c6c3620518f2509e42a432a2613d79e19364b56b0e",
+  "teresa-nod.webp": "4301296b8baf51b4b77463fff8aa3323a6280b8d2571b403ee8735b0a44cab1e",
+  "teresa-still.webp": "cb814682312fd5d5a2a12c35509fdfcdc302a14f0254efe35597af1233eb6ed1",
+  "teresa-tilt.webp": "69ecfd0aebacda81da73a3266f78265fde84440990db65c0e6e4c183eac49031",
+  "teresa-wink.webp": "b0cee54be7dc206f84129ef434ed2b04402162697627b88a0a3de7e72636f4af"
  }
 }
