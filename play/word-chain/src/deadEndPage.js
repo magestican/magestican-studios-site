@@ -26,6 +26,7 @@ import { fill } from './strings.js';
 import { dailyStrings } from './dailyStrings.js';
 import { trapBase } from './shareBase.js';
 import { createMeant } from './meant.js';
+import { cheer } from './cheer.js';
 import { setClock, toLastCar, trainCars } from './stage.js';
 
 const BOOK_KEY = 'relaywise-trap-v1';
@@ -299,7 +300,7 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
     if (r.end === 'through') {
       shown = all;
       draw({ grown: true });
-      later(COUPLES, () => { if (isOpen()) sfx.play('win'); finish(); });
+      later(COUPLES, () => { if (isOpen()) sfx.play('win'); finish(); if (isOpen()) cheer(root, trainEl); });
       return;
     }
     shown = all - 1;

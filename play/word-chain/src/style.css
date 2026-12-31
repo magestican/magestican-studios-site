@@ -380,12 +380,13 @@ html[data-mg-strip] .rw-bar-title { font-size: 18px; line-height: 1.05; padding-
 .rw-ticket.rk-ticket_on { color: var(--cream); padding-right: 44px; }
 .rw-ticket.rk-ticket_small { min-height: calc(48px * var(--k)); font-size: 18px; padding: 2px 8px 7px; }
 
-.rw-main, .rw-ticket, .rw-prizes li { --ks: var(--k); }
+.rw-main, .rw-ticket { --ks: var(--k); }
 #daily-open.is-ridden { min-height: calc(56px * var(--k)); }
 .rw-signrow .rw-ticket, #join-form .rw-ticket { --ks: 1; }
 
-.rw-ticket[aria-pressed='true'], .rw-prizes .is-yours { color: #fff; }
-.rw-ticket.rk-ticket_small[aria-pressed='true'], .rw-prizes .is-yours { padding-right: 22px; } 
+.rw-ticket[aria-pressed='true'] { color: #fff; }
+.rw-prizes .is-yours { color: var(--navy); }
+.rw-ticket.rk-ticket_small[aria-pressed='true'] { padding-right: 22px; } 
 .rw-ticket[aria-pressed='true'] { animation: rw-punch .22s ease-out; }
 @keyframes rw-punch { 40% { transform: scale(.94); } }
 :lang(vi) .rw-main, :lang(ja) .rw-main, :lang(es) .rw-main, :lang(pt) .rw-main, :lang(pt-BR) .rw-main { font-size: 21px; }
@@ -537,6 +538,19 @@ body:not(.is-over):not(.is-watching) .rw-result .rw-ticket { display: none; }
 .rw-line-of { display: block; }
 .rw-line-of + .rw-line-of { margin-top: 5px; font-size: 18px; color: var(--navy-soft); }
 
+.rw-ink { flex: none; width: var(--stamp, 60px); height: var(--stamp, 60px); background: var(--coral); -webkit-mask: url('../assets/kit/stamps.webp') calc(var(--n) * 100% / 7) 0 / 800% 100%; mask: url('../assets/kit/stamps.webp') calc(var(--n) * 100% / 7) 0 / 800% 100%; }
+.rw-line-of.is-prize { --stamp: 40px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--navy); }
+.rw-line-of.is-prize .rw-ink { animation: rw-strike .5s .55s cubic-bezier(.4, 0, .3, 1) backwards; rotate: -9deg; }
+@keyframes rw-strike { 0% { opacity: 0; transform: scale(2.1); } 55% { opacity: 1; transform: scale(.92); } 100% { transform: none; } }
+
+.rw-bits { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
+.rw-bits b { position: absolute; left: var(--x); top: -14px; width: var(--s); height: var(--s); border-radius: 50%; background: var(--c); box-shadow: 0 1px 0 rgba(23, 32, 47, .35); animation: rw-bit var(--f) var(--w) cubic-bezier(.3, .2, .7, 1) both; }
+@keyframes rw-bit { 50% { transform: translate(var(--y), 38vh) rotateX(500deg); } 88% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--y) * -.6), 78vh) rotateX(1080deg); } }
+.is-cheering > .rw-car { animation: rw-pull .46s ease-in-out 2; }
+.is-cheering > .rw-car:nth-last-child(5) { animation-delay: .1s; } .is-cheering > .rw-car:nth-last-child(4) { animation-delay: .2s; } .is-cheering > .rw-car:nth-last-child(3) { animation-delay: .3s; }
+.is-cheering > .rw-car:nth-last-child(2) { animation-delay: .4s; } .is-cheering > .rw-car:nth-last-child(1) { animation-delay: .5s; }
+@keyframes rw-pull { 45% { transform: translateY(-7px) rotate(-1deg); } 70% { transform: translateY(1px); } }
+
 
 
 .is-over .wc-play > .rw-sign .rw-sign-strip, .rw-sign.is-total .rw-sign-strip { text-align: left; }
@@ -617,7 +631,8 @@ body .mg-toast-share { border: 2px solid var(--navy); border-radius: 4px; color:
 @keyframes rw-flip { from { transform: scaleY(0); } }
 .rw-meter { height: 14px; border-radius: 4px; background: #d5cdb6; overflow: hidden; } .rw-meter i { display: block; height: 100%; background: var(--sea); }
 .rw-prizes { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px; }
-.rw-prizes li { min-height: calc(48px * var(--k)); display: grid; place-items: center; padding: 2px 8px 7px; font: 17px/1.1 var(--face), var(--system); text-align: center; color: #56627c; }
+.rw-prizes li { display: flex; align-items: center; gap: 9px; font: 17px/1.15 var(--face), var(--system); color: #56627c; }
+.rw-prizes .rw-ink { background: #cbbf9f; } .rw-prizes .is-yours .rw-ink { background: var(--coral); rotate: calc(-7deg + var(--n) * 5deg / 3); }
 :lang(vi) .rw-prizes li, :lang(es) .rw-prizes li, :lang(pt-BR) .rw-prizes li, :lang(ja) .rw-prizes li { font-size: 14px; }
 
 

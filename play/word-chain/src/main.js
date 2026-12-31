@@ -67,6 +67,7 @@ import { placeFor, placesIn } from './places.js';
 import { createNet, canPlayTogether, fetchPeer } from './net.js';
 import { forgetRoomCode, savedSeat } from './net.js';
 import { friendGone, wonByLeaving, greeting } from './roomEnd.js';
+import { cheer } from './cheer.js';
 import { awayWords } from '../../../web-engine/net/roomSeat.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 import {
@@ -187,6 +188,16 @@ const persist = () => save(SETTINGS_KEY, {
 let record = cleanRecord(load(RECORD_KEY, {}));
 
 let afterLines = [];
+
+let afterStamps = new Map();
+
+const stampOf = (i) => {
+  const el = document.createElement('i');
+  el.className = 'rw-ink';
+  el.style.setProperty('--n', i);
+  el.setAttribute('aria-hidden', 'true');
+  return el;
+};
 function drawGoal() {
   $('goal-text').textContent = nextGoal(P, record);
   $('goal-fill').style.width = `${Math.round(goalFill(P, record).share * 100)}%`;
@@ -195,8 +206,7 @@ function drawGoal() {
   const lines = prizeLines(P, record); 
   $('prizes-list').replaceChildren(...PRIZES.map(({ id }, i) => {
     const li = document.createElement('li');
-    li.className = 'rk-ticket_small';
-    li.textContent = P.names[i];
+    li.append(stampOf(i), P.names[i]);
     li.setAttribute('aria-label', lines[i]);
     li.classList.toggle('is-yours', earned.includes(id));
     return li;
@@ -422,7 +432,11 @@ function drawStatus() {
   const head = state?.game.over && !loading ? resultHead() : '';
   if (!head || !text.startsWith(head)) { statusEl.textContent = text; return; }
   statusEl.replaceChildren(Object.assign(document.createElement('span'), { className: 'rw-verdict', textContent: head }),
-    ...lastLines.flatMap((line) => [' ', Object.assign(document.createElement('span'), { className: 'rw-line-of', textContent: line })]));
+    ...lastLines.flatMap((line) => {
+      const el = Object.assign(document.createElement('span'), { className: 'rw-line-of', textContent: line });
+      if (afterStamps.has(line)) { el.classList.add('is-prize'); el.prepend(stampOf(afterStamps.get(line))); }
+      return [' ', el];
+    }));
 }
 
 
@@ -801,6 +815,7 @@ function finished() {
   const result = state.seats[w] === me() ? 'won' : 'lost';
   if (settings.mode !== 'local' && mine >= 0) sfx.play(result === 'won' ? 'win' : 'lose');
   else sfx.play('win');
+  const cheers = settings.mode === 'local' || result === 'won';
   const turn = seatOwner() && mine >= 0 ? reportGate.take() : null;
   if (turn) {
     const arg = twoSeatMatch({
@@ -817,13 +832,15 @@ function finished() {
       won: result === 'won', vsBot: settings.mode === 'bot', level: settings.level, length: game.chain.length,
     });
     save(RECORD_KEY, record);
+    afterStamps = new Map(newPrizes(P, before, record).map((name) => [P.newPrize.replace('{name}', name), P.names.indexOf(name)]));
     afterLines = [
-      ...newPrizes(P, before, record).map((name) => P.newPrize.replace('{name}', name)),
+      ...afterStamps.keys(),
       ...(settings.mode === 'bot' && result !== 'won' ? helpLines(P, record) : []),
     ];
     drawGoal();
     draw();
   }
+  if (cheers) cheer($('game'), chainEl); 
   trackEvent('word_chain_finished', {
     mode: settings.mode, level: settings.level, words: game.lang, link: game.link,
     timer: match.timer, result, reason: game.reason, length: game.chain.length,

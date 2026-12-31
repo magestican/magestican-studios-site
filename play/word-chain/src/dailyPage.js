@@ -23,6 +23,7 @@ import { fill } from './strings.js';
 import { dailyStrings } from './dailyStrings.js';
 import { shareBase } from './shareBase.js';
 import { createMeant } from './meant.js';
+import { cheer } from './cheer.js';
 import { setClock, toLastCar, trainCars } from './stage.js';
 
 const BOOK_KEY = 'relaywise-daily-v1';
@@ -225,6 +226,7 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
     trackEvent('daily_finished', { day, words: words8, carriages: n, friend: friend ? friend.length : -1 });
     if (isOpen()) sfx.play('arrive');
     draw();
+    if (isOpen() && n > 0) cheer(root, trainEl);
     drawTitleButton();
   }
 
