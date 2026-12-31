@@ -91,7 +91,7 @@ function applyFilter() {
     const ok = matches({
       id: t.dataset.game, alt: `${t.dataset.name ?? ''} ${t.dataset.search ?? ''}`,
       
-      text: $$('h3, .t-genre', t).map((e) => e.textContent).join(' '),
+      text: $$('h3, .t-what', t).map((e) => e.textContent).join(' '),
       chips: (t.dataset.chips ?? '').split(' '),
     }, q, chip, f) && (!band || band.includes(t.dataset.game));
     t.hidden = !ok;
@@ -138,6 +138,8 @@ function wireAgeRow() {
   const row = $('.ages');
   if (!row) return;
   const grid = tiles[0]?.parentElement;
+  
+  const laid = grid ? [...grid.children] : [];
   ages = wireAges({
     row,
     more: $('.age-more'),
@@ -145,7 +147,8 @@ function wireAgeRow() {
       if (!next && !band) return;
       band = next && next.map((page) => idOfPage.get(page)).filter(Boolean);
       
-      if (grid) for (const id of inAgeOrder([...byId.keys()], band)) if (byId.has(id)) grid.append(byId.get(id));
+      if (grid && band) for (const id of inAgeOrder([...byId.keys()], band)) { if (byId.has(id)) grid.append(byId.get(id)); }
+      else grid?.append(...laid);
       applyFilter();
     },
   });

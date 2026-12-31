@@ -1708,6 +1708,53 @@ body:has(.feature) main { padding-top: 0; }
   --who: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='4.3' r='3.8'/%3E%3Cpath d='M.8 16c0-4.4 3.1-6.8 7.2-6.8s7.2 2.4 7.2 6.8z'/%3E%3C/svg%3E");
   -webkit-mask: var(--who) center / contain no-repeat; mask: var(--who) center / contain no-repeat;
 }
+
+.kind-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.kind-head:first-child { margin-top: 0; }
+.kind-head img { width: 44px; height: 44px; object-fit: cover; border-radius: 12px; border: 2px solid var(--ink); }
+.kind-head h2 { font: 700 26px/1.1 var(--serif); margin: 0; }
+html.is-filtering .kind-head { display: none; }
+.tile .t-what { font: 700 18px/1.2 var(--serif); }
+.tile .t-line { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.7em; margin-top: 4px; }
+
+.tile .t-line h3 { font: 400 18px/1.3 var(--sans); color: var(--ink-soft); min-width: 0; overflow-wrap: anywhere; }
+.tile .t-line .game-meta { margin: 0; }
+
+html:not(.is-filtering) .tile[data-kind="little"] .game-art { aspect-ratio: 1; }
+
+html:not(.is-filtering) .tile[data-game="abc-jam"] .game-art img { transform: scale(1.14); transform-origin: 50% 100%; }
+html:not(.is-filtering) .tile[data-game="bluesong"] .game-art img { object-position: 0 50% !important; }
+html:not(.is-filtering) .tile[data-game="antics"] .game-art img { object-position: 78% 50% !important; }
+@media (max-width: 599px) {
+  html:not(.is-filtering) .tile[data-alone] { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; column-gap: var(--gap); }
+  html:not(.is-filtering) .tile[data-alone] .game-art { align-self: stretch; aspect-ratio: auto; min-height: 100px; border-bottom: 0; border-right: 2px solid var(--ink); }
+  
+  html:not(.is-filtering) .tile[data-alone] .heart { right: calc(50% + 14px); }
+}
+
+
+#flight {
+  position: fixed; inset: 56px 0 0; z-index: 35; pointer-events: none; overflow: hidden; contain: strict;
+  background: var(--paper); opacity: 0; visibility: hidden; transition: opacity .1s linear, visibility 0s .1s;
+  --edge: max(var(--gutter), calc(50vw - 540px));
+}
+#flight.up { opacity: 1; visibility: visible; transition: opacity .06s linear; }
+#flight div { position: absolute; top: 50%; right: calc(var(--edge) - 4px); padding: 0 4px; will-change: transform; }
+#flight i, #flight u { display: block; width: 212px; height: 119px; border-radius: 14px; box-shadow: 0 0 0 2px var(--ink); }
+#flight i { margin-bottom: 19px; background-image: var(--sheet); background-size: var(--sheet-size); }
+#flight u { position: absolute; top: 50%; right: var(--edge); margin-top: -59.5px; box-shadow: 0 0 0 2px var(--ink), 0 0 0 8px var(--gold); }
+#flight p { position: absolute; top: 50%; left: var(--edge); will-change: transform; height: 92px; margin: -46px 0 0; white-space: nowrap; opacity: .35; }
+#flight p.on { opacity: 1; }
+#flight p span { display: inline-block; font: 700 25px/30px var(--serif); }
+#flight p img { display: block; width: 56px; height: 56px; object-fit: cover; border-radius: 15px; border: 2px solid var(--ink); margin-bottom: 6px; }
+@media (min-width: 760px) {
+  #flight i, #flight u { width: 320px; height: 180px; }
+  #flight i { margin-bottom: 20px; }
+  #flight u { margin-top: -90px; }
+}
+
+.tile-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; opacity: 0; transition: opacity .15s linear; }
+.tile-film.on { opacity: 1; }
 .tile .art-play-badge { font-size: 18px; padding: 4px 10px; right: 10px; bottom: 10px; }
 .heart {
   position: absolute; top: 6px; right: 6px; z-index: 4;
@@ -1815,7 +1862,20 @@ html.is-filtering .intro-line { display: none; }
   .games .section-head h1 { font-size: clamp(18px, 5.1vw, 22px); }
   
   body > .ages { padding-top: 0; }
-  .ages ~ main .games .section-head { margin-top: 20px; }
+  
+  .ages ~ main .games .section-head { margin: 14px 0 12px; }
+  .slide { max-height: 152px; }
+  
+  .slide-name a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .slide:has(.tag-new) .slide-name a { padding-block: 0; }
+  .slide:has(.tag-new) .slide-copy { row-gap: 2px; padding-block: 5px; }
+  
+  .slide-copy { column-gap: 8px; }
+  .slide-play { padding-inline: 12px; }
+  .slide-name { font-size: 18px; }
+  .feature ~ .ages .age-link img { height: 36px; object-fit: cover; }
+  .kind-head:first-child { margin-bottom: -4px; }
+  .kind-head:first-child img { width: 40px; height: 40px; object-fit: cover; }
 }
 @media (min-width: 900px) {
   .ages { padding-top: var(--stack); gap: var(--gap); }
