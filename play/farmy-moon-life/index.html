@@ -63,7 +63,8 @@
 <link rel="icon" href="data:,">
 <link id="bodies" rel="preload" as="fetch" crossorigin href="src/ship/bodies.bin?v=99741e5f">
 <link id="things" rel="preload" as="fetch" crossorigin href="src/ship/things.bin?v=f0a5fed0">
-<link id="folk" rel="x-later" href="src/ship/folk.bin?v=8f79e8f4">
+<link id="folk" rel="x-later" href="src/ship/folk.bin?v=2bbc5dfb">
+<link id="rail" rel="x-later" href="src/ship/rail.bin?v=6ccdf2d3">
 <link rel="preload" as="font" type="font/ttf" crossorigin href="src/ship/LilitaOne.ttf?v=f5b641c4">
 <style>
 @font-face { font-family: Lilita; src: url(src/ship/LilitaOne.ttf?v=f5b641c4); font-display: block; }
@@ -139,10 +140,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hud > .corner { position: absolute; top: max(14px, env(safe-area-inset-top)); left: var(--edge); }
 .hud > .corner.end { left: auto; right: var(--edge); }
 .hud .corner .name { display: none; }
-.hint { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 100px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 10px 20px 9px; border-radius: 99px; background: var(--cream); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--ink), 0 4px 8px #46589a44; text-align: center; opacity: 0; transition: opacity .2s; }
+.hint { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 100px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 10px 20px 9px; border-radius: 99px; background: var(--cream); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--ink), 0 4px 8px #46589a44; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .2s; }
 
 .talk { position: absolute; left: 0; top: 0; z-index: 1; width: max-content; max-width: min(270px, calc(100vw - 24px)); padding: 9px 16px 8px; border-radius: 22px; background: #fffdf6; box-shadow: 0 0 0 3px var(--ink), 0 5px 9px #46589a44; font-size: 18px; line-height: 1.16; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .16s; }
 .talk.on { opacity: 1; }
+
+.who { font-weight: inherit; color: #b03a5b; background: linear-gradient(transparent 58%, #ffd6bd 58%, #ffd6bd 92%, transparent 92%); border-radius: 3px; }
 .talk svg { position: absolute; left: 50%; top: calc(100% - 1px); width: 34px; height: 22px; overflow: visible; } .talk.under svg { top: -21px; scale: 1 -1; } .talk path { fill: #fffdf6; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 .score { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 90px); transform: translateX(-50%); padding: 4px 12px 3px; border-radius: 99px; background: var(--cream); box-shadow: 0 0 0 2px var(--ink); font-size: 16px; line-height: 1.05; white-space: nowrap; opacity: 0; }
 .score.on { opacity: 1; }
@@ -283,7 +286,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <div class="stick" aria-hidden="true"><i></i></div>
 <main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Moon Life"><span>Moon</span><span>Life</span></h1></section></main>
 <noscript>This game needs JavaScript.</noscript>
-<script type="module" src="src/ship/moon.js?v=7c57d13e"></script>
+<script type="module" src="src/ship/moon.js?v=46a5019a"></script>
 
 <script type="module">
 if (/^\/play\//.test(location.pathname)) {
@@ -292,6 +295,6 @@ if (/^\/play\//.test(location.pathname)) {
 }
 </script>
 
-  <script type="module" src="/web-engine/site/siteControls.js?v=693427f9-20261231T144641Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=772ae6f1-20261231T151431Z"></script>
 </body>
 </html>
