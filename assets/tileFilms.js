@@ -43,7 +43,7 @@ if (tiles.size) {
     v.onplaying = () => v.classList.add('on');
     v.onended = () => rule.ended();
     v.onerror = () => { if (film === v) rule.halt(); };
-    v.src = new URL(`./films/${id}.mp4`, import.meta.url).href;
+    v.src = new URL(`./films/${tiles.get(id).dataset.film || id}.mp4`, import.meta.url).href;
     tiles.get(id).querySelector('.art-play img').after(v);
     
     v.play().catch((e) => { if (film !== v) return; refused ||= e.name === 'NotAllowedError'; rule.halt(); });
