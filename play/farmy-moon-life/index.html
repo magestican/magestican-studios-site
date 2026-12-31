@@ -99,7 +99,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .name::before { content: ""; position: absolute; left: 50%; top: -9px; width: 2px; height: 8px; background: var(--ink); }
 .saucer:hover .china, .saucer:focus-visible .china { transform: translateY(-3px) rotate(-3deg); filter: drop-shadow(0 8px 5px #46589a66) drop-shadow(0 0 0 #fff); }
 .saucer:focus-visible .face { transform: translateY(-3px); }
-.saucer:focus-visible::before { content: ""; position: absolute; top: -5px; width: calc(var(--d) + 10px); height: calc(var(--d) + 10px); border-radius: 50%; border: 5px solid var(--apricot); }
+.saucer:focus-visible::before { content: ""; position: absolute; top: -13px; width: calc(var(--d) + 10px); height: calc(var(--d) + 10px); border-radius: 50%; border: 5px solid var(--apricot); }
 .saucer:active .china, .saucer:active .face { transform: translateY(3px) scale(.95); filter: drop-shadow(0 1px 1px #46589a66); }
 .note { position: absolute; right: 2%; bottom: 4%; min-width: 30px; padding: 4px 8px 3px; border-radius: 99px; background: var(--ink); color: var(--cream); font-weight: 400; font-size: 16px; line-height: 1; text-align: center; }
 .none .face > svg { opacity: .38; } .none .note { opacity: .75; }
@@ -116,7 +116,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .title .logo { font-size: min(24vw, 12vh, 150px); }
 .title .big .name { font-size: 30px; padding: 6px 18px 4px; margin-top: 4px; }
 .title .who { --d: 88px; position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: max(34px, calc(env(safe-area-inset-bottom) + 20px)); visibility: hidden; }
-.title.on .who.on { visibility: visible; }
+.title .again .face { left: 50%; margin-left: calc(var(--d) / -2); }
+.title .again { --d: 66px; width: max-content; position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(34px, calc(env(safe-area-inset-bottom) + 20px)); visibility: hidden; }
+.title.on .who.on, .title.on .again.on { visibility: visible; }
 
 .wait .china { animation: turn 1.6s linear infinite; }
 @keyframes turn { to { transform: rotate(1turn); } }
@@ -175,7 +177,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .seat { --d: calc(var(--t) * .215); transform: translate(calc(var(--x) * var(--t) * .34), calc(var(--y) * var(--t) * .34 - var(--t) * .012)); }
 .mid > *, .seat > * { position: absolute; left: 0; top: 0; translate: -50% -50%; width: max-content; }
 .seat .face, .mid .face { left: 50%; margin-left: calc(var(--d) / -2); }
-.seat .saucer:focus-visible::before, .mid .saucer:focus-visible::before { left: 50%; margin-left: calc(var(--d) / -2 - 5px); }
+.seat .saucer:focus-visible::before, .mid .saucer:focus-visible::before { left: 50%; margin-left: calc(var(--d) / -2 - 10px); }
 .mid .big { --d: calc(var(--t) * .24); }
 .count { display: grid; justify-items: center; color: var(--ink); font-size: calc(var(--t) * .075); width: max-content; }
 .count svg { width: calc(var(--t) * .17); height: calc(var(--t) * .17); padding: calc(var(--t) * .02); background: var(--cream); border-radius: 50%; box-shadow: 0 0 0 calc(var(--t) * .01) #f8d0ae; margin-bottom: 4px; }
@@ -235,13 +237,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 .paw { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .25s; pointer-events: none; }
 .paw.on { opacity: 1; }
-.paw b { position: absolute; left: -38px; top: -7px; width: 76px; height: 98px; background: url(src/ship/paw.webp?v=50c11cb8) center top / contain no-repeat; transform-origin: 50% 8%; transform: rotate(-30deg); animation: press 1.5s ease-in-out infinite; filter: drop-shadow(0 4px 3px #46589a66); }
-.paw i { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; border: 5px solid #fffaf0; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink); animation: pressed 1.5s ease-out infinite; }
-@keyframes press { 0%, 100% { transform: translate(17px, 24px) rotate(-30deg); } 38%, 52% { transform: rotate(-30deg) scale(.94); } }
-@keyframes pressed { 0%, 36% { opacity: 0; scale: .35; } 46% { opacity: 1; } 100% { opacity: 0; scale: 1.15; } }
-.paw.from-left b { scale: -1 1; } @media (min-width: 900px) and (min-height: 700px) { .paw i, .paw b { zoom: 1.35; } }
-.paw.still b { animation: none; } .paw.still i { animation: none; }
-@media (prefers-reduced-motion: reduce) { .paw b, .paw i { animation: none; } }
+.paw b { position: absolute; left: -38px; top: -7px; width: 76px; height: 98px; background: url(src/ship/paw.webp?v=1496439d) center top / contain no-repeat; transform-origin: 50% 8%; transform: rotate(-30deg); filter: drop-shadow(0 3px 2px #46589a80); }
+.paw.on b { animation: pat 2.4s ease-in-out infinite, reach .45s ease-out; }
+.paw i { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; border: 5px solid #fffaf0; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink); animation: patted 2.4s ease-out infinite; }
+
+@keyframes pat {
+  0%, 100% { transform: rotate(-30deg) perspective(240px) translateY(78px) rotateX(-40deg) translateY(-78px); filter: drop-shadow(0 17px 7px #46589a40); }
+  15%, 44% { transform: rotate(-30deg) perspective(240px) translateY(78px) rotateX(0deg) translateY(-78px); filter: drop-shadow(0 3px 2px #46589a80); }
+  19%, 49% { transform: rotate(-30deg) perspective(240px) translateY(78px) rotateX(0deg) scale(1.06, .94) translateY(-78px); filter: drop-shadow(0 1px 1px #46589a99); }
+  31% { transform: rotate(-30deg) perspective(240px) translateY(78px) rotateX(-26deg) translateY(-78px); filter: drop-shadow(0 11px 5px #46589a50); }
+  58%, 76% { transform: rotate(-30deg) perspective(240px) translateY(78px) rotateX(0deg) translateY(-78px); filter: drop-shadow(0 3px 2px #46589a80); }
+}
+@keyframes reach { from { translate: var(--from, 30px) 42px; } }
+@keyframes patted { 0%, 15% { opacity: 0; scale: .35; } 19% { opacity: .9; } 40% { opacity: 0; scale: .9; } 40.1%, 44% { opacity: 0; scale: .35; } 49% { opacity: 1; } 85%, 100% { opacity: 0; scale: 1.15; } }
+.paw.from-left b { scale: -1 1; --from: -30px; } @media (min-width: 900px) and (min-height: 700px) { .paw i, .paw b { zoom: 1.35; } }
+.paw.still b, .paw.still i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .paw.on b, .paw i { animation: none; } }
 
 
 .moth { position: absolute; z-index: 2; left: 87%; top: 8%; width: 13%; min-width: 44px; aspect-ratio: 1; pointer-events: none; animation: visit 17s linear infinite; }
@@ -272,7 +283,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <div class="stick" aria-hidden="true"><i></i></div>
 <main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Moon Life"><span>Moon</span><span>Life</span></h1></section></main>
 <noscript>This game needs JavaScript.</noscript>
-<script type="module" src="src/ship/moon.js?v=d7afa027"></script>
+<script type="module" src="src/ship/moon.js?v=7c57d13e"></script>
 
 <script type="module">
 if (/^\/play\//.test(location.pathname)) {
@@ -281,6 +292,6 @@ if (/^\/play\//.test(location.pathname)) {
 }
 </script>
 
-  <script type="module" src="/web-engine/site/siteControls.js?v=7e5175ba-20261231T074833Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=de90831f-20261231T081003Z"></script>
 </body>
 </html>
