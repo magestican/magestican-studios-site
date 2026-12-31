@@ -32,7 +32,7 @@
 
 
 #tray svg { width: 34px; height: 34px; margin-bottom: 3px; }
-#examples button { min-height: 50px; padding: 2px 15px 5px; }
+#examples button { min-height: 50px; padding: 2px 11px 5px; } 
 #help { min-width: 64px; min-height: 50px; padding: 2px 8px 5px; font-size: 14px; }
 .studio-home { min-height: 44px; }
 @media (max-width: 360px) { .aj-voice-label { font-size: 16px; } .aj-voice-btn { padding: 8px 7px; font-size: 16px; } }

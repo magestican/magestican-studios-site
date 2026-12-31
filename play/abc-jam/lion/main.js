@@ -7,10 +7,11 @@ import { LION, colourOf, draw, frame, sizeOf, stateAt, timeline } from './scene.
 import { canFilm, fileName, insideApp, pickKind, rolling } from './film.js';
 import { createGuide } from './guide.js';
 import { heard } from './sound.js';
+import { pickWords, signature } from '../bear/words.js';
 
 const $ = (id) => document.getElementById(id);
 const MOST = 12;
-const FOOT = 'ABC Jam  ·  magesticanstudios.com/play/abc-jam/lion';
+const FOOT = signature(pickWords(location.search, navigator.languages ?? [navigator.language]), 'https://magesticanstudios.com/play/abc-jam/lion/', 'ABC Jam  ·  ');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 let letters = []; 

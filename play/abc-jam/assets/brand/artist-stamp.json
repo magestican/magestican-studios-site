@@ -1,0 +1,130 @@
+{
+ "stamp": 1,
+ "carried": [
+  {
+   "request": "2027-01-01-abc-jam-brand",
+   "artist_commit": "b34d6fa5f87665c3e3cbb5c5aff18d39e61fcaa5"
+  }
+ ],
+ "files": {
+  "icon.png": "4e0c2ec462ddaa91168959d26de32c752d17cffc0da04215acb7297feb73b7a9",
+  "key-art.png": "5984a4cd60c1bb6f3211da6e5cbce1ec41176beed3a4672bff9a8fc2881a18f8",
+  "logo.png": "cee3f99c979820ba66e8fe368a55fe9f2d3079d637105d7a9559d2f7c7cf4a64",
+  "share.png": "fe55632b7bb06e37c3184c9186709bf4952ce14e291587f551f584a3a341cf35"
+ },
+ "look": {
+  "needs": {
+   "logo.png": {
+    "entry": "logo",
+    "asset": "logo",
+    "kind": "title_logo"
+   },
+   "icon.png": {
+    "entry": "logo",
+    "asset": "logo",
+    "kind": "title_logo"
+   },
+   "key-art.png": {
+    "entry": "logo",
+    "asset": "logo",
+    "kind": "title_logo"
+   },
+   "share.png": {
+    "entry": "logo",
+    "asset": "logo",
+    "kind": "title_logo"
+   }
+  },
+  "verdicts": {
+   "logo.png": {
+    "sha256": "cee3f99c979820ba66e8fe368a55fe9f2d3079d637105d7a9559d2f7c7cf4a64",
+    "entry": "logo",
+    "ship": true,
+    "shape": "One word of six fat letters on a wobbling line with a round lion between C and J; in the key picture he rises like the sun behind the hill under an arch of seven letters, three friends on each side.",
+    "medium": "Flat die-cut stickers: one dark ink line, a white rim, one darker lip and one gloss stroke on each letter.",
+    "light": "No light but the short gloss at the upper left of every letter; the sunbeams behind him are flat bands.",
+    "defects": [
+     {
+      "what": "the t-rex's square head sits on his body without a neck",
+      "where": "key picture, lower left",
+      "ship_anyway_because": "it is the game's own t-rex sticker as it has shipped since autumn; children know him from Dino Match, and his head touches his body"
+     }
+    ]
+   },
+   "icon.png": {
+    "sha256": "4e0c2ec462ddaa91168959d26de32c752d17cffc0da04215acb7297feb73b7a9",
+    "entry": "logo",
+    "ship": true,
+    "shape": "One word of six fat letters on a wobbling line with a round lion between C and J; in the key picture he rises like the sun behind the hill under an arch of seven letters, three friends on each side.",
+    "medium": "Flat die-cut stickers: one dark ink line, a white rim, one darker lip and one gloss stroke on each letter.",
+    "light": "No light but the short gloss at the upper left of every letter; the sunbeams behind him are flat bands.",
+    "defects": [
+     {
+      "what": "the t-rex's square head sits on his body without a neck",
+      "where": "key picture, lower left",
+      "ship_anyway_because": "it is the game's own t-rex sticker as it has shipped since autumn; children know him from Dino Match, and his head touches his body"
+     }
+    ]
+   },
+   "key-art.png": {
+    "sha256": "5984a4cd60c1bb6f3211da6e5cbce1ec41176beed3a4672bff9a8fc2881a18f8",
+    "entry": "logo",
+    "ship": true,
+    "shape": "One word of six fat letters on a wobbling line with a round lion between C and J; in the key picture he rises like the sun behind the hill under an arch of seven letters, three friends on each side.",
+    "medium": "Flat die-cut stickers: one dark ink line, a white rim, one darker lip and one gloss stroke on each letter.",
+    "light": "No light but the short gloss at the upper left of every letter; the sunbeams behind him are flat bands.",
+    "defects": [
+     {
+      "what": "the t-rex's square head sits on his body without a neck",
+      "where": "key picture, lower left",
+      "ship_anyway_because": "it is the game's own t-rex sticker as it has shipped since autumn; children know him from Dino Match, and his head touches his body"
+     }
+    ]
+   },
+   "share.png": {
+    "sha256": "fe55632b7bb06e37c3184c9186709bf4952ce14e291587f551f584a3a341cf35",
+    "entry": "logo",
+    "ship": true,
+    "shape": "One word of six fat letters on a wobbling line with a round lion between C and J; in the key picture he rises like the sun behind the hill under an arch of seven letters, three friends on each side.",
+    "medium": "Flat die-cut stickers: one dark ink line, a white rim, one darker lip and one gloss stroke on each letter.",
+    "light": "No light but the short gloss at the upper left of every letter; the sunbeams behind him are flat bands.",
+    "defects": [
+     {
+      "what": "the t-rex's square head sits on his body without a neck",
+      "where": "key picture, lower left",
+      "ship_anyway_because": "it is the game's own t-rex sticker as it has shipped since autumn; children know him from Dino Match, and his head touches his body"
+     }
+    ]
+   }
+  },
+  "asked": {
+   "logo": {
+    "kind": "title_logo",
+    "mode": "",
+    "prompt": "",
+    "negative": "",
+    "size": null,
+    "seed": null,
+    "settings": "f1c1f6d7b4fd2e08",
+    "pictures": {},
+    "project": "arbelo-games",
+    "style": "sticker",
+    "brief": "brand"
+   }
+  }
+ },
+ "renamed": {
+  "icon.png": {
+   "from": "logo-icon.png",
+   "from_sha256": "4e0c2ec462ddaa91168959d26de32c752d17cffc0da04215acb7297feb73b7a9"
+  },
+  "key-art.png": {
+   "from": "logo-key-art.png",
+   "from_sha256": "5984a4cd60c1bb6f3211da6e5cbce1ec41176beed3a4672bff9a8fc2881a18f8"
+  },
+  "share.png": {
+   "from": "logo-wide-key-art.png",
+   "from_sha256": "fe55632b7bb06e37c3184c9186709bf4952ce14e291587f551f584a3a341cf35"
+  }
+ }
+}

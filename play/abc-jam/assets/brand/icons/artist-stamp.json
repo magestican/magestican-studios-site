@@ -1,0 +1,125 @@
+{
+ "stamp": 1,
+ "carried": [
+  {
+   "request": "2027-01-01-abc-jam-icons",
+   "artist_commit": "b34d6fa5f87665c3e3cbb5c5aff18d39e61fcaa5"
+  }
+ ],
+ "files": {
+  "apple-touch-icon.png": "53917252da9f882878a5c48a922878fd07e005d55d5ea56668ac416150c08168",
+  "favicon-16.png": "8c0549aeacd73528bd96159e6cac6ca84fc547a8d7850ff572197553bf37849d",
+  "favicon-32.png": "208e8ce9123b8e16f70f9a42d1f00a1c029f185129c644044d1ed479844cd83e"
+ },
+ "look": {
+  "needs": {
+   "apple-touch-icon.png": {
+    "entry": "lion-icons",
+    "asset": "lion-icons",
+    "kind": "app_icon"
+   },
+   "favicon-16.png": {
+    "entry": "lion-icons",
+    "asset": "lion-icons",
+    "kind": "app_icon"
+   },
+   "favicon-32.png": {
+    "entry": "lion-icons",
+    "asset": "lion-icons",
+    "kind": "app_icon"
+   }
+  },
+  "verdicts": {
+   "apple-touch-icon.png": {
+    "sha256": "53917252da9f882878a5c48a922878fd07e005d55d5ea56668ac416150c08168",
+    "entry": "lion-icons",
+    "ship": true,
+    "shape": "A round lion face in a spiky mane, mouth wide open, a red letter A coming out of it; the whole head stands in the square from 180 px up, the face alone fills it at 16 to 48 px.",
+    "medium": "A flat vector sticker: thick dark purple outline and a white cut edge on purple rays.",
+    "light": "Flat colour with one highlight and one lower shade on the letter; no cast light.",
+    "defects": [
+     {
+      "what": "the letter A is cut off by the bottom edge and reads as a red tongue, not a letter",
+      "where": "favicon-16, favicon-32, favicon-48",
+      "ship_anyway_because": "with the whole head in 16 px the face is lost; the open-mouthed lion is what has to be known in a tab, and the whole letter stands in every icon from 180 px up"
+     },
+     {
+      "what": "see-through corners with bits of the white sticker edge",
+      "where": "favicon-32 and favicon-48, lower corners",
+      "ship_anyway_because": "two or three pixels at real size, not seen at 1x on the light or the dark sheet"
+     },
+     {
+      "what": "the rays fade into a flat square and the white edge at the A's right foot fades with them",
+      "where": "icon-maskable-512",
+      "ship_anyway_because": "the launcher's circle cuts most of the fade away, and this file is not carried into the game"
+     }
+    ]
+   },
+   "favicon-16.png": {
+    "sha256": "8c0549aeacd73528bd96159e6cac6ca84fc547a8d7850ff572197553bf37849d",
+    "entry": "lion-icons",
+    "ship": true,
+    "shape": "A round lion face in a spiky mane, mouth wide open, a red letter A coming out of it; the whole head stands in the square from 180 px up, the face alone fills it at 16 to 48 px.",
+    "medium": "A flat vector sticker: thick dark purple outline and a white cut edge on purple rays.",
+    "light": "Flat colour with one highlight and one lower shade on the letter; no cast light.",
+    "defects": [
+     {
+      "what": "the letter A is cut off by the bottom edge and reads as a red tongue, not a letter",
+      "where": "favicon-16, favicon-32, favicon-48",
+      "ship_anyway_because": "with the whole head in 16 px the face is lost; the open-mouthed lion is what has to be known in a tab, and the whole letter stands in every icon from 180 px up"
+     },
+     {
+      "what": "see-through corners with bits of the white sticker edge",
+      "where": "favicon-32 and favicon-48, lower corners",
+      "ship_anyway_because": "two or three pixels at real size, not seen at 1x on the light or the dark sheet"
+     },
+     {
+      "what": "the rays fade into a flat square and the white edge at the A's right foot fades with them",
+      "where": "icon-maskable-512",
+      "ship_anyway_because": "the launcher's circle cuts most of the fade away, and this file is not carried into the game"
+     }
+    ]
+   },
+   "favicon-32.png": {
+    "sha256": "208e8ce9123b8e16f70f9a42d1f00a1c029f185129c644044d1ed479844cd83e",
+    "entry": "lion-icons",
+    "ship": true,
+    "shape": "A round lion face in a spiky mane, mouth wide open, a red letter A coming out of it; the whole head stands in the square from 180 px up, the face alone fills it at 16 to 48 px.",
+    "medium": "A flat vector sticker: thick dark purple outline and a white cut edge on purple rays.",
+    "light": "Flat colour with one highlight and one lower shade on the letter; no cast light.",
+    "defects": [
+     {
+      "what": "the letter A is cut off by the bottom edge and reads as a red tongue, not a letter",
+      "where": "favicon-16, favicon-32, favicon-48",
+      "ship_anyway_because": "with the whole head in 16 px the face is lost; the open-mouthed lion is what has to be known in a tab, and the whole letter stands in every icon from 180 px up"
+     },
+     {
+      "what": "see-through corners with bits of the white sticker edge",
+      "where": "favicon-32 and favicon-48, lower corners",
+      "ship_anyway_because": "two or three pixels at real size, not seen at 1x on the light or the dark sheet"
+     },
+     {
+      "what": "the rays fade into a flat square and the white edge at the A's right foot fades with them",
+      "where": "icon-maskable-512",
+      "ship_anyway_because": "the launcher's circle cuts most of the fade away, and this file is not carried into the game"
+     }
+    ]
+   }
+  },
+  "asked": {
+   "lion-icons": {
+    "kind": "app_icon",
+    "mode": "",
+    "prompt": "",
+    "negative": "",
+    "size": null,
+    "seed": null,
+    "settings": "1cb908641a29e187",
+    "pictures": {},
+    "project": "arbelo-games",
+    "style": "app-icon-mark",
+    "brief": "brand-icons"
+   }
+  }
+ }
+}

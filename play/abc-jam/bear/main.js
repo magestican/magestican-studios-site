@@ -7,7 +7,7 @@ import { body, lay } from './body.js';
 import { live as life } from './walk.js';
 import { camera, compose, groundOf, letterBox, moment, paint, paper } from './scene.js';
 import { ours } from './letters.js';
-import { HOME, WORDS, cameFrom, pickWords, threadsPost } from './words.js';
+import { HOME, WORDS, cameFrom, pickWords, signature, threadsPost } from './words.js';
 
 const $ = (id) => document.getElementById(id);
 const PATIENCE = 850; 
@@ -38,7 +38,7 @@ for (const [l, w] of Object.entries(WORDS)) {
   b.addEventListener('click', () => { lang = l; speak(); });
   $('langs').append(b);
 }
-const texts = () => ({ bear: 'Bear.', yours: WORDS[lang].yours, address: HOME.replace(/^https:\/\/|\/$/g, '') });
+const texts = () => ({ bear: 'Bear.', yours: WORDS[lang].yours, address: signature(lang, HOME) });
 
 
 const FILES = { tap: '../assets/sfx/tap.wav', pop: '../assets/sfx/pop.wav', thud: '../assets/sfx/thud.wav', bear: '../assets/voice-wizard/word-bear.m4a' };

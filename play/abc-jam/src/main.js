@@ -720,7 +720,8 @@ function startRain() {
         sky.appendChild(el);
         els.set(b.id, el);
       }
-      el.style.left = `${b.x * 100}%`;
+      
+      el.style.left = `clamp(var(--bw) / 2 + 10px, ${b.x * 100}%, 100% - var(--bw) / 2 - 10px)`;
       
       el.style.bottom = `calc(${b.y.toFixed(4)} * (100% + 170px) - 170px)`;
       el.style.setProperty('--sway', `${Math.sin(now / 600 + b.id) * 10}px`);
