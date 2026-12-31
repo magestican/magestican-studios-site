@@ -5,22 +5,35 @@
     {
       "id": "main",
       "side": "A",
-      "title": "NEXT WORD",
-      "genre": "jazz",
+      "title": "PASS IT ON",
+      "genre": "skip-garage-pop",
       "file": "word-chain-main.webm",
-      "loopSamples": 3544615,
-      "seed": 1521969622,
-      "lufs": -14.3
+      "loopStartSamples": 805190,
+      "loopSamples": 6390645,
+      "seed": 147244476,
+      "lufs": -13.8
     },
     {
       "id": "local",
       "side": "B",
-      "title": "NOI TIEP",
-      "genre": "bolero-vn",
+      "title": "NEXT STOP",
+      "genre": "gayageum-house",
       "file": "word-chain-local.webm",
-      "loopSamples": 4388571,
-      "seed": 41317614,
-      "lufs": -14.5
+      "loopStartSamples": 951889,
+      "loopSamples": 4378761,
+      "seed": 1524142607,
+      "lufs": -14.7
+    },
+    {
+      "id": "snow",
+      "side": "B",
+      "title": "NIGHT SNOW",
+      "genre": "night-snow-liquid",
+      "file": "word-chain-snow.webm",
+      "loopStartSamples": 1778844,
+      "loopSamples": 6928962,
+      "seed": 463216628,
+      "lufs": -15
     }
   ]
 }

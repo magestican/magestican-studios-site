@@ -58,7 +58,7 @@ import { dayNumber } from './daily.js';
 import { createStage, setClock, toLastCar, trainCars } from './stage.js';
 import { createTravel } from './travel.js';
 import { createPlaceSound } from './placeSound.js';
-import { musicFor, trackAt, startWithFirstPress } from './music.js';
+import { MUSIC_NAMES, trackAt, startWithFirstPress } from './music.js';
 import { wordThatFitted } from './lastWord.js';
 import { asked, createAsk } from './meant.js';
 import { placeFor } from './places.js';
@@ -86,19 +86,9 @@ const TICK_FROM = 5;
 
 const lang = gameLang();
 
-
-
-
-
-
-
-
-
-const ownMusic = musicFor(lang);
 const music = createTrackMusic({
-  game: 'word-chain', lang, homeLang: ownMusic.homeLang, trackIds: ownMusic.tracks,
-  manifestUrl: ownMusic.manifest === 'music.json'
-    ? new URL('../assets/music/music.json', import.meta.url) : new URL('../assets/music/music-ko.json', import.meta.url),
+  game: 'word-chain', lang, homeLang: 'ko', trackIds: ['main', 'local', 'snow'],
+  manifestUrl: new URL('../assets/music/music.json', import.meta.url),
 });
 
 const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), ['word', 'wordThem', 'depart', 'arrive', 'win', 'lose'], { word: 4, wordThem: 4 });
@@ -1360,7 +1350,7 @@ const placeSoundEl = $('place-sound');
 const drawPlaceSound = () => placeSoundEl.setAttribute('aria-pressed', String(placeSound.isOn()));
 placeSoundEl.addEventListener('click', () => { ui.play(placeSound.setOn(!placeSound.isOn()) ? 'toggleOn' : 'toggleOff'); drawPlaceSound(); });
 drawPlaceSound();
-trackBtn = wireTrackButton({ music, names: ownMusic.names, lang });
+trackBtn = wireTrackButton({ music, names: MUSIC_NAMES, lang });
 musicOfPlace();
 mountLevelChip(document.querySelector('.studio-bar'), { share: GAME_NAME, shareLink: shareBase(location.href, lang) });
 

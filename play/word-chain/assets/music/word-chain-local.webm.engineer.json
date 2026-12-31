@@ -1,0 +1,17 @@
+{
+ "file": "relaywise-bgm-gayageum-house-1.webm",
+ "sha256": "e201cc67bfb5adf450b62e8241d377ad2dd0fb93327c664df6c590c4b95e3643",
+ "looked": {
+  "ship": true,
+  "seen": "Snapped plucked riff alone to 0:16, then a steady four-beat house with the riff over it; a long gliding flute line from 0:55, again at 1:11, 1:19 and 1:27. The other take has a longer opening and falls apart at its end.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "song",
+ "seconds": 150,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 0.65,
+  "width_db": 0.58
+ }
+}

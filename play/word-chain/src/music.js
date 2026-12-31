@@ -6,17 +6,18 @@
 
 
 
+
+
+export const MUSIC_TRACKS = Object.freeze(['main', 'local', 'snow']);
 export const MUSIC_NAMES = Object.freeze({
-  all: { main: { ja: 'ジャズ', ko: '재즈', default: 'Jazz' }, local: { ja: 'ボレロ', ko: '볼레로', default: 'Bolero' } },
-  ko: { main: '재즈', local: '첫차', snow: '눈 오는 역' },
+  main: { en: 'Pass it on', ko: '이어받기', ja: '次の音', vi: 'Nối nhịp', es: 'Pásala', pt: 'Passa a vez', id: 'Teruskan', tl: 'Ipasa mo', default: 'Pass it on' },
+  local: { en: 'Next stop', ko: '다음 역', ja: '次の駅', vi: 'Ga kế tiếp', es: 'Próxima parada', pt: 'Próxima parada', id: 'Stasiun depan', tl: 'Susunod na hinto', default: 'Next stop' },
+  snow: { en: 'Night snow', ko: '밤눈', ja: '夜の雪', vi: 'Tuyết đêm', es: 'Nieve de noche', pt: 'Neve à noite', id: 'Salju malam', tl: 'Niyebe sa gabi', default: 'Night snow' },
 });
+const SNOWY = Object.freeze(['seungbu', 'chujeon']);
 
 
-export function musicFor(lang) {
-  return lang === 'ko'
-    ? { manifest: 'music-ko.json', homeLang: 'ko', names: MUSIC_NAMES.ko, tracks: ['local', 'snow', 'main'] }
-    : { manifest: 'music.json', homeLang: 'vi', names: MUSIC_NAMES.all, tracks: ['main', 'local'] };
-}
+export const homeTrack = (lang) => (lang === 'ko' ? 'local' : 'main');
 
 
 
@@ -37,6 +38,7 @@ export function startWithFirstPress(music, { lang, saved = null, events = global
 
 
 export function trackAt({ lang, place, track }) {
-  if (lang !== 'ko' || track === 'main') return track;
-  return place === 'seungbu' ? 'snow' : 'local';
+  const home = homeTrack(lang);
+  if (track !== home && track !== 'snow') return track;
+  return SNOWY.includes(place) ? 'snow' : home;
 }

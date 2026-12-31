@@ -1,0 +1,17 @@
+{
+ "file": "relaywise-bgm-skip-garage-pop-2.webm",
+ "sha256": "73d37e269580b63bd05b6dfea0cc3958a0bdbb228542f7e0422f158d98908215",
+ "looked": {
+  "ship": true,
+  "seen": "Sparse skipping drums and pluck to 0:16, then the kick, bass and a tune that climbs step by step, handed from one lead to the other; full from 0:45 to 2:06, then drums thin out to the way it began.",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "song",
+ "seconds": 150,
+ "chain": "stems-B",
+ "change": {
+  "crest_db": 1.73,
+  "width_db": 0.36
+ }
+}
