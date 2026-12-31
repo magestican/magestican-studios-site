@@ -74,6 +74,14 @@ html[data-place="jeongdongjin"] .rw-live[data-at="jeongdongjin"], html[data-plac
 @keyframes rw-glint { 0%, 100% { opacity: 0; transform: scaleX(.6); } 50% { opacity: .75; transform: none; } }
 
 
+.rw-gull { inset: 0; }
+.rw-gull b { left: 104%; top: 33%; height: 7.4cqh; aspect-ratio: 76 / 66; overflow: hidden; animation: rw-gull 46s linear 4s infinite; }
+.rw-gull u { display: block; width: 1200%; height: 100%; background-size: 100% 100%; animation: rw-flap 6.6s steps(12) infinite; }
+@media (min-width: 900px) { .rw-gull b { top: 25%; } }
+@keyframes rw-gull { 9% { transform: translate(-31cqw, .6cqh); } 19% { transform: translate(-66cqw, -1.6cqh); } 27% { transform: translate(-93cqw, -.8cqh); } 34%, 100% { transform: translate(-118cqw, -3cqh); } }
+@keyframes rw-flap { 0%, 14.01%, 28.01%, 42.01%, 100% { transform: none; } 14%, 28%, 42% { transform: translateX(-100%); } }
+
+
 .rw-live[data-at="bukcheon"] { --fy: 47.5%; --fh: 18%; }
 
 .rw-shade { left: 0; right: 0; top: var(--fy); height: var(--fh); overflow: hidden; }
