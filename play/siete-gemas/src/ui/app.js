@@ -207,7 +207,7 @@ function spots() {
   for (const [q, r, part] of SPOTS) for (const e of document.querySelectorAll(q)) { const b = e.getBoundingClientRect(); if (b.width > 0) L.push({ x: (b.x + b.width / 2 - o.x) / k, y: (b.y + b.height / 2 - o.y) / k, w: b.width / k * part, h: b.height / k * part, r: r ? b.width / k * part * r : 6 }); }
   return L;
 }
-FX.mount($('fx'), spots); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { FX.calm(true); calmFinish(true); document.body.classList.add('calm'); }
+FX.mount($('fx'), spots); { const less = matchMedia('(prefers-reduced-motion: reduce)'), obey = () => { FX.calm(less.matches); calmFinish(less.matches); document.body.classList.toggle('calm', less.matches); }; obey(); less.addEventListener('change', obey); } 
 Sound.start(); 
 addEventListener('click', e => { const b = e.target.closest?.('button.slab'); if (b && !b.dataset.said) say(b.textContent === UI.back || b.textContent === '‹' ? 'back' : 'button'); }, true);
 fit(); let was = [innerWidth, innerHeight];

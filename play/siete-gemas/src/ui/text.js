@@ -10,7 +10,7 @@ export const RULE = {
   wolf: ['Entra listo para moverse.', 'En su primer movimiento hace 1 de daño a cada enemigo de ese santuario.'],
   stag: ['Si conserva un santuario cuando empieza tu turno, gana 1 de poder para siempre.', 'La primera vez, un aliado a su lado también gana 1.'],
   jelly: ['Cuando cae, deja dos brotes con 1 de poder en tu base.', 'Los brotes entran listos.'],
-  knight: ['Recibe el daño antes que sus aliados. Si defiende, el atacante más fuerte pierde 2 de poder en ese combate.', 'El caballero gana ese poder hasta tu próximo turno.'],
+  knight: ['Recibe el daño antes que sus aliados. Si defiende, el atacante más fuerte pierde 2 de poder en ese combate.', 'El caballero suma esos 2 a su poder hasta tu próximo turno.'],
   moth: ['La primera vez que cae, vuelve a tu mano y cuesta 2 menos.', 'La polilla dorada vuelve a tu base, agotada, y no a tu mano.'],
   queen: ['Al entrar, devuelve a su base a un enemigo que está en un santuario.', 'Ese enemigo sigue agotado en su próximo turno.'],
   bell: ['Cuando toma un santuario, robas una carta.', 'Robas dos y pones una carta de tu mano al fondo del mazo.'],
@@ -23,7 +23,7 @@ export const RULE = {
   pawn: ['La primera vez que toma un santuario, gana 3 de poder para siempre.', 'Gana 4 en lugar de 3.'],
   ferry: ['Al entrar, devuelve a tu mano al último campeón tuyo que cayó.', 'También enciende dos gemas pequeñas que ya gastaste.'],
   sphinx: ['Mientras está en un santuario, las cartas de tu rival cuestan 1 más.', 'Tu rival no puede jugar cartas rápidas en ese santuario.'],
-  basilisk: ['Después de su combate cae el enemigo más fuerte que sigue en pie, aunque el basilisco también haya caído.', 'Ese enemigo se vuelve piedra y su carta sale del duelo, sin hacer nada al caer.'],
+  basilisk: ['Después de su combate, aunque el basilisco caiga, derriba al enemigo más fuerte.', 'Lo vuelve piedra y lo saca del duelo, sin que haga nada al caer.'],
   thread: ['Rápida. Un campeón tuyo deja el combate y vuelve a tu base.', 'La primera vez que la juegas, la carta vuelve a tu mano.'],
   rose: ['Un campeón tuyo se vuelve oro y cae. Recibes dos gemas pequeñas más, ya encendidas, hasta diez en total.', 'Recibes tres en lugar de dos.'],
 };

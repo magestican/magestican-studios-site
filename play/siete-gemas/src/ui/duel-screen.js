@@ -260,16 +260,17 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, likes = 
     return { c, z };
   }
   let press = null;
+  const rest = () => stage.querySelectorAll('.nears').forEach(e => e.classList.remove('nears')); 
   function down(ev) {
     if (ev.target.closest('button')) return;
     if (halt) return; if (asked) { closeLook(); return; }
     const p = point(ev), { c } = find(p); hurry = busy;
-    press = { p, c, id: ev.pointerId, t: setTimeout(() => { if (press && !press.drag && c && !c.held) { look(c); press = null; } }, 380) };
+    press = { p, c, id: ev.pointerId, t: setTimeout(() => { rest(); if (press && !press.drag && c && !c.held) { look(c); press = null; } }, 380) }; if (c && !c.held) c.classList.add('nears');
   }
   function moved(ev) {
     if (!press || ev.pointerId !== press.id) return; const p = point(ev);
     if (!press.drag && Math.hypot(p.x - press.p.x, p.y - press.p.y) > 9) {
-      clearTimeout(press.t); const id = press.c?.uid, L = all();
+      clearTimeout(press.t); rest(); const id = press.c?.uid, L = all();
       if (id === undefined) { press = null; return; }
       const canCard = L.some(a => (a.type === 'play' || a.type === 'lay') && a.card === id), canUnit = L.some(a => a.type === 'move' && a.units.includes(id));
       if (!canCard && !canUnit) { press = null; return; }
@@ -279,7 +280,7 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, likes = 
     if (press?.drag) place(press.drag, p.x, p.y - 34, 96, 0, 58);
   }
   function up(ev) {
-    if (!press || ev.pointerId !== press.id) return; clearTimeout(press.t);
+    if (!press || ev.pointerId !== press.id) return; clearTimeout(press.t); rest();
     const { drag, c: started } = press, p = point(ev); press = null;
     if (drag) {
       drag.classList.remove('drag'); drag.held = false; drag.pos = { x: -999, y: -999, w: 0, h: 0 };
@@ -306,7 +307,7 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, likes = 
   }
   function look(e) { say('look'); asked = el('veil'); const c = make(e.dataset.card, !!e.dataset.gold); asked.append(c); place(c, 195, H * .44, 290); sharp(c); c.querySelector('.might text')?.replaceChildren(e.querySelector('.might text').textContent); top.append(asked); if (e.dataset.gold) FX.play('leaf', c.pos, { above: true }); }
   function closeLook() { asked.remove(); asked = null; FX.stop(); }
-  const on = [['pointerdown', down], ['pointermove', moved], ['pointerup', up], ['pointercancel', () => { if (press) { clearTimeout(press.t); press.drag?.classList.remove('drag'); press = null; clear(); } }]];
+  const on = [['pointerdown', down], ['pointermove', moved], ['pointerup', up], ['pointercancel', () => { if (press) { clearTimeout(press.t); rest(); press.drag?.classList.remove('drag'); press = null; clear(); } }]];
   for (const [k, f] of on) stage.addEventListener(k, f);
   
   function pause() {

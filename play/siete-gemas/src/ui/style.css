@@ -14,12 +14,12 @@ body::before { content: ""; position: fixed; inset: -30px; background: url(../..
 
 
 .card { position: absolute; left: 0; top: 0; width: 200px; height: 290px; transition: transform .34s cubic-bezier(.2, .9, .25, 1.05), opacity .3s; will-change: transform; transform-style: preserve-3d }
+.card .face { transition: scale .16s } .card.small:not(.tiny) .face { transform-origin: 50% 100% } .card.nears .face { scale: 1.22; transition: scale .36s ease-in } .calm .card .face { transition: none } .calm .card.nears .face { scale: 1.1 }
 .card.drag { transition: none } .card.gone { opacity: 0 }
 .card.apart { opacity: 0; transition: opacity .4s .06s } 
 .face, .back { position: absolute; inset: 0; border-radius: 15px; backface-visibility: hidden }
 .face { background: #15110b; box-shadow: 0 12px 20px #000a }
-.in { position: absolute; inset: 8px; overflow: hidden; border-radius: 9px } .art { position: absolute; inset: -6px; background-size: cover; background-position: 50% 0 } .big .art { background-position: 50% var(--low, 0) }
-.art.stone { background: radial-gradient(90% 70% at 50% 35%, #46565c, #1b2429 75%) } .art.stone svg { position: absolute; left: 22px; top: 24px; width: 152px }
+.in { position: absolute; inset: 8px; overflow: hidden; border-radius: 9px } .art { position: absolute; inset: -6px; background-size: cover; background-position: 50% 0 } .small .art { background-size: var(--near, cover); background-position: var(--side, 50%) 0 } .big .art { background-position: 50% var(--low, 0) }
 .frame { position: absolute; inset: 0; border: 14px solid transparent; border-image: url(../../assets/ui/frame.svg) 28 / 14px }
 .gold .frame { border-image-source: url(../../assets/ui/frame-gold.svg) }
 .gold .face { box-shadow: 0 12px 20px #000a, 0 0 22px 2px #ffc94aa0 }
@@ -67,7 +67,7 @@ h1 { position: absolute; left: 0; right: 0; text-align: center; font: 900 56px/.
 .pack .cut { inset: 57px 6px auto; height: 5px; border: 0; background: linear-gradient(90deg, #fff8d8 var(--p, 0%), #0000 0), repeating-linear-gradient(90deg, #ffe9a0 0 7px, #0000 7px 13px); filter: drop-shadow(0 0 6px #ffd76a) }
 .idle { animation: idle 4.5s ease-in-out infinite } @keyframes idle { 50% { transform: translateY(-7px) rotate(1.2deg) } }
 .hum::before { content: ""; position: absolute; inset: -20px; border-radius: 40px; background: radial-gradient(closest-side, #ffd76a, #ffd76a00); animation: near2 1.3s ease-in-out infinite } @keyframes near2 { 50% { opacity: .35 } }
-.calm *, .calm *::before { animation: none !important }
+.calm *, .calm *::before { animation: none !important } .calm .card { transition: opacity .3s } .calm .turn .face, .calm .turn .back { transition: none } 
 .lesson { position: absolute; left: 14px; right: 14px; display: flex; align-items: center; gap: 14px; font: 500 15.5px/1.32 Rubik; text-shadow: 0 1px 2px #000 } .lesson svg { width: 74px; flex: none }
 
 .coming { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px }

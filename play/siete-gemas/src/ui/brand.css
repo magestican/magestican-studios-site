@@ -4,7 +4,6 @@
 [data-brand] .in, [data-brand] .frame, [data-brand] .fin { position: absolute; inset: auto; left: -10.6px; top: -16.8px; width: 221.3px; height: 323.4px; border: 0; border-radius: 0; border-image: none }
 [data-brand] .in { -webkit-mask: var(--hole) 0 0/100% 100%; mask: var(--hole) 0 0/100% 100% }
 [data-brand] .art { inset: 6px 4px }
-[data-brand] .art.stone { inset: 0 } [data-brand] .art.stone svg { left: 38px; top: 52px; width: 146px }
 [data-brand] .frame { background: var(--frame) 0 0/100% 100% } [data-brand] .fin { pointer-events: none }
 [data-brand] .cost, [data-brand] .might { width: 56px } [data-brand] .cost { left: -14px; top: -14px } [data-brand] .might { right: -15px; bottom: -14px }
 [data-brand] .cost img, [data-brand] .might img { display: block; width: 100% } [data-brand] .cost svg, [data-brand] .might svg { position: absolute; inset: 0; overflow: visible } [data-brand] .cost .fin, [data-brand] .might .fin, [data-brand] .back .fin, [data-brand] .pack .fin { inset: 0; left: 0; top: 0; width: 100%; height: 100% }
@@ -63,9 +62,12 @@
 .scene { position: absolute; inset: 0; z-index: 60; outline: none; background: linear-gradient(#0000 48%, #04070bf5 57%), radial-gradient(90% 46% at 50% 34%, #04070b88, #04070be0 78%); animation: come .4s both } .scene.ends { opacity: 0; transition: opacity .3s }
 .person { --v: 0; position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; background: 50%/contain no-repeat; filter: brightness(.38) saturate(.7); transition: scale .35s, opacity .35s, filter .25s }
 .person.speaks { scale: calc(1.36 + var(--v) * .08); filter: brightness(calc(1 + var(--v) * .45)) drop-shadow(0 0 calc(10px + var(--v) * 30px) #ffe9b0cc); transition: scale .1s, filter .1s } .person.away { opacity: 0 }
+
+.person.portrait { left: 0; top: 0; width: 100%; margin: 0; background: 50% 0/cover no-repeat; -webkit-mask-image: linear-gradient(#000 68%, #0000 96%); mask-image: linear-gradient(#000 68%, #0000 96%); transform-origin: 50% 40%; scale: 1; filter: brightness(.9); transition: opacity .6s, filter .6s; animation: breath 7s ease-in-out infinite }
+.person.portrait.speaks { filter: brightness(calc(.9 + var(--v) * .28)); transition: opacity .6s, filter .12s } @keyframes breath { 50% { transform: scale(1.022) } }
 .spoken { position: absolute; left: 20px; right: 20px; text-align: center; color: #f6ecd2 } .spoken b { display: block; font: 900 17px/1.3 Cinzel; color: #ffd76a; text-shadow: 0 1px 3px #000; min-height: 22px } .spoken p { margin: 8px 0 0; font: 500 18px/1.42 Rubik; text-wrap: balance; text-shadow: 0 1px 4px #000 }
 .spoken.heard b, .spoken.heard p { animation: come .3s both } .goon { width: 0; height: 0; margin: 14px auto 0; border: 7px solid transparent; border-top: 10px solid #ffd76a; visibility: hidden } .goon.waits { visibility: visible; animation: nod 1.6s infinite } @keyframes nod { 50% { translate: 0 5px } }
-.calm .person { transition: none; scale: 1 } .calm .person.speaks { filter: brightness(1.2) } .calm .goon { animation: none }
+.calm .person { transition: none; scale: 1 } .calm .person.speaks { filter: brightness(1.2) } .calm .person.portrait { animation: none } .calm .person.portrait.speaks { filter: none } .calm .goon { animation: none }
 
 .intro { position: absolute; inset: 0; overflow: hidden; background: #04080b; outline: 0; cursor: pointer; z-index: 4 }
 .vista { position: absolute; inset: 0; animation: come .8s both } .vista.out { animation: go .8s both; pointer-events: none } @keyframes go { to { opacity: 0 } }
