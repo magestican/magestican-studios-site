@@ -411,8 +411,9 @@ function drawBar() {
   else if (at === 'room') bar.replaceChildren(T.friend);
   else if (at === 'prizes') bar.replaceChildren(P.prizes, small(`${earnedPrizes(record).length}/${PRIZES.length}`));
   else if (at === 'daily' || at === 'dead') bar.replaceChildren(...overTitle().heading());
-  else if (state?.game.over) bar.replaceChildren(GAME_NAME);
-  else bar.replaceChildren(statusText(), ...(n ? [small(fill(T.wordCount, { n }))] : []));
+  else if (state?.game.over) bar.replaceChildren('Relaywise'); 
+  
+  else bar.replaceChildren(statusText(), ...(n && statusText() !== T.botThinking ? [small(fill(T.wordCount, { n }))] : []));
 }
 
 let flashTimer = null;
@@ -1081,6 +1082,7 @@ function show() {
   const at = screen();
   for (const id of ['title', 'daily', 'dead', 'game', 'settings', 'pause', 'room', 'prizes']) $(id).hidden = id !== at;
   document.body.dataset.screen = at;
+  document.documentElement.dataset.screen = at; 
   $('bar-back').hidden = at === 'title';
   $('menu-btn').hidden = at !== 'game';
   if (at === 'pause' || at === 'prizes') for (const ol of document.querySelectorAll('[data-copy] .is-running')) ol.replaceChildren(...[...copySource().children].map((li) => li.cloneNode(true)));

@@ -66,6 +66,7 @@ export function createStage({ w = globalThis } = {}) {
     const vh = seen ? seen.height : height;
     root.style.setProperty('--vt', `${seen ? seen.offsetTop : 0}px`);
     root.style.setProperty('--vh', `${vh}px`);
+    root.style.setProperty('--px', `${1 / (w.devicePixelRatio || 1)}px`); 
     doc.body.classList.toggle('is-short', vh < SHORT_BELOW);
     const rails = [...doc.querySelectorAll('[data-rail]')];
     

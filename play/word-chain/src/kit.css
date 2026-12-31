@@ -1,28 +1,46 @@
 
+.rk-car { border: 1px solid transparent; border-image: url('../assets/kit/car.webp') 68 128 76 128 fill / 34px 64px 38px 64px / 14px; }
+.rk-engine { border: 1px solid transparent; border-image: url('../assets/kit/engine.webp') 80 100 80 148 fill / 40px 50px 40px 74px / 14px; }
 .rk-panel { border: 1px solid transparent; border-image: url('../assets/kit/panel.webp') 100 100 100 100 fill / 50px 50px 50px 50px / 14px; }
 .rk-board_navy { border: 1px solid transparent; border-image: url('../assets/kit/board_navy.webp') 96 100 96 100 fill / 48px 50px 48px 50px / 14px; }
 .rk-sign { border: 1px solid transparent; border-image: url('../assets/kit/sign.webp') 80 168 116 168 fill / 40px 84px 58px 84px / 14px; }
-.rk-primary { border: 1px solid transparent; border-image: url('../assets/kit/primary.webp') 76 108 76 108 fill / 38px 54px 38px 54px / 14px; }
-.rk-primary_down { border: 1px solid transparent; border-image: url('../assets/kit/primary_down.webp') 76 108 76 108 fill / 38px 54px 38px 54px / 14px; }
-.rk-ticket { border: 1px solid transparent; border-image: url('../assets/kit/ticket.webp') 72 120 72 132 fill / 36px 60px 36px 66px / 14px; }
-.rk-ticket_on { border: 1px solid transparent; border-image: url('../assets/kit/ticket_on.webp') 72 120 72 132 fill / 36px 60px 36px 66px / 14px; }
-.rk-ticket_small { border: 1px solid transparent; border-image: url('../assets/kit/ticket_small.webp') 64 64 60 60 fill / 32px 32px 30px 30px / 14px; }
-.rk-ticket_small_on { border: 1px solid transparent; border-image: url('../assets/kit/ticket_small_on.webp') 64 80 60 60 fill / 32px 40px 30px 30px / 14px; }
-.rk-key { background: url('../assets/kit/key.webp') center / 74px 74px no-repeat; }
-.rk-bar { background: url('../assets/kit/bar.webp') center / 390px 54px no-repeat; }
+.rk-primary, .rw-result .mg-again { border: 1px solid transparent; border-image: url('../assets/kit/primary.webp') 112 108 56 108 fill / 56px 54px 28px 54px / 14px; }
+.rk-primary_down { border: 1px solid transparent; border-image: url('../assets/kit/primary_down.webp') 112 108 56 108 fill / 56px 54px 28px 54px / 14px; }
+.rk-primary_small, #start.is-next { border: 1px solid transparent; border-image: url('../assets/kit/primary_small.webp') 72 68 72 68 fill / 36px 34px 36px 34px / 14px; }
+.rk-hanger, .rw-hung::before, .rw-hung::after { border: 1px solid transparent; border-image: url('../assets/kit/hanger.webp') 48 40 64 40 fill / 24px 20px 32px 20px / 14px; }
+.rk-ticket { border: 1px solid transparent; border-image: url('../assets/kit/ticket.webp') 104 120 48 132 fill / 52px 60px 24px 66px / 14px; }
+.rk-ticket_on, #daily-open.is-ridden { border: 1px solid transparent; border-image: url('../assets/kit/ticket_on.webp') 104 120 48 132 fill / 52px 60px 24px 66px / 14px; }
+.rk-ticket_small, .rw-extras > .studio-track, .rw-extras > .mg-share-game, .rw-extras > .mg-level-chip { border: 1px solid transparent; border-image: url('../assets/kit/ticket_small.webp') 92 64 52 60 fill / 46px 32px 26px 30px / 14px; }
+.rk-ticket_small_on, .rw-ticket[aria-pressed='true'], .rw-prizes .is-yours { border: 1px solid transparent; border-image: url('../assets/kit/ticket_small_on.webp') 92 80 52 60 fill / 46px 40px 26px 30px / 14px; }
 .rk-slot { border: 1px solid transparent; border-image: url('../assets/kit/slot.webp') 72 80 72 80 fill / 36px 40px 36px 40px / 14px; }
-.rk-flap { background: url('../assets/kit/flap.webp') center / 74px 86px no-repeat; }
-.rk-clock { background: url('../assets/kit/clock.webp') center / 120px 120px no-repeat; }
-.rk-car { border: 1px solid transparent; border-image: url('../assets/kit/car.webp') 68 128 76 128 fill / 34px 64px 38px 64px / 14px; }
 .rk-car_new { border: 1px solid transparent; border-image: url('../assets/kit/car_new.webp') 68 128 76 128 fill / 34px 64px 38px 64px / 14px; }
 .rk-car_friend { border: 1px solid transparent; border-image: url('../assets/kit/car_friend.webp') 68 128 76 128 fill / 34px 64px 38px 64px / 14px; }
-.rk-engine { border: 1px solid transparent; border-image: url('../assets/kit/engine.webp') 80 100 80 148 fill / 40px 50px 40px 74px / 14px; }
+.rk-key { background: url('../assets/kit/key.webp') center / 74px 74px no-repeat; }
+.rk-bar { background: url('../assets/kit/bar.webp') center / 390px 54px no-repeat; }
+.rk-flap { background: url('../assets/kit/flap.webp') center / 74px 86px no-repeat; }
+.rk-clock { background: url('../assets/kit/clock.webp') center / 120px 120px no-repeat; }
 .rk-track { background: url('../assets/kit/track.webp') center / 390px 26px no-repeat; }
 .rk-title-ko { background: url('../assets/kit/title-ko.webp') center / 377px 115px no-repeat; }
 .rk-title-en { background: url('../assets/kit/title-en.webp') center / 656.667px 126.667px no-repeat; }
-.rk-primary_small { border: 1px solid transparent; border-image: url('../assets/kit/primary_small.webp') 72 68 72 68 fill / 36px 34px 36px 34px / 14px; }
-.rk-hanger { border: 1px solid transparent; border-image: url('../assets/kit/hanger.webp') 48 40 64 40 fill / 24px 20px 32px 20px / 14px; }
 .rk-engine_front { background: url('../assets/kit/engine_front.webp') center / 240px 262px no-repeat; }
 .rk-title-vi { background: url('../assets/kit/title-vi.webp') center / 391.333px 112px no-repeat; }
 .rk-title-ja { background: url('../assets/kit/title-ja.webp') center / 429.667px 114.667px no-repeat; }
 .rk-buffer_stop { background: url('../assets/kit/buffer_stop.webp') center / 132px 96px no-repeat; }
+@supports (width: round(1px, 1px)) {
+  .rk-car { border-image-width: round(calc(34px * var(--ks, 1)), var(--dp, 1px)) round(calc(64px * var(--ks, 1)), var(--dp, 1px)) round(calc(38px * var(--ks, 1)), var(--dp, 1px)) round(calc(64px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-engine { border-image-width: round(calc(40px * var(--ks, 1)), var(--dp, 1px)) round(calc(50px * var(--ks, 1)), var(--dp, 1px)) round(calc(40px * var(--ks, 1)), var(--dp, 1px)) round(calc(74px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-panel { border-image-width: round(calc(50px * var(--ks, 1)), var(--dp, 1px)) round(calc(50px * var(--ks, 1)), var(--dp, 1px)) round(calc(50px * var(--ks, 1)), var(--dp, 1px)) round(calc(50px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-board_navy { border-image-width: round(calc(48px * var(--ks, 1)), var(--dp, 1px)) round(calc(50px * var(--ks, 1)), var(--dp, 1px)) round(calc(48px * var(--ks, 1)), var(--dp, 1px)) round(calc(50px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-sign { border-image-width: round(calc(40px * var(--ks, 1)), var(--dp, 1px)) round(calc(84px * var(--ks, 1)), var(--dp, 1px)) round(calc(58px * var(--ks, 1)), var(--dp, 1px)) round(calc(84px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-primary, .rw-result .mg-again { border-image-width: round(calc(56px * var(--ks, 1)), var(--dp, 1px)) round(calc(54px * var(--ks, 1)), var(--dp, 1px)) round(calc(28px * var(--ks, 1)), var(--dp, 1px)) round(calc(54px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-primary_down { border-image-width: round(calc(56px * var(--ks, 1)), var(--dp, 1px)) round(calc(54px * var(--ks, 1)), var(--dp, 1px)) round(calc(28px * var(--ks, 1)), var(--dp, 1px)) round(calc(54px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-primary_small, #start.is-next { border-image-width: round(calc(36px * var(--ks, 1)), var(--dp, 1px)) round(calc(34px * var(--ks, 1)), var(--dp, 1px)) round(calc(36px * var(--ks, 1)), var(--dp, 1px)) round(calc(34px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-hanger, .rw-hung::before, .rw-hung::after { border-image-width: round(calc(24px * var(--ks, 1)), var(--dp, 1px)) round(calc(20px * var(--ks, 1)), var(--dp, 1px)) round(calc(32px * var(--ks, 1)), var(--dp, 1px)) round(calc(20px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-ticket { border-image-width: round(calc(52px * var(--ks, 1)), var(--dp, 1px)) round(calc(60px * var(--ks, 1)), var(--dp, 1px)) round(calc(24px * var(--ks, 1)), var(--dp, 1px)) round(calc(66px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-ticket_on, #daily-open.is-ridden { border-image-width: round(calc(52px * var(--ks, 1)), var(--dp, 1px)) round(calc(60px * var(--ks, 1)), var(--dp, 1px)) round(calc(24px * var(--ks, 1)), var(--dp, 1px)) round(calc(66px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-ticket_small, .rw-extras > .studio-track, .rw-extras > .mg-share-game, .rw-extras > .mg-level-chip { border-image-width: round(calc(46px * var(--ks, 1)), var(--dp, 1px)) round(calc(32px * var(--ks, 1)), var(--dp, 1px)) round(calc(26px * var(--ks, 1)), var(--dp, 1px)) round(calc(30px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-ticket_small_on, .rw-ticket[aria-pressed='true'], .rw-prizes .is-yours { border-image-width: round(calc(46px * var(--ks, 1)), var(--dp, 1px)) round(calc(40px * var(--ks, 1)), var(--dp, 1px)) round(calc(26px * var(--ks, 1)), var(--dp, 1px)) round(calc(30px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-slot { border-image-width: round(calc(36px * var(--ks, 1)), var(--dp, 1px)) round(calc(40px * var(--ks, 1)), var(--dp, 1px)) round(calc(36px * var(--ks, 1)), var(--dp, 1px)) round(calc(40px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-car_new { border-image-width: round(calc(34px * var(--ks, 1)), var(--dp, 1px)) round(calc(64px * var(--ks, 1)), var(--dp, 1px)) round(calc(38px * var(--ks, 1)), var(--dp, 1px)) round(calc(64px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+  .rk-car_friend { border-image-width: round(calc(34px * var(--ks, 1)), var(--dp, 1px)) round(calc(64px * var(--ks, 1)), var(--dp, 1px)) round(calc(38px * var(--ks, 1)), var(--dp, 1px)) round(calc(64px * var(--ks, 1)), var(--dp, 1px)); border-image-outset: round(calc(14px * var(--ks, 1)), var(--dp, 1px)); }
+}
