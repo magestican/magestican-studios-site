@@ -12,7 +12,7 @@ export const RULE = {
   jelly: ['Cuando cae, deja dos brotes con 1 de poder en tu base.', 'Los brotes entran listos.'],
   knight: ['Recibe el daño antes que sus aliados. Si defiende, el atacante más fuerte pierde 2 de poder en ese combate.', 'El caballero gana ese poder hasta tu próximo turno.'],
   moth: ['La primera vez que cae, vuelve a tu mano y cuesta 2 menos.', 'La polilla dorada vuelve a tu base, agotada, y no a tu mano.'],
-  queen: ['Al entrar, devuelve a su base a un enemigo que está en un santuario.', 'Ese enemigo no despierta en su próximo turno.'],
+  queen: ['Al entrar, devuelve a su base a un enemigo que está en un santuario.', 'Ese enemigo sigue agotado en su próximo turno.'],
   bell: ['Cuando toma un santuario, robas una carta.', 'Robas dos y pones una carta de tu mano al fondo del mazo.'],
   weaver: ['Al moverse, puede cambiar de lugar con un aliado.', 'El aliado llega listo.'],
   giant: ['Después de combatir, no puede moverse en tu próximo turno.', 'Mientras descansa, recibe el daño antes que sus aliados.'],
@@ -23,15 +23,19 @@ export const RULE = {
   pawn: ['La primera vez que toma un santuario, gana 3 de poder para siempre.', 'Gana 4 en lugar de 3.'],
   ferry: ['Al entrar, devuelve a tu mano al último campeón tuyo que cayó.', 'También enciende dos gemas pequeñas que ya gastaste.'],
   sphinx: ['Mientras está en un santuario, las cartas de tu rival cuestan 1 más.', 'Tu rival no puede jugar cartas rápidas en ese santuario.'],
-  basilisk: ['Después de su combate cae el enemigo más fuerte que sigue en pie, aunque el basilisco también haya caído.', 'Ese enemigo se vuelve piedra. No cumple su regla al caer y su carta sale del duelo.'],
+  basilisk: ['Después de su combate cae el enemigo más fuerte que sigue en pie, aunque el basilisco también haya caído.', 'Ese enemigo se vuelve piedra y su carta sale del duelo, sin hacer nada al caer.'],
   thread: ['Rápida. Un campeón tuyo deja el combate y vuelve a tu base.', 'La primera vez que la juegas, la carta vuelve a tu mano.'],
   rose: ['Un campeón tuyo se vuelve oro y cae. Recibes dos gemas pequeñas más, ya encendidas, hasta diez en total.', 'Recibes tres en lugar de dos.'],
 };
 export const BOSS = { tide: 'La Marea', clock: 'El Relojero', hollow: 'La Reina Vacía' };
+
+export const GUEST = { nuno: 'Don Nuño de Lara', hermes: 'Hermes', dice: 'El Maestro de los Dados', pupil: 'El Estudiante sin Sombra', rampsinitos: 'El Rey Rampsinito', fernando: 'Don Fernando de la Cerda' };
 export const UI = {
   play: 'Jugar', skip: 'Saltar', story: 'La historia', resume: 'Seguir el duelo', cards: 'Cartas', packs: 'Sobres', rules: 'Reglas', end: 'Terminar turno', pass: 'Pasar',
   keep: 'Empezar así', swap: 'Cambiar', next: 'Jugar otro duelo', open: 'Abrir sobre', buy: 'Comprar sobre', back: 'Volver', save: 'Guardar', leave: 'Dejar el duelo', sound: 'Sonido', pause: 'Pausa', stay: 'Seguir jugando', guideOn: 'Encender la ayuda', guideOff: 'Apagar la ayuda', guide: 'Beatriz',
-  rival: 'Turno del rival', lay: 'Elige una carta', won: 'Victoria', lost: 'Derrota', melted: 'Repetida', fresh: 'Nueva', golden: 'Dorada',
+  rival: 'Turno del rival', lay: 'Elige una carta', won: 'Victoria', lost: 'Derrota', melted: 'Repetida', fresh: 'Nueva', golden: 'Dorada', yours: 'Ahora es tuya',
+  table: 'Rivales', waits: 'Tu próximo rival', news: n => n > 1 ? `${n} cartas nuevas` : n ? 'Una carta nueva' : 'Sin cartas nuevas',
+  take: 'Elegir', clean: 'Elige una carta de tu rival. Una es dorada porque tu rival encendió muy pocas gemas.', nearly: 'Elige una carta de tu rival. La próxima vez, gana antes de que encienda tres gemas y una será dorada.',
   odds: n => n <= 1 ? 'Este sobre trae una carta dorada segura.' : `Una carta de cada diez es dorada. Hay una segura en los próximos ${n} sobres.`,
 };
 
@@ -45,7 +49,7 @@ export const LESSON = [
   ['break', 'Si la carta lleva una gema rota, al jugarla pierdes una de tus gemas pequeñas.'],
 ];
 
-export const WHO = { beatriz: 'Beatriz', alfonso: 'Alfonso', tide: 'La Marea', clock: 'El Relojero', hollow: 'La Reina Vacía', rider: 'El jinete' };
+export const WHO = { beatriz: 'Beatriz', alfonso: 'Alfonso', tide: 'La Marea', clock: 'El Relojero', hollow: 'La Reina Vacía', rider: 'El jinete', ...GUEST };
 
 export const GUIDE = {
   swap: 'Toca hasta dos cartas que no quieras y recibes otras. Después empieza el duelo.',
@@ -65,7 +69,7 @@ export const GUIDE = {
 };
 
 
-export const TALES = { intro: 'El rey', end: 'El final' };
+export const TALES = { intro: 'El rey', tide: 'Primera noche', clock: 'Segunda noche', hollow: 'Tercera noche', end: 'El final' };
 export const INTRO = [
   ['king', 'Beatriz', 'Sevilla, 1284. Mi padre, el rey Alfonso, se está muriendo. Mi hermano Sancho le quitó el reino y casi toda la familia se fue con él.'],
   ['river', 'Beatriz', 'Yo volví de Portugal para cuidar a mi padre.'],

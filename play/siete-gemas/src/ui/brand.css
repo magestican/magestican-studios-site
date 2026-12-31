@@ -81,3 +81,7 @@
 .tale span { display: flex; justify-content: center; gap: 10px } .tale i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #c79c48; background: #0a0f12 } .tale i.on { background: #35e0d2; box-shadow: 0 0 7px #35e0d2 } .tale.rests i.now { animation: nod 1.6s infinite }
 
 .calm .vista > img, .calm .vista .glow, .calm .tale.rests i.now { animation: none }
+
+.seat[data-state=far] { opacity: .3; pointer-events: none } .seat[data-state=waits] { filter: drop-shadow(0 0 5px #fff0b0) drop-shadow(0 0 14px #ffc53d) }
+.keeper { position: absolute; z-index: 2; width: 62px; height: 62px; margin: -31px; background: 50%/contain no-repeat; pointer-events: none; filter: drop-shadow(0 4px 6px #000) }
+.sitter { position: absolute; width: 118px; translate: -50% 0; text-align: center; font: 500 12px/15px Rubik; color: #cfc4a6; text-shadow: 0 1px 3px #000; pointer-events: none } .sitter b { display: block; font: 900 12px/13px Cinzel; color: #ffd76a; text-wrap: balance } .sitter span { white-space: nowrap } .sitter .on { color: #dffffa } .sitter .coin { width: 14px; height: 14px; vertical-align: -2px }

@@ -6,7 +6,8 @@ import { brand } from './brand.js';
 import { speak, still, loud } from './sound.js';
 
 
-export const SEAT = { alfonso: ['eclipse', 92, .43], beatriz: ['queen', 298, .43], tide: ['weaver', 195, .23], clock: ['bolt', 195, .23], hollow: ['knight', 195, .23], rider: ['moth', 195, .23] };
+export const SEAT = { alfonso: ['eclipse', 92, .43], beatriz: ['queen', 298, .43], tide: ['weaver', 195, .23], clock: ['bolt', 195, .23], hollow: ['knight', 195, .23], rider: ['moth', 195, .23],
+  nuno: ['wolf', 195, .23], hermes: ['ferry', 195, .23], dice: ['rose', 195, .23], pupil: ['sphinx', 195, .23], rampsinitos: ['giant', 195, .23], fernando: ['jelly', 195, .23] };
 const BREATH = 420, el = (cls, tag = 'div') => { const e = document.createElement(tag); e.className = cls; return e; }, wait = ms => new Promise(r => setTimeout(r, ms));
 
 

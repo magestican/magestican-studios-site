@@ -1,7 +1,8 @@
 
 import { newDuel } from '../rules/duel.js';
 import { SET } from '../rules/cards.js';
-import { newPurse, mendPurse, settleDuel, buyPack, openPack, readyDeck, rivalDeck, turns, ROAD, PACK, DRY } from '../rules/purse.js';
+import { newPurse, mendPurse, settleDuel, buyPack, openPack, readyDeck, rivalDeck, rivalAt, slackOf, turns, takeCard, ROAD, PACK, DRY } from '../rules/purse.js';
+import { GUESTS } from '../rules/guests.js';
 import { duelScreen } from './duel-screen.js';
 import { make, place, sharp } from './card.js';
 import * as FX from './fx.js';
@@ -9,26 +10,28 @@ import * as Sound from './sound.js';
 import { voice } from './cues.js';
 import { ready } from './ready.js';
 import { calm as calmFinish, wear, bag } from './finish.js';
-import { UI, BOSS, NAME, LESSON, GUIDE } from './text.js';
+import { UI, BOSS, GUEST, NAME, LESSON, GUIDE } from './text.js';
 import { newHelp, offerPack, learn } from './guide.js';
 import { newTale, before, during, after, tell, chapters, untold } from './story.js';
 import { scene, SEAT } from './scene.js';
 import { brand } from './brand.js';
 import { line } from './line.js';
 import { intro, fetchIntro } from './intro.js';
+import { prize } from './prize.js';
+import { seats } from './seats.js';
 import { LORE } from './lore.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), root = $('screen'), top = $('top'), KEY = 'siete-gemas-1', Q = new URLSearchParams(location.search);
-let W = 390, H = 844, help = newHelp(), tale = newTale(), purse, duel = null, redo = null, live = null;
+let W = 390, H = 844, help = newHelp(), tale = newTale(), purse, duel = null, seat = null, tables = {}, redo = null, live = null;
 const el = (cls, html = '', css = '', tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; e.style.cssText = css; return e; };
 const button = (t, css, fn, cls = '') => { const b = el('slab ' + cls, t, css, 'button'); b.onclick = fn; return b; }, slab = (...a) => { const b = button(...a); root.append(b); return b; };
 const { say, sing } = Sound, wait = ms => new Promise(r => setTimeout(r, ms));
 
 function load() {
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d?.purse) { purse = mendPurse(d.purse); duel = d.duel; help = d.help || help; tale = d.tale || tale; return; } } catch {  }
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d?.purse) { purse = mendPurse(d.purse); duel = d.duel; help = d.help || help; tale = d.tale || tale; tables = d.tables || tables; return; } } catch {  }
   purse = newPurse();
 }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ purse, duel, help, tale })); } catch {  } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ purse, duel, help, tale, tables })); } catch {  } };
 function fit(wide = false) { 
   const w = innerWidth, h = innerHeight, k = Math.min(w / 390, h / 640); H = Math.min(860, h / k); W = wide && w / h > 1.25 ? Math.min(1500, w / k) : 390;
   stage.style.width = W + 'px'; stage.style.height = H + 'px'; stage.style.transform = `translateX(${-W / 2 * k}px) scale(${k})`; stage.style.top = (h - H * k) / 2 + 'px';
@@ -38,7 +41,6 @@ let visit = 0;
 function clean() { visit++; live?.stop(); live = null; Sound.still(); root.innerHTML = ''; top.innerHTML = ''; stage.classList.remove('his'); if (W !== 390) fit(); }
 function coins(css) { const c = el('coins', `<i class="coin"></i><span>${purse.coins}</span>`, css); root.append(c); return c; }
 
-const LEVEL = [.55, .4, .3, .35, .22, .12, .15, .06, 0]; 
 
 async function told(names) {
   const here = visit; for (const n of names) { tell(tale, n); save(); await scene(n, { top, H, slab: button, gone: () => here !== visit }); if (here !== visit) return false; }
@@ -51,28 +53,43 @@ async function middle(score) {
   redo = fight; if (changed) fight();
 }
 async function fight() {
-  clean(); redo = () => {}; const boss = ROAD[purse.stop] ?? null; 
-  if (!duel || duel.phase === 'over') { sing('duel', boss); if (!await told(before(tale, boss))) return; }
-  redo = fight;
-  if (!duel || duel.phase === 'over') duel = newDuel({ seed: +Q.get('seed') || Date.now() % 2 ** 31, decks: [readyDeck(purse), rivalDeck(purse.stop)], first: purse.stop === 0 ? 0 : Math.random() < .5 ? 0 : 1, boss });
-  sing('duel', duel.boss); live = duelScreen({ root, top, stage, H, state: duel, slack: LEVEL[purse.stop] ?? 0, save, help, leave: title, between: middle, done: async won => { redo = () => {}; const b = duel.boss; duel = null; const got = settleDuel(purse, won); save(); if (await told(after(tale, b, won))) result(won, got); } });
+  if (purse.offer) return beaten(); const again = seat !== null, stop = seat ?? purse.stop, { boss, guest } = rivalAt(stop), old = again ? tables[stop] : duel, fresh = !old || old.phase === 'over';
+  if (fresh && stop >= ROAD.length) return tableau(); 
+  clean(); redo = () => {}; 
+  if (fresh) { sing('duel', boss); if (!again && !await told(before(tale, boss, guest))) return; }
+  redo = fight; const now = fresh ? Object.assign(newDuel({ seed: +Q.get('seed') || Date.now() % 2 ** 31, decks: [readyDeck(purse), rivalDeck(stop, Math.random, again)], first: stop === 0 && !again ? 0 : Math.random() < .5 ? 0 : 1, boss }), { guest, again }) : old;
+  const keep = d => { if (!again) duel = d; else if (d) tables[stop] = d; else delete tables[stop]; }; keep(now);
+  sing('duel', now.boss); live = duelScreen({ root, top, stage, H, state: now, slack: slackOf(now), likes: GUESTS[now.guest]?.likes, name: GUEST[now.guest] || BOSS[now.boss], save, help, leave: again ? tableau : title, between: again ? null : middle, done: async won => {
+    redo = () => {}; keep(null); const got = settleDuel(purse, won, { guest: now.guest, lit: now.players[1].score, seat: again ? stop : null }); save();
+    if (again || await told(after(tale, now.boss, won, now.guest))) purse.offer ? beaten() : result(won, got);
+  } });
+}
+const begin = () => untold(tale) ? story(fight) : fight();
+
+const onward = () => seat === null ? fight() : tableau();
+
+function tableau() {
+  clean(); sing('title'); redo = tableau; seat = null; root.append(el('veil', '', 'opacity:.75'), el('tag', UI.table, 'left:195px;top:24px;font-size:20px')); slab(UI.back, 'left:12px;top:10px;width:110px;height:50px', title); coins('right:16px;top:22px');
+  seats({ root, H, purse, el, held: n => tables[n], sit: n => { say('start'); seat = n; begin(); } });
 }
 function road(y, from = 35, step = 40) {
   ROAD.forEach((b, i) => {
     const x = from + i * step, done = i < purse.stop, now = i === purse.stop;
     root.append(el(`gem ${now ? 'idle' : ''}`, `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#110d07"/><circle cx="15" cy="15" r="12.5" fill="${b ? '#ffd76a' : '#a88238'}"/><circle cx="15" cy="15" r="9.5" fill="#110d07"/><circle cx="15" cy="15" r="8" fill="${done ? '#1fc4bd' : now ? '#dffffa' : '#263036'}"/></svg>`, `left:${x}px;top:${y}px;${b ? 'scale:1.45' : ''}`));
   });
-  const b = ROAD[purse.stop]; if (b) root.append(el('tag', BOSS[b], `left:${Math.min(from + 285, from + purse.stop * step)}px;top:${y + 26}px`));
+  const { boss, guest } = rivalAt(purse.stop), who = BOSS[boss] || GUEST[guest]; if (!who) return;
+  const t = el('tag', who, `top:${y + 26}px`), at = from + purse.stop * step; root.append(t); const half = t.offsetWidth / 2, left = from - 21; t.style.left = Math.max(left + half, Math.min(left + step * 8 + 42 - half, at)) + 'px'; 
 }
 function title() {
-  clean(); redo = title; fit(true); sing('title');
+  clean(); redo = title; seat = null; fit(true); sing('title');
   const wide = W > 390, x = wide ? W * .24 - 195 : 0, mid = wide ? W * .69 : 195, size = wide ? 1.42 : Math.min(1, H / 730), y = H * (wide ? .52 : .463);
   const h = el('name', 'Siete<br>Gemas', `left:${x}px;width:390px;top:${H * (wide ? .1 : .06)}px;${wide ? 'font-size:84px' : ''}`, 'h1'); root.append(h);
   [['knight', -99, -11], ['wolf', 99, 11], ['queen', 0, 0]].forEach(([k, dx, r]) => { const top = k === 'queen', c = make(k, top); root.append(c); place(c, mid + dx * size * (wide ? 1.25 : 1), y + Math.abs(r), (top ? 178 : 146) * size, r, top ? 3 : 2); c.querySelector('.words').remove(); if (dx > 0) c.querySelector('.cost').remove(); });
   const quiet = Sound.speaker(el('slab', '', 'left:14px;top:12px;width:48px;height:48px;padding:0', 'button')); root.append(quiet);
   slab('?', 'left:14px;top:68px;width:48px;height:48px;padding:0;font-size:22px', lesson).setAttribute('aria-label', UI.rules);
   road(H * (wide ? .47 : .688), x + (wide ? 63 : 35), wide ? 33 : 40); coins('right:16px;top:22px');
-  slab(duel ? UI.resume : UI.play, `left:${x + 65}px;width:260px;height:74px;top:${H * (wide ? .6 : .755)}px`, () => { say('start'); untold(tale) ? story(fight) : fight(); }, 'big go').dataset.said = 1;
+  const met = purse.stop > 0, high = `height:74px;top:${H * (wide ? .6 : .755)}px`; slab(duel ? UI.resume : UI.play, `left:${x + (met ? 10 : 65)}px;width:${met ? 236 : 260}px;${high}${duel && met ? ';font-size:20px' : ''}`, () => { say('start'); begin(); }, 'big go').dataset.said = 1;
+  if (met) slab(UI.table, `left:${x + 254}px;width:126px;padding:0;${high}`, tableau);
   if (untold(tale)) fetchIntro();
   const low = `height:58px;top:${H * (wide ? .78 : .89)}px;padding:0;white-space:nowrap;`;
   slab(UI.story, `left:${x + 10}px;width:130px;${low}`, () => chapters(tale, purse.stop).length > 1 ? tales() : story(title)); slab(UI.cards, `left:${x + 148}px;width:106px;${low}`, album); slab(purse.packs ? `${UI.packs} · ${purse.packs}` : UI.packs, `left:${x + 262}px;width:118px;${low}`, packs, purse.packs || purse.coins >= PACK ? 'go' : '');
@@ -81,8 +98,16 @@ function result(won, got) {
   say(won ? 'win' : 'loss'); say('coins', { after: won ? 1.6 : 1.9 }); clean(); sing('title'); redo = title; root.append(el('veil')); const h = el('', won ? UI.won : UI.lost, `top:${H * (H < 760 ? .09 : .16)}px;font-size:${won ? 48 : 44}px`, 'h1'); root.append(h);
   const c = make(won ? 'stag' : 'moth', won); root.append(c); place(c, 195, H * .43, Math.min(170, H * .22)); c.querySelector('.words').remove(); FX.play(won ? 'stag' : 'moth', c.pos, { gold: won, n: 3 });
   coins(`left:195px;translate:-50% 0;top:${H * .645}px;font-size:28px`).querySelector('span').textContent = `+${got.coins}`;
-  if (got.pack || purse.packs) slab(UI.open, `left:65px;width:260px;height:70px;top:${H * .72}px`, packs, 'big go'); else if (purse.coins >= PACK) slab(UI.buy, `left:65px;width:260px;height:70px;top:${H * .72}px`, packs, 'go'); else slab(UI.next, `left:65px;width:260px;height:70px;top:${H * .72}px`, fight, 'go');
+  if (got.pack || purse.packs) slab(UI.open, `left:65px;width:260px;height:70px;top:${H * .72}px`, packs, 'big go'); else if (purse.coins >= PACK) slab(UI.buy, `left:65px;width:260px;height:70px;top:${H * .72}px`, packs, 'go'); else slab(UI.next, `left:65px;width:260px;height:70px;top:${H * .72}px`, won ? onward : fight, 'go');
   slab(UI.back, `left:115px;width:160px;height:56px;top:${H * .85}px`, title);
+}
+
+function beaten(fresh = true) {
+  const { coins: paid } = purse.offer; if (fresh) { say('win'); say('coins', { after: 1.6 }); } clean(); sing('title'); redo = () => beaten(false); const up = Math.round((H - 640) * .42);
+  root.append(el('veil'), el('', UI.won, `top:${up + 18}px;font-size:44px`, 'h1')); coins(`left:195px;translate:-50% 0;top:${up + 66}px;font-size:22px`).querySelector('span').textContent = `+${paid}`;
+  prize({ root, H, offer: purse.offer, el, slab, say, taken: i => { const got = takeCard(purse, i); save(); redo = title; return got; }, then: low => {
+    const rich = purse.packs || purse.coins >= PACK; slab(UI.next, `left:65px;width:260px;height:66px;top:${low - 54}px`, onward, 'go'); slab(UI.back, `left:${rich ? 30 : 115}px;width:160px;height:54px;top:${low + 20}px`, title); if (rich) slab(UI.packs, `left:200px;width:160px;height:54px;top:${low + 20}px`, packs, 'go');
+  } });
 }
 function packs() {
   clean(); sing('title'); redo = packs; root.append(el('veil', '', 'opacity:.75')); coins('right:16px;top:14px'); slab(UI.back, 'left:12px;top:10px;width:110px;height:50px', title);
@@ -141,7 +166,7 @@ function tales() {
   open.forEach(([name, scenes, who = 'alfonso'], i) => { root.append(el('', '', `position:absolute;left:24px;width:68px;height:68px;top:${90 + i * step}px;background:url(${brand(`cost-${SEAT[who][0]}`)}) 50%/contain no-repeat`)); slab(name, `left:104px;width:250px;height:68px;top:${90 + i * step}px`, scenes ? () => again(scenes) : () => story(tales), 'go'); });
 }
 async function again(names) {
-  clean(); redo = () => {}; sing('duel', names[0].startsWith('marea') ? 'tide' : 'hollow'); const here = visit;
+  clean(); redo = () => {}; sing('duel', 'tide'); const here = visit;
   for (const n of names) { const left = await scene(n, { top, H, slab: button, gone: () => here !== visit }); if (here !== visit) return; if (left) break; }
   tales();
 }
@@ -174,7 +199,7 @@ function album() {
 }
 
 load();
-if (Q.has('new')) { purse = newPurse(); duel = null; help = newHelp(); tale = newTale(); } if (Q.get('help') === '0') help.on = false; for (const k of ['stop', 'coins', 'packs', 'sure']) if (Q.has(k)) { purse[k] = +Q.get(k); duel = null; }
+if (Q.has('new')) { purse = newPurse(); duel = null; help = newHelp(); tale = newTale(); tables = {}; } if (Q.get('help') === '0') help.on = false; for (const k of ['stop', 'coins', 'packs', 'sure']) if (Q.has(k)) { purse[k] = +Q.get(k); duel = null; }
 
 const SPOTS = [['.card:not(.flip) .cost, .card:not(.flip) .might', .5, .84], ['.card.big:not(.flip) .words, .card.small:not(.tiny):not(.flip) h3', 0, 1], ['.slab, .tag, .count, .coins, h1', 0, 1]];
 function spots() {
@@ -188,5 +213,5 @@ addEventListener('click', e => { const b = e.target.closest?.('button.slab'); if
 fit(); let was = [innerWidth, innerHeight];
 addEventListener('resize', () => { if (was[0] === innerWidth && Math.abs(was[1] - innerHeight) < 2) return; was = [innerWidth, innerHeight]; fit(); redo?.(); });
 await ready(stage);
-({ duel: fight, pack: packs, cards: album, rules: lesson, story: () => { clean(); sing('duel', 'tide'); return scene(Q.get('scene'), { top, H, slab: button }).then(title); }, won: () => result(true, { coins: 60, pack: true }) }[Q.get('go')] || title)();
+({ duel: fight, pack: packs, cards: album, table: tableau, rules: lesson, story: () => { clean(); sing('duel', 'tide'); return scene(Q.get('scene'), { top, H, slab: button }).then(title); }, won: () => result(true, { coins: 60, pack: true }) }[Q.get('go')] || (purse.offer ? () => beaten(false) : title))();
 globalThis.game = { get duel() { return live?.state; }, get purse() { return purse; } };

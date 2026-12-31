@@ -15,7 +15,7 @@ const ME = 0, FOE = 1;
 const el = (cls, html = '', tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const oct = (r, c = 15) => [...Array(8)].map((_, i) => `${(c + Math.cos(i * .785 + .39) * r).toFixed(1)},${(c + Math.sin(i * .785 + .39) * r).toFixed(1)}`).join(' ');
 const GEM = { off: ['#20262b', '#333c42'], me: ['#12b3a8', '#a8fff4'], foe: ['#7a35e0', '#d3b3ff'], spent: ['#0d4a48', '#1a6a66'] };
-const gemSvg = k => `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="14.5" fill="#110d07"/><circle cx="15" cy="15" r="13" fill="#c79c48"/><circle cx="15" cy="15" r="10.5" fill="#110d07"/><polygon points="${oct(9.6)}" fill="${GEM[k][0]}"/><polygon points="${oct(5.4)}" fill="${GEM[k][1]}"/>${k === 'me' || k === 'foe' ? '<path d="M9 9L15 7L13 11z" fill="#fff"/>' : ''}</svg>`;
+export const gemSvg = k => `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="14.5" fill="#110d07"/><circle cx="15" cy="15" r="13" fill="#c79c48"/><circle cx="15" cy="15" r="10.5" fill="#110d07"/><polygon points="${oct(9.6)}" fill="${GEM[k][0]}"/><polygon points="${oct(5.4)}" fill="${GEM[k][1]}"/>${k === 'me' || k === 'foe' ? '<path d="M9 9L15 7L13 11z" fill="#fff"/>' : ''}</svg>`;
 const MARK = {
   tide: '<path d="M4 26c6-14 18-16 22-6 2-6-4-10-8-8M4 34c8-5 14 5 22 0s10-3 14 0" />', clock: '<circle cx="22" cy="22" r="15"/><path d="M22 12v10l8 5M22 3v4M22 37v4M3 22h4M37 22h4"/>', hollow: '<path d="M6 32L10 12l7 9 5-13 5 13 7-9 4 20z"/><path d="M14 38h16"/>',
 };
@@ -26,7 +26,7 @@ export function slots(H) {
   return { w, h, foeBase: top + baseH / 2, row: [row2, row1], base, score, energy: score + 31, handW: 94 + u * .15, hand: H - (94 + u * .15) * .725 - 14, sx: [100, 290] };
 }
 
-export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = Math.random, save = () => {}, help = { on: false, seen: [] }, between = null, done, leave }) { 
+export function duelScreen({ root, top, stage, H, state: s, slack = .3, likes = {}, name = '', dice = Math.random, save = () => {}, help = { on: false, seen: [] }, between = null, done, leave }) { 
   const S = slots(H), cards = new Map(), zone = {};
   let busy = true, sel = null, hurry = false, dead = false, halt = null, asked = null, swapping = [];
   root.innerHTML = ''; top.innerHTML = '';
@@ -42,13 +42,14 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = M
   zone.base = el('base zone', `<svg viewBox="0 0 374 ${S.h + 10}"><path class="ring" d="${cut(374, S.h + 10, 12)}"/></svg>`);
   zone.base.style.cssText = `top:${S.base - S.h / 2 - 5}px;height:${S.h + 10}px`; root.append(zone.base);
   const gems = { [ME]: [], [FOE]: [] }, energy = [];
-  for (let i = 0; i < GOAL; i++) { put(gems[FOE], 96 + i * 33, 24, ''); put(gems[ME], 25 + i * 33, S.score, ''); }
+  for (let i = 0; i < GOAL; i++) { put(gems[FOE], 96 + i * 33, name ? 19 : 24, ''); put(gems[ME], 25 + i * 33, S.score, ''); }
   for (let i = 0; i < MAX_GEMS; i++) put(energy, 20 + i * 22.6, S.energy, 'small');
   function put(list, x, y, cls) { const g = el('gem ' + cls); g.style.left = x + 'px'; g.style.top = y + 'px'; root.append(g); list.push(g); }
   const paint = (g, k) => { if (g.k !== k) { g.k = k; g.innerHTML = gemSvg(k); } };
   const foeHand = el('hand2'); foeHand.style.cssText = 'right:10px;top:13px'; root.append(foeHand);
   const out = el('slab', '<svg viewBox="0 0 16 16" width="16" style="display:block;margin:auto"><path d="M3 2h3v12H3zM10 2h3v12h-3z" fill="#f2fbfb"/></svg>', 'button'); out.style.cssText = 'left:6px;top:4px;width:44px;height:44px;min-height:44px;padding:0'; out.setAttribute('aria-label', UI.pause); out.onclick = pause; root.append(out);
   const btn = el('slab', '', 'button'); btn.style.cssText = `right:8px;top:${S.score - 17}px;width:126px;height:66px`; root.append(btn);
+  if (name) { const n = el('tag sits', name); n.style.cssText = 'left:195px;top:34px'; root.append(n); } 
   let mark = null;
   if (s.boss) { mark = el('mark', `<svg viewBox="0 0 44 44" fill="none" stroke="#110d07" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${MARK[s.boss]}</svg><svg viewBox="0 0 44 44" style="position:absolute;inset:0" fill="none" stroke="#ff7a86" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${MARK[s.boss]}</svg>`); mark.style.cssText = `left:195px;top:${S.foeBase}px`; root.append(mark); }
 
@@ -328,7 +329,7 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, dice = M
       const who = toAct(s); hurry = false;
       if (who === ME) { if (between && s.phase === 'main') { await between(s.players[ME].score); if (dead) return; } if (s.phase === 'showdown' && legal(s).length === 1) { await hold(350); await show(act(s, { type: 'pass' })); save(s); continue; } busy = false; light(); return; }
       button(); await hold(s.phase === 'swap' ? 100 : 520); if (dead) return;
-      const ev = act(s, choose(s, slack, dice)); save(s); await show(ev);
+      const ev = act(s, choose(s, slack, dice, likes)); save(s); await show(ev);
     }
     if (!dead && between && s.winner === ME) await between(s.players[ME].score);
     if (!dead) { await hold(900); stop(); done(s.winner === ME); }

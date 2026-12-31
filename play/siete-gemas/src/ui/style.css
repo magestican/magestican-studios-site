@@ -59,7 +59,7 @@ body::before { content: ""; position: fixed; inset: -30px; background: url(../..
 .slab:focus-visible { outline: 3px solid #dffffa }
 h1 { position: absolute; left: 0; right: 0; text-align: center; font: 900 56px/.92 Cinzel; color: #ffe9b0; text-shadow: 0 2px 0 #b98a35, 0 4px 0 #7a5718, 0 7px 0 #2a1c08, 0 12px 22px #000 }
 .coins { position: absolute; font: 800 19px Rubik; display: flex; align-items: center; gap: 7px; text-shadow: 0 2px 3px #000 } .coin { width: 22px; height: 22px; background: url(../../assets/ui/coin.svg) 50%/contain; display: inline-block }
-.veil { position: absolute; inset: 0; background: #04070bd0 } .tag { position: absolute; translate: -50% 0; font: 900 15px Cinzel; color: #ffd76a; text-shadow: 0 2px 3px #000; white-space: nowrap }
+.veil { position: absolute; inset: 0; background: #04070bd0 } .tag { position: absolute; translate: -50% 0; font: 900 15px Cinzel; color: #ffd76a; text-shadow: 0 2px 3px #000; white-space: nowrap } .tag.sits { font-size: 12px; line-height: 13px }
 .scroll { position: absolute; inset: 0; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; -webkit-mask: linear-gradient(#0000, #000 14px); mask: linear-gradient(#0000, #000 14px) } .count { position: absolute; font: 800 15px Rubik; text-shadow: 0 2px 3px #000; translate: -50% 0; white-space: nowrap }
 .count em { color: #ffd76a; font-style: normal }
 .pack { position: absolute; left: 85px; width: 220px; height: 350px } .pack > div { position: absolute; inset: 0; background: url(../../assets/cards/queen.webp) 50% 10%/cover; border: 16px solid; border-image: url(../../assets/ui/frame-gold.svg) 28 fill / 16px; filter: drop-shadow(0 20px 22px #000c) }
