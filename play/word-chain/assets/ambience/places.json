@@ -1,0 +1,48 @@
+{
+ "sampleRate": 48000,
+ "source": "Magestican DJ",
+ "tracks": [
+  {
+   "id": "jeongdongjin",
+   "file": "jeongdongjin.webm",
+   "loopSamples": 3072096,
+   "lufs": -30.0,
+   "hash": "012338f96037"
+  },
+  {
+   "id": "bukcheon",
+   "file": "bukcheon.webm",
+   "loopSamples": 3072096,
+   "lufs": -30.0,
+   "hash": "7c2e5e01b87a"
+  },
+  {
+   "id": "seungbu",
+   "file": "seungbu.webm",
+   "loopSamples": 3072096,
+   "lufs": -30.0,
+   "hash": "482822a000b9"
+  },
+  {
+   "id": "chujeon",
+   "file": "chujeon.webm",
+   "loopSamples": 3072096,
+   "lufs": -30.0,
+   "hash": "b92abe1e4bca"
+  },
+  {
+   "id": "roll",
+   "file": "roll.webm",
+   "loopSamples": 1152000,
+   "lufs": -30.0,
+   "hash": "84b5a6d2afc7"
+  },
+  {
+   "id": "rock",
+   "file": "rock.webm",
+   "loopSamples": 1152000,
+   "lufs": -30.0,
+   "hash": "9c58499fa0a6"
+  }
+ ]
+}

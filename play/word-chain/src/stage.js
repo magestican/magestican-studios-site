@@ -16,19 +16,21 @@ export const PLACES = Object.freeze({
 });
 export const WIDE_FROM = 900;
 
+export const RIDE_ZOOM = 1.36;
+
 export const SHORT_BELOW = 470;
 
 
 
 
 
-export function coverWithRail(place, { width, height, railY }) {
+export function coverWithRail(place, { width, height, railY, zoom = 1 }) {
   const at = Math.min(Math.max(railY, 60), height);
   const h = Math.max(
     (width * place.h) / place.w,
     at / place.rail,
     (height - at) / (1 - place.rail),
-  );
+  ) * zoom;
   const w = (h * place.w) / place.h;
   return { w: Math.round(w), h: Math.round(h), x: Math.round((width - w) * place.left), y: Math.round(at - h * place.rail) };
 }
@@ -58,6 +60,9 @@ export function createStage({ w = globalThis } = {}) {
   const root = doc.documentElement;
   const placeEl = doc.getElementById('place');
   const vv = w.visualViewport;
+  let riding = false;      
+  let room = 0;            
+  let onRoom = () => {};
 
   function lay() {
     const width = root.clientWidth;
@@ -77,12 +82,18 @@ export function createStage({ w = globalThis } = {}) {
     }
     const rail = rails.find((r) => r.getClientRects().length && !r.classList.contains('is-out'));
     const railY = rail ? rail.getBoundingClientRect().bottom - 8 : (seen?.offsetTop ?? 0) + vh * 0.72;
-    const place = width >= WIDE_FROM ? PLACES.wide : PLACES.tall;
+    root.style.setProperty('--rail', `${Math.round(railY + 8)}px`); 
+    const wide = width >= WIDE_FROM;
+    root.toggleAttribute('data-wide', riding || wide); 
+    const place = riding || wide ? PLACES.wide : PLACES.tall;
     
     const clock = [...doc.querySelectorAll('.rw-clock')].some((c) => c.getClientRects().length);
-    const box = coverWithRail(clock ? { ...place, left: place.withClock } : place, { width, height, railY });
+    const left = riding ? 1 : clock ? place.withClock : place.left; 
+    const box = coverWithRail({ ...place, left }, { width, height, railY, zoom: riding && wide ? RIDE_ZOOM : 1 });
+    room = box.w - width;
     for (const [k, v] of Object.entries(box)) placeEl.style.setProperty(`--p${k}`, `${v}px`);
     for (const ol of doc.querySelectorAll('.rw-train.is-running')) if (ol.getClientRects().length) toLastCar(ol);
+    onRoom(room);
   }
 
   let queued = false;
@@ -115,6 +126,47 @@ export function createStage({ w = globalThis } = {}) {
   }
 
   
+  async function fetchWide(id) {
+    const img = new w.Image();
+    img.src = pictureOf(id, true);
+    try { await img.decode(); return true; } catch { return false; } 
+  }
+  
+  function setPlace(id) {
+    wish = id;
+    root.dataset.place = id;
+    const [pic, ...others] = placeEl.querySelectorAll('picture');
+    for (const other of others) other.remove();
+    pic.className = '';
+    pic.querySelector('source').srcset = pictureOf(id, true);
+    pic.querySelector('img').src = pictureOf(id);
+  }
+  
+  function ride(on, between = () => {}) {
+    if (riding === on) return;
+    const ghost = placeEl.cloneNode(true);
+    ghost.removeAttribute('id');
+    ghost.classList.add('is-ghost');
+    
+    
+    const same = 'wide' in root.dataset && w.innerWidth >= WIDE_FROM;
+    for (const el of ghost.querySelectorAll(same ? 'script' : '.rw-live, script')) el.remove();
+    ghost.style.translate = w.getComputedStyle(placeEl).translate;
+    placeEl.after(ghost);
+    if (same) { 
+      const at = placeEl.getAnimations({ subtree: true });
+      ghost.getAnimations({ subtree: true }).forEach((a, k) => { if (at[k]?.animationName === a.animationName) a.currentTime = at[k].currentTime; });
+    }
+    riding = on;
+    for (const src of placeEl.querySelectorAll('source')) src.media = on ? 'all' : `(min-width: ${WIDE_FROM}px)`;
+    placeEl.classList.add('is-cut');
+    between();
+    lay();
+    const gone = () => { ghost.remove(); placeEl.classList.toggle('is-cut', riding); };
+    ghost.animate({ opacity: [1, 0] }, { duration: 650, easing: 'ease-in-out', fill: 'both' }).finished.then(gone, gone);
+  }
+
+  
   let jolted = 0;
   function jolt() {
     w.clearTimeout(jolted);
@@ -123,7 +175,7 @@ export function createStage({ w = globalThis } = {}) {
     placeEl.classList.add('is-jolt');
     jolted = w.setTimeout(() => placeEl.classList.remove('is-jolt'), 3200);
   }
-  return { lay, later, goTo, jolt };
+  return { lay, later, goTo, jolt, placeEl, ride, fetchWide, setPlace, room: () => room, onRoom: (fn) => { onRoom = fn; } };
 }
 
 

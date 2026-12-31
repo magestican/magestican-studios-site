@@ -19,6 +19,23 @@ export function musicFor(lang) {
 }
 
 
+
+
+
+
+export function startWithFirstPress(music, { lang, saved = null, events = globalThis, isSwitch = () => false, after = () => {} }) {
+  if (lang !== 'ko' || saved === 'off') return;
+  const types = ['click', 'touchend', 'keydown']; 
+  const go = (ev) => {
+    for (const t of types) events.removeEventListener(t, go, true);
+    if (isSwitch(ev) || music.isOn()) return;
+    music.setOn(true);
+    after();
+  };
+  for (const t of types) events.addEventListener(t, go, true);
+}
+
+
 export function trackAt({ lang, place, track }) {
   if (lang !== 'ko' || track === 'main') return track;
   return place === 'seungbu' ? 'snow' : 'local';

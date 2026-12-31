@@ -39,8 +39,10 @@ import { shareLinkFor } from '../../../web-engine/words/coop.js';
 import { shareBase } from './shareBase.js';
 import { ROLE, roomFromHref, watchLinkFor, watchingLabel } from '../../../web-engine/net/watchers.js';
 import { roomPresence } from '../../shared/net/roomPresence.js';
-import { createTrackMusic } from '../../shared/audio/trackMusic.js';
+import { createTrackMusic, MUSIC_KEY } from '../../shared/audio/trackMusic.js';
+import { t as sharedWords } from '../../../web-engine/i18n/tr.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
+import { uiSoundOn } from '../../../web-engine/brand/uiSoundPref.js';
 import { wireTrackButton } from '../../shared/ui/trackButton.js';
 import { mountPlayAgain } from '../../shared/ui/playAgain.js';
 import { fitScreen, bootDone, afterBoot } from '../../shared/ui/fitScreen.js';
@@ -54,7 +56,11 @@ import { createDeadEnd } from './deadEndPage.js';
 import { DEAD_STRINGS } from './deadEndStrings.js';
 import { dayNumber } from './daily.js';
 import { createStage, setClock, toLastCar, trainCars } from './stage.js';
-import { musicFor, trackAt } from './music.js';
+import { createTravel } from './travel.js';
+import { createPlaceSound } from './placeSound.js';
+import { musicFor, trackAt, startWithFirstPress } from './music.js';
+import { wordThatFitted } from './lastWord.js';
+import { asked, createAsk } from './meant.js';
 import { placeFor } from './places.js';
 import { createNet, canPlayTogether } from './net.js';
 import { forgetRoomCode, savedSeat } from './net.js';
@@ -123,6 +129,9 @@ const newGameEl = $('new-game');
 
 const again = mountPlayAgain({ anchor: statusEl, source: newGameEl, scroll: false });
 const giveUpEl = $('give-up');
+
+const running = () => !!state && !state.game.over && state.game.chain.length > 0;
+const ask = { newGame: createAsk({ risks: running }), giveUp: createAsk({ risks: running }) };
 
 
 document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
@@ -217,7 +226,7 @@ let fit = null;
 const stage = createStage();
 
 let stops = 0;
-const placeNow = () => placeFor({ lang, day: dayNumber(new Date()), stops });
+const placeNow = (now = new Date()) => placeFor({ lang, day: dayNumber(now), month: now.getMonth() + 1, stops });
 let trackBtn = null;
 const musicOfPlace = () => {
   const next = trackAt({ lang, place: placeNow(), track: music.track() });
@@ -225,7 +234,14 @@ const musicOfPlace = () => {
   music.setTrack(next);
   trackBtn?.refreshTrack();
 };
-const nextStop = () => { stops += 1; stage.goTo(placeNow()); musicOfPlace(); };
+const nextStop = () => { stops += 1; travel.leave(); stage.goTo(placeNow()); musicOfPlace(); };
+
+
+const placeSound = createPlaceSound({ manifestUrl: new URL('../assets/ambience/places.json', import.meta.url), musicOn: () => music.isOn(), silenced: () => !uiSoundOn() });
+const tunnelSfx = createGameSfx(new URL('../assets/ambience/', import.meta.url), ['tunnel'], { tunnel: 4 });
+const travel = createTravel({ stage, hear: placeSound.hear, onTunnel: () => { if (placeSound.isOn()) tunnelSfx.play('tunnel'); } });
+const placeShown = () => document.documentElement.dataset.place;
+const byWords = (carriages) => { stage.jolt(); travel.start('words', placeShown()).then(() => travel.couple(carriages)); };
 let dict = null;
 let loading = false;
 let net = null;
@@ -307,6 +323,15 @@ function resultHead() {
   return state.seats[w] === me() ? T.youWin : T.youLose;
 }
 
+let lastLines = [];
+
+function resultLines(why) {
+  const mineToKnow = settings.mode === 'local' || state.seats[state.game.loser] === me();
+  const word = mineToKnow ? wordThatFitted(dict, state.game) : null;
+  lastLines = [why, word && fill(T.couldPlay, { w: word }), ...afterLines].filter(Boolean);
+  return lastLines;
+}
+
 function statusText() {
   if (loading || !state) return T.loading;
   const { game } = state;
@@ -315,14 +340,16 @@ function statusText() {
     if (!room.me) return T.connecting;
   }
   if (game.over) {
-    const loserName = nameOfSeat(game.loser);
-    let why = '';
-    if (game.reason === 'timeout') why = fill(T.whyTimeout, { who: loserName });
-    else if (game.reason === 'n') why = fill(T.whyN, { who: loserName });
-    else if (settings.mode === 'bot' && state.seats[game.loser] === BOT && botBlanked) why = T.botBlank;
-    else why = fill(T.whyResign, { who: loserName });
     
-    return [resultHead(), why, ...afterLines].filter(Boolean).join(' ');
+    const loserName = nameOfSeat(game.loser);
+    const mine = loserName === T.you;
+    let why = '';
+    if (game.reason === 'timeout') why = mine ? T.myTimeout : fill(T.whyTimeout, { who: loserName });
+    else if (game.reason === 'n') why = mine ? T.myN : fill(T.whyN, { who: loserName });
+    else if (settings.mode === 'bot' && state.seats[game.loser] === BOT && botBlanked) why = T.botBlank;
+    else why = mine ? T.myResign : fill(T.whyResign, { who: loserName });
+    
+    return [resultHead(), ...resultLines(why)].join(' ');
   }
   if (settings.mode === 'local') return fill(T.turnOf, { who: nameOfSeat(game.turn) });
   if (settings.mode === 'bot') return isMyTurn(state, SOLO) ? T.yourTurn : T.botThinking;
@@ -341,7 +368,8 @@ function drawStatus() {
   const text = statusText();
   const head = state?.game.over && !loading ? resultHead() : '';
   if (!head || !text.startsWith(head)) { statusEl.textContent = text; return; }
-  statusEl.replaceChildren(Object.assign(document.createElement('span'), { className: 'rw-verdict', textContent: head }), text.slice(head.length));
+  statusEl.replaceChildren(Object.assign(document.createElement('span'), { className: 'rw-verdict', textContent: head }),
+    ...lastLines.flatMap((line) => [' ', Object.assign(document.createElement('span'), { className: 'rw-line-of', textContent: line })]));
 }
 
 
@@ -395,11 +423,13 @@ function drawChain() {
   chainEl.replaceChildren(...cars);
   if (n !== drawnWords) chainEl.classList.toggle('has-shove', grown && n > 1);
   if (grown && n > 1) cars[n - 1].classList.add('is-new');
-  if (grown && n > 1) stage.jolt();
+  if (grown && n > 1) byWords(n - 1);
   drawnWords = n;
   toLastCar(chainEl);
 }
 
+
+const SHORT_NAME = { ko: '끝말잇기', ja: 'しりとり', vi: 'Nối từ' };
 
 function drawBar() {
   const at = screen();
@@ -411,7 +441,7 @@ function drawBar() {
   else if (at === 'room') bar.replaceChildren(T.friend);
   else if (at === 'prizes') bar.replaceChildren(P.prizes, small(`${earnedPrizes(record).length}/${PRIZES.length}`));
   else if (at === 'daily' || at === 'dead') bar.replaceChildren(...overTitle().heading());
-  else if (state?.game.over) bar.replaceChildren('Relaywise'); 
+  else if (state?.game.over) bar.replaceChildren(SHORT_NAME[lang] ?? 'Relaywise'); 
   
   else bar.replaceChildren(statusText(), ...(n && statusText() !== T.botThinking ? [small(fill(T.wordCount, { n }))] : []));
 }
@@ -458,7 +488,9 @@ function drawControls() {
   watchersEl.hidden = !watchersEl.textContent;
   const over = !!state?.game.over;
   const watcher = settings.mode === 'room' && room.watching;
-  newGameEl.textContent = settings.mode === 'room' ? T.rematch : T.newGame;
+  const newWord = settings.mode === 'room' ? T.rematch : T.newGame;
+  newGameEl.textContent = ask.newGame.asking() ? asked(newWord, lang) : newWord;
+  giveUpEl.textContent = ask.giveUp.asking() ? asked(T.giveUp, lang) : T.giveUp;
   
   newGameEl.hidden = watcher;
   giveUpEl.hidden = watcher;
@@ -815,6 +847,7 @@ for (const b of document.querySelectorAll('[data-level]')) {
   });
 }
 newGameEl.addEventListener('click', async () => {
+  if (!ask.newGame.press()) { ask.giveUp.forget(); ui.play('tap'); drawControls(); return; }
   ui.play('tap');
   closeBoards();
   if (settings.mode === 'room') {
@@ -836,6 +869,7 @@ newGameEl.addEventListener('click', async () => {
 });
 giveUpEl.addEventListener('click', () => {
   if (!canType()) return;
+  if (!ask.giveUp.press()) { ask.newGame.forget(); ui.play('tap'); drawControls(); return; }
   ui.play('toggleOff');
   closeBoards();
   if (settings.mode === 'room' && !net?.hosting) { net?.propose({ kind: 'resign' }); return; }
@@ -940,7 +974,7 @@ function startNet() {
       reportGate.begin(match.seats);
     },
     onStatus: (kind) => {
-      if (kind === 'open') flash(T.waiting);
+      if (kind === 'open' && screen() !== 'room') flash(T.waiting); 
       else if (kind === 'joined' && !room.watching) flash(T.joined);
       else if (kind === 'failed') {
         
@@ -1065,6 +1099,8 @@ $('watch-link').addEventListener('click', () => {
 const titleEl = $('title');
 const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
 let usedKeys = false;          
+
+function keysUsed() { usedKeys = true; document.documentElement.classList.add('has-keys'); }
 let titleOn = false;
 let daily = null;
 let dead = null;               
@@ -1081,6 +1117,7 @@ const overTitle = () => [dead, daily].find((p) => p?.isOpen());
 function show() {
   const at = screen();
   for (const id of ['title', 'daily', 'dead', 'game', 'settings', 'pause', 'room', 'prizes']) $(id).hidden = id !== at;
+  if (at === 'title') { travel.leave(); stage.goTo(placeNow()); } 
   document.body.dataset.screen = at;
   document.documentElement.dataset.screen = at; 
   $('bar-back').hidden = at === 'title';
@@ -1126,6 +1163,8 @@ function openBoard(name, { under = null } = {}) {
   holdClock();
   boards = [...boards, name];
   if (name === 'settings') collectExtras();
+  ask.newGame.forget();
+  ask.giveUp.forget();
   drawControls();
   show();
   if (usedKeys || !coarse()) focusEl($(name).querySelector('button:not([disabled])'));
@@ -1150,6 +1189,11 @@ function openMenu() {
   openBoard('pause');
 }
 
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && screen() === 'game' && state && !state.game.over && settings.timer && canPauseClock(settings.mode)) openBoard('pause');
+});
+
 function stepBack() {
   const to = oneBack(screen());
   if (to === 'daily' || to === 'dead') { overTitle().back(); return; }
@@ -1163,6 +1207,13 @@ function collectExtras() {
 }
 
 async function playMode(mode) {
+  if (!state) { 
+    clockEl.hidden = true;
+    toTheGame();
+    await booted;
+    if (!state) await newMatch();
+    if (screen() !== 'game') return; 
+  }
   const other = settings.mode !== mode;
   if (other && settings.mode === 'room') leaveRoom();
   if (other || state?.game.over) {
@@ -1178,13 +1229,19 @@ async function playMode(mode) {
 }
 
 
+function followRide() {
+  const step = daily?.view()?.step;
+  if (step === 'running') travel.start('ride', placeShown());
+  else if (step === 'arrived') travel.brake();
+}
+
 daily = createDaily({
   lang, words: T, gameName: GAME_NAME, params, getDict, sfx, ui,
   wordLang: () => settings.wordLang,
   onNormal: () => $('start').click(),
-  onOpen: show,
+  onOpen: () => { show(); followRide(); },
   onDraw: drawBar,
-  onCouple: stage.jolt,
+  onCouple: () => { stage.jolt(); travel.couple((daily.view().chain?.length ?? 1) - 1); },
   onClose: () => { show(); if (usedKeys || !coarse()) focusEl($(TITLE_BUTTONS[0])); },
 });
 
@@ -1195,7 +1252,7 @@ if (lang === 'ko') {
     timer: () => settings.timer,
     onOpen: show,
     onDraw: drawBar,
-    onCouple: stage.jolt,
+    onCouple: () => byWords((dead.view().chain?.length ?? 1) - 1),
     onClose: () => { show(); if (usedKeys || !coarse()) focusEl(navList()[0]); },
     onToday: next(() => $('daily-open').click()),
   });
@@ -1234,7 +1291,7 @@ function navList() {
 
 document.addEventListener('keydown', (ev) => {
   if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
-  if (/^(Arrow|Tab$|Enter$|Escape$| $)/.test(ev.key)) usedKeys = true;
+  if (/^(Arrow|Tab$|Enter$|Escape$| $)/.test(ev.key)) keysUsed();
   if (ev.defaultPrevented || ev.isComposing) return;
   if (ev.key === 'Escape') {
     ev.preventDefault();
@@ -1255,7 +1312,7 @@ document.addEventListener('keydown', (ev) => {
 
 
 function pressKey(key) {
-  usedKeys = true;
+  keysUsed();
   let t = document.activeElement;
   if (!t || t === document.body) {
     if (overTitle()) focusEl(overTitle().controls()[0]);
@@ -1287,7 +1344,22 @@ globalThis.addEventListener('gamepadconnected', () => { if (!padLoop) padLoop = 
 
 
 
-wireMusicButton({ music, sound: () => ui.play(music.isOn() ? 'toggleOn' : 'toggleOff') });
+const savedMusic = () => { try { return localStorage.getItem(MUSIC_KEY); } catch { return null; } };
+
+function drawMusicSwitch() {
+  const btn = $('music-btn');
+  const does = music.isOn() ? sharedWords('Stop the music') : sharedWords('Play music');
+  btn.setAttribute('aria-pressed', String(music.isOn()));
+  btn.setAttribute('aria-label', does);
+  btn.title = does;
+}
+startWithFirstPress(music, { lang, saved: savedMusic(), isSwitch: (ev) => !!ev.target?.closest?.('#music-btn, .studio-track'), after: () => { drawMusicSwitch(); placeSound.fit(); } });
+wireMusicButton({ music, sound: () => { ui.play(music.isOn() ? 'toggleOn' : 'toggleOff'); placeSound.fit(); } });
+placeSound.install();
+const placeSoundEl = $('place-sound');
+const drawPlaceSound = () => placeSoundEl.setAttribute('aria-pressed', String(placeSound.isOn()));
+placeSoundEl.addEventListener('click', () => { ui.play(placeSound.setOn(!placeSound.isOn()) ? 'toggleOn' : 'toggleOff'); drawPlaceSound(); });
+drawPlaceSound();
 trackBtn = wireTrackButton({ music, names: ownMusic.names, lang });
 musicOfPlace();
 mountLevelChip(document.querySelector('.studio-bar'), { share: GAME_NAME, shareLink: shareBase(location.href, lang) });
@@ -1308,7 +1380,7 @@ document.addEventListener(PROGRESS_EVENT, nameLevelChip);
 
 
 const seatBefore = savedSeat();
-afterBoot(() => countPlay('word-chain', { isHost: !roomFromHref(location.href) && !seatBefore }));
+
 
 
 
@@ -1321,6 +1393,16 @@ fit = fitScreen({
   apply: (k) => { document.documentElement.style.setProperty('--k', String(k)); },
   min: 0.74,
 });
+
+
+const cardOff = () => { fit.refit({ grow: true }); bootDone(); };
+
+function firstLook() {
+  const logo = new Image();
+  logo.src = getComputedStyle($('title-logo')).backgroundImage.slice(5, -2);
+  const seen = Promise.allSettled([document.querySelector('#place img').decode(), logo.decode(), document.fonts.ready]);
+  return Promise.race([seen, new Promise((r) => { setTimeout(r, 1500); })]);
+}
 
 async function boot() {
   if (seatBefore && await resumeRoom(seatBefore)) return;
@@ -1349,6 +1431,9 @@ if (showsTitle(params, { linkRoom: !!roomFromHref(location.href) || !!seatBefore
   showTitle();
   
   if (!dead?.resume()) daily.resume();
+  
+  
+  if (!overTitle()) firstLook().then(cardOff);
 }
 else show();
 
@@ -1356,9 +1441,10 @@ else show();
 afterBoot(() => {
   if (atTitle() && !overTitle() && (usedKeys || !coarse()) && document.activeElement === document.body) focusEl($(TITLE_BUTTONS[0]));
 });
-boot().catch(() => { statusEl.textContent = T.loading; drawBar(); })
+const booted = boot().catch(() => { statusEl.textContent = T.loading; drawBar(); })
   
-  .finally(() => { fit.refit({ grow: true }); bootDone(); });
+  .finally(cardOff);
+booted.then(() => afterBoot(() => countPlay('word-chain', { isHost: !roomFromHref(location.href) && !seatBefore })));
 
 trackEvent('game_start', { game: GAME_ID, mode: settings.mode, words: settings.wordLang });
 
@@ -1376,6 +1462,8 @@ globalThis.relaywise = Object.freeze({
   ready: () => !!state && !loading,
   dictSize: () => dict?.words.length ?? 0,
   daily: () => daily.view(),
+  travel: () => travel.view(),
+  placeSound: () => placeSound.view(),
   dead: () => dead?.view() ?? null,
   room: () => ({ ...room, hosting: !!net?.hosting, seats: state ? [...state.seats] : [], watchers: net?.watchers ?? 0 }),
 });

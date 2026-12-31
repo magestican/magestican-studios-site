@@ -24,11 +24,21 @@
   {
    "request": "2026-12-31-relaywise-seungbu-wide",
    "artist_commit": "58eaa2986ef2e3d1602adf241750931bda0dd92c"
+  },
+  {
+   "request": "2026-12-31-relaywise-chujeon-wide",
+   "artist_commit": "27b8a300d333e686aa57382c087fdeb576b1e112"
+  },
+  {
+   "request": "2026-12-31-relaywise-chujeon",
+   "artist_commit": "27b8a300d333e686aa57382c087fdeb576b1e112"
   }
  ],
  "files": {
   "bukcheon-wide.webp": "9983749c483e372e1915b8f3f590348773a893ebdd88472409b88da13835370b",
   "bukcheon.webp": "2da66c4df5cbba4c039bd13b4d1f8aadc5af6f9184f4f6092bf69c8f8a6c10b1",
+  "chujeon-wide.webp": "ead50720c9f37fb984be5d0e41d27c8078a39548eabbc095cfe9690334cab2d2",
+  "chujeon.webp": "26f0035486e9c1962b53fcd768385f2ace64f6677f52e0fc4563351c9d1e4f30",
   "jeongdongjin-wide.webp": "c912326a328c339f19d3b6c935de9b68cab4e3911bab15378e83701c834de4ba",
   "jeongdongjin.webp": "a2f25ea5070d8967f6c0ff0808d07fd328e0758f4f0d3de22eb141327b9f50ac",
   "seungbu-wide.webp": "2dceeba3e821dff18e749abdf5fcc6b296a3a09cd814cdbf3434cce5f2d86827",
@@ -64,6 +74,16 @@
    "seungbu-wide.webp": {
     "entry": "seungbu-wide",
     "asset": "seungbu-wide",
+    "kind": "illustration"
+   },
+   "chujeon-wide.webp": {
+    "entry": "chujeon-wide",
+    "asset": "chujeon-wide",
+    "kind": "illustration"
+   },
+   "chujeon.webp": {
+    "entry": "chujeon",
+    "asset": "chujeon",
     "kind": "illustration"
    }
   },
@@ -270,6 +290,54 @@
      }
     ],
     "looked_sha256": "743f922de607a8c2f1d02e43576a392405f5a617082942acf6ed3f3a5e503a1f"
+   },
+   "chujeon-wide.webp": {
+    "sha256": "ead50720c9f37fb984be5d0e41d27c8078a39548eabbc095cfe9690334cab2d2",
+    "entry": "chujeon-wide",
+    "ship": true,
+    "shape": "A frost tree left, a long low yellow house right, a snowfield with four posts between, a level stone bed and platform below, a bare white ridge under empty sky.",
+    "medium": "Gouache plate with soft brush marks, the same hand as Seungbu and Jeongdongjin.",
+    "light": "Low warm sun from the left on a clear winter morning, long blue shadows over the snow.",
+    "defects": [
+     {
+      "what": "two thin forked poles lean just right of the trunk",
+      "where": "behind the frost tree, left",
+      "ship_anyway_because": "they read as young saplings standing behind the tree at every size the game shows"
+     },
+     {
+      "what": "the house shows windows but no door",
+      "where": "yellow house, right",
+      "ship_anyway_because": "the door of a station lies on the side of the road, and the train covers this wall for most of the time"
+     }
+    ],
+    "judge_refused": [
+     {
+      "problem": "dossier judge rule AF-12 failed: Does the scene feel deep, with distant things paler and bluer than near things?",
+      "ship_anyway_because": "the near firs are dark blue with sharp snow, the woods behind them fade to pale grey blue and the last hill is almost the colour of the air, so the far things are paler and bluer"
+     }
+    ],
+    "looked_sha256": "0478f9a624eaf9089f99a491cd462033c573e8a7302eaa70567ce9e5c8cd4dde"
+   },
+   "chujeon.webp": {
+    "sha256": "26f0035486e9c1962b53fcd768385f2ace64f6677f52e0fc4563351c9d1e4f30",
+    "entry": "chujeon",
+    "ship": true,
+    "shape": "A snow-laden tree left, a low yellow station house right, a snowfield between, a stone bed and platform below, rounded white mountains under a wide empty sky.",
+    "medium": "Gouache plate with visible brush marks, the same hand as Seungbu and Jeongdongjin.",
+    "light": "Low warm sun from the left on a clear winter morning, blue shadows on snow and house.",
+    "defects": [
+     {
+      "what": "a lump of snow hangs over the yellow line",
+      "where": "platform edge, middle",
+      "ship_anyway_because": "it is a bit of snow left on a platform edge in winter, and the menu covers it on every screen"
+     },
+     {
+      "what": "the tree is thick with round clumps of snow and could be taken for blossom",
+      "where": "left, middle height",
+      "ship_anyway_because": "white and blue clumps among snowy firs and a snowfield read as snow, and frost falls from it in the game"
+     }
+    ],
+    "looked_sha256": "55702c7ec8a3d932c3da408a92007ac6264fd1b0c0cedafe9d00a707e0a0d04a"
    }
   },
   "asked": {
@@ -386,6 +454,44 @@
     "project": "word-chain",
     "style": "anime-film-painterly",
     "brief": "2026-12-31-seungbu-wide"
+   },
+   "chujeon-wide": {
+    "kind": "illustration",
+    "mode": "",
+    "prompt": "low golden morning sun, long blue shadows on snow, pale far mountain, low yellow house with flat snowy roof, white frost tree, grey ballast stones, platform slabs",
+    "negative": "train, rail, vehicle, text, letters, sign, people, animals, footprints, temple, palace roof, lantern, wind turbine, power line, flowers, fruit, green grass, clouds",
+    "size": [
+     1344,
+     768
+    ],
+    "seed": null,
+    "settings": "015f98a5586b984d",
+    "pictures": {
+     "init": "c2cb72d1af465948",
+     "control": "0304d5992f070aa1"
+    },
+    "project": "word-chain",
+    "style": "anime-film-painterly",
+    "brief": "2026-12-31-chujeon-wide"
+   },
+   "chujeon": {
+    "kind": "illustration",
+    "mode": "",
+    "prompt": "low golden morning sun, long blue shadows on snow, pale far mountain, low yellow house, flat snowy roof, white frost tree, grey ballast stones",
+    "negative": "train, rail, vehicle, text, letters, sign, people, animals, footprints, temple, palace roof, lantern, wind turbine, power line, flowers, fruit, green grass, clouds",
+    "size": [
+     832,
+     1216
+    ],
+    "seed": null,
+    "settings": "10d460704639f302",
+    "pictures": {
+     "init": "594f3a4e69a2eb70",
+     "control": "4bfc645a2831342d"
+    },
+    "project": "word-chain",
+    "style": "anime-film-painterly",
+    "brief": "2026-12-31-chujeon"
    }
   }
  },
@@ -415,6 +521,20 @@
    "from_sha256": "b5b7318005798e650e82599a2bcf470cd94019fdbae2730087475834dbefe532"
   }
  },
+ "converted": {
+  "chujeon-wide.webp": {
+   "from": "chujeon-wide/illustration.png",
+   "from_sha256": "0478f9a624eaf9089f99a491cd462033c573e8a7302eaa70567ce9e5c8cd4dde",
+   "format": "webp",
+   "quality": 86
+  },
+  "chujeon.webp": {
+   "from": "chujeon/illustration.png",
+   "from_sha256": "55702c7ec8a3d932c3da408a92007ac6264fd1b0c0cedafe9d00a707e0a0d04a",
+   "format": "webp",
+   "quality": 86
+  }
+ },
  "session_picks": {
   "bukcheon-wide.webp": {
    "asset": "bukcheon-wide",
@@ -430,6 +550,14 @@
    "sha256": "fa6476126e3a54333d829da55a1db9704162d799bb49263ac3a91e6744740237",
    "refused": [
     "dossier judge rule AF-11 failed: Is the time of day and the weather clear from the light in the picture?",
+    "dossier judge rule AF-12 failed: Does the scene feel deep, with distant things paler and bluer than near things?"
+   ]
+  },
+  "chujeon-wide.webp": {
+   "asset": "chujeon-wide",
+   "candidate": 0,
+   "sha256": "0478f9a624eaf9089f99a491cd462033c573e8a7302eaa70567ce9e5c8cd4dde",
+   "refused": [
     "dossier judge rule AF-12 failed: Does the scene feel deep, with distant things paler and bluer than near things?"
    ]
   },

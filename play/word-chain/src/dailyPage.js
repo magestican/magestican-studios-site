@@ -22,6 +22,7 @@ import {
 import { fill } from './strings.js';
 import { dailyStrings } from './dailyStrings.js';
 import { shareBase } from './shareBase.js';
+import { createMeant } from './meant.js';
 import { setClock, toLastCar, trainCars } from './stage.js';
 
 const BOOK_KEY = 'relaywise-daily-v1';
@@ -53,6 +54,7 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
   const flashEl = $('daily-flash');
   const formEl = $('daily-form');
   const departEl = $('daily-depart');
+  const meant = createMeant(); 
   const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
 
   for (const node of root.querySelectorAll('[data-d]')) node.textContent = D[node.dataset.d];
@@ -227,6 +229,7 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
   }
 
   async function depart() {
+    if (!meant()) return;
     if (step() !== 'platform') { draw(); return; }
     departEl.disabled = true;
     try {
@@ -316,6 +319,7 @@ export function createDaily({ lang, words, gameName, params, wordLang, getDict, 
   
   function open({ link = false } = {}) {
     if (isOpen()) return;
+    meant();
     day = today();
     words8 = wordLang();
     friend = null;

@@ -25,6 +25,7 @@ import { dayNumber } from './daily.js';
 import { fill } from './strings.js';
 import { dailyStrings } from './dailyStrings.js';
 import { shareBase } from './shareBase.js';
+import { createMeant } from './meant.js';
 import { setClock, toLastCar, trainCars } from './stage.js';
 
 const BOOK_KEY = 'relaywise-trap-v1';
@@ -58,6 +59,7 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
   const inputEl = $('dead-word');
   const flashEl = $('dead-flash');
   const departEl = $('dead-depart');
+  const meant = createMeant();
   const clockEl = $('dead-clock');
   const sendEl = $('dead-share');
   const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches;
@@ -290,6 +292,7 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
   }
 
   async function depart() {
+    if (!meant()) return;
     if (step() !== 'platform') { draw(); return; }
     departEl.disabled = true;
     try {
@@ -387,6 +390,7 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
   
   function open({ fromLink = false } = {}) {
     if (isOpen()) return;
+    meant();
     laying = !fromLink;
     how = null;
     own = false;
