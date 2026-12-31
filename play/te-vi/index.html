@@ -50,16 +50,22 @@
   <meta name="theme-color" content="#0d1a36">
   <link rel="preload" href="./assets/fonts/rufina-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/fenix-regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./src/style.css?v=54c4c0b2-20261231T023547Z">
+  <link rel="preload" href="./assets/people/teresa-still.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="./assets/brand/kit/kit/inside.webp" as="image">
+  <link rel="preload" href="./assets/brand/kit/kit/front.webp" as="image" media="(max-aspect-ratio: 4.999 / 4)">
+  <link rel="preload" href="./assets/brand/kit/kit/front_wide.webp" as="image" media="(min-aspect-ratio: 5 / 4)">
+  <link rel="stylesheet" href="./src/style.css?v=1fc8fa47-20261231T030142Z">
 </head>
 <body data-at="door">
   <main id="stage">
     <h1>Te Vi, truco uruguayo</h1>
     <div id="people">
+      <i id="dim"></i>
       <canvas id="teresa" role="img" aria-label="Teresa"></canvas>
       <canvas id="ruben" role="img" aria-label="Rubén"></canvas>
+      <canvas id="air" aria-hidden="true"></canvas>
     </div>
-    <i id="front"></i>
+    <div id="front" class="wordmark" aria-hidden="true"><b></b><i></i></div>
     <i id="felt"></i>
     <header>
       <span id="us" class="k score"><small data-w="us">Nosotros</small><b>0</b></span>
@@ -114,7 +120,7 @@
       </div>
     </section>
   </main>
-  <script type="module" src="./src/main.js?v=54c4c0b2-20261231T023547Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=54c4c0b2-20261231T023547Z"></script>
+  <script type="module" src="./src/main.js?v=1fc8fa47-20261231T030142Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=1fc8fa47-20261231T030142Z"></script>
 </body>
 </html>

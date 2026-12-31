@@ -1,6 +1,7 @@
 
 
 import { actor, TRUCO_CALLS } from '../../../web-engine/truco-rules/trucoRules.js';
+import { createAir } from './air.js';
 import { openFace } from './camera.js';
 import { createFaceReader } from './face.js';
 import { createFace, loadPeople } from './people.js';
@@ -117,6 +118,9 @@ const peopleReady = loadPeople(PEOPLE, people);
 void peopleReady.then(() => { for (const name of ['title_short', 'title_short_wink', 'title_wink', 'button_down', 'start_down']) new Image().src = new URL(`../assets/brand/kit/kit/${name}.webp`, import.meta.url).href; }, () => {}); 
 const teresa = createFace($('teresa'), 'teresa', people, { still });
 const ruben = createFace($('ruben'), 'ruben', people, { still });
+
+const air = createAir($('air'), { still, onWipe() { teresa.play('wink'); winkAt = clock() + 5200; } });
+for (const [on, act] of [['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'up'], ['pointerleave', 'up']]) $('door').addEventListener(on, air.finger[act]);
 const nameOf = (sign) => W[sign.replace(/-(\w)/, (_, c) => c.toUpperCase())];
 const signButtons = SIGNS.map((sign, i) => {
   const b = document.createElement('button');
@@ -189,6 +193,8 @@ const card = ({ seat, card: c, baza }) => {
   setCard(el, c);
   again(el, 'fell');
   sound.card();
+  const at = el.getBoundingClientRect();
+  air.puff((at.left + at.width / 2) / innerWidth);
   if (seat === YOU) { const mine = $('mine').children[dealt.indexOf(c)]; mine.classList.remove('lit'); setCard(mine, null); }
 };
 
@@ -199,6 +205,7 @@ const spoke = ({ who, seat, say: what }) => {
   if (seat === RUBEN && table.eyes === 'you') lead = ruben.play('say');
   called(seat, WORDS.es[what === 'contraflor-resto' ? 'contraflorResto' : what]);
   sound.call(who, what, lead);
+  if (TRUCO_CALLS.includes(what)) later(lead + 260, () => { again($('stage'), 'jump'); for (const x of [0.2, 0.5, 0.8]) air.puff(x); });
 };
 
 const over = ({ team, game, lied, lastWord }) => {
@@ -324,6 +331,7 @@ const frame = () => {
   const face = performance.now();
   teresa.draw(face);
   ruben.draw(face);
+  air.draw(face, table !== null);
 };
 requestAnimationFrame(frame);
 
