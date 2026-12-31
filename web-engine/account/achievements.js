@@ -470,7 +470,9 @@ export const ACHIEVEMENTS = Object.freeze([
   
   ...LEGACY_RANK_BADGES.map((b) => A({
     id: b.id, name: b.name, game: 'all', tier: b.tier, glyph: '★',
-    desc: `Earn ${b.at.toLocaleString('en-US')} XP - a rank on the original farm ladder.`,
+    
+    
+    desc: `Earn ${String(b.at).replace(/\B(?=(\d{3})+$)/g, ',')} XP - a rank on the original farm ladder.`,
     stat: 'xp', atLeast: b.at,
   })),
 
