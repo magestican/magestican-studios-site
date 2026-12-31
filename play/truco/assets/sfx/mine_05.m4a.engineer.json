@@ -1,0 +1,13 @@
+{
+ "file": "mine_05.m4a",
+ "sha256": "813a175f67c2ddd806350b1b402359ac3a629107893c8046f994a7e04d0d2f2f",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: the shortest",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.3,
+ "chain": "sfx"
+}

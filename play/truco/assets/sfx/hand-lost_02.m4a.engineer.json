@@ -1,0 +1,13 @@
+{
+ "file": "hand-lost_02.m4a",
+ "sha256": "ee28d659dc75adf7c50d1d646e98aa5ad6b03cb18d8930768c7e5e437a13a413",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: a softer start, same steps",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.3,
+ "chain": "sfx"
+}

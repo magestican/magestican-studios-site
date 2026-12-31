@@ -1,8 +1,13 @@
 {
  "file": "toggleOff.wav",
- "sha256": "f801131abc82601e7e6abda12dfa02ace5539f8497ea877ced159fc157b2cb67",
+ "sha256": "30621976faf18d82769241a4ff2440ad560a03ce1b17c7aa94946322b5bbac8e",
+ "looked": {
+  "ship": true,
+  "seen": "a dull touch, then a lower string at 80 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.2,
+ "seconds": 0.38,
  "chain": "sfx"
 }

@@ -1,0 +1,13 @@
+{
+ "file": "envido_01.m4a",
+ "sha256": "0b3c172786b7cb155ca306d7b510a039628ff6177518b5d45c701607a737c85f",
+ "looked": {
+  "ship": true,
+  "seen": "a knuckle at 0, a string struck with a second knock at 118 ms, ringing to 560 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.64,
+ "chain": "sfx"
+}

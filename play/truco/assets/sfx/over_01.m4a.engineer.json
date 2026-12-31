@@ -1,0 +1,13 @@
+{
+ "file": "over_01.m4a",
+ "sha256": "6eab0462bd4ea8238fa259623b72329fa9134b6054ad0c9edbf5f88d26b207af",
+ "looked": {
+  "ship": true,
+  "seen": "a string, then a lower one at 95 ms with the hand on it, gone at 400 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.44,
+ "chain": "sfx"
+}

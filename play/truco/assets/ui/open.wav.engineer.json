@@ -1,8 +1,13 @@
 {
  "file": "open.wav",
- "sha256": "c5e52380c01b921102f9dd093dd9d19fe43956a94e4d4f4a1112a25cadd43376",
+ "sha256": "cc69d49ce32416e9d96147e8765abc2286c989c79c880fc72b05d2458482441e",
+ "looked": {
+  "ship": true,
+  "seen": "a creak to 200 ms, wood at 212 ms, a string that rings to 590 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.42,
+ "seconds": 0.62,
  "chain": "sfx"
 }

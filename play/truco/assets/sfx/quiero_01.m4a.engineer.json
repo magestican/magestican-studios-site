@@ -1,0 +1,13 @@
+{
+ "file": "quiero_01.m4a",
+ "sha256": "3fa991e2e9c77e53a227564c41ff8ad1d934606888d3d7efe8206c31d70991be",
+ "looked": {
+  "ship": true,
+  "seen": "a knock and a chord at once, ringing to 530 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.62,
+ "chain": "sfx"
+}

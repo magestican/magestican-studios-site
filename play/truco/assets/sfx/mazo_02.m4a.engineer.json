@@ -1,0 +1,13 @@
+{
+ "file": "mazo_02.m4a",
+ "sha256": "0ab197ca6b809260b046cdbec3dc6f2ee6ab0fbef28d2fdcd604a5703353e739",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: a steadier push, a harder tap",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.72,
+ "chain": "sfx"
+}

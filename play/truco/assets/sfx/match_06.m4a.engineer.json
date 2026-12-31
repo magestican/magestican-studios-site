@@ -1,0 +1,13 @@
+{
+ "file": "match_06.m4a",
+ "sha256": "616e5c848217f531da4de1ecd71d9317b4e0e6c2d7a094609e79e470afab899a",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: a tick with a little more wood",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.13,
+ "chain": "sfx"
+}

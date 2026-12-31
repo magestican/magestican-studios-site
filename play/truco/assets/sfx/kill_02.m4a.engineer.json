@@ -1,0 +1,13 @@
+{
+ "file": "kill_02.m4a",
+ "sha256": "5495e93f93bd5105ff6663617763452c90037a9c54ddff5c69fd0caacc724604",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: two scrapes before, the glass at 120 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.52,
+ "chain": "sfx"
+}

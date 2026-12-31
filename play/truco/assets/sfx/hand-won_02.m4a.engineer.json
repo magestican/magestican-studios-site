@@ -1,0 +1,13 @@
+{
+ "file": "hand-won_02.m4a",
+ "sha256": "b763143126bb6c3d539433bd09f27e43150f1717a09249aa147bf2e6402a24dc",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: a brighter chord at the end",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.5,
+ "chain": "sfx"
+}

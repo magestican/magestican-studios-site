@@ -1,0 +1,13 @@
+{
+ "file": "theirs_02.m4a",
+ "sha256": "a8fa22cce3c5b138de70c5b9b1445c395e6595e5e986577de8af4010e7f23d4b",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: darker",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.3,
+ "chain": "sfx"
+}

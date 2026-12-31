@@ -1,0 +1,13 @@
+{
+ "file": "noquiero_01.m4a",
+ "sha256": "1cdf8ed4b5147e54b7b340731894f794bb93213cae830d83db5ad2b691f8aaba",
+ "looked": {
+  "ship": true,
+  "seen": "strings stopped in 90 ms, then a flat hand at 98 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.48,
+ "chain": "sfx"
+}

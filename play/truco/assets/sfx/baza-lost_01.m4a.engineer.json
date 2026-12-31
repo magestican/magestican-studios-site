@@ -1,0 +1,13 @@
+{
+ "file": "baza-lost_01.m4a",
+ "sha256": "b074a74a0331659af6b2ef99d34b4c3b9779dd3a07c04ea532c3e48bac1ab90f",
+ "looked": {
+  "ship": true,
+  "seen": "two low strokes at 8 and 170 ms, the second longer and left to die by 580 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.62,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "envido_03.m4a",
+ "sha256": "ed3187f1642c567e5e13fc241082d8558ba8a3cd39bff4b4a209306647a6ee8b",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: second knock at 108 ms, a lower string",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.64,
+ "chain": "sfx"
+}

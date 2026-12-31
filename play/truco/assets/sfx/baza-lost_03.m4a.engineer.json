@@ -1,0 +1,13 @@
+{
+ "file": "baza-lost_03.m4a",
+ "sha256": "f517ef10620f54ec969ade35bd80fb8ccd718dbb0c69cd12cfcfd71b55b4f748",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: the first is brighter, the second short and low",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.62,
+ "chain": "sfx"
+}

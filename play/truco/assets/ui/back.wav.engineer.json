@@ -1,8 +1,13 @@
 {
  "file": "back.wav",
- "sha256": "ebac1f75cfe6444934ffafa774178e923ffbcdf3f5bf7c96e11c46f798250475",
+ "sha256": "a94252f62fd09de151befcf758d458f5d13e174d55f4d2a7908f353014e76402",
+ "looked": {
+  "ship": true,
+  "seen": "a knock and a low string at 75 ms, dies at 280 ms",
+  "defects": []
+ },
  "engineer": 1,
  "kind": "sfx",
- "seconds": 0.2,
+ "seconds": 0.3,
  "chain": "sfx"
 }

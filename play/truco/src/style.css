@@ -59,7 +59,8 @@ html.mg-boot body::after, html.mg-boot-out body::after {
 .studio-music .mg-slash { display: none; }
 .studio-music[aria-pressed="false"] .mg-slash { display: block; }
 .studio-music[aria-pressed="false"] .mg-note { opacity: .5; }
-.studio-track { flex: 0 0 auto; height: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--cream); font: inherit; font-size: 16px;
+
+.studio-track { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; height: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--cream); font: inherit; font-size: 16px;
   white-space: nowrap; cursor: pointer; }
 
 .studio-bar .mg-share-game { width: 40px; height: 44px; border: 0; border-radius: 0; background: transparent; color: var(--cream); }
@@ -69,7 +70,7 @@ html.mg-boot body::after, html.mg-boot-out body::after {
   .studio-home img { width: 30px; height: 30px; }
   .studio-home span { width: 0; }
   
-  .studio-bar { gap: 3px; padding: 0 10px; } .studio-back { font-size: 16px; padding: 11px 4px; }
+  .studio-bar { gap: 3px; padding: 0 10px; } .studio-back { flex-shrink: 0; font-size: 16px; padding: 11px 4px; }
   .studio-music { width: 38px; } .studio-track { font-size: 15px; padding: 0 5px; }
 }
 

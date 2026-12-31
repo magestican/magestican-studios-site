@@ -1,0 +1,13 @@
+{
+ "file": "tap_3.wav",
+ "sha256": "3021b85e55bb873cfc89bb240fce7ad70e462e47acae2905a5d5871f0952660d",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: more wood",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.3,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "mine_01.m4a",
+ "sha256": "9ad5103a209d1037e883b2609efbf0ea6b96eb88eef48c245c1669cd69cfb5f5",
+ "looked": {
+  "ship": true,
+  "seen": "paper from 10 ms, the slap at 47 ms, board to 170 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.3,
+ "chain": "sfx"
+}

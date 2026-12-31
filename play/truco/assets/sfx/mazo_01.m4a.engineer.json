@@ -1,0 +1,13 @@
+{
+ "file": "mazo_01.m4a",
+ "sha256": "842fb97189545864d3d9585e9ad8bcebae7d6326f8426e670ee6d6aca11bc8f1",
+ "looked": {
+  "ship": true,
+  "seen": "paper gathered to 390 ms, put down with a low tap at 400 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.72,
+ "chain": "sfx"
+}

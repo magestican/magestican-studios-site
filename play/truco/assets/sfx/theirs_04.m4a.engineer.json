@@ -1,0 +1,13 @@
+{
+ "file": "theirs_04.m4a",
+ "sha256": "cebc5d8086e1ee44507355aaf38e75d18186e8b132876d51807aa782c9b5db5b",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: softest, a longer skid",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.3,
+ "chain": "sfx"
+}

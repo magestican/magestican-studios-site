@@ -1,0 +1,13 @@
+{
+ "file": "throw_02.m4a",
+ "sha256": "3c5137e628761f0be44848bdaa8c663259e9bf2d1e3551ed578814607ab78f43",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: two flicks",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.17,
+ "chain": "sfx"
+}

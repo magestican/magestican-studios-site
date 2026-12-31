@@ -1,0 +1,13 @@
+{
+ "file": "mine_02.m4a",
+ "sha256": "8f6ae870a141354340e4a691a855029961573529001db5dd9ad4390347b3dd94",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: a cleaner single slap",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.3,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "game-lost_01.m4a",
+ "sha256": "562bdab48516ef1f0fc6eaf7b24d9f4be8ec80228c8631a9bd67c3e03d526b2f",
+ "looked": {
+  "ship": true,
+  "seen": "a chair in the first 600 ms under strings that step down five times, a glass set down at 2.05 s, last string dies at 3.2 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 3.4,
+ "chain": "sfx"
+}

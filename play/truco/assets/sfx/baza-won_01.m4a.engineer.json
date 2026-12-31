@@ -1,0 +1,13 @@
+{
+ "file": "baza-won_01.m4a",
+ "sha256": "49c4c1e12476316385aa475abcf548fc17e4ec529a131f7197cfe42e139c1a8c",
+ "looked": {
+  "ship": true,
+  "seen": "three strokes at 8, 125 and 218 ms, each higher and stronger, dry end at 530 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.56,
+ "chain": "sfx"
+}

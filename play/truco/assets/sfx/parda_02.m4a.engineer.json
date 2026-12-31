@@ -1,0 +1,13 @@
+{
+ "file": "parda_02.m4a",
+ "sha256": "b98942b0ecb8c133db429b2ab854483c78eaae118e8303969d448722ac68babe",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: two equal strokes, a longer wood",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.42,
+ "chain": "sfx"
+}

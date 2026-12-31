@@ -1,0 +1,13 @@
+{
+ "file": "truco_02.m4a",
+ "sha256": "f02da2a2fe14263a761139b8dc655d26debcc4f9a25daf2cd43e7ebbcad8201c",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: the drum lower, the glasses drier",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.9,
+ "chain": "sfx"
+}

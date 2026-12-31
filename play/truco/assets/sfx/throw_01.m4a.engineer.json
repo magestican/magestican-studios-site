@@ -1,0 +1,13 @@
+{
+ "file": "throw_01.m4a",
+ "sha256": "c98bebb66ceef2f53a07b75dc8a557aaec2c376cdbde05119dc665c38c2a8448",
+ "looked": {
+  "ship": true,
+  "seen": "only paper, 20 to 150 ms, nothing low",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.17,
+ "chain": "sfx"
+}

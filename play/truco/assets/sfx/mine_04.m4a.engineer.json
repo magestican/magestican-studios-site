@@ -1,0 +1,13 @@
+{
+ "file": "mine_04.m4a",
+ "sha256": "e11f59931bc0f225d50f76326659103675463fa36fb4c2dc11b56de5d7b2a2d5",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: slap with a second leaf at 65 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.3,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "baza-lost_02.m4a",
+ "sha256": "d1915072b217a07ee11450ba59edb7458f995419a284bb29aa0deb693f4821f2",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: the second stroke is broad and rings longest",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.62,
+ "chain": "sfx"
+}

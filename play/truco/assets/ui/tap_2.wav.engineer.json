@@ -1,0 +1,13 @@
+{
+ "file": "tap_2.wav",
+ "sha256": "58dd694fbf278ea4c13eb478ddd922d31e55d7959faf87a3907eb99b34cd687c",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: a higher string",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.3,
+ "chain": "sfx"
+}

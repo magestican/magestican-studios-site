@@ -1,0 +1,13 @@
+{
+ "file": "mine_03.m4a",
+ "sha256": "5aa4515779dd3f535cf971fc56239ffcb71b33638fa8460fc4e8ed4d3a5a2230",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: the paper is loudest, then the slap",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.3,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "deal_01.m4a",
+ "sha256": "3ee33cd4e06dab81a517124ea11e6f59098c44951c8285f67e577e29f0d0d6d2",
+ "looked": {
+  "ship": true,
+  "seen": "three slides of paper in the first 320 ms, a gap, then a snap with wood under it at 500 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.9,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "hand-lost_01.m4a",
+ "sha256": "0e046545f7a4cf032d91df762875340501f31e31b1fec926c88ca2ac91d785d0",
+ "looked": {
+  "ship": true,
+  "seen": "three strings downward at 0, 190 and 390 ms, the last rings to 1.25 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.3,
+ "chain": "sfx"
+}

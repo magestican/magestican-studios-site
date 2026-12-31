@@ -1,0 +1,13 @@
+{
+ "file": "truco_03.m4a",
+ "sha256": "278f61586a90f12dc24c86db2529935dca5a3afc8c239e7191c2dcb9e39f8863",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: the longest hand, a low knock at 250 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.9,
+ "chain": "sfx"
+}

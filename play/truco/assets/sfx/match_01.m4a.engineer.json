@@ -1,0 +1,13 @@
+{
+ "file": "match_01.m4a",
+ "sha256": "360daf3880a44ee7acf91fe1eac2823b82d3c996ca6d26b09379fe8e988b48bb",
+ "looked": {
+  "ship": true,
+  "seen": "one small tick at 8 ms, gone by 100 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.13,
+ "chain": "sfx"
+}

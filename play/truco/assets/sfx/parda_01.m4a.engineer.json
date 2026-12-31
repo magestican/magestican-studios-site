@@ -1,0 +1,13 @@
+{
+ "file": "parda_01.m4a",
+ "sha256": "47ff766bd787436cbea5a8f3876b1f0a4d563dcc09bc4554e6c3dc78f0db7be0",
+ "looked": {
+  "ship": true,
+  "seen": "two equal strokes of wood at 5 and 177 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.42,
+ "chain": "sfx"
+}

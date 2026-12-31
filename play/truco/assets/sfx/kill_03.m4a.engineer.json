@@ -1,0 +1,13 @@
+{
+ "file": "kill_03.m4a",
+ "sha256": "2b8ac1bd242539f692b69d402d822346f19e09e1da2e169e639b1c94509d07d1",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: the hit is longest and fullest",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.52,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "focus_2.wav",
+ "sha256": "53766ff26864412f475eb64eaf24333d27c1b3eee35c003f3a813f7c1130ed85",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: a duller tick",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.11,
+ "chain": "sfx"
+}

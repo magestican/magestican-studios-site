@@ -1,0 +1,13 @@
+{
+ "file": "theirs_01.m4a",
+ "sha256": "30c8b54cb1578ddbed33cba4e77ddb7ff7c285ce2857135b2fbd1f5a4c28477b",
+ "looked": {
+  "ship": true,
+  "seen": "one soft clap at 12 ms over there, gone by 200 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.3,
+ "chain": "sfx"
+}

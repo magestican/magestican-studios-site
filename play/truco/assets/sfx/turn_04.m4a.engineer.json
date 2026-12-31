@@ -1,0 +1,13 @@
+{
+ "file": "turn_04.m4a",
+ "sha256": "d4c9b3afcb44f729766fc30284660873abf53eab4a9f563c29a63853c3347e50",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: the second comes latest",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.76,
+ "chain": "sfx"
+}

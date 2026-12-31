@@ -1,0 +1,13 @@
+{
+ "file": "hand-won_01.m4a",
+ "sha256": "fbfde5d839abc70fb9e0c96d630ecd8198245b9651575869932e6045c25b8e1d",
+ "looked": {
+  "ship": true,
+  "seen": "the bass walks up at 0, 165, 300 ms and the whole guitar opens at 440 ms, rings to 1.45 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 1.5,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "kill_01.m4a",
+ "sha256": "50b05a519e73a34d5b58a44e5afdf0426d894a2f3dd163508aabe907d5cf731d",
+ "looked": {
+  "ship": true,
+  "seen": "paper to 45 ms, a wide hit with a boom at 48 ms, a glass at 110 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.52,
+ "chain": "sfx"
+}

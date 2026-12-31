@@ -1,0 +1,13 @@
+{
+ "file": "match_04.m4a",
+ "sha256": "7dd51274d2769efa6eef35c181a4cd8be0ad89ffc8546e69c3d88eeb714f4b38",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: softest, darker",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.13,
+ "chain": "sfx"
+}

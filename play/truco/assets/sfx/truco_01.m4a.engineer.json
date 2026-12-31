@@ -1,0 +1,13 @@
+{
+ "file": "truco_01.m4a",
+ "sha256": "0e5f2304706dbba2a0e78c2e8cd0a2dc4eff1e67791611530a15a1557ebb4d71",
+ "looked": {
+  "ship": true,
+  "seen": "hand and drum from the first sample, glasses at 165 and 240 ms, the low board dies by 680 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.9,
+ "chain": "sfx"
+}

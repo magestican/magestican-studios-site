@@ -5,46 +5,46 @@
     {
       "id": "main",
       "side": "A",
-      "title": "QUIERO RETRUCO",
-      "genre": "tango",
+      "title": "Séptimo Piso",
+      "genre": "tango-mix-montevideo",
       "file": "truco-main.webm",
-      "loopSamples": 5561379,
-      "seed": 11,
-      "lufs": -10.4,
-      "hash": "cf47dee0dbb2"
+      "loopSamples": 8784000,
+      "seed": 86412,
+      "lufs": -14.0,
+      "hash": "c9b37f713095"
     },
     {
       "id": "local",
       "side": "B",
-      "title": "CUMBIA DEL ANCHO",
-      "genre": "cumbia-villera",
+      "title": "No Digas Gracias",
+      "genre": "cancion-uruguaya",
       "file": "truco-local.webm",
-      "loopSamples": 5640000,
-      "seed": 11,
-      "lufs": -10.4,
-      "hash": "bf770928739b"
+      "loopSamples": 8873855,
+      "seed": 85325,
+      "lufs": -14.0,
+      "hash": "0bd5ab12665d"
     },
     {
       "id": "bonus",
       "side": "C",
-      "title": "TRUCO TRUCO BOLO YAARA",
-      "genre": "bollywood",
+      "title": "La Luz Prendida",
+      "genre": "milonga-uruguaya",
       "file": "truco-bonus.webm",
-      "loopSamples": 5538462,
-      "seed": 11,
-      "lufs": -10.3,
-      "hash": "f04430aaae43"
+      "loopSamples": 10195200,
+      "seed": 84218,
+      "lufs": -14.0,
+      "hash": "cb13bc649161"
     },
     {
       "id": "uy",
       "side": "D",
-      "title": "MILONGA DE LA MUESTRA",
-      "genre": "candombe-milonga",
+      "title": "Mar de Río",
+      "genre": "candombe",
       "file": "truco-uy.webm",
-      "loopSamples": 7800000,
-      "seed": 22,
-      "lufs": -10.3,
-      "hash": "9bf5b6cc8f2b"
+      "loopSamples": 9084000,
+      "seed": 83123,
+      "lufs": -14.0,
+      "hash": "baa29276d97a"
     }
   ]
 }

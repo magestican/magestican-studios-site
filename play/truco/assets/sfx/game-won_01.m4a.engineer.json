@@ -1,0 +1,13 @@
+{
+ "file": "game-won_01.m4a",
+ "sha256": "0996aca85e8e66ce33150ab8aefd577dfdeeb4d6589130528155a2d2438be132",
+ "looked": {
+  "ship": true,
+  "seen": "drums and strums in a run to 2.1 s, a full last chord with a hand on the table, rings to 4.1 s",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 4.2,
+ "chain": "sfx"
+}

@@ -1,0 +1,13 @@
+{
+ "file": "deal_03.m4a",
+ "sha256": "37b8b9944f543c162c89ae115f96754abac8ce9df92f3624fcb2163598a699bd",
+ "looked": {
+  "ship": true,
+  "seen": "the same gesture as take 1: closer slides, snap at 490 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.9,
+ "chain": "sfx"
+}

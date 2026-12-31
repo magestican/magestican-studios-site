@@ -118,8 +118,9 @@ export const PAD_KEY = Object.freeze({
 
 export const MENU_CUES = Object.freeze(['tap', 'back', 'toggleOn', 'toggleOff', 'open', 'focus', 'error']);
 
+export const MENU_TAKES = Object.freeze({ tap: 4, focus: 2 });
 
-export const MENU_GAINS = Object.freeze({ tap: 0.42, back: 0.42, toggleOn: 0.45, toggleOff: 0.45, open: 0.38, focus: 0.22, error: 0.45 });
+export const MENU_GAINS = Object.freeze({ tap: 1, back: 1, toggleOn: 1, toggleOff: 1, open: 1, focus: 0.8, error: 1 });
 
 
 export function menuCue(id) {

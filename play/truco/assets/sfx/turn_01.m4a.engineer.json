@@ -1,0 +1,13 @@
+{
+ "file": "turn_01.m4a",
+ "sha256": "d2dc68c378620eff5967850e470a6d5445693e090370a83e77e76e58fe9d6619",
+ "looked": {
+  "ship": true,
+  "seen": "a string, then a higher one at 110 ms, ringing to 730 ms",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "sfx",
+ "seconds": 0.76,
+ "chain": "sfx"
+}

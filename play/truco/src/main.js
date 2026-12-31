@@ -29,7 +29,7 @@ import { initAnalytics, trackEvent } from '../../../web-engine/visits/visits.js'
 import { startVersionChecker } from '../../../web-engine/updater/versionChecker.js';
 import {
   showsTitle, navKey, stepFocus, STEP, handStep, boardStep, clampCursor, padHeld, padPresses, PAD_KEY,
-  MENU_CUES, MENU_GAINS, menuCue, TITLE_OUT_MS, RESULT_AFTER_MS,
+  MENU_CUES, MENU_GAINS, MENU_TAKES, menuCue, TITLE_OUT_MS, RESULT_AFTER_MS,
 } from './menuNav.js';
 import { reportMatch } from '../../../web-engine/progress/report.js';
 import { CARDS, deviceId } from '../../../web-engine/progress/peerCards.js';
@@ -39,6 +39,7 @@ import { shareLinkFor } from '../../../web-engine/words/coop.js';
 import { ROLE, roomFromHref, watchLinkFor, watchingLabel } from '../../../web-engine/net/watchers.js';
 import { roomPresence } from '../../shared/net/roomPresence.js';
 import { createTrackMusic, trackKey } from '../../shared/audio/trackMusic.js';
+import { createSongPlayer } from './songPlayer.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { wireTrackButton } from '../../shared/ui/trackButton.js';
 import { fitScreen, bootDone, afterBoot } from '../../shared/ui/fitScreen.js';
@@ -57,6 +58,7 @@ import { startRoom } from './roomLife.js';
 import { createRoomSound } from './roomSound.js';
 import { guideStep, GUIDE_WORDS, openGuide, flipGuide, learned, guideAfterWin } from './guide.js';
 import { keep, revive } from './kept.js';
+import { ANSWER, createTableSound, tableKey, touchEvents } from './tableSound.js';
 import { playFile, stopFile, preloadFiles, uiSoundOn } from '../../../web-engine/brand/uiSound.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 
@@ -81,17 +83,18 @@ const lang = gameLang();
 
 
 
-const MUSIC_NAMES = { main: 'Tango', local: 'Cumbia', bonus: 'Bollywood', uy: 'Candombe' };
+
+const MUSIC_NAMES = { main: 'Séptimo Piso', local: 'No Digas Gracias', bonus: 'La Luz Prendida', uy: 'Mar de Río' };
 const music = createTrackMusic({
-  game: 'truco', lang, homeLang: 'es', trackIds: ['main', 'local', 'bonus', 'uy'],
+  game: 'truco', lang, homeLang: 'es', trackIds: ['main', 'local', 'bonus', 'uy'], level: 0.5,
+  createPlayer: (o) => createSongPlayer(o),
   manifestUrl: new URL('../assets/music/music.json', import.meta.url),
 });
 
-const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), ['card', 'call', 'point', 'win', 'lose'], { card: 4 });
 
 
-
-const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES, {}, Math.random, MENU_GAINS);
+const table = createTableSound({ play: playFile, stop: stopFile, preload: preloadFiles, base: new URL('../assets/sfx/', import.meta.url) });
+const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES, MENU_TAKES, Math.random, MENU_GAINS);
 
 let cursor = 0;
 const T = stringsFor(lang);
@@ -258,6 +261,7 @@ function botRng(id) {
 
 
 function begin(m, { truco = false } = {}) {
+  table.hush();
   match = m;
   gameRound += 1;
   reportGate.begin(match.seats);
@@ -265,6 +269,7 @@ function begin(m, { truco = false } = {}) {
   prizeLine = '';
   trucoThisGame = truco;
   refresh();
+  if (freshMatch(m)) dealSound();
 }
 
 function newMatch({ keepHand = false } = {}) {
@@ -371,8 +376,8 @@ function dealNext() {
   queuedArrivals = [];
   match = m;
   lastFlash = '';
-  sfx.play('card');
   refresh();
+  dealSound();
 }
 
 function stopTimers() {
@@ -398,7 +403,8 @@ function doAction(a) {
     if (echoTimer) clearTimeout(echoTimer);
     echoTimer = setTimeout(echoTimedOut, ECHO_TIMEOUT_MS);
     net.propose(a);
-    if (a.type === 'play') sfx.play('card'); else ui.play('tap');
+    if (echo) table.move(touchEvents(a, view.you), heard(), { flight: 0, answer: false });
+    else ui.play('tap');
     draw();
     return;
   }
@@ -491,15 +497,19 @@ function noteEvents(events) {
 }
 
 
+function heard() {
+  if (isGuest() || !match) return { game: view.game, you: view.you, next: actor(view.game) };
+  return { game: match.game, you: seatOf(match, myId()), next: actor(match.game) };
+}
 
-
-function sounds(events) {
-  const kinds = new Set((events || []).map((e) => e.kind));
+function sounds(events, flight = reduced() ? 0 : PACE.flight / 1000, touch = true) {
   if ((events || []).some((e) => e.kind === 'call' && /^(truco|retruco|vale4)$/.test(e.call))) bar.truco();
-  if (kinds.has('call')) sfx.play('call');
-  else if (kinds.has('play')) sfx.play('card'); 
-  else if (!kinds.has('points')) ui.play('toggleOn');
-  if (kinds.has('points') && !kinds.has('call')) setTimeout(() => sfx.play('point'), kinds.has('play') ? 220 : 0);
+  table.move(events, heard(), { flight, touch });
+}
+
+function dealSound() {
+  if (atTitle() || !view || globalThis.navigator?.userActivation?.hasBeenActive === false) return;
+  table.deal(view.you >= 0 && !view.game.hand.pending && actor(view.game) === view.you);
 }
 
 let flashTimer = null;
@@ -911,7 +921,7 @@ function finished() {
   const me = view.you;
   if (me < 0) return;
   const result = g.winner === team(me) ? 'won' : 'lost';
-  sfx.play(result === 'won' ? 'win' : 'lose');
+  table.gameEnd(result === 'won', isGuest() ? ANSWER : 0); 
   const turn = reportGate.take();
   if (turn) {
     const n = g.opts.players;
@@ -1008,14 +1018,13 @@ function onProposal(action, from) {
   
   if (r.error) { net?.refuse(from); return; }
   match = r.match;
-  sounds(match.game.events);
+  sounds(match.game.events, 0);
   noteEvents(match.game.events);
-  refresh();
+  refresh(); 
 }
 
 function onView(v, meta = {}) {
   
-  const shown = view;
   const before = confirmedView ?? view;
   const echoed = !!confirmedView;
   clearEcho();
@@ -1033,8 +1042,10 @@ function onView(v, meta = {}) {
   if (!before || v.game.handNo !== before.game.handNo) lastFlash = '';
   noteEvents(v.game.events);
   
-  const plain = (bz) => JSON.stringify(bz, (k, x) => (k === 'echo' ? undefined : x));
-  if (shown && plain(shown.game.hand.bazas) !== plain(v.game.hand.bazas)) sfx.play('card');
+  if (before && tableKey(before.game) !== tableKey(v.game)) {
+    if (v.game.handNo !== before.game.handNo || (before.game.over && !v.game.over)) dealSound();
+    else sounds(v.game.events, 0, !(echoed && v.game.events?.[0]?.seat === v.you));
+  }
   draw();
   if (v.game.over) { finished(); showResult(); }
 }
@@ -1218,7 +1229,6 @@ const trackBtn = wireTrackButton({ music, names: MUSIC_NAMES, lang });
 
 
 
-
 function trackForRules(variant) {
   const cur = music.track();
   if (variant === 'uy' && cur !== 'uy') music.setTrack('uy');
@@ -1342,7 +1352,8 @@ function leaveTitle(then) {
     titleEl.hidden = true;
     fit.refit({ grow: true });
     then?.();
-    resumePlay();
+    
+    if (view && freshMatch(view)) { dealSound(); setTimeout(resumePlay, BOT_MS); } else resumePlay();
   };
   if (reduced()) { done(); return; }
   document.body.classList.add('title-leaving');
