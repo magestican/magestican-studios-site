@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "558b2e25-20261231T185004Z",
+ "buildId": "fdd38021-20261231T191813Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1395,6 +1395,39 @@
    "bytes": 8593868
   },
   {
+   "id": "te-vi",
+   "statsId": "te-vi",
+   "title": "Te Vi",
+   "tagline": "Tell your partner what you hold with a wink. Don't let the man beside you see it.",
+   "description": "Uruguayan truco, a card game of two against two. You and Teresa play Rubén and Marta, and Teresa wants to know what you hold. Tell her with one of the ten old card signs, such as a wink or a kiss. You make it with your own face, or you tap it. Rubén is watching you. When he catches a sign he says \"Te vi\", Spanish for \"I saw you\", and then he knows your card too. The camera only reads your face, and its picture never leaves your device. You play against the computer, up to 40 points. The voices are in Spanish and the words on the screen are in Spanish or English.",
+   "dir": "play/te-vi",
+   "path": "play/te-vi/index.html",
+   "query": "",
+   "webUrl": "https://magesticanstudios.com/play/te-vi/",
+   "orientation": "any",
+   "players": "1",
+   "online": false,
+   "offline": false,
+   "cover": "assets/covers/te-vi-16x9.webp",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "shots": [
+    "assets/shots/te-vi/0.webp",
+    "assets/shots/te-vi/1.webp",
+    "assets/shots/te-vi/2.webp"
+   ],
+   "accent": "#f2a83b",
+   "glyph": "te-vi",
+   "pack": "mature",
+   "age": 10,
+   "ageNote": null,
+   "order": 45,
+   "addedAt": "2026-12-31",
+   "bytes": 33877406
+  },
+  {
    "id": "siete-gemas",
    "statsId": "siete-gemas",
    "title": "Siete Gemas",
@@ -1423,7 +1456,7 @@
    "pack": "mature",
    "age": 10,
    "ageNote": null,
-   "order": 45,
+   "order": 46,
    "addedAt": "2026-12-29",
    "bytes": 28234586
   },
@@ -1455,7 +1488,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 47,
+   "order": 48,
    "addedAt": "2026-09-21",
    "bytes": 8532
   },
@@ -1487,7 +1520,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 48,
+   "order": 49,
    "addedAt": "2026-09-21",
    "bytes": 2300913
   },
@@ -1519,7 +1552,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 49,
+   "order": 50,
    "addedAt": "2026-09-21",
    "bytes": 8352
   },
@@ -1551,7 +1584,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 50,
+   "order": 51,
    "addedAt": "2026-09-21",
    "bytes": 8504
   }

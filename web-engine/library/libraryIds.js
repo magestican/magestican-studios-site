@@ -22,6 +22,7 @@ export const LIBRARY_GAME_IDS = Object.freeze([
   'right-there',
   'tidebreach',
   'ringtitans-duel',
+  'te-vi',
   'siete-gemas',
 ]);
 
@@ -52,6 +53,7 @@ export const PLAY_DIRS = Object.freeze({
   bluesong: 'bluesong',
   'right-there': 'right-there',
   'ringtitans-duel': 'ringtitans-duel',
+  'te-vi': 'te-vi',
   'tidebreach': 'tidebreach',
   'siete-gemas': 'siete-gemas',
 });
