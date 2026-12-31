@@ -1378,14 +1378,22 @@ fit = fitScreen({
   
   last: () => [...document.querySelectorAll('.rw-screen:not([hidden]) :is(.rw-hung, .rw-panel, .rw-choices)')].filter((el) => el.offsetParent).map((el) => ({
     getClientRects: () => [1],
-    getBoundingClientRect: () => ({ height: el.offsetHeight, bottom: el.offsetParent.getBoundingClientRect().top + el.offsetTop + el.offsetHeight }),
+    getBoundingClientRect: () => ({ height: el.offsetHeight, bottom: el.offsetParent.getBoundingClientRect().top + el.offsetTop + el.offsetHeight - stage.top() }), 
   })),
   apply: (k) => { document.documentElement.style.setProperty('--k', String(k)); },
   min: 0.74,
 });
 
 
-const cardOff = () => { fit.refit({ grow: true }); bootDone(); };
+const cardOff = () => { fit.refit({ grow: true }); bootDone(); lettersAhead(); };
+
+
+
+
+
+function lettersAhead() {
+  if (lang === 'ko') for (const face of ['Relay Big', 'Relay']) document.fonts?.load(`48px '${face}'`, '\ub3cc').catch(() => {});
+}
 
 function firstLook() {
   const logo = new Image();

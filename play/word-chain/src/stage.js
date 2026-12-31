@@ -36,6 +36,20 @@ export function coverWithRail(place, { width, height, railY, zoom = 1 }) {
 }
 
 
+
+
+
+
+
+
+
+export function seenPart({ inner, page, vv }) {
+  if (!vv || !(vv.height > 0) || vv.scale >= 1.05) return { top: 0, height: inner };
+  const height = vv.height;
+  return { top: Math.min(Math.max(vv.offsetTop || 0, 0), Math.max(0, page - height)), height };
+}
+
+
 export function trainCars({ words, lang, link, look = () => 'car', engine = true, doc = globalThis.document }) {
   return words.map((word, k) => {
     const li = doc.createElement('li');
@@ -63,13 +77,15 @@ export function createStage({ w = globalThis } = {}) {
   let riding = false;      
   let room = 0;            
   let onRoom = () => {};
+  let top = 0;             
 
   function lay() {
     const width = root.clientWidth;
-    const height = w.innerHeight;
-    const seen = vv && vv.height < height - 60 && vv.scale < 1.05 ? vv : null;
-    const vh = seen ? seen.height : height;
-    root.style.setProperty('--vt', `${seen ? seen.offsetTop : 0}px`);
+    if (w.scrollY) w.scrollTo(0, 0); 
+    const { top: vt, height: vh } = seenPart({ inner: w.innerHeight, page: root.clientHeight, vv });
+    const slid = vt !== top;
+    top = vt;
+    root.style.setProperty('--vt', `${vt}px`);
     root.style.setProperty('--vh', `${vh}px`);
     root.style.setProperty('--px', `${1 / (w.devicePixelRatio || 1)}px`); 
     doc.body.classList.toggle('is-short', vh < SHORT_BELOW);
@@ -78,10 +94,10 @@ export function createStage({ w = globalThis } = {}) {
     for (const r of rails) {
       if (!('copy' in r.dataset) || !r.parentElement.getClientRects().length) continue;
       r.classList.remove('is-out');
-      r.classList.toggle('is-out', r.getBoundingClientRect().bottom > (seen?.offsetTop ?? 0) + vh - 4);
+      r.classList.toggle('is-out', r.getBoundingClientRect().bottom > vt + vh - 4);
     }
     const rail = rails.find((r) => r.getClientRects().length && !r.classList.contains('is-out'));
-    const railY = rail ? rail.getBoundingClientRect().bottom - 8 : (seen?.offsetTop ?? 0) + vh * 0.72;
+    const railY = rail ? rail.getBoundingClientRect().bottom - 8 : vt + vh * 0.72;
     root.style.setProperty('--rail', `${Math.round(railY + 8)}px`); 
     const wide = width >= WIDE_FROM;
     root.toggleAttribute('data-wide', riding || wide); 
@@ -89,9 +105,12 @@ export function createStage({ w = globalThis } = {}) {
     
     const clock = [...doc.querySelectorAll('.rw-clock')].some((c) => c.getClientRects().length);
     const left = riding ? 1 : clock ? place.withClock : place.left; 
-    const box = coverWithRail({ ...place, left }, { width, height, railY, zoom: riding && wide ? RIDE_ZOOM : 1 });
+    const box = coverWithRail({ ...place, left }, { width, height: vh, railY: railY - vt, zoom: riding && wide ? RIDE_ZOOM : 1 });
+    box.y += vt; 
+    if (slid) placeEl.style.transition = 'none'; 
     room = box.w - width;
     for (const [k, v] of Object.entries(box)) placeEl.style.setProperty(`--p${k}`, `${v}px`);
+    if (slid) { placeEl.getBoundingClientRect(); placeEl.style.transition = ''; }
     for (const ol of doc.querySelectorAll('.rw-train.is-running')) if (ol.getClientRects().length) toLastCar(ol);
     onRoom(room);
   }
@@ -175,7 +194,7 @@ export function createStage({ w = globalThis } = {}) {
     placeEl.classList.add('is-jolt');
     jolted = w.setTimeout(() => placeEl.classList.remove('is-jolt'), 3200);
   }
-  return { lay, later, goTo, jolt, placeEl, ride, fetchWide, setPlace, room: () => room, onRoom: (fn) => { onRoom = fn; } };
+  return { lay, later, top: () => top, goTo, jolt, placeEl, ride, fetchWide, setPlace, room: () => room, onRoom: (fn) => { onRoom = fn; } };
 }
 
 

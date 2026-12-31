@@ -202,7 +202,7 @@ html[data-wide] .rw-slip b { left: 9cqw; top: 46cqh; } html[data-wide] .rw-slip 
 
 
 html[data-mg-strip] { --beam: 0px; }
-html[data-mg-strip] .mg-strip { background: var(--navy) url('../assets/kit/bar.webp') center / 318px 44px repeat-x; border: 0; padding-bottom: 5px; gap: 6px; }
+html[data-mg-strip] .mg-strip { top: var(--vt); background: var(--navy) url('../assets/kit/bar.webp') center / 318px 44px repeat-x; border: 0; padding-bottom: 5px; gap: 6px; }
 html[data-mg-strip] .mg-strip .mg-home-label { font-family: var(--face), var(--system); color: var(--cream); }
 html[data-mg-strip] .mg-strip .studio-bar { gap: 4px; color: var(--cream) !important; justify-content: flex-end; }
 html[data-mg-strip] .mg-strip :is(.rw-key, .mg-home, .mg-screen-tab) { height: 38px; min-height: 0; }
@@ -378,7 +378,9 @@ body:not(.is-over):not(.is-watching) .rw-result .rw-ticket { display: none; }
 .rw-line-of + .rw-line-of { margin-top: 5px; font-size: 18px; color: var(--navy-soft); }
 
 
-body .mg-toast-host { top: calc(var(--vt) + var(--beam) + 95px); }
+
+.is-over .wc-play > .rw-sign .rw-sign-strip, .rw-sign.is-total .rw-sign-strip { text-align: left; }
+body .mg-toast-host { top: calc(var(--vt) + var(--beam) + 95px); left: auto; right: calc(max(16px, 50vw - 260px) + 10px); transform: none; align-items: flex-end; max-width: calc(min(100vw - 32px, 520px) - 110px); }
 body .mg-toast { border: 0; border-bottom: 3px solid var(--coral); border-radius: 4px; background: #f6ebcf; color: var(--navy); font: 17px/1.25 var(--face), var(--system); box-shadow: 0 3px 0 rgba(23, 32, 47, .55); }
 body .mg-toast-art { background: var(--navy); color: var(--cream); }
 body .mg-toast-share { border: 2px solid var(--navy); border-radius: 4px; color: var(--navy); font: 16px/1 var(--face), var(--system); }
