@@ -206,7 +206,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 .lit .china { filter: sepia(.35) saturate(1.7) hue-rotate(-14deg) drop-shadow(0 0 3px #fff) drop-shadow(0 0 11px #ffb861); animation: beckon 1.5s ease-in-out infinite; }
 .lit .face { animation: beckon 1.5s ease-in-out infinite; }
-@keyframes beckon { 0%, 100% { scale: 1; } 50% { scale: 1.07; } }
+
+.seat .lit .china, .seat .lit .face { --grow: 1.02; }
+@keyframes beckon { 0%, 100% { scale: 1; } 50% { scale: var(--grow, 1.07); } }
 
 .saucer.full .note { background: var(--apricot); color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
 .saucer.full .china { filter: sepia(.45) saturate(2.1) hue-rotate(-16deg) drop-shadow(0 0 9px #ffb861); }
@@ -256,7 +258,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <div class="stick" aria-hidden="true"><i></i></div>
 <main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Moon Life"><span>Moon</span><span>Life</span></h1></section></main>
 <noscript>This game needs JavaScript.</noscript>
-<script type="module" src="src/ship/moon.js?v=9a01d419"></script>
+<script type="module" src="src/ship/moon.js?v=7f6eac1f"></script>
 
 <script type="module">
 if (/^\/play\//.test(location.pathname)) {
@@ -265,6 +267,6 @@ if (/^\/play\//.test(location.pathname)) {
 }
 </script>
 
-  <script type="module" src="/web-engine/site/siteControls.js?v=a8550f9e-20261231T021316Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=54c4c0b2-20261231T023547Z"></script>
 </body>
 </html>
