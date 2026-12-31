@@ -100,12 +100,13 @@ export const STONES = [
 export const GEMS = [[-25, 62, 11, -.34], [27, 74, 12, .28], [0, 108, 17, .03]];
 
 
-export const WIDTH = 2048;
+
+export const WIDTH = 4096, ROWS = 3;
 export function landMap() {
-  const d = new Float32Array(WIDTH * 8);
+  const d = new Float32Array(WIDTH * 4 * ROWS);
   for (let i = 0; i < WIDTH; i++) {
     const x = i / WIDTH * WORLD, r = roofAt(x), w = waterAt(x), mid = SLABS.reduce((a, b) => Math.abs(nearWay(a.x, x) - x) < Math.abs(nearWay(b.x, x) - x) ? a : b).y;
-    d.set([floorAt(x), r ? r.lo : mid + 60, r ? r.hi : mid - 60, w.hills], i * 4); d.set([...w.tint, w.cold], (WIDTH + i) * 4);
+    d.set([floorAt(x), r ? r.lo : mid + 60, r ? r.hi : mid - 60, w.hills], i * 4); d.set([...w.tint, w.cold], (WIDTH + i) * 4); d.set([...HILLS.map((h) => hillAt(x, h)), sandAt(x)], (WIDTH * 2 + i) * 4);
   }
   return d;
 }

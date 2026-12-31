@@ -2,21 +2,20 @@
 
 
 import { STRIDE } from './shapes.js';
-import { HILLS, WIDTH, WORLD, landMap } from './world.js';
+import { HILLS, ROWS as LINES, WIDTH, WORLD, landMap } from './world.js';
 
 export const RINGS = 6, WAYS = 10, PERIOD = 3000;      
-const R = (v, n = 2) => v.toFixed(n), pick = (f) => `(i==0?${R(f(HILLS[0]))}:i==1?${R(f(HILLS[1]))}:${R(f(HILLS[2]))})`, WAVE = (Math.PI * 2 / WORLD).toFixed(10);
+const R = (v, n = 2) => v.toFixed(n), pick = (f) => `(i==0?${R(f(HILLS[0]))}:i==1?${R(f(HILLS[1]))}:${R(f(HILLS[2]))})`;
 const COMMON = `
 uniform highp sampler2D land; uniform float base, sink;
-uniform vec2 cam, half_; uniform float k, time, still; uniform vec4 rings[${RINGS}]; uniform vec3 ways[${WAYS}];
+uniform vec2 cam, half_; uniform float k, time, still; uniform vec4 rings[${RINGS}]; /* the running ones first: a loop ends at the first empty one */ uniform vec3 ways[${WAYS}];
 float h1(float n){return fract(sin(n*12.9898)*43758.5453);}
-float song(vec2 w){ float s=0.; for(int i=0;i<${RINGS};i++){ vec4 r=rings[i]; if(r.w<=0.)continue; float d=length(w-r.xy)-r.z; s+=r.w*(exp(-d*d/1700.)*1.5+(d<0.?exp(d/330.)*.6:0.)); } return s; }
-float hill(float a,float s){ float n=.5+.25*sin(a*2.+s*1.7)+.25*sin(a*3.+s*2.9+1.), m=.5+.5*sin(a*7.+s*4.1)*sin(a*5.+s), r=.5+.5*sin(a*23.+s)*sin(a*17.+s*2.); return pow(n,1.7)*380.+m*70.+r*14.; }
+float song(vec2 w){ float s=0.; for(int i=0;i<${RINGS};i++){ vec4 r=rings[i]; if(r.w<=0.)break; float d=length(w-r.xy)-r.z; s+=r.w*(exp(-d*d/1700.)*1.5+(d<0.?exp(d/330.)*.6:0.)); } return s; }
 vec4 landAt(float x,int row){ float u=x/${R(WORLD, 1)}*${WIDTH}.; float i=floor(u); int a=int(i-${WIDTH}.*floor(i/${WIDTH}.)); return mix(texelFetch(land,ivec2(a,row),0),texelFetch(land,ivec2((a+1)%${WIDTH},row),0),u-i); }
 float deepOf(int i){ return ${pick((h) => h.depth)}; }
 float shift(float f){ return (1.-f)*(base-cam.y)*.35; }
-float ridge(int i,float x){ float f=deepOf(i), wx=cam.x+(x-cam.x)/f; vec4 l=landAt(wx,0); return l.x-sink+${pick((h) => h.up)}+hill(wx*${WAVE}*${pick((h) => h.turns)},${pick((h) => h.seed)})*l.w-shift(f); }      // the line of a row of hills, where it is seen
-float sandY(float x){ return landAt(x,0).x-sink+42.+sin(x*${WAVE}*18.)*20.+sin(x*${WAVE}*36.+1.)*11.; }
+float ridge(int i,float x){ float f=deepOf(i); return landAt(cam.x+(x-cam.x)/f,2)[i]-sink-shift(f); }      // the line of a row of hills, where it is seen
+float sandY(float x){ return landAt(x,2).w-sink; }
 float inRock(vec2 w){ vec4 l=landAt(w.x,0); return min(w.y-l.y,l.z-w.y); }      // more than 0 inside
 float seen(vec2 w,float f){ float s=1.; for(int i=0;i<3;i++) if(deepOf(i)>f-.01) s*=smoothstep(-3.,8.,w.y-ridge(i,w.x)); s*=smoothstep(-6.,5.,w.y-sandY(w.x)); if(f<.99) s*=smoothstep(4.,-4.,inRock(w)); return s; }      // what stands behind hills, sand and rock is hidden
 float sway(float h,float x,float f){ return still*h*h/(h+220.)*.10*(sin(time*.6+x*f*.0012+f*9.)+.45*sin(time*1.1+h*.012+x*f*.0024+f*5.)); }      // the phase goes by the drawn width and slowly: by the bare x it squeezed a far leaf until it folded over itself (BS-60)
@@ -49,22 +48,23 @@ void main(){
     float disc=smoothstep(58.,53.,d), seas=cloud(vec2(mx,w.y)*.022+3.); c=mix(c,vec3(.70,.84,.95)*(1.02-.42*smoothstep(.42,.66,seas))*(1.-.35*smoothstep(20.,58.,length(vec2(mx+16.,w.y-moon.y-14.)))),disc*moonlit);
     c+=vec3(.10,.30,.40)*exp(-max(s,0.)/26.)*.55; sky=c;
   }
-  if(air<1.){ s=min(s,0.);
+  if(air<1.){ s=min(s,0.); float in3[3]; bool over=false; for(int i=0;i<3;i++){ in3[i]=ridge(i,w.x)-w.y; over=over||in3[i]>=(i==0?14.:i==1?7.:4.); } float u=sandY(w.x)-w.y; over=over||u>=7.;      // over: a hill or the sand hides all the water here, so its noise is not asked for (BS-74)
+    float lit=song(w); vec3 G=mix(vec3(1.),T,.85); c=vec3(0.);
+    if(!over){
     float deep=clamp(-w.y/1100.,0.,1.); c=mix(mix(vec3(.050,.300,.390),vec3(.030,.205,.320),smoothstep(0.,.42,deep)),vec3(.022,.110,.225),smoothstep(.35,1.,deep)); c=mix(c,vec3(.010,.040,.105),smoothstep(1000.,1900.,-w.y)); c*=T;
     vec2 far=cam*.35+rel; float a=cloud(far*.0021+vec2(time*.008,0.)), b=cloud(far*.0026+vec2(9.,time*.01));
     c+=(vec3(.000,.170,.170)*smoothstep(.42,.86,a)+vec3(.085,.030,.170)*smoothstep(.50,.88,b))*T;
     float q=(cam.x*.6+rel.x)*.0052+w.y*.0021, ray=noise(vec2(q*1.5,time*.07))*noise(vec2(q*3.1+4.,time*.11)); c+=vec3(.16,.42,.48)*smoothstep(.12,.85,ray)*exp(w.y/430.)*.75;
     float line=exp(s/9.); c+=vec3(.42,.80,.88)*line*.55+vec3(.10,.36,.42)*exp(s/60.)*.5;
-    c+=vec3(.75,.85,.85)*moonlit*exp(-mx*mx/9000.)*exp(s/95.)*smoothstep(.5,1.,noise(vec2(w.x*.047+time*.25,w.y*.115+time*.8+2.3*sin(w.x*.021+time*.4)+1.1*sin(w.x*.053-w.y*.03))))*.6;
-    float lit=song(w);
-    c+=water.a*vec3(.02,.26,.22)*exp(w.y/260.)*noise(vec2((cam.x*.5+rel.x)*.009,time*.12))*.9; vec3 G=mix(vec3(1.),T,.85);
-    for(int i=0;i<3;i++){ float in_=ridge(i,w.x)-w.y; vec3 rock=G*(i==0?vec3(.026,.180,.275):i==1?vec3(.018,.125,.215):vec3(.014,.092,.165));
+    if(mx*mx<72000.&&s>-760.) c+=vec3(.75,.85,.85)*moonlit*exp(-mx*mx/9000.)*exp(s/95.)*smoothstep(.5,1.,noise(vec2(w.x*.047+time*.25,w.y*.115+time*.8+2.3*sin(w.x*.021+time*.4)+1.1*sin(w.x*.053-w.y*.03))))*.6;
+    if(water.a>0.) c+=water.a*vec3(.02,.26,.22)*exp(w.y/260.)*noise(vec2((cam.x*.5+rel.x)*.009,time*.12))*.9; }
+    for(int i=0;i<3;i++){ float in_=in3[i]; vec3 rock=G*(i==0?vec3(.026,.180,.275):i==1?vec3(.018,.125,.215):vec3(.014,.092,.165));
       rock+=G*vec3(.0,.055,.065)*exp(-max(in_,0.)/150.); c=mix(c,rock,smoothstep(0.,i==0?14.:i==1?7.:4.,in_)); c+=vec3(.16,.62,.80)*lit*exp(-abs(in_-5.)/(i==0?15.:9.))*(i==0?.35:.6); }
     vec4 l=landAt(w.x,0); float thick=l.z-l.y, k_=thick>4.?min(w.y-l.y,l.z-w.y)+(noise(w*.045)*20.+noise(w*.013)*18.-15.)*smoothstep(20.,150.,thick):-99.;      // rock in the open water
     if(k_>-14.){ float up=clamp((w.y-l.y)/max(thick,1.),0.,1.); vec3 rock=G*(vec3(.016,.095,.155)+vec3(.012,.060,.080)*cloud(w*.012)+vec3(.02,.17,.20)*smoothstep(.55,1.,up)*exp(-max(l.z-w.y,0.)/38.)); c=mix(c,rock,smoothstep(-2.,5.,k_)); c+=vec3(.10,.44,.55)*(lit+.16)*exp(-abs(k_-3.)/8.); }
-    float u=sandY(w.x)-w.y; c=mix(c,G*(vec3(.014,.088,.150)+vec3(.02,.15,.17)*exp(-max(u,0.)/30.)),smoothstep(0.,7.,u)); c+=vec3(.10,.44,.50)*lit*exp(-abs(u-3.)/12.)*.7;
+    c=mix(c,G*(vec3(.014,.088,.150)+vec3(.02,.15,.17)*exp(-max(u,0.)/30.)),smoothstep(0.,7.,u)); c+=vec3(.10,.44,.50)*lit*exp(-abs(u-3.)/12.)*.7;
     vec2 d=w-lamp.xy; c+=vec3(.045,.19,.34)*lamp.z*exp(-dot(d,d)/42000.);
-    for(int i=0;i<${RINGS};i++){ vec4 r=rings[i]; if(r.w<=0.)continue; vec2 e=w-r.xy; float g=length(e)-r.z; c+=(vec3(.30,.85,1.)*exp(-g*g/16.)*.55+vec3(.08,.34,.46)*exp(-abs(g)/26.)*.42)*r.w; }
+    for(int i=0;i<${RINGS};i++){ vec4 r=rings[i]; if(r.w<=0.)break; vec2 e=w-r.xy; float g=length(e)-r.z; c+=(vec3(.30,.85,1.)*exp(-g*g/16.)*.55+vec3(.08,.34,.46)*exp(-abs(g)/26.)*.42)*r.w; }
     c=air>0.?mix(c,sky,air):c;
   }
   c+=(hash(gl_FragCoord.xy+fract(time))-.5)/170.; o=vec4(c,0.);      // the fourth number is how near the nearest form is: nothing yet
@@ -116,9 +116,13 @@ void main(){ float s=whole>.5?1.:seen(w,f); if(c.a<.004) s*=smoothstep(6.,-34.,w
 const HAZE = [{ depth: .34, cover: .78, blur: 2.1 }, { depth: .58, cover: .92, blur: 1.05 }], ROWS = [.34, .58, .82, 1];
 const VEIL_F = `#version 300 es
 precision highp float; in vec2 v; out vec4 o; ${COMMON}
-uniform sampler2D under; uniform vec2 blur; uniform float f, cover;
-void main(){ vec2 w=cam+v*half_, u=v*.5+.5; float s=seen(w,f)*cover; if(s<.004) discard;
-  vec4 c=texture(under,u)*.2; for(int i=0;i<8;i++){ float a=float(i)*.7854; c+=texture(under,u+vec2(cos(a),sin(a))*blur*(i%2==0?1.:.55))*.1; } o=c*s; }`;
+uniform sampler2D under; uniform float f, cover;
+void main(){ vec2 w=cam+v*half_; float s=seen(w,f)*cover; if(s<.004) discard; o=texture(under,v*.5+.5)*s; }`;
+
+const BLUR_F = `#version 300 es
+precision highp float; in vec2 v; out vec4 o; uniform sampler2D under; uniform vec2 blur;
+void main(){ vec2 u=v*.5+.5, d=blur*.7071*.55; o=texture(under,u)*.2+(texture(under,u+vec2(blur.x,0.))+texture(under,u-vec2(blur.x,0.))+texture(under,u+vec2(0.,blur.y))+texture(under,u-vec2(0.,blur.y))
+  +texture(under,u+d)+texture(under,u-d)+texture(under,u+vec2(d.x,-d.y))+texture(under,u+vec2(-d.x,d.y)))*.1; }`;
 
 
 const DUST_V = `#version 300 es
@@ -134,7 +138,8 @@ void main(){
   float hid=1.;
   if(rooted){ float h=a_p.w, u=fract(s*7.3+time*still*(.05+.05*s2)); r=vec2((mod(p.x-cam.x+${R(WORLD / 2, 1)},${R(WORLD, 1)})-${R(WORLD / 2, 1)})*f,p.y-cam.y-shift(f));
     if(rises){ r+=vec2(sin(time*still*1.3+s*50.+u*9.)*(5.+22.*u),u*h); g=smoothstep(0.,.05,u)*smoothstep(1.,.7,u); } else r.x+=sway(h,p.x,f);
-    vec2 w=cam+r, d=w-her.xy; if(f>.75&&!rises) r.x+=sign(d.x+.01)*her.z*min(h*.5,70.)*exp(-dot(d,d)/11000.); hid=seen(cam+r,f)*(1.-smoothstep(f+.05,f+.17,textureLod(nearest,r/half_*.5+.5,0.).a)); }      // and what stands behind a nearer form
+    vec2 w=cam+r, d=w-her.xy; if(f>.75&&!rises) r.x+=sign(d.x+.01)*her.z*min(h*.5,70.)*exp(-dot(d,d)/11000.); if(all(lessThan(abs(r),half_+150./k+1.))) hid=seen(cam+r,f)*(1.-smoothstep(f+.05,f+.17,textureLod(nearest,r/half_*.5+.5,0.).a)); }      // and what stands behind a nearer form
+  if(any(greaterThan(abs(r),half_+150./k+1.))){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=1.; col=vec3(0.); soft=0.; return; }      // outside the picture, its widest light too: two of three on a phone (BS-74)
   vec2 w=cam+r; float sung=song(w), by=near_(w);
   if(drifts) g=smoothstep(8.,-40.,w.y)*smoothstep(0.,90.,w.y-landAt(w.x,0).x+sink)*(f<1.2?smoothstep(4.,-10.,inRock(w)):1.);
   float tw=mix(1.,.62+.38*sin(time*(.5+1.3*s2)+s*60.),still);
@@ -159,6 +164,12 @@ void main(){ float s=a_p.w, s2=h1(s*33.), e=clamp(t*1.7-s*.7,0.,1.); e=e*e*(3.-2
   col=c*alpha*smoothstep(0.,.15,e)*(mix(1.,.76+.24*sin(time*(1.+2.*s)+s*90.),still)+hit); }`;
 
 const NONE = [0, 0, 0, 0];
+
+export function reachOf(data) { let far = 0; for (let i = 0; i < data.length; i += STRIDE) far = Math.max(far, Math.hypot(data[i], data[i + 1], data[i + 2]) + Math.hypot(data[i + 13], data[i + 14], data[i + 15])); return far; }
+
+export const spreadOf = (reach, { scale, bend = 0, gather = 1, loose = [100, 100], push = [0, 0, 0] }) => {
+  const own = scale * (reach + Math.abs(bend) * (reach + .45) ** 2), cloud = gather < 1 ? 1.6 * Math.hypot(loose[0], loose[1]) + 200 : 0; return (own + cloud) * (gather < 1 ? 1.5 : 1) + push[2] + 2;
+};
 export const POOL = 9000;      
 export class GL {
   constructor(canvas) {
@@ -171,10 +182,10 @@ export class GL {
       g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
       const u = {}; for (let i = 0; i < g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i++) { const a = g.getActiveUniform(p, i).name; u[a.replace('[0]', '')] = g.getUniformLocation(p, a); } return { p, u };
     };
-    this.prog = { sea: make(SEA_V, SEA_F), lay: make(SEA_V, LAY_F), form: make(FORM_V, FORM_F), veil: make(SEA_V, VEIL_F), beast: make(BEAST_V, DOT), dust: make(DUST_V, DOT), loose: make(LOOSE_V, DOT), word: make(WORD_V, DOT) };
+    this.prog = { sea: make(SEA_V, SEA_F), lay: make(SEA_V, LAY_F), form: make(FORM_V, FORM_F), veil: make(SEA_V, VEIL_F), blur: make(SEA_V, BLUR_F), beast: make(BEAST_V, DOT), dust: make(DUST_V, DOT), loose: make(LOOSE_V, DOT), word: make(WORD_V, DOT) };
     this.quad = this.points(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), [2]);
     this.pool = this.points(new Float32Array(8 * POOL), [4, 4], g.DYNAMIC_DRAW); g.enable(g.BLEND);
-    g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA32F, WIDTH, 2, 0, g.RGBA, g.FLOAT, landMap()); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.NEAREST], [g.TEXTURE_MAG_FILTER, g.NEAREST], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.activeTexture(g.TEXTURE0);      
+    g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA32F, WIDTH, LINES, 0, g.RGBA, g.FLOAT, landMap()); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.NEAREST], [g.TEXTURE_MAG_FILTER, g.NEAREST], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.activeTexture(g.TEXTURE0);      
   }
   
   draw(kind, first, n) { if (!this.blind) this.g.drawArrays(kind, first, n); }
@@ -183,7 +194,7 @@ export class GL {
     const g = this.g, vao = g.createVertexArray(), b = g.createBuffer(), wide = parts.reduce((a, c) => a + c, 0); g.bindVertexArray(vao); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, data, use);
     let off = 0; parts.forEach((n, i) => { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, wide * 4, off * 4); off += n; }); return { vao, b, n: data.length / wide };
   }
-  beast(data) { return this.points(data, [3, 3, 3, 4, 3]); }
+  beast(data) { return Object.assign(this.points(data, [3, 3, 3, 4, 3]), { reach: reachOf(data) }); }
   dust(data) { return this.points(data, [4, 4, 4]); }
   form(data, cuts) { return Object.assign(this.points(data, [4, 4, 1]), { cuts }); }      
   word(data) { return this.points(data, [4]); }
@@ -197,14 +208,18 @@ export class GL {
   }
   
   sea(lamp, moonlit, forms = []) {
-    const g = this.g, part = this.dpr > 1.4 ? .5 : .66, w = Math.max(2, Math.round(this.canvas.width * part)), h = Math.max(2, Math.round(this.canvas.height * part)), at = this.under = this.small(this.under, w, h, 2), row = this.row = this.small(this.row, w >> 1, h >> 1, 0);
+    const g = this.g, part = this.dpr > 1.4 ? .5 : .66, w = Math.max(2, Math.round(this.canvas.width * part)), h = Math.max(2, Math.round(this.canvas.height * part)), at = this.under = this.small(this.under, w, h, 2), row = this.row = this.small(this.row, w >> 1, h >> 1, 0), soft = this.soft = this.small(this.soft, w >> 1, h >> 1, 0, false);
     const into = (t) => { g.bindFramebuffer(g.FRAMEBUFFER, t.m); g.viewport(0, 0, t.w, t.h); };
     into(at); this.water(lamp, moonlit);
     ROWS.forEach((depth, i) => {      
       const some = forms.filter(({ p }) => p.cuts[i]); if (!some.length) return; const haze = HAZE[i];
       if (haze) { into(row); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); }
       for (const { p, awake } of some) this.drawForm(p, awake, i, depth, !!haze);
-      if (haze) { this.settle(row); into(at); const u = this.use('veil'); this.nearer(depth); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, row.t); g.bindVertexArray(this.quad.vao); g.uniform1f(u.f, depth); g.uniform1f(u.cover, haze.cover); g.uniform2f(u.blur, haze.blur / row.w, haze.blur / row.h); this.draw(g.TRIANGLE_STRIP, 0, 4); }
+      if (haze) {
+        this.settle(row); g.bindFramebuffer(g.FRAMEBUFFER, soft.f); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, row.t); g.bindVertexArray(this.quad.vao);
+        const b = this.use('blur'); g.disable(g.BLEND); g.uniform2f(b.blur, haze.blur / row.w, haze.blur / row.h); this.draw(g.TRIANGLE_STRIP, 0, 4); g.enable(g.BLEND);
+        into(at); const u = this.use('veil'); this.nearer(depth); g.bindTexture(g.TEXTURE_2D, soft.t); g.uniform1f(u.f, depth); g.uniform1f(u.cover, haze.cover); this.draw(g.TRIANGLE_STRIP, 0, 4);
+      }
     });
     this.settle(at); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, this.canvas.width, this.canvas.height); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, at.t);
     const u = this.use('lay'); g.bindVertexArray(this.quad.vao); g.disable(g.BLEND); g.uniform1f(u.seed, this.f.time % 1); this.draw(g.TRIANGLE_STRIP, 0, 4); g.enable(g.BLEND);
@@ -214,16 +229,17 @@ export class GL {
   
   settle(t) { const g = this.g; g.bindFramebuffer(g.READ_FRAMEBUFFER, t.m); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, t.f); g.blitFramebuffer(0, 0, t.w, t.h, 0, 0, t.w, t.h, g.COLOR_BUFFER_BIT, g.NEAREST); }
   
-  small(at, w, h, unit) {
-    const g = this.g; at ||= { t: g.createTexture(), f: g.createFramebuffer(), m: g.createFramebuffer(), s: g.createRenderbuffer(), w: 0, h: 0 }; if (at.w === w && at.h === h) return at; at.w = w; at.h = h; g.activeTexture(g.TEXTURE0 + unit); g.bindTexture(g.TEXTURE_2D, at.t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null);
+  small(at, w, h, unit, dots = true) {
+    const g = this.g; at ||= { t: g.createTexture(), f: g.createFramebuffer(), m: dots && g.createFramebuffer(), s: dots && g.createRenderbuffer(), w: 0, h: 0 }; if (at.w === w && at.h === h) return at; at.w = w; at.h = h; g.activeTexture(g.TEXTURE0 + unit); g.bindTexture(g.TEXTURE_2D, at.t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null);
     for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.bindFramebuffer(g.FRAMEBUFFER, at.f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, at.t, 0);
-    g.bindRenderbuffer(g.RENDERBUFFER, at.s); g.renderbufferStorageMultisample(g.RENDERBUFFER, 4, g.RGBA8, w, h); g.bindFramebuffer(g.FRAMEBUFFER, at.m); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.RENDERBUFFER, at.s); g.activeTexture(g.TEXTURE0); return at;
+    if (dots) { g.bindRenderbuffer(g.RENDERBUFFER, at.s); g.renderbufferStorageMultisample(g.RENDERBUFFER, 4, g.RGBA8, w, h); g.bindFramebuffer(g.FRAMEBUFFER, at.m); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.RENDERBUFFER, at.s); } g.activeTexture(g.TEXTURE0); return at;
   }
   water(lamp, moonlit) { const g = this.g, u = this.use('sea'); g.disable(g.BLEND); g.bindVertexArray(this.quad.vao); g.uniform4fv(u.lamp, lamp); g.uniform1f(u.moonlit, moonlit); this.draw(g.TRIANGLE_STRIP, 0, 4); g.enable(g.BLEND); }
   drawForm(p, awake, i, depth, whole) { const g = this.g, u = this.use('form'); if (whole) g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); else this.nearer(depth); g.bindVertexArray(p.vao); g.uniform1f(u.awake, awake); g.uniform1f(u.whole, whole ? 1 : 0); this.draw(g.TRIANGLES, p.cuts.slice(0, i).reduce((a, b) => a + b, 0), p.cuts[i]); }
   drawDust(p, her, awake = 1) { const g = this.g, u = this.use('dust'); g.bindVertexArray(p.vao); g.uniform3fv(u.her, her); g.uniform1f(u.awake, awake); this.draw(g.POINTS, 0, p.n); }
   drawBeast(p, { x, y, scale, angle = 0, roll = 0, yaw = 0, tilt = .3, bend = 0, beat = 0, much = 1, gather = 1, star = 0, lit = 1, alpha = 1, size = 1, tint = 0, loose = [100, 100], push = [0, 0, 0], part = 1, most = 1e9, solid = 0 }) {
     if (!p) return;      
+    const far = spreadOf(p.reach, { scale, bend, gather, loose, push }) + 45 / this.k, { cam, half } = this.f; if (Math.abs(x - cam[0]) > half[0] + far || Math.abs(y - cam[1]) > half[1] + far || (alpha <= .002 && solid <= .001)) return;      
     const g = this.g, u = this.use('beast'); g.bindVertexArray(p.vao);
     g.uniform4f(u.put, x, y, scale, angle); g.uniform4f(u.turn, roll, yaw, tilt, bend); g.uniform4f(u.life, beat, much, gather, star); g.uniform4f(u.look, lit, alpha, size, tint); g.uniform2fv(u.loose, loose); g.uniform3fv(u.push, push); g.uniform4fv(u.hull, p.hull || NONE);
     if (solid > .001) { g.blendFunc(g.ZERO, g.ONE_MINUS_SRC_COLOR); g.uniform4f(u.look, -1, solid, size * 7, 0); this.draw(g.POINTS, 0, Math.floor(p.n * .12)); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_COLOR); g.uniform4f(u.look, lit, alpha, size, tint); }      
