@@ -15,7 +15,7 @@ export const GLASS_MS = [3200, 4600];
 export const FIRST_GLASS_MS = 5200;
 export const RISE_MS = 420; 
 export const YOU_MS = [1300, 2200]; 
-export const MATE_MS = 2200; 
+export const MATE_MS = 3400; 
 export const NOTICE_MS = 120; 
 
 const between = ([a, b], roll) => a + (b - a) * roll;

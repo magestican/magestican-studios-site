@@ -6,11 +6,18 @@
 
 
 
+
 import { createSoundReturn } from '../../shared/audio/soundReturn.js';
 
 
-export const LINES = { sit: 'sit', openFace: 'open-face', openTap: 'open-tap', tilt: 'again', learning: 'learning', noFace: 'no-face' };
-const ONCE = new Set(['openFace', 'openTap']);
+export const LINES = {
+  sit: 'sit', openFace: 'open-face', openTap: 'open-tap', tilt: 'again', learning: 'learning', noFace: 'no-face',
+  signs: 'signs', caught: 'caught', mine: 'mine', turn: 'turn', his: 'his', lied: 'lied', won: 'won', lost: 'lost', wonGame: 'won-game', lostGame: 'lost-game',
+};
+const ONCE = new Set(['openFace', 'openTap', 'signs', 'turn']);
+
+export const LATER = ['his', 'signs', 'lied', 'won', 'lost', 'wonGame', 'lostGame'];
+const HOLDS = new Set(['sit', 'call', 'teVi']); 
 export const TE_VI = ['te-vi', 'te-vi_2'];
 
 export const CALLERS = ['marta', 'teresa', 'ruben'];
@@ -21,6 +28,7 @@ export const COMMON = ['truco', 'envido', 'quiero', 'noquiero'];
 export const SPANS = {
   'ruben-achico': [0.58], 'ruben-contraflor': [0.43], 'ruben-contraflor-resto': [0.56], 'ruben-envido': [0.29, 0.97], 'ruben-mazo': [0.44], 'ruben-noquiero': [0.29],
   'ruben-retruco': [0.2], 'ruben-vale4': [0.11], 'teresa-real': [0.14, 1.45], 'teresa-retruco': [0.17], 'teresa-noquiero': [0.11], 'marta-quiero': [0, 0.63], 'marta-real': [0.28],
+  lied: [0.43],
 };
 const LOUDER = { 'teresa-contraflor': 1.26 }; 
 export const TAKES = { card: 6, passed: 3, seen: 2, press: 3, turn: 1 };
@@ -49,6 +57,8 @@ export function createTableSound(engine, { store = globalThis.localStorage, rand
     engine.play(`${folder}/${name}${i ? `_${i + 1}` : ''}.wav`, { delay });
   };
   const hush = () => { next = null; talk?.stop(); talk = null; engine.duck(false); };
+  
+  const rest = () => { if (talk?.key === 'call' || talk?.key === 'teVi') next = null; else hush(); };
   const speak = (key, file, delay = 0) => {
     talk?.stop();
     const mine = { key, stop: () => {} };
@@ -69,12 +79,12 @@ export function createTableSound(engine, { store = globalThis.localStorage, rand
     });
   };
   const say = (key) => {
-    if (!started || !on || !LINES[key] || talk?.key === key) return;
-    if (talk?.key === 'sit') { next = key; return; }
-    if (ONCE.has(key)) {
-      if (said.has(key)) { hush(); return; }
-      said.add(key);
-    }
+    if (!started || !on || talk?.key === key) return;
+    next = null; 
+    if (!LINES[key]) return;
+    if (said.has(key)) { rest(); return; }
+    if (HOLDS.has(talk?.key)) { next = key; return; }
+    if (ONCE.has(key)) said.add(key); 
     speak(key, LINES[key]);
   };
 
@@ -95,7 +105,7 @@ export function createTableSound(engine, { store = globalThis.localStorage, rand
     },
     card() { effect('sfx', 'card'); },
     
-    passed() { hush(); effect('sfx', 'passed', 0.2); },
+    passed() { rest(); effect('sfx', 'passed', 0.2); },
     
     teVi(lead = 0) {
       hush();
@@ -175,9 +185,10 @@ export function createEngine(base) {
       tune.addEventListener('ended', () => { resting = setTimeout(() => { resting = 0; tuneOn(); }, REST_S * 1000); });
       tuneOn(); 
       level();
-      for (const v of [...Object.values(LINES), ...TE_VI, ...CALLERS.flatMap((w) => COMMON.map((c) => `${w}-${c}`))]) void load(`voice/${v}.m4a`);
+      for (const v of [...Object.keys(LINES).filter((k) => !LATER.includes(k)).map((k) => LINES[k]), ...TE_VI, ...CALLERS.flatMap((w) => COMMON.map((c) => `${w}-${c}`))]) void load(`voice/${v}.m4a`);
       for (const [n, takes] of Object.entries(TAKES)) for (let i = 1; i <= takes; i += 1) void load(`${n === 'press' || n === 'turn' ? 'ui' : 'sfx'}/${n}${i > 1 ? `_${i}` : ''}.wav`);
       void load('ambience/room.m4a').then((b) => {
+        for (const k of LATER) void load(`voice/${LINES[k]}.m4a`);
         for (const w of CALLERS) for (const c of CALLS) void load(`voice/${w}-${c}.m4a`); 
         if (!b) return;
         const s = ctx.createBufferSource();

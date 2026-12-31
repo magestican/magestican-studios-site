@@ -34,6 +34,7 @@ export const TAP_MS = 700;
 export const SETTLE_MS = 450; 
 export const MORE_MS = 2800; 
 export const HER_SIGN_MS = 1700; 
+export const TELL_MS = 1650; 
 export const THINK_MS = [1500, 2300]; 
 export const ANSWER_MS = [1700, 2500]; 
 export const BAZA_MS = 2100; 
@@ -58,6 +59,7 @@ export function createTable(start, { random = Math.random, seed = Math.floor(ran
       made: null, 
       signs: [], 
       told: [[], [], [], []], 
+      tells: hands > 2 ? 0 : null, 
       hers: null, 
       his: null, 
       hisDone: hands < 2, 
@@ -174,8 +176,10 @@ export function createTable(start, { random = Math.random, seed = Math.floor(ran
       if (t.hers?.at && ms >= t.hers.at + HER_SIGN_MS) { t.hers = { done: true }; out.push(ev(TERESA, 'rests')); wait(ms, THINK_MS); }
       
       if (t.phase === 'play' && !t.hers && !t.made && !h().pending && h().results.length === 0) {
+        
+        if (t.tells === null && t.hisDone && !t.his) { t.tells = ms + TELL_MS; out.push(ev(TERESA, 'tells')); }
         const look = t.looks.at(ms);
-        if (look.at === 'glass' && look.to - ms > HER_SIGN_MS && ms - look.from > 350) {
+        if (t.tells !== null && ms >= t.tells && look.at === 'glass' && look.to - ms > HER_SIGN_MS && ms - look.from > 350) {
           t.hers = { at: ms };
           t.chin = false;
           out.push(ev(TERESA, 'signs', { sign: signsIn(h().dealt[TERESA], h().muestra)[0] }));

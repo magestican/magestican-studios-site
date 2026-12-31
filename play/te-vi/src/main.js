@@ -4,9 +4,10 @@ import { actor, TRUCO_CALLS } from '../../../web-engine/truco-rules/trucoRules.j
 import { openFace } from './camera.js';
 import { createFaceReader } from './face.js';
 import { createFace, loadPeople } from './people.js';
+import { MATE_MS } from './rival.js';
 import { cardsOf, signOf, SIGNS, signsIn } from './signs.js';
 import { createEngine, createTableSound } from './sound.js';
-import { BAZA_MS, createTable, HER_SIGN_MS, NAMES, RUBEN, TAP_MS, TERESA, YOU } from './table.js';
+import { BAZA_MS, createTable, NAMES, RUBEN, TAP_MS, TERESA, YOU } from './table.js';
 import { pick, WORDS } from './words.js';
 
 const $ = (id) => document.getElementById(id);
@@ -176,6 +177,7 @@ const over = ({ team, game, lied, lastWord }) => {
       return box;
     }));
     if (lied) say('lied', 6000);
+    else { lineUntil = 0; put(''); sound.say(won); } 
   });
 };
 
@@ -188,14 +190,15 @@ const HAPPENS = {
   'chin-down'() { teresa.go('rest'); },
   down() { ruben.go('glass'); },
   up() { ruben.go('rest'); },
-  rests() { teresa.go('rest'); },
+  tells() { say('mine', 9000, 2); }, 
+  rests() { teresa.go('rest'); if (line === 'mine') lineUntil = 0; },
   nod() { teresa.play('nod'); sound.passed(); },
   doubt() { teresa.play('doubt'); },
   caught() { teresa.play('caught'); say('caught', 4200, 1); },
   tilt() { teresa.play('tilt'); say('tilt', 3200); },
   'te-vi'() { sound.teVi(ruben.play('te-vi')); called(RUBEN, 'Te vi.'); eyesBack(); },
   signs({ seat, sign }) {
-    if (seat === TERESA) { teresa.play(`sign-${sign}`); say('mine', HER_SIGN_MS + 900, 2); } else { ruben.play(`sign-${sign}`); say('his', 2600, 3); }
+    if (seat === TERESA) { teresa.play(`sign-${sign}`); } else { ruben.play(`sign-${sign}`); say('his', MATE_MS, 3); }
   },
   points({ seat, points }) { later(900, () => called(seat, String(points))); },
   baza({ seat }) {
@@ -343,6 +346,7 @@ $('switch').addEventListener('click', () => {
 });
 $('again').addEventListener('click', () => {
   if (table.game.over) for (const id of ['us', 'them']) $(id).lastElementChild.textContent = '0';
+  sound.hush();
   table.next(clock());
   lineUntil = 0;
 });
