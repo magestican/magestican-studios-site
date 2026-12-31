@@ -18,7 +18,8 @@ import {
 } from './rules.js';
 import { PUZZLES, createPuzzle, pieceShape, PIC_W, PIC_H, dropFor, nearness } from './puzzle.js';
 import { SFX_NAMES } from './sfx.js';
-import { T, fill } from './strings.js';
+import { T as EN, fill } from './strings.js';
+import { ZH, LANG_KEY, pickLang, subtitle } from './zh.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createTrackMusic, MUSIC_KEY } from '../../shared/audio/trackMusic.js';
 import { wireMusicButton } from '../../shared/ui/musicButton.js';
@@ -56,6 +57,46 @@ const music = createTrackMusic({
 });
 
 const $ = (id) => document.getElementById(id);
+
+
+
+
+
+const LANG = (() => {
+  const asked = new URLSearchParams(location.search).get('lang');
+  let kept = null;
+  try {
+    if (asked === 'zh' || asked === 'en') localStorage.setItem(LANG_KEY, asked);
+    kept = localStorage.getItem(LANG_KEY);
+  } catch { kept = asked; }
+  return pickLang(kept, navigator.languages);
+})();
+const T = LANG === 'zh' ? { ...EN, ...ZH } : EN;
+if (LANG === 'zh') {
+  document.documentElement.lang = 'zh-Hans';
+  const inChinese = new Map(Object.keys(ZH).filter((k) => typeof ZH[k] === 'string').map((k) => [EN[k], ZH[k]]));
+  const words = document.createTreeWalker($('app'), NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const en = words.currentNode.data.trim();
+    if (inChinese.has(en)) words.currentNode.data = words.currentNode.data.replace(en, inChinese.get(en));
+  }
+  for (const el of $('app').querySelectorAll('[aria-label]')) {
+    const zh = inChinese.get(el.getAttribute('aria-label'));
+    if (zh) el.setAttribute('aria-label', zh);
+  }
+}
+const WORD_OF = Object.fromEntries(LETTERS.map((l) => [l.ch, l.word]));
+
+function showSaid(lineId) {
+  if (LANG !== 'zh') return;
+  const text = lineId ? subtitle(lineId, WORD_OF) : '';
+  if (lineId && !text) return;
+  $('said-zh').textContent = text;
+  document.querySelector('.studio-bar').classList.toggle('is-saying', Boolean(text));
+}
+$('lang').textContent = LANG === 'zh' ? 'English' : '中文';
+$('lang').lang = LANG === 'zh' ? 'en' : 'zh-Hans';
+$('lang').addEventListener('click', () => location.assign(`${location.pathname}?lang=${LANG === 'zh' ? 'en' : 'zh'}`));
 const store = (() => { try { return globalThis.localStorage; } catch { return null; } })();
 const sfx = createGameSfx(new URL('../assets/sfx/', import.meta.url), SFX_NAMES);
 const play = (name) => { try { sfx.play(name); } catch {  } };
@@ -82,6 +123,7 @@ const voiceFor = (name) => {
     version: new URL(import.meta.url).searchParams.get('v') || '',
     muted: () => !uiSoundOn() || gameMuted(),
     onLine: (ms) => music.duck?.(0.3, ms + 300),
+    onSaid: showSaid,
   }));
   
   
@@ -216,6 +258,7 @@ function leaveMode() {
 
 function goHome({ quiet = false } = {}) {
   leaveMode();
+  showSaid('');
   
   if (!quiet) play('tap');
   $('start-letter').textContent = LETTERS[progress.furthest]?.ch || 'A';
@@ -900,6 +943,7 @@ function startTower({ restart = false } = {}) {
   buildKeyboard();
   renderTower({ enter: true });
   play('whoosh');
+  showSaid('tower-start'); 
 }
 
 function towerHud() {

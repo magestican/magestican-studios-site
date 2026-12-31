@@ -19,7 +19,8 @@
 
 
 
-export function createVoice({ baseUrl, version = '', muted = () => false, onLine = () => {}, makeAudio, fetchJson,
+
+export function createVoice({ baseUrl, version = '', muted = () => false, onLine = () => {}, onSaid = () => {}, makeAudio, fetchJson,
   setTimer = (fn, ms) => setTimeout(fn, ms) } = {}) {
   const base = String(baseUrl);
   const LOAD_GRACE_MS = 6000;
@@ -97,6 +98,7 @@ export function createVoice({ baseUrl, version = '', muted = () => false, onLine
       const p = a.play();
       p?.catch?.(() => {  });
       onLine(ln.ms);
+      onSaid(lineId);
       return true;
     } catch {
       return false;
@@ -109,7 +111,7 @@ export function createVoice({ baseUrl, version = '', muted = () => false, onLine
     say(lineId) {
       if (!lineId) return false;
       last = lineId;
-      if (muted()) return false;
+      if (muted()) { onSaid(lineId); return false; }
       if (!lines) {
         ready.then(() => { if (last === lineId && !muted()) this.say(lineId); });
         return true;
@@ -123,7 +125,7 @@ export function createVoice({ baseUrl, version = '', muted = () => false, onLine
       if (!lineId) return false;
       if (!busy) return this.say(lineId);
       last = lineId;
-      if (muted()) return false;
+      if (muted()) { onSaid(lineId); return false; }
       queue = [lineId];
       return true;
     },

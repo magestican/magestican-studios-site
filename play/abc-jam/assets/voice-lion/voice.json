@@ -1,0 +1,65 @@
+{
+ "name": "abc-jam-lion",
+ "voice": "wizard-ref",
+ "lang": "en-gb",
+ "speed": 1.0,
+ "engine": "chatterbox-vc-0.1.4 (wizard-ref, ref wizard-ref.wav, seed 1234, post warm-air)",
+ "lines": {
+  "word-grapes": {
+   "file": "word-grapes.m4a",
+   "ms": 929,
+   "text": "Grapes."
+  },
+  "word-ice-cream": {
+   "file": "word-ice-cream.m4a",
+   "ms": 1228,
+   "text": "Ice cream."
+  },
+  "word-juice": {
+   "file": "word-juice.m4a",
+   "ms": 841,
+   "text": "Juice."
+  },
+  "word-key": {
+   "file": "word-key.m4a",
+   "ms": 736,
+   "text": "Key.",
+   "note": "clean reading by kokoro bm_lewis: in the Wizard's voice the k was lost (heard as gee)"
+  },
+  "word-nose": {
+   "file": "word-nose.m4a",
+   "ms": 1030,
+   "text": "Nose."
+  },
+  "word-octopus": {
+   "file": "word-octopus.m4a",
+   "ms": 1149,
+   "text": "Octopus."
+  },
+  "word-queen": {
+   "file": "word-queen.m4a",
+   "ms": 907,
+   "text": "Queen."
+  },
+  "word-rainbow": {
+   "file": "word-rainbow.m4a",
+   "ms": 1072,
+   "text": "Rainbow."
+  },
+  "word-umbrella": {
+   "file": "word-umbrella.m4a",
+   "ms": 1133,
+   "text": "Umbrella."
+  },
+  "word-violin": {
+   "file": "word-violin.m4a",
+   "ms": 1183,
+   "text": "Violin."
+  },
+  "word-yarn": {
+   "file": "word-yarn.m4a",
+   "ms": 978,
+   "text": "Yarn."
+  }
+ }
+}

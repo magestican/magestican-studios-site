@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>你畫的熊 | The bear you drew</title>
+  <meta name="description" content="用手指畫一個 B，它會變成一隻熊，照你畫的樣子走路，然後跌倒。Draw a B. It becomes a bear that walks and falls the way you drew it.">
+  
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://magesticanstudios.com/play/abc-jam/bear/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="你畫的熊">
+  <meta property="og:description" content="畫一個 B。它會站起來，走幾步，然後跌倒。">
+  <meta property="og:url" content="https://magesticanstudios.com/play/abc-jam/bear/">
+  <meta property="og:image" content="https://magesticanstudios.com/play/abc-jam/bear/card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:site_name" content="Magestican Studios">
+  <link rel="icon" href="../assets/icons/abc-jam/svg/sticker/bear.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=11cb56b3-20261231T165316Z">
+  <link rel="stylesheet" href="../src/frames.css?v=11cb56b3-20261231T165316Z">
+</head>
+<body>
+<main id="app">
+  <header>
+    <a class="home" href="/" aria-label="Magestican Studios"><img src="/assets/logo.svg" width="32" height="32" alt=""></a>
+    <h1 data-w="title">你畫的熊</h1>
+    <div id="langs" role="group" aria-label="語言 Language"></div>
+  </header>
+  <section id="stage"><canvas id="live" tabindex="0" role="button"></canvas><p id="said" class="unseen" lang="en" aria-live="polite"></p></section>
+  <section id="deck">
+    <p id="line" data-w="draw" aria-live="polite">畫一個 B</p>
+    <div class="acts" id="after" hidden>
+      <canvas id="mine" width="132" height="132" aria-hidden="true"></canvas>
+      <button id="film" class="act ink" type="button" data-w="film">存影片</button>
+      <button id="post" class="act red" type="button" data-w="post">發到 Threads</button>
+    </div>
+  </section>
+</main>
+<dialog id="studio">
+  <div class="screen"><canvas id="reel" width="1080" height="1920"></canvas><video id="result" controls playsinline loop hidden></video></div>
+  <p id="news" aria-live="polite"></p>
+  <div class="acts">
+    <button id="share" class="act red" type="button" hidden data-w="share">分享</button>
+    <button id="save" class="act ink" type="button" hidden data-w="save">儲存</button>
+    <button id="close" class="act" type="button" data-w="back">返回</button>
+  </div>
+</dialog>
+<script type="module" src="./main.js?v=11cb56b3-20261231T165316Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=11cb56b3-20261231T165316Z"></script>
+</body>
+</html>

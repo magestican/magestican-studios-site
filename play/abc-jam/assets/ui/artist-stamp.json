@@ -1,0 +1,28 @@
+{
+ "stamp": 1,
+ "carried": [
+  {
+   "request": "2026-12-31-abc-jam-buttons",
+   "artist_commit": "966abff3b24118b4522b115ee1a539f15f46e108"
+  }
+ ],
+ "files": {
+  "button_primary-default.svg": "bfa01369fff5d7e73d4ccff5c9aa883e0dbb33e7248327ad5e766b54e4edcfa3",
+  "button_primary-pressed.svg": "9807d952dbbb65b435ac87eb11e541ccd99753064a340796266c985b40363936",
+  "panel-default.svg": "8026cb7f3ce28e42e730301f04afd37551d201eacf3a2245593712bf05ab79a7"
+ },
+ "renamed": {
+  "button_primary-default.svg": {
+   "from": "skins/svg/sticker/button_primary-default.svg",
+   "from_sha256": "bfa01369fff5d7e73d4ccff5c9aa883e0dbb33e7248327ad5e766b54e4edcfa3"
+  },
+  "button_primary-pressed.svg": {
+   "from": "skins/svg/sticker/button_primary-pressed.svg",
+   "from_sha256": "9807d952dbbb65b435ac87eb11e541ccd99753064a340796266c985b40363936"
+  },
+  "panel-default.svg": {
+   "from": "skins/svg/sticker/panel-default.svg",
+   "from_sha256": "8026cb7f3ce28e42e730301f04afd37551d201eacf3a2245593712bf05ab79a7"
+  }
+ }
+}

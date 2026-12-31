@@ -7,7 +7,10 @@
 
 
 
-export const VOICE_KEY = 'abcjam-voice';
+
+
+
+export const VOICE_KEY = 'abcjam-voice-2';
 export const DEFAULT_VOICE = 'wizard';
 export const VOICE_DIRS = Object.freeze({ teacher: '../assets/voice/', wizard: '../assets/voice-wizard/' });
 

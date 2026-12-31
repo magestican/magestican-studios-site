@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>这只狮子看不懂中文 | The lion can't read Chinese</title>
+  <meta name="description" content="把英文字母转一转、推一推，拼成汉字，让 ABC Jam 的狮子唱出来，再存成视频。Turn English letters into Chinese and let ABC Jam's lion sing them.">
+  
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://magesticanstudios.com/play/abc-jam/lion/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="这只狮子看不懂中文">
+  <meta property="og:description" content="把英文字母拼成汉字，让狮子唱出来。">
+  <meta property="og:url" content="https://magesticanstudios.com/play/abc-jam/lion/">
+  <meta property="og:site_name" content="Magestican Studios">
+  <link rel="icon" href="../assets/icons/abc-jam/svg/sticker/lion.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=11cb56b3-20261231T165316Z">
+  <link rel="stylesheet" href="../src/frames.css?v=11cb56b3-20261231T165316Z">
+</head>
+<body>
+<main id="app">
+  <header>
+    <a class="home" href="/" aria-label="Magestican Studios"><img src="/assets/logo.svg" width="32" height="32" alt=""></a>
+    <h1>这只狮子看不懂中文 <span lang="en">This lion can't read Chinese</span></h1>
+    <button id="help" type="button" aria-pressed="true">教我<span lang="en">Help</span></button>
+  </header>
+
+  <section id="stage" aria-label="舞台 Stage"><canvas id="live" aria-hidden="true"></canvas><p id="said" class="unseen" lang="en" aria-live="polite"></p></section>
+
+  <section id="deck">
+    <p id="guide" aria-live="polite"><img src="../assets/icons/abc-jam/svg/sticker/octopus.svg" width="44" height="44" alt=""><span><b id="line"></b><small id="line-en" lang="en"></small></span></p>
+    <div class="acts">
+      <button id="sing" class="act red" type="button">让他唱<span lang="en">Sing</span></button>
+      <button id="film" class="act ink" type="button">存视频<span lang="en">Save film</span></button>
+      <button id="undo" class="act" type="button">撤回<span lang="en">Undo</span></button>
+      <button id="clear" class="act" type="button">清空<span lang="en">Clear</span></button>
+    </div>
+    <div id="tray" role="group" aria-label="字母 Letters"><div id="caps"></div><div id="small"></div></div>
+    <div id="examples" role="group" aria-label="例子 Examples"></div>
+  </section>
+</main>
+
+<footer>
+  <p>字母、声音和图画都来自 <a href="/play/abc-jam/?lang=zh">ABC Jam</a>。你拼的字和存的视频只留在你的设备上。
+    <span lang="en">The letters, sounds and pictures are ABC Jam's. What you make stays on your device.</span></p>
+  <p>艺术家徐冰从 1994 年起，把英文单词写成汉字的样子。这里反过来。字母还是字母，读出来却是中文。
+    <span lang="en">Since 1994 the artist Xu Bing has written English words in the shape of Chinese characters. This goes the other way.</span></p>
+</footer>
+
+<dialog id="studio">
+  <div class="screen"><canvas id="reel" width="1080" height="1440"></canvas><video id="result" controls playsinline loop hidden></video></div>
+  <p id="news" aria-live="polite"><b></b><small lang="en"></small></p>
+  <div class="acts">
+    <button id="share" class="act red" type="button" hidden>分享<span lang="en">Share</span></button>
+    <a id="save" class="act ink" hidden>保存<span lang="en">Save</span></a>
+    <button id="close" class="act" type="button">返回<span lang="en">Back</span></button>
+  </div>
+</dialog>
+<script type="module" src="./main.js?v=11cb56b3-20261231T165316Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=11cb56b3-20261231T165316Z"></script>
+</body>
+</html>
