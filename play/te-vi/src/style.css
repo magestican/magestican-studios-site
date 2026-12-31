@@ -260,7 +260,8 @@ header .up b { animation: up .9s; }
   #felt { top: calc(300 * var(--u)); bottom: calc((100dvh - 600 * var(--u)) * -1); background-size: 100% auto; }
   .in #catch { left: calc(161 * var(--u)); top: calc(58 * var(--u)); width: calc(230 * var(--u)); height: calc(260 * var(--u)); }
   #us { left: calc(16 * var(--u)); }
-  #them { left: calc(130 * var(--u)); right: auto; }
+  header .score { width: calc(88 * var(--u)); } 
+  #them { left: calc(112 * var(--u)); right: auto; }
   #sign { left: calc(714 * var(--u)); top: calc(10 * var(--u)); width: calc(160 * var(--u)); height: calc(57 * var(--u)); }
   #stop { right: calc(16 * var(--u)); top: calc(14 * var(--u)); }
   #mirror { right: calc(24 * var(--u)); top: calc(84 * var(--u)); width: calc(110 * var(--u)); height: calc(110 * var(--u)); }
@@ -269,7 +270,7 @@ header .up b { animation: up .9s; }
   .said[data-seat="2"] { left: calc(480 * var(--u)); }
   .said[data-seat="1"] { right: calc(110 * var(--u)); }
   .said[data-seat="0"] { left: calc(480 * var(--u)); top: calc(347 * var(--u)); }
-  #line { left: calc(710 * var(--u)); right: calc(24 * var(--u)); bottom: auto; top: calc(326 * var(--u)); font-size: calc(21 * var(--u)); } 
+  #line { left: calc(730 * var(--u)); right: calc(20 * var(--u)); bottom: auto; top: calc(326 * var(--u)); font-size: calc(21 * var(--u)); } 
   #table { left: calc(250 * var(--u)); right: calc(250 * var(--u)); top: calc(328 * var(--u)); }
   #hand { left: calc(24 * var(--u)); right: calc(490 * var(--u)); top: calc(446 * var(--u)); justify-content: flex-start; }
   #go, #switch { max-width: calc(130 * var(--u)); height: calc(64 * var(--u)); }

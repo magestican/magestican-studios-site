@@ -12,7 +12,7 @@ import { BAZA_MS, createTable, MARTA, NAMES, RUBEN, TAP_MS, TERESA, YOU } from '
 import { pick, WORDS } from './words.js';
 
 const $ = (id) => document.getElementById(id);
-const lang = pick(navigator.languages);
+const lang = pick(navigator.languages, new URLSearchParams(location.search).get('lang'));
 const W = WORDS[lang];
 document.documentElement.lang = lang;
 for (const el of document.querySelectorAll('[data-w]')) el.textContent = W[el.dataset.w];

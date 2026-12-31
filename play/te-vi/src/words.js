@@ -143,4 +143,5 @@ export const WORDS = {
   },
 };
 
-export const pick = (languages = []) => (languages.some((l) => /^es/i.test(l)) || !languages.length ? 'es' : 'en');
+
+export const pick = (languages = [], asked = '') => (/^(es|en)$/i.test(asked ?? '') ? asked.toLowerCase() : languages.some((l) => /^es/i.test(l)) || !languages.length ? 'es' : 'en');
