@@ -74,7 +74,9 @@ html.mg-boot body::after, html.mg-boot-out body::after {
 }
 
 
-.tr-room-pic { position: fixed; z-index: -1; inset: var(--bar) 0 auto; height: calc((100vh - var(--bar)) * (1 + var(--lean)));
+
+.tr-room { position: fixed; z-index: -1; inset: var(--bar) 0 0; overflow: hidden; overflow: clip; }
+.tr-room-pic { position: absolute; inset: 0 0 auto; height: calc((100vh - var(--bar)) * (1 + var(--lean)));
   background: url(../assets/room/bar-wide.webp) center top / cover; transform: translateY(calc((100vh - var(--bar)) * var(--lean) * -1)); }
 .at-title .tr-room-pic { transform: none; }
 @media (max-aspect-ratio: 4/5) { .tr-room-pic { background-image: url(../assets/room/bar-tall.webp); } }
@@ -231,6 +233,9 @@ html.mg-boot body::after, html.mg-boot-out body::after {
 button.tr-card { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tr-hand button.tr-card:active { translate: 0 -8px; }
 .tr-hand .tr-card:focus-visible { outline: 4px solid var(--cream); outline-offset: 3px; }
+
+html:not(.keys) .tr-hand .tr-card:focus-visible:not(.lit) { outline: none; }
+.tr-hand:has(.lit) .tr-card:focus-visible:not(.lit) { outline-style: dashed; }
 @media (hover: hover) { .tr-hand button.tr-card:hover { translate: 0 -8px; } }
 
 

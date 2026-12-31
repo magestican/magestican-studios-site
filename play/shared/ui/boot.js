@@ -96,7 +96,9 @@
   }
   var lang = pageLang();
   var names = NAMES[data.game] || {};
-  var name = names[lang] || names.en || '';
+  
+  
+  var name = data.name || names[lang] || names.en || '';
   
   var q = function (s) { return '"' + String(s).replace(/["\\\n\r]/g, '') + '"'; };
   var lines = function (a, b) { return '"' + String(a).replace(/["\\\n\r]/g, '') + '\\A ' + String(b).replace(/["\\\n\r]/g, '') + '"'; };

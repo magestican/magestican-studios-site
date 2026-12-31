@@ -113,6 +113,7 @@ const mainEl = $('play');
 const titleEl = $('title');
 const boardsEl = $('boards');
 let usedKeys = false;
+const keysUsed = () => { usedKeys = true; document.documentElement.classList.add('keys'); }; 
 let boardId = null;            
 let boardBack = [];            
 let boardReturn = null;        
@@ -1379,7 +1380,7 @@ function navList() {
 
 document.addEventListener('keydown', (ev) => {
   if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
-  if (/^(Arrow|Tab$|Enter$|Escape$| $)/.test(ev.key)) usedKeys = true;
+  if (/^(Arrow|Tab$|Enter$|Escape$| $)/.test(ev.key)) keysUsed();
   if (ev.defaultPrevented) return;
   if (ev.key === 'Escape') {
     if (menuOpen()) { ev.preventDefault(); ui.play('back'); closeBoard(); return; }
@@ -1428,7 +1429,7 @@ document.addEventListener('keydown', (ev) => {
 
 
 function pressKey(key) {
-  usedKeys = true;
+  keysUsed();
   let t = document.activeElement;
   if (!t || t === document.body) {
     if (atTitle()) focusEl($('start'));
