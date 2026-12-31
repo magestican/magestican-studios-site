@@ -133,12 +133,24 @@ export const STRINGS = {
     iosHint: '点“分享”，再选“添加到主屏幕”。之后游戏会全屏打开。',
     manualHint: '打开浏览器菜单，选择“安装”或“添加到主屏幕”。',
   },
+  
+  hant: {
+    home: '全部遊戲',
+    open: '螢幕和應用程式選項',
+    close: '關閉',
+    fullscreen: '全螢幕',
+    exitFullscreen: '離開全螢幕',
+    install: '安裝應用程式',
+    offline: '離線玩',
+    iosHint: '點「分享」，再選「加入主畫面」。之後遊戲會全螢幕打開。',
+    manualHint: '打開瀏覽器選單，選「安裝」或「加入主畫面」。',
+  },
 };
 
 
 export function stringsFor(lang) {
   const l = String(lang || '').toLowerCase();
-  if (/^zh-(hant|tw|hk|mo)/.test(l)) return STRINGS.en;
+  if (/^zh-(hant|tw|hk|mo)/.test(l)) return STRINGS.hant;
   return STRINGS[l.split('-')[0]] || STRINGS.en;
 }
 
@@ -291,7 +303,7 @@ export function squeezed(items) {
 }
 
 
-const UNSPACED = { 'すべてのゲーム': ['すべての', 'ゲーム'], '全部游戏': ['全部', '游戏'] };
+const UNSPACED = { 'すべてのゲーム': ['すべての', 'ゲーム'], '全部游戏': ['全部', '游戏'], '全部遊戲': ['全部', '遊戲'] };
 
 
 
