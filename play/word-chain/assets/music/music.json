@@ -8,8 +8,8 @@
       "title": "PASS IT ON",
       "genre": "skip-garage-pop",
       "file": "word-chain-main.webm",
-      "loopStartSamples": 805190,
-      "loopSamples": 6390645,
+      "loopStartSamples": 1852463,
+      "loopSamples": 5692463,
       "seed": 147244476,
       "lufs": -13.8
     },
@@ -30,8 +30,8 @@
       "title": "NIGHT SNOW",
       "genre": "night-snow-liquid",
       "file": "word-chain-snow.webm",
-      "loopStartSamples": 1778844,
-      "loopSamples": 6928962,
+      "loopStartSamples": 3134138,
+      "loopSamples": 6386844,
       "seed": 463216628,
       "lufs": -15
     }

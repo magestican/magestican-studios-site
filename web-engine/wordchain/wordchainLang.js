@@ -108,9 +108,12 @@ const IDIOM = /^\p{Script=Han}{4}$/u;
 
 
 const LATIN = /^\p{Script=Latin}+$/u;
+const PLAIN = /^[a-z]+$/;
+const OTHER = new Set(['vi', 'ja', 'zh']); 
 
 
-export const fold = (s) => String(s).toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD')
+export const fold = (s) => (PLAIN.test(s) ? String(s) : unaccented(s));
+const unaccented = (s) => String(s).toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD')
   .replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ');
 
 
@@ -120,6 +123,8 @@ export const fold = (s) => String(s).toLowerCase().replace(/ñ/g, '\u0001').norm
 
 
 export function normalise(lang, text) {
+  
+  if (typeof text === 'string' && text.length >= 2 && !OTHER.has(lang) && (lang === 'ko' ? HANGUL : PLAIN).test(text)) return text;
   const s = String(text ?? '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
   if (!s) return null;
   if (lang === 'vi') {

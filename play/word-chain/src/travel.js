@@ -19,6 +19,9 @@ export const PULL = Object.freeze({
 export const TUNNEL_MS = 1900;
 
 
+export const FAR_PACE = 0.25;
+
+
 export const nextPlace = (id, line) => { const to = line[(line.indexOf(id) + 1) % line.length]; return to === id ? null : to; };
 
 export const stretchOf = (carriages, every) => Math.floor(Math.max(0, carriages) / every);
@@ -39,6 +42,7 @@ export function createTravel({ stage, w = globalThis, line = () => placesIn(new 
   let timers = [];
   let run = 0;           
   let asked = null;      
+  let last = 'ride';     
 
   const later = (ms, fn) => timers.push(w.setTimeout(fn, ms));
   const rest = () => { timers.forEach((t) => w.clearTimeout(t)); timers = []; };
@@ -52,7 +56,10 @@ export function createTravel({ stage, w = globalThis, line = () => placesIn(new 
     for (const a of moving) a.cancel();
     slack = px;
     const time = { duration: CROSSING_MS, fill: 'both' };
-    moving = [stage.placeEl.animate({ translate: ['0px', `${px}px`] }, time)];
+    moving = [
+      stage.placeEl.animate({ translate: ['0px', `${px}px`] }, time),
+      stage.afarEl.animate({ translate: ['0px', `${-(1 - FAR_PACE) * px}px`] }, time), 
+    ];
     for (const line of doc.querySelectorAll('#daily .rw-line, #game .rw-line, #dead .rw-line')) {
       moving.push(line.animate({ backgroundPositionX: ['0px', `${px}px`] }, { ...time, pseudoElement: '::before' }));
     }
@@ -64,11 +71,12 @@ export function createTravel({ stage, w = globalThis, line = () => placesIn(new 
   function start(what, from) {
     if (kind === what) return Promise.resolve();
     place ??= from;
+    last = what;
     if (calm()) return Promise.resolve();
     if (asked?.what === what) return asked.done;
     const mine = ++run;
     const done = (async () => {
-      const there = await stage.fetchWide(place);
+      const there = await stage.fetchRide(place);
       if (mine !== run) return;
       asked = null;
       if (!there) return;
@@ -84,7 +92,7 @@ export function createTravel({ stage, w = globalThis, line = () => placesIn(new 
 
   
   function couple(carriages) {
-    const now = stretchOf(carriages, PLACE_EVERY[kind ?? 'ride']);
+    const now = stretchOf(carriages, PLACE_EVERY[kind ?? last]);
     const to = place && nextPlace(place, line());
     const on = !!to && now > stretch;
     stretch = Math.max(stretch, now); 
@@ -95,12 +103,12 @@ export function createTravel({ stage, w = globalThis, line = () => placesIn(new 
     for (const [rate, ms] of PULL[kind]) { later(t, () => pace(rate)); t += ms; }
     later(t, () => pace(cruise()));
     if (on) tunnel(place);
-    else if (to && carriages % PLACE_EVERY[kind] === PLACE_EVERY[kind] - 2) stage.fetchWide(to); 
+    else if (to && carriages % PLACE_EVERY[kind] === PLACE_EVERY[kind] - 2) stage.fetchRide(to); 
   }
 
   async function tunnel(to) {
     const mine = run;
-    if (!(await stage.fetchWide(to)) || mine !== run) return;
+    if (!(await stage.fetchRide(to)) || mine !== run) return;
     const el = doc.getElementById('tunnel');
     el.hidden = false;
     onTunnel();

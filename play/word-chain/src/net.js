@@ -304,6 +304,20 @@ export function createNet({ snapshot, onMatch, onProposal, onPeers, onStatus, on
 }
 
 
-export const canPlayTogether = () => typeof window !== 'undefined'
-  && !!window.Peer
-  && typeof RTCPeerConnection !== 'undefined';
+
+let peerJs = null;
+export function fetchPeer(doc = document) {
+  if (window.Peer) return Promise.resolve(true);
+  peerJs ??= new Promise((ok) => {
+    const src = new URL('../../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js', import.meta.url).href;
+    const script = Object.assign(doc.createElement('script'), { src, onload: () => ok(true), onerror: () => { peerJs = null; script.remove(); ok(false); } });
+    doc.head.append(script);
+  });
+  return peerJs;
+}
+
+
+export async function canPlayTogether() {
+  if (typeof window === 'undefined' || typeof RTCPeerConnection === 'undefined') return false;
+  return await fetchPeer() && !!window.Peer;
+}

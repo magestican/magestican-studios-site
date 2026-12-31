@@ -19,6 +19,7 @@
 
 
 
+
 import { pageLang } from './lang.js';
 import { LANGS, LINKS, defaultLink, isLink } from '../../../web-engine/wordchain/wordchainLang.js';
 import { loadDict, display } from '../../../web-engine/wordchain/wordchainDict.js';
@@ -49,7 +50,7 @@ import { fitScreen, bootDone, afterBoot } from '../../shared/ui/fitScreen.js';
 import { wireMusicButton } from '../../shared/ui/musicButton.js';
 import { mountLevelChip } from '../../../web-engine/progress/levelChip.js';
 import { countPlay } from '../../../web-engine/stats/firebaseLeaderboard.js';
-import { stringsFor, fill, TITLE_TRAIN, LANG_NAMES } from './strings.js';
+import { stringsFor, fill, TITLE_TRAIN, LANG_NAMES, PLACE_NAMES } from './strings.js';
 import { createDaily } from './dailyPage.js';
 import { dailyStrings } from './dailyStrings.js';
 import { createDeadEnd } from './deadEndPage.js';
@@ -57,12 +58,13 @@ import { DEAD_STRINGS } from './deadEndStrings.js';
 import { dayNumber } from './daily.js';
 import { createStage, setClock, toLastCar, trainCars } from './stage.js';
 import { createTravel } from './travel.js';
+import { AWAY, RING, STOP_WORDS, computerWord, gameOf, hookOn, judgeRide, newRide, openRide, pack, placeOf, rideKey, stopOf, wishLine, wordFor } from './ride.js';
 import { createPlaceSound } from './placeSound.js';
 import { MUSIC_NAMES, trackAt, startWithFirstPress } from './music.js';
 import { wordThatFitted } from './lastWord.js';
 import { asked, createAsk } from './meant.js';
-import { placeFor } from './places.js';
-import { createNet, canPlayTogether } from './net.js';
+import { placeFor, placesIn } from './places.js';
+import { createNet, canPlayTogether, fetchPeer } from './net.js';
 import { forgetRoomCode, savedSeat } from './net.js';
 import { friendGone, wonByLeaving, greeting } from './roomEnd.js';
 import { awayWords } from '../../../web-engine/net/roomSeat.js';
@@ -79,6 +81,8 @@ const GAME_ID = 'word-chain';
 const SETTINGS_KEY = 'relaywise-settings-v1';
 
 const RECORD_KEY = 'relaywise-record-v1';
+
+const RIDE_KEY = 'relaywise-ride-v1';
 const BOT = 'bot';
 const GUEST = 'guest';        
 const HOST = 'host';          
@@ -122,7 +126,7 @@ const newGameEl = $('new-game');
 const again = mountPlayAgain({ anchor: statusEl, source: newGameEl, scroll: false });
 const giveUpEl = $('give-up');
 
-const running = () => !!state && !state.game.over && state.game.chain.length > 0;
+const running = () => !!state && !state.game.over && wordsNow() > 0;
 const ask = { newGame: createAsk({ risks: running }), giveUp: createAsk({ risks: running }) };
 
 
@@ -152,7 +156,7 @@ const pick = (v, list, d) => (list.includes(v) ? v : d);
 const pageWords = LANGS.includes(lang) ? lang : 'en';
 const timerParam = params.get('timer') === null ? NaN : Number(params.get('timer'));
 const settings = {
-  mode: pick(params.get('mode'), ['bot', 'local'], pick(saved.mode, ['bot', 'local'], 'bot')),
+  mode: pick(params.get('mode'), ['bot', 'local', 'ride'], pick(saved.mode, ['bot', 'local', 'ride'], 'bot')),
   level: pick(params.get('level'), LEVELS, pick(saved.level, LEVELS, 'medium')),
   wordLang: pick(params.get('wl'), LANGS, pick(saved.wordLang, LANGS, pageWords)),
   link: null,
@@ -223,8 +227,8 @@ const stage = createStage();
 let stops = 0;
 const placeNow = (now = new Date()) => placeFor({ lang, day: dayNumber(now), month: now.getMonth() + 1, stops });
 let trackBtn = null;
-const musicOfPlace = () => {
-  const next = trackAt({ lang, place: placeNow(), track: music.track() });
+const musicOfPlace = (place = placeNow()) => {
+  const next = trackAt({ lang, place, track: music.track() });
   if (next === music.track()) return; 
   music.setTrack(next);
   trackBtn?.refreshTrack();
@@ -234,9 +238,9 @@ const nextStop = () => { stops += 1; travel.leave(); stage.goTo(placeNow()); mus
 
 const placeSound = createPlaceSound({ manifestUrl: new URL('../assets/ambience/places.json', import.meta.url), musicOn: () => music.isOn(), silenced: () => !uiSoundOn() });
 const tunnelSfx = createGameSfx(new URL('../assets/ambience/', import.meta.url), ['tunnel'], { tunnel: 4 });
-const travel = createTravel({ stage, hear: placeSound.hear, onTunnel: () => { if (placeSound.isOn()) tunnelSfx.play('tunnel'); } });
+const travel = createTravel({ stage, line: () => (ride ? [...RING] : placesIn(new Date().getMonth() + 1)), hear: placeSound.hear, onTunnel: () => { if (placeSound.isOn()) tunnelSfx.play('tunnel'); } });
 const placeShown = () => document.documentElement.dataset.place;
-const byWords = (carriages) => { stage.jolt(); travel.start('words', placeShown()).then(() => travel.couple(carriages)); };
+const byWords = (carriages, from = placeShown()) => { stage.jolt(); travel.start('words', from).then(() => travel.couple(carriages)); };
 let dict = null;
 let loading = false;
 let net = null;
@@ -264,6 +268,51 @@ let startedAt = Date.now();
 
 const me = () => (settings.mode === 'room' ? (room.me ?? HOST) : SOLO);
 
+
+let ride = null;              
+let rideFrom = null;          
+let rideSaved = true;         
+const rides = { ...load(RIDE_KEY, {}) };
+
+const wordsNow = () => ride?.n ?? state?.game.chain.length ?? 0;
+const rideState = () => ({ seats: [SOLO, BOT], game: gameOf(ride), broke: null });
+function openTheRide() {
+  ride = openRide(dict, match.link, rides[rideKey(match.lang, match.link)], rng) ?? newRide(dict, { link: match.link, rng });
+  rideSaved = true;
+  rideShown();
+}
+
+function rideShown() { state = rideState(); drawnWords = ride.n; }
+
+function toRidePlace() {
+  rideFrom = { n: stopOf(ride) * STOP_WORDS, place: placeOf(ride) };
+  travel.leave();
+  stage.goTo(rideFrom.place);
+  musicOfPlace(rideFrom.place);
+}
+function rideOn({ ride: next, events }, own) {
+  stopBot();
+  ride = next;
+  state = rideState();
+  if (rideSaved) { rides[rideKey(ride.lang, ride.link)] = pack(dict, ride); save(RIDE_KEY, rides); }
+  sfx.play(own ? 'word' : 'wordThem');
+  if (events.stamped) ui.play('toggleOn'); 
+  if (events.arrived) { sfx.play('arrive'); musicOfPlace(events.arrived); }
+  afterChange();
+  if (events.round) flash(T.rideRound, 6000);
+  else if (events.stamped && !events.arrived) flash(T.rideDone, 3200);
+}
+
+function rideBot() {
+  if (botTimer || ride.turn === 0 || screen() !== 'game') return;
+  const answers = ride.own.at(-1) === true;
+  botTimer = setTimeout(() => {
+    botTimer = null;
+    if (ride && ride.turn === 1 && screen() === 'game') rideOn(computerWord(dict, ride, { rng }), false);
+  }, answers ? 700 + Math.floor(rng() * 800) : 450);
+  draw();
+}
+
 function seatsForMode() {
   if (settings.mode === 'local') return [SOLO, SOLO];
   if (settings.mode === 'room') return [room.me ?? HOST, GUEST];
@@ -284,10 +333,12 @@ async function rederive() {
       loading = false;
     }
   }
-  state = replayMatch(dict, match);
+  if (settings.mode === 'ride') openTheRide(); else state = replayMatch(dict, match);
 }
 
 async function begin(m) {
+  const rode = !!ride;
+  ride = null;
   match = m;
   botBlanked = false;
   afterLines = [];
@@ -295,11 +346,14 @@ async function begin(m) {
   reportGate.begin(match.seats);
   startedAt = Date.now();
   clearEcho();
+  if (titleOn) return;
+  if (ride) toRidePlace();
+  else if (rode) { travel.leave(); stage.goTo(placeNow()); musicOfPlace(); }
 }
 
 async function newMatch() {
   stopBot();
-  await begin(createMatch({ seats: seatsForMode(), lang: settings.wordLang, link: settings.link, timer: settings.timer }));
+  await begin(createMatch({ seats: seatsForMode(), lang: settings.wordLang, link: settings.link, timer: settings.mode === 'ride' ? 0 : settings.timer }));
 }
 
 
@@ -307,9 +361,12 @@ function nameOfSeat(seat) {
   
   if (settings.mode === 'local' || (settings.mode === 'room' && room.watching)) return seat === 0 ? T.p1 : T.p2;
   const id = state.seats[seat];
-  if (settings.mode === 'bot') return id === BOT ? T.bot : T.you;
+  if (settings.mode === 'bot' || ride) return id === BOT ? T.bot : T.you;
   return id === me() ? T.you : T.friendName;
 }
+
+
+const wordsSoFar = (n) => (n === 1 ? T.wordOne : fill(T.wordCount, { n }));
 
 
 function resultHead() {
@@ -348,7 +405,7 @@ function statusText() {
     return [resultHead(), ...resultLines(why)].join(' ');
   }
   if (settings.mode === 'local') return fill(T.turnOf, { who: nameOfSeat(game.turn) });
-  if (settings.mode === 'bot') return isMyTurn(state, SOLO) ? T.yourTurn : T.botThinking;
+  if (settings.mode === 'bot' || ride) return isMyTurn(state, SOLO) ? T.yourTurn : T.botThinking;
   if (room.watching) return T.watching;
   if (state.seats.includes(GUEST)) return T.waiting;
   if (seatOf(state, me()) < 0) return T.watching;
@@ -377,7 +434,7 @@ function drawNeed() {
   if (state.game.over) {
     needEl.textContent = resultHead();
     needEl.classList.add('is-long');
-    $('sign-strip').textContent = fill(T.wordCount, { n: state.game.chain.length });
+    $('sign-strip').textContent = wordsSoFar(state.game.chain.length);
     return;
   }
   const need = needed(dict, state.game);
@@ -404,9 +461,10 @@ function drawChain() {
   const words = game.chain.map((entry) => display(dict, entry));
   const cars = trainCars({
     words: n ? words : ['?'], lang: game.lang, link: game.link,
-    look: (k) => (k === n - 1 ? 'car_new' : k % 2 === mineSeat ? 'car' : 'car_friend'),
+    engine: !ride || ride.n === n || !n, 
+    look: (k) => (k === n - 1 ? 'car_new' : (ride ? ride.own[k] : k % 2 === mineSeat) ? 'car' : 'car_friend'),
   });
-  words.forEach((_, k) => cars[k].append(Object.assign(document.createElement('span'), { className: 'who', textContent: nameOfSeat(k % 2) })));
+  words.forEach((_, k) => cars[k].append(Object.assign(document.createElement('span'), { className: 'who', textContent: nameOfSeat(ride ? (ride.own[k] ? 0 : 1) : k % 2) })));
   if (echo) {
     
     const [li] = trainCars({ words: [echo.entry !== undefined ? display(dict, echo.entry) : echo.text], lang: game.lang, link: game.link, engine: false });
@@ -415,12 +473,14 @@ function drawChain() {
     li.append(Object.assign(document.createElement('span'), { className: 'who', textContent: T.checking }));
     cars.push(li);
   }
-  const grown = n === drawnWords + 1;
+  const count = wordsNow();
+  const grown = count === drawnWords + 1;
   chainEl.replaceChildren(...cars);
-  if (n !== drawnWords) chainEl.classList.toggle('has-shove', grown && n > 1);
+  if (count !== drawnWords) chainEl.classList.toggle('has-shove', grown && n > 1);
   if (grown && n > 1) cars[n - 1].classList.add('is-new');
-  if (grown && n > 1) byWords(n - 1);
-  drawnWords = n;
+  if (ride && grown) byWords(count - rideFrom.n, rideFrom.place);
+  else if (grown && n > 1) byWords(n - 1);
+  drawnWords = count;
   toLastCar(chainEl);
 }
 
@@ -430,7 +490,7 @@ const SHORT_NAME = { ko: '끝말잇기', ja: 'しりとり', vi: 'Nối từ', z
 function drawBar() {
   const at = screen();
   const small = (text) => Object.assign(document.createElement('small'), { textContent: text });
-  const n = state?.game.chain.length ?? 0;
+  const n = wordsNow();
   const bar = $('bar-title');
   if (at === 'settings') bar.replaceChildren(T.options);
   else if (at === 'pause') bar.replaceChildren(T.menu);
@@ -439,7 +499,7 @@ function drawBar() {
   else if (at === 'daily' || at === 'dead') bar.replaceChildren(...overTitle().heading());
   else if (state?.game.over) bar.replaceChildren(SHORT_NAME[lang] ?? 'Relaywise'); 
   
-  else bar.replaceChildren(statusText(), ...(n && statusText() !== T.botThinking ? [small(fill(T.wordCount, { n }))] : []));
+  else bar.replaceChildren(statusText(), ...(n && statusText() !== T.botThinking ? [small(wordsSoFar(n))] : []));
 }
 
 let flashTimer = null;
@@ -478,6 +538,7 @@ function drawControls() {
   wordLangEl.disabled = lockSettings;
   
   $('mode-row').hidden = settings.mode === 'room';
+  timerEl.hidden = settings.mode === 'ride';
   $('menu-room').hidden = settings.mode !== 'room';
   $('room-start').hidden = room.active;
   $('room-live').hidden = !room.active;
@@ -491,12 +552,12 @@ function drawControls() {
   watchersEl.hidden = !watchersEl.textContent;
   const over = !!state?.game.over;
   const watcher = settings.mode === 'room' && room.watching;
-  const newWord = settings.mode !== 'room' ? T.newGame : isFriendGone() ? T.createRoom : T.rematch;
+  const newWord = settings.mode === 'ride' ? T.rideNew : settings.mode !== 'room' ? T.newGame : isFriendGone() ? T.createRoom : T.rematch;
   newGameEl.textContent = ask.newGame.asking() ? asked(newWord, lang) : newWord;
   giveUpEl.textContent = ask.giveUp.asking() ? asked(T.giveUp, lang) : T.giveUp;
   
   newGameEl.hidden = watcher;
-  giveUpEl.hidden = watcher;
+  giveUpEl.hidden = watcher || settings.mode === 'ride'; 
   $('word-form').hidden = watcher;
   newGameEl.disabled = settings.mode === 'room' && (room.watching || !room.active || (!over && !(net?.hosting && !state?.game.chain.length)));
   again.update(over && !watcher);
@@ -508,10 +569,31 @@ function drawControls() {
   chineseFaces(lang, inputEl.lang);
   const wl = match?.lang ?? settings.wordLang;
   
-  $('help').hidden = watcher || over || !state || state.game.chain.length > 0;
-  $('n-loses').hidden = wl !== 'ja';
+  $('help').hidden = watcher || over || !state || wordsNow() > 0;
+  $('help-text').textContent = ride ? T.rideHelp : T.help;
+  $('n-loses').hidden = wl !== 'ja' || !!ride; 
   document.body.classList.toggle('is-over', over);
   document.body.classList.toggle('is-watching', watcher);
+}
+
+
+function drawRide() {
+  $('ride-row').hidden = !ride;
+  if (!ride) return;
+  const here = stopOf(ride) % RING.length;
+  const has = (k) => ride.stamps.includes(k) || (k === here && ride.done);
+  $('ride-place').textContent = (PLACE_NAMES[lang] ?? PLACE_NAMES.en)[placeOf(ride)];
+  const stamps = $('ride-stamps');
+  if (!stamps.children.length) stamps.append(...RING.map(() => document.createElement('i')));
+  stamps.setAttribute('aria-label', fill(T.rideStamps, { n: RING.filter((_, k) => has(k)).length, all: RING.length }));
+  [...stamps.children].forEach((el, k) => { el.classList.toggle('is-here', k === here); el.classList.toggle('is-stamped', has(k)); });
+  const [key, vars] = wishLine(ride);
+  const wish = $('ride-wish');
+  const text = fill(T[key], vars);
+  if (wish.textContent !== text) wish.textContent = text;
+  $('ride-count').textContent = ride.ask.kind === 'avoid' && !ride.done ? `${AWAY - ride.ask.n}/${AWAY}` : '';
+  $('ride-row').classList.toggle('is-met', ride.done);
+  $('ride-pass').disabled = !canType();
 }
 
 
@@ -532,6 +614,7 @@ function draw() {
   drawNeed();
   drawChain();
   drawControls();
+  drawRide();
   drawBar();
   fit?.refit();
   stage.lay();
@@ -613,7 +696,7 @@ function tickClock() {
 function canType() {
   if (!state || loading || state.game.over) return false;
   if (settings.mode === 'local') return true;
-  if (settings.mode === 'bot') return isMyTurn(state, SOLO) && !botTimer;
+  if (settings.mode === 'bot' || ride) return isMyTurn(state, SOLO) && !botTimer;
   if (room.watching) return false;
   
   if (echo) return false;
@@ -627,6 +710,7 @@ function errorText(code, need) {
     case 'link': return fill(T.errLink, { x: need.join(' / ') });
     case 'used': return T.errUsed;
     case 'killer': return T.errKiller;
+    case 'dead': return T.rideDead;
     case 'turn': return T.errTurn;
     default: return '';
   }
@@ -649,7 +733,7 @@ function submitWord() {
   if (!canType()) return;
   const text = inputEl.value;
   if (!text.trim()) return;
-  const res = applyAction(dict, state, { kind: 'word', text, by: seatOwner() });
+  const res = ride ? judgeRide(dict, ride, text) : applyAction(dict, state, { kind: 'word', text, by: seatOwner() });
   if (res.error) {
     ui.play('error');
     flash(errorText(res.error, needed(dict, state.game)));
@@ -658,6 +742,7 @@ function submitWord() {
   }
   inputEl.value = '';
   flashEl.textContent = '';
+  if (ride) { rideOn(hookOn(dict, ride, res.entry, { own: true, rng }), true); return; }
   if (settings.mode === 'room' && !net?.hosting) {
     
     
@@ -751,6 +836,7 @@ function stopBot() {
 }
 
 function maybeBot() {
+  if (ride) { rideBot(); return; }
   if (settings.mode !== 'bot' || state.game.over || botTimer) return;
   if (state.seats[state.game.turn] !== BOT) return;
   
@@ -774,6 +860,14 @@ formEl.addEventListener('submit', (e) => { e.preventDefault(); submitWord(); });
 inputEl.addEventListener('keydown', (e) => {
   
   if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault();
+});
+
+
+$('ride-pass').addEventListener('click', () => {
+  if (!ride || !canType()) return;
+  inputEl.value = '';
+  flashEl.textContent = '';
+  rideOn(computerWord(dict, ride, { rng }), false);
 });
 
 
@@ -875,7 +969,8 @@ newGameEl.addEventListener('click', async () => {
     }
     return;
   }
-  if (state?.game.chain.length) nextStop();
+  if (ride) { delete rides[rideKey(ride.lang, ride.link)]; save(RIDE_KEY, rides); } 
+  else if (state?.game.chain.length) nextStop();
   await newMatch();
   sfx.play('depart');
   afterChange();
@@ -1030,8 +1125,21 @@ function startNet() {
   return net;
 }
 
+
+
+let asking = false;
+async function mayOpenRoom({ onBoard }) {
+  if (asking) return false;
+  asking = true;
+  const can = await canPlayTogether();
+  asking = false;
+  if (onBoard && screen() !== 'room') return false;
+  if (!can) flash(T.noRooms, 4000);
+  return can;
+}
+
 async function openRoom() {
-  if (!canPlayTogether()) { flash(T.noRooms, 4000); return; }
+  if (!await mayOpenRoom({ onBoard: true })) return;
   room.active = true;
   intoRoomMode();
   await begin(createMatch({ seats: [HOST, GUEST], lang: settings.wordLang, link: settings.link, timer: settings.timer }));
@@ -1039,8 +1147,8 @@ async function openRoom() {
   afterChange();
 }
 
-async function joinRoom(code, { watch = false } = {}) {
-  if (!canPlayTogether()) { flash(T.noRooms, 4000); return false; }
+async function joinRoom(code, { watch = false, onBoard = false } = {}) {
+  if (!await mayOpenRoom({ onBoard })) return false;
   const out = startNet().join(code, { watch });
   if (out?.error) { net = null; flash(T.badCode, 4000); return false; }
   room.active = true;
@@ -1055,7 +1163,7 @@ async function joinRoom(code, { watch = false } = {}) {
 
 
 async function resumeRoom(rec) {
-  if (!canPlayTogether() || !rec.state?.match) return false;
+  if (!rec.state?.match || !await canPlayTogether()) return false;
   const saved = sanitiseMatch(rec.state.match);
   if (saved.seats.length !== 2) return false;
   intoRoomMode();
@@ -1087,7 +1195,7 @@ $('create-room').addEventListener('click', () => { ui.play('tap'); openRoom(); }
 $('join-form').addEventListener('submit', (e) => {
   e.preventDefault();
   ui.play('tap');
-  joinRoom($('join-code').value.trim());
+  joinRoom($('join-code').value.trim(), { onBoard: true });
 });
 $('leave-room').addEventListener('click', async () => {
   ui.play('toggleOff');
@@ -1150,7 +1258,12 @@ const overTitle = () => [dead, daily].find((p) => p?.isOpen());
 function show() {
   const at = screen();
   for (const id of ['title', 'daily', 'dead', 'game', 'settings', 'pause', 'room', 'prizes']) $(id).hidden = id !== at;
-  if (at === 'title') { travel.leave(); stage.goTo(placeNow()); } 
+  if (at === 'title') { 
+    travel.leave();
+    stage.goTo(placeNow());
+    if (ride) musicOfPlace();
+    drawRideTicket();
+  }
   document.body.dataset.screen = at;
   document.documentElement.dataset.screen = at; 
   $('bar-back').hidden = at === 'title';
@@ -1160,6 +1273,12 @@ function show() {
   drawBar();
   fit?.refit({ grow: true });
   stage.lay();
+  if (at === 'game' && ride) rideBot(); 
+}
+
+function drawRideTicket() {
+  const n = rides[rideKey(settings.wordLang, settings.link)]?.n;
+  $('ride-open-sub').textContent = Number.isSafeInteger(n) && n > 0 ? wordsSoFar(n) : '';
 }
 
 const copySource = () => (state?.game.chain.length ? chainEl : $('title-train'));
@@ -1186,8 +1305,10 @@ function showTitle() {
 }
 
 function toTheGame() {
+  const wasTitle = titleOn;
   boards = [];
   titleOn = false;
+  if (wasTitle && ride) toRidePlace();
   show();
 }
 function openBoard(name, { under = null } = {}) {
@@ -1257,7 +1378,7 @@ async function playMode(mode) {
   }
   toTheGame();
   releaseClock({ fresh: true });
-  if (!state.game.chain.length) sfx.play('depart');
+  if (!wordsNow()) sfx.play('depart');
   focusPlay();
 }
 
@@ -1301,7 +1422,9 @@ if (lang === 'ko') {
 function next(open) { return () => setTimeout(open, 0); }
 
 $('start').addEventListener('click', () => { ui.play(menuCue('start')); playMode('bot'); });
+$('ride-open').addEventListener('click', () => { ui.play(menuCue('ride-open')); playMode('ride'); });
 $('friend-open').addEventListener('click', () => {
+  fetchPeer();
   ui.play(menuCue('friend-open'));
   if (settings.mode === 'room' && room.active && !state?.seats.includes(GUEST)) toTheGame(); else openBoard('room');
 });
@@ -1430,14 +1553,23 @@ fit = fitScreen({
 });
 
 
-const cardOff = () => { fit.refit({ grow: true }); bootDone(); lettersAhead(); };
+const cardOff = () => { fit.refit({ grow: true }); bootDone(); lettersAhead(); platesAhead(); };
 
 
 
 
 
 function lettersAhead() {
-  if (lang === 'ko') for (const face of ['Relay Big', 'Relay']) document.fonts?.load(`48px '${face}'`, '\ub3cc').catch(() => {});
+  if (lang === 'ko') for (const face of ['Relay Big', 'Relay']) document.fonts?.load(`48px '${face}'`, '\ubba4').catch(() => {});
+}
+
+
+
+
+const PLATES = ['panel', 'board_navy', 'hanger', 'sign', 'slot', 'primary', 'primary_down', 'primary_small', 'ticket', 'ticket_on', 'ticket_small', 'ticket_small_on'];
+const plates = [];
+function platesAhead() {
+  for (const p of PLATES) { const i = new Image(); i.src = new URL(`../assets/kit/${p}.webp`, import.meta.url).href; plates.push(i); }
 }
 
 function firstLook() {
@@ -1448,6 +1580,7 @@ function firstLook() {
 }
 
 async function boot() {
+  if (seatBefore || roomFromHref(location.href)) fetchPeer(); 
   if (seatBefore && await resumeRoom(seatBefore)) return;
   const linkRoom = roomFromHref(location.href);
   if (linkRoom) {
@@ -1465,6 +1598,18 @@ async function boot() {
     state = replayMatch(dict, match);
   }
   if (cheat.length) reportGate.settle();
+  
+  const at = Math.min(Number(params.get('at')) || 0, 400);
+  if (ride && at > 0) {
+    ride = newRide(dict, { link: match.link, rng });
+    while (ride.n < at) {
+      const mine = ride.turn === 0 ? wordFor(dict, ride, rng) : null;
+      ({ ride } = mine === null ? computerWord(dict, ride, { rng }) : hookOn(dict, ride, mine, { own: true, rng }));
+    }
+    rideSaved = false;
+    rideShown();
+    toRidePlace();
+  }
   afterChange();
 }
 
@@ -1506,6 +1651,7 @@ globalThis.relaywise = Object.freeze({
   status: () => statusEl.textContent,
   ready: () => !!state && !loading,
   dictSize: () => dict?.words.length ?? 0,
+  ride: () => ride && { ...ride, used: ride.used.size, place: placeOf(ride), chain: ride.chain.map((i) => dict.words[i]) },
   daily: () => daily.view(),
   travel: () => travel.view(),
   placeSound: () => placeSound.view(),

@@ -34,6 +34,11 @@ const THINKS = [900, 1400];
 const COUPLES = 750;         
 const STANDS = 1500;         
 const D = dailyStrings(LANG);
+const STAKES = [K.stake0, K.stake1, K.stake2, K.stake3];
+const DEEDS = [K.deed0, K.deed1, K.deed2, K.deed3];
+
+const betLine = (line, bet) => (bet === null ? '' : fill(line, { b: DEEDS[bet] }));
+const counted = (bet) => (bet === null ? 0 : bet + 1); 
 
 
 
@@ -56,6 +61,7 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
   const root = $('dead');
   const trainEl = $('dead-train');
   const threeEl = $('dead-three');
+  const betsEl = $('dead-bets');
   const inputEl = $('dead-word');
   const flashEl = $('dead-flash');
   const departEl = $('dead-depart');
@@ -69,6 +75,7 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
   $('dead-stop').textContent = words.giveUp;
   root.setAttribute('aria-label', K.name);
   threeEl.setAttribute('aria-label', K.choose);
+  betsEl.setAttribute('aria-label', K.loser);
   inputEl.setAttribute('aria-label', words.inputLabel);
 
   
@@ -85,6 +92,7 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
   const link = readTrap(params);
   let laying = false;
   let chosen = null;     
+  let bet = 0;           
   let how = null;        
   let own = false;       
   let shown = null;      
@@ -129,7 +137,23 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
     putTrain(cars, { grown });
   }
 
+  function drawBets() {
+    $('dead-bet').textContent = betLine(K.bet, bet) || K.noBet;
+    betsEl.replaceChildren(...STAKES.map((name, k) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: `rw-ticket rk-ticket_small${name.length > 4 ? ' is-long' : ''}`, textContent: name });
+      b.setAttribute('aria-pressed', String(k === bet));
+      b.addEventListener('click', () => {
+        ui.play('tap');
+        bet = k === bet ? null : k; 
+        drawBets();
+        betsEl.children[k].focus({ preventScroll: true });
+      });
+      return b;
+    }));
+  }
+
   function drawLay() {
+    drawBets();
     $('dead-choose').textContent = own ? K.own : K.choose;
     sendEl.disabled = !dict || !chosen;
     if (!dict) { putTrain([bufferStop()]); return; }
@@ -156,6 +180,10 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
     const answer = $('dead-answer');
     answer.hidden = !link.how;
     if (link.how) answer.textContent = fill({ trap: K.answerTrap, through: K.answerThrough, late: K.answerLate }[link.how.end], { n: link.how.n, w: DEAD_ENDS[link.how.dead] });
+    
+    if (link.how && link.how.bet !== null) answer.textContent += `\n${betLine(link.how.end === 'through' ? K.iPay : K.friendPays, link.how.bet)}`;
+    $('dead-stake').closest('.rw-sign').hidden = link.bet === null;
+    $('dead-stake').textContent = link.bet === null ? '' : DEEDS[link.bet];
   }
 
   function drawSign(r) {
@@ -190,6 +218,9 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
     total.textContent = { trap: DEAD_ENDS[r.dead], through: fill(K.steps, { n, all: STEPS }), late: n === 1 ? D.one : fill(D.many, { n }) }[r.end];
     $('dead-verdict').textContent = { trap: K.deadEnd, through: K.through, late: K.stopped }[r.end];
     $('dead-said').textContent = { trap: K.saidTrap, through: K.saidThrough, late: K.saidLate }[r.end];
+    const pays = $('dead-pays');
+    pays.hidden = link.bet === null;
+    pays.textContent = betLine(r.end === 'through' ? K.friendPays : K.iPay, link.bet);
     const saving = r.end === 'through' ? null : savingWord(dict, r);
     $('dead-more').textContent = [saving && fill(K.saving, { w: saving }), r.end !== 'trap' && fill(K.was, { w: DEAD_ENDS[r.dead] })].filter(Boolean).join('\n');
   }
@@ -245,7 +276,7 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
     shown = null;
     if (!r.done) {
       keep({ ...r, done: true });
-      trackEvent('trap_finished', { end: r.end, carriages: carriagesPast(r) });
+      trackEvent('trap_finished', { end: r.end, carriages: carriagesPast(r), bet: counted(link.bet) });
     }
     draw();
   }
@@ -368,23 +399,25 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
   function share() {
     if (!dict || !chosen) return;
     const trap = chosen;
+    const wager = bet;
     const answers = how;
-    const line = answers ? fill({ trap: K.mineTrap, through: K.mineThrough, late: K.mineLate }[answers.end], { n: answers.n }) : fill(K.invite, { n: STEPS });
+    const said = answers ? fill({ trap: K.mineTrap, through: K.mineThrough, late: K.mineLate }[answers.end], { n: answers.n }) : fill(K.invite, { n: STEPS });
+    const settled = answers ? betLine(answers.end === 'through' ? K.mineWon : K.mineLost, answers.bet) : '';
     const cars = '\u{1F683}'.repeat(answers ? answers.n : 1);
     const picture = `\u{1F682}${cars}${answers ? (answers.end === 'trap' ? '\u{1F6A7}' : '') : '\u{2753}\u{1F6A7}'}`;
     ui.play('tap');
     
     
     shareLink({
-      link: `${trapBase(location.href)}?${trapQuery({ ...trap, how: answers })}&lang=${LANG}`,
+      link: `${trapBase(location.href)}?${trapQuery({ ...trap, bet: wager, how: answers })}&lang=${LANG}`,
       gameName,
-      text: `${K.name}\n${picture}\n${line}`,
+      text: [K.name, picture, settled, said, betLine(K.bet, wager)].filter(Boolean).join('\n'),
       button: sendEl,
     }).then((res) => {
       if (res?.via === 'cancelled') return;
       save(withLaid(book, trap));
-      trackEvent('trap_laid', { via: res?.via, door });
-      if (answers) trackEvent('trap_answered', { end: answers.end, carriages: answers.n });
+      trackEvent('trap_laid', { via: res?.via, door, bet: counted(wager) });
+      if (answers) trackEvent('trap_answered', { end: answers.end, carriages: answers.n, bet: counted(answers.bet) });
     }, () => {});
   }
 
@@ -396,6 +429,7 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
     if (!fromLink) trackEvent('trap_board', { door });
     laying = !fromLink;
     how = null;
+    bet = 0;
     own = false;
     chosen = null;
     shown = null;
@@ -408,8 +442,9 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
         laying = true;
         chosen = { dead: link.dead, first: link.first };
         how = link.how;
+        bet = link.bet;
       } else if (!ride() && book.ridden.includes(key)) laying = true; 
-      else if (!ride()) trackEvent('trap_opened', { answer: link.how ? 1 : 0 });
+      else if (!ride()) trackEvent('trap_opened', { answer: link.how ? 1 : 0, bet: counted(link.bet) });
     }
     root.hidden = false;
     onOpen();
@@ -457,7 +492,7 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
   $('dead-stop').addEventListener('click', stopHere);
   for (const id of ['dead-send', 'dead-stop']) $(id).addEventListener('pointerdown', (e) => e.preventDefault());
   sendEl.addEventListener('click', share);
-  $('dead-back').addEventListener('click', () => { ui.play('open'); how = howItWent(ride()); lay(); });
+  $('dead-back').addEventListener('click', () => { ui.play('open'); how = howItWent(ride(), link.bet); bet = link.bet ?? 0; lay(); });
   $('dead-today').addEventListener('click', () => back(onToday));
   globalThis.addEventListener('popstate', close);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
@@ -485,6 +520,6 @@ export function createDeadEnd({ words, gameName, params, timer, getDict, rng, sf
     },
     controls: () => [...root.querySelectorAll('button, input')].filter((b) => !b.disabled && b.getClientRects().length),
     
-    view: () => ({ step: step(), how, chosen, ride: ride(), three: book.three, chain: dict && ride() ? trapState(dict, ride()).chain : [] }),
+    view: () => ({ step: step(), how, chosen, bet, ride: ride(), three: book.three, chain: dict && ride() ? trapState(dict, ride()).chain : [] }),
   };
 }

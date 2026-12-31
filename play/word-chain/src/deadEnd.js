@@ -11,6 +11,7 @@
 
 
 
+
 import { defaultLink } from '../../../web-engine/wordchain/wordchainLang.js';
 import { followers, headOf, isKiller, lookup, tailsOf } from '../../../web-engine/wordchain/wordchainDict.js';
 import { newGame, judge, play } from '../../../web-engine/wordchain/wordchainRules.js';
@@ -20,6 +21,7 @@ export const LANG = 'ko';
 const LINK = defaultLink(LANG);
 export const STEPS = 7;         
 export const HINT_FROM = 3;     
+export const BETS = 4;          
 const WAYS = 3;                 
 const LOOKED_AT = 40;           
 
@@ -125,10 +127,11 @@ export function leadsTo(dict, dead) {
 }
 
 
+const isBet = (n) => isInt(n) && n < BETS;
 
-export function trapQuery({ dead, first, how = null }) {
-  const r = how ? `&r=${how.dead}.${how.n}${how.end === 'trap' ? 'x' : ''}` : '';
-  return `dead=${dead}&first=${first}${r}`;
+export function trapQuery({ dead, first, bet = null, how = null }) {
+  const r = how ? `&r=${how.dead}.${how.n}${how.end === 'trap' ? 'x' : ''}${isBet(how.bet) ? `&was=${how.bet}` : ''}` : '';
+  return `dead=${dead}&first=${first}${isBet(bet) ? `&bet=${bet}` : ''}${r}`;
 }
 
 
@@ -137,9 +140,10 @@ export function readTrap(params) {
   const dead = num('dead', DEAD_ENDS);
   const first = num('first', FIRSTS);
   if (dead === null || first === null) return null;
+  const wager = (name) => { const v = params.get(name); return /^\d$/.test(v ?? '') && isBet(Number(v)) ? Number(v) : null; };
   const m = /^(\d{1,3})\.([0-7])(x?)$/.exec(params.get('r') ?? '');
   const honest = m && Number(m[1]) < DEAD_ENDS.length && !(m[3] && Number(m[2]) === STEPS);
-  return { dead, first, how: honest ? { dead: Number(m[1]), n: Number(m[2]), end: m[3] ? 'trap' : Number(m[2]) === STEPS ? 'through' : 'late' } : null };
+  return { dead, first, bet: wager('bet'), how: honest ? { dead: Number(m[1]), n: Number(m[2]), end: m[3] ? 'trap' : Number(m[2]) === STEPS ? 'through' : 'late', bet: wager('was') } : null };
 }
 export const trapKey = ({ dead, first }) => `${dead}.${first}`;
 
@@ -248,4 +252,4 @@ export const withTrapRide = (book, ride) => cleanTraps({
   ...book, ridden: add(book.ridden, trapKey(ride)), rides: [...book.rides.filter((r) => trapKey(r) !== trapKey(ride)), ride],
 });
 export const trapRideOf = (book, trap) => book.rides.find((r) => trapKey(r) === trapKey(trap)) ?? null;
-export const howItWent = (ride) => ({ dead: ride.dead, n: carriagesPast(ride), end: ride.end });
+export const howItWent = (ride, bet = null) => ({ dead: ride.dead, n: carriagesPast(ride), end: ride.end, bet });

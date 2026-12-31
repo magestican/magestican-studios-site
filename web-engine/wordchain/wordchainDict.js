@@ -32,10 +32,25 @@ const LOADERS = Object.freeze({
   zh: () => import('./data/zh.js'),
 });
 
+const SLICE_MS = 8;
 
-export async function loadDict(lang) {
+const breathe = () => globalThis.scheduler?.yield?.() ?? new Promise((r) => { setTimeout(r); });
+
+
+
+
+
+export async function loadDict(lang, { now = () => performance.now(), pause = breathe } = {}) {
   const mod = await (LOADERS[lang] ?? LOADERS.en)();
-  return createDict(mod.LANG, mod);
+  const work = building(mod.LANG, mod);
+  let began = now();
+  for (;;) {
+    const { done, value } = work.next();
+    if (done) return value;
+    if (now() - began < SLICE_MS) continue;
+    await pause();
+    began = now();
+  }
 }
 
 
@@ -78,14 +93,23 @@ function createSounds(SOUNDS) {
   };
 }
 
-export function createDict(lang, { WORDS, COMMON = '', SOUNDS = '', UNSAID = '', TRADITIONAL = '' }) {
+
+export function createDict(lang, data) {
+  const work = building(lang, data);
+  for (;;) { const { done, value } = work.next(); if (done) return value; }
+}
+
+
+function* building(lang, { WORDS, COMMON = '', SOUNDS = '', UNSAID = '', TRADITIONAL = '' }) {
   const words = [];
   const sounds = lang === 'zh' ? createSounds(SOUNDS) : null;
   const surface = [];
   const byKey = new Map();
   const bySurface = new Map();
   const byFold = new Map();
+  let n = 0;
   for (const line of String(WORDS).split('\n')) {
+    if ((n += 1) % 256 === 0) yield;
     if (!line) continue;
     const sp = lang === 'ja' || lang === 'zh' ? line.indexOf(' ') : -1;
     const word = sp > 0 ? line.slice(0, sp) : line;
@@ -108,6 +132,7 @@ export function createDict(lang, { WORDS, COMMON = '', SOUNDS = '', UNSAID = '',
   sounds?.close();
   const common = new Set();
   for (const w of String(COMMON).split('\n')) {
+    if ((n += 1) % 256 === 0) yield;
     const i = byKey.get(keyOf(lang, w));
     if (i !== undefined) common.add(i);
   }

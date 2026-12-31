@@ -1,17 +1,18 @@
 {
- "file": "relaywise-bgm-skip-garage-pop-2.webm",
- "sha256": "73d37e269580b63bd05b6dfea0cc3958a0bdbb228542f7e0422f158d98908215",
+ "file": "word-chain-main.webm",
+ "sha256": "a8b4139f016e2153a400c0ba57af949c456f4e3c208b084a7ef509faec897614",
  "looked": {
   "ship": true,
-  "seen": "Sparse skipping drums and pluck to 0:16, then the kick, bass and a tune that climbs step by step, handed from one lead to the other; full from 0:45 to 2:06, then drums thin out to the way it began.",
+  "seen": "Sparse skipping drums and pluck to 0:16, then kick and bass come in and a tune climbs step by step; full from 0:45, a short stop with a sweep at 1:06, full again to the cut at 1:58. The same render as before, looped 0:38.6 to 1:58.6.",
   "defects": []
  },
  "engineer": 1,
  "kind": "song",
- "seconds": 150,
+ "seconds": 118.59,
  "chain": "stems-B",
  "change": {
   "crest_db": 1.73,
   "width_db": 0.36
- }
+ },
+ "joint_rest": 0.0
 }

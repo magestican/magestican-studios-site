@@ -4,7 +4,7 @@
 
 
 import { splitWord } from './daily.js';
-import { pictureOf } from './places.js';
+import { layersOf, pictureOf } from './places.js';
 
 
 
@@ -19,6 +19,8 @@ export const WIDE_FROM = 900;
 export const RIDE_ZOOM = 1.36;
 
 export const SHORT_BELOW = 470;
+
+export const STRIP = 44;
 
 
 
@@ -73,11 +75,13 @@ export function createStage({ w = globalThis } = {}) {
   const doc = w.document;
   const root = doc.documentElement;
   const placeEl = doc.getElementById('place');
+  const afarEl = doc.getElementById('afar');
   const vv = w.visualViewport;
   let riding = false;      
   let room = 0;            
   let onRoom = () => {};
   let top = 0;             
+  let laidWith;            
 
   function lay() {
     const width = root.clientWidth;
@@ -85,6 +89,8 @@ export function createStage({ w = globalThis } = {}) {
     const { top: vt, height: vh } = seenPart({ inner: w.innerHeight, page: root.clientHeight, vv });
     const slid = vt !== top;
     top = vt;
+    const strip = root.dataset.strip === 'soon' && !root.dataset.mgStrip ? STRIP : 0; 
+    laidWith = root.dataset.mgStrip;
     root.style.setProperty('--vt', `${vt}px`);
     root.style.setProperty('--vh', `${vh}px`);
     root.style.setProperty('--px', `${1 / (w.devicePixelRatio || 1)}px`); 
@@ -105,7 +111,7 @@ export function createStage({ w = globalThis } = {}) {
     
     const clock = [...doc.querySelectorAll('.rw-clock')].some((c) => c.getClientRects().length);
     const left = riding ? 1 : clock ? place.withClock : place.left; 
-    const box = coverWithRail({ ...place, left }, { width, height: vh, railY: railY - vt, zoom: riding && wide ? RIDE_ZOOM : 1 });
+    const box = coverWithRail({ ...place, left }, { width, height: vh - strip, railY: railY - vt, zoom: riding && wide ? RIDE_ZOOM : 1 });
     box.y += vt; 
     if (slid) placeEl.style.transition = 'none'; 
     room = box.w - width;
@@ -121,6 +127,9 @@ export function createStage({ w = globalThis } = {}) {
     queued = true;
     w.requestAnimationFrame(() => { queued = false; lay(); });
   }
+  
+  
+  w.addEventListener('resize', () => { if (root.dataset.mgStrip !== laidWith) lay(); });
   for (const [t, type] of [[w, 'resize'], [w, 'orientationchange'], [w, 'pageshow'], [vv, 'resize'], [vv, 'scroll']]) t?.addEventListener(type, later);
   doc.fonts?.ready?.then(later);
 
@@ -145,10 +154,16 @@ export function createStage({ w = globalThis } = {}) {
   }
 
   
-  async function fetchWide(id) {
-    const img = new w.Image();
-    img.src = pictureOf(id, true);
-    try { await img.decode(); return true; } catch { return false; } 
+  async function fetchRide(id) {
+    const load = (src) => { const img = new w.Image(); img.src = src; return img.decode(); };
+    const { near, far } = layersOf(id);
+    try { await Promise.all([load(near), load(far)]); return true; } catch { return false; } 
+  }
+  
+  function hang(id) {
+    const { near, far } = layersOf(id);
+    placeEl.querySelector('picture source').srcset = riding ? near : pictureOf(id, true);
+    if (riding) afarEl.querySelector('img').src = far;
   }
   
   function setPlace(id) {
@@ -157,7 +172,7 @@ export function createStage({ w = globalThis } = {}) {
     const [pic, ...others] = placeEl.querySelectorAll('picture');
     for (const other of others) other.remove();
     pic.className = '';
-    pic.querySelector('source').srcset = pictureOf(id, true);
+    hang(id);
     pic.querySelector('img').src = pictureOf(id);
   }
   
@@ -171,6 +186,9 @@ export function createStage({ w = globalThis } = {}) {
     const same = 'wide' in root.dataset && w.innerWidth >= WIDE_FROM;
     for (const el of ghost.querySelectorAll(same ? 'script' : '.rw-live, script')) el.remove();
     ghost.style.translate = w.getComputedStyle(placeEl).translate;
+    const afar = ghost.querySelector('.rw-afar');
+    afar.removeAttribute('id');
+    afar.style.translate = w.getComputedStyle(afarEl).translate; 
     placeEl.after(ghost);
     if (same) { 
       const at = placeEl.getAnimations({ subtree: true });
@@ -179,6 +197,8 @@ export function createStage({ w = globalThis } = {}) {
     riding = on;
     for (const src of placeEl.querySelectorAll('source')) src.media = on ? 'all' : `(min-width: ${WIDE_FROM}px)`;
     placeEl.classList.add('is-cut');
+    placeEl.classList.toggle('is-riding', on);
+    hang(root.dataset.place);
     between();
     lay();
     const gone = () => { ghost.remove(); placeEl.classList.toggle('is-cut', riding); };
@@ -194,7 +214,7 @@ export function createStage({ w = globalThis } = {}) {
     placeEl.classList.add('is-jolt');
     jolted = w.setTimeout(() => placeEl.classList.remove('is-jolt'), 3200);
   }
-  return { lay, later, top: () => top, goTo, jolt, placeEl, ride, fetchWide, setPlace, room: () => room, onRoom: (fn) => { onRoom = fn; } };
+  return { lay, later, top: () => top, goTo, jolt, placeEl, afarEl, ride, fetchRide, setPlace, room: () => room, onRoom: (fn) => { onRoom = fn; } };
 }
 
 

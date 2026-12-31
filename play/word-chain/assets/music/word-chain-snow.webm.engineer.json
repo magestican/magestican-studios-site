@@ -1,20 +1,20 @@
 {
- "file": "relaywise-bgm-night-snow-liquid-1.webm",
- "sha256": "bec9cc9520b9f9bd4c06a9e441eac157c6f5ce3039fff8920d57aeb5a59a1102",
+ "file": "word-chain-snow.webm",
+ "sha256": "18526f92f92d9b43e9b76e9e58a6035718a8890de2ac92d9ad83d3fa2f7b32ed",
  "looked": {
   "ship": true,
-  "seen": "Quick light drums and a slow low piano tune from 1.3 s, a higher held tune from 0:23, pads and drums to the end with two rests of pads at 0:43 and 1:59; the other take is under a minute and dies away.",
+  "seen": "1.3 s of nothing, then quick light drums and a slow low piano tune, a higher held tune from 0:23, a rest with pads at 0:44, then full pads and drums to the cut at 2:13. The same render as before, looped 1:05.3 to 2:13.1.",
   "defects": [
-   "1.3 s of silence before the first note (0:00): stays because it is played once, when the music is switched on; the loop never comes back to it",
-   "half a second near silence before the loop comes round (2:23.8): stays because it is a breath on the beat before a new part, once in 107 seconds, and the wind of the place lies under it in the game"
+   "1.3 s of silence before the first note (0:00): stays because it is played once, when the music is switched on; the loop never comes back to it"
   ]
  },
  "engineer": 1,
  "kind": "song",
- "seconds": 150,
+ "seconds": 133.06,
  "chain": "stems-B",
  "change": {
   "crest_db": 1.85,
   "width_db": 0.15
- }
+ },
+ "joint_rest": 0.05
 }

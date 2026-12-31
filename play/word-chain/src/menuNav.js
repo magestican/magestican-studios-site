@@ -21,7 +21,7 @@ export function showsTitle(params, { linkRoom = false, framed = false } = {}) {
 }
 
 
-export const TITLE_BUTTONS = Object.freeze(['daily-open', 'dead-from-title', 'start', 'friend-open', 'prizes-open', 'settings-open']);
+export const TITLE_BUTTONS = Object.freeze(['daily-open', 'dead-from-title', 'ride-open', 'start', 'friend-open', 'prizes-open', 'settings-open']);
 
 
 export const MENU_BUTTONS = Object.freeze(['menu-resume', 'new-game', 'give-up', 'menu-room', 'menu-options', 'menu-title']);
