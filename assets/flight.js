@@ -60,7 +60,8 @@ function start(sheet) {
     name.append(picture, word);
     return name;
   });
-  layer.append(...columns, document.createElement('u'), ...names);
+  const mark = document.createElement('u');
+  layer.append(...columns, mark, ...names);
   document.body.append(layer);
 
   
@@ -113,8 +114,19 @@ function start(sheet) {
   let frame = 0;
   let quiet = 0;
   let lit = -1;
+  let g1 = 0; 
+  let held = false;
 
+  
+  
+  const hold = (dt) => {
+    const pace = Math.abs(g - g1) * pitch / dt;
+    g1 = g;
+    const next = pace < (held ? 2.4 : 1.2);
+    if (next !== held) { held = next; mark.className = held ? 'on' : ''; }
+  };
   const draw = () => {
+    mark.style.transform = `translate3d(0,${((Math.round(g) - g) * pitch).toFixed(1)}px,0)`;
     const k = kindOf(Math.round(g));
     for (let i = 0; i < names.length; i += 1) {
       columns[i].style.transform = `translate3d(0,${((first[i] - g) * pitch - tall / 2).toFixed(1)}px,0)`;
@@ -129,7 +141,7 @@ function start(sheet) {
       lit = k;
     }
   };
-  const rise = (y) => { g = here(y); flying = true; trigger.risen(); draw(); layer.className = 'up'; };
+  const rise = (y) => { g = here(y); g1 = g; held = false; mark.className = ''; flying = true; trigger.risen(); draw(); layer.className = 'up'; };
   const land = () => {
     const i = Math.max(0, Math.min(count - 1, Math.round(g)));
     const y = opening ? 0 : mids[i] - top - half;
@@ -161,12 +173,14 @@ function start(sheet) {
     const thrown = trigger.step(dy, v, innerHeight);
     if (opening) {
       g *= Math.exp(-dt / 190);
+      hold(dt);
       draw();
       if (g < 0.3) { g = 0; land(); }
     } else if (flying) {
       
       const gain = 1 + 3 * Math.min(1, Math.max(0, (v - 0.5) / 2.5));
       g = Math.max(0, Math.min(count - 1, g + (dy * gain) / per));
+      hold(dt);
       draw();
       if (!fingers && v < LAND) land();
     } else if (thrown && mayRise(dy, y)) rise(y);

@@ -134,7 +134,7 @@ const CSS = `
   .site-header nav { order: 0; flex: 1 1 auto; flex-basis: auto; min-width: 0; }
   .site-header .studio-tools { order: 1; margin-left: auto; }
   .site-header .studio-music { width: 44px; height: 40px; }
-  .site-header .studio-tools { min-width: 44px; min-height: 40px; }
+  .site-header .studio-tools { min-width: var(--dock-w, 44px); min-height: 40px; }
 }
 @media (max-width: 480px) {
   .site-header .brand-name { display: none; }
@@ -154,7 +154,7 @@ const CSS = `
   .site-header .studio-tools { gap: 2px; }
   .site-header .studio-live { padding: 6px 9px; }
   .site-header .studio-music { width: 40px; }
-  .site-header .studio-tools { min-width: 40px; }
+  .site-header .studio-tools { min-width: var(--dock-w, 40px); }
 }
 /* THE DOCK ON NARROW PHONES (2026-12-10): brand, language, bell, flag, screen and music fit 320 px with 20 px to
    spare (measured), but not with the live badge too. While somebody is live, under 400 px, the docked buttons

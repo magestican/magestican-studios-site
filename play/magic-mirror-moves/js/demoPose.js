@@ -188,3 +188,49 @@ export function demoPose(t, ask, place, body = 'child') {
   if (ask && ask.since >= react && CLIPS[ask.move]) return makePose(CLIPS[ask.move](ask.since - react), body, sway);
   return makePose(CLIPS.idle(t), body, sway);
 }
+
+const EASE_BACK = 0.45; 
+
+
+
+
+
+export class DemoChild {
+  
+  #from = null;
+  
+  #last = null;
+  #key = '';
+  #at = 0;
+  #size = '';
+
+  
+
+
+
+
+  step(t, key, pose, size) {
+    if (size !== this.#size) {
+      this.#from = null;
+      this.#last = null;
+      this.#size = size;
+    }
+    if (key !== this.#key) {
+      this.#from = this.#last;
+      this.#key = key;
+      this.#at = t;
+    }
+    const from = this.#from;
+    const k = ease((t - this.#at) / EASE_BACK);
+    if (!from || k >= 1) this.#last = pose;
+    else {
+      const eased = { ...pose };
+      for (const [n, q] of Object.entries(pose)) {
+        const a = from[n];
+        if (a) eased[n] = { ...q, x: a.x + (q.x - a.x) * k, y: a.y + (q.y - a.y) * k };
+      }
+      this.#last = eased;
+    }
+    return this.#last;
+  }
+}

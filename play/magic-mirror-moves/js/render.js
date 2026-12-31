@@ -265,27 +265,78 @@ export function drawCostume(ctx, scratch, placed, images, back, pose) {
 
 
 
-export function drawMannequin(ctx, pose, colour = '#ffd9b8') {
+export const PLAYER_CLOTHES = { shirt: '#ffc83d', trousers: '#3e7be0', shoes: '#f0483e', skin: '#ffd9b8' };
+const INK = '#2a1f3d'; 
+
+
+
+
+
+
+
+
+export function playerParts(pose) {
   const T = torsoLength(pose);
-  if (!T) {
-    
-    const U = bodyUnit(pose);
-    if (U) drawFigure(ctx, pose, { colour, width: U * 0.28, head: headCircle(pose) });
-    return;
+  const U = T ?? bodyUnit(pose); 
+  if (!U) return [];
+  const { shirt, trousers, shoes, skin } = PLAYER_CLOTHES;
+  
+  const parts = [];
+  const line = (part, colour, width, ...names) => {
+    const pts = names.map((n) => pose[n]);
+    if (pts.every((q) => seen(q))) parts.push({ part, colour, pts, width: width * U });
+  };
+  for (const side of ['left', 'right']) {
+    line('shoe', shoes, 0.24, `${side}_ankle`, `${side}_foot_index`);
+    line('leg', trousers, 0.22, `${side}_hip`, `${side}_knee`, `${side}_ankle`);
+    line('arm', skin, 0.17, `${side}_elbow`, `${side}_wrist`);
   }
-  const body = torsoOccluder(pose);
+  const sc = shoulderCentre(pose);
+  if (sc && seen(pose.nose)) parts.push({ part: 'neck', colour: skin, pts: [sc, pose.nose], width: 0.2 * U });
+  for (const side of ['left', 'right']) line('sleeve', shirt, 0.23, `${side}_shoulder`, `${side}_elbow`);
+  if (T) parts.push({ part: 'shirt', colour: shirt, pts: torsoOccluder(pose), width: 0.1 * T, fill: true });
+  else line('shirt', shirt, 0.28, 'left_shoulder', 'right_shoulder');
+  return parts;
+}
+
+
+
+
+
+export function drawPlayer(ctx, pose) {
+  const parts = playerParts(pose);
+  if (!parts.length) return;
+  const edge = 0.05 * (torsoLength(pose) ?? bodyUnit(pose) ?? 0);
   ctx.save();
-  ctx.fillStyle = colour;
-  ctx.strokeStyle = colour;
+  ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = T * 0.12;
-  ctx.beginPath();
-  for (const [i, q] of body.entries()) (i ? ctx.lineTo : ctx.moveTo).call(ctx, q.x, q.y);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  const paint = (p, colour, more) => {
+    ctx.strokeStyle = colour;
+    ctx.fillStyle = colour;
+    ctx.lineWidth = p.width + more;
+    ctx.beginPath();
+    for (const [i, q] of p.pts.entries()) (i ? ctx.lineTo : ctx.moveTo).call(ctx, q.x, q.y);
+    if (p.fill) {
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.stroke();
+  };
+  for (const p of parts) {
+    paint(p, INK, edge);
+    paint(p, p.colour, 0);
+  }
+  const head = headCircle(pose);
+  if (head) {
+    ctx.fillStyle = PLAYER_CLOTHES.skin;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = edge / 2;
+    ctx.beginPath();
+    ctx.arc(head.x, head.y, head.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
   ctx.restore();
-  drawFigure(ctx, pose, { colour, width: T * 0.28, head: headCircle(pose) }); 
 }
 
 

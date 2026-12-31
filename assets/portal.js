@@ -41,14 +41,15 @@ const partsOf = (id) => {
     play: t.querySelector('a.art-play')?.getAttribute('href') ?? '#',
     
     src: (img?.getAttribute('srcset') ?? '').split(',')[0].trim().split(/\s+/)[0] || img?.getAttribute('src') || '',
+    at: img?.style.objectPosition ?? '',
     name: t.querySelector('h3')?.textContent?.trim() ?? '',
   };
 };
 
-function mini(id) {
+function mini(id, fav) {
   const p = partsOf(id);
   if (!p) return '';
-  return `<a class="mini" href="${esc(p.play)}"><img src="${esc(p.src)}" width="160" height="90" loading="lazy" decoding="async" alt=""><span>${esc(p.name)}</span></a>`;
+  return `<a class="mini${fav ? ' is-fav' : ''}" href="${esc(p.play)}"><img src="${esc(p.src)}" width="160" height="90" style="object-position: ${esc(p.at)}" loading="lazy" decoding="async" alt=""><span>${esc(p.name)}</span></a>`;
 }
 
 function renderShelves() {
@@ -63,8 +64,8 @@ function renderShelves() {
       + `<span class="continue-when">${esc(ago(s.cont.days))}</span></span>`
       + `<span class="cta cta-primary">${esc(str('resume'))}</span></a>`);
   }
-  if (s.favs.length) out.push(`<h2 class="shelf-h">${esc(str('favourites'))}</h2><div class="rail">${s.favs.map(mini).join('')}</div>`);
-  if (s.recent.length) out.push(`<h2 class="shelf-h">${esc(str('recent'))}</h2><div class="rail">${s.recent.map(mini).join('')}</div>`);
+  const yours = [...s.favs.map((id) => mini(id, true)), ...s.recent.map((id) => mini(id, false))].join('');
+  if (yours) out.push(`<h2 class="shelf-h">${esc(str('yours'))}</h2><div class="rail">${yours}</div>`);
   box.innerHTML = out.join('');
 }
 
@@ -80,51 +81,34 @@ function paintHearts() {
   }
 }
 
-let chip = 'all';
-let ages = null; 
+
+const kindOf = new Map($$('.kind-head').map((h) => [h.dataset.kind, h.textContent.trim()]));
 let band = null; 
 function applyFilter() {
   const q = $('#game-search')?.value ?? '';
-  const f = favSet();
   let shown = 0;
   for (const t of tiles) {
     const ok = matches({
-      id: t.dataset.game, alt: `${t.dataset.name ?? ''} ${t.dataset.search ?? ''}`,
+      alt: `${t.dataset.name ?? ''} ${t.dataset.search ?? ''}`,
       
-      text: $$('h3, .t-what', t).map((e) => e.textContent).join(' '),
-      chips: (t.dataset.chips ?? '').split(' '),
-    }, q, chip, f) && (!band || band.includes(t.dataset.game));
+      text: [...$$('h3, .t-what', t).map((e) => e.textContent), kindOf.get(t.dataset.kind)].join(' '),
+    }, q) && (!band || band.includes(t.dataset.game));
     t.hidden = !ok;
     if (ok) shown += 1;
   }
   
-  document.documentElement.classList.toggle('is-filtering', chip !== 'all' || q.trim() !== '' || band !== null);
+  document.documentElement.classList.toggle('is-filtering', q.trim() !== '' || band !== null);
   const nm = $('.no-match');
   if (nm) {
     nm.hidden = shown > 0;
-    nm.textContent = chip === 'fav' ? str('favEmpty') : str('nomatch');
+    nm.textContent = str('nomatch');
   }
 }
 
-function wireChips() {
-  const row = $('.chips');
-  if (row) {
-    row.hidden = false;
-    row.addEventListener('click', (e) => {
-      const b = e.target.closest('.chip');
-      if (!b) return;
-      chip = b.dataset.chip;
-      for (const c of $$('.chip', row)) c.setAttribute('aria-pressed', String(c === b));
-      
-      if (chip === 'all') ages?.clear();
-      applyFilter();
-      
-      if (chip !== 'all') $(band ? '.ages' : '#games')?.scrollIntoView({ block: 'start' });
-    });
-  }
+function wireSearch() {
   const s = $('#game-search');
   if (s) {
-    s.hidden = false;
+    s.parentElement.hidden = false;
     s.addEventListener('input', () => {
       applyFilter();
       
@@ -140,7 +124,7 @@ function wireAgeRow() {
   const grid = tiles[0]?.parentElement;
   
   const laid = grid ? [...grid.children] : [];
-  ages = wireAges({
+  wireAges({
     row,
     more: $('.age-more'),
     onChange: (next) => {
@@ -175,47 +159,12 @@ function wireHearts() {
   });
 }
 
-function wireBanner() {
-  const track = $('.feature-track');
-  const dots = $('.feature-dots');
-  if (!track || !dots) return;
-  const slides = $$('.slide', track);
-  if (slides.length < 2) return;
-  dots.innerHTML = slides.map((s, i) => `<button type="button" data-i="${i}"><span class="vh">${i + 1}</span></button>`).join('');
-  dots.hidden = false;
-  let timer = null;
-  const stop = () => { if (timer) clearInterval(timer); timer = null; };
-  const go = (i) => track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' });
-  const current = () => Math.round(track.scrollLeft / Math.max(1, slides[1].offsetLeft - slides[0].offsetLeft));
-  const mark = () => {
-    const i = current();
-    $$('button', dots).forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
-  };
-  dots.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (b) { stop(); go(Number(b.dataset.i)); }
-  });
-  track.addEventListener('scroll', mark, { passive: true });
-  mark();
-  
-  
-  
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduced && track.scrollWidth > track.clientWidth + 4) {
-    timer = setInterval(() => go((current() + 1) % slides.length), 7000);
-    for (const ev of ['pointerdown', 'pointerenter', 'focusin', 'wheel', 'touchstart']) {
-      track.addEventListener(ev, stop, { once: true, passive: true });
-    }
-  }
-}
-
 try {
   renderShelves();
   paintHearts();
-  wireChips();
+  wireSearch();
   wireAgeRow();
   wireHearts();
-  wireBanner();
   window.addEventListener(LIBRARY_EVENT, () => { renderShelves(); paintHearts(); applyFilter(); });
   window.addEventListener('storage', (e) => {
     if (e.key === LIBRARY_KEY) { renderShelves(); paintHearts(); applyFilter(); }

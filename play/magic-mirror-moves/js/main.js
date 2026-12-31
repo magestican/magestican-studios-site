@@ -6,7 +6,7 @@
 
 import { castFrame, castKind, castReceiver, castSender, initCast } from './cast.js';
 import { costumeIcon, costumeName } from './costumes.js';
-import { CLIPS, demoPose, makePose } from './demoPose.js';
+import { CLIPS, DemoChild, demoPose, makePose } from './demoPose.js';
 import { Effects } from './effects.js';
 import { createEvents, EVENT_HITS, EVENT_S, stepEvents } from './events.js';
 import { createGame, FINALE_S, LEVELS, step, timeLeft } from './game.js';
@@ -32,7 +32,7 @@ import {
   tvSettings,
 } from './pose/quality.js';
 import { readStuck } from './pose/watchdog.js';
-import { COSTUMES, drawCostume, drawFigure, drawMannequin, placeCostume } from './render.js';
+import { COSTUMES, drawCostume, drawFigure, drawPlayer, placeCostume } from './render.js';
 import { createSound, cuesForGame, cuesForWorld, namesFor } from './sound.js';
 import { COSTUMES_3D } from './three/costumes3d.js';
 import { startVoice, voiceSupport } from './voice.js';
@@ -158,6 +158,7 @@ const S = {
   tracker: new MoveTracker(),
   fx: new Effects(7, plan.maxParticles),
   ask: { move: '', start: 0 },
+  askBefore: null, 
   readyFor: 0,
   closeFor: 0, 
   aloneFor: 0, 
@@ -1103,6 +1104,8 @@ function updateSeenLight() {
   }
 }
 
+const demoChildren = [new DemoChild(), new DemoChild()];
+
 function tick(h) {
   S.t += h;
   if (S.hint && S.t > S.hint.until) S.hint = null;
@@ -1117,16 +1120,28 @@ function tick(h) {
     S.p2.fresh = !!S.p2.frame;
   } else if (S.source === 'demo') {
     const want = wanted();
-    if (want !== S.ask.move && S.game?.mode !== 'mirror') S.ask = { move: want ?? '', start: S.t };
+    if (want !== S.ask.move && S.game?.mode !== 'mirror') {
+      S.askBefore = S.ask;
+      S.ask = { move: want ?? '', start: S.t };
+    }
     const since = S.hint ? S.t - S.hint.at : S.game?.mode === 'mirror' ? (S.t - S.ask.start) % 3.2 : S.t - S.ask.start;
     const ask = want ? { move: want, since } : null;
-    const pose = demoPose(S.t, ask, demoPlace(fw, fh), opts.body);
+    const card = `${want}@${S.ask.start}`;
+    const size = `${fw}x${fh}`;
+    const pose = demoChildren[0].step(S.t, card, demoPose(S.t, ask, demoPlace(fw, fh), opts.body), size);
     S.frame = mirrorFrame({ pose: opts.close ? onlyInFrame(pose, fw, fh) : pose, width: fw, height: fh, t: S.t });
     S.fresh = true;
     if (opts.players === 2) {
       
-      const ask2 = ask ? { move: ask.move, since: ask.since - 0.35 } : null;
-      const pose2 = demoPose(S.t + 0.35, ask2 && ask2.since >= 0 ? ask2 : null, demoPlace(fw, fh, 1), 'child');
+      
+      const before = S.t - S.ask.start < 0.35 && !S.hint && S.game?.mode !== 'mirror' ? S.askBefore : null;
+      const ask2 = before
+        ? { move: before.move, since: S.t - 0.35 - before.start }
+        : ask
+          ? { move: ask.move, since: ask.since - 0.35 }
+          : null;
+      const now2 = demoPose(S.t + 0.35, ask2 && ask2.since >= 0 ? ask2 : null, demoPlace(fw, fh, 1), 'child');
+      const pose2 = demoChildren[1].step(S.t, before ? `${before.move || null}@${before.start}` : card, now2, size);
       S.p2.frame = mirrorFrame({ pose: pose2, width: fw, height: fh, t: S.t });
       S.p2.fresh = true;
     }
@@ -1330,8 +1345,8 @@ function draw() {
   const mirror = !!stream;
   if (video.hidden === mirror) video.hidden = !mirror;
   const second = opts.players === 2 ? S.p2.frame : null;
-  if (!mirror && frame) drawMannequin(ctx, frame.pose);
-  if (!mirror && second) drawMannequin(ctx, second.pose);
+  if (!mirror && frame) drawPlayer(ctx, frame.pose);
+  if (!mirror && second) drawPlayer(ctx, second.pose);
   const night = S.events?.active ? S.fx.dim(S.events.active.id, S.events.active.count) * Math.min(1, S.events.active.age) : 0;
   if (night > 0) {
     

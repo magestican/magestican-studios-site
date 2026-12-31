@@ -22,7 +22,6 @@ export const inAgeOrder = (ids, band) => (band ? [...band, ...ids.filter((id) =>
 
 
 
-
 export function wireAges({ row, more, win = window, onChange }) {
   const links = [...row.querySelectorAll('.age-link')];
   const ids = links.map((a) => a.dataset.age);
@@ -53,5 +52,4 @@ export function wireAges({ row, more, win = window, onChange }) {
   });
   win.addEventListener('popstate', () => show(false));
   show(true);
-  return { clear: () => { if (ageOf(win.location.hash, ids)) go(''); } };
 }

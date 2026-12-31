@@ -11,9 +11,7 @@ export const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u0
 
 
 
-export function matches(tile, query, chip, favSet) {
-  if (chip === 'fav' && !favSet.has(tile.id)) return false;
-  if (chip && chip !== 'all' && chip !== 'fav' && !tile.chips.includes(chip)) return false;
+export function matches(tile, query) {
   const q = fold(query);
   if (!q) return true;
   const hay = fold(`${tile.text} ${tile.alt}`);
@@ -70,6 +68,12 @@ export function historyLine(lib, id, today) {
   return { days: daysAgo(lib, id, today) ?? 0, matches: e.matches, wins: e.wins };
 }
 
+
+
+
+
+export const SHELF = Object.freeze({ favs: 12, row: 4 });
+
 export function shelvesFor(lib, knownIds, today) {
   const known = new Set(knownIds);
   const order = recent(lib, 64);
@@ -77,9 +81,11 @@ export function shelvesFor(lib, knownIds, today) {
   const contId = played[0] ?? null;
   
   const contFrom = contId ? order.find((id) => tileOf(id) === contId) : null;
+  const favs = asTiles(favourites(lib), known).filter((id) => id !== contId).slice(0, SHELF.favs);
+  const rest = played.filter((id) => id !== contId && !favs.includes(id));
   return {
     cont: contId ? { id: contId, days: daysAgo(lib, contFrom, today) ?? 0 } : null,
-    favs: asTiles(favourites(lib), known).slice(0, 12),
-    recent: played.slice(1, 13),
+    favs,
+    recent: rest.slice(0, SHELF.row - (favs.length % SHELF.row)),
   };
 }
