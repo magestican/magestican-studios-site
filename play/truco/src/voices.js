@@ -11,6 +11,13 @@ export const CHAIRS = Object.freeze([null, 'ruben', 'beto', 'oscar']);
 const WORD = { call: (e) => e.call, answer: (e) => (e.quiero ? 'quiero' : 'noquiero'), mazo: () => 'mazo' };
 
 
+export function sitter(seats, seat, you) {
+  const rel = (seat - Math.max(you, 0) + seats.length) % seats.length;
+  if (!rel || !isBot(seats[seat])) return null;
+  return seats.length === 2 ? CHAIRS[1] : CHAIRS[rel];
+}
+
+
 export function spoken(events, seats, you) {
   const e = (events || []).find((x) => Object.hasOwn(WORD, x.kind));
   if (!e || !isBot(seats[e.seat])) return null;

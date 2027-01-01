@@ -124,7 +124,7 @@ html.mg-boot body::after, html.mg-boot-out body::after {
 
 .tr { flex: 1 0 auto; display: grid; grid-template-rows: auto minmax(min-content, 1fr) auto; gap: 8px; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 16px 12px;
   position: relative; }
-.tr-scorebar { display: grid; grid-template-columns: 1fr 44px; align-items: center; gap: 6px; min-height: 64px; padding: 0 9px 0 16px;
+.tr-scorebar { z-index: 1; position: relative; display: grid; grid-template-columns: 1fr 44px; align-items: center; gap: 6px; min-height: 64px; padding: 0 9px 0 16px;
   border: 0 solid transparent; border-image: url(../assets/signs/plate_black.webp) 60 40 fill / 32px 12px stretch; }
 .tr-score { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -205,6 +205,62 @@ html.mg-boot body::after, html.mg-boot-out body::after {
 .four .tr-muestra { grid-row: 2; }
 
 @media (max-width: 899px) { .tr-table:not(.four):has(.tr-muestra:not([hidden])) .tr-seats .tr-spot:has(.tr-ribbon) .tr-who { display: none; } }
+
+
+.peopled { --bust: 112px; --sit: 106px; }
+.peopled.four { --bust: 105px; --sit: 98px; --strip: 33px; --call: 28px; --chest: 20px; }
+.tr-face { flex: none; width: var(--bust); height: var(--sit); overflow: hidden; pointer-events: none; }
+.tr-face img { display: block; width: 100%; height: auto; -webkit-user-select: none; user-select: none; }
+.peopled:not(.four) .person { position: relative; padding-left: calc(var(--bust) + 6px); }
+.peopled:not(.four) .tr-face { position: absolute; left: 0; top: 0; }
+.peopled:not(.four) .tr-backs { position: absolute; left: calc(var(--bust) / 2); top: calc(var(--sit) - 10px); translate: -50%; }
+.peopled:not(.four) .tr-ribbon { margin: 0; min-width: 0; width: 100%; }
+.peopled .tr-muestra { align-self: end; }
+.peopled:not(.four) .tr-baza .p0 { margin: calc(var(--w) * .1) 0 0 calc(var(--w) * .85); }
+.peopled:not(.four) .tr-baza .p2 { margin: 0 calc(var(--w) * .85) calc(var(--w) * .1) 0; }
+
+.peopled:not(.four) .tr-bazas { grid-template-columns: calc(var(--bust) / 2) calc(var(--bust) / 2) 1fr; gap: 0; place-content: stretch; align-items: center; }
+.peopled:not(.four) .tr-baza { justify-self: center; align-self: end; }
+.peopled:not(.four) .tr-baza.done .p0 { margin-left: calc(var(--w) * .55); } .peopled:not(.four) .tr-baza.done .p2 { margin-right: calc(var(--w) * .55); }
+.peopled:not(.four) .tr-baza.done { grid-area: 1 / 1; align-self: end; }
+.peopled:not(.four) .tr-baza.done:nth-child(2) { grid-area: 1 / 2; }
+.peopled:not(.four) .tr-baza.now { grid-area: 1 / 3; }
+
+.peopled.four .tr-seats .tr-spot { display: grid; grid-template-columns: auto auto; grid-template-rows: auto var(--strip); justify-content: center; align-content: end; gap: 0 5px; }
+.peopled.four .tr-face { grid-column: 1 / -1; justify-self: center; }
+.peopled.four .tr-backs { grid-area: 2 / 1; align-self: start; }
+.peopled.four .person .tr-backs { margin-top: -12px; position: relative; }
+.peopled.four .tr-who { grid-area: 2 / 2; align-self: start; padding-top: 2px; text-align: left; }
+
+.peopled.four .tr-seats .tr-ribbon { top: calc(var(--sit) - var(--chest)); height: var(--call); border-image-width: calc(var(--call) / 2) 17px; font-size: 17px; padding-bottom: 4px; }
+.peopled.four .person:has(.tr-ribbon) .tr-backs { visibility: hidden; }
+.peopled.four .person:has(.tr-ribbon) .tr-who { grid-area: 2 / 1 / auto / -1; justify-self: center; padding-top: calc(var(--call) - var(--chest) + 1px); }
+.peopled.four .person:has(.tr-ribbon) .tr-badge { display: inline; margin-left: 5px; }
+.peopled.four .tr-who { white-space: nowrap; line-height: 1; }
+.peopled.four .tr-name { font-size: 17px; } .peopled.four .tr-badge { font-size: 15px; }
+.peopled.four .tr-baza .p3 { margin: calc(var(--w) * .05) calc(var(--w) * 2.7) calc(var(--w) * .05) 0; rotate: -3deg; }
+.peopled.four .tr-baza .p2 { margin: 0 calc(var(--w) * 1.8) calc(var(--w) * .1) calc(var(--w) * .9); }
+.peopled.four .tr-baza .p0 { margin: calc(var(--w) * .1) calc(var(--w) * .9) 0 calc(var(--w) * 1.8); }
+.peopled.four .tr-baza .p1 { margin: calc(var(--w) * .05) 0 calc(var(--w) * .05) calc(var(--w) * 2.7); rotate: 3deg; }
+.peopled.four .tr-baza.done .p3 { margin-right: calc(var(--w) * 1.2); }
+.peopled.four .tr-baza.done .p2 { margin-left: calc(var(--w) * .4); margin-right: calc(var(--w) * .8); }
+.peopled.four .tr-baza.done .p0 { margin-left: calc(var(--w) * .8); margin-right: calc(var(--w) * .4); }
+.peopled.four .tr-baza.done .p1 { margin-left: calc(var(--w) * 1.2); }
+@media (min-width: 900px) and (min-height: 700px) {
+  .peopled { --bust: 186px; --sit: 176px; }
+  .peopled.four { --bust: 154px; --sit: 146px; --strip: 41px; --call: 44px; --chest: 25px; }
+  .tr .peopled.four .tr-seats { width: 100%; max-width: 900px; justify-self: center; }
+  .peopled:not(.four) .tr-ribbon { width: 210px; }
+  .peopled.four .tr-seats .tr-ribbon { min-width: 180px; font-size: 24px; border-image-width: 22px 25px; padding-bottom: 7px; } .peopled.four .person .tr-backs { margin-top: -20px; }
+  .peopled.four .tr-name { font-size: 21px; } .peopled.four .tr-badge { font-size: 17px; }
+}
+
+@media (orientation: portrait) and (max-height: 600px) {
+  .peopled { --bust: 92px; --sit: 88px; }
+  .peopled.four { --bust: 70px; --sit: 66px; --strip: 21px; --call: 24px; --chest: 15px; }
+  .peopled.four .tr-seats .tr-ribbon { font-size: 16px; border-image-width: 12px 14px; }
+  .peopled.four .tr-badge, .peopled.four .tr-seats .tr-spot:has(.tr-ribbon) .tr-badge { display: none; }
+}
 
 .tr-card { --w: 60px; flex: none; padding: 0; border: 0; border-radius: 6%; background-color: transparent; filter: drop-shadow(0 3px 3px #0009); }
 .tr-card-text { display: grid; place-items: center; padding: 4px; background: #fbf3df; color: #241b12; font: 700 14px/1.1 var(--type); }
@@ -328,7 +384,7 @@ body:has(#board-result:not([hidden])) #new-game { visibility: hidden; }
   .tr-title .tr-start { grid-row: 3; } .tr-title .s-navy { grid-row: 4; }
 }
 
-@media (max-width: 899px) { html:not(:lang(es), :lang(pt), :lang(en)) .tr-half { display: none; } }
+@media (max-width: 899px) { html:not(:lang(es), :lang(pt), :lang(en)) .tr-half, .tr:has(.four) .tr-half { display: none; } }
 @media (max-width: 380px) {
   .tr-half, .studio-track { display: none; }
   .tr-board { padding: 26px 24px 28px; }

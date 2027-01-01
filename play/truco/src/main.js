@@ -41,7 +41,8 @@ import { roomPresence } from '../../shared/net/roomPresence.js';
 import { createTrackMusic, trackKey } from '../../shared/audio/trackMusic.js';
 import { createSongPlayer } from './songPlayer.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
-import { createVoices, spoken } from './voices.js';
+import { createVoices, sitter, spoken } from './voices.js';
+import { createPeople, leanFor } from './people.js';
 import { wireTrackButton } from '../../shared/ui/trackButton.js';
 import { fitScreen, bootDone, afterBoot } from '../../shared/ui/fitScreen.js';
 import { wireMusicButton } from '../../shared/ui/musicButton.js';
@@ -292,6 +293,16 @@ function newMatch({ keepHand = false } = {}) {
 }
 
 
+const people = createPeople(document, new URL('../assets/people/', import.meta.url));
+
+function seatRoom() {
+  const edge = $('table').querySelector('.tr-face')?.getBoundingClientRect().bottom;
+  const room = document.querySelector('.tr-room').getBoundingClientRect();
+  if (edge) document.documentElement.style.setProperty('--lean', leanFor(edge - room.top, innerWidth, room.height).toFixed(4));
+  else document.documentElement.style.removeProperty('--lean');
+}
+
+
 
 function tableRects() {
   const seats = {};
@@ -535,8 +546,8 @@ let fitScale = 1;
 
 
 const WIDTHS = {
-  small: { hand: 94, muestra: 94, play: 76, done: 36, back: 34, four: { muestra: 66, play: 60, done: 28 } },
-  large: { hand: 175, muestra: 175, play: 165, done: 76, back: 50, four: { hand: 160, muestra: 150, play: 160, done: 54 } },
+  small: { hand: 94, muestra: 94, play: 76, done: 36, back: 34, four: { hand: 92, muestra: 62, play: 64, done: 26, back: 24 } },
+  large: { hand: 175, muestra: 175, play: 155, done: 76, back: 50, four: { hand: 155, muestra: 150, play: 168, done: 54, back: 38 } },
 };
 
 const isLarge = () => (window.innerWidth || 390) >= 900 && (window.innerHeight || 0) >= 700;
@@ -640,8 +651,11 @@ function drawTable() {
   const n = g.opts.players;
   
   
-  const pile = n !== 4 ? 1.75 : isLarge() ? 1.95 : 2.25;   
-  bazasEl.style.minHeight = `${Math.ceil(Math.max(pile * cardWidth('play'), 2 * pile * cardWidth('done') + parseFloat(getComputedStyle(bazasEl).rowGap)))}px`;
+  const peopled = view.seats.some((id, s) => sitter(view.seats, s, view.you));
+  $('table').classList.toggle('peopled', peopled);
+  const pile = peopled ? 1.65 : n !== 4 ? 1.75 : isLarge() ? 1.95 : 2.25;   
+  const beside = peopled && n !== 4;   
+  bazasEl.style.minHeight = `${Math.ceil(Math.max(pile * cardWidth('play'), beside ? 0 : 2 * pile * cardWidth('done') + parseFloat(getComputedStyle(bazasEl).rowGap)))}px`;
   const lastCall = new Map();
   for (const c of h.calls || []) lastCall.set(c.seat, c);
   const turnSeat = actor(g);
@@ -662,6 +676,9 @@ function drawTable() {
     const spot = $(spotFor(rel, n));
     spot.hidden = false;
     spot.classList.toggle('turn', turnSeat === s);
+    const sits = sitter(view.seats, s, view.you);
+    spot.classList.toggle('person', !!sits);
+    if (sits) spot.append(people.face(sits));
     if (s !== view.you) {
       const backs = document.createElement('div');
       backs.className = 'tr-backs';
@@ -675,8 +692,7 @@ function drawTable() {
     name.className = 'tr-name';
     name.textContent = seatName(s);
     who.append(name);
-    const small = [n === 4 && view.you >= 0 && rel === 2 && isBot(view.seats[s]) ? T.partner : '', g.mano === s ? T.mano : ''].filter(Boolean).join(', ');
-    if (small) {
+    for (const small of [g.mano === s ? T.mano : '', n === 4 && view.you >= 0 && rel === 2 && isBot(view.seats[s]) ? T.partner : ''].filter(Boolean)) {
       const b = document.createElement('span');
       b.className = 'tr-badge';
       b.textContent = small;
@@ -719,6 +735,7 @@ function drawTable() {
     }
     bazasEl.append(pile);
   });
+  seatRoom();
 }
 
 function drawHand(legal) {
