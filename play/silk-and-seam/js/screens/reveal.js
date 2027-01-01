@@ -10,11 +10,11 @@ import { sceneHTML, mountScene } from '../scene.js';
 import { upgradeDress } from '../dress3d.js';
 
 const LINES = {
-  5: ['It is perfect. Utterly perfect. I may cry.', 'Everyone will ask who made this. I shall tell them!', 'You have outdone yourself - here, take a little extra.'],
-  4: ['Oh, this is lovely. Just what I pictured.', 'Beautiful work. I am very pleased.'],
-  3: ['It is... nice. Not quite what I imagined, but nice.', 'Hmm. It will do, I suppose.'],
-  2: ['This is not really what I asked for.', 'I am rather disappointed, I must say.'],
-  1: ['What is this? I cannot wear this!', 'I asked for something entirely different.'],
+  5: ['It\'s perfect. Utterly perfect. I may cry.', 'Everyone will ask who made this. I shall tell them!', 'You have outdone yourself - here, take a little extra.'],
+  4: ['Oh, this is lovely. Just what I pictured.', 'Beautiful work. I\'m very pleased.'],
+  3: ['It is... nice. Not quite what I imagined, but nice.', 'Hmm. It\'ll do, I suppose.'],
+  2: ['This isn\'t really what I asked for.', 'I\'m rather disappointed, I must say.'],
+  1: ['What\'s this? I can\'t wear this!', 'I asked for something entirely different.'],
 };
 
 function dressName(d) {
@@ -35,11 +35,11 @@ export default {
     const cost = (job.matCost || 0) + (job.trimCost || 0);
     const pay = payout(o, m, q, cost);
     
-    const lines = o.charity ? (st >= 4 ? ['I have never had anything so lovely. I don\'t know how to thank you.', 'Everyone is going to ask where it came from. I will tell them all.']
-      : st >= 3 ? ['It is lovely. Thank you - truly.', 'I shall wear it until it falls apart.'] : ['It is... thank you. It was kind of you to try.', 'Thank you. I know you did it for nothing.']) : LINES[st];
+    const lines = o.charity ? (st >= 4 ? ['I\'ve never had anything so lovely. I don\'t know how to thank you.', 'Everyone is going to ask where it came from. I\'ll tell them all.']
+      : st >= 3 ? ['It\'s lovely. Thank you - truly.', 'I shall wear it until it falls apart.'] : ['It is... thank you. It was kind of you to try.', 'Thank you. I know you did it for nothing.']) : LINES[st];
     const rep = o.repeat;
     
-    const repLine = !rep ? '' : sameAsLast(o, d) ? ' And yet... it is the very same cut as last time.'
+    const repLine = !rep ? '' : sameAsLast(o, d) ? ' And yet... it\'s the very same cut as last time.'
       : rep.mood === 'happy' && st >= 3 ? ' You have never once let me down.' : rep.mood === 'unhappy' && st >= 4 ? ' You have quite redeemed yourself!' : '';
     const mood = st >= 4 ? 'happy' : st <= 2 ? 'sad' : 'neutral';
     const repDelta = repAfter(state.rep, st, o) - (state.rep || 0);

@@ -50,7 +50,7 @@ export const PLACES = [
   { id: 'spice', name: 'Spice Row', blurb: 'Sari silks in the windows, jollof and cardamom on the air, marigolds over every door.', sky: '#f4b36a', wall: '#b8573a' },
   { id: 'lantern', name: 'Lantern Street', blurb: 'Red paper lanterns, a tea house, a Thai kitchen, a haberdasher and the Blue Lantern club.', sky: '#e39b8a', wall: '#8c2f36' },
   { id: 'harbour', name: 'The Harbour', blurb: 'Nets, gulls and the washhouses, where the town works hardest and earns least.', sky: '#a9c3cc', wall: '#5d6f78' },
-  { id: 'crescent', name: 'Opera House & the Crescent', blurb: 'Gilt, velvet, carriages, and the grand houses of the Crescent. They do not receive just anyone.', sky: '#c7b3d9', wall: '#5a4a6e' },
+  { id: 'crescent', name: 'Opera House & the Crescent', blurb: 'Gilt, velvet, carriages, and the grand houses of the Crescent. They don\'t receive just anyone.', sky: '#c7b3d9', wall: '#5a4a6e' },
 ];
 
 
@@ -60,7 +60,7 @@ const FIRST_PEOPLE = [
   {
     id: 'nowak', name: 'Mrs Wiktoria Nowak', role: 'baker, Market Square', place: 'square', look: 14,
     likes: ['warm', 'curious'], dislikes: 'boast',
-    hello: 'Come in, come in, mind the flour. You are the new dressmaker on Thimble Lane? Sit. Have a paczek.',
+    hello: 'Come in, come in, mind the flour. You\'re the new dressmaker on Thimble Lane? Sit. Have a paczek.',
     topics: [
       { say: 'I bake since four this morning. Poppy seed, plum, and the rye my husband liked. He is gone six years now.', g: 0, replies: [
         { a: 'warm', t: 'Six years. You still bake his bread - that is a kind of remembering.' },
@@ -70,10 +70,10 @@ const FIRST_PEOPLE = [
       { say: 'My niece Zofia is to be married at St Casimir\'s. The whole Polish street will come - and half the Irish one.', g: 1, replies: [
         { a: 'curious', t: 'Tell me about her young man.' },
         { a: 'witty', t: 'Half the Irish street? Then the dancing will outlast the priest.' },
-        { a: 'flatter', t: 'With an aunt like you, she will want for nothing.' },
+        { a: 'flatter', t: 'With an aunt like you, she\'ll want for nothing.' },
       ] },
       { say: 'She wants something romantic. Flowers. Her mother had nothing - we came with one suitcase.', replies: [
-        { a: 'warm', t: 'Then this one should carry everything that suitcase could not.' },
+        { a: 'warm', t: 'Then this one should carry everything that suitcase couldn\'t.' },
         { a: 'craft', t: 'Silk rosettes at the waist, a lace edge - flowers that last.' },
         { a: 'boast', t: 'Leave it to me. Nobody does romantic like I do.' },
       ] },
@@ -81,17 +81,17 @@ const FIRST_PEOPLE = [
     gossip: [
       { id: 'nowak-early', text: 'The first customer at Nowak\'s every morning is old Mr Rosen, for a plain roll. He says he hates flattery, and Mrs Nowak says he hates it because he blushes.', hint: { who: 'rosen', dislikes: 'flatter' } },
       { id: 'nowak-zofia', text: 'Zofia Nowak is marrying Declan Byrne, a tram driver. The two streets have been cooking for the wedding for a month.' },
-      { id: 'nowak-lady', text: 'Mrs Nowak delivers to the Crescent. Lady Philippa Ashcombe laps up a compliment on her taste - but make a joke in her drawing room and you will never be asked back.', hint: { who: 'philippa', likes: 'flatter' } },
+      { id: 'nowak-lady', text: 'Mrs Nowak delivers to the Crescent. Lady Philippa Ashcombe laps up a compliment on her taste - but make a joke in her drawing room and you\'ll never be asked back.', hint: { who: 'philippa', likes: 'flatter' } },
     ],
     react: {
-      liked: ['She pats your hand. "You are a good girl."', 'Her face softens. "Yes. Yes, exactly."'],
+      liked: ['She pats your hand. "You\'re a good girl."', 'Her face softens. "Yes. Yes, exactly."'],
       neutral: ['"Mm." She brushes flour off the counter.', 'She nods and pushes the plate closer.'],
       disliked: ['"Hm. Big words are cheap, like my day-old bread."', 'She raises an eyebrow and says nothing.'],
     },
-    bye: 'Well. Come back when you are hungry.',
+    bye: 'Well. Come back when you\'re hungry.',
     requests: [
       { kind: 'church', client: 'Miss Zofia Nowak', occasion: 'her wedding at St Casimir\'s', look: 1, body: 'classic', wants: ['Romantic', 'Elegant', 'Flowers'], avoid: ['Risqué'],
-        line: 'You know what? You make Zofia\'s dress. I pay, she smiles, everybody dances. I will send the measurements.' },
+        line: 'You know what? You make Zofia\'s dress. I\'ll pay, she\'ll smile, everybody will dance. I\'ll send the measurements.' },
     ],
   },
   {
@@ -102,14 +102,14 @@ const FIRST_PEOPLE = [
       { say: 'Everyone in this town is somebody\'s cousin, and I write about all of them. What makes you worth a column?', replies: [
         { a: 'boast', t: 'I dressed half the Lane in a month, and none of them have stopped being complimented.' },
         { a: 'craft', t: 'I use a French seam on every chiffon hem, so nothing frays.' },
-        { a: 'witty', t: 'I am the only person in Thimblebury who is nobody\'s cousin. Yet.' },
+        { a: 'witty', t: 'I\'m the only person in Thimblebury who is nobody\'s cousin. Yet.' },
       ] },
       { say: 'The Crescent is all a-flutter. A Rani is staying at number nine, and the opera has a new soprano.', g: 0, replies: [
         { a: 'curious', t: 'A Rani? Do tell.' },
         { a: 'witty', t: 'And you, I suppose, are all a-flutter on their behalf.' },
         { a: 'warm', t: 'It must be lonely, arriving in a strange town, even for a Rani.' },
       ] },
-      { say: 'My daughter Aurora makes her debut at the Assembly Rooms this season. She will be the talk of page six - whether she likes it or not.', g: 1, replies: [
+      { say: 'My daughter Aurora makes her debut at the Assembly Rooms this season. She\'ll be the talk of page six - whether she likes it or not.', g: 1, replies: [
         { a: 'boast', t: 'Put her in one of mine and page six will write itself.' },
         { a: 'craft', t: 'A debutante wants a fitted bodice and a full skirt with plenty of petticoat.' },
         { a: 'curious', t: 'And does she like it?' },
@@ -118,7 +118,7 @@ const FIRST_PEOPLE = [
     gossip: [
       { id: 'crane-rani', text: 'Rani Devika Rao of number nine, the Crescent, studied textiles in Madras. Ask her about weaving and she talks for an hour - but flatter her and she goes cold as marble.', hint: { who: 'devika', dislikes: 'flatter' } },
       { id: 'crane-aurora', text: 'Aurora Crane would rather be at the observatory than the Assembly Rooms. Her father prints none of this.' },
-      { id: 'crane-diva', text: 'Madame Dupre, the new soprano, cannot abide being questioned - she answers reporters with a stare. But tell her she is magnificent and she is yours.', hint: { who: 'dupre', likes: 'flatter' } },
+      { id: 'crane-diva', text: 'Madame Dupre, the new soprano, can\'t abide being questioned - she answers reporters with a stare. But tell her she is magnificent and she is yours.', hint: { who: 'dupre', likes: 'flatter' } },
     ],
     react: {
       liked: ['He scribbles in his notebook. "Oh, that\'s good."', 'He laughs out loud. "Page six, darling."'],
@@ -128,16 +128,16 @@ const FIRST_PEOPLE = [
     bye: 'Well, I must dash - there is a scandal at the bowls club.',
     requests: [
       { kind: 'society', client: 'Miss Aurora Crane', occasion: 'her debut at the Assembly Rooms', look: 3, body: 'slender', wants: ['Elegant', 'Romantic', 'Formal'], avoid: ['Gothic'],
-        line: 'Right, you are hired. Aurora\'s debut gown - make it something I can write three paragraphs about.' },
+        line: 'Right, you\'re hired. Aurora\'s debut gown - make it something I can write three paragraphs about.' },
     ],
   },
   {
     id: 'pillai', name: 'Mrs Lakshmi Pillai', role: 'sari and silk merchant, Spice Row', place: 'spice', look: 28,
     likes: ['craft', 'curious'], dislikes: 'flatter',
-    hello: 'You are a dressmaker? Then touch this. No - properly. Tell me what it is.',
+    hello: 'You\'re a dressmaker? Then touch this. No - properly. Tell me what it is.',
     topics: [
       { say: 'That is Kanchipuram silk. The border is woven separately and joined by hand, so it never comes away.', g: 0, replies: [
-        { a: 'craft', t: 'Joined by hand - the korvai? I have read about it and never seen one.' },
+        { a: 'craft', t: 'Joined by hand - the korvai? I\'ve read about it and never seen one.' },
         { a: 'flatter', t: 'What exquisite taste you have, Mrs Pillai.' },
         { a: 'curious', t: 'Where do your silks come from?' },
       ] },
@@ -148,88 +148,88 @@ const FIRST_PEOPLE = [
       ] },
       { say: 'Every dressmaker in this town wants to sell me a frock. None of them know how to drape.', replies: [
         { a: 'craft', t: 'Pleats tucked in at the navel, the pallu over the left shoulder - I would want you to check mine.' },
-        { a: 'boast', t: 'Then you have not met me.' },
+        { a: 'boast', t: 'Then you haven\'t met me.' },
         { a: 'flatter', t: 'None of them could hope to match your eye.' },
       ] },
     ],
     gossip: [
       { id: 'pillai-silk', text: 'Mrs Pillai\'s silks come by ship from Madras, and Mr Wick at the opera buys her gold tissue for crowns. He only respects people who talk shop.', hint: { who: 'wick', likes: 'craft' } },
       { id: 'pillai-onam', text: 'The ivory and gold of an Onam kasavu saree is the colour of unbleached cotton and temple lamps. Mrs Pillai wears one every year.' },
-      { id: 'pillai-folake', text: 'Mama Folake at the chop house loves a joke and a kind word - but brag at her table and she will serve you last.', hint: { who: 'folake', dislikes: 'boast' } },
+      { id: 'pillai-folake', text: 'Mama Folake at the chop house loves a joke and a kind word - but brag at her table and she\'ll serve you last.', hint: { who: 'folake', dislikes: 'boast' } },
     ],
     react: {
       liked: ['Her eyes sharpen with interest. "Good. You know something."', 'She nods, satisfied. "Yes."'],
       neutral: ['"Hm." She refolds the silk.', 'She tilts her head, weighing you up.'],
       disliked: ['"Words like that I can buy at any market."', 'Her mouth thins. "Please. Don\'t."'],
     },
-    bye: 'Come back when you have learned something about cloth.',
+    bye: 'Come back when you\'ve learned something about cloth.',
     requests: [
       { kind: 'festival', client: 'Mrs Lakshmi Pillai', occasion: 'the Onam feast', look: 28, body: 'curvy', wants: ['Elegant', 'Simple', 'Shimmering'], avoid: ['Gothic'], garment: { slot: 'skirt', id: 'saree' },
-        line: 'All right. Make my saree for Onam. Ivory and gold, simple and bright. If you get the pleats wrong, I will tell everyone.' },
+        line: 'All right. Make my saree for Onam. Ivory and gold, simple and bright. If you get the pleats wrong, I\'ll tell everyone.' },
     ],
   },
   {
     id: 'folake', name: 'Mama Folake Adebayo', role: 'chop house cook and choir leader, Spice Row', place: 'spice', look: 17,
     likes: ['warm', 'witty'], dislikes: 'boast',
-    hello: 'Sit down, you are too thin. Jollof or egusi? Both. You are having both.',
+    hello: 'Sit down, you\'re too thin. Jollof or egusi? Both. You\'re having both.',
     topics: [
       { say: 'Thirty years I cook. Lagos, then Liverpool, then here. Everywhere the rice is different and the people are the same.', replies: [
         { a: 'warm', t: 'And everywhere, I bet, they came back for your cooking.' },
-        { a: 'boast', t: 'I have been dressmaking for years myself, and I am very good at it.' },
+        { a: 'boast', t: 'I\'ve been dressmaking for years myself, and I\'m very good at it.' },
         { a: 'witty', t: 'The people are the same, but only the rice here gets argued about.' },
       ] },
       { say: 'Our church has its harvest thanksgiving soon. Drums, dancing up the aisle, and every auntie in her best gele and wrapper.', g: 0, replies: [
-        { a: 'curious', t: 'What is a gele, exactly?' },
+        { a: 'curious', t: 'What\'s a gele, exactly?' },
         { a: 'witty', t: 'Dancing up the aisle - now that is a service I would stay awake for.' },
         { a: 'craft', t: 'A wax print needs a simple cut - let the pattern do the talking.' },
       ] },
-      { say: 'Last year Mrs Okafor outdid me. Her wrapper shone like the sun. I have not forgiven her.', g: 1, replies: [
-        { a: 'warm', t: 'Then this year, Mama, it is your turn to shine.' },
-        { a: 'witty', t: 'Revenge by wrapper. I am in.' },
-        { a: 'curious', t: 'Mrs Okafor? Who is she to you?' },
+      { say: 'Last year Mrs Okafor outdid me. Her wrapper shone like the sun. I haven\'t forgiven her.', g: 1, replies: [
+        { a: 'warm', t: 'Then this year, Mama, it\'s your turn to shine.' },
+        { a: 'witty', t: 'Revenge by wrapper. I\'m in.' },
+        { a: 'curious', t: 'Mrs Okafor? Who\'s she to you?' },
       ] },
     ],
     gossip: [
       { id: 'folake-gele', text: 'A gele is a Yoruba head-tie, stiff and folded high. At Mama Folake\'s church, the size of your gele is a competitive sport.' },
       { id: 'folake-okafor', text: 'Mrs Adaeze Okafor and Mama Folake have been best friends and worst rivals for twenty years.' },
-      { id: 'folake-marisol', text: 'The flamenco dancer at the Blue Lantern eats at Folake\'s after every show. She cannot bear pity - but show some swagger and she lights up.', hint: { who: 'ortega', likes: 'boast' } },
+      { id: 'folake-marisol', text: 'The flamenco dancer at the Blue Lantern eats at Folake\'s after every show. She can\'t bear pity - but show some swagger and she lights up.', hint: { who: 'ortega', likes: 'boast' } },
     ],
     react: {
       liked: ['She roars with laughter and slaps the table.', '"Ah! This one, I like this one."'],
       neutral: ['"Eat, eat." She spoons more rice.', 'She hums a hymn and stirs the pot.'],
-      disliked: ['"Hm. Pride is not a flavour, my dear."', 'She serves the next table first.'],
+      disliked: ['"Hm. Pride isn\'t a flavour, my dear."', 'She serves the next table first.'],
     },
     bye: 'Go on, go on. Take some puff-puff for the road.',
     requests: [
       { kind: 'festival', client: 'Mama Folake Adebayo', occasion: 'the harvest thanksgiving at her church', look: 17, body: 'full', wants: ['Patterned', 'Elegant', 'Shimmering'], avoid: ['Simple'],
-        line: 'You! You will make my dress for thanksgiving. Bright, proud, shining. Mrs Okafor will see it from the back pew.' },
+        line: 'You! You\'ll make my dress for thanksgiving. Bright, proud, shining. Mrs Okafor will see it from the back pew.' },
     ],
   },
   {
     id: 'chen', name: 'Mrs Chen Mei-Lin', role: 'owner of the Jade Kettle tea house, Lantern Street', place: 'lantern', look: 16,
     likes: ['curious', 'craft'], dislikes: 'witty',
-    hello: 'Please, sit. Oolong today. Let it steep - you will be patient, yes?',
+    hello: 'Please, sit. Oolong today. Let it steep - you\'ll be patient, yes?',
     topics: [
       { say: 'My grandfather came from Guangdong to work the ships. He opened this tea house with one kettle.', g: 0, replies: [
         { a: 'curious', t: 'Is that the kettle on the shelf?' },
         { a: 'witty', t: 'One kettle - and now a whole street of lanterns. Good return on a kettle.' },
         { a: 'warm', t: 'He would be proud to see it full like this.' },
       ] },
-      { say: 'My daughter Jia marries in spring. There is a tea ceremony in the morning - she serves tea to her elders, kneeling, in red.', g: 1, replies: [
+      { say: 'My daughter Jia marries in spring. There\'s a tea ceremony in the morning - she serves tea to her elders, kneeling, in red.', g: 1, replies: [
         { a: 'curious', t: 'Why red?' },
         { a: 'craft', t: 'Kneeling in a fitted skirt is hard - it needs ease at the hip.' },
-        { a: 'flatter', t: 'She will look lovely, like her mother.' },
+        { a: 'flatter', t: 'She\'ll look lovely, like her mother.' },
       ] },
       { say: 'In the evening, she wants a white gown too, like the English brides. Two dresses in one day! Young people.', replies: [
         { a: 'witty', t: 'Two dresses, twice the photographs, half the sleep.' },
         { a: 'craft', t: 'Then the morning dress should be the one with the work in it - the one her elders see.' },
-        { a: 'warm', t: 'She is holding on to both worlds. That is a lovely thing.' },
+        { a: 'warm', t: 'She is holding on to both worlds. That\'s a lovely thing.' },
       ] },
     ],
     gossip: [
       { id: 'chen-kettle', text: 'The iron kettle on the Jade Kettle\'s shelf is the original, from 1871. Mrs Chen polishes it every New Year.' },
       { id: 'chen-red', text: 'Red is the colour of luck and joy at a Chinese wedding. White, in Mrs Chen\'s grandmother\'s day, was for mourning.' },
-      { id: 'chen-nok', text: 'Khun Nok at the Golden Orchid wants her cooking praised and a laugh with her curry. Talk to her about hems and she will fall asleep.', hint: { who: 'nok', dislikes: 'craft' } },
+      { id: 'chen-nok', text: 'Khun Nok at the Golden Orchid wants her cooking praised and a laugh with her curry. Talk to her about hems and she\'ll fall asleep.', hint: { who: 'nok', dislikes: 'craft' } },
     ],
     react: {
       liked: ['She pours you more tea, smiling.', '"Yes. You listen well."'],
@@ -248,7 +248,7 @@ const FIRST_PEOPLE = [
     hello: 'Sawasdee ka! Sit, sit. You want it spicy, or English spicy?',
     topics: [
       { say: 'Everybody says my green curry is the best in the county. Everybody is correct.', replies: [
-        { a: 'flatter', t: 'It is the best thing I have eaten since I came to Thimblebury.' },
+        { a: 'flatter', t: 'It\'s the best thing I\'ve eaten since I came to Thimblebury.' },
         { a: 'craft', t: 'Speaking of green - I have a sage dye that would suit you.' },
         { a: 'witty', t: 'I asked for English spicy and I think I can see through time.' },
       ] },
@@ -257,8 +257,8 @@ const FIRST_PEOPLE = [
         { a: 'curious', t: 'Why water?' },
         { a: 'warm', t: 'Was he a good sport about it?' },
       ] },
-      { say: 'The ladies from the temple are dancing at the harbour for Songkran. I am dancing too. Do not laugh.', g: 1, replies: [
-        { a: 'flatter', t: 'Laugh? You will be the best dancer on the quay.' },
+      { say: 'The ladies from the temple are dancing at the harbour for Songkran. I\'m dancing too. Don\'t laugh.', g: 1, replies: [
+        { a: 'flatter', t: 'Laugh? You\'ll be the best dancer on the quay.' },
         { a: 'craft', t: 'A pha sin wrap with a woven hem border would sit well for dancing.' },
         { a: 'curious', t: 'Which dance?' },
       ] },
@@ -266,7 +266,7 @@ const FIRST_PEOPLE = [
     gossip: [
       { id: 'nok-water', text: 'At Songkran, the Thai new year, water washes away the old year\'s bad luck. The vicar of St Anne\'s now brings an umbrella.' },
       { id: 'nok-dance', text: 'The Golden Orchid ladies dance the ram wong at the harbour every April. Khun Nok practises in the kitchen between orders.' },
-      { id: 'nok-samira', text: 'Samira at the washhouse was a seamstress in Aleppo. She will not take compliments, but talk needlework with her and she brightens.', hint: { who: 'haddad', likes: 'craft' } },
+      { id: 'nok-samira', text: 'Samira at the washhouse was a seamstress in Aleppo. She won\'t take compliments, but talk needlework with her and she brightens.', hint: { who: 'haddad', likes: 'craft' } },
     ],
     react: {
       liked: ['She laughs and swats you with a tea towel.', '"Ha! I like you. Extra rice."'],
@@ -282,38 +282,38 @@ const FIRST_PEOPLE = [
   {
     id: 'ortega', name: 'Miss Marisol Ortega', role: 'flamenco dancer at the Blue Lantern', place: 'lantern', look: 22,
     likes: ['boast', 'witty'], dislikes: 'warm',
-    hello: 'You are staring. Everyone stares. It is fine - I am worth it. What do you want?',
+    hello: 'You\'re staring. Everyone stares. It\'s fine - I\'m worth it. What do you want?',
     topics: [
-      { say: 'I dance six nights a week. My feet are ruined, my heart is in Seville, and the piano player cannot count.', replies: [
+      { say: 'I dance six nights a week. My feet are ruined, my heart is in Seville, and the piano player can\'t count.', replies: [
         { a: 'warm', t: 'That sounds exhausting. You must miss home terribly.' },
         { a: 'witty', t: 'Then dance in threes and let him catch up.' },
-        { a: 'boast', t: 'Six nights a week? I sew seven. We are the same kind of stubborn.' },
+        { a: 'boast', t: 'Six nights a week? I sew seven. We\'re the same kind of stubborn.' },
       ] },
       { say: 'My dresses fall apart. The ruffles tear off on the turns. Every dressmaker here makes costumes for statues.', g: 0, replies: [
-        { a: 'boast', t: 'My ruffles do not tear. Spin all you like.' },
+        { a: 'boast', t: 'My ruffles don\'t tear. Spin all you like.' },
         { a: 'craft', t: 'Bias-cut flounces, sewn on a stay tape - they would move with you.' },
         { a: 'curious', t: 'Who made the last one?' },
       ] },
       { say: 'Next month I have a solo. A whole song, alone, with the red light. It must be the dress people remember.', g: 1, replies: [
         { a: 'witty', t: 'Then the dress must be brave enough to upstage you. Difficult.' },
-        { a: 'warm', t: 'You must be nervous. It is a big moment.' },
-        { a: 'curious', t: 'What is the song about?' },
+        { a: 'warm', t: 'You must be nervous. It\'s a big moment.' },
+        { a: 'curious', t: 'What\'s the song about?' },
       ] },
     ],
     gossip: [
       { id: 'ortega-last', text: 'Marisol Ortega\'s last dress was made by a costume house in London. It lost three flounces in one bulerias.' },
-      { id: 'ortega-song', text: 'Marisol\'s solo is a solea - a song of loneliness. She tells people it is about a goat.' },
+      { id: 'ortega-song', text: 'Marisol\'s solo is a solea - a song of loneliness. She tells people it\'s about a goat.' },
       { id: 'ortega-alfie', text: 'Alfie the lamplighter\'s boy knows everybody\'s secrets. He wants to be made to laugh, and he hates being mothered.', hint: { who: 'alfie', likes: 'witty' } },
     ],
     react: {
-      liked: ['She throws her head back and laughs. "Ole!"', 'A slow smile. "Now we are talking."'],
+      liked: ['She throws her head back and laughs. "Ole!"', 'A slow smile. "Now we\'re talking."'],
       neutral: ['She shrugs one shoulder.', '"Maybe." She taps a heel on the floor.'],
       disliked: ['"Don\'t pity me. I hate that."', 'She rolls her eyes and turns to the mirror.'],
     },
     bye: 'Rehearsal. Go. Come see the show some night.',
     requests: [
       { kind: 'stage', client: 'Miss Marisol Ortega', occasion: 'her flamenco solo at the Blue Lantern', look: 22, body: 'curvy', wants: ['Eveningwear', 'Glamour', 'Playful'], avoid: ['Simple'],
-        line: 'Fine. You make the dress for my solo. If a single ruffle comes off, I will throw it at you from the stage.' },
+        line: 'Fine. You make the dress for my solo. If a single ruffle comes off, I\'ll throw it at you from the stage.' },
     ],
   },
   {
@@ -328,7 +328,7 @@ const FIRST_PEOPLE = [
       ] },
       { say: 'Young people today buy thread by the colour. Thread you buy by the weight and the twist.', replies: [
         { a: 'craft', t: 'Silk thread for silk, and a finer needle - otherwise it puckers.' },
-        { a: 'witty', t: 'I buy mine by whichever reel has not rolled under the table.' },
+        { a: 'witty', t: 'I always buy mine by whichever reel hasn\'t rolled under the table.' },
         { a: 'boast', t: 'I never have that problem. My seams are perfect.' },
       ] },
       { say: 'My granddaughter Hannah has her bat mitzvah in the autumn. She wants to look grown-up. She is twelve.', g: 1, replies: [
@@ -340,17 +340,17 @@ const FIRST_PEOPLE = [
     gossip: [
       { id: 'rosen-hands', text: 'Mr Rosen stopped cutting coats when his hands began to shake. He still teaches the harbour girls to sew on Sunday mornings, for nothing.' },
       { id: 'rosen-hannah', text: 'At her bat mitzvah Hannah Rosen reads from the Torah in front of the whole synagogue - her grandfather has been practising with her for a year.' },
-      { id: 'rosen-nell', text: 'Old Nell at the harbour has a granddaughter, Molly, who won the school prize. Nell cannot afford a dress for the prize-giving. She would never ask - but a kind word opens her up.', hint: { who: 'briggs', likes: 'warm' } },
+      { id: 'rosen-nell', text: 'Old Nell at the harbour has a granddaughter, Molly, who won the school prize. Nell can\'t afford a dress for the prize-giving. She would never ask - but a kind word opens her up.', hint: { who: 'briggs', likes: 'warm' } },
     ],
     react: {
-      liked: ['"Ha!" A rare smile. "Yes. That is right."', 'He nods slowly, approving.'],
+      liked: ['"Ha!" A rare smile. "Yes. That\'s right."', 'He nods slowly, approving.'],
       neutral: ['"Mm." He sorts buttons into a tin.', 'He peers at you over his glasses.'],
       disliked: ['"Save the sugar for Mrs Nowak\'s buns."', 'He waves a hand. "Enough, enough."'],
     },
     bye: 'Buttons are sixpence a card. Good day.',
     requests: [
       { kind: 'festival', client: 'Miss Hannah Rosen', occasion: 'her bat mitzvah', look: 2, body: 'slender', wants: ['Elegant', 'Cute', 'Daywear'], avoid: ['Risqué'],
-        line: 'You know what you are doing. Make Hannah\'s dress. Grown-up, but twelve. You understand. I will pay, and I will check every seam.', gift: { id: 'buttons', n: 2 } },
+        line: 'You know what you\'re doing. Make Hannah\'s dress. Grown-up, but twelve. You understand. I\'ll pay, and I\'ll check every seam.', gift: { id: 'buttons', n: 2 } },
     ],
   },
   {
@@ -359,8 +359,8 @@ const FIRST_PEOPLE = [
     hello: 'Cod\'s tuppence, herring\'s a penny, and I\'m not haggling, dear.',
     topics: [
       { say: 'Up at three for the boats. My Jack went out one morning in \'09 and never come back. Still up at three.', replies: [
-        { a: 'warm', t: 'I am so sorry, Nell. You have carried a lot, alone.' },
-        { a: 'witty', t: 'Three in the morning is not a time, it is a punishment.' },
+        { a: 'warm', t: 'I\'m so sorry, Nell. You\'ve carried a lot, alone.' },
+        { a: 'witty', t: 'Three in the morning isn\'t a time, it\'s a punishment.' },
         { a: 'curious', t: 'Who helps you with the stall?' },
       ] },
       { say: 'My granddaughter Molly helps. Sharp as a hook, that one. Top of her class. First prize, if you please.', g: 0, replies: [
@@ -377,7 +377,7 @@ const FIRST_PEOPLE = [
     gossip: [
       { id: 'briggs-prize', text: 'Molly Briggs won the county essay prize with "What the Sea Takes". The headmistress read it aloud and cried.' },
       { id: 'briggs-dress', text: 'In the harbour, a girl\'s one good dress is handed down street by street. Molly Briggs\'s Sunday frock began life on a butcher\'s daughter.' },
-      { id: 'briggs-samira', text: 'Nell says Samira Haddad at the washhouse is desperate for the clerk\'s post at the bank - but she has only her washing clothes. Flattery makes her wary; kindness and shop talk do not.', hint: { who: 'haddad', dislikes: 'flatter' } },
+      { id: 'briggs-samira', text: 'Nell says Samira Haddad at the washhouse is desperate for the clerk\'s post at the bank - but she has only her washing clothes. Flattery makes her wary; kindness and shop talk don\'t.', hint: { who: 'haddad', dislikes: 'flatter' } },
     ],
     react: {
       liked: ['Her eyes go bright. "Oh, you\'re a love."', 'She pats your arm with a cold, rough hand.'],
@@ -394,10 +394,10 @@ const FIRST_PEOPLE = [
   {
     id: 'haddad', name: 'Mrs Samira Haddad', role: 'laundress at the harbour washhouse', place: 'harbour', look: 15,
     likes: ['craft', 'warm'], dislikes: 'flatter',
-    hello: 'Careful - the floor is wet. You are looking for someone? ... Oh. For me?',
+    hello: 'Careful - the floor is wet. You\'re looking for someone? ... Oh. For me?',
     topics: [
-      { say: 'In Aleppo I embroidered wedding dresses. Here, I wash other people\'s sheets. It is honest work.', g: 0, replies: [
-        { a: 'craft', t: 'What stitches did you use? I have always wanted to learn tatreez.' },
+      { say: 'In Aleppo I embroidered wedding dresses. Here I spend my days washing other people\'s sheets. It\'s honest work.', g: 0, replies: [
+        { a: 'craft', t: 'What stitches did you use? I\'ve always wanted to learn tatreez.' },
         { a: 'flatter', t: 'Someone as talented as you should be in a palace!' },
         { a: 'curious', t: 'How did you come to Thimblebury?' },
       ] },
@@ -406,23 +406,23 @@ const FIRST_PEOPLE = [
         { a: 'witty', t: 'The manager speaks one, and badly. You should have his job.' },
         { a: 'curious', t: 'Have you applied?' },
       ] },
-      { say: 'The interview is on Thursday. I have this apron and one skirt. I will go anyway.', replies: [
+      { say: 'The interview is on Thursday. I have this apron and one skirt. I\'ll go anyway.', replies: [
         { a: 'warm', t: 'Samira, let me make you something for Thursday. No charge. Please.' },
         { a: 'craft', t: 'A plain, well-cut jacket and skirt would be all you need.' },
         { a: 'flatter', t: 'You would look wonderful in a sack!' },
       ] },
     ],
     gossip: [
-      { id: 'haddad-aleppo', text: 'Samira Haddad came to Thimblebury with her two sons and a bag of embroidery silks she would not sell, even when they were hungry.' },
+      { id: 'haddad-aleppo', text: 'Samira Haddad came to Thimblebury with her two sons and a bag of embroidery silks she wouldn\'t sell, even when they were hungry.' },
       { id: 'haddad-bank', text: 'The bank on Market Square has lost two French contracts for want of a clerk who can read the letters.' },
       { id: 'haddad-devika', text: 'Samira did laundry for number nine, the Crescent. The Rani there asks everyone questions about their lives - she likes the curious, too.', hint: { who: 'devika', likes: 'curious' } },
     ],
     react: {
       liked: ['She smiles properly for the first time.', '"You understand." She wipes her hands.'],
       neutral: ['She nods, wringing a sheet.', '"Perhaps," she says quietly.'],
-      disliked: ['She stiffens. "Please do not."', 'Her face closes like a door.'],
+      disliked: ['She stiffens. "Please don\'t."', 'Her face closes like a door.'],
     },
-    bye: 'I must get back. The sheets do not wash themselves.',
+    bye: 'I must get back. The sheets don\'t wash themselves.',
     need: 4,
     requests: [
       { kind: 'charity', client: 'Mrs Samira Haddad', occasion: 'her interview for the bank', look: 15, body: 'classic', wants: ['Professional', 'Daywear', 'Simple'], avoid: ['Risqué', 'Whimsical'],
@@ -436,7 +436,7 @@ const FIRST_PEOPLE = [
     topics: [
       { say: 'I light every lamp from the harbour to the Crescent. See everything, me. Who\'s courting, who\'s skint, who\'s lying.', g: 0, replies: [
         { a: 'witty', t: 'And who\'s paying you to keep quiet?' },
-        { a: 'warm', t: 'That is a lot of walking for a boy. Do you get enough to eat?' },
+        { a: 'warm', t: 'That\'s a lot of walking for a boy. Do you get enough to eat?' },
         { a: 'curious', t: 'Go on then - who\'s courting?' },
       ] },
       { say: 'Up at the opera there\'s a bloke called Wick who talks to his costumes. Proper talks to them.', g: 1, replies: [
@@ -452,7 +452,7 @@ const FIRST_PEOPLE = [
     ],
     gossip: [
       { id: 'alfie-courting', text: 'Aurora Crane goes to the observatory every Thursday. So, every Thursday, does the Rani\'s nephew.' },
-      { id: 'alfie-wick', text: 'Mr Wick at the opera loves a joke and shop talk, and cannot stand being buttered up. He talks to the costumes because they, he says, never flatter him.', hint: { who: 'wick', dislikes: 'flatter' } },
+      { id: 'alfie-wick', text: 'Mr Wick at the opera loves a joke and shop talk, and can\'t stand being buttered up. He talks to the costumes because they, he says, never flatter him.', hint: { who: 'wick', dislikes: 'flatter' } },
       { id: 'alfie-pocket', text: 'In Alfie\'s pocket: a thimble, a button, and a ticket stub from the opera\'s dress rehearsal. Madame Dupre, he says, loves being told how grand she is.', hint: { who: 'dupre', likes: 'boast' } },
     ],
     react: {
@@ -466,16 +466,16 @@ const FIRST_PEOPLE = [
   {
     id: 'wick', he: true, name: 'Mr Ignatius Wick', role: 'wardrobe master, the Thimblebury Opera', place: 'crescent', look: 26, minStanding: 6,
     likes: ['craft', 'witty'], dislikes: 'flatter',
-    hello: 'You are standing on a Valkyrie. No - the cloak. Step off, please. Now, who are you?',
+    hello: 'You\'re standing on a Valkyrie. No - the cloak. Step off, please. Now, who are you?',
     topics: [
       { say: 'Every costume here must survive six weeks of sweat, stage lights and tenors. Beauty is easy. Surviving is hard.', replies: [
         { a: 'craft', t: 'Flat-felled seams inside, and a hanging lining so it can be let out.' },
         { a: 'flatter', t: 'Your costumes are the finest I have ever seen.' },
-        { a: 'witty', t: 'The tenors survive, though. That is the real tragedy.' },
+        { a: 'witty', t: 'The tenors survive, though. That\'s the real tragedy.' },
       ] },
       { say: 'We open The Magic Flute next month. The Queen of the Night needs a gown that looks like the sky has turned against you.', g: 0, replies: [
         { a: 'craft', t: 'Midnight velvet, jet beads, and something that catches the light - stars on a dark ground.' },
-        { a: 'curious', t: 'Who is singing the Queen?' },
+        { a: 'curious', t: 'Who\'s singing the Queen?' },
         { a: 'boast', t: 'I could make the sky itself jealous.' },
       ] },
       { say: 'My last assistant used glue. GLUE. On silk.', g: 1, replies: [
@@ -485,7 +485,7 @@ const FIRST_PEOPLE = [
       ] },
     ],
     gossip: [
-      { id: 'wick-queen', text: 'The Queen of the Night is sung by Madame Solene Dupre, who has two top Fs and one temper. She cannot bear being questioned.', hint: { who: 'dupre', dislikes: 'curious' } },
+      { id: 'wick-queen', text: 'The Queen of the Night is sung by Madame Solene Dupre, who has two top Fs and one temper. She can\'t bear being questioned.', hint: { who: 'dupre', dislikes: 'curious' } },
       { id: 'wick-glue', text: 'The glue incident is why the opera\'s Valkyries had to sing Act Three in borrowed curtains.' },
       { id: 'wick-lady', text: 'Mr Wick once dressed Lady Philippa for a charity masque. "Charming, if you admire her," he says, "and she requires that you do."', hint: { who: 'philippa', likes: 'warm' } },
     ],
@@ -538,21 +538,21 @@ const FIRST_PEOPLE = [
   {
     id: 'philippa', name: 'Lady Philippa Ashcombe', role: 'of Ashcombe House, the Crescent', place: 'crescent', look: 23, minStanding: 20, need: 5,
     likes: ['flatter', 'warm'], dislikes: 'witty',
-    hello: 'I am told you are the dressmaker everyone is talking about. I shall decide whether they are right.',
+    hello: 'I\'m told you\'re the dressmaker everyone is talking about. I shall decide whether they\'re right.',
     topics: [
       { say: 'Ashcombe House has dressed at Worth, in Paris, for three generations. My grandmother met the Empress Eugenie.', replies: [
         { a: 'flatter', t: 'And your ladyship carries that elegance better than anyone in town.' },
         { a: 'witty', t: 'I hope the Empress was suitably impressed by your grandmother.' },
         { a: 'boast', t: 'Worth never had my eye for colour.' },
       ] },
-      { say: 'My late mother founded the harbour school. I sit on its board now. It is a great deal of work.', replies: [
+      { say: 'My late mother founded the harbour school. I sit on its board now. It\'s a great deal of work.', replies: [
         { a: 'warm', t: 'Molly Briggs\'s prize came from that school. Your mother\'s work lives on.' },
         { a: 'witty', t: 'Boards are where good ideas go for a lie-down.' },
         { a: 'curious', t: 'Do you visit the school often?' },
       ] },
-      { say: 'I am to be presented at court in the spring. It must be perfect. Formal, elegant, and not remotely "fun".', replies: [
+      { say: 'I\'m to be presented at court in the spring. It must be perfect. Formal, elegant, and not remotely "fun".', replies: [
         { a: 'flatter', t: 'With your bearing, perfect is simply where we start.' },
-        { a: 'warm', t: 'It is a great honour. I would be glad to help you feel ready for it.' },
+        { a: 'warm', t: 'It\'s a great honour. I would be glad to help you feel ready for it.' },
         { a: 'witty', t: 'No fun whatsoever. I shall hide it in the lining.' },
       ] },
     ],
@@ -567,22 +567,22 @@ const FIRST_PEOPLE = [
     bye: 'Thank you. My butler will see you out.',
     requests: [
       { kind: 'noble', client: 'Lady Philippa Ashcombe', occasion: 'her presentation at court', look: 23, body: 'slender', wants: ['Formal', 'Elegant', 'Elaborate'], avoid: ['Casual', 'Risqué'],
-        line: 'I have decided. You shall make my court gown. Do not disappoint me - Ashcombe House remembers.' },
+        line: 'I have decided. You shall make my court gown. Don\'t disappoint me - Ashcombe House remembers.' },
     ],
   },
   {
     id: 'devika', name: 'Rani Devika Rao', role: 'visiting from Mysore, number nine, the Crescent', place: 'crescent', look: 24, minStanding: 15, need: 5,
     likes: ['curious', 'craft'], dislikes: 'flatter',
-    hello: 'Come in. You are the dressmaker from Thimble Lane - Mrs Pillai sends me your name. Sit, please.',
+    hello: 'Come in. You\'re the dressmaker from Thimble Lane - Mrs Pillai sends me your name. Sit, please.',
     topics: [
       { say: 'In Mysore, the silk weavers have worked for my family for two hundred years. I learned to weave before I learned to write.', replies: [
         { a: 'curious', t: 'What was the first thing you wove?' },
         { a: 'flatter', t: 'Your highness is as accomplished as she is beautiful.' },
         { a: 'craft', t: 'Mysore silk has that soft, pure sheen - no zari needed to make it glow.' },
       ] },
-      { say: 'The Lord Mayor gives a banquet for me next month. He has asked if I will wear "native costume". As if I own a costume.', replies: [
+      { say: 'The Lord Mayor gives a banquet for me next month. He has asked if I\'ll wear "native costume". As if I own a costume.', replies: [
         { a: 'curious', t: 'What will you wear?' },
-        { a: 'witty', t: 'Perhaps he will wear his native costume too. Chains and a hat.' },
+        { a: 'witty', t: 'Perhaps he\'ll wear his native costume too. Chains and a hat.' },
         { a: 'warm', t: 'That must be tiresome. You deserve to be seen as you are.' },
       ] },
       { say: 'A saree, of course. But I want it cut and finished by someone here - so that it belongs to both places.', replies: [

@@ -53,9 +53,9 @@ function personStatus(p) {
   const t = state.town, night = isNight();
   const why = cannotTalk(p, t, ctx());
   if (why === 'asleep') return { key: 'sleep', text: 'Asleep - the shutters are down till morning' };
-  if (why === 'closed') return { key: 'closed', text: `Does not receive unknown ateliers <small>(standing ${standing(state.rep, t.notice)} / ${p.minStanding})</small>` };
+  if (why === 'closed') return { key: 'closed', text: `Doesn't receive unknown ateliers <small>(standing ${standing(state.rep, t.notice)} / ${p.minStanding})</small>` };
   if (why === 'talked') return { key: 'done', text: 'You spoke today' };
-  if (why === 'tired') return { key: 'done', text: 'It is getting late - finish a commission and come back' };
+  if (why === 'tired') return { key: 'done', text: 'It\'s getting late - finish a commission and come back' };
   if (canMediate(p, t, state.made)) return { key: 'mend', text: `You know enough to make peace - talk to ${pr(p).o}` };
   const ready = requestReady(p, t, ctx());
   const mem = t.people?.[p.id];
@@ -85,7 +85,7 @@ function bar() {
   return `<div class="town-bar">
     <span class="tb-talks" title="Conversations left until you finish another commission">${[...Array(TALKS_PER_DAY)].map((_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')} ${left ? `${left} talk${left === 1 ? '' : 's'} left today` : 'The day is done - finish a commission'}</span>
     <span class="tb-notice" title="Notice: word of mouth from free work and mended quarrels. Each point counts as 3 reputation at the Crescent's doors">Notice <b>${t.notice || 0}</b> &middot; standing <b>${standing(state.rep, t.notice)}</b></span>
-    <button class="btn small" data-notes>&#128220; Notebook <b>${(t.known || []).length}/${GOSSIP.length}</b>${open ? ` <span class="tb-trouble" title="Quarrels in town you have heard of">&#9889;${open}</span>` : ''}</button>
+    <button class="btn small" data-notes>&#128220; Notebook <b>${(t.known || []).length}/${GOSSIP.length}</b>${open ? ` <span class="tb-trouble" title="Quarrels in town you've heard of">&#9889;${open}</span>` : ''}</button>
     <button class="btn small tb-light" data-light title="${isNight() ? 'Bring back the day' : 'Let the night fall - the lamps come on, and the night owls come out'}">${isNight() ? '&#9728; Day' : '&#9790; Night'}</button>
   </div>`;
 }
@@ -220,7 +220,7 @@ function outcomeHTML(p, tk) {
       <div class="replies"><button class="btn gold" data-accept>${o.charity ? `Make it for ${pr(p).o}` : 'Accept - put it on my desk'}</button><button class="btn small ghost" data-refuse>Not now</button></div>`;
   }
   let line;
-  if (!out.good) line = `${esc(p.bye)} <span class="aside">${pr(p).S} did not warm to you. The notebook may tell you what ${pr(p).s} likes.</span>`;
+  if (!out.good) line = `${esc(p.bye)} <span class="aside">${pr(p).S} didn't warm to you. The notebook may tell you what ${pr(p).s} likes.</span>`;
   else if (!p.requests.length) line = esc(p.bye);
   else {
     const mem = state.town.people?.[p.id] || {};
@@ -252,7 +252,7 @@ function notebook() {
   modal(`<h2>&#128220; Gossip notebook</h2><div class="notebook">
     <h3>Troubles in town <small>${seen.filter((c) => isMended(t, c.id)).length} of ${CONFLICTS.length} mended</small></h3>${seen.length ? trouble : '<p><i>No quarrels you know of. People will tell you their troubles once they know you.</i></p>'}
     <h3>What you know about people</h3>${who.length ? who.map((p) => `<div class="nb-who"><b>${p.name}</b> <small>${where(p).name}</small>${temperChips(p.id)}</div>`).join('') : '<p><i>Nothing yet. Ask people questions - they love to talk about each other.</i></p>'}
-    <h3>Heard in town <small>${heard.length} of ${GOSSIP.length}</small></h3>${heard.length ? heard.map((g) => `<p class="nb-g">${esc(g.text)} <small>- ${person(g.from).name}</small></p>`).join('') : '<p><i>You have not heard anything yet.</i></p>'}
+    <h3>Heard in town <small>${heard.length} of ${GOSSIP.length}</small></h3>${heard.length ? heard.map((g) => `<p class="nb-g">${esc(g.text)} <small>- ${person(g.from).name}</small></p>`).join('') : '<p><i>You haven\'t heard anything yet.</i></p>'}
   </div>`, [{ label: 'Close', kind: 'gold' }]);
 }
 
@@ -386,7 +386,7 @@ function wire(root) {
     state.orders.unshift(tk.preview);   
     state.town = answerRequest(state.town, p.id, state.made, true, tk.outcome.request);
     save(); sfx.coin(); renderHud();
-    toast(tk.preview.charity ? `You will make ${tk.preview.client}'s dress. It is on your desk.` : `A new commission from ${tk.preview.client} is on your desk`, 'good', 2400);
+    toast(tk.preview.charity ? `You'll make ${tk.preview.client}'s dress. It's on your desk.` : `A new commission from ${tk.preview.client} is on your desk`, 'good', 2400);
     view = { b: where(p).id, talk: null };
     render(root);
   });
