@@ -1,9 +1,9 @@
 {
  "file": "hand-lost_03.m4a",
- "sha256": "72dd82549478b4f9f5d22137fde5145628f18bf873728693202e21641a0df7bc",
+ "sha256": "3dafa7b3d5f46c38f0ac5388688147b035935ec6b95645e1e08b4e80b1d4aef1",
  "looked": {
   "ship": true,
-  "seen": "the same gesture as take 1: the middle string darker",
+  "seen": "The same walk in the higher strings; the answer at 560 ms is a low string.",
   "defects": []
  },
  "engineer": 1,

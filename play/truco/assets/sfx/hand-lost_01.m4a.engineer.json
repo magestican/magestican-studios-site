@@ -1,9 +1,9 @@
 {
  "file": "hand-lost_01.m4a",
- "sha256": "0e046545f7a4cf032d91df762875340501f31e31b1fec926c88ca2ac91d785d0",
+ "sha256": "c15fbf8d40bdd1e7e576059c9e50ce2c59646995e4ab15196458658997fa3655",
  "looked": {
   "ship": true,
-  "seen": "three strings downward at 0, 190 and 390 ms, the last rings to 1.25 s",
+  "seen": "Three notes down; the third starts high and slides to its place, a soft octave answers at 560 ms.",
   "defects": []
  },
  "engineer": 1,

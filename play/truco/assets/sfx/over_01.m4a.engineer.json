@@ -1,9 +1,9 @@
 {
  "file": "over_01.m4a",
- "sha256": "6eab0462bd4ea8238fa259623b72329fa9134b6054ad0c9edbf5f88d26b207af",
+ "sha256": "bb831c99e13e9195a715c1d75cc50d65d412cd2136b7f69ae7029c10c7d74281",
  "looked": {
   "ship": true,
-  "seen": "a string, then a lower one at 95 ms with the hand on it, gone at 400 ms",
+  "seen": "One pluck with its octave; the lines lie level for 60 ms, sink, and lie level again.",
   "defects": []
  },
  "engineer": 1,

@@ -1,12 +1,10 @@
 {
  "file": "error.wav",
- "sha256": "54dca3ac6d96bad704b2588306839a473b3c8e92f73329907e09635f9569cee9",
+ "sha256": "c794ef3b4bfabc71c3a0d10f1b4cfeef8c1a576e534a1dd6f7b2c25dc8579cfe",
  "looked": {
   "ship": true,
-  "seen": "two stopped low strokes at 5 and 150 ms, gone at 300 ms",
-  "defects": [
-   "most of it lies under 250 Hz, a phone speaker loses 13.7 dB of it (0 to 250 ms): stays because its two knocks carry it at 1 kHz, the refusal is written on the screen as well, and it was already moved up an octave once"
-  ]
+  "seen": "Two short plucks, at 0 and 165 ms; the lines of each sink a little while it sounds, the second lower and longer. Nothing under it but a light touch on wood.",
+  "defects": []
  },
  "engineer": 1,
  "kind": "sfx",

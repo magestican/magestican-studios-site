@@ -1,9 +1,9 @@
 {
  "file": "hand-won_01.m4a",
- "sha256": "fbfde5d839abc70fb9e0c96d630ecd8198245b9651575869932e6045c25b8e1d",
+ "sha256": "006d25398f660622a556c39e04dd6294641b0ca82d7d3ac191a218c1e8cd18e6",
  "looked": {
   "ship": true,
-  "seen": "the bass walks up at 0, 165, 300 ms and the whole guitar opens at 440 ms, rings to 1.45 s",
+  "seen": "Three strings walking up, then the chord at 440 ms with the top note sliding up into it.",
   "defects": []
  },
  "engineer": 1,

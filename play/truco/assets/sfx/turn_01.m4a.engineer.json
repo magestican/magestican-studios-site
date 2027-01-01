@@ -1,9 +1,9 @@
 {
  "file": "turn_01.m4a",
- "sha256": "d2dc68c378620eff5967850e470a6d5445693e090370a83e77e76e58fe9d6619",
+ "sha256": "16369ed35efdb51299e8f8ab9650945145e25afe95485e067fc93ef4b914fd1a",
  "looked": {
   "ship": true,
-  "seen": "a string, then a higher one at 110 ms, ringing to 730 ms",
+  "seen": "A soft string, then at 110 ms the next one, whose lines climb for 80 ms and lie level.",
   "defects": []
  },
  "engineer": 1,

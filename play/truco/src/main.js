@@ -97,6 +97,7 @@ const music = createTrackMusic({
 
 const table = createTableSound({ play: playFile, stop: stopFile, preload: preloadFiles, early: readyEarly, base: new URL('../assets/sfx/', import.meta.url) });
 const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES, MENU_TAKES, Math.random, MENU_GAINS);
+ui.urls.tap.forEach((u) => readyEarly(u)); 
 
 const voices = createVoices(new URL('../assets/voice/', import.meta.url), { playFile, preloadFiles, stopFile, readyEarly }, { duck: () => music.duck(0.45, 900) });
 
