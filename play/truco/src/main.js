@@ -60,6 +60,7 @@ import { startRoom } from './roomLife.js';
 import { createRoomSound } from './roomSound.js';
 import { guideStep, GUIDE_WORDS, openGuide, flipGuide, learned, guideAfterWin } from './guide.js';
 import { keep, revive } from './kept.js';
+import { EXERCISES, NEEDED, pose, reply, his, takeBack, goodAnswers, openDone, withDone } from './training.js';
 import { ANSWER, createTableSound, tableKey, touchEvents } from './tableSound.js';
 import { playFile, stopFile, preloadFiles, readyEarly, uiSoundOn } from '../../../web-engine/brand/uiSound.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
@@ -73,6 +74,7 @@ const SETTINGS_KEY = 'trucowise-settings-v2';
 const RECORD_KEY = 'trucowise-record-v1';
 const GUIDE_KEY = 'trucowise-guide-v1';   
 const KEPT_KEY = 'trucowise-kept-v1';     
+const TRAIN_KEY = 'trucowise-training-v1'; 
 const SOLO = 'you';
 const HOST = 'host';      
 
@@ -163,6 +165,11 @@ function fitWord(el, least = 12) {
   const wide = range.getBoundingClientRect().width;
   if (room > 0 && wide > room) el.style.fontSize = `${Math.max(least, Math.floor(parseFloat(cs.fontSize) * (room / wide) * 2) / 2)}px`;
 }
+
+function fitLines(el, least = 14) {
+  el.style.fontSize = '';
+  for (let px = parseFloat(getComputedStyle(el).fontSize); px > least && el.scrollHeight > el.clientHeight + 1; px -= 1) el.style.fontSize = `${px - 1}px`;
+}
 function fitWords() {
   for (const el of document.querySelectorAll('.tr-actions .tr-sign, .tr-calls > .tr-sign, .tr-title .tr-sign, .tr-board .tr-sign')) fitWord(el);
   fitWord(statusEl);
@@ -203,6 +210,8 @@ let cheatDeal = false;
 const PW = progressWords(lang, T);
 let record = cleanRecord(load(RECORD_KEY, null));
 let guide = openGuide(load(GUIDE_KEY, null), record);
+let train = null;        
+let trained = openDone(load(TRAIN_KEY, null));
 let guideShown = null;   
 let prizeLine = '';
 let trucoThisGame = false;
@@ -347,6 +356,7 @@ function refresh(move = null) {
   draw();
   stopTimers();
   if (move) flying = flyEvents(move.events, move.before).catch(() => {}).then(() => wait(PACE.settle));
+  if (train) { afterTrain(); return; } 
   const g = match.game;
   
   
@@ -381,6 +391,81 @@ function botMove() {
   sounds(match.game.events);
   noteEvents(match.game.events);
   refresh({ events: match.game.events, before });
+}
+
+
+
+const READ_MS = { order: 2200, envido: 4500, beat: 2200, quiero: 5500, open: 2600 };
+function startTraining(id) {
+  setTrain(pose(id, 0, { variant: settings.variant, seed: freshSeed() }));
+  settings.mode = 'train';
+  laid[0] = 0;
+  askTrain();
+  closeMenu();
+  leaveTitle(() => { if (usedKeys || !coarse()) focusPlay(); });
+}
+function setTrain(t) { train = t; match = t.match; }
+
+function askTrain() {
+  table.hush(); voices.hush();
+  gameRound += 1;
+  lastFlash = '';
+  flashEl.textContent = '';
+  voices.ready(2);
+  refresh();
+  whenPlaying(() => { if (train?.id === 'quiero' && !train.next) sounds(match.game.events); else dealSound(); });
+}
+function answerTrain(a) {
+  const before = tableRects();
+  const was = train;
+  setTrain(reply(train, a));
+  if (train === was) return;
+  const moved = match !== was.match;
+  if (moved) sounds(match.game.events);
+  
+  if (train.right) table.point(moved ? PACE.flight / 1000 + 0.4 : 0.1); else if (train.right === false || train.next === 'back') ui.play('error');
+  refresh(moved ? { events: match.game.events, before } : null);
+}
+
+function afterTrain() {
+  const gen = timerGen;
+  const soon = (f, ms) => flying.then(() => { if (gen === timerGen) nextTimer = setTimeout(() => whenPlaying(() => { if (gen === timerGen) f(); }), ms); });
+  if (train.next === 'his') soon(() => {
+    const before = tableRects();
+    setTrain(his(train));
+    sounds(match.game.events);
+    if (train.right) table.point(1);
+    refresh({ events: match.game.events, before });
+  }, BOT_MS);
+  else if (train.next === 'next' && train.right) soon(trainNext, READ_MS[train.id]);
+}
+
+function trainNext() {
+  if (train.next === 'back') { setTrain(takeBack(train)); refresh(); return; }
+  if (train.hits >= NEEDED && !train.more) {
+    trained = withDone(trained, train.id);
+    save(TRAIN_KEY, { done: trained });
+    stopTimers();
+    draw(); 
+    openBoard('train');
+    return;
+  }
+  setTrain(pose(train.id, train.hits, { variant: settings.variant, seed: freshSeed() }));
+  askTrain();
+}
+
+function leaveTraining() {
+  if (!train) return;
+  stopTimers();
+  train = null;
+  settings.mode = 'bot';
+  laid[0] = 0;
+  openGame();
+}
+
+function openGame() {
+  const kept = seedParam === null && !handParam.length && muestraParam === null ? revive(load(KEPT_KEY, null), settings, SOLO) : null;
+  if (kept) begin(kept.match, { truco: kept.truco }); else newMatch({ keepHand: true });
 }
 
 function dealNext() {
@@ -424,6 +509,7 @@ function doAction(a) {
     draw();
     return;
   }
+  if (train) { answerTrain(a); return; }
   const before = tableRects();
   const r = act(match, myId(), a);
   if (r.error) { flash(r.error); ui.play('error'); return; }
@@ -549,8 +635,8 @@ let fitScale = 1;
 
 
 const WIDTHS = {
-  small: { hand: 94, muestra: 94, play: 76, done: 36, back: 34, four: { hand: 92, muestra: 62, play: 64, done: 26, back: 24 } },
-  large: { hand: 175, muestra: 175, play: 155, done: 76, back: 50, faced: { play: 162 }, four: { hand: 155, muestra: 150, play: 168, done: 54, back: 38 } },
+  small: { open: 56, hand: 94, muestra: 94, play: 76, done: 36, back: 34, four: { hand: 92, muestra: 62, play: 64, done: 26, back: 24 } },
+  large: { open: 92, hand: 175, muestra: 175, play: 155, done: 76, back: 50, faced: { play: 162 }, four: { hand: 155, muestra: 150, play: 168, done: 54, back: 38 } },
 };
 
 const isLarge = () => (window.innerWidth || 390) >= 900 && (window.innerHeight || 0) >= 700;
@@ -608,6 +694,22 @@ const laid = [0, 0];
 function drawScore() {
   scoreEl.replaceChildren();
   if (!view) return;
+  if (train) {
+    const row = document.createElement('div');
+    row.className = 'tr-score-row us train';
+    const name = document.createElement('span');
+    name.className = 'tr-score-name';
+    name.textContent = T[`trainName${train.id[0].toUpperCase()}${train.id.slice(1)}`];
+    const hits = Math.min(train.hits, NEEDED);
+    const box = matches(NEEDED, NEEDED, NEEDED);
+    box.querySelectorAll('i').forEach((m, k) => { m.className = k >= hits ? 'ghost' : k >= laid[0] ? 'new' : ''; });
+    row.append(name, box);
+    laid[0] = hits;
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', `${name.textContent}: ${hits}/${NEEDED}`);
+    scoreEl.append(row);
+    return;
+  }
   const g = view.game;
   
   const mine = team(viewSeat());
@@ -692,7 +794,9 @@ function drawTable() {
       const backs = document.createElement('div');
       backs.className = 'tr-backs';
       backs.style.minHeight = `${Math.ceil(cardWidth('back') * 1.55)}px`;   
-      for (let k = 0; k < h.hands[s].length; k++) backs.append(cardEl('back', { faceDown: true, kind: 'back' }));
+      
+      if (train?.id === 'open') { backs.classList.add('open'); backs.append(...match.game.hand.hands[s].map((c) => cardEl(c, { kind: 'open' }))); }
+      else for (let k = 0; k < h.hands[s].length; k++) backs.append(cardEl('back', { faceDown: true, kind: 'back' }));
       spot.append(backs);
     }
     const who = document.createElement('div');
@@ -799,14 +903,14 @@ function drawActions(legal) {
       const p = g.hand.pending;
       const level = p && p.kind === 'truco' ? p.level + 1 : g.hand.truco.level + 1;
       word = T[`call_${TRUCO_CALLS[level - 1]}`];
-    } else word = callWord(a);
+    } else word = a.type === 'count' ? String(a.n) : callWord(a);
     b.textContent = word;
     longLabel(b, 10);
     b.dataset.action = a.type;
     if (a.call) b.dataset.call = a.call;
     if (a.type === 'contraflor') b.dataset.resto = a.resto ? '1' : '0';
     b.disabled = waitingAnswer;
-    b.addEventListener('click', () => doAction({ type: a.type, call: a.call, resto: a.resto }));
+    b.addEventListener('click', () => doAction(a.type === 'count' ? a : { type: a.type, call: a.call, resto: a.resto }));
     actionsEl.append(b);
   }
   if (hadFocus) actionsEl.querySelector('button')?.focus({ preventScroll: true });
@@ -847,9 +951,21 @@ function setGuide(g) {
 
 function drawGuide(legal) {
   const numbers = view && myNumbers(view);
+  const el = $('guide');
+  if (train) {
+    guideShown = null;
+    const inSigns = (c) => handEl.querySelector(`[data-play="${c}"]`) || bazasEl.querySelector(`[data-id="${c}"]`);
+    for (const c of train.lit) inSigns(c)?.classList.add('lit');
+    if (train.muestra) $('muestra-card').firstElementChild?.classList.add('lit');
+    const line = `${PEOPLE[1]}: ${train.line.map(([key, slots]) => fill(T[key], slots ?? {})).join(' ')}`;
+    if (el.textContent !== line) el.textContent = line;
+    el.hidden = false;
+    mainEl.classList.add('guided');
+    fitLines(el);
+    return;
+  }
   guideShown = guide.on && settings.mode === 'bot' && !view?.game.over
     ? guideStep({ view, legal, taught: guide.taught, envido: numbers?.envido ?? 0 }) : null;
-  const el = $('guide');
   el.hidden = !guideShown;
   mainEl.classList.toggle('guided', !!guideShown);
   $('menu-guide').textContent = `${T.guideSign}: ${guide.on ? T.yes : T.no}`;
@@ -874,7 +990,16 @@ function drawName(variant) {
 }
 
 function draw() {
-  const legal = view && !view.game.over && view.you >= 0 ? legalActions(view.game, view.you) : [];
+  const legal = train ? train.legal : view && !view.game.over && view.you >= 0 ? legalActions(view.game, view.you) : [];
+  mainEl.classList.toggle('training', !!train);
+  for (const id of ['menu-new', 'menu-options', 'menu-guide', 'menu-prizes', 'menu-friend']) $(id).hidden = !!train;
+  for (const id of ['title-train', 'menu-train']) $(id).hidden = room.active;
+  for (const b of document.querySelectorAll('[data-train]')) {
+    b.querySelector('.tr-sticks')?.remove();
+    const done = trained.includes(b.dataset.train);
+    if (done) b.append(matches(NEEDED, NEEDED, NEEDED));
+    b.setAttribute('aria-label', `${b.querySelector('span').textContent}${done ? ` ${NEEDED}/${NEEDED}` : ''}`);
+  }
   for (const b of document.querySelectorAll('[data-size]')) b.setAttribute('aria-pressed', String(Number(b.dataset.size) === settings.size));
   for (const b of document.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed', String(b.dataset.level === settings.level));
   const guestOpts = isGuest() && view ? view.game.opts : settings; 
@@ -891,7 +1016,7 @@ function draw() {
   const watching = watcher();
   for (const el of document.querySelectorAll('[data-target], [data-flor], [data-variant]')) el.disabled = guest || watching;
   for (const el of document.querySelectorAll('[data-size]')) el.disabled = room.active;
-  $('menu-new').hidden = watching || (guest && !view?.game.over);
+  $('menu-new').hidden = !!train || watching || (guest && !view?.game.over);
   
   $('copy-link').hidden = watching;
   const watchersEl = $('watchers');
@@ -910,12 +1035,13 @@ function draw() {
   if (atTitle()) sayStart();
   const nums = view && myNumbers(view);
   const h = view?.game.hand;
-  if (nums && h && h.results.length === 0 && !h.over) {
+  if (!train && nums && h && h.results.length === 0 && !h.over) {
     mineEl.textContent = view.game.opts.flor && nums.flor ? fill(T.myFlor, { n: nums.florPoints }) : fill(T.myEnvido, { n: nums.envido });
   } else mineEl.textContent = '';
   
-  nextEl.hidden = !(view && h && h.over && !view.game.over && !guest && !watching);
-  $('new-game').hidden = watching || !view?.game.over;
+  nextEl.hidden = train ? !(train.next === 'next' || train.next === 'back') : !(view && h && h.over && !view.game.over && !guest && !watching);
+  nextEl.textContent = train ? T[train.next === 'back' ? 'trainBack' : 'trainNext'] : T.nextHand;
+  $('new-game').hidden = !!train || watching || !view?.game.over;
   $('calls').hidden = watching;
   if (!view?.game.over) hideResult();
   drawProgress();
@@ -1022,7 +1148,7 @@ onChoice('variant', (v) => {
   settings.flor = USUAL[v].flor;
   trackForRules(v);
 });
-nextEl.addEventListener('click', () => { if (!isGuest()) dealNext(); });
+nextEl.addEventListener('click', () => { if (train) { ui.play('tap'); stopTimers(); trainNext(); } else if (!isGuest()) dealNext(); });
 $('new-game').addEventListener('click', () => { ui.play('tap'); startNew(); });
 
 function startNew() {
@@ -1324,6 +1450,8 @@ function openBoard(id) {
 function closeBoard() {
   if (!menuOpen()) return;
   if (boardId === 'options') applyOptions();
+  
+  if (boardId === 'train' && train?.hits >= NEEDED && train.next === 'next' && !boardBack.length) { showTitle(); leaveTraining(); return; }
   const under = boardBack.pop();
   if (under && !(under.id === 'result' && !view?.game.over)) { hang(under.id); if (usedKeys || !coarse()) focusEl(under.focus); return; }
   hang(null);
@@ -1406,7 +1534,11 @@ press('menu-options', () => openBoard('options'));
 press('menu-guide', () => { setGuide(flipGuide(guide)); draw(); closeMenu(); });
 press('menu-prizes', () => openBoard('prizes'));
 press('menu-friend', () => openBoard('friend'));
-press('menu-title', showTitle);
+press('menu-title', () => { showTitle(); leaveTraining(); });
+press('title-train', () => openBoard('train'));
+press('menu-train', () => openBoard('train'));
+press('train-done', closeBoard);
+for (const b of document.querySelectorAll('[data-train]')) b.addEventListener('click', () => { ui.play('tap'); startTraining(b.dataset.train); });
 press('options-done', closeBoard);
 press('prizes-done', closeBoard);
 press('friend-done', closeMenu);
@@ -1513,7 +1645,8 @@ afterBoot(() => countPlay('truco', { isHost: !linkRoom }));
 
 const fetchSigns = (names) => names.map((n) => { const i = new Image(); i.src = new URL(`../assets/signs/${n}.webp`, import.meta.url).href; return i; });
 const signsReady = Promise.all(fetchSigns(['ribbon', 'match', 'button_green', 'button_black', 'button_red', 'button_navy']).map((i) => i.decode().catch(() => {})));
-afterBoot(() => fetchSigns(['button_gold', 'button_green_pressed', 'button_black_pressed', 'button_red_pressed', 'button_navy_pressed']));
+afterBoot(() => fetchSigns(['button_gold', 'button_green_pressed', 'button_black_pressed', 'button_red_pressed', 'button_navy_pressed', 'board_navy',
+  ...(matchMedia('(hover: hover)').matches ? ['button_navy_hover', 'button_red_hover', 'button_green_hover', 'button_black_hover'] : [])])); 
 
 
 
@@ -1532,9 +1665,8 @@ function boot() {
     if (!joinRoom(linkRoom.code, { watch: linkRoom.role === ROLE.WATCH })) { settings.mode = 'bot'; newMatch({ keepHand: true }); }
     return;
   }
-  
-  const kept = seedParam === null && !handParam.length && muestraParam === null ? revive(load(KEPT_KEY, null), settings, SOLO) : null;
-  if (kept) begin(kept.match, { truco: kept.truco }); else newMatch({ keepHand: true });
+  if (EXERCISES.includes(params.get('train'))) { startTraining(params.get('train')); return; }
+  openGame();
 }
 boot();
 
@@ -1557,6 +1689,7 @@ globalThis.trucowise = Object.freeze({
   legal: () => (view && view.you >= 0 ? legalActions(view.game, view.you) : []),
   status: () => statusEl.textContent,
   flash: () => flashEl.textContent,
+  training: () => (train ? { id: train.id, hits: train.hits, next: train.next, right: train.right, good: goodAnswers(train) } : null),
   guide: () => (guideShown ? { ...guideShown } : null),
   scores: () => (view ? view.game.scores.slice() : null),
   over: () => !!view?.game.over,

@@ -33,7 +33,7 @@
   <title>Play Trucowise - free Argentine truco online</title>
   <meta name="description" content="Trucowise is free Argentine truco in your browser: envido, truco, retruco, vale cuatro and flor with the 40-card Spanish deck. Play the computer, 2 vs 2, or friends in a room.">
   <meta name="keywords" content="trucowise, truco, truco argentino, truco online, jugar truco, envido, truco 2 vs 2">
-  <meta name="build" content="0a774de8-20270101T071544Z">
+  <meta name="build" content="5653c739-20270101T073332Z">
   <link rel="canonical" href="https://magesticanstudios.com/play/truco/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Trucowise - free Argentine truco online">
@@ -52,9 +52,9 @@
   
 
 
-  <script src="../shared/ui/boot.js?v=0a774de8-20270101T071544Z" data-game="truco" data-name="Trucowise" data-kit="none" data-deck="../shared/cards/spanish40/"></script>
+  <script src="../shared/ui/boot.js?v=5653c739-20270101T073332Z" data-game="truco" data-name="Trucowise" data-kit="none" data-deck="../shared/cards/spanish40/"></script>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/Grenze.woff2" crossorigin>
-  <link rel="stylesheet" href="./src/style.css?v=0a774de8-20270101T071544Z">
+  <link rel="stylesheet" href="./src/style.css?v=5653c739-20270101T073332Z">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -115,7 +115,10 @@
     <img class="tr-title-sign" src="./assets/signs/title.webp" width="680" height="408" alt="Trucowise">
     <p class="tr-title-rules" id="rules-now">Uruguayan truco</p>
     <button class="tr-sign tr-start" id="start" type="button" data-t="start">Start</button>
-    <button class="tr-sign s-navy" id="see-options" type="button" data-t="options">Options</button>
+    <div class="tr-title-pair">
+      <button class="tr-sign s-navy" id="title-train" type="button" data-t="train">Training</button>
+      <button class="tr-sign s-navy" id="see-options" type="button" data-t="options">Options</button>
+    </div>
   </section>
 
   
@@ -163,11 +166,23 @@
       <h2 id="menu-head" data-t="menu">Menu</h2>
       <button class="tr-sign s-red" id="menu-resume" type="button" data-t="resumeMenu">Resume</button>
       <button class="tr-sign s-navy" id="menu-new" type="button" data-t="newGame">New game</button>
+      <button class="tr-sign s-navy" id="menu-train" type="button" data-t="train">Training</button>
       <button class="tr-sign s-navy" id="menu-options" type="button" data-t="options">Options</button>
       <button class="tr-sign s-navy" id="menu-guide" type="button" aria-pressed="true">Help</button>
       <button class="tr-sign s-navy" id="menu-prizes" type="button">Your prizes</button>
       <button class="tr-sign s-navy" id="menu-friend" type="button" data-t="friend">Friend online</button>
       <button class="tr-sign s-black" id="menu-title" type="button" data-t="titleScreen">Title screen</button>
+    </div>
+
+    
+    <div class="tr-board" id="board-train" role="dialog" aria-modal="true" aria-labelledby="train-head" hidden>
+      <h2 id="train-head" data-t="train">Training</h2>
+      <button class="tr-sign s-navy" type="button" data-train="order"><span data-t="trainNameOrder">The strongest card</span></button>
+      <button class="tr-sign s-navy" type="button" data-train="envido"><span data-t="trainNameEnvido">Count envido</span></button>
+      <button class="tr-sign s-navy" type="button" data-train="beat"><span data-t="trainNameBeat">Win with a low card</span></button>
+      <button class="tr-sign s-navy" type="button" data-train="quiero"><span data-t="trainNameQuiero">Quiero or not</span></button>
+      <button class="tr-sign s-navy" type="button" data-train="open"><span data-t="trainNameOpen">Rubén shows his cards</span></button>
+      <button class="tr-sign s-red" id="train-done" type="button" data-t="done">Done</button>
     </div>
 
     <div class="tr-board" id="board-options" role="dialog" aria-modal="true" aria-labelledby="options-head" hidden>
@@ -237,8 +252,8 @@
 
   
 
-  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=0a774de8-20270101T071544Z"></script>
-  <script type="module" src="./src/main.js?v=0a774de8-20270101T071544Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=0a774de8-20270101T071544Z"></script>
+  <script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=5653c739-20270101T073332Z"></script>
+  <script type="module" src="./src/main.js?v=5653c739-20270101T073332Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=5653c739-20270101T073332Z"></script>
 </body>
 </html>

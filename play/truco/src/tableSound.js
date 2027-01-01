@@ -133,6 +133,8 @@ export function createTableSound({ play, stop, preload, early = () => {}, base, 
     },
     
     deal(lead = false) { one('deal'); if (lead) one('turn', 1.05); },
+    
+    point(at = 0) { one('match', at); },
     gameEnd(won, at = 0) { one(won ? 'game-won' : 'game-lost', at); },
     
     hush() { for (const u of Object.values(urls).flat()) stop(u); },

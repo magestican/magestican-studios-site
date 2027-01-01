@@ -118,7 +118,8 @@ html.mg-boot body::after, html.mg-boot-out body::after {
 .tr-title::after { flex: 0 1 calc((100vh - 664px) / 4); }
 .tr-title-sign { display: block; width: min(100%, 520px, 78vh); height: auto; filter: drop-shadow(0 8px 10px #000b); transform-origin: 50% 0; }
 .tr-title-rules { font-size: 21px; text-shadow: var(--lift); }
-.tr-title .s-navy { width: 210px; }
+.tr-title-pair { display: flex; justify-content: center; gap: 14px; width: 100%; }
+.tr-title .s-navy { width: min(210px, 50% - 7px); }
 .at-title .tr { visibility: hidden; }
 
 
@@ -401,7 +402,7 @@ body:has(#board-result:not([hidden])) #new-game { visibility: hidden; }
   .tr-title { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto auto auto 1fr; gap: 8px 24px; justify-items: center; }
   .tr-title::before, .tr-title::after { display: none; }
   .tr-title-sign { grid-row: 1 / -1; width: min(46vw, 130vh); align-self: center; } .tr-title-rules { grid-row: 2; }
-  .tr-title .tr-start { grid-row: 3; } .tr-title .s-navy { grid-row: 4; }
+  .tr-title .tr-start { grid-row: 3; } .tr-title-pair { grid-row: 4; }
 }
 
 @media (max-width: 899px) { html:not(:lang(es), :lang(pt), :lang(en)) .tr-half, .tr:has(.four) .tr-half { display: none; } }
@@ -415,6 +416,7 @@ body:has(#board-result:not([hidden])) #new-game { visibility: hidden; }
 @media (max-height: 600px) {
   .tr-boards { padding: 4px 16px; }
   .tr-board { gap: 7px; padding: 20px 28px 22px; border-image-width: 44px; } .tr-board h2, .tr-board h2.long, #result-head { font-size: 25px; }
+  #board-menu { padding-block: 13px 15px; }   
   #board-options { gap: 5px; } .tr-set { gap: 2px; } #board-options > .tr-sign { margin-top: 2px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
@@ -429,6 +431,34 @@ body:has(#board-result:not([hidden])) #new-game { visibility: hidden; }
   #board-options > .tr-set:nth-of-type(5) { grid-column: 2; }
 }
 .framed .studio-bar { display: none; }
+
+
+.training :is(.tr-status, .tr-flash, .tr-mine) { visibility: hidden; }
+.training .tr-score { grid-template-columns: 1fr; }
+.training .tr-score-row { flex-wrap: nowrap; gap: 0 14px; }
+.training .tr-score-name { font-size: 21px; }
+.training .tr-score .tr-sticks { flex-basis: auto; margin-left: auto; font-size: 30px; height: 1em; padding-right: 6px; }
+.training .tr-score i.ghost { opacity: .24; }   
+.training .tr-lines { min-height: 50px; }
+.training .tr-lines .tr-guide { height: 59px; padding: 0 24px 5px; line-height: 19px; text-align: center; text-wrap: balance; white-space: normal;
+  border-image-slice: 20 72 34 fill; border-image-width: 8px 22px 14px; }   
+.training .tr-actions .tr-sign[data-action="count"] { font-size: 27px; }
+
+.peopled:not(.four) .tr-backs.open { left: calc(var(--bust) + 6px); top: auto; bottom: -8px; translate: none; gap: 2px; }
+.tr-backs.open .tr-card { transform-origin: 50% 130%; } .tr-backs.open .tr-card:first-child:not(:last-child) { rotate: -4deg; } .tr-backs.open .tr-card:last-child:not(:first-child) { rotate: 4deg; }
+.tr-backs.open .tr-card + .tr-card { margin-left: 0; }
+.peopled:not(.four) .person:has(.tr-backs.open) { min-height: calc(var(--sit) - 10px); }
+.person:has(.tr-backs.open) .tr-who { visibility: hidden; }
+.tr-sign[data-train] { display: flex; align-items: center; justify-content: center; gap: 12px; }
+[data-train] .tr-sticks { flex: none; font-size: 24px; height: 1em; }
+@media (min-width: 900px) and (min-height: 700px) {
+  .training .tr-score-name { font-size: 26px; } .training .tr-score .tr-sticks { font-size: 42px; }
+  .training .tr-lines { min-height: 54px; }
+  .training .tr-lines .tr-guide { width: min(100%, 720px); height: 66px; padding: 0 34px 6px; line-height: 24px; border-image-width: 9px 27px 15px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .training .tr-score .tr-sticks { font-size: 26px; }
+}
 
 
 @media (prefers-reduced-motion: no-preference) {

@@ -16,7 +16,7 @@
 
 export function showsTitle(params, { linkRoom = false, framed = false } = {}) {
   if (linkRoom || framed) return false;
-  for (const k of ['play', 'mode', 'seed', 'hand', 'muestra', 'rules', 'watch', 'join']) if (params.has(k)) return false;
+  for (const k of ['play', 'train', 'mode', 'seed', 'hand', 'muestra', 'rules', 'watch', 'join']) if (params.has(k)) return false;
   return true;
 }
 
@@ -125,7 +125,7 @@ export const MENU_GAINS = Object.freeze({ tap: 1, back: 1, toggleOn: 1, toggleOf
 
 export function menuCue(id) {
   if (/^(menu-resume|leave-room|.*-title|.*-done)$/.test(id)) return 'back';
-  if (/^(see-options|menu-options|menu-prizes|menu-friend|result-options)$/.test(id)) return 'open';
+  if (/^(see-options|title-train|menu-train|menu-options|menu-prizes|menu-friend|result-options)$/.test(id)) return 'open';
   return 'tap';
 }
 
