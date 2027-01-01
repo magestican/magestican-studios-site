@@ -171,7 +171,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hands .jump { --d: 92px; } .hands .act { --d: 108px; display: none; } .hands .act.on { display: grid; }
 .stick { position: fixed; left: -58px; top: -58px; width: 116px; height: 116px; border-radius: 50%; border: 5px solid #fffaf0cc; background: #43599c22; opacity: 0; pointer-events: none; transition: opacity .12s; display: grid; place-items: center; }
 .skip { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); translate: -50% 0; padding: 10px 26px 9px; border-radius: 99px; background: var(--cream); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--ink), 0 4px 8px #46589a44; font-size: 20px; opacity: 0; pointer-events: none; } .skip.on { opacity: 1; transition: opacity .2s; }
-body.film #screens, body.film #screens *, body.film .stick { visibility: hidden !important; } body.film.asks #screens .talk.on, body.film.asks #screens .talk.on * { visibility: visible !important; } body.film { background: #2f3566; } body.film::before, body.film::after { display: none; }
+
+.thinks { position: fixed; left: 50%; top: calc(max(20px, env(safe-area-inset-top)) + 22px); translate: -50% 0; width: max-content; max-width: min(430px, calc(100vw - 56px)); opacity: 0; transition: opacity .35s; pointer-events: none; filter: drop-shadow(2.5px 0 0 var(--ink)) drop-shadow(-2.5px 0 0 var(--ink)) drop-shadow(0 2.5px 0 var(--ink)) drop-shadow(0 -2.5px 0 var(--ink)); }
+.thinks.on { opacity: 1; }
+.thinks p { position: relative; margin: 0; display: grid; place-content: center; box-sizing: border-box; min-width: 270px; min-height: 75px; padding: 14px 24px 13px; border-radius: 34px; background: #fffdf6; font-size: 20px; line-height: 1.2; text-align: center; text-wrap: balance; }
+.thinks p::before { content: ''; position: absolute; left: 9%; top: -13px; width: 50px; height: 40px; border-radius: 50%; z-index: -1; background: #fffdf6; box-shadow: 52px -5px 0 5px #fffdf6, 112px -2px 0 2px #fffdf6, 22px 48px 0 2px #fffdf6, 84px 52px 0 4px #fffdf6; }
+.thinks::before, .thinks::after { content: ''; position: absolute; border-radius: 50%; background: #fffdf6; } .thinks::before { left: 30%; top: calc(100% + 15px); width: 24px; height: 18px; } .thinks::after { left: calc(30% - 20px); top: calc(100% + 39px); width: 13px; height: 11px; }
+body.film #screens, body.film #screens *, body.film .stick { visibility: hidden !important; } body.film.asks #screens .talk.on, body.film.asks #screens .talk.on *, body.film.asks #screens .paw.on, body.film.asks #screens .paw.on * { visibility: visible !important; } .talk.loose svg { display: none; } body.film { background: #2f3566; } body.film::before, body.film::after { display: none; }
 .stick.on { opacity: 1; } .stick i { width: 50px; height: 50px; border-radius: 50%; background: var(--cream); box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 7px var(--ink); }
 @media (hover: hover) and (pointer: fine) { .hands .jump { --d: 74px; } }
 
@@ -255,10 +261,10 @@ body.film #screens, body.film #screens *, body.film .stick { visibility: hidden 
   31% { transform: rotate(-30deg) perspective(240px) translateY(78px) rotateX(-26deg) translateY(-78px); filter: drop-shadow(0 11px 5px #46589a50); }
   58%, 76% { transform: rotate(-30deg) perspective(240px) translateY(78px) rotateX(0deg) translateY(-78px); filter: drop-shadow(0 3px 2px #46589a80); }
 }
-@keyframes reach { from { translate: var(--from, 30px) 42px; } }
+@keyframes reach { from { translate: var(--from, 30px) var(--rise, 42px); } }
 @keyframes patted { 0%, 15% { opacity: 0; scale: .35; } 19% { opacity: .9; } 40% { opacity: 0; scale: .9; } 40.1%, 44% { opacity: 0; scale: .35; } 49% { opacity: 1; } 85%, 100% { opacity: 0; scale: 1.15; } }
 .paw.from-left b { scale: -1 1; --from: -30px; } @media (min-width: 900px) and (min-height: 700px) { .paw i, .paw b { zoom: 1.35; } }
-.paw.still b, .paw.still i { animation: none; }
+.paw.side b { --from: 0px; --rise: 16px; } .paw.side i { zoom: .6; } .paw.still b, .paw.still i { animation: none; }
 @media (prefers-reduced-motion: reduce) { .paw.on b, .paw i { animation: none; } }
 
 
@@ -289,9 +295,10 @@ body.film #screens, body.film #screens *, body.film .stick { visibility: hidden 
 <canvas></canvas>
 <div class="stick" aria-hidden="true"><i></i></div>
 <div class="skip" aria-live="polite">Skip</div>
+<div class="thinks" role="status"><p></p></div>
 <main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Moon Life"><span>Moon</span><span>Life</span></h1></section></main>
 <noscript>This game needs JavaScript.</noscript>
-<script type="module" src="src/ship/moon.js?v=66a28814"></script>
+<script type="module" src="src/ship/moon.js?v=9f98e53c"></script>
 
 <script type="module">
 if (/^\/play\//.test(location.pathname)) {
@@ -300,6 +307,6 @@ if (/^\/play\//.test(location.pathname)) {
 }
 </script>
 
-  <script type="module" src="/web-engine/site/siteControls.js?v=96ce70f6-20270101T130856Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=5e4f8da9-20270101T132331Z"></script>
 </body>
 </html>
