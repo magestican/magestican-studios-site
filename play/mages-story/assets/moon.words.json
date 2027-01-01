@@ -74,11 +74,11 @@
  "beds-in": [
   [
    "SLEEPER",
-   "Do not stand on one bed for long. The black water will put you to sleep."
+   "Don't stand on one bed for long. The black water will put you to sleep."
   ],
   [
    "SLEEPER",
-   "Ring the bell on this bed. The next bed drifts close, and you can step across."
+   "Ring the bell on this bed. The next bed will drift close. Then step across."
   ]
  ],
  "beds-two": [
@@ -100,7 +100,7 @@
  "beds-pass": [
   [
    "SLEEPER",
-   "The next beds drift past and do not stop. Step across while the edge glows."
+   "The next beds drift past and don't stop. Step across while the edge glows."
   ]
  ],
  "beds-out": [
@@ -114,7 +114,7 @@
   ],
   [
    "HE",
-   "I have climbed those stairs. This water is my own sleep."
+   "I've climbed those stairs. This water is my own sleep."
   ]
  ],
  "beds-hit": [
@@ -126,7 +126,7 @@
  "story-in": [
   [
    "SLEEPER",
-   "A noise has woken nine thousand of us. Tell us a story, and we will sleep."
+   "A noise has woken nine thousand of us. Tell us a story, and we'll sleep."
   ],
   [
    "SLEEPER",
@@ -170,7 +170,7 @@
   ],
   [
    "SLEEPER",
-   "Four things drift past now. Two of these things were never in your story."
+   "Four things are drifting past now. Two of these things were never in your story."
   ]
  ],
  "ask-arm": [
@@ -194,11 +194,11 @@
  "told-coat": [
   [
    "HE",
-   "The parents hung out a coat. The child did not come back for the coat."
+   "The parents hung out a coat. The child didn't come back for the coat."
   ],
   [
    "SLEEPER",
-   "Things drift past from both sides now. Look to the left and to the right."
+   "Things are drifting past from both sides now. Look to the left and to the right."
   ]
  ],
  "ask-wolf": [
@@ -230,7 +230,7 @@
   ],
   [
    "HE",
-   "I do not know the end. Nobody has ever told me the end."
+   "I don't know the end. Nobody has ever told me the end."
   ],
   [
    "SLEEPER",
@@ -240,7 +240,7 @@
  "story-wrong": [
   [
    "SLEEPER",
-   "That thing does not come next in your story. Let that thing drift past."
+   "That thing doesn't come next in your story. Let that thing drift past."
   ]
  ]
 }

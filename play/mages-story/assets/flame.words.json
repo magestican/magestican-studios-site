@@ -2,7 +2,7 @@
  "yard-in": [
   [
    "BURNER",
-   "There is an angry Bioh in this yard. The Bioh runs at every light it sees."
+   "There's an angry Bioh in this yard. The Bioh runs at every light it sees."
   ],
   [
    "BURNER",
@@ -60,7 +60,7 @@
  "yard-out": [
   [
    "BURNER",
-   "The Bioh sits beside our book now. It looks for the hill where it lived."
+   "The Bioh sits beside our book now. It's looking in the book for its hill."
   ],
   [
    "HE",
@@ -110,7 +110,7 @@
   ],
   [
    "BURNER",
-   "No trees are left. We have burned our doors, our tables and our chairs."
+   "No trees are left. We've burned our doors, our tables and our chairs."
   ]
  ],
  "flue-flap": [
@@ -126,7 +126,7 @@
   ],
   [
    "BURNER",
-   "The fire is all that is left of the trees. We cannot let it go out."
+   "The fire is all that is left of the trees. We can't let it go out."
   ]
  ],
  "flue-hit": [
@@ -180,7 +180,7 @@
  "leaf-out": [
   [
    "BIOH",
-   "The leaf has a root now. An ember cannot kill the leaf any more."
+   "The leaf has a root now. An ember can't kill the leaf any more."
   ],
   [
    "HE",
@@ -188,7 +188,7 @@
   ],
   [
    "BIOH",
-   "Then go and stop the fire. I will stay beside the leaf."
+   "Then go and stop the fire. I'll stay beside the leaf."
   ]
  ],
  "leaf-hit": [

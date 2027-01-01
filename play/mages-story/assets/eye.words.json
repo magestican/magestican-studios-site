@@ -38,7 +38,7 @@
  "street-rope": [
   [
    "PAINTER",
-   "A rope ties the next two house fronts together. Push one front, and both fronts swing."
+   "A rope ties the next two house fronts together. Push one, and both will swing."
   ]
  ],
  "street-out": [
@@ -64,7 +64,7 @@
  "pose-in": [
   [
    "STATUE",
-   "Wardens guard this gallery. A warden takes away everyone who is not a statue."
+   "Wardens guard this gallery. A warden takes away everyone who isn't a statue."
   ],
   [
    "STATUE",
@@ -108,7 +108,7 @@
   ],
   [
    "STATUE",
-   "You will see a statue in the mirror. If that statue looks left, look right."
+   "You'll see a statue in the mirror. If that statue looks left, look right."
   ]
  ],
  "pose-out": [
@@ -124,7 +124,7 @@
  "pose-hit": [
   [
    "STATUE",
-   "The warden saw that you are alive. Stand the way the shadow on the wall stands."
+   "The warden saw that you're alive. Stand the way the shadow on the wall stands."
   ],
   [
    "STATUE",
@@ -142,7 +142,7 @@
   ],
   [
    "MECHANO",
-   "Then the waiter has nothing to sweep up, and he opens the gate."
+   "Then the waiter will have nothing to sweep up, and he'll open the gate."
   ]
  ],
  "minute-one": [
@@ -168,7 +168,7 @@
  "minute-wish": [
   [
    "HE",
-   "Why do you not walk away from the eye?"
+   "Why don't you walk away from the eye?"
   ],
   [
    "MECHANO",
@@ -200,7 +200,7 @@
   ],
   [
    "MECHANO",
-   "No. I have my wish now, and I will stay here."
+   "No. I have my wish now, and I'll stay here."
   ],
   [
    "HE",
@@ -226,7 +226,7 @@
  "minute-again": [
   [
    "MECHANO",
-   "The clock has gone back. Everything you did happens again by itself."
+   "The clock has gone back. Everything you did will happen again by itself."
   ]
  ]
 }

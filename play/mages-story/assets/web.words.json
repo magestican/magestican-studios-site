@@ -94,7 +94,7 @@
   ],
   [
    "TAILOR",
-   "The falling bundle pulls you up. Each coat in the bundle lifts you one floor."
+   "The falling bundle will pull you up. Each coat in the bundle lifts you one floor."
   ]
  ],
  "lift-count": [
@@ -110,7 +110,7 @@
  "lift-coats": [
   [
    "HE",
-   "Who is inside the bundles?"
+   "Who's inside the bundles?"
   ],
   [
    "TAILOR",
@@ -146,7 +146,7 @@
  "lift-wrong": [
   [
    "TAILOR",
-   "There is no way on from this floor. Slide down the thread and count again."
+   "There's no way on from this floor. Slide down the thread and count again."
   ]
  ],
  "lift-out": [
@@ -162,21 +162,21 @@
  "lure-in": [
   [
    "GIRL",
-   "The spider feels every step you take on the threads. Do not walk near the spider."
+   "The spider feels every step you take on the threads. Don't walk near the spider."
   ],
   [
    "GIRL",
-   "Turn round and reach out your hand. Your lights fly to the thread behind you."
+   "Turn round and reach out your hand. Your lights will fly to the thread behind you."
   ],
   [
    "GIRL",
-   "The spider follows your lights to that thread. Then you can walk past."
+   "The spider will follow your lights to that thread. Then you can walk past."
   ]
  ],
  "lure-ahead": [
   [
    "GIRL",
-   "Do not send your lights back yet. First send them to the thread ahead of you."
+   "Don't send your lights back yet. First send them to the thread ahead of you."
   ],
   [
    "GIRL",
@@ -206,7 +206,7 @@
   ],
   [
    "GIRL",
-   "I stand where the lamplight ends and listen to my mother. Her lamp frightens me."
+   "Every night I stand outside the lamplight and listen to Mother. Her lamp frightens me."
   ]
  ],
  "lure-coat": [
@@ -228,7 +228,7 @@
  "lure-none": [
   [
    "GIRL",
-   "No thread hangs in the direction you are looking. Turn round and send your lights again."
+   "No thread hangs in the direction you're looking. Turn round and send your lights again."
   ]
  ]
 }

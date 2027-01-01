@@ -28,7 +28,7 @@
  "yard-who": [
   [
    "HE",
-   "I do not remember this yard. What is my name?"
+   "I don't remember this yard. What's my name?"
   ],
   [
    "NEIGHBOUR",
@@ -86,7 +86,7 @@
  "yard-full": [
   [
    "NEIGHBOUR",
-   "You are carrying the bucket with both hands. Put the bucket back under the tap first."
+   "You're carrying the bucket with both hands. Put the bucket back under the tap first."
   ]
  ],
  "drawer-in": [
@@ -216,7 +216,7 @@
   ],
   [
    "NEIGHBOUR",
-   "You have climbed the tower many times. Each time you paid the gentleman with your name."
+   "You've climbed the tower many times. Each time you paid the gentleman with your name."
   ]
  ],
  "jars-four": [
@@ -236,7 +236,7 @@
   ],
   [
    "NEIGHBOUR",
-   "Take a dragonfly whose short and long blinks do not match the reed under it."
+   "Take a dragonfly whose short and long blinks don't match the reed under it."
   ],
   [
    "NEIGHBOUR",
@@ -258,13 +258,13 @@
   ],
   [
    "NEIGHBOUR",
-   "Do not strike the mother. Walk where her light falls."
+   "Don't strike the mother. Walk where her light falls."
   ]
  ],
  "jars-hit": [
   [
    "NEIGHBOUR",
-   "The dragonfly did not land here. Find the reed with the same short and long order."
+   "The dragonfly didn't land here. Find the reed with the same short and long order."
   ]
  ]
 }

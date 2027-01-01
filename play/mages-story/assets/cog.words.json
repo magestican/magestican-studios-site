@@ -32,7 +32,7 @@
   ],
   [
    "SORTER",
-   "A merchant of steel. He had nine hundred cannon and could not pay for them."
+   "A merchant of steel. He had nine hundred cannon and couldn't pay for them."
   ],
   [
    "SORTER",
@@ -64,13 +64,13 @@
   ],
   [
    "SORTER",
-   "The workshop has my arms already. It will take my legs."
+   "The workshop has my arms already. It'll take my legs."
   ]
  ],
  "sort-wrong": [
   [
    "SORTER",
-   "That arm does not fit this shoulder. The belt will bring the arm round again."
+   "That arm doesn't fit this shoulder. The belt will bring the arm round again."
   ]
  ],
  "pipes-in": [
@@ -80,7 +80,7 @@
   ],
   [
    "STOKER",
-   "Turn the wheel to shut that pipe. Stand on the plate, and the steam lifts you."
+   "Shut that pipe with the wheel. Stand on the plate, and steam will lift you."
   ]
  ],
  "pipes-half": [
@@ -152,7 +152,7 @@
   ],
   [
    "DOCTOR",
-   "You have sat in this chair before. You refused all five offers that day."
+   "You've sat in this chair before. You refused all five offers that day."
   ],
   [
    "DOCTOR",
@@ -162,7 +162,7 @@
  "chair-arm": [
   [
    "DOCTOR",
-   "Sell us your left arm. We will give you a better arm of steel."
+   "Sell us your left arm. We'll give you a better arm of steel."
   ]
  ],
  "chair-legs": [
@@ -186,7 +186,7 @@
  "chair-lights": [
   [
    "DOCTOR",
-   "Sell us the lights that fly around you. This time we bring two jars."
+   "Sell us the lights that fly around you. We've brought two jars this time."
   ],
   [
    "HE",
@@ -204,7 +204,7 @@
   ],
   [
    "DOCTOR",
-   "He asks us to leave the hair and the brain alone. We do not know why."
+   "He asks us to leave the hair and the brain alone. We don't know why."
   ]
  ],
  "chair-hit": [

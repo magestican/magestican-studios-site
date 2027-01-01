@@ -87,7 +87,7 @@ body button:focus-visible::after{content:'';position:absolute;left:12%;right:12%
 <canvas id="c" aria-hidden="true"></canvas>
 <main id="stage"></main>
 <p id="say" class="w" role="status"></p>
-<div id="boot" data-lost="A part of the tower did not arrive. Try the door again." data-draw="This browser cannot draw the tower. Open Mages Story in another one."><p role="status">The door is opening</p><button type="button" hidden>Try the door again</button></div>
+<div id="boot" data-lost="A part of the tower didn't arrive. Try the door again." data-draw="This browser can't draw the tower. Open Mages Story in another one."><p role="status">The door is opening</p><button type="button" hidden>Try the door again</button></div>
 <script>
 
 function holds(why, again) {
@@ -96,7 +96,7 @@ function holds(why, again) {
   push.hidden = false; push.focus(); push.onclick = () => { push.hidden = true; line.textContent = was; again(); };
 }
 </script>
-<script type="module" src="screens.js?v=687bf3bc-20270101T053923Z" onerror="holds('lost', () => location.reload())"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=687bf3bc-20270101T053923Z"></script>
+<script type="module" src="screens.js?v=1f79fc3a-20270101T060945Z" onerror="holds('lost', () => location.reload())"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=1f79fc3a-20270101T060945Z"></script>
 </body>
 </html>

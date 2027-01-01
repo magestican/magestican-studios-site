@@ -6,13 +6,13 @@
   ],
   [
    "MECHANO",
-   "The Bioh lifts a beam. I hold a steel door. The goblin crawls through holes."
+   "The Bioh can lift beams. I can hold a steel door. The goblin fits through holes."
   ]
  ],
  "trench-lift": [
   [
    "HE",
-   "Why do the three of you not speak to each other?"
+   "Why don't the three of you speak to each other?"
   ],
   [
    "BIOH",
@@ -36,7 +36,7 @@
   ],
   [
    "GOBLIN",
-   "Lead me to the hole. The Bioh and the Mechano walk to their places by themselves."
+   "Lead me to the hole. The Bioh and the Mechano will find their places."
   ]
  ],
  "trench-out": [
@@ -62,7 +62,7 @@
  "trench-alone": [
   [
    "MECHANO",
-   "You cannot do this alone. Walk back and take one of us by the hand."
+   "You can't do this alone. Walk back and take one of us by the hand."
   ]
  ],
  "tents-in": [
@@ -82,7 +82,7 @@
   ],
   [
    "OFFICER",
-   "Then I will buy a drum tomorrow. I buy everything the enemy buys."
+   "Then I'll buy a drum tomorrow. I buy everything the enemy buys."
   ]
  ],
  "tents-two": [
@@ -98,7 +98,7 @@
  "tents-half": [
   [
    "OFFICER",
-   "You have found one missing thing. One more thing is missing."
+   "You've found one missing thing. One more thing is missing."
   ]
  ],
  "tents-bought": [
@@ -162,7 +162,7 @@
   ],
   [
    "GOBLIN",
-   "Walk beside me and keep your lights over me. I stop where it is dark."
+   "Walk beside me and keep your lights over me. I'll stop where it's dark."
   ]
  ],
  "boy-arm": [
@@ -200,13 +200,13 @@
   ],
   [
    "GOBLIN",
-   "I will hide the boy's light in my jar. The gentleman will not get the light."
+   "I'll hide the boy's light in my jar. The gentleman won't get the light."
   ]
  ],
  "boy-dark": [
   [
    "GOBLIN",
-   "Now the dark comes from both sides. Stay close to me and lift your lights often."
+   "Now the dark is coming from both sides. Stay close and lift your lights often."
   ]
  ],
  "boy-out": [
@@ -216,13 +216,13 @@
   ],
   [
    "GOBLIN",
-   "Then he will count the lights tonight, and one light will be missing."
+   "Then he'll count the lights tonight, and one light will be missing."
   ]
  ],
  "boy-stop": [
   [
    "GOBLIN",
-   "I cannot see the ground. Bring your lights back to me."
+   "I can't see the ground. Bring your lights back to me."
   ]
  ]
 }

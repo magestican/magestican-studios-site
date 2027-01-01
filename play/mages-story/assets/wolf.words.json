@@ -48,7 +48,7 @@
  "fold-crack": [
   [
    "HE",
-   "What is burning in the crack?"
+   "What's burning in the crack?"
   ],
   [
    "SHEPHERD",
@@ -80,7 +80,7 @@
  "pit-ring": [
   [
    "FOREMAN",
-   "Ring the bell first. Then you will see which men answer."
+   "Ring the bell first. Then you'll see which men answer."
   ]
  ],
  "pit-order": [
@@ -92,7 +92,7 @@
  "pit-nobody": [
   [
    "FOREMAN",
-   "That man did not answer. Leave his lamp on the bench."
+   "That man didn't answer. Leave his lamp on the bench."
   ]
  ],
  "pit-one": [
@@ -106,7 +106,7 @@
   ],
   [
    "FOREMAN",
-   "Since the coal caught fire. I have rung the bell every morning."
+   "Since the coal caught fire. I've rung the bell every morning."
   ]
  ],
  "pit-two": [
@@ -150,7 +150,7 @@
  "pit-hook": [
   [
    "HE",
-   "There is no name on this hook, only the mark of a pick like mine."
+   "There's no name on this hook, only the mark of a pick like mine."
   ],
   [
    "FOREMAN",

@@ -36,11 +36,11 @@
   ],
   [
    "SAWYER",
-   "I may not cut this tree, because nobody has put a stamp on the trunk."
+   "I'm not allowed to cut this tree, because nobody has put a stamp on the trunk."
   ],
   [
    "HE",
-   "There is a serpent on my key."
+   "There's a serpent on my key."
   ]
  ],
  "saw-stamp": [
@@ -70,7 +70,7 @@
   ],
   [
    "GARDENER",
-   "Stand still when the light swings in the cup, or you will spill it."
+   "Stand still when the light swings in the cup, or you'll spill it."
   ]
  ],
  "acre-root": [
@@ -82,7 +82,7 @@
  "acre-leak": [
   [
    "GARDENER",
-   "There is a crack in this cup. Rest on the way, but not for long."
+   "There's a crack in this cup. Rest on the way, but not for long."
   ]
  ],
  "acre-wind": [
@@ -120,7 +120,7 @@
   ],
   [
    "GARDENER",
-   "The workshop keeps the arms and legs. I pour the light into the springs."
+   "The workshop keeps the arms and legs. I always get the light for the springs."
   ]
  ],
  "acre-three": [
@@ -152,7 +152,7 @@
   ],
   [
    "BIOH",
-   "Then I will show you one of the trees again. Go and stand on its stump."
+   "Then I'll show you one of the trees again. Go and stand on its stump."
   ]
  ],
  "ask-first": [
@@ -178,7 +178,7 @@
  "ask-turns": [
   [
    "BIOH",
-   "This time you will see one tree after another. Look at every stump."
+   "This time you'll see one tree after another. Look at every stump."
   ]
  ],
  "ask-leaf": [
@@ -188,7 +188,7 @@
   ],
   [
    "BIOH",
-   "The leaf grew beside me. I have sat here ever since."
+   "The leaf grew beside me. I've sat here ever since."
   ]
  ],
  "ask-out": [

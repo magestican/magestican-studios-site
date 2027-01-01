@@ -6,7 +6,7 @@
   ],
   [
    "HE",
-   "You are standing under the water."
+   "You're standing under the water."
   ],
   [
    "PORTER",
@@ -60,21 +60,21 @@
   ],
   [
    "PLUMBER",
-   "There were four of us. I have not seen the others since the flood."
+   "There were four of us. I haven't seen the others since the flood."
   ]
  ],
  "stair-5": [
   [
    "TRAY",
-   "There is air around me. Walk when I walk, and stop when I stop."
+   "There's air around me. Walk when I walk, and stop when I stop."
   ],
   [
    "HE",
-   "Who is the tea for?"
+   "Who's the tea for?"
   ],
   [
    "TRAY",
-   "The people at these desks. I have brought tea every day since the flood."
+   "The people at these desks. I've brought tea every day since the flood."
   ],
   [
    "TRAY",
@@ -84,11 +84,11 @@
  "stair-6": [
   [
    "TRAY",
-   "I turn back halfway. Another clerk will walk you to the end."
+   "I'll turn back halfway. Another clerk will walk you to the end."
   ],
   [
    "FILES",
-   "Step across to me when we meet. There is air enough for two."
+   "Step across to me when we meet. There's air enough for two."
   ],
   [
    "HE",
@@ -112,11 +112,11 @@
   ],
   [
    "HE",
-   "All of them are still at their desks."
+   "The clerks are all still at their desks."
   ],
   [
    "PORTER",
-   "The bell that ends the day has not rung since the flood."
+   "The bell that ends the day hasn't rung since the flood."
   ]
  ],
  "office-in": [
@@ -126,7 +126,7 @@
   ],
   [
    "CLERK",
-   "What is your name? I have to write it in the book."
+   "What's your name? I have to write it in the book."
   ],
   [
    "HE",
@@ -134,7 +134,7 @@
   ],
   [
    "CLERK",
-   "Then I will leave a space in the book for your name."
+   "Then I'll leave a space in the book for your name."
   ],
   [
    "CLERK",
@@ -228,7 +228,7 @@
  "office-glove": [
   [
    "CLERK",
-   "One glove. I have looked for the other one since the flood."
+   "One glove. I've looked for the other one since the flood."
   ]
  ],
  "office-flute": [
@@ -240,7 +240,7 @@
  "office-iron": [
   [
    "CLERK",
-   "A flat iron. There is no fire left in this street to heat it."
+   "A flat iron. There's no fire left in this street to heat it."
   ]
  ],
  "office-lady": [
@@ -270,17 +270,17 @@
  "office-asked": [
   [
    "CLERK",
-   "That is not what they asked for. Look on the shelf again."
+   "That isn't what they asked for. Look on the shelf again."
   ]
  ],
  "office-belt": [
   [
    "HOPPER",
-   "That is my boot. Now I can go on looking for my wife."
+   "That's my boot. Now I can go on looking for my wife."
   ],
   [
    "CLERK",
-   "One gap is still empty, here on my sill. What is on your belt?"
+   "One gap is still empty, here on my sill. What's on your belt?"
   ],
   [
    "HE",
@@ -294,7 +294,7 @@
  "office-heavy": [
   [
    "HE",
-   "The key was not this heavy when I carried it."
+   "The key wasn't this heavy when I carried it."
   ],
   [
    "CLERK",
@@ -324,7 +324,7 @@
   ],
   [
    "HE",
-   "It opens the doors of the tower. There is a wish at the top."
+   "It opens the doors of the tower. There's a wish at the top."
   ],
   [
    "CLERK",
@@ -336,11 +336,11 @@
   ],
   [
    "CLERK",
-   "Take the key with you. I will write you a receipt."
+   "Take the key with you. I'll write you a receipt."
   ],
   [
    "CLERK",
-   "I will leave a space on the receipt for your name."
+   "I'll leave a space on the receipt for your name."
   ],
   [
    "CLERK",
@@ -388,7 +388,7 @@
   ],
   [
    "FISHWIFE",
-   "I will lay a board across the gap. Go on to the next house."
+   "I'll lay a board across the gap. Go on to the next house."
   ]
  ],
  "post-bell": [
@@ -402,7 +402,7 @@
   ],
   [
    "SEXTON",
-   "Coal for the stove. I have burned all the benches from the church."
+   "Coal for the stove. I've burned all the benches from the church."
   ],
   [
    "SEXTON",
@@ -412,7 +412,7 @@
  "post-coming": [
   [
    "KNITTER",
-   "I am on the stairs. Keep knocking, so I know you are still there."
+   "I'm on the stairs. Keep knocking, so I know you're still there."
   ]
  ],
  "post-snail": [
@@ -426,7 +426,7 @@
   ],
   [
    "KNITTER",
-   "Coal. In the cold my knees will not carry me down to the door."
+   "Coal. In the cold my knees won't carry me down to the door."
   ],
   [
    "KNITTER",
@@ -444,7 +444,7 @@
   ],
   [
    "BAKER",
-   "Coal for the oven. I am burning the chairs, and I have two left."
+   "Coal for the oven. I'm burning the chairs, and I have two left."
   ],
   [
    "BAKER",
@@ -462,13 +462,13 @@
   ],
   [
    "GIRL",
-   "Coal. My mother gives me her blanket, and then she cannot sleep."
+   "Coal. My mother gives me her blanket, and then she can't sleep."
   ]
  ],
  "post-moon": [
   [
    "LODGER",
-   "That letter is not for me. Everyone who wrote to me is gone."
+   "That letter isn't for me. Everyone who wrote to me is gone."
   ]
  ],
  "post-cup": [
@@ -480,13 +480,13 @@
  "post-feather": [
   [
    "TENANT",
-   "The woman you want does not live here. Try another window."
+   "The woman you want doesn't live here. Try another window."
   ]
  ],
  "post-dark": [
   [
    "VOICE",
-   "There is nobody at this window. Knock where the lamp is."
+   "There's nobody at this window. Knock where the lamp is."
   ]
  ],
  "post-out": [
@@ -496,7 +496,7 @@
   ],
   [
    "CLERK",
-   "A whale comes with this tide. Climb to the ridge before the water rises."
+   "A whale is coming. Climb to the ridge before the water rises."
   ]
  ],
  "dark-in": [
