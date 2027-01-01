@@ -13,10 +13,12 @@ import { createSoundReturn } from '../../shared/audio/soundReturn.js';
 export const LINES = {
   sit: 'sit', openFace: 'open-face', openTap: 'open-tap', tilt: 'again', learning: 'learning', noFace: 'no-face',
   signs: 'signs', caught: 'caught', mine: 'mine', turn: 'turn', his: 'his', lied: 'lied', won: 'won', lost: 'lost', wonGame: 'won-game', lostGame: 'lost-game',
+  
+  askLit: 'ask-lit', askBest: 'ask-best', thisOne: 'this-one', which: 'which', itWas: 'it-was', catchHim: 'catch-him', gotHim: 'got-him', missed: 'missed', learned: 'learned', later: 'later',
 };
-const ONCE = new Set(['openFace', 'openTap', 'signs', 'turn']);
+const ONCE = new Set(['openFace', 'openTap', 'signs', 'turn', 'askLit', 'askBest', 'which', 'itWas', 'catchHim', 'later']); 
 
-export const LATER = ['his', 'signs', 'lied', 'won', 'lost', 'wonGame', 'lostGame'];
+export const LATER = ['his', 'signs', 'lied', 'won', 'lost', 'wonGame', 'lostGame', 'askLit', 'askBest', 'thisOne', 'which', 'itWas', 'catchHim', 'gotHim', 'missed', 'learned', 'later'];
 const HOLDS = new Set(['sit', 'call', 'teVi']); 
 export const TE_VI = ['te-vi', 'te-vi_2'];
 

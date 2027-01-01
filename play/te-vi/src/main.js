@@ -61,15 +61,16 @@ let winkAt = performance.now() + 2500;
 const put = (key) => {
   if (key === line) return;
   line = key;
-  $('line').textContent = key ? W[key] : '';
+  $('line').textContent = key ? W[key].replace('! ', '!\n') : ''; 
   sound.say(key);
 };
 
 const say = (key, ms, times = Infinity) => {
-  if ((told[key] ?? 0) >= times) return;
+  if ((told[key] ?? 0) >= times) return false;
   told[key] = (told[key] ?? 0) + 1;
   lineUntil = clock() + ms;
   put(key);
+  return true;
 };
 
 const standing = () => {
@@ -253,7 +254,7 @@ const HAPPENS = {
   over,
   chin() { teresa.go('go'); },
   'chin-down'() { teresa.go('rest'); },
-  down() { ruben.go('glass'); },
+  down() { ruben.go('glass'); $('catch').classList.remove('here'); },
   up() { ruben.go('rest'); },
   tells() { say('mine', 9000, 2); }, 
   rests() { teresa.go('rest'); if (line === 'mine') lineUntil = 0; },
@@ -263,7 +264,7 @@ const HAPPENS = {
   tilt() { teresa.play('tilt'); say('tilt', 3200); },
   'te-vi'() { sound.teVi(ruben.play('te-vi')); called(RUBEN, 'Te vi.'); eyesBack(); },
   signs({ seat, sign }) {
-    if (seat === TERESA) { teresa.play(`sign-${sign}`); } else { ruben.play(`sign-${sign}`); marta?.play('mate'); say('his', MATE_MS, table.lesson ? Infinity : 3); }
+    if (seat === TERESA) { teresa.play(`sign-${sign}`); } else { ruben.play(`sign-${sign}`); marta?.play('mate'); $('catch').classList.toggle('here', say('his', MATE_MS, table.lesson ? Infinity : 3)); }
   },
   points({ seat, points }) { later(900, () => called(seat, String(points))); },
   baza({ seat }) {
@@ -605,6 +606,7 @@ $('again').addEventListener('click', () => {
 });
 $('catch').addEventListener('click', () => {
   if (!table?.catch(clock())) return;
+  $('catch').classList.remove('here');
   ruben.go('rest');
   called(YOU, 'Te vi.');
   sound.press();
