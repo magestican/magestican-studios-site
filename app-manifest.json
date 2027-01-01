@@ -1,8 +1,8 @@
 {
   "$comment": "Read by the Magestican Studios iOS apps to update their bundled games without an App Store release. See multi-game-madness/app/lib/services/game_updater.dart.",
-  "buildId": "73625b96-20270101T194352Z",
-  "builtAt": "2027-01-01T19:43:52Z",
-  "fileCount": 16308,
+  "buildId": "083961aa-20270101T203939Z",
+  "builtAt": "2027-01-01T20:39:39Z",
+  "fileCount": 16589,
   "files": {
     "assets/ageFilter.js": {
       "bytes": 1560,
@@ -2586,7 +2586,7 @@
     },
     "play/farmyshoot/index.html": {
       "bytes": 71984,
-      "sha256": "1dca871f2f5de2cbef149d92ea980d74009e5b6748b7b577405ac12ca8d87ef2"
+      "sha256": "07f22a8a9b8d7d2353568639f94220d32d5c77d01bb0f6dca69bcdc92bf55379"
     },
     "play/farmyshoot/src/audio/announcerVoice.js": {
       "bytes": 8781,
@@ -3186,7 +3186,7 @@
     },
     "play/farmykart/index.html": {
       "bytes": 83691,
-      "sha256": "449d0ed4a88897ce3b6d530948977f4b08be1c632e3eccd7f28da52b13d74e17"
+      "sha256": "32a6218580e83ecf958ce415b2a0cb6cd3a3ca3fdc8bc5783b5795e7b3060486"
     },
     "play/farmykart/src/audio/music.js": {
       "bytes": 13073,
@@ -7074,7 +7074,7 @@
     },
     "play/farmy-evil-hills/index.html": {
       "bytes": 101542,
-      "sha256": "555a8fc6389f4077f8d0584bac4f02cda812802a9bd30c41f8e53d8a3ed2f141"
+      "sha256": "628dc87f34d57cdfacbec4209dc24f7a582f28212dccd92d4d9884e86d9465e6"
     },
     "play/farmy-evil-hills/src/audio/callLine.js": {
       "bytes": 4488,
@@ -7946,7 +7946,7 @@
     },
     "play/tidebreach/index.html": {
       "bytes": 40442,
-      "sha256": "552394093b12f73b2d8ec29b06095f97b0ff6103cb73be52f75ae8312a6fe9a6"
+      "sha256": "3ea7dca4e94bede814ec3d23e6de4cd2a510cc9df1b85a5fc4f18f2ae449e903"
     },
     "play/tidebreach/src/armour.js": {
       "bytes": 8339,
@@ -9222,7 +9222,7 @@
     },
     "play/zelakas/index.html": {
       "bytes": 22716,
-      "sha256": "f0981feefcaa6f2f0c245c59c2a725297dd02b9f167f3ba0446732994f9da5cd"
+      "sha256": "1da42f2ea2bd38e30d2d2702e13eb3238c36a4f4a5e88e705359cc1ccedaf356"
     },
     "play/zelakas/shell.js": {
       "bytes": 2948,
@@ -9290,7 +9290,7 @@
     },
     "play/2d-fighter-ex/index.html": {
       "bytes": 14862,
-      "sha256": "d08fb2751b5b1ec7b442e66867ed761d9bcc543da7727f1e6d91eae6adadb8a1"
+      "sha256": "2d71c44403f166edc2dbf2df5067d57e237235387e78185fdd8fbe34d449cca5"
     },
     "play/2d-fighter-ex/src/animeRig.mjs": {
       "bytes": 60,
@@ -9978,7 +9978,7 @@
     },
     "play/farmy-crosswords/index.html": {
       "bytes": 8656,
-      "sha256": "8f874358d2b07b2bfe13283204f26b61297a33f3d481e61ac4b25c166eba2bdf"
+      "sha256": "59d036d08ff602a2ca8857d81617353b9b175cacae4b83b6c85589c519214715"
     },
     "play/farmy-crosswords/src/a11y.js": {
       "bytes": 1510,
@@ -10062,15 +10062,15 @@
     },
     "play/guesswise/index.html": {
       "bytes": 8460,
-      "sha256": "6a28b121c4f7fc0b075fea06731a486e8e3de56927d3174c72eb97f62ac7711d"
+      "sha256": "92d9697d50f0ae8008cd04822329fed73ae8be69648223404d116cd23284f68b"
     },
     "play/groupseek/index.html": {
       "bytes": 8280,
-      "sha256": "5dd5a727c619ffa5884a7f27345f7ca5e754e031003c2a2b0f384eaff94766b2"
+      "sha256": "8a1dab13752c03395e0394b6f67c58732491b44f741165827b0d708bb84015e0"
     },
     "play/gridseek/index.html": {
       "bytes": 8432,
-      "sha256": "81b9634ce86bed097041333cd9e668747a7e977341022fa99501ea076484d1fc"
+      "sha256": "69f9b4ed3367158fbabf2591cb69f59fe09a44996470bd0c4092a1136daf8623"
     },
     "play/combword/assets/fonts/bree-serif-latin-400-normal.woff2": {
       "bytes": 9992,
@@ -10170,7 +10170,7 @@
     },
     "play/combword/index.html": {
       "bytes": 7960,
-      "sha256": "ad0a06b751b1241b2db270418e15f5d13d82b87288c44833db193b17c662e630"
+      "sha256": "800404c7578621696ec1d2ede7fcc1fc60207071fb69d3a5175cfbc49d76a02b"
     },
     "play/combword/src/hives/es.js": {
       "bytes": 98999,
@@ -10270,7 +10270,7 @@
     },
     "play/farmy-tiles/index.html": {
       "bytes": 8218,
-      "sha256": "c458d0c2595763fd9c08c11ba570e741c1c46eb6396c477e5d54743368049fdd"
+      "sha256": "3b0353ca192ef5e7de482ec19a4d8698707fd7f3c736a5edf3feb403a9ac58a4"
     },
     "play/farmy-tiles/src/a11y.js": {
       "bytes": 1514,
@@ -10378,7 +10378,7 @@
     },
     "play/farmy-ludo/index.html": {
       "bytes": 8013,
-      "sha256": "f0e20e58196db508b0e292e5056699dfb3214ab3dce19852cba5d2992e6b1165"
+      "sha256": "eec0d3a30a0eb5413bdc9d43bc807b9889973864f496f073b58ec00be08bed89"
     },
     "play/farmy-ludo/src/a11y.js": {
       "bytes": 1510,
@@ -10474,7 +10474,7 @@
     },
     "play/farmy-chess/index.html": {
       "bytes": 8219,
-      "sha256": "bf112c69c899329ed163a2e8e3bd6f9976766951eabaa8dc1b45f50a21eb9e0c"
+      "sha256": "c5971582ae80c3bd4e09ac5133ba5660b3bb66a14b2517bcf2b9bce414d0b843"
     },
     "play/farmy-chess/src/a11y.js": {
       "bytes": 1563,
@@ -10578,7 +10578,7 @@
     },
     "play/farmy-checkers/index.html": {
       "bytes": 8197,
-      "sha256": "a2f041cb5f24af081225315a28108e602c21c0725d9c183553d03c1963e5d245"
+      "sha256": "d9b6f47a4b1e1cb06559ad0be68f5f88a73cd9e15936fceca645cb088924a51c"
     },
     "play/farmy-checkers/src/a11y.js": {
       "bytes": 1531,
@@ -10762,7 +10762,7 @@
     },
     "play/minesweeper/index.html": {
       "bytes": 15821,
-      "sha256": "039e3357512b4217c071099a31461b459a9ce1baa0e691391750d85f165366e5"
+      "sha256": "a305e42573b834eabed9eb98523662454fd2473a2248207f982a313c66edd930"
     },
     "play/minesweeper/src/main.js": {
       "bytes": 45009,
@@ -11010,7 +11010,7 @@
     },
     "play/lamplighters/index.html": {
       "bytes": 9738,
-      "sha256": "2a744fe3dc010d60ab9047d560806428ac39cd56c74c975257924c0138f413c2"
+      "sha256": "200b6e6bc594dc5e4f60f57491c97f241f4ebe165bccc2b199bf7be0dbeaa094"
     },
     "play/lamplighters/src/blockScene.js": {
       "bytes": 32492,
@@ -11902,7 +11902,7 @@
     },
     "play/fossick/index.html": {
       "bytes": 11022,
-      "sha256": "5af7196693b128e41695b6ca13e49dfa2e129cababe505caaebe84bd519545c9"
+      "sha256": "7ed88136e4ecc9670766a2056eff336d3924b5479b31a9debf08f2d05d82716c"
     },
     "play/fossick/src/appBridge.js": {
       "bytes": 698,
@@ -13382,7 +13382,7 @@
     },
     "play/clashwell/index.html": {
       "bytes": 13368,
-      "sha256": "9a7b238dbfebc84b923be7e52e8ed4fe0861b55afda750738be730505b7b5471"
+      "sha256": "0a0c3cf5639104eb373f8cbd8d07b4697b72128bc8e2e71d6b09273faad2d616"
     },
     "play/clashwell/src/arenaPicks.js": {
       "bytes": 204,
@@ -17798,7 +17798,7 @@
     },
     "play/abc-jam/bear/index.html": {
       "bytes": 3498,
-      "sha256": "d494c6c40fe7c98f5c49a6fc7c0ce47fb708edd5fc016b585ed37df85daf0d7c"
+      "sha256": "512c50891ee7eee3a0cc7fec4f8c702edf5f41d4b8ff84568e769aa65155c251"
     },
     "play/abc-jam/bear/letters.js": {
       "bytes": 1078,
@@ -17826,7 +17826,7 @@
     },
     "play/abc-jam/index.html": {
       "bytes": 13458,
-      "sha256": "76e0b3448a9c426e49a789384a0e7120491e26a38ad518e0255ea8004fefd9e7"
+      "sha256": "b7d270be20b0535e272abea0828824a8e23ddb6f097959151617fe1c0d2a6897"
     },
     "play/abc-jam/lion/film.js": {
       "bytes": 2173,
@@ -17842,7 +17842,7 @@
     },
     "play/abc-jam/lion/index.html": {
       "bytes": 3880,
-      "sha256": "9046d41c6d7b23341b7231dcfb307818b2794126b7664af3ccb0a3cd55ef3c61"
+      "sha256": "2ea5737244c58b87b476dedfa9b18add3da5190f92794b34504b99e526328191"
     },
     "play/abc-jam/lion/main.js": {
       "bytes": 14251,
@@ -19070,7 +19070,7 @@
     },
     "play/polarity-shmup/index.html": {
       "bytes": 41076,
-      "sha256": "4385e7f56f526d084340da2ad29b55896b9aaba043f794d9a4c117591a41f4d9"
+      "sha256": "4c015032ed15aeed487ba246446331d11d5b27f9582969650de47588cb08f866"
     },
     "play/polarity-shmup/src/attract.js": {
       "bytes": 1649,
@@ -20018,7 +20018,7 @@
     },
     "play/tiny-throttle/index.html": {
       "bytes": 19751,
-      "sha256": "f3f7a098b6ccfbfa72dcd869621502c6ad3757043c227e5ca25957a84b82d4ad"
+      "sha256": "ef94bd271818b454f836f5b8a57b0e5cc8ed36dd2395205215eab49689ffec11"
     },
     "play/tiny-throttle/src/antennaWhip.js": {
       "bytes": 1779,
@@ -20490,7 +20490,7 @@
     },
     "play/glassbreak/index.html": {
       "bytes": 35909,
-      "sha256": "2d04a75e69092e6a2b687a76458cce1d7416abbd81c3bf8cece935207c990c5f"
+      "sha256": "7ac7b0014b5f26c33f48f78785fe88f942f0bbf7309cca02e5ced3a4f22d07d6"
     },
     "play/glassbreak/src/backdrops.js": {
       "bytes": 447,
@@ -20950,7 +20950,7 @@
     },
     "play/emberrise/index.html": {
       "bytes": 19735,
-      "sha256": "f700743d90d91f90de395c13ee93939a144880a324760708747a7ea493109f79"
+      "sha256": "fa5093b94b5bfc210fa9a9289b88cc7c43d35f08f16ad7e2b76878ce47062373"
     },
     "play/emberrise/src/ambience.js": {
       "bytes": 2772,
@@ -21210,7 +21210,7 @@
     },
     "play/glowtail/index.html": {
       "bytes": 17677,
-      "sha256": "02217b817b7618251dd6224abb51ef9e8d16b69576b518545d4d3de9377ed1c0"
+      "sha256": "b1fec01906279e5efcc43eba544f0d2e02291ded98ff253775e5ee580cba6541"
     },
     "play/glowtail/src/cube.js": {
       "bytes": 5969,
@@ -21478,7 +21478,7 @@
     },
     "play/scribble-slurp/index.html": {
       "bytes": 11119,
-      "sha256": "0a8969a677451c99cbfd9bd66192dca93be4a9daa7167307b977b577f5f2a80a"
+      "sha256": "cb55d8f75f34d2c4ce2cf0f15bb526d20d3ab2b66db63ed5a746d3972d7510a9"
     },
     "play/scribble-slurp/src/bristles.js": {
       "bytes": 805,
@@ -22390,7 +22390,7 @@
     },
     "play/sparkle-scrub/index.html": {
       "bytes": 9798,
-      "sha256": "96ec03e71a072f184fd1faa09c958ab584640a917dc6ecf6b70c8ddaeeb47f32"
+      "sha256": "d8c871662a16feaff72742aef900f3c7c22d6f519d9ce2e2612e5cca70c6f6b0"
     },
     "play/sparkle-scrub/src/art.js": {
       "bytes": 1891,
@@ -24118,7 +24118,7 @@
     },
     "play/antics/index.html": {
       "bytes": 27306,
-      "sha256": "2b80d2f490ea9ae2c4c48e85064ee0f984ab3012bdcc390e9b27658be67426c7"
+      "sha256": "8aabe888a0009398cb7b3fe2e681c5817217141a7a139e5994bdb7122bf07995"
     },
     "play/antics/src/blind.js": {
       "bytes": 1136,
@@ -24806,7 +24806,7 @@
     },
     "play/bluesong/index.html": {
       "bytes": 5318,
-      "sha256": "b8922d5c7bb83c938674cc8b4a7ba3c6191ee0d366be51b9b3eefa536dc5b162"
+      "sha256": "7d251e4727ae3a963ad72894f93a619160fab8a0b9b143b560b3ad8c39b49c4f"
     },
     "play/bluesong/src/audioFiles.js": {
       "bytes": 3846,
@@ -25302,7 +25302,7 @@
     },
     "play/right-there/index.html": {
       "bytes": 10493,
-      "sha256": "4c91eb8ecec8c909cb710d70ae99c37157f953508ae11ff22178ba743966e649"
+      "sha256": "4ea1dad6f2007d0f6951c4634d67dc18a4222d478dc53bf6ac69e22f94d5f662"
     },
     "play/right-there/src/camera.js": {
       "bytes": 1728,
@@ -25994,7 +25994,7 @@
     },
     "play/te-vi/index.html": {
       "bytes": 9628,
-      "sha256": "c13a178fcb7ff0cc38335800f49bbf645f357a2d4fed884ee96e1b6d24a5ad56"
+      "sha256": "8393ed9e88270f50601ca9ef7b83941ef806cddef069ac812dd8ed91df2d808a"
     },
     "play/te-vi/multas/card.jpg": {
       "bytes": 111623,
@@ -26002,7 +26002,7 @@
     },
     "play/te-vi/multas/index.html": {
       "bytes": 8875,
-      "sha256": "4724103a7460b32350dfeede93f81b273301b680e94be32156d87236f11f972c"
+      "sha256": "31f37b184eb219bc63ace6317ac71b352c65f99c8b15f310074bef0c40186503"
     },
     "play/te-vi/multas/main.js": {
       "bytes": 2305,
@@ -26474,7 +26474,7 @@
     },
     "play/ringtitans-duel/index.html": {
       "bytes": 5483,
-      "sha256": "bfafa462705fb594ee44501b179e93fe8ce2590704230b0ca8309ed7fef9bc2b"
+      "sha256": "fac18c5e2c4472292c3daab6cfef216f1fa3c1d091f3aff8b8947725fabe73fd"
     },
     "play/ringtitans-duel/look.js": {
       "bytes": 13198,
@@ -26770,7 +26770,7 @@
     },
     "play/titan-bash/index.html": {
       "bytes": 13788,
-      "sha256": "ecc5884aaf93d9a557cbfad74e8a788825c5fb65eb8258dade846039760b50c4"
+      "sha256": "8ab997ad141eda3e9ace5d63ea047799f770a20ebe9cbb6f23325f21901de16e"
     },
     "play/titan-bash/src/camera.js": {
       "bytes": 5392,
@@ -30902,7 +30902,7 @@
     },
     "play/mossbeard/index.html": {
       "bytes": 10126,
-      "sha256": "ee689ab357707365fbdb2bab8bf961defdb06eb3799a6b3dc11e9706b1513bf1"
+      "sha256": "e0f41dac138b6ef7b6cc710944f9796661dc366ed3eee2b2451cb8bd1b4a75e2"
     },
     "play/mossbeard/src/ambience.js": {
       "bytes": 4204,
@@ -31194,7 +31194,7 @@
     },
     "play/gomoku/index.html": {
       "bytes": 14401,
-      "sha256": "2dcaabc55cdaa5a6f8eb643a7d1b8203f6bba5fd20f503998383b457550615e9"
+      "sha256": "e32f3df98c8307d6b316bda2d24c71316c7175578e566ff4691470850cb1a2b7"
     },
     "play/gomoku/src/main.js": {
       "bytes": 34495,
@@ -31818,27 +31818,27 @@
     },
     "play/word-chain/es/index.html": {
       "bytes": 2381,
-      "sha256": "5d17b4ca38aa5fff15fd3b7a5bc3b77b28710db2a9d34a9343707e485d5c3c37"
+      "sha256": "d92f64584560b85b7bc735428e69b7132303550142b5925c7bd7aa31955e07fd"
     },
     "play/word-chain/id/index.html": {
       "bytes": 2295,
-      "sha256": "0e9429f52499cfe24382b2c32ca997bef2d7e1c0a94403273ae267346c21ea8b"
+      "sha256": "e59f8a9a6dc609bd24db13de72172858a69da1d11d60e92912fa5fd0b7fe77e8"
     },
     "play/word-chain/index.html": {
       "bytes": 46584,
-      "sha256": "ff3d581088c3a1dbb4c1a226c5ba19d73fe1788b5643325a61500264767e8450"
+      "sha256": "44438f19bdc62bafa7fb2756e636b8f0dfa4f83de147c39d7048b178af076723"
     },
     "play/word-chain/ja/index.html": {
       "bytes": 2413,
-      "sha256": "022dfd1b727167d0ec5b87199ef600d630e1b26068cc88d343920bd5684ef5f1"
+      "sha256": "737997bae5e26e9897ba6fed4b686ecf18cfd300cf644f72cd14e0470d502b04"
     },
     "play/word-chain/ko/index.html": {
       "bytes": 2354,
-      "sha256": "3bc777e4a3490b7eea30f5861e3db751532d21601aa7acbf49fb47a4d52e5ae1"
+      "sha256": "095a16ca04886e1e651f5de6e6ce2f48256ad9466c8ddfa49ad453450d8c1ff6"
     },
     "play/word-chain/ko/trap/index.html": {
       "bytes": 2288,
-      "sha256": "1b9af0237d2f541385b92798b04ec1b166ea81088a73bbf35ce5f7a647c1617b"
+      "sha256": "5c10252cef1292670149e08a312e4bdd3c34eb3aad8fd030c1adc56a67590be2"
     },
     "play/word-chain/minigame-claim.txt": {
       "bytes": 48,
@@ -31846,7 +31846,7 @@
     },
     "play/word-chain/pt/index.html": {
       "bytes": 2336,
-      "sha256": "9cd5ee854200160dd5ad990644f59c9f513c68550577691f11e950a6dae09d28"
+      "sha256": "770359241ad3ef1092c89f4b22b42bbe1d9d2116eed5238111d968a909ef40b7"
     },
     "play/word-chain/src/cheer.js": {
       "bytes": 1174,
@@ -31962,15 +31962,15 @@
     },
     "play/word-chain/tl/index.html": {
       "bytes": 2316,
-      "sha256": "50f4094ead65f183f3fdb4112f8513f2ddb7dc180f79e90e59ed64822cae9b5d"
+      "sha256": "001daac42f303f91a9c05ecfa64b16748953ad7c8642477f5c60d3f39dc14300"
     },
     "play/word-chain/vi/index.html": {
       "bytes": 2420,
-      "sha256": "a9d1eb9ed104acde3c16080f4652778ea6b373b89bc819b8d2d567496e769def"
+      "sha256": "683d720c1e89725907cfe62164cb84564845ae6d7d661fb9627e361472581caa"
     },
     "play/word-chain/zh/index.html": {
       "bytes": 2310,
-      "sha256": "3cf6fcc72096798cf10b166b5c574844610dd865b5c41493df8b078c04b6b499"
+      "sha256": "5a394f4d70dba39b714a3800c1607bd5f88a2e1f30ac50561d9b3be6daaab74e"
     },
     "play/truco/assets/fonts/Grenze.woff2": {
       "bytes": 63800,
@@ -33206,7 +33206,7 @@
     },
     "play/truco/index.html": {
       "bytes": 16547,
-      "sha256": "a899bb87835fc0c7d4d9dbb423145d050df3d9e2f0d6f298c10cffbac381958d"
+      "sha256": "691780d50f503b249cdd1cfc0c4c21bdb941b995d7b4418ec6f2fee4b5d5118c"
     },
     "play/truco/src/guide.js": {
       "bytes": 2560,
@@ -33442,7 +33442,7 @@
     },
     "play/buraco/index.html": {
       "bytes": 15656,
-      "sha256": "fcf31400c8467b4827abb0307af8c8d0d60bde45414613dc2b4dded2c5f43fb3"
+      "sha256": "548fde95650dde0b428f2b86ca5c8e565631cb3905bc324ab80ebbfbccf56566"
     },
     "play/buraco/src/main.js": {
       "bytes": 53511,
@@ -33594,7 +33594,7 @@
     },
     "play/conga/index.html": {
       "bytes": 15106,
-      "sha256": "e6d319b32372990f38d3928a57527e0a9dc370beb9f0fa035c99d3010bdae54b"
+      "sha256": "91942100011448875876457f9fc55797f6b3f33d4842f5255cb56525dc581202"
     },
     "play/conga/src/main.js": {
       "bytes": 57697,
@@ -33798,7 +33798,7 @@
     },
     "play/koikoi/index.html": {
       "bytes": 15608,
-      "sha256": "17f3886d277e80750f3421fd17c916ac381dc73eda6412ce2da51364f10dc126"
+      "sha256": "707c78d05a82fad02bb697b8c85cfefef44cb0ddd5f06836e57b52bc3a67887f"
     },
     "play/koikoi/src/main.js": {
       "bytes": 57284,
@@ -33934,7 +33934,7 @@
     },
     "play/shogi/index.html": {
       "bytes": 15072,
-      "sha256": "5542ac020b2238619ec9f8398b68ef71516cbd8bc44f1e097270ab74e1631a08"
+      "sha256": "5a56dc60b816cefe589a73538b1f5542647dd147c706b309dc7f389d72c7dd12"
     },
     "play/shogi/src/main.js": {
       "bytes": 44005,
@@ -34054,7 +34054,7 @@
     },
     "play/xiangqi/index.html": {
       "bytes": 15226,
-      "sha256": "322e5158c71aea18de01e17ab0b7a43e234f6de8a92b88ba16f8f2080824c477"
+      "sha256": "36148eba71c671ea9a71aa144d36f19a28e8dcff8ad34293eabac1f9399c8b66"
     },
     "play/xiangqi/src/guide.js": {
       "bytes": 878,
@@ -34182,7 +34182,7 @@
     },
     "play/go/index.html": {
       "bytes": 17049,
-      "sha256": "2da309ce76159de27b30b4bc8a185be7dfc965fbed7ad02f6a5bc883d8491f0e"
+      "sha256": "032b293674dc68259c36127bdb5e4e269028af5961c06db77e99822846219779"
     },
     "play/go/src/confirm.js": {
       "bytes": 162,
@@ -34218,7 +34218,7 @@
     },
     "play/silk-and-seam/index.html": {
       "bytes": 6463,
-      "sha256": "a0df915869e0cdb6ce9b667719be52c971ac93758a6380de04702abba350d452"
+      "sha256": "239894c8da29b0d920dc78555d07197b17a547c8894af4622cff69ff724949f1"
     },
     "play/silk-and-seam/css/scene-frames.css": {
       "bytes": 3171,
@@ -34598,7 +34598,7 @@
     },
     "play/dachis/index.html": {
       "bytes": 23950,
-      "sha256": "95ab32720a9f1f9afa60c5f0942440a4090bf5a0ddcb60d9c3f58119a571fc98"
+      "sha256": "f54af4dbc1bca98da24e19b75d89dbd352b974d3c80f1d83be461efccfea185b"
     },
     "play/dachis/css/game.css": {
       "bytes": 65322,
@@ -36638,7 +36638,7 @@
     },
     "play/space-95/index.html": {
       "bytes": 30563,
-      "sha256": "800ede9eae4c20da38c29b8f43f85857c7f6a5a0364715d83adcdff5fbb83572"
+      "sha256": "f7f894bb1cf4423e96e98ea87c707d10180b6d02e913d0f5d474fab65893ed5f"
     },
     "play/space-95/css/bolt.css": {
       "bytes": 842,
@@ -54490,7 +54490,7 @@
     },
     "play/magic-mirror-moves/index.html": {
       "bytes": 13204,
-      "sha256": "4626276d314181a383114de60e2ec83b1e3fbeb3eac468f5dfcb6c12ee527506"
+      "sha256": "beabdddda43a907dca358db73a65f5dd8dba20e8ca74801b0ebe2de6b64bfb50"
     },
     "play/magic-mirror-moves/css/game.css": {
       "bytes": 14570,
@@ -55854,7 +55854,7 @@
     },
     "play/rex-rampage/index.html": {
       "bytes": 4337,
-      "sha256": "8362eb1e839e43d80bde5956009c7c0e704b5b11762659931b6da7245555822a"
+      "sha256": "32f3454b49282521fdfc833d971327515d63915fe1f6bbab9078845eb0b63cc2"
     },
     "play/rex-rampage/css/game.css": {
       "bytes": 9979,
@@ -58742,7 +58742,7 @@
     },
     "play/mages-story/index.html": {
       "bytes": 7686,
-      "sha256": "04f9e2b3a641cf7c8de4ef946a801bae0e844427e3ce33cb905332b9b6dce7a7"
+      "sha256": "973a9bf630d2c6ecb87012a17eb989afcf218b5e3fe1eb14ef4e21eb51d5e321"
     },
     "play/mages-story/ink.js": {
       "bytes": 13943,
@@ -61042,7 +61042,7 @@
     },
     "play/siete-gemas/index.html": {
       "bytes": 3900,
-      "sha256": "f902ac1df48084b903c6230baf079cce7d5b2eb2b98ced692416446119baec21"
+      "sha256": "cd4a6565db61d1a7acb99cbf4589bf90007f81cce67dafaab39f406f09bedfaf"
     },
     "web-engine/account/account.js": {
       "bytes": 19485,
@@ -62786,7 +62786,7 @@
     },
     "web-engine/progress/probe.html": {
       "bytes": 485,
-      "sha256": "6db6b9cd935a18bab4a8e7178493e69de81fbfb46278360fceb470c6c3e57e68"
+      "sha256": "6f4e6e05f7f0cf40d3fcb4b47854dcf8b7af45b2b73e09e1d29ff1c263684896"
     },
     "web-engine/progress/ranks.js": {
       "bytes": 681,
@@ -63574,7 +63574,7 @@
     },
     "play/farmy-moon-life/index.html": {
       "bytes": 29247,
-      "sha256": "6428129eb803eda56f37f9dc43ffcde3b7f6b7adce4186500a1c59f45ea30830"
+      "sha256": "4cc2c06b1aa469b6583d63128181d23aa6a9026446bf1a7eb90a24ab7cad6cea"
     },
     "play/farmy-moon-life/src/install/icon-192.png": {
       "bytes": 28842,
@@ -63605,8 +63605,8 @@
       "sha256": "f5b641c45c69d772ee4eda687bc9fda411d5cad6b0b45371491da4580cbc8d59"
     },
     "play/farmy-moon-life/src/ship/moon.js": {
-      "bytes": 1587461,
-      "sha256": "c79b564ae81b2811f5ab4dffe7d87d6dc01a5fd2416163f21c76672e810ba71f"
+      "bytes": 1611118,
+      "sha256": "255ddff905fe98e148a9ba6452039688e3242a4cc83461ba4c78fbdef0dc69e2"
     },
     "play/farmy-moon-life/src/ship/paw.webp": {
       "bytes": 5418,
@@ -63639,6 +63639,1130 @@
     "play/farmy-moon-life/src/ship/sound/gust.m4a": {
       "bytes": 1174617,
       "sha256": "1a444390f6c65c2fd6c81c8a2004097457136c0b349c3aab0368781f138f5fa2"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/age-2.m4a": {
+      "bytes": 97526,
+      "sha256": "3033770a5f0dd9082fc73dc65b0a44fb949ad4f39fe49287151cc9bb3cece4e3"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/age-3.m4a": {
+      "bytes": 106533,
+      "sha256": "dac3470ada1ac45c0d1331725dd7ad7b943d3b4f1369efab76fd13228eb871f0"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/age-4.m4a": {
+      "bytes": 102461,
+      "sha256": "5310acb120e7216c97adff3a6b17ab5cc9a14ab1ddb498c12cae82cda3312c95"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/age-5.m4a": {
+      "bytes": 105603,
+      "sha256": "d878a55744e0957759d8fcfc3dec690d8aec6ace7ae60f861dd4a6ddebcfc450"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/bare.m4a": {
+      "bytes": 87865,
+      "sha256": "4860de703005135612b992484b0a0aa92bea2c2b705ec9dea8e4743401f958b8"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-bakery.m4a": {
+      "bytes": 88934,
+      "sha256": "ee28965249a4fd5e4d340c417bdd27d34665ad1c972107dfb1dd712dda98de3e"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-bathhouse.m4a": {
+      "bytes": 90523,
+      "sha256": "b9f4e03f599a66abe89e45893e9407107acf3b9f089dd0254c17018086123c4b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-bench.m4a": {
+      "bytes": 90554,
+      "sha256": "d73ad3ce91db2013d9e59bb1a19a67eb00b14e218d7c5524393b634ea878258b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-bridge.m4a": {
+      "bytes": 84755,
+      "sha256": "d89195d5aa6c5bf9968ce073d3b1bb822518b3f93fbdcf062c204c23886bc8a4"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-cuphouse.m4a": {
+      "bytes": 88576,
+      "sha256": "11136df5a70b72ba2b440bccc70c82ebb302502f75e34d50351e538587cd1053"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-goatshed.m4a": {
+      "bytes": 89168,
+      "sha256": "01351e78230933aa90e766fc75d689bd9e001e4e7049d078d1236f0d36baf3e2"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-greenhouse.m4a": {
+      "bytes": 88971,
+      "sha256": "4d09e1c93ec123815d8122338ed0c04417319d8e101e6171e6eadefdde0adf0e"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-harbour.m4a": {
+      "bytes": 91094,
+      "sha256": "267badcb4fc38204b2f0449f4004398b7ee3b35aab125b814b5aeabd4346d34a"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-jetty.m4a": {
+      "bytes": 84693,
+      "sha256": "aafd84c73421d7c9b6a893c0f3d785eaa2a59456c6953dc6e4308047491100f5"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-kiln.m4a": {
+      "bytes": 87452,
+      "sha256": "13a17510e22838c0f9d067e2d674b37dca04a111920364c5752f74fe4a115093"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-lift.m4a": {
+      "bytes": 84352,
+      "sha256": "3d1010192c5208a291f5af8a32f87792f9aa6ee63d680817b78ce232122bdd03"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-pavilion.m4a": {
+      "bytes": 101606,
+      "sha256": "deb3a4006933d7bfd3386b2b9c40482c89605ce1100ba611f7ee5681d9afe73f"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-sewingroom.m4a": {
+      "bytes": 84394,
+      "sha256": "88b592412532c434e77be3e483624c175e21faaaa0d7a354a22f032196d090b1"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-tearoom.m4a": {
+      "bytes": 89425,
+      "sha256": "6d9eab1040b1de7cdb9be780bf09ed8cbff4bb6f32be212e9762048d732b0290"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-watchtower.m4a": {
+      "bytes": 91779,
+      "sha256": "80ff354ec82d49901be0a5f3734c674f5869d1e5ba9d9490f7bd1fbd172e47fd"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-well.m4a": {
+      "bytes": 86030,
+      "sha256": "9bbacd9aae7b5bd0e1eb3b7bdef9fbcea590d16efb5192137aa6c02d6659609a"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/build-windmill.m4a": {
+      "bytes": 92069,
+      "sha256": "1a02b472ed0fbd920404fd5a433b1167f695e1364ab8dcf0a68ae4fac3c5485c"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/came-bigsnail.m4a": {
+      "bytes": 79225,
+      "sha256": "7d5e740c2a3dd81c0d40ff3bf5d29a0943bb311ea3108999f49b868e20c2db25"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/came-greygoat.m4a": {
+      "bytes": 83372,
+      "sha256": "f51c328ee1ba4424085e326dff5ab15301dd34f7d25141b5940ea5aea173d537"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/came-honeybees.m4a": {
+      "bytes": 70403,
+      "sha256": "5f5216673db782ea7ee7fb57c6655329dc119b7611d9c0aab43dedf5b0b9c21b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/came-roundduck.m4a": {
+      "bytes": 69266,
+      "sha256": "e37c62df22da8237ef9d4ab1df53d0d494e96b20912b5045600b95d132e688de"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/came-softmole.m4a": {
+      "bytes": 75393,
+      "sha256": "d70a2e10d1e1e6d30162f0dc7c792d53600cabc2b3e4c9a20c2fadfa0fc043b3"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/came-tallcrane.m4a": {
+      "bytes": 72811,
+      "sha256": "7f9e82a90604212ab8fc622d52cd0c31544a12893ea2f15f0aae247c9f784f70"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/chapter-allthelamps.m4a": {
+      "bytes": 85755,
+      "sha256": "ad8b3b52a928f48470b502f2a9e2c43bf3bf58356b6cfc99584034d62f446260"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/chapter-coldkettle.m4a": {
+      "bytes": 64001,
+      "sha256": "3efb277eab70fafe31e45c09705fdc1627abe58d3ed2c201dd4c3ef047a51d4d"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/chapter-guestbook.m4a": {
+      "bytes": 55633,
+      "sha256": "009f33f6bc821a3da77aa9d3d9bd8ad6c0c1804be17514907c4cbee70514d82b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/chapter-lamps.m4a": {
+      "bytes": 61480,
+      "sha256": "47fb80769d4b6e9b24bccdaa9f46f24b70f9350a3dc235edd870a5b6ea70aa5c"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/chapter-lastship.m4a": {
+      "bytes": 61395,
+      "sha256": "c93fe08f6b84d9824052d144970aac46714279fd589a791bc27fc42099853197"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/chapter-otherfires.m4a": {
+      "bytes": 73864,
+      "sha256": "7d3f5d75c67791d7f575d677cf57ac45a8d0c69d96719d45008de969ce2c1a93"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-beatrice.m4a": {
+      "bytes": 89933,
+      "sha256": "e4259549e255a990ea4f734f8d00fb84db8b153811902d7e7c24ee6c3cdfd29c"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-carla.m4a": {
+      "bytes": 88310,
+      "sha256": "15a84e50991f54c4c8ef8e73e4087b543a4105f5f40ae916014c152a235985cc"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-dario.m4a": {
+      "bytes": 80481,
+      "sha256": "ba4cb0f1ef31bc880db3081ee6c802c80408feb9d8e2b97b9fd4d97d891211d0"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-elettra.m4a": {
+      "bytes": 84622,
+      "sha256": "4eb272a9d85a97e174db672c266b37b3fe4f0aae1a20d7374ae3d932ea14250c"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-giulia.m4a": {
+      "bytes": 88580,
+      "sha256": "d942d330c4c351071ef926b38815aff87869758ca565cccb36255fb979c60696"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-livia.m4a": {
+      "bytes": 82904,
+      "sha256": "eb4d162f27579eae6cc65360db44735382f97f250ce534e029cb16a1d4ad2179"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-marcella.m4a": {
+      "bytes": 87457,
+      "sha256": "ff261558d2d18b2a8082492b4a8fb5b3942dc51cdad1d2ea5e7ba66520c1199e"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-nino.m4a": {
+      "bytes": 87639,
+      "sha256": "2381fc6600777774124545d79257da0c8c87c81e04ea648c13b906ad7a049e88"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-ornella.m4a": {
+      "bytes": 83651,
+      "sha256": "aef3a22d3ae3a49230993119d51f2fa3f45532ac0cc557be9f820960f2e60998"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-pietro.m4a": {
+      "bytes": 82452,
+      "sha256": "eb4c39f4ca65cec9028d7ef5463c671b942a8210fcb0f47f3b39e447c38ba7c8"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-tazio.m4a": {
+      "bytes": 88964,
+      "sha256": "a96e7257a24ce8b161c6899072851e65ec0f0ed305b2c7639cf44b43e98a99b5"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/cosier-ugo.m4a": {
+      "bytes": 80850,
+      "sha256": "de420a99d86b5a64b99d2c78cbc75ac9a28120f5e6e0d5a101a6747d75d27928"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/dry.m4a": {
+      "bytes": 77198,
+      "sha256": "4901adf0366ee4eec9ba947822d9b0957ea0f4f60846a2b9a514ba2dd6abf46f"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/feast-firstleaf.m4a": {
+      "bytes": 65224,
+      "sha256": "812ab7a258d35d43a2f3f9091081e57b621c0391ef17e4764828e5d67091fcae"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/feast-gardenfair.m4a": {
+      "bytes": 54566,
+      "sha256": "96b2da5304962aecf252e9bb0fd88802b2aa98c918aa7033f380cb88bf07e627"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/feast-kettleday.m4a": {
+      "bytes": 57287,
+      "sha256": "7e58bf292cd6213c04986cbbca25e95032ed4c7e3ff05655880fd5eab9c1e623"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/feast-lampwalk.m4a": {
+      "bytes": 61041,
+      "sha256": "71754f9a57636e8ab6c3ba4a2b5aa9e1c64632be0d9b38249a456893055d726a"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/feast-lastlap.m4a": {
+      "bytes": 75416,
+      "sha256": "eef5d65fa7dedc4b31e5e9c0809634549ebe1f4a1ad31030fbef9c35c728f543"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/feast-longtable.m4a": {
+      "bytes": 75149,
+      "sha256": "6c7e262585d1213ccf4cdec58de05eccaaf44f812390fab0007418e33bd36f56"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/feast-pondnight.m4a": {
+      "bytes": 63604,
+      "sha256": "3acaeb5548c2e55b0829826527059b58870ef7bef2093196beaee17d01fa7dfd"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/feast-snowtea.m4a": {
+      "bytes": 56392,
+      "sha256": "3f6f309411694fd7838837889c21d74de571d07c01ee1a5226c0cbe82c987c1d"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/for-bench-pietro.m4a": {
+      "bytes": 85410,
+      "sha256": "a3d0befd1bd6c5e1b590291711547549ad07033b56c6f8b898d311c2f6e1b01e"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/for-goatshed-ornella.m4a": {
+      "bytes": 92596,
+      "sha256": "55216bd139def69dae2e28e652ea880f2567937e97e847b27ee893e84dc02962"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/for-harbour-elettra.m4a": {
+      "bytes": 101239,
+      "sha256": "26a654edd4e5663f1eae6c9405b8eef61ff8b94c0088d6b5635fc28ee02185ec"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/for-jetty-dario.m4a": {
+      "bytes": 82454,
+      "sha256": "3512986bdb2b9362bbfe2cef672df7d817045a593c21e628948a26aad1cef45c"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/for-kiln-marcella.m4a": {
+      "bytes": 86194,
+      "sha256": "a9644cb1fb4c5a07672bb099262db7f718f3ac7737bac5eda75a2a7f55292f2c"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/for-pavilion-livia.m4a": {
+      "bytes": 104390,
+      "sha256": "d54fe276af7b1067d0c393cf0b34d305e1030b25c66376067f5b8f693834a65a"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/for-watchtower-ugo.m4a": {
+      "bytes": 87017,
+      "sha256": "7918aeaa7d5c6d7b5a74f9682b1bfe9cf9c1006c8846b93798f258acab1c9c2b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/for-well-nino.m4a": {
+      "bytes": 82787,
+      "sha256": "e2f8076f13318192a5d2ec5feba0eb1c2d5fe628d85152ca1be3057f9d4c4937"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/free.m4a": {
+      "bytes": 98049,
+      "sha256": "cb67ebe593ddd2e6f9c7726e5ba62ca23c3c5d7240e10283c2c3b92f3658f013"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-beatrice.m4a": {
+      "bytes": 33464,
+      "sha256": "b7ed77e4d5ef662ab39a33b5f4b2abf5419d6c32301629e626ff11f0b8eff4c9"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-carla.m4a": {
+      "bytes": 33608,
+      "sha256": "094a683f6a2a45bfcab0b3ed4bcf30081cb1c3fbb17d17de6b40185af3534d09"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-dario.m4a": {
+      "bytes": 33572,
+      "sha256": "16031d21047030d0b5ddce4de422d6dfca39dcbcd8e0469116dc24f55832e98b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-elettra.m4a": {
+      "bytes": 48092,
+      "sha256": "075e02472b36f75e996af5397c5b2c7e0dac924a9413186e510624e24afb32e0"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-giulia.m4a": {
+      "bytes": 31097,
+      "sha256": "5202ddd425352e3cab7b398877bdfe900b7a3124d7e371e2af4a90a823dd0130"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-livia.m4a": {
+      "bytes": 40463,
+      "sha256": "422680a063b7b1897213e2aded391b8208db329fb2d4ad2e8344704b79445078"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-marcella.m4a": {
+      "bytes": 31736,
+      "sha256": "5842ef4ad5a6295da0d34a4497165ada84ee1365b3f668419a327e7397adc244"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-nino.m4a": {
+      "bytes": 37870,
+      "sha256": "0e596b8afcf9481ca18efd8114d1b6521cfe4af20d3f9a72f058e6ee50c7fdf4"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-ornella.m4a": {
+      "bytes": 34954,
+      "sha256": "f2ec8293fc4261a8f97050a432da5e7f1ebe823115f13ea2f85403e7f8c0f5e1"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-pietro.m4a": {
+      "bytes": 35270,
+      "sha256": "cf5323a2397072193f827c65ca9b73728747ef8eaf47f67e290240ad872d8566"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-tazio.m4a": {
+      "bytes": 34753,
+      "sha256": "371cff3eb022e5f10945aa66d9df3a5f58179d9675f94125a6e98e5e97e34651"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/garden-ugo.m4a": {
+      "bytes": 36143,
+      "sha256": "add5d7ebd6f1a80fe5da55f1e51b661e9a1bb2dedc67705ac3b81ac0a7f9003a"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/goat.m4a": {
+      "bytes": 90223,
+      "sha256": "c08ddf58b0a9caa37f4709be13dfd72cbf9773fecbcb4cf86eb98ce2ea353937"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/gold-guess.m4a": {
+      "bytes": 53661,
+      "sha256": "c29db405ecd969af951a5b6a3c1a1e83607f3b5bf6437669ef21f07740f5db02"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/gold-race.m4a": {
+      "bytes": 46922,
+      "sha256": "61f83003be0afd7094265b2cd205ae2a99dc551bcea8570ac5cdab59bcc01bb5"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/gold-seek.m4a": {
+      "bytes": 45956,
+      "sha256": "43816bb339540c8199c405c422961758aaea71c3c3ee834c169cf339cd07b8a7"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/gold-stack.m4a": {
+      "bytes": 55355,
+      "sha256": "586a07512be2ffa7d799a3d7dabe17ae81e9adbfd178079bca03e2500b37cf79"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/grow.m4a": {
+      "bytes": 104158,
+      "sha256": "db30aa776623de73d223752f23f3a85e1820fcbfd2a2ed3387dbca501bd50aeb"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/hand-amber-livia.m4a": {
+      "bytes": 71831,
+      "sha256": "83930a3b03ddbc16e97488a278692ac1cf8cb90053a816d3b598b37332935c72"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/hand-candle-ugo.m4a": {
+      "bytes": 82107,
+      "sha256": "d06bda79f98ffa545827a55664d27def8f1b83b3de9341855116a1296107ac01"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/hand-copper-carla.m4a": {
+      "bytes": 78936,
+      "sha256": "b51f32376616961f09d5fefb0df599a045eb54c128d653ec9602e0e4dee1ff1b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/hand-dye-giulia.m4a": {
+      "bytes": 84777,
+      "sha256": "a69a4ec36bc5efd1e8a641211ec05e2e466b0843fa1af15242b0a960249d5c18"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/hand-dye-ornella.m4a": {
+      "bytes": 73936,
+      "sha256": "215822503fa4054c51e5d3576929874ea6a1bcf09e01f7c01adec036b27a2a72"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/hand-glasslamp-marcella.m4a": {
+      "bytes": 79628,
+      "sha256": "1da15923ca2d62cc4df5019f01bdbcdea7af65bb6ea7b87f630317b2753aa0cf"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/hand-morningcup-tazio.m4a": {
+      "bytes": 98383,
+      "sha256": "6b06af7998cfd966eb447258f7ce937a044b1302348084532ad01c9a450ae31d"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/hand-plumtart-pietro.m4a": {
+      "bytes": 93437,
+      "sha256": "79e10b6dd769d28098100c8fe210f5e0d79fdedb93f5dd626c55cc21d0907211"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/hand-sunpie-dario.m4a": {
+      "bytes": 84862,
+      "sha256": "fe38b001a2c7cb54afbb3cd290dd33b147ebd6d9071d7df94b435e7fd7f75655"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/hand-teapot-beatrice.m4a": {
+      "bytes": 78888,
+      "sha256": "d337613575573b3ef9599c2f8d2444778c5fea0c5705901cf853242d4ca38b2a"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/hand-wax-elettra.m4a": {
+      "bytes": 104731,
+      "sha256": "ef97fa6219105447b3d877bb827d07fc915cceac01971c4ff098cfd3e54cbf46"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-beatrice.m4a": {
+      "bytes": 75310,
+      "sha256": "03394d4d42c50e71de276a72eed1e5f02936132c53e9d52d05249edd71a33e84"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-carla.m4a": {
+      "bytes": 69468,
+      "sha256": "b71f67c5d9c233e5d22e6295542f19cf0bf9a6b867a532bc7f23dcf61715f688"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-dario.m4a": {
+      "bytes": 67098,
+      "sha256": "bac1cc7cebfaa8861a23e602326a59b212a327a70127f4bdb7c5b63e2f41a634"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-elettra.m4a": {
+      "bytes": 77675,
+      "sha256": "43f1b23a956af7ec4214adeb697fe7bdfe5b40fc809bf32ca3e777b800911ca7"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-giulia.m4a": {
+      "bytes": 70014,
+      "sha256": "d4dab150b021c870be5d5f2655db0e263cd724472babd3bc9cec8dc92187f43e"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-livia.m4a": {
+      "bytes": 73751,
+      "sha256": "002b32f9fbba6038a5fd4ae82dfc7522e61090a29eceef9facda401648b07f10"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-marcella.m4a": {
+      "bytes": 75592,
+      "sha256": "aed952f378db9632783b67113bcbba3cbcb42432dd104f6a080ac27e79b3a43c"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-nino.m4a": {
+      "bytes": 74032,
+      "sha256": "078e69104dcb8ee612613fbdea3cb2697a5162151e8520f42e92bda7095b83a2"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-ornella.m4a": {
+      "bytes": 68133,
+      "sha256": "968eadf030f80fe956f4a0c7b70a6d0e95797675a2adb2c300bec98d66a9dc20"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-pietro.m4a": {
+      "bytes": 67610,
+      "sha256": "a16eb786f1e2f90c240ad3e39c4af276561cdb4651bb6a56f31069673e15b6b5"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-tazio.m4a": {
+      "bytes": 69794,
+      "sha256": "03f4bada7ff8fa7f0f334b7b0c6a385ee5e03bce8c4981072a10981cf9d70e25"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/happy-ugo.m4a": {
+      "bytes": 65230,
+      "sha256": "7ac4f547b1eed7d890585ed9e2d42fa61d492284070f51ea383febeb87149bde"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-beatrice.m4a": {
+      "bytes": 33299,
+      "sha256": "ba6917ce1aa2424d0644cd32b003729e1c424505f015897caf125fcaf9f4b2a4"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-carla.m4a": {
+      "bytes": 27140,
+      "sha256": "c4af160a4786b5c3b6c566a77847a58c8c3447a61e2f25ad3220c64f6c97b99e"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-dario.m4a": {
+      "bytes": 31768,
+      "sha256": "9ce708841dba44b2103d6753798f9023d3062aa8f1e6e22a80702e843b0e46ea"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-elettra.m4a": {
+      "bytes": 51127,
+      "sha256": "b0e436984e5e23e78f4075e9cd07124573d44a94ca7328e08dbb6070cd394252"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-giulia.m4a": {
+      "bytes": 29843,
+      "sha256": "0ffad579f1a9d8aaa271259b5c962103ee84a31018837671a156571d2d8472cb"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-livia.m4a": {
+      "bytes": 33060,
+      "sha256": "b2def061cae41063fd838b42edae2b50b77df6ab399a080a12f698e3b6cb4fa9"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-marcella.m4a": {
+      "bytes": 37237,
+      "sha256": "062cdbec95be2a15e8d6a3595342b07d9414873fe28824379e398db498613852"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-nino.m4a": {
+      "bytes": 35723,
+      "sha256": "afe98a80e1325243db10a1ab9469e5fbb67a469d030236510f7038ed778530cc"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-ornella.m4a": {
+      "bytes": 35818,
+      "sha256": "16707130a03ff342c982a1a1ff64f892e37da7612115db53bf68c43d74bc5a42"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-pietro.m4a": {
+      "bytes": 34308,
+      "sha256": "a0cce5a45ded79d851a1099f387a4577ebbdcfc23ba961423c80e2f6a063f981"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-tazio.m4a": {
+      "bytes": 31962,
+      "sha256": "2883aac4b103e01d17dd5b1ed8bab9544e8db8b2084b5fbba0e7f3f6d347f4db"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/home-ugo.m4a": {
+      "bytes": 27712,
+      "sha256": "0925f609e7e1b71581ef4607ba89516bbbc67b1731739b46e7582b247603769d"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-beatrice-give-teapot.m4a": {
+      "bytes": 94445,
+      "sha256": "82274a9183490ade40b97c25e43a061f6cd4069d89800a0c67990bf3ab7abf45"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-beatrice-mark-pond.m4a": {
+      "bytes": 77464,
+      "sha256": "2ddf0559240e17e818c90f80891d1d839f96d0ff26845a20e2ceefadda07f1de"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-beatrice-near-pietro.m4a": {
+      "bytes": 123644,
+      "sha256": "6662e3016d424dfbd43216c97dc3da6c2d50c64dbe57ac3f1ec45e9d1edaef77"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-carla-give-copper.m4a": {
+      "bytes": 105690,
+      "sha256": "ee1a7459da5b592482bcac2c33f36169c4c7cc74553fe56309b319a36eeb96d4"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-carla-mark-cave.m4a": {
+      "bytes": 84845,
+      "sha256": "031ac1f71779bad22d440f8244744cb29c16e5616340573a802ca2bf21b3bd9c"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-carla-near-nino.m4a": {
+      "bytes": 105207,
+      "sha256": "2b4e2bcbba7d16e346c6751f2f8427304253b5b5488f5d4d131945257912865b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-dario-build-jetty.m4a": {
+      "bytes": 99959,
+      "sha256": "dc5c75cfdbea0a6b3e3447e4bfed579e879041761b4e7514feb6bf6a146a7628"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-dario-give-sunpie.m4a": {
+      "bytes": 100684,
+      "sha256": "73f42639e4c70e25074f38c6fd83e8d942dfc11a333c28fa45bc411a7e70f7bc"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-dario-small-hopperfinch.m4a": {
+      "bytes": 109409,
+      "sha256": "32d87ae9111881f7b1a02c6b630d0e4a253a22aaa949725107980a233bc64e89"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-elettra-build-harbour.m4a": {
+      "bytes": 127289,
+      "sha256": "8a0810b03bd6ad0d0c85fdeacfdbdfab3c08e1060855989b94ea35b6152b62ed"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-elettra-give-wax.m4a": {
+      "bytes": 119020,
+      "sha256": "5f193152c98256382fb76afdba8d901b53375c05fe81107ebd5b9beb353c2ce7"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-elettra-room-12.m4a": {
+      "bytes": 121198,
+      "sha256": "1450b36f37b9a774c6890c6bc0fa5d7849dcc93240eee4eeec31bb49942c55ad"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-giulia-give-dye.m4a": {
+      "bytes": 85659,
+      "sha256": "97b3e2e024d74ca99d7c7d65c00b4b257a670f0d2b53e9f6ee8550e4a6586b63"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-giulia-mark-paint.m4a": {
+      "bytes": 87495,
+      "sha256": "dcf07a7fee1044b2c84e6ec7c80299a5fbf36f736879c86cdb39a555fd32ffae"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-giulia-small-milkmoth.m4a": {
+      "bytes": 118614,
+      "sha256": "fe3a80f05e8c032e2dbcff8e607955f36dcd97ea06e6cdd766b0310c567ab447"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-livia-build-pavilion.m4a": {
+      "bytes": 87651,
+      "sha256": "9280b5a32e5bf341a28cb8179e8b5ec6e326ca306b0ee5a2ac21b4992271edf0"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-livia-give-amber.m4a": {
+      "bytes": 105568,
+      "sha256": "29e644de0ef17c534acbbe67963664b2958ee78f48029c9687bd2abbe76baf47"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-livia-mark-grove.m4a": {
+      "bytes": 106882,
+      "sha256": "af52cc939e478f3bfe3367519b4f1356e900c248cb3eed4e05e39784f8c88fa2"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-marcella-build-kiln.m4a": {
+      "bytes": 118540,
+      "sha256": "838c4e15ac1f1a6bb6b6f54bba90fb14a7eb63844b1ef331d1f9c57b78171bb9"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-marcella-give-glasslamp.m4a": {
+      "bytes": 109290,
+      "sha256": "fb29d95fc3f9eae9ff9fcf1d9f1410cef27de32ac558a6464d47015b28f1743c"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-marcella-mark-lamps.m4a": {
+      "bytes": 96803,
+      "sha256": "d8cae61267cbf4f402507bb54fdba3a9e9b3c10e157f664ed28db1dc10731d0a"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-nino-build-well.m4a": {
+      "bytes": 121629,
+      "sha256": "6cf5cd06a1da5735333bf60e15c56c852079cd7f0bc84c5ff6b83f269ef22e2d"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-nino-mark-spring.m4a": {
+      "bytes": 103036,
+      "sha256": "a073d2144adf9a5aa100c57eb8b19c485569859f7ddd4ecd7d1f90ed2fed9312"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-nino-room-10.m4a": {
+      "bytes": 97378,
+      "sha256": "310b3ccbe9f7c91e4654fe717179e969ecb225f527ea0095e770467869b422e5"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-ornella-build-goatshed.m4a": {
+      "bytes": 115704,
+      "sha256": "fe49383792bf4a2018451dee719a933d71093d77e4d5115161ccbda665c77d1f"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-ornella-give-dye.m4a": {
+      "bytes": 104648,
+      "sha256": "0382ef9d5bfd955ef311a78efc68c8cd6c3edee2cec518297c7d814cd80ebf14"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-ornella-near-giulia.m4a": {
+      "bytes": 111510,
+      "sha256": "c5878812190a032dff89b544f2970cded71b0bced5684cab87b16cdab3312b09"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-pietro-build-bench.m4a": {
+      "bytes": 71440,
+      "sha256": "5820de605dbff639ebc4793394ba2abdc4e9032523963c548e51382b5060c979"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-pietro-give-plumtart.m4a": {
+      "bytes": 96481,
+      "sha256": "54d50f64bbfda4392cc2847b5d4203f747e5957b91ae3019b055474b7421b7d6"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-pietro-room-8.m4a": {
+      "bytes": 127899,
+      "sha256": "20c3008d6d61a199a1decb8a663eec9d8e624a9464076174ac0f814c23f2b895"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-tazio-give-morningcup.m4a": {
+      "bytes": 88126,
+      "sha256": "a5766f4b892441c37f3593ec57571a5dde81de25a42aa21fb64289edc106c163"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-tazio-mark-stones.m4a": {
+      "bytes": 89778,
+      "sha256": "573d1ccf2de09e9993d03520b68d83f7b3c0e1da1553b7f50f2b77b64580af18"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-tazio-small-thimblewren.m4a": {
+      "bytes": 117105,
+      "sha256": "fecae19ed795c2fa86c99a961fb07aaccb59e6171722e8df802382efc8b3294b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-ugo-build-watchtower.m4a": {
+      "bytes": 107646,
+      "sha256": "5fae89067aedd8a93305ff79e852319d76e193edbe6849c5dd6a8a55e1b5ac4c"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-ugo-give-candle.m4a": {
+      "bytes": 85873,
+      "sha256": "17e85c5ff742d766c210e43ab218477c011b53e3c72c45af311e477a2d9cb997"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/letter-ugo-small-moonmoth.m4a": {
+      "bytes": 93513,
+      "sha256": "2b524673ac4720c8e921a70c83b8db65cd64eede58ab4ea4b6681581d5e00db2"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/maketea.m4a": {
+      "bytes": 45822,
+      "sha256": "ec2653bd8003f3a497427f98c58ae44e4d33c8f77e8288a6ea668ac5f8b4d0cf"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-as-big-as-it-gets.m4a": {
+      "bytes": 56722,
+      "sha256": "c8060a35f2a0d6645fb3fa4120ce7ce93a4eea1994a7003074fccc61f92a8cab"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-coins.m4a": {
+      "bytes": 86694,
+      "sha256": "d5891549f9538704fdf710f44d2e5e0a85a56a2cfbd013b0b08c759511edac44"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-enough-beds.m4a": {
+      "bytes": 73006,
+      "sha256": "8eb3624e8514a9700225883bcf708447472fccc329b84f4de45ecbeda1c2a5a4"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-enough-land.m4a": {
+      "bytes": 86450,
+      "sha256": "4a645e1b83bdeb8de92af180c9cebe7283b71656dc5d6ee0ddfe30135705e2b1"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-enough-things.m4a": {
+      "bytes": 83912,
+      "sha256": "cdeffdc7c4077caf9392b60341415e8c4b1dfc52641255c36050eaae40c4ba4e"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-for-drinking.m4a": {
+      "bytes": 81053,
+      "sha256": "3c283b50483a6eac120ae604bed89019d5ce801b07a8e09a857454564cbb4ff5"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-for-pouring.m4a": {
+      "bytes": 74707,
+      "sha256": "02f3a47ad8c1f21e295cbd2e14e4a4c053aa7ebfce7f4039eaf6ef60ae3c3fdc"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-it-does-not-eat-that.m4a": {
+      "bytes": 67173,
+      "sha256": "faee111d1eee45c60d82c34d5ff6760cf7858abe378b7c5373a75fd4cf8c43ec"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-it-is-flat.m4a": {
+      "bytes": 82442,
+      "sha256": "c869b57261a8b786c25c1835c26fdeecd35cae4f3ffc7150226a7b01a85b1d54"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-it-is-full.m4a": {
+      "bytes": 87747,
+      "sha256": "de566c5a4b110c5bb799f816219926d172cd07d35235d6e90580cbed0f1fe136"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-it-lives-here-now.m4a": {
+      "bytes": 41637,
+      "sha256": "4a01ada808fbc85157f9316eaffc3c182f0dbdb585fe02619cc233ac271b9109"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-missed.m4a": {
+      "bytes": 97518,
+      "sha256": "e2255c12feb0f7d6f93dfc4871892ada90282ad184bd77efab1421d91a27fa67"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-missing.m4a": {
+      "bytes": 83421,
+      "sha256": "1f48bb4e2d1d46ed5232f7703115095e9e0bd673f3cf2931174e53a5b1aa7ffb"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-no-camera.m4a": {
+      "bytes": 94737,
+      "sha256": "120ec9506e3cfbc369c3995e065a4c20e411165d8ed60cf4c2b3843f01a7bd6b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-no-feast-today.m4a": {
+      "bytes": 73300,
+      "sha256": "ac276a3f82ac240564a5c03fadff1e9fcf98f65e50f14bc8f7a8fb733a65967f"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-no-further.m4a": {
+      "bytes": 98454,
+      "sha256": "e9b02b90f7405df59dcf0f70b1cf6481acd88ef2117a316bb64ae3688c15c7df"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-no-glass.m4a": {
+      "bytes": 101232,
+      "sha256": "e36c029d40b16faea5e959e76732a0b2267ac660b1277c419c6fde63e6b8b2a3"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-no-music-box-here.m4a": {
+      "bytes": 82945,
+      "sha256": "2ed8324689b97b60bfdf53bec9abed16d62112ea927d91475328769233f59941"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-no-room.m4a": {
+      "bytes": 63041,
+      "sha256": "ad7ee2a9bad2d9de29ca296d8429fb59115dad61b5beb123217666db0a2c9207"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-no-sewing-room-here.m4a": {
+      "bytes": 74753,
+      "sha256": "3c7668f74895e48b3182815a20d55b7ee1284605b8835ad70905d7a619fcf5f1"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-no-spade.m4a": {
+      "bytes": 87844,
+      "sha256": "c56f4f318a22a621a2d4a4674d998cff1785dce982021e2bdf3462428daf88cc"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-no-strainer.m4a": {
+      "bytes": 91497,
+      "sha256": "3f7d38815545957866c778c7e30cf50bb19a7048da9387c4f22a89a9692772d4"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-nobody-there.m4a": {
+      "bytes": 37288,
+      "sha256": "85cef196cd3aff303b2088dbe913c661cd5af972dd536eb1355b2fe6c70199e1"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-not-hot.m4a": {
+      "bytes": 65426,
+      "sha256": "18baf4465d0e0e3e4ada463f6b126c13cb84c2f0c7b5f3f597b5730c6b987cec"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-not-inside.m4a": {
+      "bytes": 102375,
+      "sha256": "14a2192c9fff8cfafbe06cd016b209cb3c04ad2cf2cdaee0b1f0e1c6e1b00386"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-not-ripe.m4a": {
+      "bytes": 68459,
+      "sha256": "f452b226b63e4fe926d10a1dfa8e3a1cd3fdd8033c2c7ec2947076f7d1ff0d6e"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-not-yet.m4a": {
+      "bytes": 78219,
+      "sha256": "385fb1a89900f85691d553122c34dd1fd44b255cada5ad5fb93399d4e3afdafd"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-nothing-there.m4a": {
+      "bytes": 65930,
+      "sha256": "c43617a98b5300c6d4885226da8d1c5232bcdbd63bee361bfec966c8854dd00e"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-one-present-a-lap.m4a": {
+      "bytes": 93782,
+      "sha256": "9a5caf4f07b794b7de9479951b871c45b4b2c04d16793234253ee75097c441b6"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-solved-already.m4a": {
+      "bytes": 44078,
+      "sha256": "0d72138db9e3a9d8ca4f68c9afe7e18093a33e45ef8e3f9481df27d1e029a823"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-something-stands-on-it.m4a": {
+      "bytes": 89216,
+      "sha256": "396f84be4dee7882c74db9a0c69708e02d2c2bf8ea32a3249555902d70ec0a37"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-the-door-is-shut.m4a": {
+      "bytes": 116907,
+      "sha256": "aa8b0b6a4e450c7649b3f21abe2306ee295c93a1b8d693fda27d1dfbe1561c98"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-the-moon-wants-more.m4a": {
+      "bytes": 108663,
+      "sha256": "215dbdc47e7fdda10486b4249bfb9e36d7ff08a11f6351a176c713beba1001c8"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-the-table-is-laid.m4a": {
+      "bytes": 46951,
+      "sha256": "f1fe6266f5be54be1063c395312d8bb74c453b22240e199f80491bf16ad71a24"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-three-are-needed.m4a": {
+      "bytes": 64714,
+      "sha256": "667ee53aaa0587a9eac8f1340a2fc0660826d1bb0e14960f4a9f3ca58034bc98"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-too-far.m4a": {
+      "bytes": 66781,
+      "sha256": "aaf5a05d9c25c1cc78866a1e8672e16ba9cd02ae9e6e88ea07115440549f4788"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-too-fast.m4a": {
+      "bytes": 99299,
+      "sha256": "4ff7200751d2026524ab449be9d460952ab732cf00af0cec896aa5eac67dcfa1"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-two-neighbours-are-needed.m4a": {
+      "bytes": 148090,
+      "sha256": "52c28882f7585f60343a542416eaff439d02d3800f3cee74473fa7300c79ac4f"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-wrong-hour.m4a": {
+      "bytes": 111274,
+      "sha256": "2a39134b95bba4bd93e649af5ac5a742a33a80f20680eb92fcd40f63d4cdf75b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-you-do-not-know-it.m4a": {
+      "bytes": 69064,
+      "sha256": "06d07c16168d945336df132db2e7045280e0c35f7980f42cce539e5fdf3c246e"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-you-have-one.m4a": {
+      "bytes": 62059,
+      "sha256": "17ddccaaaa26add591178a382a14df9a917c3fb64444654d1b7dd8f5e3d25149"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no-you-looked-there.m4a": {
+      "bytes": 70405,
+      "sha256": "06ca29c319fb4fe817cb472912feb159489587bf5f4e508a9909fdff95e05fe5"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/no.m4a": {
+      "bytes": 72413,
+      "sha256": "27e12f37d9f1589682d3e48650023ba6b38c75aa72079629d52608ef1c913159"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/on-bud.m4a": {
+      "bytes": 87119,
+      "sha256": "94029bb1d7629f495314dfb8053fb1f21c50e2152465794915aa4c14cb77afef"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/on-glass.m4a": {
+      "bytes": 73768,
+      "sha256": "f732d3bf61bd5aba0f5a09e1c58bfaaa6fe15f85a2717a6f9108ca99863f39f5"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/on-honey.m4a": {
+      "bytes": 74579,
+      "sha256": "1e54f0c8ce6eede1fc8c9d4f2d88d8717853952d7e580219011215c2405b2c00"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/on-leaf.m4a": {
+      "bytes": 70930,
+      "sha256": "7d145fb6a75f8486623356cbcdd687d4c5d30ae6e87e4e47000fea13f415bfe6"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/on-rain.m4a": {
+      "bytes": 88177,
+      "sha256": "ede6a12728d5a14feff0f3f86e21764e801eeaff3bc400d00c4db89c803a1d3d"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/on-snow.m4a": {
+      "bytes": 74352,
+      "sha256": "1d0265ad8207607e859136f7a19c22741cdb6f0d403b28a63f43f614305c16e1"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/on-tide.m4a": {
+      "bytes": 86789,
+      "sha256": "8bea3dc1ad6c3ecb8b11422a3d8d3f5130458d18911a5c256911e6c962f3f8bf"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/on-wool.m4a": {
+      "bytes": 91648,
+      "sha256": "d6524a218e79f2052ea0613d862818a42a00e4c73bc1135e70155f2756e8bf60"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ownspade.m4a": {
+      "bytes": 88414,
+      "sha256": "246c25254d82d8891e8a6dfafee05aada4b714dd6a8af2746e2273efd46b42a4"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/rainbow.m4a": {
+      "bytes": 93940,
+      "sha256": "85938accc4c4039f12fb34c43154ad57f1636142feb99cf5636953b0b7871562"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-barley.m4a": {
+      "bytes": 66632,
+      "sha256": "9ee2ef7630987ff64de2bb94171e5a815503b64b7e2526f1646c78d6d2072b23"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-blueplum.m4a": {
+      "bytes": 69779,
+      "sha256": "a88e07c373a0f4cc93f602f911df8a2a9e1a71d1867a5f453a68f429e0710432"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-icemint.m4a": {
+      "bytes": 57880,
+      "sha256": "be7a8e573b66232c01caec3132ecf44a36e2d5e27987e8b88fe165da3691fbfc"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-longpepper.m4a": {
+      "bytes": 72294,
+      "sha256": "714183169ae778e6ceb7cf6c6f50109a1525c93647cd0aa683ae3473eaca142f"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-moonrice.m4a": {
+      "bytes": 62285,
+      "sha256": "caa59e4840cde3326ef07494da3c1f1fb73abd47063e982b127019e1807471b2"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-nightcarrot.m4a": {
+      "bytes": 74851,
+      "sha256": "79d7472b63e16ccccd0b69f8d1e467699d0147c047061fb8b442a27f2e49e0d5"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-pillowmallow.m4a": {
+      "bytes": 71363,
+      "sha256": "8a38c6a35592fdee7dcedbc0f9f0bb5ae33a269ff45129e82801929c789b83f5"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-redbean.m4a": {
+      "bytes": 62362,
+      "sha256": "361bd07bed37b7e6cc1f1d8c0089e77a7705c6b4d21ca03767fbdb7b5ad5a705"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-ringpumpkin.m4a": {
+      "bytes": 74951,
+      "sha256": "b609625d1e987ec02c562342e5718a0af72b5e6332af97e0f23c8f6ed306a1cb"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-roundmelon.m4a": {
+      "bytes": 64402,
+      "sha256": "309a050d7afdb6c4a33cca5c01e462f038100dc6e031de0c68bd8dd07ce11540"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-skycress.m4a": {
+      "bytes": 64797,
+      "sha256": "5aa33ec097bfbdabf76736c26e5ca74f254db8db6cad4b2ee30244e9ca5507aa"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/ripe-sunwheat.m4a": {
+      "bytes": 81287,
+      "sha256": "cba200008386ab185aa69305a0c8911e18903fede599b774fbdb4c18e1cfa071"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/saucers.m4a": {
+      "bytes": 70142,
+      "sha256": "33cfeb281a156ef550c63f48d61943816b1ef0df0e3046f24097c40a0ce9d959"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/saved-basket.m4a": {
+      "bytes": 101205,
+      "sha256": "72e668ebd8e2c5b20a49e4f775c36383b811283c3dff1f8a651e86858e58e01c"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/saved-camera.m4a": {
+      "bytes": 91902,
+      "sha256": "d2c479d58f90dd7418b6acf0217c11bcf55e908ced0552085dc63891373d105b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/saved-goatbag.m4a": {
+      "bytes": 91211,
+      "sha256": "8a003be6480f2583ff2c84dc7a77b21c42c67f0fccb17895aeb126bd6bc7017f"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/saved-goatbell.m4a": {
+      "bytes": 93512,
+      "sha256": "35b1eda6280f27781e0897c3b82526697ff2d307441a276405f2768463a923ee"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/saved-jar.m4a": {
+      "bytes": 99559,
+      "sha256": "4b7fb9e9ea6d4e76e34e0ddc30e664352645570fcab3055e7b8ceceacc4bdd89"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/saved-lantern.m4a": {
+      "bytes": 90652,
+      "sha256": "f862ffca2487345f3eb9e6faec435a6a8fff8b09635326c764c8977d7f26591a"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/saved-spade.m4a": {
+      "bytes": 89402,
+      "sha256": "36c6390833c4f35417d935996a648c3db8f4a1732e892ac0719aa6824147e23a"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/saved-strainer.m4a": {
+      "bytes": 99409,
+      "sha256": "e56eb51d3333e100759ab10ace2fbf32cdd9dc3819933df1cf6027e1b552e903"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/saved-towel.m4a": {
+      "bytes": 100934,
+      "sha256": "ea2e52cf8566f52cc4541115f04fdb9f621373bb809d068a374a0158a7f0abb1"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/sky-fog.m4a": {
+      "bytes": 65740,
+      "sha256": "889a0665e48ffe20feb33441786fbce28926b01441a792e3acf5d8d7d42555fe"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/sky-rain.m4a": {
+      "bytes": 80286,
+      "sha256": "5c170dd75842e3981ed8fdaa881d85d7ca01f7a2f49b96c226911191e31bfadb"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/sky-snow.m4a": {
+      "bytes": 83279,
+      "sha256": "cc74839eeba954317db3935b0b974d15bed71731ef2604e70aaf8d4a32e15cdf"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/sky-stars.m4a": {
+      "bytes": 51963,
+      "sha256": "c31ed771e7c4e3de8a273f3c62fd4b15e4b8d032e261071a55bc2b8b9d52aab5"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/sky-wind.m4a": {
+      "bytes": 70708,
+      "sha256": "b6f685def181b880a2ec08774a230c22f21456e5e9ea1d0870c9e68eb5d1fcbf"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/springy.m4a": {
+      "bytes": 78125,
+      "sha256": "ec85f1b749c57d75dbc32d2970216cadec9c84f0e7b84e1dbefc07a2df1b21b2"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/star.m4a": {
+      "bytes": 123153,
+      "sha256": "f305f5007eb3eb76b61a6cba3e3c6abba19b9db0b9917677364c1e1fca2508ef"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/stays-carla.m4a": {
+      "bytes": 95611,
+      "sha256": "d008c8d9ed0b7ec1219cf4ed0b3f7a78073e7aac4685f2092ca4cab8563cc087"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/stays-dario.m4a": {
+      "bytes": 93110,
+      "sha256": "18316903d3587a5700512293f767a35375424017a16cb57f6b86d181c0b4b940"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/stays-elettra.m4a": {
+      "bytes": 95254,
+      "sha256": "3f17d7efca6dba022b9dd36149d9793587ce45065e71e9115abefc68a5de15db"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/stays-giulia.m4a": {
+      "bytes": 97647,
+      "sha256": "71b2a7410f8213885f10d1552640c55935051af41c949cc5f99f9105fa32b638"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/stays-livia.m4a": {
+      "bytes": 91368,
+      "sha256": "82caa3a9b7c99e77a0f6ff978992bf6de71317c53fcfa71dc331e2c13aa3ccb0"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/stays-marcella.m4a": {
+      "bytes": 98115,
+      "sha256": "60a97391eb391a27310c6cf93bd6b76328766e248e330c6e4ea120698b8f4984"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/stays-nino.m4a": {
+      "bytes": 94093,
+      "sha256": "68887fe582eadd1377233662fd1a231f10802046d3ba5c50fb278b995179a2b0"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/stays-ornella.m4a": {
+      "bytes": 100012,
+      "sha256": "006ab6cea548248ad8494170881e1756523ee112ea8d059f1ced7187fd677171"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/stays-pietro.m4a": {
+      "bytes": 97446,
+      "sha256": "f7b738ffb6a0c0a38fd4818682c2a29978eaf97ca0f6d344683d8112c9e3f8ce"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/stays-tazio.m4a": {
+      "bytes": 101777,
+      "sha256": "e8398a5e4b22a384d1001c21ec20a9a729729cfd1f712ffc43de0a92f11929a4"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/stays-ugo.m4a": {
+      "bytes": 99031,
+      "sha256": "0afcbca9ceb0339b6908d94d8611daf232e67759d530bf510d5a5fb8f1900101"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/swam.m4a": {
+      "bytes": 55492,
+      "sha256": "4826d2c202ae320a12b08e03ed910554089591a337960ed317cb52018cd266cc"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/table-firstleaf.m4a": {
+      "bytes": 103587,
+      "sha256": "33a14455f21ea77bc73326cf2ebd2fe5c4d8e9f93b487ae5d3ea6d052eeb7244"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/table-gardenfair.m4a": {
+      "bytes": 91799,
+      "sha256": "c452e0199203c57664a3173b3742afa898d9f34dab03204b6a9fdd5282f6238e"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/table-kettleday.m4a": {
+      "bytes": 94930,
+      "sha256": "efd6c98c56e1f0e2325ca0b2f0cbd4090241c38386ff382de7ad68c38be85b5d"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/table-lampwalk.m4a": {
+      "bytes": 98426,
+      "sha256": "838e0993686d95f91c13887cd8edce0f59ce830c68c2113222777dd9066cf20a"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/table-lastlap.m4a": {
+      "bytes": 112796,
+      "sha256": "b4ee704d85d35df524027ea262056388e86adc023ba36ecf3998bea8e302d845"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/table-longtable.m4a": {
+      "bytes": 112575,
+      "sha256": "8cf6c95b287c2028b12e21a8a0a74c6cb903f5137b34ffcb2fa3dfdbb3ab121b"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/table-pondnight.m4a": {
+      "bytes": 100900,
+      "sha256": "819553f2cebea2064274202cb5c46eaafa0f5b8b6ef0d217edffc8b91be8d8a4"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/table-snowtea.m4a": {
+      "bytes": 93988,
+      "sha256": "3797e260da5b8ef23a08beff44b9b1e5f68efe1d2b3ecf98fb05043f2a7e86b0"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/thirsty.m4a": {
+      "bytes": 115303,
+      "sha256": "596ddf299ba007c416e0ae0d378b6e0380ec7fc5c999e5676e09c974bb2e9c93"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/toofar.m4a": {
+      "bytes": 80468,
+      "sha256": "bdd7b259c8b6bbd357cbc7e9f9334f330b6cca9b3c905d525ed3c3a5260a96f4"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/tune-albassong.m4a": {
+      "bytes": 66118,
+      "sha256": "dd310c01354d6c985a5ab4868775766dba4dc4eb1d8b765697af4dd21e760e47"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/tune-firstlamp.m4a": {
+      "bytes": 79827,
+      "sha256": "963d7c9fb4d7375b8e7c0a089ccc042ef74d185290cc56fcf0e4f01918cf1ee7"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/tune-goattrot.m4a": {
+      "bytes": 61364,
+      "sha256": "eb04c5db2d0d0197382db879014b0d4b97dea5e2a1142bed2d8547bc5d32f763"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/tune-lanternwalk.m4a": {
+      "bytes": 68039,
+      "sha256": "2ad98a247fccf2e2104bdc50a3df313731a625a42edb9e44206bbb9e0dc2a98a"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/tune-rainroof.m4a": {
+      "bytes": 88970,
+      "sha256": "26727597b94c29f2131eea050a07fb5d1c3e6f952a8cc54cb1eb2aa7436b4f77"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/tune-saucersong.m4a": {
+      "bytes": 70956,
+      "sha256": "77ec50cf5ef96e9cd13bed06fb1fcc12a7489f12d3550b3b1e4befc89b93053f"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/tune-slowhoney.m4a": {
+      "bytes": 65512,
+      "sha256": "498e121a39d4d6bf0465fff7e475c0fe2d989eae3728f8f07ec1203fa01b7c82"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/tune-thinice.m4a": {
+      "bytes": 68299,
+      "sha256": "2a81e6dc448a03851a165524b0f84a1727b4492fd0e536a8ec613975bb7ad7db"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/tune-underground.m4a": {
+      "bytes": 77907,
+      "sha256": "3419b43f9e0169a1d5d2ba2dbaa170ee82203722e4d99ef5d58039054e1ed304"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/tune-woolgather.m4a": {
+      "bytes": 70488,
+      "sha256": "e5dcdf1ec4dbb9f2b03c6235e640e8aa5f9334c2b8d00752c4058bdb18ad36a7"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/walk.m4a": {
+      "bytes": 82913,
+      "sha256": "afe07ce66b267b12e20c1854caf10992897b40b7bcfbd73e72d82fc3ecfcf9bb"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-beatrice.m4a": {
+      "bytes": 34219,
+      "sha256": "c389590bbb2c35f1d83c8dc94d1d12edd5018953d0224152ac9e351cc0b50217"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-carla.m4a": {
+      "bytes": 33036,
+      "sha256": "dbb59997282526d1435588c1607d40269018659c75e149abf328485c76bfa2a1"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-dario.m4a": {
+      "bytes": 36211,
+      "sha256": "608b00a9efd70529b650373a9d77d57b86468c40a6d9f3abb0b9109578f0e519"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-elettra.m4a": {
+      "bytes": 55517,
+      "sha256": "015f06e1fb23414a543849d7a28b9e7db642465451bc682732d108d88150fda3"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-giulia.m4a": {
+      "bytes": 38178,
+      "sha256": "9119b1483fb15dbaf6158c28c73c81e5c6276cc6867de3a38341ba1a72f379f9"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-livia.m4a": {
+      "bytes": 37288,
+      "sha256": "56ffa60038f8cf1e3b41eb1bf8b7b90f3afebe6aaeee418bc4c07dc8ef1968ba"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-marcella.m4a": {
+      "bytes": 41152,
+      "sha256": "0915c6d70484adbb60f6b2383ac43d4ba27532290ef665f8eec74602067e26f6"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-nino.m4a": {
+      "bytes": 31752,
+      "sha256": "0c8d12030e4b7ad922cfb5599cc909a84e31f419ab9f4d0ac64506d79e83eeef"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-ornella.m4a": {
+      "bytes": 37516,
+      "sha256": "75c1c93a71b7619beefa4e9fe023dd40dd43d559f1b26b141de6101718744811"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-pietro.m4a": {
+      "bytes": 36340,
+      "sha256": "c379d3d516d54aade262b1895f03b7005fb2173753da0aca194db1c13b4343cd"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-tazio.m4a": {
+      "bytes": 36038,
+      "sha256": "1f8f57b06da950d1f53814ceff075a2f38d3be4141a02a950acc1998196049d1"
+    },
+    "play/farmy-moon-life/src/ship/sound/her/workshop-ugo.m4a": {
+      "bytes": 38203,
+      "sha256": "0e91663bfca7867d235e0dec7c59e99806f9a2eee492dfc093544bd53aa74902"
     },
     "play/farmy-moon-life/src/ship/sound/kettle.m4a": {
       "bytes": 556703,
@@ -63774,111 +64898,111 @@
     },
     "play/farmy-moon-life/sw.js": {
       "bytes": 1682,
-      "sha256": "5abbbf01b4b57007e1d8d21245a8f9bdab9ddd95c68ffb79dd3022d78551fb1d"
+      "sha256": "65be1861e8bbc604a2fc4673cf5c7fe28f8e7ede4b35c29bce31681146943bc6"
     },
     "play/farmyshoot/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/farmykart/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/farmy-evil-hills/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/zelakas/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/2d-fighter-ex/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/farmy-crosswords/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/farmy-tiles/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/farmy-ludo/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/farmy-chess/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/minesweeper/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/lamplighters/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/fossick/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/gomoku/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/word-chain/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/truco/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/buraco/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/conga/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/koikoi/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/shogi/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/xiangqi/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/go/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/farmy-checkers/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/guesswise/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/combword/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/groupseek/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "play/gridseek/version.json": {
       "bytes": 72,
-      "sha256": "68b30376718ed04aad71841c9ed9a7dd0e5ad337f42d8f14a92b3c5080b4e71a"
+      "sha256": "adbf8710c8dedc61349bdab4dc95d6980f387a631491fe91908dd97dabc33a26"
     },
     "assets/badges/first-steps.svg": {
       "bytes": 764,
@@ -65234,7 +66358,7 @@
     },
     "catalogue.json": {
       "bytes": 51695,
-      "sha256": "85c1650a073c94dc3d137573b014953ed4afc77fabe25e0ad8af381108e83a6d"
+      "sha256": "82e85438ea210e1d4e519fea9906a65563ddc4caf39e78c9a94a15c51e163149"
     }
   }
 }
