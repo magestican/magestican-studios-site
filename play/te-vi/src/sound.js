@@ -25,7 +25,7 @@ export const CALLS = ['truco', 'retruco', 'vale4', 'envido', 'real', 'falta', 'f
 
 export const COMMON = ['truco', 'envido', 'quiero', 'noquiero'];
 
-export const SPANS = { 'teresa-envido': [0, 0.62], 'marta-envido': [0.26, 0.9] };
+export const SPANS = { 'teresa-envido': [0, 0.62] };
 export const TAKES = { card: 6, passed: 3, seen: 2, press: 3, turn: 1 };
 export const CARD_AT = [0.17, 0.27, 0.37, 0.47]; 
 export const LIPS = 0.07; 
