@@ -1,0 +1,13 @@
+{
+ "file": "ruben-noquiero.m4a",
+ "sha256": "3877465bbee49b4ba27bf88077de799d81a19c93ed317da39e90d40735e68341",
+ "looked": {
+  "ship": true,
+  "seen": "no 0.07 to 0.22, qu 0.29, iero 0.32 to 0.58",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.82
+}

@@ -1,0 +1,13 @@
+{
+ "file": "ruben-flor.m4a",
+ "sha256": "d506882dc7c19fb22d32cf35c2735cedbed9e02a1180119085b5c38b1ef5be39",
+ "looked": {
+  "ship": true,
+  "seen": "f 0.06, lor 0.13 to 0.3, the r taps at 0.33",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.6
+}

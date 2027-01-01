@@ -1,0 +1,13 @@
+{
+ "file": "oscar-truco.m4a",
+ "sha256": "7ccf412da8704d8ae4bcdb10316fea5ac489c36e5217ece63541483ab1ae6b6b",
+ "looked": {
+  "ship": true,
+  "seen": "tru 0.07 to 0.25, co 0.29 to 0.48",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.71
+}

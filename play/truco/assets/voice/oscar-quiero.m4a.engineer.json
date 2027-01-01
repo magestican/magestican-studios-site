@@ -1,0 +1,13 @@
+{
+ "file": "oscar-quiero.m4a",
+ "sha256": "c69c671960bd9d41c4ea22d43cc1618bfa1b163393273b65c0fbf31933ea48c0",
+ "looked": {
+  "ship": true,
+  "seen": "qu 0.07, ie 0.12 to 0.23, ro 0.25 to 0.4",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.63
+}

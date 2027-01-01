@@ -1,0 +1,13 @@
+{
+ "file": "oscar-contraflor.m4a",
+ "sha256": "332cb110a082537a6e152e00d988ca84302d1b46fa36af6631c6e5fa47b40277",
+ "looked": {
+  "ship": true,
+  "seen": "con 0.07, tra 0.31, f 0.46, lor 0.56 to 0.8",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.06
+}

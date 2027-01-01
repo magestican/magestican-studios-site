@@ -1,0 +1,15 @@
+{
+ "file": "beto-envido.m4a",
+ "sha256": "a5787354d4891b9ef553377f721bf84beb1fee0cfabdeca0bb42b139c7c1b849",
+ "looked": {
+  "ship": true,
+  "seen": "one sweep 0.07 to 0.6, then a floor at -56 dB to 1.05",
+  "defects": [
+   "a faint noise floor after the word (0.65 to 1.05 s): stays because measured at -56 dB, 43 dB under the word, and the bar's own sounds lie over it"
+  ]
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.23
+}

@@ -1,0 +1,13 @@
+{
+ "file": "oscar-envido.m4a",
+ "sha256": "17023bccc57d4856ba17c120004ffdd43e4d1b07be536db90d9fd0698f324548",
+ "looked": {
+  "ship": true,
+  "seen": "one sweep 0.07 to 0.5",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.72
+}

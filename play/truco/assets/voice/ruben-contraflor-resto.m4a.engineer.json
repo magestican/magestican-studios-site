@@ -1,0 +1,13 @@
+{
+ "file": "ruben-contraflor-resto.m4a",
+ "sha256": "194ccf7d09c86ae80aca9dfea37a61efced1f2ac3d16d4b4807015bb5942607f",
+ "looked": {
+  "ship": true,
+  "seen": "con 0.07, tra 0.22, flor al 0.42 to 0.7, res 0.74, to 0.97 to 1.1",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.34
+}

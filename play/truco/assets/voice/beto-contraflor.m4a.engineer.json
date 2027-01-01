@@ -1,0 +1,13 @@
+{
+ "file": "beto-contraflor.m4a",
+ "sha256": "357ea9790eec7e5efefd2a5054de17da755e060e11d232232086ebca981eaf6f",
+ "looked": {
+  "ship": true,
+  "seen": "con 0.07, tra 0.26, f 0.4, lor 0.48 to 0.7",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.97
+}

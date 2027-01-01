@@ -1,0 +1,13 @@
+{
+ "file": "beto-falta.m4a",
+ "sha256": "b122a9a0058b4863e4938bb7e8d9212d40316d7484c86dfcc2d39ea2504d68f9",
+ "looked": {
+  "ship": true,
+  "seen": "f 0.06, al 0.13, ta 0.34, envido to 0.93",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.15
+}

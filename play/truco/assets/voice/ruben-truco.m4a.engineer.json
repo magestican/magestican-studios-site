@@ -1,0 +1,13 @@
+{
+ "file": "ruben-truco.m4a",
+ "sha256": "c3249166bc51cf8366d677f5d67a3f33ca53f8e7afa743cf0d0d6ec149517d23",
+ "looked": {
+  "ship": true,
+  "seen": "t 0.07, ru 0.1 to 0.22, co 0.28 to 0.44",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.66
+}

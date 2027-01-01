@@ -1,0 +1,13 @@
+{
+ "file": "oscar-falta.m4a",
+ "sha256": "856148d50010c17593ca98ecbb09d3807528c95ec004337058cce48f3900cdad",
+ "looked": {
+  "ship": true,
+  "seen": "f 0.06, al 0.12, ta 0.34 to 0.48, envido by itself 0.53 to 1.06, slow as he is",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.29
+}

@@ -1,0 +1,13 @@
+{
+ "file": "oscar-noquiero.m4a",
+ "sha256": "476fae9026ce7036bd400d79c42e710a115a4ee7044580e236d100adf0bba0f0",
+ "looked": {
+  "ship": true,
+  "seen": "no 0.07 to 0.19, qu 0.25, iero 0.28 to 0.57",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.79
+}

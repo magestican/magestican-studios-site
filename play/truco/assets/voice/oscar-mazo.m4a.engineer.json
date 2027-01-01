@@ -1,0 +1,13 @@
+{
+ "file": "oscar-mazo.m4a",
+ "sha256": "293ec2965fd3f2ab24af17b38d1d1bcf750658edf60515a24cf5ab6750971e98",
+ "looked": {
+  "ship": true,
+  "seen": "me 0.07, voy al 0.27 to 0.5, ma to 0.68, z 0.71, o 0.82 to 0.88, short",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.15
+}

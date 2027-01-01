@@ -1,0 +1,13 @@
+{
+ "file": "beto-flor.m4a",
+ "sha256": "821cac4e338aa01ff7ac0b0c5137aec1ca698a45b9bfadabbb3e770bdff934dc",
+ "looked": {
+  "ship": true,
+  "seen": "f 0.07 to 0.17, lor 0.18 to 0.46",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.7
+}

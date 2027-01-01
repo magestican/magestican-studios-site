@@ -1,0 +1,13 @@
+{
+ "file": "ruben-falta.m4a",
+ "sha256": "3e87278c031749eaa932dd9958ee58e1369d7498a190999f8621b6bde4c30161",
+ "looked": {
+  "ship": true,
+  "seen": "f 0.06, al 0.12, ta 0.3, envido to 0.75",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.99
+}

@@ -41,6 +41,7 @@ import { roomPresence } from '../../shared/net/roomPresence.js';
 import { createTrackMusic, trackKey } from '../../shared/audio/trackMusic.js';
 import { createSongPlayer } from './songPlayer.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
+import { createVoices, spoken } from './voices.js';
 import { wireTrackButton } from '../../shared/ui/trackButton.js';
 import { fitScreen, bootDone, afterBoot } from '../../shared/ui/fitScreen.js';
 import { wireMusicButton } from '../../shared/ui/musicButton.js';
@@ -59,7 +60,7 @@ import { createRoomSound } from './roomSound.js';
 import { guideStep, GUIDE_WORDS, openGuide, flipGuide, learned, guideAfterWin } from './guide.js';
 import { keep, revive } from './kept.js';
 import { ANSWER, createTableSound, tableKey, touchEvents } from './tableSound.js';
-import { playFile, stopFile, preloadFiles, uiSoundOn } from '../../../web-engine/brand/uiSound.js';
+import { playFile, stopFile, preloadFiles, readyEarly, uiSoundOn } from '../../../web-engine/brand/uiSound.js';
 import { newCodeButton } from '../../../web-engine/net/stickyRoomCode.js';
 
 const GAME_ID = 'truco';
@@ -93,8 +94,10 @@ const music = createTrackMusic({
 
 
 
-const table = createTableSound({ play: playFile, stop: stopFile, preload: preloadFiles, base: new URL('../assets/sfx/', import.meta.url) });
+const table = createTableSound({ play: playFile, stop: stopFile, preload: preloadFiles, early: readyEarly, base: new URL('../assets/sfx/', import.meta.url) });
 const ui = createGameSfx(new URL('../assets/ui/', import.meta.url), MENU_CUES, MENU_TAKES, Math.random, MENU_GAINS);
+
+const voices = createVoices(new URL('../assets/voice/', import.meta.url), { playFile, preloadFiles, stopFile, readyEarly }, { duck: () => music.duck(0.45, 900) });
 
 let cursor = 0;
 const T = stringsFor(lang);
@@ -261,13 +264,14 @@ function botRng(id) {
 
 
 function begin(m, { truco = false } = {}) {
-  table.hush();
+  table.hush(); voices.hush();
   match = m;
   gameRound += 1;
   reportGate.begin(match.seats);
   startedAt = Date.now();
   prizeLine = '';
   trucoThisGame = truco;
+  voices.ready(match.game.opts.players);
   refresh();
   if (freshMatch(m)) dealSound();
 }
@@ -504,7 +508,9 @@ function heard() {
 
 function sounds(events, flight = reduced() ? 0 : PACE.flight / 1000, touch = true) {
   if ((events || []).some((e) => e.kind === 'call' && /^(truco|retruco|vale4)$/.test(e.call))) bar.truco();
-  table.move(events, heard(), { flight, touch });
+  const now = heard();
+  const said = touch ? spoken(events, (isGuest() || !match ? view : match).seats, now.you) : null;
+  table.move(events, now, { flight, touch, voiced: Boolean(said && voices.say(said)) });
 }
 
 function dealSound() {
@@ -1041,6 +1047,7 @@ function onView(v, meta = {}) {
   }
   if (!before || v.game.handNo !== before.game.handNo) lastFlash = '';
   noteEvents(v.game.events);
+  if (!before) voices.ready(v.game.opts.players); 
   
   if (before && tableKey(before.game) !== tableKey(v.game)) {
     if (v.game.handNo !== before.game.handNo || (before.game.over && !v.game.over)) dealSound();

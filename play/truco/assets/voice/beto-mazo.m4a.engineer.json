@@ -1,0 +1,13 @@
+{
+ "file": "beto-mazo.m4a",
+ "sha256": "f85878c14bb5b1815f18edd6fa8747e86ceb8b2bb348aadfa37508fa2f6de0e9",
+ "looked": {
+  "ship": true,
+  "seen": "me voy al 0.07 to 0.45, ma to 0.58, z 0.61, o 0.71 to 0.78",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.99
+}

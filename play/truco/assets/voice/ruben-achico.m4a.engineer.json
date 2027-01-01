@@ -1,0 +1,13 @@
+{
+ "file": "ruben-achico.m4a",
+ "sha256": "55cc2853775e4467694f2355bc235165dbf8879aca69ed4a73bcaf5042e43367",
+ "looked": {
+  "ship": true,
+  "seen": "con 0.07, flor with its hiss 0.24 to 0.44, me a 0.46 to 0.65, ch 0.71, i 0.79, co 0.92 to 1.1",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.3
+}

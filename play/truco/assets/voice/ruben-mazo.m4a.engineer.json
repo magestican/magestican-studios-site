@@ -1,0 +1,13 @@
+{
+ "file": "ruben-mazo.m4a",
+ "sha256": "bc77b6197744af5869cd5ead4ff05389fa1e43f187e70b40ab5bb0e097f23973",
+ "looked": {
+  "ship": true,
+  "seen": "me voy al 0.07 to 0.48, ma 0.49 to 0.63, z 0.65, o 0.74 to 0.85",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.08
+}

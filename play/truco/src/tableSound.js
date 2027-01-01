@@ -24,6 +24,8 @@ export const LEAD = Object.freeze({ mine: 0.046, kill: 0.048, theirs: 0.012 });
 export const ANSWER = 0.36;
 
 export const AFTER_CALL = 0.75;
+
+export const AFTER_VOICE = 1.15;
 export const MATCHES_AFTER = 1;
 export const MATCH_GAP = 0.19;
 export const MATCHES_AT_MOST = 6;
@@ -56,7 +58,8 @@ export function kills(play, hand) {
 
 
 
-export function soundsFor(events, { game, you, next }, { flight = PACE.flight / 1000, touch = true, answer = true } = {}) {
+
+export function soundsFor(events, { game, you, next }, { flight = PACE.flight / 1000, touch = true, answer = true, voiced = false } = {}) {
   const list = events || [];
   const out = [];
   const move = list.find((e) => e.kind === 'play' || e.kind === 'call' || e.kind === 'answer' || e.kind === 'mazo');
@@ -68,12 +71,13 @@ export function soundsFor(events, { game, you, next }, { flight = PACE.flight / 
       const name = kills(move, game.hand) ? 'kill' : mine ? 'mine' : 'theirs';
       if (mine && flight > 0) out.push({ name: 'throw', at: 0 });
       out.push({ name, at: Math.max(0, land - LEAD[name]) });
-    } else if (move.kind === 'call') out.push({ name: callSound(move.call), at: 0 });
-    else if (move.kind === 'answer') out.push({ name: move.quiero ? 'quiero' : 'noquiero', at: 0 });
-    else out.push({ name: 'mazo', at: 0 });
+    } else {
+      const name = move.kind === 'call' ? callSound(move.call) : move.kind === 'mazo' ? 'mazo' : move.quiero ? 'quiero' : 'noquiero';
+      if (!voiced || name === 'truco' || name === 'mazo') out.push({ name, at: 0 }); 
+    }
   }
   if (!answer || game.over) return out; 
-  const at = land + (move.kind === 'play' ? ANSWER : AFTER_CALL);
+  const at = land + (move.kind === 'play' ? ANSWER : voiced ? AFTER_VOICE : AFTER_CALL);
   const points = list.filter((e) => e.kind === 'points').reduce((n, e) => n + e.pts, 0);
   const matches = (from) => {
     for (let i = 0; i < Math.min(points, MATCHES_AT_MOST); i += 1) out.push({ name: 'match', at: from + i * MATCH_GAP });
@@ -99,9 +103,14 @@ export function tableKey(game) {
 }
 
 
-export function createTableSound({ play, stop, preload, base, random = Math.random, clock = () => Date.now() }) {
+
+export const FIRST = Object.freeze(['deal', 'turn', 'throw', 'mine', 'theirs']);
+
+
+export function createTableSound({ play, stop, preload, early = () => {}, base, random = Math.random, clock = () => Date.now() }) {
   const urls = Object.fromEntries(Object.entries(TABLE_SOUNDS).map(([name, n]) => [name,
     Array.from({ length: n }, (_, i) => new URL(`${name}_0${i + 1}.m4a`, base).href)]));
+  FIRST.forEach((name) => urls[name].forEach((u) => early(u)));
   preload(Object.values(urls).flat());
   const last = {};
   let strings = null; 

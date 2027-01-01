@@ -1,0 +1,13 @@
+{
+ "file": "oscar-flor.m4a",
+ "sha256": "23d512b82a027bfa4271031fc431f5cf1b359f03f3068c41a3618eac2871024a",
+ "looked": {
+  "ship": true,
+  "seen": "f 0.07 to 0.19, lor 0.2 to 0.52",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 0.77
+}

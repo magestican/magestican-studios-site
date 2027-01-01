@@ -1,0 +1,13 @@
+{
+ "file": "oscar-vale4.m4a",
+ "sha256": "b0528d8500161bb2443c34c5cd902f59428a8912b14a137df77fea38e8f7175d",
+ "looked": {
+  "ship": true,
+  "seen": "quiero vale 0.07 to 0.48, cua 0.57 to 0.7, tro 0.76 to 0.9",
+  "defects": []
+ },
+ "engineer": 1,
+ "kind": "voice",
+ "chain": "voice",
+ "seconds": 1.14
+}
