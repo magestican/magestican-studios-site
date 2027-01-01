@@ -61,7 +61,7 @@ export function updateBossLairs() {
       : meetLines(l, l.sp.blurb).map(([who, text]) => ({ who: who === 'kid' ? G.name || 'You' : name, text, boss: who !== 'kid' }));
     l.seen = true;
     const top = Math.max(0, ...G.party.map((d) => d.lvl)), short = l.sp.level - top;
-    const thought = short >= 4 ? '(Way bigger than us. Like, WAY bigger.)' : short >= 2 ? '(We are close. Close is not the same as ready.)' : '(We trained for this. I think we trained for this.)';
+    const thought = short >= 4 ? '(Way bigger than us. Like, WAY bigger.)' : short >= 2 ? '(We\'re close. Close isn\'t the same as ready.)' : '(We trained for this. I think we trained for this.)';
     lines.push({ text: thought, choices: [
       { label: 'Fight now', fn: () => { S.dialog.hide(); if (startBossBattle(l.boss, { x: l.at.x, y: l.at.y })) S.sfx.play('rage'); } },
       { label: 'Not yet', fn: () => { S.dialog.hide(); stepBack(l); } },

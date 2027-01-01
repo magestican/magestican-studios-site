@@ -56,9 +56,9 @@ export const ELDER_LINES = {
     'Another one off the big bird. Smaller than I was told. Mind the third board, it bites.',
     'Kingshade carried half this village up the vines in the flood. Me included. Twenty years I have owed him for that, and he has never once sent the bill.',
     'Now he wants to walk us all out through a spiral to a jungle with no river. Half my people would follow him off a cliff. The other half fish. Fishers need a river.',
-    'I am too old to climb to that throne. That is my excuse and I am keeping it. You go. Let him talk before you hit him - nobody has let him talk in a year.',
+    'I\'m too old to climb to that throne. That\'s my excuse and I\'m keeping it. You go. Let him talk before you hit him - nobody has let him talk in a year.',
   ],
-  after: ['He came down. Sat in my kitchen and ate four fish without a word. I am charging him for the fish.'],
+  after: ['He came down. Sat in my kitchen and ate four fish without a word. I\'m charging him for the fish.'],
 };
 
 const inside = (u, v) => SECTIONS.some((s) => edgeDepth(s.rect, u, v).depth > s.wall);

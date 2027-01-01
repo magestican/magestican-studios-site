@@ -159,7 +159,7 @@ export const MANIFEST = {
   ambience: { 'shaft-a': { rumble: 0.6 }, 'shaft-b': { rumble: 0.85 } },
   beats: {
     'shaft-a': [
-      ['narr', 'The ladder ends in a tunnel. A lantern hangs just ahead, cold. Past it there is nothing to see at all.'],
+      ['narr', 'The ladder ends in a tunnel. A lantern hangs just ahead, cold. Past it there\'s nothing to see at all.'],
       ['kid', '(Okay. I\'ve got the light on my Walkman. ...It\'s a really, really small light.)'],
     ],
   },

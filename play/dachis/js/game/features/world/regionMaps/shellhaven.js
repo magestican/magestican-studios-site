@@ -60,17 +60,17 @@ export const DWELLERS = [
 export const ELDER = { name: 'Grandmother Conch', at: POSTS.elder };
 export const ELDER_LINES = {
   before: [
-    'You again. Good. Sit. No - not on that, that is the soup.',
-    'This was the market square, once. When the sea came, the people took the boats. We fish folk stayed. Where is a fish going to go?',
+    'You again. Good. Sit. No - not on that, that\'s the soup.',
+    'This was the market square, once. When the sea came, the people took the boats. We fish folk stayed. Where\'s a fish going to go?',
     'Leviathrum, up in the plaza, was their guardian. He promised the children he would keep their houses for them. And he did. A hundred years he kept them.',
-    'Now something has got into his head, and he goes on about the tide wiping out footprints. That is not his kind of talk. He used to tell jokes. Terrible ones.',
+    'Now something has got into his head, and he goes on about the tide wiping out footprints. That\'s not his kind of talk. He used to tell jokes. Terrible ones.',
     'Go up if you must. Rest at the clam first, and pick up a Memory Stone on the way. They remember him better than he does now.',
   ],
   after: [
     'The water up top is clear. I keep looking up at it. My neck is killing me.',
-    'He was never cruel, you know. Just alone too long. ...We could have swum up more. We did not. There, I have said it.',
-    'The Memory Stones sound different now. Hold one up to your ear. There is laughing in it.',
-    'Off you go, then. Come back for soup. That was not a question.',
+    'He was never cruel, you know. Just alone too long. ...We could have swum up more. We didn\'t. There, I\'ve said it.',
+    'The Memory Stones sound different now. Hold one up to your ear. There\'s laughing in it.',
+    'Off you go, then. Come back for soup. That wasn\'t a question.',
   ],
 };
 
@@ -221,7 +221,7 @@ export const MANIFEST = {
   beats: {
     
     shellhaven: [
-      ['narr', 'The water parts like a curtain. You step through - and you are dry, standing in air, on the bottom of the sea.'],
+      ['narr', 'The water parts like a curtain. You step through - and you\'re dry, standing in air, on the bottom of the sea.'],
       ['narr', 'Above you the bubble wobbles. Fish swim past outside it, close enough to touch.'],
       ['kid', 'No way. NO way. This is better than the aquarium on Coney Island.'],
     ],

@@ -36,8 +36,8 @@ export function afterIntro() {
   
   if (G.region === HOME) { G.player.x = SPAWN.x; G.player.y = SPAWN.y; spawnNpcs(); }
   say([
-    L(ELDER, 'Down the road, off the mountain. The X on your map is the Shrine Village. Do not leave the road.'),
-    L(ELDER, 'If something comes at you out of the rocks, you run. Some of our own bite now. You will know them by the red.'),
+    L(ELDER, 'Down the road, off the mountain. The X on your map is the Shrine Village. Don\'t leave the road.'),
+    L(ELDER, 'If something comes at you out of the rocks, you run. Some of our own bite now. You\'ll know them by the red.'),
   ]);
   saveGame();
 }
@@ -51,21 +51,21 @@ for (const m of MANIFESTS) for (const [sec, lines] of Object.entries(m.beats || 
 const CONCH = () => { const n = G.npcs.find((x) => x.id === 'shell-elder'); return n ? { who: n.name, portrait: n.sp } : NARR; };
 const WELCOME = {
   before: [
-    'Let me look at you. Two legs, no gills, dry as a biscuit. Have you eaten? You have not eaten. Nobody up there feeds anybody.',
-    'Conch. Grandmother Conch, to everyone - even the ones older than me. This square was a market when there was a city on top of it. Now it is us, the bubble, and a lot of fish who think they run the place.',
+    'Let me look at you. Two legs, no gills, dry as a biscuit. Have you eaten? You haven\'t eaten. Nobody up there feeds anybody.',
+    'Conch. Grandmother Conch, to everyone - even the ones older than me. This square was a market when there was a city on top of it. Now it\'s us, the bubble, and a lot of fish who think they run the place.',
     'The clam by the pool mends your little ones. It sulks; ignore it. And when you have the stomach for it, come and ask me about the big one up in the plaza. Not before you have eaten.',
   ],
   after: [
     'So YOU are the one who went up and shouted at Leviathrum. Look at the knees on you. Have you eaten?',
-    'Grandmother Conch. When his tide let go, my pots fell off the shelf, every one. Stay. Eat something. I am not asking.',
+    'Grandmother Conch. When his tide let go, my pots fell off the shelf, every one. Stay. Eat something. I\'m not asking.',
   ],
 };
 
 const FIRST_SEED = () => [
   
-  L(NARR, 'You put your hand on the mossy stone. The roots around it are warm. The hollow goes bright, and you are somewhere else.', { onShow: () => document.body.classList.add('memory') }),
+  L(NARR, 'You put your hand on the mossy stone. The roots around it are warm. The hollow goes bright, and you\'re somewhere else.', { onShow: () => document.body.classList.add('memory') }),
   L(NARR, 'A bare hill, long ago. No tree. A young dachi with small, bare antlers kneels and presses one seed into the dirt.'),
-  { who: 'Young Bramble', portrait: undefined, text: 'There. Do not hurry. I am not going anywhere, so neither are you.' },
+  { who: 'Young Bramble', portrait: undefined, text: 'There. Don\'t hurry. I\'m not going anywhere, so neither are you.' },
   L(NARR, 'Years go by in a breath. The seed is a sprout, then a sapling, then a tree with its head in the clouds. Bramble gets old beside it. Her antlers fill with flowers.'),
   L(NARR, 'Something red moves at the edge of the picture. The hill is gone.'),
   L(KID, '(She talked to it. My grandma talks to her tomatoes on the fire escape. Same voice.)', { onShow: () => document.body.classList.remove('memory') }),
@@ -85,13 +85,13 @@ const KING = () => { const n = G.npcs.find((x) => x.id === 'court-king'); return
 const GUARD = (i) => () => { const n = G.npcs.find((x) => x.id === 'court-g' + i); return n ? { who: 'Kong guard', portrait: n.sp } : NARR; };
 const KING_STEPS = () => [
   L(NARR, 'The red seams in Kingshade\'s armour go dark one by one, from the fists up.'),
-  L(NARR, 'He walks back to his throne. He does not sit in it. He sits on the bottom step, and the stone creaks under him.'),
-  L(KING, 'Do not stand there looking at me. I was beaten by a child; I was there. Sit down or go.'),
+  L(NARR, 'He walks back to his throne. He doesn\'t sit in it. He sits on the bottom step, and the stone creaks under him.'),
+  L(KING, 'Don\'t stand there looking at me. I was beaten by a child; I was there. Sit down or go.'),
   L(KING, 'The flood took the low terraces in one night. I carried them up two at a time until my arms quit. I lost four. Afterwards something in the black pool agreed with everything I thought. I should have known by that.'),
   L(NARR, 'Footsteps on the stairs. His three guards come up out of the hall and stop well out of reach.'),
-  L(KING, 'Get up. UP. I am sick of the tops of your heads.'),
+  L(KING, 'Get up. UP. I\'m sick of the tops of your heads.'),
   L(KING, 'I never asked you. I knew what you would say, so I never asked. ...Well? Say it.'),
-  L(GUARD(0), 'Home, Majesty. The river. My grandmother\'s terrace has gone to weeds, and she will not let anyone else pull them.'),
+  L(GUARD(0), 'Home, Majesty. The river. My grandmother\'s terrace has gone to weeds, and she won\'t let anyone else pull them.'),
   L(GUARD(2), 'And you. Down there, not up here. Old Banyan says she kept your hammock. She says it smells.'),
   L(NARR, 'Kingshade looks at the three of them for a long time. Then he puts one huge hand over his eyes, and keeps it there.'),
   L(KID, '(My dad did that once. At Grandpa\'s funeral. He said it was allergies.)'),
@@ -229,10 +229,10 @@ function afterGuardianFight() {
     L(HIBONE, 'Heh... heh. That took... everything I had left.'),
     L(KID, 'Hibone? Hey — hey, what’s happening to you?!'),
     L(HIBONE, 'Hey. No crying, I got a reputation. Guardians don\'t end, kid. We just... start over.'),
-    L(NARR, 'Hibone glows with a soft white light that grows and grows... and when it fades, there is only a warm, speckled egg where he stood.'),
-    L(NARR, 'You pick up the egg. It is warm, and heavier than it looks.', { onShow: () => { G.items.egg = 1; } }),
+    L(NARR, 'Hibone glows with a soft white light that grows and grows... and when it fades, there\'s only a warm, speckled egg where he stood.'),
+    L(NARR, 'You pick up the egg. It\'s warm, and heavier than it looks.', { onShow: () => { G.items.egg = 1; } }),
     L(NARR, 'The whole island goes quiet. Even the sea. Then the light talks.'),
-    L(TOMO, 'Child of the other world. I have very little light left, so I will ask only once.'),
+    L(TOMO, 'Child of the other world. I have very little light left, so I\'ll ask only once.'),
     
     Object.assign(L(TOMO, 'What matters most to you?'), {
       choices: [
@@ -259,11 +259,11 @@ function chooseStarter(path) {
   scene = null;
   const why = { power: 'a baby dragon, half machine, breathing tiny sparks', wisdom: 'a round little blue mouse with very wise eyes', adventure: 'a small monkey in a knight’s breastplate and a wizard’s hat' }[path];
   S.dialog.insert([
-    L(TOMO, path === 'power' ? 'Power. Then you will need a friend with fire in its heart.' : path === 'wisdom' ? 'Wisdom. Then you will need a friend who sees clearly.' : 'Adventure. Then you will need a friend who is never afraid of the next step.'),
+    L(TOMO, path === 'power' ? 'Power. Then you\'ll need a friend with fire in its heart.' : path === 'wisdom' ? 'Wisdom. Then you\'ll need a friend who sees clearly.' : 'Adventure. Then you\'ll need a friend who is never afraid of the next step.'),
     L(NARR, `The light gathers in your hands and becomes ${why}.`, { portrait: id }),
-    L(NARR, `${s.name} joined you! It will fight at your side — press 1, 2, 3 in battle to shout its specials.`, { portrait: id }),
+    L(NARR, `${s.name} joined you! It'll fight at your side — press 1, 2, 3 in battle to shout its specials.`, { portrait: id }),
     ...(rejoin.length ? [L(NARR, 'Then a rustle in the grass - your old friends, the ones from last time. They found you.')] : []),
-    L(TOMO, 'Keep the egg close. The priests are waiting, and I am tired.'),
+    L(TOMO, 'Keep the egg close. The priests are waiting, and I\'m tired.'),
     L(NARR, 'Wild dachis live in the tall grass. Weaken one below 25% HP, then tap it to befriend it with the ritual.'),
   ]);
   S.dialog.next();
@@ -274,11 +274,11 @@ function chooseStarter(path) {
 export function ceremony() {
   G.flags.initiated = true;
   say([
-    L(PRIEST, 'You are late. The Elder\'s bird came at dawn. We have been standing in these robes since dawn.'),
+    L(PRIEST, 'You\'re late. The Elder\'s bird came at dawn. We\'ve been standing in these robes since dawn.'),
     L(PRIEST, 'Is that a guardian\'s egg? ...So Hibone got to you first. Of course he did. He never could wait for a rite.'),
-    L(PRIEST, 'Kneel, {name}. No - both knees. This has been done the same way for four hundred years, and it will not be done sloppily today.'),
+    L(PRIEST, 'Kneel, {name}. No - both knees. This has been done the same way for four hundred years, and it won\'t be done sloppily today.'),
     L(NARR, 'The Priest Dachis raise their paws. The acolytes mouth the words a beat behind Tomoe. A warm golden light wraps around you and your companions.'),
-    L(PRIEST, 'It held. ...It held. You are a Dachi Tamer. Your dachis will hear you when you shout in a fight, and a red one you befriend will come clean of it.'),
+    L(PRIEST, 'It held. ...It held. You\'re a Dachi Tamer. Your dachis will hear you when you shout in a fight, and a red one you befriend will come clean of it.'),
     L(PRIEST, 'Dachi World is being drained, {name}. The spiral that took you is part of it. Something up there is pulling, and nobody believes me about how high up.'),
     L(PRIEST, 'Go back up to Kazan. The little pink one is mending. That was the Elder\'s bargain with you, I gather. Go and collect.'),
     L(NARR, 'INITIATION COMPLETE! You received 5 Heart Seals. Your companions were fully healed.'),
@@ -293,8 +293,8 @@ function kumaboThanks() {
     { who: 'Kumabo', portrait: 'kumabo', text: 'Kuma! Kumabo!!' },
     L(NARR, 'The bandage is gone. Kumabo spins in a happy circle, then presses something small and warm into your hand.'),
     L(NARR, 'You received Kumabo’s Lucky Charm and 3 Spirit Candies!'),
-    { who: 'Kumabo', portrait: 'kumabo', text: 'Kuma... bo. (She will be right here when you come back.)' },
-    L(ELDER, 'There. I said she would mend. ...Do not look at me like that, {name}; she mended. There are 123 kinds of dachi on these islands. Go and make friends with them before something else does.'),
+    { who: 'Kumabo', portrait: 'kumabo', text: 'Kuma... bo. (She\'ll be right here when you come back.)' },
+    L(ELDER, 'There. I said she would mend. ...Don\'t look at me like that, {name}; she mended. There are 123 kinds of dachi on these islands. Go and make friends with them before something else does.'),
     L(NARR, 'END OF CHAPTER 1 — Kazan Isle is yours to explore. To be continued...'),
   ], () => saveGame());
 }
@@ -304,16 +304,16 @@ function kumaboThanks() {
 function elderAfterAshlo() {
   G.flags.elderAshlo = true;
   say([
-    L(ELDER, 'You came back. Good. I had Aerowing watching the coast in case you did not.'),
+    L(ELDER, 'You came back. Good. I had Aerowing watching the coast in case you didn\'t.'),
     L(ELDER, 'Ashlo kept the fire in this village longer than I have had this arm. A guardian, like your Hibone. Nobody ever thanked him for it. I never did. Something up there noticed that before we did.'),
     L(NARR, 'Hibone\'s egg shifts in your pack.'),
-    L(ELDER, 'Hm. It moved. Every guardian you bring back will warm it. Do not ask me how I know; I have seen it before, and I do not talk about it.'),
+    L(ELDER, 'Hm. It moved. Every guardian you bring back will warm it. Don\'t ask me how I know; I\'ve seen it before, and I don\'t talk about it.'),
     
     
     L(KID, 'Wait, you\'ve seen it before? Like... there was another kid? A Bridge before me?'),
     L(NARR, 'Ojiji doesn\'t answer. He picks at a rivet on his metal arm and looks out at the sea for a long time.'),
-    L(ELDER, 'Aerowing will carry you from now on. Any hot spring you have rested at, she can find. She will complain. Ignore her.'),
-    L(ELDER, 'There is a city under the reef off Tomo Coast. Its guardian has not come up for air in a hundred years. Go and find out why.'),
+    L(ELDER, 'Aerowing will carry you from now on. Any hot spring you\'ve rested at, she can find. She\'ll complain. Ignore her.'),
+    L(ELDER, 'There\'s a city under the reef off Tomo Coast. Its guardian hasn\'t come up for air in a hundred years. Go and find out why.'),
   ]);
   saveGame();
 }
@@ -324,9 +324,9 @@ function elderAfterLeviathrum() {
   say([
     L(ELDER, 'The tide came in soft this morning. So. Leviathrum.'),
     L(KID, 'He kept saying that thing about footprints. Over and over. Like somebody taught it to him.'),
-    L(ELDER, 'Somebody did. It never says anything new, that voice. It says what you already think, only louder, until you think it is yours.'),
+    L(ELDER, 'Somebody did. It never says anything new, that voice. It says what you already think, only louder, until you think it\'s yours.'),
     L(NARR, 'Hibone\'s egg is warm against your back now, like a stone left in the sun.'),
-    L(ELDER, 'Inland, the Verdant Wilds have gone quiet. Aerowing will not fly over them. She will not tell me why, either.'),
+    L(ELDER, 'Inland, the Verdant Wilds have gone quiet. Aerowing won\'t fly over them. She won\'t tell me why, either.'),
   ]);
   saveGame();
 }
@@ -335,9 +335,9 @@ function elderAfterBramble() {
   say([
     L(ELDER, 'Bramble. I courted her once, you know. Badly. She liked her seedlings better, and she was right to.'),
     L(KID, 'She called New York dirt. Like, actual dirt. For planting stuff in.'),
-    L(ELDER, 'It promised her a bigger garden. One day it will promise you something too, {name}. When it does, you come and tell me before you answer it.'),
+    L(ELDER, 'It promised her a bigger garden. One day it\'ll promise you something too, {name}. When it does, you come and tell me before you answer it.'),
     L(NARR, 'Something inside Hibone\'s egg taps back when you touch it. Once. Twice.'),
-    L(ELDER, 'The Kong in the jungle have a king who has stopped coming down from his tree. Old Banyan sent word. Banyan does not send word.'),
+    L(ELDER, 'The Kong in the jungle have a king who has stopped coming down from his tree. Old Banyan sent word. Banyan doesn\'t send word.'),
   ]);
   saveGame();
 }
@@ -348,7 +348,7 @@ export function talkTo(n) {
     if (G.flags.boss_bramble && !G.flags.elderBramble) return elderAfterBramble();
     if (!G.flags.starter) return say([L(ELDER, 'Why are you still here? The red dashes on your map. The X. Go.')]);
     if (!G.flags.initiated) return say([L(ELDER, 'Hibone. So he found you first, the show-off. The priests, {name}. Now.')]);
-    if (!G.flags.kumabo) return say([L(ELDER, 'It took. I can smell it on you. She is by the spring. Go and see her - I told you she would mend.')]);
+    if (!G.flags.kumabo) return say([L(ELDER, 'It took. I can smell it on you. She\'s by the spring. Go and see her - I told you she would mend.')]);
     const read = readOf('ashlo'); 
     return say([L(ELDER, `${caughtCount()} kinds. When I was your age I had three, and one of them bit me.`), ...(read ? [L(ELDER, read)] : [])]);
   }
@@ -387,7 +387,7 @@ export function talkTo(n) {
     return say([{ who: 'Kumabo', portrait: 'kumabo', text: '...Kuma...' }, L(NARR, 'She holds your finger with her little robot paw. You have to do this. For her.')]);
   }
   if (n.kind === 'priest') {
-    if (!G.flags.starter) return say([{ who: 'Priest Dachi', portrait: 'priest', text: 'You are early. The High Priest hates early almost as much as late.' }]);
+    if (!G.flags.starter) return say([{ who: 'Priest Dachi', portrait: 'priest', text: 'You\'re early. The High Priest hates early almost as much as late.' }]);
     if (!G.flags.initiated) return n.head ? ceremony() : say([{ who: 'Priest Dachi', portrait: 'priest', text: 'The High Priest is on the temple steps. Practising the speech. Again.' }]);
     return say([{ who: 'Priest Dachi', portrait: 'priest', text: 'Tamer {name}. It still sounds strange. Nobody has been called that in my lifetime.' }]);
   }

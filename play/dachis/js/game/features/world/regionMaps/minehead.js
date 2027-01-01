@@ -71,11 +71,11 @@ export const ELDER = { name: 'Foreman Tunn', at: POSTS.elder };
 export const ELDER_LINES = {
   before: [
     'Off the bird, on my rim. Fine. Visitors pay in shifts here. You owe me one shift of listening.',
-    'The Hush put out the lamps on the lower seam. Eleven of my people went down after them. Four came back up. The four do not talk much.',
+    'The Hush put out the lamps on the lower seam. Eleven of my people went down after them. Four came back up. The four don\'t talk much.',
     'The Hermit sat at my table for nine years and jumped at every shadow. Now he tells my miners the dark is a friend. Funny, how fear turns its coat.',
-    'The ledge is the only road down. Mind the edge on the second turn. That is not advice. I am counting how many I lose.',
+    'The ledge is the only road down. Mind the edge on the second turn. That\'s not advice. I\'m counting how many I lose.',
   ],
-  after: ['The lamps are back on the lower seam. Half my miners are cross about it. The other half are in the canteen. That is a normal shift.'],
+  after: ['The lamps are back on the lower seam. Half my miners are cross about it. The other half are in the canteen. That\'s a normal shift.'],
 };
 
 const inside = (u, v) => SECTIONS.some((s) => edgeDepth(s.rect, u, v).depth > s.wall);

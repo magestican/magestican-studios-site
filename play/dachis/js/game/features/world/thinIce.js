@@ -54,7 +54,7 @@ export function updateThinIce() {
     if (done(rm, s)) {
       G.flags.thin = { ...(G.flags.thin || {}), [rm.id]: true };
       S.sfx.play('thaw');
-      toast('Every step of the floor has cracked - and the sealed door runs with water. It is thawing!', 3000);
+      toast('Every step of the floor has cracked - and the sealed door runs with water. It\'s thawing!', 3000);
       saveGame();
     } else if (here && stuck(rm, s, here.c, here.r)) {
       backToDoor(rm, 'The ice gives way! You scramble back to the door, and the floor freezes over behind you.');

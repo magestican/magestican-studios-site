@@ -42,9 +42,9 @@ export const POOL = at(-5.6, 37.0);
 export const POOL_LANDING = at(-4.6, 38.6);
 
 export const GUARD_AFTER = [
-  ['He asked us what we wanted. Then he made me say it twice, because he did not like it the first time. That is him. That is the king.', 'We are going down to the river. My grandmother has a list of weeds for me. It is a long list. She has been writing it for a year.'],
-  ['I told him I like this jungle. Out loud. To the KING. I am going to be thinking about that for a week.', 'If you see the king by the terraces, say hi. He is learning to plant figs. He is bad at it.'],
-  ['The armour comes off tonight. All of it. I have been itchy for a year.', 'My tail stopped shaking. Look. ...Okay, it is shaking again, but only because you are looking at it.'],
+  ['He asked us what we wanted. Then he made me say it twice, because he didn\'t like it the first time. That\'s him. That\'s the king.', 'We\'re going down to the river. My grandmother has a list of weeds for me. It\'s a long list. She has been writing it for a year.'],
+  ['I told him I like this jungle. Out loud. To the KING. I\'m going to be thinking about that for a week.', 'If you see the king by the terraces, say hi. He\'s learning to plant figs. He\'s bad at it.'],
+  ['The armour comes off tonight. All of it. I\'ve been itchy for a year.', 'My tail stopped shaking. Look. ...Okay, it\'s shaking again, but only because you\'re looking at it.'],
 ];
 
 
@@ -53,13 +53,13 @@ export const DOORWAY_UP = at(0, 79.2);
 
 export const GUARD_UP = [at(-1.9, 85.0), at(1.2, 86.6), at(1.9, 85.0)];
 export const KING_LINES = [
-  'A year on that chair, and I could not have told you the colour of my guards\' eyes. Brown, it turns out. All three.',
-  'You may go. ...That was not permission. You do not need my permission. It is a habit. I am to be on the terraces tomorrow; Banyan says I will learn figs.',
+  'A year on that chair, and I couldn\'t have told you the colour of my guards\' eyes. Brown, it turns out. All three.',
+  'You may go. ...That wasn\'t permission. You don\'t need my permission. It\'s a habit. I\'m to be on the terraces tomorrow; Banyan says I\'ll learn figs.',
 ];
 export const GUARDS = [ 
-  { id: 'court-g0', home: { ...at(-6.0, 66.6), r: 1.2 }, lines: ['We were told to stop anyone. You\'re anyone. ...Please don\'t tell him we let you by.', 'He carried my grandmother up the vines in the flood. She will not hear a word against him. Neither will I. ...Mostly.'] },
+  { id: 'court-g0', home: { ...at(-6.0, 66.6), r: 1.2 }, lines: ['We were told to stop anyone. You\'re anyone. ...Please don\'t tell him we let you by.', 'He carried my grandmother up the vines in the flood. She won\'t hear a word against him. Neither will I. ...Mostly.'] },
   { id: 'court-g1', home: { ...at(6.0, 70.0), r: 1.2 }, lines: ['He says the spirals lead to a better jungle. But I like this jungle. Is that wrong? Is that a wrong thing to say?', 'If you\'re going in, watch his fists. He hits like a falling tree. I\'d know.'] },
-  { id: 'court-g2', home: { ...at(-6.0, 74.0), r: 1.2 }, lines: ['My tail is shaking. It does that. It does not mean anything. (It means everything.)', 'Old Banyan sent word you might come. She said you were small and loud. She was right about both.'] },
+  { id: 'court-g2', home: { ...at(-6.0, 74.0), r: 1.2 }, lines: ['My tail is shaking. It does that. It doesn\'t mean anything. (It means everything.)', 'Old Banyan sent word you might come. She said you were small and loud. She was right about both.'] },
 ];
 const inside = (u, v) => SECTIONS.some((s) => edgeDepth(s.rect, u, v).depth > s.wall);
 const inDoorway = (u, v) => DOORWAYS.some((d) => Math.abs(u - d.u) < 1.6 && Math.abs(v - d.v) < 2.6);
@@ -189,7 +189,7 @@ export const MANIFEST = {
     ],
     'court-throne': [
       ['narr', 'The last door opens onto the sky. A round floor at the top of the world, and at its far side, a throne of black stone.'],
-      ['narr', 'Someone huge stands in front of it, very still, looking out over the jungle like he is counting every tree.'],
+      ['narr', 'Someone huge stands in front of it, very still, looking out over the jungle like he\'s counting every tree.'],
     ],
   },
   

@@ -127,7 +127,7 @@ export const MANIFEST = {
   ambience: { 'temple-porch': { surf: 0.4, chimes: 0.2 }, 'temple-nave': { surf: 0.3, chimes: 0.3 }, 'temple-sanctum': { chimes: 0.6, surf: 0.2 } },
   beats: {
     'temple-porch': [
-      ['narr', 'Inside the drowned temple it is quiet. Water drips. Your footsteps echo a long way off.'],
+      ['narr', 'Inside the drowned temple it\'s quiet. Water drips. Your footsteps echo a long way off.'],
     ],
     'temple-sanctum': [
       ['narr', 'At the end of the aisle an old altar waits. When the tide moves, the whole room hums, like a choir far away.'],

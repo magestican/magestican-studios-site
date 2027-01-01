@@ -174,7 +174,7 @@ export const MANIFEST = {
       ['kid', '(It\'s Grandma\'s radiators. You turn one knob, the kitchen freezes and the bathroom turns into a sauna.)'],
     ],
     'pyre-nest': [
-      ['narr', 'A ring of old flagstones over a lake of fire, ash lying on it like snow. In the middle, on a perch of bone, something with burning wings sits very straight. Beside it there is a second seat. Nobody is in it.'],
+      ['narr', 'A ring of old flagstones over a lake of fire, ash lying on it like snow. In the middle, on a perch of bone, something with burning wings sits very straight. Beside it there\'s a second seat. Nobody is in it.'],
     ],
   },
 };

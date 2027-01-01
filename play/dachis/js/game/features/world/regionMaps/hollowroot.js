@@ -79,15 +79,15 @@ export const ELDER = { name: 'Grandfather Burl', at: POSTS.elder };
 export const ELDER_LINES = {
   before: [
     'Hm? Oh. A ground walker. Up here. ...Forgive me, I was halfway through a thought. It was a long one. It may have been about moss.',
-    'Bramble planted this tree. Did they tell you? One seed, on a bare hill. I was there. I told her it would never take. Three hundred summers I have been wrong.',
-    'She sang to every bed a different song. The beans liked marching songs, she said, and the lilies did not. I never could hear the difference. She never stopped trying to teach me.',
-    'Last spring she began to talk about soil. Old worlds for soil, new gardens on top. I nodded. I nod at everything she says. I have done it for three hundred years.',
-    'I should have said something. I did not. ...If you go down to her, tell her Burl says the violets came up. She will know.',
+    'Bramble planted this tree. Did they tell you? One seed, on a bare hill. I was there. I told her it would never take. Three hundred summers I\'ve been wrong.',
+    'She sang to every bed a different song. The beans liked marching songs, she said, and the lilies didn\'t. I never could hear the difference. She never stopped trying to teach me.',
+    'Last spring she began to talk about soil. Old worlds for soil, new gardens on top. I nodded. I nod at everything she says. I\'ve done it for three hundred years.',
+    'I should have said something. I didn\'t. ...If you go down to her, tell her Burl says the violets came up. She\'ll know.',
   ],
   after: [
-    'The thorns are going back into the ground. I watched from the lookout half the night. My knees are not pleased.',
-    'Bramble came by the ladder this morning. She did not climb it. She put her hand on the trunk and listened, and went away again.',
-    'She is planting again, down in the grove. She has not come up here. I have not gone down. We are both very busy.',
+    'The thorns are going back into the ground. I watched from the lookout half the night. My knees aren\'t pleased.',
+    'Bramble came by the ladder this morning. She didn\'t climb it. She put her hand on the trunk and listened, and went away again.',
+    'She\'s planting again, down in the grove. She hasn\'t come up here. I haven\'t gone down. We\'re both very busy.',
   ],
 };
 
@@ -240,7 +240,7 @@ export const MANIFEST = {
   beats: {
     
     hollowroot: [
-      ['narr', 'The rope ladder sways. You climb, and climb, and do not look down - and then your head comes up through the leaves into the light.'],
+      ['narr', 'The rope ladder sways. You climb, and climb, and don\'t look down - and then your head comes up through the leaves into the light.'],
       ['narr', 'A whole village sits in the crown of the old tree: huts where the boughs fork, firefly jars, walkways of living wood.'],
       ['kid', 'A treehouse. A whole TOWN of treehouses! Okay, forget it, I\'m never going home.'],
     ],

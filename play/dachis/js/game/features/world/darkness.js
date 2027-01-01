@@ -22,7 +22,7 @@ export function darkPass(ctx, dt) {
     if (now.length) {
       S.sfx.play('lanternCatch'); 
       const n = D.lamps.filter((l) => lit[l.id]).length;
-      if (n === 1) toast('The lantern catches. It will stay lit.', 1800);
+      if (n === 1) toast('The lantern catches. It\'ll stay lit.', 1800);
       else if (n === D.lamps.length) toast('Every lantern here is lit.', 2200);
       
       for (const g of shut) if (g.lamps.every((id) => lit[id])) { S.sfx.play('guard'); toast('Somewhere ahead, a chain drops.', 2200); }
