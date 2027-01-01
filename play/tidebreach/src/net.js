@@ -7,7 +7,7 @@ import { PeerMesh } from '../../../web-engine/net/peerMesh.js';
 import { stickyRoomCode } from '../../../web-engine/net/stickyRoomCode.js';
 import { GAME_PREFIX, roomCode, normaliseCode, gameOfCode, codeGameName } from '../../../web-engine/words/coop.js';
 import { createMeshTransport } from '../../../web-engine/rts/net/meshTransport.js';
-import { ROOM, openRoom, admit, dismiss, deployment, readRoom, readDeployment } from './room.js';
+import { ROOM, openRoom, admit, dismiss, chooseField, deployment, readRoom, readDeployment } from './room.js';
 
 const PREFIX = GAME_PREFIX.tidebreach;
 const FRESH_TRIES = 5;
@@ -64,7 +64,7 @@ export function createNet({ squad, onRoom, onStart, onLost }) {
     if (seat < 0 || busy) { onRoom(); return; } 
     busy = true;
     seats = d.seats.map((s) => s.id); gave.clear();
-    onStart({ seed: d.seed, province: d.province, foe: d.foe, squads: d.seats.map((s) => s.squad), seat, peers: seats.map((_, i) => i), transport: wire.of(d.battle), hosting });
+    onStart({ seed: d.seed, province: d.province, foe: d.foe, field: d.field, squads: d.seats.map((s) => s.squad), seat, peers: seats.map((_, i) => i), transport: wire.of(d.battle), hosting });
   }
 
   function hear(from, msg) {
@@ -130,6 +130,8 @@ export function createNet({ squad, onRoom, onStart, onLost }) {
       mine.addEventListener('peer-joined', hello);
       say('Joining');
     },
+    
+    choose(field) { if (hosting && room) { chooseField(room, field); publish(); } },
     
     deploy(plan) {
       if (!hosting || !room || room.fighting) return;

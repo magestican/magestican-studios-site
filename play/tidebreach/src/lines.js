@@ -12,7 +12,7 @@ export const LINES = {
    ],
    [
     "CALLOWAY",
-    "Ines Calloway, Commander. I fly your dropship. My mother lives two streets from the middle beacon, so tonight I will fly fast."
+    "Ines Calloway, Commander. I'll be flying your dropship. My mother lives two streets from the middle beacon, so I'm going to fly fast tonight."
    ],
    [
     "TULL",
@@ -42,7 +42,7 @@ export const LINES = {
   "won": [
    [
     "VANE",
-    "You hold ground well, Commander. I will remember the number on your dropship."
+    "You hold ground well, Commander. I'll remember the number on your dropship."
    ],
    [
     "CALLOWAY",
@@ -54,7 +54,7 @@ export const LINES = {
   "orders": [
    [
     "ROURKE",
-    "Good work at Gullhome. Now we take ground of our own. Brightwater lies across the shallows, and Ember has only three squads there."
+    "Good work at Gullhome. Now we're going to take ground of our own. Brightwater lies across the shallows, and Ember has only three squads there."
    ],
    [
     "ROURKE",
@@ -68,13 +68,13 @@ export const LINES = {
   "landed": [
    [
     "CALLOWAY",
-    "I cannot see the ground from up here. Your Prowlers are the only eyes we have."
+    "I can't see the ground from up here. Your Prowlers are the only eyes we have."
    ]
   ],
   "middle": [
    [
     "VANE",
-    "Commander, leave the beacons at Brightwater dark. I am asking you once, as one officer to another."
+    "Commander, leave the beacons at Brightwater dark. I'm asking you once, as one officer to another."
    ],
    [
     "ROURKE",
@@ -104,11 +104,11 @@ export const LINES = {
    ],
    [
     "ROURKE",
-    "Saltmarch is worth nothing to us. I cannot give you support for six people."
+    "Saltmarch is worth nothing to us. I can't give you support for six people."
    ],
    [
     "CALLOWAY",
-    "Then we go without support. Your Kestrels were built to lift people off roofs in a storm."
+    "Then we'll go without support. Your Kestrels were built to lift people off roofs in a storm."
    ],
    [
     "TULL",
@@ -160,7 +160,7 @@ export const LINES = {
   "landed": [
    [
     "CALLOWAY",
-    "Those guns are aimed at the only road in. I will put you down beside the road and not on top of it."
+    "Those guns are aimed at the only road in. I'll put you down beside the road and not on top of it."
    ]
   ],
   "middle": [
@@ -218,13 +218,13 @@ export const LINES = {
    ],
    [
     "CALLOWAY",
-    "Put your Bastions between the guns and the carts. I will answer to the Marshal for both of us."
+    "Put your Bastions between the guns and the carts. I'll answer to the Marshal for both of us."
    ]
   ],
   "middle": [
    [
     "VANE",
-    "Your Bastions are standing in front of our children. I do not have a word for that, Commander."
+    "Your Bastions are standing in front of our children. I don't have a word for that, Commander."
    ]
   ],
   "won": [
@@ -234,7 +234,7 @@ export const LINES = {
    ],
    [
     "ROURKE",
-    "Yes. The sea has to stand somewhere, Pilot. I have known that for twenty years."
+    "Yes. The sea has to stand somewhere, Pilot. I've known that for twenty years."
    ],
    [
     "ROURKE",
@@ -250,7 +250,7 @@ export const LINES = {
   "orders": [
    [
     "CALLOWAY",
-    "Captain Vane has asked to meet you at Kelp Stair tonight. The Marshal does not know, and I have not told him."
+    "Captain Vane has asked to meet you at Kelp Stair tonight. The Marshal doesn't know, and I haven't told him."
    ],
    [
     "VANE",
@@ -304,7 +304,7 @@ export const LINES = {
    ],
    [
     "ROURKE",
-    "I am at the gate beacon already, Commander. I built this lamp, and I know how to keep it burning."
+    "I'm at the gate beacon already, Commander. I built this lamp, and I know how to keep it burning."
    ],
    [
     "TULL",
@@ -338,11 +338,11 @@ export const LINES = {
    ],
    [
     "CALLOWAY",
-    "The Marshal does not answer his radio. I found Meridian's key hanging on the outside of the door."
+    "The Marshal isn't answering his radio. I found Meridian's key hanging on the outside of the door."
    ],
    [
     "TULL",
-    "The last order the Marshal gave me was to answer to you, Commander. From today you will hear every number I have."
+    "The last order the Marshal gave me was to answer to you, Commander. From today I will tell you everything I work out about the tides, even when it is bad news."
    ]
   ]
  },
@@ -392,15 +392,15 @@ export const LINES = {
    ],
    [
     "CALLOWAY",
-    "My mother is still in Gullhome. She says she is too old to run up a hill, so we had better win."
+    "My mother is still in Gullhome. She says she is too old to run up a hill, so we'd better win."
    ],
    [
     "VANE",
-    "Give me Meridian's key, Commander. I will stand at the gate beacon and turn both keys. You have to keep Pyre away from me."
+    "Give me Meridian's key, Commander. I'll stand at the gate beacon and turn it beside Ember's. You have to keep Pyre away from me."
    ],
    [
     "TULL",
-    "Take the gate beacon first, Commander. Then hold it for two and a half minutes while Captain Vane turns the keys."
+    "Take the gate beacon first, Commander. Then hold it for two and a half minutes while Captain Vane turns the key."
    ]
   ],
   "landed": [
@@ -410,7 +410,7 @@ export const LINES = {
    ],
    [
     "VANE",
-    "The commander does not talk much, Castellan. You will have to watch."
+    "The commander doesn't talk much, Castellan. You'll have to watch."
    ]
   ],
   "middle": [
@@ -420,7 +420,7 @@ export const LINES = {
    ],
    [
     "VANE",
-    "I am at the beacon, and the second keyhole is full of salt. Give me one more minute."
+    "I'm at the beacon, and the second keyhole is full of salt. Give me one more minute."
    ],
    [
     "PYRE",
@@ -434,7 +434,7 @@ export const LINES = {
    ],
    [
     "CALLOWAY",
-    "The sea has stopped, Commander. I am looking at a wall of water a mile high, and the water is standing still."
+    "The sea has stopped, Commander. I'm looking at a wall of water a mile high, and it's standing still."
    ],
    [
     "VANE",
@@ -442,18 +442,18 @@ export const LINES = {
    ],
    [
     "CALLOWAY",
-    "Six of Pyre's captains still have their guns and their provinces. That is work for tomorrow. I am going to see my mother."
+    "Six of Pyre's captains still have their guns and their provinces. That's work for tomorrow. I'm going to see my mother."
    ],
    [
     "TULL",
-    "I have worked out the sea every hour for twenty years, Commander. Tonight the water stands where I said it would, and nobody has drowned."
+    "I have worked out the tides every hour for twenty years, Commander. Tonight the water stands where I said it would, and nobody has drowned."
    ]
   ]
  },
  "lost": [
   [
    "CALLOWAY",
-   "We lost the field, Commander. Orde can mend every one of your machines, and then we go back."
+   "We lost the field, Commander. Orde can mend every one of your machines, and then we'll go back."
   ],
   [
    "VANE",
@@ -461,7 +461,7 @@ export const LINES = {
   ],
   [
    "ORDE",
-   "Bring the machines to my hangar. I have seen worse walk out again by the morning."
+   "Bring the machines to my hangar. I've seen worse walk out again by the morning."
   ]
  ],
  "war": {
@@ -472,17 +472,17 @@ export const LINES = {
    ],
    [
     "CALLOWAY",
-    "I am landing your machines now, Commander. Take the nearest beacon first, before Ember walks up to it."
+    "I'm landing your machines now, Commander. Take the nearest beacon first, before Ember walks up to it."
    ],
    [
     "CALLOWAY",
-    "I will be close by, Commander. Send me the damaged machines and I will bring them back mended."
+    "I'll be close by, Commander. Send me the damaged machines and I'll bring them back mended."
    ]
   ],
   "taken": [
    [
     "TULL",
-    "That beacon burns green, Commander."
+    "That beacon burns green now, Commander. It is ours."
    ],
    [
     "TULL",
@@ -520,7 +520,7 @@ export const LINES = {
   "gone": [
    [
     "CALLOWAY",
-    "I cannot land here any more, Commander. Your machines have to stay and fight."
+    "I can't land here any more, Commander. Your machines have to stay and fight."
    ]
   ],
   "nomark": [
@@ -685,10 +685,70 @@ export const LINES = {
     "That was the last squad Ember had, Commander. Nobody else is coming."
    ]
   ],
+  "dangerShells": [
+   [
+    "TULL",
+    "Two great guns are about to hit the beacon I have marked, Commander. Move your machines away from it."
+   ],
+   [
+    "TULL",
+    "Shells are coming down at that beacon, Commander. Get your machines out of the ring."
+   ]
+  ],
+  "dangerHides": [
+   [
+    "CALLOWAY",
+    "The kelp down there stands taller than a house, Commander. Nobody will see your machines in it until they come close."
+   ],
+   [
+    "CALLOWAY",
+    "Ember likes to wait in that kelp, Commander. Your own machines can hide in it too."
+   ]
+  ],
+  "dangerVents": [
+   [
+    "TULL",
+    "The ground is about to burn in two places, Commander. Move your machines off the glowing cracks."
+   ],
+   [
+    "TULL",
+    "Those cracks are going to throw fire, Commander. Nobody should stand on them."
+   ]
+  ],
+  "dangerDust": [
+   [
+    "TULL",
+    "A salt storm is coming, Commander. Until it has passed, every gun will shoot only half as far."
+   ],
+   [
+    "TULL",
+    "I can see a salt storm coming, Commander. Your guns will have to get close to hit anything."
+   ]
+  ],
+  "dangerSurge": [
+   [
+    "TULL",
+    "The sea is about to break in from the side, Commander. Put your machines behind a ship."
+   ],
+   [
+    "TULL",
+    "A wave is coming, Commander. Anything behind the hull of a ship stays dry."
+   ]
+  ],
+  "dangerLightning": [
+   [
+    "TULL",
+    "Lightning is about to strike where I have marked it, Commander. Move your machines out of the ring."
+   ],
+   [
+    "TULL",
+    "This ridge draws the lightning, Commander. It strikes Kestrels more than anything else."
+   ]
+  ],
   "won": [
    [
     "CALLOWAY",
-    "Ember is leaving the field, Commander. I am coming down to fetch your machines."
+    "Ember is leaving the field, Commander. I'm coming down to fetch your machines."
    ],
    [
     "CALLOWAY",
@@ -698,11 +758,11 @@ export const LINES = {
   "lost": [
    [
     "CALLOWAY",
-    "Ember has the province, Commander. I am coming down for everybody who can still walk."
+    "Ember has the province, Commander. I'm coming down for everybody who can still walk."
    ],
    [
     "CALLOWAY",
-    "We have lost this ground, Commander. Get your machines to me and we will go home."
+    "We've lost this ground, Commander. Get your machines to me and we'll go home."
    ]
   ],
   "even": [

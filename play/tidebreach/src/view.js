@@ -7,7 +7,9 @@ import { HOUSES } from './machines.js';
 import { machineKit, createMachine } from './machineRig.js';
 import { lookOf, lookKey } from './machineLook.js';
 import { beaconTower, lampStone } from './cityField.js';
-import { buildField, SKY, HAZE } from './seaField.js';
+import { buildField } from './seaField.js';
+import { placeOf } from './places.js';
+import { createPlaceScene } from './placeScene.js';
 import { createEffects } from './effects.js';
 import { createWarMap } from './warMap.js';
 import { createPicture, skyFor } from './picture.js';
@@ -42,8 +44,8 @@ export function createView(canvas, { still = false } = {}) {
   const picture = createPicture(renderer);
   let fine = { pixelRatio: 2, effects: 1, shadows: true, picture: 2 };
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.FogExp2(HAZE, 0.0017); scene.environment = skyFor(renderer, WEATHER).texture;
+  scene.background = new THREE.Color();
+  scene.fog = new THREE.FogExp2(0, 0.0017); scene.environment = skyFor(renderer, WEATHER).texture;
   const camera = new THREE.PerspectiveCamera(46, 1, 4, 2400);
   const eye = { x: W / 2, z: H * 0.8, far: 170, tx: W / 2, tz: H * 0.8, tfar: 170, shake: 0, pitch: 0.4, low: 0, hold: 0 };
 
@@ -121,7 +123,7 @@ export function createView(canvas, { still = false } = {}) {
   let wrecks = []; 
 
   function setBattle(b) {
-    if (world) { world.story?.dispose(); scene.remove(world.group); world.group.traverse((o) => { if (o.userData.own) { o.geometry.dispose(); o.material.dispose(); } }); }
+    if (world) { world.story?.dispose(); world.place?.dispose(); scene.remove(world.group); world.group.traverse((o) => { if (o.userData.own) { o.geometry.dispose(); o.material.dispose(); } }); }
     for (const m of [...units.values(), ...wrecks]) m.rig.dispose();
     units = new Map(); wrecks = [];
     waves = []; fx.clear();
@@ -151,8 +153,11 @@ export function createView(canvas, { still = false } = {}) {
       group.add(pad);
     });
     scene.add(group);
-    const light = lightOf(b.mission && missionOf(b.mission.id)); sun.intensity = 4.3 * light.sun; dome.intensity = 1.15 * light.sky; scene.fog.density = light.haze; night = light.air;
-    world = { b, group, marks, tall: group.userData.tall };
+    const light = lightOf(b.mission && missionOf(b.mission.id)); const place = placeOf(b); 
+    sun.color.set(place.sun[0]); sun.intensity = place.sun[1] * light.sun; dome.color.set(place.dome[0]); dome.groundColor.set(place.dome[1]); dome.intensity = place.dome[2] * light.sky;
+    scene.background.set(place.sky); scene.fog.color.set(place.haze); scene.fog.density = b.mission ? light.haze : place.density; night = b.mission ? light.air : place.air; fx.ground(place.foam, place.track);
+    world = { b, group, marks, tall: group.userData.tall, giants: group.userData.giants || [] };
+    if (b.danger) world.place = createPlaceScene({ b, group, solid, fx, still, clock, guns: group.userData.guns, light: { sun, dome, fog: scene.fog, veil: group.userData.veil }, shake: (x, z, k) => { if (!still && near(x * 1000, z * 1000, 120)) eye.shake = Math.min(1, eye.shake + k); } });
     oldWrecks(b, group, r);
     
     const lit = world.tall.filter((t) => t.h > 9 && t.r < 14).sort((p, q) => p.z - q.z);
@@ -224,7 +229,7 @@ export function createView(canvas, { still = false } = {}) {
 
   function show(events) {
     for (const e of events) {
-      if (e.kind === 'skill') begin(e);
+      if (e.kind === 'skill') begin(e); else if (e.kind === 'strike') world.place?.show(e);
       else if (e.kind === 'shot') {
         const m = units.get(e.id);
         const t = units.get(e.to);
@@ -278,6 +283,7 @@ export function createView(canvas, { still = false } = {}) {
     camera.position.set(eye.x + Math.sin(time * 71) * jolt, Math.sin(eye.pitch) * back, eye.z + Math.cos(eye.pitch) * back + Math.cos(time * 83) * jolt);
     camera.rotation.set(-eye.pitch, 0, 0);
     CUT.value = mine >= 0 ? back * 0.7 : 0; 
+    for (const g of world.giants) { const sink = CUT.value && Math.hypot(camera.position.x - g.x, camera.position.y - 14, camera.position.z - g.z) < CUT.value + 24 ? 1 : 0; g.gone.value = Math.max(0, Math.min(1, g.gone.value + (still ? 1 : dt / 0.5) * (sink ? 1 : -1))); }
     sun.target.position.set(eye.x, 0, eye.z - 70);
     sun.position.set(eye.x - 260, 142, eye.z - 70 - 60);
     if (!still) clock.value = time;
@@ -290,6 +296,7 @@ export function createView(canvas, { still = false } = {}) {
       for (const u of b.units) { const m = units.get(u.id); m.dx = (m.px + (u.x - m.px) * f) / 1000; m.dz = (m.py + (u.y - m.py) * f) / 1000; }
       world.story.draw(dt, time, camera, ring); if (world.story.shakes) eye.shake = 1;
     }
+    world.place?.draw(dt, time, f, camera, eye);
     for (const u of b.units) {
       const m = units.get(u.id);
       if (alive(u)) m.up = null;
@@ -320,6 +327,9 @@ export function createView(canvas, { still = false } = {}) {
       if (u.chassis === 'mauler') { 
         const hides = doing && u.mark <= b.tick; m.o.material = hides ? ghost : solid; m.o.castShadow = m.o.castShadow && !hides; if (hides) m.rig.through.visible = false;
         if (mine >= 0 && u.side === 1 && unseen(b, u)) { m.o.visible = false; continue; }
+      }
+      if (u.hid && mine >= 0) { 
+        if (u.side === 1) { m.o.visible = false; m.rig.through.visible = false; continue; } if (u.cmd === mine) ring(x, z, c.r / 1000 + 3.2, 0xb6e04a);
       }
       if (u.hp * 3 < u.maxHp && near(u.x, u.y, 170) && Math.random() < dt * 5) fx.smoulder(x, m.lift + 6, z, 1.9, 8, 2, 0x1c1a17);
       const r = c.r / 1000 + 1.6;

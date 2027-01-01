@@ -12,19 +12,20 @@ import {
   PULL_BACK_AT, CHASSIS, WEAPONS, FITTED, PLAIN, SKILLS, build, skillOf, TICKS, COVER_REACH, COVER_PERCENT, FRONT_PERCENT, REAR_PERCENT, START_SQUAD, ALLY_SQUADS,
 } from './data.js';
 import { missionOf, openMission, runMission, spared } from './missions.js';
+import { fieldOf, openField, runField, sightOf } from './fields.js';
 
 export const NEVER = 0x3fffffff; 
 export const dist = (ax, ay, bx, by) => isqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
 const near = (ax, ay, bx, by, r) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by) <= r * r;
 
 
-function placeRocks(rng, beacons, deep) {
+function placeRocks(rng, beacons, deep, most = 58) {
   const rocks = [];
   const free = (x, y, r) => y > 90000 && y < FIELD_H - 90000
     && beacons.every((b) => !near(x, y, b.x, b.y, r + 9000))
     && !inDeep(deep, x, y, r + 11000)
     && rocks.every((k) => !near(x, y, k.x, k.y, r + k.r + 13000));
-  for (let tries = 0; tries < 900 && rocks.length < 58; tries += 1) {
+  for (let tries = 0; tries < 900 && rocks.length < most; tries += 1) {
     const r = rng.range(4000, 9500);
     const x = rng.range(14000, FIELD_W - 14000);
     const y = rng.range(90000, FIELD_H / 2);
@@ -47,22 +48,25 @@ function placeRocks(rng, beacons, deep) {
 
 
 
-export function createBattle({ seed = 1, squad = START_SQUAD, squads = [squad], playerSide = 0, foe = 100, mission = '' } = {}) {
+
+export function createBattle({ seed = 1, squad = START_SQUAD, squads = [squad], playerSide = 0, foe = 100, mission = '', field = '' } = {}) {
   const rng = new Rng(seed);
   const plan = mission ? missionOf(mission) : null;
-  const beacons = (plan ? plan.beacons : [
+  const spot = plan ? null : fieldOf(field);
+  const beacons = (plan ? plan.beacons : spot ? spot.beacons : [
     { x: 210000, y: 520000, side: 0 }, { x: 90000, y: 350000, side: -1 }, { x: 210000, y: 320000, side: -1 },
     { x: 330000, y: 290000, side: -1 }, { x: 210000, y: 120000, side: 1 },
   ]).map((b, id) => ({ id, ...b, hold: b.side < 0 ? 0 : BEACON_FULL, taker: b.side, contested: false }));
   const landing = [{ x: 210000, y: 602000 }, { x: 210000, y: 38000 }];
   const clear = [...beacons, ...(plan?.clear || [])];
-  const deep = placeDeep(rng, clear, landing);
-  const rocks = placeRocks(rng, clear, deep);
+  const deep = placeDeep(rng, clear, landing, spot?.water);
+  const rocks = placeRocks(rng, clear, deep, spot?.cover);
   const b = {
     tick: 0, rng, beacons, rocks, deep, nav: chart(deep, rocks, beacons[0] || landing[0]), units: [], commanders: [], events: [], over: null, playerSide, nextId: 1,
-    landing, ends: BATTLE_TICKS, closes: LANDING_CLOSES, mission: null,
+    landing, ends: BATTLE_TICKS, closes: LANDING_CLOSES, mission: null, place: spot, danger: null,
   };
   if (plan) { openMission(b, plan, squad, foe); return b; }
+  if (spot) b.danger = openField(b, spot);
   for (let side = 0; side < 2; side += 1) {
     for (let n = 0; n < COMMANDERS_PER_SIDE; n += 1) {
       const isPlayer = side === playerSide && n < squads.length;
@@ -91,9 +95,9 @@ export function enlist(b, cmd, entry, slot, percent = 100) {
 
 export function place(b, u, x, y) {
   u.x = x; u.y = y;
-  if (!CHASSIS[u.chassis].flies) Object.assign(u, dryPlace(b.nav, u.x, u.y));
+  if (!CHASSIS[u.chassis].flies) Object.assign(u, dryFor(b, u, u.x, u.y));
   Object.assign(u, {
-    hp: u.maxHp, sup: 0, cool: 10, state: 'field', order: 'hold', gx: u.x, gy: u.y, focus: 0, target: 0, fx: 0, fy: u.side === 0 ? -1000 : 1000, returnAt: 0, way: null, busy: false, aside: 0, ready: 0, until: 0, mark: 0, marked: 0,
+    hp: u.maxHp, sup: 0, cool: 10, state: 'field', order: 'hold', gx: u.x, gy: u.y, focus: 0, target: 0, fx: 0, fy: u.side === 0 ? -1000 : 1000, returnAt: 0, way: null, busy: false, aside: 0, ready: 0, until: 0, mark: 0, marked: 0, dodge: 0, stepX: 0, stepY: 0, hid: false,
   });
 }
 
@@ -106,8 +110,11 @@ export function land(b, u, first) {
   const column = [2, 1, 3, 0, 4][cmd.n];
   
   const own = cmd.at && (first || !cmd.isPlayer) ? cmd.at : null;
+  
+  
+  const turned = opposite(b, u.side) ? -1 : 1;
   if (u.spot) place(b, u, u.spot.x, u.spot.y);
-  else place(b, u, (own ? own.x : zone.x + (column - 2) * 66000) + ((u.slot % 4) - 1.5) * 13000, own ? own.y + up * (u.slot < 4 ? 14000 : 0) : zone.y + up * ((u.slot < 4 ? 14000 : 0) + (first ? FORWARD_DROP : 0)));
+  else place(b, u, (own ? own.x : zone.x + turned * (column - 2) * 66000) + turned * ((u.slot % 4) - 1.5) * 13000, own ? own.y + up * (u.slot < 4 ? 14000 : 0) : zone.y + up * ((u.slot < 4 ? 14000 : 0) + (first ? FORWARD_DROP : 0)));
   
   if (cmd.rally) order(b, cmd.id, { ids: [u.id], type: 'go', ...cmd.rally });
   b.events.push({ kind: 'land', id: u.id, x: u.x, y: u.y, side: u.side });
@@ -128,9 +135,10 @@ const gunReach = (u) => Math.trunc((WEAPONS[u.weapon].range * u.reach) / 100);
 const PLANTED_REACH = (u) => Math.trunc((gunReach(u) * skillOf(u).range) / 100);
 const waitOf = (u) => Math.trunc((skillOf(u).wait * u.calm) / 100);
 
-const reachOf = (b, u) => (planted(b, u) ? PLANTED_REACH(u) : gunReach(u));
+const reachOf = (b, u) => (u.chassis === 'mauler' ? gunReach(u) : Math.trunc(((planted(b, u) ? PLANTED_REACH(u) : gunReach(u)) * sightOf(b)) / 100)); 
 
 export function unseen(b, u) {
+  if (u.hid) return true;
   if (u.chassis !== 'mauler' || !using(b, u) || u.mark > b.tick) return false;
   return !b.units.some((e) => e.side !== u.side && alive(e) && near(e.x, e.y, u.x, u.y, skillOf(u).seenAt));
 }
@@ -212,9 +220,9 @@ export function order(b, cmdId, { ids, type, x = 0, y = 0, target = 0 }) {
     u.focus = type === 'focus' ? target : 0;
     u.way = null;
     if (type === 'hold') { u.gx = u.x; u.gy = u.y; return; }
-    if (type === 'back') { u.gx = zone.x + ((i % 4) - 1.5) * 12000; u.gy = zone.y; return; }
+    if (type === 'back') { u.gx = zone.x + (opposite(b, u.side) ? -1 : 1) * ((i % 4) - 1.5) * 12000; u.gy = zone.y; return; }
     const cols = Math.min(4, mine.length);
-    let gx = x + ((i % cols) - (cols - 1) / 2) * 13000;
+    let gx = x + (opposite(b, u.side) ? -1 : 1) * ((i % cols) - (cols - 1) / 2) * 13000;
     let gy = y - up * (Math.floor(i / cols) - 0.5) * 13000;
     if (u.chassis === 'longbow') gy -= up * 34000;
     if (CHASSIS[u.chassis].usesCover) {
@@ -231,7 +239,7 @@ export function order(b, cmdId, { ids, type, x = 0, y = 0, target = 0 }) {
     }
     u.gx = clamp(Math.round(gx), 6000, FIELD_W - 6000);
     u.gy = clamp(Math.round(gy), 6000, FIELD_H - 6000);
-    if (!CHASSIS[u.chassis].flies) { const dry = dryPlace(b.nav, u.gx, u.gy); u.gx = dry.x; u.gy = dry.y; }
+    if (!CHASSIS[u.chassis].flies) { const dry = dryFor(b, u, u.gx, u.gy); u.gx = dry.x; u.gy = dry.y; }
   });
   return mine.length;
 }
@@ -242,7 +250,7 @@ function coverSpot(b, u, gx, gy, taken) {
   let best = null;
   let bestD = 21000 * 21000;
   for (const k of b.rocks) {
-    for (const lean of [0, -5200, 5200]) {
+    for (const lean of opposite(b, u.side) ? [0, 5200, -5200] : [0, -5200, 5200]) {
       const s = { x: k.x + lean, y: k.y + back * (k.r + 4200) };
       const d = (s.x - gx) * (s.x - gx) + (s.y - gy) * (s.y - gy);
       if (d < bestD && !inDeep(b.deep, s.x, s.y, 4000) && taken.every((t) => !near(t.x, t.y, s.x, s.y, 6000))) { best = s; bestD = d; }
@@ -323,6 +331,13 @@ function take(b, from, u, d) {
   b.events.push({ kind: 'down', id: u.id, by: from.id, x: u.x, y: u.y, side: u.side, chassis: u.chassis });
 }
 
+
+export function harm(b, u, percent, sup) {
+  const part = u.order === 'back' ? Math.trunc((percent * BACK_PERCENT) / 100) : percent;
+  if (CHASSIS[u.chassis].cls === 'frame' && u.chassis !== 'mauler' && !bracing(b, u)) u.sup = Math.min(1000, u.sup + sup);
+  take(b, { dealt: 0, kills: 0, id: 0 }, u, Math.trunc((u.maxHp * part) / 100));
+}
+
 function pickTarget(b, u) {
   const w = WEAPONS[u.weapon];
   if (u.focus) {
@@ -378,11 +393,12 @@ function walk(b, u) {
   const c = CHASSIS[u.chassis];
   u.busy = false;
   if (!c.speed) { const e = u.target ? unitById(b, u.target) : null; if (e && alive(e)) turn(u, e.x - u.x, e.y - u.y); return; } 
-  let gx = u.gx;
-  let gy = u.gy;
+  const flees = u.dodge > b.tick && u.order !== 'back'; 
+  let gx = flees ? u.stepX : u.gx;
+  let gy = flees ? u.stepY : u.gy;
   const t = u.target ? unitById(b, u.target) : null;
   const w = WEAPONS[u.weapon];
-  if (t && alive(t) && u.order !== 'back' && u.order !== 'move') {
+  if (!flees && t && alive(t) && u.order !== 'back' && u.order !== 'move') {
     if (rooted(b, u)) { turn(u, t.x - u.x, t.y - u.y); return; }
     const d = dist(u.x, u.y, t.x, t.y);
     
@@ -399,7 +415,7 @@ function walk(b, u) {
   const dx = gx - u.x;
   const dy = gy - u.y;
   const d = isqrt(dx * dx + dy * dy);
-  if (d < 900 || (u.aside > b.tick && near(u.x, u.y, u.gx, u.gy, 14000))) return;
+  if (d < 900 || (!flees && u.aside > b.tick && near(u.x, u.y, u.gx, u.gy, 14000))) return;
   let step = Math.trunc((c.speed * u.speed) / 100);
   if (u.order === 'back') step = Math.trunc((step * RUN_PERCENT) / 100);
   else if (u.sup >= PINNED) return;
@@ -429,13 +445,22 @@ function walk(b, u) {
 }
 
 
+
+
+
+
+const opposite = (b, side) => !!b.place && side === 1;
+const across = (p) => ({ x: FIELD_W - p.x, y: FIELD_H - p.y });
+const dryFor = (b, u, x, y) => (opposite(b, u.side) ? across(dryPlace(b.nav, FIELD_W - x, FIELD_H - y)) : dryPlace(b.nav, x, y));
+
+
 function corner(b, u, gx, gy) {
-  const goal = dryPlace(b.nav, gx, gy);
+  const goal = dryFor(b, u, gx, gy);
   const g = cellOf(goal.x, goal.y);
   const look = (b.tick + u.id) % 5 === 0;
   const check = u.way?.length > 1 ? look : (b.tick + u.id) % 40 === 0;
   if (!u.way || u.wayTo !== g || (check && !openWay(b.nav, u.x, u.y, u.way[0].x, u.way[0].y))) {
-    u.way = route(b.nav, u.x, u.y, goal.x, goal.y);
+    u.way = opposite(b, u.side) ? route(b.nav, FIELD_W - u.x, FIELD_H - u.y, FIELD_W - goal.x, FIELD_H - goal.y).map(across) : route(b.nav, u.x, u.y, goal.x, goal.y);
     u.wayTo = g;
   }
   while (u.way.length > 1 && (near(u.x, u.y, u.way[0].x, u.way[0].y, 5000)
@@ -576,6 +601,7 @@ export function step(b, think) {
     }
   }
   for (const u of field) if (alive(u)) fire(b, u);
+  runField(b, field.filter(alive));
   const left = field.filter(alive);
   separate(b, left); separate(b, left); 
   for (const u of left) keepDry(b, u);
@@ -591,20 +617,23 @@ export function fingerprint(b) {
   for (const c of b.commanders) { mix(c.isPlayer ? 1 : 0); mix(c.thinkAt); }
   for (const k of b.beacons) { mix(k.hold); mix(k.side); }
   if (b.mission) for (const n of [b.mission.step, b.mission.count, b.mission.since, b.mission.done, b.closes]) mix(n);
+  if (b.danger) for (const n of [b.danger.next, b.danger.turn, b.danger.strikes.length, b.danger.until]) mix(n);
   return h;
 }
 
 
 export function saveBattle(b) {
-  const { tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing, ends, closes, mission } = b;
-  return structuredClone({ v: 1, rng: b.rng.state, tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing, ends, closes, mission });
+  const { tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing, ends, closes, mission, place: spot, danger } = b;
+  return structuredClone({ v: 1, rng: b.rng.state, tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing, ends, closes, mission, field: spot?.id || '', danger });
 }
 
 export function loadBattle(blob) {
   if (blob?.v !== 1 || !blob.units?.length || !Array.isArray(blob.beacons) || (blob.mission ? !missionOf(blob.mission.id) : blob.beacons.length !== 5)) throw new Error('not a saved battle');
-  const { v, rng: state, ...rest } = structuredClone(blob);
-  rest.units = rest.units.map((u) => ({ ...PLAIN, ready: 0, until: 0, mark: 0, marked: 120, parts: [], paint: 0, ...u })); 
+  const { v, rng: state, field = '', danger = null, ...rest } = structuredClone(blob);
+  const spot = danger ? fieldOf(field) : null;
+  if (danger && !spot) throw new Error('not a saved battle');
+  rest.units = rest.units.map((u) => ({ ...PLAIN, ready: 0, until: 0, mark: 0, marked: 120, parts: [], paint: 0, dodge: 0, stepX: 0, stepY: 0, hid: false, ...u })); 
   const rng = new Rng(1);
   rng.state = state;
-  return { ends: BATTLE_TICKS, closes: LANDING_CLOSES, mission: null, ...rest, rng, nav: chart(rest.deep, rest.rocks, rest.beacons[0] || rest.landing[0]), events: [] };
+  return { ends: BATTLE_TICKS, closes: LANDING_CLOSES, mission: null, ...rest, place: spot, danger, rng, nav: chart(rest.deep, rest.rocks, rest.beacons[0] || rest.landing[0]), events: [] };
 }

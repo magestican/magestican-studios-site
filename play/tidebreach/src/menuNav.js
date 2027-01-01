@@ -7,6 +7,7 @@ export const SCREENS = Object.freeze({
   title: { first: ['#carry', '#deploy'], back: null },
   friends: { first: ['#fDeploy', '#fShare'], back: '#fLeave' },
   missions: { first: ['#mGo'], back: '#mBack' },
+  fields: { first: ['#fieldCards button'], back: '#fdBack' },
   world: { first: ['#attack'], back: '#toTitle' },
   settings: { first: ['#setSound button'], back: '#setBack' },
   hangar: { first: ['#bays .on'], back: '#fromHangar' },

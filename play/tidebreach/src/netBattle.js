@@ -20,7 +20,7 @@ export function obey(b, { p, o }) {
 }
 
 const TIDEBREACH = Object.freeze({
-  version: 5, 
+  version: 6, 
   tick: (b) => b.tick,
   over: (b) => b.over,
   step(b, orders) {

@@ -26,7 +26,9 @@ export function think(b, cmd) {
 
   let best = null;
   let bestScore = -Infinity;
-  for (const k of b.beacons) {
+  
+  
+  for (const k of b.place && cmd.side === 1 ? [...b.beacons].reverse() : b.beacons) {
     const friends = b.commanders.filter((c) => c !== cmd && c.side === cmd.side && c.goal === k.id).length;
     const foes = b.units.filter((u) => u.side !== cmd.side && alive(u) && dist(u.x, u.y, k.x, k.y) < 70000).length;
     let score = -Math.trunc(dist(cx, cy, k.x, k.y) / 1000);

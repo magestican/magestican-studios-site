@@ -19,12 +19,12 @@ const midX = (c) => (c % COLS) * CELL + CELL / 2;
 const midY = (c) => Math.trunc(c / COLS) * CELL + CELL / 2;
 
 
-export function placeDeep(rng, beacons, landing) {
+export function placeDeep(rng, beacons, landing, most = 3) {
   const groups = [];
   
   const drop = landing[1].y + FORWARD_DROP;
   const clearOf = (x, y, r) => Math.abs(y - drop) > r + 20000 && Math.abs(FIELD_H - y - drop) > r + 20000 && beacons.every((b) => !near(x, y, b.x, b.y, r + 36000)) && landing.every((l) => !near(x, y, l.x, l.y, r + 110000));
-  for (let tries = 0; tries < 60 && groups.length < 3; tries += 1) {
+  for (let tries = 0; tries < 60 && groups.length < most; tries += 1) {
     const cx = rng.range(0, FIELD_W);
     const cy = rng.range(215000, FIELD_H / 2);
     const group = [];

@@ -7,9 +7,8 @@ import { join, turned, shell, coarse } from './armour.js';
 import { tower, shard } from './city.js';
 import { dreadnought, crab } from './giants.js';
 import { ruin as stained } from './surfaces.js';
+import { placeOf } from './places.js';
 
-export const SKY = 0x393a37;
-export const HAZE = 0x4b4a45; 
 const SIDE = 16; 
 const END = 44; 
 const ROUND = 60; 
@@ -40,8 +39,10 @@ const NOISE = `float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot
   vec3 earth(vec2 p, float fp) { vec3 s = vec3(0.0); float amp = 0.5; float k = 0.42; mat2 m = mat2(1.0); for (int i = 0; i < 4; i++) { float w = amp * (1.0 - smoothstep(0.12, 0.42, fp * k)); vec3 n = vnd(m * p * k + float(i) * 7.3); s.x += amp * 0.5 + w * (n.x - 0.5); s.yz += w * k * (n.yz * m); amp *= 0.52; k *= 2.07; m = mat2(0.80, 0.60, -0.60, 0.80) * m; } return s; }
   float lace(vec2 p, float t) { vec2 q = p + 1.6 * vec2(vn(p * 0.8 + t), vn(p * 0.8 + 9.0 - t)); return smoothstep(0.80, 0.98, 1.0 - abs(2.0 * vn(q * 1.2 + t * 0.4) - 1.0)); }`;
 
-function painted(base, uniforms, head, color, normal, rough) {
+function painted(base, uniforms, head, color, normal, rough, glow) {
+  base.customProgramCacheKey = () => `${head}${color}`; 
   base.onBeforeCompile = (s) => {
+    if (glow) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glow}`);
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 along; varying vec3 vAt; varying vec2 vUv2;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = (modelMatrix * vec4(position, 1.0)).xyz; vUv2 = along;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt; varying vec2 vUv2; uniform float uTime;\n${NOISE}\n${head}`).replace('#include <color_fragment>', `#include <color_fragment>\n${color}`);
@@ -69,25 +70,38 @@ const HOLES = `vec2 hole(vec2 p, float wide, float some) { vec2 g = floor(p / wi
 
 const TRACKS = `float tracks(vec2 p, vec2 d, float wide, float seed) { float way = dot(p, d) + 46.0 * vn(p * 0.009 + seed) + 9.0 * vn(p * 0.035 + seed); float strip = floor(way / wide); float f = way - strip * wide; float mid = wide * (0.3 + 0.4 * h21(vec2(strip, seed)));
     float e = abs(abs(f - mid) - 2.1); float broken = smoothstep(0.46, 0.60, vn(p * 0.024 + strip * 7.3 + seed)); return smoothstep(0.95, 0.35, e + (vn(p * 0.9) - 0.5) * 0.5) * broken * step(h21(vec2(seed, strip)), 0.55); }`;
-const SHORE = `uniform sampler2D uBed; uniform vec2 uSize; ${HOLES} ${TRACKS}
+
+const ONLY = {
+  CRACKS: `float d_ = max(0.0, 1.0 - fp * 0.9); vec2 w_ = at + 9.0 * vec2(vn(at * 0.07), vn(at * 0.07 + 19.0)); float wide_ = abs(vn(w_ * 0.040) - 0.5); float thin_ = abs(vn(w_ * 0.115 + 31.0) - 0.5); float where_ = smoothstep(0.34, 0.62, vn(at * 0.016 + 5.0));
+    float hot_ = smoothstep(0.030, 0.0, wide_) * (0.25 + 0.75 * where_) + 0.6 * smoothstep(0.045, 0.0, thin_) * where_ * smoothstep(0.16, 0.02, wide_); float crust_ = smoothstep(0.10, 0.02, wide_); c *= 1.0 - 0.6 * crust_;
+    ember = vec3(1.9, 0.36, 0.045) * hot_ * (0.62 + 0.38 * vn(at * 0.3 + uTime * 0.35)) * (0.55 + 0.45 * d_);`,
+  PANS: `vec2 g_ = at * 0.105 + 0.35 * vec2(vn(at * 0.12), vn(at * 0.12 + 11.0)); vec2 i_ = floor(g_); vec2 f_ = fract(g_); float a_ = 9.0; float b_ = 9.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(x, y); vec2 q = o + vec2(h21(i_ + o), h21(i_ + o + 41.0)) * 0.8 - f_; float l = length(q); if (l < a_) { b_ = a_; a_ = l; } else if (l < b_) b_ = l; }
+    float seam_ = smoothstep(0.13, 0.02, b_ - a_); c = mix(c, vec3(0.66, 0.63, 0.58), 0.55 * seam_); c *= 1.0 - 0.34 * smoothstep(0.06, 0.16, b_ - a_) * smoothstep(0.30, 0.16, b_ - a_);`,
+  TILES: `vec2 p_ = at * 0.30; vec2 s_ = vec2(1.0, 1.7320508); vec4 h_ = floor(vec4(p_, p_ - vec2(0.5, 1.0)) / s_.xyxy) + 0.5; vec4 o_ = vec4(p_ - h_.xy * s_, p_ - (h_.zw + 0.5) * s_); bool n_ = dot(o_.xy, o_.xy) < dot(o_.zw, o_.zw); vec2 v_ = n_ ? o_.xy : o_.zw; vec2 id_ = n_ ? h_.xy : h_.zw + 0.5;
+    float e_ = max(dot(abs(v_), s_ * 0.5), abs(v_.x)); float bare_ = smoothstep(0.46, 0.56, fbm(at * 0.022 + 3.0) + (h21(id_) - 0.5) * 0.16); float joint_ = smoothstep(0.42, 0.49, e_);
+    c = mix(c, mix(uSlab * (0.35 + 1.0 * h21(id_ + 3.0)) * (0.6 + 0.8 * clod), vec3(0.004, 0.005, 0.008), joint_ * smoothstep(1.4, 0.3, fp)), bare_ * 0.94);`,
+};
+const SHORE = `uniform sampler2D uBed; uniform vec2 uSize; uniform vec3 uMudA, uMudB, uSilt, uMoss, uSlab; uniform float uStreet, uWet; ${HOLES} ${TRACKS}
   float wallOff(vec2 p) { vec2 c = vec2(uSize.x * 0.5, 600.0 - ${END}.0); vec2 q = abs(p - c) - vec2(uSize.x * 0.5 + ${SIDE}.0, 600.0) + ${ROUND}.0; return ${ROUND}.0 - length(max(q, 0.0)) - min(max(q.x, q.y), 0.0); }`;
-const FLOOR = `vec2 at = vAt.xz; vec2 uv = at / uSize; float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+const FLOOR = (own) => `vec3 ember = vec3(0.0); vec2 at = vAt.xz; vec2 uv = at / uSize; float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
   vec3 bed = texture2D(uBed, clamp(uv, 0.0, 1.0)).rgb * inside; float off = wallOff(at); float n = fbm(at * 0.045); float grit = vn(at * 2.3); float fp = max(length(dFdx(at)), length(dFdy(at))); vec3 lump = earth(at, fp); float clod = lump.x;
   // mud, trodden and burnt; pale silt only where nothing has driven yet
-  vec3 c = mix(vec3(0.026, 0.021, 0.016), vec3(0.082, 0.068, 0.052), smoothstep(0.30, 0.68, n)); c = mix(c, vec3(0.142, 0.124, 0.099), 0.55 * smoothstep(0.56, 0.74, fbm(at * 0.021 + 40.0)));
-  c = mix(c, vec3(0.026, 0.030, 0.016), 0.6 * smoothstep(0.56, 0.72, fbm(at * 0.030 + 70.0))); c *= 0.55 + 0.9 * clod;
+  vec3 c = mix(uMudA, uMudB, smoothstep(0.30, 0.68, n)); c = mix(c, uSilt, 0.55 * smoothstep(0.56, 0.74, fbm(at * 0.021 + 40.0)));
+  c = mix(c, uMoss, 0.6 * smoothstep(0.56, 0.72, fbm(at * 0.030 + 70.0))); c *= 0.55 + 0.9 * clod;
+  ${own}
   // where single machines rolled over it: a pair of ruts now and then, bent, and broken off where the mud closed again
   float rut = max(tracks(at, vec2(0.93, 0.37), 37.0, 3.0), tracks(at + 60.0, vec2(0.28, 0.96), 53.0, 11.0)); float cleat = 0.5 + 0.5 * sin((at.x + at.y * 1.7) * 2.6); c *= 1.0 - 0.5 * rut * (0.6 + 0.4 * cleat);
   // the old streets: slabs with mud in the joints, broken up where the mud has won
-  vec2 sl = mat2(0.82, 0.57, -0.57, 0.82) * at * 0.17; vec2 cell = floor(sl); vec2 e = abs(fract(sl) - 0.5); float gap = smoothstep(0.455, 0.49, max(e.x, e.y) + (grit - 0.5) * 0.03); float kept = smoothstep(0.42, 0.56, bed.b * 0.85 + (fbm(at * 0.10 + 5.0) - 0.5) * 1.1 + (h21(cell) - 0.5) * 0.3);
-  c = mix(c, mix(vec3(0.108, 0.100, 0.084) * (0.45 + 0.85 * h21(cell + 3.0)) * (0.6 + 0.8 * clod), vec3(0.014, 0.011, 0.008), gap), kept * 0.92);
-  float rub = smoothstep(0.10, 0.60, bed.g + (vn(at * 0.9) - 0.5) * 0.5); c = mix(c, vec3(0.115, 0.104, 0.086) * (0.25 + 1.3 * vn(at * 1.9)), rub * 0.85);
+  vec2 sl = mat2(0.82, 0.57, -0.57, 0.82) * at * 0.17; vec2 cell = floor(sl); vec2 e = abs(fract(sl) - 0.5); float gap = smoothstep(0.455, 0.49, max(e.x, e.y) + (grit - 0.5) * 0.03); float kept = smoothstep(0.42, 0.56, bed.b * 0.85 + (fbm(at * 0.10 + 5.0) - 0.5) * 1.1 + (h21(cell) - 0.5) * 0.3) * uStreet;
+  c = mix(c, mix(uSlab * (0.45 + 0.85 * h21(cell + 3.0)) * (0.6 + 0.8 * clod), vec3(0.014, 0.011, 0.008), gap), kept * 0.92);
+  float rub = smoothstep(0.10, 0.60, bed.g + (vn(at * 0.9) - 0.5) * 0.5); c = mix(c, uSlab * 1.05 * (0.25 + 1.3 * vn(at * 1.9)), rub * 0.85);
   vec2 h0 = hole(at, 31.0, 0.62); vec2 h1 = hole(at + 13.0, 13.0, 0.36); float burnt = max(h0.y, h1.y * 0.8); c = mix(c, vec3(0.011, 0.009, 0.007), burnt * 0.78);
   // the water that stayed, and what has run together in the ruts and the shell holes
   float d = bed.r + (fbm(at * 0.10) - 0.5) * 0.34; float pool = smoothstep(0.44, 0.50, d); float deep = smoothstep(0.5, 0.95, d);
-  float low = fbm(at * 0.052 + 20.0) + rut * 0.10 - min(0.0, h0.x + h1.x) * 0.10 - kept * 0.05; float damp = max(smoothstep(0.50, 0.66, low), smoothstep(0.16, 0.44, d)); float puddle = smoothstep(0.645, 0.675, low) * (1.0 - pool); damp = max(damp, smoothstep(34.0, 8.0, off));
+  float low = fbm(at * 0.052 + 20.0) + uWet + rut * 0.10 - min(0.0, h0.x + h1.x) * 0.10 - kept * 0.05; float damp = max(smoothstep(0.50, 0.66, low), smoothstep(0.16, 0.44, d)); float puddle = smoothstep(0.645, 0.675, low) * (1.0 - pool); damp = max(damp, smoothstep(34.0, 8.0, off));
   c *= 1.0 - 0.5 * damp; c = mix(c, vec3(0.007, 0.0085, 0.007), puddle * 0.9);
   vec3 sea = mix(vec3(0.018, 0.026, 0.021), vec3(0.004, 0.0065, 0.006), deep); c = mix(c, sea, pool); c = mix(c, vec3(0.16, 0.155, 0.135), (1.0 - smoothstep(0.0, 0.03, abs(d - 0.47 - 0.02 * sin(uTime * 0.7 + at.x * 0.1)))) * 0.45 * smoothstep(0.35, 0.6, vn(at * 0.4)));
+  ember *= 1.0 - max(pool, rub); if (HOT_WATER == 1) { vec2 lq = at * 0.13 + 1.3 * vec2(vn(at * 0.10 + uTime * 0.03), vn(at * 0.10 + 9.0 - uTime * 0.03)); float vein = smoothstep(0.66, 0.97, 1.0 - abs(2.0 * vn(lq) - 1.0)) + 0.6 * smoothstep(0.78, 0.98, 1.0 - abs(2.0 * vn(lq * 2.3 + 4.0) - 1.0)); ember += pool * mix(vec3(0.085, 0.011, 0.002), vec3(1.25, 0.23, 0.022), mix(clamp(vein, 0.0, 1.0), 0.30, smoothstep(0.5, 2.2, fp)) * (0.55 + 0.45 * vn(at * 0.2 + uTime * 0.25))); } // a skin of crust that has cracked over the fire
   // spray that boils at the foot of the wall
   float boil = smoothstep(0.46, 0.66, fbm(at * 0.16 + vec2(uTime * 0.16, -uTime * 0.12)) + smoothstep(13.0, 0.0, off) * 0.26 - 0.06) * smoothstep(14.0, 5.0, off); c = mix(c, vec3(0.27, 0.27, 0.24), boil * 0.8);
   diffuseColor.rgb = c;`;
@@ -98,7 +112,8 @@ const RELIEF = `float flatWater = max(puddle, pool); float tall_ = h0.x + h1.x -
 
 
 const WHALES = [[430, 46, 96, 3.4], [640, 62, 70, 3.4], [860, 40, 118, -2.6], [1010, 66, 74, -2.6], [1180, 38, 104, 3], [760, 26, 44, 4.4], [1370, 52, 92, -3.2]];
-const WALL = `uniform float uLong; uniform vec4 uWhales[${WHALES.length}];
+const VEIL = 'uniform vec3 uTint; uniform vec3 uDust; uniform float uVeil;'; 
+const WALL = `${VEIL} uniform float uLong; uniform vec4 uWhales[${WHALES.length}];
   float beast(float u, float y) { float f = 0.0; for (int i = 0; i < ${WHALES.length}; i++) { vec4 w = uWhales[i]; float way = sign(w.w); float du = mod(u - w.x - w.w * uTime + uLong * 0.5, uLong) - uLong * 0.5; float s = du / w.z * way; if (s < -0.75 || s > 0.52) continue;
     float v = (y - w.y - 2.0 * sin(uTime * 0.2 + float(i)) - sin(s * 2.6 - uTime * 0.9) * w.z * 0.03) / w.z; float k = s > 0.12 ? 1.0 : 0.62; float half_ = s > -0.36 ? 0.125 * sqrt(max(0.0, 1.0 - pow((s - 0.12) / 0.4, 2.0) * k)) : 0.026; float soft = 26.0;
     float body = clamp((half_ - abs(v)) * soft, 0.0, 1.0); float beat = 0.32 * (-0.46 - s); float fluke = s < -0.46 ? clamp((0.55 * (-0.46 - s) + 0.012 - abs(abs(v) - beat)) * soft, 0.0, 1.0) * smoothstep(-0.74, -0.66, s) : 0.0; float fin = (s > -0.04 && s < 0.2) ? clamp((0.024 - abs(v + 0.12 + (0.2 - s) * 0.55)) * soft, 0.0, 1.0) : 0.0;
@@ -111,9 +126,9 @@ const STANDING = `float u = vUv2.x; float v = vUv2.y; float y = v * ${HIGH}.0; v
   // where the surface leans the dust in the sky shows in it
   float lean = fbm(vec2(u * 0.05, y * 0.03 + uTime * 0.10)); c = mix(c, vec3(0.150, 0.138, 0.105), smoothstep(0.56, 0.76, lean) * 0.36 * smoothstep(0.05, 0.6, v) * (1.0 - 0.8 * whale));
   float run = smoothstep(0.62, 0.78, fbm(vec2(u * 0.24, y * 0.022 + uTime * 0.22))) * smoothstep(0.06, 0.8, v); float brim = smoothstep(0.90, 0.985, v + 0.05 * (vn(vec2(u * 0.35, uTime * 0.6)) - 0.5)); float foot = smoothstep(0.10, 0.0, v - 0.07 * fbm(vec2(u * 0.16, y * 0.10 - uTime * 0.4)));
-  c = mix(c, vec3(0.25, 0.25, 0.215), clamp(brim * 0.8 + 0.42 * run + foot * 0.62 * smoothstep(0.25, 0.65, fbm(vec2(u * 0.20, y * 0.22 - uTime * 0.5))), 0.0, 1.0)); c = mix(c, vec3(0.075, 0.068, 0.053), 0.35 * smoothstep(0.30, 0.0, v)); diffuseColor.rgb = c;`;
+  c = mix(c, vec3(0.25, 0.25, 0.215), clamp(brim * 0.8 + 0.42 * run + foot * 0.62 * smoothstep(0.25, 0.65, fbm(vec2(u * 0.20, y * 0.22 - uTime * 0.5))), 0.0, 1.0)); c = mix(c, vec3(0.075, 0.068, 0.053), 0.35 * smoothstep(0.30, 0.0, v)); diffuseColor.rgb = mix(c * uTint, uDust, uVeil);`;
 const SURFACE = `vec2 at = vAt.xz; float s = vUv2.y; float a = fbm(at * vec2(0.030, 0.050) + uTime * 0.03); vec3 c = mix(vec3(0.010, 0.016, 0.015), vec3(0.050, 0.060, 0.050), smoothstep(0.3, 0.72, a));
-  float crest = smoothstep(0.86, 0.98, 1.0 - abs(2.0 * vn(at * vec2(0.045, 0.10) + vec2(vn(at * 0.03) * 3.0, uTime * 0.08)) - 1.0)); c = mix(c, vec3(0.20, 0.20, 0.175), crest * 0.65 * smoothstep(0.4, 0.7, vn(at * 0.05 + 9.0))); c = mix(c, vec3(0.26, 0.26, 0.225), smoothstep(16.0, 0.0, s - 9.0 * vn(at * 0.14 + uTime * 0.2))); diffuseColor.rgb = c;`;
+  float crest = smoothstep(0.86, 0.98, 1.0 - abs(2.0 * vn(at * vec2(0.045, 0.10) + vec2(vn(at * 0.03) * 3.0, uTime * 0.08)) - 1.0)); c = mix(c, vec3(0.20, 0.20, 0.175), crest * 0.65 * smoothstep(0.4, 0.7, vn(at * 0.05 + 9.0))); c = mix(c, vec3(0.26, 0.26, 0.225), smoothstep(16.0, 0.0, s - 9.0 * vn(at * 0.14 + uTime * 0.2))); diffuseColor.rgb = mix(c * uTint, uDust, uVeil);`;
 
 
 function ruin(r, s, kind) {
@@ -165,7 +180,6 @@ function bones(r, cx, cz, yaw) {
   return at(join(list), cx, 0, cz, yaw);
 }
 
-const LITTER = [0x5d574c, 0x4a4339, 0x6b5f4c, 0x3c372f];
 
 function litter(r, kind) {
   const list = [];
@@ -178,39 +192,44 @@ function litter(r, kind) {
 
 export function buildField(b, W, H, r, clock) {
   const group = new THREE.Group(); const own = (o) => { o.userData.own = true; group.add(o); return o; };
-  const stone = stained();
-  const uniforms = { uTime: clock, uBed: { value: chart(W, H, b) }, uSize: { value: new THREE.Vector2(W, H) } };
+  const place = placeOf(b); const { floor: earth } = place; const tone = (c) => ({ value: new THREE.Vector3(...c) });
+  const stone = stained(place.foot); const veil = { uTint: tone(place.wall), uDust: { value: new THREE.Color(place.haze) }, uVeil: { value: 0 } };
+  const uniforms = { uTime: clock, uBed: { value: chart(W, H, b) }, uSize: { value: new THREE.Vector2(W, H) }, uMudA: tone(earth.mudA), uMudB: tone(earth.mudB), uSilt: tone(earth.silt), uMoss: tone(earth.moss), uSlab: tone(earth.slab), uStreet: { value: earth.street }, uWet: { value: earth.wet } };
+  const head = `#define HOT_WATER ${place.define === 'CRACKS' ? 1 : 0}\n${SHORE}`;
   const flat = new THREE.PlaneGeometry(W + 200, H + BACK + 160).rotateX(-Math.PI / 2); flat.setAttribute('along', new THREE.BufferAttribute(new Float32Array(flat.attributes.position.count * 2), 2));
-  const floor = own(new THREE.Mesh(flat, painted(new THREE.MeshStandardMaterial({ metalness: 0, envMapIntensity: 1 }), uniforms, SHORE, FLOOR, RELIEF, SHEEN))); floor.position.set(W / 2, 0, (H + BACK) / 2 - 40); floor.receiveShadow = true; floor.renderOrder = 0.5; 
+  const floor = own(new THREE.Mesh(flat, painted(new THREE.MeshStandardMaterial({ metalness: 0, envMapIntensity: 1 }), uniforms, head, FLOOR(ONLY[place.define] || ''), RELIEF, SHEEN, 'totalEmissiveRadiance += ember;'))); floor.position.set(W / 2, 0, (H + BACK) / 2 - 40); floor.receiveShadow = true; floor.renderOrder = 0.5; 
 
   
   const pts = shoreline(W, H); const roll = (u, y) => Math.sin(u * 0.045) * 2 + Math.sin(u * 0.11 + y * 0.1) * 1.2 + Math.sin(u * 0.27 - y * 0.16) * 0.5;
   const [wall, long] = strip(pts, 26, ([x, z, nx, nz], u, v) => { const y = v * HIGH; const pull = 6 * (1 - v) ** 3 + 8 * Math.max(0, (v - 0.72) / 0.28) ** 2 + roll(u, y); return [x + nx * pull, y - 0.5 + (v === 1 ? Math.sin(u * 0.21) + Math.sin(u * 0.083) * 1.5 : 0), z + nz * pull, u, v]; });
-  own(new THREE.Mesh(wall, painted(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, fog: false }), { uTime: clock, uLong: { value: long }, uWhales: { value: WHALES.map((w) => new THREE.Vector4(...w)) } }, WALL, STANDING)));
+  own(new THREE.Mesh(wall, painted(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, fog: false }), { ...veil, uTime: clock, uLong: { value: long }, uWhales: { value: WHALES.map((w) => new THREE.Vector4(...w)) } }, WALL, STANDING)));
   const [top] = strip(pts, 14, ([x, z, nx, nz], u, v) => { const s = v * v * 1300 - 8; return [x - nx * s, HIGH - 1 + Math.sin(u * 0.21) * (s < 0 ? 1 : 0), z - nz * s, u, s + 8]; });
-  own(new THREE.Mesh(top, painted(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, fog: false }), { uTime: clock }, '', SURFACE)));
+  own(new THREE.Mesh(top, painted(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, fog: false }), { ...veil, uTime: clock }, VEIL, SURFACE)));
 
   coarse(true);
+  const aged = place.rock ? (geo) => geo : weathered; 
   const stumps = []; const lone = []; const tall = []; 
   for (const q of b.rocks) {
-    const s = q.r / 1000; const [x, z] = [q.x / 1000, q.y / 1000]; const kind = s < 4.6 ? 4 + (stumps.length % 2) : (stumps.length * 3 + 1) % 5; const [parts, h] = ruin(r, s, kind);
-    tall.push({ x, z, r: s, h }); stumps.push(weathered(at(join(parts), x, 0, z), 0, r));
+    const s = q.r / 1000; const [x, z] = [q.x / 1000, q.y / 1000]; const kind = s < 4.6 ? 4 + (stumps.length % 2) : (stumps.length * 3 + 1) % 5; const [parts, h] = place.rock ? place.rock(r, s, stumps.length) : ruin(r, s, kind);
+    tall.push({ x, z, r: s, h }); stumps.push(aged(at(join(parts), x, 0, z), 0, r)); if (place.rock) continue;
     for (let i = 0; i < 4; i += 1) { const a = r() * 6.28; lone.push(weathered(at(join([shard(r, 0.8 + r() * 1.8)]), q.x / 1000 + Math.cos(a) * (s + 1.7), 0.1, q.y / 1000 + Math.sin(a) * (s + 1.7), r() * 6.28, (r() - 0.5) * 0.7), 4, r)); }
   }
   const stood = [];
   for (const p of [...b.deep].sort((x, y) => y.r - x.r)) { 
-    const [x, z, s] = [p.x / 1000, p.y / 1000, p.r / 1000]; if (s < 9 || stood.some(([a, c, q]) => Math.hypot(a - x, c - z) < q + s * 0.9)) continue; stood.push([x, z, s * 0.9]); const floors = Math.round(4 + s * 0.2 + r() * 4); const bite = 0.45 + r() * 0.3; tall.push({ x, z: z + s * 0.2, r: s * 0.6, h: floors * 2.7 });
+    const [x, z, s] = [p.x / 1000, p.y / 1000, p.r / 1000]; if (s < 9 || stood.some(([a, c, q]) => Math.hypot(a - x, c - z) < q + s * 0.9)) continue; stood.push([x, z, s * 0.9]);
+    if (place.rock) { const [parts, h] = place.rock(r, s * 0.62, stumps.length); tall.push({ x, z, r: s * 0.6, h }); stumps.push(at(join(parts), x, -1.5, z)); continue; }
+    const floors = Math.round(4 + s * 0.2 + r() * 4); const bite = 0.45 + r() * 0.3; tall.push({ x, z: z + s * 0.2, r: s * 0.6, h: floors * 2.7 });
     stumps.push(weathered(at(join(tower(r, { w: s * 1.3, d: s * (0.5 + r() * 0.3), floors, H: 3.2, n: 3 + r() * 1.2, twist: (r() - 0.5) * 0.25, bite, hurt: Math.PI / 2 + (r() - 0.5) * 1.8, m: 32 })), x, -1.6, z + s * 0.2, 0, (r() - 0.5) * 0.36), 0, r));
   }
   
-  const round = []; const put = (x, z, big, floors, m) => round.push(weathered(at(join(tower(r, { w: big * 1.1, d: big * (0.45 + r() * 0.35), floors, n: 3.4 + r() * 3, twist: (r() - 0.5) * 0.3, bite: 0.4 + r() * 0.35, hurt: Math.PI / 2 + (r() - 0.5) * 2.4, m })), x, -3, z, 0, (r() - 0.5) * 0.34), 6, r));
+  const round = []; const put = (x, z, big, floors, m) => round.push(place.rock ? at(join(place.rock(r, big * 0.72, round.length)[0]), x, -3, z) :weathered(at(join(tower(r, { w: big * 1.1, d: big * (0.45 + r() * 0.35), floors, n: 3.4 + r() * 3, twist: (r() - 0.5) * 0.3, bite: 0.4 + r() * 0.35, hurt: Math.PI / 2 + (r() - 0.5) * 2.4, m })), x, -3, z, 0, (r() - 0.5) * 0.34), 6, r));
   for (let z = 30; z < H + 40; z += 78) for (const s of [-1, 1]) if (r() < 0.9) put(s < 0 ? -15 - r() * 7 : W + 15 + r() * 7, z + r() * 34, 18 + r() * 8, 7 + Math.floor(r() * 9), 28);
   for (let x = 40; x < W - 20; x += 62) put(x + r() * 24, -26 - r() * 18, 26 + r() * 10, 9 + Math.floor(r() * 13), 28);
   
-  const mid = [...b.beacons].sort((p, q) => Math.hypot(p.x - W * 500, p.y - H * 500) - Math.hypot(q.x - W * 500, q.y - H * 500))[0] || { x: W * 500, y: H * 500 }; lone.push(bones(r, mid.x / 1000, mid.y / 1000, 1.12));
+  const mid = [...b.beacons].sort((p, q) => Math.hypot(p.x - W * 500, p.y - H * 500) - Math.hypot(q.x - W * 500, q.y - H * 500))[0] || { x: W * 500, y: H * 500 }; if (!place.rock) lone.push(bones(r, mid.x / 1000, mid.y / 1000, 1.12));
   
-  const guns = [];
-  b.landing.forEach((l, side) => { const g = side ? crab() : dreadnought(); const s = side ? -1 : 1; const yaw = side ? Math.PI - 0.62 : -0.62; const k = 1.15; const [x, z] = stand(b, l.x / 1000 - s * (side ? 64 : 40), l.y / 1000 - s * 200); round.push(at(join(g.parts), x, 0, z, yaw, 0, k)); tall.push({ x, z, r: 16 * k, h: 24 * k });
+  const guns = []; const giants = []; 
+  b.landing.forEach((l, side) => { const g = side ? crab() : dreadnought(); const s = side ? -1 : 1; const yaw = side ? Math.PI - 0.62 : -0.62; const k = 1.15; const [x, z] = stand(b, l.x / 1000 - s * (side ? 64 : 40), l.y / 1000 - s * 200); const gone = { value: 0 }; const body = own(new THREE.Mesh(at(join(g.parts), x, 0, z, yaw, 0, k), stained(place.foot, gone))); body.castShadow = true; body.receiveShadow = true; giants.push({ x, z, gone }); tall.push({ x, z, r: 16 * k, h: 24 * k });
     guns.push(...g.muzzles.map(([gx, gy, gz]) => ({ side, x: x + (Math.cos(yaw) * gx + Math.sin(yaw) * gz) * k, y: gy * k, z: z + (Math.cos(yaw) * gz - Math.sin(yaw) * gx) * k }))); });
   
   for (const list of [stumps, lone, round]) {
@@ -220,8 +239,8 @@ export function buildField(b, W, H, r, clock) {
   
   const spots = []; for (let i = 0; i < 1500 && spots.length < 260; i += 1) { const by = r() < 0.55; const q = b.rocks[Math.floor(r() * b.rocks.length)]; const a = r() * 6.28; const x = by && q ? q.x / 1000 + Math.cos(a) * (q.r / 1000 + 2 + r() * 7) : -24 + r() * (W + 48); const z = by && q ? q.y / 1000 + Math.sin(a) * (q.r / 1000 + 2 + r() * 7) : -20 + r() * (H + 40); if (b.beacons.some((k) => Math.hypot(k.x / 1000 - x, k.y / 1000 - z) < 22) || b.deep.some((k) => Math.hypot(k.x / 1000 - x, k.y / 1000 - z) < k.r / 1000 + 2)) continue; for (let j = 0; j < 3; j += 1) spots.push([x + (r() - 0.5) * 6, z + (r() - 0.5) * 6]); }
   const M = new THREE.Matrix4(); const C = new THREE.Color();
-  for (let kind = 0; kind < 3; kind += 1) { const mine = spots.filter((_, i) => i % 3 === kind); const m = own(new THREE.InstancedMesh(litter(r, kind), stone, mine.length)); m.castShadow = true; m.receiveShadow = true; mine.forEach(([x, z], i) => { const s = 0.9 + r() * 1.7; m.setMatrixAt(i, M.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(s, s * (0.8 + r() * 0.5), s))); m.setColorAt(i, C.set(LITTER[Math.floor(r() * LITTER.length)]).multiplyScalar(0.75 + r() * 0.3)); }); m.frustumCulled = false; }
+  for (let kind = 0; kind < 3; kind += 1) { const mine = spots.filter((_, i) => i % 3 === kind); const m = own(new THREE.InstancedMesh(litter(r, kind), stone, mine.length)); m.castShadow = true; m.receiveShadow = true; mine.forEach(([x, z], i) => { const s = 0.9 + r() * 1.7; m.setMatrixAt(i, M.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(s, s * (0.8 + r() * 0.5), s))); m.setColorAt(i, C.set(place.litter[Math.floor(r() * place.litter.length)]).multiplyScalar(0.75 + r() * 0.3)); }); m.frustumCulled = false; }
   coarse(false);
-  group.userData.tall = tall; group.userData.guns = guns;
+  group.userData.tall = tall; group.userData.guns = guns; group.userData.giants = giants; group.userData.veil = veil.uVeil;
   return group;
 }

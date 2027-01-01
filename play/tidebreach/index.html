@@ -125,7 +125,16 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #title h1 { line-height: 0; } #title h1 img { width: min(94vw, 64vh, 620px); height: auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,.7)); }
 #title .act { font-size: clamp(26px, 5vw, 38px); min-height: 88px; min-width: min(420px, 82vw); }
 #moved { max-width: min(560px, 86vw); margin: 0 auto 14px; padding: 10px 24px; }
-#title .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; width: min(420px, 82vw); margin: 16px auto 0; } #title .sides .act { font-size: 17px; min-height: 48px; min-width: 0; padding: 8px 6px; } #title #toMissions { grid-column: 1 / -1; }
+#title .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; width: min(420px, 82vw); margin: 16px auto 0; } #title .sides .act { font-size: 17px; min-height: 48px; min-width: 0; padding: 8px 6px; } #title #toSettings { grid-column: auto; }
+
+#fieldCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+#fieldCards .card { height: auto; padding: 10px 12px 18px; gap: 6px; align-content: start; text-align: center; transition: transform .09s; } #fieldCards img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; pointer-events: none; }
+#fieldCards b { font-size: 23px; line-height: 1.15; } #fieldCards span { font-size: 16px; line-height: 1.25; }
+#fieldCards .card:hover, #fieldCards .card:focus-visible { --f: url("./assets/ui/card-on.webp"); outline: none; transform: translateY(-2px); } #fieldCards .card:active { transform: translateY(3px); }
+#ground { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; } #ground img { width: 100%; height: auto; display: block; } #ground span { font-size: 15px; line-height: 1.25; } #ground b { display: block; font-weight: 400; font-size: 18px; color: var(--sun); }
+
+#fField { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 16px; align-items: center; } #fField[hidden] { display: none; } #fWhere { font-size: 16px; line-height: 1.25; } #fWhere b { display: block; font-weight: 400; font-size: 21px; color: var(--sun); }
+#fPick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } #fPick .card { height: auto; padding: 5px 5px 8px; } #fPick img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; display: block; pointer-events: none; } #fPick .card:not(.on) img { opacity: .62; }
 .mark { width: min(72vw, 42vh, 380px); height: auto; } #pause .act { min-width: 240px; }
 .solid { background: linear-gradient(rgba(9,8,7,.80), rgba(14,12,10,.52)); }
 .wrap { width: min(1080px, 100%); min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
@@ -219,6 +228,9 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   
   #missions .wrap { gap: 10px; } #mSides { grid-template-columns: minmax(0, 1fr); gap: 10px; } #mList { gap: 5px; } #mList .card { --w: 11px; min-height: 0; height: 58px; padding: 3px 4px 6px; gap: 0; } #mList .num { font-size: 16px; line-height: 20px; } #mList .lamp { width: 17px; height: 20px; } #mList b { font-size: 12.5px; line-height: 14px; white-space: nowrap; }
   #mBrief { padding: 14px 16px 16px; gap: 10px; min-height: 0; } #mBrief h2 { font-size: 22px; } #mBrief .lines { font-size: 15px; gap: 8px; } #mBrief .act { min-height: 54px; font-size: 20px; }
+  #fields .wrap { gap: 8px; } #fieldCards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } #fieldCards .card { --w: 13px; padding: 6px 7px 10px; gap: 2px; } #fieldCards img { aspect-ratio: 17 / 10; } #fieldCards b { font-size: 16px; line-height: 19px; } #fieldCards span { font-size: 13px; line-height: 16px; min-height: 32px; }
+  #ground { grid-column: 1 / -1; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; } #ground span { font-size: 14px; } #ground b { font-size: 16px; }
+  #fField { grid-template-columns: minmax(0, 1fr); gap: 4px; } #fWhere { font-size: 13.5px; } #fWhere b { display: inline; font-size: 15px; margin-right: 8px; } #fPick { gap: 3px; } #fPick .card { --w: 9px; padding: 3px 3px 5px; }
   
   #brief { left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; padding: 14px 18px 16px; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; } #tally, #brief h2, #brief p { grid-column: 1 / -1; } #brief h2 { font-size: 24px; } #brief p { min-height: 2.5em; } #brief .act { padding: 8px 18px; }
   .prov { font-size: 12px; } .prov b { padding: 2px 4px; } span.prov:not(.gate) b { display: none; } #news { font-size: 15px; padding: 6px 16px; margin-top: 6px; text-align: center; }
@@ -237,7 +249,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   #rows .did { gap: 1px; } #rows b { font-size: 14px; } #rows .did > span { font-size: 13px; } #rows .best b { font-size: 22px; } #rows .best .did > span { font-size: 16px; } #rows small, #rows em { font-size: 12.5px; line-height: 16px; } #rows em { padding: 0 5px; }
   #report .act { flex: 1; padding: 8px 12px; font-size: 16px; } #spend { flex: 2; justify-content: center; }
   #friends .wrap { gap: 10px; } #fSides { grid-template-columns: minmax(0, 1fr); gap: 10px; } #fRoom { padding: 10px 16px 14px; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; } #fCode { font-size: 38px; text-align: left; } #fRoom #fShare { grid-column: 1 / -1; } #fRoom .act { font-size: 16px; padding: 8px 14px; }
-  #fRows { gap: 4px; } #fRows .card { height: 48px; --w: 13px; padding: 3px 10px 5px; grid-template-columns: 104px minmax(0, 1fr); } #fRows b { font-size: 14px; } #fRows .free > span { font-size: 14px; } #fRows .pic { width: 24px; height: 30px; } #fDeploy { min-height: 54px; font-size: 20px; }
+  #fRows { gap: 3px; } #fRows .card { height: 42px; --w: 13px; padding: 3px 10px 5px; grid-template-columns: 104px minmax(0, 1fr); } #fRows b { font-size: 14px; } #fRows .free > span { font-size: 14px; } #fRows .pic { width: 24px; height: 30px; } #fDeploy { min-height: 54px; font-size: 20px; }
   #settings .wrap { gap: 14px; } #setSound .act { min-height: 58px; font-size: 17px; padding: 8px; } #howTo { padding: 20px; grid-template-columns: minmax(0, 1fr); gap: 20px; } #how { font-size: 16px; gap: 12px 16px; } #howOrders { gap: 10px; font-size: 16px; } #howOrders img { width: 38px; height: 38px; }
   
   #hud { padding-left: 8px; padding-right: 8px; } #low { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); gap: 6px; }
@@ -255,6 +267,8 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
 @media (max-height: 520px) {
   .card { height: 62px; padding: 4px 2px 7px; } .card .pic { width: 32px; height: 30px; } #cards .card { height: 56px; } #cards b { display: none; } #cards .n { top: 12px; }
   #low { left: 8px; right: 8px; bottom: 8px; gap: 8px; } #orders { gap: 4px; } #orders .act { min-height: 56px; min-width: 60px; font-size: 12px; padding: 4px 8px 6px; gap: 2px; } #orders img { width: 24px; height: 24px; } #orders [data-do="skill"] { min-width: 72px; } #orders [data-do="skill"] img { width: 32px; height: 28px; margin: -2px 0; } #cards .skill { width: 11px; height: 13px; right: 2px; top: 2px; } #map { width: 76px; height: 114px; }
+  #fields .wrap { gap: 6px; } #fieldCards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } #fieldCards .card { padding: 5px 7px 9px; gap: 1px; } #fieldCards img { aspect-ratio: auto; height: 66px; } #fieldCards b { font-size: 15px; line-height: 18px; } #fieldCards span { font-size: 12.5px; line-height: 15px; min-height: 30px; }
+  #ground { grid-template-columns: 76px minmax(0, 1fr); gap: 8px; } #ground span { font-size: 13px; } #ground b { font-size: 15px; } #stake { display: none; }
   #brief { width: 280px; padding: 14px 18px; gap: 8px; right: 12px; bottom: 10px; left: auto; } #brief h2 { font-size: 22px; } .prov { font-size: 12px; } span.prov:not(.gate) b { display: none; }
   #title { grid-template-columns: 1fr 1fr; align-items: center; } #title h1 img { width: min(46vw, 92vh); }
   #talk { width: min(440px, calc(100vw - 220px)); top: 60px; } #radio { font-size: 14.5px; padding: 8px 16px 12px; } #mSides { gap: 10px; } #mList .card { min-height: 78px; } #mBrief { min-height: 0; padding: 14px 18px; } #mBrief .lines { font-size: 14.5px; gap: 6px; }
@@ -296,13 +310,14 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
 <section id="title" class="deck" hidden>
   <h1><img src="./assets/brand/title.webp" width="1000" height="921" alt="Tidebreach"></h1>
   <div><p id="moved" class="plate pill" role="status" hidden></p><button id="carry" class="act go plate" data-sound="deploy" hidden>Carry on</button> <button id="deploy" class="act go plate" data-sound="deploy">Deploy</button>
-    <div class="sides"><button id="toMissions" class="act plate">Missions</button><button id="toWorld" class="act plate">War map</button><button id="titleHangar" class="act plate">Hangar</button><button id="toFriends" class="act plate">With friends</button><button id="toSettings" class="act plate">Settings</button></div></div>
+    <div class="sides"><button id="toMissions" class="act plate">Missions</button><button id="toFields" class="act plate">Battlefields</button><button id="toWorld" class="act plate">War map</button><button id="titleHangar" class="act plate">Hangar</button><button id="toFriends" class="act plate">With friends</button><button id="toSettings" class="act plate">Settings</button></div></div>
 </section>
 
 <section id="friends" class="deck solid" hidden><div class="wrap">
   <div class="head"><button id="fLeave" class="act plate" data-sound="back">Leave</button><h2>With friends</h2></div>
   <div id="fSides"><div id="fRoom" class="plate"><span id="fCode"></span><button id="fNew" class="act plate">New code</button><button id="fShare" class="act go plate">Send link</button></div>
   <div id="fRows"></div></div>
+  <div id="fField"><p id="fWhere" role="status"></p><div id="fPick" role="group" aria-label="The six battlefields"></div></div>
   <p id="fStatus" role="status"></p>
   <button id="fDeploy" class="act go plate" data-sound="deploy">Deploy</button>
   <form id="fJoin" class="row"><input id="fType" class="plate pill" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="A friend's code" placeholder="A friend's code"><button class="act plate">Join</button></form>
@@ -320,11 +335,16 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   <div id="mBrief" class="plate"><h2 id="mName"></h2><div id="mLines" class="lines"></div><button id="mGo" class="act go plate" data-sound="deploy">Deploy</button></div></div>
 </div></section>
 
+<section id="fields" class="deck solid" hidden><div class="wrap">
+  <div class="head"><button id="fdBack" class="act plate" data-sound="back">Back</button><h2>Battlefields</h2></div>
+  <div id="fieldCards" role="group" aria-label="The six battlefields"></div>
+</div></section>
+
 <section id="world" class="deck" hidden>
   <div class="head"><button id="toTitle" class="act plate" data-sound="back" aria-label="Back to the title">Back</button><h2>War map</h2><span id="purse" class="plate pill"></span></div>
   <p id="news" class="plate pill" role="status" hidden></p>
   <div id="provinces" role="group" aria-label="Provinces"></div>
-  <div id="brief" class="plate"><div id="tally"></div><h2 id="goal"></h2><p id="stake" role="status"></p><button id="attack" class="act go plate" data-sound="deploy">Deploy</button><button id="toHangar" class="act plate">Hangar</button></div>
+  <div id="brief" class="plate"><div id="tally"></div><h2 id="goal"></h2><div id="ground"></div><p id="stake" role="status"></p><button id="attack" class="act go plate" data-sound="deploy">Deploy</button><button id="toHangar" class="act plate">Hangar</button></div>
 </section>
 
 <section id="hangar" class="deck solid" hidden><div class="wrap">
@@ -341,8 +361,8 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   <img class="mark" src="./assets/brand/title.webp" width="1000" height="921" alt="Tidebreach"><button id="resume" class="act go plate">Resume</button><button id="pauseSettings" class="act plate">Settings</button><button id="quit" class="act plate" style="margin-bottom:0" data-sound="back">Leave battle</button>
 </div></section>
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=1f2b1d63-20270101T232525Z"></script>
-<script type="module" src="./src/main.js?v=1f2b1d63-20270101T232525Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=1f2b1d63-20270101T232525Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=38fb1c2f-20270101T235344Z"></script>
+<script type="module" src="./src/main.js?v=38fb1c2f-20270101T235344Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=38fb1c2f-20270101T235344Z"></script>
 </body>
 </html>

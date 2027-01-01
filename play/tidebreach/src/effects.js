@@ -96,7 +96,7 @@ function flame() {
 const LOOK = { carbine: [0.3, 17, 300, 4, 7], repeater: [0.32, 19, 330, 4.2, 7], cannon: [0.75, 18, 240, 8.5, 12], lance: [0.7, 9, 150, 5, 11], mortar: [1.3, 6, 105, 11, 18] };
 
 const DARK = 0x16130f; const PALE = 0x51493f; const LIT = 0x8a4a1c;
-const FOAM = 0x3a2e21; const TRACK = 0x120e0a; 
+let FOAM = 0x3a2e21; let TRACK = 0x120e0a; 
 
 
 export function createEffects(scene, { still, seen }) {
@@ -208,7 +208,8 @@ export function createEffects(scene, { still, seen }) {
     each(jet, dt, (s, p, n) => { const up = p < 0.22 ? Math.sqrt(p / 0.22) : 1 - ((p - 0.22) / 0.78) ** 2 * 0.55; M.compose(V.set(s.x, -0.1, s.z), Q.identity(), S.set(s.wide * (0.75 + p * 0.5) * s.flip, s.high * up, 1)); jet.put(n, C.set(FOAM), p < 0.6 ? 1 : (1 - p) / 0.4); });
   }
   return {
-    shot, blast, splash, blaze, trail, spray, spark, smoulder, settle, draw,
+    shot, blast, splash, blaze, trail, spray, spark, smoulder, settle, burn, shine, draw, flight: (weapon, far) => far / LOOK[weapon][2],
+    ground(foam1, track) { FOAM = foam1; TRACK = track; },
     clear() { for (const k of all) { k.list = []; k.mesh.count = 0; } burning = []; },
     set amount(v) { amount = v; },
   };

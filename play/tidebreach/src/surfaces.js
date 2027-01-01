@@ -31,19 +31,19 @@ export function iron({ burnt = false } = {}) {
 
 export const CUT = { value: 0 };
 
-export function ruin() {
+export function ruin(foot = [0.018, 0.022, 0.013], gone = null) { 
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
-    s.uniforms.uCut = CUT;
+    s.uniforms.uCut = gone || CUT; s.uniforms.uFoot = { value: new THREE.Vector3(...foot) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOn;').replace('#include <begin_vertex>', `#include <begin_vertex>
       vec4 onto = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n onto = instanceMatrix * onto;\n#endif\n vOn = (modelMatrix * onto).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vOn; uniform float uCut;\n${NOISE3}`).replace('#include <color_fragment>', `#include <color_fragment>
-      if (uCut > 0.0 && distance(vOn, cameraPosition) + 5.0 * n3(vOn * 0.5) < uCut && vOn.y + 1.8 * n3(vOn * 0.7) > 3.4) discard; // a broken edge, not a screen of dots
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vOn; uniform float uCut; uniform vec3 uFoot;\n${NOISE3}`).replace('#include <color_fragment>', `#include <color_fragment>
+      ${gone ? 'if (uCut > 0.0 && vOn.y + 2.5 * n3(vOn * 0.7) > mix(52.0, 3.4, uCut)) discard;' : 'if (uCut > 0.0 && distance(vOn, cameraPosition) + 5.0 * n3(vOn * 0.5) < uCut && vOn.y + 1.8 * n3(vOn * 0.7) > 3.4) discard;'} // a broken edge, not a screen of dots
       float stain = n3(vOn * 0.16) * 0.55 + n3(vOn * 0.6 + 5.0) * 0.45; float run = n3(vec3(vOn.x * 0.9, vOn.y * 0.09, vOn.z * 0.9)); float grit = n3(vOn * 2.7);
       diffuseColor.rgb *= mix(0.30, 1.10, smoothstep(0.24, 0.70, stain)) * mix(1.0, 0.42, smoothstep(0.50, 0.74, run)) * (0.78 + 0.44 * grit);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.018, 0.022, 0.013), 0.75 * smoothstep(5.0, 0.0, vOn.y + 4.0 * (stain - 0.5)));`);
+      diffuseColor.rgb = mix(diffuseColor.rgb, uFoot, 0.75 * smoothstep(5.0, 0.0, vOn.y + 4.0 * (stain - 0.5)));`);
   };
-  m.customProgramCacheKey = () => 'ruin';
+  m.customProgramCacheKey = () => `ruin${!!gone}`;
   return m;
 }
 

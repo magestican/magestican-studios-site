@@ -11,8 +11,11 @@ const NAMES = ['Sunreef', 'Whitewake', 'Tern Rocks', 'Low Lantern', 'Amber Shelf
 const CALLSIGNS = ['Anvil', 'Rook', 'Fathom', 'Harrow', 'Vigil', 'Iron Bell', 'Sabre', 'Warden', 'Talon', 'Breaker', 'Onyx', 'Cinder', 'Halberd', 'Storm Crow', 'Bulwark', 'Last Light'];
 
 
+const GROUND = ['salt', 'avenue', 'storm', 'hulls', 'avenue', 'storm', 'kelp', 'hulls', 'hulls', 'vents', 'hulls', 'salt', 'storm', 'avenue', 'salt', 'avenue', 'vents', 'avenue', 'kelp'];
+
+
 export const PROVINCES = ROWS.flatMap((n, row) => Array.from({ length: n }, (_, i) => ({ row, x: i - (n - 1) / 2, y: row * 0.87 })))
-  .map((p, id) => ({ id, name: NAMES[id], ...p }));
+  .map((p, id) => ({ id, name: NAMES[id], field: GROUND[id], ...p }));
 export const neighbours = (id) => PROVINCES.filter((q) => q.id !== id && Math.hypot(q.x - PROVINCES[id].x, q.y - PROVINCES[id].y) < 1.1).map((q) => q.id);
 export const GATES = [17, 1]; 
 
@@ -55,7 +58,10 @@ export function stake(c, id) {
 
 export const FOE_MOST = 160;
 
-export const foe = (c, id) => Math.min(FOE_MOST, 116 - PROVINCES[id].row * 8 + (id === GATES[1] ? 6 : 0) + c.wars * 10);
+
+export const foe = (c, id) => Math.min(FOE_MOST, 116 - (id < 0 ? 2 : PROVINCES[id].row) * 8 + (id === GATES[1] ? 6 : 0) + c.wars * 10);
+
+export const frontOn = (c, field, wish = -1) => { const on = front(c).filter((id) => PROVINCES[id].field === field); return on.includes(wish) ? wish : on[0] ?? -1; };
 
 
 export const nextMission = (c) => MISSIONS[c.story] || null;
