@@ -29,7 +29,7 @@ export const RULE = {
 };
 export const BOSS = { tide: 'La Marea', clock: 'El Relojero', hollow: 'La Reina Vacía' };
 
-export const GUEST = { nuno: 'Don Nuño de Lara', hermes: 'Hermes', dice: 'El Maestro de los Dados', pupil: 'El Estudiante sin Sombra', rampsinitos: 'El Rey Rampsinito', fernando: 'Don Fernando de la Cerda' };
+export const GUEST = { nuno: 'Don Nuño de Lara', hermes: 'Hermes', dice: 'El Maestro de los Dados', pupil: 'La Estudiante sin Sombra', rampsinitos: 'El Rey Rampsinito', fernando: 'Don Fernando de la Cerda' };
 export const UI = {
   play: 'Jugar', skip: 'Saltar', story: 'La historia', resume: 'Seguir el duelo', cards: 'Cartas', packs: 'Sobres', rules: 'Reglas', end: 'Terminar turno', pass: 'Pasar',
   keep: 'Empezar así', swap: 'Cambiar', next: 'Jugar otro duelo', open: 'Abrir sobre', buy: 'Comprar sobre', back: 'Volver', save: 'Guardar', leave: 'Dejar el duelo', sound: 'Sonido', pause: 'Pausa', stay: 'Seguir jugando', guideOn: 'Encender la ayuda', guideOff: 'Apagar la ayuda', guide: 'Beatriz',

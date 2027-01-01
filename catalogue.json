@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "25bf52cf-20270101T030903Z",
+ "buildId": "6a054c47-20270101T032236Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1449,7 +1449,8 @@
    "shots": [
     "assets/shots/siete-gemas/0.webp",
     "assets/shots/siete-gemas/1.webp",
-    "assets/shots/siete-gemas/2.webp"
+    "assets/shots/siete-gemas/2.webp",
+    "assets/shots/siete-gemas/3.webp"
    ],
    "accent": "#1fc4bd",
    "glyph": "siete-gemas",
@@ -1458,7 +1459,7 @@
    "ageNote": null,
    "order": 46,
    "addedAt": "2026-12-29",
-   "bytes": 30166532
+   "bytes": 30650473
   },
   {
    "id": "farmy-five",
