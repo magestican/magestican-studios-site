@@ -55,7 +55,7 @@
   <link rel="preload" href="./assets/brand/kit/kit/inside.webp" as="image">
   <link rel="preload" href="./assets/brand/kit/kit/front.webp" as="image" media="(max-aspect-ratio: 4.999 / 4)">
   <link rel="preload" href="./assets/brand/kit/kit/front_wide.webp" as="image" media="(min-aspect-ratio: 5 / 4)">
-  <link rel="stylesheet" href="./src/style.css?v=d402cc6c-20270101T080226Z">
+  <link rel="stylesheet" href="./src/style.css?v=cd310ee6-20270101T082505Z">
   <script type="module" src="/web-engine/library/openHook.js?play=te-vi"></script>
 </head>
 <body data-at="door">
@@ -74,6 +74,7 @@
       <span id="us" class="k score"><small data-w="us">Nosotros</small><b>0</b></span>
       <i id="sign"></i>
       <span id="them" class="k score"><small data-w="them">Ellos</small><b>0</b></span>
+      <span id="marks" class="k score" role="img"><small></small><i></i><i></i><i></i><i></i><i></i></span>
       <button id="stop" class="k btn" type="button" data-label="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
     </header>
     <button id="catch" type="button" aria-label="Rubén"></button>
@@ -102,6 +103,7 @@
     <div id="door">
       <button id="by-face" class="k go" type="button" data-w="face">Jugar con mi cara</button>
       <button id="by-tap" class="k btn" type="button" data-w="tap">Jugar con el dedo</button>
+      <button id="practice" class="k btn" type="button" data-w="practice">Practicar las señas</button>
       <p id="saved" class="k label" hidden></p>
       <button id="fresh" class="k btn" type="button" data-w="fresh" hidden>Empezar de cero</button>
       <p id="privacy">La cámara te mira la cara y la imagen no sale de tu teléfono.</p>
@@ -113,6 +115,7 @@
         <button id="resume" class="k go" type="button" data-w="resume">Seguir</button>
         <button id="list" class="k btn" type="button" data-w="list">Las señas</button>
         <button id="sound" class="k btn" type="button" aria-pressed="true">Con sonido</button>
+        <button id="practice-too" class="k btn" type="button" data-w="practiceShort">Practicar</button>
         <button id="leave" class="k btn" type="button" data-w="leave">Dejar la partida</button>
         <p id="kept"></p>
       </div>
@@ -122,8 +125,22 @@
         <button id="back" class="k btn" type="button" data-w="back">Volver</button>
       </div>
     </section>
+    <section id="train" aria-labelledby="train-name" hidden>
+      <i class="k score"></i>
+      <div class="k panel">
+        <h2 id="train-name" class="k label" data-w="practice">Practicar las señas</h2>
+        <div id="lessons">
+          <button class="k btn" type="button" data-lesson="make"><canvas width="224" height="224"></canvas><b data-w="make">Hacer la seña</b></button>
+          <button class="k btn" type="button" data-lesson="read"><canvas width="224" height="224"></canvas><b data-w="read">Leer la seña</b></button>
+          <button class="k btn" type="button" data-lesson="unseen"><canvas width="224" height="224"></canvas><b data-w="unseen">Sin que te vean</b></button>
+        </div>
+        <button id="with-face" class="k btn" type="button" aria-pressed="false" data-w="withFace">Con la cámara</button>
+        <button id="train-back" class="k btn" type="button" data-w="back">Volver</button>
+        <p id="train-says" role="status"></p>
+      </div>
+    </section>
   </main>
-  <script type="module" src="./src/main.js?v=d402cc6c-20270101T080226Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=d402cc6c-20270101T080226Z"></script>
+  <script type="module" src="./src/main.js?v=cd310ee6-20270101T082505Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=cd310ee6-20270101T082505Z"></script>
 </body>
 </html>

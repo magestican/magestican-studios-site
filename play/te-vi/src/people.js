@@ -136,6 +136,14 @@ export function createFace(canvas, who, { book, pictures }, options) {
   canvas.width = canvas.height = whole.width;
   canvas.getContext('2d').drawImage(whole, 0, 0);
   const square = book.stills[who].box.map((v) => Math.round(v * whole.width)); 
+  
+  const edge = () => {
+    const [x, y, wide] = square;
+    const g = canvas.getContext('2d');
+    g.globalCompositeOperation = 'destination-over'; 
+    for (const r of [[x, y, wide, 2], [x, y + wide - 2, wide, 2], [x, y + 2, 2, wide - 4], [x + wide - 2, y + 2, 2, wide - 4]]) g.drawImage(whole, ...r, ...r);
+    g.globalCompositeOperation = 'source-over';
+  };
   let drawn = '';
   return {
     get pose() { return actor.pose; },
@@ -149,6 +157,7 @@ export function createFace(canvas, who, { book, pictures }, options) {
       if (!f || drawn === `${f.name} ${f.i}`) return;
       drawn = `${f.name} ${f.i}`;
       put(canvas, f.name, f.i, [0, 0, 1], square);
+      edge();
     },
     
     still(name, target, box = [0, 0, 1]) { put(target, name, acts[name].n - 1, box, [0, 0, target.width]); },
