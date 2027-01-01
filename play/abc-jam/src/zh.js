@@ -19,7 +19,7 @@ export const ZH = Object.freeze({
   resetAsk: '重新开始', resetSure: '清掉所有贴纸', towerAgain: '再搭一次',
   voiceTeacher: '老师', voiceWizard: '巫师', voiceLabel: '声音',
   freeJam: '自由弹', wordBuilder: '拼单词', letterRain: '字母气球', stickerBook: '贴纸本', dinoEggs: '恐龙蛋',
-  dinoMatch: '找恐龙', blockTower: '搭积木', abcPuzzles: '字母拼图', letterHunt: '找字母',
+  dinoMatch: '找恐龙', blockTower: '搭积木', abcPuzzles: '字母拼图', letterHunt: '找字母', drawBear: '画小熊',
   kbToAbcSpoken: '按字母顺序排', kbToKeysSpoken: '按电脑键盘排',
   stepShort: '短音', stepPairs: '两个字母一个音', stepMore: '更多组合',
   balloon: '气球 {letter}', letterNotYet: '{letter}，还没拿到', wordNotYet: '还没拿到', progressOf: '{n}，共 {total}',

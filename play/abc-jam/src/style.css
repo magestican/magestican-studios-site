@@ -112,7 +112,7 @@ button:focus-visible { outline: 4px solid #1d4e89; outline-offset: 3px; }
 .aj-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   min-height: clamp(110px, 17vh, 160px); padding: 16px; border: 0; border-radius: 28px;
-  background: var(--c); color: #fff; font-size: clamp(20px, 4.4vw, 28px); font-weight: 800;
+  background: var(--c); color: #fff; font-size: clamp(20px, 4.4vw, 28px); font-weight: 800; text-align: center; text-decoration: none;
   box-shadow: 0 8px 0 rgba(0, 0, 0, .22); text-shadow: 0 2px 0 rgba(0, 0, 0, .18);
   transition: transform .15s;
 }
@@ -123,8 +123,7 @@ button:focus-visible { outline: 4px solid #1d4e89; outline-offset: 3px; }
 
 
 
-@media (min-width: 900px) { .aj-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 960px); } }
-@media (max-width: 899px) { .aj-tiles > [data-go="stickers"] { grid-column: span 2; } }
+@media (min-width: 1100px) { .aj-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(100%, 1120px); } .aj-tile { padding-inline: 8px; font-size: 24px; } }
 
 .aj-voice { display: flex; align-items: center; gap: 8px; margin-top: 24px; padding: 8px 12px; border-radius: 999px;
   background: rgba(255, 255, 255, .8); font-weight: 800; }

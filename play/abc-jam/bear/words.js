@@ -39,7 +39,7 @@ export function pickWords(search = '', spoken = []) {
 export const signature = (lang, page, before = '') => (lang === 'hans' ? 'ABC Jam' : `${before}${page.replace(/^https:\/\/|\/$/g, '')}`);
 
 
-export const PLACES = Object.freeze(['yt', 'th', 'ig', '4388', 'list']);
+export const PLACES = Object.freeze(['yt', 'th', 'ig', '4388', 'list', 'jam', 'site']);
 export const cameFrom = (search = '') => { const f = new URLSearchParams(search).get('from'); return PLACES.includes(f) ? f : f ? 'other' : 'none'; };
 
 

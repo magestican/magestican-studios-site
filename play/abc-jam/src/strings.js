@@ -38,6 +38,7 @@ export const T = Object.freeze({
   blockTower: 'Block Tower',
   abcPuzzles: 'ABC Puzzles',
   letterHunt: 'Letter Hunt',
+  drawBear: 'Draw a Bear',
 
   kbToAbcSpoken: 'Keys in ABC order',
   kbToKeysSpoken: 'Keys like a keyboard',

@@ -85,6 +85,8 @@ if (LANG === 'zh') {
     if (zh) el.setAttribute('aria-label', zh);
   }
 }
+
+document.querySelector('.aj-tile[data-go="bear"]').href = `./bear/?from=jam&lang=${LANG}`;
 const WORD_OF = Object.fromEntries(LETTERS.map((l) => [l.ch, l.word]));
 
 function showSaid(lineId) {
