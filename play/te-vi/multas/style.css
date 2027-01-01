@@ -3,12 +3,13 @@
 @font-face { font-family: Rufina; font-weight: 700; src: url("../assets/fonts/rufina-bold.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: Fenix; src: url("../assets/fonts/fenix-regular.woff2") format("woff2"); font-display: swap; }
 * { box-sizing: border-box; margin: 0; }
-html { -webkit-text-size-adjust: 100%; background: #060b18; scroll-padding-top: 12px; }
+html { -webkit-text-size-adjust: 100%; background: #060b18; scroll-padding-top: calc(var(--mg-strip, 0px) + 12px); } 
 body { color: #fff1d6; font: 18px/1.35 Fenix, Georgia, serif; padding-bottom: env(safe-area-inset-bottom); }
 
 header { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 16px; }
 .home { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -6px; }
 .home img { display: block; }
+html[data-mg-strip] .home { display: none; } 
 h1 { font: 700 23px/1.1 Rufina, Georgia, serif; color: #ffc766; }
 
 

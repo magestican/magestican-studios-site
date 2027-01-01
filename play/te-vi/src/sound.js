@@ -25,12 +25,7 @@ export const CALLS = ['truco', 'retruco', 'vale4', 'envido', 'real', 'falta', 'f
 
 export const COMMON = ['truco', 'envido', 'quiero', 'noquiero'];
 
-export const SPANS = {
-  'ruben-achico': [0.58], 'ruben-contraflor': [0.43], 'ruben-contraflor-resto': [0.56], 'ruben-envido': [0.29, 0.97], 'ruben-mazo': [0.44], 'ruben-noquiero': [0.29],
-  'ruben-retruco': [0.2], 'ruben-vale4': [0.11], 'teresa-real': [0.14, 1.45], 'teresa-retruco': [0.17], 'teresa-noquiero': [0.11], 'marta-quiero': [0, 0.63], 'marta-real': [0.28],
-  lied: [0.43],
-};
-const LOUDER = { 'teresa-contraflor': 1.26 }; 
+export const SPANS = { 'teresa-envido': [0, 0.62], 'marta-envido': [0.26, 0.9] };
 export const TAKES = { card: 6, passed: 3, seen: 2, press: 3, turn: 1 };
 export const CARD_AT = [0.17, 0.27, 0.37, 0.47]; 
 export const LIPS = 0.07; 
@@ -69,7 +64,6 @@ export function createTableSound(engine, { store = globalThis.localStorage, rand
       delay,
       from: SPANS[file]?.[0],
       to: SPANS[file]?.[1],
-      gain: LOUDER[file],
       ended() {
         if (talk !== mine) return;
         talk = null;
@@ -204,7 +198,7 @@ export function createEngine(base) {
       });
     },
     
-    play(path, { voice = false, delay = 0, from = 0, to, gain: loud = 1, ended } = {}) {
+    play(path, { voice = false, delay = 0, from = 0, to, ended } = {}) {
       const at = ctx.currentTime + delay;
       let source = null;
       let gain = null;
@@ -214,7 +208,7 @@ export function createEngine(base) {
         if (!b || (!voice && ctx.currentTime > at + 0.12)) { ended?.(); return; }
         source = ctx.createBufferSource();
         gain = ctx.createGain();
-        gain.gain.value = (voice ? VOICE : 1) * loud;
+        gain.gain.value = voice ? VOICE : 1;
         source.buffer = b;
         source.onended = () => { if (!stopped) ended?.(); };
         source.connect(gain).connect(ctx.destination);
