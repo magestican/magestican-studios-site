@@ -6,7 +6,7 @@ import { createAudioUnlock } from '../../shared/audio/iosUnlock.js';
 import { createSoundReturn } from '../../shared/audio/soundReturn.js';
 import { mountSoundToggle } from '../../shared/ui/muteButton.js';
 import { claimUiSounds } from '../../../web-engine/brand/uiSound.js';
-import { SOUNDS, MENU, FIRST, PIECES, FAR, heard, piece, goesRound } from './soundPlan.js';
+import { SOUNDS, MENU, FIRST, PIECES, FAR, heard, overGuns, piece, goesRound } from './soundPlan.js';
 
 const KEY = 'tidebreach.sound.v1';
 const amp = (db) => 10 ** (db / 20);
@@ -15,7 +15,7 @@ export function createSound({ phone = false } = {}) {
   let off = { sound: false, music: false };
   try { off = { ...off, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {  }
   let ctx = null; let all; let guns; let score; let tune; let el; let bed = null;
-  const buffers = new Map(); const last = {}; const took = {}; let voices = 0; const room = phone ? 12 : 24;
+  const buffers = new Map(); const last = {}; const took = {}; let voices = 0; let abilities = 0; const room = phone ? 12 : 24;
   let now = null; let want = null; let fighting = false;
 
   function start() {
@@ -48,9 +48,10 @@ export function createSound({ phone = false } = {}) {
     if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(to); } else g.connect(to);
     voices += 1; s.onended = () => { voices -= 1; }; s.start(ctx.currentTime + wait);
   }
+  
   function field(name, o = {}) {
-    if (!ctx) return; const t = ctx.currentTime + (o.wait || 0); if (t - (last[name] ?? -9) < SOUNDS[name][2]) return; last[name] = t;
-    play(name, SOUNDS[name], { add: o.db || 0, pan: o.pan || 0, wait: o.wait || 0, to: FIRST.has(name) || name.startsWith('order') ? all : guns });
+    if (!ctx) return; const t = ctx.currentTime + (o.wait || 0); if (t - (last[name] ?? -9) < SOUNDS[name][2]) return; last[name] = t; if (name.startsWith('skill_')) abilities += 1;
+    play(name, SOUNDS[name], { add: o.db || 0, pan: o.pan || 0, wait: o.wait || 0, to: overGuns(name) ? all : guns });
     if (FIRST.has(name)) { guns.gain.setTargetAtTime(amp(-5), ctx.currentTime, 0.05); guns.gain.setTargetAtTime(1, ctx.currentTime + 1.1, 0.3); }
   }
   
@@ -105,6 +106,6 @@ export function createSound({ phone = false } = {}) {
       const word = (what) => (muted) => `${what}: ${muted ? 'off' : 'on'}`; const tell = (what) => (muted) => `${what} is ${muted ? 'off' : 'on'}. Press to turn it ${muted ? 'on' : 'off'}.`;
       for (const [which, what] of [['sound', 'Sound'], ['music', 'Music']]) mountSoundToggle({ host, className: 'act side plate', isMuted: () => off[which], setMuted: (m) => set(which, m), label: word(what), describe: tell(what), sound: () => {} });
     },
-    report: () => ({ state: ctx?.state || 'none', now, voices, loaded: [...buffers.values()].filter(Boolean).length, of: buffers.size, bed: !!bed, off, at: el?.currentTime || 0 }),
+    report: () => ({ state: ctx?.state || 'none', now, voices, abilities, loaded: [...buffers.values()].filter(Boolean).length, of: buffers.size, bed: !!bed, off, at: el?.currentTime || 0 }),
   };
 }

@@ -22,6 +22,7 @@ import { MAX_FRIENDS } from './room.js';
 import { newCodeWords } from '../../../web-engine/net/stickyRoomCode.js';
 import { SETTINGS, MEASURE_MS, decideTier } from './quality.js';
 import { createSound } from './sound.js';
+import { abilities } from './soundPlan.js';
 import { shareLink } from '../../../web-engine/share/shareInvite.js';
 
 const $ = (q) => document.querySelector(q);
@@ -517,7 +518,7 @@ function send(type, x, z, foe) {
   let ids = picked();
   if (!ids.length) { chosen = new Set(mine().map((u) => u.id)); ids = picked(); }
   if (!ids.length) return;
-  sound.field(`order_${{ go: 'move', focus: 'attack', hold: 'hold', back: 'back', skill: 'hold' }[type]}`);
+  if (type !== 'skill') sound.field(`order_${{ go: 'move', focus: 'attack', hold: 'hold', back: 'back' }[type]}`);
   give({ ids, type, x: Math.round(x * 1000), y: Math.round(z * 1000), target: foe ? foe.id : 0 });
   if (type === 'go' || type === 'focus') marker = { x: foe ? foe.x / 1000 : x, z: foe ? foe.y / 1000 : z, foe: !!foe, t: 0 };
 }
@@ -534,7 +535,8 @@ const DO = {
   hold() { send('hold', 0, 0); },
   skill() {
     const l = listening(); const kind = oneKind(l); const can = (u) => (kind ? able : suits)(battle, u);
-    if (l.some(can)) { chosen = new Set([...chosen, ...l.map((u) => u.id)]); send('skill', 0, 0); return; }
+    const users = l.filter(can);
+    if (users.length) { for (const s of abilities(users)) sound.field(s.name, s); chosen = new Set([...chosen, ...l.map((u) => u.id)]); send('skill', 0, 0); return; }
     sound.menu('refuse');
     if (!l.some((u) => ready(battle, u))) return; 
     tells({ prowler: 'nomark', kestrel: battle.tick >= battle.closes ? 'gone' : 'nolift' }[kind] || 'nouse', true);

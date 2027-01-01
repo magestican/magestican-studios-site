@@ -6,16 +6,19 @@
 
 
 export const SOUNDS = {
-  carbine: [4, -11, 0.16], repeater: [4, -10, 0.42], cannon: [3, -4, 0.12], lance: [3, -7, 0.12], mortar: [3, -5, 0.12], claws: [4, -8, 0.2],
-  plate: [4, -10, 0.3], burst: [3, -9, 0.14], quake: [3, -5, 0.3], wreck: [4, -4, 0.25], drop: [2, -7, 0.4], aboard: [1, -3, 0.5],
-  tower_won: [1, 0, 1], tower_lost: [1, 1, 1], hurt: [1, 0, 4], closing: [1, 0, 5],
-  order_move: [2, -3, 0.08], order_attack: [2, -3, 0.08], order_hold: [2, -3, 0.08], order_back: [2, -3, 0.08],
+  carbine: [5, -5, 0.16], repeater: [4, -8, 0.42], cannon: [4, 0, 0.12], lance: [4, -5, 0.12], mortar: [4, -1, 0.12], claws: [4, -5, 0.2],
+  plate: [6, -6, 0.3], burst: [4, -5, 0.14], quake: [4, 3, 0.3], wreck: [4, 0, 0.25], drop: [3, -5, 0.4], aboard: [2, -4, 0.5],
+  tower_won: [1, 1, 1], tower_lost: [1, 1, 1], hurt: [2, 1, 4], closing: [1, 2, 5],
+  order_move: [4, -4, 0.08], order_attack: [4, -4, 0.08], order_hold: [4, -3, 0.08], order_back: [4, -4, 0.08],
+  skill_trooper: [2, -1, 0.3], skill_prowler: [2, -3, 0.3], skill_bastion: [2, -3, 0.3], skill_longbow: [2, -3, 0.3], skill_kestrel: [2, -2, 0.3], skill_mauler: [2, -1, 0.3],
 };
-export const MENU = { walk: [3, -8], press: [2, -5], back: [1, -4], refuse: [1, -3], slide: [1, -8], fit: [1, -4], deploy: [1, -3] };
+export const MENU = { walk: [4, -8], press: [4, -5], back: [2, -4], refuse: [2, -3], slide: [2, -8], fit: [2, -4], deploy: [1, -3] };
 
-export const FAR = 0;
+export const FAR = -2;
 
 export const FIRST = new Set(['tower_won', 'tower_lost', 'hurt', 'closing']);
+
+export const overGuns = (name) => FIRST.has(name) || /^(order|skill)_/.test(name);
 const LANDS = { carbine: 'plate', repeater: 'plate', claws: 'plate', cannon: 'burst', lance: 'burst', mortar: 'quake' };
 const FLIGHT = { cannon: 0.12, lance: 0.4, mortar: 1.5 };
 const EAR = 130; 
@@ -45,6 +48,9 @@ export function heard(events, { unit, me, eye }) {
   others.sort((a, b) => far(a.x, a.y) - far(b.x, b.y)).slice(0, 2).forEach((e) => gun(e, -9));
   return out;
 }
+
+
+export const abilities = (users) => [...new Set(users.map((u) => u.chassis))].map((kind, i) => ({ name: `skill_${kind}`, wait: i * 0.09 }));
 
 
 export const piece = (seconds) => (seconds < 195 ? 'advance' : seconds < 390 ? 'grind' : 'last-landing');
