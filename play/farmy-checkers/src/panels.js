@@ -268,8 +268,8 @@ export function bot(app, { state, onPlay, onStop, onClose }) {
         { id: 'close', label: t('Back to the board'), tone: 'blue', run: onClose },
       ]
       : [
-        { id: 'sheep', label: 'I take the sheep, and move first', tone: 'green', run: () => onPlay(0) },
-        { id: 'cows', label: 'I take the cows, and move second', tone: 'blue', run: () => onPlay(1) },
+        { id: 'sheep', label: t('I\'ll take the sheep and move first'), tone: 'green', run: () => onPlay(0) },
+        { id: 'cows', label: t('I\'ll take the cows and move second'), tone: 'blue', run: () => onPlay(1) },
         { id: 'close', label: t('Not now'), run: onClose },
       ]),
     describe: () => ({ status: state.active() ? state.describe() : t('Choose a side and play a bot.') }),

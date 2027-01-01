@@ -23,6 +23,8 @@ export const JA = Object.freeze({
   'Starting a bot game clears the board.': 'ボットとの対戦を始めると盤面はリセットされます。',
   'Start again, and swap sides': '陣営を替えてやり直す',
   'Stop playing the bot': 'ボットとの対戦をやめる',
+  'I\'ll take the sheep and move first': 'ヒツジ(先手)で始める',
+  'I\'ll take the cows and move second': 'ウシ(後手)で始める',
   'Not now': 'やめておく',
   'Choose a side and play a bot.': '陣営を選んでボットと対戦しましょう。',
   'Playing together': '一緒にプレイ中',
