@@ -170,7 +170,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .jump.held .ring { opacity: 1; } .jump.held .name { visibility: hidden; } .jump .ring .under { stroke: #fffaf0; stroke-width: 10; } .jump .ring .fill { stroke: #f0945f; stroke-width: 7; }
 .hands .jump { --d: 92px; } .hands .act { --d: 108px; display: none; } .hands .act.on { display: grid; }
 .stick { position: fixed; left: -58px; top: -58px; width: 116px; height: 116px; border-radius: 50%; border: 5px solid #fffaf0cc; background: #43599c22; opacity: 0; pointer-events: none; transition: opacity .12s; display: grid; place-items: center; }
-.skip { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); translate: -50% 0; padding: 10px 26px 9px; border-radius: 99px; background: var(--cream); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--ink), 0 4px 8px #46589a44; font-size: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; } .skip.on { opacity: 1; }
+.skip { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); translate: -50% 0; padding: 10px 26px 9px; border-radius: 99px; background: var(--cream); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--ink), 0 4px 8px #46589a44; font-size: 20px; opacity: 0; pointer-events: none; } .skip.on { opacity: 1; transition: opacity .2s; }
 body.film #screens, body.film #screens *, body.film .stick { visibility: hidden !important; } body.film.asks #screens .talk.on, body.film.asks #screens .talk.on * { visibility: visible !important; } body.film { background: #2f3566; } body.film::before, body.film::after { display: none; }
 .stick.on { opacity: 1; } .stick i { width: 50px; height: 50px; border-radius: 50%; background: var(--cream); box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 7px var(--ink); }
 @media (hover: hover) and (pointer: fine) { .hands .jump { --d: 74px; } }
@@ -291,7 +291,7 @@ body.film #screens, body.film #screens *, body.film .stick { visibility: hidden 
 <div class="skip" aria-live="polite">Skip</div>
 <main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Moon Life"><span>Moon</span><span>Life</span></h1></section></main>
 <noscript>This game needs JavaScript.</noscript>
-<script type="module" src="src/ship/moon.js?v=27139194"></script>
+<script type="module" src="src/ship/moon.js?v=17c3d640"></script>
 
 <script type="module">
 if (/^\/play\//.test(location.pathname)) {
@@ -300,6 +300,6 @@ if (/^\/play\//.test(location.pathname)) {
 }
 </script>
 
-  <script type="module" src="/web-engine/site/siteControls.js?v=cd310ee6-20270101T082505Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=85f51b03-20270101T085932Z"></script>
 </body>
 </html>
