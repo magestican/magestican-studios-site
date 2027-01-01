@@ -15,6 +15,8 @@ const GUN_DOES = {
   lance: 'A slow rocket for tanks and aircraft.', mortar: 'Shells a whole group from far away.', claws: 'Tears apart whatever it reaches.',
 };
 
+const WELD = `<span class="weld">${[-14, 9, -5, 17, 2, -20, 12, 6].map((x, n) => `<i style="--x:${x};--n:${n}"></i>`).join('')}</span>`;
+
 const WAY_DOES = {
   trooper: ['Braces for longer and holds a beacon like three machines.', 'Fires much faster while it braces.'],
   prowler: ['Drives faster and marks from further away.', 'An enemy it marks takes even more damage.'],
@@ -152,7 +154,7 @@ export function createHangar({ camp, faces, view, sound, save, $, show, keep }) 
     const { m, title, sub } = shown();
     const own = camp.squad[bay]; const heavy = war.load(m); const most = look?.frame || (look && 'spare' in look) ? war.carry({ xp: 0, ...m }) : war.carry(own);
     $('#bench').innerHTML = `<div class="tabs row">${Object.entries(TABS).map(([k, word]) => `<button class="act plate ${tab === k ? 'on' : ''}" data-tab="${k}" aria-pressed="${tab === k}">${word}</button>`).join('')}</div>
-      <div id="stage" class="${tab}"><div class="stand">${img(view.face(m), `big ${landed ? 'landed' : ''}`)}</div><div class="says"><h2>${title}</h2><p>${sub}</p>${tab === 'machines' || tab === 'guns' ? `<p class="does"><b>${SKILLS[m.chassis].name}</b> ${ONLY[m.chassis]}</p>` : ''}</div>${facts(m)}</div>
+      <div id="stage" class="${tab}"><div class="stand">${WELD}${img(view.face(m), `big ${landed ? 'landed' : ''}`)}</div><div class="says"><h2>${title}</h2><p>${sub}</p>${tab === 'machines' || tab === 'guns' ? `<p class="does"><b>${SKILLS[m.chassis].name}</b> ${ONLY[m.chassis]}</p>` : ''}</div>${facts(m)}</div>
       ${tab === 'guns' || tab === 'upgrades' ? `<div id="weight"><span>Weight ${heavy} of ${most}</span><span class="bar ${heavy > most ? 'over' : ''}"><i style="width:${Math.min(100, (heavy / most) * 100)}%"></i></span></div>` : ''}
       <div id="deal" class="row" role="status">${deal()}</div>${shelf()}`;
     note = ''; landed = false;

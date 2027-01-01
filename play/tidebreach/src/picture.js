@@ -43,7 +43,7 @@ const DOWN = `varying vec2 vUv; uniform sampler2D uFrom; uniform vec2 uPx; unifo
     if (uFirst > 0.5) { float m = max(c.r, max(c.g, c.b)); c *= smoothstep(0.95, 1.9, m); } gl_FragColor = vec4(c, 1.0); }`;
 const UP = `varying vec2 vUv; uniform sampler2D uFrom; uniform vec2 uPx;
   void main() { vec3 c = texture2D(uFrom, vUv).rgb * 4.0; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) { if (x == 0 && y == 0) continue; c += texture2D(uFrom, vUv + vec2(x, y) * uPx).rgb * (x == 0 || y == 0 ? 2.0 : 1.0); } gl_FragColor = vec4(c / 16.0, 1.0); }`;
-const DEVELOP = `varying vec2 vUv; ${DEPTH} uniform sampler2D uScene, uGlow, uCorners; uniform float uHas, uTime, uField; uniform vec2 uCornerPx; uniform mat4 uWorld; uniform vec3 uHaze;
+const DEVELOP = `varying vec2 vUv; ${DEPTH} uniform sampler2D uScene, uGlow, uCorners; uniform float uHas, uTime, uField, uDay; uniform vec2 uCornerPx; uniform mat4 uWorld; uniform vec3 uHaze;
   float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
   vec3 film(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
@@ -56,6 +56,7 @@ const DEVELOP = `varying vec2 vUv; ${DEPTH} uniform sampler2D uScene, uGlow, uCo
     // mist lies in the low places and drifts, thicker the farther away
     float bank = vn(at.xz * 0.016 + vec2(uTime * 0.05, -uTime * 0.02)) * 0.65 + vn(at.xz * 0.045 - uTime * 0.04) * 0.35; float low = smoothstep(26.0, 0.0, at.y);
     c = mix(c, uHaze * 1.25, clamp(smoothstep(90.0, 420.0, far) * low * smoothstep(0.30, 0.75, bank) * 0.62 * uField, 0.0, 0.7) * (1.0 - lit * 0.7));
+    c = mix(c * mix(vec3(0.62, 0.86, 1.12), vec3(1.0), uDay) * uDay, c, max(step(1.0, uDay), lit)); // at night everything but the lamps goes down and colder
     c += texture2D(uGlow, vUv).rgb * 0.42;
     c = film(c * 1.12); float g = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(g), c, 1.04); c += vec3(0.010, 0.006, -0.006) * smoothstep(0.3, 1.0, g);
     vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * 0.95 * uField;
@@ -69,7 +70,7 @@ export function createPicture(renderer) {
   const V2 = () => new THREE.Vector2(); const back = new THREE.Matrix4();
   const corners = pass(CORNERS, { uDepth: null, uBack: back, uPx: V2(), uScale: 1 });
   const down = pass(DOWN, { uFrom: null, uPx: V2(), uFirst: 0 }); const up = pass(UP, { uFrom: null, uPx: V2() }, { blending: THREE.AdditiveBlending, transparent: true });
-  const develop = pass(DEVELOP, { uDepth: null, uBack: back, uPx: V2(), uScene: null, uGlow: null, uCorners: null, uHas: 0, uTime: 0, uField: 1, uCornerPx: V2(), uWorld: new THREE.Matrix4(), uHaze: new THREE.Color() });
+  const develop = pass(DEVELOP, { uDepth: null, uBack: back, uPx: V2(), uScene: null, uGlow: null, uCorners: null, uHas: 0, uTime: 0, uField: 1, uDay: 1, uCornerPx: V2(), uWorld: new THREE.Matrix4(), uHaze: new THREE.Color() });
   const sheet = new THREE.Mesh(tri, develop); sheet.frustumCulled = false; const stage = new THREE.Scene(); stage.add(sheet); const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const print = (mat, to) => { sheet.material = mat; renderer.setRenderTarget(to); renderer.render(stage, flat); };
   let main = null; let dark = null; let glow = []; let level = 2;
@@ -87,7 +88,7 @@ export function createPicture(renderer) {
   }
 
   
-  function draw(scene, camera, time, field = 1) {
+  function draw(scene, camera, time, field = 1, day = 1) {
     if (!level) { renderer.info.autoReset = true; renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
     if (!main) size(level);
     renderer.info.autoReset = false; renderer.info.reset();
@@ -99,7 +100,7 @@ export function createPicture(renderer) {
     renderer.autoClear = false;
     glow.forEach((t, i) => { const from = i ? glow[i - 1] : main; set(down, { uFrom: from.texture, uFirst: i ? 0 : 1 }); down.uniforms.uPx.value.set(0.5 / from.width, 0.5 / from.height); print(down, t); });
     for (let i = glow.length - 1; i > 0; i -= 1) { up.uniforms.uFrom.value = glow[i].texture; up.uniforms.uPx.value.set(1 / glow[i].width, 1 / glow[i].height); print(up, glow[i - 1]); }
-    set(develop, { uDepth: main.depthTexture, uScene: main.texture, uGlow: glow[0].texture, uCorners: dark?.texture || null, uHas: dark ? 1 : 0, uTime: time, uField: field });
+    set(develop, { uDepth: main.depthTexture, uScene: main.texture, uGlow: glow[0].texture, uCorners: dark?.texture || null, uHas: dark ? 1 : 0, uTime: time, uField: field, uDay: day });
     if (dark) develop.uniforms.uCornerPx.value.set(1 / dark.width, 1 / dark.height); develop.uniforms.uWorld.value.copy(camera.matrixWorld); if (scene.fog) develop.uniforms.uHaze.value.copy(scene.fog.color);
     print(develop, null); renderer.autoClear = true;
   }

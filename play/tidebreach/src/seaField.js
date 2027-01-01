@@ -207,7 +207,7 @@ export function buildField(b, W, H, r, clock) {
   for (let z = 30; z < H + 40; z += 78) for (const s of [-1, 1]) if (r() < 0.9) put(s < 0 ? -15 - r() * 7 : W + 15 + r() * 7, z + r() * 34, 18 + r() * 8, 7 + Math.floor(r() * 9), 28);
   for (let x = 40; x < W - 20; x += 62) put(x + r() * 24, -26 - r() * 18, 26 + r() * 10, 9 + Math.floor(r() * 13), 28);
   
-  const mid = [...b.beacons].sort((p, q) => Math.hypot(p.x - W * 500, p.y - H * 500) - Math.hypot(q.x - W * 500, q.y - H * 500))[0]; lone.push(bones(r, mid.x / 1000, mid.y / 1000, 1.12));
+  const mid = [...b.beacons].sort((p, q) => Math.hypot(p.x - W * 500, p.y - H * 500) - Math.hypot(q.x - W * 500, q.y - H * 500))[0] || { x: W * 500, y: H * 500 }; lone.push(bones(r, mid.x / 1000, mid.y / 1000, 1.12));
   
   const guns = [];
   b.landing.forEach((l, side) => { const g = side ? crab() : dreadnought(); const s = side ? -1 : 1; const yaw = side ? Math.PI - 0.62 : -0.62; const k = 1.15; const [x, z] = stand(b, l.x / 1000 - s * (side ? 64 : 40), l.y / 1000 - s * 200); round.push(at(join(g.parts), x, 0, z, yaw, 0, k)); tall.push({ x, z, r: 16 * k, h: 24 * k });

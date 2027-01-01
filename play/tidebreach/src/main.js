@@ -6,7 +6,11 @@
 
 import { createBattle, step, order, alive, beaconsOf, saveBattle, loadBattle, fingerprint, ready, able, suits, using, unseen } from './sim/battle.js';
 import { think } from './sim/brain.js';
-import { TICKS, BATTLE_TICKS, LANDING_CLOSES, FIELD_W, FIELD_H, BEACON_FULL, BEACON_R, PULL_BACK_AT, CHASSIS, SKILLS } from './sim/data.js';
+import { missionOf, spots, tell as goalOf, useful, MISSIONS } from './sim/missions.js';
+import { createRadio, linesFor, sideOf } from './radio.js';
+import { createCalls } from './calls.js';
+import { createStart } from './start.js';
+import { TICKS, FIELD_W, FIELD_H, BEACON_FULL, BEACON_R, PULL_BACK_AT, CHASSIS, SKILLS } from './sim/data.js';
 import { createView } from './view.js';
 import { HOUSES } from './machines.js';
 import * as war from './campaign.js';
@@ -44,7 +48,7 @@ const give = (o) => { if (run) run.issue({ o }); else order(battle, me, o); };
 const picked = () => mine().filter((u) => alive(u) && chosen.has(u.id)).map((u) => u.id);
 
 
-const screens = ['#title', '#friends', '#world', '#hangar', '#report', '#settings', '#pause'];
+const screens = ['#title', '#friends', '#missions', '#world', '#hangar', '#report', '#settings', '#pause'];
 let guarded = false; 
 function open(id) {
   for (const s of screens) $(s).hidden = s !== id;
@@ -68,7 +72,7 @@ const GAP = 900;
 const said = { list: [], timer: 0, on: null };
 function say(text, { ms = 3200, act = null, still: valid = null, first = false } = {}) {
   const m = { text, ms, act, valid };
-  if (first) { hush(); said.list.unshift(m); } else said.list.push(m);
+  if (first) { quiet(); said.list.unshift(m); } else said.list.push(m);
   if (said.list.length > 3) said.list.pop();
   if (!said.timer) speak();
 }
@@ -83,8 +87,28 @@ function speak() {
   s.textContent = m.text; if (m.act) s.insertAdjacentHTML('afterbegin', '<kbd data-key="Enter" data-pad="RT"></kbd>'); s.disabled = !m.act; s.classList.toggle('ask', !!m.act); s.hidden = false;
   said.timer = setTimeout(speak, m.ms / speed);
 }
-function hush() { said.list.length = 0; said.on = null; clearTimeout(said.timer); said.timer = 0; $('#say').hidden = true; }
+function quiet() { said.list.length = 0; said.on = null; clearTimeout(said.timer); said.timer = 0; $('#say').hidden = true; }
+function hush() { quiet(); radio.clear(); }
 $('#say').onclick = () => { const act = said.on?.act; if (act) { act(); speak(); } };
+
+const NAMES = { TULL: 'Reckoner Tull', ROURKE: 'Marshal Rourke', CALLOWAY: 'Calloway, dropship', VANE: 'Captain Vane, Ember', PYRE: 'Castellan Pyre, Ember', ORDE: 'Orde, hangar' };
+const spoken = (id) => ([who, text]) => `<div><b data-side="${sideOf(who, id)}">${NAMES[who]}</b>${text}</div>`;
+const radio = createRadio((l) => { $('#radio').hidden = !l; if (l) $('#radio').innerHTML = spoken(battle.mission?.id)(l); });
+
+
+const turns = {};
+function tells(part, grave = false) {
+  const turn = turns[part] ?? camp.battles;
+  if (!radio.call(linesFor('war', part, turn)[0], grave)) return false;
+  turns[part] = turn + 1; return true;
+}
+$('#radio').onclick = () => radio.skip();
+let marked = []; 
+const calls = createCalls({
+  say: tells,
+  mark(x, y) { marked = [...marked.slice(-2), { x, y, at: performance.now() }]; },
+  seen(x, y) { const [sx, sy] = px({ x, y }); return sx > 0 && sy > 0 && sx < innerWidth && sy < innerHeight; },
+});
 
 for (const f of ['button', 'button-on', 'go', 'go-on', 'ask', 'card', 'card-on', 'card-hurt', 'lamp-0', 'lamp-1', 'pill', 'panel']) new Image().src = `./assets/ui/${f}.webp`;
 const art = (m) => `<img class="pic" src="${view.face(m)}" alt="" draggable="false">`;
@@ -131,8 +155,23 @@ function deploy(id) {
   battle.commanders[0].isPlayer = true;
   enter();
   opening();
-  say(`${war.PROVINCES[province].name}: hold more beacons than Ember`, { ms: 4200 });
+  tells('drop');
 }
+
+function embark(id, told) {
+  forget(); me = 0; run = null; province = -1;
+  crew = camp.squad.slice(0, missionOf(id).size).map((m) => m.name);
+  battle = createBattle({ seed: Number(url.get('seed')) || camp.seed * 31 + camp.battles * 7, squad: war.muster(camp), mission: id });
+  view.setBattle(battle);
+  const skip = Number(url.get('skip')) || 0; battle.commanders[0].isPlayer = false;
+  for (let i = 0; i < skip * TICKS && !battle.over; i += 1) { step(battle, think); battle.events.length = 0; }
+  battle.commanders[0].isPlayer = true;
+  enter(); opening();
+  radio.say([...(told ? [] : linesFor(id, 'orders')), ...linesFor(id, 'landed')]);
+}
+
+function onwards() { const m = war.nextMission(camp); if (m) embark(m.id, false); else deploy(-1); }
+
 
 function enter() {
   chosen = new Set(mine().map((u) => u.id));
@@ -140,24 +179,37 @@ function enter() {
   playing = true; paused = false; endAt = 0; clock = 0; measured = still ? null : [];
   const tall = innerHeight > innerWidth;
   view.look.far(tall ? 150 : 104, true); view.look.low(0);
-  hush(); asked = 0; follow = false; heading = null;
+  hush(); calls.clear(); marked = []; asked = 0; follow = false; heading = null;
   buildHud(); drawHud(); 
+  start.begin(battle); ran = performance.now();
+  if (start.holds) { news(battle.events); battle.events.length = 0; } 
   open(null);
 }
 
+const start = createStart((v) => {
+  const s = $('#start'); s.hidden = !v; if (!v) return;
+  s.textContent = v === 'go' ? 'Go' : v; s.className = v === 'go' ? 'go' : '';
+  s.style.animation = 'none'; s.getBoundingClientRect(); s.style.animation = ''; 
+  if (v === 'go') sound.menu('deploy'); else sound.field('order_hold', { db: 3 });
+});
+
 function finish() {
-  playing = false; hush(); forget();
+  playing = false; hush(); forget(); start.clear();
   const together = !!run;
-  const r = war.finishBattle(camp, battle, province, me, crew);
+  const story = battle.mission?.id; const r = story ? war.finishMission(camp, battle, crew) : war.finishBattle(camp, battle, province, me, crew);
+  if (story) looked = r.won ? Math.min(MISSIONS.length - 1, r.at + 1) : r.at;
+  after = !story || r.end ? world : r.won ? missions : () => embark(story, true);
   sound.rest(r.won ? 'won' : 'lost');
   save();
   run = null;
   if (together) net.finished();
   $('#spend').hidden = together; const next = camp.squad.find(war.waiting); $('#spend').innerHTML = next ? `${art(next)}<span>Upgrade ${next.name}</span>` : `${bargain()}<span>Hangar, ${camp.credits} credits</span>`;
-  $('#onward').textContent = together ? 'Back to the room' : 'War map';
+  $('#onward').textContent = together ? 'Back to the room' : !story || r.end ? 'War map' : r.won ? 'Next mission' : 'Try again';
+  $('#report').classList.toggle('story', !!story); $('#after').hidden = !story; $('#held').hidden = !!story; $(story ? '#report .head' : '#report .row').append($('#pay'));
+  if (story) $('#after').innerHTML = linesFor(story, r.won ? 'won' : 'lost', camp.battles).map(spoken(story)).join('');
   moved = province >= 0 ? r : null;
   $('#report').classList.toggle('lost', !r.won);
-  $('#verdict').textContent = r.ended ? 'The far gate is ours' : r.fallen ? 'Our gate has fallen' : r.won ? `${place()} is ours` : r.draw ? 'Nobody holds the province' : `${place()} stays Ember`;
+  $('#verdict').textContent = story ? `${missionOf(story).name} is ${r.won ? 'won' : 'lost'}` : r.ended ? 'The far gate is ours' : r.fallen ? 'Our gate has fallen' : r.won ? `${place()} is ours` : r.draw ? 'Nobody holds the province' : `${place()} stays with Ember`;
   const { held } = battle.over; const lamp = (n, side) => `<span class="lamp"><i data-side="${side}" style="--p:${side === '' ? 0 : 100}%"></i></span>`.repeat(n);
   $('#held').innerHTML = lamp(held[0], 0) + lamp(battle.beacons.length - held[0] - held[1], '') + lamp(held[1], 1);
   $('#held').setAttribute('aria-label', `Beacons ${held[0]} to ${held[1]}`);
@@ -190,7 +242,7 @@ function world() {
     if (m.ended || m.fallen) turning.push(setTimeout(() => map().hold(camp.map, true), 900));
     else m.moves.forEach((k, i) => turning.push(setTimeout(() => { now[k.id] = k.to; map().hold(now, true); }, 900 + i * 1700)));
   } else map().hold(camp.map);
-  drawWorld();
+  drawWorld(); home = world;
   open('#world');
 }
 function drawWorld() {
@@ -218,21 +270,38 @@ function layWorld() {
   }
 }
 
+
+let looked = Math.min(camp.story, MISSIONS.length - 1); 
+let after = world; let home = world; 
+function missions() { drawMissions(); home = missions; open('#missions'); }
+function drawMissions() {
+  $('#mList').innerHTML = MISSIONS.map((m, i) => {
+    const can = war.canPlay(camp, i);
+    return `<button class="card plate ${i === looked ? 'on' : ''} ${can ? '' : 'shut'}" data-i="${i}" aria-pressed="${i === looked}" ${can ? '' : 'disabled'}>${i < camp.story ? '<span class="lamp"><i data-side="0" style="--p:100%"></i></span>' : `<span class="num">${i + 1}</span>`}<b>${m.name}</b></button>`;
+  }).join('');
+  const m = MISSIONS[looked]; $('#mName').textContent = m.name; $('#mLines').innerHTML = linesFor(m.id, 'orders').map(spoken(m.id)).join('');
+  $('#purse3').textContent = `${camp.credits} credits`;
+}
+$('#mList').onclick = (e) => { const b = e.target.closest('button'); if (b) { looked = Number(b.dataset.i); menus.keep(drawMissions); } };
+$('#mGo').onclick = () => embark(MISSIONS[looked].id, true);
+$('#mBack').onclick = () => open('#title');
+$('#toMissions').onclick = missions;
+
 const shop = createHangar({ camp, faces: FACES, view, sound, save, $, show: () => { if ($('#hangar').hidden) open('#hangar'); }, keep: (draw) => menus.keep(draw) });
 const hangar = () => shop.reset();
 
-$('#deploy').onclick = () => deploy(-1);
+$('#deploy').onclick = onwards;
 $('#toWorld').onclick = world;
 $('#attack').onclick = () => deploy(target);
 $('#toHangar').onclick = hangar;
 $('#spend').onclick = hangar;
-$('#fromHangar').onclick = world;
-$('#onward').onclick = () => { if (net.state.active) open('#friends'); else world(); };
+$('#fromHangar').onclick = () => home();
+$('#onward').onclick = () => { if (net.state.active) open('#friends'); else after(); };
 $('#toTitle').onclick = () => open('#title');
 $('#carry').onclick = carryOn;
 $('#leave').onclick = () => { paused = true; if (!run) sound.calm(); keepBattle(); open('#pause'); };
 $('#resume').onclick = () => { paused = false; open(null); };
-$('#quit').onclick = () => { hush(); forget(); playing = false; paused = false; const together = !!run; run = null; if (together) net.leave(); backdrop(); if (together) open('#title'); else world(); };
+$('#quit').onclick = () => { hush(); start.clear(); forget(); playing = false; paused = false; const together = !!run; const story = !!battle.mission; run = null; if (together) net.leave(); backdrop(); if (together) open('#title'); else if (story) missions(); else world(); };
 $('#provinces').onclick = (e) => { const g = e.target.closest('button'); if (g) { target = Number(g.dataset.id); menus.keep(drawWorld); } };
 $('#titleHangar').onclick = hangar;
 
@@ -262,20 +331,20 @@ const net = createNet({
       battle, transport: o.transport, peers: o.peers, localSeat: o.seat,
       onTick: news,
       onStall: (seats) => { waiting = seats; },
-      onDrop: (seat) => { net.dropped(seat); say(`Commander ${seat + 1} has gone. The computer leads that squad now`, { ms: 4200 }); },
+      onDrop: (seat) => { net.dropped(seat); tells('left', true); },
       onVersionMismatch: () => { over('Your pages are not the same version. Reload both.'); },
       onResync: () => view.setBattle(battle),
     });
     enter();
     opening();
-    say(`${war.PROVINCES[o.province]?.name || 'This province'}: hold more beacons than Ember`, { ms: 4200 });
+    tells('drop');
   },
   onLost: () => over('The connection was gone too long. The others fight on.'),
 });
 let waiting = []; let trouble = '';
 
 function over(why) {
-  hush(); run = null; playing = false; paused = false; trouble = why;
+  hush(); start.clear(); run = null; playing = false; paused = false; trouble = why;
   net.finished(); backdrop(); drawRoom(); open('#friends');
 }
 function drawRoom() {
@@ -315,11 +384,16 @@ function buildHud() {
   $('#lamps').innerHTML = battle.beacons.map((k) => `<button class="lamp" data-k="${k.id}" aria-label="Go to beacon ${k.id + 1}"><i></i></button>`).join('');
   lamps = [...document.querySelectorAll('.lamp')];
   $('#cards').innerHTML = mine().map((u, i) => `<button class="card plate" data-u="${u.id}">${art(u)}<span class="n"></span><b>${crew[i]}</b><span class="hp"><i></i></span><i class="skill"></i></button>`).join('');
+  $('#orders [data-do="beacon"] span').innerHTML = battle.mission ? '<i class="wide">To the </i>goal' : '<i class="wide">Take </i>beacon';
   cards = [...document.querySelectorAll('#cards .card')].map((el) => ({ el, fill: el.querySelector('.hp i'), n: el.querySelector('.n') }));
 }
+
+const GOAL = { hold: () => 'Hold the beacon', take: () => 'Take the gate beacon', light: (g) => `${g.n} of ${g.of} beacons lit`, fetch: (g) => `${g.n} of ${g.of} crew rescued`, break: (g) => `${g.n} of ${g.of} guns broken`, topple: (g) => `${g.n} of ${g.of} legs broken`, escort: (g) => `${g.n} of ${g.need} carts safe`, meet: () => 'Reach Captain Vane', out: () => 'Bring Captain Vane south' };
 function drawHud() {
-  const left = Math.max(0, Math.ceil((BATTLE_TICKS - battle.tick) / TICKS));
-  $('#clock').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  const goal = battle.mission && goalOf(battle);
+  const left = Math.max(0, Math.ceil((goal ? goal.left : battle.ends - battle.tick) / TICKS));
+  $('#clock').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; $('#clock').hidden = !!goal && !left;
+  $('#count').hidden = !goal; if (goal) $('#count').textContent = GOAL[goal.goal](goal);
   battle.beacons.forEach((k, i) => {
     const bar = lamps[i].firstChild;
     bar.dataset.side = k.taker;
@@ -334,7 +408,7 @@ function drawHud() {
     c.el.classList.toggle('hurt', here && u.order !== 'back' && u.hp * 100 < u.maxHp * PULL_BACK_AT);
     c.fill.style.width = `${here ? (u.hp / u.maxHp) * 100 : 0}%`;
     c.fill.style.background = u.hp * 3 < u.maxHp ? '#e8c04a' : '#7fe3b5';
-    c.n.textContent = here ? '' : battle.tick >= LANDING_CLOSES ? 'X' : Math.ceil((u.returnAt - battle.tick) / TICKS);
+    c.n.textContent = here ? '' : battle.tick >= battle.closes ? 'X' : Math.ceil((u.returnAt - battle.tick) / TICKS);
   });
   drawSkill();
   if (said.on?.act && said.on.valid && !said.on.valid()) speak(); 
@@ -347,10 +421,18 @@ function drawHud() {
   g.fillStyle = '#0f1614';
   for (const p of battle.deep) { g.beginPath(); g.arc(p.x * k, p.y * k, p.r * k, 0, 7); g.fill(); }
   for (const b of battle.beacons) {
+    if (b.seen === false) continue; 
     g.globalAlpha = 0.45; g.fillStyle = b.side < 0 ? '#fff' : HOUSES[b.side].css;
     g.beginPath(); g.arc(b.x * k, b.y * k, BEACON_R * k, 0, 7); g.fill(); g.globalAlpha = 1;
   }
   for (const u of battle.units) if (alive(u) && !hides(u)) { const s = u.cmd === me ? 5 : 3; g.fillStyle = u.cmd === me ? '#fff' : HOUSES[u.side].css; g.fillRect(u.x * k - s / 2, u.y * k - s / 2, s, s); if (u.cmd === me) { g.strokeStyle = '#0b0a09'; g.strokeRect(u.x * k - s / 2, u.y * k - s / 2, s, s); } }
+  if (battle.mission && !battle.over) { g.strokeStyle = '#f3d08a'; g.lineWidth = 2; for (const p of spots(battle)) { g.beginPath(); g.arc(p.x * k, p.y * k, 7, 0, 7); g.stroke(); } g.lineWidth = 1; }
+  
+  marked = marked.filter((m) => performance.now() - m.at < 6000);
+  for (const m of marked) {
+    const beat = still ? 0.5 : ((performance.now() - m.at) % 1500) / 1500;
+    g.strokeStyle = '#ffd36b'; g.lineWidth = 3; g.beginPath(); g.arc(m.x * k, m.y * k, 26 - 18 * beat, 0, 7); g.stroke(); g.lineWidth = 1;
+  }
   
   g.strokeStyle = '#d9cfb8'; g.beginPath(); for (const [x, y] of [[-1, -1], [1, -1], [1, 0.4], [-1, 0.4]]) { const p = view.ground(x, y); if (p) g.lineTo(p.x * 1000 * k, p.z * 1000 * k); } g.closePath(); g.stroke();
 }
@@ -382,10 +464,12 @@ const shade = () => 1 - $('#cards').getBoundingClientRect().top / innerHeight;
 
 function opening() {
   const m = mine(); const x = m.reduce((s, u) => s + u.x, 0) / m.length; const y = m.reduce((s, u) => s + u.y, 0) / m.length;
-  const goal = [...battle.beacons].filter((k) => k.side !== 0).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+  const goal = (battle.mission ? [...spots(battle)] : battle.beacons.filter((k) => k.side !== 0)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
   if (!goal) { toSquad(true); return; }
   const { far } = view.look.get();
-  view.look.to((x * 0.6 + goal.x * 0.4) / 1000, y / 1000 - (0.8 - 2 * shade()) * far * 0.36, true);
+  
+  const lean = innerHeight > innerWidth ? 5000 : 40000; const dx = Math.max(-lean, Math.min(lean, (goal.x - x) * 0.4));
+  view.look.to((x + dx) / 1000, y / 1000 - (0.8 - 2 * shade()) * far * 0.36, true);
   view.look.low(2.4);
 }
 
@@ -400,7 +484,7 @@ function knock() {
 }
 let asked = 0; 
 function warn(now) {
-  if (now < asked || battle.over || battle.tick >= LANDING_CLOSES || said.on?.act) return;
+  if (now < asked || battle.over || battle.tick >= battle.closes || said.on?.act) return;
   const hurt = badlyHit();
   if (!hurt.length) return;
   asked = now + 14000 / speed;
@@ -437,6 +521,14 @@ function send(type, x, z, foe) {
   give({ ids, type, x: Math.round(x * 1000), y: Math.round(z * 1000), target: foe ? foe.id : 0 });
   if (type === 'go' || type === 'focus') marker = { x: foe ? foe.x / 1000 : x, z: foe ? foe.y / 1000 : z, foe: !!foe, t: 0 };
 }
+
+function toGoal() {
+  if (battle.over) return;
+  const to = new Map();
+  for (const id of picked()) { const p = useful(battle, battle.units[id - 1]); if (!p) continue; const key = `${p.x} ${p.y}`; if (!to.has(key)) to.set(key, { p, ids: [] }); to.get(key).ids.push(id); }
+  for (const { p, ids } of to.values()) { give({ ids, type: p.home ? 'move' : 'go', x: p.x, y: p.y, target: 0 }); marker = { x: p.x / 1000, z: p.y / 1000, t: 0 }; heading = p; }
+  if (to.size) { sound.field('order_move'); follow = true; }
+}
 const DO = {
   all() { chosen = new Set(mine().map((u) => u.id)); follow = true; },
   hold() { send('hold', 0, 0); },
@@ -445,17 +537,18 @@ const DO = {
     if (l.some(can)) { chosen = new Set([...chosen, ...l.map((u) => u.id)]); send('skill', 0, 0); return; }
     sound.menu('refuse');
     if (!l.some((u) => ready(battle, u))) return; 
-    say({ prowler: 'No enemy near enough to mark', kestrel: battle.tick >= LANDING_CLOSES ? 'The dropship has gone' : 'Nobody near is badly hit' }[kind] || 'Nobody can use an ability here yet', { ms: 2200, first: true });
+    tells({ prowler: 'nomark', kestrel: battle.tick >= battle.closes ? 'gone' : 'nolift' }[kind] || 'nouse', true);
   },
-  back() { if (battle.tick >= LANDING_CLOSES) say('The dropship has gone', { first: true }); else send('back', 0, 0); },
+  back() { if (battle.tick >= battle.closes) tells('gone', true); else send('back', 0, 0); },
   beacon() { 
+    if (battle.mission) { toGoal(); return; }
     const e = mine().find((u) => alive(u) && chosen.has(u.id)) || mine()[0];
     const [k] = battle.beacons.filter((b) => b.side !== 0 || b.contested || b.hold < BEACON_FULL).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y));
     if (k) { send('go', k.x / 1000, k.y / 1000); heading = k; follow = true; }
   },
 };
 $('#orders').onclick = (e) => { const b = e.target.closest('[data-do]'); if (b) DO[b.dataset.do](); };
-$('#lamps').onclick = (e) => { const b = e.target.closest('.lamp'); if (b) { const k = battle.beacons[b.dataset.k]; follow = false; view.look.to(k.x / 1000, k.y / 1000); } };
+$('#lamps').onclick = (e) => { const b = e.target.closest('.lamp'); if (b) { const k = battle.beacons[b.dataset.k]; if (k.seen === false) return; follow = false; view.look.to(k.x / 1000, k.y / 1000); } };
 $('#cards').onclick = (e) => {
   const id = Number(e.target.closest('.card')?.dataset.u);
   if (!id) return;
@@ -536,7 +629,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (paused) $('#resume').click(); else $('#leave').click(); return; }
   if (paused || e.ctrlKey || e.metaKey) return;
   const n = Number(e.key);
-  if (n >= 1 && n <= 8) { cards[n - 1].el.click(); return; }
+  if (n >= 1 && n <= 8) { cards[n - 1]?.el.click(); return; }
   if (e.key === 'Enter') { $('#say').click(); return; }
   const act = { q: 'all', e: 'beacon', f: 'skill', h: 'hold', r: 'back' }[e.key.toLowerCase()];
   if (act) DO[act]();
@@ -550,10 +643,16 @@ const fit = () => view.resize(innerWidth, innerHeight, devicePixelRatio);
 addEventListener('resize', fit);
 function tell(events) {
   for (const e of events) {
-    if (e.kind === 'beacon' && e.side >= 0) say(e.side === 0 ? 'Beacon taken' : 'Ember took a beacon', { ms: 2600 });
-    else if (e.kind === 'closed') say('Last ninety seconds. Nobody else is landing.', { ms: 5000, first: true });
-    else if (e.kind === 'over') { const h = e.held; say(e.side === 0 ? `We hold it, ${h[0]} to ${h[1]}` : e.side < 0 ? 'Even. Nobody holds it.' : `Ember holds it, ${h[1]} to ${h[0]}`, { ms: 6000, first: true }); endAt = performance.now() + 3600; }
+    if (e.kind === 'radio') radio.say(linesFor(battle.mission.id, e.part));
+    else if (e.kind === 'closed' && battle.mission) tells('gone', true);
+    else if (e.kind === 'over') {
+      hush(); calls.clear(); endAt = performance.now() + 5200;
+      if (battle.mission) radio.say(linesFor(battle.mission.id, e.side ? 'lost' : 'won', camp.battles + 1).slice(0, 1));
+      else tells(e.side === 0 ? 'won' : e.side < 0 ? 'even' : 'lost', true);
+      return;
+    }
   }
+  calls.tick(events, battle, me);
 }
 
 function news(events) {
@@ -563,7 +662,7 @@ function news(events) {
 
 
 function together(now) {
-  clock = Math.min(40, clock + Math.max(0, Math.min(2, (now - ran) / 1000)) * TICKS * speed);
+  clock = Math.min(40, clock + (start.tick(Math.max(0, Math.min(2000, now - ran)) * speed) / 1000) * TICKS);
   ran = now;
   waiting = [];
   while (run && clock >= 1) {
@@ -599,7 +698,7 @@ function frame(now) {
   const onMap = !$('#world').hidden;
   if (run) together(now);
   else if (!paused && !onMap) {
-    clock += dt * TICKS * speed;
+    clock += (start.tick(dt * 1000 * speed) / 1000) * TICKS;
     while (clock >= 1) {
       clock -= 1;
       if (battle.over) continue;
@@ -615,6 +714,7 @@ function frame(now) {
     const held = (...k) => k.some((q) => keys.has(q));
     if (held('a', 'd', 's', 'w', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright')) follow = false;
     view.look.move((held('d', 'arrowright') - held('a', 'arrowleft')) * go, (held('s', 'arrowdown') - held('w', 'arrowup')) * go);
+    radio.tick(dt * 1000 * speed);
     if ((slow += dt) > 0.1) { slow = 0; drawHud(); warn(now); if (!battle.over) sound.battle(battle.tick / TICKS); knock(); if (follow) stay(); }
     if (endAt && now > endAt) { endAt = 0; finish(); }
   } else if (!playing && !still) view.look.to(212 + Math.sin(now / 21000) * 16, 330 + Math.cos(now / 27000) * 14);
@@ -643,10 +743,12 @@ backdrop();
 const want = url.get('screen');
 if (isOldInvite(url.get('join'))) { $('#moved').textContent = OLD_INVITE; $('#moved').hidden = false; open('#title'); } else if (url.has('join')) friends(url.get('join'));
 else if (url.has('play')) deploy(-1);
+else if (missionOf(url.get('mission'))) embark(url.get('mission'), false);
+else if (want === 'missions') missions();
 else if (want === 'world') world();
 else if (want === 'hangar') hangar();
 else if (want === 'friends') friends();
 else if (want === 'settings') settings();
 else if (want === 'report') { deploy(-1); while (!battle.over) { battle.commanders[0].isPlayer = false; step(battle, think); } battle.commanders[0].isPlayer = true; battle.events.length = 0; finish(); } else open('#title');
 requestAnimationFrame(frame);
-window.tidebreach = { get battle() { return battle; }, camp, view, beaconsOf, net, fingerprint, get me() { return me; }, get run() { return run; }, sound, get tier() { return tier; } };
+window.tidebreach = { finish, get battle() { return battle; }, camp, view, beaconsOf, net, fingerprint, get me() { return me; }, get run() { return run; }, sound, get tier() { return tier; }, start };

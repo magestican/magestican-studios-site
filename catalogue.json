@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "5e4f8da9-20270101T132331Z",
+ "buildId": "c1f0bd24-20270101T141111Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -68,12 +68,12 @@
    ],
    "accent": "#1c4fae",
    "glyph": "tidebreach",
-   "pack": "family",
-   "age": 9,
-   "ageNote": "Infrequent or mild cartoon violence - war machines shoot at and wreck each other, no people and no blood.",
+   "pack": "mature",
+   "age": 12,
+   "ageNote": "Fantasy violence - war machines shoot at and wreck each other. The story tells of a drowned town and of families under fire on a road. No blood.",
    "order": 1,
    "addedAt": "2026-12-28",
-   "bytes": 16642441
+   "bytes": 16705760
   },
   {
    "id": "farmy-evil-hills",

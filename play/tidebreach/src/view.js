@@ -11,7 +11,10 @@ import { buildField, SKY, HAZE } from './seaField.js';
 import { createEffects } from './effects.js';
 import { createWarMap } from './warMap.js';
 import { createPicture, skyFor } from './picture.js';
-import { iron, WEATHER } from './surfaces.js';
+import { CUT, iron, WEATHER } from './surfaces.js';
+import { PLACED, placedKit, createPlaced } from './placed.js';
+import { createMissionScene, lightOf, cornerOf } from './missionScene.js';
+import { missionOf } from './sim/missions.js';
 
 const W = FIELD_W / 1000;
 const H = FIELD_H / 1000;
@@ -44,7 +47,7 @@ export function createView(canvas, { still = false } = {}) {
   const camera = new THREE.PerspectiveCamera(46, 1, 4, 2400);
   const eye = { x: W / 2, z: H * 0.8, far: 170, tx: W / 2, tz: H * 0.8, tfar: 170, shake: 0, pitch: 0.4, low: 0, hold: 0 };
 
-  scene.add(new THREE.HemisphereLight(0x98a09f, 0x37302a, 1.15));
+  const dome = new THREE.HemisphereLight(0x98a09f, 0x37302a, 1.15); scene.add(dome);
   const sun = new THREE.DirectionalLight(0xf6e6d0, 4.3);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -71,6 +74,14 @@ export function createView(canvas, { still = false } = {}) {
     const key = lookKey(chassis, look); if (key === lookKey(chassis)) return kits[chassis][side];
     if (!changed.has(key + side)) changed.set(key + side, machineKit(chassis, side, look));
     return changed.get(key + side);
+  }
+
+  
+  function rigFor(u, b) {
+    const side = u.house ?? u.side;
+    if (!PLACED.includes(u.chassis)) return createMachine(kitOf(u.chassis, side, lookOf(u)), solid, through[u.side]);
+    const key = `${u.chassis} placed ${side}`; if (!changed.has(key)) changed.set(key, placedKit(u.chassis, side));
+    return createPlaced(changed.get(key), solid, through[u.side], u.chassis === 'leg' ? cornerOf(b, u) : undefined);
   }
 
   
@@ -104,12 +115,13 @@ export function createView(canvas, { still = false } = {}) {
   for (const m of [rings, bars, domes, edges]) m.setColorAt(0, C.set(0xffffff));
 
   let waves = []; 
+  let night = 1; 
   let world = null; 
   let units = new Map();
   let wrecks = []; 
 
   function setBattle(b) {
-    if (world) { scene.remove(world.group); world.group.traverse((o) => { if (o.userData.own) { o.geometry.dispose(); o.material.dispose(); } }); }
+    if (world) { world.story?.dispose(); scene.remove(world.group); world.group.traverse((o) => { if (o.userData.own) { o.geometry.dispose(); o.material.dispose(); } }); }
     for (const m of [...units.values(), ...wrecks]) m.rig.dispose();
     units = new Map(); wrecks = [];
     waves = []; fx.clear();
@@ -139,17 +151,19 @@ export function createView(canvas, { still = false } = {}) {
       group.add(pad);
     });
     scene.add(group);
+    const light = lightOf(b.mission && missionOf(b.mission.id)); sun.intensity = 4.3 * light.sun; dome.intensity = 1.15 * light.sky; scene.fog.density = light.haze; night = light.air;
     world = { b, group, marks, tall: group.userData.tall };
     oldWrecks(b, group, r);
     
     const lit = world.tall.filter((t) => t.h > 9 && t.r < 14).sort((p, q) => p.z - q.z);
     for (let i = 0; i < 4 && lit.length; i += 1) { const t = lit[Math.min(lit.length - 1, Math.floor((i + 0.2 + r() * 0.6) * lit.length / 4))]; fx.blaze({ x: t.x + (r() - 0.5) * t.r, y: t.h * 0.5, z: t.z + t.r * 0.8, flame: 4, size: 4.6, rise: 11 }); }
     for (const u of b.units) {
-      const rig = createMachine(kitOf(u.chassis, u.side, lookOf(u)), solid, through[u.side]); const o = rig.mesh;
+      const rig = rigFor(u, b); const o = rig.mesh;
       o.renderOrder = 2; rig.through.renderOrder = 1; rig.through.visible = false;
       group.add(o);
-      units.set(u.id, { o, rig, px: u.x, py: u.y, x: u.x, y: u.y, hull: 0, aim: 0, drop: 1, hp: u.hp, look: r() * 9 });
+      units.set(u.id, { o, rig, px: u.x, py: u.y, x: u.x, y: u.y, hull: 0, aim: 0, drop: 1, hp: u.hp, look: r() * 9, dx: u.x / 1000, dz: u.y / 1000, corner: u.chassis === 'leg' ? cornerOf(b, u) : null });
     }
+    if (b.mission) world.story = createMissionScene({ b, group, solid, units, fx, still, tall: world.tall });
   }
 
   
@@ -221,20 +235,20 @@ export function createView(canvas, { still = false } = {}) {
         fx.shot(e.weapon, { x: from.x, y: from.y, z: from.z }, { x: e.tx / 1000, y: (t.lift || 0) + 4, z: e.ty / 1000 }, HOUSES[side].glow, mouth);
       } else if (e.kind === 'down') {
         const m = units.get(e.id);
-        const big = e.chassis === 'bastion' || e.chassis === 'longbow';
+        const big = ['bastion', 'longbow', 'leg', 'wall'].includes(e.chassis);
         fx.blast(e.x / 1000, 4 + (m.lift || 0), e.y / 1000, big ? 16 : 12, 0.5);
         if (near(e.x, e.y, 120)) eye.shake = Math.min(1, eye.shake + 0.35);
-        const flies = !!CHASSIS[e.chassis].flies; const rig = createMachine(m.rig.kit, burnt);
+        const flies = !!CHASSIS[e.chassis].flies; const rig = m.rig.hip ? createPlaced(m.rig.kit, burnt, null, m.corner || undefined) : createMachine(m.rig.kit, burnt); if (m.corner) rig.hip.copy(m.rig.hip);
         const w = { rig, t: still ? 1 : 0, x: e.x / 1000, z: e.y / 1000, from: (m.lift || 0) - (flies ? 27 : 0), hull: m.hull, aim: m.aim, mirror: e.id % 2 === 1, big, flies };
         rig.mesh.position.set(w.x, w.from * (still ? 0 : 1), w.z); rig.fall(w.t, w.hull, w.aim, w.mirror); if (still || !flies) burn(w);
         world.group.add(rig.mesh); wrecks.push(w);
         if (wrecks.length > 46) { const old = wrecks.shift(); world.group.remove(old.rig.mesh); old.rig.dispose(); }
       } else if (e.kind === 'land') {
         const m = units.get(e.id);
-        m.drop = 0; m.px = e.x; m.py = e.y;
+        if (!m.rig.hip) m.drop = 0; m.px = e.x; m.py = e.y;
       } else if (e.kind === 'beacon') {
         waves.push({ x: e.x / 1000, z: e.y / 1000, t: 0, life: 1.1, r: 62, color: e.side < 0 ? NEUTRAL : HOUSES[e.side].glow });
-      } else if (e.kind === 'aboard') for (let i = 0; i < 5; i += 1) fx.smoulder(e.x / 1000, 2, e.y / 1000, 2.6, 14, 0.8, 0x6a645a);
+      } else if (e.kind === 'crew') waves.push({ x: e.x / 1000, z: e.y / 1000, t: 0, life: 0.6, r: 14, color: BRASS }); else if (e.kind === 'aboard') for (let i = 0; i < 5; i += 1) fx.smoulder(e.x / 1000, 2, e.y / 1000, 2.6, 14, 0.8, 0x6a645a);
     }
   }
 
@@ -263,6 +277,7 @@ export function createView(canvas, { still = false } = {}) {
     eye.pitch = pitchFor(eye.far) - LOW * low; const back = eye.far;
     camera.position.set(eye.x + Math.sin(time * 71) * jolt, Math.sin(eye.pitch) * back, eye.z + Math.cos(eye.pitch) * back + Math.cos(time * 83) * jolt);
     camera.rotation.set(-eye.pitch, 0, 0);
+    CUT.value = mine >= 0 ? back * 0.7 : 0; 
     sun.target.position.set(eye.x, 0, eye.z - 70);
     sun.position.set(eye.x - 260, 142, eye.z - 70 - 60);
     if (!still) clock.value = time;
@@ -271,6 +286,10 @@ export function createView(canvas, { still = false } = {}) {
     const ring = (x, z, r, color, y = 0.6) => { if (nr < 240) { M.compose(V.set(x, y, z), Q.identity(), S.set(r, 1, r)); rings.setMatrixAt(nr, M); rings.setColorAt(nr, C.set(color)); nr += 1; } };
     const bar = (x, y, z, w, h, color) => { if (nb < 240) { M.compose(V.set(x, y, z), camera.quaternion, S.set(w, h, 1)); bars.setMatrixAt(nb, M); bars.setColorAt(nb, C.set(color)); nb += 1; } };
 
+    if (world.story) {
+      for (const u of b.units) { const m = units.get(u.id); m.dx = (m.px + (u.x - m.px) * f) / 1000; m.dz = (m.py + (u.y - m.py) * f) / 1000; }
+      world.story.draw(dt, time, camera, ring); if (world.story.shakes) eye.shake = 1;
+    }
     for (const u of b.units) {
       const m = units.get(u.id);
       if (alive(u)) m.up = null;
@@ -296,15 +315,17 @@ export function createView(canvas, { still = false } = {}) {
       
       if (u.chassis === 'longbow' && V.set(x, 0, z).project(camera).y < -1.12) { m.o.visible = false; continue; }
       m.rig.through.visible = mine >= 0 && near(u.x, u.y, 150) && hidden(x, m.lift, z);
-      if (!c.flies) wakes(m, u, x, z);
+      if (WAKE[u.chassis]) wakes(m, u, x, z);
+      if (m.rig.stomp && near(u.x, u.y, 170)) { fx.splash(x, z, 12); if (near(u.x, u.y, 90)) eye.shake = Math.max(eye.shake, 0.3); }
       if (u.chassis === 'mauler') { 
         const hides = doing && u.mark <= b.tick; m.o.material = hides ? ghost : solid; m.o.castShadow = m.o.castShadow && !hides; if (hides) m.rig.through.visible = false;
         if (mine >= 0 && u.side === 1 && unseen(b, u)) { m.o.visible = false; continue; }
       }
       if (u.hp * 3 < u.maxHp && near(u.x, u.y, 170) && Math.random() < dt * 5) fx.smoulder(x, m.lift + 6, z, 1.9, 8, 2, 0x1c1a17);
       const r = c.r / 1000 + 1.6;
+      if (u.side === 0 && u.house === 1 && u.chassis !== 'cart') ring(x, z, r + 0.6, 0x4f8a72); 
       if (u.cmd === mine) ring(x, z, r + 0.6, chosen.has(u.id) ? 0xe9f2df : 0x4f8a72);
-      if (u.mark > b.tick) { 
+      if (u.mark > b.tick && mine >= 0) { 
         for (const k of [0, 0.5]) { const p = still ? k : (time * 0.8 + k) % 1; ring(x, z, r + 1.5 + 9 * (1 - p), BRASS, 0.8); }
         if (na < 40) { M.compose(V.set(x, m.lift + (u.chassis === 'longbow' ? 21 : 15.5) + (still ? 0 : Math.sin(time * 6) * 0.5), z), Q.setFromAxisAngle(UP, still ? 0 : time * 2), S.set(1, 1, 1)); arrows.setMatrixAt(na, M); na += 1; }
       }
@@ -314,7 +335,7 @@ export function createView(canvas, { still = false } = {}) {
         if (s > 0.1) { M.compose(V.set(x, 0, z), Q.identity(), S.set(s, s * 0.5, s)); domes.setMatrixAt(nd, M); domes.setColorAt(nd, C.set(HOUSES[u.side].glow)); M.compose(V.set(x, 0.7, z), Q, S.set(s, 1, s)); edges.setMatrixAt(nd, M); edges.setColorAt(nd, C); nd += 1; }
       }
       if (mine >= 0 && (u.hp < u.maxHp || u.cmd === mine)) {
-        const y = m.lift + (u.chassis === 'longbow' ? 17 : 11.5); const wide = u.cmd === mine ? 7 : 5.5; const part = Math.max(0, u.hp / u.maxHp);
+        const y = m.lift + ({ longbow: 17, leg: 20 }[u.chassis] ?? 11.5); const wide = u.cmd === mine ? 7 : 5.5; const part = Math.max(0, u.hp / u.maxHp);
         bar(x, y, z, wide + 0.5, 1.05, 0x070605);
         bar(x - (wide * (1 - part)) / 2, y, z + 0.05, wide * part, 0.55, u.side ? 0xff7a1a : part > 0.35 ? 0x7fe3b5 : 0xe8c04a);
       }
@@ -324,7 +345,8 @@ export function createView(canvas, { still = false } = {}) {
       const { tower, lamp, beam, fill, rim } = marks[i];
       
       const by = Math.max(0.001, Math.min(1, (camera.position.z - k.y / 1000 - 62) / 40)); lamp.scale.set(by, by * 1.35, by); beam.visible = by > 0.9; tower.visible = by > 0.01;
-      const color = k.side < 0 ? NEUTRAL : HOUSES[k.side].glow;
+      if (k.seen === false) { for (const o of [tower, lamp, beam, fill, rim]) o.visible = false; return; } lamp.visible = fill.visible = rim.visible = true; 
+      const color = world.story?.white(i) ? 0xfff6e0 : k.side < 0 ? NEUTRAL : HOUSES[k.side].glow;
       lamp.material.color.set(color).multiplyScalar(k.side < 0 ? 1.1 : 2.1); 
       beam.material.color.set(color); rim.material.color.set(k.contested ? 0xffffff : k.side < 0 ? NEUTRAL : HOUSES[k.side].glow);
       fill.material.color.set(k.taker < 0 ? NEUTRAL : HOUSES[k.taker].glow);
@@ -339,7 +361,7 @@ export function createView(canvas, { still = false } = {}) {
     waves = waves.filter((s) => { s.t += dt; const p = s.t / s.life; if (p < 1) ring(s.x, s.z, 1 + s.r * p, s.color, 0.9); return p < 1; });
     rings.count = nr; bars.count = nb; domes.count = nd; edges.count = nd; arrows.count = na; arrows.instanceMatrix.needsUpdate = true;
     for (const m of [rings, bars, domes, edges]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
-    picture.draw(scene, camera, still ? 0 : time);
+    picture.draw(scene, camera, still ? 0 : time, 1, night); CUT.value = 0; 
   }
 
   
@@ -360,7 +382,8 @@ export function createView(canvas, { still = false } = {}) {
   
   const ground = (nx, ny) => cast(nx, ny).ray.intersectPlane(floor, new THREE.Vector3());
   
-  const onScreen = (u) => { const m = units.get(u.id); return V.set(u.x / 1000, (m.lift || 0) + 4, u.y / 1000).project(camera).clone(); };
+  
+  const onScreen = (u) => V.set(u.x / 1000, (units.get(u.id)?.lift || 0) + 4, u.y / 1000).project(camera).clone();
   const look = {
     move(dx, dz) { eye.tx = Math.max(0, Math.min(W, eye.tx + dx)); eye.tz = Math.max(20, Math.min(H + 10, eye.tz + dz)); eye.hold = 0; },
     to(x, z, now) { eye.tx = x; eye.tz = z; if (now) { eye.x = x; eye.z = z; } },

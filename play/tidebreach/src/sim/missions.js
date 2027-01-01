@@ -35,7 +35,7 @@ const TABLE = [
       wave(20, [210, 170], [T, T, T, T], lampAt(0)), wave(60, [120, 190], [T, T, T, P, P], lampAt(0)), wave(110, [300, 190], [T, T, T, T, B], lampAt(0)),
       wave(160, [210, 170], [P, P, P, T, T, T], lampAt(0)), wave(205, [110, 200], [B, B, T, T, T, T], lampAt(0)), wave(245, [310, 200], [T, T, T, T, P, P, B, K], lampAt(0)),
     ],
-    events: [{ when: { at: 100 }, do: { radio: 'middle' } }],
+    events: [{ when: { at: 100 }, do: { radio: 'middle' } }, { when: { at: 247 }, do: { last: true } }],
   },
   {
     id: 'brightwater', name: 'Brightwater', province: 7, foe: 90, at: [210, 510], ends: 660,
@@ -95,7 +95,7 @@ const TABLE = [
     events: [{ when: { step: 1 }, do: { radio: 'middle' } }, { when: { step: 1, after: 6 }, do: { send: 'scent' } }, { when: { step: 1, after: 30 }, do: { send: 'last' } }],
   },
   {
-    id: 'farlantern', name: 'Far Lantern', province: 17, foe: 100, at: [210, 500], beacons: [lamp(210, 450, 0, { slow: 7 }), lamp(95, 400, 0), lamp(325, 400, 0)], clear: [[210, 340]],
+    id: 'farlantern', name: 'Far Lantern', province: 17, foe: 88, at: [210, 500], beacons: [lamp(210, 450, 0, { slow: 7 }), lamp(95, 400, 0), lamp(325, 400, 0)], clear: [[210, 340]],
     steps: [{ goal: 'hold', beacon: 0, for: sec(600) }],
     squads: [
       { side: 0, start: 0, tag: 'wall', once: true, spots: [36, 94, 152, 210, 268, 326, 384].map((x) => [x, 330]), list: Array(7).fill('wall'), mind: { kind: 'none' } },
@@ -105,7 +105,7 @@ const TABLE = [
       ].map(([s, i, list]) => wave(s, [[210, 130], [90, 150], [330, 150]][i], list, lampAt(0))),
       { key: 'wall', once: true, at: [60, 240], list: [B, T, T, P], mind: lampAt(1) }, { key: 'wall', once: true, at: [360, 240], list: [T, T, P, P], mind: lampAt(2) },
     ],
-    events: [{ when: { n: sec(300) }, do: { wall: true, radio: 'middle', send: 'wall', leave: 'guard' } }],
+    events: [{ when: { n: sec(300) }, do: { wall: true, radio: 'middle', send: 'wall', leave: 'guard' } }, { when: { at: 557 }, do: { last: true } }],
   },
   {
     id: 'sunreef', name: 'Sunreef', province: 0, foe: 105, at: [210, 470], beacons: [], clear: [100, 160, 220, 280, 340, 400, 460, 520].map((y) => [210, y]),
@@ -239,6 +239,8 @@ export function spared(b, e) { return !!b.mission && ((b.mission.spare === e.cha
 
 const DO = {
   radio(b, part) { b.events.push({ kind: 'radio', part }); },
+  
+  last(b) { b.events.push({ kind: 'last' }); },
   send(b, key) { for (const u of b.units) if (b.commanders[u.cmd].key === key) u.returnAt = b.tick + 1; },
   
   hold(b, key) { for (const c of b.commanders) if (c.key === key) c.once = true; for (const u of b.units) if (b.commanders[u.cmd].key === key && !alive(u)) u.returnAt = NEVER; },
