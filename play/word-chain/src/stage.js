@@ -92,7 +92,7 @@ export function createStage({ w = globalThis } = {}) {
     const strip = root.dataset.strip === 'soon' && !root.dataset.mgStrip ? STRIP : 0; 
     laidWith = root.dataset.mgStrip;
     root.style.setProperty('--vt', `${vt}px`);
-    root.style.setProperty('--vh', `${vh}px`);
+    root.style.setProperty('--vh', `${vh - strip}px`);
     root.style.setProperty('--px', `${1 / (w.devicePixelRatio || 1)}px`); 
     doc.body.classList.toggle('is-short', vh < SHORT_BELOW);
     const rails = [...doc.querySelectorAll('[data-rail]')];
