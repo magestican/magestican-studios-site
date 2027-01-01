@@ -6,7 +6,7 @@ import { createAudioUnlock } from '../../shared/audio/iosUnlock.js';
 import { createSoundReturn } from '../../shared/audio/soundReturn.js';
 import { mountSoundToggle } from '../../shared/ui/muteButton.js';
 import { claimUiSounds } from '../../../web-engine/brand/uiSound.js';
-import { SOUNDS, MENU, FIRST, PIECES, FAR, heard, piece } from './soundPlan.js';
+import { SOUNDS, MENU, FIRST, PIECES, FAR, heard, piece, goesRound } from './soundPlan.js';
 
 const KEY = 'tidebreach.sound.v1';
 const amp = (db) => 10 ** (db / 20);
@@ -30,7 +30,9 @@ export function createSound({ phone = false } = {}) {
     score = ctx.createGain(); score.gain.value = off.music ? 0 : 1; score.connect(press);
     tune = ctx.createGain(); tune.gain.value = 0; tune.connect(score);
     el = new Audio(); el.preload = 'auto'; ctx.createMediaElementSource(el).connect(tune);
-    el.ontimeupdate = () => { const p = PIECES[now]; if (p?.again && el.currentTime > p.again) turn(now, true); else if (p?.end && el.currentTime > p.end - 1.5) tune.gain.setTargetAtTime(0, ctx.currentTime, 0.4); };
+    let round = 0; 
+    const look = (over) => { if (ctx.currentTime > round && el.src.endsWith(`/${now}.webm`) && goesRound(now, el.currentTime, over)) { round = ctx.currentTime + 3; turn(now, true); } };
+    el.ontimeupdate = () => look(false); el.onended = () => look(true);
     if (!off.sound) fetchAll();
     turn(want);
     return ctx;
