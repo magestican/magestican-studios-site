@@ -1,13 +1,13 @@
 {
  "file": "beto-real.m4a",
- "sha256": "d9ce36387027992cb20729b5d9e412aaf0c3912fad65a2c42eea371ce0a2137b",
+ "sha256": "f17a9e0d700284a5c2465af40279943827125f1ce50e7f7fd426d2a2249ebe58",
  "looked": {
   "ship": true,
-  "seen": "r taps 0.08 to 0.11, eal to 0.39, envido without a pause to 0.78",
+  "seen": "r 0.08, eal 0.13 to 0.4, envido without a pause to 0.84",
   "defects": []
  },
  "engineer": 1,
  "kind": "voice",
  "chain": "voice",
- "seconds": 1.01
+ "seconds": 1.02
 }

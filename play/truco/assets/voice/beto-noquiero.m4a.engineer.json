@@ -1,13 +1,13 @@
 {
  "file": "beto-noquiero.m4a",
- "sha256": "29e83e0beb1c722d122b3f2c90a6b959862563e913289934dab76596fcdaa3b7",
+ "sha256": "0a1a1d41252ad5e5672e284d03e1923a6b713c56cd52a7b3102776d07bcd5410",
  "looked": {
   "ship": true,
-  "seen": "no 0.07 to 0.2, qu 0.27, iero 0.31 to 0.58",
+  "seen": "no 0.07 to 0.26, qu 0.28, iero 0.31 to 0.6",
   "defects": []
  },
  "engineer": 1,
  "kind": "voice",
  "chain": "voice",
- "seconds": 0.8
+ "seconds": 0.78
 }

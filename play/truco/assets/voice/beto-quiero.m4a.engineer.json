@@ -1,13 +1,13 @@
 {
  "file": "beto-quiero.m4a",
- "sha256": "f2fb33323759dab44ef7eba0d84123f15e1be4870198f208d5bea3e6db6694d9",
+ "sha256": "45caf50b9b8e0900cc5975d85e2190af117d6e96a353d459384735fedc6cc47c",
  "looked": {
   "ship": true,
-  "seen": "qu 0.07, ie 0.09 to 0.2, ro 0.23 to 0.34",
+  "seen": "qu 0.07, ie 0.11 to 0.27, ro to 0.5",
   "defects": []
  },
  "engineer": 1,
  "kind": "voice",
  "chain": "voice",
- "seconds": 0.57
+ "seconds": 0.7
 }

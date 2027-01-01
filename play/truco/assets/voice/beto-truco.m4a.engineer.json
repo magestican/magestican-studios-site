@@ -1,13 +1,13 @@
 {
  "file": "beto-truco.m4a",
- "sha256": "7bbdfe0a67599d15df310ad320229eedf3ee16cc50a8e1a60d9231cd5647f63a",
+ "sha256": "abf414fa5b3fecd564337c38302bf74e159175805d598d2622d602711addcd37",
  "looked": {
   "ship": true,
-  "seen": "tru 0.07 to 0.25, co 0.32 to 0.47",
+  "seen": "tru 0.09 to 0.26, co 0.34 to 0.55",
   "defects": []
  },
  "engineer": 1,
  "kind": "voice",
  "chain": "voice",
- "seconds": 0.72
+ "seconds": 0.75
 }

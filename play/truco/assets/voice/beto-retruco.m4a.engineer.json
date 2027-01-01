@@ -1,13 +1,13 @@
 {
  "file": "beto-retruco.m4a",
- "sha256": "961ac3bb6390175f74732b98dde656a8d8474f11519d55ffcd3820bf918ab7c0",
+ "sha256": "7898c8148bf88261cc83057890f20d544953fa70f56ad57c51c7303764e9994e",
  "looked": {
   "ship": true,
-  "seen": "quiero 0.07 to 0.28, re to 0.4, tru 0.46 to 0.63, co 0.67 to 0.81",
+  "seen": "quiero 0.07 to 0.3, re to 0.4, tru 0.46 to 0.63, co 0.68 to 0.85",
   "defects": []
  },
  "engineer": 1,
  "kind": "voice",
  "chain": "voice",
- "seconds": 1.04
+ "seconds": 1.03
 }
