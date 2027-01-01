@@ -1,7 +1,7 @@
 
 import { newDuel } from '../rules/duel.js';
 import { SET } from '../rules/cards.js';
-import { newPurse, mendPurse, settleDuel, buyPack, openPack, readyDeck, rivalDeck, rivalAt, slackOf, turns, takeCard, ROAD, PACK, DRY } from '../rules/purse.js';
+import { newPurse, mendPurse, settleDuel, buyPack, openPack, readyDeck, rivalDeck, rivalAt, slackOf, given, arrives, turns, takeCard, ROAD, PACK, DRY } from '../rules/purse.js';
 import { GUESTS } from '../rules/guests.js';
 import { duelScreen } from './duel-screen.js';
 import { make, place, sharp } from './card.js';
@@ -10,9 +10,9 @@ import * as Sound from './sound.js';
 import { voice } from './cues.js';
 import { ready } from './ready.js';
 import { calm as calmFinish, wear, bag } from './finish.js';
-import { UI, BOSS, GUEST, NAME, LESSON, GUIDE } from './text.js';
+import { UI, BOSS, GUEST, NAME, WHO, LESSON, GUIDE } from './text.js';
 import { newHelp, offerPack, learn } from './guide.js';
-import { newTale, before, during, after, tell, chapters, untold } from './story.js';
+import { newTale, before, during, after, tell, chapters, untold, SCENES } from './story.js';
 import { scene, SEAT } from './scene.js';
 import { brand } from './brand.js';
 import { line } from './line.js';
@@ -72,22 +72,32 @@ function tableau() {
   clean(); sing('title'); redo = tableau; seat = null; root.append(el('veil', '', 'opacity:.75'), el('tag', UI.table, 'left:195px;top:24px;font-size:20px')); slab(UI.back, 'left:12px;top:10px;width:110px;height:50px', title); coins('right:16px;top:22px');
   seats({ root, H, purse, el, held: n => tables[n], sit: n => { say('start'); seat = n; begin(); } });
 }
-function road(y, from = 35, step = 40) {
+
+function road(y, from = 35, step = 40, comes = null, over = [0, 0]) {
   ROAD.forEach((b, i) => {
     const x = from + i * step, done = i < purse.stop, now = i === purse.stop;
-    root.append(el(`gem ${now ? 'idle' : ''}`, `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#110d07"/><circle cx="15" cy="15" r="12.5" fill="${b ? '#ffd76a' : '#a88238'}"/><circle cx="15" cy="15" r="9.5" fill="#110d07"/><circle cx="15" cy="15" r="8" fill="${done ? '#1fc4bd' : now ? '#dffffa' : '#263036'}"/></svg>`, `left:${x}px;top:${y}px;${b ? 'scale:1.45' : ''}`));
+    if (done && b) { root.append(el(`gem left ${b === comes ? 'comes' : ''}`, '', `--dx:${over[0] - x}px;--dy:${over[1] - y}px;left:${x}px;top:${y}px;background-image:url(${brand(`cost-${SEAT[b][0]}`)})`)); if (b !== comes) return; } 
+    root.append(el(`gem ${now ? 'idle' : ''}`, `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#110d07"/><circle cx="15" cy="15" r="12.5" fill="${b ? '#ffd76a' : '#a88238'}"/><circle cx="15" cy="15" r="9.5" fill="#110d07"/><circle cx="15" cy="15" r="8" fill="${done && !b ? '#1fc4bd' : now ? '#dffffa' : '#263036'}"/></svg>`, `left:${x}px;top:${y}px;${b ? 'scale:1.45' : ''}`));
   });
   const { boss, guest } = rivalAt(purse.stop), who = BOSS[boss] || GUEST[guest]; if (!who) return;
   const t = el('tag', who, `top:${y + 26}px`), at = from + purse.stop * step; root.append(t); const half = t.offsetWidth / 2, left = from - 21; t.style.left = Math.max(left + half, Math.min(left + step * 8 + 42 - half, at)) + 'px'; 
 }
 function title() {
   clean(); redo = title; seat = null; fit(true); sing('title');
-  const wide = W > 390, x = wide ? W * .24 - 195 : 0, mid = wide ? W * .69 : 195, size = wide ? 1.42 : Math.min(1, H / 730), y = H * (wide ? .52 : .463);
+  const wide = W > 390, x = wide ? W * .24 - 195 : 0, mid = wide ? W * .69 : 195, size = wide ? 1.42 : Math.min(1, H / 730), y = H * (wide ? .52 : .463), days = given(purse), open = days.length === 3;
+  const news = arrives(purse), comes = document.body.classList.contains('calm') ? null : news, opens = open && comes; if (news) save(); 
+  if (comes && days.length > 1) root.append(el(`days ${days.at(-2)} goes`, '<i></i><i></i><i></i>'));
+  if (days.length) root.append(el(`days ${days.at(-1)} ${comes ? 'dawns' : ''}`, '<i></i><i></i><i></i>'));
+  if (comes) say(`gem-${[3, 5, 7][days.length - 1]}`, { after: 1.5 });
   const h = el('name', 'Siete<br>Gemas', `left:${x}px;width:390px;top:${H * (wide ? .1 : .06)}px;${wide ? 'font-size:84px' : ''}`, 'h1'); root.append(h);
-  [['knight', -99, -11], ['wolf', 99, 11], ['queen', 0, 0]].forEach(([k, dx, r]) => { const top = k === 'queen', c = make(k, top); root.append(c); place(c, mid + dx * size * (wide ? 1.25 : 1), y + Math.abs(r), (top ? 178 : 146) * size, r, top ? 3 : 2); c.querySelector('.words').remove(); if (dx > 0) c.querySelector('.cost').remove(); });
+  [['knight', -99, -11], ['wolf', 99, 11], ...open && !opens ? [] : [['queen', 0, 0]]].forEach(([k, dx, r]) => { const top = k === 'queen', c = make(k, top); root.append(c); place(c, mid + dx * size * (wide ? 1.25 : 1), y + Math.abs(r), (top ? 178 : 146) * size, r, top ? 3 : 2); c.querySelector('.words').remove(); if (top && opens) { c.classList.add('parts'); setTimeout(() => c.remove(), 3400); } if (dx > 0) c.querySelector('.cost').remove(); });
+  if (open) { 
+    const a = el(`arch ${opens ? 'opens' : ''}`, '<i></i>', `left:${mid}px;top:${y}px;width:${196 * size}px;height:${268 * size}px`, 'button'); a.setAttribute('aria-label', WHO.beatriz); root.append(a);
+    a.onclick = () => { const here = visit; scene('final', { top, H, slab: button, only: SCENES.final.length - 1, gone: () => here !== visit }); };
+  }
   const quiet = Sound.speaker(el('slab', '', 'left:14px;top:12px;width:48px;height:48px;padding:0', 'button')); root.append(quiet);
   slab('?', 'left:14px;top:68px;width:48px;height:48px;padding:0;font-size:22px', lesson).setAttribute('aria-label', UI.rules);
-  road(H * (wide ? .47 : .688), x + (wide ? 63 : 35), wide ? 33 : 40); coins('right:16px;top:22px');
+  road(H * (wide ? .47 : .688), x + (wide ? 63 : 35), wide ? 33 : 40, comes, [mid, y]); coins('right:16px;top:22px');
   const met = purse.stop > 0, high = `height:74px;top:${H * (wide ? .6 : .755)}px`; slab(duel ? UI.resume : UI.play, `left:${x + (met ? 10 : 65)}px;width:${met ? 236 : 260}px;${high}${duel && met ? ';font-size:20px' : ''}`, () => { say('start'); begin(); }, 'big go').dataset.said = 1;
   if (met) slab(UI.table, `left:${x + 254}px;width:126px;padding:0;${high}`, tableau);
   if (untold(tale)) fetchIntro();
@@ -199,7 +209,7 @@ function album() {
 }
 
 load();
-if (Q.has('new')) { purse = newPurse(); duel = null; help = newHelp(); tale = newTale(); tables = {}; } if (Q.get('help') === '0') help.on = false; for (const k of ['stop', 'coins', 'packs', 'sure']) if (Q.has(k)) { purse[k] = +Q.get(k); duel = null; }
+if (Q.has('new')) { purse = newPurse(); duel = null; help = newHelp(); tale = newTale(); tables = {}; } if (Q.get('help') === '0') help.on = false; for (const k of ['stop', 'coins', 'packs', 'sure']) if (Q.has(k)) { purse[k] = +Q.get(k); duel = null; } if (Q.has('stop') && !Q.has('comes')) arrives(purse);
 
 const SPOTS = [['.card:not(.flip) .cost, .card:not(.flip) .might', .5, .84], ['.card.big:not(.flip) .words, .card.small:not(.tiny):not(.flip) h3', 0, 1], ['.slab, .tag, .count, .coins, h1', 0, 1]];
 function spots() {

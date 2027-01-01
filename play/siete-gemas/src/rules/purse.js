@@ -12,12 +12,16 @@ export const ROAD = BOSSES.flatMap(b => [null, null, b]);
 export const rivalAt = stop => ({ boss: ROAD[stop] ?? null, guest: SEATS[stop] ?? null });
 
 export const table = p => ROAD.map((_, stop) => ({ stop, ...rivalAt(stop), state: stop < p.stop ? 'beaten' : stop === p.stop ? 'waits' : 'far', news: SEATS[stop] ? unowned(p, SEATS[stop]).length : 0 }));
+
+export const given = p => ROAD.slice(0, p.stop).filter(Boolean);
+
+export function arrives(p) { const g = given(p), late = g.length > (p.lights ?? 0); p.lights = g.length; return late ? g.at(-1) : null; }
 const CARELESS = { tide: .3, clock: .12, hollow: 0 };
 
 export const slackOf = ({ boss, guest, again }) => again ? 0 : CARELESS[boss] ?? GUESTS[guest]?.slack ?? .3;
 
 export const newPurse = (set = SET) => ({
-  coins: 0, packs: 0, opened: 0, sure: 0, dry: 0, stop: 0,
+  coins: 0, packs: 0, opened: 0, sure: 0, dry: 0, stop: 0, lights: 0,
   cards: Object.fromEntries(set.map(k => [k, { normal: CARDS[k].second || ['queen', 'eclipse'].includes(k) ? 0 : 2, gold: 0 }])),
 });
 
