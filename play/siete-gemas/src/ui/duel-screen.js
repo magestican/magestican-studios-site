@@ -5,7 +5,7 @@ import { choose } from '../rules/rival.js';
 import { CARDS, GOAL, MAX_GEMS, MAX_SWAP } from '../rules/cards.js';
 import { make, place, sharp, box, CH, CW } from './card.js';
 import * as FX from './fx.js';
-import { say, hush, speak, still, speaker } from './sound.js';
+import { say, hush, voiced, fetchLines, still, speaker } from './sound.js';
 import * as Cue from './cues.js';
 import { UI, GUIDE } from './text.js';
 import * as Guide from './guide.js';
@@ -21,9 +21,9 @@ const MARK = {
 };
 
 export function slots(H) { 
-  const u = Math.max(0, H - 664), w = 54 + Math.min(2, u * .02), h = w * CH / CW, top = 48 + u * .1;
+  const u = Math.max(0, H - 664), low = Math.max(0, 664 - H), handW = 94 + u * .15 - low * .58, w = 54 + Math.min(2, u * .02) - low * .08, h = w * CH / CW, top = 48 + u * .1;
   const baseH = 46 * CH / CW, row1 = top + baseH + 10 + u * .06 + h / 2, row2 = row1 + h + 12 + u * .05, base = row2 + h / 2 + 14 + u * .1 + h / 2, score = base + h / 2 + 24 + u * .06;
-  return { w, h, foeBase: top + baseH / 2, row: [row2, row1], base, score, energy: score + 31, handW: 94 + u * .15, hand: H - (94 + u * .15) * .725 - 14, sx: [100, 290] };
+  return { w, h, foeBase: top + baseH / 2, row: [row2, row1], base, score, energy: score + 31, handW, hand: H - handW * .725 - 14, sx: [100, 290] };
 }
 
 export function duelScreen({ root, top, stage, H, state: s, slack = .3, likes = {}, name = '', dice = Math.random, save = () => {}, help = { on: false, seen: [] }, between = null, done, leave }) { 
@@ -215,13 +215,14 @@ export function duelScreen({ root, top, stage, H, state: s, slack = .3, likes = 
     button(); guide(L);
   }
   
+  if (help.on) fetchLines(Guide.DUEL.filter(k => !help.seen.includes(k)).map(k => `guide-${k}`));
   let word = null; const spoken = new Set(); 
   function guide(L) {
     const o = L.length ? Guide.offer(help, s, L) : null; for (const e of root.querySelectorAll('.told')) e.classList.remove('told');
     root.classList.toggle('guided', !!o && o.step !== 'done'); root.classList.toggle('pick', !!o?.cards.some(id => view.hand.includes(id))); if (word && (o?.step !== word.step || sel?.card)) { if (o?.step !== word.step) still(); word.remove(); word = null; } if (!o) return still(); 
     for (const id of o.cards) E(id)?.classList.add('told'); for (const z of o.zones) zone[z].classList.add('told');
     if (o.button) btn.classList.add('told'); if (o.energy) energy.slice(0, s.players[ME].gems).forEach(g => g.classList.add('told')); if (o.last) gems[ME][GOAL - 1].classList.add('told');
-    if (!word && !sel?.card) { root.append(word = line(GUIDE[o.step], `bottom:${H - S.hand + S.handW * CH / CW / 2 + 9}px`)); word.step = o.step; if (!spoken.has(o.step)) { spoken.add(o.step); speak(`guide-${o.step}`); } } 
+    if (!word && !sel?.card) { root.append(word = line(GUIDE[o.step], `bottom:${H - S.hand + S.handW * CH / CW / 2 + 7}px`)); word.step = o.step; if (!spoken.has(o.step)) { spoken.add(o.step); voiced(word, `guide-${o.step}`); } } 
   }
   function forecast(a) { 
     if (a.to === 'base' || !at(s, a.to, FOE).length) return;

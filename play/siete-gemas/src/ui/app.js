@@ -127,7 +127,7 @@ function packs() {
     slab(`${UI.buy} · ${PACK} <i class="coin"></i>`, `left:45px;width:300px;height:70px;top:${H * .8}px`, () => { say('coins'); buyPack(purse); save(); packs(); }, purse.coins >= PACK ? 'go' : 'off'); return odds();
   }
   const p = el('pack idle', '<div class="body"></div><div class="lid"></div><div class="cut"></div><div class="seal"></div>', where); root.append(p); shine(p); odds();
-  if (offerPack(help, 'pack')) { Sound.speak('guide-pack'); p.classList.add('told'); root.append(line(GUIDE.pack, `top:${Math.round(H * .17 + P * 1.4615) + 22}px`)); }
+  if (offerPack(help, 'pack')) { p.classList.add('told'); root.append(Sound.voiced(line(GUIDE.pack, `top:${Math.round(H * .17 + P * 1.4615) + 22}px`), 'guide-pack')); Sound.fetchLines(['guide-golden']); }
   let from = null, done = false; const cut = p.querySelector('.cut'), seal = p.querySelector('.seal'), lid = p.querySelector('.lid');
   const set = t => { cut.style.setProperty('--p', t * 100 + '%'); seal.style.left = -14 + t * (P - 16) + 'px'; lid.style.transform = `rotate(${t * 7}deg)`; };
   p.style.touchAction = 'none'; p.onpointerdown = e => { if (done) return; from = e.clientX; p.setPointerCapture(e.pointerId); p.classList.remove('idle'); };
@@ -157,7 +157,7 @@ async function reveal(got, p) {
   async function turn(i) {
       const g = got[i], c = cards[i]; if (!c.isConnected) return; 
       if (g.gold) { say('flip-gold'); const v = el('veil', '', 'opacity:0;transition:opacity .4s;z-index:40'); root.append(v); v.getBoundingClientRect(); v.style.opacity = 1; place(c, 195, H * .45, 250, 0, 45); await wait(480); sharp(c); c.classList.remove('flip', 'hum'); await wait(260); say(voice(g.card)); await FX.play(g.card, c.pos, { gold: true }); await wait(700); v.style.opacity = 0; sharp(c, false); place(c, spots[i][0], H * spots[i][1] + 14, W); setTimeout(() => v.remove(), 400);
-        if (offerPack(help, 'golden') && !root.querySelector('.says')) { Sound.speak('guide-golden'); c.classList.add('told'); root.append(line(GUIDE.golden, `top:${H * .3 + 14 - W * .725 - 74}px`)); } }
+        if (offerPack(help, 'golden') && !root.querySelector('.says')) { c.classList.add('told'); root.append(Sound.voiced(line(GUIDE.golden, `top:${H * .3 + 14 - W * .725 - 74}px`), 'guide-golden')); } }
       else { say('flip'); c.classList.remove('flip'); await wait(200); say(voice(g.card)); FX.play(g.card, c.pos); await wait(200); }
       if (g.melted) { say('melt'); say('coins', { after: .5 }); } else if (g.first) say('new'); root.append(el('tag', g.melted ? `${UI.melted} +${g.melted}` : g.first ? UI.fresh : g.gold ? UI.golden : NAME[g.card], `left:${spots[i][0]}px;top:${H * spots[i][1] + 14 + W * .725 + 7}px;${g.first || g.gold || g.melted ? '' : 'color:#f6ecd2;'}font-size:${g.first || g.gold || g.melted ? 14 : 11}px`));
       if (!--left) slab(purse.packs ? UI.open : UI.save, `left:85px;width:220px;height:58px;top:${H * .905}px`, purse.packs ? packs : title, 'go');

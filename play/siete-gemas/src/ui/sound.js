@@ -4,7 +4,7 @@ import { SONGS } from './songs.js';
 import { speaks, aria } from './cues.js';
 import { jukebox } from './music.js';
 import { SPOKEN } from './voices.js';
-import { mouth } from './mouth.js';
+import { mouth, lead } from './mouth.js';
 import { UI } from './text.js';
 
 const KEY = 'siete-gemas-sound', LEVEL = .9, GIVE_WAY = .35, BEHIND = .4; 
@@ -63,15 +63,23 @@ export function start() {
   document.addEventListener('visibilitychange', () => { if (!ctx) return; box.rest(quiet()); (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); });
 }
 
+const tapes = new Map(), KEPT = 16;
+function tape(id) {
+  if (!tapes.has(id)) { tapes.set(id, fetch(`assets/voice/${id}.m4a`).then(r => { if (!r.ok) throw new Error(`${r.status} ${id}`); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).catch(() => { tapes.delete(id); return null; })); if (tapes.size > KEPT) tapes.delete(tapes.keys().next().value); }
+  return tapes.get(id);
+}
+export function fetchLines(ids) { if (ctx && on) for (const id of ids.slice(0, KEPT)) if (SPOKEN[id]) tape(id); }
 const low = () => box.under(!!speaking || person);
 let person = false, ear = null, wave = null; 
 const people = mouth({
-  load: id => fetch(`assets/voice/${id}.m4a`).then(r => { if (!r.ok) throw new Error(`${r.status} ${id}`); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).catch(() => null),
-  play: (b, id, done) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = SPOKEN[id]; s.connect(g).connect(out); if (!ear) { ear = ctx.createAnalyser(); ear.fftSize = 512; wave = new Float32Array(512); } g.connect(ear); s.onended = done; s.start(); told.push(id); return () => give({ s, g }); },
+  load: tape, lag: () => Math.min(.3, ctx.outputLatency || 0) * 1000, 
+  play: (b, id, done) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = SPOKEN[id]; s.connect(g).connect(out); if (!ear) { ear = ctx.createAnalyser(); ear.fftSize = 512; wave = new Float32Array(512); } g.connect(ear); s.onended = done; s.start(0, lead(b.getChannelData(0), b.sampleRate)); told.push(id); return () => give({ s, g }); },
   under: yes => { person = yes; low(); },
 });
 
-export const speak = id => ctx && on && SPOKEN[id] ? people.speak(id) : Promise.resolve(false);
+export function speak(id, show = () => {}) { if (ctx && on && SPOKEN[id]) return people.speak(id, show); show(); return Promise.resolve(false); }
+
+export function voiced(line, id) { line.style.cssText += ';visibility:hidden;animation:none'; speak(id, () => { line.style.visibility = line.style.animation = ''; }); return line; }
 
 export function loud() { if (!person || !ear) return 0; ear.getFloatTimeDomainData(wave); let e = 0; for (const v of wave) e += v * v; return Math.min(1, Math.sqrt(e / wave.length) * 5); }
 

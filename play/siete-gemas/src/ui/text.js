@@ -35,7 +35,7 @@ export const UI = {
   keep: 'Empezar así', swap: 'Cambiar', next: 'Jugar otro duelo', open: 'Abrir sobre', buy: 'Comprar sobre', back: 'Volver', save: 'Guardar', leave: 'Dejar el duelo', sound: 'Sonido', pause: 'Pausa', stay: 'Seguir jugando', guideOn: 'Encender la ayuda', guideOff: 'Apagar la ayuda', guide: 'Beatriz',
   rival: 'Turno del rival', lay: 'Elige una carta', won: 'Victoria', lost: 'Derrota', melted: 'Repetida', fresh: 'Nueva', golden: 'Dorada', yours: 'Ahora es tuya',
   table: 'Rivales', waits: 'Tu próximo rival', news: n => n > 1 ? `${n} cartas nuevas` : n ? 'Una carta nueva' : 'Sin cartas nuevas',
-  take: 'Elegir', clean: 'Elige una carta de tu rival. Una es dorada porque tu rival encendió muy pocas gemas.', nearly: 'Elige una carta de tu rival. La próxima vez, gana antes de que encienda tres gemas y una será dorada.',
+  take: 'Elegir', clean: 'Elige una carta de tu rival. Una es dorada porque tu rival encendió muy pocas gemas.', nearly: 'Elige una carta de tu rival. La próxima vez, gana antes de que encienda tres gemas y una de las cartas será dorada.',
   odds: n => n <= 1 ? 'Este sobre trae una carta dorada segura.' : `Una carta de cada diez es dorada. Hay una segura en los próximos ${n} sobres.`,
 };
 
@@ -52,28 +52,28 @@ export const LESSON = [
 export const WHO = { beatriz: 'Beatriz', alfonso: 'Alfonso', tide: 'La Marea', clock: 'El Relojero', hollow: 'La Reina Vacía', rider: 'El jinete', ...GUEST };
 
 export const GUIDE = {
-  swap: 'Toca hasta dos cartas que no quieras y recibes otras. Después empieza el duelo.',
-  play: 'Arrastra a tu base una de las cartas encendidas. Son las que puedes pagar ahora.',
-  gems: 'Paga las cartas con tus gemas pequeñas. Cada turno recibes dos más.',
-  take: 'Entra con un campeón en un santuario sin enemigos. Al tomar el santuario enciendes una gema.',
-  move: 'Lleva a tu campeón a un santuario. Al llegar queda agotado hasta tu próximo turno.',
-  keep: 'Deja a tu campeón en el santuario. Si lo conservas hasta tu próximo turno, enciendes otra gema.',
-  end: 'Toca Terminar turno cuando no quieras hacer nada más.',
-  showdown: 'Mira las grietas antes de soltar la carta. Muestran qué campeones van a caer.',
-  quick: 'Juega ahora una carta rápida si quieres cambiar el combate. Después todos golpean a la vez.',
-  broken: 'Esta carta lleva una gema rota. Al jugar la carta pierdes una de tus gemas pequeñas.',
-  seventh: 'Conserva un santuario o toma los dos en el mismo turno. Así se enciende la séptima gema.',
-  pack: 'Rasga el sobre con el dedo, de lado a lado. Dentro hay cuatro cartas.',
-  golden: 'Toca la carta dorada y lee su última línea. Dice qué hace de más que la carta normal.',
-  done: 'Ya sabes jugar. Si me necesitas otra vez, enciende la ayuda en la pausa.',
+  swap: 'Tocad hasta dos cartas que no queráis, y os daré otras. Después empezará el duelo.',
+  play: 'Arrastrad a vuestra base una de las cartas encendidas. Son las que podéis pagar ahora.',
+  gems: 'Pagad las cartas con vuestras gemas pequeñas. Cada turno recibís dos más.',
+  take: 'Entrad con un campeón en un santuario sin enemigos. Al tomarlo, encendéis una gema.',
+  move: 'Llevad a vuestro campeón a un santuario. Al llegar queda agotado hasta vuestro próximo turno.',
+  keep: 'Dejad allí al campeón. Si guarda el santuario hasta vuestro turno, encenderéis otra gema.',
+  end: 'Tocad Terminar turno cuando nada más queráis hacer.',
+  showdown: 'Mirad las grietas antes de soltar la carta. Muestran qué campeones van a caer.',
+  quick: 'Jugad ahora una carta rápida si queréis mudar el combate. Después todos golpean a la vez.',
+  broken: 'Esta carta lleva una gema rota. Al jugarla, perdéis una de vuestras gemas pequeñas.',
+  seventh: 'Guardad un santuario, o tomad los dos en el mismo turno. Así se enciende la séptima gema.',
+  pack: 'Rasgad el sobre con el dedo, de lado a lado. Cuatro cartas hay dentro.',
+  golden: 'Tocad la carta dorada y leed su última línea. Dice qué hace de más que la carta común.',
+  done: 'Ya sabéis jugar. Si otra vez me habéis menester, encended la ayuda en la pausa.',
 };
 
 
 export const TALES = { intro: 'El rey', tide: 'Primera noche', clock: 'Segunda noche', hollow: 'Tercera noche', end: 'El final' };
 export const INTRO = [
-  ['king', 'Beatriz', 'Sevilla, 1284. Mi padre, el rey Alfonso, se está muriendo. Mi hermano Sancho le quitó el reino y casi toda la familia se fue con él.'],
-  ['river', 'Beatriz', 'Yo volví de Portugal para cuidar a mi padre.'],
-  ['book', 'Beatriz', 'El rey escribió un libro de juegos, pero el último no está en el libro. Se juega de noche, contra la Luna, el Tiempo y la reina de los muertos.'],
-  ['sockets', 'Alfonso', 'Cada gema que se enciende es un día más de vida. Quiero siete.'],
-  ['table', 'Beatriz', 'Mi padre ya casi no ve. Tú pintaste estas cartas y conoces cada figura. Siéntate y juega por el rey.'],
+  ['king', 'Beatriz', 'Sevilla, año de 1284. Mi padre, el rey don Alfonso, se muere. Mi hermano Sancho le arrebató el reino, y con él se fue casi toda nuestra casa.'],
+  ['river', 'Beatriz', 'Yo torné de Portugal para velar a mi padre.'],
+  ['book', 'Beatriz', 'Un libro de juegos hizo el rey, mas el último juego no está escrito en él. Se juega de noche, contra la Luna, el Tiempo y la reina de los muertos.'],
+  ['sockets', 'Alfonso', 'Cada gema que se enciende es un día más de vida. Siete quiero.'],
+  ['table', 'Beatriz', 'Mi padre apenas ve ya. Vos pintasteis estas cartas y conocéis cada figura. Sentaos, y jugad por el rey.'],
 ];
