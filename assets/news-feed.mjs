@@ -19,7 +19,7 @@ export const MAX_NEWS = 12;
 export const MAX_TITLE = 90;
 
 export const NEWS = Object.freeze([
-  { at: '2026-12-31', game: 'te-vi', page: 'play/te-vi/', title: 'Te Vi is here, Uruguayan truco where you wink your cards to your partner' },
+  { at: '2026-12-31', game: 'te-vi', page: 'te-vi.html', title: 'Te Vi is here, Uruguayan truco where you wink your cards to your partner' },
   { at: '2026-12-30', game: 'ringtitans-duel', page: 'play/ringtitans-duel/', title: 'Ringtitans Duel is here, fly a giant machine and fight another one above a city at night' },
   { at: '2026-12-29', game: 'siete-gemas', page: 'siete-gemas.html', title: 'Siete Gemas is open while we build it, a card duel in Spanish with golden cards to win' },
   { at: '2026-12-28', game: 'tidebreach', page: 'tidebreach.html', title: 'Tidebreach is here, five commanders a side fight over a drowned city' },

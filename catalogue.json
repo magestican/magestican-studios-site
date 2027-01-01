@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "5653c739-20270101T073332Z",
+ "buildId": "8117507e-20270101T074618Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -1403,7 +1403,7 @@
    "dir": "play/te-vi",
    "path": "play/te-vi/index.html",
    "query": "",
-   "webUrl": "https://magesticanstudios.com/play/te-vi/",
+   "webUrl": "https://magesticanstudios.com/te-vi.html",
    "orientation": "any",
    "players": "1",
    "online": false,
