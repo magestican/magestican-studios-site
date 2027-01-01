@@ -1,0 +1,227 @@
+{
+ "fps": 25,
+ "size": 256,
+ "people": {
+  "ruben": {
+   "idle": {
+    "file": "ruben-idle.webp",
+    "n": 24,
+    "cols": 5,
+    "from": "rest",
+    "to": "rest"
+   },
+   "blink": {
+    "file": "ruben-blink.webp",
+    "n": 8,
+    "cols": 3,
+    "from": "rest",
+    "to": "rest"
+   },
+   "down": {
+    "file": "ruben-down.webp",
+    "n": 10,
+    "cols": 3,
+    "from": "rest",
+    "to": "cards"
+   },
+   "cards": {
+    "file": "ruben-cards.webp",
+    "n": 16,
+    "cols": 4,
+    "from": "cards",
+    "to": "cards"
+   },
+   "call": {
+    "file": "ruben-call.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "yes": {
+    "file": "ruben-yes.webp",
+    "n": 18,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "no": {
+    "file": "ruben-no.webp",
+    "n": 18,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "glad": {
+    "file": "ruben-glad.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "sour": {
+    "file": "ruben-sour.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   }
+  },
+  "beto": {
+   "idle": {
+    "file": "beto-idle.webp",
+    "n": 24,
+    "cols": 5,
+    "from": "rest",
+    "to": "rest"
+   },
+   "blink": {
+    "file": "beto-blink.webp",
+    "n": 8,
+    "cols": 3,
+    "from": "rest",
+    "to": "rest"
+   },
+   "down": {
+    "file": "beto-down.webp",
+    "n": 10,
+    "cols": 3,
+    "from": "rest",
+    "to": "cards"
+   },
+   "cards": {
+    "file": "beto-cards.webp",
+    "n": 16,
+    "cols": 4,
+    "from": "cards",
+    "to": "cards"
+   },
+   "call": {
+    "file": "beto-call.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "yes": {
+    "file": "beto-yes.webp",
+    "n": 18,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "no": {
+    "file": "beto-no.webp",
+    "n": 18,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "glad": {
+    "file": "beto-glad.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "sour": {
+    "file": "beto-sour.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   }
+  },
+  "oscar": {
+   "idle": {
+    "file": "oscar-idle.webp",
+    "n": 24,
+    "cols": 5,
+    "from": "rest",
+    "to": "rest"
+   },
+   "blink": {
+    "file": "oscar-blink.webp",
+    "n": 8,
+    "cols": 3,
+    "from": "rest",
+    "to": "rest"
+   },
+   "down": {
+    "file": "oscar-down.webp",
+    "n": 10,
+    "cols": 3,
+    "from": "rest",
+    "to": "cards"
+   },
+   "cards": {
+    "file": "oscar-cards.webp",
+    "n": 16,
+    "cols": 4,
+    "from": "cards",
+    "to": "cards"
+   },
+   "call": {
+    "file": "oscar-call.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "yes": {
+    "file": "oscar-yes.webp",
+    "n": 18,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "no": {
+    "file": "oscar-no.webp",
+    "n": 18,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "glad": {
+    "file": "oscar-glad.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   },
+   "sour": {
+    "file": "oscar-sour.webp",
+    "n": 20,
+    "cols": 4,
+    "from": "rest",
+    "to": "rest"
+   }
+  }
+ },
+ "stills": {
+  "ruben": {
+   "file": "ruben-still.webp",
+   "box": [
+    0.060546875,
+    0.0,
+    0.8798828125
+   ]
+  },
+  "beto": {
+   "file": "beto-still.webp",
+   "box": [
+    0.1201171875,
+    0.0,
+    0.759765625
+   ]
+  },
+  "oscar": {
+   "file": "oscar-still.webp",
+   "box": [
+    0.0,
+    0.0,
+    0.8570183086312119
+   ]
+  }
+ }
+}

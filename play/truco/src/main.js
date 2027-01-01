@@ -42,7 +42,7 @@ import { createTrackMusic, trackKey } from '../../shared/audio/trackMusic.js';
 import { createSongPlayer } from './songPlayer.js';
 import { createGameSfx } from '../../shared/audio/gameSfx.js';
 import { createVoices, sitter, spoken } from './voices.js';
-import { createPeople, leanFor } from './people.js';
+import { createPeople, actsFor, leanFor } from './people.js';
 import { wireTrackButton } from '../../shared/ui/trackButton.js';
 import { fitScreen, bootDone, afterBoot } from '../../shared/ui/fitScreen.js';
 import { wireMusicButton } from '../../shared/ui/musicButton.js';
@@ -294,7 +294,7 @@ function newMatch({ keepHand = false } = {}) {
 }
 
 
-const people = createPeople(document, new URL('../assets/people/', import.meta.url));
+const people = createPeople(document, new URL('../assets/people/', import.meta.url), { still: () => boardId !== null, calm: () => reduced() });
 
 function seatRoom() {
   const edge = $('table').querySelector('.tr-face')?.getBoundingClientRect().bottom;
@@ -521,7 +521,9 @@ function heard() {
 function sounds(events, flight = reduced() ? 0 : PACE.flight / 1000, touch = true) {
   if ((events || []).some((e) => e.kind === 'call' && /^(truco|retruco|vale4)$/.test(e.call))) bar.truco();
   const now = heard();
-  const said = touch ? spoken(events, (isGuest() || !match ? view : match).seats, now.you) : null;
+  const { seats } = isGuest() || !match ? view : match;
+  const said = touch ? spoken(events, seats, now.you) : null;
+  if (touch) people.act(actsFor(events, seats, now.you));
   table.move(events, now, { flight, touch, voiced: Boolean(said && voices.say(said)) });
 }
 
@@ -548,14 +550,16 @@ let fitScale = 1;
 
 const WIDTHS = {
   small: { hand: 94, muestra: 94, play: 76, done: 36, back: 34, four: { hand: 92, muestra: 62, play: 64, done: 26, back: 24 } },
-  large: { hand: 175, muestra: 175, play: 155, done: 76, back: 50, four: { hand: 155, muestra: 150, play: 168, done: 54, back: 38 } },
+  large: { hand: 175, muestra: 175, play: 155, done: 76, back: 50, faced: { play: 162 }, four: { hand: 155, muestra: 150, play: 168, done: 54, back: 38 } },
 };
 
 const isLarge = () => (window.innerWidth || 390) >= 900 && (window.innerHeight || 0) >= 700;
 function cardWidth(kind) {
   const w = window.innerWidth || 390;
   const base = WIDTHS[isLarge() ? 'large' : 'small'];
-  let px = (view?.game.opts.players === 4 && base.four[kind]) || base[kind];
+  
+  const four = view?.game.opts.players === 4;
+  let px = (four ? base.four[kind] : $('table').classList.contains('peopled') && base.faced?.[kind]) || base[kind];
   if (kind === 'hand') px = Math.min(px, Math.floor((w - 52) / 3));
   if (w < 360 && kind !== 'hand') px = Math.round(px * 0.84);
   return Math.round(px * fitScale);
@@ -654,7 +658,7 @@ function drawTable() {
   
   const peopled = view.seats.some((id, s) => sitter(view.seats, s, view.you));
   $('table').classList.toggle('peopled', peopled);
-  const pile = peopled ? 1.65 : n !== 4 ? 1.75 : isLarge() ? 1.95 : 2.25;   
+  const pile = peopled && n !== 4 && isLarge() ? 1.6 : peopled ? 1.65 : n !== 4 ? 1.75 : isLarge() ? 1.95 : 2.25;   
   const beside = peopled && n !== 4;   
   bazasEl.style.minHeight = `${Math.ceil(Math.max(pile * cardWidth('play'), beside ? 0 : 2 * pile * cardWidth('done') + parseFloat(getComputedStyle(bazasEl).rowGap)))}px`;
   const lastCall = new Map();
@@ -679,7 +683,11 @@ function drawTable() {
     spot.classList.toggle('turn', turnSeat === s);
     const sits = sitter(view.seats, s, view.you);
     spot.classList.toggle('person', !!sits);
-    if (sits) spot.append(people.face(sits));
+    if (sits) {
+      spot.append(people.face(sits));
+      
+      people.look(sits, turnSeat === s && !h.pending && !h.over && !g.over ? 'cards' : 'rest');
+    }
     if (s !== view.you) {
       const backs = document.createElement('div');
       backs.className = 'tr-backs';
@@ -1553,6 +1561,7 @@ globalThis.trucowise = Object.freeze({
   scores: () => (view ? view.game.scores.slice() : null),
   over: () => !!view?.game.over,
   atlas: () => !!atlas,
+  people: () => people.doing(),
   room: () => ({ ...room, hosting: !!net?.hosting, seats: view ? view.seats.slice() : [], watchers: net?.watchers ?? 0, watcher: watcher() }),
   act: (a) => doAction(a),
   deal: () => { if (!isGuest()) dealNext(); },
