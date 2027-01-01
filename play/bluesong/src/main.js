@@ -19,6 +19,10 @@ const $ = (id) => document.getElementById(id), ask = new URLSearchParams(locatio
 const KEY = 'bluesong.v1', RGB = Object.fromEntries(Object.entries(COLOURS).map(([n, h]) => [n, hex(h)])), GOLD = hex('#ffd060'), CYAN = hex('#4fdcff'), BLUE = hex('#5a8dff'), VIOLET = hex('#a583ff'), WHITE = hex('#dff4ff'), TEAL = hex('#63ffd8');
 const BLUES = [TEAL, CYAN, VIOLET], GOLDS = [hex('#ffe9a8'), GOLD, hex('#ffb35a')];
 
+
+
+const ringAt = (id) => { const r = $(id).getBoundingClientRect(), s = $('sea').getBoundingClientRect(); return { x: r.x - s.x, y: r.y - s.y, width: r.width, height: r.height, bottom: r.bottom - s.y }; };
+const finger = (e) => { const s = $('sea').getBoundingClientRect(); return [e.clientX - s.x, e.clientY - s.y]; };
 let saved = { ...NEW };
 try { if (ask.has('fresh')) localStorage.removeItem(KEY); saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {  }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {  } };
@@ -155,8 +159,8 @@ function press(x, y) {
   if (g.phase !== 'finale') sing(g) && react(g.events.splice(0));
 }
 function hello(i) { const p = pod[i]; p.glow = 1; burst(p.x, p.y, 40, 160, [GOLD, WHITE]); sound.say(`name-${FRIENDS[i].id}`, `fact-${FRIENDS[i].id}`); }
-sea.addEventListener('pointerdown', (e) => { e.preventDefault(); if (screen === 'title') { wave = [e.clientX, e.clientY, 0, 1]; sound.wake(); return; } held = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { sea.setPointerCapture(e.pointerId); } catch {  } press(e.clientX, e.clientY); });
-sea.addEventListener('pointermove', (e) => { if (held && held.id === e.pointerId) { held.x = e.clientX; held.y = e.clientY; } });
+sea.addEventListener('pointerdown', (e) => { e.preventDefault(); const [x, y] = finger(e); if (screen === 'title') { wave = [x, y, 0, 1]; sound.wake(); return; } held = { id: e.pointerId, x, y }; try { sea.setPointerCapture(e.pointerId); } catch {  } press(x, y); });
+sea.addEventListener('pointermove', (e) => { if (held && held.id === e.pointerId) [held.x, held.y] = finger(e); });
 for (const n of ['pointerup', 'pointercancel']) sea.addEventListener(n, (e) => { if (held && held.id === e.pointerId) held = null; });
 sea.addEventListener('contextmenu', (e) => e.preventDefault());
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
@@ -172,7 +176,7 @@ for (const id of Object.keys(pressed)) { const b = $(id), on = (v) => () => { b.
 $('start').addEventListener('click', () => begin('start'));
 
 function begin(id) {
-  sound.wake(); pressed[id] = 1; sound.play('tap'); const r = $(id).getBoundingClientRect(); wave = [r.x + r.width / 2, r.y + r.height / 2, 0, 1];
+  sound.wake(); pressed[id] = 1; sound.play('tap'); const r = ringAt(id); wave = [r.x + r.width / 2, r.y + r.height / 2, 0, 1];
   if (g.phase === 'free' && g.done >= 10) { again(); }
   if (ask.get('cheat') === 'finale') { g.done = 10; g.friend = null; g.phase = 'finale'; g.since = 0; g.lit = false; sound.say('voice-finale'); }
   screen = 'play'; document.body.dataset.screen = screen; since = 0; $('start').hidden = true; $('home').hidden = false; $('set').hidden = true; $(id).blur(); g.still = 5; if (g.phase !== 'finale') sound.say('hello');
@@ -331,7 +335,7 @@ function cues(dt) {
 
 function signs() {
   const to = cue.to; if (!to || screen !== 'play' || cue.show < .02) return;
-  const u = U(), r = 42 * u, under = $('home').getBoundingClientRect().bottom + 12 + r, rim = r * 1.06 + 28 * u, box = [rim, under, W - rim, H - rim], [x, y] = toScreen(to.x, to.y), [hx, hy] = toScreen(g.d.x, g.d.y);
+  const u = U(), r = 42 * u, under = ringAt('home').bottom + 12 + r, rim = r * 1.06 + 28 * u, box = [rim, under, W - rim, H - rim], [x, y] = toScreen(to.x, to.y), [hx, hy] = toScreen(g.d.x, g.d.y);
   const row = Math.min(x, W - x) < 80;      
   const at = cue.at = to.kind === 'leap' ? null : edge({ x, y }, { x: hx, y: hy }, box, [12, row ? under - r : 20, W - 12, H - 12 + (to.kind === 'find' ? 50 * H / 2 / eye.half[1] : 0)]);      
   if (at) { cue.off = mix(cue.off, aside(at, body(g.d).map((p) => { const [x, y] = toScreen(p.x, p.y); return { x, y }; }), r + 24 * u, box), .1); at.y += cue.off; }
@@ -450,7 +454,7 @@ function overlay(dt) {
   wave[2] += 520 * dt; wave[3] *= Math.exp(-dt * 1.1);
   for (const id of BUTTONS) {
     pressed[id] *= Math.exp(-dt * 5); const b = $(id); near[id] = mix(near[id], b.dataset.near ? 1 : 0, 1 - Math.exp(-dt * 11)); const show = b.hidden ? (id === 'start' ? open : 0) : id === 'start' ? open : 1; if (show < .01) continue;
-    const r = b.hidden ? startBox : b.getBoundingClientRect(); if (id === 'start' && !b.hidden) startBox = r; const x = r.x + r.width / 2, y = r.y + r.height / 2, R = r.width * (id === 'start' ? .43 + .018 * Math.sin(time * 2.1) * eye.still : .42) * (1 + .5 * pressed[id]);
+    const r = b.hidden ? startBox : ringAt(id); if (id === 'start' && !b.hidden) startBox = r; const x = r.x + r.width / 2, y = r.y + r.height / 2, R = r.width * (id === 'start' ? .43 + .018 * Math.sin(time * 2.1) * eye.still : .42) * (1 + .5 * pressed[id]);
     ring(x, y, R, id === 'start' ? 190 : r.width > 60 ? 120 : 46, [CYAN, TEAL, CYAN, WHITE], (id === 'start' ? 1 : .8 + .4 * near[id]) * show, time * (.12 + 1.1 * near[id]) * eye.still, .5, id === 'start' ? 2.6 : r.width > 60 ? 2.5 : 1.5); if (id === 'start') { ring(x, y, R * .9, 120, [CYAN, BLUE], .7 * show, time * .17 * eye.still, .5, 1.6); ring(x, y, R * 1.11, 130, [VIOLET, BLUE], .8 * show, -time * .1 * eye.still, .5, 1.7); dot(x, y, r.width * .8, 0, CYAN, (.22 + .25 * near[id]) * show); }
   }
   if (play) {
@@ -458,7 +462,7 @@ function overlay(dt) {
   }
   gl.drawLoose(buf, used, true);
   if (title && open > .01) { gl.drawWord(title, { x: W * (posed ? .27 : .5), y: H * (posed ? .15 : .2), scale: wide, t: play ? 1 - clamp(since / .9, 0, 1) : clamp(since / 1.6, 0, 1), alpha: 1 - Math.max(leaves.set, leaves.sure), colours: [TEAL, CYAN, VIOLET], wave, spread: 1.4 }); }
-  const sign = (id, name, s, a) => { const r = id === 'start' ? startBox : $(id).getBoundingClientRect(); if (r) gl.drawWord(SIGNS[name], { x: r.x + r.width / 2, y: r.y + r.height / 2, scale: s, alpha: a, colours: id === 'start' ? GOLDS : [WHITE, CYAN, CYAN] }); };
+  const sign = (id, name, s, a) => { const r = id === 'start' ? startBox : ringAt(id); if (r) gl.drawWord(SIGNS[name], { x: r.x + r.width / 2, y: r.y + r.height / 2, scale: s, alpha: a, colours: id === 'start' ? GOLDS : [WHITE, CYAN, CYAN] }); };
   if (open > .01) sign('start', 'play', 1, open); if (!$('home').hidden) sign('home', 'home', 1.05, 1); if (!$('set').hidden) sign('set', 'set', 1.05, 1); if (page) for (const id of ['over', 'no', 'yes']) if (!$(id).hidden) sign(id, id, U(), leaves[page]); sign('sound', saved.sound ? 'sound' : 'hush', 1.05, 1);
   if (number && numbers[number.n]) { number.t += dt; const life = number.ask ? 2.6 : 1.7, a = clamp((life - number.t) * 2.2, 0, 1); if (a <= 0) number = null; else gl.drawWord(numbers[number.n], { x: numberX(), y: numberY(), scale: (W < 600 ? .95 : 1.1 * u) * (number.sea ? .62 : 1), t: clamp(number.t / .55, 0, 1), alpha: a, colours: number.ask || number.sea ? GOLDS : [WHITE, RGB[g.who?.colour || 'white'], RGB[g.who?.colour || 'white']], from: number.from }); }
 }
