@@ -40,7 +40,11 @@ export const signature = (lang, page, before = '') => (lang === 'hans' ? 'ABC Ja
 
 
 export const PLACES = Object.freeze(['yt', 'th', 'ig', '4388', 'list', 'jam', 'site']);
-export const cameFrom = (search = '') => { const f = new URLSearchParams(search).get('from'); return PLACES.includes(f) ? f : f ? 'other' : 'none'; };
+export const cameFrom = (search = '', before = '') => {
+  const f = new URLSearchParams(search).get('from');
+  if (f) return PLACES.includes(f) ? f : 'other';
+  return before.startsWith(new URL('/', HOME).href) ? 'site' : 'none';
+};
 
 
 export function threadsPost(w) {

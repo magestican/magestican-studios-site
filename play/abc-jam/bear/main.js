@@ -12,17 +12,18 @@ import { HOME, WORDS, cameFrom, pickWords, signature, threadsPost } from './word
 const $ = (id) => document.getElementById(id);
 const PATIENCE = 850; 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const from = cameFrom(location.search);
+const from = cameFrom(location.search, document.referrer);
 try { initAnalytics({ page: 'abc-jam-bear' }); } catch {  }
 const count = (what, more = {}) => { try { trackEvent(what, { game: 'abc-jam', level: 'bear', from_place: from, ...more }); } catch {  } };
 count('game_start');
+
+if (from === 'jam' || from === 'site') $('post').hidden = true;
 
 if (from === 'jam') {
   const home = document.querySelector('.home');
   home.href = '../';
   home.setAttribute('aria-label', 'ABC Jam');
   home.firstElementChild.src = '../assets/icons/abc-jam/svg/sticker/house.svg';
-  $('post').hidden = true;
 }
 
 

@@ -1391,6 +1391,33 @@
         "position": 47,
         "item": {
           "@type": "VideoGame",
+          "name": "The bear you drew",
+          "url": "https://magesticanstudios.com/play/abc-jam/bear/",
+          "image": "https://magesticanstudios.com/assets/covers/the-bear-you-drew-16x9.webp",
+          "genre": [
+            "Family",
+            "Casual"
+          ],
+          "gamePlatform": [
+            "Web browser",
+            "Mobile browser"
+          ],
+          "playMode": [
+            "SinglePlayer"
+          ],
+          "applicationCategory": "Game",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 48,
+        "item": {
+          "@type": "VideoGame",
           "name": "Siete Gemas",
           "url": "https://magesticanstudios.com/siete-gemas.html",
           "image": "https://magesticanstudios.com/assets/covers/siete-gemas-16x9.webp",
@@ -1416,7 +1443,7 @@
       },
       {
         "@type": "ListItem",
-        "position": 48,
+        "position": 49,
         "item": {
           "@type": "VideoGame",
           "name": "Aracstory",
@@ -1436,7 +1463,7 @@
     ]
   }
 </script>
-  <link rel="stylesheet" href="./styles.css?v=108ca344-20270101T125602Z">
+  <link rel="stylesheet" href="./styles.css?v=96ce70f6-20270101T130856Z">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -1480,6 +1507,15 @@
           <a class="cta cta-primary slide-play" href="/play/dachis/">Play now</a>
         </div>
       </article>
+      <article class="slide" data-game="the-bear-you-drew">
+        <a class="slide-art" href="/play/abc-jam/bear/" tabindex="-1" aria-hidden="true"><img src="./assets/covers/the-bear-you-drew-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="The bear you drew"></a>
+        <div class="slide-copy">
+          <h2 class="slide-name"><a href="/play/abc-jam/bear/">The bear you drew</a></h2>
+          <span class="tag-new">New</span>
+          <p class="slide-line">Draw a B with your finger. It turns into a bear, takes a few steps and falls over.</p>
+          <a class="cta cta-primary slide-play" href="/play/abc-jam/bear/">Play now</a>
+        </div>
+      </article>
       <article class="slide" data-game="te-vi">
         <a class="slide-art" href="/play/te-vi/" tabindex="-1" aria-hidden="true"><img src="./assets/covers/te-vi-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Te Vi"></a>
         <div class="slide-copy">
@@ -1505,15 +1541,6 @@
           <span class="tag-new">New</span>
           <p class="slide-line">Send your champions to two shrines and light seven gems before your rival does.</p>
           <a class="cta cta-primary slide-play" href="/play/siete-gemas/">Play now</a>
-        </div>
-      </article>
-      <article class="slide" data-game="tidebreach">
-        <a class="slide-art" href="/play/tidebreach/" tabindex="-1" aria-hidden="true"><img src="./assets/covers/tidebreach-960.webp" width="960" height="540" loading="lazy" decoding="async" alt="Tidebreach"></a>
-        <div class="slide-copy">
-          <h2 class="slide-name"><a href="./tidebreach.html">Tidebreach</a></h2>
-          <span class="tag-new">New</span>
-          <p class="slide-line">Lead eight war machines through a drowned city and hold the beacons.</p>
-          <a class="cta cta-primary slide-play" href="/play/tidebreach/">Play now</a>
         </div>
       </article>
     </div>
@@ -1565,7 +1592,7 @@ const hearts = favs.slice(0, 12);
 box.innerHTML = out + rail([...hearts, ...played.slice(1).filter((e) => !hearts.includes(e)).slice(0, 4 - (hearts.length % 4))]);
 whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
 } catch {  }
-})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom","farmy-scrabble":"Letterloft","farmy-five":"Guesswise","farmy-hive":"Combword","farmy-herds":"Groupseek","farmy-furrows":"Gridseek","farmy-chess":"Rookwise","farmy-checkers":"Jumpwise","farmy-ludo":"Pawnrush","minesweeper":"Sweepwise","gomoku":"Gomowise","word-chain":"Relaywise","truco":"Trucowise","buraco":"Buracowise","conga":"Congawise","koikoi":"Hanawise","shogi":"Shogiwise","xiangqi":"Xiangqiwise","go":"Weiqiwise","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters","fossick":"Fossick","clashwell":"Clashwell","abc-jam":"ABC Jam","flipwake":"Flipwake","tiny-throttle":"Tiny Throttle","glimmercoil":"Glimmercoil","ringtitans":"Ringtitans","glassbreak":"Emberpane","mossbeard":"Lullabough","scribble-slurp":"Scribble Slurp","emberrise":"Emberrise","sparkle-scrub":"Sparkle Scrub","antics":"Antics","mages-story":"Mages Story","bluesong":"Finsong","right-there":"Right There","ringtitans-duel":"Ringtitans Duel","te-vi":"Te Vi","siete-gemas":"Siete Gemas"}, addEventListener)</script>
+})(document, localStorage, new Date(), {"team-bonding":"Splatbarn","tidebreach":"Tidebreach","farmy-evil-hills":"Evil Hills","farmykart":"Kartzoom","farmy-scrabble":"Letterloft","farmy-five":"Guesswise","farmy-hive":"Combword","farmy-herds":"Groupseek","farmy-furrows":"Gridseek","farmy-chess":"Rookwise","farmy-checkers":"Jumpwise","farmy-ludo":"Pawnrush","minesweeper":"Sweepwise","gomoku":"Gomowise","word-chain":"Relaywise","truco":"Trucowise","buraco":"Buracowise","conga":"Congawise","koikoi":"Hanawise","shogi":"Shogiwise","xiangqi":"Xiangqiwise","go":"Weiqiwise","2d-fighter-ex":"2D Fighter EX","farmy-moon-life":"Moon Life","silk-and-seam":"Silk & Seam","dachis":"Dachis","space-95":"Space 95","rex-rampage":"Rex Rampage","lamplighters":"Lamplighters","fossick":"Fossick","clashwell":"Clashwell","abc-jam":"ABC Jam","flipwake":"Flipwake","tiny-throttle":"Tiny Throttle","glimmercoil":"Glimmercoil","ringtitans":"Ringtitans","glassbreak":"Emberpane","mossbeard":"Lullabough","scribble-slurp":"Scribble Slurp","emberrise":"Emberrise","sparkle-scrub":"Sparkle Scrub","antics":"Antics","mages-story":"Mages Story","bluesong":"Finsong","right-there":"Right There","ringtitans-duel":"Ringtitans Duel","te-vi":"Te Vi","the-bear-you-drew":"The bear you drew","siete-gemas":"Siete Gemas"}, addEventListener)</script>
   
 
     
@@ -1581,7 +1608,7 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     <section id="games" class="games">
       <div class="section-head">
         <h1>Magestican Studios: free browser games&nbsp;— no download, no signup</h1>
-        <p class="section-note">Forty-nine games you can play in this tab, right now.</p>
+        <p class="section-note">Fifty games you can play in this tab, right now.</p>
       </div>
       
       
@@ -1602,240 +1629,245 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
       <div class="game-copy"><p class="t-what">Sea and counting</p><div class="t-line"><h3><a href="/play/bluesong/">Finsong</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="scribble-slurp" data-kind="little" data-n="3" data-film data-name="Scribble Slurp" data-search="drawing painting paint draw kids party">
+    <article class="game-card tile" data-game="the-bear-you-drew" data-kind="little" data-n="3" data-name="The bear you drew" data-search="draw drawing letter b alphabet animal kids child funny walk fall physics film 你畫的熊 你画的熊">
+      <div class="game-art"><a class="art-play" href="/play/abc-jam/bear/" aria-label="Play The bear you drew"><img src="./assets/covers/the-bear-you-drew-16x9.webp" width="1920" height="1080" srcset="./assets/covers/the-bear-you-drew-480.webp 480w, ./assets/covers/the-bear-you-drew-960.webp 960w, ./assets/covers/the-bear-you-drew-16x9.webp 1920w" sizes="(max-width: 599px) calc(89vw - 38px), (max-width: 899px) calc(59.2vw - 30px), (max-width: 1199px) calc(44.4vw - 43px), 164px" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
+      <div class="game-copy"><p class="t-what">Draw a bear</p><div class="t-line"><h3><a href="/play/abc-jam/bear/">The bear you drew</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
+      <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
+    </article>
+    <article class="game-card tile" data-game="scribble-slurp" data-kind="little" data-n="4" data-film data-name="Scribble Slurp" data-search="drawing painting paint draw kids party">
       <div class="game-art"><a class="art-play" href="/play/scribble-slurp/" aria-label="Play Scribble Slurp"><img src="./assets/covers/scribble-slurp-16x9.webp" width="1920" height="1080" srcset="./assets/covers/scribble-slurp-480.webp 480w, ./assets/covers/scribble-slurp-960.webp 960w, ./assets/covers/scribble-slurp-16x9.webp 1920w" sizes="(max-width: 599px) calc(89vw - 38px), (max-width: 899px) calc(59.2vw - 30px), (max-width: 1199px) calc(44.4vw - 43px), 164px" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Drawing</p><div class="t-line"><h3><a href="./scribble-slurp.html">Scribble Slurp</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;12</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="antics" data-kind="little" data-n="4" data-film data-name="Antics" data-search="ant ants colony hill nest farm leafcutter insect bug simulator nature science kids">
+    <article class="game-card tile" data-game="antics" data-kind="little" data-n="5" data-film data-name="Antics" data-search="ant ants colony hill nest farm leafcutter insect bug simulator nature science kids">
       <div class="game-art"><a class="art-play" href="/play/antics/" aria-label="Play Antics"><img src="./assets/covers/antics-16x9.webp" width="1920" height="1080" srcset="./assets/covers/antics-480.webp 480w, ./assets/covers/antics-960.webp 960w, ./assets/covers/antics-16x9.webp 1920w" sizes="(max-width: 599px) calc(89vw - 38px), (max-width: 899px) calc(59.2vw - 30px), (max-width: 1199px) calc(44.4vw - 43px), 164px" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Ant colony</p><div class="t-line"><h3><a href="./antics.html">Antics</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="magic-mirror-moves" data-kind="little" data-n="5" data-film data-name="Magic Mirror Moves" data-search="dance dancing camera poses">
-      <div class="game-art"><a class="art-play" href="/play/magic-mirror-moves/" aria-label="Play Magic Mirror Moves"><img src="./assets/covers/magic-mirror-moves-16x9.webp" width="1920" height="1080" srcset="./assets/covers/magic-mirror-moves-480.webp 480w, ./assets/covers/magic-mirror-moves-960.webp 960w, ./assets/covers/magic-mirror-moves-16x9.webp 1920w" sizes="(max-width: 599px) calc(89vw - 38px), (max-width: 899px) calc(59.2vw - 30px), (max-width: 1199px) calc(44.4vw - 43px), 164px" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
+    <article class="game-card tile" data-game="magic-mirror-moves" data-kind="little" data-n="6" data-alone data-film data-name="Magic Mirror Moves" data-search="dance dancing camera poses">
+      <div class="game-art"><a class="art-play" href="/play/magic-mirror-moves/" aria-label="Play Magic Mirror Moves"><img src="./assets/covers/magic-mirror-moves-16x9.webp" width="1920" height="1080" srcset="./assets/covers/magic-mirror-moves-480.webp 480w, ./assets/covers/magic-mirror-moves-960.webp 960w, ./assets/covers/magic-mirror-moves-16x9.webp 1920w" sizes="(max-width: 599px) calc(89vw - 38px), (max-width: 899px) calc(59.2vw - 30px), (max-width: 1199px) calc(44.4vw - 43px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Dancing</p><div class="t-line"><h3><a href="./magic-mirror-moves.html">Magic Mirror Moves</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
     <div class="kind-head" data-kind="words"><img src="./assets/kinds/words.webp" width="168" height="168" loading="lazy" decoding="async" alt=""><h2>Words</h2></div>
-    <article class="game-card tile" data-game="farmy-five" data-kind="words" data-n="6" data-film data-name="Guesswise" data-search="five letter word guess">
+    <article class="game-card tile" data-game="farmy-five" data-kind="words" data-n="7" data-film data-name="Guesswise" data-search="five letter word guess">
       <div class="game-art"><a class="art-play" href="/play/guesswise/" aria-label="Play Guesswise"><img src="./assets/covers/farmy-five-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmy-five-480.webp 480w, ./assets/covers/farmy-five-960.webp 960w, ./assets/covers/farmy-five-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Five-letter word</p><div class="t-line"><h3><a href="./farmy-five.html">Guesswise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="word-chain" data-kind="words" data-n="7" data-film data-name="Relaywise" data-search="word chain shiritori しりとり 끝말잇기 sambung kata">
+    <article class="game-card tile" data-game="word-chain" data-kind="words" data-n="8" data-film data-name="Relaywise" data-search="word chain shiritori しりとり 끝말잇기 sambung kata">
       <div class="game-art"><a class="art-play" href="/play/word-chain/" aria-label="Play Relaywise"><img src="./assets/covers/word-chain-16x9.webp" width="1920" height="1080" srcset="./assets/covers/word-chain-480.webp 480w, ./assets/covers/word-chain-960.webp 960w, ./assets/covers/word-chain-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Word chain</p><div class="t-line"><h3><a href="./word-chain.html">Relaywise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="farmy-scrabble" data-kind="words" data-n="8" data-film="farmy-tiles" data-name="Letterloft" data-search="word tiles board letters crossword">
+    <article class="game-card tile" data-game="farmy-scrabble" data-kind="words" data-n="9" data-film="farmy-tiles" data-name="Letterloft" data-search="word tiles board letters crossword">
       <div class="game-art"><a class="art-play" href="/play/farmy-tiles/" aria-label="Play Letterloft"><img src="./assets/covers/farmy-tiles-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmy-tiles-480.webp 480w, ./assets/covers/farmy-tiles-960.webp 960w, ./assets/covers/farmy-tiles-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Word tiles</p><div class="t-line"><h3><a href="./farmy-tiles.html">Letterloft</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">2&ndash;4</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="farmy-furrows" data-kind="words" data-n="9" data-film data-name="Gridseek" data-search="word search grid theme">
+    <article class="game-card tile" data-game="farmy-furrows" data-kind="words" data-n="10" data-film data-name="Gridseek" data-search="word search grid theme">
       <div class="game-art"><a class="art-play" href="/play/gridseek/" aria-label="Play Gridseek"><img src="./assets/covers/farmy-furrows-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmy-furrows-480.webp 480w, ./assets/covers/farmy-furrows-960.webp 960w, ./assets/covers/farmy-furrows-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Word search</p><div class="t-line"><h3><a href="./farmy-furrows.html">Gridseek</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="farmy-hive" data-kind="words" data-n="10" data-film data-name="Combword" data-search="hive honeycomb letters words">
+    <article class="game-card tile" data-game="farmy-hive" data-kind="words" data-n="11" data-film data-name="Combword" data-search="hive honeycomb letters words">
       <div class="game-art"><a class="art-play" href="/play/combword/" aria-label="Play Combword"><img src="./assets/covers/farmy-hive-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmy-hive-480.webp 480w, ./assets/covers/farmy-hive-960.webp 960w, ./assets/covers/farmy-hive-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Honeycomb letters</p><div class="t-line"><h3><a href="./farmy-hive.html">Combword</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="farmy-herds" data-kind="words" data-n="11" data-film data-name="Groupseek" data-search="groups four words sort">
+    <article class="game-card tile" data-game="farmy-herds" data-kind="words" data-n="12" data-film data-name="Groupseek" data-search="groups four words sort">
       <div class="game-art"><a class="art-play" href="/play/groupseek/" aria-label="Play Groupseek"><img src="./assets/covers/farmy-herds-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmy-herds-480.webp 480w, ./assets/covers/farmy-herds-960.webp 960w, ./assets/covers/farmy-herds-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Groups of four</p><div class="t-line"><h3><a href="./farmy-herds.html">Groupseek</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
     <div class="kind-head" data-kind="boards"><img src="./assets/kinds/boards.webp" width="168" height="168" loading="lazy" decoding="async" alt=""><h2>Boards</h2></div>
-    <article class="game-card tile" data-game="farmy-chess" data-kind="boards" data-n="12" data-film data-name="Rookwise" data-search="chess ajedrez xadrez チェス 체스 cờ vua catur">
+    <article class="game-card tile" data-game="farmy-chess" data-kind="boards" data-n="13" data-film data-name="Rookwise" data-search="chess ajedrez xadrez チェス 체스 cờ vua catur">
       <div class="game-art"><a class="art-play" href="/play/farmy-chess/" aria-label="Play Rookwise"><img src="./assets/covers/farmy-chess-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmy-chess-480.webp 480w, ./assets/covers/farmy-chess-960.webp 960w, ./assets/covers/farmy-chess-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Chess</p><div class="t-line"><h3><a href="./farmy-chess.html">Rookwise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="farmy-checkers" data-kind="boards" data-n="13" data-film data-name="Jumpwise" data-search="checkers draughts damas">
+    <article class="game-card tile" data-game="farmy-checkers" data-kind="boards" data-n="14" data-film data-name="Jumpwise" data-search="checkers draughts damas">
       <div class="game-art"><a class="art-play" href="/play/farmy-checkers/" aria-label="Play Jumpwise"><img src="./assets/covers/farmy-checkers-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmy-checkers-480.webp 480w, ./assets/covers/farmy-checkers-960.webp 960w, ./assets/covers/farmy-checkers-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Checkers</p><div class="t-line"><h3><a href="./farmy-checkers.html">Jumpwise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="farmy-ludo" data-kind="boards" data-n="14" data-film data-name="Pawnrush" data-search="ludo parchis parcheesi">
+    <article class="game-card tile" data-game="farmy-ludo" data-kind="boards" data-n="15" data-film data-name="Pawnrush" data-search="ludo parchis parcheesi">
       <div class="game-art"><a class="art-play" href="/play/farmy-ludo/" aria-label="Play Pawnrush"><img src="./assets/covers/farmy-ludo-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmy-ludo-480.webp 480w, ./assets/covers/farmy-ludo-960.webp 960w, ./assets/covers/farmy-ludo-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Ludo</p><div class="t-line"><h3><a href="./farmy-ludo.html">Pawnrush</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;4</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="gomoku" data-kind="boards" data-n="15" data-film data-name="Gomowise" data-search="gomoku five in a row caro omok 五目並べ 오목">
+    <article class="game-card tile" data-game="gomoku" data-kind="boards" data-n="16" data-film data-name="Gomowise" data-search="gomoku five in a row caro omok 五目並べ 오목">
       <div class="game-art"><a class="art-play" href="/play/gomoku/" aria-label="Play Gomowise"><img src="./assets/covers/gomoku-16x9.webp" width="1920" height="1080" srcset="./assets/covers/gomoku-480.webp 480w, ./assets/covers/gomoku-960.webp 960w, ./assets/covers/gomoku-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Five in a row</p><div class="t-line"><h3><a href="./gomoku.html">Gomowise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="go" data-kind="boards" data-n="16" data-film data-name="Weiqiwise" data-search="go weiqi baduk 囲碁 바둑 cờ vây">
+    <article class="game-card tile" data-game="go" data-kind="boards" data-n="17" data-film data-name="Weiqiwise" data-search="go weiqi baduk 囲碁 바둑 cờ vây">
       <div class="game-art"><a class="art-play" href="/play/go/" aria-label="Play Weiqiwise"><img src="./assets/covers/go-16x9.webp" width="1920" height="1080" srcset="./assets/covers/go-480.webp 480w, ./assets/covers/go-960.webp 960w, ./assets/covers/go-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Go</p><div class="t-line"><h3><a href="./go.html">Weiqiwise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="shogi" data-kind="boards" data-n="17" data-film data-name="Shogiwise" data-search="shogi japanese chess 将棋">
+    <article class="game-card tile" data-game="shogi" data-kind="boards" data-n="18" data-film data-name="Shogiwise" data-search="shogi japanese chess 将棋">
       <div class="game-art"><a class="art-play" href="/play/shogi/" aria-label="Play Shogiwise"><img src="./assets/covers/shogi-16x9.webp" width="1920" height="1080" srcset="./assets/covers/shogi-480.webp 480w, ./assets/covers/shogi-960.webp 960w, ./assets/covers/shogi-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Japanese chess</p><div class="t-line"><h3><a href="./shogi.html">Shogiwise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="xiangqi" data-kind="boards" data-n="18" data-alone data-film data-name="Xiangqiwise" data-search="xiangqi chinese chess cờ tướng 象棋">
+    <article class="game-card tile" data-game="xiangqi" data-kind="boards" data-n="19" data-alone data-film data-name="Xiangqiwise" data-search="xiangqi chinese chess cờ tướng 象棋">
       <div class="game-art"><a class="art-play" href="/play/xiangqi/" aria-label="Play Xiangqiwise"><img src="./assets/covers/xiangqi-16x9.webp" width="1920" height="1080" srcset="./assets/covers/xiangqi-480.webp 480w, ./assets/covers/xiangqi-960.webp 960w, ./assets/covers/xiangqi-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Chinese chess</p><div class="t-line"><h3><a href="./xiangqi.html">Xiangqiwise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
     <div class="kind-head" data-kind="cards"><img src="./assets/kinds/cards.webp" width="168" height="168" loading="lazy" decoding="async" alt=""><h2>Cards</h2></div>
-    <article class="game-card tile" data-game="truco" data-kind="cards" data-n="19" data-film data-name="Trucowise" data-search="truco argentino uruguayo">
+    <article class="game-card tile" data-game="truco" data-kind="cards" data-n="20" data-film data-name="Trucowise" data-search="truco argentino uruguayo">
       <div class="game-art"><a class="art-play" href="/play/truco/" aria-label="Play Trucowise"><img src="./assets/covers/truco-16x9.webp" width="1920" height="1080" srcset="./assets/covers/truco-480.webp 480w, ./assets/covers/truco-960.webp 960w, ./assets/covers/truco-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Truco</p><div class="t-line"><h3><a href="./truco.html">Trucowise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;4</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="te-vi" data-kind="cards" data-n="20" data-name="Te Vi" data-search="truco uruguayo uruguayan uruguay signs senas face camera wink bluff partner spanish cards">
+    <article class="game-card tile" data-game="te-vi" data-kind="cards" data-n="21" data-name="Te Vi" data-search="truco uruguayo uruguayan uruguay signs senas face camera wink bluff partner spanish cards">
       <div class="game-art"><a class="art-play" href="/play/te-vi/" aria-label="Play Te Vi"><img src="./assets/covers/te-vi-16x9.webp" width="1920" height="1080" srcset="./assets/covers/te-vi-480.webp 480w, ./assets/covers/te-vi-960.webp 960w, ./assets/covers/te-vi-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Truco with signs</p><div class="t-line"><h3><a href="./te-vi.html">Te Vi</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="buraco" data-kind="cards" data-n="21" data-film data-name="Buracowise" data-search="buraco canasta burako">
+    <article class="game-card tile" data-game="buraco" data-kind="cards" data-n="22" data-film data-name="Buracowise" data-search="buraco canasta burako">
       <div class="game-art"><a class="art-play" href="/play/buraco/" aria-label="Play Buracowise"><img src="./assets/covers/buraco-16x9.webp" width="1920" height="1080" srcset="./assets/covers/buraco-480.webp 480w, ./assets/covers/buraco-960.webp 960w, ./assets/covers/buraco-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Buraco</p><div class="t-line"><h3><a href="./buraco.html">Buracowise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;4</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="conga" data-kind="cards" data-n="22" data-film data-name="Congawise" data-search="conga rummy chinchon">
+    <article class="game-card tile" data-game="conga" data-kind="cards" data-n="23" data-film data-name="Congawise" data-search="conga rummy chinchon">
       <div class="game-art"><a class="art-play" href="/play/conga/" aria-label="Play Congawise"><img src="./assets/covers/conga-16x9.webp" width="1920" height="1080" srcset="./assets/covers/conga-480.webp 480w, ./assets/covers/conga-960.webp 960w, ./assets/covers/conga-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Conga</p><div class="t-line"><h3><a href="./conga.html">Congawise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;4</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="koikoi" data-kind="cards" data-n="23" data-film data-name="Hanawise" data-search="koi-koi koikoi hanafuda 花札 화투">
+    <article class="game-card tile" data-game="koikoi" data-kind="cards" data-n="24" data-film data-name="Hanawise" data-search="koi-koi koikoi hanafuda 花札 화투">
       <div class="game-art"><a class="art-play" href="/play/koikoi/" aria-label="Play Hanawise"><img src="./assets/covers/koikoi-16x9.webp" width="1920" height="1080" srcset="./assets/covers/koikoi-480.webp 480w, ./assets/covers/koikoi-960.webp 960w, ./assets/covers/koikoi-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Koi-koi</p><div class="t-line"><h3><a href="./koikoi.html">Hanawise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="siete-gemas" data-kind="cards" data-n="24" data-name="Siete Gemas" data-search="card cards duel battle collect deck pack golden fantasy spanish español cartas gemas strategy trading wolf">
+    <article class="game-card tile" data-game="siete-gemas" data-kind="cards" data-n="25" data-name="Siete Gemas" data-search="card cards duel battle collect deck pack golden fantasy spanish español cartas gemas strategy trading wolf">
       <div class="game-art"><a class="art-play" href="/play/siete-gemas/" aria-label="Play Siete Gemas"><img src="./assets/covers/siete-gemas-16x9.webp" width="1920" height="1080" srcset="./assets/covers/siete-gemas-480.webp 480w, ./assets/covers/siete-gemas-960.webp 960w, ./assets/covers/siete-gemas-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Card duel</p><div class="t-line"><h3><a href="./siete-gemas.html">Siete Gemas</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
     <div class="kind-head" data-kind="puzzles"><img src="./assets/kinds/puzzles.webp" width="168" height="168" loading="lazy" decoding="async" alt=""><h2>Puzzles</h2></div>
-    <article class="game-card tile" data-game="minesweeper" data-kind="puzzles" data-n="25" data-film data-name="Sweepwise" data-search="minesweeper mines buscaminas マインスイーパー">
+    <article class="game-card tile" data-game="minesweeper" data-kind="puzzles" data-n="26" data-film data-name="Sweepwise" data-search="minesweeper mines buscaminas マインスイーパー">
       <div class="game-art"><a class="art-play" href="/play/minesweeper/" aria-label="Play Sweepwise"><img src="./assets/covers/minesweeper-16x9.webp" width="1920" height="1080" srcset="./assets/covers/minesweeper-480.webp 480w, ./assets/covers/minesweeper-960.webp 960w, ./assets/covers/minesweeper-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Minesweeper</p><div class="t-line"><h3><a href="./minesweeper.html">Sweepwise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="right-there" data-kind="puzzles" data-n="26" data-film data-name="Right There" data-search="find finding hidden object objects lost seek search spot picture photo photograph party friends group race">
+    <article class="game-card tile" data-game="right-there" data-kind="puzzles" data-n="27" data-film data-name="Right There" data-search="find finding hidden object objects lost seek search spot picture photo photograph party friends group race">
       <div class="game-art"><a class="art-play" href="/play/right-there/" aria-label="Play Right There"><img src="./assets/covers/right-there-16x9.webp" width="1920" height="1080" srcset="./assets/covers/right-there-480.webp 480w, ./assets/covers/right-there-960.webp 960w, ./assets/covers/right-there-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Find the thing</p><div class="t-line"><h3><a href="/play/right-there/">Right There</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;15</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="lamplighters" data-kind="puzzles" data-n="27" data-film data-name="Lamplighters" data-search="picross nonogram">
+    <article class="game-card tile" data-game="lamplighters" data-kind="puzzles" data-n="28" data-film data-name="Lamplighters" data-search="picross nonogram">
       <div class="game-art"><a class="art-play" href="/play/lamplighters/" aria-label="Play Lamplighters"><img src="./assets/covers/lamplighters-16x9.webp" width="1920" height="1080" srcset="./assets/covers/lamplighters-480.webp 480w, ./assets/covers/lamplighters-960.webp 960w, ./assets/covers/lamplighters-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Picture logic</p><div class="t-line"><h3><a href="./lamplighters.html">Lamplighters</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="fossick" data-kind="puzzles" data-n="28" data-film data-name="Fossick" data-search="fossils digging dig">
+    <article class="game-card tile" data-game="fossick" data-kind="puzzles" data-n="29" data-film data-name="Fossick" data-search="fossils digging dig">
       <div class="game-art"><a class="art-play" href="/play/fossick/" aria-label="Play Fossick"><img src="./assets/covers/fossick-16x9.webp" width="1920" height="1080" srcset="./assets/covers/fossick-480.webp 480w, ./assets/covers/fossick-960.webp 960w, ./assets/covers/fossick-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Dig up fossils</p><div class="t-line"><h3><a href="./fossick.html">Fossick</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;15</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="clashwell" data-kind="puzzles" data-n="29" data-alone data-film data-name="Clashwell" data-search="falling gems match duel puzzle">
+    <article class="game-card tile" data-game="clashwell" data-kind="puzzles" data-n="30" data-alone data-film data-name="Clashwell" data-search="falling gems match duel puzzle">
       <div class="game-art"><a class="art-play" href="/play/clashwell/" aria-label="Play Clashwell"><img src="./assets/covers/clashwell-16x9.webp" width="1920" height="1080" srcset="./assets/covers/clashwell-480.webp 480w, ./assets/covers/clashwell-960.webp 960w, ./assets/covers/clashwell-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Falling gems</p><div class="t-line"><h3><a href="./clashwell.html">Clashwell</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
     <div class="kind-head" data-kind="races"><img src="./assets/kinds/races.webp" width="168" height="168" loading="lazy" decoding="async" alt=""><h2>Races</h2></div>
-    <article class="game-card tile" data-game="farmykart" data-kind="races" data-n="30" data-film data-name="Kartzoom" data-search="kart racing race cars go-kart">
+    <article class="game-card tile" data-game="farmykart" data-kind="races" data-n="31" data-film data-name="Kartzoom" data-search="kart racing race cars go-kart">
       <div class="game-art"><a class="art-play" href="/play/farmykart/" aria-label="Play Kartzoom"><img src="./assets/covers/farmykart-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmykart-480.webp 480w, ./assets/covers/farmykart-960.webp 960w, ./assets/covers/farmykart-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Kart race</p><div class="t-line"><h3><a href="./farmykart.html">Kartzoom</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;8</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="tiny-throttle" data-kind="races" data-n="31" data-film data-name="Tiny Throttle" data-search="racing cars race">
+    <article class="game-card tile" data-game="tiny-throttle" data-kind="races" data-n="32" data-film data-name="Tiny Throttle" data-search="racing cars race">
       <div class="game-art"><a class="art-play" href="/play/tiny-throttle/" aria-label="Play Tiny Throttle"><img src="./assets/covers/tiny-throttle-16x9.webp" width="1920" height="1080" srcset="./assets/covers/tiny-throttle-480.webp 480w, ./assets/covers/tiny-throttle-960.webp 960w, ./assets/covers/tiny-throttle-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Toy cars</p><div class="t-line"><h3><a href="./tiny-throttle.html">Tiny Throttle</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;12</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
     <div class="kind-head" data-kind="fights"><img src="./assets/kinds/fights.webp" width="168" height="168" loading="lazy" decoding="async" alt=""><h2>Fights</h2></div>
-    <article class="game-card tile" data-game="team-bonding" data-kind="fights" data-n="32" data-film data-name="Splatbarn" data-search="farm paintball shooter">
+    <article class="game-card tile" data-game="team-bonding" data-kind="fights" data-n="33" data-film data-name="Splatbarn" data-search="farm paintball shooter">
       <div class="game-art"><a class="art-play" href="/play/farmyshoot/" aria-label="Play Splatbarn"><img src="./assets/covers/farmyshoot-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmyshoot-480.webp 480w, ./assets/covers/farmyshoot-960.webp 960w, ./assets/covers/farmyshoot-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Paintball</p><div class="t-line"><h3><a href="./farmyshoot.html">Splatbarn</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">2&ndash;10</div><div class="t-age">12+</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="rex-rampage" data-kind="fights" data-n="33" data-film data-name="Rex Rampage" data-search="dinosaur shooter camera">
+    <article class="game-card tile" data-game="rex-rampage" data-kind="fights" data-n="34" data-film data-name="Rex Rampage" data-search="dinosaur shooter camera">
       <div class="game-art"><a class="art-play" href="/play/rex-rampage/" aria-label="Play Rex Rampage"><img src="./assets/covers/rex-rampage-16x9.webp" width="1920" height="1080" srcset="./assets/covers/rex-rampage-480.webp 480w, ./assets/covers/rex-rampage-960.webp 960w, ./assets/covers/rex-rampage-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Dinosaurs</p><div class="t-line"><h3><a href="./rex-rampage.html">Rex Rampage</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="ringtitans-duel" data-kind="fights" data-n="34" data-film data-name="Ringtitans Duel" data-search="mecha mech robots fighting sword flying giant machines">
+    <article class="game-card tile" data-game="ringtitans-duel" data-kind="fights" data-n="35" data-film data-name="Ringtitans Duel" data-search="mecha mech robots fighting sword flying giant machines">
       <div class="game-art"><a class="art-play" href="/play/ringtitans-duel/" aria-label="Play Ringtitans Duel"><img src="./assets/covers/ringtitans-duel-16x9.webp" width="1920" height="1080" srcset="./assets/covers/ringtitans-duel-480.webp 480w, ./assets/covers/ringtitans-duel-960.webp 960w, ./assets/covers/ringtitans-duel-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Giant robot duel</p><div class="t-line"><h3><a href="/play/ringtitans-duel/">Ringtitans Duel</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="ringtitans" data-kind="fights" data-n="35" data-film data-name="Ringtitans" data-search="mecha robots fighting">
+    <article class="game-card tile" data-game="ringtitans" data-kind="fights" data-n="36" data-film data-name="Ringtitans" data-search="mecha robots fighting">
       <div class="game-art"><a class="art-play" href="/play/titan-bash/" aria-label="Play Ringtitans"><img src="./assets/covers/ringtitans-16x9.webp" width="1920" height="1080" srcset="./assets/covers/ringtitans-480.webp 480w, ./assets/covers/ringtitans-960.webp 960w, ./assets/covers/ringtitans-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Robot brawl</p><div class="t-line"><h3><a href="./ringtitans.html">Ringtitans</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;8</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="tidebreach" data-kind="fights" data-n="36" data-film data-name="Tidebreach" data-search="rts strategy war robots mechs machines tanks squad battle co-op sci-fi">
+    <article class="game-card tile" data-game="tidebreach" data-kind="fights" data-n="37" data-film data-name="Tidebreach" data-search="rts strategy war robots mechs machines tanks squad battle co-op sci-fi">
       <div class="game-art"><a class="art-play" href="/play/tidebreach/" aria-label="Play Tidebreach"><img src="./assets/covers/tidebreach-16x9.webp" width="1920" height="1080" srcset="./assets/covers/tidebreach-480.webp 480w, ./assets/covers/tidebreach-960.webp 960w, ./assets/covers/tidebreach-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Robot war</p><div class="t-line"><h3><a href="./tidebreach.html">Tidebreach</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;5</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="2d-fighter-ex" data-kind="fights" data-n="37" data-film data-name="2D Fighter EX" data-search="fighting fight">
+    <article class="game-card tile" data-game="2d-fighter-ex" data-kind="fights" data-n="38" data-film data-name="2D Fighter EX" data-search="fighting fight">
       <div class="game-art"><a class="art-play" href="/play/2d-fighter-ex/" aria-label="Play 2D Fighter EX"><img src="./assets/fighter-ex-preview.png" width="1200" height="630" loading="lazy" decoding="async" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Street fight</p><div class="t-line"><h3><a href="./2d-fighter-ex.html">2D Fighter EX</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="farmy-evil-hills" data-kind="fights" data-n="38" data-alone data-film data-name="Evil Hills" data-search="farm horror survival">
+    <article class="game-card tile" data-game="farmy-evil-hills" data-kind="fights" data-n="39" data-alone data-film data-name="Evil Hills" data-search="farm horror survival">
       <div class="game-art"><a class="art-play" href="/play/farmy-evil-hills/" aria-label="Play Evil Hills"><img src="./assets/covers/farmy-evil-hills-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmy-evil-hills-480.webp 480w, ./assets/covers/farmy-evil-hills-960.webp 960w, ./assets/covers/farmy-evil-hills-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Farm horror</p><div class="t-line"><h3><a href="./farmy-evil-hills.html">Evil Hills</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div><div class="t-age">17+</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
     <div class="kind-head" data-kind="arcade"><img src="./assets/kinds/arcade.webp" width="168" height="168" loading="lazy" decoding="async" alt=""><h2>Arcade</h2></div>
-    <article class="game-card tile" data-game="emberrise" data-kind="arcade" data-n="39" data-film data-name="Emberrise" data-search="climbing climber platformer jump bounce ember tower">
+    <article class="game-card tile" data-game="emberrise" data-kind="arcade" data-n="40" data-film data-name="Emberrise" data-search="climbing climber platformer jump bounce ember tower">
       <div class="game-art"><a class="art-play" href="/play/emberrise/" aria-label="Play Emberrise"><img src="./assets/covers/emberrise-16x9.webp" width="1920" height="1080" srcset="./assets/covers/emberrise-480.webp 480w, ./assets/covers/emberrise-960.webp 960w, ./assets/covers/emberrise-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Climb and jump</p><div class="t-line"><h3><a href="./emberrise.html">Emberrise</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="space-95" data-kind="arcade" data-n="40" data-film data-name="Space 95" data-search="platformer platform">
+    <article class="game-card tile" data-game="space-95" data-kind="arcade" data-n="41" data-film data-name="Space 95" data-search="platformer platform">
       <div class="game-art"><a class="art-play" href="/play/space-95/" aria-label="Play Space 95"><img src="./assets/covers/space-95-16x9.webp" width="1920" height="1080" srcset="./assets/covers/space-95-480.webp 480w, ./assets/covers/space-95-960.webp 960w, ./assets/covers/space-95-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Platforms</p><div class="t-line"><h3><a href="./space-95.html">Space 95</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;2</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="glassbreak" data-kind="arcade" data-n="41" data-film data-name="Emberpane" data-search="glassbreak brick breaker bricks">
+    <article class="game-card tile" data-game="glassbreak" data-kind="arcade" data-n="42" data-film data-name="Emberpane" data-search="glassbreak brick breaker bricks">
       <div class="game-art"><a class="art-play" href="/play/glassbreak/" aria-label="Play Emberpane"><img src="./assets/covers/emberpane-16x9.webp" width="1920" height="1080" srcset="./assets/covers/emberpane-480.webp 480w, ./assets/covers/emberpane-960.webp 960w, ./assets/covers/emberpane-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Brick breaker</p><div class="t-line"><h3><a href="./emberpane.html">Emberpane</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;4</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="glimmercoil" data-kind="arcade" data-n="42" data-film data-name="Glimmercoil" data-search="snake">
+    <article class="game-card tile" data-game="glimmercoil" data-kind="arcade" data-n="43" data-film data-name="Glimmercoil" data-search="snake">
       <div class="game-art"><a class="art-play" href="/play/glowtail/" aria-label="Play Glimmercoil"><img src="./assets/covers/glimmercoil-16x9.webp" width="1920" height="1080" srcset="./assets/covers/glimmercoil-480.webp 480w, ./assets/covers/glimmercoil-960.webp 960w, ./assets/covers/glimmercoil-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Snake</p><div class="t-line"><h3><a href="./glimmercoil.html">Glimmercoil</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="flipwake" data-kind="arcade" data-n="43" data-alone data-film data-name="Flipwake" data-search="vertical shooter shmup bullets spaceship">
+    <article class="game-card tile" data-game="flipwake" data-kind="arcade" data-n="44" data-alone data-film data-name="Flipwake" data-search="vertical shooter shmup bullets spaceship">
       <div class="game-art"><a class="art-play" href="/play/polarity-shmup/" aria-label="Play Flipwake"><img src="./assets/covers/flipwake-16x9.webp" width="1920" height="1080" srcset="./assets/covers/flipwake-480.webp 480w, ./assets/covers/flipwake-960.webp 960w, ./assets/covers/flipwake-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Spaceship shooter</p><div class="t-line"><h3><a href="./flipwake.html">Flipwake</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1&ndash;4</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
     <div class="kind-head" data-kind="stories"><img src="./assets/kinds/stories.webp" width="168" height="168" loading="lazy" decoding="async" alt=""><h2>Stories</h2></div>
-    <article class="game-card tile" data-game="farmy-moon-life" data-kind="stories" data-n="44" data-film data-name="Moon Life" data-search="cozy cosy tea kettle walk planet">
+    <article class="game-card tile" data-game="farmy-moon-life" data-kind="stories" data-n="45" data-film data-name="Moon Life" data-search="cozy cosy tea kettle walk planet">
       <div class="game-art"><a class="art-play" href="/play/farmy-moon-life/" aria-label="Play Moon Life"><img src="./assets/covers/farmy-moon-life-16x9.webp" width="1920" height="1080" srcset="./assets/covers/farmy-moon-life-480.webp 480w, ./assets/covers/farmy-moon-life-960.webp 960w, ./assets/covers/farmy-moon-life-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Life on a moon</p><div class="t-line"><h3><a href="./farmy-moon-life.html">Moon Life</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="mages-story" data-kind="stories" data-n="45" data-film data-name="Mages Story" data-search="mage mages magic tower climb serpent key door dark fantasy boss whale wolf dragonfly light action adventure">
+    <article class="game-card tile" data-game="mages-story" data-kind="stories" data-n="46" data-film data-name="Mages Story" data-search="mage mages magic tower climb serpent key door dark fantasy boss whale wolf dragonfly light action adventure">
       <div class="game-art"><a class="art-play" href="/play/mages-story/" aria-label="Play Mages Story"><img src="./assets/covers/mages-story-16x9.webp" width="1920" height="1080" srcset="./assets/covers/mages-story-480.webp 480w, ./assets/covers/mages-story-960.webp 960w, ./assets/covers/mages-story-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Climb the tower</p><div class="t-line"><h3><a href="./mages-story.html">Mages Story</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="silk-and-seam" data-kind="stories" data-n="46" data-film data-name="Silk &amp; Seam" data-search="sewing fashion dress tailor">
+    <article class="game-card tile" data-game="silk-and-seam" data-kind="stories" data-n="47" data-film data-name="Silk &amp; Seam" data-search="sewing fashion dress tailor">
       <div class="game-art"><a class="art-play" href="/play/silk-and-seam/" aria-label="Play Silk &amp; Seam"><img src="./assets/covers/silk-and-seam-16x9.webp" width="1920" height="1080" srcset="./assets/covers/silk-and-seam-480.webp 480w, ./assets/covers/silk-and-seam-960.webp 960w, ./assets/covers/silk-and-seam-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Dressmaker</p><div class="t-line"><h3><a href="./silk-and-seam.html">Silk &amp; Seam</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="dachis" data-kind="stories" data-n="47" data-film data-name="Dachis" data-search="rpg role playing">
+    <article class="game-card tile" data-game="dachis" data-kind="stories" data-n="48" data-film data-name="Dachis" data-search="rpg role playing">
       <div class="game-art"><a class="art-play" href="/play/dachis/" aria-label="Play Dachis"><img src="./assets/covers/dachis-16x9.webp" width="1920" height="1080" srcset="./assets/covers/dachis-480.webp 480w, ./assets/covers/dachis-960.webp 960w, ./assets/covers/dachis-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">Role-playing</p><div class="t-line"><h3><a href="./dachis.html">Dachis</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
     </article>
-    <article class="game-card tile" data-game="mossbeard" data-kind="stories" data-n="48" data-alone data-film data-name="Lullabough" data-search="adventure gnome wizard puzzle mossbeard">
+    <article class="game-card tile" data-game="mossbeard" data-kind="stories" data-n="49" data-alone data-film data-name="Lullabough" data-search="adventure gnome wizard puzzle mossbeard">
       <div class="game-art"><a class="art-play" href="/play/mossbeard/" aria-label="Play Lullabough"><img src="./assets/covers/mossbeard-16x9.webp" width="1920" height="1080" srcset="./assets/covers/mossbeard-480.webp 480w, ./assets/covers/mossbeard-960.webp 960w, ./assets/covers/mossbeard-16x9.webp 1920w" sizes="(max-width: 599px) calc(50vw - 21px), (max-width: 899px) calc(33.3vw - 17px), (max-width: 1199px) calc(25vw - 24px), 164px" loading="lazy" decoding="async" style="object-position: 50% 50%" alt=""><span class="art-play-badge" aria-hidden="true">&#9654; Play</span></a></div>
       <div class="game-copy"><p class="t-what">A gnome’s adventure</p><div class="t-line"><h3><a href="./lullabough.html">Lullabough</a></h3><div class="game-meta"><div class="vh">Players:</div><div class="t-players">1</div></div></div></div>
       <button class="heart" type="button" aria-pressed="false" hidden><span class="vh">Favourite</span></button>
@@ -1991,10 +2023,10 @@ whenLoaded('load', () => { if (box.querySelector('i')) box.innerHTML = ''; });
     
   </footer>
 
-  <script type="module" src="./assets/site.js?v=108ca344-20270101T125602Z"></script>
-  <script type="module" src="./assets/portal.js?v=108ca344-20270101T125602Z"></script>
-  <script type="module" src="./assets/flight.js?v=108ca344-20270101T125602Z"></script>
-  <script type="module" src="./assets/tileFilms.js?v=108ca344-20270101T125602Z"></script>
+  <script type="module" src="./assets/site.js?v=96ce70f6-20270101T130856Z"></script>
+  <script type="module" src="./assets/portal.js?v=96ce70f6-20270101T130856Z"></script>
+  <script type="module" src="./assets/flight.js?v=96ce70f6-20270101T130856Z"></script>
+  <script type="module" src="./assets/tileFilms.js?v=96ce70f6-20270101T130856Z"></script>
 
   
 
@@ -2048,6 +2080,6 @@ var langs=navigator.languages||[navigator.language||''];var code=null;
 for(var i=0;i<langs.length&&!code;i++){var p=String(langs[i]).toLowerCase().split('-')[0];if(p==='en')break;if(p==='fil')p='tl';if(p==='in')p='id';if(p==='zh')p=/hant|-(tw|hk|mo)(-|$)/.test(String(langs[i]).toLowerCase())?'zh-hant':'zh-hans';if(T[p])code=p;}
 if(!code)return;location.replace(T[code].href+location.search+location.hash);}catch(e){}})();
 </script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=108ca344-20270101T125602Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=96ce70f6-20270101T130856Z"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "buildId": "108ca344-20270101T125602Z",
+ "buildId": "96ce70f6-20270101T130856Z",
  "packs": {
   "family": {
    "ageRating": 9
@@ -936,7 +936,7 @@
    "ageNote": null,
    "order": 30,
    "addedAt": "2026-11-10",
-   "bytes": 27018725
+   "bytes": 27019421
   },
   {
    "id": "flipwake",
@@ -1428,6 +1428,39 @@
    "bytes": 36110958
   },
   {
+   "id": "the-bear-you-drew",
+   "statsId": "the-bear-you-drew",
+   "title": "The bear you drew",
+   "tagline": "Draw a B with your finger. It turns into a bear, takes a few steps and falls over.",
+   "description": "Draw the letter B with your finger, and it turns into a bear. The bear gets up, takes a few steps and falls over. How it walks depends on how you drew it, so a crooked B makes a crooked bear. You can save a short film of your bear and show it to somebody. Your drawing is never stored or sent anywhere. The few words on the screen are in English or Chinese.",
+   "dir": "play/abc-jam/bear",
+   "path": "play/abc-jam/bear/index.html",
+   "query": "",
+   "webUrl": "https://magesticanstudios.com/play/abc-jam/bear/",
+   "orientation": "any",
+   "players": "1",
+   "online": false,
+   "offline": false,
+   "cover": "assets/covers/the-bear-you-drew-16x9.webp",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "shots": [
+    "assets/shots/the-bear-you-drew/0.webp",
+    "assets/shots/the-bear-you-drew/1.webp",
+    "assets/shots/the-bear-you-drew/2.webp"
+   ],
+   "accent": "#a8602a",
+   "glyph": "the-bear-you-drew",
+   "pack": "family",
+   "age": 4,
+   "ageNote": null,
+   "order": 46,
+   "addedAt": "2027-01-01",
+   "bytes": 130106
+  },
+  {
    "id": "siete-gemas",
    "statsId": "siete-gemas",
    "title": "Siete Gemas",
@@ -1457,7 +1490,7 @@
    "pack": "mature",
    "age": 10,
    "ageNote": null,
-   "order": 46,
+   "order": 47,
    "addedAt": "2026-12-29",
    "bytes": 30660025
   },
@@ -1489,7 +1522,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 48,
+   "order": 49,
    "addedAt": "2026-09-21",
    "bytes": 8532
   },
@@ -1521,7 +1554,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 49,
+   "order": 50,
    "addedAt": "2026-09-21",
    "bytes": 2300913
   },
@@ -1553,7 +1586,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 50,
+   "order": 51,
    "addedAt": "2026-09-21",
    "bytes": 8352
   },
@@ -1585,7 +1618,7 @@
    "pack": "family",
    "age": 4,
    "ageNote": null,
-   "order": 51,
+   "order": 52,
    "addedAt": "2026-09-21",
    "bytes": 8504
   }

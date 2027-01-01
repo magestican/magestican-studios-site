@@ -270,13 +270,15 @@ const SLUG_TO_GAME_ID = Object.freeze({
   
   
   'titan-bash': 'ringtitans',
+  
+  'abc-jam/bear': 'the-bear-you-drew',
 });
 
 export function gameIdFromPath(href = '') {
-  const m = /\/play\/([a-z0-9-]+)/i.exec(String(href));
+  const m = /\/play\/([a-z0-9-]+)(?:\/([a-z0-9-]+)\/)?/i.exec(String(href));
   if (!m) return 'unknown';
   const slug = m[1].toLowerCase();
-  return SLUG_TO_GAME_ID[slug] || slug;
+  return SLUG_TO_GAME_ID[`${slug}/${m[2]?.toLowerCase()}`] || SLUG_TO_GAME_ID[slug] || slug;
 }
 
 

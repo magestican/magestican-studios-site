@@ -19,6 +19,7 @@ export const MAX_NEWS = 12;
 export const MAX_TITLE = 90;
 
 export const NEWS = Object.freeze([
+  { at: '2027-01-01', game: 'the-bear-you-drew', page: 'play/abc-jam/bear/', title: 'The bear you drew is here, draw a B with your finger and it walks off as a bear' },
   { at: '2026-12-31', game: 'te-vi', page: 'te-vi.html', title: 'Te Vi is here, Uruguayan truco where you wink your cards to your partner' },
   { at: '2026-12-30', game: 'ringtitans-duel', page: 'play/ringtitans-duel/', title: 'Ringtitans Duel is here, fly a giant machine and fight another one above a city at night' },
   { at: '2026-12-29', game: 'siete-gemas', page: 'siete-gemas.html', title: 'Siete Gemas is open while we build it, a card duel in Spanish with golden cards to win' },
@@ -30,5 +31,4 @@ export const NEWS = Object.freeze([
   { at: '2026-12-25', game: 'antics', page: 'antics.html', title: 'Antics is here, a living ant hill where one leaf starts a whole parade home' },
   { at: '2026-12-17', game: 'sparkle-scrub', page: 'sparkle-scrub.html', title: 'Sparkle Scrub is here, little hands rub the mud off a lump until the thing inside shines' },
   { at: '2026-12-16', game: 'emberrise', page: 'emberrise.html', title: 'Emberrise is here, bounce a living ember up a falling city before the Dusk catches it' },
-  { at: '2026-12-15', game: 'scribble-slurp', page: 'scribble-slurp.html', title: 'Scribble Slurp is here, everyone paints a secret picture and then slurps up the others' },
 ].map((n) => Object.freeze(n)));
