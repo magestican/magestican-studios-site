@@ -147,6 +147,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 .talk { position: absolute; left: 0; top: 0; z-index: 1; width: max-content; max-width: min(270px, calc(100vw - 24px)); padding: 9px 16px 8px; border-radius: 22px; background: #fffdf6; box-shadow: 0 0 0 3px var(--ink), 0 5px 9px #46589a44; font-size: 18px; line-height: 1.16; text-align: center; text-wrap: balance; opacity: 0; transition: opacity .16s; }
 .talk.on { opacity: 1; }
+.talk .whose { display: none; } .talk.faced { padding-left: 66px; min-height: 58px; display: grid; align-items: center; } .talk.faced svg { display: none; }
+.talk.faced .whose { display: block; position: absolute; left: -6px; top: 50%; width: 62px; height: 62px; margin-top: -31px; border-radius: 50%; background: #e4e6ff 50% 14% / 158% no-repeat; box-shadow: 0 0 0 3px var(--ink); }
 
 .who { font-weight: inherit; color: #b03a5b; background: linear-gradient(transparent 58%, #ffd6bd 58%, #ffd6bd 92%, transparent 92%); border-radius: 3px; }
 .talk svg { position: absolute; left: 50%; top: calc(100% - 1px); width: 34px; height: 22px; overflow: visible; } .talk.under svg { top: -21px; scale: 1 -1; } .talk path { fill: #fffdf6; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
@@ -299,7 +301,7 @@ body.film #screens, body.film #screens *, body.film .stick { visibility: hidden 
 <div class="thinks" role="status"><p></p></div>
 <main id="screens"><section class="screen title on"><h1 class="logo" aria-label="Moon Life"><span>Moon</span><span>Life</span></h1></section></main>
 <noscript>This game needs JavaScript.</noscript>
-<script type="module" src="src/ship/moon.js?v=fb9fde54"></script>
+<script type="module" src="src/ship/moon.js?v=84a6f543"></script>
 
 <script type="module">
 if (/^\/play\//.test(location.pathname)) {
@@ -308,6 +310,6 @@ if (/^\/play\//.test(location.pathname)) {
 }
 </script>
 
-  <script type="module" src="/web-engine/site/siteControls.js?v=df6e8ed2-20270102T102415Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=c53abc9c-20270102T110709Z"></script>
 </body>
 </html>
