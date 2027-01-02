@@ -22,7 +22,7 @@ const WAY = {
   longbow: [{ kind: 'sets' }, { kind: 'reach', skill: true }], kestrel: [{ kind: 'again' }, { kind: 'hit' }], mauler: [{ kind: 'lasts' }, { kind: 'hit', skill: true }],
 };
 const FRAME = { trooper: { kind: 'hit', foe: 'kestrel' }, prowler: { kind: 'run' }, bastion: { kind: 'stand' }, longbow: { kind: 'reach' }, kestrel: { kind: 'run' }, mauler: { kind: 'hit', foe: 'trooper' } };
-const KIND = { frame: 'trooper', hull: 'prowler', air: 'kestrel' };
+const KIND = { frame: 'trooper', hull: 'prowler', beast: 'mauler', air: 'kestrel' };
 
 const MORE = new Set(['reach', 'mend', 'lasts', 'stand']);
 

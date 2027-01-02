@@ -321,7 +321,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
     if (m.wx === undefined || far > 14) { m.wx = x; m.wz = z; return; }
     if (far < 2.4) return;
     const [ox, oz] = [m.wx, m.wz]; m.wx = x; m.wz = z; if (m.drop < 1 || !near(u.x, u.y, 170)) return;
-    const [out, wide] = WAKE[u.chassis]; const [sx, sz] = [(-dz / far) * out, (dx / far) * out]; const frame = CHASSIS[u.chassis].cls === 'frame'; m.foot = -(m.foot || 1);
+    const [out, wide] = WAKE[u.chassis]; const [sx, sz] = [(-dz / far) * out, (dx / far) * out]; const frame = CHASSIS[u.chassis].cls !== 'hull'; m.foot = -(m.foot || 1);
     for (const s of [-1, 1]) fx.trail(ox + sx * s, oz + sz * s, x + sx * s, z + sz * s, wide * (frame && s === m.foot ? 1.3 : 1));
     if (!still) { const s = m.foot; const ahead = frame ? 0.8 : CHASSIS[u.chassis].r / 1000 * 0.8; fx.spray(x + sx * s * 1.15 + (dx / far) * ahead, z + sz * s * 1.15 + (dz / far) * ahead, wide * 0.9); }
   }

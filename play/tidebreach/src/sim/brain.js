@@ -1,7 +1,7 @@
 
-import { order, alive, dist, suits } from './battle.js';
+import { order, alive, dist, suits, unseen } from './battle.js';
 import { lead } from './missions.js';
-import { sec, PULL_BACK_AT } from './data.js';
+import { sec, PULL_BACK_AT, CHASSIS, WEAPONS, FAST } from './data.js';
 
 export function think(b, cmd) {
   cmd.thinkAt = b.tick + sec(3) + b.rng.below(sec(2));
@@ -37,6 +37,18 @@ export function think(b, cmd) {
     score -= friends * 75;
     if (cmd.goal === k.id) score += 45; 
     if (score > bestScore) { bestScore = score; best = k; }
+  }
+  
+  const quick = fit.filter((u) => CHASSIS[u.chassis].speed >= FAST);
+  const guns = b.units.filter((e) => e.side !== cmd.side && alive(e) && WEAPONS[e.weapon].runs && !unseen(b, e) && dist(cx, cy, e.x, e.y) < WEAPONS[e.weapon].range + 30000);
+  if (guns.length > 1 && quick.length > 2) {
+    const near = guns.reduce((p, e) => (dist(cx, cy, e.x, e.y) < dist(cx, cy, p.x, p.y) ? e : p));
+    for (const type of ['move', 'go']) { 
+      const set = quick.filter((u) => (dist(u.x, u.y, near.x, near.y) > 32000) === (type === 'move') && (u.order !== type || dist(u.gx, u.gy, near.x, near.y) > 20000));
+      if (set.length) order(b, cmd.id, { ids: set.map((u) => u.id), type, x: near.x, y: near.y });
+    }
+    for (const u of quick) fit.splice(fit.indexOf(u), 1);
+    if (!fit.length) { cmd.goal = -1; return; }
   }
   const same = cmd.goal === best.id;
   cmd.goal = best.id;

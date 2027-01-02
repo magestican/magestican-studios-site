@@ -9,7 +9,7 @@ import { placeDeep, chart, inDeep, dryPlace, openWay, route, cellOf } from './gr
 import {
   FIELD_W, FIELD_H, BATTLE_TICKS, LANDING_CLOSES, LANDING_R, FORWARD_DROP, BACK_PERCENT, DAMAGE_PERCENT, RUN_PERCENT, REDROP_AFTER_RETREAT, REDROP_AFTER_LOSS,
   BEACON_R, BEACON_FULL, BEACON_RATE, BEACON_RATE_MAX, COMMANDERS_PER_SIDE, SQUAD_SIZE, SUPPRESSED, PINNED,
-  PULL_BACK_AT, CHASSIS, WEAPONS, FITTED, PLAIN, SKILLS, build, skillOf, TICKS, COVER_REACH, COVER_PERCENT, FRONT_PERCENT, REAR_PERCENT, START_SQUAD, ALLY_SQUADS,
+  PULL_BACK_AT, CHASSIS, WEAPONS, FITTED, PLAIN, SKILLS, build, skillOf, TICKS, FAST, COVER_REACH, COVER_PERCENT, FRONT_PERCENT, REAR_PERCENT, START_SQUAD, ALLY_SQUADS,
 } from './data.js';
 import { missionOf, openMission, runMission, spared } from './missions.js';
 import { fieldOf, openField, runField, sightOf } from './fields.js';
@@ -54,7 +54,8 @@ function placeRocks(rng, beacons, deep, most = 58) {
 
 
 
-export function createBattle({ seed = 1, squad = START_SQUAD, squads = [squad], playerSide = 0, foe = 100, mission = '', field = '', from = null, setup = false } = {}) {
+
+export function createBattle({ seed = 1, squad = START_SQUAD, squads = [squad], playerSide = 0, foe = 100, mission = '', field = '', from = null, setup = false, foeSquads = null } = {}) {
   const rng = new Rng(seed);
   const plan = mission ? missionOf(mission) : null;
   const spot = plan ? null : fieldOf(field);
@@ -76,7 +77,7 @@ export function createBattle({ seed = 1, squad = START_SQUAD, squads = [squad], 
   for (let side = 0; side < 2; side += 1) {
     for (let n = 0; n < COMMANDERS_PER_SIDE; n += 1) {
       const isPlayer = side === playerSide && n < squads.length;
-      const list = isPlayer ? squads[n] : ALLY_SQUADS[(n + ALLY_SQUADS.length - 1) % ALLY_SQUADS.length];
+      const list = isPlayer ? squads[n] : foeSquads && side !== playerSide ? foeSquads[n % foeSquads.length] : ALLY_SQUADS[(n + ALLY_SQUADS.length - 1) % ALLY_SQUADS.length];
       const cmd = { id: b.commanders.length, side, n, isPlayer, goal: -1, rally: null, thinkAt: 10 + n * 7 + side * 3 };
       b.commanders.push(cmd);
       list.slice(0, SQUAD_SIZE).forEach((entry, slot) => land(b, enlist(b, cmd, entry, slot, side === playerSide ? 100 : foe), true));
@@ -104,7 +105,7 @@ export function place(b, u, x, y) {
   u.x = x; u.y = y;
   if (!CHASSIS[u.chassis].flies) Object.assign(u, dryFor(b, u, u.x, u.y));
   Object.assign(u, {
-    hp: u.maxHp, sup: 0, cool: 10, state: 'field', order: 'hold', gx: u.x, gy: u.y, focus: 0, target: 0, fx: 0, fy: u.side === 0 ? -1000 : 1000, returnAt: 0, way: null, busy: false, aside: 0, ready: 0, until: 0, mark: 0, marked: 0, dodge: 0, stepX: 0, stepY: 0, hid: false,
+    hp: u.maxHp, crumb: 0, sup: 0, cool: 10, state: 'field', order: 'hold', gx: u.x, gy: u.y, focus: 0, target: 0, fx: 0, fy: u.side === 0 ? -1000 : 1000, returnAt: 0, way: null, busy: false, aside: 0, ready: 0, until: 0, mark: 0, marked: 0, dodge: 0, stepX: 0, stepY: 0, hid: false,
   });
 }
 
@@ -334,17 +335,34 @@ export function facingPercent(u, fromX, fromY) {
   return 100;
 }
 
-export function damageTo(b, from, u, percent = 100) {
+
+export const onTheRun = (u) => !!u.busy && paceOf(u) >= FAST;
+
+
+function struck(b, from, u, percent) {
   const w = WEAPONS[from.weapon];
   let d = Math.trunc((w.dmg * w.vs[CHASSIS[u.chassis].cls] * from.power) / 100);
   d = Math.trunc((d * facingPercent(u, from.x, from.y)) / 100);
+  if (w.runs && onTheRun(u)) d = Math.trunc((d * w.runs) / 100);
   if (inCover(b, u, from.x, from.y)) d = Math.trunc((d * COVER_PERCENT) / 100);
   if (u.mark > b.tick) d = Math.trunc((d * u.marked) / 100);
   if (planted(b, u) && skillOf(u).taken) d = Math.trunc((d * skillOf(u).taken) / 100);
   if (u.order === 'back') d = Math.trunc((d * BACK_PERCENT) / 100); 
-  d = Math.trunc((Math.trunc((d * DAMAGE_PERCENT) / 100) * percent) / 10000);
-  
-  return d || (w.vs[CHASSIS[u.chassis].cls] > 0 && u.order !== 'back' ? 1 : 0);
+  return Math.trunc((Math.trunc((d * DAMAGE_PERCENT) / 100) * percent) / 100);
+}
+
+export function damageTo(b, from, u, percent = 100) {
+  const all = struck(b, from, u, percent);
+  return Math.trunc(all / 100) || (all > 0 && u.order !== 'back' ? 1 : 0);
+}
+
+
+
+
+function wear(b, from, u, hundredths) {
+  const sum = hundredths + (u.crumb || 0);
+  u.crumb = sum % 100;
+  if (sum >= 100) take(b, from, u, Math.trunc(sum / 100));
 }
 
 
@@ -355,16 +373,15 @@ function wallFor(b, u) {
 
 function hurt(b, from, u, percent) {
   const wall = wallFor(b, u);
-  const all = damageTo(b, from, u, percent);
-  const d = wall ? Math.trunc((all * skillOf(wall).through) / 100) : all;
-  if (d <= 0) return;
+  const all = u.order === 'back' ? damageTo(b, from, u, percent) * 100 : struck(b, from, u, percent);
+  if (all <= 0) return;
   const w = WEAPONS[from.weapon];
-  if (CHASSIS[u.chassis].cls === 'frame' && u.chassis !== 'mauler' && !bracing(b, u)) {
+  if (CHASSIS[u.chassis].cls === 'frame' && !bracing(b, u)) {
     const s = inCover(b, u, from.x, from.y) ? Math.trunc(w.suppress / 2) : w.suppress;
     u.sup = Math.min(1000, u.sup + Math.trunc((s * percent) / 100));
   }
-  if (wall) take(b, from, wall, Math.trunc((all * skillOf(wall).taken) / 100));
-  take(b, from, u, d);
+  if (wall) wear(b, from, wall, Math.trunc((all * skillOf(wall).taken) / 100));
+  wear(b, from, u, wall ? Math.trunc((all * skillOf(wall).through) / 100) : all);
 }
 
 function take(b, from, u, d) {
@@ -381,7 +398,7 @@ function take(b, from, u, d) {
 
 export function harm(b, u, percent, sup) {
   const part = u.order === 'back' ? Math.trunc((percent * BACK_PERCENT) / 100) : percent;
-  if (CHASSIS[u.chassis].cls === 'frame' && u.chassis !== 'mauler' && !bracing(b, u)) u.sup = Math.min(1000, u.sup + sup);
+  if (CHASSIS[u.chassis].cls === 'frame' && !bracing(b, u)) u.sup = Math.min(1000, u.sup + sup);
   take(b, { dealt: 0, kills: 0, id: 0 }, u, Math.trunc((u.maxHp * part) / 100));
 }
 
@@ -718,7 +735,7 @@ export function step(b, think) {
 export function fingerprint(b) {
   let h = (b.tick ^ b.rng.state ^ (b.stood << 16) ^ ((b.setup?.left || 0) << 8)) | 0;
   const mix = (n) => { h = (Math.imul(h ^ (h >>> 15), 0x9e3779b1) + n) | 0; };
-  for (const u of b.units) for (const n of [u.x, u.y, u.hp, u.kills, u.gx, u.gy, u.cool, u.sup, u.target, u.returnAt, u.order.length, u.ready, u.until, u.mark, u.marked, u.maxHp, u.branch, u.speed, u.reach, u.power, u.pace, u.calm, u.mend, u.guard, u.path?.length || 0]) mix(n);
+  for (const u of b.units) for (const n of [u.x, u.y, u.hp, u.crumb || 0, u.kills, u.gx, u.gy, u.cool, u.sup, u.target, u.returnAt, u.order.length, u.ready, u.until, u.mark, u.marked, u.maxHp, u.branch, u.speed, u.reach, u.power, u.pace, u.calm, u.mend, u.guard, u.path?.length || 0]) mix(n);
   for (const c of b.commanders) { mix(c.isPlayer ? 1 : 0); mix(c.thinkAt); }
   for (const k of b.beacons) for (const n of [k.hold, k.side, k.x, k.y, k.next, k.grip?.id || 0]) mix(n);
   if (b.mission) for (const n of [b.mission.step, b.mission.count, b.mission.since, b.mission.done, b.closes]) mix(n);

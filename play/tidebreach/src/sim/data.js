@@ -10,7 +10,7 @@ export const BATTLE_TICKS = sec(8 * 60);
 export const LANDING_CLOSES = BATTLE_TICKS - sec(90); 
 export const LANDING_R = 42000;
 export const FORWARD_DROP = 135000; 
-export const DAMAGE_PERCENT = 36; 
+export const DAMAGE_PERCENT = 27; 
 export const PULL_BACK_AT = 32; 
 export const RUN_PERCENT = 180; 
 export const BACK_PERCENT = 20; 
@@ -29,26 +29,28 @@ export const SUPPRESSED = 450;
 export const PINNED = 850;
 
 
-export const CLASSES = ['frame', 'hull', 'air'];
+export const CLASSES = ['frame', 'hull', 'beast', 'air'];
 
 
 export const CHASSIS = {
-  trooper: { name: 'Trooper', family: 'infantry', cls: 'frame', hp: 460, speed: 560, r: 3600, sight: 105000, carry: 40, usesCover: true },
+  trooper: { name: 'Trooper', family: 'infantry', cls: 'frame', hp: 760, speed: 560, r: 3600, sight: 105000, carry: 40, usesCover: true },
   prowler: { name: 'Prowler', family: 'mobile', cls: 'hull', hp: 580, speed: 1150, r: 5000, sight: 135000, carry: 55 },
   bastion: { name: 'Bastion', family: 'mobile', cls: 'hull', hp: 1500, speed: 520, r: 7200, sight: 105000, carry: 110 },
-  longbow: { name: 'Longbow', family: 'mobile', cls: 'hull', hp: 620, speed: 430, r: 6400, sight: 95000, carry: 95 },
+  longbow: { name: 'Longbow', family: 'mobile', cls: 'hull', hp: 400, speed: 430, r: 6400, sight: 95000, carry: 95 },
   kestrel: { name: 'Kestrel', family: 'aviation', cls: 'air', hp: 430, speed: 1500, r: 5400, sight: 140000, carry: 50, flies: true },
-  mauler: { name: 'Mauler', family: 'organic', cls: 'frame', hp: 1080, speed: 980, r: 5600, sight: 95000, carry: 45 },
+  mauler: { name: 'Mauler', family: 'organic', cls: 'beast', hp: 900, speed: 980, r: 5600, sight: 95000, carry: 45 },
 };
 
 
+
+export const FAST = 900;
 export const WEAPONS = {
-  carbine: { name: 'Carbine', dmg: 13, every: 9, range: 68000, vs: { frame: 100, hull: 35, air: 90 }, suppress: 35, weight: 12 },
-  repeater: { name: 'Repeater', dmg: 10, every: 4, range: 76000, vs: { frame: 110, hull: 30, air: 120 }, suppress: 75, weight: 30 },
-  cannon: { name: 'Cannon', dmg: 95, every: 44, range: 88000, vs: { frame: 60, hull: 125, air: 0 }, suppress: 180, splash: 9000, weight: 60 },
-  lance: { name: 'Lance rocket', dmg: 66, every: 56, range: 92000, vs: { frame: 35, hull: 150, air: 130 }, suppress: 60, weight: 32 },
-  mortar: { name: 'Siege mortar', dmg: 105, every: 96, range: 165000, minRange: 45000, vs: { frame: 130, hull: 75, air: 0 }, suppress: 420, splash: 17000, weight: 70 },
-  claws: { name: 'Claws', dmg: 62, every: 16, range: 11000, vs: { frame: 130, hull: 80, air: 0 }, suppress: 120, weight: 0 },
+  carbine: { name: 'Carbine', dmg: 13, every: 9, range: 68000, vs: { frame: 120, hull: 35, beast: 340, air: 90 }, suppress: 35, weight: 12 },
+  repeater: { name: 'Repeater', dmg: 10, every: 4, range: 76000, vs: { frame: 110, hull: 60, beast: 110, air: 120 }, suppress: 75, weight: 30 },
+  cannon: { name: 'Cannon', dmg: 95, every: 44, range: 88000, vs: { frame: 60, hull: 125, beast: 60, air: 0 }, suppress: 180, splash: 9000, weight: 60 },
+  lance: { name: 'Lance rocket', dmg: 66, every: 56, range: 92000, vs: { frame: 30, hull: 300, beast: 30, air: 130 }, suppress: 60, weight: 32 },
+  mortar: { name: 'Siege mortar', dmg: 190, every: 96, range: 190000, minRange: 72000, runs: 25, vs: { frame: 90, hull: 100, beast: 90, air: 0 }, suppress: 420, splash: 17000, weight: 70 },
+  claws: { name: 'Claws', dmg: 62, every: 16, range: 11000, vs: { frame: 130, hull: 80, beast: 130, air: 0 }, suppress: 120, weight: 0 },
 };
 
 export const FITTED = { trooper: 'carbine', prowler: 'repeater', bastion: 'cannon', longbow: 'mortar', kestrel: 'lance', mauler: 'claws' };
@@ -61,7 +63,7 @@ only(CHASSIS, {
   wall: { name: 'Sea wall', cls: 'hull', hp: 5200, speed: 0, r: 13000, sight: 20000 },
   leg: { name: 'Leg of the walking gun', cls: 'hull', hp: 5000, speed: 0, r: 6500, sight: 120000 },
 });
-only(WEAPONS, { none: { name: 'None', dmg: 0, every: 1000, range: 1000, vs: { frame: 0, hull: 0, air: 0 }, suppress: 0, weight: 0 } });
+only(WEAPONS, { none: { name: 'None', dmg: 0, every: 1000, range: 1000, vs: { frame: 0, hull: 0, beast: 0, air: 0 }, suppress: 0, weight: 0 } });
 only(FITTED, { cart: 'none', nest: 'cannon', wall: 'none', leg: 'mortar' });
 
 

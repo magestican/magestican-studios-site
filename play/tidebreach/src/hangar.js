@@ -13,8 +13,8 @@ const DOES = {
   longbow: 'Shells them from far behind. Helpless up close.', kestrel: 'Flies over everything. Cannot take a beacon.', mauler: 'Runs in and tears machines apart.',
 };
 const GUN_DOES = {
-  carbine: 'Light, and good against small machines.', repeater: 'Pins small machines down and hits aircraft.', cannon: 'Breaks tanks. Cannot hit aircraft.',
-  lance: 'A slow rocket for tanks and aircraft.', mortar: 'Shells a whole group from far away.', claws: 'Tears apart whatever it reaches.',
+  carbine: 'Light. Good against small machines, and best of all against Maulers.', repeater: 'Pins small machines down and hits aircraft.', cannon: 'Breaks tanks. Cannot hit aircraft.',
+  lance: 'A slow rocket for tanks and aircraft.', mortar: 'Shells a whole group from far away. Fast machines outrun its shells.', claws: 'Tears apart whatever it reaches.',
 };
 
 const WAY_DOES = {
@@ -35,7 +35,13 @@ const TRIED = {
   run: () => 'Seconds for 100 metres', hit: (p) => `Seconds to beat a ${CHASSIS[p.foe].name}`, stand: () => 'Seconds it stands against three', reach: () => 'Reach in metres',
   mend: () => 'Armour mended in 20 seconds', again: (p, m) => `Seconds until ${SKILLS[m.chassis].name} is ready again`, lasts: (p, m) => `Seconds ${SKILLS[m.chassis].name} lasts`, sets: () => 'Seconds to set its feet',
 };
-const FOES = [['frame', 'trooper', 'Against small machines'], ['hull', 'bastion', 'Against tanks'], ['air', 'kestrel', 'Against aircraft']];
+
+export const FOES = [['frame', 'trooper', 'small machines'], ['hull', 'bastion', 'tanks'], ['beast', 'mauler', 'Maulers'], ['air', 'kestrel', 'aircraft']];
+
+const against = (faces, vs, was = vs) => FOES.map(([k, face, who]) => {
+  const word = vs[k] ? `Against ${who}` : `Cannot hit ${who}`;
+  return `<span class="kind ${vs[k] ? '' : 'none'}"><img class="pic" src="${faces[face]}" alt="${word}" title="${word}" draggable="false"></span>${bar(vs[k], was[k])}`;
+}).join('');
 
 
 function bar(now, was = now) {
@@ -74,7 +80,7 @@ export function createHangar({ camp, faces, view, bay: yard, sound, save, $, sho
     const heavy = war.load(m); const most = look?.frame || (look && 'spare' in look) ? war.carry({ xp: 0, ...m }) : war.carry(camp.squad[bay]);
     return `<div id="facts"><div>${[['Armour', 'armour'], ['Speed', 'speed'], ['Reach', 'reach']].map(([word, k]) => `<span>${word}</span>${bar(f[k], was[k])}`).join('')}
       <span>Weight ${heavy}/${most}</span><span class="bar ${heavy > most ? 'over' : ''}"><i style="width:${Math.min(100, (heavy / most) * 100)}%"></i></span></div>
-      <div><b>Damage to</b>${FOES.map(([k, face, says]) => `<img class="pic" src="${faces[face]}" alt="${says}" title="${says}">${bar(f.vs[k], was.vs[k])}`).join('')}</div></div>`;
+      <div class="foes"><b>Damage to</b>${against(faces, f.vs, was.vs)}</div></div>`;
   }
   
   function deal() {
@@ -119,7 +125,7 @@ export function createHangar({ camp, faces, view, bay: yard, sound, save, $, sho
     if (tab === 'guns') {
       return `<div class="shelf guns">${war.MOUNTS[m.chassis].map((w) => {
         const f = war.facts({ ...m, weapon: w }); const have = camp.guns[w] || 0; const mine = w === m.weapon;
-        const picture = `<span class="mini">${FOES.map(([k, face]) => pic(face) + bar(f.vs[k])).join('')}</span>`;
+        const picture = `<span class="mini">${against(faces, f.vs)}</span>`;
         return tile(`data-gun="${w}"`, picture, WEAPONS[w].name, mine ? 'Fitted' : have ? `${have} in store` : war.GUN_PRICE[w], { on: look ? look.gun === w : mine, dim: !mine && !have && camp.credits < war.GUN_PRICE[w] });
       }).join('')}</div>`;
     }
