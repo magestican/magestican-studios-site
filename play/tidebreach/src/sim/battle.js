@@ -133,7 +133,7 @@ const bracing = (b, u) => u.chassis === 'trooper' && using(b, u);
 const planted = (b, u) => u.chassis === 'longbow' && using(b, u);
 export const rooted = (b, u) => bracing(b, u) || planted(b, u);
 const gunReach = (u) => Math.trunc((WEAPONS[u.weapon].range * u.reach) / 100);
-const PLANTED_REACH = (u) => Math.trunc((gunReach(u) * skillOf(u).range) / 100);
+export const PLANTED_REACH = (u) => Math.trunc((gunReach(u) * skillOf(u).range) / 100);
 const waitOf = (u) => Math.trunc((skillOf(u).wait * u.calm) / 100);
 
 const reachOf = (b, u) => (u.chassis === 'mauler' ? gunReach(u) : Math.trunc(((planted(b, u) ? PLANTED_REACH(u) : gunReach(u)) * sightOf(b)) / 100)); 
@@ -156,6 +156,8 @@ function toLift(b, u) {
   if (b.tick >= b.closes) return null;
   return closest(u, b.units.filter((o) => o.cmd === u.cmd && alive(o) && !CHASSIS[o.chassis].flies && o.hp * 100 < o.maxHp * PULL_BACK_AT && near(o.x, o.y, u.x, u.y, skillOf(u).reach)));
 }
+
+export const meant = (b, u) => (u.chassis === 'prowler' ? toMark(b, u) : u.chassis === 'kestrel' ? toLift(b, u) : null);
 
 export const able = (b, u) => ready(b, u) && (u.chassis === 'prowler' ? !!toMark(b, u) : u.chassis === 'kestrel' ? !!toLift(b, u) : true);
 

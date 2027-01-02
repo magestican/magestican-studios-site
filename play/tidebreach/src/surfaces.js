@@ -8,7 +8,8 @@ export const NOISE3 = `float h31(vec3 p) { p = fract(p * vec3(0.1031, 0.1130, 0.
   float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`;
 
 
-export function iron({ burnt = false } = {}) {
+
+export function iron({ burnt = false, kin = false } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.35, envMapIntensity: 1.1 });
   m.onBeforeCompile = (s) => {
     s.uniforms.uLampA = { value: new THREE.Color(LIVERY[0].glow) }; s.uniforms.uLampB = { value: new THREE.Color(LIVERY[1].glow) };
@@ -19,12 +20,12 @@ export function iron({ burnt = false } = {}) {
         coat *= mix(0.34, 1.12, smoothstep(0.26, 0.64, soot)); coat = mix(coat, vec3(0.050, 0.030, 0.017), 0.62 * smoothstep(0.56, 0.78, run));
         float off = min(vRim.x, vRim.y - vRim.x); float wide = max(0.13, fwidth(off) * 1.1); float worn = smoothstep(wide, wide * 0.25, off) * (0.13 / wide) * smoothstep(0.24, 0.52, bite + soot * 0.25);
         float bare = max(worn * 0.9, 0.45 * smoothstep(0.73, 0.82, bite)); coat = mix(coat, vec3(0.33, 0.31, 0.27), bare);
-        ${burnt ? 'coat = mix(coat * 0.16, vec3(0.022, 0.018, 0.015), 0.55);' : ''} diffuseColor.rgb = mix(coat, vec3(0.02), lamp);`)
+        ${burnt ? 'coat = mix(coat * 0.16, vec3(0.022, 0.018, 0.015), 0.55);' : ''}${kin ? 'coat = mix(coat, dot(coat, vec3(0.3, 0.5, 0.2)) * vec3(0.30, 0.62, 0.47), 0.86);' : ''} diffuseColor.rgb = mix(coat, vec3(0.02), lamp);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(0.78, 0.50, smoothstep(0.3, 0.7, soot)), 0.34, bare);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(0.28, 0.75, bare);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor * lamp * 3.2;');
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += ${kin ? 'vec3(0.2, 0.75, 0.5) * lamp * 1.1' : 'vColor * lamp * 3.2'};`);
   };
-  m.customProgramCacheKey = () => `iron${burnt}`;
+  m.customProgramCacheKey = () => `iron${burnt}${kin}`;
   return m;
 }
 

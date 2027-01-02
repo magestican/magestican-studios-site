@@ -124,6 +124,10 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #orders .act { padding: 6px 10px; min-height: 84px; min-width: 80px; font-size: 14px; line-height: 1.05; letter-spacing: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 #orders img { width: 32px; height: 32px; pointer-events: none; }
 #orders [data-do="skill"] { min-width: 96px; } #orders [data-do="skill"] img { width: 40px; height: 40px; object-fit: contain; margin: -4px 0; } #orders .spent img { filter: grayscale(1) brightness(.75); } #orders .spent span { opacity: .75; }
+
+#does { --w: 16px; position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; padding: 5px 16px 7px; font-size: 15px; line-height: 1.2; color: var(--hurt); } #does .pic { width: 38px; height: 38px; flex: none; }
+#doers { position: fixed; left: 0; top: 0; } #doers img { position: absolute; left: 0; top: 0; width: 42px; height: 42px; padding: 5px; background: rgba(11,10,9,.82); border: 2px solid var(--hurt); clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%); }
+#orders .tells { --f: url("./assets/ui/button-on.webp"); } #orders [data-do="skill"] { touch-action: none; -webkit-touch-callout: none; }
 #orders .on { --f: url("./assets/ui/button-on.webp"); }
 #map { position: absolute; left: 12px; bottom: 12px; width: 140px; height: 209px; padding: 8px 8px 10px; }
 #map canvas { width: 100%; height: 100%; pointer-events: auto; touch-action: none; }
@@ -235,7 +239,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
 @media (max-width: 1260px) { #map { bottom: auto; top: 76px; left: 12px; width: 84px; height: 126px; padding: 6px 6px 8px; } }
 @media (max-width: 760px) {
   #pause .mark { width: min(56vw, 30vh); } 
-  #low { flex-direction: column; align-items: stretch; gap: 8px; }
+  #low { flex-direction: column; align-items: stretch; gap: 8px; } #low #does { position: static; transform: none; width: fit-content; margin: 0 auto; flex: 0 0 auto; }
   .deck { padding: max(10px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)); } .head { gap: 12px; min-height: 48px; } .head h2 { font-size: 24px; } .head .act { padding: 6px 16px; font-size: 16px; } .head .pill { font-size: 15px; padding: 6px 14px; } .wide { display: none; }
   
   #missions .wrap { gap: 10px; } #mSides { grid-template-columns: minmax(0, 1fr); gap: 10px; } #mList { gap: 5px; } #mList .card { --w: 11px; min-height: 0; height: 58px; padding: 3px 4px 6px; gap: 0; } #mList .num { font-size: 16px; line-height: 20px; } #mList .lamp { width: 17px; height: 20px; } #mList b { font-size: 12.5px; line-height: 14px; white-space: nowrap; }
@@ -323,6 +327,10 @@ body:not(.thumb) :is(#teams, #edge, #line), .thumb #cards, .thumb #orders [data-
   #report.story #rows { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } #report.story .row:last-child { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 
+.talk.rust { position: relative; isolation: isolate; color: #ffd0a8; } .talk.rust::before { content: ""; position: absolute; inset: 4px; z-index: -1; pointer-events: none; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); background: repeating-linear-gradient(0deg, rgba(255,122,26,.13) 0 1px, transparent 1px 4px), linear-gradient(90deg, rgba(122,34,10,.55), rgba(150,48,10,.92)); box-shadow: inset 0 0 0 2px var(--ember); animation: bad 2.4s steps(2) infinite; } @keyframes bad { 0%, 100% { background-position: 0 0; } 50% { background-position: 0 2px; } }
+.talk .theirs .house { background-size: 100%; background-color: #2a120a; } .talk.rust canvas.face.on { outline: 2px solid var(--ember); filter: sepia(.8) hue-rotate(-25deg) saturate(1.6); } .talk.rust b { text-align: right; color: #fff3e2; } .talk.rust .words { text-align: right; }
+@media (prefers-reduced-motion: reduce) { .talk.rust::before { animation: none; } }
+
 #hud:has(#radio:not([hidden])) #start { top: 43%; } @media (max-width: 760px) { #hud:has(#radio:not([hidden])) #start { top: 54%; } } @media (max-height: 520px) { #hud:has(#radio:not([hidden])) #start { top: 66%; } }
 
 .stand { position: relative; } .stand .big { position: relative; transform-origin: 50% 92%; animation: springs 4.8s ease-in-out infinite alternate; } .stand .big.landed { animation: landed .24s ease-in, springs 4.8s ease-in-out .24s infinite alternate; }
@@ -344,6 +352,7 @@ body:not(.thumb) :is(#teams, #edge, #line), .thumb #cards, .thumb #orders [data-
 <div id="hud" hidden>
   <svg id="line" aria-hidden="true" hidden><path class="under"/><path class="way"/><g class="head"><path d="M-17 -15L13 0L-17 15L-9 0Z"/></g><g class="odds"></g></svg>
   <div id="aim"></div>
+  <div id="doers" aria-hidden="true" hidden></div>
   <div id="top"><div id="score" class="plate pill"><span id="lamps" class="row" style="gap:6px;flex-wrap:nowrap"></span><span id="count" hidden></span><span id="clock">8:00</span></div></div>
   <div id="wait" class="plate pill" role="status" hidden></div>
   <button id="leave" class="act plate" aria-label="Pause"><img src="./assets/ui/pause.webp" alt=""></button>
@@ -351,7 +360,7 @@ body:not(.thumb) :is(#teams, #edge, #line), .thumb #cards, .thumb #orders [data-
   <div id="talk"><button id="radio" class="plate talk" aria-live="polite" hidden></button><button id="say" class="plate pill" aria-live="polite" disabled hidden></button></div>
   <div id="map" class="plate"><canvas width="132" height="201" aria-label="Map"></canvas></div>
   <div id="edge"></div>
-  <div id="low"><div id="teams"></div><div id="cards"></div><div id="orders">
+  <div id="low"><div id="does" class="plate pill" role="status" hidden></div><div id="teams"></div><div id="cards"></div><div id="orders">
     <button class="act plate" data-do="all"><kbd data-key="Q" data-pad="LB"></kbd><img src="./assets/ui/all.webp" alt=""><span>All</span></button>
     <button class="act plate" data-do="beacon"><kbd data-key="E" data-pad="X"></kbd><img src="./assets/ui/take.webp" alt=""><span><i class="wide">Take </i>beacon</span></button>
     <button class="act plate" data-do="skill"><kbd data-key="F" data-pad="LT"></kbd><img alt=""><span>Abilities</span></button>
@@ -414,8 +423,8 @@ body:not(.thumb) :is(#teams, #edge, #line), .thumb #cards, .thumb #orders [data-
   <img class="mark" src="./assets/brand/title.webp" width="1000" height="921" alt="Tidebreach"><button id="resume" class="act go plate">Resume</button><button id="pauseSettings" class="act plate">Settings</button><button id="quit" class="act plate" style="margin-bottom:0" data-sound="back">Leave battle</button>
 </div></section>
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=3dc4f6e4-20270102T094738Z"></script>
-<script type="module" src="./src/main.js?v=3dc4f6e4-20270102T094738Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=3dc4f6e4-20270102T094738Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=e5d738dc-20270102T101155Z"></script>
+<script type="module" src="./src/main.js?v=e5d738dc-20270102T101155Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=e5d738dc-20270102T101155Z"></script>
 </body>
 </html>

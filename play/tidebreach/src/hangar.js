@@ -3,6 +3,7 @@
 
 
 import { CHASSIS, WEAPONS, SKILLS, WAYS, PARTS, FITS } from './sim/data.js';
+import { DOES as ONLY } from './ability.js';
 import * as war from './campaign.js';
 
 
@@ -38,12 +39,6 @@ function bar(now, was = now) {
   const change = now === was ? '' : `<i class="${now > was ? 'more' : 'less'}" style="left:${w(Math.min(now, was))};width:${w(Math.abs(now - was))}"></i>`;
   return `<span class="bar"><i style="width:${w(Math.min(now, was))}"></i>${change}</span>`;
 }
-
-
-const ONLY = {
-  trooper: 'Stands still, with cover on every side.', prowler: 'One enemy takes more damage from everyone.', bastion: 'Takes hits meant for friends close by.',
-  longbow: 'Stands still, shoots further and faster.', kestrel: 'Carries a badly hit machine home at once.', mauler: 'Unseen from afar. Its first strike is far harder.',
-};
 
 export function createHangar({ camp, faces, view, sound, save, $, show, keep }) {
   let bay = 0; 

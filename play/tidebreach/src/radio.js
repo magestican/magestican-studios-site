@@ -36,8 +36,11 @@ export function linesFor(id, part, turn = 0) {
 export const sideOf = (who, id) => Number(who === 'GRANT' || (who === 'REYES' && MISSIONS.findIndex((m) => m.id === id) < FRIEND_FROM));
 
 
-const OFFICE = { HELEN: 'Chief strategist', HARRIS: 'General', PARKER: 'Pilot', MILLER: 'Mechanic', REYES: 'Redcliff captain', GRANT: 'Redcliff governor' };
-const NAME = { HELEN: 'Helen, chief strategist', HARRIS: 'General Harris', PARKER: 'Parker, pilot', MILLER: 'Miller, mechanic', REYES: 'Captain Reyes, Redcliff', GRANT: 'Governor Grant, Redcliff' };
+export const hostile = ([who, text], id) => !!sideOf(who, id) || (who === 'HELEN' && text.startsWith('All Redcliff squads'));
+
+
+const OFFICE = { HELEN: 'Chief strategist', HARRIS: 'General', PARKER: 'Pilot', MILLER: 'Mechanic', REYES: 'Enemy captain', GRANT: 'Enemy governor' };
+const NAME = { HELEN: 'Helen, chief strategist', HARRIS: 'General Harris', PARKER: 'Parker, pilot', MILLER: 'Miller, mechanic', REYES: 'Captain Reyes, the enemy', GRANT: 'Governor Grant, the enemy' };
 const surname = (who) => who[0] + who.slice(1).toLowerCase();
 
 export const namedIn = (text) => Object.keys(NAME).filter((who) => new RegExp(`\\b${surname(who)}\\b`).test(text));
@@ -49,6 +52,9 @@ export const titleOf = (who, id, met) => (!met.includes(who) ? OFFICE : who === 
 export const stillMet = (met, story) => [...new Set([...metBy(story), ...met.filter((who) => NAME[who])])];
 
 export const metBy = (story) => [...new Set(MISSIONS.slice(0, story).flatMap((m) => Object.values(LINES[m.id]).flat()).filter(introduces).map((l) => l[0]))];
+
+
+export const nameOn = (l, id, met) => (hostile(l, id) && !sideOf(l[0], id) ? 'Helen, on the enemy radio' : titleOf(l[0], id, met));
 
 
 export const voicesFor = (id) => [LINES.war, LINES[id] || {}].flatMap((parts) => Object.values(parts).flat()).map((l) => l[2]).filter(Boolean);

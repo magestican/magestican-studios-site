@@ -5,12 +5,12 @@
 
 
 
-import { createBattle, step, order, alive, beaconsOf, saveBattle, loadBattle, fingerprint, ready, able, suits, using, unseen } from './sim/battle.js';
+import { createBattle, step, order, alive, beaconsOf, saveBattle, loadBattle, fingerprint, ready, suits, using, unseen } from './sim/battle.js';
 import { think } from './sim/brain.js';
 import { FIELDS, DANGERS, fieldOf, waveAt, sightOf } from './sim/fields.js';
 import { placeOf } from './places.js';
 import { missionOf, spots, tell as goalOf, useful, MISSIONS } from './sim/missions.js';
-import { createRadio, introduces, linesFor, titleOf, voicesFor } from './radio.js';
+import { createRadio, introduces, linesFor, nameOn, voicesFor } from './radio.js';
 import { createTalk } from './talk.js';
 import { createOfficer } from './officer.js';
 import { createCalls } from './calls.js';
@@ -28,6 +28,7 @@ import { newCodeWords } from '../../../web-engine/net/stickyRoomCode.js';
 import { SETTINGS, MEASURE_MS, decideTier } from './quality.js';
 import { createSound } from './sound.js';
 import { abilities, footfall } from './soundPlan.js';
+import { DOES, doers, foresee, kindFor, pictureOf, waitFor } from './ability.js';
 import { createThumb } from './thumb.js';
 import { shareLink } from '../../../web-engine/share/shareInvite.js';
 
@@ -102,13 +103,15 @@ $('#say').onclick = () => { const act = said.on?.act; if (act) { act(); speak();
 
 function called(l, id) {
   if (introduces(l) && !camp.met.includes(l[0])) { camp.met.push(l[0]); save(); }
-  return titleOf(l[0], id, camp.met);
+  return nameOn(l, id, camp.met);
 }
+
+const machine = (chassis) => view.face({ chassis, foe: true });
 const officer = createOfficer({ sound, still });
-const radio = createRadio(createTalk($('#radio'), { called, officer, mission: () => battle.mission?.id }), { speaking: () => officer.speaking, share: () => officer.share });
+const radio = createRadio(createTalk($('#radio'), { called, officer, machine, mission: () => battle.mission?.id }), { speaking: () => officer.speaking, share: () => officer.share });
 
 let toldOf = ''; const scenes = {};
-for (const at of ['#mLines', '#after']) { scenes[at] = createRadio(createTalk($(at), { called, officer, mission: () => toldOf }), { speaking: () => officer.speaking, share: () => officer.share, stays: true }); $(at).onclick = () => scenes[at].skip(); }
+for (const at of ['#mLines', '#after']) { scenes[at] = createRadio(createTalk($(at), { called, officer, machine, mission: () => toldOf }), { speaking: () => officer.speaking, share: () => officer.share, stays: true }); $(at).onclick = () => scenes[at].skip(); }
 let scene = null;
 function tellOf(at, id, lines) { scene?.clear(); toldOf = id; scene = scenes[at]; scene.say(lines); }
 
@@ -344,8 +347,8 @@ const HOW = touch
   ? [['Draw from the squad', 'it goes along your line'], ['Draw from a key', 'only those machines go'], ['Tap an enemy', 'the squad shoots it'], ['Tap the ground', 'the squad goes there'], ['Drag anywhere else', 'look around'], ['Two fingers', 'closer or further away']]
   : [['Click the ground', 'the squad goes there'], ['Click an enemy', 'the squad shoots it'], ['Drag a box, or 1 to 8', 'only those listen'], ['W A S D', 'look around'], ['Wheel', 'closer or further away'], ['Space', 'back to the squad']];
 $('#how').innerHTML = HOW.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-const ORDERS = [['all', 'Q', 'The whole squad listens'], ['take', 'E', 'To the nearest beacon'], ['', 'F', 'What only that machine can do'], ['hold', 'H', 'Stand and shoot'], ['back', 'R', 'To the dropship for repair']];
-$('#howOrders').innerHTML = ORDERS.slice(touch ? 1 : 0).map(([pic, key, says]) => `<div><img src="${pic ? `./assets/ui/${pic}.webp` : FACES.mauler}" alt=""><span>${says}</span>${touch ? '' : `<em>${key}</em>`}</div>`).join('');
+const ORDERS = [['all', 'Q', 'The whole squad listens'], ['take', 'E', 'To the nearest beacon'], ['', 'F', touch ? 'What only some can do. Hold it to see' : 'What only that machine can do'], ['hold', 'H', 'Stand and shoot'], ['back', 'R', 'To the dropship for repair']];
+$('#howOrders').innerHTML = ORDERS.slice(touch ? 1 : 0).map(([pic, key, says]) => `<div><img src="./assets/ui/${pic || 'do-bastion'}.webp" alt=""><span>${says}</span>${touch ? '' : `<em>${key}</em>`}</div>`).join('');
 let from = '#title';
 const settings = () => { from = $('#pause').hidden ? '#title' : '#pause'; open('#settings'); };
 $('#toSettings').onclick = settings;
@@ -492,20 +495,42 @@ const hides = (u) => u.side === 1 && unseen(battle, u);
 
 
 const listening = () => { const l = mine().filter((u) => alive(u) && u.order !== 'back'); const c = l.filter((u) => chosen.has(u.id)); return c.length ? c : l; };
-const oneKind = (l) => (l.length && l.every((u) => u.chassis === l[0].chassis) ? l[0].chassis : null);
-const skillButton = { el: $('#orders [data-do="skill"]'), face: null, word: null };
-skillButton.img = skillButton.el.querySelector('img'); skillButton.text = skillButton.el.querySelector('span');
+const skill = { el: $('#orders [data-do="skill"]'), kind: null, face: null, word: null, hint: null, rests: 0, over: false, long: false, until: 0, told: new Set(), next: 0 };
+skill.img = skill.el.querySelector('img'); skill.text = skill.el.querySelector('span');
+const RESTS = 260; 
+camp.knows ??= []; 
 function drawSkill() {
-  const l = listening(); const kind = oneKind(l); const s = skillButton;
-  const now = l.filter((u) => (kind ? able : suits)(battle, u));
-  const on = !!kind && l.some((u) => using(battle, u)) && !now.length;
-  const wait = kind && !now.length && !on ? Math.ceil((Math.min(...l.map((u) => u.ready)) - battle.tick) / TICKS) : 0;
-  const face = kind || (now[0] || l.find((u) => ready(battle, u)) || l[0] || mine()[0]).chassis;
-  const word = wait > 0 ? `${SKILLS[kind].name} ${wait}` : kind ? SKILLS[kind].name : 'Abilities';
-  if (face !== s.face) { s.face = face; s.img.src = FACES[face]; }
+  const l = listening(); const s = skill; const now = performance.now(); if (!l.length) { s.hint = null; $('#does').hidden = true; return; }
+  if (!s.rests) s.kind = kindFor(battle, l, s.kind); 
+  const { kind } = s; const them = l.filter((u) => u.chassis === kind); const who = doers(battle, l, kind);
+  const on = !who.length && them.some((u) => using(battle, u)); const wait = who.length || on || !them.length ? 0 : waitFor(battle, l, kind);
+  const word = wait > 0 ? `${SKILLS[kind].name} ${wait}` : SKILLS[kind].name;
+  if (kind !== s.face) { s.face = kind; s.img.src = pictureOf(kind); $('#does').innerHTML = `${art(them[0] || { chassis: kind })}<span>${DOES[kind]}</span>`; }
   if (word !== s.word) { s.word = word; s.text.textContent = word; }
-  s.el.classList.toggle('spent', !now.length && !on); s.el.classList.toggle('on', on);
+  s.el.classList.toggle('spent', !who.length && !on); s.el.classList.toggle('on', on);
+  if (who.length && !camp.knows.includes(kind) && !s.told.has(kind) && now > s.next && battle.tick > 6 * TICKS && !battle.over) { s.told.add(kind); s.until = now + 7000; s.next = now + 22000; }
+  const shows = s.over || (s.rests && now - s.rests > RESTS) || now < s.until;
+  $('#does').hidden = !shows; s.hint = shows && who.length ? { kind, who: foresee(battle, l, kind) } : null; s.el.classList.toggle('tells', !!s.hint);
 }
+
+function overDoers() {
+  const at = $('#doers'); const list = skill.hint && !paused ? skill.hint.who : []; at.hidden = !list.length; if (!list.length) return;
+  while (at.children.length < list.length) at.insertAdjacentHTML('beforeend', '<img alt="">');
+  [...at.children].forEach((e, i) => {
+    e.hidden = !list[i]; if (!list[i]) return;
+    const src = pictureOf(skill.hint.kind); if (e.getAttribute('src') !== src) e.src = src;
+    const [x, y] = px(battle.units[list[i].id - 1]); e.style.transform = `translate(${(x - 21).toFixed(1)}px, ${(y - 84).toFixed(1)}px)`;
+  });
+}
+skill.el.onpointerdown = () => { skill.rests = performance.now(); skill.long = false; };
+skill.el.onpointerenter = (e) => { if (e.pointerType === 'mouse') skill.over = true; };
+skill.el.onpointerleave = () => { skill.over = false; skill.rests = 0; };
+const letGo = () => {
+  if (!skill.rests) return;
+  skill.long = !skill.over && performance.now() - skill.rests > RESTS * 1.6; if (skill.long) skill.until = performance.now() + 2500; skill.rests = 0;
+};
+skill.el.onpointerup = letGo; skill.el.onpointercancel = letGo;
+$('#orders').oncontextmenu = (e) => e.preventDefault(); 
 
 
 const byThumb = () => document.body.classList.contains('thumb');
@@ -590,12 +615,17 @@ function toGoal() {
 const DO = {
   all() { chosen = new Set(mine().map((u) => u.id)); follow = true; },
   hold() { send('hold', 0, 0); },
-  skill() {
-    const l = listening(); const kind = oneKind(l); const can = (u) => (kind ? able : suits)(battle, u);
-    const users = l.filter(can);
-    if (users.length) { for (const s of abilities(users)) sound.field(s.name, s); chosen = new Set([...chosen, ...l.map((u) => u.id)]); send('skill', 0, 0); return; }
+  skill() { 
+    const l = listening(); if (!l.length) { sound.menu('refuse'); return; }
+    const kind = l.some((u) => u.chassis === skill.kind) ? skill.kind : kindFor(battle, l); const users = doers(battle, l, kind);
+    if (users.length) {
+      for (const s of abilities(users)) sound.field(s.name, s);
+      chosen = new Set([...chosen, ...l.map((u) => u.id)]); give({ ids: users.map((u) => u.id), type: 'skill', x: 0, y: 0, target: 0 });
+      skill.until = camp.knows.includes(kind) ? 0 : performance.now() + 2500; if (!camp.knows.includes(kind)) { camp.knows.push(kind); save(); }
+      return;
+    }
     sound.menu('refuse');
-    if (!l.some((u) => ready(battle, u))) return; 
+    if (!l.some((u) => u.chassis === kind && ready(battle, u))) return; 
     tells({ prowler: 'nomark', kestrel: battle.tick >= battle.closes ? 'gone' : 'nolift' }[kind] || 'nouse', true);
   },
   back() { if (battle.tick >= battle.closes) tells('gone', true); else send('back', 0, 0); },
@@ -606,7 +636,7 @@ const DO = {
     if (k) { send('go', k.x / 1000, k.y / 1000); heading = k; follow = true; }
   },
 };
-$('#orders').onclick = (e) => { const b = e.target.closest('[data-do]'); if (b) DO[b.dataset.do](); };
+$('#orders').onclick = (e) => { const b = e.target.closest('[data-do]'); if (!b) return; if (b.dataset.do === 'skill' && skill.long) { skill.long = false; return; } DO[b.dataset.do](); }; 
 $('#lamps').onclick = (e) => { const b = e.target.closest('.lamp'); if (b) { const k = battle.beacons[b.dataset.k]; if (k.seen === false) return; follow = false; view.look.to(k.x / 1000, k.y / 1000); } };
 $('#cards').onclick = (e) => {
   const id = Number(e.target.closest('.card')?.dataset.u);
@@ -803,7 +833,8 @@ function frame(now) {
   } else if (!playing && !still) view.look.to(212 + Math.sin(now / 21000) * 16, 330 + Math.cos(now / 27000) * 14);
   if (onMap) { layWorld(); map().draw(dt); return; }
   if (!playing && battle.over && $('#report').hidden) backdrop(); 
-  view.draw(paused && !run ? 0 : dt, battle.over ? 1 : Math.min(1, clock), { chosen: thumb.who || chosen, mine: playing ? me : -1, marker, quiet: byThumb() });
+  view.draw(paused && !run ? 0 : dt, battle.over ? 1 : Math.min(1, clock), { chosen: thumb.who || chosen, mine: playing ? me : -1, marker, quiet: byThumb(), hint: playing ? skill.hint : null });
+  if (playing) overDoers();
   if (playing && byThumb()) thumb.paint(paused ? 0 : dt);
 }
 const menus = installMenus({

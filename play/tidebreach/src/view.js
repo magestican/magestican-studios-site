@@ -1,8 +1,8 @@
 
 
 import * as THREE from 'three';
-import { FIELD_W, FIELD_H, BEACON_R, BEACON_FULL, CHASSIS, LANDING_R, SKILLS } from './sim/data.js';
-import { alive, unitById, using, unseen } from './sim/battle.js';
+import { FIELD_W, FIELD_H, BEACON_R, BEACON_FULL, CHASSIS, LANDING_R, SKILLS, skillOf } from './sim/data.js';
+import { alive, unitById, using, unseen, PLANTED_REACH } from './sim/battle.js';
 import { HOUSES } from './machines.js';
 import { machineKit, createMachine } from './machineRig.js';
 import { lookOf, lookKey } from './machineLook.js';
@@ -61,7 +61,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   scene.add(sun, sun.target);
 
   const solid = iron();
-  const burnt = iron({ burnt: true });
+  const burnt = iron({ burnt: true }); const kin = iron({ kin: true }); 
   
   
   const through = HOUSES.map((h) => {
@@ -115,7 +115,9 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   const barGeo = new THREE.PlaneGeometry(1, 1);
   const bars = many(barGeo, new THREE.MeshBasicMaterial({ depthTest: false, transparent: true, toneMapped: false }), 240);
   bars.renderOrder = 9;
-  for (const m of [rings, bars, domes, edges]) m.setColorAt(0, C.set(0xffffff));
+  
+  const pins = many(new THREE.ShapeGeometry(new THREE.Shape([[-0.5, 0.42], [0, -0.42], [0.5, 0.42], [0, 0.2]].map(([x, y]) => new THREE.Vector2(x, y)))), new THREE.MeshBasicMaterial({ depthTest: false, transparent: true, toneMapped: false, fog: false }), 48); pins.renderOrder = 10;
+  for (const m of [rings, bars, domes, edges, pins]) m.setColorAt(0, C.set(0xffffff));
 
   let waves = []; 
   let night = 1; 
@@ -310,7 +312,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   }
 
   
-  function draw(dt, f, { chosen = new Set(), mine = -1, marker = null, quiet = false } = {}) {
+  function draw(dt, f, { chosen = new Set(), mine = -1, marker = null, quiet = false, hint = null } = {}) {
     const { b, marks } = world;
     time += dt;
     const ease = 1 - Math.exp(-dt * 9);
@@ -327,7 +329,9 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
     sun.position.set(eye.x - 260, 142, eye.z - 70 - 60);
     if (!still) clock.value = time;
 
-    let nr = 0; let nb = 0; let nd = 0; let na = 0;
+    let nr = 0; let nb = 0; let nd = 0; let na = 0; let np = 0;
+    const pin = (x, y, z, size, color) => { const s = camera.position.distanceTo(V.set(x, y, z)) * size; for (const [k, c] of [[1.55, 0x070605], [1, color]]) if (np < 48) { M.compose(V, camera.quaternion, S.set(s * k, s * k, 1)); pins.setMatrixAt(np, M); pins.setColorAt(np, C.set(c)); np += 1; } };
+    const dots = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z); const n = Math.min(14, Math.floor(l / 6)); for (let i = 1; i < n; i += 1) ring(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, 0.9, BRASS, 0.9); };
     const ring = (x, z, r, color, y = 0.6) => { if (nr < 240) { M.compose(V.set(x, y, z), Q.identity(), S.set(r, 1, r)); rings.setMatrixAt(nr, M); rings.setColorAt(nr, C.set(color)); nr += 1; } };
     const bar = (x, y, z, w, h, color) => { if (nb < 240) { M.compose(V.set(x, y, z), camera.quaternion, S.set(w, h, 1)); bars.setMatrixAt(nb, M); bars.setColorAt(nb, C.set(color)); nb += 1; } };
 
@@ -374,8 +378,9 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
       m.rig.through.visible = mine >= 0 && near(u.x, u.y, 150) && hidden(x, m.lift, z);
       if (WAKE[u.chassis] && m.stand < 0.6 && !m.fly) wakes(m, u, x, z);
       if (m.rig.stomp && m.stand < 0.6 && near(u.x, u.y, 170)) { fx.splash(x, z, 12); if (near(u.x, u.y, 90)) eye.shake = Math.max(eye.shake, 0.3); }
+      const other = mine >= 0 && u.side === 0 && u.cmd !== mine && u.chassis !== 'cart'; const coat = other ? kin : solid; if (!m.rig.hip) m.o.material = coat;
       if (u.chassis === 'mauler') { 
-        const hides = doing && u.mark <= b.tick; m.o.material = hides ? ghost : solid; m.o.castShadow = m.o.castShadow && !hides; if (hides) m.rig.through.visible = false;
+        const hides = doing && u.mark <= b.tick; m.o.material = hides ? ghost : coat; m.o.castShadow = m.o.castShadow && !hides; if (hides) m.rig.through.visible = false;
         if (mine >= 0 && u.side === 1 && unseen(b, u)) { m.o.visible = false; continue; }
       }
       if (u.hid && mine >= 0) { 
@@ -384,7 +389,17 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
       if (u.hp * 3 < u.maxHp && near(u.x, u.y, 170) && Math.random() < dt * 5) fx.smoulder(x, m.lift + 6, z, 1.9, 8, 2, 0x1c1a17);
       const r = c.r / 1000 + 1.6;
       const foot = 0.6 + m.stand; if (u.side === 0 && u.house === 1 && u.chassis !== 'cart') ring(x, z, r + 0.6, 0x4f8a72, foot); 
-      if (u.cmd === mine) ring(x, z, r + 0.6, chosen.has(u.id) ? 0xe9f2df : 0x4f8a72, foot);
+      if (u.cmd === mine) { 
+        const on = chosen.has(u.id); const at = c.flies ? m.lift - 2.5 : foot; ring(x, z, r + 0.6, on ? 0xffffff : 0xa39f8c, at); if (on) ring(x, z, r + 1.7, 0xffffff, at);
+        pin(x, m.lift + ({ longbow: 21 }[u.chassis] ?? 15.5), z, on ? 0.021 : 0.016, on ? 0xffffff : 0xd6ceb8);
+      }
+      const does = hint?.who.find((o) => o.id === u.id);
+      if (does) { 
+        const beat = still ? 0.5 : (time * 0.9) % 1; const t = does.to ? units.get(does.to) : null; const to = t && { x: t.sx ?? t.x / 1000, z: t.sz ?? t.y / 1000 };
+        if (to) { dots({ x, z }, to); ring(to.x, to.z, 8 + 6 * (1 - beat), BRASS, 0.9); ring(to.x, to.z, 8, BRASS, 0.9); }
+        else if (u.chassis === 'longbow') { const reach = PLANTED_REACH(u) / 1000; const way = Math.atan2(u.fx, u.fy); for (let i = -9; i <= 9; i += 1) ring(x + Math.sin(way + i * 0.07) * reach, z + Math.cos(way + i * 0.07) * reach, 1.2, BRASS, 0.9); }
+        else { const reach = { bastion: skillOf(u).reach / 1000, mauler: skillOf(u).seenAt / 1000 }[u.chassis] || r + 4; ring(x, z, reach, BRASS, 0.9); ring(x, z, reach * (0.55 + 0.45 * beat), BRASS, 0.9); }
+      }
       if (u.mark > b.tick && mine >= 0) { 
         for (const k of [0, 0.5]) { const p = still ? k : (time * 0.8 + k) % 1; ring(x, z, r + 1.5 + 9 * (1 - p), BRASS, 0.8); }
         if (na < 40) { M.compose(V.set(x, m.lift + (u.chassis === 'longbow' ? 21 : 15.5) + (still ? 0 : Math.sin(time * 6) * 0.5), z), Q.setFromAxisAngle(UP, still ? 0 : time * 2), S.set(1, 1, 1)); arrows.setMatrixAt(na, M); na += 1; }
@@ -397,7 +412,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
       if (mine >= 0 && (u.hp < u.maxHp || (u.cmd === mine && !quiet))) { 
         const y = m.lift + ({ longbow: 17, leg: 20 }[u.chassis] ?? 11.5); const wide = u.cmd === mine ? 7 : 5.5; const part = Math.max(0, u.hp / u.maxHp);
         bar(x, y, z, wide + 0.5, 1.05, 0x070605);
-        bar(x - (wide * (1 - part)) / 2, y, z + 0.05, wide * part, 0.55, u.side ? 0xff7a1a : part > 0.35 ? 0x7fe3b5 : 0xe8c04a);
+        bar(x - (wide * (1 - part)) / 2, y, z + 0.05, wide * part, 0.55, u.side ? 0xff7a1a : u.cmd !== mine ? 0x4f8a72 : part > 0.35 ? 0x7fe3b5 : 0xe8c04a);
       }
     }
 
@@ -405,8 +420,8 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
 
     falling(dt); thunder(dt); fx.draw(dt, camera);
     waves = waves.filter((s) => { s.t += dt; const p = s.t / s.life; if (p < 1) ring(s.x, s.z, 1 + s.r * p, s.color, 0.9); return p < 1; });
-    rings.count = nr; bars.count = nb; domes.count = nd; edges.count = nd; arrows.count = na; arrows.instanceMatrix.needsUpdate = true;
-    for (const m of [rings, bars, domes, edges]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+    rings.count = nr; bars.count = nb; pins.count = np; domes.count = nd; edges.count = nd; arrows.count = na; arrows.instanceMatrix.needsUpdate = true;
+    for (const m of [rings, bars, domes, edges, pins]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
     picture.draw(scene, camera, still ? 0 : time, 1, night); CUT.value = 0; 
   }
 
