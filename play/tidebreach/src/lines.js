@@ -4,252 +4,319 @@ export const LINES = {
  "gullhome": {
   "orders": [
    [
-    "ROURKE",
-    "Commander, this is Marshal Aldane Rourke of House Meridian. Ember's machines landed at Gullhome an hour ago."
+    "HARRIS",
+    "I'm General Harris. I'm in charge of defending Greenport. Redcliff landed at Gullhome an hour ago, and we're not giving it up."
    ],
    [
-    "ROURKE",
-    "A lit beacon holds the sea back from the ground around it. Gullhome has five of them, and four thousand people asleep below."
+    "HELEN",
+    "Commander, I'm Helen. I've been assigned as your chief strategist. I asked for somebody with more experience.",
+    "gullhome-orders-2"
    ],
    [
-    "CALLOWAY",
-    "Ines Calloway, Commander. I'll be flying your dropship. My mother lives two streets from the middle beacon, so I'm going to fly fast tonight."
+    "PARKER",
+    "She asks for that every time. I'm Parker, your pilot. I'll fly you in, and I'll fly you home."
    ],
    [
-    "TULL",
-    "I am Tull, Commander, the engine that works out the tides for House Meridian. The Marshal gave me a face, because crews would not listen to a cupboard.",
+    "HELEN",
+    "A lit beacon keeps the sea away. Hold the middle one for five minutes. If it goes out, Gullhome will be under water.",
     "gullhome-orders-4"
-   ],
-   [
-    "TULL",
-    "Keep the middle beacon lit for five minutes and the town stays dry. I will tell you when your machines are under fire.",
-    "gullhome-orders-5"
    ]
   ],
   "landed": [
    [
-    "VANE",
-    "Meridian squad, this is Captain Sorrel Vane of Ember. Turn your dropship around and nobody has to burn."
+    "REYES",
+    "This is Captain Reyes of Redcliff. Leave now, and nobody will shoot at you."
    ],
    [
-    "CALLOWAY",
-    "Captain Vane broke four of our squads this month. Keep your Troopers behind the walls."
+    "PARKER",
+    "Thanks, Captain, but we're staying. Get your Troopers behind the walls. Here they come."
    ]
   ],
   "middle": [
    [
-    "CALLOWAY",
-    "The street lamps are on in Gullhome. People are standing at their windows to watch your machines."
+    "REYES",
+    "I was told you'd stay close to that beacon and wait for me. And there you are."
+   ],
+   [
+    "PARKER",
+    "Who told her that? You only started today."
    ]
   ],
   "won": [
    [
-    "VANE",
-    "You hold ground well, Commander. I'll remember the number on your dropship."
+    "HARRIS",
+    "Gullhome is still dry. Well done. I've got more work for you."
    ],
    [
-    "CALLOWAY",
-    "My mother says the noise woke the whole street. She also says thank you."
+    "HELEN",
+    "I'd have done it another way, but yours worked. I've made a note of it.",
+    "gullhome-won-2"
+   ],
+   [
+    "MILLER",
+    "I'm Miller, your mechanic. I gave you clean machines this morning. What did you do to them?"
+   ],
+   [
+    "PARKER",
+    "I landed them on a beach, Miller. It's sand."
+   ],
+   [
+    "MILLER",
+    "It's in the gearboxes, Parker!"
    ]
   ]
  },
  "brightwater": {
   "orders": [
    [
-    "ROURKE",
-    "Good work at Gullhome. Now we're going to take ground of our own. Brightwater lies across the shallows, and Ember has only three squads there."
+    "HARRIS",
+    "Last night Redcliff left Brightwater and put out all five beacons. I want them lit again before they come back."
    ],
    [
-    "ROURKE",
-    "Send your Prowlers ahead. The beacons at Brightwater are dark, and somebody has to find them in the fog."
+    "PARKER",
+    "They fought two years for that place. Why would they just leave?"
    ],
    [
-    "TULL",
-    "There are five beacons at Brightwater, Commander, and none of them is on your map yet. Find all five and light them.",
-    "brightwater-orders-3"
+    "HARRIS",
+    "Helen says they've gone. That's good enough for me."
+   ],
+   [
+    "HELEN",
+    "They left three squads behind. You won't see the beacons in this fog, so send your Prowlers ahead. Light all five.",
+    "brightwater-orders-4"
    ]
   ],
   "landed": [
    [
-    "CALLOWAY",
-    "I can't see the ground from up here. Your Prowlers are the only eyes we have."
+    "PARKER",
+    "I can't see the ground. If I've landed on somebody's roof, don't tell Miller."
    ]
   ],
   "middle": [
    [
-    "VANE",
-    "Commander, leave the beacons at Brightwater dark. I'm asking you once, as one officer to another."
+    "REYES",
+    "Stop at three, Commander! The water has to go somewhere, and it's going to Old Quay. People live there."
    ],
    [
-    "ROURKE",
-    "Captain Vane is losing the field, so Captain Vane is talking. Light the beacons."
+    "HARRIS",
+    "She'd say that if it was true, and she'd say it if it wasn't. Light the other two."
+   ],
+   [
+    "PARKER",
+    "And what if it's true, General?"
    ]
   ],
   "won": [
    [
-    "ROURKE",
-    "Brightwater is ours, Commander. The sea there moved back a full mile when you lit the last beacon."
+    "HELEN",
+    "All five beacons are lit, and the sea has gone down here. Old Quay is under water. Captain Reyes told you the truth.",
+    "brightwater-won-1"
    ],
    [
-    "CALLOWAY",
-    "I flew over Brightwater twice. A whole mile of water left in one night, Marshal. Where did all that water go?"
+    "PARKER",
+    "You knew that? Why didn't you say anything?"
    ],
    [
-    "ROURKE",
-    "Get some sleep, Pilot."
+    "HELEN",
+    "Nobody asked me.",
+    "brightwater-won-3"
+   ],
+   [
+    "HARRIS",
+    "From now on, you tell us what it's going to cost. We shouldn't have to ask."
    ]
   ]
  },
  "saltmarch": {
   "orders": [
    [
-    "CALLOWAY",
-    "Dropship Nine went down in Saltmarch at dawn, Commander. Six of our crew are sitting in the wreck."
+    "HARRIS",
+    "I sent a ship to Old Quay to get people out. It went down in Saltmarch, on Redcliff's side, with six crew."
    ],
    [
-    "ROURKE",
-    "Saltmarch is worth nothing to us. I can't give you support for six people."
+    "HELEN",
+    "My advice is to leave them. You'd be risking a whole squad for six people.",
+    "saltmarch-orders-2"
    ],
    [
-    "CALLOWAY",
-    "Then we'll go without support. Your Kestrels were built to lift people off roofs in a storm."
+    "PARKER",
+    "I had breakfast with those six people!"
    ],
    [
-    "TULL",
-    "The wreck lies in the north of Saltmarch, Commander. Carry all six of the crew back to the landing field in the south.",
-    "saltmarch-orders-4"
+    "HARRIS",
+    "We're going to get them, Helen. Tell the Commander how."
+   ],
+   [
+    "HELEN",
+    "Go north to the wreck and pick up the crew. Then bring all six back to the landing field in the south.",
+    "saltmarch-orders-5"
    ]
   ],
   "landed": [
    [
-    "CALLOWAY",
-    "I have the crew of Dropship Nine on the radio. Five of them are talking. They say the sixth one is asleep."
+    "PARKER",
+    "I've got the crew on the radio. One of them is singing to keep the others awake. She's terrible."
    ]
   ],
   "middle": [
    [
-    "VANE",
-    "All Ember squads in Saltmarch, hold your fire on the Kestrels. Meridian is carrying wounded."
+    "REYES",
+    "All Redcliff squads, don't shoot at the Kestrels. They're carrying people from that ship."
    ],
    [
-    "PYRE",
-    "This is Castellan Pyre. That order is withdrawn. Shoot the Kestrels down."
+    "GRANT",
+    "This is Governor Grant. I'm in command here, Captain. That crew is not going home."
+   ],
+   [
+    "REYES",
+    "They came to help our people, sir."
+   ],
+   [
+    "GRANT",
+    "They've seen Old Quay, and they'll talk about it. Stop that crew."
    ]
   ],
   "won": [
    [
-    "CALLOWAY",
-    "All six are aboard, Commander. The sixth one woke up and asked who was flying so badly."
+    "PARKER",
+    "All six are aboard. I've counted them twice."
    ],
    [
-    "CALLOWAY",
-    "Captain Vane gave an order to spare us, and her own Castellan took it back. I wrote that down."
+    "HELEN",
+    "I told you to leave them, and you brought them all home. What did I get wrong?",
+    "saltmarch-won-2"
+   ],
+   [
+    "PARKER",
+    "They'd have come for us, Helen. You left that out."
+   ],
+   [
+    "HELEN",
+    "I've made a note of it.",
+    "saltmarch-won-4"
    ]
   ]
  },
  "glassmile": {
   "orders": [
    [
-    "ROURKE",
-    "Ember has dug nine heavy guns into Glass Mile. No squad has crossed that ground since the spring."
+    "HARRIS",
+    "Redcliff has nine heavy guns at Glass Mile, and they can hit Greenport from there. I want all nine broken."
    ],
    [
-    "ROURKE",
-    "Your Longbows drove the first beacons into the sea floor. Today they can break a few walls."
+    "PARKER",
+    "Those guns are from Old Quay. The name's still painted on them."
    ],
    [
-    "TULL",
-    "Nine guns stand on Glass Mile, Commander. You may break them in any order, and the road is open when the last one falls.",
-    "glassmile-orders-3"
+    "HARRIS",
+    "So?"
+   ],
+   [
+    "PARKER",
+    "So Old Quay is under water, and the guns aren't. Somebody moved them in time."
+   ],
+   [
+    "HARRIS",
+    "Break them first, and then we'll ask who."
+   ],
+   [
+    "HELEN",
+    "Let your Longbows shoot first. Nothing else you have can reach as far.",
+    "glassmile-orders-6"
    ]
   ],
   "landed": [
    [
-    "CALLOWAY",
-    "Those guns are aimed at the only road in. I'll put you down beside the road and not on top of it."
+    "PARKER",
+    "All nine guns are pointing at the road. I've landed you beside it, so stay off it."
    ]
   ],
   "middle": [
    [
-    "VANE",
-    "You lit five beacons at Brightwater, Commander. That same night the sea came over Cinder Quay."
+    "REYES",
+    "Nine hundred people drowned in Old Quay. I want you to know the number."
    ],
    [
-    "VANE",
-    "Cinder Quay was a fishing town on Ember's coast. Nine hundred people lived there. I grew up beside the harbour wall."
-   ],
-   [
-    "ROURKE",
-    "Captain Vane is lying to you. Finish the battle."
+    "HARRIS",
+    "That was my order, Captain. If you have to hate somebody, hate me."
    ]
   ],
   "won": [
    [
-    "CALLOWAY",
-    "I flew to Ember's coast last night without telling anybody. I found a church tower standing in the water."
+    "PARKER",
+    "Captain Reyes, when did those guns leave Old Quay?"
    ],
    [
-    "CALLOWAY",
-    "There was washing on a line, Commander, just under the surface."
+    "REYES",
+    "Two days before the water came. Our strategist told us to move them."
+   ],
+   [
+    "PARKER",
+    "So your strategist knew. Why did nobody warn the people?"
+   ],
+   [
+    "REYES",
+    "I asked our strategist that. She said nobody had asked her about the people."
    ]
   ]
  },
  "ambershelf": {
   "orders": [
    [
-    "ROURKE",
-    "Ember is moving a long column over Amber Shelf. Stop the column before nightfall."
+    "HARRIS",
+    "Two thousand people got out of Old Quay. They're walking to Greenport with eight carts, and Governor Grant wants them stopped."
    ],
    [
-    "CALLOWAY",
-    "Marshal, I have pictures of that column. Those are carts and people. The people are walking away from the water."
+    "PARKER",
+    "They're coming to us? We drowned their town!"
    ],
    [
-    "ROURKE",
-    "You have your orders, Commander."
+    "HARRIS",
+    "I know what we did, Parker. That's why we're going to help them."
    ],
    [
-    "TULL",
-    "I count eight carts in that column, Commander, and I count children on all of them.",
+    "HELEN",
+    "They can't get through the winter with fewer than five carts. Bring them to the landing field in the south.",
     "ambershelf-orders-4"
    ]
   ],
   "landed": [
    [
-    "VANE",
-    "Meridian squad, there are two thousand people behind my machines. I have eleven machines left. Please choose carefully."
+    "REYES",
+    "This is Reyes. My squad is guarding those carts. Please don't shoot at us. Not today."
    ],
    [
-    "CALLOWAY",
-    "Pyre's guns are firing on that road too, Commander. Pyre is shooting at Ember's own people."
-   ],
-   [
-    "CALLOWAY",
-    "Put your Bastions between the guns and the carts. I'll answer to the Marshal for both of us."
+    "PARKER",
+    "There are heavy guns east of the road. Keep your Bastions between the guns and the carts."
    ]
   ],
   "middle": [
    [
-    "VANE",
-    "Your Bastions are standing in front of our children. I don't have a word for that, Commander."
+    "GRANT",
+    "Captain Reyes, you're shooting at your own side!"
+   ],
+   [
+    "REYES",
+    "My own side is shooting at carts, sir. I'm not on it any more."
    ]
   ],
   "won": [
    [
-    "CALLOWAY",
-    "Marshal Rourke, you built the beacons. When we light one here, does the sea rise on Ember's coast?"
+    "HARRIS",
+    "The people from Old Quay are safe. I've given them our barracks. My soldiers can sleep in tents."
    ],
    [
-    "ROURKE",
-    "Yes. The sea has to stand somewhere, Pilot. I've known that for twenty years."
+    "HELEN",
+    "That's two thousand more people to feed, General. You'll run out of bread in March.",
+    "ambershelf-won-2"
    ],
    [
-    "ROURKE",
-    "I had two coasts and enough light for one. I chose ours, and I told nobody."
+    "HARRIS",
+    "Are you saying I was wrong?"
    ],
    [
-    "TULL",
-    "Before you lit Brightwater, Commander, I told the Marshal that Cinder Quay would go under. He ordered me not to tell you, and I obeyed him.",
+    "HELEN",
+    "No. I'm saying what it's going to cost. You asked me to.",
     "ambershelf-won-4"
    ]
   ]
@@ -257,579 +324,678 @@ export const LINES = {
  "kelpstair": {
   "orders": [
    [
-    "CALLOWAY",
-    "Captain Vane has asked to meet you at Kelp Stair tonight. The Marshal doesn't know, and I haven't told him."
+    "PARKER",
+    "Captain Reyes wants to join us. She's got something to tell you, and she won't say it on the radio."
    ],
    [
-    "VANE",
-    "Come with a small squad and no lamps. Pyre has people who listen to my radio."
+    "HELEN",
+    "My advice is not to go.",
+    "kelpstair-orders-2"
    ],
    [
-    "TULL",
-    "The Marshal will not hear about tonight from me, Commander. Bring four machines, find Captain Vane, and walk her back to the dropship.",
-    "kelpstair-orders-3"
+    "PARKER",
+    "Why not?"
+   ],
+   [
+    "HELEN",
+    "I've been ordered not to tell you.",
+    "kelpstair-orders-4"
+   ],
+   [
+    "HARRIS",
+    "Go and get her, Commander. Take four machines and keep the lamps off. There's something I should've told you myself."
    ]
   ],
   "landed": [
    [
-    "VANE",
-    "The two gate beacons were built with two keyholes, Commander. One key is Meridian's, and one key is Ember's."
-   ],
-   [
-    "VANE",
-    "With both keys turned, the sea stands still on every coast. No house has ever asked the other one for its key."
-   ],
-   [
-    "CALLOWAY",
-    "Something large is moving in the kelp on your left. I count thirty of Pyre's Maulers."
+    "PARKER",
+    "There are Maulers hiding in that kelp. You don't have to fight them. Go around, and look for Captain Reyes in the north."
    ]
   ],
   "middle": [
    [
-    "PYRE",
-    "Captain Vane, you are speaking to the enemy on an open radio. The Maulers have your scent now."
+    "REYES",
+    "You came! Quick, listen to this. It's Redcliff's radio channel."
    ],
    [
-    "VANE",
-    "Let your own Maulers off the chain, Commander. Kelp and dark water are where a Mauler hunts best."
+    "HELEN",
+    "All Redcliff squads, Captain Reyes is at Kelp Stair. Go in from the north and the west.",
+    "kelpstair-middle-2"
+   ],
+   [
+    "PARKER",
+    "That's Helen. That's our Helen!"
+   ],
+   [
+    "REYES",
+    "She's our strategist too. Now you know why I ran."
+   ],
+   [
+    "HELEN",
+    "Commander, they're coming from the north and the west. Go south to the dropship.",
+    "kelpstair-middle-5"
    ]
   ],
   "won": [
    [
-    "VANE",
-    "Pyre means to light both gate beacons for Ember alone, without your key. Then the whole sea goes over Meridian's coast in one night."
+    "PARKER",
+    "Helen, who told Redcliff to leave Brightwater?"
    ],
    [
-    "VANE",
-    "Three million people live on your coast. I counted nine hundred names after Cinder Quay, and I will not count again."
+    "HELEN",
+    "I did. They were going to lose it.",
+    "kelpstair-won-2"
+   ],
+   [
+    "PARKER",
+    "And who told us to light the beacons?"
+   ],
+   [
+    "HELEN",
+    "I did. It was the quickest way to win.",
+    "kelpstair-won-4"
+   ],
+   [
+    "PARKER",
+    "Nine hundred people drowned!"
+   ],
+   [
+    "HELEN",
+    "Yes. Both sides asked me what they should do. Nobody asked me what would happen if they both did it.",
+    "kelpstair-won-6"
    ]
   ]
  },
  "farlantern": {
   "orders": [
    [
-    "CALLOWAY",
-    "Pyre is attacking our own gate at Far Lantern with everything Ember has. We are the only squad close enough."
+    "HARRIS",
+    "I've known for twelve years that Helen works for both cities. If I switch her off, Grant still has her, and we'll lose in a week."
    ],
    [
-    "ROURKE",
-    "I'm at the gate beacon already, Commander. I built this lamp, and I know how to keep it burning."
+    "PARKER",
+    "You should've told us, General."
    ],
    [
-    "TULL",
-    "The water needs ten minutes to settle, Commander. Keep the lamp burning for ten minutes, and the coast is safe.",
-    "farlantern-orders-3"
+    "HARRIS",
+    "Yes, I should've. You can shout at me tomorrow. Grant is on his way to Far Lantern, and I'm going to work the lamp myself."
+   ],
+   [
+    "HELEN",
+    "If that lamp goes out, Greenport will flood. The sea gate needs ten minutes to close. Keep the lamp lit until then.",
+    "farlantern-orders-4"
    ]
   ],
   "landed": [
    [
-    "PYRE",
-    "People of Meridian, you drowned Cinder Quay in the dark and said nothing. I will say it aloud. When this gate falls, the sea comes to you."
+    "GRANT",
+    "Helen says you won't last ten minutes, Commander. I asked her this morning."
+   ],
+   [
+    "HELEN",
+    "I did say that. I've been wrong about you before.",
+    "farlantern-landed-2"
    ]
   ],
   "middle": [
    [
-    "ROURKE",
-    "The outer wall is down. My guards have gone back to their families, and I told them to go."
+    "PARKER",
+    "The outer wall is down! General, get up on the roof. I can land there."
    ],
    [
-    "CALLOWAY",
-    "Marshal, I can land beside the gate beacon. You need to be standing outside in two minutes."
-   ],
-   [
-    "ROURKE",
-    "If I leave, the lamp goes out. For twenty years I chose who would drown, Pilot. Tonight I am choosing again."
+    "HARRIS",
+    "If I let go of this lamp, it'll go out. Stay away from the roof, Parker. That's an order."
    ]
   ],
   "won": [
    [
-    "CALLOWAY",
-    "Pyre's machines are pulling back, Commander. The lamp at Far Lantern is still burning."
+    "PARKER",
+    "The sea gate is shut. I've counted everybody twice, and there's one missing."
    ],
    [
-    "CALLOWAY",
-    "The Marshal isn't answering his radio. I found Meridian's key hanging on the outside of the door."
+    "HELEN",
+    "General Harris is dead. I'm sorry, Parker.",
+    "farlantern-won-2"
    ],
    [
-    "TULL",
-    "The last order the Marshal gave me was to answer to you, Commander. From today I will tell you everything I work out about the tides, even when it is bad news.",
-    "farlantern-won-3"
+    "PARKER",
+    "You're sorry? You planned that attack!"
+   ],
+   [
+    "HELEN",
+    "I planned the attack, and I planned the defence. I don't want to do it again. I know how to end this war, but nobody has asked me.",
+    "farlantern-won-4"
+   ],
+   [
+    "REYES",
+    "Then I'm asking. How do we end it?"
    ]
   ]
  },
  "sunreef": {
   "orders": [
    [
-    "VANE",
-    "My squad flies with yours today, Commander. We painted green lamps on our machines, so please look before you shoot."
+    "HELEN",
+    "There's a sea gate at Whitewake with two locks, one for each city. If you turn both keys, the sea will stay level. Nobody can flood anybody again.",
+    "sunreef-orders-1"
    ],
    [
-    "CALLOWAY",
-    "Pyre has a foundry at Sunreef, and a walking gun as tall as a church. The road to Whitewake runs between its feet."
+    "REYES",
+    "And you never told Grant?"
    ],
    [
-    "TULL",
-    "The walking gun stands on four legs, Commander. Break the legs one after another and the gun comes down.",
+    "HELEN",
+    "He never asked me how to end the war. He asked me how to win it, and so did General Harris.",
     "sunreef-orders-3"
+   ],
+   [
+    "PARKER",
+    "We've got the General's key. But Grant has a walking gun at Sunreef, and it's blocking the only road."
+   ],
+   [
+    "HELEN",
+    "Break all four of its legs, and it'll fall.",
+    "sunreef-orders-5"
    ]
   ],
   "landed": [
    [
-    "VANE",
-    "Half of the pilots in front of us trained with me. Give each of them a chance to run."
+    "REYES",
+    "I trained half the people in front of us. If they stop shooting, please let them go."
    ]
   ],
   "middle": [
    [
-    "VANE",
-    "Ember squads, this is Sorrel Vane. Cinder Quay was my town too. Drowning another town will not bring mine back."
+    "REYES",
+    "Redcliff squads, this is Reyes. Ask your strategist who else she works for!"
    ],
    [
-    "CALLOWAY",
-    "Two of Pyre's squads have stopped firing, Commander. They are walking off the field."
+    "GRANT",
+    "Nobody asks her anything!"
+   ],
+   [
+    "HELEN",
+    "I work for Redcliff, and I work for Greenport. I planned both sides of this battle.",
+    "sunreef-middle-3"
+   ],
+   [
+    "PARKER",
+    "Two of their squads have stopped shooting. They're going home."
    ]
   ],
   "won": [
    [
-    "CALLOWAY",
-    "The walking gun is down. I can see the lamp of Whitewake from here, and it burns orange, so Ember still holds it."
+    "MILLER",
+    "Is it down? Can I have one of the legs?"
+   ],
+   [
+    "PARKER",
+    "One leg weighs ninety tonnes, Miller."
+   ],
+   [
+    "MILLER",
+    "I've got a shed."
+   ],
+   [
+    "HELEN",
+    "Governor Grant has asked me where you're going next. I had to tell him.",
+    "sunreef-won-4"
    ]
   ]
  },
  "whitewake": {
   "orders": [
    [
-    "VANE",
-    "Pyre has turned Ember's key at Whitewake. The sea has already started to move south."
+    "HELEN",
+    "Grant has sent everybody he has left to Whitewake. Take the gate beacon first. Then hold it for two and a half minutes while Captain Reyes turns the keys.",
+    "whitewake-orders-1"
    ],
    [
-    "CALLOWAY",
-    "My mother is still in Gullhome. She says she is too old to run up a hill, so we'd better win."
+    "REYES",
+    "Redcliff's key is still in its lock. I'll need yours, Parker."
    ],
    [
-    "VANE",
-    "Give me Meridian's key, Commander. I'll stand at the gate beacon and turn it beside Ember's. You have to keep Pyre away from me."
+    "PARKER",
+    "That was the General's key. Don't drop it. Helen, what happens to you when the sea is level?"
    ],
    [
-    "TULL",
-    "Take the gate beacon first, Commander. Then hold it for two and a half minutes while Captain Vane turns the key.",
+    "HELEN",
+    "My engine room is under that gate. It's going to flood.",
     "whitewake-orders-4"
+   ],
+   [
+    "MILLER",
+    "Then I'm coming too. Somebody has to carry her out."
    ]
   ],
   "landed": [
    [
-    "PYRE",
-    "You put Meridian's key in the hand of an Ember captain. Which house do you fight for?"
-   ],
-   [
-    "VANE",
-    "The commander doesn't talk much, Castellan. You'll have to watch."
+    "PARKER",
+    "The gate is in the north, straight ahead. Good luck, everybody. I want to count all of you again tonight."
    ]
   ],
   "middle": [
    [
-    "CALLOWAY",
-    "No more dropships, Commander. The water is over my landing field. Whoever is standing on the ground is all we have."
+    "REYES",
+    "I'm at the locks. Nobody has turned these keys for twenty years, and they're stiff. Keep Grant's squads away from me!"
    ],
    [
-    "VANE",
-    "I'm at the beacon, and the second keyhole is full of salt. Give me one more minute."
+    "GRANT",
+    "If you level the sea, half the land you dried for Greenport will go under again, Commander."
    ],
    [
-    "PYRE",
-    "My daughter was asleep in Cinder Quay. Nobody gave her one more minute."
+    "REYES",
+    "So will half of ours. Helen told us. We're doing it anyway."
+   ],
+   [
+    "PARKER",
+    "My landing field is under water. Nobody else can land, so look after the machines you've got."
+   ],
+   [
+    "MILLER",
+    "I'm in the engine room, and my boots are full of water. Please hurry up."
    ]
   ],
   "won": [
    [
-    "VANE",
-    "Both keys are turned. The lamp at Whitewake is burning white."
+    "REYES",
+    "Both keys are turned!"
    ],
    [
-    "CALLOWAY",
-    "The sea has stopped, Commander. I'm looking at a wall of water a mile high, and it's standing still."
+    "PARKER",
+    "Miller? Miller, say something!"
    ],
    [
-    "VANE",
-    "My people are standing on the hill above Cinder Quay. They tell me the water has stopped below their feet."
+    "MILLER",
+    "I've got Helen. She's heavier than she looks."
    ],
    [
-    "CALLOWAY",
-    "Six of Pyre's captains still have their guns and their provinces. That's work for tomorrow. I'm going to see my mother."
+    "HELEN",
+    "The sea is level at both cities. Twenty years of war, and it took you one afternoon.",
+    "whitewake-won-4"
    ],
    [
-    "TULL",
-    "I have worked out the tides every hour for twenty years, Commander. Tonight the water stands where I said it would, and nobody has drowned.",
-    "whitewake-won-5"
+    "PARKER",
+    "Six of Grant's captains are still fighting, so don't unpack."
+   ],
+   [
+    "HELEN",
+    "Both cities want me back. I told them I'll only work for one commander from now on. I asked for you.",
+    "whitewake-won-6"
    ]
   ]
  },
  "lost": [
   [
-   "CALLOWAY",
-   "We lost the field, Commander. Orde can mend every one of your machines, and then we'll go back."
+   "PARKER",
+   "We lost that one. I've got your machines aboard. Tell me when you want to go back in."
   ],
   [
-   "VANE",
-   "Pull your wounded machines back sooner, Commander. I learned that the hard way too."
+   "HELEN",
+   "That didn't work. I've got another plan, if you want to try again.",
+   "lost-2"
   ],
   [
-   "ORDE",
-   "Bring the machines to my hangar. I've seen worse walk out again by the morning."
+   "PARKER",
+   "I've flown home after worse days than this. We'll get them next time."
+  ],
+  [
+   "REYES",
+   "You've beaten me before, so I know you can do better than that. Try again."
   ]
  ],
  "war": {
   "drop": [
    [
-    "CALLOWAY",
-    "There are five beacons down there, Commander. The house that holds more of them when the time runs out keeps the province."
+    "PARKER",
+    "There are five beacons here. Hold more of them than Redcliff when the time runs out, and the province is yours."
    ],
    [
-    "CALLOWAY",
-    "I'm landing your machines now, Commander. Take the nearest beacon first, before Ember walks up to it."
+    "PARKER",
+    "I'm putting you down now. Get to the nearest beacon before Redcliff does."
    ],
    [
-    "CALLOWAY",
-    "I'll be close by, Commander. Send me the damaged machines and I'll bring them back mended."
+    "PARKER",
+    "I'll stay close. Pull back any machine that's badly hit, and I'll bring it back fixed."
    ]
   ],
   "taken": [
    [
-    "TULL",
-    "That beacon burns green now, Commander. It is ours.",
+    "HELEN",
+    "That beacon's lit, and it's ours.",
     "war-taken-1"
    ],
    [
-    "TULL",
-    "You hold that beacon now, Commander. Leave a machine beside it.",
+    "HELEN",
+    "We have the beacon. Leave a machine beside it.",
     "war-taken-2"
    ],
    [
-    "TULL",
-    "The beacon is ours, and the ground around it is dry.",
+    "HELEN",
+    "The beacon's ours, and the ground around it is dry.",
     "war-taken-3"
    ],
    [
-    "TULL",
-    "One more beacon is ours, Commander. Ember will want it back.",
+    "HELEN",
+    "That's another beacon for us, Commander. Redcliff will want it back.",
     "war-taken-4"
    ]
   ],
   "ember": [
    [
-    "TULL",
-    "Ember has lit a beacon, Commander.",
+    "HELEN",
+    "Redcliff has lit a beacon.",
     "war-ember-1"
    ],
    [
-    "TULL",
-    "That beacon burns orange now. Ember is standing under it.",
+    "HELEN",
+    "That beacon's burning orange now. It belongs to Redcliff.",
     "war-ember-2"
    ],
    [
-    "TULL",
-    "Ember took that beacon, Commander. Somebody has to go and get it.",
+    "HELEN",
+    "Redcliff has taken that beacon. You'll want it back.",
     "war-ember-3"
    ]
   ],
   "closing": [
    [
-    "TULL",
-    "Ninety seconds, Commander. Nobody can land here any more, so the machines on the ground have to finish this.",
+    "HELEN",
+    "Ninety seconds left, Commander. Nobody else can land, so the machines on the ground will have to finish this.",
     "war-closing-1"
    ]
   ],
   "gone": [
    [
-    "CALLOWAY",
-    "I can't land here any more, Commander. Your machines have to stay and fight."
+    "PARKER",
+    "I can't land here any more. You'll have to finish this with the machines you've got."
    ]
   ],
   "nomark": [
    [
-    "TULL",
-    "Your Prowler has no enemy close enough to mark.",
+    "HELEN",
+    "No enemy is close enough for your Prowler to mark.",
     "war-nomark-1"
    ]
   ],
   "nolift": [
    [
-    "TULL",
+    "HELEN",
     "Nobody near your Kestrel is hurt badly enough to be lifted out.",
     "war-nolift-1"
    ]
   ],
   "nouse": [
    [
-    "TULL",
-    "None of your machines can do that from here, Commander.",
+    "HELEN",
+    "None of your machines can do that from here.",
     "war-nouse-1"
    ]
   ],
   "left": [
    [
-    "TULL",
-    "One of our commanders has gone off the radio. That squad fights on without them.",
+    "HELEN",
+    "One of our commanders has dropped off the radio. Their squad will fight on without them.",
     "war-left-1"
    ]
   ],
   "dark": [
    [
-    "TULL",
-    "We have lost a beacon, Commander. The lamp is out.",
+    "HELEN",
+    "We've lost a beacon. The lamp's out.",
     "war-dark-1"
    ],
    [
-    "TULL",
-    "One of our beacons has gone dark, Commander. Ember is standing under it.",
+    "HELEN",
+    "One of our beacons has gone dark, Commander. Redcliff is standing under it.",
     "war-dark-2"
    ]
   ],
   "fireNorth": [
    [
-    "TULL",
-    "Your machines are under fire in the north, Commander.",
+    "HELEN",
+    "Your machines are under fire in the north.",
     "war-fire-north-1"
    ],
    [
-    "TULL",
-    "Ember is shooting at us in the north. I have marked the place on your map.",
+    "HELEN",
+    "Redcliff is shooting at us in the north. It's on your map.",
     "war-fire-north-2"
    ]
   ],
   "fireSouth": [
    [
-    "TULL",
-    "Your machines are under fire in the south, Commander.",
+    "HELEN",
+    "Your machines are under fire in the south.",
     "war-fire-south-1"
    ],
    [
-    "TULL",
-    "Ember is shooting at us in the south. I have marked the place on your map.",
+    "HELEN",
+    "Redcliff is shooting at us in the south. It's on your map.",
     "war-fire-south-2"
    ]
   ],
   "fireEast": [
    [
-    "TULL",
-    "Your machines are under fire in the east, Commander.",
+    "HELEN",
+    "Your machines are under fire in the east.",
     "war-fire-east-1"
    ],
    [
-    "TULL",
-    "Ember is shooting at us in the east. I have marked the place on your map.",
+    "HELEN",
+    "Redcliff is shooting at us in the east. It's on your map.",
     "war-fire-east-2"
    ]
   ],
   "fireWest": [
    [
-    "TULL",
-    "Your machines are under fire in the west, Commander.",
+    "HELEN",
+    "Your machines are under fire in the west.",
     "war-fire-west-1"
    ],
    [
-    "TULL",
-    "Ember is shooting at us in the west. I have marked the place on your map.",
+    "HELEN",
+    "Redcliff is shooting at us in the west. It's on your map.",
     "war-fire-west-2"
    ]
   ],
   "fireMiddle": [
    [
-    "TULL",
-    "Your machines are under fire in the middle of the field, Commander.",
+    "HELEN",
+    "Your machines are under fire in the middle of the field.",
     "war-fire-middle-1"
    ],
    [
-    "TULL",
-    "Ember is shooting at us in the middle of the field. I have marked the place on your map.",
+    "HELEN",
+    "Redcliff is shooting at us in the middle of the field. It's on your map.",
     "war-fire-middle-2"
    ]
   ],
   "downTrooper": [
    [
-    "TULL",
-    "We have lost your Trooper, Commander.",
+    "HELEN",
+    "We've lost a Trooper.",
     "war-down-trooper-1"
    ]
   ],
   "downProwler": [
    [
-    "TULL",
-    "We have lost your Prowler, Commander.",
+    "HELEN",
+    "We've lost a Prowler.",
     "war-down-prowler-1"
    ]
   ],
   "downBastion": [
    [
-    "TULL",
-    "We have lost your Bastion, Commander.",
+    "HELEN",
+    "We've lost a Bastion.",
     "war-down-bastion-1"
    ]
   ],
   "downLongbow": [
    [
-    "TULL",
-    "We have lost your Longbow, Commander.",
+    "HELEN",
+    "We've lost a Longbow.",
     "war-down-longbow-1"
    ]
   ],
   "downKestrel": [
    [
-    "TULL",
-    "We have lost your Kestrel, Commander.",
+    "HELEN",
+    "We've lost one Kestrel.",
     "war-down-kestrel-1"
    ]
   ],
   "downMauler": [
    [
-    "TULL",
-    "We have lost your Mauler, Commander.",
+    "HELEN",
+    "We've lost a Mauler.",
     "war-down-mauler-1"
    ]
   ],
   "readyTrooper": [
    [
-    "TULL",
-    "Your Trooper is mended and back on the field.",
+    "HELEN",
+    "Your Trooper is repaired and back on the field.",
     "war-ready-trooper-1"
    ]
   ],
   "readyProwler": [
    [
-    "TULL",
-    "Your Prowler is mended and back on the field.",
+    "HELEN",
+    "Your Prowler is repaired and back on the field.",
     "war-ready-prowler-1"
    ]
   ],
   "readyBastion": [
    [
-    "TULL",
-    "Your Bastion is mended and back on the field.",
+    "HELEN",
+    "Your Bastion is repaired and back on the field.",
     "war-ready-bastion-1"
    ]
   ],
   "readyLongbow": [
    [
-    "TULL",
-    "Your Longbow is mended and back on the field.",
+    "HELEN",
+    "Your Longbow is repaired and back on the field.",
     "war-ready-longbow-1"
    ]
   ],
   "readyKestrel": [
    [
-    "TULL",
-    "Your Kestrel is mended and back on the field.",
+    "HELEN",
+    "Your Kestrel is repaired and back on the field.",
     "war-ready-kestrel-1"
    ]
   ],
   "readyMauler": [
    [
-    "TULL",
-    "Your Mauler is mended and back on the field.",
+    "HELEN",
+    "Your Mauler is repaired and back on the field.",
     "war-ready-mauler-1"
    ]
   ],
   "last": [
    [
-    "TULL",
-    "That was the last squad Ember had, Commander. Nobody else is coming.",
+    "HELEN",
+    "That was Redcliff's last squad, Commander. Nobody else is coming.",
     "war-last-1"
    ]
   ],
   "dangerShells": [
    [
-    "TULL",
-    "Two great guns are about to hit the beacon I have marked, Commander. Move your machines away from it.",
+    "HELEN",
+    "Two heavy guns are about to hit the beacon I've marked. Move your machines away from it.",
     "war-danger-shells-1"
    ],
    [
-    "TULL",
-    "Shells are coming down at that beacon, Commander. Get your machines out of the ring.",
+    "HELEN",
+    "Shells are coming down on that beacon. Get your machines out of the ring.",
     "war-danger-shells-2"
    ]
   ],
   "dangerHides": [
    [
-    "CALLOWAY",
-    "The kelp down there stands taller than a house, Commander. Nobody will see your machines in it until they come close."
+    "PARKER",
+    "That kelp's taller than a house. Nobody will see your machines in it until they're close."
    ],
    [
-    "CALLOWAY",
-    "Ember likes to wait in that kelp, Commander. Your own machines can hide in it too."
+    "PARKER",
+    "Redcliff likes to wait in that kelp. You can hide in it too."
    ]
   ],
   "dangerVents": [
    [
-    "TULL",
-    "The ground is about to burn in two places, Commander. Move your machines off the glowing cracks.",
+    "HELEN",
+    "The ground is about to burn in two places. Move your machines off the glowing cracks.",
     "war-danger-vents-1"
    ],
    [
-    "TULL",
-    "Those cracks are going to throw fire, Commander. Nobody should stand on them.",
+    "HELEN",
+    "Those cracks are going to throw fire. Nobody should be standing on them.",
     "war-danger-vents-2"
    ]
   ],
   "dangerDust": [
    [
-    "TULL",
-    "A salt storm is coming, Commander. Until it has passed, every gun will shoot only half as far.",
+    "HELEN",
+    "There's a salt storm coming. Until it passes, every gun will shoot only half as far.",
     "war-danger-dust-1"
    ],
    [
-    "TULL",
-    "I can see a salt storm coming, Commander. Your guns will have to get close to hit anything.",
+    "HELEN",
+    "I can see a salt storm coming, Commander. You'll have to get close to hit anything.",
     "war-danger-dust-2"
    ]
   ],
   "dangerSurge": [
    [
-    "TULL",
-    "The sea is about to break in from the side, Commander. Put your machines behind a ship.",
+    "HELEN",
+    "The sea is about to break in from the side. Put your machines behind a ship.",
     "war-danger-surge-1"
    ],
    [
-    "TULL",
-    "A wave is coming, Commander. Anything behind the hull of a ship stays dry.",
+    "HELEN",
+    "There's a wave coming. Anything behind the hull of a ship stays dry.",
     "war-danger-surge-2"
    ]
   ],
   "dangerLightning": [
    [
-    "TULL",
-    "Lightning is about to strike where I have marked it, Commander. Move your machines out of the ring.",
+    "HELEN",
+    "Lightning is about to strike where I've marked it. Move your machines out of the ring.",
     "war-danger-lightning-1"
    ],
    [
-    "TULL",
-    "This ridge draws the lightning, Commander. It strikes Kestrels more than anything else.",
+    "HELEN",
+    "This ridge draws the lightning, and it hits Kestrels more than anything else.",
     "war-danger-lightning-2"
    ]
   ],
   "won": [
    [
-    "CALLOWAY",
-    "Ember is leaving the field, Commander. I'm coming down to fetch your machines."
+    "PARKER",
+    "Redcliff is leaving, Commander. I'm coming down to fetch your machines."
    ],
    [
-    "CALLOWAY",
-    "The province is ours, Commander. Orde has the hangar doors open for you."
+    "PARKER",
+    "The province is ours. Let's get your machines aboard before somebody wants it back."
    ]
   ],
   "lost": [
    [
-    "CALLOWAY",
-    "Ember has the province, Commander. I'm coming down for everybody who can still walk."
+    "PARKER",
+    "Redcliff has the province. I'm coming down to get your machines out."
    ],
    [
-    "CALLOWAY",
-    "We've lost this ground, Commander. Get your machines to me and we'll go home."
+    "PARKER",
+    "We've lost this one. Get your machines to me."
    ]
   ],
   "even": [
    [
-    "CALLOWAY",
-    "Nobody holds this ground, Commander. Ember is going home, and so are we."
+    "PARKER",
+    "Nobody won that one. Redcliff is going home, and so are we."
    ]
   ]
  }

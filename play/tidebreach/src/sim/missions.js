@@ -54,10 +54,10 @@ const TABLE = [
     squads: [
       { start: 0, once: true, at: [120, 120], list: [T, T, T, T, P, B], mind: { kind: 'guard', at: [120, 150], r: 90 } },
       { start: 0, once: true, at: [300, 250], list: [T, T, T, P, P, P], mind: { kind: 'guard', at: [280, 260], r: 90 } },
-      { key: 'pyre', at: [330, 90], list: [K, P, P, T, T], mind: { kind: 'prey' } },
-      { key: 'pyre', once: true, at: [60, 80], list: [K, P, P], mind: { kind: 'prey' } },
+      { key: 'grant', at: [330, 90], list: [K, P, P, T, T], mind: { kind: 'prey' } },
+      { key: 'grant', once: true, at: [60, 80], list: [K, P, P], mind: { kind: 'prey' } },
     ],
-    events: [{ when: { carried: 1 }, do: { radio: 'middle' } }, { when: { carried: 1, after: 14 }, do: { hunt: true, send: 'pyre' } }],
+    events: [{ when: { carried: 1 }, do: { radio: 'middle' } }, { when: { carried: 1, after: 14 }, do: { hunt: true, send: 'grant' } }],
   },
   {
     id: 'glassmile', name: 'Glass Mile', province: 9, foe: 100, at: [120, 500], ends: 780, beacons: [],
@@ -85,12 +85,12 @@ const TABLE = [
   },
   {
     id: 'kelpstair', name: 'Kelp Stair', province: 6, foe: 100, size: 4, at: [80, 560], closes: 0, ends: 600, dark: true, beacons: [], clear: [[320, 180], [200, 400]],
-    steps: [{ goal: 'meet', tag: 'vane', r: 32 }, { goal: 'out', tag: 'vane', to: [210, 602], r: 42 }],
+    steps: [{ goal: 'meet', tag: 'reyes', r: 32 }, { goal: 'out', tag: 'reyes', to: [210, 602], r: 42 }],
     squads: [
-      { side: 0, start: 0, tag: 'vane', once: true, at: [320, 180], list: [P], tough: 320, house: 1, mind: { kind: 'follow' } },
+      { side: 0, start: 0, tag: 'reyes', once: true, at: [320, 180], list: [P], tough: 320, house: 1, mind: { kind: 'follow' } },
       { start: 0, once: true, at: [250, 330], list: [G, G], mind: { kind: 'guard', at: [250, 330], r: 75 } }, { start: 0, once: true, at: [110, 300], list: [G, G], mind: { kind: 'guard', at: [110, 300], r: 75 } },
-      { key: 'scent', once: true, at: [330, 60], list: [G, G, G], mind: { kind: 'tag', tag: 'vane' } }, { key: 'scent', once: true, at: [60, 200], list: [G, G], mind: { kind: 'tag', tag: 'vane' } },
-      { key: 'last', once: true, at: [390, 420], list: [G, G, G], mind: { kind: 'tag', tag: 'vane' } },
+      { key: 'scent', once: true, at: [330, 60], list: [G, G, G], mind: { kind: 'tag', tag: 'reyes' } }, { key: 'scent', once: true, at: [60, 200], list: [G, G], mind: { kind: 'tag', tag: 'reyes' } },
+      { key: 'last', once: true, at: [390, 420], list: [G, G, G], mind: { kind: 'tag', tag: 'reyes' } },
     ],
     events: [{ when: { step: 1 }, do: { radio: 'middle' } }, { when: { step: 1, after: 6 }, do: { send: 'scent' } }, { when: { step: 1, after: 30 }, do: { send: 'last' } }],
   },

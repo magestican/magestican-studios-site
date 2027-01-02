@@ -52,7 +52,7 @@
 @font-face { font-family: "Hull"; src: url("./assets/fonts/allerta-stencil-latin-400-normal.woff2") format("woff2"); font-display: block; }
 :root { --white: #e9e2d2; --ink: #0b0a09; --glass: #171614; --glass2: #26241f; --ours: #7fe3b5; --ember: #ff7a1a; --hurt: #e8c04a; --sun: #dcb765; }
 * { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; overflow: hidden; background: #0c0b0a; color: var(--white); font: 400 16px/1.25 "Hull", "Trebuchet MS", sans-serif; -webkit-user-select: none; user-select: none; }
+html, body { height: 100%; overflow: hidden; background: #0c0b0a; color: var(--white); font: 400 16px/1.25 "Hull", "Trebuchet MS", sans-serif; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
 canvas#field { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 [hidden] { display: none !important; }
@@ -83,11 +83,20 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #talk { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); display: grid; gap: 8px; justify-items: center; width: min(620px, calc(100vw - 340px)); }
 #say { color: inherit; letter-spacing: .02em; font-family: inherit; padding: 10px 24px; font-size: 18px; text-align: center; max-width: 100%; }
 
-#radio { width: 100%; padding: 14px 24px 18px; text-align: left; font-size: 18px; line-height: 1.3; }
-#radio b, .lines b { display: block; font-weight: 400; color: var(--ours); font-size: 14px; line-height: 20px; } #radio [data-side="1"], .lines [data-side="1"] { color: var(--ember); }
-.lines { display: grid; gap: 12px; line-height: 1.32; }
+#radio { padding: 14px 24px 18px; }
+.talk:not(.plate) { border: 0; } 
+.talk { --big: 72px; --small: 36px; width: 100%; color: inherit; font-family: inherit; text-align: left; font-size: 18px; line-height: 1.3; display: grid; grid-template: "ours name theirs" auto "ours words theirs" 1fr / auto minmax(0, 1fr) auto; gap: 0 16px; align-items: center; background: none; text-wrap: balance; }
+#mLines { --big: 96px; --small: 48px; font-size: 20px; grid-template: "ours name theirs" auto "words words words" auto / auto minmax(0, 1fr) auto; gap: 12px 16px; }
+.talk .ours, .talk .theirs { display: flex; align-items: center; gap: 5px; } .talk .theirs { flex-direction: row-reverse; grid-area: theirs; } .talk .ours { grid-area: ours; } .talk b { grid-area: name; } .talk b[data-side="1"] { text-align: right; } .talk .words { grid-area: words; align-self: start; min-height: 2.6em; }
 
-.called { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .seen { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; } .face { width: 104px; height: 104px; display: block; background: #050807; outline: 2px solid color-mix(in srgb, var(--ours) 55%, transparent); outline-offset: -2px; }
+.talk .more { display: inline-block; margin-left: 8px; border: solid transparent; border-width: 5px 0 5px 8px; border-left-color: var(--sun); animation: more 1.6s ease-in-out infinite alternate; } @keyframes more { to { opacity: .25; } }
+
+.talk.alone { grid-template: "ours name" auto "ours words" 1fr / auto minmax(0, 1fr); gap: 0 14px; } .talk.alone:has(.theirs > *) { grid-template: "name theirs" auto "words theirs" 1fr / minmax(0, 1fr) auto; } .talk.alone :is(.ours, .theirs):empty { display: none; }
+.talk [data-who] { width: var(--small); height: var(--small); flex: none; opacity: .45; transition: width .16s, height .16s, opacity .16s; } .talk [data-who].on { width: var(--big); height: var(--big); opacity: 1; }
+.talk canvas.face { background: #050807 url("./assets/officer/tull-talk.webp") 0 0 / 500% auto; } .house { display: block; outline: 2px solid color-mix(in srgb, var(--ours) 55%, transparent); outline-offset: -2px; background: #050807 url("./assets/ui/lamp-0.webp") center / 62% auto no-repeat; } .theirs .house { background-image: url("./assets/ui/lamp-1.webp"); outline-color: color-mix(in srgb, var(--ember) 55%, transparent); }
+.talk b { display: block; font-weight: 400; color: var(--ours); font-size: 14px; line-height: 20px; } .talk b[data-side="1"] { color: var(--ember); }
+
+.face { width: 104px; height: 104px; display: block; background: #050807; outline: 2px solid color-mix(in srgb, var(--ours) 55%, transparent); outline-offset: -2px; }
 #count { font-size: 18px; white-space: nowrap; }
 #low { position: absolute; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
 #cards { display: grid; grid-template-columns: repeat(8, minmax(44px, 68px)); gap: 5px; flex: 0 1 580px; }
@@ -230,7 +239,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   .deck { padding: max(10px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)); } .head { gap: 12px; min-height: 48px; } .head h2 { font-size: 24px; } .head .act { padding: 6px 16px; font-size: 16px; } .head .pill { font-size: 15px; padding: 6px 14px; } .wide { display: none; }
   
   #missions .wrap { gap: 10px; } #mSides { grid-template-columns: minmax(0, 1fr); gap: 10px; } #mList { gap: 5px; } #mList .card { --w: 11px; min-height: 0; height: 58px; padding: 3px 4px 6px; gap: 0; } #mList .num { font-size: 16px; line-height: 20px; } #mList .lamp { width: 17px; height: 20px; } #mList b { font-size: 12.5px; line-height: 14px; white-space: nowrap; }
-  #mBrief { padding: 14px 16px 16px; gap: 10px; min-height: 0; } #mBrief h2 { font-size: 22px; } #mBrief .lines { font-size: 15px; gap: 8px; } #mBrief .act { min-height: 54px; font-size: 20px; }
+  #mLines { --big: 60px; --small: 30px; font-size: 16px; gap: 8px 10px; } #mBrief { padding: 14px 16px 16px; gap: 10px; min-height: 0; } #mBrief h2 { font-size: 22px; } #mBrief .act { min-height: 54px; font-size: 20px; }
   #fields .wrap { gap: 8px; } #fieldCards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } #fieldCards .card { --w: 13px; padding: 6px 7px 10px; gap: 2px; } #fieldCards img { aspect-ratio: 17 / 10; } #fieldCards b { font-size: 16px; line-height: 19px; } #fieldCards span { font-size: 13px; line-height: 16px; min-height: 32px; }
   #ground { grid-column: 1 / -1; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; } #ground span { font-size: 14px; } #ground b { font-size: 16px; }
   #fField { grid-template-columns: minmax(0, 1fr); gap: 4px; } #fWhere { font-size: 13.5px; } #fWhere b { display: inline; font-size: 15px; margin-right: 8px; } #fPick { gap: 3px; } #fPick .card { --w: 9px; padding: 3px 3px 5px; }
@@ -261,11 +270,11 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   #orders [data-do="skill"] { min-width: 0; } #orders [data-do="skill"] img { width: 34px; height: 30px; margin: -3px 0; } #cards .skill { width: 11px; height: 13px; right: 2px; top: 2px; }
   #top { justify-content: flex-start; } #score { padding: 6px 16px; gap: 8px; } .lamp { width: 26px; height: 30px; }
   #leave { right: 8px; } #map { top: 72px; left: 8px; } #start { top: 38%; } #talk, #wait { left: 100px; right: 8px; top: 72px; transform: none; width: auto; } #say, #wait { max-width: none; padding: 8px 18px; font-size: 16px; } #say { width: 100%; } #wait { top: 132px; }
-  #radio { --w: 16px; padding: 7px 12px 11px; font-size: 14.5px; line-height: 1.26; } #radio b, .lines b { font-size: 13px; line-height: 17px; } .seen { gap: 10px; } .face { width: 72px; height: 72px; } #count { font-size: 16px; }
+  .talk { --big: 44px; --small: 24px; grid-template: "ours name theirs" auto "words words words" auto / auto minmax(0, 1fr) auto; gap: 4px 8px; font-size: 14.5px; line-height: 1.26; } #radio { --w: 16px; padding: 6px 12px 9px; } .talk b { font-size: 13px; line-height: 17px; } .face { width: 72px; height: 72px; } #count { font-size: 16px; }
   
   #score:has(#lamps button):has(#count:not([hidden])) { display: grid; grid-template-columns: auto auto; column-gap: 10px; row-gap: 0; padding: 4px 14px; } #score:has(#count:not([hidden])) #lamps:not(:empty) { grid-row: 1 / 3; gap: 3px !important; } #score:has(#lamps button) #count { font-size: 14px; line-height: 17px; } #score:has(#lamps button) #count:not([hidden]) + #clock { font-size: 17px; line-height: 19px; text-align: left; }
   #report.story h2 { font-size: 22px; } #report.story #pay { white-space: nowrap; font-size: 16px; padding: 6px 12px; }
-  #after { padding: 14px 16px 16px; gap: 8px; font-size: 15px; } #report.story #rows { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } #report.story #spend { white-space: nowrap; } #report.story #spend .pic { display: none; } #report.story .row > .act { min-height: 50px; } #report.story #rows .card { height: 86px; padding: 4px 5px 8px; grid-template-rows: 32px auto 15px 6px; gap: 1px; } #report.story #rows .pic { height: 32px; } #report.story #rows .card b { font-size: 12.5px; } #report.story #rows small, #report.story #rows em { font-size: 12px; line-height: 15px; }
+  #after { padding: 14px 16px 16px; font-size: 15px; } #report.story #rows { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } #report.story #spend { white-space: nowrap; } #report.story #spend .pic { display: none; } #report.story .row > .act { min-height: 50px; } #report.story #rows .card { height: 86px; padding: 4px 5px 8px; grid-template-rows: 32px auto 15px 6px; gap: 1px; } #report.story #rows .pic { height: 32px; } #report.story #rows .card b { font-size: 12.5px; } #report.story #rows small, #report.story #rows em { font-size: 12px; line-height: 15px; }
 }
 @media (max-height: 520px) {
   .card { height: 62px; padding: 4px 2px 7px; } .card .pic { width: 32px; height: 30px; } #cards .card { height: 56px; } #cards b { display: none; } #cards .n { top: 12px; }
@@ -274,7 +283,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   #ground { grid-template-columns: 76px minmax(0, 1fr); gap: 8px; } #ground span { font-size: 13px; } #ground b { font-size: 15px; } #stake { display: none; }
   #brief { width: 280px; padding: 14px 18px; gap: 8px; right: 12px; bottom: 10px; left: auto; } #brief h2 { font-size: 22px; } .prov { font-size: 12px; } span.prov:not(.gate) b { display: none; }
   #title { grid-template-columns: 1fr 1fr; align-items: center; } #title, #title:has(#carry:not([hidden])) { --under: 40px; } #title h1 img { width: min(46vw, calc((100dvh - var(--under)) * 1.085)); } 
-  #talk { width: min(440px, calc(100vw - 220px)); top: 60px; } #radio { font-size: 14.5px; padding: 8px 16px 12px; } .face { width: 72px; height: 72px; } #mSides { gap: 10px; } #mList .card { min-height: 78px; } #mBrief { min-height: 0; padding: 14px 18px; } #mBrief .lines { font-size: 14.5px; gap: 6px; }
+  #talk { width: min(560px, calc(100vw - 220px)); top: 60px; } .talk { --big: 46px; --small: 24px; gap: 0 12px; font-size: 14.5px; line-height: 1.26; } .talk b { font-size: 13px; line-height: 17px; } #radio { padding: 6px 14px 9px; } .face { width: 72px; height: 72px; } #mSides { gap: 10px; } #mLines { --big: 44px; --small: 24px; font-size: 14.5px; gap: 3px 10px; } #mList .card { min-height: 78px; } #mBrief { min-height: 0; padding: 14px 18px; } #mBrief .lines { font-size: 14.5px; gap: 6px; }
 }
 
 
@@ -284,11 +293,11 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
 }
 @media (max-width: 760px) {
   #report.story { padding-top: 10px; padding-bottom: 10px; } #report.story .wrap { gap: 8px; } #report.story #rows { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
-  #report.story #after { padding: 10px 14px 12px; gap: 6px; font-size: 14.5px; line-height: 1.27; } #report.story #after b { line-height: 16px; }
+ #report.story #after { padding: 10px 14px 12px; font-size: 14.5px; line-height: 1.27; }
 }
 @media (max-height: 520px) { 
   #report.story { padding: 10px 14px; } #report.story .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 236px; grid-template-rows: auto auto auto auto; align-content: center; gap: 10px 12px; }
-  #report.story .wrap > * { grid-column: 2; margin: 0; } #report.story #after { grid-column: 1; grid-row: 1 / 5; align-self: center; padding: 10px 16px 12px; gap: 5px; font-size: 14px; line-height: 1.26; } #report.story #after b { line-height: 16px; }
+   #report.story .wrap > * { grid-column: 2; margin: 0; } #report.story #after { grid-column: 1; grid-row: 1 / 5; align-self: center; padding: 10px 16px 12px; font-size: 14px; line-height: 1.26; } #report.story #after b { line-height: 16px; }
   #report.story .head { display: grid; gap: 8px; justify-items: start; } #report.story h2 { font-size: 20px; white-space: nowrap; } #report.story #pay { margin: 0; font-size: 16px; padding: 5px 14px; } #report.story .row:not(:last-child):not(:has(#rank:not([hidden]))) { display: none; }
   #report.story #rows { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } #report.story .row:last-child { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
@@ -302,7 +311,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
 @keyframes weld { 0%, 60%, 100% { opacity: 0; } 6% { opacity: .95; } 16% { opacity: .5; } 26% { opacity: .9; } 36% { opacity: .5; } 46% { opacity: .85; } }
 @keyframes spark { 0% { opacity: 1; transform: translate(0, 0); } 5% { opacity: 1; transform: translate(calc(var(--x) * .6px), -9px); } 14% { opacity: .9; transform: translate(calc(var(--x) * 1.5px), 46px); } 16%, 100% { opacity: 0; transform: translate(calc(var(--x) * 1.5px), 52px); } }
 @media (max-width: 700px) { .weld::before { inset: -40px; } }
-@media (prefers-reduced-motion: reduce) { .weld { display: none; } .stand .big, .stand .big.landed, .deck, .lamp.fight, .big.landed, #start, #start.go { animation: none; } .act { transition: none; } .act:hover, .act:focus-visible, .act:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .talk .more { animation: none; } .weld { display: none; } .stand .big, .stand .big.landed, .deck, .lamp.fight, .big.landed, #start, #start.go { animation: none; } .act { transition: none; } .act:hover, .act:focus-visible, .act:active { transform: none; } }
 </style>
 <script type="importmap">{ "imports": { "three": "../../web-engine/vendor/three-0.161.0/three.module.js" } }</script>
   <script type="module" src="/web-engine/library/openHook.js?play=tidebreach"></script>
@@ -317,7 +326,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   <div id="wait" class="plate pill" role="status" hidden></div>
   <button id="leave" class="act plate" aria-label="Pause"><img src="./assets/ui/pause.webp" alt=""></button>
   <div id="start" aria-live="assertive" hidden></div>
-  <div id="talk"><button id="radio" class="plate" aria-live="polite" hidden></button><button id="say" class="plate pill" aria-live="polite" disabled hidden></button></div>
+  <div id="talk"><button id="radio" class="plate talk" aria-live="polite" hidden></button><button id="say" class="plate pill" aria-live="polite" disabled hidden></button></div>
   <div id="map" class="plate"><canvas width="132" height="201" aria-label="Map"></canvas></div>
   <div id="low"><div id="cards"></div><div id="orders">
     <button class="act plate" data-do="all"><kbd data-key="Q" data-pad="LB"></kbd><img src="./assets/ui/all.webp" alt=""><span>All</span></button>
@@ -353,7 +362,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
 <section id="missions" class="deck solid" hidden><div class="wrap">
   <div class="head"><button id="mBack" class="act plate" data-sound="back">Back</button><h2>Missions</h2><span id="purse3" class="plate pill"></span></div>
   <div id="mSides"><div id="mList" role="group" aria-label="The nine missions"></div>
-  <div id="mBrief" class="plate"><div class="called"><h2 id="mName"></h2><canvas class="face" width="240" height="240" aria-hidden="true"></canvas></div><div id="mLines" class="lines"></div><button id="mGo" class="act go plate" data-sound="deploy">Deploy</button></div></div>
+  <div id="mBrief" class="plate"><h2 id="mName"></h2><button id="mLines" class="talk" aria-live="polite"></button><button id="mGo" class="act go plate" data-sound="deploy">Deploy</button></div></div>
 </div></section>
 
 <section id="fields" class="deck solid" hidden><div class="wrap">
@@ -374,7 +383,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
 </div></section>
 
 <section id="report" class="deck solid" hidden><div class="wrap">
-  <div class="head"><h2 id="verdict"></h2></div><div class="row"><div id="held" role="img"></div><span id="rank" class="plate pill" hidden></span><span id="pay" class="plate pill"></span></div><div id="after" class="plate lines" hidden></div><div id="rows"></div>
+  <div class="head"><h2 id="verdict"></h2></div><div class="row"><div id="held" role="img"></div><span id="rank" class="plate pill" hidden></span><span id="pay" class="plate pill"></span></div><button id="after" class="plate talk" aria-live="polite" hidden></button><div id="rows"></div>
   <div class="row"><button id="onward" class="act go plate">War map</button><button id="spend" class="act plate"></button></div>
 </div></section>
 
@@ -382,8 +391,8 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   <img class="mark" src="./assets/brand/title.webp" width="1000" height="921" alt="Tidebreach"><button id="resume" class="act go plate">Resume</button><button id="pauseSettings" class="act plate">Settings</button><button id="quit" class="act plate" style="margin-bottom:0" data-sound="back">Leave battle</button>
 </div></section>
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=d6905a98-20270102T033645Z"></script>
-<script type="module" src="./src/main.js?v=d6905a98-20270102T033645Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=d6905a98-20270102T033645Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=152e5be1-20270102T041323Z"></script>
+<script type="module" src="./src/main.js?v=152e5be1-20270102T041323Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=152e5be1-20270102T041323Z"></script>
 </body>
 </html>

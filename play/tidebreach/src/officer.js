@@ -8,7 +8,7 @@ const FPS = 25;
 const BLINK = [2400, 5200]; 
 const BETWEEN = 450;        
 
-export const isGrave = (id) => /^war-(dark|down|fire|danger|closing|left|ember)\b|^ambershelf-/.test(id);
+export const isGrave = (id) => /^war-(dark|down|fire|danger|closing|left|ember)\b|^(brightwater|kelpstair|farlantern)-won-/.test(id);
 
 export const waitFor = (id) => (/^war-(taken|ember|dark|down|closing|danger)\b/.test(id) ? 600 : 150);
 
@@ -65,12 +65,14 @@ export function createOfficer({ sound, still = false, now = () => performance.no
     
     tell(root) {
       sound.hush(); held = 0; on = null; const canvas = root.querySelector('canvas.face');
-      queue = !canvas ? [] : [...root.querySelectorAll('[data-voice]')].map((e) => ({ canvas, id: e.dataset.voice, text: e.lastChild.textContent })); next();
+      queue = !canvas ? [] : [...root.querySelectorAll('[data-voice]')].map((e) => ({ canvas, id: e.dataset.voice, text: e.dataset.text })); next();
     },
     stop() { sound.hush(); queue = []; on = null; held = 0; },
     
     hold() { if (on && !held) { held = now(); sound.holdVoice(); } },
     go() { if (!held) return; const gone = now() - held; held = 0; on.at += gone; on.ends += gone; if (on.blink) on.blink += gone; sound.goVoice(); },
+    
+    get share() { return on ? Math.min(1, ((held || now()) - on.at) / (on.ends - on.at)) : 1; },
     get speaking() { return !!on && (!!held || now() < on.ends); },
     report: () => ({ id: on?.id || '', act: on?.act || '', shown: on?.shown || '', drawn: !!acts, queue: queue.length }),
   };

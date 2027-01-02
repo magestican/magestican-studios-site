@@ -50,9 +50,9 @@ const VERTEX = 'attribute float edge; varying float vEdge; varying vec3 vAt; voi
 const TOP = `varying float vEdge; varying vec3 vAt; uniform float uTime, uLit, uFire; uniform vec3 uHouse; ${NOISE}
   float fbm(vec2 p) { return vn(p) * 0.5 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.3 + 3.0) * 0.15 + vn(p * 8.9) * 0.07; }
   void main() { vec2 p = vAt.xz; float n = fbm(p * 0.11); float grit = fbm(p * 0.6 + 4.0); float ash = fbm(p * 0.045 + 50.0);
-    vec3 mud = mix(vec3(0.020, 0.018, 0.015), vec3(0.092, 0.082, 0.066), smoothstep(0.30, 0.72, n)) * (0.45 + 1.1 * grit); // Meridian's ground: wet sea floor, pools standing in it
+    vec3 mud = mix(vec3(0.020, 0.018, 0.015), vec3(0.092, 0.082, 0.066), smoothstep(0.30, 0.72, n)) * (0.45 + 1.1 * grit); // Greenport's ground: wet sea floor, pools standing in it
     float wet = smoothstep(0.56, 0.60, fbm(p * 0.075 + 21.0)); mud = mix(mud, vec3(0.010, 0.022, 0.018) + vec3(0.05, 0.075, 0.062) * smoothstep(0.62, 0.9, vn(p * vec2(0.3, 0.7) + uTime * 0.25)), wet * 0.9);
-    vec3 coal = mix(vec3(0.010, 0.009, 0.008), vec3(0.046, 0.038, 0.032), smoothstep(0.35, 0.7, n)) * (0.5 + 1.0 * grit); // Ember's ground: burnt black, still alight in its cracks
+    vec3 coal = mix(vec3(0.010, 0.009, 0.008), vec3(0.046, 0.038, 0.032), smoothstep(0.35, 0.7, n)) * (0.5 + 1.0 * grit); // Redcliff's ground: burnt black, still alight in its cracks
     vec2 q = p + 5.0 * vec2(vn(p * 0.12), vn(p * 0.12 + 8.0)); float crack = min(abs(2.0 * vn(q * 0.13) - 1.0), abs(2.0 * vn(q * 0.21 + 13.0) - 1.0) * 1.4); float hot = smoothstep(0.075, 0.0, crack) * smoothstep(0.34, 0.60, ash); float beat = 0.65 + 0.35 * sin(uTime * 0.9 + ash * 20.0);
     coal += vec3(1.0, 0.24, 0.025) * (hot * 1.7 + smoothstep(0.24, 0.0, crack) * smoothstep(0.34, 0.60, ash) * 0.07) * beat;
     vec3 c = mix(mud, coal, uFire);

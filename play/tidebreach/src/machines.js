@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 
 export const HOUSES = [
-  { name: 'Meridian', main: 0xcdc7b6, hull: 0x4c4f49, light: 0x567565, glow: 0x7fe3b5, css: '#7fe3b5' },
-  { name: 'Ember', main: 0x3d352f, hull: 0x24201d, light: 0x9a6a30, glow: 0xff7a1a, css: '#ff7a1a' },
+  { name: 'Greenport', main: 0xcdc7b6, hull: 0x4c4f49, light: 0x567565, glow: 0x7fe3b5, css: '#7fe3b5' },
+  { name: 'Redcliff', main: 0x3d352f, hull: 0x24201d, light: 0x9a6a30, glow: 0xff7a1a, css: '#ff7a1a' },
 ];
 const DARK = 0x23282f;
 const GUN = 0x3d444d;

@@ -3,12 +3,13 @@
 import { Rng } from '../../../web-engine/rts/rng.js';
 import { CHASSIS, WEAPONS, FITTED, WAYS, PARTS, FITS, PART_SLOTS, build, START_SQUAD, SQUAD_SIZE } from './sim/data.js';
 import { MISSIONS } from './sim/missions.js';
+import { stillMet } from './radio.js';
 
 export const SAVE_KEY = 'tidebreach-save-v1';
 const ROWS = [3, 4, 5, 4, 3];
 const NAMES = ['Sunreef', 'Whitewake', 'Tern Rocks', 'Low Lantern', 'Amber Shelf', 'The Fans', 'Kelp Stair', 'Brightwater', 'Long Shoal', 'Glass Mile',
   'Anchor Down', 'Saltmarch', 'High Coral', 'Drift Gate', 'Pale Ridge', 'Gullhome', 'Red Shallows', 'Far Lantern', 'Last Ledge'];
-const CALLSIGNS = ['Anvil', 'Rook', 'Fathom', 'Harrow', 'Vigil', 'Iron Bell', 'Sabre', 'Warden', 'Talon', 'Breaker', 'Onyx', 'Cinder', 'Halberd', 'Storm Crow', 'Bulwark', 'Last Light'];
+const CALLSIGNS = ['Anvil', 'Falcon', 'Fathom', 'Harrow', 'Vigil', 'Iron Bell', 'Sabre', 'Warden', 'Talon', 'Breaker', 'Onyx', 'Comet', 'Halberd', 'Storm Crow', 'Bulwark', 'Last Light'];
 
 
 const GROUND = ['salt', 'avenue', 'storm', 'hulls', 'avenue', 'storm', 'kelp', 'hulls', 'hulls', 'vents', 'hulls', 'salt', 'storm', 'avenue', 'salt', 'avenue', 'vents', 'avenue', 'kelp'];
@@ -37,9 +38,10 @@ function callsign(seed, n) {
 
 
 
+
 export function newCampaign(seed = 1) {
   return {
-    v: 1, seed, battles: 0, wins: 0, xp: 0, credits: 0, reserve: [], guns: {}, parts: {}, paints: [], hired: 0, story: 0, wars: 0,
+    v: 1, seed, battles: 0, wins: 0, xp: 0, credits: 0, reserve: [], guns: {}, parts: {}, paints: [], hired: 0, story: 0, wars: 0, met: [],
     squad: START_SQUAD.map((c, i) => machine(c, callsign(seed, i))),
     map: PROVINCES.map((p) => (p.row >= 3 ? 0 : p.row <= 1 ? 1 : p.id % 2)),
   };
@@ -91,7 +93,7 @@ export const WAY_AGAIN = 80;
 export const SECOND_MOUNT = 3; 
 export const slots = (m) => (levelOf(m.xp) >= SECOND_MOUNT ? PART_SLOTS : 1);
 
-export const PAINTS = [{ name: 'House bone', price: 0 }, { name: 'Verdigris', price: 40 }, { name: 'Deep green', price: 40 }, { name: 'Harbour bands', price: 60 }, { name: 'Lamp white', price: 0, won: true }];
+export const PAINTS = [{ name: 'Bone', price: 0 }, { name: 'Verdigris', price: 40 }, { name: 'Deep green', price: 40 }, { name: 'Harbour bands', price: 60 }, { name: 'Lamp white', price: 0, won: true }];
 export const WAR_PAY = 500; 
 export const RESERVE = 8;
 const half = (price) => Math.floor(price / 2);
@@ -272,7 +274,7 @@ export function finishMission(c, battle, crew) {
   const r = finishBattle(c, battle, -1, 0, crew);
   const first = r.won && at === c.story;
   if (first) { c.story += 1; c.credits += missionPay(at); r.credits += missionPay(at); }
-  return { ...r, at, first, end: first && c.story === MISSIONS.length };
+  return { ...r, at, first, end: r.won && at === MISSIONS.length - 1 };
 }
 
 const whole = (m) => MOUNTS[m?.chassis]?.includes(m.weapon);
@@ -299,6 +301,7 @@ export function load1(text) {
     c.reserve ??= []; c.guns ??= {}; c.hired ??= 0; 
     c.credits ??= c.salvage ?? 0; delete c.salvage; c.parts ??= {}; c.paints ??= []; 
     c.story = Number.isInteger(c.story) ? Math.max(0, Math.min(MISSIONS.length, c.story)) : 0; 
+    c.met = stillMet(Array.isArray(c.met) ? c.met : [], c.story); 
     c.wars ??= Number(c.paints.some((i) => PAINTS[i]?.won)); 
     const all = [...c.squad, ...c.reserve];
     if (!all.every(whole)) return null;
