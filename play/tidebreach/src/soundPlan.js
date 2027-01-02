@@ -19,6 +19,8 @@ export const SOUNDS = {
 };
 export const MENU = { walk: [4, -8], press: [4, -5], back: [2, -4], refuse: [2, -3], slide: [2, -8], fit: [2, -4], deploy: [1, -3] };
 
+export const VOICE = { db: -3, guns: -7, music: -5 };
+
 export const FAR = -2;
 
 export const STORM = -1;

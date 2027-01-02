@@ -1,4 +1,5 @@
 
+
 export const LINES = {
  "gullhome": {
   "orders": [
@@ -16,11 +17,13 @@ export const LINES = {
    ],
    [
     "TULL",
-    "I am Tull, Commander, the engine that works out the tides for House Meridian. The Marshal gave me a face, because crews would not listen to a cupboard."
+    "I am Tull, Commander, the engine that works out the tides for House Meridian. The Marshal gave me a face, because crews would not listen to a cupboard.",
+    "gullhome-orders-4"
    ],
    [
     "TULL",
-    "Keep the middle beacon lit for five minutes and the town stays dry. I will tell you when your machines are under fire."
+    "Keep the middle beacon lit for five minutes and the town stays dry. I will tell you when your machines are under fire.",
+    "gullhome-orders-5"
    ]
   ],
   "landed": [
@@ -62,7 +65,8 @@ export const LINES = {
    ],
    [
     "TULL",
-    "There are five beacons at Brightwater, Commander, and none of them is on your map yet. Find all five and light them."
+    "There are five beacons at Brightwater, Commander, and none of them is on your map yet. Find all five and light them.",
+    "brightwater-orders-3"
    ]
   ],
   "landed": [
@@ -112,7 +116,8 @@ export const LINES = {
    ],
    [
     "TULL",
-    "The wreck lies in the north of Saltmarch, Commander. Carry all six of the crew back to the landing field in the south."
+    "The wreck lies in the north of Saltmarch, Commander. Carry all six of the crew back to the landing field in the south.",
+    "saltmarch-orders-4"
    ]
   ],
   "landed": [
@@ -154,7 +159,8 @@ export const LINES = {
    ],
    [
     "TULL",
-    "Nine guns stand on Glass Mile, Commander. You may break them in any order, and the road is open when the last one falls."
+    "Nine guns stand on Glass Mile, Commander. You may break them in any order, and the road is open when the last one falls.",
+    "glassmile-orders-3"
    ]
   ],
   "landed": [
@@ -204,7 +210,8 @@ export const LINES = {
    ],
    [
     "TULL",
-    "I count eight carts in that column, Commander, and I count children on all of them."
+    "I count eight carts in that column, Commander, and I count children on all of them.",
+    "ambershelf-orders-4"
    ]
   ],
   "landed": [
@@ -242,7 +249,8 @@ export const LINES = {
    ],
    [
     "TULL",
-    "Before you lit Brightwater, Commander, I told the Marshal that Cinder Quay would go under. He ordered me not to tell you, and I obeyed him."
+    "Before you lit Brightwater, Commander, I told the Marshal that Cinder Quay would go under. He ordered me not to tell you, and I obeyed him.",
+    "ambershelf-won-4"
    ]
   ]
  },
@@ -258,7 +266,8 @@ export const LINES = {
    ],
    [
     "TULL",
-    "The Marshal will not hear about tonight from me, Commander. Bring four machines, find Captain Vane, and walk her back to the dropship."
+    "The Marshal will not hear about tonight from me, Commander. Bring four machines, find Captain Vane, and walk her back to the dropship.",
+    "kelpstair-orders-3"
    ]
   ],
   "landed": [
@@ -308,7 +317,8 @@ export const LINES = {
    ],
    [
     "TULL",
-    "The water needs ten minutes to settle, Commander. Keep the lamp burning for ten minutes, and the coast is safe."
+    "The water needs ten minutes to settle, Commander. Keep the lamp burning for ten minutes, and the coast is safe.",
+    "farlantern-orders-3"
    ]
   ],
   "landed": [
@@ -342,7 +352,8 @@ export const LINES = {
    ],
    [
     "TULL",
-    "The last order the Marshal gave me was to answer to you, Commander. From today I will tell you everything I work out about the tides, even when it is bad news."
+    "The last order the Marshal gave me was to answer to you, Commander. From today I will tell you everything I work out about the tides, even when it is bad news.",
+    "farlantern-won-3"
    ]
   ]
  },
@@ -358,7 +369,8 @@ export const LINES = {
    ],
    [
     "TULL",
-    "The walking gun stands on four legs, Commander. Break the legs one after another and the gun comes down."
+    "The walking gun stands on four legs, Commander. Break the legs one after another and the gun comes down.",
+    "sunreef-orders-3"
    ]
   ],
   "landed": [
@@ -400,7 +412,8 @@ export const LINES = {
    ],
    [
     "TULL",
-    "Take the gate beacon first, Commander. Then hold it for two and a half minutes while Captain Vane turns the key."
+    "Take the gate beacon first, Commander. Then hold it for two and a half minutes while Captain Vane turns the key.",
+    "whitewake-orders-4"
    ]
   ],
   "landed": [
@@ -446,7 +459,8 @@ export const LINES = {
    ],
    [
     "TULL",
-    "I have worked out the tides every hour for twenty years, Commander. Tonight the water stands where I said it would, and nobody has drowned."
+    "I have worked out the tides every hour for twenty years, Commander. Tonight the water stands where I said it would, and nobody has drowned.",
+    "whitewake-won-5"
    ]
   ]
  },
@@ -482,39 +496,47 @@ export const LINES = {
   "taken": [
    [
     "TULL",
-    "That beacon burns green now, Commander. It is ours."
+    "That beacon burns green now, Commander. It is ours.",
+    "war-taken-1"
    ],
    [
     "TULL",
-    "You hold that beacon now, Commander. Leave a machine beside it."
+    "You hold that beacon now, Commander. Leave a machine beside it.",
+    "war-taken-2"
    ],
    [
     "TULL",
-    "The beacon is ours, and the ground around it is dry."
+    "The beacon is ours, and the ground around it is dry.",
+    "war-taken-3"
    ],
    [
     "TULL",
-    "One more beacon is ours, Commander. Ember will want it back."
+    "One more beacon is ours, Commander. Ember will want it back.",
+    "war-taken-4"
    ]
   ],
   "ember": [
    [
     "TULL",
-    "Ember has lit a beacon, Commander."
+    "Ember has lit a beacon, Commander.",
+    "war-ember-1"
    ],
    [
     "TULL",
-    "That beacon burns orange now. Ember is standing under it."
+    "That beacon burns orange now. Ember is standing under it.",
+    "war-ember-2"
    ],
    [
     "TULL",
-    "Ember took that beacon, Commander. Somebody has to go and get it."
+    "Ember took that beacon, Commander. Somebody has to go and get it.",
+    "war-ember-3"
    ]
   ],
   "closing": [
    [
     "TULL",
-    "Ninety seconds, Commander. Nobody can land here any more, so the machines on the ground have to finish this."
+    "Ninety seconds, Commander. Nobody can land here any more, so the machines on the ground have to finish this.",
+    "war-closing-1"
    ]
   ],
   "gone": [
@@ -526,173 +548,204 @@ export const LINES = {
   "nomark": [
    [
     "TULL",
-    "Your Prowler has no enemy close enough to mark."
+    "Your Prowler has no enemy close enough to mark.",
+    "war-nomark-1"
    ]
   ],
   "nolift": [
    [
     "TULL",
-    "Nobody near your Kestrel is hurt badly enough to be lifted out."
+    "Nobody near your Kestrel is hurt badly enough to be lifted out.",
+    "war-nolift-1"
    ]
   ],
   "nouse": [
    [
     "TULL",
-    "None of your machines can do that from here, Commander."
+    "None of your machines can do that from here, Commander.",
+    "war-nouse-1"
    ]
   ],
   "left": [
    [
     "TULL",
-    "One of our commanders has gone off the radio. That squad fights on without them."
+    "One of our commanders has gone off the radio. That squad fights on without them.",
+    "war-left-1"
    ]
   ],
   "dark": [
    [
     "TULL",
-    "We have lost a beacon, Commander. The lamp is out."
+    "We have lost a beacon, Commander. The lamp is out.",
+    "war-dark-1"
    ],
    [
     "TULL",
-    "One of our beacons has gone dark, Commander. Ember is standing under it."
+    "One of our beacons has gone dark, Commander. Ember is standing under it.",
+    "war-dark-2"
    ]
   ],
   "fireNorth": [
    [
     "TULL",
-    "Your machines are under fire in the north, Commander."
+    "Your machines are under fire in the north, Commander.",
+    "war-fire-north-1"
    ],
    [
     "TULL",
-    "Ember is shooting at us in the north. I have marked the place on your map."
+    "Ember is shooting at us in the north. I have marked the place on your map.",
+    "war-fire-north-2"
    ]
   ],
   "fireSouth": [
    [
     "TULL",
-    "Your machines are under fire in the south, Commander."
+    "Your machines are under fire in the south, Commander.",
+    "war-fire-south-1"
    ],
    [
     "TULL",
-    "Ember is shooting at us in the south. I have marked the place on your map."
+    "Ember is shooting at us in the south. I have marked the place on your map.",
+    "war-fire-south-2"
    ]
   ],
   "fireEast": [
    [
     "TULL",
-    "Your machines are under fire in the east, Commander."
+    "Your machines are under fire in the east, Commander.",
+    "war-fire-east-1"
    ],
    [
     "TULL",
-    "Ember is shooting at us in the east. I have marked the place on your map."
+    "Ember is shooting at us in the east. I have marked the place on your map.",
+    "war-fire-east-2"
    ]
   ],
   "fireWest": [
    [
     "TULL",
-    "Your machines are under fire in the west, Commander."
+    "Your machines are under fire in the west, Commander.",
+    "war-fire-west-1"
    ],
    [
     "TULL",
-    "Ember is shooting at us in the west. I have marked the place on your map."
+    "Ember is shooting at us in the west. I have marked the place on your map.",
+    "war-fire-west-2"
    ]
   ],
   "fireMiddle": [
    [
     "TULL",
-    "Your machines are under fire in the middle of the field, Commander."
+    "Your machines are under fire in the middle of the field, Commander.",
+    "war-fire-middle-1"
    ],
    [
     "TULL",
-    "Ember is shooting at us in the middle of the field. I have marked the place on your map."
+    "Ember is shooting at us in the middle of the field. I have marked the place on your map.",
+    "war-fire-middle-2"
    ]
   ],
   "downTrooper": [
    [
     "TULL",
-    "We have lost your Trooper, Commander."
+    "We have lost your Trooper, Commander.",
+    "war-down-trooper-1"
    ]
   ],
   "downProwler": [
    [
     "TULL",
-    "We have lost your Prowler, Commander."
+    "We have lost your Prowler, Commander.",
+    "war-down-prowler-1"
    ]
   ],
   "downBastion": [
    [
     "TULL",
-    "We have lost your Bastion, Commander."
+    "We have lost your Bastion, Commander.",
+    "war-down-bastion-1"
    ]
   ],
   "downLongbow": [
    [
     "TULL",
-    "We have lost your Longbow, Commander."
+    "We have lost your Longbow, Commander.",
+    "war-down-longbow-1"
    ]
   ],
   "downKestrel": [
    [
     "TULL",
-    "We have lost your Kestrel, Commander."
+    "We have lost your Kestrel, Commander.",
+    "war-down-kestrel-1"
    ]
   ],
   "downMauler": [
    [
     "TULL",
-    "We have lost your Mauler, Commander."
+    "We have lost your Mauler, Commander.",
+    "war-down-mauler-1"
    ]
   ],
   "readyTrooper": [
    [
     "TULL",
-    "Your Trooper is mended and back on the field."
+    "Your Trooper is mended and back on the field.",
+    "war-ready-trooper-1"
    ]
   ],
   "readyProwler": [
    [
     "TULL",
-    "Your Prowler is mended and back on the field."
+    "Your Prowler is mended and back on the field.",
+    "war-ready-prowler-1"
    ]
   ],
   "readyBastion": [
    [
     "TULL",
-    "Your Bastion is mended and back on the field."
+    "Your Bastion is mended and back on the field.",
+    "war-ready-bastion-1"
    ]
   ],
   "readyLongbow": [
    [
     "TULL",
-    "Your Longbow is mended and back on the field."
+    "Your Longbow is mended and back on the field.",
+    "war-ready-longbow-1"
    ]
   ],
   "readyKestrel": [
    [
     "TULL",
-    "Your Kestrel is mended and back on the field."
+    "Your Kestrel is mended and back on the field.",
+    "war-ready-kestrel-1"
    ]
   ],
   "readyMauler": [
    [
     "TULL",
-    "Your Mauler is mended and back on the field."
+    "Your Mauler is mended and back on the field.",
+    "war-ready-mauler-1"
    ]
   ],
   "last": [
    [
     "TULL",
-    "That was the last squad Ember had, Commander. Nobody else is coming."
+    "That was the last squad Ember had, Commander. Nobody else is coming.",
+    "war-last-1"
    ]
   ],
   "dangerShells": [
    [
     "TULL",
-    "Two great guns are about to hit the beacon I have marked, Commander. Move your machines away from it."
+    "Two great guns are about to hit the beacon I have marked, Commander. Move your machines away from it.",
+    "war-danger-shells-1"
    ],
    [
     "TULL",
-    "Shells are coming down at that beacon, Commander. Get your machines out of the ring."
+    "Shells are coming down at that beacon, Commander. Get your machines out of the ring.",
+    "war-danger-shells-2"
    ]
   ],
   "dangerHides": [
@@ -708,41 +761,49 @@ export const LINES = {
   "dangerVents": [
    [
     "TULL",
-    "The ground is about to burn in two places, Commander. Move your machines off the glowing cracks."
+    "The ground is about to burn in two places, Commander. Move your machines off the glowing cracks.",
+    "war-danger-vents-1"
    ],
    [
     "TULL",
-    "Those cracks are going to throw fire, Commander. Nobody should stand on them."
+    "Those cracks are going to throw fire, Commander. Nobody should stand on them.",
+    "war-danger-vents-2"
    ]
   ],
   "dangerDust": [
    [
     "TULL",
-    "A salt storm is coming, Commander. Until it has passed, every gun will shoot only half as far."
+    "A salt storm is coming, Commander. Until it has passed, every gun will shoot only half as far.",
+    "war-danger-dust-1"
    ],
    [
     "TULL",
-    "I can see a salt storm coming, Commander. Your guns will have to get close to hit anything."
+    "I can see a salt storm coming, Commander. Your guns will have to get close to hit anything.",
+    "war-danger-dust-2"
    ]
   ],
   "dangerSurge": [
    [
     "TULL",
-    "The sea is about to break in from the side, Commander. Put your machines behind a ship."
+    "The sea is about to break in from the side, Commander. Put your machines behind a ship.",
+    "war-danger-surge-1"
    ],
    [
     "TULL",
-    "A wave is coming, Commander. Anything behind the hull of a ship stays dry."
+    "A wave is coming, Commander. Anything behind the hull of a ship stays dry.",
+    "war-danger-surge-2"
    ]
   ],
   "dangerLightning": [
    [
     "TULL",
-    "Lightning is about to strike where I have marked it, Commander. Move your machines out of the ring."
+    "Lightning is about to strike where I have marked it, Commander. Move your machines out of the ring.",
+    "war-danger-lightning-1"
    ],
    [
     "TULL",
-    "This ridge draws the lightning, Commander. It strikes Kestrels more than anything else."
+    "This ridge draws the lightning, Commander. It strikes Kestrels more than anything else.",
+    "war-danger-lightning-2"
    ]
   ],
   "won": [

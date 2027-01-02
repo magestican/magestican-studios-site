@@ -10,7 +10,8 @@ import { think } from './sim/brain.js';
 import { FIELDS, DANGERS, fieldOf, waveAt, sightOf } from './sim/fields.js';
 import { placeOf } from './places.js';
 import { missionOf, spots, tell as goalOf, useful, MISSIONS } from './sim/missions.js';
-import { createRadio, linesFor, sideOf } from './radio.js';
+import { createRadio, linesFor, sideOf, voicesFor } from './radio.js';
+import { createOfficer } from './officer.js';
 import { createCalls } from './calls.js';
 import { createStart } from './start.js';
 import { TICKS, FIELD_W, FIELD_H, BEACON_FULL, BEACON_R, PULL_BACK_AT, CHASSIS, SKILLS } from './sim/data.js';
@@ -59,6 +60,7 @@ function open(id) {
   $('#hud').hidden = !playing;
   if (id === '#title') $('#carry').hidden = !kept();
   if (!playing && id !== '#report') sound.rest('map');
+  if (id && id !== '#pause') officer.stop(); 
   if (id !== '#title' && !guarded) { guarded = true; history.pushState({ tidebreach: 1 }, ''); }
 }
 
@@ -96,8 +98,14 @@ function hush() { quiet(); radio.clear(); }
 $('#say').onclick = () => { const act = said.on?.act; if (act) { act(); speak(); } };
 
 const NAMES = { TULL: 'Reckoner Tull', ROURKE: 'Marshal Rourke', CALLOWAY: 'Calloway, dropship', VANE: 'Captain Vane, Ember', PYRE: 'Castellan Pyre, Ember', ORDE: 'Orde, hangar' };
-const spoken = (id) => ([who, text]) => `<div><b data-side="${sideOf(who, id)}">${NAMES[who]}</b>${text}</div>`;
-const radio = createRadio((l) => { $('#radio').hidden = !l; if (l) $('#radio').innerHTML = spoken(battle.mission?.id)(l); });
+const FACE = '<canvas class="face" width="240" height="240" aria-hidden="true"></canvas>';
+
+const spoken = (id, bare = false) => ([who, text, voice]) => { const words = `<b data-side="${sideOf(who, id)}">${NAMES[who]}</b>${text}`; return !voice ? `<div>${words}</div>` : `<div class="${bare ? '' : 'seen'}">${bare ? '' : FACE}<span data-voice="${voice}">${words}</span></div>`; };
+const officer = createOfficer({ sound, still });
+const radio = createRadio((l) => {
+  $('#radio').hidden = !l; if (!l) { officer.stop(); return; }
+  $('#radio').innerHTML = spoken(battle.mission?.id)(l); officer.tell($('#radio')); 
+}, { speaking: () => officer.speaking });
 
 
 const turns = {};
@@ -189,6 +197,7 @@ function enter() {
   hush(); calls.clear(); marked = []; asked = 0; follow = false; heading = null;
   buildHud(); drawHud(); 
   start.begin(battle); ran = performance.now();
+  officer.load(); sound.voicesAhead(voicesFor(battle.mission?.id));
   if (start.holds) { news(battle.events); battle.events.length = 0; } 
   open(null);
 }
@@ -227,7 +236,7 @@ function finish() {
   const cell = (m, best) => `<div class="card plate ${best ? 'on best' : ''}">${art(m)}<span class="did"><b>${m.name}</b><span>${kills(m.kills)}</span></span>
     <${m.up ? 'em' : 'small'}>Level ${m.level}</${m.up ? 'em' : 'small'}>${m.choice ? '<i class="wait"></i>' : ''}<span class="bar"><i style="width:${pct(m.from)}"></i><i class="more" style="left:${pct(m.from)};width:${pct(m.to - m.from)}"></i></span></div>`;
   $('#rows').innerHTML = [r.rows[r.best], ...r.rows.filter((_, i) => i !== r.best)].map((m, i) => cell(m, i === 0)).join('');
-  open('#report');
+  open('#report'); if (story) officer.tell($('#after'));
 }
 
 
@@ -292,16 +301,16 @@ $('#fdBack').onclick = () => open('#title');
 
 let looked = Math.min(camp.story, MISSIONS.length - 1); 
 let after = world; let home = world; 
-function missions() { drawMissions(); home = missions; open('#missions'); }
+function missions() { drawMissions(); home = missions; open('#missions'); officer.tell($('#mBrief')); }
 function drawMissions() {
   $('#mList').innerHTML = MISSIONS.map((m, i) => {
     const can = war.canPlay(camp, i);
     return `<button class="card plate ${i === looked ? 'on' : ''} ${can ? '' : 'shut'}" data-i="${i}" aria-pressed="${i === looked}" ${can ? '' : 'disabled'}>${i < camp.story ? '<span class="lamp"><i data-side="0" style="--p:100%"></i></span>' : `<span class="num">${i + 1}</span>`}<b>${m.name}</b></button>`;
   }).join('');
-  const m = MISSIONS[looked]; $('#mName').textContent = m.name; $('#mLines').innerHTML = linesFor(m.id, 'orders').map(spoken(m.id)).join('');
+  const m = MISSIONS[looked]; $('#mName').textContent = m.name; $('#mLines').innerHTML = linesFor(m.id, 'orders').map(spoken(m.id, true)).join('');
   $('#purse3').textContent = `${camp.credits} credits`;
 }
-$('#mList').onclick = (e) => { const b = e.target.closest('button'); if (b) { looked = Number(b.dataset.i); menus.keep(drawMissions); } };
+$('#mList').onclick = (e) => { const b = e.target.closest('button'); if (b) { looked = Number(b.dataset.i); menus.keep(drawMissions); officer.tell($('#mBrief')); } };
 $('#mGo').onclick = () => embark(MISSIONS[looked].id, true);
 $('#mBack').onclick = () => open('#title');
 $('#toMissions').onclick = missions;
@@ -318,8 +327,8 @@ $('#fromHangar').onclick = () => home();
 $('#onward').onclick = () => { if (net.state.active) open('#friends'); else after(); };
 $('#toTitle').onclick = () => open('#title');
 $('#carry').onclick = carryOn;
-$('#leave').onclick = () => { paused = true; if (!run) sound.calm(); keepBattle(); open('#pause'); };
-$('#resume').onclick = () => { paused = false; open(null); };
+$('#leave').onclick = () => { paused = true; officer.hold(); if (!run) sound.calm(); keepBattle(); open('#pause'); };
+$('#resume').onclick = () => { paused = false; officer.go(); open(null); };
 $('#quit').onclick = () => { hush(); start.clear(); forget(); playing = false; paused = false; const together = !!run; const story = !!battle.mission; run = null; if (together) net.leave(); backdrop(); if (together) open('#title'); else if (story) missions(); else if (province < 0) fields(); else world(); };
 $('#provinces').onclick = (e) => { const g = e.target.closest('button'); if (g) { target = Number(g.dataset.id); menus.keep(drawWorld); } };
 $('#titleHangar').onclick = hangar;
@@ -785,4 +794,4 @@ else if (want === 'friends') friends();
 else if (want === 'settings') settings();
 else if (want === 'report') { deploy(-1); while (!battle.over) { battle.commanders[0].isPlayer = false; step(battle, think); } battle.commanders[0].isPlayer = true; battle.events.length = 0; finish(); } else open('#title');
 requestAnimationFrame(frame);
-window.tidebreach = { finish, get battle() { return battle; }, camp, view, beaconsOf, net, fingerprint, get me() { return me; }, get run() { return run; }, sound, get tier() { return tier; }, start };
+window.tidebreach = { finish, officer, get battle() { return battle; }, camp, view, beaconsOf, net, fingerprint, get me() { return me; }, get run() { return run; }, sound, get tier() { return tier; }, start };

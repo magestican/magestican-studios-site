@@ -19,7 +19,11 @@ export function linesFor(id, part, turn = 0) {
 
 export const sideOf = (who, id) => Number(who === 'PYRE' || (who === 'VANE' && MISSIONS.findIndex((m) => m.id === id) < FRIEND_FROM));
 
-export function createRadio(show) {
+
+export const voicesFor = (id) => [LINES.war, LINES[id] || {}].flatMap((parts) => Object.values(parts).flat()).map((l) => l[2]).filter(Boolean);
+
+
+export function createRadio(show, { speaking = () => false } = {}) {
   let list = []; let on = null; let left = 0; let calling = false;
   const next = () => { calling = false; on = list.shift() || null; left = on ? readMs(on[1]) : 0; show(on); };
   return {
@@ -39,6 +43,7 @@ export function createRadio(show) {
     tick(ms) {
       if (left <= 0) return;
       left -= ms; if (left > 0) return;
+      if (on && speaking()) { left = 1; return; }
       if (on && list.length) { on = null; left = GAP_MS; show(null); } else next();
     },
     get busy() { return !!on || list.length > 0; },
