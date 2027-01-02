@@ -197,7 +197,8 @@ function uproot(b, u) {
 
 
 
-export function order(b, cmdId, { ids, type, x = 0, y = 0, target = 0 }) {
+
+export function order(b, cmdId, { ids, type, x = 0, y = 0, target = 0, path = null }) {
   let mine = ids.map((id) => unitById(b, id)).filter((u) => u && u.cmd === cmdId && alive(u));
   
   if (mine.length > 1 && type !== 'back') { const going = mine.filter((u) => u.order !== 'back'); if (going.length) mine = going; }
@@ -218,7 +219,7 @@ export function order(b, cmdId, { ids, type, x = 0, y = 0, target = 0 }) {
     if (type !== 'hold' && !(foe && near(u.x, u.y, foe.x, foe.y, reachOf(b, u)))) uproot(b, u);
     u.order = type;
     u.focus = type === 'focus' ? target : 0;
-    u.way = null;
+    u.way = null; u.path = null;
     if (type === 'hold') { u.gx = u.x; u.gy = u.y; return; }
     if (type === 'back') { u.gx = zone.x + (opposite(b, u.side) ? -1 : 1) * ((i % 4) - 1.5) * 12000; u.gy = zone.y; return; }
     const cols = Math.min(4, mine.length);
@@ -240,6 +241,11 @@ export function order(b, cmdId, { ids, type, x = 0, y = 0, target = 0 }) {
     u.gx = clamp(Math.round(gx), 6000, FIELD_W - 6000);
     u.gy = clamp(Math.round(gy), 6000, FIELD_H - 6000);
     if (!CHASSIS[u.chassis].flies) { const dry = dryFor(b, u, u.gx, u.gy); u.gx = dry.x; u.gy = dry.y; }
+    if (type === 'go' && path?.length) u.path = path.map(([px, py]) => { 
+      const p = { x: clamp(px + Math.trunc((u.gx - x) / 2), 6000, FIELD_W - 6000), y: clamp(py + Math.trunc((u.gy - y) / 2), 6000, FIELD_H - 6000) };
+      if (CHASSIS[u.chassis].flies) return p;
+      const dry = dryFor(b, u, p.x, p.y); return { x: dry.x, y: dry.y };
+    });
   });
   return mine.length;
 }
@@ -389,16 +395,19 @@ function fire(b, u) {
   }
 }
 
+const PASSED = 15000; 
 function walk(b, u) {
   const c = CHASSIS[u.chassis];
   u.busy = false;
   if (!c.speed) { const e = u.target ? unitById(b, u.target) : null; if (e && alive(e)) turn(u, e.x - u.x, e.y - u.y); return; } 
   const flees = u.dodge > b.tick && u.order !== 'back'; 
-  let gx = flees ? u.stepX : u.gx;
-  let gy = flees ? u.stepY : u.gy;
+  while (u.path?.length && near(u.x, u.y, u.path[0].x, u.path[0].y, PASSED)) u.path.shift();
+  const on = u.path?.length ? u.path[0] : null;
+  let gx = flees ? u.stepX : on ? on.x : u.gx;
+  let gy = flees ? u.stepY : on ? on.y : u.gy;
   const t = u.target ? unitById(b, u.target) : null;
   const w = WEAPONS[u.weapon];
-  if (!flees && t && alive(t) && u.order !== 'back' && u.order !== 'move') {
+  if (!flees && !on && t && alive(t) && u.order !== 'back' && u.order !== 'move') {
     if (rooted(b, u)) { turn(u, t.x - u.x, t.y - u.y); return; }
     const d = dist(u.x, u.y, t.x, t.y);
     
@@ -613,7 +622,7 @@ export function step(b, think) {
 export function fingerprint(b) {
   let h = (b.tick ^ b.rng.state) | 0;
   const mix = (n) => { h = (Math.imul(h ^ (h >>> 15), 0x9e3779b1) + n) | 0; };
-  for (const u of b.units) for (const n of [u.x, u.y, u.hp, u.kills, u.gx, u.gy, u.cool, u.sup, u.target, u.returnAt, u.order.length, u.ready, u.until, u.mark, u.marked, u.maxHp, u.branch, u.speed, u.reach, u.power, u.pace, u.calm, u.mend, u.guard]) mix(n);
+  for (const u of b.units) for (const n of [u.x, u.y, u.hp, u.kills, u.gx, u.gy, u.cool, u.sup, u.target, u.returnAt, u.order.length, u.ready, u.until, u.mark, u.marked, u.maxHp, u.branch, u.speed, u.reach, u.power, u.pace, u.calm, u.mend, u.guard, u.path?.length || 0]) mix(n);
   for (const c of b.commanders) { mix(c.isPlayer ? 1 : 0); mix(c.thinkAt); }
   for (const k of b.beacons) { mix(k.hold); mix(k.side); }
   if (b.mission) for (const n of [b.mission.step, b.mission.count, b.mission.since, b.mission.done, b.closes]) mix(n);

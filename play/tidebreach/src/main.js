@@ -28,6 +28,7 @@ import { newCodeWords } from '../../../web-engine/net/stickyRoomCode.js';
 import { SETTINGS, MEASURE_MS, decideTier } from './quality.js';
 import { createSound } from './sound.js';
 import { abilities } from './soundPlan.js';
+import { createThumb } from './thumb.js';
 import { shareLink } from '../../../web-engine/share/shareInvite.js';
 
 const $ = (q) => document.querySelector(q);
@@ -339,11 +340,11 @@ $('#titleHangar').onclick = hangar;
 
 const touch = matchMedia('(pointer: coarse)').matches;
 const HOW = touch
-  ? [['Tap the ground', 'the squad goes there'], ['Tap an enemy', 'the squad shoots it'], ['Tap a machine', 'only that one listens'], ['Drag', 'look around'], ['Two fingers', 'closer or further away']]
+  ? [['Draw from the squad', 'it goes along your line'], ['Draw from a key', 'only those machines go'], ['Tap an enemy', 'the squad shoots it'], ['Tap the ground', 'the squad goes there'], ['Drag anywhere else', 'look around'], ['Two fingers', 'closer or further away']]
   : [['Click the ground', 'the squad goes there'], ['Click an enemy', 'the squad shoots it'], ['Drag a box, or 1 to 8', 'only those listen'], ['W A S D', 'look around'], ['Wheel', 'closer or further away'], ['Space', 'back to the squad']];
 $('#how').innerHTML = HOW.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
 const ORDERS = [['all', 'Q', 'The whole squad listens'], ['take', 'E', 'To the nearest beacon'], ['', 'F', 'What only that machine can do'], ['hold', 'H', 'Stand and shoot'], ['back', 'R', 'To the dropship for repair']];
-$('#howOrders').innerHTML = ORDERS.map(([pic, key, says]) => `<div><img src="${pic ? `./assets/ui/${pic}.webp` : FACES.mauler}" alt=""><span>${says}</span>${touch ? '' : `<em>${key}</em>`}</div>`).join('');
+$('#howOrders').innerHTML = ORDERS.slice(touch ? 1 : 0).map(([pic, key, says]) => `<div><img src="${pic ? `./assets/ui/${pic}.webp` : FACES.mauler}" alt=""><span>${says}</span>${touch ? '' : `<em>${key}</em>`}</div>`).join('');
 let from = '#title';
 const settings = () => { from = $('#pause').hidden ? '#title' : '#pause'; open('#settings'); };
 $('#toSettings').onclick = settings;
@@ -422,6 +423,7 @@ function buildHud() {
   $('#cards').innerHTML = mine().map((u, i) => `<button class="card plate" data-u="${u.id}">${art(u)}<span class="n"></span><b>${crew[i]}</b><span class="hp"><i></i></span><i class="skill"></i></button>`).join('');
   $('#orders [data-do="beacon"] span').innerHTML = battle.mission ? '<i class="wide">To the </i>goal' : '<i class="wide">Take </i>beacon';
   cards = [...document.querySelectorAll('#cards .card')].map((el) => ({ el, fill: el.querySelector('.hp i'), n: el.querySelector('.n') }));
+  thumb.build();
 }
 
 const GOAL = { hold: () => 'Hold the beacon', take: () => 'Take the gate beacon', light: (g) => `${g.n} of ${g.of} beacons lit`, fetch: (g) => `${g.n} of ${g.of} crew rescued`, break: (g) => `${g.n} of ${g.of} guns broken`, topple: (g) => `${g.n} of ${g.of} legs broken`, escort: (g) => `${g.n} of ${g.need} carts safe`, meet: () => 'Reach Captain Reyes', out: () => 'Bring Captain Reyes south' };
@@ -446,6 +448,7 @@ function drawHud() {
     c.fill.style.background = u.hp * 3 < u.maxHp ? '#e8c04a' : '#7fe3b5';
     c.n.textContent = here ? '' : battle.tick >= battle.closes ? 'X' : Math.ceil((u.returnAt - battle.tick) / TICKS);
   });
+  if (byThumb()) thumb.tick();
   drawSkill();
   if (said.on?.act && said.on.valid && !said.on.valid()) speak(); 
   const cv = $('#map canvas'); const g = cv.getContext('2d'); const k = cv.width / FIELD_W;
@@ -504,7 +507,10 @@ function drawSkill() {
 }
 
 
-const shade = () => 1 - $('#cards').getBoundingClientRect().top / innerHeight;
+const byThumb = () => document.body.classList.contains('thumb');
+
+const lowest = () => $(byThumb() ? '#teams' : '#cards').getBoundingClientRect().top;
+const shade = () => 1 - lowest() / innerHeight;
 
 
 function opening() {
@@ -543,6 +549,7 @@ function warn(now) {
 
 let follow = false; let heading = null;
 function stay() {
+  if (thumb.drawing) return; 
   const field = mine().filter((u) => alive(u) && u.order !== 'back' && (!chosen.size || chosen.has(u.id)));
   if (!field.length) return;
   
@@ -554,6 +561,7 @@ function stay() {
 }
 
 function toSquad(now) {
+  if (thumb.drawing) return;
   const field = mine().filter((u) => alive(u) && (!chosen.size || chosen.has(u.id)));
   const list = field.length ? field : mine();
   view.look.to(list.reduce((s, u) => s + u.x, 0) / list.length / 1000, list.reduce((s, u) => s + u.y, 0) / list.length / 1000 - 8 + shade() * view.look.get().far * 0.4, now);
@@ -608,11 +616,31 @@ $('#map canvas').onpointermove = mapTo;
 const nd = (x, y) => [(x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2];
 const px = (u) => { const v = view.onScreen(u); return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight]; };
 const fingers = new Map(); let drag = null;
+const inField = (v, most) => Math.max(0, Math.min(most, Math.round(v * 1000)));
+const beaconAt = (x, z) => battle.beacons.find((b) => Math.hypot(b.x / 1000 - x, b.y / 1000 - z) < BEACON_R / 1000);
+const thumb = createThumb({
+  battle: () => battle, mine, alive, hides, px, art, look: view.look, low: lowest, floor: () => $('#orders').getBoundingClientRect().top, able: (u) => suits(battle, u),
+  chosen: () => chosen, choose(set) { chosen = set; },
+  ground: (x, y) => view.ground(...nd(x, y)),
+  top: () => $('#score').getBoundingClientRect().bottom,
+  plates: () => ['#map', '#radio', '#say', '#leave'].map($).filter((e) => !e.hidden).map((e) => e.getBoundingClientRect()),
+  away: (l) => (battle.tick >= battle.closes ? 'X' : Math.ceil((Math.min(...l.map((u) => u.returnAt)) - battle.tick) / TICKS)),
+  lookAt(x, z) { follow = false; view.look.to(x, z); },
+  send(ids, goal, way) {
+    const k = beaconAt(goal.x, goal.z); const x = k ? k.x : inField(goal.x, FIELD_W); const y = k ? k.y : inField(goal.z, FIELD_H);
+    sound.field('order_move'); heading = { x, y };
+    give({ ids, type: 'go', x, y, target: 0, path: way.map((p) => [inField(p.x, FIELD_W), inField(p.z, FIELD_H)]) });
+    marker = { x: x / 1000, z: y / 1000, t: 0 };
+  },
+}, { keys: $('#teams'), edge: $('#edge'), line: $('#line'), still });
+document.body.classList.toggle('thumb', touch);
+
+if (!touch) addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') document.body.classList.add('thumb'); else if (e.target === canvas) document.body.classList.remove('thumb'); }, true);
 canvas.addEventListener('pointerdown', (e) => {
   if (!playing || paused) return;
   canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, [e.clientX, e.clientY]);
-  if (fingers.size === 2) { const [a, b] = [...fingers.values()]; drag = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]) }; } else drag = { x: e.clientX, y: e.clientY, far: false, look: e.pointerType === 'touch' || e.button === 1, right: e.button === 2 };
+  if (fingers.size === 2) { if (drag?.draw) thumb.lift(true); const [a, b] = [...fingers.values()]; drag = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]) }; } else drag = { x: e.clientX, y: e.clientY, far: false, look: e.pointerType === 'touch' || e.button === 1, right: e.button === 2, draw: byThumb() && e.pointerType === 'touch' && thumb.grab(e.clientX, e.clientY) };
 });
 canvas.addEventListener('pointermove', (e) => {
   const was = fingers.get(e.pointerId);
@@ -626,6 +654,7 @@ canvas.addEventListener('pointermove', (e) => {
   }
   if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 9) drag.far = true;
   if (!drag.far) return;
+  if (drag.draw) { thumb.move(e.clientX, e.clientY); return; }
   if (drag.look) {
     const a = view.ground(...nd(...was)); const b = view.ground(...nd(e.clientX, e.clientY));
     follow = false;
@@ -642,9 +671,10 @@ const lift = (e) => {
   $('#box').hidden = true;
   if (fingers.size || !d) return;
   drag = null;
+  if (d.draw) thumb.lift(e.type === 'pointercancel' || !playing || paused);
   if (d.pinch || e.type === 'pointercancel' || !playing || paused) return;
   if (!d.far) { tap(e.clientX, e.clientY, d.right); return; }
-  if (d.look) return;
+  if (d.look || d.draw) return;
   const inside = mine().filter((u) => { if (!alive(u)) return false; const [x, y] = px(u); return x > Math.min(d.x, e.clientX) && x < Math.max(d.x, e.clientX) && y > Math.min(d.y, e.clientY) && y < Math.max(d.y, e.clientY); });
   if (inside.length) chosen = new Set(inside.map((u) => u.id));
 };
@@ -654,18 +684,18 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('wheel', (e) => { if (playing) { e.preventDefault(); view.look.zoom(e.deltaY > 0 ? 1.12 : 0.89); } }, { passive: false });
 
 function tap(x, y, right) {
-  let best = null; let bestD = 30;
+  let best = null; let bestD = byThumb() ? 44 : 30;
   for (const u of battle.units) {
     if (!alive(u) || hides(u) || (u.side === 0 && (u.cmd !== me || right))) continue;
     const [ux, uy] = px(u); const d = Math.hypot(ux - x, uy - y);
     if (d < bestD) { best = u; bestD = d; }
   }
-  if (best && best.cmd === me) { chosen = new Set([best.id]); return; }
+  if (best && best.cmd === me) { if (byThumb()) thumb.pick(best.id); else chosen = new Set([best.id]); return; }
   if (best) { send('focus', 0, 0, best); return; }
   const g = view.ground(...nd(x, y));
   if (!g || g.x < 0 || g.z < 0 || g.x > FIELD_W / 1000 || g.z > FIELD_H / 1000) return;
   
-  const k = battle.beacons.find((b) => Math.hypot(b.x / 1000 - g.x, b.y / 1000 - g.z) < BEACON_R / 1000);
+  const k = beaconAt(g.x, g.z);
   send('go', k ? k.x / 1000 : g.x, k ? k.y / 1000 : g.z);
 }
 
@@ -744,7 +774,7 @@ function frame(now) {
   const onMap = !$('#world').hidden;
   if (run) together(now);
   else if (!paused && !onMap) {
-    clock += (start.tick(dt * 1000 * speed) / 1000) * TICKS;
+    clock += (start.tick(dt * 1000 * speed * (thumb.drawing ? 0.3 : 1)) / 1000) * TICKS; 
     while (clock >= 1) {
       clock -= 1;
       if (battle.over) continue;
@@ -756,6 +786,7 @@ function frame(now) {
   }
   if (playing && paused && endAt && now > endAt) { paused = false; endAt = 0; finish(); } 
   if (!playing) scene?.tick(dt * 1000);
+  if (thumb.drawing && (!playing || paused)) thumb.lift(true);
   if (playing && !paused) {
     const go = dt * view.look.get().far * 0.75;
     const held = (...k) => k.some((q) => keys.has(q));
@@ -767,7 +798,8 @@ function frame(now) {
   } else if (!playing && !still) view.look.to(212 + Math.sin(now / 21000) * 16, 330 + Math.cos(now / 27000) * 14);
   if (onMap) { layWorld(); map().draw(dt); return; }
   if (!playing && battle.over && $('#report').hidden) backdrop(); 
-  view.draw(paused && !run ? 0 : dt, battle.over ? 1 : Math.min(1, clock), { chosen, mine: playing ? me : -1, marker });
+  view.draw(paused && !run ? 0 : dt, battle.over ? 1 : Math.min(1, clock), { chosen: thumb.who || chosen, mine: playing ? me : -1, marker, quiet: byThumb() });
+  if (playing && byThumb()) thumb.paint(paused ? 0 : dt);
 }
 const menus = installMenus({
   pan(x, y, dt) { if (playing) { follow = false; const go = dt * view.look.get().far * 0.9; view.look.move(x * go, y * go); } },

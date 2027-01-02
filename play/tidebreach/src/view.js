@@ -271,7 +271,7 @@ export function createView(canvas, { still = false } = {}) {
   }
 
   
-  function draw(dt, f, { chosen = new Set(), mine = -1, marker = null } = {}) {
+  function draw(dt, f, { chosen = new Set(), mine = -1, marker = null, quiet = false } = {}) {
     const { b, marks } = world;
     time += dt;
     const ease = 1 - Math.exp(-dt * 9);
@@ -344,7 +344,7 @@ export function createView(canvas, { still = false } = {}) {
         m.dome = Math.min(1, (m.dome ?? 1) + dt * 4); const left = Math.min(1, (u.until - b.tick) / 8); const s = SKILLS.bastion.reach / 1000 * (still ? 1 : span(0, 1, m.dome) * left);
         if (s > 0.1) { M.compose(V.set(x, 0, z), Q.identity(), S.set(s, s * 0.5, s)); domes.setMatrixAt(nd, M); domes.setColorAt(nd, C.set(HOUSES[u.side].glow)); M.compose(V.set(x, 0.7, z), Q, S.set(s, 1, s)); edges.setMatrixAt(nd, M); edges.setColorAt(nd, C); nd += 1; }
       }
-      if (mine >= 0 && (u.hp < u.maxHp || u.cmd === mine)) {
+      if (mine >= 0 && (u.hp < u.maxHp || (u.cmd === mine && !quiet))) { 
         const y = m.lift + ({ longbow: 17, leg: 20 }[u.chassis] ?? 11.5); const wide = u.cmd === mine ? 7 : 5.5; const part = Math.max(0, u.hp / u.maxHp);
         bar(x, y, z, wide + 0.5, 1.05, 0x070605);
         bar(x - (wide * (1 - part)) / 2, y, z + 0.05, wide * part, 0.55, u.side ? 0xff7a1a : part > 0.35 ? 0x7fe3b5 : 0xe8c04a);
@@ -423,7 +423,7 @@ export function createView(canvas, { still = false } = {}) {
   }
   const once = (key, take) => { if (!faces.has(key)) faces.set(key, take()); return faces.get(key); };
   
-  const face = (m) => once(lookKey(m.chassis, lookOf(m)), () => photo(kitOf(m.chassis, 0, lookOf(m)).geo));
+  const face = (m) => once(`${lookKey(m.chassis, lookOf(m))}${m.foe ? ' foe' : ''}`, () => photo(kitOf(m.chassis, m.foe ? 1 : 0, lookOf(m)).geo));
   
   const partFace = (chassis, part) => once(`${chassis} only ${part}`, () => { const { geo } = machineKit(chassis, 0, { parts: [part] }, true); const url = photo(geo); geo.dispose(); return url; });
   let war = null;

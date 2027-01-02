@@ -286,6 +286,27 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   #talk { width: min(560px, calc(100vw - 220px)); top: 60px; } .talk { --big: 46px; --small: 24px; gap: 0 12px; font-size: 14.5px; line-height: 1.26; } .talk b { font-size: 13px; line-height: 17px; } #radio { padding: 6px 14px 9px; } .face { width: 72px; height: 72px; } #mSides { gap: 10px; } #mLines { --big: 44px; --small: 24px; font-size: 14.5px; gap: 3px 10px; } #mList .card { min-height: 78px; } #mBrief { min-height: 0; padding: 14px 18px; } #mBrief .lines { font-size: 14.5px; gap: 6px; }
 }
 
+body:not(.thumb) :is(#teams, #edge, #line), .thumb #cards, .thumb #orders [data-do="all"] { display: none; }
+#line { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; } #line path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#line .under { stroke: rgba(11,10,9,.62); stroke-width: 13; } #line .way { stroke: #f3dda6; stroke-width: 6; } #line .head path { fill: #f3dda6; stroke: #0b0a09; stroke-width: 3; }
+#line .odds path { stroke-width: 6; filter: drop-shadow(0 0 1px #0b0a09) drop-shadow(0 0 2px #0b0a09); } #line .good { stroke: #7fe3b5; } #line .bad { stroke: #ff7a4a; }
+#teams { display: flex; gap: 6px; flex: 1 1 360px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.key { --f: url("./assets/ui/card.webp"); --s: 30; --w: 15px; position: relative; flex: 1 1 0; min-width: 0; height: 74px; padding: 6px 8px 12px; display: flex; align-items: center; justify-content: center; touch-action: none; }
+.key { visibility: hidden; opacity: 0; translate: 0 14px; transition: opacity .16s, translate .16s, visibility 0s .16s; } .key.up { visibility: visible; opacity: 1; translate: none; transition-delay: 0s; } 
+.key .skill { display: none; position: absolute; right: 8px; top: 6px; width: 18px; height: 21px; background: url("./assets/ui/lamp-0.webp") center / contain no-repeat; pointer-events: none; } .key.can .skill { display: block; }
+.drawing #talk { opacity: .12; transition: opacity .12s; } 
+.key.on { --f: url("./assets/ui/card-on.webp"); } .key.hurt { --f: url("./assets/ui/card-hurt.webp"); } .key.on.hurt { filter: brightness(1.25); }
+.key .who { display: flex; justify-content: center; flex: 1; min-width: 0; pointer-events: none; } .key .pic { width: 50px; height: 50px; flex: 0 1 50px; min-width: 0; } .key .pic + .pic { margin-left: -14px; }
+.key .n { position: absolute; left: 11px; top: 5px; font-size: 19px; line-height: 22px; text-shadow: 0 0 3px var(--ink), 0 0 3px var(--ink); pointer-events: none; } .key .hp { position: absolute; left: 12px; right: 12px; bottom: 9px; width: auto; pointer-events: none; }
+.key.away .pic { opacity: .3; filter: grayscale(1); } .key.away .n { left: 0; right: 0; top: 20px; font-size: 26px; text-align: center; }
+#edge { position: fixed; left: 0; top: 0; } .foe { position: absolute; left: 0; top: 0; width: 56px; height: 56px; padding: 0; display: grid; place-items: center; }
+.foe i { position: absolute; inset: -13px; background: url("./assets/ui/back.webp") center top / 24px auto no-repeat; filter: hue-rotate(-24deg) saturate(1.7) drop-shadow(0 0 2px #0b0a09); }
+.foe span { --f: url("./assets/ui/card.webp"); position: absolute; inset: 4px; border: 0 solid transparent; border-image: var(--f) 30 fill / 11px stretch; display: grid; place-items: center; } .foe .pic { width: 40px; height: 40px; }
+.foe b { position: absolute; right: 4px; bottom: 2px; font-weight: 400; font-size: 18px; line-height: 20px; text-shadow: 0 0 3px var(--ink), 0 0 3px var(--ink), 0 0 3px var(--ink); } .foe.close span { --f: url("./assets/ui/card-hurt.webp"); }
+.thumb #orders .act { min-height: 58px; }
+@media (max-width: 760px) { #teams { flex: none; } }
+@media (max-height: 520px) { .key { height: 64px; padding: 4px 6px 11px; } .key .pic { width: 44px; height: 44px; flex-basis: 44px; } .thumb #orders .act { min-height: 64px; min-width: 66px; } }
+
 
 @media (max-width: 760px), (max-height: 520px) {
   #report.story #rows .card { grid-template-rows: 28px 6px; height: 47px; padding: 4px 4px 7px; --w: 9px; } #report.story #rows .pic { height: 28px; } #report.story #rows .did, #report.story #rows small, #report.story #rows em, #report.story #rows .wait { display: none; }
@@ -321,6 +342,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
 <div id="box" hidden></div>
 
 <div id="hud" hidden>
+  <svg id="line" aria-hidden="true" hidden><path class="under"/><path class="way"/><g class="head"><path d="M-17 -15L13 0L-17 15L-9 0Z"/></g><g class="odds"></g></svg>
   <div id="aim"></div>
   <div id="top"><div id="score" class="plate pill"><span id="lamps" class="row" style="gap:6px;flex-wrap:nowrap"></span><span id="count" hidden></span><span id="clock">8:00</span></div></div>
   <div id="wait" class="plate pill" role="status" hidden></div>
@@ -328,7 +350,8 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   <div id="start" aria-live="assertive" hidden></div>
   <div id="talk"><button id="radio" class="plate talk" aria-live="polite" hidden></button><button id="say" class="plate pill" aria-live="polite" disabled hidden></button></div>
   <div id="map" class="plate"><canvas width="132" height="201" aria-label="Map"></canvas></div>
-  <div id="low"><div id="cards"></div><div id="orders">
+  <div id="edge"></div>
+  <div id="low"><div id="teams"></div><div id="cards"></div><div id="orders">
     <button class="act plate" data-do="all"><kbd data-key="Q" data-pad="LB"></kbd><img src="./assets/ui/all.webp" alt=""><span>All</span></button>
     <button class="act plate" data-do="beacon"><kbd data-key="E" data-pad="X"></kbd><img src="./assets/ui/take.webp" alt=""><span><i class="wide">Take </i>beacon</span></button>
     <button class="act plate" data-do="skill"><kbd data-key="F" data-pad="LT"></kbd><img alt=""><span>Abilities</span></button>
@@ -391,8 +414,8 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   <img class="mark" src="./assets/brand/title.webp" width="1000" height="921" alt="Tidebreach"><button id="resume" class="act go plate">Resume</button><button id="pauseSettings" class="act plate">Settings</button><button id="quit" class="act plate" style="margin-bottom:0" data-sound="back">Leave battle</button>
 </div></section>
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=a356f78d-20270102T053631Z"></script>
-<script type="module" src="./src/main.js?v=a356f78d-20270102T053631Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=a356f78d-20270102T053631Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=faef14e7-20270102T060919Z"></script>
+<script type="module" src="./src/main.js?v=faef14e7-20270102T060919Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=faef14e7-20270102T060919Z"></script>
 </body>
 </html>
