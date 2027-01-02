@@ -220,7 +220,7 @@ export function order(b, cmdId, { ids, type, x = 0, y = 0, target = 0, path = nu
     if (type !== 'hold' && !(foe && near(u.x, u.y, foe.x, foe.y, reachOf(b, u)))) uproot(b, u);
     u.order = type;
     u.focus = type === 'focus' ? target : 0;
-    u.way = null; u.path = null;
+    u.way = null; u.path = null; u.rest = 0; u.round = false; 
     if (type === 'hold') { u.gx = u.x; u.gy = u.y; return; }
     if (type === 'back') { u.gx = zone.x + (opposite(b, u.side) ? -1 : 1) * ((i % 4) - 1.5) * 12000; u.gy = zone.y; return; }
     const cols = Math.min(4, mine.length);
@@ -396,10 +396,71 @@ function fire(b, u) {
   }
 }
 
+
+
+
+
+
+
+function stalls(b, u) {
+  if (u.rest > b.tick && u.dodge <= b.tick) return true;
+  if (u.order === 'back' || u.dodge > b.tick || !CHASSIS[u.chassis].speed) { u.seenAt = 0; return false; }
+  const to = u.gx * 7 + u.gy;
+  if (!u.seenAt || b.tick - u.seenAt > 25 || u.seenTo !== to) { u.seenAt = b.tick; u.seenTo = to; u.seenX = u.x; u.seenY = u.y; u.tried = 0; return false; }
+  if (u.wasBusy) u.tried += 1;
+  if (b.tick - u.seenAt < 20) return false;
+  const hoped = paceOf(u) * u.tried;
+  const stuck = u.tried >= 8 && u.sup < SUPPRESSED && near(u.x, u.y, u.seenX, u.seenY, Math.trunc(hoped / 3));
+  u.seenAt = b.tick; u.seenX = u.x; u.seenY = u.y; u.tried = 0;
+  if (!stuck) return false;
+  if (!u.path?.length && near(u.x, u.y, u.gx, u.gy, SETTLES)) { u.aside = b.tick + 400; return false; }
+  u.way = null; u.rest = b.tick + 8 + (u.id * 7) % 13; return true;
+}
+const LOOKS = 7000; 
+const FAN = [[1000, 0], [966, 259], [966, -259], [866, 500], [866, -500], [707, 707], [707, -707], [500, 866], [500, -866], [259, 966], [259, -966], [0, 1000], [0, -1000], [-259, 966], [-259, -966]];
+const paceOf = (u) => Math.trunc((CHASSIS[u.chassis].speed * u.speed) / 100);
+
+
+
+
+
+
+function steer(b, u, vx, vy, gx, gy, d, rocksOnly) {
+  const c = CHASSIS[u.chassis]; const pace = paceOf(u); const by = []; const last = (u.way?.length || 0) < 2;
+  const look = (o, gap, soft) => {
+    const wx = o.x - u.x; const wy = o.y - u.y; const far = gap + LOOKS;
+    if (wx > far || wx < -far || wy > far || wy < -far) return 0;
+    const q = isqrt(wx * wx + wy * wy); if (q < far) by.push({ wx, wy, q, edge: Math.min(gap, Math.trunc((q * 94) / 100)) * 1000, free: soft && q * 10 > gap * 8 ? Math.max(1000, q - gap) : q - gap }); 
+    return q;
+  };
+  for (const k of b.rocks) { const gap = k.r + Math.trunc(c.r / 2) + 300; if (!near(gx, gy, k.x, k.y, gap + 700)) look(k, gap); }
+  if (!rocksOnly) for (const v of b.units) {
+    const vc = CHASSIS[v.chassis]; if (v === u || !alive(v) || vc.flies) continue;
+    if (v.busy && (v.headX || 0) * vx + (v.headY || 0) * vy > 900000 && paceOf(v) * 10 >= pace * 9) continue; 
+    const gap = c.r + vc.r + 200;
+    const yields = v.side === u.side && !v.busy && vc.speed > 0 && !rooted(b, v); 
+    if (!last || (yields && d > SETTLES) || !near(gx, gy, v.x, v.y, gap)) look(v, gap, yields);
+    else if (near(u.x, u.y, v.x, v.y, gap + 300)) return null; 
+  }
+  if (!by.length) return { vx, vy };
+  let best = null; let most = -Infinity;
+  for (const [cos, sin] of FAN) {
+    const x = Math.trunc((vx * cos - vy * sin) / 1000); const y = Math.trunc((vx * sin + vy * cos) / 1000);
+    let free = LOOKS;
+    for (const k of by) { const along = k.wx * x + k.wy * y; if (along > 0 && along <= d * 1000 && Math.abs(x * k.wy - y * k.wx) < k.edge) free = Math.min(free, k.free); }
+    if (free < 400) continue;
+    const worth = 2 * cos + (u.wasBusy ? Math.trunc(((u.headX || 0) * x + (u.headY || 0) * y) / 1000) : 0) - Math.trunc(((LOOKS - free) * 1500) / LOOKS);
+    if (worth > most) { most = worth; best = { vx: x, vy: y, slow: free <= 1000 }; }
+  }
+  return best;
+}
+const SETTLES = 14000; 
+
 const PASSED = 15000; 
 function walk(b, u) {
   const c = CHASSIS[u.chassis];
   u.busy = false;
+  if (stalls(b, u)) return;
   if (!c.speed) { const e = u.target ? unitById(b, u.target) : null; if (e && alive(e)) turn(u, e.x - u.x, e.y - u.y); return; } 
   const flees = u.dodge > b.tick && u.order !== 'back'; 
   while (u.path?.length && near(u.x, u.y, u.path[0].x, u.path[0].y, PASSED)) u.path.shift();
@@ -425,8 +486,8 @@ function walk(b, u) {
   const dx = gx - u.x;
   const dy = gy - u.y;
   const d = isqrt(dx * dx + dy * dy);
-  if (d < 900 || (!flees && u.aside > b.tick && near(u.x, u.y, u.gx, u.gy, 14000))) return;
-  let step = Math.trunc((c.speed * u.speed) / 100);
+  if (d < 900 || (!flees && u.aside > b.tick && near(u.x, u.y, u.gx, u.gy, SETTLES))) return;
+  let step = paceOf(u);
   if (u.order === 'back') step = Math.trunc((step * RUN_PERCENT) / 100);
   else if (u.sup >= PINNED) return;
   else if (u.sup >= SUPPRESSED) step = Math.trunc(step / 2);
@@ -434,21 +495,13 @@ function walk(b, u) {
   let vx = Math.trunc((dx * 1000) / d);
   let vy = Math.trunc((dy * 1000) / d);
   if (!c.flies) {
+    const way = steer(b, u, vx, vy, gx, gy, d, flees);
+    const round = !!way && (way.vx !== vx || way.vy !== vy);
     
-    for (const k of b.rocks) {
-      const kx = k.x - u.x;
-      const ky = k.y - u.y;
-      const reach = k.r + Math.trunc(c.r / 2) + 1000;
-      if (kx * kx + ky * ky > reach * reach) continue;
-      if (kx * vx + ky * vy <= 0 || near(gx, gy, k.x, k.y, reach) ) continue;
-      const kd = isqrt(kx * kx + ky * ky) || 1;
-      const s = vx * ky - vy * kx > 0 ? 1 : -1;
-      vx = Math.trunc((s * ky * 1000) / kd);
-      vy = Math.trunc((-s * kx * 1000) / kd);
-      break;
-    }
+    if (!way || ((round || u.round) && u.wasBusy && way.vx * (u.headX || 0) + way.vy * (u.headY || 0) < 0)) { u.rest = b.tick + 10 + (u.id * 5) % 9; u.round = false; return; }
+    u.round = round; ({ vx, vy } = way); if (way.slow) step = (step + 1) >> 1; 
   }
-  u.busy = true;
+  u.busy = true; u.headX = vx; u.headY = vy;
   u.x = clamp(u.x + Math.trunc((vx * step) / 1000), 4000, FIELD_W - 4000);
   u.y = clamp(u.y + Math.trunc((vy * step) / 1000), 4000, FIELD_H - 4000);
   turn(u, vx, vy);
@@ -516,7 +569,7 @@ function separate(b, field) {
         const s = parked === u ? 1 : -1;
         const ease = Math.min(400, (gap - d) >> 2); const [ex, ey] = [Math.trunc((dx * ease) / d), Math.trunc((dy * ease) / d)]; 
         parked.x += s * 2 * ex - ey; parked.y += s * 2 * ey + ex;
-        parked.aside = b.tick + 40;
+        parked.aside = Math.max(parked.aside || 0, b.tick + 40);
         continue;
       }
       u.x += px; u.y += py; v.x -= px; v.y -= py;
@@ -598,7 +651,7 @@ export function step(b, think) {
     if (b.tick >= u.returnAt && (b.tick < b.closes || b.commanders[u.cmd].comes)) land(b, u);
   }
   const field = b.units.filter(alive);
-  for (const u of field) { u.wasX = u.x; u.wasY = u.y; }
+  for (const u of field) { u.wasX = u.x; u.wasY = u.y; u.wasBusy = u.busy; }
   for (const u of field) {
     if (u.sup > 0) u.sup = Math.max(0, u.sup - 9);
     if (u.mend && (b.tick + u.id) % TICKS === 0) u.hp = Math.min(u.maxHp, u.hp + Math.trunc((u.maxHp * u.mend) / 100));

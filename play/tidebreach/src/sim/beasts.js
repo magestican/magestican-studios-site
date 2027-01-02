@@ -78,14 +78,31 @@ function hurl(b, k, u) {
 }
 
 
+function goesFor(b, k, foes) {
+  const now = k.prey ? foes.find((u) => u.id === k.prey) : null;
+  if (now && near(now.x, now.y, k.hx, k.hy, BEAST.sees + 8000) && b.tick < k.preyTo) return now;
+  const u = closest(k, foes.filter((e) => near(e.x, e.y, k.hx, k.hy, BEAST.sees + (e === now ? 8000 : 0))));
+  k.prey = u ? u.id : 0; k.preyTo = b.tick + sec(3); return u;
+}
+
+function tires(b, k) {
+  const moved = k.x !== k.atX || k.y !== k.atY; k.atX = k.x; k.atY = k.y;
+  if (moved) k.steps = (k.steps || 0) + 1;
+  if (b.tick % 20) return;
+  if (k.steps >= 5 && near(k.x, k.y, k.wasX, k.wasY, Math.trunc((BEAST.walk * k.steps) / 2))) k.rest = b.tick + sec(3);
+  k.steps = 0; k.wasX = k.x; k.wasY = k.y;
+}
+
+
 export function runBeasts(b, field) {
   for (const k of b.beacons) {
     if (k.seen === false) continue; 
     if (k.side < 0) { k.next = 0; k.grip = null; continue; }
     if (!k.next) k.next = b.tick + BEAST.every;
     const foes = field.filter((u) => alive(u) && prey(b, k, u));
-    const foe = closest(k, foes.filter((u) => near(u.x, u.y, k.hx, k.hy, BEAST.sees)));
-    if (!b.mission) { if (foe) stride(b, k, foe.x, foe.y, BEAST.stop); else stride(b, k, k.hx, k.hy, 0); } 
+    const foe = goesFor(b, k, foes);
+    if (!b.mission && !(k.rest > b.tick)) { if (foe) stride(b, k, foe.x, foe.y, BEAST.stop); else stride(b, k, k.hx, k.hy, 0); } 
+    if (!b.mission) tires(b, k);
     if (foe) face(k, foe.x, foe.y); else if (!near(k.x, k.y, k.hx, k.hy, 900)) face(k, k.hx, k.hy);
     if (k.grip) {
       if (b.tick < k.grip.at) continue;

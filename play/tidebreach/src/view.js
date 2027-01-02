@@ -18,6 +18,7 @@ import { CUT, iron, WEATHER } from './surfaces.js';
 import { PLACED, placedKit, createPlaced } from './placed.js';
 import { createMissionScene, lightOf, cornerOf } from './missionScene.js';
 import { missionOf } from './sim/missions.js';
+import { follow } from './ease.js';
 
 const W = FIELD_W / 1000;
 const H = FIELD_H / 1000;
@@ -350,6 +351,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
         m.o.rotation.set(m.fly.turn * p * Math.PI * 2, 0, m.fly.turn * Math.sin(p * Math.PI) * 0.7);
         if (p >= 1) { m.fly = null; m.o.rotation.set(0, 0, 0); fx.splash(x, z, 15); if (near(u.x, u.y, 100)) eye.shake = Math.min(1, eye.shake + 0.4); }
       }
+      if (m.fly || still) m.at = { x, z }; else ({ x, z } = follow(m.at ||= { x, z }, x, z, dt));
       
       let stand = 0; if (!c.flies && !m.fly) marks.forEach((q, i) => { const k = b.beacons[i]; if (k.seen !== false && (k.side < 0 || k.side === u.side)) stand = Math.max(stand, q.beast.height(x - q.x, z - q.z)); });
       m.stand = (m.stand || 0) + (stand - (m.stand || 0)) * (still ? 1 : 1 - Math.exp(-dt * 7));
