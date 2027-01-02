@@ -20,10 +20,25 @@ const PLATE = (() => {
 })();
 
 const PLAIN = [[1, 0.08, 'flat'], [0.56, 0.96, 'flat'], [0.24, 0.96, 'inlay'], [-0.24, 0.96, 'flat'], [-0.56, 0.96, 'flat'], [-1, 0.08, 'flat'], [-0.7, -0.94, 'flat'], [0.7, -0.94, 'flat']].map(([x, y, face]) => ({ at: [x, y], face }));
+const BARE = PLAIN.filter((p) => Math.abs(p.at[0]) !== 0.24); 
 let light = false;
 
 export const coarse = (on) => { light = on; };
 export const isCoarse = () => light;
+let slack = 0;
+
+export const rough = (metres) => { slack = metres; };
+const NOTHING = { pos: [], nor: [], col: [], rim: [] };
+
+export function needed(ts, at, off) {
+  const v = ts.map(at); const keep = new Set([0, ts.length - 1]);
+  const split = (a, b) => {
+    let worst = off; let w = -1;
+    for (let i = a + 1; i < b; i += 1) { const k = (ts[i] - ts[a]) / (ts[b] - ts[a]); let d = 0; for (let j = 0; j < v[i].length; j += 1) d += (v[i][j] - v[a][j] - (v[b][j] - v[a][j]) * k) ** 2; d = Math.sqrt(d); if (d > worst) { worst = d; w = i; } }
+    if (w > 0) { keep.add(w); split(a, w); split(w, b); }
+  };
+  split(0, ts.length - 1); return ts.filter((_, i) => keep.has(i));
+}
 
 
 function between(rows, t, i) {
@@ -68,8 +83,11 @@ export function skin(points, faces, colors, rims = null) {
 
 export function shell(path, rows, { color, form = 'plate', inlay = null, up = [0, 1, 0], n = 2.4, under = n, seams = [], lines = [], bands = [], ends = [], around = 18, along = 9, groove = 0.05 } = {}) {
   if (light) { seams = []; lines = []; around = Math.min(around, form === 'round' ? 7 : 8); along = path.length > 2 ? Math.min(along, 5) : 1; }
+  const far = light && slack > 0;
   const curve = path.length > 2 ? new THREE.CatmullRomCurve3(path.map(V)) : new THREE.LineCurve3(...path.map(V));
-  const long = curve.getLength(); const cutT = Math.min(0.03, 0.05 / Math.max(0.2, long) + 0.004); const cutA = 0.006;
+  const long = curve.getLength();
+  if (far) { if (form === 'round') around = slack > 0.2 ? 4 : 5; if (Math.max(...rows.map(([, w, h]) => Math.max(w, h))) < slack && long < 1.6) return NOTHING; } 
+  const cutT = Math.min(0.03, 0.05 / Math.max(0.2, long) + 0.004); const cutA = 0.006;
   const ts = new Map(); const mark = (t, deep = 0) => { const k = Math.max(0, Math.min(1, t)); ts.set(k, Math.max(deep, ts.get(k) || 0)); };
   for (let i = 0; i <= along; i += 1) mark(i / along);
   for (const [t] of rows) mark(t);
@@ -77,10 +95,15 @@ export function shell(path, rows, { color, form = 'plate', inlay = null, up = [0
   for (const s of seams) { mark(s - cutT * 2); mark(s - cutT, 1); mark(s + cutT, 1); mark(s + cutT * 2); }
   for (const [a, b] of [...bands, ...(inlay ? [inlay] : [])]) { mark(a); mark(b); }
   const plate = form === 'plate';
-  const T = [...ts.keys()].sort((a, b) => a - b);
+  let T = [...ts.keys()].sort((a, b) => a - b);
+  if (far) { 
+    const hold = [...new Set([0, ...bands.flatMap(([a, b]) => [a, b]), ...(inlay ? inlay.slice(0, 2) : []), 1].map((t) => Math.max(0, Math.min(1, t))))].sort((a, b) => a - b);
+    const size = (t) => { const p = curve.getPoint(t); return [p.x, p.y, p.z, ...[1, 2, 3, 4].map((i) => between(rows, t, i))]; };
+    T = [0, ...hold.slice(1).flatMap((t, i) => needed(T.filter((x) => x >= hold[i] && x <= t), size, slack).slice(1))];
+  }
   const as = new Map(); for (let i = 0; i < around; i += 1) as.set(i / around, 0);
   for (const l of lines) { for (const a of [...as.keys()]) if (Math.abs(a - l) < cutA * 2.1) as.delete(a); as.set(l - cutA * 2, 0); as.set(l - cutA, 1); as.set(l + cutA, 1); as.set(l + cutA * 2, 0); }
-  const R = plate ? (light ? PLAIN : PLATE) : [...as.keys()].sort((a, b) => a - b);
+  const R = plate ? (far && !inlay ? BARE : light ? PLAIN : PLATE) : [...as.keys()].sort((a, b) => a - b);
   const points = []; const faces = []; const colors = []; const rims = plate ? [] : null; const U = V(up); const side = new THREE.Vector3(); const high = new THREE.Vector3(); const p = new THREE.Vector3();
   const bend = (v, e) => Math.sign(v) * Math.abs(v) ** (2 / e);
   for (const t of T) {
@@ -101,7 +124,8 @@ export function shell(path, rows, { color, form = 'plate', inlay = null, up = [0
     const [a, b, c, d] = [i * m + j, i * m + k, (i + 1) * m + k, (i + 1) * m + j]; faces.push([a, c, b], [a, d, c]); colors.push(paint, paint);
     if (rims) { const [w0, w1] = [[a, b], [d, c]].map(([p0, p1]) => Math.hypot(...points[p0].map((v, x) => v - points[p1][x]))); rims.push([0, w0, w1, w1, w0, w0], [0, w0, 0, w1, w1, w1]); } 
   }
-  [0, T.length - 1].forEach((row, e) => {
+  if (far) for (const e of [0, 1]) for (let j = 1; j < m - 1; j += 1) { const a = e * (T.length - 1) * m; faces.push(e ? [a, a + j, a + j + 1] : [a, a + j + 1, a + j]); colors.push(ends[e] ?? color); } 
+  else [0, T.length - 1].forEach((row, e) => {
     const mid = [0, 1, 2].map((x) => { let s = 0; for (let j = 0; j < m; j += 1) s += points[row * m + j][x]; return s / m; }); points.push(mid); const c = points.length - 1;
     for (let j = 0; j < m; j += 1) { const k = (j + 1) % m; faces.push(e ? [c, row * m + j, row * m + k] : [c, row * m + k, row * m + j]); colors.push(ends[e] ?? color); }
   });

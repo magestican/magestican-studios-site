@@ -31,6 +31,7 @@ import { MAX_FRIENDS } from './room.js';
 import { newCodeWords } from '../../../web-engine/net/stickyRoomCode.js';
 import { SETTINGS, MEASURE_MS, decideTier } from './quality.js';
 import { createSound } from './sound.js';
+import { createAnswers, answersFor } from './answers.js';
 import { abilities, footfall } from './soundPlan.js';
 import { DOES, doers, foresee, kindFor, pictureOf, waitFor } from './ability.js';
 import { createThumb } from './thumb.js';
@@ -262,10 +263,11 @@ function enter() {
   view.remember();
   playing = true; paused = false; endAt = 0; clock = 0; measured = still ? null : [];
   eyeBack = placing(battle); 
-  view.look.far(farOf() * (eyeBack ? 1.3 : 1), true); view.look.low(0);
+  view.look.far(farOf() * (eyeBack && !flat() ? 1.3 : 1), true); view.look.low(0);
   hush(); calls.clear(); marked = []; asked = 0; follow = false; heading = null;
   buildHud(); drawHud(); 
   start.look(battle); ran = performance.now(); follow = false;
+  answers.clear(); sound.voicesAhead(answersFor(mine().map((u) => u.chassis)));
   officer.load(); sound.voicesAhead(voicesFor(battle.mission?.id));
   if (start.holds) { news(battle.events); battle.events.length = 0; } 
   open(null);
@@ -614,11 +616,15 @@ const spotOf = (q) => { const r = $(q).getBoundingClientRect(); return new DOMRe
 const lowest = () => spotOf(byThumb() ? '#teams' : '#cards').top;
 const shade = () => 1 - lowest() / innerHeight;
 
+const flat = () => innerHeight < 520;
+const lid = () => (flat() && !$('#radio').hidden ? spotOf('#radio').bottom / innerHeight : 0);
+
 
 function opening() {
   const m = mine(); const x = m.reduce((s, u) => s + u.x, 0) / m.length; const y = m.reduce((s, u) => s + u.y, 0) / m.length;
   const goal = (battle.mission ? [...spots(battle)] : battle.beacons.filter((k) => k.side !== 0)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
   if (!goal) { toSquad(true); return; }
+  if (flat() && placing(battle)) { toSquad(true); return; }
   const { far } = view.look.get();
   
   const lean = innerHeight > innerWidth ? 5000 : 40000; const dx = Math.max(-lean, Math.min(lean, (goal.x - x) * 0.4));
@@ -659,14 +665,20 @@ function stay() {
   const x = mid('x'); const y = mid('y');
   
   const dx = heading ? heading.x - x : 0; const dy = heading ? heading.y - y : 0; const k = Math.min(0.5, 45000 / (Math.hypot(dx, dy) || 1));
-  view.look.to((x + dx * k) / 1000, (y + dy * k) / 1000 - 8 + shade() * view.look.get().far * 0.4);
+  view.look.to((x + dx * k) / 1000, (y + dy * k) / 1000 - 8 + (shade() - lid()) * view.look.get().far * 0.4);
 }
 
+
+const answers = createAnswers();
+function answer(how, ids) {
+  const kinds = [...ids].map((id) => battle.units[id - 1]).filter((u) => u.cmd === me && alive(u) && u.order !== 'back').map((u) => u.chassis);
+  const id = answers[how](kinds, performance.now() / 1000, officer.speaking || radio.busy); if (id) sound.answer(id);
+}
 function toSquad(now) {
   if (thumb.drawing) return;
   const field = mine().filter((u) => alive(u) && (!chosen.size || chosen.has(u.id)));
   const list = field.length ? field : mine();
-  view.look.to(list.reduce((s, u) => s + u.x, 0) / list.length / 1000, list.reduce((s, u) => s + u.y, 0) / list.length / 1000 - 8 + shade() * view.look.get().far * 0.4, now);
+  view.look.to(list.reduce((s, u) => s + u.x, 0) / list.length / 1000, list.reduce((s, u) => s + u.y, 0) / list.length / 1000 - 8 + (shade() - lid()) * view.look.get().far * 0.4, now);
 }
 
 function putDown(x, y, ids = null) {
@@ -686,7 +698,7 @@ function send(type, x, z, foe) {
   if (!ids.length) return;
   if (type !== 'skill') sound.field(`order_${{ go: 'move', focus: 'attack', hold: 'hold', back: 'back' }[type]}`);
   give({ ids, type, x: Math.round(x * 1000), y: Math.round(z * 1000), target: foe ? foe.id : 0 });
-  if (type === 'go' || type === 'focus') marker = { x: foe ? foe.x / 1000 : x, z: foe ? foe.y / 1000 : z, foe: !!foe, t: 0 };
+  if (type === 'go' || type === 'focus') { marker = { x: foe ? foe.x / 1000 : x, z: foe ? foe.y / 1000 : z, foe: !!foe, t: 0 }; answer('sent', ids); }
 }
 
 function toGoal() {
@@ -694,11 +706,11 @@ function toGoal() {
   const to = new Map();
   for (const id of picked()) { const p = useful(battle, battle.units[id - 1]); if (!p) continue; const key = `${p.x} ${p.y}`; if (!to.has(key)) to.set(key, { p, ids: [] }); to.get(key).ids.push(id); }
   for (const { p, ids } of to.values()) { give({ ids, type: p.home ? 'move' : 'go', x: p.x, y: p.y, target: 0 }); marker = { x: p.x / 1000, z: p.y / 1000, t: 0 }; heading = p; }
-  if (to.size) { sound.field('order_move'); follow = true; }
+  if (to.size) { sound.field('order_move'); follow = true; answer('sent', picked()); }
 }
 const act = (word) => { if (battle.setup && word !== 'all') { sound.menu('refuse'); return; } DO[word](); };
 const DO = {
-  all() { chosen = new Set(mine().map((u) => u.id)); follow = true; },
+  all() { chosen = new Set(mine().map((u) => u.id)); follow = true; answer('picked', chosen); },
   hold() { send('hold', 0, 0); },
   skill() { 
     const l = listening(); if (!l.length) { sound.menu('refuse'); return; }
@@ -728,6 +740,7 @@ $('#cards').onclick = (e) => {
   const id = Number(e.target.closest('.card')?.dataset.u);
   if (!id) return;
   if (e.shiftKey) { if (!chosen.delete(id)) chosen.add(id); } else if (chosen.size === 1 && chosen.has(id)) toSquad(); else chosen = new Set([id]);
+  if (chosen.has(id)) answer('picked', [id]);
 };
 const mapTo = (e) => { if (e.buttons || e.type === 'pointerdown') { const r = e.target.getBoundingClientRect(); follow = false; view.look.to(((e.clientX - r.left) / r.width) * FIELD_W / 1000, ((e.clientY - r.top) / r.height) * FIELD_H / 1000); } };
 $('#map canvas').onpointerdown = mapTo;
@@ -741,7 +754,7 @@ const inField = (v, most) => Math.max(0, Math.min(most, Math.round(v * 1000)));
 const beaconAt = (x, z) => battle.beacons.find((b) => Math.hypot(b.x / 1000 - x, b.y / 1000 - z) < BEACON_R / 1000);
 const thumb = createThumb({
   battle: () => battle, hand, mine, alive, hides, px, art, look: view.look, low: lowest, floor: () => spotOf('#orders').top, able: (u) => suits(battle, u),
-  chosen: () => chosen, choose(set) { chosen = set; },
+  chosen: () => chosen, choose(set, tapped) { chosen = set; answer('picked', tapped); },
   ground: (x, y) => view.ground(...nd(x, y)),
   top: () => spotOf('#score').bottom,
   plates: () => ['#map', '#radio', '#say', '#leave'].filter((q) => !$(q).hidden).map(spotOf),
@@ -752,7 +765,7 @@ const thumb = createThumb({
     const k = beaconAt(goal.x, goal.z); const x = k ? k.x : inField(goal.x, FIELD_W); const y = k ? k.y : inField(goal.z, FIELD_H);
     sound.field('order_move'); heading = { x, y };
     give({ ids, type: 'go', x, y, target: 0, path: way.map((p) => [inField(p.x, FIELD_W), inField(p.z, FIELD_H)]) });
-    marker = { x: x / 1000, z: y / 1000, t: 0 };
+    marker = { x: x / 1000, z: y / 1000, t: 0 }; answer('sent', ids);
   },
 }, { keys: $('#teams'), edge: $('#edge'), line: $('#line'), still });
 document.body.classList.toggle('thumb', touch);
@@ -798,7 +811,7 @@ const lift = (e) => {
   if (!d.far) { tap(hx, hy, d.right); return; }
   if (d.look || d.draw) return;
   const inside = mine().filter((u) => { if (!alive(u)) return false; const [x, y] = px(u); return x > Math.min(d.x, hx) && x < Math.max(d.x, hx) && y > Math.min(d.y, hy) && y < Math.max(d.y, hy); });
-  if (inside.length) chosen = new Set(inside.map((u) => u.id));
+  if (inside.length) { chosen = new Set(inside.map((u) => u.id)); answer('picked', chosen); }
 };
 canvas.addEventListener('pointerup', lift);
 canvas.addEventListener('pointercancel', lift);
@@ -812,7 +825,7 @@ function tap(x, y, right) {
     const [ux, uy] = px(u); const d = Math.hypot(ux - x, uy - y);
     if (d < bestD) { best = u; bestD = d; }
   }
-  if (best && best.cmd === me) { if (byThumb()) thumb.pick(best.id); else chosen = new Set([best.id]); return; }
+  if (best && best.cmd === me) { if (byThumb()) thumb.pick(best.id); else { chosen = new Set([best.id]); answer('picked', chosen); } return; }
   if (best && !battle.setup) { send('focus', 0, 0, best); return; }
   const g = view.ground(...nd(x, y));
   if (!g || g.x < 0 || g.z < 0 || g.x > FIELD_W / 1000 || g.z > FIELD_H / 1000) return;
@@ -940,7 +953,7 @@ const menus = installMenus({
     else if (word === 'rb') { 
       const list = mine().filter(alive);
       const at = chosen.size === 1 ? list.findIndex((u) => chosen.has(u.id)) : -1;
-      if (list.length) { chosen = new Set([list[(at + 1) % list.length].id]); toSquad(); }
+      if (list.length) { chosen = new Set([list[(at + 1) % list.length].id]); toSquad(); answer('picked', chosen); }
     }
   },
 });

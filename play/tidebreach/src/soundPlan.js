@@ -23,6 +23,8 @@ export const MENU = { walk: [4, -8], press: [4, -5], back: [2, -4], refuse: [2, 
 
 export const VOICE = { db: -3, guns: -7, music: -5 };
 
+export const ANSWER = { db: -9, guns: -3, late: 0.7 };
+
 export const FAR = -2;
 
 export const STORM = -1;
@@ -115,11 +117,12 @@ export function footfall({ id, x, z }, beacons, eye) {
 export const abilities = (users) => [...new Set(users.map((u) => u.chassis))].map((kind, i) => ({ name: `skill_${kind}`, wait: i * 0.09 }));
 
 
-export const piece = (seconds) => (seconds < 195 ? 'advance' : seconds < 390 ? 'grind' : 'last-landing');
+
+export const piece = (seconds, waits = false) => (waits ? 'map' : seconds < 195 ? 'advance' : seconds < 390 ? 'grind' : 'last-landing');
 
 
 export const PIECES = {
-  map: { db: -5, again: 105.5 }, advance: { db: -10, again: 'end' }, grind: { db: -8, again: 'end' }, 'last-landing': { db: -9 }, won: { db: -3 }, lost: { db: -2 },
+  map: { db: -5, again: 105.5 }, advance: { db: -14, again: 'end' }, grind: { db: -12, again: 'end' }, 'last-landing': { db: -12 }, won: { db: -3 }, lost: { db: -2 },
 };
 
 export const goesRound = (name, at, over = false) => { const { again } = PIECES[name] || {}; return again === 'end' ? over : again > 0 && (over || at > again); };

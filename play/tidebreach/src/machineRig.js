@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { machineParts, TREAD } from './cityMachines.js';
 import { liveryOf, addOns } from './machineLook.js';
-import { join } from './armour.js';
+import { join, rough } from './armour.js';
 import { MOTION } from './machineMotion.js';
 
 const A = new THREE.Matrix4(); const B = new THREE.Matrix4(); const L = new THREE.Matrix4(); const T = new THREE.Matrix4();
@@ -22,10 +22,21 @@ function mud(geo) {
   for (let i = 0; i < p.count; i += 1) { const k = Math.max(0, Math.min(1, 1 - p.getY(i) / 3.4)) * 0.8; c.setXYZ(i, c.getX(i) + (MUD.r - c.getX(i)) * k, c.getY(i) + (MUD.g - c.getY(i)) * k, c.getZ(i) + (MUD.b - c.getZ(i)) * k); }
 }
 
+export const SLACK = 0.13;
+
+export const SHADE = 0.3;
+
+export const FAR_PX = 8;
+
 
 
 
 export function machineKit(chassis, side, look = {}, only = false) {
+  const kit = kitOnce(chassis, side, look, only); if (only) return kit;
+  for (const [name, metres] of [['light', SLACK], ['shade', SHADE]]) { rough(metres); try { kit[name] = kitOnce(chassis, side, look, only).geo; } finally { rough(0); } }
+  for (const k of ['normal', 'color', 'rim']) kit.shade.deleteAttribute(k); return kit;
+}
+function kitOnce(chassis, side, look, only) {
   const h = liveryOf(side, look.paint); const m = machineParts(chassis, side, true, h); const more = addOns(chassis, h, look, m); m.muzzle = more.muzzle;
   const made = m.parts.map((p, i) => join([only ? [] : p, more.on[i] || []])); const n = made.map((g) => g.attributes.position.count);
   const geo = new THREE.BufferGeometry(); const total = n.reduce((a, b) => a + b, 0);
@@ -60,7 +71,8 @@ export function createMachine(kit, solid, ghost = null) {
   skeleton.update = () => {}; 
   const make = (mat) => { const m = new THREE.SkinnedMesh(kit.geo, mat); m.bindMode = THREE.DetachedBindMode; m.bind(skeleton, new THREE.Matrix4()); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 5, 0), kit.reach); return m; };
   const mesh = make(solid); mesh.castShadow = true;
-  const through = ghost && make(ghost); if (through) mesh.add(through);
+  const through = ghost && make(ghost); if (through && kit.light) through.geometry = kit.light;
+  if (through) mesh.add(through); 
   const turretAt = how.turret ? 7 : 0; const legAt = 7 + turretAt; const size = legAt + how.legs * 12;
   const stand = new Float32Array(size); for (let i = 3; i < 7; i += 4) stand[i + 3] = 1; if (turretAt) stand[13] = 1; for (let i = legAt; i < size; i += 4) stand[i + 3] = 1;
   const row = new Float32Array(size); const extra = new Float32Array(size); const parts = bones.map(() => new THREE.Matrix4());
@@ -130,6 +142,9 @@ export function createMachine(kit, solid, ghost = null) {
   me.fall = (t, hull, aim, mirror) => { me.bank = 0; me.nose = 0; read(how.clips[mirror ? 'fall_r' : 'fall'], t, false, row); lay(hull, aim, true); };
   me.fallTime = how.clips.fall.s;
   me.muzzle = (v) => v.set(...kit.muzzle).applyMatrix4(parts[turretAt ? 1 : 0]);
+  
+  me.seenAt = (px) => { if (!kit.light) return; mesh.geometry = px < FAR_PX * (mesh.geometry === kit.light ? 1.12 : 1) ? kit.light : kit.geo; };
+  mesh.userData.shade = kit.shade; 
   me.dispose = () => skeleton.dispose();
   me.pose(0, 0, true);
   return me;

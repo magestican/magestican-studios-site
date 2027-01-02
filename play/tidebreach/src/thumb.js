@@ -89,7 +89,7 @@ export function createThumb(g, { keys, edge, line, still = false }) {
   }
 
   
-  const pick = (ids) => { asked = performance.now() + ASKED; g.choose(new Set(same(ids) ? all() : ids)); tick(); };
+  const pick = (ids) => { asked = performance.now() + ASKED; g.choose(new Set(same(ids) ? all() : ids), ids); tick(); };
   keys.onpointerdown = (e) => { const k = e.target.closest('.key'); if (!k || press) return; keys.setPointerCapture(e.pointerId); press = { id: e.pointerId, ids: parts[k.dataset.team], far: false }; [press.x, press.y] = g.hand(e); };
   keys.onpointermove = (e) => {
     if (!press || press.id !== e.pointerId) return;

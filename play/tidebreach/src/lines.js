@@ -1163,3 +1163,270 @@ export const LINES = {
   ]
  }
 };
+
+export const ANSWERS = {
+ "trooper": {
+  "picked": [
+   [
+    "Trooper here.",
+    "answer-trooper-picked-1"
+   ],
+   [
+    "Trooper. My boots are on.",
+    "answer-trooper-picked-2"
+   ],
+   [
+    "This is Trooper. Go ahead.",
+    "answer-trooper-picked-3"
+   ],
+   [
+    "Trooper's listening.",
+    "answer-trooper-picked-4"
+   ]
+  ],
+  "sent": [
+   [
+    "We're on our way.",
+    "answer-trooper-sent-1"
+   ],
+   [
+    "I'll walk over there.",
+    "answer-trooper-sent-2"
+   ],
+   [
+    "We're moving.",
+    "answer-trooper-sent-3"
+   ]
+  ],
+  "often": [
+   [
+    "We heard you, Commander.",
+    "answer-trooper-often-1"
+   ],
+   [
+    "I'm still here. Where do you want me?",
+    "answer-trooper-often-2"
+   ]
+  ]
+ },
+ "prowler": {
+  "picked": [
+   [
+    "Prowler here.",
+    "answer-prowler-picked-1"
+   ],
+   [
+    "Prowler. My engine's running.",
+    "answer-prowler-picked-2"
+   ],
+   [
+    "It's Prowler. Where to?",
+    "answer-prowler-picked-3"
+   ],
+   [
+    "Prowler's ready when you are.",
+    "answer-prowler-picked-4"
+   ]
+  ],
+  "sent": [
+   [
+    "I'll be there first.",
+    "answer-prowler-sent-1"
+   ],
+   [
+    "I'm already going.",
+    "answer-prowler-sent-2"
+   ],
+   [
+    "Try to keep up with me.",
+    "answer-prowler-sent-3"
+   ]
+  ],
+  "often": [
+   [
+    "Just point, and I'll go.",
+    "answer-prowler-often-1"
+   ],
+   [
+    "I can't go anywhere until you tell me where.",
+    "answer-prowler-often-2"
+   ]
+  ]
+ },
+ "bastion": {
+  "picked": [
+   [
+    "Bastion here.",
+    "answer-bastion-picked-1"
+   ],
+   [
+    "This is Bastion. Who needs cover?",
+    "answer-bastion-picked-2"
+   ],
+   [
+    "Bastion. I'm listening.",
+    "answer-bastion-picked-3"
+   ],
+   [
+    "Bastion's ready.",
+    "answer-bastion-picked-4"
+   ]
+  ],
+  "sent": [
+   [
+    "We'll get there.",
+    "answer-bastion-sent-1"
+   ],
+   [
+    "Stay close behind me.",
+    "answer-bastion-sent-2"
+   ],
+   [
+    "I'm rolling.",
+    "answer-bastion-sent-3"
+   ]
+  ],
+  "often": [
+   [
+    "I'm slow, Commander, but I'm not deaf.",
+    "answer-bastion-often-1"
+   ],
+   [
+    "I'm not going anywhere without an order.",
+    "answer-bastion-often-2"
+   ]
+  ]
+ },
+ "longbow": {
+  "picked": [
+   [
+    "Longbow here.",
+    "answer-longbow-picked-1"
+   ],
+   [
+    "Longbow. I can see a long way from here.",
+    "answer-longbow-picked-2"
+   ],
+   [
+    "This is Longbow. What's the target?",
+    "answer-longbow-picked-3"
+   ],
+   [
+    "Longbow's loaded.",
+    "answer-longbow-picked-4"
+   ]
+  ],
+  "sent": [
+   [
+    "Give me a minute.",
+    "answer-longbow-sent-1"
+   ],
+   [
+    "I'll find a good spot.",
+    "answer-longbow-sent-2"
+   ],
+   [
+    "We're walking.",
+    "answer-longbow-sent-3"
+   ]
+  ],
+  "often": [
+   [
+    "I was lining up a shot, Commander.",
+    "answer-longbow-often-1"
+   ],
+   [
+    "I only need to hear it once, Commander.",
+    "answer-longbow-often-2"
+   ]
+  ]
+ },
+ "kestrel": {
+  "picked": [
+   [
+    "Kestrel here.",
+    "answer-kestrel-picked-1"
+   ],
+   [
+    "Kestrel. My winch is free.",
+    "answer-kestrel-picked-2"
+   ],
+   [
+    "This is Kestrel. Who needs a lift?",
+    "answer-kestrel-picked-3"
+   ],
+   [
+    "Kestrel's in the air.",
+    "answer-kestrel-picked-4"
+   ]
+  ],
+  "sent": [
+   [
+    "I'm flying over.",
+    "answer-kestrel-sent-1"
+   ],
+   [
+    "I've got a good wind for it.",
+    "answer-kestrel-sent-2"
+   ],
+   [
+    "I'll be there before they look up.",
+    "answer-kestrel-sent-3"
+   ]
+  ],
+  "often": [
+   [
+    "I can hear you fine from up here.",
+    "answer-kestrel-often-1"
+   ],
+   [
+    "I'm burning fuel, Commander. Where am I going?",
+    "answer-kestrel-often-2"
+   ]
+  ]
+ },
+ "mauler": {
+  "picked": [
+   [
+    "Mauler here.",
+    "answer-mauler-picked-1"
+   ],
+   [
+    "Mauler. Keep your voice down.",
+    "answer-mauler-picked-2"
+   ],
+   [
+    "It's Mauler. Who are we after?",
+    "answer-mauler-picked-3"
+   ],
+   [
+    "Mauler's hungry.",
+    "answer-mauler-picked-4"
+   ]
+  ],
+  "sent": [
+   [
+    "Nobody's going to hear us.",
+    "answer-mauler-sent-1"
+   ],
+   [
+    "We're going in low.",
+    "answer-mauler-sent-2"
+   ],
+   [
+    "I've got the scent.",
+    "answer-mauler-sent-3"
+   ]
+  ],
+  "often": [
+   [
+    "You'll scare everything off, Commander.",
+    "answer-mauler-often-1"
+   ],
+   [
+    "The Mauler bites when you poke it.",
+    "answer-mauler-often-2"
+   ]
+  ]
+ }
+};

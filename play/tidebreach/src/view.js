@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { FIELD_W, FIELD_H, BEACON_R, BEACON_FULL, CHASSIS, LANDING_R, SKILLS, skillOf } from './sim/data.js';
 import { alive, unitById, using, unseen, PLANTED_REACH } from './sim/battle.js';
 import { HOUSES } from './machines.js';
+import { createShade } from './shade.js';
 import { machineKit, createMachine } from './machineRig.js';
 import { lookOf, lookKey } from './machineLook.js';
 import { createBeast, LAMP_Y } from './beast.js';
@@ -55,9 +56,6 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   const sun = new THREE.DirectionalLight(0xf6e6d0, 4.3);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -230, right: 230, top: 230, bottom: -230, near: 10, far: 760 });
-  sun.shadow.normalBias = 4; 
-  sun.shadow.bias = -0.0006;
   scene.add(sun, sun.target);
 
   const solid = iron();
@@ -122,6 +120,10 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   const own = new THREE.Group(); own.visible = false; scene.add(own);
   { const square = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); const paint = () => new THREE.MeshBasicMaterial({ color: HOUSES[0].glow, transparent: true, depthWrite: false, toneMapped: false, fog: false }); const line = paint(); own.add(new THREE.Mesh(square, paint()), ...[0, 1, 2, 3].map(() => new THREE.Mesh(square, line))); }
 
+  const shade = createShade(renderer, sun, [-260, 142, -60], function* machines() { for (const m of units.values()) yield m.o; for (const w of wrecks) if (w.rig?.mesh) yield w.rig.mesh; });
+  let glass = 800; 
+  
+  const sharpAt = (p) => (renderer.getPixelRatio() * glass) / (2 * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, camera.position.distanceTo(p));
   let waves = []; 
   let night = 1; 
   let world = null; 
@@ -196,6 +198,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   const burn = (w) => fx.blaze({ x: w.x, y: 2.5, z: w.z + 1, life: 15, flame: w.big ? 3.8 : 2.9, size: w.big ? 4.2 : 3.4, rise: 8 });
   
   function falling(dt) {
+    for (const w of wrecks) { const o = w.rig.mesh; o.visible = shade.sees(w.x, w.z, 34); if (o.visible) w.rig.seenAt?.(sharpAt(o.position)); }
     for (const w of wrecks) if (w.t < 1) {
       const was = w.t; w.t = Math.min(1, w.t + dt / w.rig.fallTime); const u = Math.min(1, w.t / 0.55);
       w.rig.mesh.position.y = w.from * (1 - u * u); w.rig.fall(w.t, w.hull, w.aim, w.mirror);
@@ -289,7 +292,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
     const { b, marks } = world;
     b.beacons.forEach((k, i) => {
       const m = marks[i]; const { o, beast, beam, fill, rim } = m; o.visible = k.seen !== false; if (!o.visible) return; 
-      const x = (m.px + (k.x - m.px) * f) / 1000; const z = (m.py + (k.y - m.py) * f) / 1000; const far = Math.hypot(x - m.x, z - m.z); m.x = x; m.z = z; o.position.set(x, 0, z);
+      const x = (m.px + (k.x - m.px) * f) / 1000; const z = (m.py + (k.y - m.py) * f) / 1000; const far = Math.hypot(x - m.x, z - m.z); m.x = x; m.z = z; o.position.set(x, 0, z); beast.mesh.visible = shade.sees(x, z, 62, 10);
       if (k.side >= 0) { world.group.userData.trample(x, z, still ? 1 : dt); world.place?.tread(x, z, still ? 1 : dt); }
       
       const sink = CUT.value && Math.hypot(camera.position.x - x, camera.position.y - 8, camera.position.z - z) < CUT.value + 14; beast.gone.value = Math.max(0, Math.min(1, beast.gone.value + (still ? 1 : dt / 0.4) * (sink ? 1 : -1)));
@@ -328,8 +331,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
     camera.rotation.set(-eye.pitch, 0, 0);
     CUT.value = mine >= 0 ? back * 0.7 : 0; 
     for (const g of world.giants) { const sink = CUT.value && Math.hypot(camera.position.x - g.x, camera.position.y - 14, camera.position.z - g.z) < CUT.value + 24 ? 1 : 0; g.gone.value = Math.max(0, Math.min(1, g.gone.value + (still ? 1 : dt / 0.5) * (sink ? 1 : -1))); }
-    sun.target.position.set(eye.x, 0, eye.z - 70);
-    sun.position.set(eye.x - 260, 142, eye.z - 70 - 60);
+    shade.fit(camera, eye.far); world.group.userData.show?.(shade.sees); 
     if (!still) clock.value = time;
 
     let nr = 0; let nb = 0; let nd = 0; let na = 0; let np = 0;
@@ -374,8 +376,8 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
       if (u.hp < m.hp - u.maxHp * 0.01) m.rig.hit((m.hp - u.hp) / u.maxHp * 5); m.hp = u.hp;
       m.rig.low += ((u.sup > 450 || (doing && u.chassis === 'trooper') ? 0.9 : 0) - m.rig.low) * (1 - Math.exp(-dt * 8));
       m.rig.walk(far > 14 ? 0 : -(dx * Math.sin(m.hull) + dz * Math.cos(m.hull)) < 0 ? -far : far, Math.atan2(Math.sin(m.hull - was), Math.cos(m.hull - was)), dt, !still);
-      m.o.position.set(x, m.lift, z); m.o.castShadow = near(u.x, u.y, eye.far * 0.9 + 50); 
-      if (near(u.x, u.y, Math.max(260, eye.far * 1.5))) m.rig.pose(m.hull, m.aim, still);
+      m.o.position.set(x, m.lift, z); m.o.castShadow = shade.sees(x, z, m.lift > 8 ? 75 : 34, m.lift); 
+      if (m.o.castShadow) { m.rig.pose(m.hull, m.aim, still); m.rig.seenAt?.(sharpAt(m.o.position)); }
       
       if (u.chassis === 'longbow' && V.set(x, 0, z).project(camera).y < -1.12) { m.o.visible = false; continue; }
       m.rig.through.visible = mine >= 0 && near(u.x, u.y, 150) && hidden(x, m.lift, z);
@@ -444,7 +446,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   }
   function resize(w, h, dpr) {
     renderer.setPixelRatio(Math.min(dpr, fine.pixelRatio));
-    renderer.setSize(w, h, false); picture.size(fine.picture);
+    glass = h; renderer.setSize(w, h, false); picture.size(fine.picture);
     camera.aspect = w / h; camera.fov = h > w ? 52 : 46;
     camera.updateProjectionMatrix();
   }

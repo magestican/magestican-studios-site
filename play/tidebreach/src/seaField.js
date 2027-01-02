@@ -10,6 +10,7 @@ import { ruin as stained } from './surfaces.js';
 import { placeOf } from './places.js';
 import { berth } from './berths.js';
 import { trample, yields } from './trample.js';
+import { onlySeen } from './shade.js';
 import { BEAST } from './sim/beasts.js';
 
 const SIDE = 16; 
@@ -243,12 +244,13 @@ export function buildField(b, W, H, r, clock) {
   }
   
   const spots = []; for (let i = 0; i < 1500 && spots.length < 260; i += 1) { const by = r() < 0.55; const q = b.rocks[Math.floor(r() * b.rocks.length)]; const a = r() * 6.28; const x = by && q ? q.x / 1000 + Math.cos(a) * (q.r / 1000 + 2 + r() * 7) : -24 + r() * (W + 48); const z = by && q ? q.y / 1000 + Math.sin(a) * (q.r / 1000 + 2 + r() * 7) : -20 + r() * (H + 40); if (b.beacons.some((k) => Math.hypot(k.x / 1000 - x, k.y / 1000 - z) < 22) || b.deep.some((k) => Math.hypot(k.x / 1000 - x, k.y / 1000 - z) < k.r / 1000 + 2)) continue; for (let j = 0; j < 3; j += 1) spots.push([x + (r() - 0.5) * 6, z + (r() - 0.5) * 6]); }
-  const M = new THREE.Matrix4(); const C = new THREE.Color(); const lying = [];
-  for (let kind = 0; kind < 3; kind += 1) { const mine = spots.filter((_, i) => i % 3 === kind); const m = own(new THREE.InstancedMesh(litter(r, kind), stone, mine.length)); m.castShadow = true; m.receiveShadow = true; mine.forEach(([x, z], i) => { const s = 0.9 + r() * 1.7; lying.push({ x, z, y: 0, m, i }); m.setMatrixAt(i, M.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(s, s * (0.8 + r() * 0.5), s))); m.setColorAt(i, C.set(place.litter[Math.floor(r() * place.litter.length)]).multiplyScalar(0.75 + r() * 0.3)); }); m.frustumCulled = false; }
+  const M = new THREE.Matrix4(); const C = new THREE.Color(); const lying = []; const heaps = [];
+  for (let kind = 0; kind < 3; kind += 1) { const mine = spots.filter((_, i) => i % 3 === kind); const m = own(new THREE.InstancedMesh(litter(r, kind), stone, mine.length)); m.castShadow = true; m.receiveShadow = true; const here = []; mine.forEach(([x, z], i) => { const s = 0.9 + r() * 1.7; here.push({ x, z, y: 0, i }); m.setMatrixAt(i, M.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(s, s * (0.8 + r() * 0.5), s))); m.setColorAt(i, C.set(place.litter[Math.floor(r() * place.litter.length)]).multiplyScalar(0.75 + r() * 0.3)); }); m.frustumCulled = false; const seen = onlySeen(m, here); heaps.push(seen); for (const s of here) lying.push(Object.assign(s, { m: seen })); }
   coarse(false);
   group.userData.trample = (x, z, dt) => {
     const was = new Map(giving.map((s) => [s, s.y])); for (const s of trample(giving, x, z, dt)) press(s, was.get(s));
-    for (const s of trample(lying, x, z, dt)) { s.m.getMatrixAt(s.i, M); M.elements[13] = s.y; s.m.setMatrixAt(s.i, M); s.m.instanceMatrix.needsUpdate = true; } };
+    for (const s of trample(lying, x, z, dt)) { s.m.get(s.i, M); M.elements[13] = s.y; s.m.set(s.i, M); } };
+  group.userData.show = (sees) => { for (const h of heaps) h.show(sees); };
   group.userData.tall = tall; group.userData.guns = guns; group.userData.giants = giants; group.userData.veil = veil.uVeil;
   return group;
 }

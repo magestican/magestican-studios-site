@@ -6,7 +6,9 @@ import { createAudioUnlock } from '../../shared/audio/iosUnlock.js';
 import { createSoundReturn } from '../../shared/audio/soundReturn.js';
 import { mountSoundToggle } from '../../shared/ui/muteButton.js';
 import { claimUiSounds } from '../../../web-engine/brand/uiSound.js';
-import { SOUNDS, MENU, VOICE, FIRST, PIECES, FAR, STORM, ears, overGuns, always, stormOf, piece, goesRound } from './soundPlan.js';
+import { createReply } from './reply.js';
+import { placing } from './sim/setup.js';
+import { SOUNDS, MENU, VOICE, ANSWER, FIRST, PIECES, FAR, STORM, ears, overGuns, always, stormOf, piece, goesRound } from './soundPlan.js';
 
 const KEY = 'tidebreach.sound.v1';
 const amp = (db) => 10 ** (db / 20);
@@ -84,9 +86,12 @@ export function createSound({ phone = false } = {}) {
   function stepBack(on) { yard.gain.setTargetAtTime(on ? amp(VOICE.guns) : 1, ctx.currentTime, on ? 0.08 : 0.35); under.gain.setTargetAtTime(on ? amp(VOICE.music) : 1, ctx.currentTime, on ? 0.12 : 0.5); }
   function utter(b, wait, from) {
     const s = ctx.createBufferSource(); const g = ctx.createGain(); g.gain.value = amp(VOICE.db); s.buffer = b; s.connect(g); g.connect(all);
-    const v = { s, g, b, from, began: ctx.currentTime + wait }; voice = v; stepBack(true);
+    const v = { s, g, b, from, began: ctx.currentTime + wait }; reply.cut(); voice = v; stepBack(true);
     s.onended = () => { if (voice === v && !v.held) { voice = null; stepBack(false); } }; s.start(v.began, from);
   }
+  
+  const reply = createReply({ ctx: () => ctx, able: () => !off.sound && ctx?.state === 'running', taken: () => !!voice, bytes: (id) => fetchVoice(id), out: () => all,
+    step(on) { if (on) yard.gain.setTargetAtTime(amp(ANSWER.guns), ctx.currentTime, 0.06); else if (!voice) stepBack(false); } });
   const officer = {
     
     async speak(id, wait, got) {
@@ -95,8 +100,8 @@ export function createSound({ phone = false } = {}) {
       const b = await ctx.decodeAudioData(bytes.slice(0)).catch(() => null); if (!b || mine !== asked || off.sound || ctx.currentTime > hoped + 2) return;
       const left = Math.max(0.02, hoped - ctx.currentTime); got(b, left); utter(b, left, 0);
     },
-    hush() { asked += 1; if (!voice) return; const v = voice; voice = null; if (!v.held) { v.g.gain.setTargetAtTime(0, ctx.currentTime, 0.04); v.s.stop(ctx.currentTime + 0.25); stepBack(false); } },
-    holdVoice() { const v = voice; if (!v) asked += 1; if (!v || v.held) return; 
+    hush() { reply.cut(); asked += 1; if (!voice) return; const v = voice; voice = null; if (!v.held) { v.g.gain.setTargetAtTime(0, ctx.currentTime, 0.04); v.s.stop(ctx.currentTime + 0.25); stepBack(false); } },
+    holdVoice() { reply.cut(); const v = voice; if (!v) asked += 1; if (!v || v.held) return; 
       v.held = true; v.from += Math.max(0, ctx.currentTime - v.began); v.wait = Math.max(0, v.began - ctx.currentTime); v.s.stop(); stepBack(false); },
     goVoice() { if (voice?.held && voice.from < voice.b.duration) utter(voice.b, voice.wait, voice.from); else if (voice?.held) voice = null; },
     
@@ -136,18 +141,18 @@ export function createSound({ phone = false } = {}) {
   document.addEventListener('focusin', (e) => { const b = e.target.closest?.('.deck button'); if (b && b !== at && b.matches(':focus-visible')) menu('walk'); at = b; });
 
   return {
-    menu, field, ...officer,
+    menu, field, answer: (id) => reply.say(id), ...officer,
     
     tick(events, world) { if (!ctx || off.sound) return; for (const s of listen.hear(events, world)) field(s.name, s); },
-    battle(seconds, b) { fighting = true; if (ctx) { far(); fetchPlace(b.place?.danger || ''); gust(stormOf(b)); } const p = piece(seconds); if (p !== want) turn(p); },
+    battle(seconds, b) { fighting = true; if (ctx) { far(); fetchPlace(b.place?.danger || ''); gust(stormOf(b)); } const p = piece(seconds, placing(b)); if (p !== want) turn(p); },
     
-    calm() { fighting = false; if (ctx) far(); },
+    calm() { reply.cut(); fighting = false; if (ctx) far(); },
     rest(name) { fighting = false; listen.forget(); if (ctx) far(); if (name !== want) turn(name); },
     
     switches(host) {
       const word = (what) => (muted) => `${what}: ${muted ? 'off' : 'on'}`; const tell = (what) => (muted) => `${what} is ${muted ? 'off' : 'on'}. Press to turn it ${muted ? 'on' : 'off'}.`;
       for (const [which, what] of [['sound', 'Sound'], ['music', 'Music']]) mountSoundToggle({ host, className: 'act side plate', isMuted: () => off[which], setMuted: (m) => set(which, m), label: word(what), describe: tell(what), sound: () => {} });
     },
-    report: () => ({ voice: voice ? { from: voice.from, held: !!voice.held } : null, spoken: spoken.size, state: ctx?.state || 'none', now, voices, abilities, loaded: [...buffers.values()].filter(Boolean).length, of: buffers.size, bed: !!bed, place, storm: storm ? blow : 0, dangers: Object.keys(last).filter((k) => k.startsWith('place_')), off, at: el?.currentTime || 0 }),
+    report: () => ({ answer: reply.id, answers: reply.count, voice: voice ? { from: voice.from, held: !!voice.held } : null, spoken: spoken.size, state: ctx?.state || 'none', now, voices, abilities, loaded: [...buffers.values()].filter(Boolean).length, of: buffers.size, bed: !!bed, place, storm: storm ? blow : 0, dangers: Object.keys(last).filter((k) => k.startsWith('place_')), off, at: el?.currentTime || 0 }),
   };
 }
