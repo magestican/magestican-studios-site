@@ -31,3 +31,13 @@ export function kindFor(b, list, was = null) {
 export const waitFor = (b, list, kind) => Math.max(0, Math.ceil((Math.min(...list.filter((u) => u.chassis === kind).map((u) => u.ready)) - b.tick) / TICKS));
 
 export const foresee = (b, list, kind) => doers(b, list, kind).map((u) => ({ id: u.id, to: meant(b, u)?.id || 0 }));
+
+const TIP = 7000; const READ = 3500; 
+export const tips = () => ({ told: new Set(), since: 0, until: 0, next: 0, kind: null });
+
+
+export function tip(s, kind, { news, quiet, now }) {
+  if (now < s.until && (!quiet || s.kind !== kind)) { if (now - s.since < READ) { s.told.delete(s.kind); s.next = now + 2000; } s.until = 0; }
+  if (news && quiet && !s.told.has(kind) && now > s.next) { s.told.add(kind); s.kind = kind; s.since = now; s.until = now + TIP; s.next = now + 22000; }
+  return now < s.until;
+}

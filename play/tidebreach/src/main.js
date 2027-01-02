@@ -33,7 +33,7 @@ import { SETTINGS, MEASURE_MS, decideTier } from './quality.js';
 import { createSound } from './sound.js';
 import { createAnswers, answersFor } from './answers.js';
 import { abilities, footfall } from './soundPlan.js';
-import { DOES, doers, foresee, kindFor, pictureOf, waitFor } from './ability.js';
+import { DOES, doers, foresee, kindFor, pictureOf, tip, tips, waitFor } from './ability.js';
 import { createThumb } from './thumb.js';
 import { shareLink } from '../../../web-engine/share/shareInvite.js';
 
@@ -569,7 +569,7 @@ const hides = (u) => u.side === 1 && unseen(battle, u);
 
 
 const listening = () => { const l = mine().filter((u) => alive(u) && u.order !== 'back'); const c = l.filter((u) => chosen.has(u.id)); return c.length ? c : l; };
-const skill = { el: $('#orders [data-do="skill"]'), kind: null, face: null, word: null, hint: null, rests: 0, over: false, long: false, until: 0, told: new Set(), next: 0 };
+const skill = { el: $('#orders [data-do="skill"]'), kind: null, face: null, word: null, hint: null, rests: 0, over: false, long: false, until: 0, tips: tips() };
 skill.img = skill.el.querySelector('img'); skill.text = skill.el.querySelector('span');
 const RESTS = 260; 
 camp.knows ??= []; 
@@ -582,8 +582,8 @@ function drawSkill() {
   if (kind !== s.face) { s.face = kind; s.img.src = pictureOf(kind); $('#does').innerHTML = `${art(them[0] || { chassis: kind })}<span>${DOES[kind]}</span>`; }
   if (word !== s.word) { s.word = word; s.text.textContent = word; }
   s.el.classList.toggle('spent', !who.length && !on); s.el.classList.toggle('on', on);
-  if (who.length && !camp.knows.includes(kind) && !s.told.has(kind) && now > s.next && battle.tick > 6 * TICKS && !battle.over) { s.told.add(kind); s.until = now + 7000; s.next = now + 22000; }
-  const shows = s.over || (s.rests && now - s.rests > RESTS) || now < s.until;
+  const told = tip(s.tips, kind, { news: who.length > 0 && !camp.knows.includes(kind) && battle.tick > 6 * TICKS && !battle.over, quiet: $('#radio').hidden && $('#say').hidden, now });
+  const shows = s.over || (s.rests && now - s.rests > RESTS) || now < s.until || told;
   $('#does').hidden = !shows; s.hint = shows && who.length ? { kind, who: foresee(battle, l, kind) } : null; s.el.classList.toggle('tells', !!s.hint);
 }
 
