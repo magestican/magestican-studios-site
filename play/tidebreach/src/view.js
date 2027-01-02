@@ -14,6 +14,7 @@ import { placeOf } from './places.js';
 import { createPlaceScene } from './placeScene.js';
 import { createEffects } from './effects.js';
 import { createWarMap } from './warMap.js';
+import { createBay } from './bay.js';
 import { createPicture, skyFor } from './picture.js';
 import { CUT, iron, WEATHER } from './surfaces.js';
 import { PLACED, placedKit, createPlaced } from './placed.js';
@@ -534,5 +535,8 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   let war = null;
   
   const warMap = (o) => (war ??= createWarMap({ renderer, picture, sky: scene.environment, kits, solid, chance, still, ...o }));
-  return { scene, warMap, rigs: () => [...units.values()].map((m) => m.rig), face, partFace, setBattle, remember, show, draw, resize, quality, ground, onScreen, look, info: renderer.info };
+  let yard = null;
+  
+  const bay = (o) => (yard ??= createBay({ renderer, picture, kitOf, solid, chance, still, ...o }));
+  return { scene, warMap, bay, rigs: () => [...units.values()].map((m) => m.rig), face, partFace, setBattle, remember, show, draw, resize, quality, ground, onScreen, look, info: renderer.info };
 }

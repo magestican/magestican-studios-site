@@ -394,7 +394,9 @@ $('#mGo').onclick = () => setOut(MISSIONS[looked].id, looked < camp.story ? [] :
 $('#mBack').onclick = () => open('#title');
 $('#toMissions').onclick = missions;
 
-const shop = createHangar({ camp, faces: FACES, view, sound, save, $, show: () => { if ($('#hangar').hidden) open('#hangar'); }, keep: (draw) => menus.keep(draw) });
+
+const bay = () => view.bay({ hear: (events, run) => sound.tick(events, { unit: (id) => run.b.units[id - 1], me: run.u.cmd, eye: { x: run.u.x / 1000, z: run.u.y / 1000 } }) });
+const shop = createHangar({ camp, faces: FACES, view, bay, sound, save, $, show: () => { if ($('#hangar').hidden) open('#hangar'); }, keep: (draw) => menus.keep(draw) });
 const hangar = () => shop.reset();
 
 $('#deploy').onclick = onwards;
@@ -907,9 +909,9 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000 || 0);
   if (playing && !paused && battle.tick > MEASURE_MS / 50) measure(now - last);
   last = now;
-  const onMap = !$('#world').hidden; const onWay = !$('#way').hidden;
+  const onMap = !$('#world').hidden; const onWay = !$('#way').hidden; const inBay = !$('#hangar').hidden;
   if (run) together(now);
-  else if (!paused && !onMap && !onWay) {
+  else if (!paused && !onMap && !onWay && !inBay) {
     clock += dt * speed * (thumb.drawing ? 0.3 : 1) * TICKS; 
     while (clock >= 1) {
       clock -= 1;
@@ -935,6 +937,7 @@ function frame(now) {
   } else if (!playing && !still) view.look.to(212 + Math.sin(now / 21000) * 16, 330 + Math.cos(now / 27000) * 14);
   if (onMap) { layWorld(); map().draw(dt); return; }
   if (onWay) { drawWay(dt); return; }
+  if (inBay) { shop.frame(dt); return; }
   if (lifted && --lifted === 0) { $('#haze').className = 'lifts'; $('#haze').style.opacity = 0; }
   if (!playing && battle.over && $('#report').hidden) backdrop(); 
   view.draw(paused && !run ? 0 : dt, battle.over ? 1 : Math.min(1, clock), { chosen: thumb.who || chosen, mine: playing ? me : -1, marker, quiet: byThumb(), hint: playing ? skill.hint : null, zone: playing && placing(battle) ? zoneOf(battle, me) : null });

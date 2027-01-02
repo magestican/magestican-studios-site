@@ -184,28 +184,29 @@ h2 { font-weight: 400; font-size: 34px; line-height: 1.1; }
 #wayName { pointer-events: none; font-size: 18px; } #wayName b { width: auto; white-space: nowrap; padding: 5px 12px 6px; }
 #haze { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 45%, #6a6355, #2b2822 75%); } #haze.lifts { transition: opacity 1.1s ease-out; }
 
-#hangar .wrap { gap: 14px; }
-#bays { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
-#bays .card { height: 104px; } #bays .pic { width: 74px; height: 74px; max-width: 100%; }
-#bench { padding: 24px 26px 26px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-#bench h2 { font-size: 30px; } #bench h3 { font-weight: 400; font-size: 18px; }
-#bench .act { font-size: 17px; padding: 8px 20px; }
-#stage { display: grid; grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 28px; row-gap: 12px; align-items: start; }
-.stand { grid-row: 1 / span 2; } .stand .big { width: 100%; height: auto; display: block; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#hangar { padding: 0; overflow: hidden; grid-template-columns: minmax(0, 1fr) clamp(340px, 46vw, 640px); grid-template-rows: minmax(0, 1fr); animation: none; }
+#bay { position: relative; display: flex; flex-direction: column; min-height: 0; touch-action: none; cursor: grab; } #bay .head { padding: max(16px, env(safe-area-inset-top)) 20px 0 max(20px, env(safe-area-inset-left)); }
+#says { margin-top: auto; display: flex; align-items: flex-end; gap: 16px; padding: 64px 20px max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); background: linear-gradient(transparent, rgba(9,8,7,.86) 62%); pointer-events: none; } #says > div { flex: 1; min-width: 0; } #says .act { pointer-events: auto; flex: none; }
+#says h3 { font-weight: 400; font-size: 34px; line-height: 1.1; } #says p { font-size: 18px; line-height: 1.3; margin-top: 4px; max-width: 34em; }
+#lanes { display: grid; grid-template-columns: auto minmax(0, 1fr) 58px; gap: 6px 12px; align-items: center; font-size: 17px; } #lanes p { grid-column: 1 / -1; color: var(--sun); font-size: 16px; } #lanes .unseen { grid-column: auto; } #lanes b { font-weight: 400; font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; } #lanes b.more { color: var(--sun); } #lanes b.less { color: var(--ember); }
+#under { min-height: 0; overflow: auto; overscroll-behavior: contain; background: #12110f; padding: max(18px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) 22px; display: flex; flex-direction: column; justify-content: safe center; gap: 14px; }
+#bays { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+#bays .card { height: 84px; } #bays .pic { width: 56px; height: 54px; max-width: 100%; } #bays b { letter-spacing: -.02em; font-size: 11px; } #bays .card { padding-left: 0; padding-right: 0; }
+@media (min-width: 761px) and (min-height: 760px) { #under .shelf .card { height: 142px; padding: 10px 6px 12px; } #under .shelf .pic { width: 84px; height: 78px; } #under .shelf b { font-size: 16px; line-height: 20px; } #under .shelf small { font-size: 15px; } #under .guns .card { height: 170px; } #under .mini .pic { width: 30px; height: 30px; } #under .paints .card { height: 170px; } #under .paints .pic { width: 100%; height: 112px; } #facts > div { grid-template-rows: repeat(4, 28px); } }
+#bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; } #bench h3 { font-weight: 400; font-size: 18px; }
+#bench .act { font-size: 17px; padding: 8px 18px; } .tabs { flex-wrap: nowrap; gap: 8px; } #bench .tabs .act { flex: 1; padding: 8px 6px; font-size: 16px; white-space: nowrap; }
 .big.landed { animation: landed .24s ease-in; } @keyframes landed { from { transform: translateY(-26px); } }
-.says p { margin-top: 4px; min-height: 2.5em; } .says .does { min-height: 0; line-height: 1.3; } .does b { color: var(--sun); font-weight: 400; }
-#facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } #facts > div { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 20px repeat(3, 40px); gap: 8px 12px; align-items: center; } #facts b { grid-column: 1 / -1; font-weight: 400; font-size: 14px; color: var(--sun); }
-#facts .pic { width: 44px; height: 44px; }
+#bench .does { font-size: 16px; line-height: 1.3; min-height: 2.6em; } .does b { color: var(--sun); font-weight: 400; }
+#facts { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; font-size: 16px; } #facts > div { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(4, 24px); gap: 5px 10px; align-items: center; } #facts b { grid-column: 1 / -1; font-weight: 400; color: var(--sun); }
+#facts .pic { width: 34px; height: 26px; }
 .bar { display: block; height: 14px; background: var(--ink); position: relative; overflow: hidden; } .bar i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--ours); } .bar .more { background: var(--sun); } .bar .less { background: var(--ember); } .bar.over i { background: var(--ember); }
-#weight { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
 #deal { min-height: 52px; } #deal .no { color: var(--sun); }
-.shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .shelf.upgrades { grid-template-columns: repeat(4, minmax(0, 1fr)); } .shelf .way::after { content: ""; position: absolute; left: 14px; right: 14px; top: 5px; height: 3px; background: var(--ours); }
 .shelf .card { height: 122px; --w: 13px; } .shelf .pic { width: 66px; height: 62px; } .shelf b { font-size: 14px; line-height: 17px; } .shelf small { font-size: 14px; line-height: 17px; color: var(--sun); }
 .shelf .dim .pic { opacity: .5; } .shelf .dim small { color: #e0a06a; }
 .shelf.guns { grid-template-columns: repeat(3, minmax(0, 1fr)); } .guns .card { height: 142px; padding: 10px 12px; }
-
-#both { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; } .shelf.ways { grid-template-columns: 1fr 1fr; } .ways .card { padding: 8px 8px 10px; } .ways .pic { width: 100%; height: 66px; } .ways b { font-size: 16px; line-height: 20px; } .parts b { font-size: 13.5px; }
-.shelf.paints { grid-template-columns: repeat(5, minmax(0, 1fr)); } .paints .card { height: 152px; } .paints .pic { width: 100%; height: 100px; }
+.paints .card { height: 132px; } .paints .pic { width: 100%; height: 82px; }
 
 .wait { width: 20px; height: 24px; background: url("./assets/ui/lamp-0.webp") center / contain no-repeat; filter: drop-shadow(0 0 6px #7fe3b5); pointer-events: none; } #bays .wait { position: absolute; right: 7px; top: 6px; } #rows .card { position: relative; } #rows .wait { position: absolute; right: 10px; bottom: 34px; }
 .mini { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 3px 8px; align-items: center; width: 100%; pointer-events: none; } .shelf .mini .pic { width: 26px; height: 26px; } .mini .bar { height: 8px; }
@@ -263,13 +264,15 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   #wayFoot { bottom: max(10px, env(safe-area-inset-bottom)); gap: 8px; } #wayLines { --big: 60px; --small: 30px; padding: 12px 16px 15px; font-size: 16px; } #wayTally { font-size: 14px; gap: 8px; } #land { min-height: 48px; }
   .prov { font-size: 12px; } .prov b { padding: 2px 4px; } span.prov:not(.gate) b { display: none; } #news { font-size: 15px; padding: 6px 16px; margin-top: 6px; text-align: center; }
   
-  #hangar { padding-left: 16px; padding-right: 16px; } #hangar .wrap { gap: 10px; } 
-  #bays { gap: 3px; } #bays .card { --w: 11px; height: 52px; padding: 5px 3px 7px; } #bays .pic { width: 34px; height: 34px; } #bays b { display: none; }
-  #bench { padding: 11px 13px 13px; gap: 7px; } .tabs { flex-wrap: nowrap; gap: 8px; } #bench .tabs .act { flex: 1; font-size: 14px; padding: 6px 8px; white-space: nowrap; } #bench h2 { font-size: 22px; }
-  #stage { grid-template-columns: 100px minmax(0, 1fr); column-gap: 14px; row-gap: 8px; } .stand { grid-row: 1; } .says p { font-size: 14px; } #facts { grid-column: 1 / -1; gap: 14px; font-size: 14px; } #facts > div { gap: 3px 8px; grid-template-rows: 16px repeat(3, 20px); } #facts .pic { width: 26px; height: 20px; } #facts b { font-size: 12.5px; } #facts .bar { height: 10px; }
+  #hangar { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(210px, 43%) minmax(0, 1fr); } #bay .head { padding: max(8px, env(safe-area-inset-top)) 12px 0; } #bay .head .pill { font-size: 16px; padding: 6px 16px; } #fromHangar { font-size: 16px; padding: 8px 18px; }
+  #says { padding: 40px 16px 9px; gap: 10px; } #says h3 { font-size: 23px; } #says p { font-size: 15px; line-height: 1.25; margin-top: 1px; } #says .act { font-size: 16px; padding: 8px 14px; }
+  #lanes { gap: 3px 10px; font-size: 14px; grid-template-columns: auto minmax(0, 1fr) 46px; } #lanes p { font-size: 13.5px; } #lanes b { font-size: 17px; line-height: 19px; } #lanes .bar { height: 10px; }
+  #under { padding: 8px 16px max(10px, env(safe-area-inset-bottom)); gap: 8px; } #bays { gap: 3px; } #bays .card { --w: 11px; height: 52px; padding: 5px 3px 7px; } #bays .pic { width: 34px; height: 34px; } #bays b { display: none; }
+  #bench { gap: 8px; } .tabs { gap: 5px; } #bench .tabs .act { font-size: 14px; padding: 5px 4px; --w: 14px; min-height: 44px; }
+  #facts { gap: 16px; font-size: 13.5px; } #facts > div { gap: 1px 8px; grid-template-rows: repeat(4, 17px); } #facts .pic { width: 24px; height: 17px; } #facts .bar { height: 9px; } #bench .does { font-size: 14px; min-height: 0; }
   #deal { min-height: 48px; gap: 8px; font-size: 15px; } #deal .act { flex: 1; font-size: 15px; padding: 6px 10px; } #plates { flex: 1; flex-wrap: nowrap; } #plates .act { flex: none; min-width: 48px; } #plates span { flex: 1; text-align: center; }
-  .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .shelf .card { height: 82px; padding-bottom: 6px; } .shelf .pic { width: 50px; height: 34px; } .guns .card { height: 134px; padding: 9px 7px; } .guns b { font-size: 13px; }
-  #both { grid-template-columns: minmax(0, 1fr); gap: 6px; } #stage.upgrades { grid-template-columns: 84px minmax(0, 1fr); } .ways .card { height: 50px; padding: 4px 8px 6px; grid-template-columns: 50px minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 8px; justify-items: start; } .ways .pic { grid-row: 1 / span 2; width: 50px; height: 38px; } .ways b { font-size: 14px; line-height: 17px; align-self: end; } .ways small { font-size: 13px; line-height: 16px; align-self: start; } .parts .card { height: 60px; padding: 4px 4px 6px; } .parts .pic { height: 22px; } .parts b { font-size: 12.5px; line-height: 14px; } .parts small { font-size: 12.5px; line-height: 14px; } .shelf.paints { grid-template-columns: repeat(3, minmax(0, 1fr)); } .paints .card { height: 90px; } .paints .pic { height: 44px; } .paints b { font-size: 13px; }
+  .shelf { gap: 6px; } .shelf .card { height: 82px; padding-bottom: 6px; } .shelf .pic { width: 50px; height: 34px; } .guns .card { height: 134px; padding: 9px 7px; } .guns b { font-size: 13px; }
+  .shelf.upgrades { gap: 5px; } .upgrades .card { height: 72px; padding: 8px 0 6px; } .upgrades .pic { height: 27px; } .upgrades b { font-size: 11.5px; letter-spacing: -.02em; line-height: 14px; } .upgrades small { font-size: 12.5px; line-height: 14px; } .paints .card { height: 90px; } .paints .pic { height: 44px; } .paints b { font-size: 13px; }
   .wait { width: 13px; height: 16px; } #bays .wait { right: 2px; top: 2px; } #rows .wait { right: 6px; bottom: 28px; }
   
   #report .wrap { gap: 10px; } #report h2 { font-size: 26px; } #held { gap: 5px; } #held .lamp { width: 30px; height: 36px; } #pay { font-size: 18px; padding: 6px 16px; } #rank { order: 3; padding: 6px 16px; }
@@ -345,15 +348,7 @@ body:not(.thumb) :is(#teams, #edge, #line), .thumb #cards, .thumb #orders [data-
 @media (prefers-reduced-motion: reduce) { .talk.rust::before { animation: none; } }
 
 #hud:has(#radio:not([hidden])) #start { top: 43%; } @media (max-width: 760px) { #hud:has(#radio:not([hidden])) #start { top: 54%; } } @media (max-height: 520px) { #hud:has(#radio:not([hidden])) #start { top: 66%; } }
-
-.stand { position: relative; } .stand .big { position: relative; transform-origin: 50% 92%; animation: springs 4.8s ease-in-out infinite alternate; } .stand .big.landed { animation: landed .24s ease-in, springs 4.8s ease-in-out .24s infinite alternate; }
-@keyframes springs { to { transform: scale(1.014, .978); } }
-.weld { position: absolute; left: 82%; top: 60%; pointer-events: none; } .weld::before { content: ""; position: absolute; inset: -74px; border-radius: 50%; background: radial-gradient(circle, #fff3d6 0 4%, rgba(255,196,110,.62) 12%, rgba(232,130,52,.24) 36%, transparent 68%); opacity: 0; animation: weld 6.4s ease-in-out infinite; }
-.weld i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #ffd58a; opacity: 0; animation: spark 6.4s linear infinite; animation-delay: calc(var(--n) * .23s); }
-@keyframes weld { 0%, 60%, 100% { opacity: 0; } 6% { opacity: .95; } 16% { opacity: .5; } 26% { opacity: .9; } 36% { opacity: .5; } 46% { opacity: .85; } }
-@keyframes spark { 0% { opacity: 1; transform: translate(0, 0); } 5% { opacity: 1; transform: translate(calc(var(--x) * .6px), -9px); } 14% { opacity: .9; transform: translate(calc(var(--x) * 1.5px), 46px); } 16%, 100% { opacity: 0; transform: translate(calc(var(--x) * 1.5px), 52px); } }
-@media (max-width: 700px) { .weld::before { inset: -40px; } }
-@media (prefers-reduced-motion: reduce) { #route path + path { animation: none; } .talk .more { animation: none; } .weld { display: none; } .stand .big, .stand .big.landed, .deck, .lamp.fight, .big.landed, #start, #start.go { animation: none; } .act { transition: none; } .act:hover, .act:focus-visible, .act:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #route path + path { animation: none; } .talk .more { animation: none; } .deck, .lamp.fight, .big.landed, #start, #start.go { animation: none; } .act { transition: none; } .act:hover, .act:focus-visible, .act:active { transform: none; } }
 </style>
 <script type="importmap">{ "imports": { "three": "../../web-engine/vendor/three-0.161.0/three.module.js" } }</script>
   <script type="module" src="/web-engine/library/openHook.js?play=tidebreach"></script>
@@ -432,10 +427,11 @@ body:not(.thumb) :is(#teams, #edge, #line), .thumb #cards, .thumb #orders [data-
   <div id="brief" class="plate"><div id="tally"></div><h2 id="goal"></h2><div id="ground"></div><p id="stake" role="status"></p><button id="attack" class="act go plate" data-sound="deploy">Deploy</button><button id="toHangar" class="act plate">Hangar</button></div>
 </section>
 
-<section id="hangar" class="deck solid" hidden><div class="wrap">
-  <div class="head"><button id="fromHangar" class="act plate" data-sound="back">Back</button><h2>Hangar</h2><span id="purse2" class="plate pill"></span></div>
-  <div id="bays" role="group" aria-label="Your eight machines"></div><div id="bench" class="plate"></div>
-</div></section>
+<section id="hangar" class="deck" hidden>
+  <div id="bay"><div class="head"><button id="fromHangar" class="act plate" data-sound="back">Back</button><h2 class="unseen">Hangar</h2><span id="purse2" class="plate pill"></span></div>
+    <div id="says"></div></div>
+  <div id="under"><div id="bays" role="group" aria-label="Your eight machines"></div><div id="bench"></div></div>
+</section>
 
 <section id="report" class="deck solid" hidden><div class="wrap">
   <div class="head"><h2 id="verdict"></h2></div><div class="row"><div id="held" role="img"></div><span id="rank" class="plate pill" hidden></span><span id="pay" class="plate pill"></span></div><button id="after" class="plate talk" aria-live="polite" hidden></button><div id="rows"></div>
@@ -446,8 +442,8 @@ body:not(.thumb) :is(#teams, #edge, #line), .thumb #cards, .thumb #orders [data-
   <img class="mark" src="./assets/brand/title.webp" width="1000" height="921" alt="Tidebreach"><button id="resume" class="act go plate">Resume</button><button id="pauseSettings" class="act plate">Settings</button><button id="quit" class="act plate" style="margin-bottom:0" data-sound="back">Leave battle</button>
 </div></section>
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=ce3d7d42-20270102T164419Z"></script>
-<script type="module" src="./src/main.js?v=ce3d7d42-20270102T164419Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=ce3d7d42-20270102T164419Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=14b7f699-20270102T172112Z"></script>
+<script type="module" src="./src/main.js?v=14b7f699-20270102T172112Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=14b7f699-20270102T172112Z"></script>
 </body>
 </html>

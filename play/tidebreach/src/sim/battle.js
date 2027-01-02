@@ -342,7 +342,9 @@ export function damageTo(b, from, u, percent = 100) {
   if (u.mark > b.tick) d = Math.trunc((d * u.marked) / 100);
   if (planted(b, u) && skillOf(u).taken) d = Math.trunc((d * skillOf(u).taken) / 100);
   if (u.order === 'back') d = Math.trunc((d * BACK_PERCENT) / 100); 
-  return Math.trunc((Math.trunc((d * DAMAGE_PERCENT) / 100) * percent) / 10000);
+  d = Math.trunc((Math.trunc((d * DAMAGE_PERCENT) / 100) * percent) / 10000);
+  
+  return d || (w.vs[CHASSIS[u.chassis].cls] > 0 && u.order !== 'back' ? 1 : 0);
 }
 
 
