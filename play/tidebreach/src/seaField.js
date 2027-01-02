@@ -8,6 +8,8 @@ import { tower, shard } from './city.js';
 import { dreadnought, crab } from './giants.js';
 import { ruin as stained } from './surfaces.js';
 import { placeOf } from './places.js';
+import { trample, yields } from './trample.js';
+import { BEAST } from './sim/beasts.js';
 
 const SIDE = 16; 
 const END = 44; 
@@ -208,10 +210,12 @@ export function buildField(b, W, H, r, clock) {
 
   coarse(true);
   const aged = place.rock ? (geo) => geo : weathered; 
+  const near = b.beacons.map(() => []); 
+  const reach = (BEAST.leash / 1000) + 34; const bedBy = (q) => b.beacons.findIndex((k) => Math.hypot(k.x - q.x, k.y - q.y) < reach * 1000);
   const stumps = []; const lone = []; const tall = []; 
   for (const q of b.rocks) {
     const s = q.r / 1000; const [x, z] = [q.x / 1000, q.y / 1000]; const kind = s < 4.6 ? 4 + (stumps.length % 2) : (stumps.length * 3 + 1) % 5; const [parts, h] = place.rock ? place.rock(r, s, stumps.length) : ruin(r, s, kind);
-    tall.push({ x, z, r: s, h }); stumps.push(aged(at(join(parts), x, 0, z), 0, r)); if (place.rock) continue;
+    tall.push({ x, z, r: s, h }); const bed = bedBy(q); const rock = aged(at(join(parts), x, 0, z), 0, r); stumps.push(bed < 0 ? rock : null); if (bed >= 0) near[bed].push({ rock, ...yields(x, z, s, h) }); if (place.rock) continue;
     for (let i = 0; i < 4; i += 1) { const a = r() * 6.28; lone.push(weathered(at(join([shard(r, 0.8 + r() * 1.8)]), q.x / 1000 + Math.cos(a) * (s + 1.7), 0.1, q.y / 1000 + Math.sin(a) * (s + 1.7), r() * 6.28, (r() - 0.5) * 0.7), 4, r)); }
   }
   const stood = [];
@@ -232,15 +236,25 @@ export function buildField(b, W, H, r, clock) {
   b.landing.forEach((l, side) => { const g = side ? crab() : dreadnought(); const s = side ? -1 : 1; const yaw = side ? Math.PI - 0.62 : -0.62; const k = 1.15; const [x, z] = stand(b, l.x / 1000 - s * (side ? 64 : 40), l.y / 1000 - s * 200); const gone = { value: 0 }; const body = own(new THREE.Mesh(at(join(g.parts), x, 0, z, yaw, 0, k), stained(place.foot, gone))); body.castShadow = true; body.receiveShadow = true; giants.push({ x, z, gone }); tall.push({ x, z, r: 16 * k, h: 24 * k });
     guns.push(...g.muzzles.map(([gx, gy, gz]) => ({ side, x: x + (Math.cos(yaw) * gx + Math.sin(yaw) * gz) * k, y: gy * k, z: z + (Math.cos(yaw) * gz - Math.sin(yaw) * gx) * k }))); });
   
-  for (const list of [stumps, lone, round]) {
+  const giving = [];
+  near.filter((l) => l.length).forEach((list) => {
+    const mesh = own(new THREE.Mesh(merged(list.map((s) => s.rock)), stone)); mesh.castShadow = true; mesh.receiveShadow = true; let from = 0;
+    for (const { rock, ...s } of list) { const n = rock.attributes.position.count; giving.push({ ...s, mesh, from, n }); from += n; }
+  });
+  
+  const press = (s, was) => { const p = s.mesh.geometry.attributes.position; for (let i = s.from; i < s.from + s.n; i += 1) p.array[i * 3 + 1] += s.y - was; p.needsUpdate = true; };
+  for (const list of [stumps.filter(Boolean), lone, round]) {
     const rows = new Map(); for (const g of list) { g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); const k = `${Math.floor(c.z / 110)},${Math.floor(c.x / 150)}`; if (!rows.has(k)) rows.set(k, []); rows.get(k).push(g); }
     for (const part of rows.values()) { const mesh = own(new THREE.Mesh(merged(part), stone)); mesh.castShadow = true; mesh.receiveShadow = true; }
   }
   
   const spots = []; for (let i = 0; i < 1500 && spots.length < 260; i += 1) { const by = r() < 0.55; const q = b.rocks[Math.floor(r() * b.rocks.length)]; const a = r() * 6.28; const x = by && q ? q.x / 1000 + Math.cos(a) * (q.r / 1000 + 2 + r() * 7) : -24 + r() * (W + 48); const z = by && q ? q.y / 1000 + Math.sin(a) * (q.r / 1000 + 2 + r() * 7) : -20 + r() * (H + 40); if (b.beacons.some((k) => Math.hypot(k.x / 1000 - x, k.y / 1000 - z) < 22) || b.deep.some((k) => Math.hypot(k.x / 1000 - x, k.y / 1000 - z) < k.r / 1000 + 2)) continue; for (let j = 0; j < 3; j += 1) spots.push([x + (r() - 0.5) * 6, z + (r() - 0.5) * 6]); }
-  const M = new THREE.Matrix4(); const C = new THREE.Color();
-  for (let kind = 0; kind < 3; kind += 1) { const mine = spots.filter((_, i) => i % 3 === kind); const m = own(new THREE.InstancedMesh(litter(r, kind), stone, mine.length)); m.castShadow = true; m.receiveShadow = true; mine.forEach(([x, z], i) => { const s = 0.9 + r() * 1.7; m.setMatrixAt(i, M.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(s, s * (0.8 + r() * 0.5), s))); m.setColorAt(i, C.set(place.litter[Math.floor(r() * place.litter.length)]).multiplyScalar(0.75 + r() * 0.3)); }); m.frustumCulled = false; }
+  const M = new THREE.Matrix4(); const C = new THREE.Color(); const lying = [];
+  for (let kind = 0; kind < 3; kind += 1) { const mine = spots.filter((_, i) => i % 3 === kind); const m = own(new THREE.InstancedMesh(litter(r, kind), stone, mine.length)); m.castShadow = true; m.receiveShadow = true; mine.forEach(([x, z], i) => { const s = 0.9 + r() * 1.7; lying.push({ x, z, y: 0, m, i }); m.setMatrixAt(i, M.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(s, s * (0.8 + r() * 0.5), s))); m.setColorAt(i, C.set(place.litter[Math.floor(r() * place.litter.length)]).multiplyScalar(0.75 + r() * 0.3)); }); m.frustumCulled = false; }
   coarse(false);
+  group.userData.trample = (x, z, dt) => {
+    const was = new Map(giving.map((s) => [s, s.y])); for (const s of trample(giving, x, z, dt)) press(s, was.get(s));
+    for (const s of trample(lying, x, z, dt)) { s.m.getMatrixAt(s.i, M); M.elements[13] = s.y; s.m.setMatrixAt(s.i, M); s.m.instanceMatrix.needsUpdate = true; } };
   group.userData.tall = tall; group.userData.guns = guns; group.userData.giants = giants; group.userData.veil = veil.uVeil;
   return group;
 }

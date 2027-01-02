@@ -37,7 +37,7 @@ const C = new THREE.Color();
 
 const chance = (seed) => { let s = seed | 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) | 0; return (s >>> 0) / 4294967296; }; };
 
-export function createView(canvas, { still = false } = {}) {
+export function createView(canvas, { still = false, step = () => {} } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -284,6 +284,7 @@ export function createView(canvas, { still = false } = {}) {
     b.beacons.forEach((k, i) => {
       const m = marks[i]; const { o, beast, beam, fill, rim } = m; o.visible = k.seen !== false; if (!o.visible) return; 
       const x = (m.px + (k.x - m.px) * f) / 1000; const z = (m.py + (k.y - m.py) * f) / 1000; const far = Math.hypot(x - m.x, z - m.z); m.x = x; m.z = z; o.position.set(x, 0, z);
+      if (k.side >= 0) { world.group.userData.trample(x, z, still ? 1 : dt); world.place?.tread(x, z, still ? 1 : dt); }
       
       const sink = CUT.value && Math.hypot(camera.position.x - x, camera.position.y - 8, camera.position.z - z) < CUT.value + 14; beast.gone.value = Math.max(0, Math.min(1, beast.gone.value + (still ? 1 : dt / 0.4) * (sink ? 1 : -1)));
       const held = k.grip ? units.get(k.grip.id) : null; const aim = held ? Math.atan2(-(held.sx - x), -(held.sz - z)) : null;
@@ -291,7 +292,7 @@ export function createView(canvas, { still = false } = {}) {
       if (near(k.x, k.y, Math.max(260, eye.far * 1.6))) {
         const peek = k.side < 0 && b.units.some((u) => alive(u) && !CHASSIS[u.chassis].flies && Math.hypot(u.x - k.x, u.y - k.y) < BEACON_R + 9000); 
         for (const [fx0, fz0] of beast.pose(dt, time, { want: k.side >= 0 ? 1 : 0, face: Math.atan2(-k.fx, -k.fy), far: far > 14 ? 0 : far, aim, peek, color: C.set(color) })) {
-          fx.splash(x + fx0, z + fz0, 9); if (near(k.x, k.y, 70)) eye.shake = Math.max(eye.shake, 0.22);
+          fx.splash(x + fx0, z + fz0, 9); step({ id: k.id, x: x + fx0, z: z + fz0 }); if (near(k.x, k.y, 70)) eye.shake = Math.max(eye.shake, 0.22);
         }
         if (k.side < 0 && !still && Math.random() < dt * 0.9) { const [dx, dz] = [-Math.sin(beast.state.hull) * 31, -Math.cos(beast.state.hull) * 31]; fx.smoulder(x + dx, 1.5, z + dz, 1.6, 5, 2.4, 0x8d8a80); } 
       }

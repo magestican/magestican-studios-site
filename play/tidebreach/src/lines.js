@@ -78,7 +78,7 @@ export const LINES = {
    ],
    [
     "HARRIS",
-    "Helen says they've gone. That's good enough for me."
+    "Helen says most of them have gone. That's good enough for me."
    ],
    [
     "HELEN",
@@ -657,6 +657,13 @@ export const LINES = {
    [
     "PARKER",
     "I'll stay close. Pull back any machine that's badly hit, and I'll bring it back fixed."
+   ]
+  ],
+  "animal": [
+   [
+    "HELEN",
+    "Every beacon stands on the back of an old animal. We hold this one, so it'll fight for us.",
+    "war-animal-1"
    ]
   ],
   "taken": [

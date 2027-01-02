@@ -58,8 +58,8 @@ export function createSound({ phone = false } = {}) {
   }
   
   function field(name, o = {}) {
-    if (!ctx) return; const t = ctx.currentTime + (o.wait || 0); if (t - (last[name] ?? -9) < SOUNDS[name][2]) return; last[name] = t; if (name.startsWith('skill_')) abilities += 1;
-    play(name, SOUNDS[name], { add: o.db || 0, pan: o.pan || 0, wait: o.wait || 0, to: overGuns(name) ? all : guns, must: always(name) });
+    if (!ctx) return; const t = ctx.currentTime + (o.wait || 0); if (!o.must && t - (last[name] ?? -9) < SOUNDS[name][2]) return; last[name] = t; if (name.startsWith('skill_')) abilities += 1;
+    play(name, SOUNDS[name], { add: o.db || 0, pan: o.pan || 0, wait: o.wait || 0, to: overGuns(name) ? all : guns, must: o.must || always(name) });
     if (FIRST.has(name)) { guns.gain.setTargetAtTime(amp(-5), ctx.currentTime, 0.05); guns.gain.setTargetAtTime(1, ctx.currentTime + 1.1, 0.3); }
   }
   

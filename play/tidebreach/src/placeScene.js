@@ -5,6 +5,7 @@ import { FIELD_W, FIELD_H, TICKS } from './sim/data.js';
 import { waveAt, sightOf } from './sim/fields.js';
 import { join, shell, turned } from './armour.js';
 import { placeOf } from './places.js';
+import { bends, trample } from './trample.js';
 
 const W = FIELD_W / 1000; const H = FIELD_H / 1000;
 const ALARM = 0xffdf3a; 
@@ -97,14 +98,16 @@ export function createPlaceScene({ b, group, solid, fx, still, clock, light, gun
   }
 
   
+  const kelp = []; 
+  const tread = (x, z, dt) => { for (const s of trample(kelp, x, z, dt)) { s.m.getMatrixAt(s.i, M); M.elements[5] = s.high + s.y; s.m.setMatrixAt(s.i, M); s.m.instanceMatrix.needsUpdate = true; } };
   if (f.beds) {
     const geo = plant(); const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); bin.push(geo, mat); mat.customProgramCacheKey = () => 'kelp';
     mat.onBeforeCompile = (s) => { s.uniforms.uTime = clock; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 root = instanceMatrix[3].xyz; float bend = transformed.y * transformed.y; transformed.x += bend * (0.22 * sin(uTime * 0.7 + root.x * 0.05 + root.z * 0.03) + 0.07 * sin(uTime * 1.5 + root.x + transformed.y * 4.0)); transformed.z += bend * 0.10 * sin(uTime * 0.6 + root.z * 0.11); }'); };
-    const grow = (list) => { const m = new THREE.InstancedMesh(geo, mat, list.length); list.forEach(([x, z, high, wide], i) => m.setMatrixAt(i, M.compose(V.set(x, -0.3, z), Q.setFromAxisAngle(UP, i * 1.9), S.set(wide, high, wide)))); m.computeBoundingSphere(); m.boundingSphere.radius += 8; m.receiveShadow = true; group.add(m); bin.push(m); };
+    const grow = (list) => { const m = new THREE.InstancedMesh(geo, mat, list.length); list.forEach(([x, z, high, wide], i) => m.setMatrixAt(i, M.compose(V.set(x, -0.3, z), Q.setFromAxisAngle(UP, i * 1.9), S.set(wide, high, wide)))); m.computeBoundingSphere(); m.boundingSphere.radius += 8; m.receiveShadow = true; group.add(m); bin.push(m); return m; };
     for (const p of places) {
       const r = p.r / 1000; const n = Math.round(r * r * 0.34); const list = [];
       for (let i = 0; i < n; i += 1) { const a = i * 2.39996; const out = Math.sqrt((i + 0.5) / n); const d = out * (r - 1) + Math.sin(i * 7.7) * 1.1; const k = (i * 0.618) % 1; list.push([p.x / 1000 + Math.cos(a) * d, p.y / 1000 + Math.sin(a) * d, (5 + 15 * k * k) * (1.2 - 0.55 * out * out), 9 + 4 * ((i * 0.37) % 1)]); } 
-      grow(list); const bed = own(disc, flat({ color: 0x10180a, opacity: 0.6, toneMapped: true, fog: true })); bed.position.set(p.x / 1000, 0.25, p.y / 1000); bed.scale.set(r + 1, 1, r + 1); bed.renderOrder = 0.6;
+      const m = grow(list); list.forEach(([x, z, high], i) => kelp.push({ ...bends(x, z, high), m, i, high })); const bed = own(disc, flat({ color: 0x10180a, opacity: 0.6, toneMapped: true, fog: true })); bed.position.set(p.x / 1000, 0.25, p.y / 1000); bed.scale.set(r + 1, 1, r + 1); bed.renderOrder = 0.6;
     }
     for (const side of [-1, 1]) for (let part = 0; part < 4; part += 1) { const list = []; for (let i = 0; i < 26; i += 1) { const k = (i * 0.618 + part * 0.29) % 1; list.push([side < 0 ? -2 - 11 * k : W + 2 + 11 * k, (part + i / 26) * (H / 4) + 4 * Math.sin(i * 5), 20 + 26 * ((i * 0.37 + part * 0.13) % 1), 24 + 12 * k]); } grow(list); }
     grow(Array.from({ length: 44 }, (_, i) => { const k = (i * 0.618) % 1; return [(i + 0.5) * (W / 44), -4 - 26 * k, 26 + 30 * ((i * 0.37) % 1), 28 + 14 * k]; }));
@@ -164,6 +167,7 @@ export function createPlaceScene({ b, group, solid, fx, still, clock, light, gun
     surge(x) { for (let z = 10; z < H; z += 34) fx.splash(x / 1, z, 26); },
   };
   return {
+    tread,
     show(e) { if (e.kind === 'strike') HIT[e.what]?.(e.x / 1000, e.y / 1000, e.r / 1000); },
     
     draw(dt, time, part, camera, eye) {

@@ -16,6 +16,8 @@ export const SOUNDS = {
   
   place_shells_warn: [2, 2, 1], place_shells: [3, 3, 1], place_vents_warn: [3, -1, 1], place_vents: [4, 1, 1],
   place_lightning_warn: [4, -3, 1], place_lightning: [5, 1, 1], place_surge_warn: [2, 1, 1], place_surge: [2, -2, 1],
+  
+  beast_wake: [2, 0, 1], beast_grip: [3, 2, 0.5], beast_throw: [4, 0, 0.4], beast_down: [2, -1, 1], beast_step: [5, -6, 0.5],
 };
 export const MENU = { walk: [4, -8], press: [4, -5], back: [2, -4], refuse: [2, -3], slide: [2, -8], fit: [2, -4], deploy: [1, -3] };
 
@@ -37,7 +39,9 @@ export const overGuns = (name) => FIRST.has(name) || /^(order|skill)_/.test(name
 export const always = (name) => overGuns(name) || name.startsWith('place_');
 const LANDS = { carbine: 'plate', repeater: 'plate', claws: 'plate', cannon: 'burst', lance: 'burst', mortar: 'quake' };
 const FLIGHT = { cannon: 0.12, lance: 0.4, mortar: 1.5 };
+const STEPS = 90; 
 const EAR = 130; 
+const AFTER_BELLS = sec(0.5); 
 const WHISTLE = sec(2.3); 
 
 
@@ -45,6 +49,7 @@ export function heard(events, { unit, me, eye }) {
   const out = []; const mine = {}; const others = []; const place = {};
   const pan = (x) => Math.max(-0.8, Math.min(0.8, (x / 1000 - eye.x) / 90));
   const far = (x, y) => Math.hypot(x / 1000 - eye.x, y / 1000 - eye.z);
+  const beast = (name, e, add = 0) => { if (far(e.x, e.y) < EAR) out.push({ name, db: add - Math.min(12, far(e.x, e.y) / 14), pan: pan(e.x), wait: 0 }); };
   for (const e of events) {
     if (e.kind === 'shot') {
       if (unit(e.id).cmd === me) (mine[e.weapon] ||= []).push(e); else if (far(e.x, e.y) < EAR) others.push(e);
@@ -53,7 +58,14 @@ export function heard(events, { unit, me, eye }) {
     } else if (e.kind === 'land' || e.kind === 'aboard') {
       if (unit(e.id).cmd === me) out.push({ name: e.kind === 'land' ? 'drop' : 'aboard', db: 0, pan: pan(e.x), wait: 0 });
     } else if (e.kind === 'beacon') { 
-      if (e.side >= 0) out.push({ name: e.side === 0 ? 'tower_won' : 'tower_lost', db: 0, pan: 0, wait: 0 });
+      if (e.side < 0) { beast('beast_down', e); continue; }
+      out.push({ name: e.side === 0 ? 'tower_won' : 'tower_lost', db: 0, pan: 0, wait: 0 });
+      out.push({ name: 'beast_wake', later: AFTER_BELLS, event: { kind: 'wakes', x: e.x, y: e.y } });
+    } else if (e.kind === 'wakes') beast('beast_wake', e);
+    else if (e.kind === 'grip' || e.kind === 'throw') {
+      
+      const name = `beast_${e.kind}`;
+      if (unit(e.to).cmd === me) out.push({ name, db: -Math.min(4, far(e.x, e.y) / 40), pan: pan(e.x), wait: 0, must: true }); else beast(name, e, -5);
     }
     else if (e.kind === 'danger' || e.kind === 'strike') { 
       const name = `place_${e.what}${e.kind === 'danger' ? '_warn' : ''}`;
@@ -90,6 +102,13 @@ export function ears() {
     },
     forget() { due = []; },
   };
+}
+
+
+export function footfall({ id, x, z }, beacons, eye) {
+  const off = (k) => Math.hypot(k.x / 1000 - eye.x, k.y / 1000 - eye.z); const mine = beacons.find((k) => k.id === id);
+  if (off(mine) > STEPS || beacons.some((k) => k.seen !== false && off(k) < off(mine))) return null;
+  return { name: 'beast_step', db: -off(mine) / 12, pan: Math.max(-0.8, Math.min(0.8, (x - eye.x) / 90)), wait: 0 };
 }
 
 

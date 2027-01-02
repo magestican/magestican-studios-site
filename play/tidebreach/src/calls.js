@@ -4,7 +4,7 @@
 import { TICKS, FIELD_W, FIELD_H, SKILLS } from './sim/data.js';
 
 const s = (n) => n * TICKS;
-const RANK = { closing: 9, danger: 6, dark: 5, last: 4, down: 3, fire: 2, ember: 1.5, taken: 1, ready: 0 };
+const RANK = { closing: 9, danger: 6, animal: 5.5, dark: 5, last: 4, down: 3, fire: 2, ember: 1.5, taken: 1, ready: 0 };
 const KEEPS = s(6);         
 const GAP = s(5);           
 
@@ -23,7 +23,7 @@ export function where(x, y) {
 }
 const named = (chassis) => chassis[0].toUpperCase() + chassis.slice(1);
 
-export function createCalls({ say, mark = () => {}, seen = () => false }) {
+export function createCalls({ say, strange = () => false, mark = () => {}, seen = () => false }) {
   let waiting = []; let fights = []; let away = new Set(); let free = 0; let heard = {}; let shotAt = -CALM;
   const put = (kind, part, at, tick) => waiting.push({ kind, part, at, until: tick + KEEPS });
   const tooSoon = (c, tick) => {
@@ -52,6 +52,7 @@ export function createCalls({ say, mark = () => {}, seen = () => false }) {
         else if (e.kind === 'danger') put('danger', `danger${named(e.what)}`, e.what === 'dust' ? null : e, tick); 
         else if (e.kind === 'last') put('last', 'last', null, tick);
         else if (e.kind === 'beacon' && e.side < 0) { if (battle.beacons[e.id].taker === 1) put('dark', 'dark', e, tick); }
+        else if (((e.kind === 'beacon' && e.side === 0) || (e.kind === 'grip' && e.side === 0)) && strange()) { if (!waiting.some((c) => c.kind === 'animal')) put('animal', 'animal', e, tick); } 
         else if (e.kind === 'beacon') put(e.side ? 'ember' : 'taken', e.side ? 'ember' : 'taken', e, tick);
       }
       waiting = waiting.filter((c) => c.until > tick && !tooSoon(c, tick));
@@ -70,5 +71,5 @@ export function createCalls({ say, mark = () => {}, seen = () => false }) {
   };
 }
 
-export const PARTS = ['taken', 'ember', 'dark', 'closing', 'last', ...['Shells', 'Vents', 'Dust', 'Surge', 'Lightning'].map((w) => `danger${w}`),...['North', 'South', 'East', 'West', 'Middle'].map((w) => `fire${w}`),
+export const PARTS = ['animal', 'taken', 'ember', 'dark', 'closing', 'last', ...['Shells', 'Vents', 'Dust', 'Surge', 'Lightning'].map((w) => `danger${w}`),...['North', 'South', 'East', 'West', 'Middle'].map((w) => `fire${w}`),
   ...Object.keys(SKILLS).flatMap((c) => [`down${named(c)}`, `ready${named(c)}`])];

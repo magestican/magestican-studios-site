@@ -27,7 +27,7 @@ import { MAX_FRIENDS } from './room.js';
 import { newCodeWords } from '../../../web-engine/net/stickyRoomCode.js';
 import { SETTINGS, MEASURE_MS, decideTier } from './quality.js';
 import { createSound } from './sound.js';
-import { abilities } from './soundPlan.js';
+import { abilities, footfall } from './soundPlan.js';
 import { createThumb } from './thumb.js';
 import { shareLink } from '../../../web-engine/share/shareInvite.js';
 
@@ -35,7 +35,7 @@ const $ = (q) => document.querySelector(q);
 const url = new URLSearchParams(location.search);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('#field');
-const view = createView(canvas, { still });
+const view = createView(canvas, { still, step: (foot) => { if (!playing || !battle) return; const s = footfall(foot, battle.beacons, view.look.get()); if (s) sound.field(s.name, s); } });
 const sound = createSound({ phone: matchMedia('(pointer: coarse)').matches });
 sound.switches($('#setSound'));
 const FACES = Object.fromEntries(Object.keys(CHASSIS).map((c) => [c, view.face({ chassis: c })]));
@@ -122,7 +122,8 @@ function tells(part, grave = false) {
 $('#radio').onclick = () => radio.skip();
 let marked = []; 
 const calls = createCalls({
-  say: tells,
+  say: (part, grave) => { const said = tells(part, grave); if (said && part === 'animal') { camp.animal = true; save(); } return said; },
+  strange: () => !camp.animal,
   mark(x, y) { marked = [...marked.slice(-2), { x, y, at: performance.now() }]; },
   seen(x, y) { const [sx, sy] = px({ x, y }); return sx > 0 && sy > 0 && sx < innerWidth && sy < innerHeight; },
 });
