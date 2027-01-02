@@ -6,6 +6,7 @@
 
 import { CHASSIS, WEAPONS, FITTED, PARTS, FITS, PART_SLOTS, WAYS, SQUAD_SIZE, COMMANDERS_PER_SIDE, START_SQUAD } from './sim/data.js';
 import { FIELDS, fieldOf } from './sim/fields.js';
+import { cleanForce } from './sim/force.js';
 import { MOUNTS, PLATE_HP, PLATE_STEP, PAINTS, FOE_MOST } from './campaign.js';
 
 export const ROOM = 'sf'; 
@@ -31,8 +32,8 @@ export function cleanSquad(raw) {
 
 const cleanField = (id) => (fieldOf(id) || FIELDS[0]).id;
 
-export const chooseField = (room, id) => { room.field = cleanField(id); };
-export const openRoom = (hostId, squad) => ({ code: hostId, hostId, fighting: false, battle: 0, field: FIELDS[0].id, members: [{ id: hostId, squad: cleanSquad(squad) }] });
+export const chooseField = (room, id, force = '') => { room.field = cleanField(id); room.force = cleanForce(force); };
+export const openRoom = (hostId, squad) => ({ code: hostId, hostId, fighting: false, battle: 0, field: FIELDS[0].id, force: '', members: [{ id: hostId, squad: cleanSquad(squad) }] });
 
 
 export function admit(room, id, squad) {
@@ -57,18 +58,18 @@ const cleanFrom = (f) => { const ok = (v) => v === -1 || v === 0 || v === 1; ret
 export function deployment(room, { seed, province, foe, from = null }) {
   room.battle += 1;
   room.fighting = true;
-  return { battle: room.battle, seed: seed | 0, province: province | 0, foe: strength(foe), field: cleanField(room.field), from: cleanFrom(from), seats: room.members.map((m) => ({ id: m.id, squad: m.squad })) };
+  return { battle: room.battle, seed: seed | 0, province: province | 0, foe: strength(foe), field: cleanField(room.field), force: cleanForce(room.force), from: cleanFrom(from), seats: room.members.map((m) => ({ id: m.id, squad: m.squad })) };
 }
 
 
 export function readRoom(raw) {
   if (!raw || typeof raw.hostId !== 'string' || !Array.isArray(raw.members)) return null;
   const members = raw.members.filter((m) => typeof m?.id === 'string').slice(0, MAX_FRIENDS).map((m) => ({ id: m.id, squad: cleanSquad(m.squad) }));
-  return { code: String(raw.code), hostId: raw.hostId, fighting: !!raw.fighting, battle: raw.battle | 0, field: cleanField(raw.field), members };
+  return { code: String(raw.code), hostId: raw.hostId, fighting: !!raw.fighting, battle: raw.battle | 0, field: cleanField(raw.field), force: cleanForce(raw.force), members };
 }
 
 
 export function readDeployment(raw) {
   if (!raw || !Array.isArray(raw.seats) || !raw.seats.length || raw.seats.length > MAX_FRIENDS || !Number.isInteger(raw.seed) || !(raw.battle > 0)) return null;
-  return { battle: raw.battle | 0, seed: raw.seed | 0, province: raw.province | 0, foe: strength(raw.foe), field: cleanField(raw.field), from: cleanFrom(raw.from), seats: raw.seats.map((s) => ({ id: String(s?.id), squad: cleanSquad(s?.squad) })) };
+  return { battle: raw.battle | 0, seed: raw.seed | 0, province: raw.province | 0, foe: strength(raw.foe), field: cleanField(raw.field), force: cleanForce(raw.force), from: cleanFrom(raw.from), seats: raw.seats.map((s) => ({ id: String(s?.id), squad: cleanSquad(s?.squad) })) };
 }

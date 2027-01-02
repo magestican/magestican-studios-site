@@ -47,7 +47,8 @@ function battleWire(mesh) {
 
 
 
-export function createNet({ squad, onRoom, onStart, onLost }) {
+
+export function createNet({ squad, force = () => '', onRoom, onStart, onLost }) {
   let mesh = null; let wire = null; let room = null; let me = null; let hosting = false; let status = ''; let joinedTo = null; let current = 0; let busy = false;
   const gave = new Set(); 
   let seats = [];
@@ -64,7 +65,7 @@ export function createNet({ squad, onRoom, onStart, onLost }) {
     if (seat < 0 || busy) { onRoom(); return; } 
     busy = true;
     seats = d.seats.map((s) => s.id); gave.clear();
-    onStart({ seed: d.seed, province: d.province, foe: d.foe, field: d.field, from: d.from, squads: d.seats.map((s) => s.squad), seat, peers: seats.map((_, i) => i), transport: wire.of(d.battle), hosting });
+    onStart({ seed: d.seed, province: d.province, foe: d.foe, field: d.field, force: d.force, from: d.from, squads: d.seats.map((s) => s.squad), seat, peers: seats.map((_, i) => i), transport: wire.of(d.battle), hosting });
   }
 
   function hear(from, msg) {
@@ -87,6 +88,7 @@ export function createNet({ squad, onRoom, onStart, onLost }) {
       hosting = !!iAmHost;
       if (!room) return;
       room.hostId = hostId;
+      if (hosting) chooseField(room, room.field, force(room.field)); 
       if (hosting && !busy) room.fighting = false;
       publish(); onRoom();
     });
@@ -112,7 +114,7 @@ export function createNet({ squad, onRoom, onStart, onLost }) {
         mesh = null;
         sticky.retry(attempt, () => api.host(attempt + 1));
       });
-      mine.addEventListener('open', (e) => { if (mesh !== mine || room) return; me = e.detail.id; mine.host(); room = openRoom(me, squad()); status = ''; onRoom(); });
+      mine.addEventListener('open', (e) => { if (mesh !== mine || room) return; me = e.detail.id; mine.host(); room = openRoom(me, squad()); chooseField(room, room.field, force(room.field)); status = ''; onRoom(); });
       say('Opening the room');
     },
     join(typed) {
@@ -131,11 +133,11 @@ export function createNet({ squad, onRoom, onStart, onLost }) {
       say('Joining');
     },
     
-    choose(field) { if (hosting && room) { chooseField(room, field); publish(); } },
+    choose(field) { if (hosting && room) { chooseField(room, field, force(field)); publish(); } },
     
     deploy(plan) {
       if (!hosting || !room || room.fighting) return;
-      admit(room, me, squad());
+      admit(room, me, squad()); chooseField(room, room.field, force(room.field));
       const go = deployment(room, plan);
       post('go', { go });
       publish();
@@ -146,7 +148,7 @@ export function createNet({ squad, onRoom, onStart, onLost }) {
       busy = false;
       if (!room) return;
       wire.of(Math.floor(current) + 0.5); 
-      if (hosting) { room.fighting = false; admit(room, me, squad()); publish(); } else post('hello', { squad: squad() });
+      if (hosting) { room.fighting = false; admit(room, me, squad()); chooseField(room, room.field, force(room.field)); publish(); } else post('hello', { squad: squad() });
     },
     
     dropped(seat) { gave.add(seat); post('gone', { seat, b: current }); },

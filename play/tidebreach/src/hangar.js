@@ -50,7 +50,8 @@ function bar(now, was = now) {
   return `<span class="bar"><i style="width:${w(Math.min(now, was))}"></i>${change}</span>`;
 }
 
-export function createHangar({ camp, faces, view, bay: yard, sound, save, $, show, keep }) {
+
+export function createHangar({ camp, ahead = () => '', faces, view, bay: yard, sound, save, $, show, keep }) {
   let bay = 0; 
   let tab = 'machines'; 
   let look = null; 
@@ -158,6 +159,7 @@ export function createHangar({ camp, faces, view, bay: yard, sound, save, $, sho
   function draw() {
     $('#purse2').textContent = `${camp.credits} credits`;
     $('#bays').innerHTML = camp.squad.map((s, i) => `<button class="card plate ${i === bay ? 'on' : ''}" data-bay="${i}" aria-label="${s.name}, ${CHASSIS[s.chassis].name}${war.waiting(s) ? ', has a way to choose' : ''}">${img(view.face(s))}<b>${s.name}</b>${war.waiting(s) ? '<i class="wait"></i>' : ''}</button>`).join('');
+    const next = ahead(); $('#ahead').hidden = !next; $('#ahead').innerHTML = next;
     const { m, title, sub } = shown();
     yard().show(m); if (landed) yard().fitted(); tried = false;
     $('#says').innerHTML = `<div><h3>${title}</h3><p>${sub}</p></div>${planOf(camp.squad[bay], m, look) ? act('try', 'Try it') : ''}`;

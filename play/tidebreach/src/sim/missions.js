@@ -113,7 +113,7 @@ const TABLE = [
     squads: [
       { start: 0, tag: 'leg', once: true, spots: [[192, 108], [228, 108], [192, 144], [228, 144]], list: Array(4).fill('leg'), mind: { kind: 'none' }, pace: 42, rate: 180 },
       { side: 0, start: 0, at: [100, 480], list: [T, T, P, P, B, L], house: 1, mind: { kind: 'tag', tag: 'leg' } },
-      { side: 0, start: 0, at: [320, 480], list: [T, T, B, P], mind: { kind: 'tag', tag: 'leg' } },
+      { side: 0, start: 0, at: [320, 480], list: [T, T, B, P], mind: { kind: 'prey' } }, 
       { start: 0, at: [110, 190], list: [T, T, T, T, P, P, B, L], spare: true, mind: { kind: 'guard', at: [130, 260], r: 120 } }, { start: 0, at: [310, 190], list: [T, T, T, T, P, P, B, K], spare: true, mind: { kind: 'guard', at: [290, 260], r: 120 } },
       { start: 30, at: [210, 60], list: [G, G, B, P, T, T], mind: { kind: 'prey' } },
     ],

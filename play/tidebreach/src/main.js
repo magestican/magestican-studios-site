@@ -9,6 +9,7 @@
 import { createBattle, step, order, alive, beaconsOf, saveBattle, loadBattle, fingerprint, ready, suits, using, unseen } from './sim/battle.js';
 import { think } from './sim/brain.js';
 import { FIELDS, DANGERS, fieldOf, waveAt, sightOf } from './sim/fields.js';
+import { forceOf, mostOf } from './sim/force.js';
 import { placeOf } from './places.js';
 import { berth } from './berths.js';
 import { missionOf, spots, tell as goalOf, useful, MISSIONS } from './sim/missions.js';
@@ -218,7 +219,7 @@ function deploy(id, field = '') {
   const open1 = war.front(camp);
   province = field ? -1 : open1.includes(id) ? id : war.bestFront(camp);
   const seed = Number(url.get('seed')) || camp.seed * 31 + camp.battles * 7 + province;
-  battle = createBattle({ seed, squad: war.muster(camp), foe: war.foe(camp, province), field: url.get('field') || field || war.PROVINCES[province].field, from: province < 0 ? null : war.approach(camp.map, province), setup: stage() });
+  battle = createBattle({ seed, squad: war.muster(camp), foe: war.foe(camp, province), foeSquads: forceOf(war.force(camp, province)), field: url.get('field') || field || war.PROVINCES[province].field, from: province < 0 ? null : war.approach(camp.map, province), setup: stage() });
   view.setBattle(battle);
   const skip = Number(url.get('skip')) || 0;
   battle.commanders[0].isPlayer = false;
@@ -312,7 +313,7 @@ function finish() {
 
 const bargain = () => { const [c] = Object.keys(war.PRICE).filter((k) => !war.locked(camp, k)).sort((a, b) => war.PRICE[b] - war.PRICE[a]); return c ? art({ chassis: c }) : ''; };
 const place = (id = province) => (id < 0 ? battle.place?.name || 'The province' : war.PROVINCES[id].name);
-let target = -1;
+let target = -1; const aim = () => (war.front(camp).includes(target) ? target : war.bestFront(camp)); 
 
 let moved = null; 
 let turning = [];
@@ -334,7 +335,7 @@ function world() {
 }
 function drawWorld() {
   const options = war.front(camp);
-  if (!options.includes(target)) target = war.bestFront(camp);
+  target = aim();
   map().choose(options, target);
   $('#provinces').innerHTML = war.PROVINCES.map((p) => {
     const can = options.includes(p.id); const tag = can ? 'button' : 'span'; const gate = war.GATES.includes(p.id);
@@ -344,9 +345,11 @@ function drawWorld() {
   $('#tally').innerHTML = `<span>Ours ${ours}</span><i style="--p:${(ours / (ours + theirs)) * 100}%"></i><span>Redcliff ${theirs}</span>`;
   $('#goal').textContent = place(target);
   $('#stake').textContent = s.gate ? 'Their gate. Take it and the war is won.' : s.opens.length ? `Opens the way to ${list(s.opens)}.` : `Redcliff strikes ${list(s.shields)} from here.`;
-  const f = fieldOf(war.PROVINCES[target].field); $('#ground').innerHTML = `${photo(f)}<span><b>${f.name}</b>${DANGERS[f.danger]}</span>${plan(f, war.approach(camp.map, target))}`;
+  const f = fieldOf(war.PROVINCES[target].field); $('#ground').innerHTML = `${photo(f)}<span><b>${f.name}</b>${DANGERS[f.danger]}</span>${plan(f, war.approach(camp.map, target))}${facing(war.force(camp, target))}`;
   $('#purse').innerHTML = `<span class="wide">Commander level ${war.levelOf(camp.xp)}, </span>${camp.credits} credits`;
 }
+
+const facing = (lean) => `<span class="facing" role="img" aria-label="Redcliff has ${mostOf(lean).map((k) => `${k.count} ${CHASSIS[k.chassis].name}s`).join(', ')}"><i>Redcliff</i>${mostOf(lean).map((k) => `<span>${art({ chassis: k.chassis, foe: true })}${k.count}</span>`).join('')}</span>`;
 
 function plan(f, from) {
   const w = FIELD_W / 1000; const h = FIELD_H / 1000; const tone = (side) => (side < 0 ? '#8d8676' : HOUSES[side].css);
@@ -396,7 +399,7 @@ $('#toMissions').onclick = missions;
 
 
 const bay = () => view.bay({ hear: (events, run) => sound.tick(events, { unit: (id) => run.b.units[id - 1], me: run.u.cmd, eye: { x: run.u.x / 1000, z: run.u.y / 1000 } }) });
-const shop = createHangar({ camp, faces: FACES, view, bay, sound, save, $, show: () => { if ($('#hangar').hidden) open('#hangar'); }, keep: (draw) => menus.keep(draw) });
+const shop = createHangar({ camp, ahead: () => (home === world ? `<b>${place(aim())}</b>${facing(war.force(camp, aim()))}` : ''), faces: FACES, view, bay, sound, save, $, show: () => { if ($('#hangar').hidden) open('#hangar'); }, keep: (draw) => menus.keep(draw) });
 const hangar = () => shop.reset();
 
 $('#deploy').onclick = onwards;
@@ -429,12 +432,13 @@ $('#setBack').onclick = () => open(from);
 
 const net = createNet({
   squad: () => war.muster(camp),
+  force: (field) => war.force(camp, war.frontOn(camp, field, target)),
   onRoom: () => { if (!$('#friends').hidden) menus.keep(drawRoom); },
   onStart(o) {
     hush();
     me = o.seat; crew = camp.squad.map((m) => m.name);
     province = o.hosting ? o.province : -1; 
-    battle = createBattle({ seed: o.seed, squads: o.squads, foe: o.foe, field: o.field, from: o.from, setup: true });
+    battle = createBattle({ seed: o.seed, squads: o.squads, foe: o.foe, foeSquads: forceOf(o.force), field: o.field, from: o.from, setup: true });
     view.setBattle(battle);
     run = netBattle({
       battle, transport: o.transport, peers: o.peers, localSeat: o.seat,
@@ -468,7 +472,7 @@ function drawRoom() {
     return m ? `<div class="card plate ${m.id === id ? 'on' : ''}"><b>${m.id === id ? 'You' : `Commander ${i + 1}`}</b><span>${m.squad.map((s) => art(s)).join('')}</span></div>` : `<div class="card plate free"><b>Commander ${i + 1}</b><span>Led by the computer</span></div>`;
   }).join('') : '';
   const on = room?.field || FIELDS[0].id; 
-  $('#fField').hidden = !room && !opening; $('#fWhere').innerHTML = `<b>${fieldOf(on).name}</b>${DANGERS[fieldOf(on).danger]}`;
+  $('#fField').hidden = !room && !opening; $('#fWhere').innerHTML = `<b>${fieldOf(on).name}</b>${DANGERS[fieldOf(on).danger]}${facing(room?.force)}`;
   $('#fPick').innerHTML = FIELDS.map((f) => `<button class="card plate ${f.id === on ? 'on' : ''}" data-f="${f.id}" aria-label="${f.name}" aria-pressed="${f.id === on}" ${hosting && room && !room.fighting ? '' : 'disabled'}>${photo(f)}</button>`).join('');
   $('#fStatus').textContent = trouble || status || (room?.fighting ? 'They are fighting. You drop with them next time.' : room && !hosting ? 'Commander 1 deploys all of you.' : '');
   $('#fShare').classList.toggle('go', list.length < 2); $('#fDeploy').classList.toggle('go', list.length > 1); 

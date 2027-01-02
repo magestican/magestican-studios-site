@@ -2,6 +2,7 @@
 
 import { Rng } from '../../../web-engine/rts/rng.js';
 import { CHASSIS, WEAPONS, FITTED, WAYS, PARTS, FITS, PART_SLOTS, build, START_SQUAD, SQUAD_SIZE } from './sim/data.js';
+import { LEANS } from './sim/force.js';
 import { MISSIONS } from './sim/missions.js';
 import { stillMet } from './radio.js';
 
@@ -86,6 +87,19 @@ export const FOE_MOST = 160;
 export const foe = (c, id) => Math.min(FOE_MOST, 116 - (id < 0 ? 2 : PROVINCES[id].row) * 8 + (id === GATES[1] ? 6 : 0) + c.wars * 10);
 
 export const frontOn = (c, field, wish = -1) => { const on = front(c).filter((id) => PROVINCES[id].field === field); return on.includes(wish) ? wish : on[0] ?? -1; };
+
+const FIRST_MAP = { map: PROVINCES.map(firstHolder) };
+const START_AT = bestFront(FIRST_MAP);
+
+const DEAL = [START_AT, ...front(FIRST_MAP).filter((id) => id !== START_AT)]; DEAL.push(...PROVINCES.map((p) => p.id).filter((id) => !DEAL.includes(id)));
+
+
+export function force(c, id) {
+  if (id < 0) return '';
+  const rng = new Rng(c.seed * 131 + c.wars * 977 + 17); const dealt = c.wars ? [] : ['', ...rng.shuffle(Object.keys(LEANS))];
+  while (dealt.length < DEAL.length) dealt.push(...rng.shuffle([...Object.keys(LEANS), '']));
+  return dealt[DEAL.indexOf(id)];
+}
 
 
 export const nextMission = (c) => MISSIONS[c.story] || null;
