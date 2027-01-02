@@ -85,6 +85,8 @@ export function createRadio(show, { speaking = () => false, share = () => 1, sta
     
     clear() { list = []; on = null; calling = false; left = 0; people = []; show(null, people); },
     
+    unsay(lines) { if (lines.includes(on)) { list = list.filter((l) => !lines.includes(l)); next(); } else if (list.some((l) => lines.includes(l))) list = list.filter((l) => !lines.includes(l)); },
+    
     skip() { if (!on || last()) return; if (at < parts.length - 1) turn(); else next(); },
     tick(ms) {
       if (left <= 0) return;

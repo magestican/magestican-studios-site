@@ -120,7 +120,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
 .card .skill { position: absolute; right: 5px; top: 5px; width: 15px; height: 18px; background: url("./assets/ui/lamp.webp") center / contain no-repeat; opacity: .55; pointer-events: none; }
 .card.can .skill, .card.using .skill { background-image: url("./assets/ui/lamp-0.webp"); opacity: 1; } .card.using .skill { filter: brightness(1.5) drop-shadow(0 0 5px #a8f0d0); } .card.away .skill { display: none; }
-#orders { display: flex; gap: 6px; }
+#orders { display: flex; gap: 6px; } #orders.not .act { filter: brightness(.6); }
+
+#placing { display: flex; gap: 6px; align-items: stretch; } #placing .act { min-height: 84px; min-width: 84px; padding: 6px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; } #placing #fight { min-width: 150px; font-size: 26px; } .thumb #placing [data-p="all"] { display: none; }
+@media (max-width: 760px) { #placing { gap: 4px; } #placing .act { flex: 1 1 0; min-width: 0; min-height: 58px; padding: 6px 4px 8px; font-size: 15px; --w: 14px; } #placing #fight { flex: 1.7 1 0; min-width: 0; font-size: 22px; } }
+@media (max-height: 520px) { #placing .act { min-height: 62px; min-width: 62px; padding: 4px 8px 6px; font-size: 14px; } #placing #fight { min-width: 104px; font-size: 20px; } }
 #orders .act { padding: 6px 10px; min-height: 84px; min-width: 80px; font-size: 14px; line-height: 1.05; letter-spacing: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 #orders img { width: 32px; height: 32px; pointer-events: none; }
 #orders [data-do="skill"] { min-width: 96px; } #orders [data-do="skill"] img { width: 40px; height: 40px; object-fit: contain; margin: -4px 0; } #orders .spent img { filter: grayscale(1) brightness(.75); } #orders .spent span { opacity: .75; }
@@ -147,7 +151,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #fieldCards .card { height: auto; padding: 10px 12px 18px; gap: 6px; align-content: start; text-align: center; transition: transform .09s; } #fieldCards img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; pointer-events: none; }
 #fieldCards b { font-size: 23px; line-height: 1.15; } #fieldCards span { font-size: 16px; line-height: 1.25; }
 #fieldCards .card:hover, #fieldCards .card:focus-visible { --f: url("./assets/ui/card-on.webp"); outline: none; transform: translateY(-2px); } #fieldCards .card:active { transform: translateY(3px); }
-#ground { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; } #ground img { width: 100%; height: auto; display: block; } #ground span { font-size: 15px; line-height: 1.25; } #ground b { display: block; font-weight: 400; font-size: 18px; color: var(--sun); }
+#ground { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 12px; align-items: center; } #ground img { width: 100%; height: auto; display: block; } #ground span { font-size: 15px; line-height: 1.25; } #ground b { display: block; font-weight: 400; font-size: 18px; color: var(--sun); } .plan { height: 76px; width: auto; display: block; background: rgba(11,10,9,.55); box-shadow: 0 0 0 2px rgba(11,10,9,.8); }
 
 #fField { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 16px; align-items: center; } #fField[hidden] { display: none; } #fWhere { font-size: 16px; line-height: 1.25; } #fWhere b { display: block; font-weight: 400; font-size: 21px; color: var(--sun); }
 #fPick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } #fPick .card { height: auto; padding: 5px 5px 8px; } #fPick img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; display: block; pointer-events: none; } #fPick .card:not(.on) img { opacity: .62; }
@@ -252,7 +256,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   #missions .wrap { gap: 10px; } #mSides { grid-template-columns: minmax(0, 1fr); gap: 10px; } #mList { gap: 5px; } #mList .card { --w: 11px; min-height: 0; height: 58px; padding: 3px 4px 6px; gap: 0; } #mList .num { font-size: 16px; line-height: 20px; } #mList .lamp { width: 17px; height: 20px; } #mList b { font-size: 12.5px; line-height: 14px; white-space: nowrap; }
   #mLines { --big: 60px; --small: 30px; font-size: 16px; gap: 8px 10px; } #mBrief { padding: 14px 16px 16px; gap: 10px; min-height: 0; } #mBrief h2 { font-size: 22px; } #mBrief .act { min-height: 54px; font-size: 20px; }
   #fields .wrap { gap: 8px; } #fieldCards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } #fieldCards .card { --w: 13px; padding: 6px 7px 10px; gap: 2px; } #fieldCards img { aspect-ratio: 17 / 10; } #fieldCards b { font-size: 16px; line-height: 19px; } #fieldCards span { font-size: 13px; line-height: 16px; min-height: 32px; }
-  #ground { grid-column: 1 / -1; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; } #ground span { font-size: 14px; } #ground b { font-size: 16px; }
+  #ground { grid-column: 1 / -1; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px; } #ground span { font-size: 14px; } #ground b { font-size: 16px; }
   #fField { grid-template-columns: minmax(0, 1fr); gap: 4px; } #fWhere { font-size: 13.5px; } #fWhere b { display: inline; font-size: 15px; margin-right: 8px; } #fPick { gap: 3px; } #fPick .card { --w: 9px; padding: 3px 3px 5px; }
   
   #brief { left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; padding: 14px 18px 16px; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; } #tally, #brief h2, #brief p { grid-column: 1 / -1; } #brief h2 { font-size: 24px; } #brief p { min-height: 2.5em; } #brief .act { padding: 8px 18px; }
@@ -292,7 +296,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   .card { height: 62px; padding: 4px 2px 7px; } .card .pic { width: 32px; height: 30px; } #cards .card { height: 56px; } #cards b { display: none; } #cards .n { top: 12px; }
   #low { left: 8px; right: 8px; bottom: 8px; gap: 8px; } #orders { gap: 4px; } #orders .act { min-height: 56px; min-width: 60px; font-size: 12px; padding: 4px 8px 6px; gap: 2px; } #orders img { width: 24px; height: 24px; } #orders [data-do="skill"] { min-width: 72px; } #orders [data-do="skill"] img { width: 32px; height: 28px; margin: -2px 0; } #cards .skill { width: 11px; height: 13px; right: 2px; top: 2px; } #map { width: 76px; height: 114px; }
   #fields .wrap { gap: 6px; } #fieldCards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } #fieldCards .card { padding: 5px 7px 9px; gap: 1px; } #fieldCards img { aspect-ratio: auto; height: 66px; } #fieldCards b { font-size: 15px; line-height: 18px; } #fieldCards span { font-size: 12.5px; line-height: 15px; min-height: 30px; }
-  #ground { grid-template-columns: 76px minmax(0, 1fr); gap: 8px; } #ground span { font-size: 13px; } #ground b { font-size: 15px; } #stake { display: none; }
+  #ground .plan { height: 62px; } #ground { grid-template-columns: 70px minmax(0, 1fr) auto; gap: 8px; } #ground span { font-size: 13px; } #ground b { font-size: 15px; } #stake { display: none; }
   #brief { width: 280px; padding: 14px 18px; gap: 8px; right: 12px; bottom: 10px; left: auto; } #brief h2 { font-size: 22px; } .prov { font-size: 12px; } span.prov:not(.gate) b { display: none; }
   #wayFoot { left: auto; right: 12px; transform: none; width: min(330px, 46vw); bottom: 10px; } #wayLines { --big: 46px; --small: 24px; padding: 10px 14px 12px; font-size: 14.5px; }
   #title { grid-template-columns: 1fr 1fr; align-items: center; } #title, #title:has(#carry:not([hidden])) { --under: 40px; } #title h1 img { width: min(46vw, calc((100dvh - var(--under)) * 1.085)); } 
@@ -369,7 +373,10 @@ body:not(.thumb) :is(#teams, #edge, #line), .thumb #cards, .thumb #orders [data-
   <div id="talk"><button id="radio" class="plate talk" aria-live="polite" hidden></button><button id="say" class="plate pill" aria-live="polite" disabled hidden></button></div>
   <div id="map" class="plate"><canvas width="132" height="201" aria-label="Map"></canvas></div>
   <div id="edge"></div>
-  <div id="low"><div id="does" class="plate pill" role="status" hidden></div><div id="teams"></div><div id="cards"></div><div id="orders">
+  <div id="low"><div id="does" class="plate pill" role="status" hidden></div><div id="teams"></div><div id="cards"></div><div id="placing" hidden>
+    <button class="act plate" data-p="all"><kbd data-key="Q" data-pad="LB"></kbd>All</button><button class="act plate" data-p="left"><kbd data-key="Z" data-pad="X"></kbd>Left</button><button class="act plate" data-p="middle"><kbd data-key="X" data-pad="Y"></kbd>Middle</button><button class="act plate" data-p="right"><kbd data-key="C" data-pad="B"></kbd>Right</button>
+    <button id="fight" class="act go plate" data-p="fight"><kbd data-key="Enter" data-pad="RT"></kbd>Fight</button>
+  </div><div id="orders">
     <button class="act plate" data-do="all"><kbd data-key="Q" data-pad="LB"></kbd><img src="./assets/ui/all.webp" alt=""><span>All</span></button>
     <button class="act plate" data-do="beacon"><kbd data-key="E" data-pad="X"></kbd><img src="./assets/ui/take.webp" alt=""><span><i class="wide">Take </i>beacon</span></button>
     <button class="act plate" data-do="skill"><kbd data-key="F" data-pad="LT"></kbd><img alt=""><span>Abilities</span></button>
@@ -439,8 +446,8 @@ body:not(.thumb) :is(#teams, #edge, #line), .thumb #cards, .thumb #orders [data-
   <img class="mark" src="./assets/brand/title.webp" width="1000" height="921" alt="Tidebreach"><button id="resume" class="act go plate">Resume</button><button id="pauseSettings" class="act plate">Settings</button><button id="quit" class="act plate" style="margin-bottom:0" data-sound="back">Leave battle</button>
 </div></section>
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=e96325a2-20270102T124536Z"></script>
-<script type="module" src="./src/main.js?v=e96325a2-20270102T124536Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=e96325a2-20270102T124536Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=3494a9d7-20270102T125533Z"></script>
+<script type="module" src="./src/main.js?v=3494a9d7-20270102T125533Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=3494a9d7-20270102T125533Z"></script>
 </body>
 </html>

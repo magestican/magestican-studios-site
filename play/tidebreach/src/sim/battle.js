@@ -14,8 +14,11 @@ import {
 import { missionOf, openMission, runMission, spared } from './missions.js';
 import { fieldOf, openField, runField, sightOf } from './fields.js';
 import { bedOf, runBeasts } from './beasts.js';
+import { openSetup, runSetup, putDown, callReady } from './setup.js';
 
 export const NEVER = 0x3fffffff; 
+const GATE_GAIN = 40000; 
+const LANDS_ASIDE = 45000; 
 export const dist = (ax, ay, bx, by) => isqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
 const near = (ax, ay, bx, by, r) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by) <= r * r;
 
@@ -50,21 +53,23 @@ function placeRocks(rng, beacons, deep, most = 58) {
 
 
 
-export function createBattle({ seed = 1, squad = START_SQUAD, squads = [squad], playerSide = 0, foe = 100, mission = '', field = '' } = {}) {
+
+export function createBattle({ seed = 1, squad = START_SQUAD, squads = [squad], playerSide = 0, foe = 100, mission = '', field = '', from = null, setup = false } = {}) {
   const rng = new Rng(seed);
   const plan = mission ? missionOf(mission) : null;
   const spot = plan ? null : fieldOf(field);
   const beacons = (plan ? plan.beacons : spot ? spot.beacons : [
     { x: 210000, y: 520000, side: 0 }, { x: 90000, y: 350000, side: -1 }, { x: 210000, y: 320000, side: -1 },
     { x: 330000, y: 290000, side: -1 }, { x: 210000, y: 120000, side: 1 },
-  ]).map((b, id) => ({ id, ...b, ...bedOf(b), hold: b.side < 0 ? 0 : BEACON_FULL, taker: b.side, contested: false }));
-  const landing = [{ x: 210000, y: 602000 }, { x: 210000, y: 38000 }];
+  ]).map((b) => (!from || plan || b.side >= 0 || b.x === FIELD_W / 2 ? b : gateOf(b.x < FIELD_W / 2 ? from.west : from.east, b)))
+    .map((b, id) => ({ id, ...b, ...bedOf(b), hold: b.side < 0 ? 0 : BEACON_FULL, taker: b.side, contested: false }));
+  const landing = [602000, 38000].map((y, side) => ({ x: FIELD_W / 2 + (plan || !from ? 0 : from.lands[side] * LANDS_ASIDE), y }));
   const clear = [...beacons, ...(plan?.clear || [])];
   const deep = placeDeep(rng, clear, landing, spot?.water);
   const rocks = placeRocks(rng, clear, deep, spot?.cover);
   const b = {
     tick: 0, rng, beacons, rocks, deep, nav: chart(deep, rocks, beacons[0] || landing[0]), units: [], commanders: [], events: [], over: null, playerSide, nextId: 1,
-    landing, ends: BATTLE_TICKS, closes: LANDING_CLOSES, mission: null, place: spot, danger: null,
+    landing, ends: BATTLE_TICKS, closes: LANDING_CLOSES, mission: null, place: spot, danger: null, stood: 0, setup: setup ? openSetup(setup === true ? undefined : setup) : null,
   };
   if (plan) { openMission(b, plan, squad, foe); return b; }
   if (spot) b.danger = openField(b, spot);
@@ -77,6 +82,7 @@ export function createBattle({ seed = 1, squad = START_SQUAD, squads = [squad], 
       list.slice(0, SQUAD_SIZE).forEach((entry, slot) => land(b, enlist(b, cmd, entry, slot, side === playerSide ? 100 : foe), true));
     }
   }
+  for (const k of beacons) if (k.gate >= 0) garrison(b, k, k.gate === playerSide ? 100 : foe);
   return b;
 }
 
@@ -103,6 +109,30 @@ export function place(b, u, x, y) {
 }
 
 
+const gateOf = (side, k) => (side < 0 ? k : { ...k, side, gate: side });
+
+const GARRISON = ['trooper', 'trooper', 'trooper', 'bastion'];
+function garrison(b, k, percent) {
+  const up = k.gate === 0 ? -1 : 1;
+  const cmd = { id: b.commanders.length, side: k.gate, n: 0, isPlayer: false, goal: -1, rally: null, thinkAt: 12, post: k.id, mind: { kind: 'beacon', i: k.id } };
+  b.commanders.push(cmd);
+  GARRISON.forEach((chassis, slot) => { const u = enlist(b, cmd, chassis, slot, percent); u.spot = { x: k.x + up * ((slot % 4) - 1.5) * 13000, y: k.y - up * (slot < 4 ? 14000 : 28000) }; land(b, u, true); });
+}
+
+const atPost = (b, u) => { const { post } = b.commanders[u.cmd]; return post === undefined || b.beacons[post].side === u.side; };
+
+
+function gateFor(b, u) {
+  const { rally } = b.commanders[u.cmd]; if (!rally) return null;
+  let best = null; let least = dist(rally.x, rally.y, b.landing[u.side].x, b.landing[u.side].y) - GATE_GAIN;
+  for (const k of b.beacons) {
+    if (k.gate !== u.side || k.side !== u.side || k.contested) continue;
+    const d = dist(rally.x, rally.y, k.x, k.y); if (d < least) { best = k; least = d; }
+  }
+  return best;
+}
+
+
 export function land(b, u, first) {
   const cmd = b.commanders[u.cmd];
   const zone = b.landing[u.side];
@@ -114,7 +144,9 @@ export function land(b, u, first) {
   
   
   const turned = opposite(b, u.side) ? -1 : 1;
+  const gate = first || own || u.spot ? null : gateFor(b, u);
   if (u.spot) place(b, u, u.spot.x, u.spot.y);
+  else if (gate) place(b, u, gate.x + turned * ((u.slot % 4) - 1.5) * 13000, gate.y - up * (u.slot < 4 ? 14000 : 28000));
   else place(b, u, (own ? own.x : zone.x + turned * (column - 2) * 66000) + turned * ((u.slot % 4) - 1.5) * 13000, own ? own.y + up * (u.slot < 4 ? 14000 : 0) : zone.y + up * ((u.slot < 4 ? 14000 : 0) + (first ? FORWARD_DROP : 0)));
   
   if (cmd.rally) order(b, cmd.id, { ids: [u.id], type: 'go', ...cmd.rally });
@@ -201,7 +233,11 @@ function uproot(b, u) {
 
 
 
+
 export function order(b, cmdId, { ids, type, x = 0, y = 0, target = 0, path = null }) {
+  if (type === 'place') return putDown(b, cmdId, { ids, x, y });
+  if (type === 'ready') return callReady(b, cmdId);
+  if (b.setup) return 0; 
   let mine = ids.map((id) => unitById(b, id)).filter((u) => u && u.cmd === cmdId && alive(u));
   
   if (mine.length > 1 && type !== 'back') { const going = mine.filter((u) => u.order !== 'back'); if (going.length) mine = going; }
@@ -645,12 +681,13 @@ function judge(b, field) {
 
 export function step(b, think) {
   if (b.over) return;
+  if (b.setup) { const all = b.units.filter(alive); runSetup(b, () => { for (const u of all) { u.wasX = u.x; u.wasY = u.y; u.wasBusy = u.busy; } separate(b, all); separate(b, all); for (const u of all) keepDry(b, u); }); return; }
   b.tick += 1;
   if (think) for (const c of b.commanders) if (!c.isPlayer && b.tick >= c.thinkAt) think(b, c);
   if (b.tick === b.closes) b.events.push({ kind: 'closed' });
   for (const u of b.units) {
     if (alive(u)) continue;
-    if (b.tick >= u.returnAt && (b.tick < b.closes || b.commanders[u.cmd].comes)) land(b, u);
+    if (b.tick >= u.returnAt && atPost(b, u) && (b.tick < b.closes || b.commanders[u.cmd].comes)) land(b, u);
   }
   const field = b.units.filter(alive);
   for (const u of field) { u.wasX = u.x; u.wasY = u.y; u.wasBusy = u.busy; }
@@ -677,7 +714,7 @@ export function step(b, think) {
 
 
 export function fingerprint(b) {
-  let h = (b.tick ^ b.rng.state) | 0;
+  let h = (b.tick ^ b.rng.state ^ (b.stood << 16) ^ ((b.setup?.left || 0) << 8)) | 0;
   const mix = (n) => { h = (Math.imul(h ^ (h >>> 15), 0x9e3779b1) + n) | 0; };
   for (const u of b.units) for (const n of [u.x, u.y, u.hp, u.kills, u.gx, u.gy, u.cool, u.sup, u.target, u.returnAt, u.order.length, u.ready, u.until, u.mark, u.marked, u.maxHp, u.branch, u.speed, u.reach, u.power, u.pace, u.calm, u.mend, u.guard, u.path?.length || 0]) mix(n);
   for (const c of b.commanders) { mix(c.isPlayer ? 1 : 0); mix(c.thinkAt); }
@@ -689,8 +726,8 @@ export function fingerprint(b) {
 
 
 export function saveBattle(b) {
-  const { tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing, ends, closes, mission, place: spot, danger } = b;
-  return structuredClone({ v: 1, rng: b.rng.state, tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing, ends, closes, mission, field: spot?.id || '', danger });
+  const { tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing, ends, closes, mission, place: spot, danger, stood, setup } = b;
+  return structuredClone({ v: 1, rng: b.rng.state, tick, beacons, rocks, deep, units, commanders, over, playerSide, nextId, landing, ends, closes, mission, field: spot?.id || '', danger, stood, setup });
 }
 
 export function loadBattle(blob) {
@@ -702,5 +739,5 @@ export function loadBattle(blob) {
   rest.beacons = rest.beacons.map((k) => ({ ...bedOf(k), ...k })); 
   const rng = new Rng(1);
   rng.state = state;
-  return { ends: BATTLE_TICKS, closes: LANDING_CLOSES, mission: null, ...rest, place: spot, danger, rng, nav: chart(rest.deep, rest.rocks, rest.beacons[0] || rest.landing[0]), events: [] };
+  return { ends: BATTLE_TICKS, closes: LANDING_CLOSES, mission: null, stood: 0, setup: null, ...rest, place: spot, danger, rng, nav: chart(rest.deep, rest.rocks, rest.beacons[0] || rest.landing[0]), events: [] };
 }

@@ -63,6 +63,23 @@ export function stake(c, id) {
   return { gate: id === GATES[1], opens: then.filter((q) => !now.includes(q)), shields: neighbours(id).filter((q) => c.map[q] === 0) };
 }
 
+
+
+export function approach(map, id) {
+  const round = neighbours(id).map((q) => ({ dx: PROVINCES[q].x - PROVINCES[id].x, h: map[q] }));
+  const more = (l) => { const n = l.filter((q) => q.h === 0).length * 2 - l.length; return n > 0 ? 0 : n < 0 ? 1 : -1; };
+  const lands = [0, 1].map((h) => { const l = round.filter((q) => q.h === h); const m = l.reduce((s, q) => s + q.dx, 0) / (l.length || 1); return Math.abs(m) < 0.25 ? 0 : Math.sign(m); });
+  return { west: more(round.filter((q) => q.dx < 0)), east: more(round.filter((q) => q.dx > 0)), lands };
+}
+
+
+export const groundOf = ({ west, east }) => (west === east ? ['groundTwo', 'foeTwo'][west] || '' : west >= 0 && east >= 0 ? 'groundEach' : west === 0 || east === 0 ? 'groundOne' : 'foeOne');
+
+export function bestFront(c) {
+  const worth = (id) => { const { west, east } = approach(c.map, id); return (id === GATES[1] ? 10 : 0) + [west, east].reduce((n, s) => n + (s === 0 ? 1 : s === 1 ? -1 : 0), 0); };
+  return front(c).reduce((best, id) => (best < 0 || worth(id) > worth(best) ? id : best), -1);
+}
+
 export const FOE_MOST = 160;
 
 

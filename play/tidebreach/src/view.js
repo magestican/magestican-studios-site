@@ -119,6 +119,9 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   const pins = many(new THREE.ShapeGeometry(new THREE.Shape([[-0.5, 0.42], [0, -0.42], [0.5, 0.42], [0, 0.2]].map(([x, y]) => new THREE.Vector2(x, y)))), new THREE.MeshBasicMaterial({ depthTest: false, transparent: true, toneMapped: false, fog: false }), 48); pins.renderOrder = 10;
   for (const m of [rings, bars, domes, edges, pins]) m.setColorAt(0, C.set(0xffffff));
 
+  const own = new THREE.Group(); own.visible = false; scene.add(own);
+  { const square = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); const paint = () => new THREE.MeshBasicMaterial({ color: HOUSES[0].glow, transparent: true, depthWrite: false, toneMapped: false, fog: false }); const line = paint(); own.add(new THREE.Mesh(square, paint()), ...[0, 1, 2, 3].map(() => new THREE.Mesh(square, line))); }
+
   let waves = []; 
   let night = 1; 
   let world = null; 
@@ -147,16 +150,16 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
       group.add(o);
       return { o, beast, beam, fill, rim, px: k.x, py: k.y, x: k.x / 1000, z: k.y / 1000 };
     });
-    b.landing.forEach((z, side) => {
+    const pads = b.landing.map((z, side) => {
       const pad = new THREE.Mesh(new THREE.RingGeometry(LANDING_R / 1000 - 1.5, LANDING_R / 1000, 6).rotateX(-Math.PI / 2), flatMat({ color: HOUSES[side].glow, opacity: 0.22 }));
       pad.position.set(z.x / 1000, 0.4, z.y / 1000); pad.scale.x = 3.2;
-      group.add(pad);
+      group.add(pad); return pad;
     });
     scene.add(group);
     const light = lightOf(b.mission && missionOf(b.mission.id)); const place = placeOf(b); 
     sun.color.set(place.sun[0]); sun.intensity = place.sun[1] * light.sun; dome.color.set(place.dome[0]); dome.groundColor.set(place.dome[1]); dome.intensity = place.dome[2] * light.sky;
     scene.background.set(place.sky); scene.fog.color.set(place.haze); scene.fog.density = b.mission ? light.haze : place.density; night = b.mission ? light.air : place.air; fx.ground(place.foam, place.track);
-    world = { b, group, marks, tall: group.userData.tall, giants: group.userData.giants || [] };
+    world = { b, group, marks, pads, tall: group.userData.tall, giants: group.userData.giants || [] };
     if (b.danger) world.place = createPlaceScene({ b, group, solid, fx, still, clock, guns: group.userData.guns, light: { sun, dome, fog: scene.fog, veil: group.userData.veil }, shake: (x, z, k) => { if (!still && near(x * 1000, z * 1000, 120)) eye.shake = Math.min(1, eye.shake + k); } });
     oldWrecks(b, group, r);
     
@@ -312,7 +315,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   }
 
   
-  function draw(dt, f, { chosen = new Set(), mine = -1, marker = null, quiet = false, hint = null } = {}) {
+  function draw(dt, f, { chosen = new Set(), mine = -1, marker = null, quiet = false, hint = null, zone = null } = {}) {
     const { b, marks } = world;
     time += dt;
     const ease = 1 - Math.exp(-dt * 9);
@@ -416,6 +419,14 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
       }
     }
 
+    own.visible = !!zone; 
+    for (const p of world.pads) p.visible = !zone;
+    if (zone) marks.forEach((m, i) => { const k = b.beacons[i]; m.rim.visible = k.y < zone.y0 || k.y > zone.y1; }); else for (const m of marks) m.rim.visible = true;
+    if (zone) {
+      const [x0, x1, z0, z1] = [zone.x0, zone.x1, zone.y0, zone.y1].map((v) => v / 1000); const pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(time * 2.2);
+      const [fill, ...sides] = own.children; fill.position.set((x0 + x1) / 2, 0.45, (z0 + z1) / 2); fill.scale.set(x1 - x0, 1, z1 - z0); fill.material.opacity = 0.016 + 0.006 * pulse; sides[0].material.opacity = 0.45 + 0.25 * pulse;
+      [[(x0 + x1) / 2, z0, x1 - x0, 1], [(x0 + x1) / 2, z1, x1 - x0, 1], [x0, (z0 + z1) / 2, 1, z1 - z0], [x1, (z0 + z1) / 2, 1, z1 - z0]].forEach(([x, z, w, d], i) => { sides[i].position.set(x, 0.5, z); sides[i].scale.set(w, 1, d); });
+    }
     if (marker && marker.t < 0.5) { marker.t += dt; ring(marker.x, marker.z, 3 + (0.5 - marker.t) * 14, marker.foe ? 0xff7a1a : 0xffffff, 0.8); }
 
     falling(dt); thunder(dt); fx.draw(dt, camera);

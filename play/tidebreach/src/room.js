@@ -52,10 +52,12 @@ export function dismiss(room, id) {
 
 const strength = (n) => (Number.isInteger(n) ? Math.max(50, Math.min(FOE_MOST, n)) : 100);
 
-export function deployment(room, { seed, province, foe }) {
+const cleanFrom = (f) => { const ok = (v) => v === -1 || v === 0 || v === 1; return f && ok(f.west) && ok(f.east) && Array.isArray(f.lands) && f.lands.length === 2 && f.lands.every(ok) ? { west: f.west, east: f.east, lands: [...f.lands] } : null; };
+
+export function deployment(room, { seed, province, foe, from = null }) {
   room.battle += 1;
   room.fighting = true;
-  return { battle: room.battle, seed: seed | 0, province: province | 0, foe: strength(foe), field: cleanField(room.field), seats: room.members.map((m) => ({ id: m.id, squad: m.squad })) };
+  return { battle: room.battle, seed: seed | 0, province: province | 0, foe: strength(foe), field: cleanField(room.field), from: cleanFrom(from), seats: room.members.map((m) => ({ id: m.id, squad: m.squad })) };
 }
 
 
@@ -68,5 +70,5 @@ export function readRoom(raw) {
 
 export function readDeployment(raw) {
   if (!raw || !Array.isArray(raw.seats) || !raw.seats.length || raw.seats.length > MAX_FRIENDS || !Number.isInteger(raw.seed) || !(raw.battle > 0)) return null;
-  return { battle: raw.battle | 0, seed: raw.seed | 0, province: raw.province | 0, foe: strength(raw.foe), field: cleanField(raw.field), seats: raw.seats.map((s) => ({ id: String(s?.id), squad: cleanSquad(s?.squad) })) };
+  return { battle: raw.battle | 0, seed: raw.seed | 0, province: raw.province | 0, foe: strength(raw.foe), field: cleanField(raw.field), from: cleanFrom(raw.from), seats: raw.seats.map((s) => ({ id: String(s?.id), squad: cleanSquad(s?.squad) })) };
 }

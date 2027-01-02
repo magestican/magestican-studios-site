@@ -661,7 +661,7 @@ export const LINES = {
    ],
    [
     "REYES",
-    "So will half of ours. Helen told us. We're doing it anyway."
+    "So will half of ours. But then neither city can drown the other, so we're doing it. One key's turned already!"
    ],
    [
     "PARKER",
@@ -777,6 +777,42 @@ export const LINES = {
    [
     "PARKER",
     "I'll stay close. Pull back any machine that's badly hit, and I'll bring it back fixed."
+   ]
+  ],
+  "place": [
+   [
+    "PARKER",
+    "I can still put your machines down somewhere else. Show me where you want them. I'll wait until you say so."
+   ]
+  ],
+  "groundOne": [
+   [
+    "PARKER",
+    "Our own people already stand at the beacon on one side. As long as they hold it, I can bring your repaired machines back down right there."
+   ]
+  ],
+  "groundTwo": [
+   [
+    "PARKER",
+    "Our own people already stand at the beacons on both sides. As long as they hold them, I can bring your repaired machines back down right there."
+   ]
+  ],
+  "foeOne": [
+   [
+    "PARKER",
+    "Redcliff's machines already stand at the beacon on one side. As long as they hold it, more of them will land right there."
+   ]
+  ],
+  "foeTwo": [
+   [
+    "PARKER",
+    "Redcliff's machines already stand at the beacons on both sides. As long as they hold them, more of them will land right there."
+   ]
+  ],
+  "groundEach": [
+   [
+    "PARKER",
+    "Our people stand at the beacon on one side, and Redcliff's stand at the one on the other side. Both will send more machines there, so help ours and drive theirs out."
    ]
   ],
   "animal": [

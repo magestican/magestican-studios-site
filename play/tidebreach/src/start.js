@@ -1,27 +1,28 @@
 
 
 
+import { BEAT, COUNT, placing } from './sim/setup.js';
+import { TICKS, sec } from './sim/data.js';
 
-
-export const LOOK_MS = 1500; export const BEAT_MS = 1200; export const GO_MS = 900;
+export const GO = sec(0.9); 
 const FROM = 3;
 
+
+export function counted(b) {
+  if (b.setup) return placing(b) ? null : Math.max(1, Math.min(FROM, Math.ceil(b.setup.left / BEAT)));
+  return b.stood && b.tick < GO ? 'go' : null;
+}
+
+export const secondsLeft = (b) => (placing(b) ? Math.ceil((b.setup.left - COUNT) / TICKS) : null);
+
+
 export function createStart(show) {
-  let at = Infinity; let shown = null; 
-  const end = LOOK_MS + FROM * BEAT_MS;
+  let shown = null; let of = null;
   const put = (v) => { if (v !== shown) { shown = v; show(v); } };
   return {
+    look(b) { of = b; put(counted(b)); },
+    clear() { of = null; put(null); },
     
-    begin(battle) { at = battle.tick === 0 ? 0 : Infinity; put(null); },
-    clear() { at = Infinity; put(null); },
-    
-    tick(ms) {
-      if (at === Infinity) return ms;
-      const free = Math.min(ms, Math.max(0, at + ms - end));
-      at += ms;
-      if (at >= end + GO_MS) { at = Infinity; put(null); } else if (at >= end) put('go'); else if (at >= LOOK_MS) put(FROM - Math.floor((at - LOOK_MS) / BEAT_MS));
-      return free;
-    },
-    get holds() { return at < end; },
+    get holds() { return !!of?.setup; },
   };
 }
