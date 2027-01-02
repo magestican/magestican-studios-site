@@ -9,7 +9,7 @@ import { machineKit, createMachine } from './machineRig.js';
 import { lookOf, lookKey } from './machineLook.js';
 import { createBeast, LAMP_Y } from './beast.js';
 import { BEAST } from './sim/beasts.js';
-import { buildField } from './seaField.js';
+import { buildField, FULL } from './seaField.js';
 import { placeOf } from './places.js';
 import { createPlaceScene } from './placeScene.js';
 import { createEffects } from './effects.js';
@@ -357,7 +357,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   }
 
   
-  function draw(dt, f, { chosen = new Set(), mine = -1, marker = null, quiet = false, hint = null, zone = null } = {}) {
+  function draw(dt, f, { chosen = new Set(), mine = -1, marker = null, quiet = false, hint = null, zone = null, film = null } = {}) {
     const { b, marks } = world;
     time += dt;
     const ease = 1 - Math.exp(-dt * 9);
@@ -368,6 +368,11 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
     eye.pitch = pitchFor(eye.far) - LOW * low; const back = eye.far;
     camera.position.set(eye.x + Math.sin(time * 71) * jolt, Math.sin(eye.pitch) * back, eye.z + Math.cos(eye.pitch) * back + Math.cos(time * 83) * jolt);
     camera.rotation.set(-eye.pitch, 0, 0);
+    const lens = film?.lens || (camera.aspect < 1 ? 52 : 46); if (camera.fov !== lens) { camera.fov = lens; camera.updateProjectionMatrix(); }
+    if (film) { 
+      scene.fog.density = placeOf(b).density * film.clear; const [x, y, z] = film.at; eye.x = eye.tx = film.to[0]; eye.z = eye.tz = film.to[2]; eye.far = eye.tfar = Math.hypot(x - eye.x, z - eye.z);
+      camera.position.set(x + Math.sin(time * 71) * jolt * 0.4, y, z + Math.cos(time * 83) * jolt * 0.4); camera.lookAt(...film.to); world.group.userData.flood?.(film.flood, film.glow, film.x, film.z);
+    }
     CUT.value = mine >= 0 ? back * 0.7 : 0; 
     for (const g of world.giants) { const sink = CUT.value && Math.hypot(camera.position.x - g.x, camera.position.y - 14, camera.position.z - g.z) < CUT.value + 24 ? 1 : 0; g.gone.value = Math.max(0, Math.min(1, g.gone.value + (still ? 1 : dt / 0.5) * (sink ? 1 : -1))); }
     shade.fit(camera, eye.far); world.group.userData.show?.(shade.sees); 
@@ -465,7 +470,8 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
 
     own.visible = !!zone; 
     for (const p of world.pads) p.visible = !zone;
-    if (zone) marks.forEach((m, i) => { const k = b.beacons[i]; m.rim.visible = k.y < zone.y0 || k.y > zone.y1; }); else for (const m of marks) m.rim.visible = true;
+    if (zone) marks.forEach((m, i) => { const k = b.beacons[i]; m.rim.visible = k.y < zone.y0 || k.y > zone.y1; }); else for (const m of marks) m.rim.visible = !film;
+    if (film) for (const p of world.pads) p.visible = false;
     if (zone) {
       const [x0, x1, z0, z1] = [zone.x0, zone.x1, zone.y0, zone.y1].map((v) => v / 1000); const pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(time * 2.2);
       const [fill, ...sides] = own.children; fill.position.set((x0 + x1) / 2, 0.45, (z0 + z1) / 2); fill.scale.set(x1 - x0, 1, z1 - z0); fill.material.opacity = 0.016 + 0.006 * pulse; sides[0].material.opacity = 0.45 + 0.25 * pulse;
@@ -473,7 +479,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
     }
     if (marker && marker.t < 0.5) { marker.t += dt; ring(marker.x, marker.z, 3 + (0.5 - marker.t) * 14, marker.foe ? 0xff7a1a : 0xffffff, 0.8); }
 
-    falling(dt); thunder(dt); fx.draw(dt, camera);
+    falling(dt); if (!film) thunder(dt); fx.draw(dt, camera, film ? FULL * film.flood : 0);
     waves = waves.filter((s) => { s.t += dt; const p = s.t / s.life; if (p < 1) ring(s.x, s.z, 1 + s.r * p, s.color, 0.9); return p < 1; });
     rings.count = nr; bars.count = nb; pins.count = np; domes.count = nd; edges.count = nd; arrows.count = na; arrows.instanceMatrix.needsUpdate = true;
     for (const m of [rings, bars, domes, edges, pins]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }

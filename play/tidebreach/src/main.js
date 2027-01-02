@@ -20,6 +20,7 @@ import { createCalls } from './calls.js';
 import { createStart, secondsLeft } from './start.js';
 import { placing, zoneOf, nearest } from './sim/setup.js';
 import { createWay, reason } from './wayThere.js';
+import { createOpening, frameAt } from './opening.js';
 import { TICKS, sec, FIELD_W, FIELD_H, BEACON_FULL, BEACON_R, PULL_BACK_AT, CHASSIS, SKILLS } from './sim/data.js';
 import { createView } from './view.js';
 import { HOUSES } from './machines.js';
@@ -42,7 +43,7 @@ const $ = (q) => document.querySelector(q);
 const url = new URLSearchParams(location.search);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('#field');
-const view = createView(canvas, { still, step: (foot) => { if (!playing || !battle) return; const s = footfall(foot, battle.beacons, view.look.get()); if (s) sound.field(s.name, s); } });
+const view = createView(canvas, { still, step: (foot) => { if (!film && (!playing || !battle)) return; const s = footfall(foot, (film ? film.b : battle).beacons, view.look.get()); if (s) sound.field(s.name, s); } });
 const sound = createSound({ phone: matchMedia('(pointer: coarse)').matches });
 sound.switches($('#setSound'));
 const FACES = Object.fromEntries(Object.keys(CHASSIS).map((c) => [c, view.face({ chassis: c })]));
@@ -62,7 +63,7 @@ const give = (o) => { if (run) run.issue({ o }); else order(battle, me, o); };
 const picked = () => mine().filter((u) => alive(u) && chosen.has(u.id)).map((u) => u.id);
 
 
-const screens = ['#title', '#friends', '#missions', '#fields', '#way', '#world', '#hangar', '#report', '#settings', '#pause'];
+const screens = ['#title', '#opening','#friends', '#missions', '#fields', '#way', '#world', '#hangar', '#report', '#settings', '#pause'];
 let guarded = false; 
 function open(id) {
   for (const s of screens) $(s).hidden = s !== id;
@@ -70,6 +71,7 @@ function open(id) {
   if (id === '#title') $('#carry').hidden = !kept();
   if (!playing && id !== '#report') sound.rest('map');
   if (id !== '#way' && way.on) way.stop();
+  if (id !== '#opening' && film) { film.stop(); film = null; view.setBattle(battle); view.remember(); } 
   if (id !== '#pause') { scene?.clear(); scene = null; } if (id && id !== '#pause') officer.stop(); 
   if (id !== '#title' && !guarded) { guarded = true; history.pushState({ tidebreach: 1 }, ''); }
 }
@@ -200,6 +202,22 @@ function attack(id) {
   travel(to, camp.map, [...why, ...linesFor('war', reason(war.stake(camp, to)), camp.battles)], '', world, () => deploy(to));
 }
 
+let film = null; let filmClock = 0;
+const openTalk = createRadio(createTalk($('#openLines'), { called, officer, machine, mission: () => 'gullhome' }), { speaking: () => officer.speaking, share: () => officer.share });
+
+function showOpening(then) {
+  hush(); const lines = linesFor('gullhome', 'orders'); officer.load(); sound.voicesAhead(lines.map((l) => l[2]).filter(Boolean));
+  const next = createOpening({ talk: openTalk, lines, arrive(rest) { const h = $('#haze'); h.className = ''; h.style.opacity = 1; h.getBoundingClientRect(); then(rest); h.className = 'lifts'; h.style.opacity = 0; } });
+  open('#opening'); film = next; filmClock = 0; view.setBattle(film.b); view.remember();
+}
+$('#openLines').onclick = () => openTalk.skip();
+$('#openSkip').onclick = () => film?.skip();
+function drawOpening(dt) {
+  openTalk.tick(dt * 1000); film.tick(dt); if (!film) return; 
+  filmClock += dt * TICKS; while (filmClock >= 1) { filmClock -= 1; view.remember(); film.step(); news(film.b.events); film.b.events.length = 0; }
+  $('#haze').style.opacity = film.haze; view.draw(dt, Math.min(1, filmClock), { film: frameAt(film.t, innerHeight > innerWidth) });
+}
+
 function drawWay(dt) {
   wayTalk.tick(dt * 1000); way.tick(dt); if (!way.on) return;
   const foot = $('#wayFoot'); const top = $('#way .head').offsetTop + $('#way .head').offsetHeight + 6; const beside = foot.offsetWidth < innerWidth * 0.5 && innerHeight < 521;
@@ -255,7 +273,11 @@ function embark(id, orders = linesFor(id, 'orders')) {
   const [first, ...more] = linesFor(id, 'landed'); radio.say([...orders, first, ...howTo(), ...more].filter(Boolean)); giants(); 
 }
 
-function onwards() { const m = war.nextMission(camp); if (m) setOut(m.id, linesFor(m.id, 'orders'), () => open('#title')); else attack(-1); }
+function onwards() {
+  const m = war.nextMission(camp); const back = () => open('#title');
+  if (m && !camp.story && !camp.battles && !still && once('opening')) { showOpening((rest) => setOut(m.id, rest, back)); return; }
+  if (m) setOut(m.id, linesFor(m.id, 'orders'), back); else attack(-1);
+}
 
 const farOf = () => (innerHeight > innerWidth ? 150 : 104); let eyeBack = false;
 
@@ -399,6 +421,7 @@ $('#mList').onclick = (e) => { const b = e.target.closest('button'); if (b) { lo
 $('#mGo').onclick = () => setOut(MISSIONS[looked].id, looked < camp.story ? [] : scenes['#mLines'].rest, missions); 
 $('#mBack').onclick = () => open('#title');
 $('#toMissions').onclick = missions;
+$('#toOpening').hidden = still; $('#toOpening').onclick = () => showOpening(missions);
 
 
 const bay = () => view.bay({ hear: (events, run) => sound.tick(events, { unit: (id) => run.b.units[id - 1], me: run.u.cmd, eye: { x: run.u.x / 1000, z: run.u.y / 1000 } }) });
@@ -877,6 +900,7 @@ function tell(events) {
 }
 
 function news(events) {
+  if (film) { const { x, z } = view.look.get(); sound.tick(events, { unit: (id) => film.b.units[id - 1], me: -1, eye: { x, z } }); }
   if (playing) { tell(events); const { x, z } = view.look.get(); sound.tick(events, { unit: (id) => battle.units[id - 1], me, eye: { x, z } }); }
   view.show(events);
 }
@@ -916,6 +940,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000 || 0);
   if (playing && !paused && battle.tick > MEASURE_MS / 50) measure(now - last);
   last = now;
+  if (film) { drawOpening(dt); return; }
   const onMap = !$('#world').hidden; const onWay = !$('#way').hidden; const inBay = !$('#hangar').hidden;
   if (run) together(now);
   else if (!paused && !onMap && !onWay && !inBay) {
@@ -981,4 +1006,4 @@ else if (want === 'friends') friends();
 else if (want === 'settings') settings();
 else if (want === 'report') { deploy(-1); while (!battle.over) { battle.commanders[0].isPlayer = false; step(battle, think); } battle.commanders[0].isPlayer = true; battle.events.length = 0; finish(); } else open('#title');
 requestAnimationFrame(frame);
-window.tidebreach = { finish, officer, get battle() { return battle; }, camp, view, beaconsOf, net, fingerprint, get me() { return me; }, get run() { return run; }, sound, get tier() { return tier; }, start };
+window.tidebreach = { finish, officer, get battle() { return battle; }, camp, view, beaconsOf, net, fingerprint, get me() { return me; }, get run() { return run; }, get film() { return film; }, sound, get tier() { return tier; }, start };

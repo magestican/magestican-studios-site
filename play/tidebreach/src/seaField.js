@@ -17,6 +17,7 @@ const SIDE = 16;
 const END = 44; 
 const ROUND = 60; 
 const HIGH = 120; 
+export const FULL = 11; 
 const BACK = 420; 
 const at = (geo, x, y, z, yaw = 0, roll = 0, k = 1) => geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, roll, 'YXZ')), new THREE.Vector3(k, k, k)));
 function merged(list) {
@@ -135,6 +136,15 @@ const SURFACE = `vec2 at = vAt.xz; float s = vUv2.y; float a = fbm(at * vec2(0.0
   float crest = smoothstep(0.86, 0.98, 1.0 - abs(2.0 * vn(at * vec2(0.045, 0.10) + vec2(vn(at * 0.03) * 3.0, uTime * 0.08)) - 1.0)); c = mix(c, vec3(0.20, 0.20, 0.175), crest * 0.65 * smoothstep(0.4, 0.7, vn(at * 0.05 + 9.0))); c = mix(c, vec3(0.26, 0.26, 0.225), smoothstep(16.0, 0.0, s - 9.0 * vn(at * 0.14 + uTime * 0.2))); diffuseColor.rgb = mix(c * uTint, uDust, uVeil);`;
 
 
+const CALM = `vec2 at = vAt.xz; vec3 v_ = cameraPosition - vAt; float off_ = length(v_); v_ /= off_; float fp = max(length(dFdx(at)), length(dFdy(at))); float a = fbm(at * 0.022 + uTime * 0.02);
+  vec2 g_ = vec2(0.0); float k_ = 0.055; float s_ = 1.5; mat2 m_ = mat2(1.0); for (int i = 0; i < 5; i++) { float w_ = s_ * (1.0 - smoothstep(0.15, 0.55, fp * k_)); vec3 h_ = vnd(m_ * at * k_ + vec2(uTime * (0.10 + 0.11 * float(i)), float(i) * 5.7)); g_ += w_ * k_ * (h_.yz * m_); k_ *= 2.1; s_ *= 0.50; m_ = mat2(0.80, 0.60, -0.60, 0.80) * m_; }
+  vec3 n_ = normalize(vec3(-g_.x, 1.0, -g_.y)); float f_ = 0.03 + 0.97 * pow(1.0 - clamp(dot(n_, v_), 0.0, 1.0), 4.0); vec3 r_ = reflect(-v_, n_); r_.y = abs(r_.y); vec3 sun_ = normalize(vec3(-260.0, 142.0, -60.0));
+  vec3 sky_ = mix(vec3(0.120, 0.122, 0.112), vec3(0.034, 0.042, 0.044), smoothstep(0.0, 0.5, r_.y)) + vec3(0.17, 0.14, 0.095) * pow(max(0.0, dot(normalize(r_.xz), normalize(sun_.xz))), 3.0) * smoothstep(0.7, 0.1, r_.y);
+  vec3 c = mix(vec3(0.007, 0.018, 0.017), vec3(0.016, 0.046, 0.040), smoothstep(0.3, 0.7, a)); c = mix(c, sky_, clamp(f_, 0.0, 1.0)); c += vec3(0.75, 0.64, 0.46) * pow(max(0.0, dot(r_, sun_)), 120.0);
+  c += vec3(0.06, 0.066, 0.058) * smoothstep(0.66, 0.80, vn(at * 0.11 + uTime * 0.10)) * smoothstep(0.55, 0.75, vn(at * 0.9 - uTime * 0.25)) * smoothstep(0.9, 0.2, fp);
+  diffuseColor.rgb = mix(c * uTint, uDust, max(uVeil, 1.0 - exp(-off_ * 0.0011)));`;
+
+
 function ruin(r, s, kind) {
   const front = Math.PI / 2 + (r() - 0.5) * 1.6; const H = 2.9; const place = (g, x, y, z, yaw, roll) => at(join(g), x, y, z, yaw, roll); const flat = (g) => ({ pos: g.attributes.position.array, nor: g.attributes.normal.array, col: g.attributes.color.array });
   const plate = (w, d, thick = 0.42) => shell([[-w, 0, 0], [-w * 0.2, 0.1, 0], [w * (0.8 + r() * 0.3), 0, 0]], [[0, d * (0.5 + r() * 0.4), thick], [0.35, d, thick], [0.7, d * (0.8 + r() * 0.25), thick], [1, d * (0.3 + r() * 0.5), thick * 0.8]], { color: r() < 0.5 ? 0x7d776b : 0x8f8778 });
@@ -199,9 +209,16 @@ export function buildField(b, W, H, r, clock) {
   
   const pts = shoreline(W, H); const roll = (u, y) => Math.sin(u * 0.045) * 2 + Math.sin(u * 0.11 + y * 0.1) * 1.2 + Math.sin(u * 0.27 - y * 0.16) * 0.5;
   const [wall, long] = strip(pts, 26, ([x, z, nx, nz], u, v) => { const y = v * HIGH; const pull = 6 * (1 - v) ** 3 + 8 * Math.max(0, (v - 0.72) / 0.28) ** 2 + roll(u, y); return [x + nx * pull, y - 0.5 + (v === 1 ? Math.sin(u * 0.21) + Math.sin(u * 0.083) * 1.5 : 0), z + nz * pull, u, v]; });
-  own(new THREE.Mesh(wall, painted(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, fog: false }), { ...veil, uTime: clock, uLong: { value: long }, uWhales: { value: WHALES.map((w) => new THREE.Vector4(...w)) } }, WALL, STANDING)));
+  const upright = own(new THREE.Mesh(wall, painted(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, fog: false }), { ...veil, uTime: clock, uLong: { value: long }, uWhales: { value: WHALES.map((w) => new THREE.Vector4(...w)) } }, WALL, STANDING)));
   const [top] = strip(pts, 14, ([x, z, nx, nz], u, v) => { const s = v * v * 1300 - 8; return [x - nx * s, HIGH - 1 + Math.sin(u * 0.21) * (s < 0 ? 1 : 0), z - nz * s, u, s + 8]; });
-  own(new THREE.Mesh(top, painted(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, fog: false }), { ...veil, uTime: clock }, VEIL, SURFACE)));
+  const brim = own(new THREE.Mesh(top, painted(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, fog: false }), { ...veil, uTime: clock }, VEIL, SURFACE)));
+  
+  const over = new THREE.PlaneGeometry(3200, 3200).rotateX(-Math.PI / 2); over.setAttribute('along', new THREE.BufferAttribute(new Float32Array(over.attributes.position.count * 2).fill(60), 2));
+  const glows = { value: new THREE.Vector3() }; const lid = own(new THREE.Mesh(over, painted(new THREE.MeshBasicMaterial({ toneMapped: false, fog: false }), { ...veil, uTime: clock, uGlow: glows }, `${VEIL} uniform vec3 uGlow;`,
+    `${CALM} float d_ = length(at - uGlow.xy); float ring_ = exp(-pow((d_ - 21.0 - 3.0 * vn(at * 0.12 + uTime * 0.3)) / 3.2, 2.0)) * smoothstep(0.35, 0.7, vn(at * 0.3 + uTime * 0.25)); diffuseColor.rgb += uGlow.z * (vec3(0.05, 0.42, 0.28) * exp(-d_ * d_ / 420.0) * (0.55 + 0.6 * a) + vec3(0.20, 0.23, 0.20) * ring_);`)));
+  lid.position.set(W / 2, 0, (H + BACK - END) / 2); lid.visible = false;
+  
+  group.userData.flood = (full, glow = 0, x = 0, z = 0) => { lid.visible = full > 0; lid.position.y = (FULL + 0.6) * full - 0.6 * (1 - full);  glows.value.set(x, z, glow); upright.scale.y = brim.scale.y = (HIGH + (FULL - HIGH) * full) / HIGH; };
 
   coarse(true);
   const aged = place.rock ? (geo) => geo : weathered; 

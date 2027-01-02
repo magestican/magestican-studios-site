@@ -195,8 +195,13 @@ export function createEffects(scene, { still, seen }) {
   const facing = (s, camera) => Q.copy(camera.quaternion).multiply(SPIN.setFromAxisAngle(OUT, s.turn));
 
   const NEAR = new THREE.Vector3(); 
-  function draw(dt, camera) {
+  
+  function draw(dt, camera, sea = 0) {
     NEAR.set(0, 0, 1).applyQuaternion(camera.quaternion);
+    if (sea > 0) {
+      burning = burning.filter((e) => { if (e.y >= sea) return true; if (e.t > 0) for (let i = 0; i < 3; i += 1) smoulder(e.x, sea + 1, e.z, 3, 6, 1.5, 0x8d8a80); return false; });
+      for (const k of [fire, smoke, sparks]) k.list = k.list.filter((s) => s.y >= sea);
+    }
     burning = burning.filter((e) => {
       e.t += dt; if (e.t > e.life) return false; if (e.t < 0 || !seen(e.x, e.z)) return true;
       const low = e.life === Infinity ? 1 : Math.max(0.35, 1 - e.t / e.life);
