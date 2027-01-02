@@ -28,6 +28,51 @@ export function gun(a, b, r, { sleeve = GUN, tube = STEEL } = {}) {
     turned([at(0.88), b], [[0, r * 0.9], [0.2, r * 1.5], [0.85, r * 1.42], [1, r * 1.15]], DARK, { seams: [0.45, 0.7], ends: [DARK, 0x07090b] }),
   ];
 }
+
+
+
+
+let carried = null; 
+let tips = []; let other = false; 
+const along = (a, b) => {
+  const d = b.map((v, i) => v - a[i]); const l = Math.hypot(...d); const [, dy, dz] = d.map((v) => v / l); const up = [0, -dz, dy];
+  return { up, p: (t, x = 0, y = 0) => [a[0] + d[0] * t + x, a[1] + d[1] * t + up[1] * y, a[2] + d[2] * t + up[2] * y] };
+};
+
+export const RACK = 0.62;
+
+export function rack(h, a, b, r) {
+  const { p, up } = along(a, b); const [w, t] = [r * 3.3, r * 2.7];
+  return [
+    shell([p(-0.04), p(0.48)], [[0, w * 0.8, t * 0.8], [0.08, w, t], [0.92, w, t], [1, w * 0.92, t * 0.92]], { color: h.frame, up, bands: [[0.7, 0.92, h.plate]], ends: [DARK, 0x07090b] }),
+    [-1, 1].flatMap((x) => [-1, 1].map((y) => turned([p(0.4, x * w * 0.44, y * t * 0.42), p(RACK, x * w * 0.44, y * t * 0.42)], [[0, r * 0.95], [0.5, r * 0.95], [0.78, r * 0.6], [1, 0.02]], h.side ? h.plate : h.main, { around: 6 }))),
+  ];
+}
+const GUNS = {
+  none: () => [[], 1],
+  repeater(h, a, b, r) {
+    const { p } = along(a, b); const ring = (t, k) => turned([p(t), p(t + 0.05)], [[0, r * k], [1, r * k]], DARK, { along: 1, around: 8 });
+    return [[
+      turned([p(0), p(0.36)], [[0, r * 1.7], [0.15, r * 2.5], [0.8, r * 2.4], [1, r * 1.8]], GUN, { around: 9 }), ring(0.56, 2.15), ring(0.8, 2.25),
+      [0, 1, 2, 3, 4].map((i) => { const [x, y] = [Math.cos(i * 1.257), Math.sin(i * 1.257)].map((v) => v * r * 1.35); return turned([p(0.32, x, y), p(0.9, x, y)], [[0, r * 0.52], [1, r * 0.52]], STEEL, { along: 1, around: 5, ends: [STEEL, 0x07090b] }); }),
+      turned([p(0.17, -r * 2.1, -r * 2.9), p(0.17, r * 2.1, -r * 2.9)], [[0, r * 1.9], [0.1, r * 2.3], [0.9, r * 2.3], [1, r * 1.9]], h.plate, { along: 1, around: 9, ends: [GUN, GUN] }),
+    ], 0.9];
+  },
+  lance: (h, a, b, r) => [rack(h, a, b, r), RACK],
+  
+  carbine(h, a, b, r) { const { p, up } = along(a, b); return [[gun(a, p(0.8), r * 0.72), shell([p(0.06, 0, -r), p(0.16, 0, -r * 5)], [[0, r, r * 1.5], [1, r * 0.7, r * 1.2]], { color: h.plate, up: [0, -up[2], up[1]] })], 0.8]; },
+};
+
+function arm(h, own, a, b, r) {
+  const what = carried || own; if (what === 'repeater' || what === 'lance') r = Math.max(r, 0.25); 
+  const same = what === own && what !== 'repeater' && what !== 'lance'; const [made, far] = same ? [gun(a, b, r), 1] : GUNS[what](h, a, b, r);
+  tips.push(along(a, b).p(far)); if (!same) other = true;
+  const marked = [made]; marked.gun = true; return marked;
+}
+
+export const gunsOf = (pieces) => (pieces.gun ? [pieces] : Array.isArray(pieces) ? pieces.flatMap(gunsOf) : []);
+
+const mouthOf = (at) => (at.length === 2 ? at[0].map((v, i) => (v + at[1][i]) / 2) : [...at[at.length - 1]]);
 const nozzle = (a, b, r, glow) => turned([a, b], [[0, r * 0.7], [0.3, r * 1.05], [1, r * 0.82]], GUN, { seams: [0.55], ends: [GUN, glow] });
 export const piston = (a, b, r) => [turned([a, b], [[0, r], [1, r]], STEEL), turned([a, a.map((v, i) => v + (b[i] - v) * 0.55)], [[0, r * 1.6], [1, r * 1.6]], DARK)];
 
@@ -87,7 +132,7 @@ const BUILD = {
         ]),
         
         shell([[2.3, 4.95, 0.75], [2.25, 4.95, -0.6], [2.1, 4.85, -2.3]], [[0, 0.3, 0.3], [0.3, 0.55, 0.58], [0.75, 0.42, 0.44], [1, 0.26, 0.28]], { color: h.main, seams: [0.35, 0.7] }),
-        gun([2.1, 4.85, -1.7], [2.0, 4.8, -6.9], red ? 0.27 : 0.2), shell([[2.1, 4.45, -1.2], [2.08, 3.75, -1.75]], [[0, 0.2, 0.32], [1, 0.15, 0.26]], { color: DARK, up: [0, 0, 1] }),
+        arm(h, 'carbine', [2.1, 4.85, -1.7], [2.0, 4.8, -6.9], red ? 0.27 : 0.2), shell([[2.1, 4.45, -1.2], [2.08, 3.75, -1.75]], [[0, 0.2, 0.32], [1, 0.15, 0.26]], { color: DARK, up: [0, 0, 1] }),
         shell([[2.1, 5.3, -1.0], [2.08, 5.42, -2.4]], [[0, 0.09, 0.12], [0.5, 0.13, 0.15], [1, 0.1, 0.12]], { color: STEEL, ends: [DARK, h.glow] }),
         shell([[-2.3, 4.95, 0.7], [-2.35, 4.85, -0.5], [-2.3, 4.7, -1.9]], [[0, 0.3, 0.3], [0.35, 0.52, 0.52], [1, 0.3, 0.3]], { color: h.main, seams: [0.5] }),
         red
@@ -116,7 +161,7 @@ const BUILD = {
     turret: [
       turned([[0, 1.7, 0], [0, 4.5, 0]], [[0, 0.62], [1, 0.62]], STEEL, { around: 10 }), 
       shell([[0, 4.55, 3], [0, 4.75, 1], [0, 4.5, -1.3]], [[0, 0.6, 0.35], [0.45, 1.5, 0.78], [1, 0.5, 0.3]], { color: h.main, seams: [0.4] }),
-      two((s) => [gun([s * 0.8, 4.6, 0], [s * 0.72, 4.6, -5.9], 0.2), shell([[s * 1.5, 4.9, 2.4], [s * 1.75, 4.9, 1], [s * 1.6, 4.75, -0.6]], [[0, 0.3, 0.3], [0.5, 0.45, 0.45], [1, 0.3, 0.3]], { color: h.plate, ends: [DARK, DARK], seams: [0.7] })]),
+      two((s) => [arm(h, 'repeater', [s * 0.8, 4.6, 0], [s * 0.72, 4.6, -5.9], 0.2), shell([[s * 1.5, 4.9, 2.4], [s * 1.75, 4.9, 1], [s * 1.6, 4.75, -0.6]], [[0, 0.3, 0.3], [0.5, 0.45, 0.45], [1, 0.3, 0.3]], { color: h.plate, ends: [DARK, DARK], seams: [0.7] })]),
       ball([0, 5.35, -0.1], 0.3, h.glow), turned([[-0.7, 5.2, 2.4], [-1, 8.6, 3.3]], [[0, 0.07], [1, 0.02]], DARK, { around: 6 }),
     ],
     muzzle: [0, 4.6, -6.1],
@@ -141,7 +186,7 @@ const BUILD = {
       turned([[0, 4.5, 0.4], [0, 5.3, 0.4]], [[0, 2.7], [1, 2.4]], DARK),
       shell([[0, 6, 5.2], [0, 6.35, 1.4], [0, 5.8, -4]], [[0, 2, 0.6], [0.35, 3.3, 1.3], [0.75, 2.7, 1.05], [1, 1.5, 0.4]], { color: h.main, seams: [0.62], inlay: [0.1, 0.58, h.deep], along: 12 }),
       two((s) => [
-        gun([s * 0.95, 6, -2.6], [s * 0.9, 6.1, -13.6], 0.42),
+        arm(h, 'cannon', [s * 0.95, 6, -2.6], [s * 0.9, 6.1, -13.6], 0.42),
         shell([[s * 2.6, 7, 3.4], [s * 3.7, 6.9, 0.4], [s * 2.9, 6.2, -3.8]], [[0, 0.3, 0.7], [0.45, 0.5, 0.95], [1, 0.12, 0.25]], { color: h.plate, seams: [0.5] }),
         shell([[s * 1, 7.3, 3.6], [s * 1.7, 9.2, 4.6], [s * 2, 11.4, 6.6]], [[0, 0.75, 0.16], [0.5, 0.5, 0.13], [1, 0.05, 0.03]], { color: h.deep, up: [s, 0, 0] }),
       ]),
@@ -161,9 +206,9 @@ const BUILD = {
         shell([[s * 2.4, -0.1, -2.6], [s * 2.5, 0, 1], [s * 2.3, 0.1, 6]], [[0, 0.75, 0.75], [0.4, 1.12, 1.05], [1, 0.8, 0.8]], { color: h.frame, seams: [0.4, 0.75], ends: [0x07090b, GUN] }),
         nozzle([s * 2.3, 0.1, 5.6], [s * 2.3, 0.1, 7.8], 0.95, h.glow),
         shell([[s * 1.5, 1.2, 4.6], [s * 2.6, 3, 6], [s * 3.6, 5.2, 8.4]], [[0, 1.5, 0.16], [0.5, 1, 0.13], [1, 0.25, 0.04]], { color: h.main, up: [s, 0.4, 0], bands: [[0.75, 1, h.plate]] }),
-        gun([s * 5.6, 0.3, 0.6], [s * 5.6, 0.3, -5], 0.24),
+        arm(h, 'lance', [s * 5.6, 0.3, 0.6], [s * 5.6, 0.3, -5], 0.24),
       ]),
-      gun([0, -1.1, -2], [0, -1.2, -9], 0.24),
+      arm(h, 'lance', [0, -1.1, -2], [0, -1.2, -9], 0.24),
     ],
     turret: null, muzzle: [0, -1.2, -9.2],
   }),
@@ -181,7 +226,7 @@ const BUILD = {
     turret: [
       shell([[0, 6.7, 3.4], [0, 7.1, 0.8], [0, 6.6, -2]], [[0, 1.3, 0.6], [0.5, 2.5, 1.2], [1, 1.1, 0.5]], { color: h.main, bands: [[0, 0.2, h.plate]] }),
       two((s) => shell([[s * 1.7, 6.6, 2.6], [s * 1.7, 9.4, 1.4], [s * 1.5, 10.4, -0.6]], [[0, 0.35, 1.5], [0.5, 0.45, 1.2], [1, 0.2, 0.4]], { color: h.plate, up: [0, 0, 1], seams: [0.5] })),
-      turned([[0, 6.4, 4.6], [0, 10.9, -1.4]], [[0, 0.9], [0.2, 1.5], [1, 1.15]], GUN, { seams: [0.4] }), gun([0, 10, -0.2], [0, 19.4, -12.7], 0.72), ball([0, 8.3, -1.6], 0.35, h.glow),
+      turned([[0, 6.4, 4.6], [0, 10.9, -1.4]], [[0, 0.9], [0.2, 1.5], [1, 1.15]], GUN, { seams: [0.4] }), arm(h, 'mortar', [0, 10, -0.2], [0, 19.4, -12.7], 0.72), ball([0, 8.3, -1.6], 0.35, h.glow),
     ],
     muzzle: [0, 19.5, -12.8],
   }),
@@ -257,11 +302,11 @@ export function cityMachine(chassis, side, light = false) {
   try { const k = BUILD[chassis](LIVERY[side]); return { body: join([k.body, k.treads, k.legs?.map((g) => [g.thigh, g.shin, g.foot])]), turret: k.turret && join(k.turret), muzzle: k.muzzle }; } finally { coarse(false); }
 }
 
-export function machineParts(chassis, side, light = true, h = LIVERY[side]) {
-  coarse(light); stripe = h.stripe || null;
+export function machineParts(chassis, side, light = true, h = LIVERY[side], gunName = null) {
+  coarse(light); stripe = h.stripe || null; carried = gunName; tips = []; other = false;
   try {
     const k = BUILD[chassis](h); const legs = k.legs || [];
     const parts = [k.body, k.turret || [], ...legs.flatMap((g) => [g.thigh, g.shin, g.foot || []]), ...(k.treads || [])];
-    return { parts, turret: !!k.turret, treads: (k.treads || []).length, muzzle: k.muzzle, legs: legs.map(({ thigh, shin, foot, ...joints }) => ({ ...joints, foot: !!foot })) };
-  } finally { coarse(false); stripe = null; }
+    return { parts, turret: !!k.turret, treads: (k.treads || []).length, muzzle: other && tips.length ? mouthOf(tips) : k.muzzle, tips, gun: gunName, legs: legs.map(({ thigh, shin, foot, ...joints }) => ({ ...joints, foot: !!foot })) };
+  } finally { coarse(false); stripe = null; carried = null; }
 }

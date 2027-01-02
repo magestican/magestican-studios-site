@@ -10,7 +10,7 @@
 
 
 import * as THREE from 'three';
-import { machineParts, TREAD } from './cityMachines.js';
+import { machineParts, gunsOf, TREAD } from './cityMachines.js';
 import { liveryOf, addOns } from './machineLook.js';
 import { join, rough } from './armour.js';
 import { MOTION } from './machineMotion.js';
@@ -41,8 +41,8 @@ export function machineKit(chassis, side, look = {}, only = false) {
   for (const k of ['normal', 'color', 'rim']) kit.shade.deleteAttribute(k); return kit;
 }
 function kitOnce(chassis, side, look, only) {
-  const h = liveryOf(side, look.paint); const m = machineParts(chassis, side, true, h); const more = addOns(chassis, h, look, m); m.muzzle = more.muzzle;
-  const made = m.parts.map((p, i) => join([only ? [] : p, more.on[i] || []])); const n = made.map((g) => g.attributes.position.count);
+  const h = liveryOf(side, look.paint); const m = machineParts(chassis, side, true, h, look.gun || null); const more = addOns(chassis, h, look, m); m.muzzle = more.muzzle;
+  const made = m.parts.map((p, i) => join(only === 'gun' ? gunsOf(p) : [only ? [] : p, more.on[i] || []])); const n = made.map((g) => g.attributes.position.count);
   const geo = new THREE.BufferGeometry(); const total = n.reduce((a, b) => a + b, 0);
   for (const k of ['position', 'normal', 'color']) { const all = new Float32Array(total * 3); let i = 0; for (const g of made) { all.set(g.attributes[k].array, i); i += g.attributes[k].array.length; } geo.setAttribute(k, new THREE.BufferAttribute(all, 3)); }
   const rim = new Float32Array(total * 2).fill(9); for (let k = 1; k < rim.length; k += 2) rim[k] = 18;

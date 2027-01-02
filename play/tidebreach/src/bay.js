@@ -117,8 +117,8 @@ export function createBay({ renderer, picture, kitOf, solid, chance, still, hear
   }
   
   function loose(now, was) {
-    const [a, b] = [lookOf(now), lookOf(was)]; const look = { branch: a.branch !== b.branch ? a.branch : 0, parts: a.parts.filter((p) => !b.parts.includes(p)), paint: a.paint }; if (!look.branch && !look.parts.length) return null;
-    const key = `${lookKey(now.chassis, look)} only`; if (!onlyParts.has(key)) { const { geo } = machineKit(now.chassis, 0, look, true); geo.computeBoundingBox(); onlyParts.set(key, geo); } return onlyParts.get(key);
+    const [a, b] = [lookOf(now), lookOf(was)]; const look = { branch: a.branch !== b.branch ? a.branch : 0, parts: a.parts.filter((p) => !b.parts.includes(p)), paint: a.paint, gun: a.gun }; const gun = a.gun !== b.gun; if (!gun && !look.branch && !look.parts.length) return null;
+    const key = `${lookKey(now.chassis, look)} only ${gun}`; if (!onlyParts.has(key)) { const { geo } = machineKit(now.chassis, 0, look, gun ? 'gun' : true); geo.computeBoundingBox(); onlyParts.set(key, geo); } return onlyParts.get(key);
   }
   function hang(geo, seconds, up, then = () => {}) { drop(); const m = new THREE.Mesh(geo, solid); m.castShadow = true; scene.add(m); load = { mesh: m, t: 0, seconds, up, then, box: geo.boundingBox }; }
   function drop() { if (load) { scene.remove(load.mesh); load = null; } }
@@ -128,7 +128,7 @@ export function createBay({ renderer, picture, kitOf, solid, chance, still, hear
     const was = here?.m; if (quick || still || !was) { drop(); put(m); return; }
     if (was.chassis !== m.chassis) { drop(); put(m); here.drop = 0; return; }
     const more = loose(m, was); const less = loose(was, m); const paint = lookOf(m).paint !== lookOf(was).paint;
-    if (more) { if (less) put({ ...was, way: m.way, branch: 0, parts: was.parts.filter((p) => m.parts.includes(p)), ...(lookOf(m).branch !== lookOf(was).branch ? { way: 0 } : {}) }); here.m = m; here.key = key; hang(more, 0.85, false, () => { put(m); here.rig.heed(); sparks(more.boundingBox, 26); }); return; }
+    if (more) { if (less) put({ ...was, weapon: m.weapon === was.weapon ? was.weapon : 'none', way: m.way, branch: 0, parts: was.parts.filter((p) => m.parts.includes(p)), ...(lookOf(m).branch !== lookOf(was).branch ? { way: 0 } : {}) }); here.m = m; here.key = key; hang(more, 0.85, false, () => { put(m); here.rig.heed(); sparks(more.boundingBox, 26); }); return; }
     put(m); here.rig.heed(); if (less) hang(less, 0.6, true); if (paint) for (let i = 0; i < 9; i += 1) fx.smoulder((Math.random() - 0.5) * 9, 2 + Math.random() * 8, (Math.random() - 0.5) * 8, 1.3, 2, 0.7, 0xb9ae94);
   }
   

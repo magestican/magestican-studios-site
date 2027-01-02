@@ -3,7 +3,8 @@
 
 
 import { shell, turned, ball, coarse } from './armour.js';
-import { LIVERY, DARK, GUN, STEEL, two, gun, piston } from './cityMachines.js';
+import { LIVERY, DARK, GUN, STEEL, two, gun, piston, rack, RACK } from './cityMachines.js';
+import { FITTED } from './sim/data.js';
 
 const HOUSE = LIVERY[0];
 const BANDED = 0xdcd4bd; const BAND = 0x23423a;
@@ -18,9 +19,9 @@ export const COATS = [
 export const liveryOf = (side, paint = 0) => (side === 0 && COATS[paint]) || LIVERY[side];
 
 
-export const lookOf = (m) => ({ branch: m.branch ?? m.way ?? 0, parts: m.parts || [], paint: m.paint || 0 });
+export const lookOf = (m) => ({ branch: m.branch ?? m.way ?? 0, parts: m.parts || [], paint: m.paint || 0, gun: m.weapon || '' });
 
-export const lookKey = (chassis, { branch = 0, parts = [], paint = 0 } = {}) => `${chassis} ${branch} ${paint} ${[...parts].sort().join('+')}`;
+export const lookKey = (chassis, { branch = 0, parts = [], paint = 0, gun: has = '' } = {}) => `${chassis} ${has === FITTED[chassis] ? '' : has} ${branch} ${paint} ${[...parts].sort().join('+')}`;
 
 const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const tube = (a, b, r, color, end = r, more = {}) => turned([a, b], [[0, r], [1, end]], color, { along: 1, around: 8, ...more });
@@ -32,23 +33,23 @@ const brake = (a, b, r) => turned([a, b], [[0, r * 0.6], [0.12, r], [0.42, r], [
 
 const PLACE = {
   trooper: {
-    stacks: [[[-0.42, 7.1, 1.7], [-0.95, 9.6, 3.2]], [[0.42, 7.1, 1.7], [0.95, 9.6, 3.2]]], stack: [0.36, 1], barrels: [[2.0, 4.8, -6.9]], bore: 0.27, drums: [[[1.45, 6.0, -2.4], [2.75, 6.0, -2.4]]], wide: 0.75,
+    stacks: [[[-0.42, 7.1, 1.7], [-0.95, 9.6, 3.2]], [[0.42, 7.1, 1.7], [0.95, 9.6, 3.2]]], stack: [0.36, 1], bore: 0.27, drums: [[[1.45, 6.0, -2.4], [2.75, 6.0, -2.4]]], wide: 0.75,
     arm: [[-1.5, 7.3, 0.9], [-2.9, 9.9, 0.7], [-3.2, 9.0, -1.9]], thick: [0.2, 1], cells: [[-1.75, 3.0, 0.9], [0, 0, 0.72], [0, 1.7, 0]], cell: [0.32, 0],
   },
   prowler: {
-    stacks: [[[-1.05, 3.5, 4.3], [-1.5, 6.4, 6.6]], [[1.05, 3.5, 4.3], [1.5, 6.4, 6.6]]], stack: [0.52, 0], barrels: [[-0.72, 4.6, -5.9], [0.72, 4.6, -5.9]], bore: 0.27, drums: [[[-1.5, 5.9, 1.9], [1.5, 5.9, 1.9]]], wide: 0.85,
+    stacks: [[[-1.05, 3.5, 4.3], [-1.5, 6.4, 6.6]], [[1.05, 3.5, 4.3], [1.5, 6.4, 6.6]]], stack: [0.52, 0], bore: 0.27, drums: [[[-1.5, 5.9, 1.9], [1.5, 5.9, 1.9]]], wide: 0.85,
     arm: [[-1.9, 3.1, 2.4], [-3.7, 7.4, 2.4], [-3.9, 6.2, -1.2]], thick: [0.25, 0], cells: [[-2.35, 3.1, -2.2], [0, 0, 1.0], [0, 1.5, 0]], cell: [0.42, 0], back: [[0, 1.0, 5.6], [0, 5.0, 6.0], 2.5],
   },
   bastion: {
-    stacks: [[[-2.5, 4.4, 6.2], [-3.1, 8.6, 8.4]], [[2.5, 4.4, 6.2], [3.1, 8.6, 8.4]]], stack: [0.72, 0], barrels: [[-0.9, 6.1, -13.6], [0.9, 6.1, -13.6]], bore: 0.6, drums: [[[-2.6, 8.1, 4.0], [2.6, 8.1, 4.0]]], wide: 1.5,
+    stacks: [[[-2.5, 4.4, 6.2], [-3.1, 8.6, 8.4]], [[2.5, 4.4, 6.2], [3.1, 8.6, 8.4]]], stack: [0.72, 0], bore: 0.6, drums: [[[-2.6, 8.1, 4.0], [2.6, 8.1, 4.0]]], wide: 1.5,
     arm: [[-5.0, 4.2, 4.0], [-6.9, 10.2, 3.6], [-7.0, 8.6, -1.6]], thick: [0.36, 0], cells: [[-5.9, 5.0, -4.6], [0, 0, 1.45], [1.9, 0, 0]], cell: [0.62, 0], back: [[0, 1.0, 8.2], [0, 5.9, 8.8], 5.4],
   },
   longbow: {
-    stacks: [[[-1.7, 5.6, 4.2], [-2.4, 9.4, 6.9]], [[1.7, 5.6, 4.2], [2.4, 9.4, 6.9]]], stack: [0.66, 0], barrels: [[0, 19.4, -12.7]], ahead: [0, 0.6, -0.8], bore: 0.95, drums: [[[-3.5, 8.2, 2.9], [-1.4, 8.2, 2.9]]], wide: 1.45,
+    stacks: [[[-1.7, 5.6, 4.2], [-2.4, 9.4, 6.9]], [[1.7, 5.6, 4.2], [2.4, 9.4, 6.9]]], stack: [0.66, 0], ahead: [0, 0.6, -0.8], bore: 0.95, drums: [[[-3.5, 8.2, 2.9], [-1.4, 8.2, 2.9]]], wide: 1.45,
     arm: [[2.4, 5.9, 0.6], [4.3, 11.0, 0.6], [4.4, 9.6, -3.8]], thick: [0.32, 0], cells: [[-1.3, 4.9, -4.9], [1.3, 0, 0], [0, 2.1, 0]], cell: [0.6, 0], back: [[0, 3.0, 5.4], [0, 8.4, 6.2], 3.4],
   },
   kestrel: {
-    stacks: [[[0, 2.0, 2.6], [0, 2.7, 8.6]]], stack: [0.95, 0], barrels: [[-5.6, 0.3, -5], [5.6, 0.3, -5], [0, -1.2, -9]], bore: 0.34, drums: [[[-5.6, 1.7, -1.6], [-5.6, 1.7, 1.6]], [[5.6, 1.7, -1.6], [5.6, 1.7, 1.6]]], wide: 0.72,
+    stacks: [[[0, 2.0, 2.6], [0, 2.7, 8.6]]], stack: [0.95, 0], bore: 0.34, drums: [[[-5.6, 1.7, -1.6], [-5.6, 1.7, 1.6]], [[5.6, 1.7, -1.6], [5.6, 1.7, 1.6]]], wide: 0.72,
     arm: [[-1.3, 1.5, 2.6], [-2.8, 5.2, 1.8], [-3.0, 4.2, -2.2]], thick: [0.24, 0], cells: [[-4.4, 1.35, 1.0], [0.95, 0.1, 0], [0, 0, 2.2]], cell: [0.44, 0],
   },
   mauler: { cells: [[-2.5, 5.4, 1.2], [0, -0.2, 1.05], [0, 1.7, 0.1]], cell: [0.46, 0] },
@@ -63,6 +64,9 @@ const PART = {
   },
   barrel(h, p, put) {
     const r = p.bore; const d = p.ahead || [0, 0, -1];
+    if (p.rockets) { 
+      put(1, p.barrels.map((at) => { const to = (k, x) => at.map((v, i) => v + d[i] * r * k + (i ? 0 : x * r)); return [two((s) => tube(to(-5, s * 2.9), to(LONGER, s * 2.9), r * 0.5, STEEL)), [2, LONGER - 0.5].map((k) => box(to(k, -3.3), to(k, 3.3), r * 0.55, r * 0.55, GUN))]; })); return;
+    }
     put(1, p.barrels.map((at) => { const to = (k) => at.map((v, i) => v + d[i] * r * k); return [tube(to(-3), to(6), r, STEEL), brake(to(5), to(LONGER), r * 2.1), tube(to(-4), to(-1.5), r * 1.7, h.plate)]; }));
   },
   loader(h, p, put) { put(1, p.drums.map(([a, b]) => [drum(a, b, p.wide), drum(lerp(a, b, 0.36), lerp(a, b, 0.64), p.wide * 1.14, h.plate, h.plate)])); },
@@ -119,8 +123,12 @@ const WAY = {
     
     (h, put, m) => m.legs.forEach((g, k) => { const [x, y, z] = g.knee; const up = (d) => [x, y + d, z]; put(2 + k * 3 + 1, [tube(up(0), up(5.2), 0.55, STEEL), drum(up(3), up(6.2), 1.25, h.plate, h.plate), tube(up(6.1), up(6.7), 0.7, h.glow, 0.5)]); }),
     
-    (h, put) => {
+    (h, put, m) => {
       const at = (t) => lerp([0, 10, -0.2], [0, 19.4, -12.7], t);
+      if (m.rockets) { 
+        const over = (q) => [q[0], q[1] + 3.0, q[2] + 2.2]; const tip = at(0.3 + RACK);
+        put(1, [rack(h, over(at(0)), over(at(1.15)), 0.72), rack(h, at(0.3), at(1.3), 0.72), two((s) => piston([s * 2.2, 9.4, 0.6], [s * 2.4, 14.2, -3.4], 0.3))]); return { muzzle: tip, barrels: [tip] };
+      }
       put(1, [turned([at(0.34), at(0.86)], [[0, 1.5], [0.9, 1.35], [1, 1.1]], h.main, { along: 1, around: 10, bands: [[0.4, 0.6, h.plate]] }), tube(at(0.9), at(1.36), 0.78, STEEL, 0.72), brake(at(1.32), at(1.5), 1.7), two((s) => piston([s * 1.5, 9.4, 0.6], [s * 1.2, 15.2, -7.0], 0.3))]);
       return { muzzle: at(1.52), barrels: [at(1.5)] };
     },
@@ -143,11 +151,11 @@ const WAY = {
 
 
 export function addOns(chassis, h, { branch = 0, parts = [] } = {}, m) {
-  const on = []; let place = PLACE[chassis]; let { muzzle } = m;
+  const on = []; const rockets = (m.gun || FITTED[chassis]) === 'lance'; let place = { ...PLACE[chassis], barrels: m.tips, rockets }; let { muzzle } = m; 
   const put = (i, what) => { (on[i === 1 && !m.turret ? 0 : i] ??= []).push(what); };
   coarse(true);
   try {
-    const way = branch ? WAY[chassis][branch - 1](h, put, m) : null;
+    const way = branch ? WAY[chassis][branch - 1](h, put, { ...m, rockets }) : null;
     if (way) { muzzle = way.muzzle; place = { ...place, barrels: way.barrels }; }
     for (const k of parts) PART[k](h, place, put, m);
   } finally { coarse(false); }
