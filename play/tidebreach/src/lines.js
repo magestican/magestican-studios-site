@@ -11,18 +11,20 @@ export const LINES = {
     "HELEN",
     "Commander, I'm Helen. I've been assigned as your chief strategist. I asked for somebody with more experience.",
     "gullhome-orders-2"
-   ],
-   [
-    "PARKER",
-    "She asks for that every time. I'm Parker, your pilot. I'll fly you in, and I'll fly you home."
-   ],
+   ]
+  ],
+  "map": [
    [
     "HELEN",
-    "A lit beacon keeps the sea away. Hold the middle one for five minutes. If it goes out, Gullhome will be under water.",
-    "gullhome-orders-4"
+    "That old sea animal is a beacon. The sea stays away while it's awake. There are five of them at Gullhome. Hold the middle one for five minutes, or Gullhome will be under water.",
+    "gullhome-map-1"
    ]
   ],
   "landed": [
+   [
+    "PARKER",
+    "Helen always asks for somebody with more experience. I'm Parker, your pilot. I'll fly you in, and I'll fly you home."
+   ],
    [
     "REYES",
     "This is Captain Reyes of Redcliff. Leave now, and nobody will shoot at you."
@@ -70,7 +72,7 @@ export const LINES = {
   "orders": [
    [
     "HARRIS",
-    "Last night Redcliff left Brightwater and put out all five beacons. I want them lit again before they come back."
+    "Last night Redcliff left Brightwater and put all five beacons to sleep. I want them awake again before Redcliff comes back."
    ],
    [
     "PARKER",
@@ -82,8 +84,15 @@ export const LINES = {
    ],
    [
     "HELEN",
-    "They left three squads behind. You won't see the beacons in this fog, so send your Prowlers ahead. Light all five.",
+    "They left three squads behind. You won't see the beacons in this fog, so send your Prowlers ahead. Wake all five.",
     "brightwater-orders-4"
+   ]
+  ],
+  "map": [
+   [
+    "HELEN",
+    "Brightwater is on the western edge of the front. With five beacons awake there, we'll have enough dry land for new farms.",
+    "brightwater-map-1"
    ]
   ],
   "landed": [
@@ -99,7 +108,7 @@ export const LINES = {
    ],
    [
     "HARRIS",
-    "She'd say that if it was true, and she'd say it if it wasn't. Light the other two."
+    "She'd say that if it was true, and she'd say it if it wasn't. Wake the other two."
    ],
    [
     "PARKER",
@@ -109,7 +118,7 @@ export const LINES = {
   "won": [
    [
     "HELEN",
-    "All five beacons are lit, and the sea has gone down here. Old Quay is under water. Captain Reyes told you the truth.",
+    "All five beacons are awake, and the sea has gone down here. Old Quay is under water. Captain Reyes told you the truth.",
     "brightwater-won-1"
    ],
    [
@@ -150,6 +159,13 @@ export const LINES = {
     "HELEN",
     "Go north to the wreck and pick up the crew. Then bring all six back to the landing field in the south.",
     "saltmarch-orders-5"
+   ]
+  ],
+  "map": [
+   [
+    "HELEN",
+    "Saltmarch is on the eastern edge, and it belongs to Redcliff. Nobody there will help you, so don't stay long.",
+    "saltmarch-map-1"
    ]
   ],
   "landed": [
@@ -225,6 +241,13 @@ export const LINES = {
     "glassmile-orders-6"
    ]
   ],
+  "map": [
+   [
+    "HELEN",
+    "Glass Mile is in the middle of the front. As long as Redcliff has it, those guns can reach every town behind you.",
+    "glassmile-map-1"
+   ]
+  ],
   "landed": [
    [
     "PARKER",
@@ -278,6 +301,13 @@ export const LINES = {
     "HELEN",
     "They can't get through the winter with fewer than five carts. Bring them to the landing field in the south.",
     "ambershelf-orders-4"
+   ]
+  ],
+  "map": [
+   [
+    "HELEN",
+    "The road from Old Quay goes over Amber Shelf. That's Redcliff's land, and there's no other road to Greenport.",
+    "ambershelf-map-1"
    ]
   ],
   "landed": [
@@ -343,7 +373,14 @@ export const LINES = {
    ],
    [
     "HARRIS",
-    "Go and get her, Commander. Take four machines and keep the lamps off. There's something I should've told you myself."
+    "Go and get her, Commander. Take four machines, and keep their lights off. There's something I should've told you myself."
+   ]
+  ],
+  "map": [
+   [
+    "HELEN",
+    "Kelp Stair is in the north-east. Redcliff's squads are closer to it than ours, and that's all I'm allowed to say.",
+    "kelpstair-map-1"
    ]
   ],
   "landed": [
@@ -368,7 +405,7 @@ export const LINES = {
    ],
    [
     "REYES",
-    "She's our strategist too. Now you know why I ran."
+    "She's our strategist too. That's what I couldn't say on the radio."
    ],
    [
     "HELEN",
@@ -388,7 +425,7 @@ export const LINES = {
    ],
    [
     "PARKER",
-    "And who told us to light the beacons?"
+    "And who told us to wake the beacons?"
    ],
    [
     "HELEN",
@@ -410,7 +447,7 @@ export const LINES = {
   "orders": [
    [
     "HARRIS",
-    "I've known for twelve years that Helen works for both cities. If I switch her off, Grant still has her, and we'll lose in a week."
+    "I've known for twelve years that Helen works for both cities. If I stop using her, Grant still has her, and we'll lose in a week."
    ],
    [
     "PARKER",
@@ -418,12 +455,19 @@ export const LINES = {
    ],
    [
     "HARRIS",
-    "Yes, I should've. You can shout at me tomorrow. Grant is on his way to Far Lantern, and I'm going to work the lamp myself."
+    "Yes, I should've. You can shout at me tomorrow. Grant is on his way to Far Lantern, and I'm going to stay with the beacon myself."
    ],
    [
     "HELEN",
-    "If that lamp goes out, Greenport will flood. The sea gate needs ten minutes to close. Keep the lamp lit until then.",
+    "If that beacon falls asleep, Greenport will flood. The sea gate needs ten minutes to close. Keep the beacon awake until then.",
     "farlantern-orders-4"
+   ]
+  ],
+  "map": [
+   [
+    "HELEN",
+    "Grant has gone around our whole front. He's almost at Far Lantern, and there's nothing between Far Lantern and Greenport.",
+    "farlantern-map-1"
    ]
   ],
   "landed": [
@@ -444,7 +488,7 @@ export const LINES = {
    ],
    [
     "HARRIS",
-    "If I let go of this lamp, it'll go out. Stay away from the roof, Parker. That's an order."
+    "The beacon's hurt. If I leave now, it'll fall asleep. Stay away from the roof, Parker. That's an order."
    ]
   ],
   "won": [
@@ -498,6 +542,13 @@ export const LINES = {
     "sunreef-orders-5"
    ]
   ],
+  "map": [
+   [
+    "HELEN",
+    "Sunreef is right beside Whitewake. Once that walking gun is down, the road to the sea gate is open.",
+    "sunreef-map-1"
+   ]
+  ],
   "landed": [
    [
     "REYES",
@@ -511,7 +562,7 @@ export const LINES = {
    ],
    [
     "GRANT",
-    "Nobody asks her anything!"
+    "Don't ask her anything. That's an order!"
    ],
    [
     "HELEN",
@@ -540,6 +591,24 @@ export const LINES = {
     "HELEN",
     "Governor Grant has asked me where you're going next. I had to tell him.",
     "sunreef-won-4"
+   ],
+   [
+    "PARKER",
+    "Is there anything else you haven't told us?"
+   ],
+   [
+    "HELEN",
+    "Yes, about the beacons. They've been trying to sleep for twenty years, and both cities keep waking them up.",
+    "sunreef-won-6"
+   ],
+   [
+    "PARKER",
+    "Twenty years? No wonder they're always angry."
+   ],
+   [
+    "HELEN",
+    "When the sea is level, nobody will need them awake. We can let them sleep.",
+    "sunreef-won-8"
    ]
   ]
  },
@@ -568,6 +637,13 @@ export const LINES = {
     "Then I'm coming too. Somebody has to carry her out."
    ]
   ],
+  "map": [
+   [
+    "HELEN",
+    "Whitewake is Redcliff's last stronghold, and the sea gate is right under it. Turn both keys there, and neither city can flood the other again.",
+    "whitewake-map-1"
+   ]
+  ],
   "landed": [
    [
     "PARKER",
@@ -593,7 +669,7 @@ export const LINES = {
    ],
    [
     "MILLER",
-    "I'm in the engine room, and my boots are full of water. Please hurry up."
+    "I'm in the engine room. The water's coming up here too, and Helen's still bolted to the floor!"
    ]
   ],
   "won": [
@@ -616,7 +692,7 @@ export const LINES = {
    ],
    [
     "PARKER",
-    "Six of Grant's captains are still fighting, so don't unpack."
+    "Look, the beacons are lying down to sleep. But six of Grant's captains are still fighting, and they're keeping theirs awake. Don't unpack."
    ],
    [
     "HELEN",
@@ -645,6 +721,50 @@ export const LINES = {
   ]
  ],
  "war": {
+  "why": [
+   [
+    "HELEN",
+    "The green land is ours, and the orange land is Redcliff's. Both cities need dry land, and there isn't enough for two.",
+    "war-why-1"
+   ]
+  ],
+  "wayOpen": [
+   [
+    "HELEN",
+    "Redcliff holds this land. If we take its beacons, we can get to the provinces behind it.",
+    "war-way-open-1"
+   ],
+   [
+    "HELEN",
+    "We can't go any further until this province is ours. Take its beacons.",
+    "war-way-open-2"
+   ]
+  ],
+  "wayShield": [
+   [
+    "HELEN",
+    "Redcliff keeps attacking us from this province. If we take its beacons, that stops.",
+    "war-way-shield-1"
+   ],
+   [
+    "HELEN",
+    "Our own land is right beside this province. Take it, and Redcliff can't come at us from here.",
+    "war-way-shield-2"
+   ]
+  ],
+  "wayGate": [
+   [
+    "HELEN",
+    "Whitewake is Redcliff's last stronghold, and we hold the land on both sides of it. Take it, and the war is won.",
+    "war-way-gate-1"
+   ]
+  ],
+  "giants": [
+   [
+    "PARKER",
+    "The big crab brought Redcliff's squads here, and the walking ship's ours. Those two only shoot at each other, so don't worry about them."
+   ]
+  ],
   "drop": [
    [
     "PARKER",
@@ -662,14 +782,14 @@ export const LINES = {
   "animal": [
    [
     "HELEN",
-    "Every beacon stands on the back of an old animal. We hold this one, so it'll fight for us.",
+    "The beacon's awake, and the sea stays away from it. We hold it, so it'll fight for us.",
     "war-animal-1"
    ]
   ],
   "taken": [
    [
     "HELEN",
-    "That beacon's lit, and it's ours.",
+    "That beacon's awake, and it's ours.",
     "war-taken-1"
    ],
    [
@@ -691,12 +811,12 @@ export const LINES = {
   "ember": [
    [
     "HELEN",
-    "Redcliff has lit a beacon.",
+    "Redcliff has woken a beacon.",
     "war-ember-1"
    ],
    [
     "HELEN",
-    "That beacon's burning orange now. It belongs to Redcliff.",
+    "That beacon's on Redcliff's side now, so keep your distance from it.",
     "war-ember-2"
    ],
    [
@@ -749,12 +869,12 @@ export const LINES = {
   "dark": [
    [
     "HELEN",
-    "We've lost a beacon. The lamp's out.",
+    "We've lost a beacon. It's falling asleep.",
     "war-dark-1"
    ],
    [
     "HELEN",
-    "One of our beacons has gone dark, Commander. Redcliff is standing under it.",
+    "One of our beacons is falling asleep, Commander. Redcliff is standing beside it.",
     "war-dark-2"
    ]
   ],

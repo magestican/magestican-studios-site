@@ -128,7 +128,7 @@ export function createWarMap({ renderer, picture, sky, kits, solid, provinces, n
     group.add(sea, fall, shade, city); if (gate) group.add(lamp);
     if (beast) { lamp.scale.set(1.9, 2.5, 1.9); lamp.position.y += 7; beast.mesh.scale.setScalar(0.5); beast.mesh.position.set(1, 0, -5); group.add(beast.mesh); }
     const machines = HOUSES.map((_, side) => { const g = new THREE.Group(); for (const [c, x, z, turn] of STAND) { const m = new THREE.Mesh(kits[c][side].geo, solid); m.position.set(x, 0.1, z); m.scale.setScalar(0.9); m.rotation.y = side ? turn : turn - Math.PI + 0.6; m.castShadow = true; g.add(m); } group.add(g); return g; });
-    return { p, group, own, lamp, light, beast, machines, up: 0, side: -1, flip: 1, from: 0, sway: chance(p.id + 3)() * 6.28 };
+    return { p, group, own, city, lamp, light, beast, machines, up: 0, side: -1, flip: 1, from: 0, sway: chance(p.id + 3)() * 6.28 };
   });
   const fx = createEffects(scene, { still, seen: () => true });
 
@@ -143,10 +143,10 @@ export function createWarMap({ renderer, picture, sky, kits, solid, provinces, n
   function choose(list, id) { open = list; chosen = id; }
 
   
-  const V = new THREE.Vector3(); let laid = '';
+  const V = new THREE.Vector3(); let laid = ''; let whole = null;
   function lay({ left, top: above, right, bottom }) {
     const size = renderer.getSize(new THREE.Vector2()); const key = [size.x, size.y, left, above, right, bottom].map(Math.round).join();
-    if (key === laid) return; laid = key;
+    if (key === laid) return; laid = key; for (const t of tiles) { t.city.position.y = 0; t.city.visible = t.lamp.visible = true; }
     const [w, h] = [right - left, bottom - above]; const pitch = PITCH[h > w * 0.8 ? 1 : 0];
     const mid = provinces.reduce((s, p) => s + p.y, 0) / provinces.length * STEP;
     camera.aspect = size.x / size.y; camera.clearViewOffset(); camera.updateProjectionMatrix();
@@ -160,7 +160,21 @@ export function createWarMap({ renderer, picture, sky, kits, solid, provinces, n
     for (let i = 0; i < 18; i += 1) { const d = (near + far) / 2; from(d); const [x0, x1, y0, y1] = box(); if ((x1 - x0) / 2 * size.x > w || (y1 - y0) / 2 * size.y > h) near = d; else far = d; }
     from(far);
     const [x0, x1, y0, y1] = box(); 
-    camera.setViewOffset(size.x, size.y, ((x0 + x1) / 2 + 1) / 2 * size.x - (left + right) / 2, (1 - (y0 + y1) / 2) / 2 * size.y - (above + bottom) / 2, size.x, size.y); camera.updateProjectionMatrix();
+    whole = { at: camera.position.clone(), pitch, x: ((x0 + x1) / 2 + 1) / 2 * size.x - (left + right) / 2, y: (1 - (y0 + y1) / 2) / 2 * size.y - (above + bottom) / 2 };
+    camera.setViewOffset(size.x, size.y, whole.x, whole.y, size.x, size.y); camera.updateProjectionMatrix();
+  }
+  
+  function near(id, k, { left, top: above, right, bottom }) {
+    const size = renderer.getSize(new THREE.Vector2()); const a = Math.min(1, k); const down = Math.max(0, k - 1); const g = tiles[id].group.position;
+    const room = Math.min((right - left) / size.x * camera.aspect, (bottom - above) / size.y); 
+    const far = (R * 2.1) / (2 * Math.tan((camera.fov * Math.PI) / 360) * room) * (1 - 0.72 * down); const pitch = 0.62 + 0.3 * down;
+    const seen = () => { camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); V.set(g.x, 8, g.z).project(camera); return [(V.x + 1) / 2 * size.x, (1 - V.y) / 2 * size.y]; };
+    camera.position.copy(whole.at); camera.rotation.set(-whole.pitch, 0, 0); const [x0, y0] = seen(); 
+    camera.position.lerpVectors(whole.at, V.set(g.x, 8 + Math.sin(pitch) * far, g.z + Math.cos(pitch) * far), a); camera.rotation.set(-(whole.pitch + (pitch - whole.pitch) * a), 0, 0); const [x1, y1] = seen();
+    camera.setViewOffset(size.x, size.y, x1 - ((x0 - whole.x) * (1 - a) + (left + right) / 2 * a), y1 - ((y0 - whole.y) * (1 - a) + (above * 0.35 + bottom * 0.65) * a), size.x, size.y);
+    const low = Math.max(0, Math.min(1, a * 2 - 0.6)); 
+    if (low) for (const t of tiles) if (t.group.position.z > g.z + 1 && Math.abs(t.group.position.x - g.x) < STEP * 1.6) { t.city.position.y = -62 * low; t.city.visible = low < 1; if (!t.beast) t.lamp.visible = false; }
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld(); if (k > 0) laid = ''; 
   }
   
   function where(id) {
@@ -206,5 +220,5 @@ export function createWarMap({ renderer, picture, sky, kits, solid, provinces, n
     fx.draw(dt, camera);
     picture.draw(scene, camera, time, 0);
   }
-  return { hold, choose, lay, where, draw };
+  return { hold, choose, lay, near, where, draw };
 }

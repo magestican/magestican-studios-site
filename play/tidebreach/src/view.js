@@ -294,7 +294,7 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
       const glow = k.side < 0 ? NEUTRAL : HOUSES[k.side].glow; const color = world.story?.white(i) ? 0xfff6e0 : glow;
       if (near(k.x, k.y, Math.max(260, eye.far * 1.6))) {
         const peek = k.side < 0 && b.units.some((u) => alive(u) && !CHASSIS[u.chassis].flies && Math.hypot(u.x - k.x, u.y - k.y) < BEACON_R + 9000); 
-        for (const [fx0, fz0] of beast.pose(dt, time, { want: k.side >= 0 ? 1 : 0, face: Math.atan2(-k.fx, -k.fy), far: far > 14 ? 0 : far, aim, peek, color: C.set(color) })) {
+        for (const [fx0, fz0] of beast.pose(dt, time, { want: k.side >= 0 && !world.story?.sleep() ? 1 : 0, face: Math.atan2(-k.fx, -k.fy), far: far > 14 ? 0 : far, aim, peek, color: C.set(color) })) {
           fx.splash(x + fx0, z + fz0, 9); step({ id: k.id, x: x + fx0, z: z + fz0 }); if (near(k.x, k.y, 70)) eye.shake = Math.max(eye.shake, 0.22);
         }
         if (k.side < 0 && !still && Math.random() < dt * 0.9) { const [dx, dz] = [-Math.sin(beast.state.hull) * 31, -Math.cos(beast.state.hull) * 31]; fx.smoulder(x + dx, 1.5, z + dz, 1.6, 5, 2.4, 0x8d8a80); } 

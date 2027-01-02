@@ -17,6 +17,7 @@ const GROUND = ['salt', 'avenue', 'storm', 'hulls', 'avenue', 'storm', 'kelp', '
 
 export const PROVINCES = ROWS.flatMap((n, row) => Array.from({ length: n }, (_, i) => ({ row, x: i - (n - 1) / 2, y: row * 0.87 })))
   .map((p, id) => ({ id, name: NAMES[id], field: GROUND[id], ...p }));
+const firstHolder = (p) => (p.row >= 3 ? 0 : p.row <= 1 ? 1 : p.id % 2);
 export const neighbours = (id) => PROVINCES.filter((q) => q.id !== id && Math.hypot(q.x - PROVINCES[id].x, q.y - PROVINCES[id].y) < 1.1).map((q) => q.id);
 export const GATES = [17, 1]; 
 
@@ -25,6 +26,10 @@ const bare = (map, gate, house) => GATE_SIDES[gate].every((id) => map[id] === ho
 
 export const xpForLevel = (level) => 60 * (level - 1) * level; 
 export const levelOf = (xp) => { let l = 1; while (l < 20 && xp >= xpForLevel(l + 1)) l += 1; return l; };
+
+export const provinceOf = (mission) => PROVINCES.findIndex((p) => p.name === MISSIONS.find((m) => m.id === mission)?.name);
+
+export function storyMap(at) { const map = PROVINCES.map(firstHolder); for (const m of MISSIONS.slice(0, at)) map[provinceOf(m.id)] = 0; return map; }
 
 export const levelPart = (xp) => { const l = levelOf(xp); return l >= 20 ? 1 : (xp - xpForLevel(l)) / (xpForLevel(l + 1) - xpForLevel(l)); };
 
@@ -43,7 +48,7 @@ export function newCampaign(seed = 1) {
   return {
     v: 1, seed, battles: 0, wins: 0, xp: 0, credits: 0, reserve: [], guns: {}, parts: {}, paints: [], hired: 0, story: 0, wars: 0, met: [],
     squad: START_SQUAD.map((c, i) => machine(c, callsign(seed, i))),
-    map: PROVINCES.map((p) => (p.row >= 3 ? 0 : p.row <= 1 ? 1 : p.id % 2)),
+    map: PROVINCES.map(firstHolder),
   };
 }
 
@@ -93,7 +98,7 @@ export const WAY_AGAIN = 80;
 export const SECOND_MOUNT = 3; 
 export const slots = (m) => (levelOf(m.xp) >= SECOND_MOUNT ? PART_SLOTS : 1);
 
-export const PAINTS = [{ name: 'Bone', price: 0 }, { name: 'Verdigris', price: 40 }, { name: 'Deep green', price: 40 }, { name: 'Harbour bands', price: 60 }, { name: 'Lamp white', price: 0, won: true }];
+export const PAINTS = [{ name: 'Bone', price: 0 }, { name: 'Verdigris', price: 40 }, { name: 'Deep green', price: 40 }, { name: 'Harbour bands', price: 60 }, { name: 'Beacon white', price: 0, won: true }];
 export const WAR_PAY = 500; 
 export const RESERVE = 8;
 const half = (price) => Math.floor(price / 2);

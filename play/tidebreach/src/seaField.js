@@ -8,6 +8,7 @@ import { tower, shard } from './city.js';
 import { dreadnought, crab } from './giants.js';
 import { ruin as stained } from './surfaces.js';
 import { placeOf } from './places.js';
+import { berth } from './berths.js';
 import { trample, yields } from './trample.js';
 import { BEAST } from './sim/beasts.js';
 
@@ -146,13 +147,6 @@ function ruin(r, s, kind) {
   return [parts, h];
 }
 
-function stand(b, x0, z0) {
-  let best = null;
-  for (let dx = -14; dx <= 14; dx += 7) for (let dz = -28; dz <= 28; dz += 7) { const [x, z] = [x0 + dx, z0 + dz]; let cost = Math.hypot(dx, dz) * 0.12; for (const q of b.rocks) cost += Math.max(0, q.r / 1000 + 17 - Math.hypot(q.x / 1000 - x, q.y / 1000 - z)); for (const q of b.beacons) cost += Math.max(0, 40 - Math.hypot(q.x / 1000 - x, q.y / 1000 - z)); if (!best || cost < best[0]) best = [cost, x, z]; }
-  return best.slice(1);
-}
-
-
 function shoreline(W, H) {
   const pts = []; const L = -SIDE; const R = W + SIDE; const T = -END; const step = 4;
   for (let z = H + BACK; z > T + ROUND; z -= step) pts.push([L, z, 1, 0]);
@@ -233,7 +227,7 @@ export function buildField(b, W, H, r, clock) {
   const mid = [...b.beacons].sort((p, q) => Math.hypot(p.x - W * 500, p.y - H * 500) - Math.hypot(q.x - W * 500, q.y - H * 500))[0] || { x: W * 500, y: H * 500 }; if (!place.rock) lone.push(bones(r, mid.x / 1000 - 18, mid.y / 1000 - 62, 1.12));
   
   const guns = []; const giants = []; 
-  b.landing.forEach((l, side) => { const g = side ? crab() : dreadnought(); const s = side ? -1 : 1; const yaw = side ? Math.PI - 0.62 : -0.62; const k = 1.15; const [x, z] = stand(b, l.x / 1000 - s * (side ? 64 : 40), l.y / 1000 - s * 200); const gone = { value: 0 }; const body = own(new THREE.Mesh(at(join(g.parts), x, 0, z, yaw, 0, k), stained(place.foot, gone))); body.castShadow = true; body.receiveShadow = true; giants.push({ x, z, gone }); tall.push({ x, z, r: 16 * k, h: 24 * k });
+  b.landing.forEach((l, side) => { const g = side ? crab() : dreadnought(); const k = 1.15; const [x, z] = berth(b, side); const yaw = (side ? Math.PI : 0) + Math.sign(x - l.x / 1000) * (side ? -0.5 : 0.5); const gone = { value: 0 }; const body = own(new THREE.Mesh(at(join(g.parts), x, 0, z, yaw, 0, k), stained(place.foot, gone))); body.castShadow = true; body.receiveShadow = true; giants.push({ x, z, gone }); tall.push({ x, z, r: 16 * k, h: 24 * k });
     guns.push(...g.muzzles.map(([gx, gy, gz]) => ({ side, x: x + (Math.cos(yaw) * gx + Math.sin(yaw) * gz) * k, y: gy * k, z: z + (Math.cos(yaw) * gz - Math.sin(yaw) * gx) * k }))); });
   
   const giving = [];

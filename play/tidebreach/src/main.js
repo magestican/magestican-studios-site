@@ -9,12 +9,14 @@ import { createBattle, step, order, alive, beaconsOf, saveBattle, loadBattle, fi
 import { think } from './sim/brain.js';
 import { FIELDS, DANGERS, fieldOf, waveAt, sightOf } from './sim/fields.js';
 import { placeOf } from './places.js';
+import { berth } from './berths.js';
 import { missionOf, spots, tell as goalOf, useful, MISSIONS } from './sim/missions.js';
 import { createRadio, introduces, linesFor, nameOn, voicesFor } from './radio.js';
 import { createTalk } from './talk.js';
 import { createOfficer } from './officer.js';
 import { createCalls } from './calls.js';
 import { createStart } from './start.js';
+import { createWay, reason } from './wayThere.js';
 import { TICKS, FIELD_W, FIELD_H, BEACON_FULL, BEACON_R, PULL_BACK_AT, CHASSIS, SKILLS } from './sim/data.js';
 import { createView } from './view.js';
 import { HOUSES } from './machines.js';
@@ -45,7 +47,7 @@ const camp = war.keptOrNew(() => localStorage, (Date.now() % 100000) + 1);
 const save = () => { try { localStorage.setItem(war.SAVE_KEY, JSON.stringify(camp)); } catch {  } };
 if (url.has('rich')) camp.credits = 900;
 
-let battle; let playing = false; let paused = false; let province = -1; let endAt = 0;
+let marked; let battle; let playing = false; let paused = false; let province = -1; let endAt = 0;
 let chosen = new Set(); let marker = null; let clock = 0; let last = 0;
 let crew = []; 
 let me = 0; 
@@ -56,13 +58,14 @@ const give = (o) => { if (run) run.issue({ o }); else order(battle, me, o); };
 const picked = () => mine().filter((u) => alive(u) && chosen.has(u.id)).map((u) => u.id);
 
 
-const screens = ['#title', '#friends', '#missions', '#fields', '#world', '#hangar', '#report', '#settings', '#pause'];
+const screens = ['#title', '#friends', '#missions', '#fields', '#way', '#world', '#hangar', '#report', '#settings', '#pause'];
 let guarded = false; 
 function open(id) {
   for (const s of screens) $(s).hidden = s !== id;
   $('#hud').hidden = !playing;
   if (id === '#title') $('#carry').hidden = !kept();
   if (!playing && id !== '#report') sound.rest('map');
+  if (id !== '#way' && way.on) way.stop();
   if (id !== '#pause') { scene?.clear(); scene = null; } if (id && id !== '#pause') officer.stop(); 
   if (id !== '#title' && !guarded) { guarded = true; history.pushState({ tidebreach: 1 }, ''); }
 }
@@ -108,7 +111,9 @@ function called(l, id) {
 
 const machine = (chassis) => view.face({ chassis, foe: true });
 const officer = createOfficer({ sound, still });
-const radio = createRadio(createTalk($('#radio'), { called, officer, machine, mission: () => battle.mission?.id }), { speaking: () => officer.speaking, share: () => officer.share });
+const plate = createTalk($('#radio'), { called, officer, machine, mission: () => battle.mission?.id });
+const GIANTS = linesFor('war', 'giants')[0]; 
+const radio = createRadio((l, ...more) => { if (l === GIANTS) { marked = [0, 1].map((side) => { const [x, z] = berth(battle, side); return { x: x * 1000, y: z * 1000, at: performance.now() }; }); } plate(l, ...more); }, { speaking: () => officer.speaking, share: () => officer.share });
 
 let toldOf = ''; const scenes = {};
 for (const at of ['#mLines', '#after']) { scenes[at] = createRadio(createTalk($(at), { called, officer, machine, mission: () => toldOf }), { speaking: () => officer.speaking, share: () => officer.share, stays: true }); $(at).onclick = () => scenes[at].skip(); }
@@ -123,7 +128,7 @@ function tells(part, grave = false) {
   turns[part] = turn + 1; return true;
 }
 $('#radio').onclick = () => radio.skip();
-let marked = []; 
+marked = []; 
 const calls = createCalls({
   say: (part, grave) => { const said = tells(part, grave); if (said && part === 'animal') { camp.animal = true; save(); } return said; },
   strange: () => !camp.animal,
@@ -164,6 +169,47 @@ function backdrop() {
 }
 
 
+const wayTalk = createRadio(createTalk($('#wayLines'), { called, officer, machine, mission: () => toldOf }), { speaking: () => officer.speaking, share: () => officer.share });
+let bound = null; 
+const way = createWay({ talk: wayTalk, still, arrive() { const { go, rest } = bound; $('#haze').style.opacity = 1; go(rest); lifted = 3; } });
+let lifted = 0; 
+function travel(id, holders, lines, story, from, go) {
+  hush(); for (const t of turning) clearTimeout(t);
+  turning = []; toldOf = story; map().hold(holders); map().choose([id], id); const [ours, theirs] = war.tally(holders);
+  $('#wayTally').innerHTML = `<b>Greenport ${ours}</b><i style="--p:${(ours / (ours + theirs)) * 100}%"></i><b>Redcliff ${theirs}</b>`;
+  $('#wayName b').textContent = place(id); $('#haze').className = ''; $('#haze').style.opacity = 0;
+  bound = { id, go, rest: [], back: from }; open('#way'); officer.load(); sound.voicesAhead(lines.map((l) => l[2]).filter(Boolean)); way.begin(lines);
+}
+$('#wayLines').onclick = () => wayTalk.skip();
+$('#land').onclick = () => { bound.rest.push(...way.land()); };
+$('#wayBack').onclick = () => { way.stop(); bound.back(); };
+
+const once = (what) => { if (camp[what]) return false; camp[what] = true; save(); return true; };
+
+function setOut(id, orders, from) {
+  const at = MISSIONS.findIndex((m) => m.id === id); const why = once('why') || at === 0 ? linesFor('war', 'why') : [];
+  travel(war.provinceOf(id), war.storyMap(at), [...orders, ...why, ...linesFor(id, 'map')], id, from, (rest) => embark(id, rest));
+}
+
+function attack(id) {
+  const open1 = war.front(camp); const to = open1.includes(id) ? id : open1[0]; const why = once('why') ? linesFor('war', 'why') : [];
+  travel(to, camp.map, [...why, ...linesFor('war', reason(war.stake(camp, to)), camp.battles)], '', world, () => deploy(to));
+}
+
+function drawWay(dt) {
+  wayTalk.tick(dt * 1000); way.tick(dt); if (!way.on) return;
+  const foot = $('#wayFoot'); const top = $('#way .head').offsetTop + $('#way .head').offsetHeight + 6; const beside = foot.offsetWidth < innerWidth * 0.5 && innerHeight < 521;
+  const free = beside ? { left: 8, top, right: innerWidth - foot.offsetWidth - 20, bottom: innerHeight - 8 } : { left: 5, top, right: innerWidth - 5, bottom: innerHeight - wayFloor(foot) };
+  const eye = way.eye; map().lay(free); map().near(bound.id, eye, free);
+  const w = map().where(bound.id); const tag = $('#wayName'); const edge = tag.offsetWidth / 2 + 8; tag.style.transform = `translate(${Math.max(edge, Math.min(innerWidth - edge, w.x)).toFixed(1)}px,${w.name.toFixed(1)}px) translate(-50%,-10%)`;
+  const home1 = war.GATES[0]; const g = map().where(home1); const route = $('#route'); const shown = bound.id !== home1 && eye < 1; route.style.opacity = shown ? 1 - eye : 0;
+  if (shown) { const side = w.x >= g.x ? 1 : -1; const bow = Math.hypot(w.x - g.x, w.y - g.y) * 0.18 * side; for (const p of route.children) p.setAttribute('d', `M${g.x} ${g.y}Q${(g.x + w.x) / 2 + bow} ${(g.y + w.y) / 2} ${w.x} ${w.y}`); }
+  $('#haze').style.opacity = way.haze; map().draw(dt);
+}
+let floor1 = 0; 
+const wayFloor = (foot) => { if (way.eye === 0 && !wayTalk.on) floor1 = Math.min(floor1, foot.offsetHeight + 18); floor1 = Math.max(floor1, foot.offsetHeight + 18); return floor1; };
+
+
 function deploy(id, field = '') {
   forget(); me = 0; run = null; crew = camp.squad.map((m) => m.name);
   const open1 = war.front(camp);
@@ -180,7 +226,9 @@ function deploy(id, field = '') {
   welcome();
 }
 
-const welcome = () => tells(battle.place?.danger === 'hides' ? 'dangerHides' : 'drop');
+const welcome = () => { tells(battle.place?.danger === 'hides' ? 'dangerHides' : 'drop'); giants(); };
+
+const giants = () => { if (once('giants')) radio.say([GIANTS]); };
 
 function embark(id, orders = linesFor(id, 'orders')) {
   forget(); me = 0; run = null; province = -1;
@@ -191,10 +239,10 @@ function embark(id, orders = linesFor(id, 'orders')) {
   for (let i = 0; i < skip * TICKS && !battle.over; i += 1) { step(battle, think); battle.events.length = 0; }
   battle.commanders[0].isPlayer = true;
   enter(); opening();
-  radio.say([...orders, ...linesFor(id, 'landed')]);
+  radio.say([...orders, ...linesFor(id, 'landed')]); giants();
 }
 
-function onwards() { const m = war.nextMission(camp); if (m) embark(m.id); else deploy(-1); }
+function onwards() { const m = war.nextMission(camp); if (m) setOut(m.id, linesFor(m.id, 'orders'), () => open('#title')); else attack(-1); }
 
 
 function enter() {
@@ -320,7 +368,7 @@ function drawMissions() {
   $('#purse3').textContent = `${camp.credits} credits`;
 }
 $('#mList').onclick = (e) => { const b = e.target.closest('button'); if (b) { looked = Number(b.dataset.i); menus.keep(drawMissions); brief(); } };
-$('#mGo').onclick = () => embark(MISSIONS[looked].id, looked < camp.story ? [] : scenes['#mLines'].rest); 
+$('#mGo').onclick = () => setOut(MISSIONS[looked].id, looked < camp.story ? [] : scenes['#mLines'].rest, missions); 
 $('#mBack').onclick = () => open('#title');
 $('#toMissions').onclick = missions;
 
@@ -329,7 +377,7 @@ const hangar = () => shop.reset();
 
 $('#deploy').onclick = onwards;
 $('#toWorld').onclick = world;
-$('#attack').onclick = () => deploy(target);
+$('#attack').onclick = () => attack(target);
 $('#toHangar').onclick = hangar;
 $('#spend').onclick = hangar;
 $('#fromHangar').onclick = () => home();
@@ -430,7 +478,7 @@ function buildHud() {
   thumb.build();
 }
 
-const GOAL = { hold: () => 'Hold the beacon', take: () => 'Take the gate beacon', light: (g) => `${g.n} of ${g.of} beacons lit`, fetch: (g) => `${g.n} of ${g.of} crew rescued`, break: (g) => `${g.n} of ${g.of} guns broken`, topple: (g) => `${g.n} of ${g.of} legs broken`, escort: (g) => `${g.n} of ${g.need} carts safe`, meet: () => 'Reach Captain Reyes', out: () => 'Bring Captain Reyes south' };
+const GOAL = { hold: () => 'Hold the beacon', take: () => 'Take the gate beacon', light: (g) => `${g.n} of ${g.of} awake`, fetch: (g) => `${g.n} of ${g.of} crew rescued`, break: (g) => `${g.n} of ${g.of} guns broken`, topple: (g) => `${g.n} of ${g.of} legs broken`, escort: (g) => `${g.n} of ${g.need} carts safe`, meet: () => 'Reach Captain Reyes', out: () => 'Bring Captain Reyes south' };
 function drawHud() {
   const goal = battle.mission && goalOf(battle);
   const left = Math.max(0, Math.ceil((goal ? goal.left : battle.ends - battle.tick) / TICKS));
@@ -806,9 +854,9 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000 || 0);
   if (playing && !paused && battle.tick > MEASURE_MS / 50) measure(now - last);
   last = now;
-  const onMap = !$('#world').hidden;
+  const onMap = !$('#world').hidden; const onWay = !$('#way').hidden;
   if (run) together(now);
-  else if (!paused && !onMap) {
+  else if (!paused && !onMap && !onWay) {
     clock += (start.tick(dt * 1000 * speed * (thumb.drawing ? 0.3 : 1)) / 1000) * TICKS; 
     while (clock >= 1) {
       clock -= 1;
@@ -832,6 +880,8 @@ function frame(now) {
     if (endAt && now > endAt) { endAt = 0; finish(); }
   } else if (!playing && !still) view.look.to(212 + Math.sin(now / 21000) * 16, 330 + Math.cos(now / 27000) * 14);
   if (onMap) { layWorld(); map().draw(dt); return; }
+  if (onWay) { drawWay(dt); return; }
+  if (lifted && --lifted === 0) { $('#haze').className = 'lifts'; $('#haze').style.opacity = 0; }
   if (!playing && battle.over && $('#report').hidden) backdrop(); 
   view.draw(paused && !run ? 0 : dt, battle.over ? 1 : Math.min(1, clock), { chosen: thumb.who || chosen, mine: playing ? me : -1, marker, quiet: byThumb(), hint: playing ? skill.hint : null });
   if (playing) overDoers();

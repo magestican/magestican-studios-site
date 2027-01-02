@@ -97,6 +97,7 @@ export function createMissionScene({ b, group, solid, units, fx, still, tall }) 
       if (gun) carry(dt, time); if (people) crewed(camera, time); if (street) lit(dt);
       if (!b.over) for (const p of spots(b)) for (const k of [0, 0.5]) { const t = still ? k : (time * 0.28 + k) % 1; ring(p.x / 1000, p.y / 1000, gun ? 9 + 5 * t : 16 + 11 * t, BRASS, 0.7); }
     },
+    sleep: () => b.mission.id === 'whitewake' && b.over?.side === 0, 
     
     white: (i) => b.mission.id === 'whitewake' && i === 0 && b.over?.side === 0,
     get shakes() { const f = gun?.fell; if (gun) gun.fell = false; return !!f; },
