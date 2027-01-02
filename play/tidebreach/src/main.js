@@ -509,7 +509,11 @@ function drawSkill() {
 
 const byThumb = () => document.body.classList.contains('thumb');
 
-const lowest = () => $(byThumb() ? '#teams' : '#cards').getBoundingClientRect().top;
+
+const hand = (e) => [e.clientX, e.clientY - canvas.getBoundingClientRect().top];
+const spotOf = (q) => { const r = $(q).getBoundingClientRect(); return new DOMRect(r.x, r.y - canvas.getBoundingClientRect().top, r.width, r.height); };
+
+const lowest = () => spotOf(byThumb() ? '#teams' : '#cards').top;
 const shade = () => 1 - lowest() / innerHeight;
 
 
@@ -619,11 +623,11 @@ const fingers = new Map(); let drag = null;
 const inField = (v, most) => Math.max(0, Math.min(most, Math.round(v * 1000)));
 const beaconAt = (x, z) => battle.beacons.find((b) => Math.hypot(b.x / 1000 - x, b.y / 1000 - z) < BEACON_R / 1000);
 const thumb = createThumb({
-  battle: () => battle, mine, alive, hides, px, art, look: view.look, low: lowest, floor: () => $('#orders').getBoundingClientRect().top, able: (u) => suits(battle, u),
+  battle: () => battle, hand, mine, alive, hides, px, art, look: view.look, low: lowest, floor: () => spotOf('#orders').top, able: (u) => suits(battle, u),
   chosen: () => chosen, choose(set) { chosen = set; },
   ground: (x, y) => view.ground(...nd(x, y)),
-  top: () => $('#score').getBoundingClientRect().bottom,
-  plates: () => ['#map', '#radio', '#say', '#leave'].map($).filter((e) => !e.hidden).map((e) => e.getBoundingClientRect()),
+  top: () => spotOf('#score').bottom,
+  plates: () => ['#map', '#radio', '#say', '#leave'].filter((q) => !$(q).hidden).map(spotOf),
   away: (l) => (battle.tick >= battle.closes ? 'X' : Math.ceil((Math.min(...l.map((u) => u.returnAt)) - battle.tick) / TICKS)),
   lookAt(x, z) { follow = false; view.look.to(x, z); },
   send(ids, goal, way) {
@@ -638,44 +642,44 @@ document.body.classList.toggle('thumb', touch);
 if (!touch) addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') document.body.classList.add('thumb'); else if (e.target === canvas) document.body.classList.remove('thumb'); }, true);
 canvas.addEventListener('pointerdown', (e) => {
   if (!playing || paused) return;
-  canvas.setPointerCapture(e.pointerId);
-  fingers.set(e.pointerId, [e.clientX, e.clientY]);
-  if (fingers.size === 2) { if (drag?.draw) thumb.lift(true); const [a, b] = [...fingers.values()]; drag = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]) }; } else drag = { x: e.clientX, y: e.clientY, far: false, look: e.pointerType === 'touch' || e.button === 1, right: e.button === 2, draw: byThumb() && e.pointerType === 'touch' && thumb.grab(e.clientX, e.clientY) };
+  canvas.setPointerCapture(e.pointerId); const [x, y] = hand(e);
+  fingers.set(e.pointerId, [x, y]);
+  if (fingers.size === 2) { if (drag?.draw) thumb.lift(true); const [a, b] = [...fingers.values()]; drag = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]) }; } else drag = { x, y, far: false, look: e.pointerType === 'touch' || e.button === 1, right: e.button === 2, draw: byThumb() && e.pointerType === 'touch' && thumb.grab(x, y) };
 });
 canvas.addEventListener('pointermove', (e) => {
   const was = fingers.get(e.pointerId);
   if (!was || !drag) return;
-  fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  const [x, y] = hand(e); fingers.set(e.pointerId, [x, y]);
   if (drag.pinch) {
     if (fingers.size < 2) return;
     const [a, b] = [...fingers.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
     view.look.zoom(drag.pinch / d); drag.pinch = d;
     return;
   }
-  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 9) drag.far = true;
+  if (Math.hypot(x - drag.x, y - drag.y) > 9) drag.far = true;
   if (!drag.far) return;
-  if (drag.draw) { thumb.move(e.clientX, e.clientY); return; }
+  if (drag.draw) { thumb.move(x, y); return; }
   if (drag.look) {
-    const a = view.ground(...nd(...was)); const b = view.ground(...nd(e.clientX, e.clientY));
+    const a = view.ground(...nd(...was)); const b = view.ground(...nd(x, y));
     follow = false;
     if (a && b) view.look.move(a.x - b.x, a.z - b.z);
   } else {
     const s = $('#box').style; $('#box').hidden = false;
-    s.left = `${Math.min(drag.x, e.clientX)}px`; s.top = `${Math.min(drag.y, e.clientY)}px`;
-    s.width = `${Math.abs(e.clientX - drag.x)}px`; s.height = `${Math.abs(e.clientY - drag.y)}px`;
+    s.left = `${Math.min(drag.x, x)}px`; s.top = `${Math.min(drag.y, y)}px`;
+    s.width = `${Math.abs(x - drag.x)}px`; s.height = `${Math.abs(y - drag.y)}px`;
   }
 });
 const lift = (e) => {
   fingers.delete(e.pointerId);
-  const d = drag;
+  const d = drag; const [hx, hy] = hand(e);
   $('#box').hidden = true;
   if (fingers.size || !d) return;
   drag = null;
   if (d.draw) thumb.lift(e.type === 'pointercancel' || !playing || paused);
   if (d.pinch || e.type === 'pointercancel' || !playing || paused) return;
-  if (!d.far) { tap(e.clientX, e.clientY, d.right); return; }
+  if (!d.far) { tap(hx, hy, d.right); return; }
   if (d.look || d.draw) return;
-  const inside = mine().filter((u) => { if (!alive(u)) return false; const [x, y] = px(u); return x > Math.min(d.x, e.clientX) && x < Math.max(d.x, e.clientX) && y > Math.min(d.y, e.clientY) && y < Math.max(d.y, e.clientY); });
+  const inside = mine().filter((u) => { if (!alive(u)) return false; const [x, y] = px(u); return x > Math.min(d.x, hx) && x < Math.max(d.x, hx) && y > Math.min(d.y, hy) && y < Math.max(d.y, hy); });
   if (inside.length) chosen = new Set(inside.map((u) => u.id));
 };
 canvas.addEventListener('pointerup', lift);

@@ -13,6 +13,7 @@ import {
 } from './data.js';
 import { missionOf, openMission, runMission, spared } from './missions.js';
 import { fieldOf, openField, runField, sightOf } from './fields.js';
+import { bedOf, runBeasts } from './beasts.js';
 
 export const NEVER = 0x3fffffff; 
 export const dist = (ax, ay, bx, by) => isqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
@@ -56,7 +57,7 @@ export function createBattle({ seed = 1, squad = START_SQUAD, squads = [squad], 
   const beacons = (plan ? plan.beacons : spot ? spot.beacons : [
     { x: 210000, y: 520000, side: 0 }, { x: 90000, y: 350000, side: -1 }, { x: 210000, y: 320000, side: -1 },
     { x: 330000, y: 290000, side: -1 }, { x: 210000, y: 120000, side: 1 },
-  ]).map((b, id) => ({ id, ...b, hold: b.side < 0 ? 0 : BEACON_FULL, taker: b.side, contested: false }));
+  ]).map((b, id) => ({ id, ...b, ...bedOf(b), hold: b.side < 0 ? 0 : BEACON_FULL, taker: b.side, contested: false }));
   const landing = [{ x: 210000, y: 602000 }, { x: 210000, y: 38000 }];
   const clear = [...beacons, ...(plan?.clear || [])];
   const deep = placeDeep(rng, clear, landing, spot?.water);
@@ -130,7 +131,7 @@ export const unitById = (b, id) => b.units[id - 1];
 export const using = (b, u) => (u.chassis === 'longbow' ? u.until > 0 : u.until > b.tick);
 const bracing = (b, u) => u.chassis === 'trooper' && using(b, u);
 const planted = (b, u) => u.chassis === 'longbow' && using(b, u);
-const rooted = (b, u) => bracing(b, u) || planted(b, u);
+export const rooted = (b, u) => bracing(b, u) || planted(b, u);
 const gunReach = (u) => Math.trunc((WEAPONS[u.weapon].range * u.reach) / 100);
 const PLANTED_REACH = (u) => Math.trunc((gunReach(u) * skillOf(u).range) / 100);
 const waitOf = (u) => Math.trunc((skillOf(u).wait * u.calm) / 100);
@@ -460,7 +461,7 @@ function walk(b, u) {
 
 const opposite = (b, side) => !!b.place && side === 1;
 const across = (p) => ({ x: FIELD_W - p.x, y: FIELD_H - p.y });
-const dryFor = (b, u, x, y) => (opposite(b, u.side) ? across(dryPlace(b.nav, FIELD_W - x, FIELD_H - y)) : dryPlace(b.nav, x, y));
+export const dryFor = (b, u, x, y) => (opposite(b, u.side) ? across(dryPlace(b.nav, FIELD_W - x, FIELD_H - y)) : dryPlace(b.nav, x, y));
 
 
 function corner(b, u, gx, gy) {
@@ -615,6 +616,7 @@ export function step(b, think) {
   separate(b, left); separate(b, left); 
   for (const u of left) keepDry(b, u);
   takeBeacons(b, left);
+  runBeasts(b, left);
   judge(b, left);
 }
 
@@ -624,7 +626,7 @@ export function fingerprint(b) {
   const mix = (n) => { h = (Math.imul(h ^ (h >>> 15), 0x9e3779b1) + n) | 0; };
   for (const u of b.units) for (const n of [u.x, u.y, u.hp, u.kills, u.gx, u.gy, u.cool, u.sup, u.target, u.returnAt, u.order.length, u.ready, u.until, u.mark, u.marked, u.maxHp, u.branch, u.speed, u.reach, u.power, u.pace, u.calm, u.mend, u.guard, u.path?.length || 0]) mix(n);
   for (const c of b.commanders) { mix(c.isPlayer ? 1 : 0); mix(c.thinkAt); }
-  for (const k of b.beacons) { mix(k.hold); mix(k.side); }
+  for (const k of b.beacons) for (const n of [k.hold, k.side, k.x, k.y, k.next, k.grip?.id || 0]) mix(n);
   if (b.mission) for (const n of [b.mission.step, b.mission.count, b.mission.since, b.mission.done, b.closes]) mix(n);
   if (b.danger) for (const n of [b.danger.next, b.danger.turn, b.danger.strikes.length, b.danger.until]) mix(n);
   return h;
@@ -642,6 +644,7 @@ export function loadBattle(blob) {
   const spot = danger ? fieldOf(field) : null;
   if (danger && !spot) throw new Error('not a saved battle');
   rest.units = rest.units.map((u) => ({ ...PLAIN, ready: 0, until: 0, mark: 0, marked: 120, parts: [], paint: 0, dodge: 0, stepX: 0, stepY: 0, hid: false, ...u })); 
+  rest.beacons = rest.beacons.map((k) => ({ ...bedOf(k), ...k })); 
   const rng = new Rng(1);
   rng.state = state;
   return { ends: BATTLE_TICKS, closes: LANDING_CLOSES, mission: null, ...rest, place: spot, danger, rng, nav: chart(rest.deep, rest.rocks, rest.beacons[0] || rest.landing[0]), events: [] };

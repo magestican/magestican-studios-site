@@ -6,7 +6,8 @@ import { alive, unitById, using, unseen } from './sim/battle.js';
 import { HOUSES } from './machines.js';
 import { machineKit, createMachine } from './machineRig.js';
 import { lookOf, lookKey } from './machineLook.js';
-import { beaconTower, lampStone } from './cityField.js';
+import { createBeast, LAMP_Y } from './beast.js';
+import { BEAST } from './sim/beasts.js';
 import { buildField } from './seaField.js';
 import { placeOf } from './places.js';
 import { createPlaceScene } from './placeScene.js';
@@ -110,7 +111,6 @@ export function createView(canvas, { still = false } = {}) {
       gl_FragColor = vec4(diffuseColor.rgb, 0.05 + 0.42 * smoothstep(0.45, 0.95, rim));`); };
   const ringGeo = new THREE.RingGeometry(0.91, 1, 40).rotateX(-Math.PI / 2);
   const rings = many(ringGeo, flatMat({ opacity: 0.7 }), 240);
-  const beaconGeo = beaconTower();
   const barGeo = new THREE.PlaneGeometry(1, 1);
   const bars = many(barGeo, new THREE.MeshBasicMaterial({ depthTest: false, transparent: true, toneMapped: false }), 240);
   bars.renderOrder = 9;
@@ -124,7 +124,7 @@ export function createView(canvas, { still = false } = {}) {
 
   function setBattle(b) {
     if (world) { world.story?.dispose(); world.place?.dispose(); scene.remove(world.group); world.group.traverse((o) => { if (o.userData.own) { o.geometry.dispose(); o.material.dispose(); } }); }
-    for (const m of [...units.values(), ...wrecks]) m.rig.dispose();
+    for (const m of [...units.values(), ...wrecks]) m.rig.dispose(); for (const m of world?.marks || []) m.beast.dispose();
     units = new Map(); wrecks = [];
     waves = []; fx.clear();
     const r = chance(5);
@@ -133,19 +133,16 @@ export function createView(canvas, { still = false } = {}) {
     const marks = b.beacons.map((k) => {
       const o = new THREE.Group();
       o.position.set(k.x / 1000, 0, k.y / 1000);
-      const tower = new THREE.Mesh(beaconGeo, solid);
-      tower.castShadow = true; tower.renderOrder = 3; 
-      const lamp = new THREE.Mesh(lampStone(4.2), new THREE.MeshBasicMaterial({ toneMapped: false, vertexColors: true }));
-      lamp.position.y = 27.5; lamp.scale.y = 1.35;
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 1.5, 34, 12, 1, true), flatMat({ opacity: 0.12, side: THREE.DoubleSide }));
-      beam.position.y = 47; 
+      const beast = createBeast({ up: k.side >= 0 ? 1 : 0, hull: Math.atan2(-k.fx, -k.fy), seed: k.id, still });
+      beast.mesh.renderOrder = 0; 
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 1.5, 30, 12, 1, true), flatMat({ opacity: 0.12, side: THREE.DoubleSide }));
       const fill = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), flatMat({ opacity: 0.02 }));
       fill.position.y = 0.35;
       const rim = new THREE.Mesh(new THREE.RingGeometry(BEACON_R / 1000 - 0.7, BEACON_R / 1000, 64).rotateX(-Math.PI / 2), flatMat({ opacity: 0.5 }));
       rim.position.y = 0.45;
-      o.add(tower, lamp, beam, fill, rim);
+      o.add(beast.mesh, beam, fill, rim);
       group.add(o);
-      return { tower, lamp, beam, fill, rim };
+      return { o, beast, beam, fill, rim, px: k.x, py: k.y, x: k.x / 1000, z: k.y / 1000 };
     });
     b.landing.forEach((z, side) => {
       const pad = new THREE.Mesh(new THREE.RingGeometry(LANDING_R / 1000 - 1.5, LANDING_R / 1000, 6).rotateX(-Math.PI / 2), flatMat({ color: HOUSES[side].glow, opacity: 0.22 }));
@@ -187,6 +184,7 @@ export function createView(canvas, { still = false } = {}) {
   
   function remember() {
     for (const u of world.b.units) { const m = units.get(u.id); m.px = u.x; m.py = u.y; }
+    world.b.beacons.forEach((k, i) => { world.marks[i].px = k.x; world.marks[i].py = k.y; });
   }
 
   const burn = (w) => fx.blaze({ x: w.x, y: 2.5, z: w.z + 1, life: 15, flame: w.big ? 3.8 : 2.9, size: w.big ? 4.2 : 3.4, rise: 8 });
@@ -227,6 +225,14 @@ export function createView(canvas, { still = false } = {}) {
     return true;
   }
 
+  const FLIGHT_S = 1.2;
+  
+  function hurled(e) {
+    const m = units.get(e.to); world.marks[e.id].beast.hurl(); m.px = e.tx; m.py = e.ty; m.wx = undefined; fx.splash(e.x / 1000, e.y / 1000, 14);
+    if (still) { fx.splash(e.tx / 1000, e.ty / 1000, 14); return; }
+    m.fly = { t: 0, x: (e.x - e.tx) / 1000, z: (e.y - e.ty) / 1000, turn: e.to % 2 ? 1 : -1 }; if (near(e.x, e.y, 120)) eye.shake = Math.min(1, eye.shake + 0.4);
+  }
+
   function show(events) {
     for (const e of events) {
       if (e.kind === 'skill') begin(e); else if (e.kind === 'strike') world.place?.show(e);
@@ -253,7 +259,9 @@ export function createView(canvas, { still = false } = {}) {
         if (!m.rig.hip) m.drop = 0; m.px = e.x; m.py = e.y;
       } else if (e.kind === 'beacon') {
         waves.push({ x: e.x / 1000, z: e.y / 1000, t: 0, life: 1.1, r: 62, color: e.side < 0 ? NEUTRAL : HOUSES[e.side].glow });
-      } else if (e.kind === 'crew') waves.push({ x: e.x / 1000, z: e.y / 1000, t: 0, life: 0.6, r: 14, color: BRASS }); else if (e.kind === 'aboard') for (let i = 0; i < 5; i += 1) fx.smoulder(e.x / 1000, 2, e.y / 1000, 2.6, 14, 0.8, 0x6a645a);
+        if (e.side >= 0) for (let i = 0; i < 9; i += 1) { const a = i * 0.698; fx.splash(e.x / 1000 + Math.sin(a) * 16, e.y / 1000 + Math.cos(a) * 18, 9 + (i % 3) * 4); } 
+        if (e.side >= 0 && near(e.x, e.y, 150)) eye.shake = Math.min(1, eye.shake + 0.5);
+      } else if (e.kind === 'throw') hurled(e); else if (e.kind === 'crew') waves.push({ x: e.x / 1000, z: e.y / 1000, t: 0, life: 0.6, r: 14, color: BRASS }); else if (e.kind === 'aboard') for (let i = 0; i < 5; i += 1) fx.smoulder(e.x / 1000, 2, e.y / 1000, 2.6, 14, 0.8, 0x6a645a);
     }
   }
 
@@ -268,6 +276,35 @@ export function createView(canvas, { still = false } = {}) {
     const [out, wide] = WAKE[u.chassis]; const [sx, sz] = [(-dz / far) * out, (dx / far) * out]; const frame = CHASSIS[u.chassis].cls === 'frame'; m.foot = -(m.foot || 1);
     for (const s of [-1, 1]) fx.trail(ox + sx * s, oz + sz * s, x + sx * s, z + sz * s, wide * (frame && s === m.foot ? 1.3 : 1));
     if (!still) { const s = m.foot; const ahead = frame ? 0.8 : CHASSIS[u.chassis].r / 1000 * 0.8; fx.spray(x + sx * s * 1.15 + (dx / far) * ahead, z + sz * s * 1.15 + (dz / far) * ahead, wide * 0.9); }
+  }
+
+  
+  function beasts(dt, f, led, ring) {
+    const { b, marks } = world;
+    b.beacons.forEach((k, i) => {
+      const m = marks[i]; const { o, beast, beam, fill, rim } = m; o.visible = k.seen !== false; if (!o.visible) return; 
+      const x = (m.px + (k.x - m.px) * f) / 1000; const z = (m.py + (k.y - m.py) * f) / 1000; const far = Math.hypot(x - m.x, z - m.z); m.x = x; m.z = z; o.position.set(x, 0, z);
+      
+      const sink = CUT.value && Math.hypot(camera.position.x - x, camera.position.y - 8, camera.position.z - z) < CUT.value + 14; beast.gone.value = Math.max(0, Math.min(1, beast.gone.value + (still ? 1 : dt / 0.4) * (sink ? 1 : -1)));
+      const held = k.grip ? units.get(k.grip.id) : null; const aim = held ? Math.atan2(-(held.sx - x), -(held.sz - z)) : null;
+      const glow = k.side < 0 ? NEUTRAL : HOUSES[k.side].glow; const color = world.story?.white(i) ? 0xfff6e0 : glow;
+      if (near(k.x, k.y, Math.max(260, eye.far * 1.6))) {
+        const peek = k.side < 0 && b.units.some((u) => alive(u) && !CHASSIS[u.chassis].flies && Math.hypot(u.x - k.x, u.y - k.y) < BEACON_R + 9000); 
+        for (const [fx0, fz0] of beast.pose(dt, time, { want: k.side >= 0 ? 1 : 0, face: Math.atan2(-k.fx, -k.fy), far: far > 14 ? 0 : far, aim, peek, color: C.set(color) })) {
+          fx.splash(x + fx0, z + fz0, 9); if (near(k.x, k.y, 70)) eye.shake = Math.max(eye.shake, 0.22);
+        }
+        if (k.side < 0 && !still && Math.random() < dt * 0.9) { const [dx, dz] = [-Math.sin(beast.state.hull) * 31, -Math.cos(beast.state.hull) * 31]; fx.smoulder(x + dx, 1.5, z + dz, 1.6, 5, 2.4, 0x8d8a80); } 
+      }
+      beast.lamp.material.color.set(color).multiplyScalar(k.side < 0 ? 1.1 : 2.1); beast.lamp.visible = beast.gone.value < 0.5; 
+      if (!still) beast.lamp.rotation.y = time * 0.7;
+      beam.visible = beast.gone.value === 0 && k.side >= 0; beam.position.y = LAMP_Y + 18; beam.material.color.set(color); rim.material.color.set(k.contested ? 0xffffff : glow);
+      fill.material.color.set(k.taker < 0 ? NEUTRAL : HOUSES[k.taker].glow);
+      const s = Math.max(0.01, (BEACON_R / 1000) * Math.sqrt(k.hold / BEACON_FULL)); fill.scale.set(s, 1, s);
+      if (held && led) { 
+        const left = Math.max(0, (k.grip.at - b.tick - f) / BEAST.warn); const r = CHASSIS[unitById(b, k.grip.id).chassis].r / 1000 + 2;
+        for (const n of [0, 1, 2]) ring(held.sx, held.sz, r + n * 1.4 + 15 * left, n === 1 ? 0xffffff : glow, 0.9);
+      }
+    });
   }
 
   
@@ -297,6 +334,7 @@ export function createView(canvas, { still = false } = {}) {
       world.story.draw(dt, time, camera, ring); if (world.story.shakes) eye.shake = 1;
     }
     world.place?.draw(dt, time, f, camera, eye);
+    beasts(dt, f, mine >= 0, ring);
     for (const u of b.units) {
       const m = units.get(u.id);
       if (alive(u)) m.up = null;
@@ -305,9 +343,18 @@ export function createView(canvas, { still = false } = {}) {
       const c = CHASSIS[u.chassis];
       let x = (m.px + (u.x - m.px) * f) / 1000; let z = (m.py + (u.y - m.py) * f) / 1000;
       if (m.over) { m.over.t += dt / LIFT_S; const k = span(0, 0.28, m.over.t) * (1 - span(0.66, 1, m.over.t)); x += m.over.x * k; z += m.over.z * k; if (m.over.t >= 1) m.over = null; } 
+      let high = 0;
+      if (m.fly) {
+        m.fly.t += dt / FLIGHT_S; const p = Math.min(1, m.fly.t); x += m.fly.x * (1 - p); z += m.fly.z * (1 - p); high = 30 * 4 * p * (1 - p);
+        m.o.rotation.set(m.fly.turn * p * Math.PI * 2, 0, m.fly.turn * Math.sin(p * Math.PI) * 0.7);
+        if (p >= 1) { m.fly = null; m.o.rotation.set(0, 0, 0); fx.splash(x, z, 15); if (near(u.x, u.y, 100)) eye.shake = Math.min(1, eye.shake + 0.4); }
+      }
+      
+      let stand = 0; if (!c.flies && !m.fly) marks.forEach((q, i) => { const k = b.beacons[i]; if (k.seen !== false && (k.side < 0 || k.side === u.side)) stand = Math.max(stand, q.beast.height(x - q.x, z - q.z)); });
+      m.stand = (m.stand || 0) + (stand - (m.stand || 0)) * (still ? 1 : 1 - Math.exp(-dt * 7));
       const doing = using(b, u);
       m.drop = Math.min(1, m.drop + dt * 1.5);
-      m.lift = (c.flies ? 27 + Math.sin(time * 2 + u.id) * 1.2 : 0) + (1 - m.drop) ** 2 * 95;
+      m.lift = (c.flies ? 27 + Math.sin(time * 2 + u.id) * 1.2 : 0) + (1 - m.drop) ** 2 * 95 + m.stand + high;
       const turnTo = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * (1 - Math.exp(-dt * k));
       const was = m.hull; m.hull = turnTo(m.hull, Math.atan2(-u.fx, -u.fy), 9);
       const t = u.target ? unitById(b, u.target) : null; const free = !(t && alive(t));
@@ -322,8 +369,8 @@ export function createView(canvas, { still = false } = {}) {
       
       if (u.chassis === 'longbow' && V.set(x, 0, z).project(camera).y < -1.12) { m.o.visible = false; continue; }
       m.rig.through.visible = mine >= 0 && near(u.x, u.y, 150) && hidden(x, m.lift, z);
-      if (WAKE[u.chassis]) wakes(m, u, x, z);
-      if (m.rig.stomp && near(u.x, u.y, 170)) { fx.splash(x, z, 12); if (near(u.x, u.y, 90)) eye.shake = Math.max(eye.shake, 0.3); }
+      if (WAKE[u.chassis] && m.stand < 0.6 && !m.fly) wakes(m, u, x, z);
+      if (m.rig.stomp && m.stand < 0.6 && near(u.x, u.y, 170)) { fx.splash(x, z, 12); if (near(u.x, u.y, 90)) eye.shake = Math.max(eye.shake, 0.3); }
       if (u.chassis === 'mauler') { 
         const hides = doing && u.mark <= b.tick; m.o.material = hides ? ghost : solid; m.o.castShadow = m.o.castShadow && !hides; if (hides) m.rig.through.visible = false;
         if (mine >= 0 && u.side === 1 && unseen(b, u)) { m.o.visible = false; continue; }
@@ -333,13 +380,13 @@ export function createView(canvas, { still = false } = {}) {
       }
       if (u.hp * 3 < u.maxHp && near(u.x, u.y, 170) && Math.random() < dt * 5) fx.smoulder(x, m.lift + 6, z, 1.9, 8, 2, 0x1c1a17);
       const r = c.r / 1000 + 1.6;
-      if (u.side === 0 && u.house === 1 && u.chassis !== 'cart') ring(x, z, r + 0.6, 0x4f8a72); 
-      if (u.cmd === mine) ring(x, z, r + 0.6, chosen.has(u.id) ? 0xe9f2df : 0x4f8a72);
+      const foot = 0.6 + m.stand; if (u.side === 0 && u.house === 1 && u.chassis !== 'cart') ring(x, z, r + 0.6, 0x4f8a72, foot); 
+      if (u.cmd === mine) ring(x, z, r + 0.6, chosen.has(u.id) ? 0xe9f2df : 0x4f8a72, foot);
       if (u.mark > b.tick && mine >= 0) { 
         for (const k of [0, 0.5]) { const p = still ? k : (time * 0.8 + k) % 1; ring(x, z, r + 1.5 + 9 * (1 - p), BRASS, 0.8); }
         if (na < 40) { M.compose(V.set(x, m.lift + (u.chassis === 'longbow' ? 21 : 15.5) + (still ? 0 : Math.sin(time * 6) * 0.5), z), Q.setFromAxisAngle(UP, still ? 0 : time * 2), S.set(1, 1, 1)); arrows.setMatrixAt(na, M); na += 1; }
       }
-      if (doing && (u.chassis === 'trooper' || u.chassis === 'longbow')) { ring(x, z, r + 1.8, BONE); ring(x, z, r + 2.6, BONE); }
+      if (doing && (u.chassis === 'trooper' || u.chassis === 'longbow')) { ring(x, z, r + 1.8, BONE, foot); ring(x, z, r + 2.6, BONE, foot); }
       if (doing && u.chassis === 'bastion' && nd < 12) {
         m.dome = Math.min(1, (m.dome ?? 1) + dt * 4); const left = Math.min(1, (u.until - b.tick) / 8); const s = SKILLS.bastion.reach / 1000 * (still ? 1 : span(0, 1, m.dome) * left);
         if (s > 0.1) { M.compose(V.set(x, 0, z), Q.identity(), S.set(s, s * 0.5, s)); domes.setMatrixAt(nd, M); domes.setColorAt(nd, C.set(HOUSES[u.side].glow)); M.compose(V.set(x, 0.7, z), Q, S.set(s, 1, s)); edges.setMatrixAt(nd, M); edges.setColorAt(nd, C); nd += 1; }
@@ -351,20 +398,6 @@ export function createView(canvas, { still = false } = {}) {
       }
     }
 
-    b.beacons.forEach((k, i) => {
-      const { tower, lamp, beam, fill, rim } = marks[i];
-      
-      const by = Math.max(0.001, Math.min(1, (camera.position.z - k.y / 1000 - 62) / 40)); lamp.scale.set(by, by * 1.35, by); beam.visible = by > 0.9; tower.visible = by > 0.01;
-      if (k.seen === false) { for (const o of [tower, lamp, beam, fill, rim]) o.visible = false; return; } lamp.visible = fill.visible = rim.visible = true; 
-      const color = world.story?.white(i) ? 0xfff6e0 : k.side < 0 ? NEUTRAL : HOUSES[k.side].glow;
-      lamp.material.color.set(color).multiplyScalar(k.side < 0 ? 1.1 : 2.1); 
-      beam.material.color.set(color); rim.material.color.set(k.contested ? 0xffffff : k.side < 0 ? NEUTRAL : HOUSES[k.side].glow);
-      fill.material.color.set(k.taker < 0 ? NEUTRAL : HOUSES[k.taker].glow);
-      const s = Math.max(0.01, (BEACON_R / 1000) * Math.sqrt(k.hold / BEACON_FULL));
-      fill.scale.set(s, 1, s);
-      if (!still) lamp.rotation.y = time * 0.7;
-      lamp.position.y = 27.5 + (still ? 0 : Math.sin(time * 1.4 + i) * 0.7);
-    });
     if (marker && marker.t < 0.5) { marker.t += dt; ring(marker.x, marker.z, 3 + (0.5 - marker.t) * 14, marker.foe ? 0xff7a1a : 0xffffff, 0.8); }
 
     falling(dt); thunder(dt); fx.draw(dt, camera);

@@ -2,7 +2,7 @@
 
 
 import * as THREE from 'three';
-import { join, turned, shell, ball, coarse } from './armour.js';
+import { join, coarse } from './armour.js';
 import { tower, shard } from './city.js';
 
 export const SKY = 0xbfe3ef;
@@ -96,12 +96,4 @@ export function lampStone(r) {
   const geo = new THREE.OctahedronGeometry(r); const n = geo.attributes.normal; const c = new Float32Array(n.count * 3);
   for (let i = 0; i < n.count; i += 1) c.fill(0.42 + 0.58 * Math.max(0, n.getY(i) * 0.5 - n.getX(i) * 0.6 + n.getZ(i) * 0.35), i * 3, i * 3 + 3);
   geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); return geo;
-}
-
-export function beaconTower() {
-  return join([
-    turned([[0, -1, 0], [0, 2.2, 0]], [[0, 8.2], [0.7, 7.4], [1, 5.6]], 0x4a463e, { seams: [0.5], around: 28 }),
-    [0, 1, 2].map((i) => { const a = i * 2.094 + 0.52; const [c, s] = [Math.cos(a), Math.sin(a)]; return shell([[c * 6.4, 1.6, s * 6.4], [c * 3.1, 11, s * 3.1], [c * 3.9, 23, s * 3.9]], [[0, 0.7, 1.9], [0.45, 0.5, 1.3], [1, 0.16, 0.4]], { color: 0x5c564b, up: [c, 0, s], seams: [0.3, 0.62] }); }),
-    turned([[0, 2, 0], [0, 19, 0]], [[0, 1.6], [0.5, 0.8], [1, 1.5]], 0x26241f, { seams: [0.3, 0.7] }), ball([0, 19.4, 0], 1.7, 0x26241f),
-  ]);
 }

@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { HOUSES } from './machines.js';
 import { join, turned, shell, coarse } from './armour.js';
 import { tower, shard } from './city.js';
-import { beaconTower, lampStone, merged } from './cityField.js';
+import { lampStone, merged } from './cityField.js';
+import { createBeast } from './beast.js';
 import { createEffects } from './effects.js';
 import { ruin } from './surfaces.js';
 
@@ -111,7 +112,7 @@ export function createWarMap({ renderer, picture, sky, kits, solid, provinces, n
     [0, 1, 2, 3, 4, 5].map((i) => { const a = i * 1.047; const [c, s] = [Math.cos(a), Math.sin(a)]; return shell([[c * 13, 2, s * 13], [c * 7, 20, s * 7], [c * 8.5, 36, s * 8.5]], [[0, 0.8, 2.6], [0.45, 0.6, 1.8], [1, 0.2, 0.5]], { color: 0x9a917f, up: [c, 0, s], seams: [0.3, 0.62] }); }),
   ])]);
   coarse(false);
-  const beaconGeo = beaconTower(); const lampGeo = lampStone(4.6);
+  const lampGeo = lampStone(4.6);
 
   const STAND = [['trooper', -8, 5, 2.7], ['bastion', 8, 4, 3.6], ['trooper', -15, 9, 2.4]];
   const tiles = provinces.map((p) => {
@@ -122,11 +123,12 @@ export function createWarMap({ renderer, picture, sky, kits, solid, provinces, n
     const shade = new THREE.Mesh(top, new THREE.ShadowMaterial({ opacity: 0.55 })); shade.position.y = 0.05; shade.receiveShadow = true;
     const gate = gates.includes(p.id);
     const city = new THREE.Mesh(gate ? gateGeo : quarters[(p.row * 2 + Math.round(p.x * 2 + 8) * 3) % 7], stone); city.castShadow = true; city.receiveShadow = true; if (gate) city.position.z = -7;
-    const light = new THREE.MeshBasicMaterial({ toneMapped: false, vertexColors: true }); const lamp = new THREE.Mesh(lampGeo, light); lamp.position.set(0, gate ? 56 : 24, gate ? -7 : -4); lamp.scale.set(1, 1.35, 1); if (gate) lamp.scale.multiplyScalar(1.6);
-    group.add(sea, fall, shade, city, lamp);
-    if (!gate) { const b = new THREE.Mesh(beaconGeo, solid); b.scale.setScalar(0.86); b.position.z = -4; b.castShadow = true; group.add(b); }
+    const beast = gate ? null : createBeast({ up: 1, hull: 2.5, seed: p.id, still }); 
+    const lamp = gate ? new THREE.Mesh(lampGeo, new THREE.MeshBasicMaterial({ toneMapped: false, vertexColors: true })) : beast.lamp; const light = lamp.material; if (gate) { lamp.position.set(0, 56, -7); lamp.scale.set(1.6, 2.16, 1.6); }
+    group.add(sea, fall, shade, city); if (gate) group.add(lamp);
+    if (beast) { lamp.scale.set(1.9, 2.5, 1.9); lamp.position.y += 7; beast.mesh.scale.setScalar(0.5); beast.mesh.position.set(1, 0, -5); group.add(beast.mesh); }
     const machines = HOUSES.map((_, side) => { const g = new THREE.Group(); for (const [c, x, z, turn] of STAND) { const m = new THREE.Mesh(kits[c][side].geo, solid); m.position.set(x, 0.1, z); m.scale.setScalar(0.9); m.rotation.y = side ? turn : turn - Math.PI + 0.6; m.castShadow = true; g.add(m); } group.add(g); return g; });
-    return { p, group, own, lamp, light, machines, up: 0, side: -1, flip: 1, from: 0, sway: chance(p.id + 3)() * 6.28 };
+    return { p, group, own, lamp, light, beast, machines, up: 0, side: -1, flip: 1, from: 0, sway: chance(p.id + 3)() * 6.28 };
   });
   const fx = createEffects(scene, { still, seen: () => true });
 
@@ -188,6 +190,7 @@ export function createWarMap({ renderer, picture, sky, kits, solid, provinces, n
       if (t.flip < 1) { const was = t.flip; t.flip = Math.min(1, t.flip + dt / 1.3); dip = Math.sin(t.flip * Math.PI) * 30; if (was < 0.5 && t.flip >= 0.5) { dress(t, t.side); } if (was < 0.9 && t.flip >= 0.9) for (let i = 0; i < 5; i += 1) fx.splash(t.group.position.x + (i - 2) * 9, t.group.position.z + 14, 13); }
       t.group.position.y = t.up - dip + (still ? 0 : Math.sin(time * 0.7 + t.sway) * 0.7);
       t.own.uLit.value = t.p.id === chosen ? 1 : can ? (still ? 0.8 : 0.72 + 0.28 * Math.sin(time * 2.4)) : 0;
+      t.beast?.pose(dt, time, { want: 1, face: 2.5, far: 0, aim: null, color: colour[t.flip < 0.5 ? t.from : t.side] || colour[0] });
       if (!still) t.lamp.rotation.y = time * 0.6 + t.sway;
     }
     

@@ -90,11 +90,11 @@ export function createThumb(g, { keys, edge, line, still = false }) {
 
   
   const pick = (ids) => { asked = performance.now() + ASKED; g.choose(new Set(same(ids) ? all() : ids)); tick(); };
-  keys.onpointerdown = (e) => { const k = e.target.closest('.key'); if (!k || press) return; keys.setPointerCapture(e.pointerId); press = { id: e.pointerId, ids: parts[k.dataset.team], x: e.clientX, y: e.clientY, far: false }; };
+  keys.onpointerdown = (e) => { const k = e.target.closest('.key'); if (!k || press) return; keys.setPointerCapture(e.pointerId); press = { id: e.pointerId, ids: parts[k.dataset.team], far: false }; [press.x, press.y] = g.hand(e); };
   keys.onpointermove = (e) => {
     if (!press || press.id !== e.pointerId) return;
-    if (!press.far && Math.hypot(e.clientX - press.x, e.clientY - press.y) > BACK) press.far = begin(press.ids, e.clientX, e.clientY);
-    if (draw && press.far) add(e.clientX, e.clientY);
+    const [x, y] = g.hand(e); if (!press.far && Math.hypot(x - press.x, y - press.y) > BACK) press.far = begin(press.ids, x, y);
+    if (draw && press.far) add(x, y);
   };
   const let_go = (e) => {
     if (!press || press.id !== e.pointerId) return;
