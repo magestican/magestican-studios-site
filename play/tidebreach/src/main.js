@@ -331,6 +331,7 @@ function world() {
     else m.moves.forEach((k, i) => turning.push(setTimeout(() => { now[k.id] = k.to; map().hold(now, true); }, 900 + i * 1700)));
   } else map().hold(camp.map);
   drawWorld(); home = world;
+  FIELDS.forEach((f) => { (ahead[f.id] ??= new Image()).src = `./assets/fields/${f.id}.webp`; }); 
   open('#world');
 }
 function drawWorld() {
@@ -349,7 +350,8 @@ function drawWorld() {
   $('#purse').innerHTML = `<span class="wide">Commander level ${war.levelOf(camp.xp)}, </span>${camp.credits} credits`;
 }
 
-const facing = (lean) => `<span class="facing" role="img" aria-label="Redcliff has ${mostOf(lean).map((k) => `${k.count} ${CHASSIS[k.chassis].name}s`).join(', ')}"><i>Redcliff</i>${mostOf(lean).map((k) => `<span>${art({ chassis: k.chassis, foe: true })}${k.count}</span>`).join('')}</span>`;
+
+const facing = (lean) => `<span class="facing" role="img" aria-label="Redcliff has ${mostOf(lean).map((k) => `${k.count} ${CHASSIS[k.chassis].name}s`).join(', ')}"><i>Redcliff</i>${mostOf(lean).map((k) => `<span>${art({ chassis: k.chassis, foe: true })}${k.count}<small>${CHASSIS[k.chassis].name}s</small></span>`).join('')}</span>`;
 
 function plan(f, from) {
   const w = FIELD_W / 1000; const h = FIELD_H / 1000; const tone = (side) => (side < 0 ? '#8d8676' : HOUSES[side].css);
@@ -370,7 +372,8 @@ function layWorld() {
 }
 
 
-const photo = (f) => `<img src="./assets/fields/${f.id}.webp" width="560" height="350" alt="" draggable="false">`;
+const photo = (f) => `<img src="./assets/fields/${f.id}.webp" width="560" height="350" alt="" decoding="sync" draggable="false">`;
+const ahead = {}; 
 function fields() {
   $('#fieldCards').innerHTML = FIELDS.map((f) => `<button class="card plate" data-f="${f.id}" data-sound="deploy">${photo(f)}<b>${f.name}</b><span>${DANGERS[f.danger]}</span></button>`).join('');
   home = fields; open('#fields');
