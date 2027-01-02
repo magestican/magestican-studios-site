@@ -271,7 +271,7 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   #fields .wrap { gap: 6px; } #fieldCards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } #fieldCards .card { padding: 5px 7px 9px; gap: 1px; } #fieldCards img { aspect-ratio: auto; height: 66px; } #fieldCards b { font-size: 15px; line-height: 18px; } #fieldCards span { font-size: 12.5px; line-height: 15px; min-height: 30px; }
   #ground { grid-template-columns: 76px minmax(0, 1fr); gap: 8px; } #ground span { font-size: 13px; } #ground b { font-size: 15px; } #stake { display: none; }
   #brief { width: 280px; padding: 14px 18px; gap: 8px; right: 12px; bottom: 10px; left: auto; } #brief h2 { font-size: 22px; } .prov { font-size: 12px; } span.prov:not(.gate) b { display: none; }
-  #title { grid-template-columns: 1fr 1fr; align-items: center; } #title h1 img { width: min(46vw, calc((100dvh - 44px) * 1.085)); }
+  #title { grid-template-columns: 1fr 1fr; align-items: center; } #title, #title:has(#carry:not([hidden])) { --under: 40px; } #title h1 img { width: min(46vw, calc((100dvh - var(--under)) * 1.085)); } 
   #talk { width: min(440px, calc(100vw - 220px)); top: 60px; } #radio { font-size: 14.5px; padding: 8px 16px 12px; } #mSides { gap: 10px; } #mList .card { min-height: 78px; } #mBrief { min-height: 0; padding: 14px 18px; } #mBrief .lines { font-size: 14.5px; gap: 6px; }
 }
 
@@ -362,8 +362,8 @@ kbd { display: none; font: inherit; font-size: 13px; line-height: 20px; min-widt
   <img class="mark" src="./assets/brand/title.webp" width="1000" height="921" alt="Tidebreach"><button id="resume" class="act go plate">Resume</button><button id="pauseSettings" class="act plate">Settings</button><button id="quit" class="act plate" style="margin-bottom:0" data-sound="back">Leave battle</button>
 </div></section>
 
-<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=eb909977-20270102T010826Z"></script>
-<script type="module" src="./src/main.js?v=eb909977-20270102T010826Z"></script>
-  <script type="module" src="/web-engine/site/siteControls.js?v=eb909977-20270102T010826Z"></script>
+<script src="../../web-engine/vendor/peerjs-1.5.4/peerjs.min.js?v=b3c965b1-20270102T012906Z"></script>
+<script type="module" src="./src/main.js?v=b3c965b1-20270102T012906Z"></script>
+  <script type="module" src="/web-engine/site/siteControls.js?v=b3c965b1-20270102T012906Z"></script>
 </body>
 </html>

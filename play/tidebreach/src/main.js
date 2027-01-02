@@ -748,7 +748,7 @@ function frame(now) {
     if (held('a', 'd', 's', 'w', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright')) follow = false;
     view.look.move((held('d', 'arrowright') - held('a', 'arrowleft')) * go, (held('s', 'arrowdown') - held('w', 'arrowup')) * go);
     radio.tick(dt * 1000 * speed);
-    if ((slow += dt) > 0.1) { slow = 0; drawHud(); warn(now); if (!battle.over) sound.battle(battle.tick / TICKS); knock(); if (follow) stay(); }
+    if ((slow += dt) > 0.1) { slow = 0; drawHud(); warn(now); if (!battle.over) sound.battle(battle.tick / TICKS, battle); knock(); if (follow) stay(); }
     if (endAt && now > endAt) { endAt = 0; finish(); }
   } else if (!playing && !still) view.look.to(212 + Math.sin(now / 21000) * 16, 330 + Math.cos(now / 27000) * 14);
   if (onMap) { layWorld(); map().draw(dt); return; }

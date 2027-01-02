@@ -2,6 +2,8 @@
 
 
 
+import { FIELDS } from './sim/fields.js';
+import { sec } from './sim/data.js';
 
 
 
@@ -11,21 +13,34 @@ export const SOUNDS = {
   tower_won: [1, 1, 1], tower_lost: [1, 1, 1], hurt: [2, 1, 4], closing: [1, 2, 5],
   order_move: [4, -4, 0.08], order_attack: [4, -4, 0.08], order_hold: [4, -3, 0.08], order_back: [4, -4, 0.08],
   skill_trooper: [2, -1, 0.3], skill_prowler: [2, -3, 0.3], skill_bastion: [2, -3, 0.3], skill_longbow: [2, -3, 0.3], skill_kestrel: [2, -2, 0.3], skill_mauler: [2, -1, 0.3],
+  
+  place_shells_warn: [2, 2, 1], place_shells: [3, 3, 1], place_vents_warn: [3, -1, 1], place_vents: [4, 1, 1],
+  place_lightning_warn: [4, -3, 1], place_lightning: [5, 1, 1], place_surge_warn: [2, 1, 1], place_surge: [2, -2, 1],
 };
 export const MENU = { walk: [4, -8], press: [4, -5], back: [2, -4], refuse: [2, -3], slide: [2, -8], fit: [2, -4], deploy: [1, -3] };
 
 export const FAR = -2;
 
+export const STORM = -1;
+
+export function stormOf(b) {
+  if (b.place?.danger !== 'dust' || b.tick >= b.danger.until) return 0;
+  return Math.max(0, Math.min(1, 1 - (b.danger.from - b.tick) / b.place.warn));
+}
+
 export const FIRST = new Set(['tower_won', 'tower_lost', 'hurt', 'closing']);
 
 export const overGuns = (name) => FIRST.has(name) || /^(order|skill)_/.test(name);
+
+export const always = (name) => overGuns(name) || name.startsWith('place_');
 const LANDS = { carbine: 'plate', repeater: 'plate', claws: 'plate', cannon: 'burst', lance: 'burst', mortar: 'quake' };
 const FLIGHT = { cannon: 0.12, lance: 0.4, mortar: 1.5 };
 const EAR = 130; 
+const WHISTLE = sec(2.3); 
 
 
 export function heard(events, { unit, me, eye }) {
-  const out = []; const mine = {}; const others = [];
+  const out = []; const mine = {}; const others = []; const place = {};
   const pan = (x) => Math.max(-0.8, Math.min(0.8, (x / 1000 - eye.x) / 90));
   const far = (x, y) => Math.hypot(x / 1000 - eye.x, y / 1000 - eye.z);
   for (const e of events) {
@@ -38,7 +53,18 @@ export function heard(events, { unit, me, eye }) {
     } else if (e.kind === 'beacon') { 
       if (e.side >= 0) out.push({ name: e.side === 0 ? 'tower_won' : 'tower_lost', db: 0, pan: 0, wait: 0 });
     }
+    else if (e.kind === 'danger' || e.kind === 'strike') { 
+      const name = `place_${e.what}${e.kind === 'danger' ? '_warn' : ''}`;
+      if (SOUNDS[name] && !(place[name] && far(place[name].x, place[name].y) <= far(e.x, e.y))) place[name] = e;
+    }
     else if (e.kind === 'closed') out.push({ name: 'closing', db: 0, pan: 0, wait: 0 });
+  }
+  for (const [name, e] of Object.entries(place)) {
+    if (e.what === 'surge') { out.push({ name, db: 0, pan: e.x > 0 ? 0.7 : -0.7, wait: 0 }); continue; } 
+    const off = far(e.x, e.y);
+    if (name === 'place_shells_warn' && !e.falling) { out.push({ name, later: FIELDS.find((f) => f.danger === 'shells').warn - WHISTLE, event: { ...e, falling: true } }); continue; }
+    if (e.kind === 'danger' && off > EAR) continue; 
+    out.push({ name, db: -Math.min(12, off / 20), pan: pan(e.x), wait: 0 });
   }
   const gun = (e, db) => {
     out.push({ name: e.weapon, db, pan: pan(e.x), wait: 0 });
@@ -47,6 +73,21 @@ export function heard(events, { unit, me, eye }) {
   for (const list of Object.values(mine)) gun(list[0], list.length > 1 ? 2 : 0); 
   others.sort((a, b) => far(a.x, a.y) - far(b.x, b.y)).slice(0, 2).forEach((e) => gun(e, -9));
   return out;
+}
+
+
+
+export function ears() {
+  let due = [];
+  return {
+    hear(events, world) {
+      for (const d of due) d.later -= 1;
+      const out = heard([...events, ...due.filter((d) => d.later <= 0).map((d) => d.event)], world);
+      due = [...due.filter((d) => d.later > 0), ...out.filter((s) => s.later)];
+      return out.filter((s) => !s.later);
+    },
+    forget() { due = []; },
+  };
 }
 
 
