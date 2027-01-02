@@ -122,7 +122,7 @@ export const piece = (seconds, waits = false) => (waits ? 'map' : seconds < 195 
 
 
 export const PIECES = {
-  map: { db: -5, again: 105.5 }, advance: { db: -14, again: 'end' }, grind: { db: -12, again: 'end' }, 'last-landing': { db: -12 }, won: { db: -3 }, lost: { db: -2 },
+  map: { db: -8, again: 146.3 }, advance: { db: -14, again: 'end' }, grind: { db: -12, again: 'end' }, 'last-landing': { db: -12 }, won: { db: -4 }, lost: { db: -6 },
 };
 
 export const goesRound = (name, at, over = false) => { const { again } = PIECES[name] || {}; return again === 'end' ? over : again > 0 && (over || at > again); };
