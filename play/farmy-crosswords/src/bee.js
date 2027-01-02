@@ -366,7 +366,7 @@ export function create(app, index) {
     const found1 = wide
       ? `${rank.name} - ${foundLine(found, puzzle, true)}`
       : `${rank.name} ${foundLine(found, puzzle, false)}`;
-    const points = rank.next ? `${s} points, ${rank.toNext} to ${rank.next}` : `${s} points, every word found`;
+    const points = pointsText(s, rank);
     const trackW = Math.min(240, Math.max(70, rankBand.width * (wide ? 0.4 : 0.24)));
     const trackX = rankBand.x + rankBand.width - trackW;
     const textW = rankBand.width - trackW - 14;
@@ -735,4 +735,9 @@ export function create(app, index) {
     keys: COPY.bee.keys,
     help: COPY.bee.help.map((line) => fill(line, { centre: puzzle.centre })),
   };
+}
+
+
+export function pointsText(s, rank) {
+  return rank.next ? (s === 1 ? `${s} point, ${rank.toNext} to ${rank.next}` : `${s} points, ${rank.toNext} to ${rank.next}`) : (s === 1 ? `${s} point, every word found` : `${s} points, every word found`);
 }
