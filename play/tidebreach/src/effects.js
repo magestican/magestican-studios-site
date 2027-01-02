@@ -93,10 +93,12 @@ function flame() {
 }
 
 
+
+const JET = new THREE.Color(1.15, 0.5, 0.2);
 const LOOK = { carbine: [0.3, 17, 300, 4, 7], repeater: [0.32, 19, 330, 4.2, 7], cannon: [0.75, 18, 240, 8.5, 12], lance: [0.7, 9, 150, 5, 11], mortar: [1.3, 6, 105, 11, 18] };
 
 const DARK = 0x16130f; const PALE = 0x51493f; const LIT = 0x8a4a1c;
-let FOAM = 0x3a2e21; let TRACK = 0x120e0a; 
+let FOAM = 0x3a2e21; let TRACK = 0x120e0a; let DUST = 0x5a4936; 
 
 
 export function createEffects(scene, { still, seen }) {
@@ -111,13 +113,32 @@ export function createEffects(scene, { still, seen }) {
   const tracers = solid(new THREE.CylinderGeometry(0.12, 0.5, 1, 6).rotateX(Math.PI / 2), 260);
   const sparks = solid(new THREE.IcosahedronGeometry(1, 0), 520);
   const flames = solid(flame(), 120, { vertexColors: true });
-  const all = [light, smoke, fire, foam, wake, jet, tracers, sparks, flames]; scene.add(...all.map((k) => k.mesh));
+  const scraps = solid(new THREE.BoxGeometry(1, 0.28, 0.62), 220); let now = [];
+  const all = [light, smoke, fire, foam, wake, jet, tracers, sparks, flames, scraps]; scene.add(...all.map((k) => k.mesh));
   let burning = []; let amount = 1;
 
   const some = (n) => { const m = n * amount * (still ? 0.35 : 1); return Math.floor(m) + (Math.random() < m % 1 ? 1 : 0); };
   const add = (k, o) => { if (k.list.length < k.max) k.list.push(o); };
   function spark(x, y, z, n, color, power, size) {
     for (let i = some(n); i > 0; i -= 1) { const a = any(0, 6.28); const p = power * any(0.4, 1.4); add(sparks, { x, y, z, vx: Math.cos(a) * p, vy: p * any(0.8, 1.8), vz: Math.sin(a) * p, t: 0, life: any(0.35, 0.8), size: size * any(0.4, 1.3), color }); }
+  }
+  
+  function scrap(x, y, z, n, color, power, size, way = null) {
+    for (let i = some(n); i > 0; i -= 1) { const a = way === null ? any(0, 6.28) : way + any(-0.5, 0.5); const p = power * any(0.5, 1.3); add(scraps, { x, y, z, vx: Math.cos(a) * p, vy: p * any(0.7, 1.5), vz: Math.sin(a) * p, t: 0, life: any(1.3, 2.4), size: size * any(0.6, 1.35), color, axis: new THREE.Vector3(any(-1, 1), any(-1, 1), any(-1, 1)).normalize(), turn: any(0, 6.28), spin: any(7, 18) }); }
+  }
+  
+  function gust(x, z, r, n = 9) {
+    if (still || !seen(x, z)) return;
+    for (let i = 0, m = Math.max(4, some(n)); i < m; i += 1) { const a = (i + Math.random()) / m * 6.28; const s = any(8, 15); add(smoke, { x: x + Math.cos(a) * r, y: 1, z: z + Math.sin(a) * r, vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: any(0.5, 2), t: 0, life: any(0.5, 0.95), size: any(1.1, 2) + r * 0.08, turn: any(-0.7, 0.7), flip: Math.random() < 0.5 ? -1 : 1, from: DUST, to: DUST, kind: Math.floor(Math.random() * 4) }); }
+  }
+  
+  const flare = (x, y, z, dir, long, thin) => { if (now.length < 60) now.push([x, y, z, dir, long * any(0.8, 1.2), thin]); };
+  
+  const beam = (a, to, thin, life, color) => { const dir = new THREE.Vector3(to.x - a.x, to.y - a.y, to.z - a.z); const long = dir.length(); add(flames, { gun: (v) => v.set(a.x, a.y, a.z), dir: dir.normalize(), t: 0, life, long, thin, color }); };
+  
+  function slash(x, y, z, way) {
+    const [sx, sz] = [Math.cos(way), -Math.sin(way)]; const s = Math.random() < 0.5 ? -1 : 1;
+    for (const k of [-1, 0, 1]) add(flames, { gun: (v) => v.set(x - sx * s * 4 + Math.sin(way) * k * 1.3, y + 4.5 + k * 0.5, z - sz * s * 4 + Math.cos(way) * k * 1.3), dir: new THREE.Vector3(sx * s * 8, -6, sz * s * 8).normalize(), t: -0.03 * (k + 1), life: 0.17, long: 10, thin: 2.1 });
   }
   
   const smoulder = (x, y, z, size, rise, life = 2.6, from = DARK) => add(smoke, { x: x + any(-0.35, 0.35) * size, y, z: z + any(-0.35, 0.35) * size, vx: any(0.4, 2.2), vy: rise * any(0.8, 1.2), t: 0, life: life * any(0.75, 1.2), size: size * any(0.7, 1.15), turn: any(-0.7, 0.7), flip: Math.random() < 0.5 ? -1 : 1, from, kind: Math.floor(Math.random() * 4) });
@@ -137,6 +158,7 @@ export function createEffects(scene, { still, seen }) {
     for (let i = 0, n = Math.max(3, some(5 + size * 0.4)); i < n; i += 1) burn(x, y + size * 0.15, z1, size * 0.32, size * 0.46, 0.6 + size * 0.025, i > n * 0.6 ? any(0, 0.14) : 0);
     if (y < 14) shine(x, z, size * 2.6, 1.5, 0.45 + size * 0.02);
     spark(x, y, z1, 5 + size * 0.8, 0xffc070, 9 + size, 0.22 + size * 0.018);
+    scrap(x, y, z1, size * 0.22, 0x2c2822, 8 + size * 0.7, 0.5 + size * 0.05);
     burning.push({ x, y: y + size * 0.25, z, t: -0.12, life: smokeFor, rate: 10, last: 3.2, size: size * 0.36, rise: 8 + size * 0.35, due: 0, flame: 0 });
   }
   
@@ -151,6 +173,10 @@ export function createEffects(scene, { still, seen }) {
     const far = Math.hypot(to.x - a.x, to.y - a.y, to.z - a.z) || 1; const arc = weapon === 'mortar' ? far * 0.35 : 0;
     add(tracers, { a, to, t: 0, life: far / speed, thick, long: Math.min(long, far * 0.6), arc, weapon, wet, high, color: C.set(color).lerp(C2.set(0xffffff), 0.25).getHex() });
     add(flames, { gun, dir: new THREE.Vector3(to.x - a.x, to.y - a.y + arc * 4, to.z - a.z).normalize(), t: 0, life: 0.12, long: tongue * any(0.8, 1.2) });
+    if (!seen(a.x, a.z)) return;
+    const side = Math.atan2(to.z - a.z, to.x - a.x) + 1.6; 
+    if (weapon !== 'lance' && (!light || Math.random() < 0.6)) { const back = Math.min(far, { carbine: 5, repeater: 5, cannon: 11, mortar: 14 }[weapon]) / far; scrap(a.x - (to.x - a.x) * back, Math.max(2, a.y - (light ? 0 : 1)), a.z - (to.z - a.z) * back, 1, 0xc99a3c, light ? 6 : 8, light ? 0.55 : 1.3, side); }
+    if (a.y < 24) shine(a.x + (to.x - a.x) / far * 4, a.z + (to.z - a.z) / far * 4, tongue * 2.2, light ? 0.5 : 1.1, 0.14);
     if (!light) { for (let i = some(3); i > 0; i -= 1) smoulder(a.x, a.y, a.z, tongue * 0.22, 3, 0.9, 0x6b645a); }
   }
   function strike(s) {
@@ -191,12 +217,17 @@ export function createEffects(scene, { still, seen }) {
     });
     tracers.done(i);
     if (hits) for (const s of hits) if (seen(s.to.x, s.to.z)) strike(s);
-    each(flames, dt, (s, p, n) => { const k = p < 0.7 ? 1 : 1 - (p - 0.7) * 2; M.compose(s.gun(V), Q.setFromUnitVectors(OUT, s.dir), S.set(s.long * k, s.long * k, s.long * k)); flames.mesh.setMatrixAt(n, M); flames.mesh.setColorAt(n, C.setScalar(3)); });
+    each(flames, dt, (s, p, n) => { const k = p < 0.7 ? 1 : 1 - (p - 0.7) * 2; M.compose(s.gun(V), Q.setFromUnitVectors(OUT, s.dir), S.set((s.thin ?? s.long) * k, (s.thin ?? s.long) * k, s.long * k)); flames.mesh.setMatrixAt(n, M); flames.mesh.setColorAt(n, s.color ? C.set(s.color).multiplyScalar(1.6) : C.setScalar(3)); });
+    if (now.length) { let n = flames.mesh.count; for (const [x, y, z, dir, long, thin] of now) if (n < flames.max) { M.compose(V.set(x, y, z), Q.setFromUnitVectors(OUT, dir), S.set(thin, thin, long)); flames.mesh.setMatrixAt(n, M); flames.mesh.setColorAt(n, C.copy(JET)); n += 1; } now = []; flames.done(n); }
+    each(scraps, dt, (s, p, n) => {
+      s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.vy -= 30 * dt; if (s.y < 0.3) { s.y = 0.3; const hard = s.vy < -7; s.vy = hard ? -s.vy * 0.3 : 0; s.vx *= hard ? 0.5 : 0; s.vz *= hard ? 0.5 : 0; s.spin *= hard ? 0.5 : 0; }
+      s.turn += s.spin * dt; M.compose(V.set(s.x, s.y, s.z), Q.setFromAxisAngle(s.axis, s.turn), S.setScalar(s.size * Math.min(1, (1 - p) * 5))); scraps.mesh.setMatrixAt(n, M); scraps.mesh.setColorAt(n, C.set(s.color).multiplyScalar(0.72 + 0.4 * Math.sin(s.turn))); 
+    });
     each(sparks, dt, (s, p, n) => { s.x += s.vx * dt; s.y = Math.max(0.2, s.y + s.vy * dt); s.z += s.vz * dt; s.vy -= 34 * dt; M.compose(V.set(s.x, s.y, s.z), Q.identity(), S.setScalar(s.size * (1 - p * p))); sparks.mesh.setMatrixAt(n, M); sparks.mesh.setColorAt(n, C.set(s.color).multiplyScalar(s.color === FOAM ? 1 : 3)); });
     each(smoke, dt, (s, p, n) => {
-      s.x += s.vx * dt; s.y += s.vy * dt * (1 - p * 0.55);
+      s.x += s.vx * dt; s.y += s.vy * dt * (1 - p * 0.55); if (s.vz) { s.z += s.vz * dt; const slow = Math.exp(-dt * 3.2); s.vx *= slow; s.vz *= slow; }
       const k = s.size * (0.75 + 1.15 * Math.sqrt(p)) * Math.min(1, 0.5 + p * 8) * 1.7; M.compose(V.set(s.x, s.y, s.z), facing(s, camera), S.set(k * s.flip, k, k));
-      C.set(s.from); if (s.from === DARK && p < 0.12) C.lerp(C2.set(LIT), 1 - p / 0.12); smoke.put(n, C.lerp(C2.set(PALE), Math.min(1, p * 1.15)), s.kind * 2 + Math.min(1, 1.12 - p * p * 1.05));
+      C.set(s.from); if (s.from === DARK && p < 0.12) C.lerp(C2.set(LIT), 1 - p / 0.12); smoke.put(n, C.lerp(C2.set(s.to ?? PALE), Math.min(1, p * 1.15)), s.kind * 2 + Math.min(1, 1.12 - p * p * 1.05));
     });
     each(fire, dt, (s, p, n) => {
       s.y += s.vy * dt; const k = s.size * 1.35 * (p < 0.18 ? 0.55 + p * 2.5 : 1.0 + (p - 0.18) * 0.35); M.compose(V.set(s.x, s.y, s.z).addScaledVector(NEAR, 6), facing(s, camera), S.set(k * s.flip, k, k));
@@ -208,8 +239,8 @@ export function createEffects(scene, { still, seen }) {
     each(jet, dt, (s, p, n) => { const up = p < 0.22 ? Math.sqrt(p / 0.22) : 1 - ((p - 0.22) / 0.78) ** 2 * 0.55; M.compose(V.set(s.x, -0.1, s.z), Q.identity(), S.set(s.wide * (0.75 + p * 0.5) * s.flip, s.high * up, 1)); jet.put(n, C.set(FOAM), p < 0.6 ? 1 : (1 - p) / 0.4); });
   }
   return {
-    shot, blast, splash, blaze, trail, spray, spark, smoulder, settle, burn, shine, draw, flight: (weapon, far) => far / LOOK[weapon][2],
-    ground(foam1, track) { FOAM = foam1; TRACK = track; },
+    scrap, gust, flare, beam, slash, shot, blast, splash, blaze, trail, spray, spark, smoulder, settle, burn, shine, draw, flight: (weapon, far) => far / LOOK[weapon][2],
+    ground(foam1, track) { FOAM = foam1; TRACK = track; DUST = C.set(foam1).lerp(C2.set(0xb8a88c), 0.3).getHex(); },
     clear() { for (const k of all) { k.list = []; k.mesh.count = 0; } burning = []; },
     set amount(v) { amount = v; },
   };

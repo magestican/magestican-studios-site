@@ -20,6 +20,7 @@ import { PLACED, placedKit, createPlaced } from './placed.js';
 import { createMissionScene, lightOf, cornerOf } from './missionScene.js';
 import { missionOf } from './sim/missions.js';
 import { follow } from './ease.js';
+import { LIVERY } from './cityMachines.js';
 
 const W = FIELD_W / 1000;
 const H = FIELD_H / 1000;
@@ -202,7 +203,8 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
     for (const w of wrecks) if (w.t < 1) {
       const was = w.t; w.t = Math.min(1, w.t + dt / w.rig.fallTime); const u = Math.min(1, w.t / 0.55);
       w.rig.mesh.position.y = w.from * (1 - u * u); w.rig.fall(w.t, w.hull, w.aim, w.mirror);
-      if (was < 0.55 && w.t >= 0.55) { fx.splash(w.x + 3, w.z - 1, w.big || w.flies ? 13 : 9); if (w.flies) { fx.blast(w.x, 3, w.z, 11, 0.5); burn(w); } }
+      if (was < 0.55 && w.t >= 0.55) { fx.splash(w.x + 3, w.z - 1, w.big || w.flies ? 13 : 9); if (w.flies) { fx.blast(w.x, 3, w.z, 11, 0.5); burn(w); } else { fx.gust(w.x, w.z, 5, 12); if (near(w.x * 1000, w.z * 1000, 110)) eye.shake = Math.min(1, eye.shake + 0.2); } }
+      if (w.cooks && was < 0.9 && w.t >= 0.9) fx.blast(w.x + 1, 4, w.z, w.big ? 10 : 7, 0); 
     }
   }
 
@@ -215,14 +217,48 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
   }
 
   
+  const DOWN = new THREE.Vector3(0, -1, 0); const back = new THREE.Vector3();
+  
+  const spot = (m, [x, y, z]) => { const [c, s] = [Math.cos(m.hull), Math.sin(m.hull)]; const o = m.o.position; return [o.x + x * c + z * s, o.y + y, o.z - x * s + z * c]; };
+  const two = (x, y, z) => [[x, y, z], [-x, y, z]];
+  
+  const JETS = { kestrel: two(2.3, 0.1, 7.6), prowler: [...two(3.3, 1.3, 6), ...two(3.3, 1.3, -0.5)], trooper: two(0.75, 4.2, 2.2) };
+  const STACKS = { bastion: two(1.8, 4.3, 7.8), longbow: [[0, 5.5, 4.4]], mauler: two(1, 6.6, 3) };
+  const LANDS = { trooper: 4, mauler: 5.5, longbow: 8, prowler: 5, bastion: 7 }; 
+  
+  function landed(m, u, x, z) {
+    m.rig.land?.(); const r = LANDS[u.chassis] || 4; if (!near(u.x, u.y, 170)) return;
+    fx.gust(x, z, r, 14); fx.splash(x - r * 0.6, z, 7); fx.splash(x + r * 0.6, z + 1, 7); if (near(u.x, u.y, 110)) eye.shake = Math.min(1, eye.shake + (r > 6 ? 0.4 : 0.2));
+  }
+  function gives(m, u, x, z, speed, dt) {
+    if (still || !near(u.x, u.y, 150)) return;
+    const jets = JETS[u.chassis];
+    if (m.drop < 1 && !m.rig.hip) { 
+      for (const p of two((LANDS[u.chassis] || 4) * 0.5, 2, 0)) fx.flare(...spot(m, p), DOWN, 11, 2.4);
+      if (m.lift < 30 && Math.random() < dt * 9) fx.gust(x, z, 3, 6);
+    } else if (jets && u.chassis !== 'trooper') {
+      const push = u.chassis === 'kestrel' ? 3 + Math.min(1, speed / 16) * 6 : Math.min(1, speed / 14) * 3.6;
+      if (push > 0.8) { back.set(Math.sin(m.hull), 0, Math.cos(m.hull)); for (const p of jets) fx.flare(...spot(m, p), back, push, u.chassis === 'kestrel' ? 1.9 : 1.4); }
+    }
+    const stacks = STACKS[u.chassis];
+    if (stacks && Math.random() < dt * (m.rig.push > 0.25 ? 14 : speed > 2 ? 1.6 : 0.25)) { const p = stacks[Math.floor(Math.random() * stacks.length)]; fx.smoulder(...spot(m, p), m.rig.push > 0.25 ? 0.8 : 0.5, 5, 0.8, 0x4a443c); }
+    const part = u.hp / u.maxHp;
+    if (part < 0.35 && Math.random() < dt * 1.6) fx.spark(x + (Math.random() - 0.5) * 4, m.lift + 5, z + 1.5, 7, 0xbfe6ff, 7, 0.24); 
+    if (part < 0.2 && Math.random() < dt * 7) fx.burn(x, m.lift + 6, z + 1, 0.9, 1.7, 0.45);
+  }
+  
+  const struck = (m, u, much) => { if (much > 0.05 && near(u.x, u.y, 150)) { const coat = LIVERY[u.house ?? u.side]; fx.scrap(m.o.position.x, m.lift + 5, m.o.position.z + 1, 2 + much * 14, coat.main, 9, 0.9); fx.spark(m.o.position.x, m.lift + 5, m.o.position.z + 2, 6, 0xffc070, 11, 0.3); } };
+
+  
   function begin(e) {
     const m = units.get(e.id); const u = unitById(world.b, e.id); const [x, z] = [e.x / 1000, e.y / 1000]; const glow = HOUSES[e.side].glow; const r = CHASSIS[u.chassis].r / 1000;
+    if (!CHASSIS[u.chassis].flies) fx.gust(x, z, LANDS[u.chassis] || 4, u.chassis === 'mauler' ? 6 : 12);
     if (u.chassis === 'trooper') { fx.spark(x, 1, z, 8, BONE, 7, 0.35); waves.push({ x, z, t: 0, life: 0.35, r: 7, color: BONE }); } else if (u.chassis === 'prowler') {
-      const t = unitById(world.b, e.to); waves.push({ x, z, t: 0, life: 0.5, r: 16, color: glow }, { x: t.x / 1000, z: t.y / 1000, t: 0, life: 0.7, r: 26, color: BRASS });
+      const t = unitById(world.b, e.to); m.aims = time + 1.6; fx.beam({ x, y: (m.lift || 0) + 7, z }, { x: t.x / 1000, y: 5, z: t.y / 1000 }, 3, 0.8, glow); waves.push({ x, z, t: 0, life: 0.5, r: 16, color: glow }, { x: t.x / 1000, z: t.y / 1000, t: 0, life: 0.7, r: 26, color: BRASS });
     } else if (u.chassis === 'bastion') { m.dome = 0; waves.push({ x, z, t: 0, life: 0.6, r: 26, color: glow }); } else if (u.chassis === 'longbow') {
       for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { fx.splash(x + a * r * 0.9, z + c * r * 0.9, 7); }
       if (near(e.x, e.y, 120)) eye.shake = Math.min(1, eye.shake + 0.25);
-    } else if (u.chassis === 'kestrel') { const t = units.get(e.to); const o = unitById(world.b, e.to); t.up = still ? null : 0; m.over = still ? null : { t: 0, x: (o.x - u.x) / 1000, z: (o.y - u.y) / 1000 }; } else fx.splash(x, z, 8);
+    } else if (u.chassis === 'kestrel') { const t = units.get(e.to); const o = unitById(world.b, e.to); t.up = still ? null : 0; m.aims = time + LIFT_S * 0.7; fx.gust(o.x / 1000, o.y / 1000, 7, 14); m.over = still ? null : { t: 0, x: (o.x - u.x) / 1000, z: (o.y - u.y) / 1000 }; } else fx.splash(x, z, 8);
   }
   const span = (a, b, t) => { const p = Math.max(0, Math.min(1, (t - a) / (b - a))); return p * p * (3 - 2 * p); };
   
@@ -250,16 +286,18 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
         const t = units.get(e.to);
         if (!still) m.rig.fire();
         const side = unitById(world.b, e.id).side;
-        if (e.weapon === 'claws') { if (e.pounce) { fx.splash(e.tx / 1000, e.ty / 1000 + 2, 12); fx.spark(e.tx / 1000, 5, e.ty / 1000 + 2, 34, 0xfff0c0, 24, 0.6); waves.push({ x: e.tx / 1000, z: e.ty / 1000, t: 0, life: 0.4, r: 16, color: BONE }); } fx.spark(e.tx / 1000, 4, e.ty / 1000 + 1, 9, 0xfff0c0, 13, 0.4); continue; }
+        if (e.weapon === 'claws') { if (e.pounce) { fx.splash(e.tx / 1000, e.ty / 1000 + 2, 12); fx.spark(e.tx / 1000, 5, e.ty / 1000 + 2, 34, 0xfff0c0, 24, 0.6); waves.push({ x: e.tx / 1000, z: e.ty / 1000, t: 0, life: 0.4, r: 16, color: BONE }); } if (!still) fx.slash(e.tx / 1000, (t.lift || 0) + 3, e.ty / 1000 + 2, m.hull); fx.spark(e.tx / 1000, 4, e.ty / 1000 + 1, 9, 0xfff0c0, 13, 0.4); continue; }
         const mouth = (v) => m.rig.muzzle(v).add(m.o.position); const from = mouth(V); 
         fx.shot(e.weapon, { x: from.x, y: from.y, z: from.z }, { x: e.tx / 1000, y: (t.lift || 0) + 4, z: e.ty / 1000 }, HOUSES[side].glow, mouth);
+        if ((e.weapon === 'mortar' || e.weapon === 'cannon') && !m.rig.hip) fx.gust(m.o.position.x, m.o.position.z, LANDS[unitById(world.b, e.id).chassis] || 5, e.weapon === 'mortar' ? 9 : 4); 
       } else if (e.kind === 'down') {
         const m = units.get(e.id);
         const big = ['bastion', 'longbow', 'leg', 'wall'].includes(e.chassis);
         fx.blast(e.x / 1000, 4 + (m.lift || 0), e.y / 1000, big ? 16 : 12, 0.5);
         if (near(e.x, e.y, 120)) eye.shake = Math.min(1, eye.shake + 0.35);
+        if (near(e.x, e.y, 170)) fx.scrap(e.x / 1000, 5 + (m.lift || 0), e.y / 1000, big ? 12 : 8, LIVERY[unitById(world.b, e.id).house ?? e.side].main, big ? 15 : 12, big ? 1.5 : 1.1);
         const flies = !!CHASSIS[e.chassis].flies; const rig = m.rig.hip ? createPlaced(m.rig.kit, burnt, null, m.corner || undefined) : createMachine(m.rig.kit, burnt); if (m.corner) rig.hip.copy(m.rig.hip);
-        const w = { rig, t: still ? 1 : 0, x: e.x / 1000, z: e.y / 1000, from: (m.lift || 0) - (flies ? 27 : 0), hull: m.hull, aim: m.aim, mirror: e.id % 2 === 1, big, flies };
+        const w = { rig, t: still ? 1 : 0, x: e.x / 1000, z: e.y / 1000, from: (m.lift || 0) - (flies ? 27 : 0), hull: m.hull, aim: m.aim, mirror: e.id % 2 === 1, big, flies, cooks: !flies && (big || e.id % 3 === 0) };
         rig.mesh.position.set(w.x, w.from * (still ? 0 : 1), w.z); rig.fall(w.t, w.hull, w.aim, w.mirror); if (still || !flies) burn(w);
         world.group.add(rig.mesh); wrecks.push(w);
         if (wrecks.length > 46) { const old = wrecks.shift(); world.group.remove(old.rig.mesh); old.rig.dispose(); }
@@ -358,14 +396,16 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
       if (m.fly) {
         m.fly.t += dt / FLIGHT_S; const p = Math.min(1, m.fly.t); x += m.fly.x * (1 - p); z += m.fly.z * (1 - p); high = 30 * 4 * p * (1 - p);
         m.o.rotation.set(m.fly.turn * p * Math.PI * 2, 0, m.fly.turn * Math.sin(p * Math.PI) * 0.7);
-        if (p >= 1) { m.fly = null; m.o.rotation.set(0, 0, 0); fx.splash(x, z, 15); if (near(u.x, u.y, 100)) eye.shake = Math.min(1, eye.shake + 0.4); }
+        if (p >= 1) { m.fly = null; m.o.rotation.set(0, 0, 0); landed(m, u, x, z); fx.splash(x, z, 15); if (near(u.x, u.y, 100)) eye.shake = Math.min(1, eye.shake + 0.4); }
       }
       if (m.fly || still) m.at = { x, z }; else ({ x, z } = follow(m.at ||= { x, z }, x, z, dt));
       
       let stand = 0; if (!c.flies && !m.fly) marks.forEach((q, i) => { const k = b.beacons[i]; if (k.seen !== false && (k.side < 0 || k.side === u.side)) stand = Math.max(stand, q.beast.height(x - q.x, z - q.z)); });
       m.stand = (m.stand || 0) + (stand - (m.stand || 0)) * (still ? 1 : 1 - Math.exp(-dt * 7));
       const doing = using(b, u);
-      m.drop = Math.min(1, m.drop + dt * 1.5);
+      const fell = m.drop < 1; m.drop = Math.min(1, m.drop + dt * 1.5); if (fell && m.drop === 1 && !c.flies) landed(m, u, x, z);
+      m.rig.using = (doing && u.chassis !== 'mauler') || (u.chassis === 'mauler' && doing && u.mark <= b.tick) || (m.aims || 0) > time;
+      if (chosen.has(u.id) !== !!m.on) { m.on = !m.on; if (m.on && !still) m.rig.heed?.(); } 
       m.lift = (c.flies ? 27 + Math.sin(time * 2 + u.id) * 1.2 : 0) + (1 - m.drop) ** 2 * 95 + m.stand + high;
       const turnTo = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * (1 - Math.exp(-dt * k));
       const was = m.hull; m.hull = turnTo(m.hull, Math.atan2(-u.fx, -u.fy), 9);
@@ -373,11 +413,12 @@ export function createView(canvas, { still = false, step = () => {} } = {}) {
       
       m.aim = turnTo(m.aim, free ? m.hull + (still ? 0 : Math.sin(time * 0.5 + m.look) * 0.35) : Math.atan2(-(t.x - u.x), -(t.y - u.y)), free ? 3 : 12);
       const dx = x - (m.sx ?? x); const dz = z - (m.sz ?? z); m.sx = x; m.sz = z; const far = Math.hypot(dx, dz);
-      if (u.hp < m.hp - u.maxHp * 0.01) m.rig.hit((m.hp - u.hp) / u.maxHp * 5); m.hp = u.hp;
+      if (u.hp < m.hp - u.maxHp * 0.01) { m.rig.hit((m.hp - u.hp) / u.maxHp * 5); struck(m, u, (m.hp - u.hp) / u.maxHp); } m.hp = u.hp;
       m.rig.low += ((u.sup > 450 || (doing && u.chassis === 'trooper') ? 0.9 : 0) - m.rig.low) * (1 - Math.exp(-dt * 8));
       m.rig.walk(far > 14 ? 0 : -(dx * Math.sin(m.hull) + dz * Math.cos(m.hull)) < 0 ? -far : far, Math.atan2(Math.sin(m.hull - was), Math.cos(m.hull - was)), dt, !still);
       m.o.position.set(x, m.lift, z); m.o.castShadow = shade.sees(x, z, m.lift > 8 ? 75 : 34, m.lift); 
       if (m.o.castShadow) { m.rig.pose(m.hull, m.aim, still); m.rig.seenAt?.(sharpAt(m.o.position)); }
+      if (m.o.castShadow && !m.fly && !(mine >= 0 && u.side === 1 && (u.hid || unseen(b, u)))) gives(m, u, x, z, far > 14 ? 0 : far / Math.max(dt, 1e-3), dt);
       
       if (u.chassis === 'longbow' && V.set(x, 0, z).project(camera).y < -1.12) { m.o.visible = false; continue; }
       m.rig.through.visible = mine >= 0 && near(u.x, u.y, 150) && hidden(x, m.lift, z);

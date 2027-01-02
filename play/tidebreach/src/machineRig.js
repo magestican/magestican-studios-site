@@ -5,6 +5,10 @@
 
 
 
+
+
+
+
 import * as THREE from 'three';
 import { machineParts, TREAD } from './cityMachines.js';
 import { liveryOf, addOns } from './machineLook.js';
@@ -75,11 +79,11 @@ export function createMachine(kit, solid, ghost = null) {
   if (through) mesh.add(through); 
   const turretAt = how.turret ? 7 : 0; const legAt = 7 + turretAt; const size = legAt + how.legs * 12;
   const stand = new Float32Array(size); for (let i = 3; i < 7; i += 4) stand[i + 3] = 1; if (turretAt) stand[13] = 1; for (let i = legAt; i < size; i += 4) stand[i + 3] = 1;
-  const row = new Float32Array(size); const extra = new Float32Array(size); const parts = bones.map(() => new THREE.Matrix4());
+  const row = new Float32Array(size); const extra = new Float32Array(size); const below = new Float32Array(size); const parts = bones.map(() => new THREE.Matrix4());
   const pivot = new THREE.Vector3(...how.pivot); const back = new THREE.Matrix4().makeTranslation(-pivot.x, -pivot.y, -pivot.z);
   const joint = legs.map((g) => ({ hip: new THREE.Vector3(...g.hip), knee: new THREE.Vector3(...g.knee), ankle: new THREE.Vector3(...g.ankle) }));
   const belt = [0, 0]; 
-  const me = { mesh, through, kit, phase: Math.random(), going: 0, bank: 0, nose: 0, low: 0, shot: null, hurt: null, parts };
+  const me = { mesh, through, kit, phase: Math.random(), going: 0, rest: Math.random(), speed: 0, push: 0, using: false, held: 0, act: null, bank: 0, nose: 0, low: 0, shot: null, hurt: null, parts };
 
   
   me.walk = (ahead, turned, dt, idle = true) => {
@@ -91,12 +95,30 @@ export function createMachine(kit, solid, ghost = null) {
     if (kit.chassis === 'kestrel') me.nose += (Math.min(1, Math.abs(ahead) / Math.max(dt, 1e-3) / 20) * -0.16 - me.nose) * (1 - Math.exp(-dt * 5));
     me.bank += (Math.max(-1.6, Math.min(1.6, turned / Math.max(dt, 1e-3))) * lean - me.bank) * (1 - Math.exp(-dt * 5));
     [-1, 1].forEach((s, i) => { belt[i] += ahead - turned * s * 4.9; });
-    for (const k of ['shot', 'hurt']) { const c = me[k]; if (c) { c.t += dt / how.clips[c.clip].s; if (c.t >= 1) me[k] = null; } }
+    const fast = ahead / Math.max(dt, 1e-3); me.speed += (fast - me.speed) * (1 - Math.exp(-dt * 4)); 
+    me.push += (Math.max(-1, Math.min(1, (fast - me.speed) / 7)) - me.push) * (1 - Math.exp(-dt * 10));
+    if (how.clips.idle) me.rest = (me.rest + dt / how.clips.idle.s) % 1;
+    if (how.clips.brace) me.held = Math.max(0, Math.min(1, me.held + (me.using ? dt : -dt * 1.5) / how.clips.brace.s));
+    for (const k of ['shot', 'hurt', 'act']) { const c = me[k]; if (c) { c.t += dt / how.clips[c.clip].s; if (c.t >= 1) me[k] = null; } }
   };
   
   me.fire = () => { me.arm = !me.arm; me.shot = how.clips.recoil ? { clip: 'recoil', t: 0.02 } : { clip: me.arm ? 'strike' : 'strike_r', t: 0.2 }; };
   
   me.hit = (hard) => { if (!me.hurt) me.hurt = { clip: 'hit', t: 0, much: Math.min(1, 0.3 + hard) }; };
+
+  
+  me.land = () => { if (how.clips.land) me.act = { clip: 'land', t: 0 }; };
+  me.heed = () => { if (how.clips.heed && !me.act) me.act = { clip: 'heed', t: 0 }; };
+  
+  function layers() {
+    const on = []; const { clips } = how; const rest = (1 - me.going) * (1 - me.held);
+    if (clips.idle && rest > 0.01) on.push({ clip: 'idle', t: me.rest, much: rest, loop: true });
+    if (clips.lean && Math.abs(me.push) > 0.01) on.push({ clip: 'lean', t: 0.5 + me.push / 2, much: 1 });
+    if (me.act) on.push({ clip: me.act.clip, t: me.act.t, much: 1 });
+    if (me.held > 0) on.push({ clip: 'brace', t: me.held, much: clips.stalk ? 1 - me.going : 1, after: true });
+    for (const c of [me.shot, me.hurt]) if (c) on.push({ clip: c.clip, t: c.t, much: c.much ?? 1, after: true });
+    return on;
+  }
 
   const part = (at, m) => { 
     P.set(row[at] + pivot.x, row[at + 1] + pivot.y, row[at + 2] + pivot.z); Q.set(row[at + 3], row[at + 4], row[at + 5], row[at + 6]).normalize();
@@ -109,7 +131,7 @@ export function createMachine(kit, solid, ghost = null) {
     if (to) on.add(D.copy(to).sub(from).applyQuaternion(Q));
     seat(i, T.multiplyMatrices(base, L));
   }
-  function lay(hull, aim, own) {
+  function lay(hull, aim, own, on = []) {
     A.makeRotationY(hull); part(0, B);
     if (me.bank || me.nose) B.premultiply(L.makeRotationZ(me.bank)).premultiply(L.makeRotationX(me.nose));
     if (turretAt) {
@@ -117,7 +139,7 @@ export function createMachine(kit, solid, ghost = null) {
       else {
         T.multiplyMatrices(A, B).multiply(part(7, L)).multiply(L.makeRotationY(wrap(aim - hull)));
         if (me.low) T.multiply(L.makeTranslation(0, -me.low, 0));
-        if (me.shot || me.hurt) for (const c of [me.shot, me.hurt]) if (c) { read(how.clips[c.clip], c.t, false, extra); const much = c.much ?? 1; P.set(extra[7] * much + pivot.x, extra[8] * much + pivot.y, extra[9] * much + pivot.z); qb.set(extra[10] * much, extra[11] * much, extra[12] * much, extra[13]).normalize(); T.multiply(L.compose(P, qb, ONE)).multiply(back); }
+        for (const { clip, t, much, after } of on) if (after) { read(how.clips[clip], t, false, extra); P.set(extra[7] * much + pivot.x, extra[8] * much + pivot.y, extra[9] * much + pivot.z); qb.set(extra[10] * much, extra[11] * much, extra[12] * much, 1 + (extra[13] - 1) * much).normalize(); T.multiply(L.compose(P, qb, ONE)).multiply(back); }
         seat(1, T);
       }
     }
@@ -128,15 +150,17 @@ export function createMachine(kit, solid, ghost = null) {
   }
   
   me.pose = (hull, aim, still = false) => {
-    row.set(stand);
+    row.set(stand); let on;
     if (!still) {
-      if (me.going > 0.01) { read(how.clips.move, me.phase, true, extra); for (let i = 0; i < size; i += 1) row[i] += (extra[i] - row[i]) * me.going; }
-      for (const c of [me.shot, me.hurt]) if (c) { 
-        const much = c.much ?? 1; read(how.clips[c.clip], c.t, false, extra);
+      if (me.going > 0.01) { const low = how.clips.stalk && me.held > 0; read(how.clips.move, me.phase, true, extra); if (low) read(how.clips.stalk, me.phase, true, below); for (let i = 0; i < size; i += 1) { if (low) extra[i] += (below[i] - extra[i]) * me.held; row[i] += (extra[i] - row[i]) * me.going; } }
+      on = layers();
+      for (const { clip, t, much, loop, after } of on) { 
+        read(how.clips[clip], t, !!loop, extra);
         for (let i = 0; i < 3; i += 1) row[i] += extra[i] * much; add(row, extra, 3, much); for (let i = legAt; i < size; i += 4) add(row, extra, i, much);
+        if (turretAt && !after) { for (let i = 7; i < 10; i += 1) row[i] += extra[i] * much; add(row, extra, 10, much); }
       }
     }
-    lay(hull, aim, false);
+    lay(hull, aim, false, on);
   };
   
   me.fall = (t, hull, aim, mirror) => { me.bank = 0; me.nose = 0; read(how.clips[mirror ? 'fall_r' : 'fall'], t, false, row); lay(hull, aim, true); };
